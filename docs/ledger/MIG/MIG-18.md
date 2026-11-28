@@ -3,6 +3,9 @@ id: MIG-18
 title: "Une équipe migrée ne peut plus être retirée de Pédalons"
 status: open
 group: "Autour de la migration"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

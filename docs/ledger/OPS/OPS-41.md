@@ -3,8 +3,11 @@ id: OPS-41
 title: "Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois"
 status: open
 size: "S"
-group: "Exploitation"
-verified: 2026-11-16
+group: "Référencement et mesure d'audience"
+kind: recette
+e2e: none
+recette: prod:todo
+verified: 2026-11-28
 ---
 
 ## Reste à faire
@@ -26,7 +29,7 @@ verified: 2026-11-16
   cette vérification, alors que le compteur tourne déjà ;
 - mettre à jour l'en-tête du plan, qui dit encore « Rien n'est en production » ;
 - relire les chiffres contre les cinq questions du §1 du plan (prévu vers le 15 novembre 2026,
-  pas fait au 16),
+  pas fait au 28),
   puis l'archiver (`docs/plans/archive/`, avec sa ligne dans le README des archives).
 Taille : S, surtout manuel sur l'hôte.
 

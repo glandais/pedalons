@@ -2,6 +2,9 @@
 id: AUD-20
 title: "Lints Flutter par défaut seulement (`analysis_options.yaml`)"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

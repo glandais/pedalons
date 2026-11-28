@@ -3,6 +3,9 @@ id: MIG-6
 title: "Données exportées mais non importées"
 status: open
 group: "Mise en production"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

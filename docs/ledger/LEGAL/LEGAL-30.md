@@ -3,6 +3,9 @@ id: LEGAL-30
 title: "La politique ne nomme pas les tags parmi le contenu créé"
 status: open
 size: "XS"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

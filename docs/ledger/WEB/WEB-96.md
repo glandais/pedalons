@@ -4,6 +4,9 @@ title: "La carte s'initialise au chargement et bloque le fil principal"
 status: open
 size: "S"
 group: "Chargement et rendu"
+kind: code
+e2e: none
+recette: phone-web:todo
 verified: 2026-11-28
 ---
 

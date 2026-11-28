@@ -4,6 +4,8 @@ title: "Trombinoscope (34)"
 status: open
 group: "Recette sur une application qui tourne"
 kind: recette
+e2e: none
+recette: android:todo ios:todo
 verified: 2026-11-28
 ---
 

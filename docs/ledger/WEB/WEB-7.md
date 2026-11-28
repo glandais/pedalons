@@ -3,6 +3,9 @@ id: WEB-7
 title: "Idées de la liste « P2 (à planifier) » qui n'ont pas été retenues"
 status: open
 group: "Couverture e2e — ce que l'audit du 27 septembre laisse ouvert"
+kind: tests
+e2e: web:todo
+recette: none
 verified: 2026-11-28
 ---
 

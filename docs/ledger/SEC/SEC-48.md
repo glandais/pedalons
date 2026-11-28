@@ -2,6 +2,9 @@
 id: SEC-48
 title: "Un appel facturé à un fournisseur n'a pas de quota par compte. Aperçus GPX datés (API-153) : 20 à venir par…"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

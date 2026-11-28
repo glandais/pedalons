@@ -3,6 +3,9 @@ id: MIG-17
 title: "Supprimer les colonnes `dry_run` et `reset` de `biketeam_migrations`"
 status: open
 group: "Autour de la migration"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

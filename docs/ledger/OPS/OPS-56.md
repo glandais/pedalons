@@ -2,8 +2,11 @@
 id: OPS-56
 title: "Vérifier en prod le plateau du heap après `OPS-55`"
 status: open
-group: "Exploitation"
-verified: 2026-11-16
+group: "Mémoire, disque et temps de réponse des services"
+kind: recette
+e2e: none
+recette: prod:todo
+verified: 2026-11-28
 ---
 
 ## Reste à faire
@@ -37,4 +40,12 @@ prod et en staging le 1er novembre ; le `.env` du staging est revenu à son éta
 **Reste** : si `ContainerNearMemoryLimit` ne sonne plus pendant quelques jours, retirer
 `JAVA_MAX_MEM_RATIO=50` du `.env` de la prod (le ratio commun de 60 laisse 820 MiB hors heap
 sur 2 GiB, ce qui suffit maintenant).
+**Constaté le 28 novembre 2026** (lecture seule sur l'hôte) : le `.env` de la prod porte
+`BACKEND_MEMORY=8G` et toujours `JAVA_MAX_MEM_RATIO=50` (heap max ≈ 4 GiB), et
+`~/prod/data/cache/java_pid1.hprof` (1,09 Go) date du 14 novembre 2026 à 17:06 — un
+`OutOfMemoryError` du heap, le jour où le générateur Java recevait son garde-fou mémoire
+(`API-198`) ; ce générateur a quitté le backend depuis (contrat `15.0.0`). Working set du backend
+ce jour-là : 554 MiB. **Reste donc** : lire le dump (ou le supprimer s'il ne sert plus), ramener
+`BACKEND_MEMORY` à 2G maintenant que la recherche de parcours tourne dans osm-route-details, puis
+la mesure du plateau et le retrait de `JAVA_MAX_MEM_RATIO=50` ci-dessus.
 Taille : XS.

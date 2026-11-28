@@ -2,8 +2,11 @@
 id: OPS-54
 title: "Images Docker publiées sur un registry public, construites par la CI (étude)"
 status: open
-group: "Exploitation"
-verified: 2026-11-16
+group: "Hôte et chaîne de déploiement"
+kind: decision
+e2e: none
+recette: none
+verified: 2026-11-28
 ---
 
 ## Reste à faire

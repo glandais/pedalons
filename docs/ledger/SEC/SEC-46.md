@@ -2,6 +2,9 @@
 id: SEC-46
 title: "Un chemin d'envoi de trace échappe à la borne de taille posée par `SEC-6`"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

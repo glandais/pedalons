@@ -4,6 +4,8 @@ title: "Vérifier l'APK sur un Android sans Google Play Services"
 status: open
 group: "Distribution : Google Play et APK hors Play"
 kind: recette
+e2e: none
+recette: android:todo
 verified: 2026-11-28
 ---
 

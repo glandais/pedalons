@@ -5,6 +5,8 @@ status: open
 size: "S"
 group: "Éditeurs dans l'app : recette, tests Patrol et restes"
 kind: recette
+e2e: mobile:green
+recette: android:todo ios:todo
 verified: 2026-11-28
 ---
 

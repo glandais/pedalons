@@ -4,6 +4,9 @@ title: "Profil refondu (`MOB-48`, `WEB-57`) : finitions"
 status: open
 size: "S"
 group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
+kind: tests
+e2e: mobile:written
+recette: none
 verified: 2026-11-28
 ---
 

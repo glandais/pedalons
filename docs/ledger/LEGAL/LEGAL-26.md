@@ -3,6 +3,9 @@ id: LEGAL-26
 title: "Revêtement des parcours : ODbL et mention de VersaTiles côté serveur"
 status: open
 size: "S"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

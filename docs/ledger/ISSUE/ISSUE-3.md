@@ -2,6 +2,8 @@
 id: ISSUE-3
 title: "Plantages natifs"
 status: open
+kind: code
+e2e: none
 verified: 2026-11-16
 ---
 

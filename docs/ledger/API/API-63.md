@@ -5,6 +5,8 @@ status: open
 size: "M"
 group: "Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger"
 kind: recette
+e2e: web:green mobile:green
+recette: karoo:todo android:todo ios:todo
 verified: 2026-11-28
 ---
 

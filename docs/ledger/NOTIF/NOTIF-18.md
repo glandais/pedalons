@@ -4,6 +4,8 @@ title: "Une invitation acceptée ou un signalement traité reste non lu"
 status: open
 size: "S"
 group: "Notifications datées : expiration"
+kind: code
+e2e: web:todo
 verified: 2026-11-17
 ---
 

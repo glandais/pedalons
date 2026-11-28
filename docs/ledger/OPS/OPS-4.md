@@ -4,7 +4,9 @@ title: "Les quatre gabarits d'invitation en production : les recevoir"
 status: open
 group: "Recette du backend en conditions réelles"
 kind: recette
-verified: 2026-11-16
+e2e: web:green
+recette: prod:todo
+verified: 2026-11-28
 ---
 
 ## Reste à faire

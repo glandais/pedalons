@@ -2,6 +2,9 @@
 id: SEC-52
 title: "La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur…"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

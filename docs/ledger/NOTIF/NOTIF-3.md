@@ -2,6 +2,9 @@
 id: NOTIF-3
 title: "Webhook d'équipe : le *DNS rebinding* n'est pas couvert"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

@@ -2,6 +2,9 @@
 id: SEC-50
 title: "La désactivation d'un domaine ne s'applique pas à tous les chemins de résolution"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

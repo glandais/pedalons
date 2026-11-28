@@ -3,6 +3,8 @@ id: API-18
 title: "Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)"
 status: open
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
+kind: code
+e2e: web:todo mobile:todo
 verified: 2026-11-28
 ---
 

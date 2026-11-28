@@ -4,6 +4,8 @@ title: "Passage réel"
 status: open
 group: "Mise en production"
 kind: externe
+e2e: none
+recette: prod:todo
 verified: 2026-11-16
 ---
 

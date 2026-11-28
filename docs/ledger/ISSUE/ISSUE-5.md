@@ -2,6 +2,8 @@
 id: ISSUE-5
 title: "Visiteurs non connectés"
 status: open
+kind: code
+e2e: web:todo
 verified: 2026-11-16
 ---
 

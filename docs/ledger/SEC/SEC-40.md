@@ -2,6 +2,9 @@
 id: SEC-40
 title: "La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…"
 status: open
+kind: code
+e2e: web:todo
+recette: browser:todo phone-web:todo prod:todo
 verified: 2026-11-16
 ---
 

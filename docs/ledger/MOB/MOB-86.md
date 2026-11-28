@@ -4,6 +4,8 @@ title: "Points de parcours : recette sur appareil"
 status: open
 group: "Cartes : maplibre 0.4, contrôles, météo et points de parcours"
 kind: recette
+e2e: none
+recette: android:todo ios:todo
 verified: 2026-11-28
 ---
 

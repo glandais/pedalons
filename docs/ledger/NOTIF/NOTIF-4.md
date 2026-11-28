@@ -2,6 +2,9 @@
 id: NOTIF-4
 title: "Le canal e-mail des notifications n'a pas de test e2e"
 status: open
+kind: tests
+e2e: web:todo
+recette: none
 verified: 2026-11-16
 ---
 

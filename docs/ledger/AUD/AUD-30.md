@@ -2,6 +2,9 @@
 id: AUD-30
 title: "Aucune limite **CPU** dans les compose (la mémoire est bornée : `AUD-7`). À poser une fois les charges…"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

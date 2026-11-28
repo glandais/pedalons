@@ -3,6 +3,9 @@ id: BILL-13
 title: "Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte"
 status: open
 group: "Offre gratuite : audit du 28 novembre 2026"
+kind: code
+e2e: none
+recette: prod:todo
 verified: 2026-11-28
 ---
 

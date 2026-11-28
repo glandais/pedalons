@@ -4,6 +4,8 @@ title: "`blurHash`"
 status: open
 size: "S"
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
+kind: code
+e2e: none
 verified: 2026-11-28
 ---
 

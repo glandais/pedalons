@@ -8,6 +8,7 @@
 //                                            or a code comment citing an entry that does not exist
 //   node scripts/ledger.mjs next API         print the next free identifier of a prefix
 //   node scripts/ledger.mjs new API "Title" [--size S] [--group "Sub-heading"] [--kind recette]
+//                                [--e2e "web:todo"] [--recette "ios:todo prod:todo"]
 //   node scripts/ledger.mjs stale [days]     open entries not reread against the code for N days
 
 import { execFileSync } from 'node:child_process'
@@ -19,14 +20,81 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DOCS = join(ROOT, 'docs')
 const LEDGER = join(DOCS, 'ledger')
 const STATUSES = ['open', 'done', 'out']
-const FIELDS = ['id', 'title', 'status', 'size', 'group', 'kind', 'verified', 'done']
-// What an open entry waits for when no change to the code can close it.
+const FIELDS = [
+  'id',
+  'title',
+  'status',
+  'size',
+  'group',
+  'kind',
+  'e2e',
+  'recette',
+  'verified',
+  'done',
+]
+// What an open entry waits for: code (`code`: the feature, its tests with it; `tests`: the feature is
+// delivered, only tests remain), or — when no change to the code can close it — one of KINDS.
+// Every open entry carries one; a delivered or ruled-out entry drops it.
+const CODE = 'code'
+const TESTS = 'tests'
+const CODE_KINDS = [CODE, TESTS]
 const KINDS = {
   recette: 'À constater à la main',
   externe: "Dépend d'un tiers ou d'une opération hors du dépôt",
   decision: 'Attend une décision',
 }
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+// `e2e:` and `recette:` are lists of `key:state`, or `none` (judged, nothing to do). Absent: not judged yet.
+// The e2e suites, and the order of the states: an entry keeps the least advanced one of each suite.
+const SUITES = {
+  web: 'Web (Playwright, `frontend/e2e/`)',
+  mobile: 'Mobile (Patrol, `mobile/patrol_test/`)',
+}
+const E2E_STATES = { todo: 'à écrire', written: 'écrits, pas encore verts' }
+const E2E_ALL = [...Object.keys(E2E_STATES), 'green']
+// The surfaces of a manual recette.
+const SURFACES = {
+  browser: 'Navigateur de bureau',
+  'phone-web': 'Site sur un téléphone',
+  android: 'Application Android',
+  ios: 'Application iOS',
+  karoo: 'Karoo',
+  garmin: 'Garmin',
+  prod: 'En production',
+}
+const RECETTE_ALL = ['todo', 'done']
+const LISTS = {
+  e2e: { keys: SUITES, states: E2E_ALL, pending: Object.keys(E2E_STATES) },
+  recette: { keys: SURFACES, states: RECETTE_ALL, pending: ['todo'] },
+}
+
+/** `web:green mobile:todo` → [['web', 'green'], ['mobile', 'todo']]; `none` → []. Throws on bad syntax. */
+function parseList(field, value) {
+  const { keys, states } = LISTS[field]
+  if (value === 'none') return []
+  const pairs = []
+  for (const item of value.split(/\s+/)) {
+    const [key, state, extra] = item.split(':')
+    if (extra !== undefined || !(key in keys) || !states.includes(state))
+      throw new Error(
+        `${field} « ${item} » is not <${Object.keys(keys).join('|')}>:<${states.join('|')}>, or none`
+      )
+    if (pairs.some(([k]) => k === key)) throw new Error(`${field} names ${key} twice`)
+    pairs.push([key, state])
+  }
+  if (pairs.length === 0) throw new Error(`${field} is empty: write none`)
+  return pairs
+}
+
+/** The pairs of a list field still waiting (`todo`, `written`), [] when absent or none. */
+function pending(e, field) {
+  if (e[field] === undefined) return []
+  try {
+    return parseList(field, e[field]).filter(([, state]) => LISTS[field].pending.includes(state))
+  } catch {
+    return []
+  }
+}
 
 /** The prefix table of docs/ledger/README.md: the order of the sections, and their names. */
 function readPrefixes() {
@@ -49,7 +117,7 @@ function parseFrontmatter(text, file) {
   const data = {}
   for (const line of m[1].split('\n')) {
     if (!line.trim()) continue
-    const kv = line.match(/^([a-z]+):\s*(.*?)\s*$/)
+    const kv = line.match(/^([a-z0-9]+):\s*(.*?)\s*$/)
     if (!kv) throw new Error(`${file}: unreadable frontmatter line « ${line} »`)
     const [, key, raw] = kv
     if (!FIELDS.includes(key)) throw new Error(`${file}: unknown field « ${key} »`)
@@ -86,7 +154,8 @@ const oneLine = (s) => s.replace(/\s+/g, ' ').replace(/\|/g, '\\|')
 
 // The size, unless the title already carries it (« … (M, backend + web) »).
 const sizeSuffix = (e) => (e.size && !/\((XS|S|M|L|XL)[,) ]/.test(e.title) ? ` (${e.size})` : '')
-const kindSuffix = (e) => (e.kind ? ` · *${e.kind}*` : '')
+const kindSuffix = (e) => (e.kind && e.kind !== CODE ? ` · *${e.kind}*` : '')
+const offTheCode = (e) => e.kind !== undefined && !CODE_KINDS.includes(e.kind)
 
 const BANNER = [
   '<!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->',
@@ -97,14 +166,15 @@ function renderNext(prefixes, entries) {
   const out = ['# La suite : ce qui reste à faire', '', ...BANNER]
   const open = entries.filter((e) => e.status === 'open')
   const ruledOut = entries.filter((e) => e.status === 'out')
-  const offCode = open.filter((e) => e.kind)
+  const offCode = open.filter(offTheCode)
   out.push(
     `Index des **${open.length} entrées ouvertes** et des ${ruledOut.length} entrées écartées. Chaque entrée a son fichier`,
     'dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans',
     '[`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).',
     '',
     `${offCode.length} de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont`,
-    'reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code).',
+    'reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite',
+    `[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (${open.filter((e) => pending(e, 'e2e').length).length}) et par surface de [recette](#recettes-à-faire) (${open.filter((e) => pending(e, 'recette').length).length}) : ce qui reste à faire.`,
     ''
   )
   for (const { prefix, name } of prefixes) {
@@ -149,6 +219,44 @@ function renderNext(prefixes, entries) {
       for (const e of mine.filter((x) => x.dir === prefix).sort(byNumberDesc)) {
         out.push(`- ${link(e)} ${oneLine(e.title)}`)
       }
+    }
+    out.push('')
+  }
+  out.push(
+    '## Tests e2e à écrire ou à faire passer',
+    '',
+    "Le champ `e2e` des entrées ouvertes : ce qui manque dans chaque suite. Une entrée sans ce champ n'a",
+    "pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.",
+    ''
+  )
+  for (const [suite, heading] of Object.entries(SUITES)) {
+    for (const [state, label] of Object.entries(E2E_STATES)) {
+      const mine = open.filter((e) =>
+        pending(e, 'e2e').some(([k, s]) => k === suite && s === state)
+      )
+      if (mine.length === 0) continue
+      out.push(`### ${heading} : ${label} (\`${suite}:${state}\`)`, '')
+      for (const { prefix } of prefixes) {
+        for (const e of mine.filter((x) => x.dir === prefix).sort(byNumberDesc))
+          out.push(`- ${link(e)} ${oneLine(e.title)}`)
+      }
+      out.push('')
+    }
+  }
+  out.push(
+    '## Recettes à faire',
+    '',
+    'Le champ `recette` des entrées ouvertes : ce qui reste à constater à la main, surface par surface.',
+    "Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est déjà vu est dans l'entrée.",
+    ''
+  )
+  for (const [surface, heading] of Object.entries(SURFACES)) {
+    const mine = open.filter((e) => pending(e, 'recette').some(([k]) => k === surface))
+    if (mine.length === 0) continue
+    out.push(`### ${heading} (\`${surface}\`)`, '')
+    for (const { prefix } of prefixes) {
+      for (const e of mine.filter((x) => x.dir === prefix).sort(byNumberDesc))
+        out.push(`- ${link(e)} ${oneLine(e.title)}`)
     }
     out.push('')
   }
@@ -209,15 +317,40 @@ function validate(prefixes, entries) {
     if (!e.title) errors.push(`${where}: no title`)
     if (!STATUSES.includes(e.status))
       errors.push(`${where}: status « ${e.status} » is not one of ${STATUSES.join(', ')}`)
-    if (e.kind !== undefined && !(e.kind in KINDS))
-      errors.push(`${where}: kind « ${e.kind} » is not one of ${Object.keys(KINDS).join(', ')}`)
+    const kinds = [...CODE_KINDS, ...Object.keys(KINDS)]
+    if (e.status === 'open' && e.kind === undefined)
+      errors.push(`${where}: an open entry needs a kind (${kinds.join(', ')})`)
+    if (e.kind !== undefined && !kinds.includes(e.kind))
+      errors.push(`${where}: kind « ${e.kind} » is not one of ${kinds.join(', ')}`)
     if (e.kind !== undefined && e.status !== 'open')
       errors.push(`${where}: kind only goes with an open entry`)
+    for (const field of Object.keys(LISTS)) {
+      if (e[field] === undefined) continue
+      if (e.status === 'out') errors.push(`${where}: ${field} does not go with an entry ruled out`)
+      try {
+        parseList(field, e[field])
+      } catch (error) {
+        errors.push(`${where}: ${error.message}`)
+        continue
+      }
+      if (e.status === 'done' && pending(e, field).length)
+        errors.push(`${where}: status done but ${field} still waits (${e[field]})`)
+    }
+    if (e.status === 'open' && e.kind === TESTS && pending(e, 'e2e').length === 0)
+      errors.push(`${where}: kind tests without an e2e still to write or to run (todo, written)`)
+    if (e.status === 'open' && offTheCode(e) && pending(e, 'e2e').some(([, s]) => s === 'todo'))
+      errors.push(
+        `${where}: kind ${e.kind} but an e2e is still to write, which is code: kind tests`
+      )
     for (const key of ['verified', 'done']) {
       if (e[key] !== undefined && !DATE.test(e[key]))
         errors.push(`${where}: ${key} is not a YYYY-MM-DD date`)
     }
-    const section = { open: '## Reste à faire', done: '## Livré', out: '## Écarté' }[e.status]
+    const section = {
+      open: '## Reste à faire',
+      done: '## Livré',
+      out: '## Écarté',
+    }[e.status]
     if (section && !e.body.split('\n').includes(section))
       errors.push(`${where}: status ${e.status} without a « ${section} » section`)
     if (e.status === 'done' && e.body.split('\n').includes('## Reste à faire'))
@@ -341,17 +474,25 @@ function main() {
     const title = args[1]
     if (!title || title.startsWith('--'))
       throw new Error(
-        'usage: ledger.mjs new PREFIX "Title" [--size S] [--group "Sub-heading"] [--kind recette]'
+        'usage: ledger.mjs new PREFIX "Title" [--size S] [--group "Sub-heading"] [--kind recette] [--e2e "web:todo"] [--recette "ios:todo"]'
       )
     const size = option(args, '--size')
     const group = option(args, '--group')
-    const kind = option(args, '--kind')
-    if (kind !== undefined && !(kind in KINDS))
-      throw new Error(`unknown kind « ${kind} »: one of ${Object.keys(KINDS).join(', ')}`)
+    const kind = option(args, '--kind') ?? CODE
+    if (!CODE_KINDS.includes(kind) && !(kind in KINDS))
+      throw new Error(
+        `unknown kind « ${kind} »: one of ${[...CODE_KINDS, ...Object.keys(KINDS)].join(', ')}`
+      )
     const lines = ['---', `id: ${id}`, `title: ${JSON.stringify(title)}`, 'status: open']
     if (size) lines.push(`size: ${JSON.stringify(size)}`)
     if (group) lines.push(`group: ${JSON.stringify(group)}`)
-    if (kind) lines.push(`kind: ${kind}`)
+    lines.push(`kind: ${kind}`)
+    for (const field of Object.keys(LISTS)) {
+      const value = option(args, `--${field}`)
+      if (value === undefined) continue
+      parseList(field, value)
+      lines.push(`${field}: ${value}`)
+    }
     lines.push(
       `verified: ${today()}`,
       '---',

@@ -2,6 +2,9 @@
 id: AUD-29
 title: "Le polling du device flow s'arrête à la **première erreur réseau** : toute erreur qui n'est ni « en attente »…"
 status: open
+kind: code
+e2e: none
+recette: karoo:todo garmin:todo
 verified: 2026-11-16
 ---
 

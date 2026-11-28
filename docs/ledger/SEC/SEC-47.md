@@ -2,6 +2,9 @@
 id: SEC-47
 title: "Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

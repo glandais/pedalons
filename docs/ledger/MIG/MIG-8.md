@@ -3,6 +3,9 @@ id: MIG-8
 title: "Après l'arrêt de biketeam"
 status: open
 group: "Mise en production"
+kind: tests
+e2e: web:todo
+recette: none
 verified: 2026-11-16
 ---
 

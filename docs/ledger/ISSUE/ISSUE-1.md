@@ -2,6 +2,9 @@
 id: ISSUE-1
 title: "Piles web illisibles"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

@@ -27,6 +27,9 @@ title: "Aperçu de partage (OG/SSR) : la date disparaît dès qu'il y a une desc
 status: open
 size: "S"
 group: "Heure de départ : audit du 7 novembre 2026"
+kind: code
+e2e: web:green
+recette: browser:done phone-web:todo
 verified: 2026-11-16
 ---
 
@@ -39,8 +42,9 @@ verified: 2026-11-16
 …
 ```
 
-`size` (XS, S, M, L), `group` (un sous-titre dans l'index) et `kind` sont facultatifs ; `verified` va
-avec une entrée ouverte, `done` (la date de livraison) avec une entrée livrée. Pas de commentaire
+`size` (XS, S, M, L) et `group` (un sous-titre dans l'index) sont facultatifs ; `kind` est obligatoire sur
+une entrée ouverte ; `e2e` et `recette` sont facultatifs, mais leur absence veut dire « pas encore
+jugé ». `verified` va avec une entrée ouverte, `done` (la date de livraison) avec une entrée livrée. Pas de commentaire
 dans l'en-tête : le script le lit ligne à ligne.
 
 - `status: open` : il reste quelque chose à faire, décrit sous « Reste à faire ». Une entrée
@@ -50,14 +54,39 @@ dans l'en-tête : le script le lit ligne à ligne.
 - `status: out` : écartée exprès, avec son motif sous « Écarté ». À relire avant de rouvrir :
   plusieurs sont des invariants que le code garde. Rouverte, elle repasse à `open` sous le même
   identifiant.
-- `kind` marque une entrée ouverte qu'aucun changement de code ne ferme, et dit ce qu'elle attend.
-  L'index la signale sur sa ligne et la reprend dans « Ce qui ne se ferme pas par du code ». Une
-  entrée qui mêle du code et une recette n'en porte pas ; livrée ou écartée, elle le perd.
+- `kind` dit ce qu'une entrée ouverte attend ; livrée ou écartée, elle le perd.
+  - `code` : il reste de la fonctionnalité à écrire, ses tests avec. C'est aussi le cas d'une entrée
+    qui mêle du code et une recette ; ce que `new` met sans `--kind`.
+  - `tests` : la fonctionnalité est livrée, il ne reste que des tests à écrire, à lancer ou à faire
+    passer au vert. `check` exige alors un `todo` ou un `written` dans `e2e` ; l'index le signale sur
+    la ligne (`grep -l '^kind: tests' docs/ledger/*/*.md` les liste). Un e2e à écrire est du code :
+    une entrée `recette`, `externe` ou `decision` ne peut pas porter de `…:todo` dans `e2e`.
+
+  Les trois autres marquent une entrée qu'aucun changement de code ne ferme. L'index la signale sur
+  sa ligne et la reprend dans « Ce qui ne se ferme pas par du code ».
   - `recette` : à constater à la main, sur un téléphone, dans un navigateur, sur un compteur GPS
     ou en production (un e-mail reçu, un webhook arrivé).
   - `externe` : dépend d'un tiers ou d'une opération hors du dépôt (un store, la Search Console,
     la bascule de biketeam).
   - `decision` : attend un arbitrage avant tout code.
+- `e2e` dit ce qu'il reste à faire dans les suites de bout en bout, une valeur par suite :
+  `web` (Playwright, `frontend/e2e/`) et `mobile` (Patrol, `mobile/patrol_test/`), à l'état `todo`
+  (à écrire), `written` (écrit, pas encore vert ou jamais lancé) ou `green`. Une suite ne porte
+  qu'un état, le moins avancé : un test écrit et un autre à écrire font `web:todo`. `e2e: none`
+  dit qu'aucun e2e n'a de sens (backend pur, compteur GPS, exploitation, texte).
+- `recette` dit ce qu'il reste à constater à la main, une valeur par surface : `browser`,
+  `phone-web` (le site sur un téléphone), `android`, `ios`, `karoo`, `garmin`, `prod` (un e-mail
+  reçu, un webhook arrivé, le vrai moteur), à l'état `todo` ou `done`. Une surface reste `todo` tant
+  qu'il y reste quelque chose à voir ; le texte dit ce qui est déjà vu, et quand. `recette: none`
+  dit qu'il n'y a rien à constater.
+  - Pas de `recette` sur une entrée dont le code n'est pas écrit : elle se fixe à la livraison.
+  - Une recette n'est portée que par une entrée ; celle qui la délègue (« recette suivie par
+    `BILL-11` ») n'a pas le champ.
+  - `prod` constate un comportement ; une opération à mener (purger un cache, passer une redirection
+    à 301) n'est pas une recette, c'est `kind: externe`.
+  - L'index reprend les deux champs par suite et par surface : « Tests e2e à écrire ou à faire
+    passer », « Recettes à faire ». Une entrée livrée peut garder `green` et `done`, jamais
+    `todo` ni `written`.
 - `verified` se met à jour chaque fois qu'on relit une entrée ouverte contre le code, qu'on la
   modifie ou non. `node scripts/ledger.mjs stale` liste celles qu'on n'a pas relues depuis
   trente jours.
@@ -67,6 +96,7 @@ dans l'en-tête : le script le lit ligne à ligne.
 ```bash
 node scripts/ledger.mjs new API "Titre de l'entrée" --size S   # crée docs/ledger/API/API-<n>.md
 node scripts/ledger.mjs new MOB "Recette de …" --kind recette  # une entrée qui ne se ferme pas par du code
+node scripts/ledger.mjs new WEB "Titre" --e2e "web:todo" --recette "phone-web:todo"
 node scripts/ledger.mjs next API                               # le prochain numéro libre, sans rien créer
 node scripts/ledger.mjs index                                  # régénère LEDGER_NEXT.md et LEDGER_DONE.md
 node scripts/ledger.mjs check                                  # ce que la CI vérifie

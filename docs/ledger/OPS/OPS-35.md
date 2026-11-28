@@ -2,9 +2,11 @@
 id: OPS-35
 title: "Publier l'app Garmin sur le Connect IQ Store"
 status: open
-group: "App Garmin : Connect IQ Store"
+group: "Catalogues des compteurs : Garmin et Karoo"
 kind: externe
-verified: 2026-11-16
+e2e: none
+recette: garmin:todo
+verified: 2026-11-28
 ---
 
 ## Reste à faire

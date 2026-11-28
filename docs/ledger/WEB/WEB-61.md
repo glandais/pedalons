@@ -4,7 +4,9 @@ title: "Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu"
 status: open
 size: "S"
 group: "Météo : ce que la recette navigateur n'a pas vu"
-kind: recette
+kind: tests
+e2e: web:todo
+recette: browser:todo phone-web:todo
 verified: 2026-11-28
 ---
 

@@ -2,6 +2,7 @@
 id: AUD-21
 title: "Pas de hors-ligne — voir `API-22` à `API-25`"
 status: open
+kind: code
 verified: 2026-11-16
 ---
 

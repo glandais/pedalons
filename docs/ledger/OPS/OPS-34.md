@@ -2,9 +2,11 @@
 id: OPS-34
 title: "Faire revalider la Search Console après `WEB-85`, `WEB-86` et `API-109`"
 status: open
-group: "Exploitation"
+group: "Référencement et mesure d'audience"
 kind: externe
-verified: 2026-11-17
+e2e: none
+recette: none
+verified: 2026-11-28
 ---
 
 ## Reste à faire

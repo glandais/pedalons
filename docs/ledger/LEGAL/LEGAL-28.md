@@ -3,6 +3,9 @@ id: LEGAL-28
 title: "La politique ne parle pas des applications externes autorisées par OAuth"
 status: open
 size: "S"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

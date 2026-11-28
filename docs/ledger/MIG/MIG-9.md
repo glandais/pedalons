@@ -3,6 +3,9 @@ id: MIG-9
 title: "Purge physique des équipes à la corbeille"
 status: open
 group: "Autour de la migration"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

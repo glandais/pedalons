@@ -2,9 +2,11 @@
 id: OPS-33
 title: "Publier l'extension Karoo dans l'Extension Library de Hammerhead"
 status: open
-group: "Extension Karoo : catalogue Hammerhead"
+group: "Catalogues des compteurs : Garmin et Karoo"
 kind: externe
-verified: 2026-11-16
+e2e: none
+recette: karoo:todo
+verified: 2026-11-28
 ---
 
 ## Reste à faire

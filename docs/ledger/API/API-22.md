@@ -4,6 +4,9 @@ title: "`ETag` / `If-None-Match`"
 status: open
 size: "M"
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

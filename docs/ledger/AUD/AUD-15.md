@@ -2,6 +2,9 @@
 id: AUD-15
 title: "`FetchType.EAGER` sur neuf `@ManyToOne` (`Ride`, `RideGroup`, `Trip`, `TripStage`, `UserTeam`)"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

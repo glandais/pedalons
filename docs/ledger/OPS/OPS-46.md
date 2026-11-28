@@ -2,8 +2,11 @@
 id: OPS-46
 title: "(Optionnel) Alerte sur la taille du cache de tuiles du backend"
 status: open
-group: "Exploitation"
-verified: 2026-11-16
+group: "Mémoire, disque et temps de réponse des services"
+kind: externe
+e2e: none
+recette: none
+verified: 2026-11-28
 ---
 
 ## Reste à faire
@@ -16,4 +19,8 @@ regardera la prochaine fois. Une alerte Prometheus sur la taille du répertoire 
 dans le code du cache) remplacerait cette veille. Depuis la phase E d'`API-150`, le backend
 ne lit ni n'écrit plus ce cache, et le cache IGN d'osm-route-details est plafonné à 20 Go : une
 fois la prod passée et les répertoires supprimés (`docs/OPERATIONS.md`), cette entrée va dans
-« Délibérément dehors ». Taille : XS à S.
+« Délibérément dehors ». **Constaté le 28 novembre 2026** : la prod est passée, mais les
+répertoires sont toujours là — `ign-lidar-hd-mnt` et `ign-lidar-hd-mns` à 8,8 Go chacun,
+`mapterhorn` à 301 Mo dans `~/prod/data/cache`, les mêmes dans `~/staging/data/cache`. **Reste** :
+les supprimer à la main (commande de « The DEM tiles left on disk », `docs/OPERATIONS.md`), puis
+passer l'entrée à `out`. Taille : XS à S.

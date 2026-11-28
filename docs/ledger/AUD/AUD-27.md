@@ -2,6 +2,9 @@
 id: AUD-27
 title: "Pas de `slow_down` (le backend n'en émet aucun à ce jour — relevé le 30 septembre 2026 : `grep slow_down…"
 status: open
+kind: code
+e2e: none
+recette: garmin:todo
 verified: 2026-11-16
 ---
 

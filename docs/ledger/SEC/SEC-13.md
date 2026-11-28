@@ -2,6 +2,9 @@
 id: SEC-13
 title: "Durcissement des workflows GitHub Actions — permissions minimales posées sur les quatre workflows d'alors…"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

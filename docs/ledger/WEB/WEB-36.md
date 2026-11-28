@@ -4,6 +4,9 @@ title: "Un tap juste après l'affichage d'une page, sous charge, est ignoré"
 status: open
 size: "M"
 group: "Chargement et rendu"
+kind: code
+e2e: web:todo
+recette: phone-web:todo
 verified: 2026-11-28
 ---
 

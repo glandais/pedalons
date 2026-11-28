@@ -3,9 +3,11 @@ id: OPS-42
 title: "Envoi automatique des parcours : la recette sur appareil, faite après l'allumage"
 status: open
 size: "S"
-group: "Exploitation"
+group: "Recette du backend en conditions réelles"
 kind: recette
-verified: 2026-11-16
+e2e: none
+recette: karoo:todo garmin:todo prod:todo
+verified: 2026-11-28
 ---
 
 ## Reste à faire

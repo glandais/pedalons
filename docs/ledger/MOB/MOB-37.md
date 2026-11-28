@@ -3,6 +3,9 @@ id: MOB-37
 title: "Les tests Patrol ne tournent qu'en local"
 status: open
 group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

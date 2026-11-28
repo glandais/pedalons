@@ -2,6 +2,9 @@
 id: SEC-41
 title: "Une demande en cours sur un attribut d'identité survit à la récupération du compte"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

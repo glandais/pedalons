@@ -3,6 +3,8 @@ id: API-8
 title: "Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…"
 status: open
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
+kind: code
+e2e: mobile:todo
 verified: 2026-11-28
 ---
 

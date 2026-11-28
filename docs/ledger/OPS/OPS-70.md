@@ -3,7 +3,11 @@ id: OPS-70
 title: "Accélérer le match d'une retouche dans osm-route-details (P90 ≈ 2,1 s pour 200 ms visés)"
 status: open
 size: "M"
-verified: 2026-11-25
+group: "Mémoire, disque et temps de réponse des services"
+kind: code
+e2e: none
+recette: prod:todo
+verified: 2026-11-28
 ---
 
 ## Reste à faire

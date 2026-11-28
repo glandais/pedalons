@@ -5,6 +5,8 @@ status: open
 size: "S"
 group: "Distribution : Google Play et APK hors Play"
 kind: externe
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

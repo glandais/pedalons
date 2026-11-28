@@ -5,6 +5,8 @@ status: open
 size: "S"
 group: "Parcours : planificateur, retouche et traces"
 kind: decision
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

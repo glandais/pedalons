@@ -5,6 +5,8 @@ status: open
 size: "S"
 group: "Refonte de l'affichage : recette sur Pixel du 16 novembre 2026"
 kind: decision
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

@@ -5,6 +5,8 @@ status: open
 size: "M"
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
 kind: decision
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

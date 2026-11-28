@@ -4,6 +4,8 @@ title: "Une notification datée reste non lue après le rendez-vous"
 status: open
 size: "M"
 group: "Notifications datées : expiration"
+kind: code
+e2e: web:todo
 verified: 2026-11-17
 ---
 

@@ -4,6 +4,8 @@ title: "Mettre l'intégration Garmin OAuth 2.0 en conformité"
 status: open
 group: "Garmin"
 kind: externe
+e2e: none
+recette: garmin:todo prod:todo
 verified: 2026-11-28
 ---
 

@@ -2,6 +2,9 @@
 id: ISSUE-2
 title: "Côté mobile"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

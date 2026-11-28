@@ -3,6 +3,9 @@ id: BILL-1
 title: "Décider, vérifier, puis poser le socle"
 status: open
 size: "M"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

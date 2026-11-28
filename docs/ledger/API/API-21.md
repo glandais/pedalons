@@ -4,6 +4,9 @@ title: "Pagination par curseur — **à faire avant d'étendre le scroll infini"
 status: open
 size: "L"
 group: "Les chantiers d'infrastructure d'API"
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

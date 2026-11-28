@@ -4,6 +4,8 @@ title: "Les clients ne distinguent pas une notification expirée"
 status: open
 size: "S"
 group: "Notifications datées : expiration"
+kind: code
+e2e: web:todo mobile:todo
 verified: 2026-11-17
 ---
 

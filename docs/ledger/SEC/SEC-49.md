@@ -2,6 +2,9 @@
 id: SEC-49
 title: "Un quota d'envoi suit le motif compter-puis-insérer (même famille que `SEC-35` et `SEC-39`)"
 status: open
+kind: code
+e2e: none
+recette: none
 verified: 2026-11-16
 ---
 

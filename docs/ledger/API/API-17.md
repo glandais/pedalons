@@ -4,6 +4,8 @@ title: "`?format=polyline` sur la géométrie de parcours"
 status: open
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
 kind: decision
+e2e: none
+recette: none
 verified: 2026-11-28
 ---
 

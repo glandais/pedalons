@@ -2,6 +2,8 @@
 id: ISSUE-4
 title: "Boucler avec le membre"
 status: open
+kind: code
+e2e: web:todo
 verified: 2026-11-16
 ---
 

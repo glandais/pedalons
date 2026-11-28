@@ -4,6 +4,8 @@ title: "Activation du push proposée seulement dans la boîte de notifications"
 status: open
 size: "S"
 group: "Onboarding : recherche du 22 novembre 2026"
+kind: code
+e2e: mobile:todo
 verified: 2026-11-23
 ---
 

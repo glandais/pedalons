@@ -54,7 +54,8 @@ notifications alike. Rephrase rather than agree: « Vous participez » not « Vo
 
 Every ledger entry carries a **stable ID, `PREFIX-n`** (`API-21`, `MOB-7`, `NOTIF-9`…) and lives in
 its own file, `docs/ledger/<PREFIX>/<ID>.md`, with a small frontmatter (`id`, `title`,
-`status: open | done | out`, optional `size`, `group` and `kind`, `verified` or `done` dates). The prefix
+`status: open | done | out`, `kind` on every open entry, optional `size`, `group`, `e2e` and `recette`,
+`verified` or `done` dates). The prefix
 names the domain (`MOB`, `WEB`, `API`, `OPS`, `NOTIF`, `MOD`, `ISSUE`, `MIG`, `BRAND`, `SEC`, `AUD`,
 `LEGAL`, `BILL` — the table and the full rules are in [docs/ledger/README.md](docs/ledger/README.md)).
 `docs/LEDGER_NEXT.md` and `docs/LEDGER_DONE.md` are **generated indexes — never hand-edit them**.
@@ -73,10 +74,19 @@ only the entry files you need — never the whole directory.
   the contract changed, the test that covers it, and the decisions that must not be undone. If a
   part is still open, keep `status: open` and both sections in the same file (a split into two
   subjects keeps the ID on one and takes a new number for the other).
-- **`kind` marks an open entry no code change can close**: `recette` (to be seen by hand on a
-  device, in a browser, on a GPS unit or in production), `externe` (a store, a third party, an
-  operation outside the repository) or `decision`. The index lists them apart; don't spend a
-  session « fixing » one, and drop the field with `verified` when the entry is resolved.
+- **`kind` is mandatory on an open entry**: `code` when the feature remains to write (its tests with
+  it), `tests` when the feature is delivered and only tests remain (`e2e` must then hold a `todo` or
+  `written`; `grep -l '^kind: tests' docs/ledger/*/*.md` finds them), otherwise
+  what no code change can close — `recette` (to be seen by hand on a device, in a browser, on a GPS
+  unit or in production), `externe` (a store, a third party, an operation outside the repository)
+  or `decision`. The index lists the last three apart; don't spend a session « fixing » one, and
+  drop the field with `verified` when the entry is resolved.
+- **`e2e` and `recette` say what testing remains**, as `key:state` lists: `e2e: web:green
+  mobile:todo` (suites `web`/`mobile`, states `todo`/`written`/`green`), `recette: phone-web:done
+  ios:todo` (surfaces `browser`, `phone-web`, `android`, `ios`, `karoo`, `garmin`, `prod`, states
+  `todo`/`done`); `none` when nothing applies, absent when not judged yet. Update them in the commit
+  that writes the test or does the recette; a done entry may keep `green`/`done`, never a pending
+  state. Rules and index sections: [docs/ledger/README.md](docs/ledger/README.md).
 - **Rereading an open entry against the code** updates its `verified` date, changed or not;
   `node scripts/ledger.mjs stale` lists the ones not reread for thirty days.
 - **Always finish with `node scripts/ledger.mjs index`** and commit the two indexes with the entry;
