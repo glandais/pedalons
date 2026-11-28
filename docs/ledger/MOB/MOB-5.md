@@ -4,7 +4,7 @@ title: "Exploration de parcours (21)"
 status: open
 group: "Recette sur une application qui tourne"
 kind: recette
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire

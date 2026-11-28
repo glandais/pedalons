@@ -3,9 +3,9 @@ id: MOB-64
 title: "Publier Pédalons sur Google Play"
 status: open
 size: "S"
-group: "Fiches des stores"
+group: "Distribution : Google Play et APK hors Play"
 kind: externe
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire

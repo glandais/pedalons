@@ -2,8 +2,8 @@
 id: MOB-47
 title: "Contact du vendeur : l'échec d'envoi (500) de bout en bout"
 status: open
-group: "Recette sur une application qui tourne"
-verified: 2026-11-16
+group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
+verified: 2026-11-28
 ---
 
 ## Reste à faire

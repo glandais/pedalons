@@ -3,7 +3,8 @@ id: MOB-20
 title: "Performance"
 status: open
 group: "Recette sur une application qui tourne"
-verified: 2026-11-16
+kind: recette
+verified: 2026-11-28
 ---
 
 ## Reste à faire

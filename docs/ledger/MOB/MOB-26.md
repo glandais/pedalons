@@ -3,7 +3,7 @@ id: MOB-26
 title: "Clés d'accès"
 status: open
 group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire

@@ -3,9 +3,9 @@ id: MOB-77
 title: "Éditeur de sortie, modèles et parcours : recette sur appareil"
 status: open
 size: "S"
-group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
+group: "Éditeurs dans l'app : recette, tests Patrol et restes"
 kind: recette
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire

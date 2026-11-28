@@ -3,8 +3,9 @@ id: MOB-95
 title: "La météo sur la carte : recette sur appareil des paliers 1 à 3"
 status: open
 size: "S"
+group: "Cartes : maplibre 0.4, contrôles, météo et points de parcours"
 kind: recette
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire
