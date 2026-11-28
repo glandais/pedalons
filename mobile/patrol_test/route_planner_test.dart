@@ -30,6 +30,9 @@ void main() {
       final quotaBefore = _plannerSaves(
         await backend.team(organizer, teamSlug),
       );
+      // A new team is on the free plan: it must read a quota, or the `+1`
+      // below would have nothing to compare (ledger `MOB-196`).
+      expect(quotaBefore, isNotNull, reason: 'the team reads no plannerQuota');
 
       modules.routeEditor.enablePlannerTestCommands();
       await openAppSignedIn($, organizer);
@@ -73,7 +76,7 @@ void main() {
 
       // A drawn track counts against the team's monthly quota (ledger `BILL-10`).
       final quotaAfter = _plannerSaves(await backend.team(organizer, teamSlug));
-      if (quotaBefore != null) expect(quotaAfter, quotaBefore + 1);
+      expect(quotaAfter, quotaBefore! + 1);
 
       // The pencil, « Modifier le tracé »: the planner opens on the saved state; a fourth point,
       // 2.2 km further north, lengthens the stored track.

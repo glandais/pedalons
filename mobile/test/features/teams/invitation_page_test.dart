@@ -6,6 +6,7 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/config/paths.dart';
 import 'package:pedalons/config/router.dart';
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/provider_retry.dart';
 import 'package:pedalons/features/auth/data/auth_repository.dart';
@@ -100,6 +101,27 @@ DioException _apiError(String code) => DioException(
     requestOptions: RequestOptions(path: '/'),
     statusCode: 403,
     data: <String, dynamic>{'code': code},
+  ),
+);
+
+/// The 409 of an accept when the team's plan caps its members and the cap was
+/// reached since the invitation was sent (BILL-10): the invitation stays
+/// pending.
+DioException _memberLimitReached() => DioException(
+  requestOptions: RequestOptions(path: '/'),
+  type: DioExceptionType.badResponse,
+  response: Response<Map<String, dynamic>>(
+    requestOptions: RequestOptions(path: '/'),
+    statusCode: 409,
+    data: <String, dynamic>{
+      'code': 'TEAM_MEMBER_LIMIT_REACHED',
+      'message': 'Team member limit reached',
+      'errorDetails': <String, dynamic>{
+        'type': 'TEAM_MEMBER_LIMIT_REACHED',
+        'limit': 25,
+        'current': 25,
+      },
+    },
   ),
 );
 
@@ -227,6 +249,37 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(keys.invitation.switchAccountButton), findsOneWidget);
+  });
+
+  // docs/LEDGER_*.md MOB-196: the team filled up since the invitation was
+  // sent — the cause with its cap stays on the page, no navigation, and
+  // « Rejoindre » can be tried again (the invitation stays pending).
+  testWidgets('409 TEAM_MEMBER_LIMIT_REACHED : l\'équipe complète, on reste '
+      'sur la page', (WidgetTester tester) async {
+    final _FakeInvitations invitations = _FakeInvitations(
+      previewed: _preview(),
+      acceptError: _memberLimitReached(),
+    );
+    await open(tester, invitations, auth: _signedIn);
+
+    await tester.tap(find.byKey(keys.invitation.joinButton));
+    await settle(tester);
+
+    expect(invitations.acceptedTokens, isEmpty);
+    expect(find.byKey(keys.invitation.acceptError), findsOneWidget);
+    expect(
+      find.text(
+        "Équipe complète : l'offre Essentielle est limitée à 25 membres. "
+        "Pour aller au-delà, une personne qui administre l'équipe peut nous "
+        'contacter.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('page de l’équipe'), findsNothing);
+    expect(
+      tester.widget<PdlButton>(find.byKey(keys.invitation.joinButton)).enabled,
+      isTrue,
+    );
   });
 
   testWidgets('une invitation qui n’est plus en attente ne propose rien', (

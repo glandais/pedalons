@@ -55,6 +55,7 @@ class Keys {
   final rideManage = RideManageKeys();
   final rideTemplates = RideTemplateKeys();
   final rideTemplateEditor = RideTemplateEditorKeys();
+  final richEditor = RichEditorKeys();
   final participants = ParticipantsSheetKeys();
   final ad = AdDetailKeys();
   final adContact = AdContactKeys();

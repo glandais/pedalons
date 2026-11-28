@@ -487,3 +487,15 @@ class RideManageKeys {
   final report = const _RideManageKey('report');
   final deletedBanner = const _RideManageKey('deletedBanner');
 }
+
+class _RichEditorKey extends ValueKey<String> {
+  const _RichEditorKey(String value) : super('richEditor_$value');
+}
+
+/// L'éditeur riche en plein écran, partagé par tous les formulaires
+/// (`RichMarkdownEditorField`, ledger `MOB-160`) : le champ de chaque
+/// formulaire garde sa propre clé (`markdownField`).
+class RichEditorKeys {
+  final screen = const _RichEditorKey('screen');
+  final back = const _RichEditorKey('back');
+}

@@ -41,6 +41,31 @@ final class MailpitClient {
           .data!,
   ];
 
+  /// Makes mailpit's SMTP server refuse every message at `MAIL FROM`, with [errorCode], until
+  /// [stopRefusingMail] — its chaos mode (`PUT /api/v1/chaos`, which needs `MP_ENABLE_CHAOS` on
+  /// the stack's mailpit). The refusal is mailpit's whole: it reaches every mail the stack sends
+  /// meanwhile, so a test turns it off in a `finally`.
+  Future<void> refuseAllMail({int errorCode = 550}) => _setChaos({
+    'Sender': {'ErrorCode': errorCode, 'Probability': 100},
+  });
+
+  /// Turns the chaos triggers back off: an empty body resets every trigger to a 0 % probability.
+  Future<void> stopRefusingMail() => _setChaos(const <String, dynamic>{});
+
+  Future<void> _setChaos(Map<String, dynamic> triggers) async {
+    final response = await _dio.put<Object>(
+      '/api/v1/chaos',
+      data: triggers,
+      options: Options(validateStatus: (_) => true),
+    );
+    if (response.statusCode != 200) {
+      throw StateError(
+        'mailpit refused the chaos triggers (${response.statusCode} ${response.data}): is the '
+        'e2e stack\'s mailpit started with MP_ENABLE_CHAOS=true? Recreate it if not.',
+      );
+    }
+  }
+
   /// The 6-digit one-time code in [mail].
   String otpCodeIn(String mail) {
     final match = RegExp(r'\b(\d{6})\b').firstMatch(mail);

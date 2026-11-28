@@ -4,10 +4,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../../../api/credential_scope.dart';
 import '../../../../../api/generated/export.dart';
@@ -20,7 +18,9 @@ import '../../../../../core/theme/pdl_tokens.dart';
 import '../../../../../core/theme/pdl_typography.dart';
 import '../../../../../core/widgets/authenticated_image.dart';
 import '../../../../../core/widgets/markdown_content.dart';
+import '../../../../../keys.dart';
 import 'markdown_link_sheet.dart';
+import 'rich_editor_web_view.dart';
 
 /// L'éditeur du texte d'une sortie, d'un modèle de sortie, d'un parcours, d'une
 /// annonce ou d'une publication : **l'éditeur Tiptap du site**, embarqué dans
@@ -187,6 +187,16 @@ class _RichMarkdownEditorFieldState extends State<RichMarkdownEditorField> {
   }
 }
 
+/// Test Patrol uniquement : l'éditeur plein écran ouvert, pour y écrire sans
+/// toucher la WebView (le pendant de `PlannerBridge.debugPlace`). [loaded]
+/// passe à vrai une fois le texte chargé dans la page ; [insertText] écrit au
+/// curseur, comme une frappe, et la page renvoie son `change`. Jamais lu par
+/// l'app ; vidé quand l'écran se ferme.
+abstract final class RichMarkdownEditorDebug {
+  static bool loaded = false;
+  static Future<void> Function(String text)? insertText;
+}
+
 /// L'éditeur en plein écran : le titre et le retour, la WebView, la barre
 /// d'outils en bas — au-dessus du clavier quand il est ouvert.
 class _RichMarkdownEditorScreen extends ConsumerStatefulWidget {
@@ -213,7 +223,7 @@ class _RichMarkdownEditorScreen extends ConsumerStatefulWidget {
 
 class _RichMarkdownEditorScreenState
     extends ConsumerState<_RichMarkdownEditorScreen> {
-  late final WebViewController _web;
+  late final RichEditorWebView _web;
   final Dio _imageClient = Dio();
   bool _ready = false;
   Map<String, bool> _active = const <String, bool>{};
@@ -226,24 +236,10 @@ class _RichMarkdownEditorScreenState
   void initState() {
     super.initState();
     widget.images.addListener(_onImages);
-    _web = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..enableZoom(false)
-      ..addJavaScriptChannel(
-        'PedalonsBridge',
-        onMessageReceived: (JavaScriptMessage m) => _onMessage(m.message),
-      )
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageFinished: (_) => _onReady(),
-          // Un lien du texte ne navigue pas dans l'éditeur.
-          onNavigationRequest: (NavigationRequest r) =>
-              r.url.startsWith('file:') || r.url.startsWith('about:')
-              ? NavigationDecision.navigate
-              : NavigationDecision.prevent,
-        ),
-      )
-      ..loadFlutterAsset('assets/editor/index.html');
+    _web = ref.read(richEditorWebViewFactoryProvider)(
+      onMessage: (String raw) => _onMessage(raw),
+      onPageFinished: () => _onReady(),
+    );
   }
 
   @override
@@ -255,6 +251,10 @@ class _RichMarkdownEditorScreenState
   @override
   void dispose() {
     widget.images.removeListener(_onImages);
+    if (RichMarkdownEditorDebug.insertText == _debugInsertText) {
+      RichMarkdownEditorDebug.loaded = false;
+      RichMarkdownEditorDebug.insertText = null;
+    }
     _imageClient.close();
     super.dispose();
   }
@@ -298,6 +298,16 @@ class _RichMarkdownEditorScreenState
     );
     await _js('pedalons.focusEnd()');
     await _showKeyboard();
+    if (!mounted) return;
+    RichMarkdownEditorDebug.insertText = _debugInsertText;
+    RichMarkdownEditorDebug.loaded = true;
+  }
+
+  /// [RichMarkdownEditorDebug.insertText] : le texte au bout du document, par
+  /// la commande d'édition du navigateur, que ProseMirror lit comme une frappe.
+  Future<void> _debugInsertText(String text) async {
+    await _js('pedalons.focusEnd()');
+    await _js('document.execCommand("insertText", false, ${jsonEncode(text)})');
   }
 
   /// Un `focus()` en JavaScript, sans geste de la personne, n'ouvre pas le
@@ -499,20 +509,16 @@ class _RichMarkdownEditorScreenState
     );
 
     return PdlScreenScaffold(
+      key: keys.richEditor.screen,
       backgroundColor: c.surface,
       appBar: PdlAppBar(
         title: widget.title,
         onBack: () => Navigator.of(context).maybePop(),
         backSemanticLabel: 'common.back'.tr(),
+        backKey: keys.richEditor.back,
       ),
       actionBar: toolbar,
-      body: WebViewWidget(
-        controller: _web,
-        // Rien d'autre ne défile à l'écran : la WebView prend tous les gestes.
-        gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
-          Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
-        },
-      ),
+      body: _web.build(context),
     );
   }
 }

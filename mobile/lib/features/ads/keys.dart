@@ -5,6 +5,7 @@ class _AdDetailKey extends ValueKey<String> {
 }
 
 class AdDetailKeys {
+  final backButton = const _AdDetailKey('backButton');
   final title = const _AdDetailKey('title');
   final contactButton = const _AdDetailKey('contactButton');
   final moreButton = const _AdDetailKey('moreButton');

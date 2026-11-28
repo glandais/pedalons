@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
@@ -10,6 +11,7 @@ import 'package:pedalons/features/home/presentation/widgets/no_team_welcome.dart
 import 'package:pedalons/features/home/presentation/widgets/week_agenda_section.dart';
 import 'package:pedalons/features/home/providers/next_ride_provider.dart';
 import 'package:pedalons/features/home/providers/week_events_provider.dart';
+import 'package:pedalons/features/teams/data/invitations_repository.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/keys.dart';
 
@@ -67,6 +69,7 @@ Future<void> _pump(
   Object? teamsError,
   bool singleTeam = false,
   List<MyInvitationDto> invitations = const <MyInvitationDto>[],
+  InvitationsRepository? invitationsRepository,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -87,6 +90,10 @@ Future<void> _pump(
           (Ref ref) async => _config(singleTeam: singleTeam),
         ),
         myInvitationsProvider.overrideWith((Ref ref) async => invitations),
+        if (invitationsRepository != null)
+          invitationsRepositoryProvider.overrideWithValue(
+            invitationsRepository,
+          ),
       ],
       child: MaterialApp(
         theme: PedalonsTheme.build(Brightness.light),
@@ -105,6 +112,43 @@ const MyInvitationDto _invitation = MyInvitationDto(
   inviterName: 'Léa',
   role: 'MEMBER',
   expiresAt: '2099-10-01T00:00:00Z',
+);
+
+/// An accept that fails with [error]; nothing else is called.
+class _FailingInvitations implements InvitationsRepository {
+  _FailingInvitations(this.error);
+
+  final Object error;
+  final List<String> attempted = <String>[];
+
+  @override
+  Future<void> accept(String invitationId) async {
+    attempted.add(invitationId);
+    throw error;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The 409 of an accept when the team's plan caps its members and the cap was
+/// reached since the invitation was sent (BILL-10).
+DioException _memberLimitReached() => DioException(
+  requestOptions: RequestOptions(path: '/'),
+  type: DioExceptionType.badResponse,
+  response: Response<Map<String, dynamic>>(
+    requestOptions: RequestOptions(path: '/'),
+    statusCode: 409,
+    data: <String, dynamic>{
+      'code': 'TEAM_MEMBER_LIMIT_REACHED',
+      'message': 'Team member limit reached',
+      'errorDetails': <String, dynamic>{
+        'type': 'TEAM_MEMBER_LIMIT_REACHED',
+        'limit': 25,
+        'current': 25,
+      },
+    },
+  ),
 );
 
 /// Le haut de [key] à l'écran : l'ordre des étapes se lit de haut en bas.
@@ -149,6 +193,39 @@ void main() {
         _top(tester, join),
         lessThan(_top(tester, keys.home.noTeamFindButton)),
       );
+    });
+
+    // docs/LEDGER_*.md MOB-196: the team filled up since the invitation was
+    // sent — the cause with its cap, the invitation and « Rejoindre » kept.
+    testWidgets('409 TEAM_MEMBER_LIMIT_REACHED : l\'équipe complète, '
+        '« Rejoindre » reste', (WidgetTester tester) async {
+      final _FailingInvitations repository = _FailingInvitations(
+        _memberLimitReached(),
+      );
+      await _pump(
+        tester,
+        const NoTeamWelcome(),
+        invitations: const <MyInvitationDto>[_invitation],
+        invitationsRepository: repository,
+      );
+
+      final Key join = keys.home.noTeamJoinButton(kMemberTeam.slug);
+      await tester.tap(find.byKey(join));
+      for (int i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+
+      expect(repository.attempted, <String>['inv-1']);
+      expect(
+        find.text(
+          "Équipe complète : l'offre Essentielle est limitée à 25 membres. "
+          "Pour aller au-delà, une personne qui administre l'équipe peut "
+          'nous contacter.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(join), findsOneWidget);
+      expect(find.byKey(keys.home.noTeamWelcome), findsOneWidget);
     });
 
     testWidgets('un site mono-équipe ne propose que de créer', (

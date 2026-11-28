@@ -132,6 +132,7 @@ class _AdDetailContentState extends ConsumerState<_AdDetailContent> {
         // Pas de titre : le corps porte déjà le nom en 22/700, juste
         // dessous. Le répéter en 17 dans la barre le dit deux fois.
         onBack: () => Navigator.of(context).maybePop(),
+        backKey: keys.ad.backButton,
         backSemanticLabel: 'ads.title'.tr(),
         actions: <Widget>[
           // Le droit de **cette** annonce, calculé par le backend : son

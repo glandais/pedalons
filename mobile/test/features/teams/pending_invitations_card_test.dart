@@ -60,6 +60,27 @@ DioException _apiError(String code) => DioException(
   ),
 );
 
+/// The 409 of an accept when the team's plan caps its members and the cap was
+/// reached since the invitation was sent (BILL-10): the invitation stays
+/// pending.
+DioException _memberLimitReached() => DioException(
+  requestOptions: RequestOptions(path: '/'),
+  type: DioExceptionType.badResponse,
+  response: Response<Map<String, dynamic>>(
+    requestOptions: RequestOptions(path: '/'),
+    statusCode: 409,
+    data: <String, dynamic>{
+      'code': 'TEAM_MEMBER_LIMIT_REACHED',
+      'message': 'Team member limit reached',
+      'errorDetails': <String, dynamic>{
+        'type': 'TEAM_MEMBER_LIMIT_REACHED',
+        'limit': 25,
+        'current': 25,
+      },
+    },
+  ),
+);
+
 void main() {
   setUpAll(loadTestTranslations);
 
@@ -151,6 +172,36 @@ void main() {
       findsOneWidget,
     );
     // L'invitation reste là : on peut réessayer une fois l'adresse vérifiée.
+    expect(find.text('Accepter'), findsOneWidget);
+    expect(teamLoads, 1);
+  });
+
+  // docs/LEDGER_*.md MOB-196: the team filled up since the invitation was
+  // sent — the cause with its cap, the invitation kept, no team reloaded.
+  testWidgets('409 TEAM_MEMBER_LIMIT_REACHED : l\'équipe complète, '
+      'l\'invitation reste', (WidgetTester tester) async {
+    final _FakeInvitations invitations = _FakeInvitations(<MyInvitationDto>[
+      _invitation,
+    ], acceptError: _memberLimitReached());
+    await pump(tester, invitations);
+
+    await tester.tap(find.text('Accepter'));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    expect(
+      find.text(
+        "Équipe complète : l'offre Essentielle est limitée à 25 membres. "
+        "Pour aller au-delà, une personne qui administre l'équipe peut nous "
+        'contacter.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Gaby Landais vous invite à rejoindre N-Peloton.'),
+      findsOneWidget,
+    );
     expect(find.text('Accepter'), findsOneWidget);
     expect(teamLoads, 1);
   });

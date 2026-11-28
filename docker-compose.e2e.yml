@@ -75,6 +75,11 @@ services:
       - pedalons
     ports:
       - "127.0.0.1:${E2E_MAILPIT_PORT:?set it in .env.e2e}:8025"
+    # Chaos mode: a test makes the SMTP relay refuse the next messages on demand
+    # (PUT /api/v1/chaos), then turns it off — the delivery failure of an ad contact
+    # (mobile/patrol_test/ad_contact_delivery_failed_test.dart, docs/LEDGER_*.md MOB-47).
+    environment:
+      MP_ENABLE_CHAOS: "true"
 
   osm-route-details:
     extends:

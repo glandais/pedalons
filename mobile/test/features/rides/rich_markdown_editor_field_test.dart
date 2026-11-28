@@ -1,0 +1,468 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/rides/presentation/widgets/editor/rich_editor_web_view.dart';
+import 'package:pedalons/features/rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
+import 'package:pedalons/keys.dart';
+
+import '../../support/localization.dart';
+
+/// docs/LEDGER_*.md MOB-160: the bridge between the form's field and the
+/// site's Tiptap editor in a WebView. The WebView never exists in a widget
+/// test: [_FakeEditorPage] stands in for it, records the JavaScript the app
+/// runs and plays the page's messages — what the app sends (the initial
+/// markdown, the toolbar commands, an image's directive, a link), and what it
+/// does with what the page sends back (`change`, `state`).
+class _FakeEditorPage implements RichEditorWebView {
+  late void Function(String raw) _onMessage;
+  late VoidCallback _onPageFinished;
+  int created = 0;
+
+  /// Every script the app ran, in order.
+  final List<String> scripts = <String>[];
+
+  /// What `pedalons.linkContext()` answers, as Android returns it: the JSON
+  /// string, itself JSON-quoted.
+  String linkContext = jsonEncode(
+    jsonEncode(<String, String>{'text': '', 'href': ''}),
+  );
+
+  RichEditorWebView create({
+    required void Function(String raw) onMessage,
+    required VoidCallback onPageFinished,
+  }) {
+    created++;
+    _onMessage = onMessage;
+    _onPageFinished = onPageFinished;
+    return this;
+  }
+
+  void emit(Map<String, dynamic> message) => _onMessage(jsonEncode(message));
+
+  void finishLoading() => _onPageFinished();
+
+  /// The scripts that call `pedalons.<method>(…)`.
+  List<String> callsTo(String method) => <String>[
+    for (final String s in scripts)
+      if (s.startsWith('pedalons.$method(')) s,
+  ];
+
+  @override
+  Future<void> runJavaScript(String source) async => scripts.add(source);
+
+  @override
+  Future<Object> runJavaScriptReturningResult(String source) async {
+    scripts.add(source);
+    return linkContext;
+  }
+
+  @override
+  void setBackgroundColor(Color color) {}
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
+}
+
+const AssetDto _image = AssetDto(
+  id: 'a1',
+  fileName: 'col.jpg',
+  contentType: 'image/jpeg',
+  url: '/api/download/public/a1',
+  imageUrl: '/api/images/a1/{size}',
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadTestTranslations);
+
+  const MethodChannel keyboard = MethodChannel(
+    'fr.pedalons.mobile/rich_editor',
+  );
+  late int keyboardRequests;
+
+  setUp(() {
+    keyboardRequests = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(keyboard, (MethodCall call) async {
+          if (call.method == 'showKeyboard') keyboardRequests++;
+          return true;
+        });
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(keyboard, null);
+    RichMarkdownEditorDebug.loaded = false;
+    RichMarkdownEditorDebug.insertText = null;
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    required TextEditingController controller,
+    required _FakeEditorPage page,
+    List<AssetDto> images = const <AssetDto>[],
+    Future<String?> Function()? onInsertImage,
+  }) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          richEditorWebViewFactoryProvider.overrideWithValue(page.create),
+        ],
+        child: MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: RichMarkdownEditorField(
+                title: 'Description',
+                fieldKey: const ValueKey<String>('field'),
+                controller: controller,
+                hintText: 'Décrivez la sortie',
+                images: images,
+                onInsertImage: onInsertImage,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openEditor(WidgetTester tester, _FakeEditorPage page) async {
+    await tester.tap(find.byKey(const ValueKey<String>('field')));
+    await tester.pumpAndSettle();
+    page.finishLoading();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the field renders the markdown, or its hint when empty', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(tester, controller: controller, page: page);
+
+    expect(find.text('Décrivez la sortie'), findsOneWidget);
+    // No page until the editor opens.
+    expect(page.created, 0);
+
+    controller.text = 'Départ **à 8 h** du parking';
+    await tester.pumpAndSettle();
+    expect(find.text('Décrivez la sortie'), findsNothing);
+    expect(find.textContaining('à 8 h', findRichText: true), findsOneWidget);
+    expect(find.textContaining('**', findRichText: true), findsNothing);
+  });
+
+  testWidgets('opening sends the initial markdown, the images and the hint, '
+      'then the caret at the end and the keyboard', (
+    WidgetTester tester,
+  ) async {
+    const String initial = 'Ligne 1\\\nLigne 2 avec "guillemets"';
+    final TextEditingController controller = TextEditingController(
+      text: initial,
+    );
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(
+      tester,
+      controller: controller,
+      page: page,
+      images: const <AssetDto>[_image],
+    );
+    await openEditor(tester, page);
+
+    expect(find.byKey(keys.richEditor.screen), findsOneWidget);
+    expect(find.text('Description'), findsWidgets);
+    expect(page.created, 1);
+
+    final String load = page.callsTo('load').single;
+    final String imageRefs = jsonEncode(<Map<String, String?>>[
+      <String, String?>{
+        'id': 'a1',
+        'imageUrl': '/api/images/a1/{size}',
+        'url': '/api/download/public/a1',
+      },
+    ]);
+    expect(
+      load,
+      startsWith(
+        'pedalons.load(${jsonEncode(initial)}, $imageRefs, '
+        '${jsonEncode('Décrivez la sortie')}, {',
+      ),
+    );
+    expect(load, contains('"fontSize"'));
+    expect(
+      page.scripts.indexOf('pedalons.focusEnd()'),
+      greaterThan(page.scripts.indexOf(load)),
+    );
+    // Android (the test platform): the app asks for the keyboard.
+    expect(keyboardRequests, 1);
+
+    // The page's own `ready`, after `onPageFinished`, loads nothing twice.
+    page.emit(<String, dynamic>{'type': 'ready'});
+    await tester.pumpAndSettle();
+    expect(page.callsTo('load'), hasLength(1));
+  });
+
+  testWidgets('a `change` from the page writes the controller, and the field '
+      'renders it after going back', (WidgetTester tester) async {
+    final TextEditingController controller = TextEditingController(
+      text: 'Avant',
+    );
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(tester, controller: controller, page: page);
+    await openEditor(tester, page);
+
+    page.emit(<String, dynamic>{
+      'type': 'change',
+      'markdown': 'Avant, puis **après**',
+    });
+    await tester.pumpAndSettle();
+    expect(controller.text, 'Avant, puis **après**');
+
+    await tester.tap(find.byKey(keys.richEditor.back));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.richEditor.screen), findsNothing);
+    expect(
+      find.textContaining('Avant, puis après', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the toolbar sends its commands, and `state` lights its '
+      'buttons', (WidgetTester tester) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(tester, controller: controller, page: page);
+    await openEditor(tester, page);
+
+    for (final (String tooltip, String command) in <(String, String)>[
+      ('Gras', 'bold'),
+      ('Italique', 'italic'),
+      ('Titre', 'heading'),
+      ('Liste à puces', 'bulletList'),
+      ('Liste numérotée', 'orderedList'),
+      ('Citation', 'blockquote'),
+    ]) {
+      await tester.tap(find.byTooltip(tooltip));
+      await tester.pumpAndSettle();
+      expect(page.scripts.last, 'pedalons.cmd("$command")');
+    }
+
+    IconButton bold() => tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('Gras'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(bold().isSelected, isFalse);
+    page.emit(<String, dynamic>{
+      'type': 'state',
+      'active': <String, bool>{'bold': true, 'italic': false},
+      'focused': true,
+    });
+    await tester.pumpAndSettle();
+    expect(bold().isSelected, isTrue);
+  });
+
+  testWidgets('without onInsertImage there is no image tool', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(tester, controller: controller, page: page);
+    await openEditor(tester, page);
+
+    expect(find.byTooltip('Insérer une image'), findsNothing);
+  });
+
+  testWidgets('an image goes through the app, which inserts its directive', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    const String directive = '::asset{id="a1" size="medium"}';
+    int asked = 0;
+    await pump(
+      tester,
+      controller: controller,
+      page: page,
+      onInsertImage: () async {
+        asked++;
+        return directive;
+      },
+    );
+    await openEditor(tester, page);
+    final int keyboardBefore = keyboardRequests;
+
+    await tester.tap(find.byTooltip('Insérer une image'));
+    await tester.pumpAndSettle();
+
+    expect(asked, 1);
+    expect(page.callsTo('insertDirective'), <String>[
+      'pedalons.insertDirective(${jsonEncode(directive)})',
+    ]);
+    // The photo picker closed the keyboard: it is asked again.
+    expect(keyboardRequests, keyboardBefore + 1);
+  });
+
+  testWidgets('a cancelled image inserts nothing', (WidgetTester tester) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(
+      tester,
+      controller: controller,
+      page: page,
+      onInsertImage: () async => null,
+    );
+    await openEditor(tester, page);
+
+    await tester.tap(find.byTooltip('Insérer une image'));
+    await tester.pumpAndSettle();
+    expect(page.callsTo('insertDirective'), isEmpty);
+  });
+
+  testWidgets('a link: the page\'s selection, the sheet, then setLink', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage()
+      ..linkContext = jsonEncode(
+        jsonEncode(<String, String>{'text': 'le parking', 'href': ''}),
+      );
+    await pump(tester, controller: controller, page: page);
+    await openEditor(tester, page);
+
+    await tester.tap(find.byTooltip('Lien'));
+    await tester.pumpAndSettle();
+    expect(page.scripts, contains('pedalons.linkContext()'));
+    // A selection: the sheet recalls its text and asks for the address only.
+    expect(find.text('Lien sur « le parking »'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), ' https://pedalons.fr/ ');
+    await tester.tap(find.text('Insérer'));
+    await tester.pumpAndSettle();
+
+    expect(page.callsTo('setLink'), <String>[
+      'pedalons.setLink("https://pedalons.fr/", "")',
+    ]);
+  });
+
+  testWidgets('a link under the caret (iOS reply, unquoted) is edited', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage()
+      ..linkContext = jsonEncode(<String, String>{
+        'text': 'site',
+        'href': 'https://old.example/',
+      });
+    await pump(tester, controller: controller, page: page);
+    await openEditor(tester, page);
+
+    await tester.tap(find.byTooltip('Lien'));
+    await tester.pumpAndSettle();
+    expect(find.text('Modifier le lien'), findsOneWidget);
+    expect(find.text('https://old.example/'), findsOneWidget);
+  });
+
+  testWidgets('a link sheet closed without an address sends nothing', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(tester, controller: controller, page: page);
+    await openEditor(tester, page);
+
+    await tester.tap(find.byTooltip('Lien'));
+    await tester.pumpAndSettle();
+    // Empty selection: address and label fields.
+    expect(find.byType(TextField), findsNWidgets(2));
+    await tester.tap(find.text('Insérer'));
+    await tester.pumpAndSettle();
+    // No address: the sheet stays, nothing sent.
+    expect(page.callsTo('setLink'), isEmpty);
+  });
+
+  testWidgets('images changed by the form while open reach the page', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    final ValueNotifier<List<AssetDto>> images = ValueNotifier<List<AssetDto>>(
+      const <AssetDto>[],
+    );
+    addTearDown(images.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          richEditorWebViewFactoryProvider.overrideWithValue(page.create),
+        ],
+        child: MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: Scaffold(
+            body: ValueListenableBuilder<List<AssetDto>>(
+              valueListenable: images,
+              builder: (_, List<AssetDto> list, _) => RichMarkdownEditorField(
+                title: 'Description',
+                fieldKey: const ValueKey<String>('field'),
+                controller: controller,
+                images: list,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openEditor(tester, page);
+    expect(page.callsTo('setImages'), isEmpty);
+
+    images.value = const <AssetDto>[_image];
+    await tester.pumpAndSettle();
+    expect(page.callsTo('setImages').single, contains('"id":"a1"'));
+  });
+
+  testWidgets('the Patrol hook types at the end of the text, and is cleared '
+      'when the screen closes', (WidgetTester tester) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(tester, controller: controller, page: page);
+    await tester.tap(find.byKey(const ValueKey<String>('field')));
+    await tester.pumpAndSettle();
+    expect(RichMarkdownEditorDebug.loaded, isFalse);
+
+    page.finishLoading();
+    await tester.pumpAndSettle();
+    expect(RichMarkdownEditorDebug.loaded, isTrue);
+
+    page.scripts.clear();
+    await RichMarkdownEditorDebug.insertText!('Bonjour "à tous"');
+    expect(page.scripts, <String>[
+      'pedalons.focusEnd()',
+      'document.execCommand("insertText", false, '
+          '${jsonEncode('Bonjour "à tous"')})',
+    ]);
+
+    await tester.tap(find.byKey(keys.richEditor.back));
+    await tester.pumpAndSettle();
+    expect(RichMarkdownEditorDebug.loaded, isFalse);
+    expect(RichMarkdownEditorDebug.insertText, isNull);
+  });
+}

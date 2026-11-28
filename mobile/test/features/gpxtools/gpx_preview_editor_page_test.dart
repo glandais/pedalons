@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -17,11 +19,13 @@ import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/gpxtools/data/gpx_preview_repository.dart';
 import 'package:pedalons/features/gpxtools/presentation/pages/gpx_preview_editor_page.dart';
 import 'package:pedalons/features/routes/data/gpx_file_source.dart';
+import 'package:pedalons/features/routes/data/planner_web_view.dart';
 import 'package:pedalons/features/routes/domain/gpx_check.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/localization.dart';
+import '../routes/route_fixtures.dart';
 
 /// docs/LEDGER_*.md MOB-178 : l'éditeur d'un aperçu — ce qui part à la
 /// modification (le nom, le départ changé et lui seul), le refus à qui n'a
@@ -119,6 +123,11 @@ class _FakeRepository implements GpxPreviewRepository {
       <(String, GpxPreviewUpdateRequest, String?)>[];
   final List<(String, String?, double?)> uploads =
       <(String, String?, double?)>[];
+  final List<GpxPreviewFromPointsRequest> fromPoints =
+      <GpxPreviewFromPointsRequest>[];
+
+  /// The error every save answers with, when set.
+  Object? failWith;
 
   @override
   Future<GpxPreviewDto> get(String previewId) async => preview;
@@ -144,8 +153,63 @@ class _FakeRepository implements GpxPreviewRepository {
   }
 
   @override
+  Future<GpxPreviewDto> createFromPoints(
+    GpxPreviewFromPointsRequest request,
+  ) async {
+    fromPoints.add(request);
+    final Object? error = failWith;
+    if (error != null) throw error;
+    return preview.copyWith(id: 'new1', name: request.name);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// The planner page of a widget test: **never a WebView**. It records what
+/// the app sends ([calls]) and plays the page's messages ([emit]) — the same
+/// fake as `route_editor_page_test.dart`, so a drawn track can come back from
+/// the planner bridge.
+class _FakePlannerWeb implements PlannerWebView {
+  late void Function(String raw) _onMessage;
+  final List<String> calls = <String>[];
+
+  PlannerWebView create({required void Function(String raw) onMessage}) {
+    _onMessage = onMessage;
+    return this;
+  }
+
+  void emit(Map<String, dynamic> message) => _onMessage(jsonEncode(message));
+
+  @override
+  Future<void> call(String method, Object? argument) async {
+    jsonEncode(argument);
+    calls.add(method);
+  }
+
+  @override
+  void setBackgroundColor(Color color) {}
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
+
+  @override
+  void dispose() {}
+}
+
+/// The `done` message of a planner that drew two points.
+Map<String, dynamic> _done() => <String, dynamic>{
+  'type': 'done',
+  'payload': <String, dynamic>{'plannerState': fixturePlannerStateJson},
+  'stats': <String, dynamic>{
+    'distance': 18000,
+    'ascend': 240,
+    'pointCount': 2,
+    // (45, 5) then (45.01, 5.01), precision 6, latitude first.
+    'line': '_sqytA_sdpH_pR_pR',
+  },
+  'dirty': true,
+};
 
 class _Picker implements GpxFilePicker {
   _Picker(this.file);
@@ -176,13 +240,15 @@ void main() {
     bool planner = false,
     PlannerQuotaDto? quota,
     _FakeUsersClient? users,
+    _FakePlannerWeb? web,
+    _FakeRepository? repository,
   }) async {
     tester.view.physicalSize = const Size(402 * 3, 2400 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final _FakeRepository repository = _FakeRepository(preview ?? _preview());
+    repository ??= _FakeRepository(preview ?? _preview());
     final GoRouter router = GoRouter(
       initialLocation: '/e',
       routes: <RouteBase>[
@@ -220,6 +286,8 @@ void main() {
             accessTokenHolderProvider.overrideWith((Ref ref) => 'token'),
           ],
           gpxFilePickerProvider.overrideWith((Ref ref) => _Picker(file)),
+          if (web != null)
+            plannerWebViewFactoryProvider.overrideWithValue(web.create),
         ],
         child: MaterialApp.router(
           theme: PedalonsTheme.build(Brightness.light),
@@ -400,6 +468,90 @@ void main() {
             .enabled,
         isTrue,
       );
+    });
+
+    testWidgets('refus PERSONAL à l\'enregistrement d\'un tracé dessiné : la '
+        'feuille du quota personnel, le tracé gardé', (
+      WidgetTester tester,
+    ) async {
+      const PlannerQuotaDto remaining = PlannerQuotaDto(
+        used: 9,
+        limit: 10,
+        resetsOn: '2026-12-01',
+      );
+      final _FakeUsersClient users = _FakeUsersClient(remaining);
+      final _FakePlannerWeb web = _FakePlannerWeb();
+      final _FakeRepository repo = _FakeRepository(_preview());
+      final RequestOptions options = RequestOptions(
+        path: '/api/gpx-previews/from-points',
+      );
+      repo.failWith = DioException(
+        requestOptions: options,
+        response: Response<dynamic>(
+          requestOptions: options,
+          statusCode: 403,
+          data: <String, dynamic>{
+            'code': 'PLANNER_QUOTA_REACHED',
+            'errorDetails': <String, dynamic>{
+              'type': 'PLANNER_QUOTA_REACHED',
+              'scope': 'PERSONAL',
+              'limit': 10,
+              'current': 10,
+              'resetsOn': '2026-12-01',
+            },
+          },
+        ),
+      );
+      await open(
+        tester,
+        previewId: null,
+        planner: true,
+        quota: remaining,
+        users: users,
+        web: web,
+        repository: repo,
+      );
+
+      await tester.tap(find.byKey(keys.routeEditor.drawButton));
+      await settle(tester);
+      web.emit(<String, dynamic>{'type': 'ready'});
+      await settle(tester);
+      expect(web.calls, contains('load'));
+      web.emit(_done());
+      await settle(tester);
+      expect(find.byKey(keys.routeEditor.plannerPreview), findsOneWidget);
+
+      await tester.enterText(find.byKey(keys.gpxTools.editorName), 'Ma boucle');
+      final int readsBefore = users.getMeCalls;
+      await tester.tap(find.byKey(keys.gpxTools.editorSave));
+      await settle(tester);
+
+      // The drawn track went out as points, and was refused.
+      expect(repo.fromPoints, hasLength(1));
+      expect(repo.fromPoints.single.name, 'Ma boucle');
+      expect(repo.fromPoints.single.plannerState, isNotNull);
+      // The person is read again, then the personal sheet opens.
+      expect(users.getMeCalls, readsBefore + 1);
+      expect(find.byKey(keys.routeEditor.quotaSheet), findsOneWidget);
+      expect(
+        find.textContaining(
+          'dans les outils GPX, le tracé sur la carte est '
+          'limité à 10 enregistrements',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Rejoindre une équipe en offre Illimitée lève cette limite.'),
+        findsOneWidget,
+      );
+
+      // Closing it leaves the form with its drawn track, nothing navigated.
+      await tester.tap(find.byKey(keys.routeEditor.quotaClose));
+      await settle(tester);
+      expect(find.byKey(keys.routeEditor.quotaSheet), findsNothing);
+      expect(find.byKey(keys.routeEditor.plannerPreview), findsOneWidget);
+      expect(find.text('fiche new1'), findsNothing);
+      expect(find.byKey(keys.gpxTools.editorSave), findsOneWidget);
     });
   });
 }
