@@ -13,7 +13,7 @@ part 'admin_team_attributes_request.g.dart';
 @Freezed()
 abstract class AdminTeamAttributesRequest with _$AdminTeamAttributesRequest {
   const factory AdminTeamAttributesRequest({
-    /// Whether team admins can change visibility
+    /// Whether team admins can change visibility; false locks it (moderation)
     required bool visibilityEditable,
 
     /// Whether any domain user can join this public team

@@ -18,7 +18,7 @@ export interface AdminTeamDto {
   domainName: string
   /** Team visibility */
   visibility: Visibility
-  /** Whether visibility is editable by team admins */
+  /** Whether team admins may change the visibility: true by default, false when a platform admin locked it */
   visibilityEditable: boolean
   /** Whether any domain user can join this team */
   joinable: boolean

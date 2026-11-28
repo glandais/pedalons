@@ -15,7 +15,7 @@ export interface TeamRequest {
   name: string
   /** Media */
   media: MediaDto
-  /** Team visibility */
+  /** Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY) */
   visibility: Visibility
   /** Trips enabled for team */
   enableTrips: boolean

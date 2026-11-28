@@ -181,8 +181,9 @@ class TeamServiceTest extends AbstractBaseTest {
     assertTrue(team2.slug().startsWith("test-team-"));
   }
 
+  /** A team may be born public: its visibility is its admins' choice (docs/LEDGER_*.md API-227). */
   @Test
-  void createTeam_shouldRejectNonTeamVisibility() {
+  void createTeam_acceptsAPublicVisibility() {
     TeamRequest request =
         new TeamRequest(
             "My Team",
@@ -199,9 +200,9 @@ class TeamServiceTest extends AbstractBaseTest {
             null);
 
     queryContext.setUserForTest(user1);
-    BusinessException ex =
-        assertThrows(BusinessException.class, () -> teamService.createTeam(request));
-    assertEquals("INVALID_VISIBILITY", ex.getMessage());
+    TeamDetailDto created = teamService.createTeam(request);
+    assertEquals(Visibility.PUBLIC, created.visibility());
+    assertTrue(created.visibilityEditable());
   }
 
   @Test
@@ -733,7 +734,8 @@ class TeamServiceTest extends AbstractBaseTest {
   @Test
   void updateTeam_withLockedVisibility_shouldThrowWhenChangingVisibility() {
     Team team = dataService.createTeam(user1, "Locked Team", "locked", Visibility.PUBLIC);
-    // visibilityEditable is false by default
+    // Locked by the platform admin (moderation, docs/LEDGER_*.md API-227).
+    dataService.setTeamVisibilityEditable(team, false);
     TeamRequest request =
         new TeamRequest(
             "Locked Team",
@@ -759,6 +761,7 @@ class TeamServiceTest extends AbstractBaseTest {
   @Test
   void updateTeam_withLockedVisibility_shouldSucceedWhenVisibilityUnchanged() {
     Team team = dataService.createTeam(user1, "Locked Team", "locked", Visibility.PUBLIC);
+    dataService.setTeamVisibilityEditable(team, false);
     TeamRequest request =
         new TeamRequest(
             "New Name",

@@ -67,7 +67,7 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
     required bool postsAsTeamByDefault,
 
-    /// Whether visibility is editable by team admins
+    /// Whether team admins may change the visibility: true by default, false when a platform admin locked it
     required bool visibilityEditable,
 
     /// Whether any domain user can join this team

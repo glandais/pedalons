@@ -938,7 +938,7 @@
         "properties" : {
           "visibilityEditable" : {
             "type" : "boolean",
-            "description" : "Whether team admins can change visibility",
+            "description" : "Whether team admins can change visibility; false locks it (moderation)",
             "examples" : [ false ]
           },
           "joinable" : {
@@ -1007,7 +1007,7 @@
           },
           "visibilityEditable" : {
             "type" : "boolean",
-            "description" : "Whether visibility is editable by team admins"
+            "description" : "Whether team admins may change the visibility: true by default, false when a platform admin locked it"
           },
           "joinable" : {
             "type" : "boolean",
@@ -7914,7 +7914,7 @@
           },
           "visibilityEditable" : {
             "type" : "boolean",
-            "description" : "Whether visibility is editable by team admins"
+            "description" : "Whether team admins may change the visibility: true by default, false when a platform admin locked it"
           },
           "joinable" : {
             "type" : "boolean",
@@ -8316,7 +8316,7 @@
             "$ref" : "#/components/schemas/MediaDto"
           },
           "visibility" : {
-            "description" : "Team visibility",
+            "description" : "Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)",
             "type" : "string",
             "examples" : [ "PUBLIC" ],
             "$ref" : "#/components/schemas/Visibility"
@@ -28256,7 +28256,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "16.9.0",
+    "version" : "16.10.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

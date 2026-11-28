@@ -70,7 +70,11 @@ public record TeamDetailDto(
                     + " initial value of the editor's « on behalf of the team » box.",
             required = true)
         boolean postsAsTeamByDefault,
-    @Schema(description = "Whether visibility is editable by team admins", required = true)
+    @Schema(
+            description =
+                "Whether team admins may change the visibility: true by default, false when a"
+                    + " platform admin locked it",
+            required = true)
         boolean visibilityEditable,
     @Schema(description = "Whether any domain user can join this team", required = true)
         boolean joinable,

@@ -18,7 +18,7 @@ mixin _$TeamRequest {
 
 /// Team name
  String get name;/// Media
- MediaDto get media;/// Team visibility
+ MediaDto get media;/// Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)
  String get visibility;/// Trips enabled for team
  bool get enableTrips;/// Ads enabled for team
  bool get enableAds;/// Posts enabled for team
@@ -266,7 +266,7 @@ class _TeamRequest implements TeamRequest {
 @override final  String name;
 /// Media
 @override final  MediaDto media;
-/// Team visibility
+/// Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)
 @override final  String visibility;
 /// Trips enabled for team
 @override final  bool enableTrips;

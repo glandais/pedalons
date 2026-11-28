@@ -252,14 +252,19 @@ test('the row actions of the platform lists have an accessible name', async ({ p
 })
 
 test.describe('team governance', () => {
-  test("the platform admin lets a team's admins choose its visibility and add members, from the settings; the owner then makes it unlisted", async ({
+  test("the platform admin unlocks a team's visibility and lets its admins add members, from the settings; the owner then makes it unlisted", async ({
     browser,
     page,
   }) => {
     test.setTimeout(90_000)
     const owner = await newUser('Platform governance owner')
-    // A new team is born with addMemberAllowed (BILL-10): closed here, to watch the switch open it.
-    const team = await newTeam(owner, unique('Gouvernance'), { addMemberAllowed: false })
+    // A new team is born with addMemberAllowed (BILL-10) and its visibility its admins' to change
+    // (API-227): both closed here, as a platform admin's moderation would, to watch the switches
+    // open them.
+    const team = await newTeam(owner, unique('Gouvernance'), {
+      addMemberAllowed: false,
+      visibilityEditable: false,
+    })
     expect(team).toMatchObject({ visibilityEditable: false, addMemberAllowed: false })
 
     const { context: ownerContext, page: ownerPage } = await pageAs(browser, owner)
@@ -270,6 +275,9 @@ test.describe('team governance', () => {
         0
       )
       await expect(ownerForm.getByText('Équipe uniquement', { exact: true })).toBeVisible()
+      await expect(
+        ownerForm.getByText("Visibilité verrouillée par l'administration de la plateforme.")
+      ).toBeVisible()
       for (const name of [
         'Autoriser les admins à modifier la visibilité',
         'Autoriser les admins à ajouter des membres',

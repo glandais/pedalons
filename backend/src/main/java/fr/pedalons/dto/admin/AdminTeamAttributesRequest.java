@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 @ValidateSchema
 public record AdminTeamAttributesRequest(
     @Schema(
-            description = "Whether team admins can change visibility",
+            description = "Whether team admins can change visibility; false locks it (moderation)",
             examples = "false",
             required = true)
         boolean visibilityEditable,

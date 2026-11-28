@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **183 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **182 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-56 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+54 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code).
 
 ## MOB — Application mobile
@@ -181,7 +181,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Offre gratuite : audit du 28 novembre 2026
 
-- [ ] [`API-227`](ledger/API/API-227.md) Visibilité d'une équipe : la laisser à la main de ses administrateurs, quelle que soit l'offre · *decision*
 - [ ] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants (S)
 - [ ] [`API-225`](ledger/API/API-225.md) Invitation de l'administration de la plateforme au-delà de 25 : refusée à l'acceptation (XS)
 - [ ] [`API-224`](ledger/API/API-224.md) Générateur et retouche : le quota du planificateur n'est pas tenu côté serveur (M)
@@ -340,7 +339,7 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 
 ### Offre gratuite : audit du 28 novembre 2026
 
-- [ ] [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte · *decision*
+- [ ] [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte
 
 ## Ce qui ne se ferme pas par du code
 
@@ -403,13 +402,11 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### Attend une décision (`decision`)
 
-- [`API-227`](ledger/API/API-227.md) Visibilité d'une équipe : la laisser à la main de ses administrateurs, quelle que soit l'offre
 - [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe (L, proposition, décision d'abord)
 - [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord)
 - [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
 - [`API-140`](ledger/API/API-140.md) `/api/admin/teams` sans domaine forcé : décision produit à prendre
 - [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
-- [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte
 
 ## Délibérément dehors
 

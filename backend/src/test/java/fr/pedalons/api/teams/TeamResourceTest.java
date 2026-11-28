@@ -269,8 +269,8 @@ class TeamResourceTest extends AbstractResourceTest {
 
   /**
    * A new team opens on its own, on the free plan: its caps protect the platform rather than a door
-   * the platform admin has to open. Visibility stays a moderation decision (docs/LEDGER_*.md
-   * BILL-10).
+   * the platform admin has to open (docs/LEDGER_*.md BILL-10). Its admins choose its visibility,
+   * whatever the plan (docs/LEDGER_*.md API-227).
    */
   @Test
   void createTeam_isBornOpenOnTheFreePlan() {
@@ -301,7 +301,7 @@ class TeamResourceTest extends AbstractResourceTest {
             .body("joinable", equalTo(true))
             .body("addMemberAllowed", equalTo(true))
             .body("enableRoutePlanner", equalTo(true))
-            .body("visibilityEditable", equalTo(false))
+            .body("visibilityEditable", equalTo(true))
             .body("tier", equalTo("FREE"))
             .body("memberLimit", equalTo(25))
             .extract()
@@ -319,6 +319,53 @@ class TeamResourceTest extends AbstractResourceTest {
         .body("enableRoutePlanner", equalTo(true))
         .body("tier", equalTo("FREE"))
         .body("memberLimit", equalTo(25));
+  }
+
+  /**
+   * A team born public is joined in one click: the joinable flag set at birth is no longer
+   * neutralised by a TEAM visibility only the platform admin could change (docs/LEDGER_*.md
+   * API-227).
+   */
+  @Test
+  void createTeam_public_canBeJoined() {
+    TeamRequest teamRequest =
+        new TeamRequest(
+            "Public Team",
+            MediaDto.builder().build(),
+            Visibility.PUBLIC,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            null,
+            null,
+            null);
+    String slug =
+        given()
+            .auth()
+            .oauth2(getAccessToken(USER5))
+            .contentType("application/json")
+            .body(teamRequest)
+            .when()
+            .post("/api/teams")
+            .then()
+            .statusCode(201)
+            .body("visibility", equalTo("PUBLIC"))
+            .body("joinable", equalTo(true))
+            .body("tier", equalTo("FREE"))
+            .extract()
+            .path("slug");
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER4))
+        .contentType("application/json")
+        .when()
+        .post("/api/teams/" + slug + "/members/join")
+        .then()
+        .statusCode(201);
   }
 
   /** An unlocked team has no member cap: null, not a number (docs/LEDGER_*.md BILL-10). */

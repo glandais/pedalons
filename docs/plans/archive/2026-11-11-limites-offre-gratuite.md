@@ -76,7 +76,7 @@ gouvernance.
 | `joinable` | `UserTeamAccessChecker` (`JOIN`) | `false` | **`true`** |
 | `addMemberAllowed` | `TeamMembershipService:118`, `TeamInvitationService:114` | `false` | **`true`** |
 | `enableRoutePlanner` | `RouteService.checkPlannerAllowed`, `GpxPreviewService.createRoute`, `PlannerAccess` | `false` | **`true`** (le quota prend le relais) |
-| `visibilityEditable` | `TeamService:278` | `false` | `false` (inchangé : c'est une modération, pas un palier) |
+| `visibilityEditable` | `TeamService:278` | `false` | `false` (inchangé : c'est une modération, pas un palier) — **revu le 28 novembre 2026** : `true`, la visibilité est laissée à l'administration de l'équipe et le drapeau devient un verrou de modération (ledger `API-227`) |
 | `publicContentAllowed` | `ContentVisibilityRules` | `false` | `false` (inchangé, `API-176`) |
 
 Les drapeaux **restent** : ils servent à *fermer* une équipe précise (abus, spam) quel que soit son

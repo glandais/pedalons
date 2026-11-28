@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AdminTeamAttributesRequest {
 
-/// Whether team admins can change visibility
+/// Whether team admins can change visibility; false locks it (moderation)
  bool get visibilityEditable;/// Whether any domain user can join this public team
  bool get joinable;/// Whether team admins can add members
  bool get addMemberAllowed;/// Whether the interactive route planner is open to this team
@@ -231,7 +231,7 @@ class _AdminTeamAttributesRequest implements AdminTeamAttributesRequest {
   const _AdminTeamAttributesRequest({required this.visibilityEditable, required this.joinable, required this.addMemberAllowed, required this.enableRoutePlanner, this.publicContentAllowed, this.tier, this.tierNote});
   factory _AdminTeamAttributesRequest.fromJson(Map<String, dynamic> json) => _$AdminTeamAttributesRequestFromJson(json);
 
-/// Whether team admins can change visibility
+/// Whether team admins can change visibility; false locks it (moderation)
 @override final  bool visibilityEditable;
 /// Whether any domain user can join this public team
 @override final  bool joinable;

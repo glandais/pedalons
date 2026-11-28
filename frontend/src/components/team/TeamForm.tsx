@@ -79,7 +79,7 @@ export function TeamForm({
   const navigate = useNavigate()
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const [visibilityEditable, setVisibilityEditable] = useState(
-    initialValues.visibilityEditable ?? false
+    initialValues.visibilityEditable ?? true
   )
   const [joinable, setJoinable] = useState(initialValues.joinable ?? false)
   // A picked place whose position is still being looked up (docs/LEDGER_*.md API-129).
@@ -313,6 +313,42 @@ export function TeamForm({
           error={form.errors.timezone}
         />
 
+        {/* The team's admins choose its visibility, at creation and after, whatever its plan;
+            the platform admin may lock it (docs/LEDGER_*.md API-227). */}
+        {create || initialValues.visibilityEditable || isPlatformAdmin ? (
+          <Select
+            label={t('teams.create.form.visibility.label')}
+            description={t('teams.create.form.visibility.hint')}
+            data={[
+              { value: Visibility.TEAM, label: t('visibility.team') },
+              { value: Visibility.PUBLIC_UNLISTED, label: t('visibility.public_unlisted') },
+              { value: Visibility.PUBLIC, label: t('visibility.public') },
+            ]}
+            allowDeselect={false}
+            {...form.getInputProps('visibility')}
+          />
+        ) : (
+          <Stack gap={4}>
+            <Group gap="xs">
+              <Text size="sm" fw={500}>
+                {t('teams.create.form.visibility.label')}
+              </Text>
+              <Badge variant="light">
+                {
+                  {
+                    [Visibility.TEAM]: t('visibility.team'),
+                    [Visibility.PUBLIC_UNLISTED]: t('visibility.public_unlisted'),
+                    [Visibility.PUBLIC]: t('visibility.public'),
+                  }[form.values.visibility]
+                }
+              </Badge>
+            </Group>
+            <Text size="xs" c="dimmed">
+              {t('teams.create.form.visibility.locked')}
+            </Text>
+          </Stack>
+        )}
+
         <Checkbox
           label={t('teams.create.form.enableRoutes.label')}
           description={t('teams.create.form.enableRoutes.hint')}
@@ -377,34 +413,6 @@ export function TeamForm({
               <Title order={3} size="h4">
                 {t('teams.settings.platformAdmin.title')}
               </Title>
-
-              {initialValues.visibilityEditable || isPlatformAdmin ? (
-                <Select
-                  label={t('teams.create.form.visibility.label')}
-                  description={t('teams.create.form.visibility.hint')}
-                  data={[
-                    { value: Visibility.TEAM, label: t('visibility.team') },
-                    { value: Visibility.PUBLIC_UNLISTED, label: t('visibility.public_unlisted') },
-                    { value: Visibility.PUBLIC, label: t('visibility.public') },
-                  ]}
-                  {...form.getInputProps('visibility')}
-                />
-              ) : (
-                <Group gap="xs">
-                  <Text size="sm" fw={500}>
-                    {t('teams.create.form.visibility.label')}
-                  </Text>
-                  <Badge variant="light">
-                    {
-                      {
-                        [Visibility.TEAM]: t('visibility.team'),
-                        [Visibility.PUBLIC_UNLISTED]: t('visibility.public_unlisted'),
-                        [Visibility.PUBLIC]: t('visibility.public'),
-                      }[form.values.visibility]
-                    }
-                  </Badge>
-                </Group>
-              )}
 
               <Select
                 label={t('teams.settings.platformAdmin.tier')}

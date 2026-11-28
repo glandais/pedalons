@@ -40,11 +40,12 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   n'envoie pas `tier` ne rétrograde jamais une équipe.
   **Écart** : le site renvoie toujours `tier`, même inchangé (`WEB-225`).
 - **RG-4 — L'offre à la naissance.**
-  - une équipe créée naît **Essentielle**, « Équipe uniquement », avec `addMemberAllowed`, `enableRoutePlanner` et
-    `joinable` à `true` et `visibilityEditable` à `false` (`TeamService.createTeam`) : elle invite et trace tout de
-    suite, dans la limite des plafonds. Elle ne peut pas être rejointe d'un clic, car rejoindre exige une équipe qui
-    ne soit pas « Équipe uniquement » (`UserTeamAccessChecker`), et seule l'administration de la plateforme peut lui
-    permettre de changer de visibilité. **Décision ouverte** : `API-227` ;
+  - une équipe créée naît **Essentielle**, avec `addMemberAllowed`, `enableRoutePlanner`, `joinable` et
+    `visibilityEditable` à `true` (`TeamService.createTeam`), dans la visibilité choisie à la création
+    (« Équipe uniquement » par défaut dans le formulaire) : elle invite et trace tout de suite, dans la limite des
+    plafonds, et une équipe publique ou non répertoriée se rejoint d'un clic (`UserTeamAccessChecker`). Sa
+    visibilité est à la main de son administration, dans les deux offres (`API-227`) : la limite de 25 membres de
+    l'offre Essentielle protège contre l'usage « club gratuit » ;
   - toutes les équipes existantes au déploiement de `V89` (11 novembre 2026) sont **Illimitées** ;
   - une équipe importée de biketeam est Illimitée (`BiketeamMigrationService`), et `joinable` sauf si elle est
     « Équipe uniquement ».
@@ -52,7 +53,9 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
     (`MAX_ADMIN_TEAMS_PER_USER = 1`, `USER_TEAM_LIMIT_REACHED`), quelle que soit l'offre ; l'administration de la
     plateforme est exemptée.
 - **RG-5 — Les interrupteurs l'emportent sur l'offre.** Réservés à l'administration de la plateforme, dans les deux
-  offres : `visibilityEditable` (l'administration de l'équipe peut changer la visibilité), `joinable`,
+  offres : `visibilityEditable` (l'administration de l'équipe peut changer la visibilité ; vrai par défaut depuis
+  `API-227` et `V95` pour toutes les équipes, l'administration de la plateforme le décoche pour verrouiller la
+  visibilité d'une équipe abusive), `joinable`,
   `addMemberAllowed` (inviter), `enableRoutePlanner` (planificateur, générateur, retouche), `publicContentAllowed`
   (une équipe privée publie par lien, `API-176`), et au niveau du domaine `Domain.enableGpxPlanner` et
   `singleTeam`. À `false`, ils ferment la fonction quelle que soit l'offre. Le sont aussi : l'ajout direct d'un
@@ -121,7 +124,7 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   Il est levé pour qui est membre, quel que soit son rôle, d'au moins une équipe Illimitée **du domaine courant** ;
   une équipe Illimitée d'un autre domaine ne compte pas. Il ferme la voie de contournement « tracer dans les outils
   GPX puis promouvoir ».
-  **Décision ouverte** : rejoindre d'un clic une équipe Illimitée ouverte lève ce quota (`BILL-13`).
+  Rejoindre d'un clic une équipe Illimitée ouverte le lève aussi : règle gardée le 28 novembre 2026 (`BILL-13`).
 - **RG-25 — La règle.** `enregistrements du mois < quota`, contrôlé avant le travail et de nouveau à l'inscription,
   qui se fait **dans la même transaction** que l'enregistrement, sous un verrou consultatif par équipe ou par
   personne (`pg_advisory_xact_lock`) : à 19/20, deux enregistrements simultanés n'en laissent passer qu'un.

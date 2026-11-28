@@ -43,7 +43,7 @@ export interface TeamDetailDto {
   enableMemberDirectory: boolean
   /** Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box. */
   postsAsTeamByDefault: boolean
-  /** Whether visibility is editable by team admins */
+  /** Whether team admins may change the visibility: true by default, false when a platform admin locked it */
   visibilityEditable: boolean
   /** Whether any domain user can join this team */
   joinable: boolean

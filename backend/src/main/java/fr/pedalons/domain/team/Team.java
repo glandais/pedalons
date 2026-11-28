@@ -146,8 +146,12 @@ public class Team extends BaseEntity {
   @Nullable
   private Point<G2D> geometry;
 
+  /**
+   * Whether the team's admins may change its visibility: open by default, a lock the platform admin
+   * closes on an abusive team (docs/LEDGER_*.md API-227). The platform admin may always change it.
+   */
   @Column(name = "visibility_editable", nullable = false)
-  private boolean visibilityEditable = false;
+  private boolean visibilityEditable = true;
 
   @Column(name = "joinable", nullable = false)
   private boolean joinable = false;

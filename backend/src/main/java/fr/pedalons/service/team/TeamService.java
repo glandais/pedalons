@@ -162,13 +162,11 @@ public class TeamService {
                     || slugService.isReservedTeamSlug(s));
     slugService.clearTeamRedirect(domainId, slug);
 
-    if (request.visibility() != Visibility.TEAM) {
-      throw new BusinessException(INVALID_VISIBILITY);
-    }
-    Team team = new Team(domain, creator, request.name(), slug, Visibility.TEAM);
+    Team team = new Team(domain, creator, request.name(), slug, request.visibility());
     // Born open, FREE (docs/LEDGER_*.md BILL-10): the plan's caps protect the platform, not a
-    // closed door the platform admin has to open. Visibility stays a moderation decision.
-    team.setVisibilityEditable(false);
+    // closed door the platform admin has to open. Its admins choose its visibility, at creation
+    // and after, whatever the plan; the platform admin may lock it (docs/LEDGER_*.md API-227).
+    team.setVisibilityEditable(true);
     team.setJoinable(true);
     team.setAddMemberAllowed(true);
     team.setEnableRoutePlanner(true);

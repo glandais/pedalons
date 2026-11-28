@@ -33,7 +33,7 @@ abstract class AdminTeamDto with _$AdminTeamDto {
     /// Team visibility
     required String visibility,
 
-    /// Whether visibility is editable by team admins
+    /// Whether team admins may change the visibility: true by default, false when a platform admin locked it
     required bool visibilityEditable,
 
     /// Whether any domain user can join this team

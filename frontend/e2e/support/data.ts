@@ -10,15 +10,7 @@ import type {
   TeamRequest,
   TeamRole,
 } from '../../src/api/dto'
-import {
-  apiGet,
-  apiPatch,
-  apiPost,
-  apiPut,
-  loginWithPassword,
-  register,
-  type AuthResponse,
-} from './api'
+import { apiGet, apiPatch, apiPost, loginWithPassword, register, type AuthResponse } from './api'
 import { seedPath, stack, type Role } from './stack'
 
 /**
@@ -152,30 +144,32 @@ export interface NewTeamOptions extends Partial<TeamRequest> {
    * platform admin sets it when given — `false` closes the team.
    */
   addMemberAllowed?: boolean
+  /**
+   * Whether the team's own admins may change its visibility. Born true since API-227; `false` is
+   * the platform admin's moderation lock, set by the seeded platform admin.
+   */
+  visibilityEditable?: boolean
 }
 
 /**
- * A team owned by `owner` (its ADMIN), with the settings of `teamRequest(name, overrides)`.
- * POST /api/teams always creates a TEAM-visible team; any other visibility is applied afterwards
- * with a PUT sent as the seeded platform admin — the only one who may change a team's visibility
- * while `visibilityEditable` is off (its owner gets INVALID_VISIBILITY).
+ * A team owned by `owner` (its ADMIN), with the settings of `teamRequest(name, overrides)`, its
+ * visibility included: a team may be born public (API-227).
  */
 export async function newTeam(
   owner: AuthResponse,
   name: string,
-  { addMemberAllowed, ...overrides }: NewTeamOptions = {}
+  { addMemberAllowed, visibilityEditable, ...overrides }: NewTeamOptions = {}
 ): Promise<TeamDetailDto> {
-  const request = teamRequest(name, overrides)
-  let team = await apiPost<TeamDetailDto>(owner, '/api/teams', { ...request, visibility: 'TEAM' })
-  if (request.visibility !== 'TEAM')
-    team = await apiPut<TeamDetailDto>(
-      await roleSession('admin'),
-      `/api/teams/${team.slug}`,
-      request
-    )
-  if (addMemberAllowed !== undefined && addMemberAllowed !== team.addMemberAllowed) {
-    await setTeamAttributes(team, { addMemberAllowed })
-    team = { ...team, addMemberAllowed }
+  let team = await apiPost<TeamDetailDto>(owner, '/api/teams', teamRequest(name, overrides))
+  const changes: Partial<AdminTeamAttributesRequest> = {
+    ...(addMemberAllowed !== undefined &&
+      addMemberAllowed !== team.addMemberAllowed && { addMemberAllowed }),
+    ...(visibilityEditable !== undefined &&
+      visibilityEditable !== team.visibilityEditable && { visibilityEditable }),
+  }
+  if (Object.keys(changes).length > 0) {
+    await setTeamAttributes(team, changes)
+    team = { ...team, ...changes }
   }
   return team
 }

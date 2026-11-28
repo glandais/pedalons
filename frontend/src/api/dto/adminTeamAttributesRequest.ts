@@ -4,7 +4,7 @@ import type { TeamTier } from './teamTier.ts'
  * Platform admin request to update team governance attributes
  */
 export interface AdminTeamAttributesRequest {
-  /** Whether team admins can change visibility */
+  /** Whether team admins can change visibility; false locks it (moderation) */
   visibilityEditable: boolean
   /** Whether any domain user can join this public team */
   joinable: boolean

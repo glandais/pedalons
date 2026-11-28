@@ -22,7 +22,13 @@ public record TeamRequest(
         @AcceptableText
         String name,
     @Schema(description = "Media", required = true) @Valid MediaDto media,
-    @Schema(description = "Team visibility", examples = "PUBLIC", required = true)
+    @Schema(
+            description =
+                "Team visibility. Any of the three at creation; on update, changed only when"
+                    + " visibilityEditable is true (or by a platform admin), otherwise it must stay"
+                    + " the current one (INVALID_VISIBILITY)",
+            examples = "PUBLIC",
+            required = true)
         Visibility visibility,
     @Schema(description = "Trips enabled for team", examples = "true", required = true)
         boolean enableTrips,

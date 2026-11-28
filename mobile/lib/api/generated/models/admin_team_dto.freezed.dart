@@ -22,7 +22,7 @@ mixin _$AdminTeamDto {
  String get slug;/// Domain ID this team belongs to
  String get domainId;/// Domain hostname
  String get domainName;/// Team visibility
- String get visibility;/// Whether visibility is editable by team admins
+ String get visibility;/// Whether team admins may change the visibility: true by default, false when a platform admin locked it
  bool get visibilityEditable;/// Whether any domain user can join this team
  bool get joinable;/// Whether team admins can add members
  bool get addMemberAllowed;/// Whether the interactive route planner is open to this team
@@ -261,7 +261,7 @@ class _AdminTeamDto implements AdminTeamDto {
 @override final  String domainName;
 /// Team visibility
 @override final  String visibility;
-/// Whether visibility is editable by team admins
+/// Whether team admins may change the visibility: true by default, false when a platform admin locked it
 @override final  bool visibilityEditable;
 /// Whether any domain user can join this team
 @override final  bool joinable;

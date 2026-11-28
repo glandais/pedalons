@@ -72,15 +72,18 @@ vi.mock('../common/TimezoneSelect', () => ({
 
 import { TeamForm } from './TeamForm'
 
-function renderForm(tier?: TeamTier) {
+function renderForm(
+  tier?: TeamTier,
+  { create = false, visibilityEditable }: { create?: boolean; visibilityEditable?: boolean } = {}
+) {
   return render(
     <MantineProvider>
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
           <TeamForm
-            teamSlug="velo-club"
-            teamId="t1"
-            create={false}
+            teamSlug={create ? undefined : 'velo-club'}
+            teamId={create ? undefined : 't1'}
+            create={create}
             onSuccess={vi.fn()}
             initialValues={{
               name: 'Vélo Club',
@@ -95,6 +98,7 @@ function renderForm(tier?: TeamTier) {
               postsAsTeamByDefault: true,
               timezone: 'Europe/Paris',
               tier,
+              visibilityEditable,
             }}
           />
         </MemoryRouter>
@@ -211,5 +215,33 @@ describe('TeamForm — plan (docs/LEDGER_*.md BILL-10)', () => {
     expect(screen.queryByTestId('team-tier-note')).toBeNull()
     saveAndSendAttributes()
     expect(state.adminMutate).not.toHaveBeenCalled()
+  })
+})
+
+describe('TeamForm — visibility (docs/LEDGER_*.md API-227)', () => {
+  it('lets the creator of a team choose its visibility', () => {
+    renderForm(undefined, { create: true })
+
+    expect(
+      screen.getByRole('combobox', { name: 'teams.create.form.visibility.label' })
+    ).toBeTruthy()
+    expect(screen.queryByText('teams.create.form.visibility.locked')).toBeNull()
+  })
+
+  it('lets a team admin change it while it is not locked', () => {
+    renderForm(TeamTier.FREE, { visibilityEditable: true })
+
+    expect(
+      screen.getByRole('combobox', { name: 'teams.create.form.visibility.label' })
+    ).toBeTruthy()
+  })
+
+  it('shows a locked visibility to a team admin, and says who locked it', () => {
+    renderForm(TeamTier.FREE, { visibilityEditable: false })
+
+    expect(
+      screen.queryByRole('combobox', { name: 'teams.create.form.visibility.label' })
+    ).toBeNull()
+    expect(screen.getByText('teams.create.form.visibility.locked')).toBeTruthy()
   })
 })

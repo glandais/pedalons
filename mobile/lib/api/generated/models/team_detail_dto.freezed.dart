@@ -31,7 +31,7 @@ mixin _$TeamDetailDto {
  bool get enableRides;/// Team ID (TSID)
  String get id;/// Whether the member directory is readable by every member and not just by administrators. Clients use it to decide whether to offer the directory at all: an entry that always leads to a 403 is worse than no entry. Organisers see the directory whatever its value, but only get each member's role and join date when it is true.
  bool get enableMemberDirectory;/// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
- bool get postsAsTeamByDefault;/// Whether visibility is editable by team admins
+ bool get postsAsTeamByDefault;/// Whether team admins may change the visibility: true by default, false when a platform admin locked it
  bool get visibilityEditable;/// Whether any domain user can join this team
  bool get joinable;/// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
  int get upcomingTripCount;/// Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.
@@ -371,7 +371,7 @@ class _TeamDetailDto implements TeamDetailDto {
 @override final  bool enableMemberDirectory;
 /// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
 @override final  bool postsAsTeamByDefault;
-/// Whether visibility is editable by team admins
+/// Whether team admins may change the visibility: true by default, false when a platform admin locked it
 @override final  bool visibilityEditable;
 /// Whether any domain user can join this team
 @override final  bool joinable;

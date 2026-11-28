@@ -21,7 +21,7 @@ abstract class TeamRequest with _$TeamRequest {
     /// Media
     required MediaDto media,
 
-    /// Team visibility
+    /// Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)
     required String visibility,
 
     /// Trips enabled for team

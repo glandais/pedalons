@@ -142,6 +142,42 @@ test.describe('creating a team', () => {
     })
     expect(saved.about.markdown.trim()).toBe(about)
   })
+
+  test('a team created public in the form can be joined at once (API-227)', async ({
+    context,
+    page,
+  }) => {
+    const owner = await newUser('Flow team public creator')
+    const joiner = await newUser('Flow team public joiner')
+    const name = unique('Équipe ouverte')
+    await signIn(context, owner)
+
+    await page.goto('/equipes/nouvelle')
+    const form = main(page).locator('form')
+    const nameInput = form.getByRole('textbox', { name: "Nom de l'équipe" })
+    await hydrated(nameInput)
+    await nameInput.fill(name)
+    await writeRichText(form, EDITOR_LABEL.team, 'Ouverte à tout le monde', 2000)
+    // It starts « Équipe uniquement »; its creator opens it.
+    const visibility = form.getByRole('combobox', { name: "Visibilité de l'équipe" })
+    await expect(visibility).toHaveValue('Équipe uniquement')
+    await visibility.click()
+    await page.getByRole('option', { name: 'Public', exact: true }).click()
+    await expect(visibility).toHaveValue('Public')
+    await form.getByRole('button', { name: "Créer l'équipe" }).click()
+
+    await expect(page.getByText('Équipe créée avec succès', { exact: true })).toBeVisible()
+    await expect(teamHeading(page, name)).toBeVisible()
+    const slug = slugIn(page)
+    expect(await teamAs(owner, slug)).toMatchObject({
+      visibility: 'PUBLIC',
+      visibilityEditable: true,
+      joinable: true,
+      tier: 'FREE',
+    })
+    // Born joinable (BILL-10), now no longer neutralised by a closed visibility.
+    expect(await joinStatus(joiner, slug)).toBe(201)
+  })
 })
 
 test.describe('team settings', () => {
@@ -490,8 +526,7 @@ test.describe('the team list', () => {
     await expectListed(browser, outsider, team.name, false)
     await expectListed(browser, undefined, team.name, false)
 
-    // The platform admin lets the owner choose; the owner makes it public in the settings.
-    await setTeamAttributes(team, { visibilityEditable: true })
+    // Its admins choose its visibility (API-227): the owner makes it public in the settings.
     await signIn(context, owner)
     await page.goto(`/equipes/${team.slug}/admin/parametres`)
     const nameInput = main(page).getByRole('textbox', { name: "Nom de l'équipe" })

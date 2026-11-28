@@ -370,7 +370,9 @@ export const ListTeamsResponse = zod
               ),
             visibilityEditable: zod
               .boolean()
-              .describe('Whether visibility is editable by team admins'),
+              .describe(
+                'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+              ),
             joinable: zod.boolean().describe('Whether any domain user can join this team'),
             addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
             enableRoutePlanner: zod
@@ -779,7 +781,11 @@ export const CreateTeamBody = zod
           .describe('Assets'),
       })
       .describe('Media'),
-    visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
+    visibility: zod
+      .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
+      .describe(
+        'Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)'
+      ),
     enableTrips: zod.boolean().describe('Trips enabled for team'),
     enableAds: zod.boolean().describe('Ads enabled for team'),
     enablePosts: zod.boolean().describe('Posts enabled for team'),
@@ -1144,7 +1150,11 @@ export const CreateTeamResponse = zod
       .describe(
         "Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box."
       ),
-    visibilityEditable: zod.boolean().describe('Whether visibility is editable by team admins'),
+    visibilityEditable: zod
+      .boolean()
+      .describe(
+        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+      ),
     joinable: zod.boolean().describe('Whether any domain user can join this team'),
     addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
     enableRoutePlanner: zod
@@ -1548,7 +1558,11 @@ export const UpdateTeamBody = zod
           .describe('Assets'),
       })
       .describe('Media'),
-    visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
+    visibility: zod
+      .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
+      .describe(
+        'Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)'
+      ),
     enableTrips: zod.boolean().describe('Trips enabled for team'),
     enableAds: zod.boolean().describe('Ads enabled for team'),
     enablePosts: zod.boolean().describe('Posts enabled for team'),
@@ -1913,7 +1927,11 @@ export const UpdateTeamResponse = zod
       .describe(
         "Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box."
       ),
-    visibilityEditable: zod.boolean().describe('Whether visibility is editable by team admins'),
+    visibilityEditable: zod
+      .boolean()
+      .describe(
+        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+      ),
     joinable: zod.boolean().describe('Whether any domain user can join this team'),
     addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
     enableRoutePlanner: zod
@@ -2366,7 +2384,11 @@ export const GetTeamResponse = zod
       .describe(
         "Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box."
       ),
-    visibilityEditable: zod.boolean().describe('Whether visibility is editable by team admins'),
+    visibilityEditable: zod
+      .boolean()
+      .describe(
+        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+      ),
     joinable: zod.boolean().describe('Whether any domain user can join this team'),
     addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
     enableRoutePlanner: zod
@@ -2898,7 +2920,11 @@ export const GetTeamDashboardResponse = zod
           .describe(
             "Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box."
           ),
-        visibilityEditable: zod.boolean().describe('Whether visibility is editable by team admins'),
+        visibilityEditable: zod
+          .boolean()
+          .describe(
+            'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+          ),
         joinable: zod.boolean().describe('Whether any domain user can join this team'),
         addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
         enableRoutePlanner: zod
@@ -22166,7 +22192,11 @@ export const ChangeTeamSlugResponse = zod
       .describe(
         "Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box."
       ),
-    visibilityEditable: zod.boolean().describe('Whether visibility is editable by team admins'),
+    visibilityEditable: zod
+      .boolean()
+      .describe(
+        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+      ),
     joinable: zod.boolean().describe('Whether any domain user can join this team'),
     addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
     enableRoutePlanner: zod

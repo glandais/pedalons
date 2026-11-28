@@ -31,7 +31,9 @@ export const AdminListTeamsResponse = zod
             visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
             visibilityEditable: zod
               .boolean()
-              .describe('Whether visibility is editable by team admins'),
+              .describe(
+                'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+              ),
             joinable: zod.boolean().describe('Whether any domain user can join this team'),
             addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
             enableRoutePlanner: zod
@@ -80,7 +82,11 @@ export const AdminGetTeamResponse = zod
     domainId: zod.string().describe('Domain ID this team belongs to'),
     domainName: zod.string().describe('Domain hostname'),
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
-    visibilityEditable: zod.boolean().describe('Whether visibility is editable by team admins'),
+    visibilityEditable: zod
+      .boolean()
+      .describe(
+        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+      ),
     joinable: zod.boolean().describe('Whether any domain user can join this team'),
     addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
     enableRoutePlanner: zod
@@ -118,7 +124,9 @@ export const adminUpdateTeamAttributesBodyTierNoteMax = 500
 
 export const AdminUpdateTeamAttributesBody = zod
   .object({
-    visibilityEditable: zod.boolean().describe('Whether team admins can change visibility'),
+    visibilityEditable: zod
+      .boolean()
+      .describe('Whether team admins can change visibility; false locks it (moderation)'),
     joinable: zod.boolean().describe('Whether any domain user can join this public team'),
     addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
     enableRoutePlanner: zod
@@ -154,7 +162,11 @@ export const AdminUpdateTeamAttributesResponse = zod
     domainId: zod.string().describe('Domain ID this team belongs to'),
     domainName: zod.string().describe('Domain hostname'),
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
-    visibilityEditable: zod.boolean().describe('Whether visibility is editable by team admins'),
+    visibilityEditable: zod
+      .boolean()
+      .describe(
+        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+      ),
     joinable: zod.boolean().describe('Whether any domain user can join this team'),
     addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
     enableRoutePlanner: zod
@@ -196,7 +208,11 @@ export const AdminToggleTeamDeletedResponse = zod
     domainId: zod.string().describe('Domain ID this team belongs to'),
     domainName: zod.string().describe('Domain hostname'),
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
-    visibilityEditable: zod.boolean().describe('Whether visibility is editable by team admins'),
+    visibilityEditable: zod
+      .boolean()
+      .describe(
+        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+      ),
     joinable: zod.boolean().describe('Whether any domain user can join this team'),
     addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
     enableRoutePlanner: zod
