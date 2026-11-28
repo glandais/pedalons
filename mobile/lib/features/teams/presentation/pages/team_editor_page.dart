@@ -42,7 +42,7 @@ import '../widgets/team_webhook_sheet.dart';
 ///
 /// **Création** (docs/LEDGER_*.md MOB-165) : nom, description, localisation,
 /// fuseau et modules. Ouverte à toute personne connectée ; ce que le serveur
-/// refuse (`TEAM_CREATION_DISABLED`, `USER_TEAM_LIMIT_REACHED`) se lit dans le
+/// refuse (`TEAM_CREATION_DISABLED`) se lit dans le
 /// bandeau, la saisie gardée. Comme au site, ni logo ni image (l'upload exige
 /// une équipe), pas de slug (le serveur le génère) et pas de visibilité (une
 /// équipe naît `TEAM`).

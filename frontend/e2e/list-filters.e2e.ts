@@ -333,8 +333,6 @@ test('team list: search and membership from the URL, server-rendered, then chang
 }) => {
   const [admin, visitor] = await Promise.all([roleSession('admin'), newUser('filters-teams')])
   const tag = unique('filtre').split(' ').at(-1)!
-  // A user may own a single team (TeamService.MAX_ADMIN_TEAMS_PER_USER): the others are the
-  // platform admin's, who is exempt.
   const [own, joined, open, closed, elsewhere] = await Promise.all([
     newTeam(visitor, `Equipe admin ${tag}`),
     newTeam(admin, `Equipe membre ${tag}`, { visibility: 'PUBLIC' }),

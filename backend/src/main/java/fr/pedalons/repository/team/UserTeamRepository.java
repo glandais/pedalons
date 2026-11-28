@@ -124,26 +124,6 @@ public class UserTeamRepository implements BaseRepository<UserTeam> {
   }
 
   /**
-   * Returns the number of non-deleted teams where the given user holds an ADMIN role within the
-   * specified domain. Used to enforce the {@code MAX_ADMIN_TEAMS_PER_USER} creation limit for
-   * non-platform-admin users.
-   */
-  public long countAdminTeamsByUserAndDomain(Long userId, Long domainId) {
-    return getEntityManager()
-        .createQuery(
-            "SELECT COUNT(ut) FROM UserTeam ut "
-                + "JOIN ut.team t "
-                + "WHERE ut.user.id = :userId AND t.domain.id = :domainId "
-                + "AND ut.role = :role "
-                + "AND t.deleted = false",
-            Long.class)
-        .setParameter("userId", userId)
-        .setParameter("domainId", domainId)
-        .setParameter("role", TeamRole.ADMIN)
-        .getSingleResult();
-  }
-
-  /**
    * The live teams this user is the only admin of while other members remain — the teams the
    * erasure of their account would leave with members and nobody to run them. Ordered by name, for
    * a list the member reads.

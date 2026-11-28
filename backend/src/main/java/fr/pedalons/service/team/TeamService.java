@@ -66,8 +66,6 @@ import org.jspecify.annotations.Nullable;
 @ApplicationScoped
 public class TeamService {
 
-  private static final int MAX_ADMIN_TEAMS_PER_USER = 1;
-
   @Inject UserTeamRepository userTeamRepository;
 
   @Inject BiketeamMigrationMapRepository biketeamMigrationMapRepository;
@@ -145,15 +143,9 @@ public class TeamService {
     if (domain.isSingleTeam() && teamRepository.existsByDomain(domain.getId())) {
       throw new BusinessException(TEAM_CREATION_DISABLED);
     }
+    // No cap on how many teams one person creates or administers (docs/LEDGER_*.md API-224).
     User creator = pedalonsContext.getUser();
     Long domainId = domain.getId();
-    if (!creator.isPlatformAdmin()) {
-      long existingAdminTeams =
-          userTeamRepository.countAdminTeamsByUserAndDomain(creator.getId(), domainId);
-      if (existingAdminTeams >= MAX_ADMIN_TEAMS_PER_USER) {
-        throw new BusinessException(USER_TEAM_LIMIT_REACHED);
-      }
-    }
     String slug =
         slugService.generateSlug(
             request.name(),

@@ -123,7 +123,7 @@ Il faut donc **ajouter** une notion de droit au DTO, pas la déduire des drapeau
 | Webhook d'équipe Slack/Discord/Mattermost | `service/notification/TeamWebhookService` | Club |
 | Résumé quotidien par e-mail (construit, coupé en prod depuis le 21 septembre 2026, `NOTIF-9`) | `NotificationScheduler` | Club — la réouverture que le rapport demande (§6-G) devient une raison de payer |
 | Site à son nom | `domain/platform/DomainAlias`, `AdminDomainAliasService` | Fédération |
-| Plusieurs équipes administrées par la même personne | `TeamService.MAX_ADMIN_TEAMS_PER_USER = 1` | Fédération (la limite devient un droit) |
+| Plusieurs équipes administrées par la même personne | ~~`TeamService.MAX_ADMIN_TEAMS_PER_USER = 1`~~ — limite supprimée le 28 novembre 2026 (ledger `API-224`) | Plus un levier : rien ne plafonne le nombre d'équipes créées |
 | Taille de l'équipe | `UserTeam`, `TeamMembershipService.joinTeam`, `TeamInvitationService` | Peloton ≤ 25 ; au-delà, Club |
 | Stockage (pièces jointes, images) | `Asset.fileSize` est renseigné et rattrapé par `AssetSizeBackfillScheduler` | Un quota est *calculable* dès aujourd'hui ; non recommandé comme levier (§3.4) |
 
@@ -464,7 +464,7 @@ Les points de contrôle, chacun avec son code d'erreur nouveau dans `ErrorCode` 
 | Envoyer vers un service GPS, activer l'envoi automatique | `GpsResource.uploadRoute`, `GpsRouteSyncPlanner` (filtre SQL sur les équipes titulaires, **par page, pas par ligne**) | `403 PLAN_REQUIRED` |
 | Configurer / déclencher le webhook d'équipe | `TeamWebhookService` | `403 PLAN_REQUIRED` ; en livraison, une équipe sans droit est sautée silencieusement |
 | Résumé e-mail | `NotificationScheduler` (job quotidien) | filtre par équipe, par page |
-| Créer une 2ᵉ équipe administrée | `TeamService.createTeam` (`MAX_ADMIN_TEAMS_PER_USER` devient `adminTeamsLimit`) | `USER_TEAM_LIMIT_REACHED` (existant) |
+| ~~Créer une 2ᵉ équipe administrée~~ | Écarté : la limite et `USER_TEAM_LIMIT_REACHED` ont disparu (ledger `API-224`, contrat `16.10.0`) | — |
 | Alias de domaine | `AdminDomainAliasService` : reste admin plateforme ; le droit `CUSTOM_HOSTNAME` sert à l'affichage et au devis, pas à un self-service | — |
 
 `PLAN_REQUIRED` porte dans `ErrorResponse.details` le droit manquant et le palier qui l'ouvre : le

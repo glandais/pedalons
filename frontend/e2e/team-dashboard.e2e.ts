@@ -158,8 +158,6 @@ test.describe('the dashboard page', () => {
   test('a visitor of a public team gets the public part of the dashboard (API-86)', async ({
     page,
   }) => {
-    // An owner of its own: world.admin already holds the one team a user may create
-    // (USER_TEAM_LIMIT_REACHED).
     const owner = await newUser(unique('Propriétaire publique'))
     const team = await newTeam(owner, unique('Équipe publique'), { visibility: 'PUBLIC' })
     const ride = await newRide(owner, team.slug, unique('Sortie publique'), {
