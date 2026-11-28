@@ -221,7 +221,6 @@ test('muting a team in the profile silences its announcements, but not a reply',
   page,
   context,
 }) => {
-  // One author per team: a user may own only one team (USER_TEAM_LIMIT_REACHED).
   const author = await newUser(unique('Autrice'))
   const otherAuthor = await newUser(unique('Auteur'))
   const member = await newUser(unique('Membre'))

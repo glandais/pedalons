@@ -2877,7 +2877,6 @@ components:
       - DOMAIN_NOT_FOUND
       - TEAM_NOT_FOUND
       - TEAM_CREATION_DISABLED
-      - USER_TEAM_LIMIT_REACHED
       - TEAM_JOIN_NOT_ALLOWED
       - TEAM_ADD_MEMBER_NOT_ALLOWED
       - TEAM_MEMBER_LIMIT_REACHED
@@ -23647,7 +23646,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.11.0
+  version: 16.12.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

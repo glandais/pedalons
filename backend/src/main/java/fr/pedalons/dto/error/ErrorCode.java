@@ -174,7 +174,6 @@ public enum ErrorCode {
   DOMAIN_NOT_FOUND,
   TEAM_NOT_FOUND,
   TEAM_CREATION_DISABLED,
-  USER_TEAM_LIMIT_REACHED,
   TEAM_JOIN_NOT_ALLOWED,
   // Deprecated since 16.11.0 (docs/LEDGER_*.md API-228): never thrown, team admins can always
   // invite.

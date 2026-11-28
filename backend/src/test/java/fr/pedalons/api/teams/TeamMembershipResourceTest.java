@@ -17,10 +17,6 @@ import org.junit.jupiter.api.Test;
 @QuarkusTest
 class TeamMembershipResourceTest extends AbstractResourceTest {
 
-  // USER4 and USER5 have no existing admin teams after setUp(), so they can create teams via API
-  // without hitting the USER_TEAM_LIMIT_REACHED constraint. USER1 is already admin of team1 and
-  // team2 created in setUp() and cannot create additional teams.
-
   @Override
   @BeforeEach
   public void setUp() {
@@ -379,11 +375,12 @@ class TeamMembershipResourceTest extends AbstractResourceTest {
         .body("total", equalTo(3));
   }
 
-  // ==================== Team Creation Limit ====================
+  // ==================== No Team Creation Limit ====================
 
   @Test
-  void createTeam_shouldEnforceOneTeamLimitPerUser() {
-    // USER1 is already admin of team1 and team2 (from setUp), so creating another should fail
+  void createTeam_byAnAdminOfOtherTeams_shouldSucceed() {
+    // USER1 already administers team1 and team2 (from setUp): a third is still allowed
+    // (docs/LEDGER_*.md API-230).
     TeamRequest teamRequest =
         new TeamRequest(
             "Third Team",
@@ -407,7 +404,7 @@ class TeamMembershipResourceTest extends AbstractResourceTest {
         .when()
         .post("/api/teams")
         .then()
-        .statusCode(400)
-        .body("code", equalTo("USER_TEAM_LIMIT_REACHED"));
+        .statusCode(201)
+        .body("role", equalTo("ADMIN"));
   }
 }

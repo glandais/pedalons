@@ -5,13 +5,12 @@ import 'common.dart';
 ///
 /// In the app (ledger `MOB-165`): someone who belongs to no team creates one from « Mes équipes »,
 /// becomes its administrator, and reaches « Gestion de l'équipe » from the team header. A second
-/// creation is refused by the server — one administers one team at most
-/// (`USER_TEAM_LIMIT_REACHED`) — and the form says so, keeping what was typed.
+/// creation succeeds too: nothing caps how many teams one person creates (ledger `API-230`).
 ///
 /// Written, not yet run (ledger `MOB-165`).
 void main() {
   testApp(
-    'A rider with no team creates one, administers it, and is refused a second one',
+    'A rider with no team creates one, administers it, then creates a second one',
     ($, modules, apiClients) async {
       final backend = apiClients.backend;
       final rider = await backend.newUser('Team creator');
@@ -59,18 +58,15 @@ void main() {
       await modules.teams.waitUntilShowsMyTeam(slug);
       expect(modules.teams.myTeamShowsRole(slug, 'Administrateur'), isTrue);
 
-      // A second team: the server refuses, the banner says why, the name stays.
-      final second = unique('Equipe refusee');
+      // A second team: no cap (ledger `API-230`), the creator administers both.
+      final second = unique('Equipe seconde');
       await modules.teamEditor.openFromTeamsBar();
       await modules.teamEditor.enterName(second);
       await modules.teamEditor.save();
-      await modules.teamEditor.waitUntilErrorIsShown();
-      expect(
-        modules.teamEditor.errorShows('Vous administrez déjà une équipe'),
-        isTrue,
-      );
-      expect(modules.teamEditor.name, second);
-      expect((await backend.myTeams(rider)).length, equals(1));
+      await modules.teams.waitUntilTeamIsShown();
+      final mine = await backend.myTeams(rider);
+      expect(mine.length, equals(2));
+      expect(mine.every((t) => t['role'] == 'ADMIN'), isTrue);
     },
   );
 }

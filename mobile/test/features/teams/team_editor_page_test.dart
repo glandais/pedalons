@@ -453,11 +453,6 @@ void main() {
 
   for (final (String code, String message) in <(String, String)>[
     (
-      'USER_TEAM_LIMIT_REACHED',
-      'Vous administrez déjà une équipe : il n\'est pas possible d\'en créer '
-          'une autre.',
-    ),
-    (
       'TEAM_CREATION_DISABLED',
       'La création d\'équipes est désactivée sur cette plateforme',
     ),

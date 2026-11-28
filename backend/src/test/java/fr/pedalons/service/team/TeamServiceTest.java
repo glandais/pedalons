@@ -211,7 +211,7 @@ class TeamServiceTest extends AbstractBaseTest {
   }
 
   @Test
-  void createTeam_shouldEnforceOneTeamLimit() {
+  void createTeam_secondTeamByTheSameUserIsAllowed() {
     TeamRequest request =
         new TeamRequest(
             "My Team",
@@ -244,9 +244,9 @@ class TeamServiceTest extends AbstractBaseTest {
             null,
             null,
             null);
-    BusinessException ex =
-        assertThrows(BusinessException.class, () -> teamService.createTeam(request2));
-    assertEquals("USER_TEAM_LIMIT_REACHED", ex.getMessage());
+    // No cap on created teams (docs/LEDGER_*.md API-230): the creator administers both.
+    TeamDetailDto second = teamService.createTeam(request2);
+    assertEquals(TeamRole.ADMIN, second.role());
   }
 
   // ==================== List Teams ====================

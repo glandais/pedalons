@@ -2433,7 +2433,6 @@
       "TAG_LABEL_TAKEN": "A tag already has this label for this kind of content.",
       "TAG_LIMIT_REACHED": "This team has reached the maximum of 100 tags for this kind of content.",
       "TEAM_CREATION_DISABLED": "Team creation is disabled on this platform",
-      "USER_TEAM_LIMIT_REACHED": "You already administer a team: you cannot create another one.",
       "TEAM_MEMBER_LIMIT_REACHED": "The team has reached {limit} members, the limit of the free plan. To go beyond it, a team administrator can contact us.",
       "TEAM_INVITE_ALREADY_MEMBER": "That address already belongs to a member of this team.",
       "TEAM_INVITE_EMAIL_MISMATCH": "This invitation is addressed to someone else. Sign out and sign back in with the invited address.",

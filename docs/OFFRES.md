@@ -49,9 +49,8 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   - toutes les équipes existantes au déploiement de `V89` (11 novembre 2026) sont **Illimitées** ;
   - une équipe importée de biketeam est Illimitée (`BiketeamMigrationService`), et `joinable` sauf si elle est
     « Équipe uniquement ».
-  - une personne qui administre déjà une équipe du domaine ne peut pas en créer une autre
-    (`MAX_ADMIN_TEAMS_PER_USER = 1`, `USER_TEAM_LIMIT_REACHED`), quelle que soit l'offre ; l'administration de la
-    plateforme est exemptée.
+  - rien ne plafonne le nombre d'équipes qu'une personne crée ou administre, quelle que soit l'offre : la limite
+    d'une équipe administrée par personne (`USER_TEAM_LIMIT_REACHED`) a été supprimée (`API-230`).
 - **RG-5 — Ce que l'équipe règle, ce que la plateforme règle.** Depuis `API-228` (28 novembre 2026), il n'y a plus
   d'interrupteur de gouvernance par équipe : `visibilityEditable`, `addMemberAllowed`, `enableRoutePlanner` et
   `publicContentAllowed` sont supprimés, toujours vrais (les champs restent dans l'API, dépréciés, jusqu'à `API-229`).
