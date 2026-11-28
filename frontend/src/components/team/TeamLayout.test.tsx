@@ -120,6 +120,12 @@ describe('TeamLayout (docs/LEDGER_*.md API-137)', () => {
     expect(screen.getByText('teams.memberLimit.fullAskAdmin')).toBeInTheDocument()
   })
 
+  it('a team over its limit says it exceeds it', () => {
+    signIn(false)
+    renderLayout(team(undefined, { memberCount: 30, memberLimit: 25 }))
+    expect(screen.getByText('teams.memberLimit.exceededAskAdmin')).toBeInTheDocument()
+  })
+
   it('a free team with a place left still offers to join', () => {
     signIn(false)
     renderLayout(team(undefined, { memberCount: 24, memberLimit: 25 }))

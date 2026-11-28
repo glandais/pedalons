@@ -60,6 +60,10 @@ class TeamsDiscoverKeys {
   /// R12).
   ValueKey<String> cardRole(String teamSlug) =>
       _TeamsDiscoverKey('cardRole_$teamSlug');
+
+  /// Équipe complète : le texte qui remplace « Rejoindre » (ledger `MOB-194`).
+  ValueKey<String> cardFull(String teamSlug) =>
+      _TeamsDiscoverKey('cardFull_$teamSlug');
 }
 
 class _TeamPageKey extends ValueKey<String> {
@@ -93,6 +97,9 @@ class TeamPageKeys {
   final joinButton = const _TeamPageKey('joinButton');
   final leaveButton = const _TeamPageKey('leaveButton');
   final inviteOnlyButton = const _TeamPageKey('inviteOnlyButton');
+
+  /// Équipe complète : le texte qui remplace « Rejoindre » (ledger `MOB-194`).
+  final fullNotice = const _TeamPageKey('fullNotice');
   final leaveConfirmButton = const _TeamPageKey('leaveConfirmButton');
 
   /// La ligne d'une page libre, dans la section « À propos ».
@@ -191,7 +198,7 @@ class TeamDashboardKeys {
   /// « 24 / 25 membres » quand l'équipe a une limite, sinon « 24 membres ».
   final memberCount = const _TeamDashboardKey('memberCount');
 
-  /// Le pourquoi d'une invitation désactivée, à la limite de l'offre gratuite.
+  /// Le pourquoi d'une invitation désactivée, à la limite de l'offre Essentielle.
   final memberLimitReached = const _TeamDashboardKey('memberLimitReached');
 
   /// « Inviter » et « Gérer les membres » du bloc Administration : l'écran
@@ -485,7 +492,7 @@ class TeamAdminMembersKeys {
   /// « Inviter par e-mail ».
   final inviteButton = const _TeamAdminMembersKey('inviteButton');
 
-  /// L'équipe est pleine : la notice de l'offre gratuite, et son lien de
+  /// L'équipe est pleine : la notice de l'offre Essentielle, et son lien de
   /// contact.
   final fullNotice = const _TeamAdminMembersKey('fullNotice');
   final contactLink = const _TeamAdminMembersKey('contactLink');

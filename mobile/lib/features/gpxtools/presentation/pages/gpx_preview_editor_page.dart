@@ -108,7 +108,7 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
     super.initState();
     _resumeListener;
     // Le quota personnel relu à l'ouverture et au retour au premier plan :
-    // le 1er du mois, ou une équipe débloquée, rouvre « Tracer » (`MOB-195`).
+    // le 1er du mois, ou une équipe en offre Illimitée, rouvre « Tracer » (`MOB-195`).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(refreshCurrentUser(ref).catchError((_) {}));
     });

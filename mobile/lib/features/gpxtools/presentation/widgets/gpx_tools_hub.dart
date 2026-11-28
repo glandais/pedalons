@@ -86,7 +86,7 @@ class _GpxToolsHubState extends ConsumerState<GpxToolsHub> {
   void initState() {
     super.initState();
     _resumeListener;
-    // Relu à l'ouverture : le 1er du mois, ou une équipe débloquée, rouvre
+    // Relu à l'ouverture : le 1er du mois, ou une équipe en offre Illimitée, rouvre
     // « Tracer » sans visite du profil (`MOB-195`).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(refreshCurrentUser(ref).catchError((_) {}));

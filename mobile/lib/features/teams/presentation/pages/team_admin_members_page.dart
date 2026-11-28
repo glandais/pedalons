@@ -31,7 +31,7 @@ import '../../providers/team_invitations_provider.dart';
 import '../../providers/team_members_provider.dart';
 import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
-import '../widgets/dashboard/dashboard_section.dart' show openTeamWebPage;
+import '../widgets/team_full_banner.dart';
 import '../widgets/team_invite_sheet.dart';
 import '../widgets/team_role_sheet.dart';
 
@@ -183,7 +183,12 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
   /// L'équipe ne prend plus d'invitation : pleine, et l'appelant n'est pas
   /// de l'administration de la plateforme, que le serveur exempte du plafond.
   bool get _inviteBlockedByLimit =>
-      isTeamFull(widget.team) && !widget.platformAdmin;
+      isTeamFullForInvitation(widget.team, _pendingCount) &&
+      !widget.platformAdmin;
+
+  /// Les invitations en attente : le serveur les compte à l'envoi.
+  int get _pendingCount =>
+      ref.read(teamInvitationsProvider(_slug)).value?.length ?? 0;
 
   bool get _canInvite => !_inviteBlockedByLimit;
 
@@ -465,7 +470,10 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
     final PdlTypography t = context.pdlText;
     final TeamDetailDto team = widget.team;
     final int? limit = team.memberLimit;
+    final int pending =
+        ref.watch(teamInvitationsProvider(_slug)).value?.length ?? 0;
     final bool showNotice = _inviteBlockedByLimit && limit != null;
+    final bool over = isTeamOverLimit(team);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -486,12 +494,16 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
             children: <Widget>[
               if (limit != null)
                 Text(
-                  'teams.dashboard.admin.memberCountOfLimit'.tr(
-                    namedArgs: <String, String>{
-                      'count': '${team.memberCount}',
-                      'limit': '$limit',
-                    },
-                  ),
+                  [
+                    'teams.dashboard.admin.memberCountOfLimit'.tr(
+                      namedArgs: <String, String>{
+                        'count': '${team.memberCount}',
+                        'limit': '$limit',
+                      },
+                    ),
+                    if (pending > 0)
+                      'teams.adminMembers.pendingCount'.plural(pending),
+                  ].join(', '),
                   key: keys.teamAdminMembers.counter,
                   style: t.sectionTitle,
                 ),
@@ -507,20 +519,11 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
           ),
           if (showNotice) ...<Widget>[
             const SizedBox(height: PdlSpacing.chipGap),
-            PdlBanner(
+            TeamFullBanner(
               key: keys.teamAdminMembers.fullNotice,
-              tone: PdlBannerTone.warn,
-              message: 'teams.adminMembers.full'.tr(
-                namedArgs: <String, String>{'limit': '$limit'},
-              ),
-              // La page d'assistance du site : l'app n'en a pas l'écran.
-              action: PdlButton(
-                key: keys.teamAdminMembers.contactLink,
-                label: 'teams.adminMembers.contact'.tr(),
-                variant: PdlButtonVariant.text,
-                size: PdlButtonSize.sm,
-                onPressed: () => openTeamWebPage(context, Paths.support()),
-              ),
+              limit: limit,
+              over: over,
+              contactKey: keys.teamAdminMembers.contactLink,
             ),
           ],
         ],

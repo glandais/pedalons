@@ -6,9 +6,10 @@ import {
   useAcceptMyInvitation,
   getListMyInvitationsQueryKey,
 } from '@/api/endpoints/invitations/invitations'
-import { getListTeamsQueryKey } from '@/api/endpoints/teams/teams'
+import { getGetTeamQueryKey, getListTeamsQueryKey } from '@/api/endpoints/teams/teams'
 import type { MyInvitationDto } from '@/api/dto'
 import { paths } from '@/config/paths'
+import { isMemberLimitError } from './teamMemberLimit'
 
 /**
  * Accepts one of the caller's own invitations and lands on the team it opens, as the e-mail link's
@@ -33,6 +34,13 @@ export function useAcceptPendingInvitation() {
             color: 'green',
           })
           navigate(paths.team(invitation.team.slug))
+        },
+        // The team filled up since the invitation was read: reread it, and the invitations with it.
+        onError: (error) => {
+          if (isMemberLimitError(error)) {
+            queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(invitation.team.slug) })
+            queryClient.invalidateQueries({ queryKey: getListMyInvitationsQueryKey() })
+          }
         },
       }
     )

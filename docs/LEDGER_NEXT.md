@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **177 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **175 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -58,7 +58,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ### Offre gratuite : audit du 28 novembre 2026
 
 - [ ] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants (S)
-- [ ] [`MOB-194`](ledger/MOB/MOB-194.md) Équipe pleine : « Rejoindre » non remplacé, compteur sans invitations, message unique (S)
 
 ### Recette sur une application qui tourne
 
@@ -105,7 +104,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage (S)
 - [ ] [`WEB-227`](ledger/WEB/WEB-227.md) Libellés des offres : Essentielle et Illimitée, raisons incomplètes, contact (S)
-- [ ] [`WEB-224`](ledger/WEB/WEB-224.md) Limite de membres : compteur sans les invitations en cours, états périmés après un refus (S)
 
 ### Planificateur : audit UX du choix du profil, 24 novembre 2026
 

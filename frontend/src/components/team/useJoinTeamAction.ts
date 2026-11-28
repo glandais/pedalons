@@ -3,6 +3,7 @@ import { getGetTeamQueryKey, getListTeamsQueryKey } from '@/api/endpoints/teams/
 import { getGetMembersQueryKey, useJoinTeam } from '@/api/endpoints/team-members/team-members'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { invalidateTeamSwitcher } from './teamSwitcherData'
+import { isMemberLimitError } from './teamMemberLimit'
 
 /**
  * Joining a team, as the team page's button and the team card's do it (docs/LEDGER_*.md WEB-167,
@@ -23,6 +24,14 @@ export function useJoinTeamAction(teamSlug: string) {
           queryClient.invalidateQueries({ queryKey: getListTeamsQueryKey() })
           invalidateTeamSwitcher(queryClient)
           invalidateTeamDashboard(queryClient, teamSlug)
+        },
+        // The team filled up since the page was read: reread it, so the button and the notice follow.
+        onError: (error) => {
+          if (isMemberLimitError(error)) {
+            queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(teamSlug) })
+            // The team cards (list, discovery) read the team from the list.
+            queryClient.invalidateQueries({ queryKey: getListTeamsQueryKey() })
+          }
         },
       }
     )

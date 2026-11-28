@@ -19,6 +19,7 @@ import '../../../../rides/presentation/ride_editor_location.dart';
 import '../../../../rides/presentation/widgets/templates/ride_template_summary.dart';
 import '../../../domain/team_member_limit.dart';
 import '../../pages/team_admin_members_page.dart';
+import '../team_full_banner.dart';
 import 'dashboard_section.dart';
 
 // ─────────────────────────────────────────────────── créer depuis un modèle
@@ -98,8 +99,8 @@ class DashboardAdmin extends ConsumerWidget {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final MemberCountByRoleDto? split = team.memberCountByRole;
-    // Plafond de l'offre gratuite (docs/LEDGER_*.md BILL-10) : nul pour une
-    // équipe débloquée. À la limite, l'invitation serait refusée — le bouton
+    // Plafond de l'offre Essentielle (docs/LEDGER_*.md BILL-10) : nul pour une
+    // équipe en offre Illimitée. À la limite, l'invitation serait refusée — le bouton
     // le dit d'avance, le texte dit pourquoi. L'administration de la plateforme
     // n'y est pas tenue : le serveur accepte son invitation.
     final bool platformAdmin = ref.watch(
@@ -138,14 +139,12 @@ class DashboardAdmin extends ConsumerWidget {
               key: keys.teamDashboard.memberCount,
               style: t.sectionTitle,
             ),
-            if (full) ...<Widget>[
+            if (full && limit != null) ...<Widget>[
               const SizedBox(height: PdlSpacing.chipGap),
-              Text(
-                'errors.api.TEAM_MEMBER_LIMIT_REACHED'.tr(
-                  namedArgs: <String, String>{'limit': '$limit'},
-                ),
+              TeamFullBanner(
                 key: keys.teamDashboard.memberLimitReached,
-                style: t.sub,
+                limit: limit,
+                over: isTeamOverLimit(team),
               ),
             ],
             if (split != null) ...<Widget>[

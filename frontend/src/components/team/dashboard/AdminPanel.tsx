@@ -17,6 +17,9 @@ import { FormattedDate } from '@/components/common/FormattedDate'
 import type { TeamDashboardAdminDto, TeamDetailDto, TeamRole } from '@/api/dto'
 import { TEAM_ROLE_COLORS } from '@/lib/badgeColors.generated'
 import { paths } from '@/config/paths'
+import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { TeamFullNotice, TeamMemberCounter } from '@/components/team/TeamMemberLimit'
+import { isTeamFull } from '@/components/team/teamMemberLimit'
 import { DashboardSection } from './DashboardSection'
 import { OPEN_INVITE_STATE } from './dashboardHelpers'
 
@@ -31,6 +34,10 @@ interface AdminPanelProps {
  */
 export function AdminPanel({ team, admin }: AdminPanelProps) {
   const { t } = useTranslation()
+  const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
+  // The dashboard does not load the pending invitations: members alone here, the members page
+  // adds the invitations and the server has the last word. The platform administration is exempt.
+  const inviteBlocked = isTeamFull(team) && !isPlatformAdmin
 
   return (
     <DashboardSection
@@ -57,15 +64,22 @@ export function AdminPanel({ team, admin }: AdminPanelProps) {
         <Features team={team} />
         <WebhookStatus webhook={admin.webhook} />
         <Group gap="xs">
-          <Button
-            component={PrefetchLink}
-            to={paths.teamAdminMembers(team.slug)}
-            state={OPEN_INVITE_STATE}
-            size="xs"
-            leftSection={<IconUserPlus size={14} />}
-          >
-            {t('teams.dashboard.admin.invite')}
-          </Button>
+          {inviteBlocked ? (
+            // A plain button: a disabled link still navigates on click.
+            <Button size="xs" leftSection={<IconUserPlus size={14} />} disabled>
+              {t('teams.dashboard.admin.invite')}
+            </Button>
+          ) : (
+            <Button
+              component={PrefetchLink}
+              to={paths.teamAdminMembers(team.slug)}
+              state={OPEN_INVITE_STATE}
+              size="xs"
+              leftSection={<IconUserPlus size={14} />}
+            >
+              {t('teams.dashboard.admin.invite')}
+            </Button>
+          )}
           <Button
             component={PrefetchLink}
             to={paths.teamAdminMembers(team.slug)}
@@ -75,6 +89,9 @@ export function AdminPanel({ team, admin }: AdminPanelProps) {
             {t('teams.dashboard.admin.manageMembers')}
           </Button>
         </Group>
+        {inviteBlocked && team.memberLimit != null && (
+          <TeamFullNotice limit={team.memberLimit} canContact current={team.memberCount} />
+        )}
       </Stack>
     </DashboardSection>
   )
@@ -104,7 +121,11 @@ function RoleSplit({ team }: { team: TeamDetailDto }) {
   return (
     <Stack gap="xs">
       <Text fw={700} fz="lg">
-        {t('memberCount', { count: team.memberCount })}
+        {team.memberLimit != null ? (
+          <TeamMemberCounter current={team.memberCount} limit={team.memberLimit} />
+        ) : (
+          t('memberCount', { count: team.memberCount })
+        )}
       </Text>
       {counts && total > 0 && (
         <>

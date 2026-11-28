@@ -684,7 +684,7 @@ void main() {
       expect(find.text('membres ${d.team.slug} invite=1'), findsOneWidget);
     });
 
-    testWidgets('offre gratuite : « 24 / 25 membres », invitation ouverte', (
+    testWidgets('offre Essentielle : « 24 / 25 membres », invitation ouverte', (
       WidgetTester tester,
     ) async {
       final TeamDashboardDto d = _dashboard(role: 'ADMIN');
@@ -715,9 +715,11 @@ void main() {
       expect(find.text('25 / 25\u00A0membres'), findsOneWidget);
       expect(find.byKey(keys.teamDashboard.memberLimitReached), findsOneWidget);
       expect(
-        find.textContaining('a atteint 25 membres, la limite de l\'offre'),
+        find.textContaining('Équipe complète : l\'offre Essentielle'),
         findsOneWidget,
       );
+      // Le même lien de contact que la page Membres (ledger `MOB-194`).
+      expect(find.text('Pour aller au-delà, contactez-nous.'), findsOneWidget);
       expect(
         tester
             .widget<PdlButton>(find.widgetWithText(PdlButton, 'Inviter'))

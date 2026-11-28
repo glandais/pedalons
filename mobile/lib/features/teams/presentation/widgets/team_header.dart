@@ -17,6 +17,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/share_link.dart';
 import '../../../../keys.dart';
 import '../../domain/team_permissions.dart';
+import '../../domain/team_member_limit.dart';
 import '../../providers/team_membership_controller.dart';
 import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
@@ -390,6 +391,22 @@ class _MembershipAction extends ConsumerWidget {
         variant: PdlButtonVariant.outline,
         size: PdlButtonSize.sm,
         enabled: false,
+      );
+    }
+
+    // L'équipe est à la limite de l'offre Essentielle : le serveur refuserait,
+    // le bouton cède la place à la raison (l'administration de la plateforme
+    // en est exemptée). Ledger `MOB-194`.
+    if (isTeamFull(team) && !ref.watch(isPlatformAdminProvider)) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 200),
+        child: Text(
+          'teams.membership.fullShort'.tr(),
+          key: keys.team.fullNotice,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: context.pdlText.xs.copyWith(color: context.pdl.textDimmed),
+        ),
       );
     }
 

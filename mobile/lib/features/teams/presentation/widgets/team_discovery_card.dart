@@ -14,6 +14,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/push_location.dart';
 import '../../../../keys.dart';
 import '../../../visibility/presentation/visibility_badge.dart';
+import '../../domain/team_member_limit.dart';
 
 /// Débord du logo sous le bandeau, en pixels.
 const double _kLogoOverhang = 20;
@@ -44,6 +45,7 @@ class TeamDiscoveryCard extends StatelessWidget {
     required this.team,
     this.onJoin,
     this.joining = false,
+    this.platformAdmin = false,
     this.visibilityKey,
     this.roleKey,
   });
@@ -62,6 +64,18 @@ class TeamDiscoveryCard extends StatelessWidget {
 
   /// Un appel d'adhésion est en vol pour **cette** équipe.
   final bool joining;
+
+  /// L'administration de la plateforme est exemptée de la limite de l'offre :
+  /// elle garde « Rejoindre » sur une équipe complète.
+  final bool platformAdmin;
+
+  /// « Rejoindre » est remplacé par la raison : l'équipe est complète.
+  bool get _fullForJoin =>
+      team.role == null &&
+      !joining &&
+      team.joinable &&
+      isTeamFull(team) &&
+      !platformAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -166,12 +180,25 @@ class TeamDiscoveryCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (_Action.shows(team, joining: joining)) ...<Widget>[
+                    if (!_fullForJoin &&
+                        _Action.shows(team, joining: joining)) ...<Widget>[
                       const SizedBox(width: PdlSpacing.chipGap),
                       _Action(team: team, onJoin: onJoin, joining: joining),
                     ],
                   ],
                 ),
+                if (_fullForJoin) ...<Widget>[
+                  const SizedBox(height: PdlSpacing.chipGap),
+                  Text(
+                    'teams.membership.fullAskAdmin'.tr(
+                      namedArgs: <String, String>{
+                        'limit': '${team.memberLimit}',
+                      },
+                    ),
+                    key: keys.teamsDiscover.cardFull(team.slug),
+                    style: t.sub,
+                  ),
+                ],
               ],
             ),
           ),

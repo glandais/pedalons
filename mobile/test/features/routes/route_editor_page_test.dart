@@ -1537,7 +1537,7 @@ void main() {
       expect(find.byKey(keys.routeEditor.quotaMessage), findsOneWidget);
       expect(
         find.textContaining(
-          'N-Peloton utilise l\'offre gratuite, qui permet 20 enregistrements',
+          'N-Peloton est en offre Essentielle, qui permet 20 enregistrements',
         ),
         findsOneWidget,
       );

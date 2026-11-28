@@ -3,8 +3,8 @@
 Ce que l'offre **Essentielle** et l'offre **Illimitée** permettent, et comment le code l'applique. État
 vérifié dans le code le 28 novembre 2026 (contrat `16.x`, migrations `V89` et `V90`). Origine : ledger
 `BILL-10`, plan archivé [`plans/archive/2026-11-11-limites-offre-gratuite.md`](plans/archive/2026-11-11-limites-offre-gratuite.md).
-Les noms affichés suivent le lexique de [BRANDING.md](BRANDING.md) §8.2 ; les libellés actuels disent encore
-« offre gratuite » / « équipe débloquée » jusqu'à `WEB-227` et `MOB-194`.
+Les noms affichés suivent le lexique de [BRANDING.md](BRANDING.md) §8.2 ; le mobile les suit depuis `MOB-194` ;
+une partie des libellés du site dit encore « offre gratuite » / « Débloqué » jusqu'à `WEB-227`.
 
 Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et le code est signalé
 **Écart** avec l'entrée du ledger qui le corrige.
@@ -92,8 +92,8 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
 - **RG-15 — Ce que les clients montrent.** « 24 / 25 membres » quand une limite existe ; l'invitation fermée à la
   limite ; « Rejoindre » remplacé par un message qui dit **pourquoi** (l'offre Essentielle) et qui contacter (une
   personne qui administre l'équipe ; pour elle, un lien vers le support).
-  **Écarts** : le compteur ignore les invitations en cours (`WEB-224`, `MOB-194`) ; le mobile ne remplace pas
-  « Rejoindre » d'avance (`MOB-194`). L'acceptation par lien sur le site dit « Équipe complète », avec la limite, et
+  Le compteur de la page Membres ajoute les invitations en cours, comptées pour bloquer « Inviter » (`WEB-224`,
+  `MOB-194`) ; site et mobile remplacent « Rejoindre » d'avance. L'acceptation par lien sur le site dit « Équipe complète », avec la limite, et
   rappelle que l'invitation reste valable (`WEB-223`).
 
 ---
@@ -169,7 +169,7 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   retiré sous la fenêtre (`BILL-12`).
 - **RG-43 — Après un enregistrement ou un refus**, le quota affiché est relu.
   **Écarts** : messages courts sans pourquoi ni date au menu de création, au générateur et à la retouche
-  (`WEB-227`, `MOB-194`).
+  sur le site (`WEB-227`) ; le mobile les complète depuis `MOB-194`.
 - **RG-44 — Modifier un parcours à quota plein.** Le planificateur reste ouvert en modification d'un parcours
   tracé : les points de passage s'y éditent sans compter, un nouveau calcul est refusé par la fenêtre de RG-42
   (`WEB-226`). Seule la création est fermée d'avance (RG-41). Sur mobile, le quota personnel est relu à l'ouverture

@@ -106,7 +106,7 @@ void main() {
       expect(fr.code, 'TEAM_MEMBER_LIMIT_REACHED');
       expect(
         fr.message,
-        "L'équipe a atteint 25 membres, la limite de l'offre gratuite. "
+        "Équipe complète : l'offre Essentielle est limitée à 25 membres. "
         "Pour aller au-delà, une personne qui administre l'équipe peut nous "
         'contacter.',
       );
@@ -115,7 +115,41 @@ void main() {
       final en = resolveApiError(
         _dio(DioExceptionType.badResponse, response: _errorResponse(payload)),
       );
-      expect(en.message, startsWith('The team has reached 25 members'));
+      expect(
+        en.message,
+        startsWith('Team full: the Essential plan is limited to 25 members'),
+      );
+    });
+
+    test('the planner quota and routing limit codes have a text (MOB-194)', () {
+      for (final String locale in <String>['fr', 'en']) {
+        _loadLocale(locale);
+        final quota = resolveApiError(
+          _dio(
+            DioExceptionType.badResponse,
+            response: _errorResponse(<String, dynamic>{
+              'code': 'PLANNER_QUOTA_REACHED',
+              'errorDetails': <String, dynamic>{
+                'type': 'PLANNER_QUOTA_REACHED',
+                'limit': 20,
+              },
+            }),
+          ),
+        );
+        expect(quota.kind, ApiErrorKind.api);
+        expect(quota.message, contains('20'));
+        expect(quota.message, isNot(contains('{')));
+
+        final routing = resolveApiError(
+          _dio(
+            DioExceptionType.badResponse,
+            response: _errorResponse(<String, dynamic>{
+              'code': 'ROUTING_DAILY_LIMIT_REACHED',
+            }),
+          ),
+        );
+        expect(routing.kind, ApiErrorKind.api);
+      }
     });
 
     test('an unknown business code falls back but keeps the code', () {

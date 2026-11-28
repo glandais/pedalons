@@ -450,7 +450,12 @@
       "title": "Members",
       "forbiddenTitle": "Admins only",
       "forbiddenMessage": "Only the team's Admin role can manage its members.",
-      "full": "The team has reached {limit} members, the limit of the free plan.",
+      "full": "Team full: the Essential plan is limited to {limit} members, pending invitations included.",
+      "overLimit": "The team exceeds the Essential plan's limit of {limit} members.",
+      "pendingCount": {
+        "one": "{} pending invitation",
+        "other": "{} pending invitations"
+      },
       "contact": "To go beyond it, contact us.",
       "youName": "{name} (you)",
       "changeRole": "Change role",
@@ -553,6 +558,8 @@
     },
     "membership": {
       "join": "Join",
+      "fullShort": "Team full, Essential plan. Ask someone who administers the team.",
+      "fullAskAdmin": "Team full: the Essential plan is limited to {limit} members. To join, ask someone who administers the team.",
       "joining": "Joining…",
       "leave": "Leave",
       "leaving": "Leaving…",
@@ -1726,11 +1733,11 @@
       "stateTooLarge": "Track saved without its control points: there are too many to read it back as it is.",
       "quota": {
         "title": "This month's saves are all used",
-        "team": "{teamName} is on the free plan, which allows {limit} saves of routes drawn on the map per month. They are all used this month.",
-        "personal": "You are not a member of any unlocked team: in the GPX tools, drawing on the map is limited to {limit} saves per month, all used this month.",
+        "team": "{teamName} is on the Essential plan, which allows {limit} saves of routes drawn on the map per month. They are all used this month.",
+        "personal": "You are not a member of any team on the Unlimited plan: in the GPX tools, drawing on the map is limited to {limit} saves per month, all used this month.",
         "alternative": "GPX import is still available, and the count starts again on {month} 1.",
-        "teamLift": "To lift the limit, a team administrator can contact us.",
-        "personalLift": "Joining an unlocked team lifts this limit."
+        "teamLift": "To lift the limit, someone who administers the team can contact us.",
+        "personalLift": "Joining a team on the Unlimited plan lifts this limit."
       }
     }
   },
@@ -2433,7 +2440,9 @@
       "TAG_LABEL_TAKEN": "A tag already has this label for this kind of content.",
       "TAG_LIMIT_REACHED": "This team has reached the maximum of 100 tags for this kind of content.",
       "TEAM_CREATION_DISABLED": "Team creation is disabled on this platform",
-      "TEAM_MEMBER_LIMIT_REACHED": "The team has reached {limit} members, the limit of the free plan. To go beyond it, a team administrator can contact us.",
+      "PLANNER_QUOTA_REACHED": "This month's saves of tracks drawn on the map are all used ({limit}). GPX import is still possible.",
+      "ROUTING_DAILY_LIMIT_REACHED": "Too many route calculations today. Please try again tomorrow.",
+      "TEAM_MEMBER_LIMIT_REACHED": "Team full: the Essential plan is limited to {limit} members. To go beyond it, someone who administers the team can contact us.",
       "TEAM_INVITE_ALREADY_MEMBER": "That address already belongs to a member of this team.",
       "TEAM_INVITE_EMAIL_MISMATCH": "This invitation is addressed to someone else. Sign out and sign back in with the invited address.",
       "TEAM_INVITE_EXPIRED": "This invitation has expired. Ask a team administrator for a new one.",
@@ -2915,7 +2924,7 @@
     "slow": "Generation can take a few seconds.",
     "more": "Other proposals",
     "retry": "Try again",
-    "quotaSpent": "This month's saves of drawn tracks are used up.",
+    "quotaSpent": "This month's saves of drawn tracks are all used: the team's plan limits them, and the count starts again on the 1st of next month. GPX import is still possible.",
     "partialCoverage": "Part of the area is outside the covered region: proposals are rarer there.",
     "networkPreparedAt": "Team roads taken into account up to {date}: a route saved since will count from tonight.",
     "generatedName": "Generated route of {distance}",

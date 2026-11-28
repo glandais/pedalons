@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +13,20 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../keys.dart';
 import '../../data/team_invitations_repository.dart';
 import '../../providers/team_invitations_provider.dart';
+import '../../providers/team_providers.dart';
+import 'team_full_banner.dart';
+
+/// La limite que porte un refus `TEAM_MEMBER_LIMIT_REACHED`
+/// (`errorDetails.limit`), si la réponse la donne.
+int? _limitOf(Object error) {
+  if (error is! DioException) return null;
+  final Object? data = error.response?.data;
+  if (data is! Map) return null;
+  final Object? details = data['errorDetails'];
+  if (details is! Map) return null;
+  final Object? limit = details['limit'];
+  return limit is num ? limit.toInt() : null;
+}
 
 /// La forme `x@y.z`, celle du site (`TeamMembersPage.tsx`) : le serveur reste
 /// l'autorité sur l'adresse (`@Email`), ceci n'épargne qu'un aller-retour sur
@@ -66,6 +81,10 @@ class _TeamInviteSheetState extends ConsumerState<TeamInviteSheet> {
   bool _attempted = false;
   String? _error;
 
+  /// Le refus était `TEAM_MEMBER_LIMIT_REACHED` : la bannière de l'offre, avec
+  /// son contact, plutôt que la phrase brute (ledger `MOB-194`).
+  int? _limitReached;
+
   @override
   void initState() {
     super.initState();
@@ -107,6 +126,7 @@ class _TeamInviteSheetState extends ConsumerState<TeamInviteSheet> {
       _attempted = true;
       _sending = true;
       _error = null;
+      _limitReached = null;
     });
     final TeamInvitationsRepository repository = ref.read(
       teamInvitationsRepositoryProvider,
@@ -125,10 +145,20 @@ class _TeamInviteSheetState extends ConsumerState<TeamInviteSheet> {
       container.invalidate(teamInvitationsProvider(widget.teamSlug));
       if (mounted) Navigator.of(context).pop(email);
     } catch (error, stackTrace) {
+      final ApiError resolved = resolveApiError(error, stackTrace);
+      // Le serveur refuse quand le décompte de la page est périmé : on le
+      // relit, même si la feuille est déjà fermée.
+      if (resolved.code == 'TEAM_MEMBER_LIMIT_REACHED') {
+        container.invalidate(teamInvitationsProvider(widget.teamSlug));
+        container.invalidate(teamDetailProvider(widget.teamSlug));
+      }
       if (!mounted) return;
       setState(() {
         _sending = false;
-        _error = getErrorMessage(error, stackTrace);
+        _error = resolved.message;
+        _limitReached = resolved.code == 'TEAM_MEMBER_LIMIT_REACHED'
+            ? _limitOf(error)
+            : null;
       });
     }
   }
@@ -166,7 +196,13 @@ class _TeamInviteSheetState extends ConsumerState<TeamInviteSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (_error != null) ...<Widget>[
+            if (_limitReached case final int limit) ...<Widget>[
+              TeamFullBanner(
+                key: keys.teamAdminMembers.inviteErrorBanner,
+                limit: limit,
+              ),
+              const SizedBox(height: PdlSpacing.section),
+            ] else if (_error != null) ...<Widget>[
               PdlBanner(
                 key: keys.teamAdminMembers.inviteErrorBanner,
                 tone: PdlBannerTone.danger,

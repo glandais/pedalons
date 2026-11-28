@@ -450,7 +450,12 @@
       "title": "Membres",
       "forbiddenTitle": "Réservé au rôle Administrateur",
       "forbiddenMessage": "Seul le rôle Administrateur de l'équipe peut gérer ses membres.",
-      "full": "L'équipe a atteint {limit} membres, la limite de l'offre gratuite.",
+      "full": "Équipe complète : l'offre Essentielle est limitée à {limit} membres, invitations en cours comprises.",
+      "overLimit": "L'équipe dépasse la limite de {limit} membres de l'offre Essentielle.",
+      "pendingCount": {
+        "one": "{} invitation en cours",
+        "other": "{} invitations en cours"
+      },
       "contact": "Pour aller au-delà, contactez-nous.",
       "youName": "{name} (vous)",
       "changeRole": "Modifier le rôle",
@@ -553,6 +558,8 @@
     },
     "membership": {
       "join": "Rejoindre",
+      "fullShort": "Équipe complète, offre Essentielle. Demandez à une personne qui administre l'équipe.",
+      "fullAskAdmin": "Équipe complète : l'offre Essentielle est limitée à {limit} membres. Pour la rejoindre, demandez à une personne qui administre l'équipe.",
       "joining": "Adhésion…",
       "leave": "Quitter",
       "leaving": "Départ…",
@@ -1726,11 +1733,11 @@
       "stateTooLarge": "Tracé enregistré sans ses points de contrôle : il en a trop pour être relu tel quel.",
       "quota": {
         "title": "Enregistrements du mois tous utilisés",
-        "team": "{teamName} utilise l'offre gratuite, qui permet {limit} enregistrements de parcours tracés sur la carte par mois. Ils sont tous utilisés ce mois-ci.",
-        "personal": "Vous ne faites partie d'aucune équipe débloquée : dans les outils GPX, le tracé sur la carte est limité à {limit} enregistrements par mois, tous utilisés ce mois-ci.",
+        "team": "{teamName} est en offre Essentielle, qui permet {limit} enregistrements de parcours tracés sur la carte par mois. Ils sont tous utilisés ce mois-ci.",
+        "personal": "Vous ne faites partie d'aucune équipe en offre Illimitée : dans les outils GPX, le tracé sur la carte est limité à {limit} enregistrements par mois, tous utilisés ce mois-ci.",
         "alternative": "L'import de GPX reste disponible, et le compteur repart le 1er {month}.",
         "teamLift": "Pour lever la limite, une personne qui administre l'équipe peut nous contacter.",
-        "personalLift": "Rejoindre une équipe débloquée lève cette limite."
+        "personalLift": "Rejoindre une équipe en offre Illimitée lève cette limite."
       }
     }
   },
@@ -2433,7 +2440,9 @@
       "TAG_LABEL_TAKEN": "Un tag porte déjà ce libellé pour ce type de contenu.",
       "TAG_LIMIT_REACHED": "Cette équipe a atteint le maximum de 100 tags pour ce type de contenu.",
       "TEAM_CREATION_DISABLED": "La création d'équipes est désactivée sur cette plateforme",
-      "TEAM_MEMBER_LIMIT_REACHED": "L'équipe a atteint {limit} membres, la limite de l'offre gratuite. Pour aller au-delà, une personne qui administre l'équipe peut nous contacter.",
+      "PLANNER_QUOTA_REACHED": "Les enregistrements de tracés sur la carte de ce mois sont tous utilisés ({limit}). L'import de GPX reste possible.",
+      "ROUTING_DAILY_LIMIT_REACHED": "Trop de calculs d'itinéraire aujourd'hui. Réessayez demain.",
+      "TEAM_MEMBER_LIMIT_REACHED": "Équipe complète : l'offre Essentielle est limitée à {limit} membres. Pour aller au-delà, une personne qui administre l'équipe peut nous contacter.",
       "TEAM_INVITE_ALREADY_MEMBER": "Cette adresse appartient déjà à un membre de l'équipe.",
       "TEAM_INVITE_EMAIL_MISMATCH": "Cette invitation est adressée à quelqu'un d'autre. Déconnectez-vous et reconnectez-vous avec l'adresse invitée.",
       "TEAM_INVITE_EXPIRED": "Cette invitation a expiré. Demandez-en une nouvelle à l'équipe.",
@@ -2915,7 +2924,7 @@
     "slow": "La génération peut prendre quelques secondes.",
     "more": "Autres propositions",
     "retry": "Réessayer",
-    "quotaSpent": "Les enregistrements de tracés du mois sont épuisés.",
+    "quotaSpent": "Les enregistrements de tracés du mois sont tous utilisés : l'offre de l'équipe en limite le nombre, et le compteur repart le 1er du mois prochain. L'import de GPX reste possible.",
     "partialCoverage": "Une partie de la zone sort de la région couverte : les propositions y sont plus rares.",
     "networkPreparedAt": "Routes de l'équipe prises en compte jusqu'au {date} : un parcours enregistré depuis comptera dès la nuit prochaine.",
     "generatedName": "Parcours généré de {distance}",

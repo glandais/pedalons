@@ -24,7 +24,8 @@ import type { TeamDetailDto } from '@/api/dto'
 import { paths } from '@/config/paths'
 import { useTeamAccess } from '@/lib/teamAccess'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { TeamFullNotice, isTeamFull } from './TeamMemberLimit'
+import { TeamFullNotice } from './TeamMemberLimit'
+import { isTeamFull } from './teamMemberLimit'
 
 interface TeamLayoutProps {
   team: TeamDetailDto
@@ -111,7 +112,11 @@ export function TeamLayout({
             <Group gap="sm">
               {joinBlockedByLimit && team.memberLimit != null && (
                 <Box maw={360}>
-                  <TeamFullNotice limit={team.memberLimit} canContact={false} />
+                  <TeamFullNotice
+                    limit={team.memberLimit}
+                    canContact={false}
+                    current={team.memberCount}
+                  />
                 </Box>
               )}
 

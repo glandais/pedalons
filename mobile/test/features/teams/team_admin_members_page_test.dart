@@ -413,7 +413,7 @@ void main() {
     });
 
     testWidgets('équipe pleine : invitation inactive, la notice de l\'offre '
-        'gratuite et son lien de contact vers le site', (
+        'Essentielle et son lien de contact vers le site', (
       WidgetTester tester,
     ) async {
       final List<Uri> launched = <Uri>[];
@@ -431,7 +431,8 @@ void main() {
       expect(find.byKey(k.fullNotice), findsOneWidget);
       expect(
         find.text(
-          'L\'équipe a atteint 25 membres, la limite de l\'offre gratuite.',
+          'Équipe complète : l\'offre Essentielle est limitée à 25 membres, '
+          'invitations en cours comprises.',
         ),
         findsOneWidget,
       );
@@ -443,6 +444,61 @@ void main() {
       await tester.tap(find.byKey(k.contactLink));
       await settle(tester);
       expect(launched.single.path, '/support');
+    });
+
+    testWidgets('20 membres et 5 invitations en cours : le compteur les dit, '
+        'l\'invitation est inactive', (WidgetTester tester) async {
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN', memberCount: 20, memberLimit: 25),
+        invitations: _Invitations(<TeamInvitationDto>[
+          for (int i = 0; i < 5; i++)
+            _invitation.copyWith(id: 'inv$i', email: 'p$i@example.org'),
+        ]),
+      );
+
+      expect(
+        find.text('20 / 25\u00A0membres, 5 invitations en cours'),
+        findsOneWidget,
+      );
+      expect(enabled(tester, k.inviteButton), isFalse);
+      expect(find.byKey(k.fullNotice), findsOneWidget);
+    });
+
+    testWidgets('4 invitations en cours sur 20 / 25 : invitation ouverte', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN', memberCount: 20, memberLimit: 25),
+        invitations: _Invitations(<TeamInvitationDto>[
+          for (int i = 0; i < 4; i++)
+            _invitation.copyWith(id: 'inv$i', email: 'p$i@example.org'),
+        ]),
+      );
+
+      expect(
+        find.text('20 / 25\u00A0membres, 4 invitations en cours'),
+        findsOneWidget,
+      );
+      expect(enabled(tester, k.inviteButton), isTrue);
+    });
+
+    testWidgets('plus de membres que la limite : la notice le dit', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN', memberCount: 30, memberLimit: 25),
+      );
+
+      expect(
+        find.text(
+          'L\'équipe dépasse la limite de 25 membres de l\'offre Essentielle.',
+        ),
+        findsOneWidget,
+      );
+      expect(enabled(tester, k.inviteButton), isFalse);
     });
 
     testWidgets('équipe pleine, admin de plateforme : invitation ouverte, '
@@ -1012,20 +1068,13 @@ void main() {
     for (final String code in <String>[
       'TEAM_INVITE_SELF',
       'TEAM_INVITE_ALREADY_MEMBER',
-      'TEAM_MEMBER_LIMIT_REACHED',
       'TEAM_INVITE_RATE_LIMITED',
       'TEAM_INVITE_DELIVERY_FAILED',
     ]) {
       testWidgets('$code : la feuille reste ouverte, la saisie gardée, le '
           'bandeau dit pourquoi', (WidgetTester tester) async {
         final _Invitations invitations = _Invitations()
-          ..inviteError = _apiError(
-            409,
-            code,
-            details: code == 'TEAM_MEMBER_LIMIT_REACHED'
-                ? <String, Object?>{'limit': 25, 'current': 25}
-                : null,
-          );
+          ..inviteError = _apiError(409, code);
         await open(
           tester,
           teams: _Teams(role: 'ADMIN'),
@@ -1055,6 +1104,70 @@ void main() {
         expect(find.textContaining('Invitation envoyée'), findsNothing);
       });
     }
+
+    testWidgets('TEAM_MEMBER_LIMIT_REACHED : la bannière de l\'offre et son '
+        'lien de contact, pas la phrase brute (ledger `MOB-194`)', (
+      WidgetTester tester,
+    ) async {
+      final List<Uri> launched = <Uri>[];
+      debugLinkOpener = (Uri url) async {
+        launched.add(url);
+        return true;
+      };
+      final _Invitations invitations = _Invitations()
+        ..inviteError = _apiError(
+          409,
+          'TEAM_MEMBER_LIMIT_REACHED',
+          details: <String, Object?>{'limit': 25, 'current': 25},
+        );
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        invitations: invitations,
+      );
+      await openSheet(tester);
+
+      await tester.enterText(find.byKey(k.inviteEmailField), 'lea@example.org');
+      await tester.tap(find.byKey(k.inviteSubmit));
+      await settle(tester);
+
+      expect(find.byKey(k.inviteSheet), findsOneWidget);
+      expect(find.byKey(k.inviteErrorBanner), findsOneWidget);
+      expect(
+        find.text(
+          'Équipe complète : l\'offre Essentielle est limitée à 25 membres, '
+          'invitations en cours comprises.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Pour aller au-delà, contactez-nous.'), findsOneWidget);
+      await tester.tap(find.text('Pour aller au-delà, contactez-nous.'));
+      await settle(tester);
+      expect(launched.single.path, '/support');
+    });
+
+    testWidgets('TEAM_MEMBER_LIMIT_REACHED : le décompte de la page est relu', (
+      WidgetTester tester,
+    ) async {
+      final _Teams teams = _Teams(role: 'ADMIN');
+      final _Invitations invitations = _Invitations()
+        ..inviteError = _apiError(
+          409,
+          'TEAM_MEMBER_LIMIT_REACHED',
+          details: <String, Object?>{'limit': 25, 'current': 25},
+        );
+      await open(tester, teams: teams, invitations: invitations);
+      await openSheet(tester);
+      final int reads = teams.teamReads;
+      final int lists = invitations.lists;
+
+      await tester.enterText(find.byKey(k.inviteEmailField), 'lea@example.org');
+      await tester.tap(find.byKey(k.inviteSubmit));
+      await settle(tester);
+
+      expect(teams.teamReads, greaterThan(reads));
+      expect(invitations.lists, greaterThan(lists));
+    });
 
     testWidgets('?invite=1 ouvre la feuille avec l\'écran', (
       WidgetTester tester,

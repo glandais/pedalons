@@ -8,7 +8,7 @@ import 'package:pedalons/features/teams/providers/team_membership_controller.dar
 import '../../support/localization.dart';
 import 'team_fixtures.dart';
 
-/// Une équipe de l'offre gratuite pleine refuse l'adhésion
+/// Une équipe de l'offre Essentielle pleine refuse l'adhésion
 /// (`TEAM_MEMBER_LIMIT_REACHED`, docs/LEDGER_*.md BILL-10) : la bascule
 /// optimiste a déjà compté la personne, le refus doit la décompter.
 class _FullTeam implements TeamRepository {
@@ -67,7 +67,7 @@ void main() {
       expect(state.isMember, isFalse);
       expect(state.team.value!.memberCount, 25);
       expect(state.pending, isFalse);
-      expect(state.failure, contains('a atteint 25 membres'));
+      expect(state.failure, contains('limitée à 25 membres'));
     },
   );
 }

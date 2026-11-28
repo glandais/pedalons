@@ -11,6 +11,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../keys.dart';
 import '../../domain/team_discovery_filters.dart';
 import '../../providers/team_discovery_provider.dart';
+import '../../providers/team_permission_providers.dart';
 import '../team_list_labels.dart';
 import '../widgets/team_discovery_card.dart';
 
@@ -119,6 +120,7 @@ class _TeamsDiscoverPageState extends ConsumerState<TeamsDiscoverPage> {
     TeamDiscoveryFilters filters,
     TeamJoinState joinState,
   ) {
+    final bool platformAdmin = ref.watch(isPlatformAdminProvider);
     const EdgeInsets padding = EdgeInsets.fromLTRB(
       PdlSpacing.section,
       PdlSpacing.chipGap,
@@ -196,6 +198,7 @@ class _TeamsDiscoverPageState extends ConsumerState<TeamsDiscoverPage> {
               // optimiste l'a devancé.
               team: team.copyWith(role: joinState.roleFor(team)),
               joining: joinState.pending.contains(team.slug),
+              platformAdmin: platformAdmin,
               onJoin: () =>
                   ref.read(teamJoinControllerProvider.notifier).join(team),
             );

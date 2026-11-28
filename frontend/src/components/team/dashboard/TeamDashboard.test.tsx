@@ -40,6 +40,7 @@ vi.mock('react-i18next', async () => {
 
 import { TeamDashboard } from './TeamDashboard'
 import { paths } from '@/config/paths'
+import { useAuthStore } from '@/store/authStore'
 
 const TEAM_REF = {
   id: 't1',
@@ -347,6 +348,29 @@ describe('team dashboard, by role', () => {
     expect(within(admin).getByText('teams.dashboard.admin.webhookActive')).toBeInTheDocument()
     expect(within(admin).getByText('teams.dashboard.admin.invite')).toBeInTheDocument()
     expect(heading('teams.dashboard.todo.title')).toBeInTheDocument()
+  })
+
+  it('an administrator of a team with a limit sees « N / 25 », and Inviter works with room left', () => {
+    renderDashboard(
+      dashboard('ADMIN', { team: team({ role: 'ADMIN', memberCount: 20, memberLimit: 25 }) })
+    )
+    const admin = screen.getByRole('region', { name: 'teams.dashboard.admin.title' })
+    expect(within(admin).getByText('teams.memberLimit.counter')).toBeInTheDocument()
+    expect(
+      within(admin).getByRole('link', { name: 'teams.dashboard.admin.invite' })
+    ).toBeInTheDocument()
+  })
+
+  it('on a full team « Inviter » is disabled and the reason is shown', () => {
+    useAuthStore.setState({ user: null })
+    renderDashboard(
+      dashboard('ADMIN', { team: team({ role: 'ADMIN', memberCount: 25, memberLimit: 25 }) })
+    )
+    const admin = screen.getByRole('region', { name: 'teams.dashboard.admin.title' })
+    const invite = within(admin).getByText('teams.dashboard.admin.invite').closest('button')
+    expect(invite).toBeDisabled()
+    expect(within(admin).queryByRole('link', { name: 'teams.dashboard.admin.invite' })).toBeNull()
+    expect(within(admin).getByText('teams.memberLimit.full')).toBeInTheDocument()
   })
 
   // docs/LEDGER_*.md API-137: a platform admin who is not a member gets a null role and the

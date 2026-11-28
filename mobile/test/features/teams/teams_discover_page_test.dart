@@ -13,6 +13,7 @@ import 'package:pedalons/features/teams/domain/member_filters.dart';
 import 'package:pedalons/features/teams/domain/team_discovery_filters.dart';
 import 'package:pedalons/features/teams/presentation/pages/teams_discover_page.dart';
 import 'package:pedalons/features/teams/presentation/widgets/team_discovery_card.dart';
+import 'package:pedalons/features/teams/providers/team_permission_providers.dart';
 import 'package:pedalons/keys.dart';
 
 import '../../support/localization.dart';
@@ -107,6 +108,7 @@ void main() {
     WidgetTester tester, {
     required _StubTeamRepository repository,
     Brightness brightness = Brightness.light,
+    bool platformAdmin = false,
   }) async {
     // Assez haut pour que toutes les cartes du jeu d'essai soient construites :
     // sous 600 px, la troisième reste hors du viewport.
@@ -115,7 +117,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [teamRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          teamRepositoryProvider.overrideWithValue(repository),
+          isPlatformAdminProvider.overrideWithValue(platformAdmin),
+        ],
         child: MaterialApp(
           theme: PedalonsTheme.build(brightness),
           home: const TeamsDiscoverPage(),
@@ -294,11 +299,54 @@ void main() {
       expect(find.text('25\u00A0membres'), findsOneWidget);
       expect(find.textContaining('Impossible de rejoindre A'), findsOneWidget);
       expect(
-        find.textContaining('a atteint 25 membres, la limite de l\'offre'),
+        find.textContaining('l\'offre Essentielle est limitée à 25 membres'),
         findsOneWidget,
       );
     },
   );
+
+  testWidgets('une équipe Essentielle complète : le texte remplace '
+      '« Rejoindre » (ledger `MOB-194`)', (WidgetTester tester) async {
+    await openDiscover(
+      tester,
+      repository: _StubTeamRepository(
+        teams: <TeamDetailDto>[
+          fixtureTeam(
+            slug: 'a',
+            name: 'A',
+            memberCount: 25,
+          ).copyWith(memberLimit: 25),
+        ],
+      ),
+    );
+
+    expect(find.text('Rejoindre l\'équipe'), findsNothing);
+    expect(find.byKey(keys.teamsDiscover.cardFull('a')), findsOneWidget);
+    expect(
+      find.textContaining('demandez à une personne qui administre l\'équipe'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('une équipe complète, administration de la plateforme : '
+      '« Rejoindre » reste', (WidgetTester tester) async {
+    await openDiscover(
+      tester,
+      platformAdmin: true,
+      repository: _StubTeamRepository(
+        teams: <TeamDetailDto>[
+          fixtureTeam(
+            slug: 'a',
+            name: 'A',
+            memberCount: 25,
+          ).copyWith(memberLimit: 25),
+        ],
+      ),
+    );
+
+    expect(find.text('Rejoindre l\'équipe'), findsOneWidget);
+    expect(find.byKey(keys.teamsDiscover.cardFull('a')), findsNothing);
+  });
 
   testWidgets('le mode sombre rend le même écran', (WidgetTester tester) async {
     await openDiscover(

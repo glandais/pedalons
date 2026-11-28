@@ -153,7 +153,9 @@ void main() {
         isFalse,
       );
       expect(
-        find.text('Les enregistrements de tracés du mois sont épuisés.'),
+        find.text(
+          'Les enregistrements de tracés du mois sont tous utilisés : l\'offre de l\'équipe en limite le nombre, et le compteur repart le 1er du mois prochain. L\'import de GPX reste possible.',
+        ),
         findsWidgets,
       );
       await tester.tap(find.byKey(keys.routeGenerator.generateButton));

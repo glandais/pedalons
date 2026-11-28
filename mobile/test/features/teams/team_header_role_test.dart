@@ -6,6 +6,7 @@ import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/teams/presentation/widgets/team_header.dart';
 import 'package:pedalons/features/teams/presentation/widgets/team_sections.dart';
+import 'package:pedalons/features/teams/providers/team_permission_providers.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/keys.dart';
 
@@ -20,10 +21,15 @@ import 'team_fixtures.dart';
 void main() {
   setUpAll(loadTestTranslations);
 
-  Future<void> open(WidgetTester tester, TeamDetailDto team) async {
+  Future<void> open(
+    WidgetTester tester,
+    TeamDetailDto team, {
+    bool platformAdmin = false,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          isPlatformAdminProvider.overrideWithValue(platformAdmin),
           teamDetailProvider(team.slug).overrideWith((_) => team),
           myTeamsProvider.overrideWith((_) async => const <TeamDetailDto>[]),
         ],
@@ -68,5 +74,38 @@ void main() {
     await open(tester, fixtureTeam());
 
     expect(find.byKey(keys.team.headerRole), findsNothing);
+  });
+
+  // Ledger `MOB-194` : à la limite de l'offre Essentielle, « Rejoindre » cède
+  // la place à la raison — sauf pour l'administration de la plateforme.
+  testWidgets('équipe complète : le texte remplace « Rejoindre »', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, fixtureTeam(memberCount: 25).copyWith(memberLimit: 25));
+
+    expect(find.byKey(keys.team.joinButton), findsNothing);
+    expect(find.byKey(keys.team.fullNotice), findsOneWidget);
+    expect(
+      find.textContaining('Demandez à une personne qui administre l\'équipe'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('équipe complète, administration de la plateforme : '
+      '« Rejoindre » reste', (WidgetTester tester) async {
+    await open(
+      tester,
+      fixtureTeam(memberCount: 25).copyWith(memberLimit: 25),
+      platformAdmin: true,
+    );
+
+    expect(find.byKey(keys.team.joinButton), findsOneWidget);
+    expect(find.byKey(keys.team.fullNotice), findsNothing);
+  });
+
+  testWidgets('sous la limite : « Rejoindre »', (WidgetTester tester) async {
+    await open(tester, fixtureTeam(memberCount: 24).copyWith(memberLimit: 25));
+
+    expect(find.byKey(keys.team.joinButton), findsOneWidget);
   });
 }

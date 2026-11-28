@@ -28,6 +28,7 @@ import {
 } from '@/api/endpoints/team-members/team-members'
 import {
   useInvite,
+  useListInvitations,
   getListInvitationsQueryKey,
 } from '@/api/endpoints/team-invitations/team-invitations'
 
@@ -44,14 +45,15 @@ import { searchFilter } from '../../components/common/filteredEmpty'
 import { ResultCount } from '../../components/common/ResultCount'
 import { TeamInvitationList } from '../../components/team/TeamInvitationList'
 import { SearchInput } from '../../components/common/SearchInput'
-import { TeamRole } from '@/api/dto'
+import { InvitationStatus, TeamRole } from '@/api/dto'
 import { Pagination } from '../../components/common/Pagination'
 import { useDebouncedSearch } from '../../hooks/useDebouncedSearch'
 import { useScrollToListTop } from '../../hooks/useScrollToListTop'
 import { useTeamMembersData } from './teamMembersData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
-import { TeamFullNotice, isTeamFull } from '../../components/team/TeamMemberLimit'
+import { TeamFullNotice, TeamMemberCounter } from '../../components/team/TeamMemberLimit'
+import { isInvitationBlocked } from '../../components/team/teamMemberLimit'
 
 export function TeamMembersPage() {
   const { t } = useTranslation()
@@ -89,6 +91,18 @@ export function TeamMembersPage() {
   const updateRoleMutation = useUpdateMemberRole()
   const removeMemberMutation = useRemoveMember()
   const inviteMutation = useInvite()
+  // The same query (and cache entry) as the list below: pending invitations fill the team too.
+  // Read only for an administrator (the endpoint answers 403 to anyone else, and the error toast
+  // would show before the redirect). `total`, not the page length: the list is paginated. It may
+  // slightly over-count (expired invitations not yet swept, addresses already in the team); the
+  // server has the last word.
+  const canReadInvitations = !!team && teamAccess(team, isPlatformAdmin).isAdmin
+  const pendingInvitations =
+    useListInvitations(
+      teamSlug!,
+      { status: InvitationStatus.PENDING },
+      { query: { enabled: !!teamSlug && canReadInvitations } }
+    ).data?.total ?? 0
 
   useCanonicalPath(team ? paths.teamAdminMembers(team.slug) : undefined)
 
@@ -113,7 +127,7 @@ export function TeamMembersPage() {
 
   // A platform admin is exempt from the cap (TeamMemberLimit on the backend, docs/LEDGER_*.md
   // BILL-10); for everyone else a full free team takes no new invitation.
-  const inviteBlockedByLimit = isTeamFull(team) && !isPlatformAdmin
+  const inviteBlockedByLimit = isInvitationBlocked(team, pendingInvitations) && !isPlatformAdmin
 
   const closeInviteModal = () => {
     setShowAddMember(false)
@@ -185,10 +199,11 @@ export function TeamMembersPage() {
             <Title order={2}>{t('teams.admin.tabs.members')}</Title>
             {team.memberLimit != null && (
               <Text c="dimmed" size="sm">
-                {t('teams.memberLimit.counter', {
-                  current: team.memberCount,
-                  limit: team.memberLimit,
-                })}
+                <TeamMemberCounter
+                  current={team.memberCount}
+                  limit={team.memberLimit}
+                  pendingInvitations={pendingInvitations}
+                />
               </Text>
             )}
           </Group>
@@ -203,7 +218,12 @@ export function TeamMembersPage() {
 
         {inviteBlockedByLimit && team.memberLimit != null && (
           <Alert color="yellow" variant="light" mb="lg">
-            <TeamFullNotice limit={team.memberLimit} canContact />
+            <TeamFullNotice
+              limit={team.memberLimit}
+              canContact
+              current={team.memberCount}
+              pendingInvitations={pendingInvitations}
+            />
           </Alert>
         )}
 
