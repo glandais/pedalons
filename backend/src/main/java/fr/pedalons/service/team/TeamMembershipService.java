@@ -144,8 +144,10 @@ public class TeamMembershipService {
    */
   @Transactional
   public MemberDto addMemberFromInvitation(Team team, User user, TeamInvitation invitation) {
-    // An invitation sent under the cap may still find the team full: others came in meanwhile.
-    memberLimit.requireRoomForMember(team);
+    // An invitation sent under the cap may still find the team full: others came in meanwhile. One
+    // a
+    // platform admin sent is exempt, as its sending was (docs/LEDGER_*.md API-225).
+    memberLimit.requireRoomForInvitedMember(team, invitation.getCreatedBy());
     UserTeam membership = new UserTeam(invitation.getCreatedBy(), user, team, invitation.getRole());
     userTeamRepository.persist(membership);
     return MemberDto.from(membership);

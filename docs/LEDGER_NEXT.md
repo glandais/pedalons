@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **180 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **177 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -105,9 +105,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage (S)
 - [ ] [`WEB-227`](ledger/WEB/WEB-227.md) Libellés des offres : Essentielle et Illimitée, raisons incomplètes, contact (S)
-- [ ] [`WEB-225`](ledger/WEB/WEB-225.md) Paramètres d'équipe : le palier est renvoyé même inchangé et peut rétrograder une équipe (XS)
 - [ ] [`WEB-224`](ledger/WEB/WEB-224.md) Limite de membres : compteur sans les invitations en cours, états périmés après un refus (S)
-- [ ] [`WEB-223`](ledger/WEB/WEB-223.md) Acceptation par lien d'une invitation à une équipe pleine : « {{limit}} », mauvais titre, message en double (XS)
 
 ### Planificateur : audit UX du choix du profil, 24 novembre 2026
 
@@ -181,7 +179,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié (S)
 - [ ] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants (S)
-- [ ] [`API-225`](ledger/API/API-225.md) Invitation de l'administration de la plateforme au-delà de 25 : refusée à l'acceptation (XS)
 
 ### Petites évolutions d'API qui suppriment chacune une dégradation nommée
 

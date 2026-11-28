@@ -26,7 +26,9 @@ import type { ErrorCode, InvitationPreviewDto } from '@/api/dto'
  */
 const TOKEN_STORAGE_KEY = 'pendingInvitationToken'
 
-type PageState = 'loading' | 'ready' | 'accepted' | 'error'
+// 'full': the invitation is still valid, but the team reached its plan's member cap since it was
+// sent (docs/LEDGER_*.md WEB-223) — not an « unavailable » invitation.
+type PageState = 'loading' | 'ready' | 'accepted' | 'error' | 'full'
 
 export function AcceptInvitationPage() {
   const { t } = useTranslation()
@@ -42,6 +44,8 @@ export function AcceptInvitationPage() {
   const [state, setState] = useState<PageState>(() => (token ? 'loading' : 'error'))
   const [invitation, setInvitation] = useState<InvitationPreviewDto | null>(null)
   const [failureCode, setFailureCode] = useState<ErrorCode | null>(null)
+  const [failureDetails, setFailureDetails] = useState<Record<string, unknown>>({})
+  const [memberLimit, setMemberLimit] = useState<number | null>(null)
   const [isAccepting, setIsAccepting] = useState(false)
   const hasLoaded = useRef(false)
 
@@ -82,7 +86,8 @@ export function AcceptInvitationPage() {
     if (!token) return
     setIsAccepting(true)
     setFailureCode(null)
-    accept({ token })
+    // This page renders every refusal itself: the generic toast would say it a second time.
+    accept({ token }, { skipErrorToast: true })
       .then(() => {
         sessionStorage.removeItem(TOKEN_STORAGE_KEY)
         // A new membership: every teams listing, the team switcher's (WEB-111) and the home's included.
@@ -93,7 +98,15 @@ export function AcceptInvitationPage() {
         }
       })
       .catch((error) => {
-        setFailureCode(error instanceof ApiClientError ? error.error.code : null)
+        const apiError = error instanceof ApiClientError ? error.error : null
+        if (apiError?.code === 'TEAM_MEMBER_LIMIT_REACHED') {
+          const details = apiError.errorDetails
+          setMemberLimit(details && 'limit' in details ? details.limit : null)
+          setState('full')
+          return
+        }
+        setFailureCode(apiError?.code ?? null)
+        setFailureDetails({ ...(apiError?.errorDetails ?? {}) })
         setState('error')
       })
       .finally(() => setIsAccepting(false))
@@ -120,7 +133,9 @@ export function AcceptInvitationPage() {
         icon={<IconX size={48} color="var(--mantine-color-danger-6)" />}
         title={t('invitations.accept.unavailableTitle')}
         description={
-          failureCode ? t(`errors.api.${failureCode}`) : t('invitations.accept.unavailableBody')
+          failureCode
+            ? t(`errors.api.${failureCode}`, failureDetails)
+            : t('invitations.accept.unavailableBody')
         }
         actions={
           failureCode === 'TEAM_INVITE_EMAIL_MISMATCH' && isAuthenticated ? (
@@ -128,6 +143,24 @@ export function AcceptInvitationPage() {
               {t('invitations.accept.switchAccount')}
             </Button>
           ) : undefined
+        }
+        back={{ label: t('invitations.accept.backToTeams'), to: paths.teams() }}
+      />
+    )
+  }
+
+  if (state === 'full') {
+    return (
+      <TransactionalCard
+        icon={<IconUsers size={48} />}
+        title={t('invitations.accept.teamFullTitle')}
+        description={
+          memberLimit !== null
+            ? t('invitations.accept.teamFullBody', {
+                team: invitation.teamName,
+                limit: memberLimit,
+              })
+            : t('invitations.accept.teamFullBodyNoLimit', { team: invitation.teamName })
         }
         back={{ label: t('invitations.accept.backToTeams'), to: paths.teams() }}
       />

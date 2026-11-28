@@ -37,8 +37,7 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
 - **RG-3 — Qui change l'offre.** L'administration de la plateforme seule, par
   `PATCH /api/admin/teams/{id}/attributes` (`tier`, `tierNote`) : sélecteur dans les paramètres de l'équipe,
   colonne et filtre dans la liste des équipes de l'administration. Un champ omis reste inchangé : un client qui
-  n'envoie pas `tier` ne rétrograde jamais une équipe.
-  **Écart** : le site renvoie toujours `tier`, même inchangé (`WEB-225`).
+  n'envoie pas `tier` ne rétrograde jamais une équipe ; le site ne l'envoie que changé (`WEB-225`).
 - **RG-4 — L'offre à la naissance.**
   - une équipe créée naît **Essentielle**, `joinable` (sauf si le formulaire dit le contraire, `TeamRequest.joinable`),
     sans autre drapeau à régler (`API-228`), dans la visibilité choisie à la création
@@ -88,14 +87,14 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
 - **RG-12 — Le refus.** `409 TEAM_MEMBER_LIMIT_REACHED`, `details` : `limit`, `current`. Rien n'est créé.
 - **RG-13 — Concurrence.** Les quatre chemins verrouillent la ligne `teams` (`select … for update`) avant de
   compter : deux arrivées simultanées sur une équipe à 24 n'en laissent passer qu'une.
-- **RG-14 — Exemptions.** L'administration de la plateforme, et l'import biketeam.
-  **Écart** : l'exemption ne regarde que la personne qui fait l'appel ; une invitation envoyée par
-  l'administration de la plateforme au-delà de 25 est refusée quand la personne invitée l'accepte (`API-225`).
+- **RG-14 — Exemptions.** L'administration de la plateforme, et l'import biketeam. Une invitation envoyée par
+  l'administration de la plateforme l'est aussi quand la personne invitée l'accepte (`API-225`).
 - **RG-15 — Ce que les clients montrent.** « 24 / 25 membres » quand une limite existe ; l'invitation fermée à la
   limite ; « Rejoindre » remplacé par un message qui dit **pourquoi** (l'offre Essentielle) et qui contacter (une
   personne qui administre l'équipe ; pour elle, un lien vers le support).
   **Écarts** : le compteur ignore les invitations en cours (`WEB-224`, `MOB-194`) ; le mobile ne remplace pas
-  « Rejoindre » d'avance (`MOB-194`) ; l'acceptation par lien sur le site affiche mal le refus (`WEB-223`).
+  « Rejoindre » d'avance (`MOB-194`). L'acceptation par lien sur le site dit « Équipe complète », avec la limite, et
+  rappelle que l'invitation reste valable (`WEB-223`).
 
 ---
 

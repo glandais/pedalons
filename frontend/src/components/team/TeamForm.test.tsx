@@ -146,6 +146,11 @@ function saveAndSendAttributes() {
   fireEvent.click(screen.getByText('actions.save'))
 }
 
+function pickTier(tier: TeamTier) {
+  fireEvent.click(screen.getByTestId('team-tier'))
+  fireEvent.click(screen.getByRole('option', { name: `teams.tier.${tier}`, hidden: true }))
+}
+
 describe('TeamForm — change of zone', () => {
   it('asks the preview again when it failed, instead of reopening on the cached error', async () => {
     renderForm()
@@ -185,13 +190,26 @@ describe('TeamForm — place being resolved (docs/LEDGER_*.md API-129)', () => {
 })
 
 describe('TeamForm — plan (docs/LEDGER_*.md BILL-10)', () => {
-  it('sends the tier, and leaves the note out when it was not touched', () => {
+  it('sends no attributes when neither the tier nor the note was touched (WEB-225)', () => {
     signInPlatformAdmin()
     state.adminTeam = { tierNote: 'club pilote' }
-    renderForm(TeamTier.UNLOCKED)
+    // Read FREE at mount: another session may have unlocked the team since. Re-sending FREE with
+    // any other setting would downgrade it.
+    renderForm(TeamTier.FREE)
 
     const note = screen.getByTestId('team-tier-note') as HTMLTextAreaElement
     expect(note.value).toBe('club pilote')
+    saveAndSendAttributes()
+
+    expect(state.adminMutate).not.toHaveBeenCalled()
+  })
+
+  it('sends the tier once changed, and leaves the note out when it was not touched', () => {
+    signInPlatformAdmin()
+    state.adminTeam = { tierNote: 'club pilote' }
+    renderForm(TeamTier.FREE)
+
+    pickTier(TeamTier.UNLOCKED)
     saveAndSendAttributes()
 
     expect(state.adminMutate).toHaveBeenCalledTimes(1)
@@ -209,7 +227,7 @@ describe('TeamForm — plan (docs/LEDGER_*.md BILL-10)', () => {
     saveAndSendAttributes()
 
     const data = state.adminMutate.mock.calls[0][0].data
-    expect(data.tier).toBe(TeamTier.FREE)
+    expect('tier' in data).toBe(false)
     expect(data.tierNote).toBe('')
   })
 

@@ -76,8 +76,12 @@ export function TeamForm({
   const [geocoding, setGeocoding] = useState(false)
   // The team's plan (docs/LEDGER_*.md BILL-10): read from TeamDetailDto like the flags. Its note is
   // for the platform admin only and comes from the admin endpoint; left untouched it is not sent,
-  // so the PATCH keeps it (an omitted tierNote is left as it is, a blank one clears it).
-  const [tier, setTier] = useState<TeamTier>(initialValues.tier ?? TeamTier.FREE)
+  // so the PATCH keeps it (an omitted tierNote is left as it is, a blank one clears it). The tier
+  // likewise: sent only when changed here, since the value read at mount may be stale — another
+  // session may have unlocked the team meanwhile, and re-sending FREE would downgrade it
+  // (docs/LEDGER_*.md WEB-225).
+  const initialTier = initialValues.tier ?? TeamTier.FREE
+  const [tier, setTier] = useState<TeamTier>(initialTier)
   const adminTeam = useAdminGetTeam(teamId ?? '', {
     query: { enabled: isPlatformAdmin && !!teamId && !create },
   })
@@ -181,15 +185,13 @@ export function TeamForm({
             // Every piece of its content went « Équipe » with it (decision D3): nothing cached of
             // the team's rides, routes, posts or trips still holds.
             if (goesPrivate(values)) void queryClient.invalidateQueries()
-            if (isPlatformAdmin && teamId) {
+            const attributes = {
+              ...(tier !== initialTier && { tier }),
+              ...(editedTierNote !== null && { tierNote: editedTierNote }),
+            }
+            if (isPlatformAdmin && teamId && Object.keys(attributes).length > 0) {
               adminAttrsMutation.mutate(
-                {
-                  teamId,
-                  data: {
-                    tier,
-                    ...(editedTierNote !== null && { tierNote: editedTierNote }),
-                  },
-                },
+                { teamId, data: attributes },
                 {
                   onSuccess: () => {
                     queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(team.slug) })

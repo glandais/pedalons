@@ -241,6 +241,25 @@ class TeamLimitsResourceTest extends AbstractResourceTest {
     assertMemberCount(LIMIT + 2);
   }
 
+  /**
+   * The invitee of a platform admin is the caller at acceptance, yet the arrival is the admin's
+   * doing: the invitation the cap let through at sending is not refused at the click
+   * (docs/LEDGER_*.md API-225). The same invitation from a team admin still is.
+   */
+  @Test
+  void accept_ofAPlatformAdminInvitation_isExemptFromTheCap() {
+    User padmin = dataService.createPlatformAdminUser("padmin@example.com", "Platform Admin");
+    dataService.markEmailVerified(user4);
+    dataService.markEmailVerified(user5);
+    String fromPlatform = dataService.createPendingInvitation(team1, padmin, EMAIL4);
+    String fromTeamAdmin = dataService.createPendingInvitation(team1, user1, EMAIL5);
+    fillTeam1To(LIMIT);
+
+    accept(USER4, fromPlatform).statusCode(200);
+    assertLimitReached(accept(USER5, fromTeamAdmin), LIMIT + 1);
+    assertMemberCount(LIMIT + 1);
+  }
+
   // ==================== Downgrade ====================
 
   /** Nothing is lost going back to the free plan: the team keeps its 30, refuses the 31st. */
