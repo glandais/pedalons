@@ -27,7 +27,7 @@ import {
   type GeneratorParams,
 } from '@/lib/routeGenerator'
 import { useFormattedDate } from '@/utils/dateFormat'
-import { isPlannerQuotaSpent } from '@/lib/plannerQuota'
+import { isPlannerQuotaSpent, teamPlannerQuotaReason } from '@/lib/plannerQuota'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
 import { useGeneratorPlaces, type GeneratorPlace } from '@/pages/route/routeGeneratorData'
 import { GENERATOR_MAX_KM, GENERATOR_MIN_KM } from '@/hooks/filters/routeGeneratorFilters'
@@ -131,7 +131,7 @@ export function RouteGeneratorPanel({
   onOpen,
   layout,
 }: RouteGeneratorPanelProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { formatDate } = useFormattedDate()
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const theme = useMantineTheme()
@@ -440,7 +440,13 @@ export function RouteGeneratorPanel({
     </Stack>
   )
 
-  const openDisabledReason = quotaSpent ? t('routeGenerator.quotaSpent') : undefined
+  const openDisabledReason = teamPlannerQuotaReason(
+    t,
+    i18n.language,
+    team.plannerQuota,
+    team.name,
+    isPlatformAdmin
+  )
   const openLabel =
     layout === 'modal' ? t('routeGenerator.card.use') : t('routeGenerator.card.open')
 

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **655 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
+Index des **656 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -170,6 +170,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## WEB — Site web
 
 - [x] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage — en partie, le reste est ouvert
+- [x] [`WEB-227`](ledger/WEB/WEB-227.md) Libellés des offres : Essentielle et Illimitée, raisons incomplètes, contact — 2026-11-28
 - [x] [`WEB-226`](ledger/WEB/WEB-226.md) Modifier un parcours à quota plein : le planificateur se ferme, points de passage compris — 2026-11-28
 - [x] [`WEB-225`](ledger/WEB/WEB-225.md) Paramètres d'équipe : le palier est renvoyé même inchangé et peut rétrograder une équipe — 2026-11-28
 - [x] [`WEB-224`](ledger/WEB/WEB-224.md) Limite de membres : invitations en cours comptées, états relus après un refus — 2026-11-28

@@ -20,6 +20,7 @@ import { useGetPlace } from '@/api/endpoints/places/places'
 import { paths } from '@/config/paths'
 import { useMediaMatch } from '@/hooks/useResponsive'
 import { useUnits } from '@/hooks/useUnits'
+import { PlannerQuotaMessage } from '@/components/planner/PlannerQuotaModal'
 import { isPlannerQuotaSpent } from '@/lib/plannerQuota'
 import type { GeneratedHandoff } from '@/lib/routeGenerator'
 import {
@@ -353,13 +354,20 @@ export function RouteRetouchModal({
               </Button>
             </Group>
           </Group>
-          <Text size="xs" c="dimmed">
-            {quotaSpent
-              ? t('routeGenerator.quotaSpent')
-              : onEdit
-                ? t('routeRetouch.editHelp')
-                : t('routeRetouch.openHelp')}
-          </Text>
+          {/* The quota's reason, the GPX import and the day it starts again (WEB-227) */}
+          {quotaSpent && plannerQuota?.limit != null ? (
+            <PlannerQuotaMessage
+              scope="TEAM"
+              limit={plannerQuota.limit}
+              resetsOn={plannerQuota.resetsOn}
+              teamName={route.team.name}
+              help
+            />
+          ) : (
+            <Text size="xs" c="dimmed">
+              {onEdit ? t('routeRetouch.editHelp') : t('routeRetouch.openHelp')}
+            </Text>
+          )}
         </>
       ) : retouch.isFetching ? (
         <>

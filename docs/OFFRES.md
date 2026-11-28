@@ -3,8 +3,8 @@
 Ce que l'offre **Essentielle** et l'offre **Illimitée** permettent, et comment le code l'applique. État
 vérifié dans le code le 28 novembre 2026 (contrat `16.x`, migrations `V89` et `V90`). Origine : ledger
 `BILL-10`, plan archivé [`plans/archive/2026-11-11-limites-offre-gratuite.md`](plans/archive/2026-11-11-limites-offre-gratuite.md).
-Les noms affichés suivent le lexique de [BRANDING.md](BRANDING.md) §8.2 ; le mobile les suit depuis `MOB-194` ;
-une partie des libellés du site dit encore « offre gratuite » / « Débloqué » jusqu'à `WEB-227`.
+Les noms affichés suivent le lexique de [BRANDING.md](BRANDING.md) §8.2, sur le mobile depuis `MOB-194` et sur le
+site depuis `WEB-227`.
 
 Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et le code est signalé
 **Écart** avec l'entrée du ledger qui le corrige.
@@ -168,8 +168,9 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   (`resetsOn`), que l'import de GPX reste possible, et comment lever la limite. Le planificateur ouvert n'est pas
   retiré sous la fenêtre (`BILL-12`).
 - **RG-43 — Après un enregistrement ou un refus**, le quota affiché est relu.
-  **Écarts** : messages courts sans pourquoi ni date au menu de création, au générateur et à la retouche
-  sur le site (`WEB-227`) ; le mobile les complète depuis `MOB-194`.
+  Le menu de création, le générateur et la retouche donnent la même raison complète, sur le site depuis `WEB-227`
+  et sur le mobile depuis `MOB-194`. Sur le site, la fenêtre d'un refus `TEAM` renvoie une personne qui administre
+  l'équipe vers la page d'aide (`WEB-227`).
 - **RG-44 — Modifier un parcours à quota plein.** Le planificateur reste ouvert en modification d'un parcours
   tracé : les points de passage s'y éditent sans compter, un nouveau calcul est refusé par la fenêtre de RG-42
   (`WEB-226`). Seule la création est fermée d'avance (RG-41). Sur mobile, le quota personnel est relu à l'ouverture

@@ -9,7 +9,7 @@ import {
 } from '@tabler/icons-react'
 import type { CreateAction } from '@/components/common/CreateSplitButton'
 import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
-import { isPlannerQuotaSpent } from '@/lib/plannerQuota'
+import { teamPlannerQuotaReason } from '@/lib/plannerQuota'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import type { TeamDetailDto } from '@/api/dto'
 import { paths } from '@/config/paths'
@@ -70,15 +70,19 @@ export function useTeamCreateActions(team: TeamDetailDto): CreateAction[] {
  * the routes list's alike; same labels, icons and colour (indigo) as the app.
  */
 export function useRouteCreateActions(team: TeamDetailDto): CreateAction[] {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const upload = useGpxUpload(team)
   if (!team.enableRoutes) return []
   // The planner and the generator keep their result through a planner save: a spent quota closes
-  // both, with the reason (BILL-10).
-  const quotaSpent = isPlannerQuotaSpent(team.plannerQuota, isPlatformAdmin)
-    ? t('routeGenerator.quotaSpent')
-    : undefined
+  // both, with the reason, the GPX import, the day it starts again (BILL-10, WEB-227).
+  const quotaSpent = teamPlannerQuotaReason(
+    t,
+    i18n.language,
+    team.plannerQuota,
+    team.name,
+    isPlatformAdmin
+  )
   const draw: RouteEditorHandoff = { draw: true }
   const actions: CreateAction[] = []
   // An SPA link like the other actions: the full page load came from the switch to Mantine with

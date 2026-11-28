@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **175 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **174 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -103,7 +103,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Offre gratuite : audit du 28 novembre 2026
 
 - [ ] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage (S)
-- [ ] [`WEB-227`](ledger/WEB/WEB-227.md) Libellés des offres : Essentielle et Illimitée, raisons incomplètes, contact (S)
 
 ### Planificateur : audit UX du choix du profil, 24 novembre 2026
 

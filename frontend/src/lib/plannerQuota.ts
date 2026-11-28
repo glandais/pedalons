@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { ErrorCode } from '@/api/dto'
-import type { PlannerQuotaDetails, PlannerQuotaDto } from '@/api/dto'
+import type { PlannerQuotaDetails, PlannerQuotaDto, PlannerQuotaScope } from '@/api/dto'
 import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
 import { getGetMeQueryKey } from '@/api/endpoints/users/users'
 import { ApiClientError } from '@/lib/apiError'
@@ -53,6 +54,58 @@ export function resetMonthName(resetsOn: string, language: string): string {
   const date = new Date(`${resetsOn}T00:00:00Z`)
   if (Number.isNaN(date.getTime())) return resetsOn
   return formatInTimeZone(date, 'UTC', 'LLLL', { locale: language.startsWith('en') ? enUS : fr })
+}
+
+export interface PlannerQuotaCopyInput {
+  scope: PlannerQuotaScope
+  limit: number
+  /** First day of the month the count starts again (`YYYY-MM-DD`). */
+  resetsOn: string
+  /** The team on the Essential plan, for TEAM. */
+  teamName?: string
+}
+
+/**
+ * Why drawing on the map is closed for the month (plan BILL-10 §3.3), as three sentences: the reason
+ * the limit applies (the team is on the Essential plan, or the user is in no team on the Unlimited
+ * plan), the GPX import that stays with the day the count starts again, and how the limit is lifted.
+ * Rendered by PlannerQuotaMessage, joined into one string where only text fits (a tooltip, a menu
+ * item's second line).
+ */
+export function plannerQuotaSentences(
+  t: TFunction,
+  language: string,
+  { scope, limit, resetsOn, teamName }: PlannerQuotaCopyInput
+): [reason: string, alternative: string, lift: string] {
+  const month = resetMonthName(resetsOn, language)
+  const team = scope === 'TEAM'
+  return [
+    team
+      ? t('planner.quota.team', { teamName: teamName ?? '', limit })
+      : t('planner.quota.personal', { limit }),
+    t('planner.quota.alternative', { month }),
+    team ? t('planner.quota.teamLift') : t('planner.quota.personalLift'),
+  ]
+}
+
+/**
+ * The reason a team's entry point is closed, in one string (docs/LEDGER_*.md WEB-227), or undefined
+ * when its quota is not spent (`isPlannerQuotaSpent`).
+ */
+export function teamPlannerQuotaReason(
+  t: TFunction,
+  language: string,
+  quota: PlannerQuotaDto | null | undefined,
+  teamName: string,
+  isPlatformAdmin = false
+): string | undefined {
+  if (!isPlannerQuotaSpent(quota, isPlatformAdmin) || quota?.limit == null) return undefined
+  return plannerQuotaSentences(t, language, {
+    scope: 'TEAM',
+    limit: quota.limit,
+    resetsOn: quota.resetsOn,
+    teamName,
+  }).join(' ')
 }
 
 /**

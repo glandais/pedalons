@@ -17,10 +17,14 @@ export interface PlannerQuotaRefusalHandler {
 
 /**
  * A save's side of the refusal: `teamSlug` names the team a TEAM refusal refreshes (absent in the
- * GPX tools, where only the personal quota is refused). The code is in CALLER_RENDERED_ERROR_CODES:
- * no toast says it before the dialog does.
+ * GPX tools, where only the personal quota is refused). `canContact`: the reader administers that
+ * team, and the dialog links to the support page. The code is in CALLER_RENDERED_ERROR_CODES: no
+ * toast says it before the dialog does.
  */
-export function usePlannerQuotaRefusal(teamSlug?: string): PlannerQuotaRefusalHandler {
+export function usePlannerQuotaRefusal(
+  teamSlug?: string,
+  canContact = false
+): PlannerQuotaRefusalHandler {
   const queryClient = useQueryClient()
   const [refusal, setRefusal] = useState<PlannerQuotaDetails | null>(null)
 
@@ -35,6 +39,12 @@ export function usePlannerQuotaRefusal(teamSlug?: string): PlannerQuotaRefusalHa
 
   return {
     offer,
-    modal: <PlannerQuotaModal refusal={refusal} onClose={() => setRefusal(null)} />,
+    modal: (
+      <PlannerQuotaModal
+        refusal={refusal}
+        canContact={canContact}
+        onClose={() => setRefusal(null)}
+      />
+    ),
   }
 }

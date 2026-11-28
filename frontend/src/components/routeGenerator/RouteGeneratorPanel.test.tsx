@@ -510,5 +510,8 @@ describe('RouteGeneratorPanel (WEB-179)', () => {
         }) as HTMLButtonElement
       ).disabled
     ).toBe(true)
+    // The tooltip's reason, also the label of the focusable wrapper (WEB-227)
+    const reason = within(cards()[0]).getByLabelText(/en offre Essentielle/)
+    expect(reason.getAttribute('aria-label')).toContain('le compteur repart le 1er décembre')
   })
 })

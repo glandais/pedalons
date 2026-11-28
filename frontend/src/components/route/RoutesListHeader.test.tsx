@@ -79,5 +79,9 @@ describe('RoutesListHeader create button', () => {
     const generate = item('route-generate')!
     expect(generate.hasAttribute('disabled') || generate.getAttribute('data-disabled')).toBeTruthy()
     expect(generate.getAttribute('href')).toBeNull()
+    // The reason, not a bare « épuisés »: the plan, the GPX import, how to lift it (WEB-227)
+    expect(generate.textContent).toContain('planner.quota.team')
+    expect(generate.textContent).toContain('planner.quota.alternative')
+    expect(generate.textContent).toContain('planner.quota.teamLift')
   })
 })

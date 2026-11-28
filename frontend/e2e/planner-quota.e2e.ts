@@ -23,7 +23,7 @@ import { hydrated, toasts } from './support/ui'
 /**
  * The free plan's limit on the planner (docs/LEDGER_*.md BILL-10, plan
  * docs/plans/archive/2026-11-11-limites-offre-gratuite.md §3.2 and §5): 20 saves of a drawn track a month
- * per free team, 10 in the GPX tools for whoever is in no unlocked team. No counter is shown; once
+ * per team on the Essential plan, 10 in the GPX tools for whoever is in no team on the Unlimited plan. No counter is shown; once
  * the month is used up the entry point is disabled with the reason, and a refusal met on the way
  * (a save by someone else in the meantime) opens a dialog instead of a toast.
  *
@@ -91,7 +91,7 @@ test.describe('team quota', () => {
     await hydrated(draw)
     await expect(draw).toBeDisabled()
     await expect(
-      main.getByText(`${team.name} utilise l'offre gratuite`, { exact: false })
+      main.getByText(`${team.name} est en offre Essentielle`, { exact: false })
     ).toBeVisible()
     await expect(main.getByText("L'import de GPX reste disponible", { exact: false })).toBeVisible()
     await expect(main.getByRole('button', { name: 'Importer un fichier GPX' })).toBeEnabled()
@@ -138,7 +138,7 @@ test.describe('team quota', () => {
     const dialog = page.getByRole('dialog', { name: 'Enregistrements du mois tous utilisés' })
     await expect(dialog).toBeVisible()
     await expect(
-      dialog.getByText(`${team.name} utilise l'offre gratuite`, { exact: false })
+      dialog.getByText(`${team.name} est en offre Essentielle`, { exact: false })
     ).toBeVisible()
     await expect(dialog.getByText(/repart le 1er/)).toBeVisible()
     await expect(
@@ -176,7 +176,7 @@ test.describe('team quota', () => {
     // The planner is open on the route, with the reason shown beside it
     await expect(main.getByText('2 points', { exact: true })).toBeVisible()
     await expect(
-      main.getByText(`${team.name} utilise l'offre gratuite`, { exact: false })
+      main.getByText(`${team.name} est en offre Essentielle`, { exact: false })
     ).toBeVisible()
     const planner = main.getByRole('button', { name: 'Tracer sur la carte' })
     await expect(planner).toBeEnabled()
@@ -204,7 +204,7 @@ test.describe('team quota', () => {
 test.describe('personal quota of the GPX tools', () => {
   test.setTimeout(120_000)
 
-  test('someone in no unlocked team who used their 10 saves sees « Tracer un fichier GPX » closed, with the reason', async ({
+  test('someone in no team on the Unlimited plan who used their 10 saves sees « Tracer un fichier GPX » closed, with the reason', async ({
     context,
     page,
   }) => {
@@ -226,9 +226,11 @@ test.describe('personal quota of the GPX tools', () => {
     await hydrated(create)
     await expect(create).toBeDisabled()
     await expect(
-      main.getByText("Vous ne faites partie d'aucune équipe débloquée", { exact: false })
+      main.getByText("Vous ne faites partie d'aucune équipe en offre Illimitée", { exact: false })
     ).toBeVisible()
-    await expect(main.getByText('Rejoindre une équipe débloquée lève cette limite.')).toBeVisible()
+    await expect(
+      main.getByText('Rejoindre une équipe en offre Illimitée lève cette limite.')
+    ).toBeVisible()
     // The file cards stay open
     await expect(main.getByRole('button', { name: 'Choisir un fichier' })).toBeEnabled()
   })

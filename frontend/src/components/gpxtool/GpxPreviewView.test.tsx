@@ -232,7 +232,7 @@ describe('GpxPreviewView', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Les Copains', hidden: true }))
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
     expect(await screen.findByTestId('planner-quota-modal')).toBeTruthy()
-    expect(screen.getByText(/Les Copains utilise l'offre gratuite/)).toBeTruthy()
+    expect(screen.getByText(/Les Copains est en offre Essentielle/)).toBeTruthy()
     expect(screen.getByText(/repart le 1er décembre/)).toBeTruthy()
   })
 

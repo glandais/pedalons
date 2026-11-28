@@ -4,7 +4,12 @@ import { ApiClientError } from '@/lib/apiError'
 import { CALLER_RENDERED_ERROR_CODES } from '@/lib/apiError'
 import { createServerI18n } from '@/i18n'
 import { plannerErrorMessage } from './plannerErrors'
-import { isPlannerQuotaSpent, plannerQuotaRefusalOf, resetMonthName } from './plannerQuota'
+import {
+  isPlannerQuotaSpent,
+  plannerQuotaRefusalOf,
+  resetMonthName,
+  teamPlannerQuotaReason,
+} from './plannerQuota'
 
 const refusal = (errorDetails: Record<string, unknown>) =>
   new ApiClientError(403, {
@@ -69,12 +74,22 @@ describe('the copy (real catalogue)', () => {
   it('says why the limit applies, the GPX import and the day it starts again', async () => {
     const { t } = await createServerI18n('fr')
     expect(t('planner.quota.team', { teamName: 'Les Copains', limit: 20 })).toBe(
-      "Les Copains utilise l'offre gratuite, qui permet 20 enregistrements de parcours tracés sur la carte par mois. Ils sont tous utilisés ce mois-ci."
+      'Les Copains est en offre Essentielle, qui permet 20 enregistrements de parcours tracés sur la carte par mois. Ils sont tous utilisés ce mois-ci.'
     )
-    expect(t('planner.quota.personal', { limit: 10 })).toContain('aucune équipe débloquée')
+    expect(t('planner.quota.personal', { limit: 10 })).toContain('aucune équipe en offre Illimitée')
     expect(t('planner.quota.alternative', { month: resetMonthName('2026-12-01', 'fr') })).toBe(
       "L'import de GPX reste disponible, et le compteur repart le 1er décembre."
     )
+  })
+
+  it('gives a closed entry point the whole reason in one string (WEB-227)', async () => {
+    const { t } = await createServerI18n('fr')
+    const spent = { limit: 20, used: 20, resetsOn: '2026-12-01' }
+    expect(teamPlannerQuotaReason(t, 'fr', spent, 'Les Copains')).toBe(
+      "Les Copains est en offre Essentielle, qui permet 20 enregistrements de parcours tracés sur la carte par mois. Ils sont tous utilisés ce mois-ci. L'import de GPX reste disponible, et le compteur repart le 1er décembre. Pour lever la limite, une personne qui administre l'équipe peut nous contacter."
+    )
+    expect(teamPlannerQuotaReason(t, 'fr', { ...spent, used: 19 }, 'Les Copains')).toBeUndefined()
+    expect(teamPlannerQuotaReason(t, 'fr', spent, 'Les Copains', true)).toBeUndefined()
   })
 
   it('gives the planner its own line for the quota and the daily cap', async () => {

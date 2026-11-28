@@ -69,6 +69,7 @@ const OFFER: RouteRetouchOfferDto = {
 const ROUTE = {
   name: 'Boucle du lac',
   slug: 'boucle',
+  team: { name: 'Les Copains' },
   tracks: [
     {
       line: {
@@ -277,14 +278,18 @@ describe('RouteRetouchModal, adjust the distance', () => {
   })
 
   it('disables the opening, and says why, when the planner quota is spent', async () => {
-    renderModal('resize', { plannerQuota: { used: 20, limit: 20 } as PlannerQuotaDto })
+    renderModal('resize', {
+      plannerQuota: { used: 20, limit: 20, resetsOn: '2026-12-01' } as PlannerQuotaDto,
+    })
     type('70')
     fireEvent.click(submit())
     await waitFor(() => expect(cards()).toHaveLength(3))
     expect(
       (screen.getByRole('button', { name: "Ouvrir dans l'éditeur" }) as HTMLButtonElement).disabled
     ).toBe(true)
-    expect(screen.getByText('Les enregistrements de tracés du mois sont épuisés.')).toBeTruthy()
+    // The reason, the GPX import and the day the count starts again (WEB-227)
+    expect(screen.getByText(/Les Copains est en offre Essentielle/)).toBeTruthy()
+    expect(screen.getByText(/le compteur repart le 1er décembre/)).toBeTruthy()
   })
 })
 

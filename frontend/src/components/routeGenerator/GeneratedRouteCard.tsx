@@ -105,6 +105,8 @@ export function GeneratedRouteCard({
           {openDisabled && openDisabledReason ? (
             <Tooltip
               label={openDisabledReason}
+              multiline
+              w={280}
               withArrow
               events={{ hover: true, focus: true, touch: true }}
             >

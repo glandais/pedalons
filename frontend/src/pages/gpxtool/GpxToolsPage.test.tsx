@@ -134,7 +134,7 @@ describe('GpxToolsPage', () => {
       asUser({ limit: 10, used: 10, resetsOn: '2026-12-01' })
       renderHub()
       expect(createButton().disabled).toBe(true)
-      expect(screen.getByText(/aucune équipe débloquée/)).toBeTruthy()
+      expect(screen.getByText(/aucune équipe en offre Illimitée/)).toBeTruthy()
       expect(screen.getByText(/repart le 1er décembre/)).toBeTruthy()
       expect(
         (screen.getByRole('button', { name: 'Choisir un fichier' }) as HTMLButtonElement).disabled

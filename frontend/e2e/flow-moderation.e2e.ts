@@ -360,7 +360,9 @@ test.describe('blocking', () => {
       await expect(main.getByText(writerName, { exact: true })).toBeVisible()
       await hydrated(unblock)
       await unblock.click()
-      await expect(page.getByText(`${writerName} est débloqué.`, { exact: true })).toBeVisible()
+      await expect(
+        page.getByText(`${writerName} ne fait plus partie des personnes bloquées.`, { exact: true })
+      ).toBeVisible()
       await expect(main.getByText("Vous n'avez bloqué personne.")).toBeVisible()
       expect((await blockedBy(reader)).users).toEqual([])
 

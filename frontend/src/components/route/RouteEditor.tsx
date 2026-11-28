@@ -1,6 +1,6 @@
 import { VisibilitySelector } from '@/components/visibility/VisibilitySelector'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
-import { Visibility } from '@/api/dto'
+import { TeamRole, Visibility } from '@/api/dto'
 import { useState, useCallback, useEffect, useRef, type MutableRefObject } from 'react'
 import { useForm } from '@mantine/form'
 import { zodFormValidator } from '@/lib/formUtils'
@@ -158,7 +158,7 @@ export function RouteEditor({
   // Drawing is open to every team (docs/LEDGER_*.md API-228); an existing route without a stored
   // track has nothing to redraw from.
   const plannerOpen = isCreateMode || !!initialTrack
-  // A free team whose monthly saves of a drawn track are all used (docs/LEDGER_*.md BILL-10): the
+  // A team on the Essential plan whose monthly saves of a drawn track are all used (docs/LEDGER_*.md BILL-10): the
   // option stays in sight, disabled, with the reason; the GPX import stays. No counter shown.
   // Only a creation is closed: editing a route that has a track keeps the planner open (WEB-226),
   // as GpxPreviewEditor does — moving waypoints is not counted, and a new calculation is refused by
@@ -168,8 +168,21 @@ export function RouteEditor({
   const quotaSpent = plannerOpen && isPlannerQuotaSpent(team.plannerQuota, isPlatformAdmin)
   const canUsePlanner = plannerOpen && !quotaSpent
   const plannerOpenable = plannerOpen && (!quotaSpent || !isCreateMode)
-  // A save refused because the quota was spent in the meantime: its dialog says why
-  const quotaRefusal = usePlannerQuotaRefusal(team.slug)
+  // A save refused because the quota was spent in the meantime: its dialog says why, and links an
+  // administrator to the support page (WEB-227)
+  const quotaRefusal = usePlannerQuotaRefusal(team.slug, team.role === TeamRole.ADMIN)
+  // A proposal handed over while the quota was spent is not opened: said, never dropped in silence
+  // (docs/LEDGER_*.md WEB-214), with the quota's reason when it is the cause (WEB-227)
+  const generatedDropped = !!initialGenerated && !canUsePlanner
+  const quotaMessage = quotaSpent && team.plannerQuota?.limit != null && (
+    <PlannerQuotaMessage
+      scope="TEAM"
+      limit={team.plannerQuota.limit}
+      resetsOn={team.plannerQuota.resetsOn}
+      teamName={team.name}
+      help
+    />
+  )
   // A generated route (the page's hand-off, or one chosen in the generator's dialog): handled once
   // per `seq` by the planner field. Ignored at a spent quota: the entry points are disabled then.
   const [importRequest, setImportRequest] = useState<PlannerImportRequest | undefined>(() =>
@@ -355,11 +368,12 @@ export function RouteEditor({
     >
       <Stack>
         {error && <Alert color="red">{error}</Alert>}
-        {/* A proposal handed over while the quota was spent is not opened: said, never dropped
-            in silence (docs/LEDGER_*.md WEB-214) */}
-        {initialGenerated && !canUsePlanner && (
+        {generatedDropped && (
           <Alert color="yellow" variant="light">
-            {t('routes.create.generatedDropped')}
+            <Stack gap={4}>
+              <Text size="sm">{t('routes.create.generatedDropped')}</Text>
+              {quotaMessage}
+            </Stack>
           </Alert>
         )}
         {quotaRefusal.modal}
@@ -410,15 +424,8 @@ export function RouteEditor({
                 </Button>
               )}
             </Group>
-            {quotaSpent && team.plannerQuota?.limit != null && (
-              <PlannerQuotaMessage
-                scope="TEAM"
-                limit={team.plannerQuota.limit}
-                resetsOn={team.plannerQuota.resetsOn}
-                teamName={team.name}
-                help
-              />
-            )}
+            {/* Said once: in the alert of a dropped proposal, or here */}
+            {!generatedDropped && quotaMessage}
           </Stack>
         )}
 
