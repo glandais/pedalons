@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **658 entrées livrées**, et des 28 entrées encore ouvertes dont une part l'est.
+Index des **660 entrées livrées**, et des 26 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -374,7 +374,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-230`](ledger/API/API-230.md) Plus de limite au nombre d'équipes créées par personne — 2026-11-28
 - [x] [`API-228`](ledger/API/API-228.md) Paramètres plateforme d'une équipe simplifiés : quatre drapeaux toujours vrais, adhésion libre réglée par l'équipe — 2026-11-28
 - [x] [`API-227`](ledger/API/API-227.md) Visibilité d'une équipe : la laisser à la main de ses administrateurs, quelle que soit l'offre — 2026-11-28
-- [x] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants — en partie, le reste est ouvert
+- [x] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants — 2026-11-29
 - [x] [`API-225`](ledger/API/API-225.md) Invitation de l'administration de la plateforme au-delà de 25 : exemptée à l'acceptation — 2026-11-28
 - [x] [`API-224`](ledger/API/API-224.md) Générateur et retouche : le quota du planificateur n'est pas tenu côté serveur — 2026-11-28
 - [x] [`API-223`](ledger/API/API-223.md) Recalcul des vignettes en tâche de fond, comme le pipeline GPX — 2026-11-27
@@ -384,7 +384,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-218`](ledger/API/API-218.md) Les sélecteurs de parcours n'offrent plus les parcours supprimés — 2026-11-25
 - [x] [`API-215`](ledger/API/API-215.md) Générateur : consigne de part de chemins en gravel et VTT, contrat 16.3.0 — 2026-11-23
 - [x] [`API-213`](ledger/API/API-213.md) Aucune mesure d'activation des nouveaux comptes — 2026-11-23
-- [x] [`API-212`](ledger/API/API-212.md) Retoucher un parcours existant : viser une distance, déplacer l'arrivée (L, lot 0 mesuré, lot 7c codé) — en partie, le reste est ouvert
+- [x] [`API-212`](ledger/API/API-212.md) Retoucher un parcours existant : viser une distance, déplacer l'arrivée (L, lot 0 mesuré, lot 7c codé) — 2026-11-29
 - [x] [`API-211`](ledger/API/API-211.md) Météo : un aperçu GPX daté écrase le passage le plus proche d'une sortie sur une cellule partagée — 2026-11-17
 - [x] [`API-210`](ledger/API/API-210.md) Dépôt des surcouches du générateur : la connexion du verrou meurt quand une passe dure — 2026-11-17
 - [x] [`API-208`](ledger/API/API-208.md) `fit-kotlin-sdk-jvm` aligné sur vcyclist par son BOM — 2026-11-16

@@ -27,3 +27,11 @@ CREATE INDEX gpx_tracks_surface_missing ON gpx_tracks (route_id) WHERE surfaces 
 CREATE INDEX gpx_tracks_raw_missing ON gpx_tracks (route_id) WHERE raw_geometry IS NULL;
 -- Mirrors V83__route_details_pipeline.sql: the default the previous release and the upsert rely on.
 ALTER TABLE elevation_refresh ALTER COLUMN backfill SET DEFAULT false;
+-- Mirrors V90__planner_saves.sql: the two partial indexes the quotas count on and the three foreign
+-- keys, which the entity cannot express without a relation (docs/LEDGER_*.md API-226).
+CREATE INDEX idx_planner_saves_team ON planner_saves (team_id, saved_at) WHERE team_id IS NOT NULL;
+CREATE INDEX idx_planner_saves_user ON planner_saves (user_id, saved_at) WHERE team_id IS NULL;
+ALTER TABLE planner_saves ADD CONSTRAINT fk_planner_saves_domain FOREIGN KEY (domain_id) REFERENCES domains;
+ALTER TABLE planner_saves ADD CONSTRAINT fk_planner_saves_user FOREIGN KEY (user_id) REFERENCES users;
+ALTER TABLE planner_saves ADD CONSTRAINT fk_planner_saves_team FOREIGN KEY (team_id) REFERENCES teams;
+ALTER TABLE router_daily_calls ADD CONSTRAINT fk_router_daily_calls_user FOREIGN KEY (user_id) REFERENCES users;

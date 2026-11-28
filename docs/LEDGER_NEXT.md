@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **172 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **170 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -195,13 +195,11 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Offre gratuite : audit du 28 novembre 2026
 
 - [ ] [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié (S) · *externe*
-- [ ] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants (S)
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
 - [ ] [`API-217`](ledger/API/API-217.md) Calcul d'itinéraire vélo par le moteur du générateur, en option du planificateur (L)
 - [ ] [`API-214`](ledger/API/API-214.md) Typologie des tuiles de route-details : 12,6 % des tronçons gravel sans classe de revêtement (M)
-- [ ] [`API-212`](ledger/API/API-212.md) Retoucher un parcours existant : viser une distance, déplacer l'arrivée (L, lot 0 mesuré, lot 7c codé)
 - [ ] [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52` (L)
 - [ ] [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web (S) · *recette*
 - [ ] [`API-135`](ledger/API/API-135.md) Garder le type et la distance des `course_point` d'une pièce jointe FIT (S)

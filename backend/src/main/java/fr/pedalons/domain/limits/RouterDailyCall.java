@@ -4,6 +4,7 @@ import fr.pedalons.infrastructure.hibernate.Tsid;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDate;
@@ -22,7 +23,8 @@ import lombok.NoArgsConstructor;
     uniqueConstraints =
         @UniqueConstraint(
             name = "uk_router_daily_calls_user_day",
-            columnNames = {"user_id", "day"}))
+            columnNames = {"user_id", "day"}),
+    indexes = @Index(name = "idx_router_daily_calls_day", columnList = "day"))
 @NoArgsConstructor
 public class RouterDailyCall {
 

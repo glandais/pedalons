@@ -16,16 +16,17 @@ import org.jspecify.annotations.Nullable;
  * planner quotas count. {@code teamId} null is a save in the GPX tools, counted against the user's
  * personal quota. {@code targetId} names the route or the preview for a diagnosis only — no foreign
  * key, so deleting what was drawn never gives the save back.
+ *
+ * <p>The schema is {@code V90__planner_saves.sql}: its two quota indexes are partial ({@code team_id
+ * is not null} for a team, {@code is null} for the GPX tools) and its three ids are foreign keys,
+ * none of which an annotation can say without a relation. The tests build the schema from this
+ * class, so {@code import-test.sql} adds them as V90 writes them (docs/LEDGER_*.md API-226).
  */
 @Getter
 @Entity
 @Table(
     name = "planner_saves",
-    indexes = {
-      @Index(name = "idx_planner_saves_team", columnList = "team_id, saved_at"),
-      @Index(name = "idx_planner_saves_user", columnList = "user_id, saved_at"),
-      @Index(name = "idx_planner_saves_saved_at", columnList = "saved_at")
-    })
+    indexes = {@Index(name = "idx_planner_saves_saved_at", columnList = "saved_at")})
 @NoArgsConstructor
 public class PlannerSave {
 

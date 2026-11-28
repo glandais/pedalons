@@ -285,7 +285,7 @@ longitude **(lu)**).
 `network_edges` est calculé sur `rawTracks(original)` densifiée (`GpxPipeline.edgesOf` →
 `RouteDetailsTrack.densify`) **(lu)**, et `raw_geometry` est cette même trace, écrite à chaque
 remplacement **(lu)**. La densification n'ajoute que des points sur les segments droits : l'axe `fm`/`tm`
-du document et la longueur haversine de la trace brute coïncident **(supposé, test §9.1-12)**. Envoyer
+du document et la longueur haversine de la trace brute coïncident **(vérifié le 29 novembre 2026, test §9.1-12 : `ElevationRefreshTest.theEdgesAxis_isTheHaversineLengthOfTheStoredRawLine`)**. Envoyer
 `track_points` (rééchantillonnés, filtrés) ferait dériver l'axe et déclencherait `route_mismatch`.
 
 ---
@@ -623,7 +623,7 @@ tests backend). Contrat `16.6.0` régénéré (`mvn clean package -DskipTests`),
 - **Longueur de l'offre** : `ST_Length(raw_geometry::geography, false)` (sphère, à un millionième de la haversine), pas l'ellipsoïde.
 - **Modèle `Availability`** : champ `edit` ajouté, constructeurs précédents gardés.
 - **Moteur factice** : `editEnabled` est à `false` par défaut (un moteur 1.17.x) ; pas de lien à `apiVersion`.
-- **Tests non écrits** : §9.1-12 (l'axe `fm`/`tm` contre la haversine de `raw_geometry`, toujours **supposé**), le parcours supprimé et les deux traces
+- **Tests non écrits** : §9.1-12 (l'axe `fm`/`tm` contre la haversine de `raw_geometry`, alors **supposé** ; écrit et vert le 29 novembre 2026, `ElevationRefreshTest.theEdgesAxis_isTheHaversineLengthOfTheStoredRawLine`), le parcours supprimé et les deux traces
   (remplacés par `points_max` et `too_short`), `RouteDetailsCapabilities` testé sans la passerelle HTTP. Aucun test lancé.
 - **Registre** : `API-212`, l'entrée `WEB` et l'entrée `OPS` ne sont pas touchées par ce lot backend.
 

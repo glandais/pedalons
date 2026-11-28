@@ -12,6 +12,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.common.GeoDistance;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.planner.PlannerState;
 import fr.pedalons.domain.route.ElevationRefresh;
@@ -1471,6 +1472,51 @@ class ElevationRefreshTest extends AbstractResourceTest {
       assertEquals("1.7", d.api());
       assertEquals("full", d.profile());
       assertFalse(d.edges().isEmpty());
+    }
+  }
+
+  /**
+   * The axis the retouch relies on (docs/LEDGER_*.md API-212, plan lot 7c §4.3 and §9.1-12): the
+   * edges are computed on the raw track densified, and the retouch sends {@code raw_geometry} with
+   * the document's {@code fm}/{@code tm} untouched. Both must therefore measure the same line: the
+   * document's {@code len} is, to 0.5 %, the haversine length of the stored raw line — the length
+   * {@code RouteRetouchService} recomputes, and {@code ST_Length} on the sphere that the offer
+   * reads — and no edge runs past it. Two tracks, so that each document is matched to its own line.
+   */
+  @Test
+  void theEdgesAxis_isTheHaversineLengthOfTheStoredRawLine() {
+    RouteDto created = createRoute(TWO_TRACKS);
+    makeDue(created);
+
+    assertEquals(1, worker.processDue());
+
+    Map<Long, NetworkEdgesDocument> documents = edgesOf(created);
+    assertEquals(2, documents.size());
+    List<GpxTrackRepository.RetouchHead> heads =
+        QuarkusTransaction.requiringNew().call(() -> trackRepository.findRetouchHeads(id(created)));
+    assertEquals(2, heads.size());
+    for (GpxTrackRepository.RetouchHead head : heads) {
+      NetworkEdgesDocument d = documents.get(head.trackId());
+      assertNotNull(d, "track " + head.trackId() + " has no document");
+      assertTrue(d.ok());
+      assertTrue(head.hasRaw(), "track " + head.trackId() + " has no raw line");
+      var raw =
+          QuarkusTransaction.requiringNew()
+              .call(() -> trackRepository.findRetouchSource(head.trackId()).raw());
+      assertNotNull(raw);
+      double haversine = 0;
+      for (int i = 1; i < raw.getNumPositions(); i++) {
+        var a = raw.getPositionN(i - 1);
+        var b = raw.getPositionN(i);
+        haversine += GeoDistance.haversineMeters(a.getLat(), a.getLon(), b.getLat(), b.getLon());
+      }
+      assertTrue(haversine > 1000, "a track of " + haversine + " m says nothing");
+      assertEquals(haversine, d.len(), haversine * 0.005, "track " + head.trackId());
+      assertEquals(haversine, head.rawLengthM(), haversine * 1e-4, "ST_Length on the sphere");
+      assertFalse(d.edges().isEmpty());
+      double lastTm =
+          d.edges().stream().mapToDouble(NetworkEdgesDocument.Edge::tm).max().orElseThrow();
+      assertTrue(lastTm <= haversine * 1.005, "an edge ends at " + lastTm + " of " + haversine);
     }
   }
 
