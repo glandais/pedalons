@@ -3,7 +3,8 @@ id: WEB-96
 title: "La carte s'initialise au chargement et bloque le fil principal"
 status: open
 size: "S"
-verified: 2026-11-16
+group: "Chargement et rendu"
+verified: 2026-11-28
 ---
 
 ## Reste à faire

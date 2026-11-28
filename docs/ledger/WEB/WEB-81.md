@@ -3,8 +3,9 @@ id: WEB-81
 title: "GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)"
 status: open
 size: "S"
-group: "Couverture e2e — ce que l'audit du 27 septembre laisse ouvert"
-verified: 2026-11-16
+group: "Parcours : planificateur, retouche et traces"
+kind: decision
+verified: 2026-11-28
 ---
 
 ## Reste à faire
@@ -21,4 +22,5 @@ fichier, et aucun cas en prod : 0 parcours à plus d'une trace sur 5 527 au 16 o
 L'import d'un fichier à plusieurs `<trk>` reste possible (`tracksAsPaths`). À trancher :
 enchaîner côté client comme `RouteSampleLookup`, côté API (contrat), ou fusionner les traces
 à l'import comme le fait déjà `GpxTrackMerger` (`API-112`) pour une fusion explicite.
-`trackDistanceRange` traite déjà chaque trace à part (`WEB-80`).
+`trackDistanceRange` traite déjà chaque trace à part (`WEB-80`). Aucun code avant ce choix
+(`kind: decision`).

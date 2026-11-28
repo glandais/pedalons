@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **656 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
+Index des **657 entrées livrées**, et des 28 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -199,7 +199,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée — en partie, le reste est ouvert
 - [x] [`WEB-200`](ledger/WEB/WEB-200.md) Le cadrage des cartes d'exploration dans l'URL (?map=z/lat/lon) — 2026-11-23
 - [x] [`WEB-199`](ledger/WEB/WEB-199.md) La souris déplace les ancres d'un tracé au lieu d'ajouter un point à côté — en partie, le reste est ouvert
-- [x] [`WEB-198`](ledger/WEB/WEB-198.md) Recette du choix du calcul d'itinéraire dans le planificateur — en partie, le reste est ouvert
+- [x] [`WEB-198`](ledger/WEB/WEB-198.md) Recette du choix du calcul d'itinéraire dans le planificateur — 2026-11-25
 - [x] [`WEB-197`](ledger/WEB/WEB-197.md) Générateur : réglage « Chemins » du site et ligne de secteur sur la carte — 2026-11-23
 - [x] [`WEB-196`](ledger/WEB/WEB-196.md) Liste des membres : lien vers la gestion, rôle d'un admin modifiable — 2026-11-23
 - [x] [`WEB-195`](ledger/WEB/WEB-195.md) Équipe tout juste créée : aucune première étape proposée (web + mobile) — 2026-11-23

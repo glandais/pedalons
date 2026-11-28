@@ -3,8 +3,9 @@ id: WEB-56
 title: "Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur"
 status: open
 size: "S"
+group: "Refontes d'interface : ce que la recette du 16 novembre 2026 n'a pas vu"
 kind: recette
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire

@@ -3,7 +3,8 @@ id: WEB-36
 title: "Un tap juste après l'affichage d'une page, sous charge, est ignoré"
 status: open
 size: "M"
-verified: 2026-11-16
+group: "Chargement et rendu"
+verified: 2026-11-28
 ---
 
 ## Reste à faire

@@ -3,8 +3,9 @@ id: WEB-61
 title: "Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu"
 status: open
 size: "S"
+group: "Météo : ce que la recette navigateur n'a pas vu"
 kind: recette
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire
