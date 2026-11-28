@@ -10,12 +10,6 @@
     },
     "cycling-road-dark-v1": {
       "style": "cycling-road-dark.json"
-    },
-    "colorful-v7": {
-      "style": "colorful.json"
-    },
-    "colorful-dark-v7": {
-      "style": "colorful-dark.json"
     }
   }
 }

@@ -1,10 +1,9 @@
 ---
 id: OPS-71
 title: "Vignettes dessinées sur le fond « Route » (cycling-style)"
-status: open
+status: done
 size: "S"
-kind: externe
-verified: 2026-11-27
+done: 2026-11-28
 ---
 
 ## Livré
@@ -14,17 +13,18 @@ Dans le dépôt, le 27 novembre 2026 : les vignettes étaient dessinées sur Ver
 (`@glandais/cycling-style`) et que « Plan » n'est plus proposé — les vignettes ne ressemblaient plus aux
 cartes. `data/tileserver/styles/cycling-road.json` et `cycling-road-dark.json` sont les `dist/style-road*.json`
 de cycling-style 1.0.1, servis sous les ids `cycling-road-v1` et `cycling-road-dark-v1`
-(`MapThumbnailRenderer`, `VERSION` 2) ; les anciens `colorful-v7` restent servis, sur leurs anciens
+(`MapThumbnailRenderer`, `VERSION` 2) ; les anciens `colorful-v7` sont restés servis, sur leurs anciens
 fichiers, pour le backend précédent pendant le déploiement. Rendu vérifié sur un tileserver-gl v5.7.0
 jetable (Paris, z8, z11 et z14, clair et sombre, sprite double `base` + `cyclo`, aucun avertissement). Le
-parc existant est redessiné par le rattrapage de `API-223`. Procédure : « Thumbnail basemaps (shared
+parc existant a été redessiné par le rattrapage de `API-223`. Procédure : « Thumbnail basemaps (shared
 tileserver) » dans [`OPERATIONS.md`](../../OPERATIONS.md#thumbnail-basemaps-shared-tileserver).
 
-## Reste à faire
-
-`OPS-71` **Vignettes dessinées sur le fond « Route » (cycling-style)** — à exploiter, dans cet ordre :
-déployer la pile partagée **avant** les environnements et forcer le redémarrage du tileserver
-(`docker service update --force pedalons-shared_tileserver`), puis staging et prod ; suivre le rattrapage
-dans les journaux (`Thumbnail backfill: … left …`) jusqu'à « done » ; ensuite retirer `colorful-v7`,
-`colorful-dark-v7` et leurs fichiers de `data/tileserver`, redéployer la pile partagée, et supprimer
-`data/cache/tileserver_8080/styles/colorful*-v7` dans chaque environnement.
+En exploitation, du 27 au 28 novembre 2026 : la pile partagée déployée d'abord (tileserver redémarré de
+force), puis staging et prod (V94 passée le 27 vers 22 h 10 et 22 h 25 UTC). Le rattrapage a fini le
+28 vers 12 h 30 UTC : 593 entités redessinées en staging, 4 427 en prod, aucune abandonnée ni en
+attente. Restent sur l'ancien dessin (version nulle) celles des équipes supprimées (223 et 3 862),
+que le rattrapage écarte exprès : personne ne les voit. Ensuite `colorful-v7`, `colorful-dark-v7` et
+leurs fichiers ont quitté `data/tileserver`, la pile partagée a été redéployée, et
+`data/cache/tileserver_8080/styles/colorful*-v7` a été supprimé dans chaque environnement (étape 5
+de la procédure). À ne pas défaire : un changement de style prend toujours de nouveaux ids, et
+`MapThumbnailRenderer.VERSION` monte avec lui (cache du backend indexé par l'URL, rattrapage).
