@@ -301,7 +301,9 @@
       "slugHint": "Lettres minuscules, chiffres et tirets. L'ancienne adresse redirigera vers la nouvelle.",
       "visibility": "Visibilité de l'équipe",
       "visibilityHint": "Contrôle qui peut trouver et rejoindre cette équipe.",
-      "visibilityLocked": "Seule l'administration de la plateforme peut changer la visibilité de cette équipe.",
+      "joinable": "Permettre à tout le monde de rejoindre librement",
+      "joinableHint": "Sans invitation : toute personne du site peut rejoindre l'équipe.",
+      "privateInfo": "Le contenu de l'équipe peut tout de même être publié par lien, hors des listes et des moteurs de recherche.",
       "goPrivate": {
         "title": "Rendre l'équipe privée ?",
         "message": "Tout le contenu de l'équipe (sorties, parcours, publications, voyages, modèles et pages) passera en « Équipe uniquement » : il ne sera plus lisible que par ses membres, et les liens déjà partagés ne mèneront plus nulle part. Rouvrir l'équipe ensuite ne le rouvre pas : chaque contenu devra l'être un par un.",
@@ -1803,11 +1805,9 @@
       "saveAsRoute": "Enregistrer comme parcours",
       "selectTeam": "Équipe",
       "noTeam": "Aucune équipe où créer un parcours",
-      "drawnNeedsPlanner": "Ce tracé a été dessiné : il ne peut être enregistré que dans une équipe dont le tracé d'itinéraire est activé. Les autres équipes sont grisées.",
       "plannerClosedForTeam": "Cette équipe n'a pas activé le tracé d'itinéraire : un tracé dessiné ne peut pas y être enregistré.",
       "save": "Enregistrer",
-      "routeCreated": "Parcours créé dans {team}",
-      "plannerClosedShort": "Tracé d'itinéraire non activé"
+      "routeCreated": "Parcours créé dans {team}"
     },
     "departure": {
       "title": "Départ",

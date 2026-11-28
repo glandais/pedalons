@@ -9,10 +9,10 @@ part of 'admin_team_attributes_request.dart';
 _AdminTeamAttributesRequest _$AdminTeamAttributesRequestFromJson(
   Map<String, dynamic> json,
 ) => _AdminTeamAttributesRequest(
-  visibilityEditable: json['visibilityEditable'] as bool,
-  joinable: json['joinable'] as bool,
-  addMemberAllowed: json['addMemberAllowed'] as bool,
-  enableRoutePlanner: json['enableRoutePlanner'] as bool,
+  visibilityEditable: json['visibilityEditable'] as bool?,
+  joinable: json['joinable'] as bool?,
+  addMemberAllowed: json['addMemberAllowed'] as bool?,
+  enableRoutePlanner: json['enableRoutePlanner'] as bool?,
   publicContentAllowed: json['publicContentAllowed'] as bool?,
   tier: json['tier'] as String?,
   tierNote: json['tierNote'] as String?,

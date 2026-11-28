@@ -120,15 +120,13 @@ class RouteGeneratorPage extends ConsumerWidget {
     if (value == null || canManage == null) {
       return shell(const Center(child: CircularProgressIndicator.adaptive()));
     }
-    if (!canManage || !value.enableRoutes || !value.enableRoutePlanner) {
+    if (!canManage || !value.enableRoutes) {
       return shell(
         PdlEmptyState(
           variant: PdlEmptyVariant.empty,
           icon: PdlIcons.admin,
           title: 'routes.editor.forbiddenTitle'.tr(),
-          message: value.enableRoutePlanner
-              ? 'routes.editor.forbiddenMessage'.tr()
-              : 'routeGenerator.errors.disabled'.tr(),
+          message: 'routes.editor.forbiddenMessage'.tr(),
           actions: <Widget>[
             PdlButton(
               label: 'common.back'.tr(),

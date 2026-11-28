@@ -147,36 +147,15 @@ public class Team extends BaseEntity {
   private Point<G2D> geometry;
 
   /**
-   * Whether the team's admins may change its visibility: open by default, a lock the platform admin
-   * closes on an abusive team (docs/LEDGER_*.md API-227). The platform admin may always change it.
+   * Whether anyone of the domain may join the team freely. Set by the team's admins (and the
+   * platform admin) through the team form; only means something for a {@code PUBLIC} or {@code
+   * PUBLIC_UNLISTED} team (docs/LEDGER_*.md API-228). The former platform flags {@code
+   * visibility_editable}, {@code add_member_allowed}, {@code enable_route_planner} and {@code
+   * public_content_allowed} are no longer mapped: the columns stay, always true, until
+   * docs/LEDGER_*.md API-229 drops them.
    */
-  @Column(name = "visibility_editable", nullable = false)
-  private boolean visibilityEditable = true;
-
   @Column(name = "joinable", nullable = false)
   private boolean joinable = false;
-
-  @Column(name = "add_member_allowed", nullable = false)
-  private boolean addMemberAllowed = false;
-
-  /**
-   * Whether the interactive route planner (draw a track on the map) is open to this team. Off by
-   * default and platform-admin only: unlike {@code enableRoutes}, it does not hide the routes
-   * section — GPX import, replacement and download stay available when it is false.
-   */
-  @Column(name = "enable_route_planner", nullable = false)
-  private boolean enableRoutePlanner = false;
-
-  /**
-   * Whether a private ({@code TEAM}) team may publish an entity as {@code PUBLIC} or {@code
-   * PUBLIC_UNLISTED}, readable by link only: such content stays out of every listing and of the
-   * sitemap. Off by default and platform-admin only — a team is born private and unvetted, and this
-   * is the guard against public content from strangers. Meaningless for a team that is not private,
-   * which already chooses its visibilities. See {@code ContentVisibilityRules},
-   * docs/LEDGER_*.md API-176.
-   */
-  @Column(name = "public_content_allowed", nullable = false)
-  private boolean publicContentAllowed = false;
 
   /**
    * The team's plan, platform-admin only (docs/LEDGER_*.md BILL-10). A new team is born {@code

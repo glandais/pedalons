@@ -40,7 +40,6 @@ class _Teams implements TeamRepository {
     this.refusedWith,
     this.memberCount = 4,
     this.memberLimit,
-    this.addMemberAllowed = true,
     this.gate,
   });
 
@@ -50,7 +49,6 @@ class _Teams implements TeamRepository {
   final int? refusedWith;
   final int memberCount;
   final int? memberLimit;
-  final bool addMemberAllowed;
 
   /// Si posé, `getTeam` attend qu'il soit complété.
   final Completer<void>? gate;
@@ -83,7 +81,7 @@ class _Teams implements TeamRepository {
       slug: slug,
       role: role,
       memberCount: memberCount,
-    ).copyWith(memberLimit: memberLimit, addMemberAllowed: addMemberAllowed);
+    ).copyWith(memberLimit: memberLimit);
   }
 
   @override
@@ -457,24 +455,6 @@ void main() {
 
       expect(enabled(tester, k.inviteButton), isTrue);
       expect(find.byKey(k.fullNotice), findsNothing);
-    });
-
-    testWidgets('ajout de membres non permis : pas de bouton, pas de notice', (
-      WidgetTester tester,
-    ) async {
-      await open(
-        tester,
-        teams: _Teams(
-          role: 'ADMIN',
-          memberCount: 25,
-          memberLimit: 25,
-          addMemberAllowed: false,
-        ),
-      );
-
-      expect(find.byKey(k.inviteButton), findsNothing);
-      expect(find.byKey(k.fullNotice), findsNothing);
-      expect(find.text('25 / 25\u00A0membres'), findsOneWidget);
     });
   });
 

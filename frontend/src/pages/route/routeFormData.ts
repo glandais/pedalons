@@ -53,12 +53,7 @@ export function useEditRouteFormData(teamSlug?: string, routeSlug?: string) {
   const canEdit = !!route.data?.permissions.canEdit
   const plannerState = useGetRoutePlannerState(teamSlug!, routeSlug!, {
     query: {
-      enabled:
-        !!teamSlug &&
-        !!routeSlug &&
-        !!team.data?.enableRoutePlanner &&
-        canEdit &&
-        route.data?.tracks.length === 1,
+      enabled: !!teamSlug && !!routeSlug && canEdit && route.data?.tracks.length === 1,
       staleTime: 0,
       gcTime: 0,
       retry: false,

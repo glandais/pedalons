@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **645 entrées livrées**, et des 26 entrées encore ouvertes dont une part l'est.
+Index des **646 entrées livrées**, et des 26 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -362,6 +362,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-228`](ledger/API/API-228.md) Paramètres plateforme d'une équipe simplifiés : quatre drapeaux toujours vrais, adhésion libre réglée par l'équipe — 2026-11-28
 - [x] [`API-227`](ledger/API/API-227.md) Visibilité d'une équipe : la laisser à la main de ses administrateurs, quelle que soit l'offre — 2026-11-28
 - [x] [`API-223`](ledger/API/API-223.md) Recalcul des vignettes en tâche de fond, comme le pipeline GPX — 2026-11-27
 - [x] [`API-222`](ledger/API/API-222.md) Statistiques de la plateforme (onglet admin) — 2026-11-27

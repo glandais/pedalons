@@ -116,18 +116,7 @@ class RouterResourceTest extends AbstractResourceTest {
   // ====================
 
   @Test
-  void route_withTeam_whenTeamPlannerDisabled_shouldReturn400BeforeCallingStadia() {
-    // The domain flag is irrelevant once a team is named.
-    dataService.setDomainEnableGpxPlanner(domain, true);
-
-    route(USER1, team1Slug).statusCode(400).body("code", equalTo("ROUTE_PLANNER_DISABLED"));
-
-    verify(stadiaMapsClient, never()).route(any());
-  }
-
-  @Test
   void route_withTeam_whenTeamPlannerEnabled_shouldCallStadiaEvenIfDomainPlannerDisabled() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     emptyRouteFromStadia();
 
     route(USER1, team1Slug).statusCode(200);
@@ -137,7 +126,6 @@ class RouterResourceTest extends AbstractResourceTest {
 
   @Test
   void route_withTeam_asNonMember_shouldReturn403BeforeCallingStadia() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
 
     route(USER4, team1Slug).statusCode(403);
 
@@ -146,16 +134,8 @@ class RouterResourceTest extends AbstractResourceTest {
 
   @Test
   void route_withTeam_asPlainMember_shouldReturn403BeforeCallingStadia() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
 
     route(USER3, team1Slug).statusCode(403);
-
-    verify(stadiaMapsClient, never()).route(any());
-  }
-
-  @Test
-  void route_withTeam_asNonMember_whenTeamPlannerDisabled_shouldNotRevealTheFlag() {
-    route(USER4, team1Slug).statusCode(403);
 
     verify(stadiaMapsClient, never()).route(any());
   }
@@ -173,7 +153,6 @@ class RouterResourceTest extends AbstractResourceTest {
     var owner = dataService.createUser(other, "owner@other.example.com", "Owner");
     var otherTeam =
         dataService.createTeam(other, owner, "Other team", "other-team", Visibility.PUBLIC);
-    dataService.setTeamEnableRoutePlanner(otherTeam, true);
 
     route(USER1, "other-team").statusCode(404);
 
@@ -182,9 +161,7 @@ class RouterResourceTest extends AbstractResourceTest {
 
   // ==================== Routing errors ====================
 
-  private void teamPlannerOn() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
-  }
+  private void teamPlannerOn() {}
 
   @Test
   void route_whenQuotaSpent_shouldReturn503RoutingQuotaExceeded() {

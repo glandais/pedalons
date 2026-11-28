@@ -87,7 +87,6 @@ class PersonalPlannerQuotaResourceTest extends AbstractResourceTest {
     // The fixture's teams are FREE: nobody has an unlocked team until a test says so
     dataService.setTeamTier(team1, TeamTier.FREE);
     dataService.setTeamTier(team2, TeamTier.FREE);
-    dataService.setTeamEnableRoutePlanner(team1, true);
   }
 
   @AfterEach

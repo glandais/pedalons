@@ -205,8 +205,7 @@ class BiketeamLiveMigrationTest extends AbstractResourceTest {
     // Settings a migrated team starts with; joinable because the fixture team is PUBLIC, and
     // unlocked like every team that predates the free plan (docs/LEDGER_*.md BILL-10).
     assertEquals(
-        new BiketeamTestData.TeamFlags(true, true, true, true, TeamTier.UNLOCKED),
-        biketeamData.flagsOf(team.id()));
+        new BiketeamTestData.TeamFlags(true, TeamTier.UNLOCKED), biketeamData.flagsOf(team.id()));
 
     // No people: no user, no comment, no participation.
     assertEquals(usersBefore, biketeamData.countUsers());
@@ -666,7 +665,6 @@ class BiketeamLiveMigrationTest extends AbstractResourceTest {
     long routeId = routes.get(0);
     assertEquals(Visibility.PUBLIC, biketeamData.visibilityOf(routeId));
     biketeamData.setSettings(teamId, Visibility.TEAM, false);
-    dataService.setTeamPublicContentAllowed(dataService.findTeamBySlug(domain, TEAM), true);
     long nativeRide =
         biketeamData.createNativeRideOn(teamId, routeId, user4, Visibility.PUBLIC_UNLISTED);
 

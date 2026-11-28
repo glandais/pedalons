@@ -3,7 +3,6 @@ package fr.pedalons.api.assets;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 
 import fr.pedalons.api.AbstractResourceTest;
@@ -22,10 +21,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The logo of a private team ({@code team2}, {@code TEAM}) is downloadable by anyone exactly when
- * the team has {@code publicContentAllowed} — its content read by link embeds it — and the logo
- * only, never the rest of the about page (docs/LEDGER_*.md API-176). Without the flag the summary
- * embedded in that content carries no logo URL at all, so no client renders a broken image.
+ * The logo of a private team ({@code team2}, {@code TEAM}) is downloadable by anyone — its content read by
+ * link embeds it — and the logo only, never the rest of the about page (docs/LEDGER_*.md API-176,
+ * API-228: the platform flag that used to close it is gone).
  *
  * <p>Also: the prefix of an asset URL follows the indexing rule, and the download endpoints ignore
  * it for authorization, so a URL issued under an older prefix keeps working.
@@ -44,7 +42,7 @@ class PrivateTeamLogoResourceTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     // Public content of a private team, readable by link: created directly, as content published
-    // while the flag was on.
+    // by link.
     Instant soon = Instant.now().plus(7, ChronoUnit.DAYS);
     dataService.createRide(team2, user1, "Ride", "ride", soon, Visibility.PUBLIC);
     logo = dataService.attachTeamLogo(team2, user1);
@@ -67,8 +65,7 @@ class PrivateTeamLogoResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void theLogo_ofAFlaggedPrivateTeam_isDownloadableByAnyone() {
-    dataService.setTeamPublicContentAllowed(team2, true);
+  void theLogo_ofAPrivateTeam_isDownloadableByAnyone() {
     for (String caller : OUTSIDERS) {
       as(caller)
           .when()
@@ -87,51 +84,7 @@ class PrivateTeamLogoResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void theLogo_ofAPrivateTeamWithoutTheFlag_staysClosed() {
-    for (String caller : OUTSIDERS) {
-      as(caller)
-          .when()
-          .get(download("team", team2, logo))
-          .then()
-          .statusCode(anyOf(equalTo(401), equalTo(403), equalTo(404)));
-    }
-    as(USER3).when().get(download("team", team2, logo)).then().statusCode(200);
-  }
-
-  /**
-   * The flag decides, not the content: withdrawn, the logo closes again while the public ride
-   * published under it still reads by link — and the ride's team summary then carries no logo.
-   */
-  @Test
-  void theFlagWithdrawn_closesTheLogo_evenWithPublicContentLeft() {
-    dataService.setTeamPublicContentAllowed(team2, true);
-    dataService.setTeamPublicContentAllowed(team2, false);
-    for (String caller : OUTSIDERS) {
-      as(caller)
-          .when()
-          .get("/api/teams/" + team2Slug + "/rides/ride")
-          .then()
-          .statusCode(200)
-          .body("team.accessible", equalTo(false))
-          .body("team.logoUrl", nullValue());
-      as(caller)
-          .when()
-          .get(download("team", team2, logo))
-          .then()
-          .statusCode(anyOf(equalTo(401), equalTo(403), equalTo(404)));
-    }
-    // A member still sees it on the same summary.
-    as(USER3)
-        .when()
-        .get("/api/teams/" + team2Slug + "/rides/ride")
-        .then()
-        .statusCode(200)
-        .body("team.logoUrl", startsWith("/api/download/team/images/"));
-  }
-
-  @Test
-  void anotherAssetOfTheAboutPage_staysClosed_evenWithTheFlag() {
-    dataService.setTeamPublicContentAllowed(team2, true);
+  void anotherAssetOfTheAboutPage_staysClosed() {
     Asset photo = dataService.attachToAboutPage(team2, user1, AssetType.IMAGE, "photo.png");
     Asset file = dataService.attachToAboutPage(team2, user1, AssetType.ATTACHMENT, "file.gpx");
     for (String caller : OUTSIDERS) {

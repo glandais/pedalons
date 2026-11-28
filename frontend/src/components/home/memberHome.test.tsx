@@ -42,7 +42,7 @@ function team(overrides: Partial<TeamDetailDto>): TeamDetailDto {
     visibilityEditable: true,
     joinable: true,
     addMemberAllowed: true,
-    enableRoutePlanner: false,
+    enableRoutePlanner: true,
     memberCount: 12,
     upcomingRideCount: 0,
     routeCount: 0,

@@ -8,8 +8,8 @@ import {
   newTeamPage,
   newUser,
   roleSession,
-  setTeamAttributes,
   signIn,
+  updateTeam,
 } from './support/data'
 import { EDITOR_LABEL, richText, typeRichText } from './support/editor'
 import { expect, test, unique } from './support/fixtures'
@@ -35,7 +35,7 @@ import { entityCard, hydrated, pageAs, pageHydrated, watchToasts } from './suppo
  *
  * Every test builds its own owner (never a platform admin: its rights short-circuit the checks under
  * test) and its own team. A member is added by the platform admin through the API, which works
- * whatever the team's addMemberAllowed (born true since docs/LEDGER_*.md BILL-10).
+ * whatever the team's settings (docs/LEDGER_*.md API-228).
  */
 
 const main = (page: Page) => page.getByRole('main')
@@ -171,7 +171,6 @@ test.describe('creating a team', () => {
     const slug = slugIn(page)
     expect(await teamAs(owner, slug)).toMatchObject({
       visibility: 'PUBLIC',
-      visibilityEditable: true,
       joinable: true,
       tier: 'FREE',
     })
@@ -333,17 +332,15 @@ test.describe('members', () => {
     expect((await teamAs(owner, team.slug)).memberCount).toBe(1)
   })
 
-  test('an owner can only invite once the platform admin allows it, and never adds directly before', async ({
+  test('an owner never adds a member directly, and the member screen offers an invitation', async ({
     context,
     page,
   }) => {
     const owner = await newUser('Flow team closed owner')
     const candidate = await newUser('Flow team candidate')
-    // A new team is born open (BILL-10): this one the platform admin closed.
-    const team = await newTeam(owner, unique('Ajout fermé'), { addMemberAllowed: false })
-    expect(team.addMemberAllowed, 'precondition: a closed team').toBe(false)
+    const team = await newTeam(owner, unique('Ajout fermé'))
 
-    // The API refuses the owner a direct add — as on any team (docs/LEDGER_*.md SEC-43)…
+    // The API refuses the owner a direct add, as on any team (docs/LEDGER_*.md SEC-43)…
     const request: AddMemberRequest = { userId: candidate.user.id, role: 'MEMBER' }
     const refused = await apiPost(owner, `/api/teams/${team.slug}/members`, request).catch(
       (error: unknown) => error
@@ -351,7 +348,7 @@ test.describe('members', () => {
     expect(refused).toBeInstanceOf(ApiError)
     expect((refused as ApiError).code).toBe('FORBIDDEN')
 
-    // …and the member screen offers no way in.
+    // …and the member screen offers the invitation, with no platform admin step (API-228).
     await signIn(context, owner)
     await page.goto(`/equipes/${team.slug}/admin/membres`)
     await expect(
@@ -361,13 +358,44 @@ test.describe('members', () => {
       memberRow(page, owner.user.displayName).getByText('(vous)'),
       'precondition: the member list is rendered'
     ).toBeVisible()
-    await expect(main(page).getByRole('button', { name: 'Inviter par e-mail' })).toHaveCount(0)
-
-    // Once the platform admin allows it, the invitation button appears.
-    await setTeamAttributes(team, { addMemberAllowed: true })
-    await page.reload()
     await expect(main(page).getByRole('button', { name: 'Inviter par e-mail' })).toBeVisible()
     await expect(main(page).getByText(candidate.user.displayName, { exact: true })).toHaveCount(0)
+  })
+
+  test('an admin opens a public team to free joining from its settings form; a private team has no such switch', async ({
+    context,
+    page,
+  }) => {
+    const owner = await newUser('Flow team joinable owner')
+    const team = await newTeam(owner, unique('Adhésion réglage'), {
+      visibility: 'PUBLIC',
+      joinable: false,
+    })
+    expect(team.joinable, 'precondition: closed to free joining').toBe(false)
+
+    await signIn(context, owner)
+    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    const form = main(page)
+      .locator('form')
+      .filter({ has: page.getByRole('textbox', { name: "Nom de l'équipe" }) })
+    const joinable = form.getByRole('switch', {
+      name: 'Permettre à tout le monde de rejoindre librement',
+    })
+    await hydrated(joinable)
+    await expect(joinable).not.toBeChecked()
+    await joinable.check()
+    await form.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
+    await expect.poll(async () => (await teamAs(owner, team.slug)).joinable).toBe(true)
+
+    // Going private hides the switch and shows the line about publishing by link.
+    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    const visibility = form.getByRole('combobox', { name: "Visibilité de l'équipe" })
+    await hydrated(visibility)
+    await visibility.click()
+    await page.getByRole('option', { name: 'Équipe uniquement', exact: true }).click()
+    await expect(joinable).toHaveCount(0)
+    await expect(form.getByTestId('team-private-hint')).toBeVisible()
   })
 })
 
@@ -657,8 +685,8 @@ test.describe('joining a team', () => {
     await expect(page.getByRole('button', { name: "Quitter l'équipe" })).toHaveCount(0)
     await expect(joinButton(page)).toHaveCount(0)
 
-    // Counter-check, same visitor and session: once the platform admin opens the team, it does.
-    await setTeamAttributes(team, { joinable: true })
+    // Counter-check, same visitor and session: once its admin opens the team, it does.
+    await updateTeam(owner, team, { joinable: true })
     await page.reload()
     await expect(teamHeading(page, team.name)).toBeVisible()
     await expect(joinButton(page)).toBeVisible()

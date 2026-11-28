@@ -15,7 +15,7 @@ done: 2026-11-12
   `GET /api/admin/teams`, colonne et filtre dans `AdminTeamsPage`, sélecteur dans `TeamForm`).
   `V89` met **toutes les équipes existantes en UNLOCKED** ; une équipe importée de biketeam
   l'est aussi. Une nouvelle équipe naît FREE et **ouverte** (`joinable`, `addMemberAllowed`,
-  `enableRoutePlanner` à `true`). `PlanLimits.forTeam` lit les plafonds de
+  `enableRoutePlanner` à `true` ; les deux derniers sont supprimés depuis `API-228`, toujours vrais). `PlanLimits.forTeam` lit les plafonds de
   `pedalons.limits.*` (`LimitsConfig`) sans requête par ligne ; `TeamDetailDto` porte `tier`,
   `memberLimit` et `plannerQuota`, `UserDto` porte `plannerQuota`.
 - **25 membres** au plus pour une équipe gratuite, invitations en cours comprises (une

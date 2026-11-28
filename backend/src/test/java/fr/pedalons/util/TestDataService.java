@@ -127,7 +127,6 @@ public class TestDataService {
 
     Team team1 = createTeam(domain, user1, "Team 1", "team-1", Visibility.PUBLIC);
     team1.setJoinable(true);
-    team1.setAddMemberAllowed(true);
     addUserToTeam(user2, team1, TeamRole.ORGANIZER);
     addUserToTeam(user3, team1, TeamRole.MEMBER);
 
@@ -261,12 +260,6 @@ public class TestDataService {
   }
 
   @Transactional
-  public void setTeamAddMemberAllowed(Team team, boolean allowed) {
-    Team managed = teamRepository.findById(team.getId());
-    managed.setAddMemberAllowed(allowed);
-  }
-
-  @Transactional
   public void setTeamEnableMemberDirectory(Team team, boolean enabled) {
     Team managed = teamRepository.findById(team.getId());
     managed.setEnableMemberDirectory(enabled);
@@ -277,19 +270,6 @@ public class TestDataService {
   public void expireInvitation(String tokenHash) {
     TeamInvitation invitation = teamInvitationRepository.findByTokenHash(tokenHash).orElseThrow();
     invitation.setExpiresAt(Instant.now().minus(1, ChronoUnit.DAYS));
-  }
-
-  @Transactional
-  public void setTeamVisibilityEditable(Team team, boolean editable) {
-    Team managed = teamRepository.findById(team.getId());
-    managed.setVisibilityEditable(editable);
-  }
-
-  /** The platform admin's flag of docs/LEDGER_*.md API-176. */
-  @Transactional
-  public void setTeamPublicContentAllowed(Team team, boolean allowed) {
-    Team managed = teamRepository.findById(team.getId());
-    managed.setPublicContentAllowed(allowed);
   }
 
   /**
@@ -387,12 +367,6 @@ public class TestDataService {
     managed.setEnableTrips(enableTrips);
     managed.setEnablePosts(enablePosts);
     managed.setEnableAds(enableAds);
-  }
-
-  @Transactional
-  public void setTeamEnableRoutePlanner(Team team, boolean enabled) {
-    Team managed = teamRepository.findById(team.getId());
-    managed.setEnableRoutePlanner(enabled);
   }
 
   @Transactional

@@ -11,11 +11,7 @@ void main() {
       final backend = apiClients.backend;
       final owner = await backend.newUser('Invite owner');
       final invitee = await backend.newUser('Invite invitee');
-      final team = await backend.newTeam(
-        owner,
-        'Equipe invitante',
-        addMemberAllowed: true,
-      );
+      final team = await backend.newTeam(owner, 'Equipe invitante');
       final teamSlug = team['slug'] as String;
       await backend.invite(owner, teamSlug, invitee.email);
 

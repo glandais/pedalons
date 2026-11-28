@@ -11,8 +11,8 @@ import { linkTokenIn, mailbox, waitForNewMail } from './mailpit'
 
 /**
  * Invitation journey helpers: invitations sent through the API with the token read back from
- * mailpit, and the reads a test needs to check membership. A team whose admins may invite is
- * `newTeam(owner, name, { addMemberAllowed: true })` (support/data.ts).
+ * mailpit, and the reads a test needs to check membership. A team's admins may always invite
+ * (docs/LEDGER_*.md API-228).
  */
 
 /** Invites `email` through the API and returns the invitation plus the token its mail carried. */

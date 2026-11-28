@@ -245,10 +245,10 @@ class GalleryData {
       enableRoutes: true,
       enableMemberDirectory: false,
       postsAsTeamByDefault: true,
-      visibilityEditable: false,
+      visibilityEditable: true,
       joinable: !clubDesMonts,
-      addMemberAllowed: false,
-      enableRoutePlanner: false,
+      addMemberAllowed: true,
+      enableRoutePlanner: true,
       memberCount: clubDesMonts ? 24 : 112,
       upcomingRideCount: clubDesMonts ? 2 : 0,
       routeCount: clubDesMonts ? 18 : 64,
@@ -266,7 +266,7 @@ class GalleryData {
         ad: _teamOnly,
       ),
       defaultContentVisibility: t.visibility,
-      publicContentAllowed: false,
+      publicContentAllowed: true,
       excerpt: clubDesMonts
           ? 'Sorties route et gravel au départ de Huelgoat, toute l’année.'
           : 'Le gravel en Bretagne, des Monts d’Arrée aux Montagnes Noires.',

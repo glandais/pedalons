@@ -932,39 +932,35 @@ components:
     AdminTeamAttributesRequest:
       description: Platform admin request to update team governance attributes
       type: object
-      required:
-      - visibilityEditable
-      - joinable
-      - addMemberAllowed
-      - enableRoutePlanner
       properties:
         visibilityEditable:
           type: boolean
-          description: Whether team admins can change visibility; false locks it (moderation)
-          examples:
-          - false
+          description: Ignored since 16.11.0 (always true); kept so that older clients
+            still send a valid request.
+          deprecated: true
         joinable:
           type: boolean
-          description: Whether any domain user can join this public team
+          description: "Deprecated: team admins now set it through TeamRequest.joinable.\
+            \ Still applied when present, so an older client keeps working; omitted:\
+            \ left as it is."
+          deprecated: true
           examples:
           - false
         addMemberAllowed:
           type: boolean
-          description: Whether team admins can add members
-          examples:
-          - false
+          description: Ignored since 16.11.0 (always true); kept so that older clients
+            still send a valid request.
+          deprecated: true
         enableRoutePlanner:
           type: boolean
-          description: Whether the interactive route planner is open to this team
-          examples:
-          - false
+          description: Ignored since 16.11.0 (always true); kept so that older clients
+            still send a valid request.
+          deprecated: true
         publicContentAllowed:
           type: boolean
-          description: "Whether a private team may publish content as public or unlisted,\
-            \ readable by link only and kept out of every listing. Omitted: left as\
-            \ it is (off for a new team)."
-          examples:
-          - false
+          description: Ignored since 16.11.0 (always true); kept so that older clients
+            still send a valid request.
+          deprecated: true
         tier:
           description: "The team's plan: FREE caps the members and the route planner\
             \ saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a\
@@ -1022,21 +1018,27 @@ components:
           $ref: "#/components/schemas/Visibility"
         visibilityEditable:
           type: boolean
-          description: "Whether team admins may change the visibility: true by default,\
-            \ false when a platform admin locked it"
+          description: Always true since 16.11.0; kept until the mobile app stops
+            reading it (removed later).
+          deprecated: true
         joinable:
           type: boolean
-          description: Whether any domain user can join this team
+          description: Whether any domain user can join this team freely
         addMemberAllowed:
           type: boolean
-          description: Whether team admins can add members
+          description: Always true since 16.11.0; kept until the mobile app stops
+            reading it (removed later).
+          deprecated: true
         enableRoutePlanner:
           type: boolean
-          description: Whether the interactive route planner is open to this team
+          description: Always true since 16.11.0; kept until the mobile app stops
+            reading it (removed later).
+          deprecated: true
         publicContentAllowed:
           type: boolean
-          description: "Whether a private team may publish content as public or unlisted,\
-            \ readable by link only and kept out of every listing"
+          description: Always true since 16.11.0; kept until the mobile app stops
+            reading it (removed later).
+          deprecated: true
         tier:
           description: "The team's plan: FREE caps the members and the route planner\
             \ saves, UNLOCKED lifts both caps"
@@ -8124,20 +8126,23 @@ components:
             » box.
         visibilityEditable:
           type: boolean
-          description: "Whether team admins may change the visibility: true by default,\
-            \ false when a platform admin locked it"
+          description: Always true since 16.11.0; kept until the mobile app stops
+            reading it (removed later).
+          deprecated: true
         joinable:
           type: boolean
-          description: Whether any domain user can join this team
+          description: Whether any domain user can join this team freely. Only meaningful
+            for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
         addMemberAllowed:
           type: boolean
-          description: Whether team admins can add members
+          description: Always true since 16.11.0; kept until the mobile app stops
+            reading it (removed later).
+          deprecated: true
         enableRoutePlanner:
           type: boolean
-          description: "Whether the interactive route planner is open to this team.\
-            \ Unlike enableRoutes it never hides the routes section: when false the\
-            \ track can still be imported or replaced from a GPX file, only drawing\
-            \ is closed. Platform-admin only."
+          description: Always true since 16.11.0; kept until the mobile app stops
+            reading it (removed later).
+          deprecated: true
         memberCount:
           type: integer
           format: int64
@@ -8213,22 +8218,21 @@ components:
         allowedContentVisibilities:
           description: "The visibilities the team accepts for each type of content:\
             \ what a creation form offers. The same for every caller who may read\
-            \ the team — the server still decides who may write. A private team holds\
-            \ TEAM only, unless a platform admin set publicContentAllowed."
+            \ the team — the server still decides who may write. Every team, private\
+            \ included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private\
+            \ team the last two mean readable by link only); ads stay TEAM."
           type: object
           $ref: "#/components/schemas/ContentVisibilitiesDto"
         defaultContentVisibility:
           description: "The visibility a creation form starts from: the team's own,\
-            \ so TEAM for a private team, publicContentAllowed or not. Not for ads,\
-            \ which are always TEAM."
+            \ so TEAM for a private team. Not for ads, which are always TEAM."
           type: string
           $ref: "#/components/schemas/Visibility"
         publicContentAllowed:
           type: boolean
-          description: "Whether a platform admin allowed this private team to publish\
-            \ content as public or unlisted, readable by link only and kept out of\
-            \ every listing and of the sitemap. Meaningless for a team that is not\
-            \ private. For the platform administration screen: editors read allowedContentVisibilities."
+          description: Always true since 16.11.0; kept until the mobile app stops
+            reading it (removed later).
+          deprecated: true
         tier:
           description: "The team's plan, set by a platform admin only. FREE caps the\
             \ members and the route planner saves, UNLOCKED lifts both caps."
@@ -8542,9 +8546,8 @@ components:
           type: object
           $ref: "#/components/schemas/MediaDto"
         visibility:
-          description: "Team visibility. Any of the three at creation; on update,\
-            \ changed only when visibilityEditable is true (or by a platform admin),\
-            \ otherwise it must stay the current one (INVALID_VISIBILITY)"
+          description: "Team visibility. Any of the three, at creation and on update.\
+            \ Going private makes the team's public content team-only."
           type: string
           examples:
           - PUBLIC
@@ -8617,6 +8620,13 @@ components:
           examples:
           - Europe/Paris
           maxLength: 64
+        joinable:
+          type: boolean
+          description: "Whether anyone of the domain may join the team freely. Only\
+            \ meaningful for a public or unlisted team. Omitted: true on a creation,\
+            \ left as it is on an update."
+          examples:
+          - true
     TeamRole:
       type: string
       enum:
@@ -23637,7 +23647,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.10.0
+  version: 16.11.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

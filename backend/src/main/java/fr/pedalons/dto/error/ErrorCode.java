@@ -176,6 +176,8 @@ public enum ErrorCode {
   TEAM_CREATION_DISABLED,
   USER_TEAM_LIMIT_REACHED,
   TEAM_JOIN_NOT_ALLOWED,
+  // Deprecated since 16.11.0 (docs/LEDGER_*.md API-228): never thrown, team admins can always
+  // invite.
   TEAM_ADD_MEMBER_NOT_ALLOWED,
   /**
    * The team is on a tier whose member cap is reached — HTTP 409, with {@link

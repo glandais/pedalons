@@ -31,7 +31,6 @@ class RouteGeneratorOverlayQueryCountTest extends AbstractQueryCountTest {
   public void setUp() {
     super.setUp();
     FakeRouteGeneratorGateway.reset();
-    dataService.setTeamEnableRoutePlanner(team1, true);
   }
 
   @AfterEach
@@ -64,7 +63,8 @@ class RouteGeneratorOverlayQueryCountTest extends AbstractQueryCountTest {
     job.runOnce(Instant.now(), Options.nightly());
     QueryStats.Counters idle =
         queryStats.measureAll("idle pass", () -> job.runOnce(Instant.now(), Options.nightly()));
-    // the list of teams, the digest of the one served team: nothing streamed
-    assertEquals(2, idle.statements(), queryStats.queryBreakdown(30));
+    // the list of teams, the digest of each served team (team1 and team2, every team not deleted
+    // is served, docs/LEDGER_*.md API-228): nothing streamed
+    assertEquals(3, idle.statements(), queryStats.queryBreakdown(30));
   }
 }

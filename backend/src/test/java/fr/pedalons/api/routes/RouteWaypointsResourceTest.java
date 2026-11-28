@@ -277,7 +277,6 @@ class RouteWaypointsResourceTest extends AbstractResourceTest {
 
   @Test
   void updateRoute_redraw_keepsAndReanchorsWaypoints_offTrackWhenFar() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     String slug = createFromFile();
     List<Map<String, Object>> before = waypoints(slug);
 

@@ -13,8 +13,7 @@ import org.jspecify.annotations.Nullable;
  * knows the numbers or the tiers. The monetisation's entitlements resolver will replace this class
  * without touching the check points.
  *
- * <p>Caps only: a governance flag at false ({@code joinable}, {@code addMemberAllowed}, {@code
- * enableRoutePlanner}) closes a team whatever its tier.
+ * <p>Caps only: a team that is not {@code joinable} stays closed whatever its tier.
  */
 @ApplicationScoped
 public class PlanLimits {

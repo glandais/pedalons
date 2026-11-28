@@ -19,7 +19,7 @@ const weatherState = vi.hoisted(() => ({ data: undefined as unknown }))
 const copyState = vi.hoisted(() => ({ mutate: vi.fn() }))
 const navState = vi.hoisted(() => ({ navigate: vi.fn() }))
 const teamsState = vi.hoisted(() => ({
-  teams: [] as { slug: string; name: string; enableRoutes: boolean; enableRoutePlanner: boolean }[],
+  teams: [] as { slug: string; name: string; enableRoutes: boolean }[],
 }))
 
 vi.mock('@/hooks/useAuth', () => ({
@@ -208,35 +208,11 @@ describe('GpxPreviewView', () => {
     expect(screen.getByRole('button', { name: 'Partager' })).toBeTruthy()
   })
 
-  it('greys out the teams without route planner for a drawn preview, and says why', async () => {
-    state.isAuthenticated = true
-    teamsState.teams = [
-      { slug: 'open', name: 'Équipe ouverte', enableRoutes: true, enableRoutePlanner: true },
-      { slug: 'closed', name: 'Équipe fermée', enableRoutes: true, enableRoutePlanner: false },
-    ]
-    renderView({ ...preview, drawn: true, owned: true })
-    fireEvent.click(screen.getByText('Enregistrer comme parcours'))
-    fireEvent.click(await screen.findByRole('combobox'))
-    expect(screen.getByText(/dont le tracé d'itinéraire est activé/)).toBeTruthy()
-    expect(
-      screen
-        .getByRole('option', { name: 'Équipe ouverte', hidden: true })
-        .hasAttribute('data-combobox-disabled')
-    ).toBe(false)
-    expect(
-      screen
-        .getByRole('option', { name: 'Équipe fermée', hidden: true })
-        .hasAttribute('data-combobox-disabled')
-    ).toBe(true)
-  })
-
   it('explains a promotion refused at the team quota in the dialog, not in a toast', async () => {
     // jsdom has no scrollIntoView, which the combobox calls on the picked option
     Element.prototype.scrollIntoView = vi.fn()
     state.isAuthenticated = true
-    teamsState.teams = [
-      { slug: 'open', name: 'Les Copains', enableRoutes: true, enableRoutePlanner: true },
-    ]
+    teamsState.teams = [{ slug: 'open', name: 'Les Copains', enableRoutes: true }]
     vi.mocked(createRouteFromPreview).mockRejectedValue(
       new ApiClientError(403, {
         code: 'PLANNER_QUOTA_REACHED',

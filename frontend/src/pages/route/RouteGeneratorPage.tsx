@@ -52,7 +52,7 @@ export function RouteGeneratorPage() {
     )
   }
   if (!team.enableRoutes) return <Navigate to={paths.team(team.slug)} replace />
-  if (!team.enableRoutePlanner || !teamAccess(team, isPlatformAdmin).isOrganizer) {
+  if (!teamAccess(team, isPlatformAdmin).isOrganizer) {
     return <Navigate to={paths.routes(team.slug)} replace />
   }
 

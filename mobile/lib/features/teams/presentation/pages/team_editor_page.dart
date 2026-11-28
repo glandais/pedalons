@@ -26,7 +26,6 @@ import '../../../rides/presentation/widgets/editor/ride_group_editor.dart'
     show EditorClearButton;
 import '../../../rides/presentation/widgets/editor/ride_media_section.dart';
 import '../../../rides/presentation/widgets/editor/slug_edit_sheet.dart';
-import '../../../visibility/presentation/visibility_badge.dart';
 import '../../data/team_repository.dart';
 import '../../domain/team_form.dart';
 import '../../providers/team_access_probe.dart';
@@ -221,7 +220,6 @@ class _TeamEditorPageState extends ConsumerState<TeamEditorPage> {
       team: teamValue,
       initial: TeamForm.fromTeam(teamValue),
       title: title,
-      platformAdmin: ref.watch(isPlatformAdminProvider),
     );
   }
 }
@@ -232,7 +230,6 @@ class _TeamEditorForm extends ConsumerStatefulWidget {
     required this.initial,
     required this.title,
     this.team,
-    this.platformAdmin = false,
   });
 
   final TeamForm initial;
@@ -240,7 +237,6 @@ class _TeamEditorForm extends ConsumerStatefulWidget {
 
   /// L'équipe modifiée ; `null` pour une création.
   final TeamDetailDto? team;
-  final bool platformAdmin;
 
   @override
   ConsumerState<_TeamEditorForm> createState() => _TeamEditorFormState();
@@ -555,11 +551,6 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
 
   // ── Visibilité ─────────────────────────────────────────────────────────
 
-  /// La visibilité se modifie si l'équipe y est autorisée, ou pour l'admin de
-  /// plateforme — la règle de `TeamService.updateTeam`.
-  bool get _visibilityEditable =>
-      (_team?.visibilityEditable ?? false) || widget.platformAdmin;
-
   Future<void> _pickVisibility() async {
     final Visibility? picked = await showTeamVisibilitySheet(
       context,
@@ -805,30 +796,43 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                   ),
                 ),
 
-                // ── Visibilité ── La seule ligne de la section « Paramètres
-                // plateforme » du site (ledger `MOB-171`) : modifiable si
-                // l'équipe y est autorisée, sinon lue.
+                // ── Visibilité ── Toujours modifiable (ledger `API-228`) ;
+                // l'ouverture libre ne se propose que hors `TEAM`.
                 if (team != null)
                   EditorSection(
                     title: 'teams.editor.visibility'.tr(),
-                    child: _visibilityEditable
-                        ? PdlSettingRow(
-                            key: keys.teamEditor.visibilityRow,
-                            padding: EdgeInsets.zero,
-                            icon: teamVisibilityIcon(_form.visibility),
-                            title: teamVisibilityLabel(_form.visibility),
-                            subtitle: 'teams.editor.visibilityHint'.tr(),
-                            onTap: busy ? null : _pickVisibility,
-                          )
-                        : PdlSettingRow(
-                            key: keys.teamEditor.visibilityRow,
-                            padding: EdgeInsets.zero,
-                            title: 'teams.editor.visibilityLocked'.tr(),
-                            trailing: VisibilityBadge(
-                              key: keys.teamEditor.visibilityBadge,
-                              visibility: _form.visibility,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        PdlSettingRow(
+                          key: keys.teamEditor.visibilityRow,
+                          padding: EdgeInsets.zero,
+                          icon: teamVisibilityIcon(_form.visibility),
+                          title: teamVisibilityLabel(_form.visibility),
+                          subtitle: 'teams.editor.visibilityHint'.tr(),
+                          onTap: busy ? null : _pickVisibility,
+                        ),
+                        if (_form.visibility == Visibility.team)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              'teams.editor.privateInfo'.tr(),
+                              key: keys.teamEditor.privateInfo,
+                              style: t.sub,
                             ),
+                          )
+                        else
+                          _switchRow(
+                            key: keys.teamEditor.joinable,
+                            label: 'teams.editor.joinable'.tr(),
+                            hint: 'teams.editor.joinableHint'.tr(),
+                            value: _form.joinable,
+                            onChanged: (bool v) =>
+                                _update(_form.copyWith(joinable: v)),
                           ),
+                      ],
+                    ),
                   ),
 
                 // ── Modules ── Sans parcours, ni sorties ni voyages.

@@ -43,7 +43,6 @@ class GpxLimitsResourceTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     dataService.setDomainEnableGpxPlanner(domain, true);
-    dataService.setTeamEnableRoutePlanner(team1, true);
   }
 
   @AfterEach

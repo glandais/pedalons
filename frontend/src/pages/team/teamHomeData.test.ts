@@ -10,7 +10,6 @@ import { firstStepsReads } from './teamHomeData'
 function dashboard(team: Partial<TeamDetailDto>, admin: boolean): TeamDashboardDto {
   return {
     team: {
-      addMemberAllowed: true,
       enableRides: true,
       enableRoutes: true,
       memberCount: 1,
@@ -46,8 +45,10 @@ describe('firstStepsReads', () => {
       invitations: false,
       rides: false,
     })
-    expect(
-      firstStepsReads(dashboard({ enableRides: false, addMemberAllowed: false }, true))
-    ).toEqual({ admin: true, invitations: false, rides: false })
+    expect(firstStepsReads(dashboard({ enableRides: false, memberCount: 2 }, true))).toEqual({
+      admin: true,
+      invitations: false,
+      rides: false,
+    })
   })
 })

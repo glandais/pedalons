@@ -6,7 +6,7 @@ import type {
 } from '../src/api/dto'
 import { encode2 } from '../src/lib/polyline'
 import { apiPost } from './support/api'
-import { addMember, newTeam, newUser, setTeamAttributes, signIn } from './support/data'
+import { addMember, newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import {
   newRoute,
@@ -41,7 +41,6 @@ function setup() {
     const team = await newTeam(owner, unique('Équipe retouche'), {
       geometry: { type: 'Point', coordinates: [1.4875, 48.4469] },
     })
-    await setTeamAttributes(team, { enableRoutePlanner: true })
     const route = await newRoute(owner, team.slug, unique('Boucle'), windingTrack(120))
     const member = await newUser('retouch-member')
     await addMember(team.slug, member)

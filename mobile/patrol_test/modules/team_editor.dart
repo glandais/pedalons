@@ -101,13 +101,6 @@ final class TeamEditor extends Module {
     }
   }
 
-  /// Whether the visibility is only read — a badge, for a team whose administrators may not
-  /// change it.
-  Future<bool> visibilityIsReadOnly() async {
-    await scrolledTo(keys.teamEditor.visibilityRow);
-    return isShown(keys.teamEditor.visibilityBadge);
-  }
-
   /// The visibility row → its sheet → [visibility] (`TEAM`, `PUBLIC_UNLISTED`, `PUBLIC`).
   Future<void> pickVisibility(String visibility) async {
     await (await scrolledTo(keys.teamEditor.visibilityRow)).tap();

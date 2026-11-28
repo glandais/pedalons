@@ -101,8 +101,8 @@ public class GpxPreview {
 
   /**
    * Whether the track was drawn in the planner (from points) rather than read from an imported GPX
-   * file. Only a drawing is governed by the team's {@code enableRoutePlanner} when the preview
-   * becomes a route. Previews that predate the column are false: their origin is unknown.
+   * file. Only a drawing counts against the planner quota when the preview becomes a route
+   * (docs/LEDGER_*.md BILL-10). Previews that predate the column are false: their origin is unknown.
    */
   @Column(name = "drawn", nullable = false)
   private boolean drawn;

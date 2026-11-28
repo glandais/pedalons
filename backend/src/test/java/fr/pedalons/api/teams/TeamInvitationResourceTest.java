@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * of RestAssured in the way.
  *
  * <p>Fixture reminder: on {@code team1}, user1 is ADMIN, user2 ORGANIZER, user3 MEMBER; user4 and
- * user5 are not members. {@code team1.addMemberAllowed} is true.
+ * user5 are not members.
  */
 @QuarkusTest
 class TeamInvitationResourceTest extends AbstractResourceTest {

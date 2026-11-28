@@ -442,9 +442,8 @@ public interface TeamEntityRepository<T extends TeamEntity, Q extends TeamEntity
       publicEntity.add(new SimpleClause("te.visibility = 'PUBLIC'", Map.of()));
     } else {
       // A detail is read by link: the entity's own visibility decides, whatever its team's. A
-      // private team only holds non-TEAM content when the platform admin allowed it
-      // (Team.publicContentAllowed, docs/LEDGER_*.md API-176) — or held it before the flag was
-      // withdrawn, which leaves it readable. Ads stay out for anonymous callers (TYPE(te) <> Ad
+      // private team may hold non-TEAM content, readable by link only (docs/LEDGER_*.md API-176,
+      // API-228). Ads stay out for anonymous callers (TYPE(te) <> Ad
       // in getPedalonsQuery) and are always TEAM anyway.
       publicEntity.add(new SimpleClause("te.visibility <> 'TEAM'", Map.of()));
     }

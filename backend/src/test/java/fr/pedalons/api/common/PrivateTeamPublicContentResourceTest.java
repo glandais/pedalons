@@ -56,7 +56,6 @@ class PrivateTeamPublicContentResourceTest extends AbstractResourceTest {
   @BeforeEach
   public void setUp() {
     super.setUp();
-    dataService.setTeamPublicContentAllowed(team2, true);
     Instant soon = Instant.now().plus(7, ChronoUnit.DAYS);
 
     for (String slug : new String[] {PUBLIC_RIDE, UNLISTED_RIDE}) {
@@ -195,23 +194,6 @@ class PrivateTeamPublicContentResourceTest extends AbstractResourceTest {
   void publicTripDetail_isReadableByLink() {
     for (String reader : OUTSIDERS) {
       as(reader).when().get(teamPath() + "/trips/" + publicTripSlug).then().statusCode(200);
-    }
-  }
-
-  /**
-   * Withdrawing the flag stops new non-TEAM content, never what is already published: it stays
-   * readable by link (plan 2026-11-11 §4.2). Closing it all is the switch of the team to private.
-   */
-  @Test
-  void flagWithdrawn_publishedContent_staysReadableByLink() {
-    dataService.setTeamPublicContentAllowed(team2, false);
-    for (String reader : OUTSIDERS) {
-      for (String slug : new String[] {PUBLIC_RIDE, UNLISTED_RIDE}) {
-        as(reader).when().get(teamPath() + "/rides/" + slug).then().statusCode(200);
-      }
-      as(reader).when().get(teamPath() + "/routes/" + routeSlug).then().statusCode(200);
-      as(reader).when().get(teamPath() + "/posts/" + postSlug).then().statusCode(200);
-      as(reader).when().get(teamPath() + "/trips/" + tripSlug).then().statusCode(200);
     }
   }
 

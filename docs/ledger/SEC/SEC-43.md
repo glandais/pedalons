@@ -10,7 +10,7 @@ done: 2026-11-17
 `SEC-43` **Un ancien point d'API contournait la règle « personne ne rejoint une équipe sans un clic à
 soi »** (audit de novembre 2026, C3, faible) — `POST /api/teams/{slug}/members` laissait un admin
 d'équipe inscrire n'importe quel compte du site par son identifiant, sans son accord, dès que
-l'équipe avait `addMemberAllowed` (le cas de toute nouvelle équipe, `BILL-10`). Aucun client ne
+l'équipe avait `addMemberAllowed` (le cas de toute équipe, drapeau supprimé par `API-228`). Aucun client ne
 l'appelait ; seuls l'outillage et les tests s'en servaient. Depuis le 17 novembre 2026 (contrat
 `16.1.1`, descriptions seulement), il répond 403 `FORBIDDEN` à tout le monde sauf un admin de la
 plateforme (`TeamMembershipService.addMember`) : un admin d'équipe invite, la personne accepte.

@@ -22,8 +22,8 @@ part 'team_detail_dto.g.dart';
 @Freezed()
 abstract class TeamDetailDto with _$TeamDetailDto {
   const factory TeamDetailDto({
-    /// Whether team admins can add members
-    required bool addMemberAllowed,
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated') required bool addMemberAllowed,
 
     /// Team name
     required String name,
@@ -40,7 +40,8 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Routes enabled
     required bool enableRoutes,
 
-    /// Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated')
     required bool publicContentAllowed,
 
     /// Whether the team is public
@@ -67,16 +68,18 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
     required bool postsAsTeamByDefault,
 
-    /// Whether team admins may change the visibility: true by default, false when a platform admin locked it
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated')
     required bool visibilityEditable,
 
-    /// Whether any domain user can join this team
+    /// Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
     required bool joinable,
 
     /// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
     required int upcomingTripCount,
 
-    /// Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated')
     required bool enableRoutePlanner,
 
     /// Number of team members
@@ -88,7 +91,7 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Routes of this team the caller may open, under the same visibility rules as the route listing.
     required int routeCount,
 
-    /// The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM.
+    /// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
     required String defaultContentVisibility,
 
     /// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
@@ -100,7 +103,7 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Team creation timestamp
     required String createdAt,
 
-    /// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.
+    /// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
     required ContentVisibilitiesDto allowedContentVisibilities,
 
     /// Team location coordinates [longitude, latitude]

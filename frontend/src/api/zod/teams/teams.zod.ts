@@ -371,14 +371,22 @@ export const ListTeamsResponse = zod
             visibilityEditable: zod
               .boolean()
               .describe(
-                'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
               ),
-            joinable: zod.boolean().describe('Whether any domain user can join this team'),
-            addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+            joinable: zod
+              .boolean()
+              .describe(
+                "Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable."
+              ),
+            addMemberAllowed: zod
+              .boolean()
+              .describe(
+                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+              ),
             enableRoutePlanner: zod
               .boolean()
               .describe(
-                'Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.'
+                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
               ),
             memberCount: zod.int().describe('Number of team members'),
             upcomingRideCount: zod
@@ -443,17 +451,17 @@ export const ListTeamsResponse = zod
                   .describe('Always [TEAM]: ads are members-only in every team.'),
               })
               .describe(
-                'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.'
+                'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.'
               ),
             defaultContentVisibility: zod
               .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
               .describe(
-                "The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM."
+                "The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM."
               ),
             publicContentAllowed: zod
               .boolean()
               .describe(
-                'Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.'
+                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
               ),
             tier: zod
               .enum(['FREE', 'UNLOCKED'])
@@ -784,7 +792,7 @@ export const CreateTeamBody = zod
     visibility: zod
       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
       .describe(
-        'Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)'
+        "Team visibility. Any of the three, at creation and on update. Going private makes the team's public content team-only."
       ),
     enableTrips: zod.boolean().describe('Trips enabled for team'),
     enableAds: zod.boolean().describe('Ads enabled for team'),
@@ -815,6 +823,12 @@ export const CreateTeamBody = zod
       .optional()
       .describe(
         "The team's IANA zone (Europe/Paris): the one its rides, trips and posts fall back on when no place locates them. Validated against the JDK's timezone database, else 400 INVALID_TIMEZONE. Omitted: Europe/Paris on a creation, left as it is on an update. Changing it keeps the wall time of the upcoming rides, trips and posts that no place locates."
+      ),
+    joinable: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update.'
       ),
   })
   .describe('Team creation request')
@@ -1153,14 +1167,22 @@ export const CreateTeamResponse = zod
     visibilityEditable: zod
       .boolean()
       .describe(
-        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
-    joinable: zod.boolean().describe('Whether any domain user can join this team'),
-    addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+    joinable: zod
+      .boolean()
+      .describe(
+        "Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable."
+      ),
+    addMemberAllowed: zod
+      .boolean()
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     enableRoutePlanner: zod
       .boolean()
       .describe(
-        'Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     memberCount: zod.int().describe('Number of team members'),
     upcomingRideCount: zod
@@ -1225,17 +1247,17 @@ export const CreateTeamResponse = zod
           .describe('Always [TEAM]: ads are members-only in every team.'),
       })
       .describe(
-        'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.'
+        'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.'
       ),
     defaultContentVisibility: zod
       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
       .describe(
-        "The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM."
+        "The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM."
       ),
     publicContentAllowed: zod
       .boolean()
       .describe(
-        'Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
@@ -1561,7 +1583,7 @@ export const UpdateTeamBody = zod
     visibility: zod
       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
       .describe(
-        'Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)'
+        "Team visibility. Any of the three, at creation and on update. Going private makes the team's public content team-only."
       ),
     enableTrips: zod.boolean().describe('Trips enabled for team'),
     enableAds: zod.boolean().describe('Ads enabled for team'),
@@ -1592,6 +1614,12 @@ export const UpdateTeamBody = zod
       .optional()
       .describe(
         "The team's IANA zone (Europe/Paris): the one its rides, trips and posts fall back on when no place locates them. Validated against the JDK's timezone database, else 400 INVALID_TIMEZONE. Omitted: Europe/Paris on a creation, left as it is on an update. Changing it keeps the wall time of the upcoming rides, trips and posts that no place locates."
+      ),
+    joinable: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update.'
       ),
   })
   .describe('Team creation request')
@@ -1930,14 +1958,22 @@ export const UpdateTeamResponse = zod
     visibilityEditable: zod
       .boolean()
       .describe(
-        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
-    joinable: zod.boolean().describe('Whether any domain user can join this team'),
-    addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+    joinable: zod
+      .boolean()
+      .describe(
+        "Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable."
+      ),
+    addMemberAllowed: zod
+      .boolean()
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     enableRoutePlanner: zod
       .boolean()
       .describe(
-        'Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     memberCount: zod.int().describe('Number of team members'),
     upcomingRideCount: zod
@@ -2002,17 +2038,17 @@ export const UpdateTeamResponse = zod
           .describe('Always [TEAM]: ads are members-only in every team.'),
       })
       .describe(
-        'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.'
+        'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.'
       ),
     defaultContentVisibility: zod
       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
       .describe(
-        "The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM."
+        "The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM."
       ),
     publicContentAllowed: zod
       .boolean()
       .describe(
-        'Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
@@ -2387,14 +2423,22 @@ export const GetTeamResponse = zod
     visibilityEditable: zod
       .boolean()
       .describe(
-        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
-    joinable: zod.boolean().describe('Whether any domain user can join this team'),
-    addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+    joinable: zod
+      .boolean()
+      .describe(
+        "Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable."
+      ),
+    addMemberAllowed: zod
+      .boolean()
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     enableRoutePlanner: zod
       .boolean()
       .describe(
-        'Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     memberCount: zod.int().describe('Number of team members'),
     upcomingRideCount: zod
@@ -2459,17 +2503,17 @@ export const GetTeamResponse = zod
           .describe('Always [TEAM]: ads are members-only in every team.'),
       })
       .describe(
-        'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.'
+        'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.'
       ),
     defaultContentVisibility: zod
       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
       .describe(
-        "The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM."
+        "The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM."
       ),
     publicContentAllowed: zod
       .boolean()
       .describe(
-        'Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
@@ -2923,14 +2967,22 @@ export const GetTeamDashboardResponse = zod
         visibilityEditable: zod
           .boolean()
           .describe(
-            'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+            'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
           ),
-        joinable: zod.boolean().describe('Whether any domain user can join this team'),
-        addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+        joinable: zod
+          .boolean()
+          .describe(
+            "Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable."
+          ),
+        addMemberAllowed: zod
+          .boolean()
+          .describe(
+            'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+          ),
         enableRoutePlanner: zod
           .boolean()
           .describe(
-            'Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.'
+            'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
           ),
         memberCount: zod.int().describe('Number of team members'),
         upcomingRideCount: zod
@@ -2995,17 +3047,17 @@ export const GetTeamDashboardResponse = zod
               .describe('Always [TEAM]: ads are members-only in every team.'),
           })
           .describe(
-            'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.'
+            'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.'
           ),
         defaultContentVisibility: zod
           .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
           .describe(
-            "The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM."
+            "The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM."
           ),
         publicContentAllowed: zod
           .boolean()
           .describe(
-            'Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.'
+            'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
           ),
         tier: zod
           .enum(['FREE', 'UNLOCKED'])
@@ -22195,14 +22247,22 @@ export const ChangeTeamSlugResponse = zod
     visibilityEditable: zod
       .boolean()
       .describe(
-        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
-    joinable: zod.boolean().describe('Whether any domain user can join this team'),
-    addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+    joinable: zod
+      .boolean()
+      .describe(
+        "Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable."
+      ),
+    addMemberAllowed: zod
+      .boolean()
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     enableRoutePlanner: zod
       .boolean()
       .describe(
-        'Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     memberCount: zod.int().describe('Number of team members'),
     upcomingRideCount: zod
@@ -22267,17 +22327,17 @@ export const ChangeTeamSlugResponse = zod
           .describe('Always [TEAM]: ads are members-only in every team.'),
       })
       .describe(
-        'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.'
+        'The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.'
       ),
     defaultContentVisibility: zod
       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
       .describe(
-        "The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM."
+        "The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM."
       ),
     publicContentAllowed: zod
       .boolean()
       .describe(
-        'Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])

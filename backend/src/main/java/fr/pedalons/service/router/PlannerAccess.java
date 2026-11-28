@@ -27,10 +27,8 @@ public class PlannerAccess {
 
   /**
    * With a team, the caller must be allowed to create routes in it (the very rule of {@code
-   * RouteService.createRoute}, through its {@code RouteAccessChecker}) and the team must have its
-   * route planner on; without one, the domain's GPX planner must be on. The team is looked up in
-   * the current domain only, so a slug of another domain is a 404 like anywhere else. Rights are
-   * checked before the flag, so a non-member learns nothing about the team's settings.
+   * RouteService.createRoute}, through its {@code RouteAccessChecker}) ; without one, the domain's GPX planner must be on. The team is looked up in
+   * the current domain only, so a slug of another domain is a 404 like anywhere else.
    */
   public void check(@Nullable String teamSlug) {
     if (teamSlug == null || teamSlug.isBlank()) {
@@ -40,9 +38,6 @@ public class PlannerAccess {
       return;
     }
     securityVerifier.verifyAccess(EntityType.ROUTE, ActionType.CREATE, List.of(teamSlug));
-    if (!teamService.getTeam(teamSlug).isEnableRoutePlanner()) {
-      throw new BusinessException(ErrorCode.ROUTE_PLANNER_DISABLED);
-    }
   }
 
   /**

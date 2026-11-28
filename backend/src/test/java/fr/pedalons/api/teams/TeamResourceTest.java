@@ -321,6 +321,66 @@ class TeamResourceTest extends AbstractResourceTest {
         .body("memberLimit", equalTo(25));
   }
 
+  private String teamPutBody(String visibility, String joinableJson) {
+    return """
+    {
+      "name": "Team 1",
+      "media": {"markdown": "", "assets": {"images": [], "attachments": []}},
+      "visibility": "%s",
+      "enableTrips": true,
+      "enableAds": true,
+      "enablePosts": true,
+      "enableRides": true,
+      "enableRoutes": true,
+      "enableMemberDirectory": false%s
+    }
+    """
+        .formatted(visibility, joinableJson);
+  }
+
+  /**
+   * A team's admin sets joinable through the team form, and changes its visibility without any
+   * lock; a body that omits joinable leaves it as it is (docs/LEDGER_*.md API-228).
+   */
+  @Test
+  void updateTeam_asTeamAdmin_setsJoinable_changesVisibility_andOmittedJoinableIsKept() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(teamPutBody("PUBLIC_UNLISTED", ", \"joinable\": false"))
+        .when()
+        .put("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("visibility", equalTo("PUBLIC_UNLISTED"))
+        .body("joinable", equalTo(false))
+        .body("visibilityEditable", equalTo(true));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(teamPutBody("PUBLIC", ""))
+        .when()
+        .put("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("visibility", equalTo("PUBLIC"))
+        .body("joinable", equalTo(false));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(teamPutBody("PUBLIC", ", \"joinable\": true"))
+        .when()
+        .put("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("joinable", equalTo(true));
+  }
+
   /**
    * A team born public is joined in one click: the joinable flag set at birth is no longer
    * neutralised by a TEAM visibility only the platform admin could change (docs/LEDGER_*.md

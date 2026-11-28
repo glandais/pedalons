@@ -34,8 +34,7 @@ final teamFirstStepsProvider = FutureProvider.autoDispose
       if (dashboard.admin == null) return null;
       final TeamDetailDto team = dashboard.team;
 
-      final bool askInvitations =
-          team.addMemberAllowed && team.memberCount <= 1;
+      final bool askInvitations = team.memberCount <= 1;
       final bool ridesApply = team.enableRides && team.enableRoutes;
       final bool askRides = ridesApply && team.upcomingRideCount == 0;
 
@@ -59,9 +58,7 @@ final teamFirstStepsProvider = FutureProvider.autoDispose
       final CountResponse? rides = answers[1] as CountResponse?;
 
       return FirstStepsState(
-        invite: team.addMemberAllowed
-            ? team.memberCount > 1 || (pending?.isNotEmpty ?? false)
-            : null,
+        invite: team.memberCount > 1 || (pending?.isNotEmpty ?? false),
         ride: ridesApply
             ? team.upcomingRideCount > 0 || (rides?.total ?? 0) > 0
             : null,

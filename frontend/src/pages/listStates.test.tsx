@@ -228,7 +228,7 @@ const TEAM = {
   enableRides: true,
   enableRoutes: true,
   enableMemberDirectory: true,
-  addMemberAllowed: false,
+  addMemberAllowed: true,
   memberCount: 3,
   role: 'ADMIN',
 } as unknown as TeamDetailDto
@@ -663,9 +663,9 @@ describe('a refusal leads to « À propos de l’équipe » (RL11)', () => {
 })
 
 describe('the routes map heads its list like the list does (RL13)', () => {
-  it('« Importer des GPX » for an organizer of a team without the planner', () => {
+  it('« Créer autre chose » for an organizer', () => {
     renderAt(<RoutesMapPage />)
-    expect(screen.getByRole('button', { name: 'Importer des GPX' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Créer autre chose' })).toBeTruthy()
   })
 
   it('neither for a plain member', () => {

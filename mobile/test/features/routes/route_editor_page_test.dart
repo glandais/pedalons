@@ -425,10 +425,6 @@ void main() {
     expect(find.byKey(keys.routeEditor.pickStep), findsOneWidget);
     expect(find.byKey(keys.routeEditor.pickButton), findsOneWidget);
     expect(find.text('Importer des GPX'), findsOneWidget);
-    expect(
-      find.textContaining('Le tracé ne se dessine pas dans l\'app'),
-      findsOneWidget,
-    );
     expect(find.byKey(keys.routeEditor.nameField), findsNothing);
     expect(find.byKey(keys.routeEditor.saveButton), findsNothing);
   });
@@ -652,7 +648,7 @@ void main() {
     expect(find.byKey(keys.routeEditor.surface), findsOneWidget);
   });
 
-  testWidgets('visibilité masquée pour une équipe TEAM', (
+  testWidgets('visibilité proposée aussi pour une équipe TEAM (API-228)', (
     WidgetTester tester,
   ) async {
     await open(
@@ -664,7 +660,7 @@ void main() {
     await pickFirst(tester);
 
     expect(find.byKey(keys.routeEditor.nameField), findsOneWidget);
-    expect(find.byKey(keys.routeEditor.visibility), findsNothing);
+    expect(find.byKey(keys.routeEditor.visibility), findsOneWidget);
     expect(find.byKey(keys.routeEditor.surface), findsOneWidget);
   });
 
@@ -1229,32 +1225,6 @@ void main() {
       web.emit(<String, dynamic>{'type': 'ready'});
       await pumps(tester);
     }
-
-    testWidgets('fermé à l\'équipe : ni « Tracer sur la carte », ni case', (
-      WidgetTester tester,
-    ) async {
-      final _StubRoutes routes = _StubRoutes(detail: singleTrack());
-      await open(
-        tester,
-        routes: routes,
-        picker: _FakePicker(<GpxFile?>[]),
-        routeSlug: 'col-de-la-croix',
-      );
-
-      expect(find.byKey(keys.routeEditor.trackReplaceButton), findsOneWidget);
-      expect(find.byKey(keys.routeEditor.trackEditButton), findsNothing);
-      expect(find.byKey(keys.routeEditor.drawButton), findsNothing);
-      expect(find.byKey(keys.routeEditor.excludedFromGenerator), findsNothing);
-
-      await tester.tap(find.byKey(keys.routeEditor.saveButton));
-      await pumps(tester);
-      // La requête de MOB-79, telle quelle : rien du planificateur.
-      final RouteRequest request = routes.updated.single.request;
-      expect(request.excludedFromGenerator, isNull);
-      expect(request.plannerState, isNull);
-      expect(request.points, isNull);
-      expect(request.waypoints, isNull);
-    });
 
     testWidgets('création : les deux entrées, puis tracer, aperçu, envoi', (
       WidgetTester tester,

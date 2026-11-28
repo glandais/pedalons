@@ -55,7 +55,6 @@ class RouterImportResourceTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     dataService.setDomainEnableGpxPlanner(domain, true);
-    dataService.setTeamEnableRoutePlanner(team1, true);
   }
 
   @AfterEach
@@ -366,14 +365,6 @@ class RouterImportResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void importGpx_withTeam_whenTeamPlannerDisabled_isRoutePlannerDisabled() {
-    dataService.setTeamEnableRoutePlanner(team1, false);
-    importAs(USER1, EXAMPLE_GPX, team1Slug)
-        .statusCode(400)
-        .body("code", equalTo("ROUTE_PLANNER_DISABLED"));
-  }
-
-  @Test
   void importGpx_withoutTeam_whenDomainPlannerDisabled_isRoutePlannerDisabled() {
     dataService.setDomainEnableGpxPlanner(domain, false);
     importFile(EXAMPLE_GPX).statusCode(400).body("code", equalTo("ROUTE_PLANNER_DISABLED"));
@@ -385,7 +376,6 @@ class RouterImportResourceTest extends AbstractResourceTest {
     var owner = dataService.createUser(other, "owner@other.example.com", "Owner");
     var otherTeam =
         dataService.createTeam(other, owner, "Other team", "other-team", Visibility.PUBLIC);
-    dataService.setTeamEnableRoutePlanner(otherTeam, true);
 
     importAs(USER1, EXAMPLE_GPX, "other-team").statusCode(404);
   }

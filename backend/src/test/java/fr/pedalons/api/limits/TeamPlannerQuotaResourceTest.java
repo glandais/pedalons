@@ -71,7 +71,6 @@ class TeamPlannerQuotaResourceTest extends AbstractResourceTest {
     Mockito.reset(stadiaMapsClient);
     limitsClock.setForTest(Clock.fixed(NOW, ZoneOffset.UTC));
     dataService.setTeamTier(team1, TeamTier.FREE);
-    dataService.setTeamEnableRoutePlanner(team1, true);
     dataService.setTeamTimezone(team1, "Europe/Paris");
   }
 
@@ -306,16 +305,6 @@ class TeamPlannerQuotaResourceTest extends AbstractResourceTest {
     fill(TEAM_QUOTA + 5);
 
     create(USER1, drawnRequest("Sans limite"), null).statusCode(201);
-  }
-
-  @Test
-  void theFlagClosesThePlanner_evenForAnUnlockedTeam() {
-    dataService.setTeamTier(team1, TeamTier.UNLOCKED);
-    dataService.setTeamEnableRoutePlanner(team1, false);
-
-    create(USER1, drawnRequest("Fermé"), null)
-        .statusCode(400)
-        .body("code", equalTo("ROUTE_PLANNER_DISABLED"));
   }
 
   @Test

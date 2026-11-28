@@ -21,6 +21,7 @@ _TeamRequest _$TeamRequestFromJson(Map<String, dynamic> json) => _TeamRequest(
       ? null
       : TeamRequestGeometry.fromJson(json['geometry'] as Map<String, dynamic>),
   timezone: json['timezone'] as String?,
+  joinable: json['joinable'] as bool?,
 );
 
 Map<String, dynamic> _$TeamRequestToJson(_TeamRequest instance) =>
@@ -37,4 +38,5 @@ Map<String, dynamic> _$TeamRequestToJson(_TeamRequest instance) =>
       'postsAsTeamByDefault': instance.postsAsTeamByDefault,
       'geometry': instance.geometry?.toJson(),
       'timezone': instance.timezone,
+      'joinable': instance.joinable,
     };

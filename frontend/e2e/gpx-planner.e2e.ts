@@ -7,7 +7,7 @@ import type {
 } from '../src/api/dto'
 import { decode2 } from '../src/lib/polyline'
 import { expectOk } from './support/api'
-import { newTeam, newUser, setTeamAttributes, signIn } from './support/data'
+import { newTeam, newUser, signIn } from './support/data'
 import {
   PLANNER_CENTER,
   PLANNER_HOST,
@@ -2660,7 +2660,6 @@ test.describe('planner state saved and read back (C4a)', () => {
   async function lRoute() {
     const owner = await newUser(unique('Admin tracé'))
     const team = await newTeam(owner, unique('Équipe tracé'))
-    await setTeamAttributes(team, { enableRoutePlanner: true })
     const track = lTrack()
     const name = unique('Boucle en L')
     const route = await newRoute(owner, team.slug, name, track)
@@ -2954,7 +2953,6 @@ test.describe('importing a GPX file in the planner (C4b)', () => {
   }) => {
     const owner = await newUser(unique('Admin import'))
     const team = await newTeam(owner, unique('Équipe import'))
-    await setTeamAttributes(team, { enableRoutePlanner: true })
     const route = await newRoute(owner, team.slug, unique('Parcours à remplacer'), windingTrack(80))
     await signIn(context, owner)
     await stubBasemap(page)

@@ -46,7 +46,6 @@ class GpxPreviewPlannerStateResourceTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     dataService.setDomainEnableGpxPlanner(domain, true);
-    dataService.setTeamEnableRoutePlanner(team1, true);
   }
 
   // ==================== helpers ====================
@@ -409,13 +408,5 @@ class GpxPreviewPlannerStateResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("state", nullValue());
-  }
-
-  @Test
-  void aDrawnPreviewToATeamWithoutPlanner_isStillRefused() {
-    String id = createWithState(example());
-    dataService.setTeamEnableRoutePlanner(team1, false);
-
-    promote(id, USER1).statusCode(400).body("code", equalTo("ROUTE_PLANNER_DISABLED"));
   }
 }

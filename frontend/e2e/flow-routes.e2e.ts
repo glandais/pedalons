@@ -339,7 +339,7 @@ test('a team admin deletes a route: members no longer see it, the team admin can
   context,
   browser,
 }) => {
-  const { owner, team } = await ownTeam('suppression', { addMemberAllowed: true })
+  const { owner, team } = await ownTeam('suppression')
   const member = await newUser(unique('Membre'))
   await addMember(team.slug, member)
   const name = unique('Parcours éphémère')
@@ -669,7 +669,6 @@ test.describe('what a route shows to whom', () => {
   async function publicTeamWithRoute(label: string) {
     const { owner, team } = await ownTeam(label, {
       visibility: 'PUBLIC',
-      addMemberAllowed: true,
     })
     const name = unique('Parcours partagé')
     const route = await newRoute(owner, team.slug, name, eastward(), { visibility: 'PUBLIC' })

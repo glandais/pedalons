@@ -185,7 +185,7 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
   bool get _inviteBlockedByLimit =>
       isTeamFull(widget.team) && !widget.platformAdmin;
 
-  bool get _canInvite => widget.team.addMemberAllowed && !_inviteBlockedByLimit;
+  bool get _canInvite => !_inviteBlockedByLimit;
 
   @override
   void initState() {
@@ -465,9 +465,7 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
     final PdlTypography t = context.pdlText;
     final TeamDetailDto team = widget.team;
     final int? limit = team.memberLimit;
-    final bool showNotice =
-        team.addMemberAllowed && _inviteBlockedByLimit && limit != null;
-    if (limit == null && !team.addMemberAllowed) return const SizedBox.shrink();
+    final bool showNotice = _inviteBlockedByLimit && limit != null;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -497,15 +495,14 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
                   key: keys.teamAdminMembers.counter,
                   style: t.sectionTitle,
                 ),
-              if (team.addMemberAllowed)
-                PdlButton(
-                  key: keys.teamAdminMembers.inviteButton,
-                  label: 'teams.adminMembers.invite.open'.tr(),
-                  icon: PdlIcons.personAdd,
-                  size: PdlButtonSize.sm,
-                  enabled: !_inviteBlockedByLimit && !_writing,
-                  onPressed: _openInvite,
-                ),
+              PdlButton(
+                key: keys.teamAdminMembers.inviteButton,
+                label: 'teams.adminMembers.invite.open'.tr(),
+                icon: PdlIcons.personAdd,
+                size: PdlButtonSize.sm,
+                enabled: !_inviteBlockedByLimit && !_writing,
+                onPressed: _openInvite,
+              ),
             ],
           ),
           if (showNotice) ...<Widget>[

@@ -18,15 +18,27 @@ export interface AdminTeamDto {
   domainName: string
   /** Team visibility */
   visibility: Visibility
-  /** Whether team admins may change the visibility: true by default, false when a platform admin locked it */
+  /**
+   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * @deprecated
+   */
   visibilityEditable: boolean
-  /** Whether any domain user can join this team */
+  /** Whether any domain user can join this team freely */
   joinable: boolean
-  /** Whether team admins can add members */
+  /**
+   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * @deprecated
+   */
   addMemberAllowed: boolean
-  /** Whether the interactive route planner is open to this team */
+  /**
+   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * @deprecated
+   */
   enableRoutePlanner: boolean
-  /** Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing */
+  /**
+   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * @deprecated
+   */
   publicContentAllowed: boolean
   /** The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps */
   tier: TeamTier

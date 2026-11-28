@@ -83,7 +83,6 @@ test('a post goes from the editor to the feeds, gets a comment, is edited, then 
   const member = await newUser(unique('Lectrice'))
   // Rides off: the feed's create button then opens the post editor directly.
   const team = await newTeam(author, unique('Publications'), {
-    addMemberAllowed: true,
     enableRides: false,
   })
   await addMember(team.slug, member)
@@ -372,7 +371,6 @@ test('a post saved as a draft is hidden from members until it is published from 
   const member = await newUser(unique('Lectrice'))
   // Rides off: the feed's create button then opens the post editor directly.
   const team = await newTeam(author, unique('Brouillons'), {
-    addMemberAllowed: true,
     enableRides: false,
   })
   await addMember(team.slug, member)
@@ -465,7 +463,6 @@ test.describe('scheduled publication', () => {
     const author = await newUser(unique('Autrice'))
     const member = await newUser(unique('Lectrice'))
     const team = await newTeam(author, unique('Publications programmées'), {
-      addMemberAllowed: true,
       enableRides: false,
     })
     await addMember(team.slug, member)
@@ -614,7 +611,6 @@ test.describe('restoring', () => {
     const author = await newUser(unique('Autrice'))
     const member = await newUser(unique('Lectrice'))
     const team = await newTeam(author, unique('Publications réversibles'), {
-      addMemberAllowed: true,
       enableRides: false,
     })
     await addMember(team.slug, member)
@@ -746,7 +742,6 @@ test.describe('comment replies', () => {
       newUser(unique('Répondeur')),
     ])
     const team = await newTeam(author, unique(label), {
-      addMemberAllowed: true,
       enableRides: false,
     })
     await addMember(team.slug, writer)

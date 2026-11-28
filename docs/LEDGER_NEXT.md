@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **182 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **183 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -181,6 +181,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Offre gratuite : audit du 28 novembre 2026
 
+- [ ] [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié (S)
 - [ ] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants (S)
 - [ ] [`API-225`](ledger/API/API-225.md) Invitation de l'administration de la plateforme au-delà de 25 : refusée à l'acceptation (XS)
 - [ ] [`API-224`](ledger/API/API-224.md) Générateur et retouche : le quota du planificateur n'est pas tenu côté serveur (M)

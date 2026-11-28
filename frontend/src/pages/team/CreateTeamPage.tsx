@@ -29,6 +29,8 @@ export function CreateTeamPage() {
     name: '',
     media: defaultMedia(),
     visibility: Visibility.TEAM,
+    // Teams are born joinable (docs/LEDGER_*.md API-228); the switch only shows once public.
+    joinable: true,
     enableTrips: true,
     enableAds: true,
     enablePosts: true,

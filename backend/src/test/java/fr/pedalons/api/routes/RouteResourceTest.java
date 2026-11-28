@@ -293,29 +293,7 @@ class RouteResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void createRoute_withPoints_whenPlannerDisabled_shouldReturn400() {
-    RouteRequest route =
-        new RouteRequest(
-            "Drawn Route",
-            MediaDto.builder().build(),
-            SurfaceType.GRAVEL,
-            Visibility.PUBLIC,
-            plannerPoints());
-
-    given()
-        .auth()
-        .oauth2(getAccessToken(USER1))
-        .multiPart("route", route, MediaType.APPLICATION_JSON)
-        .when()
-        .post("/api/teams/" + team1Slug + "/routes")
-        .then()
-        .statusCode(400)
-        .body("code", equalTo("ROUTE_PLANNER_DISABLED"));
-  }
-
-  @Test
   void createRoute_withPoints_whenPlannerEnabled_shouldSucceed() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
 
     RouteRequest route =
         new RouteRequest(
@@ -358,29 +336,6 @@ class RouteResourceTest extends AbstractResourceTest {
         .post("/api/teams/" + team1Slug + "/routes")
         .then()
         .statusCode(201);
-  }
-
-  @Test
-  void updateRoute_withPoints_whenPlannerDisabled_shouldReturn400() {
-    Route existing = dataService.createRoute(team1, user1, "Existing Route");
-
-    RouteRequest route =
-        new RouteRequest(
-            "Existing Route",
-            MediaDto.builder().build(),
-            SurfaceType.GRAVEL,
-            Visibility.PUBLIC,
-            plannerPoints());
-
-    given()
-        .auth()
-        .oauth2(getAccessToken(USER1))
-        .multiPart("route", route, MediaType.APPLICATION_JSON)
-        .when()
-        .put("/api/teams/" + team1Slug + "/routes/" + existing.getSlug())
-        .then()
-        .statusCode(400)
-        .body("code", equalTo("ROUTE_PLANNER_DISABLED"));
   }
 
   /** Track frozen, metadata still editable. */

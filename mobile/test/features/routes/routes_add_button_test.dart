@@ -138,18 +138,6 @@ void main() {
     },
   );
 
-  testWidgets('sans planificateur : un seul bouton, qui importe un GPX', (
-    WidgetTester tester,
-  ) async {
-    await open(tester, teamSlug: 'n-peloton', canManage: true, planner: false);
-
-    expect(find.byKey(keys.routes.createMenuButton), findsNothing);
-    expect(find.bySemanticsLabel('Importer des GPX'), findsOneWidget);
-    await tester.tap(find.byKey(keys.routes.createButton));
-    await settle(tester);
-    expect(find.text('nouveau n-peloton import'), findsOneWidget);
-  });
-
   testWidgets('quota du mois épuisé : tracer et générer fermés avec leur '
       'raison, le bouton importe (MOB-189)', (WidgetTester tester) async {
     await open(

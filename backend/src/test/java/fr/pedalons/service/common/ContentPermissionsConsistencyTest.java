@@ -75,7 +75,6 @@ class ContentPermissionsConsistencyTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     domainResolver.setDomainForTest(domain);
-    dataService.setTeamPublicContentAllowed(team2, true);
     unlistedTeam =
         dataService.createTeam(user1, "Unlisted", "unlisted", Visibility.PUBLIC_UNLISTED);
     dataService.addUserToTeam(user2, unlistedTeam, TeamRole.ORGANIZER);

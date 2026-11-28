@@ -46,7 +46,6 @@ class RouterElevationResourceTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     dataService.setDomainEnableGpxPlanner(domain, true);
-    dataService.setTeamEnableRoutePlanner(team1, true);
     Mockito.reset(stadiaMapsClient, pipeline);
   }
 
@@ -259,14 +258,6 @@ class RouterElevationResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void lineElevation_withTeam_whenTeamPlannerDisabled_isRoutePlannerDisabled() {
-    dataService.setTeamEnableRoutePlanner(team1, false);
-    elevation(USER1, team1Slug, km())
-        .statusCode(400)
-        .body("code", equalTo("ROUTE_PLANNER_DISABLED"));
-  }
-
-  @Test
   void lineElevation_withoutTeam_whenDomainPlannerDisabled_isRoutePlannerDisabled() {
     dataService.setDomainEnableGpxPlanner(domain, false);
     elevation(USER1, null, km()).statusCode(400).body("code", equalTo("ROUTE_PLANNER_DISABLED"));
@@ -278,7 +269,6 @@ class RouterElevationResourceTest extends AbstractResourceTest {
     var owner = dataService.createUser(other, "owner@other.example.com", "Owner");
     var otherTeam =
         dataService.createTeam(other, owner, "Other team", "other-team", Visibility.PUBLIC);
-    dataService.setTeamEnableRoutePlanner(otherTeam, true);
 
     elevation(USER1, "other-team", km()).statusCode(404);
   }

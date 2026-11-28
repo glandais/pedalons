@@ -266,42 +266,6 @@ describe('surface type suggestion (C1c)', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalled())
     expect(onSubmit.mock.calls[0][0].surfaceType).toBe('GRAVEL')
   })
-
-  it('is absent once a GPX file is chosen', async () => {
-    const { container } = renderGpx()
-    expect(badge()).not.toBeNull()
-    const input = container.querySelector('input[type="file"]') as HTMLInputElement
-    fireEvent.change(input, {
-      target: { files: [new File(['<gpx/>'], 'sortie.gpx', { type: 'application/gpx+xml' })] },
-    })
-    await waitFor(() => expect(badge()).toBeNull())
-  })
-
-  function renderGpx() {
-    return render(
-      <QueryClientProvider client={new QueryClient()}>
-        <MantineProvider>
-          <RouteEditor
-            team={{ ...TEAM, enableRoutePlanner: false } as unknown as TeamDetailDto}
-            teamSlug="club"
-            initialValues={{
-              name: 'Boucle du lac',
-              media: defaultMedia(),
-              surfaceType: 'ROAD',
-              visibility: 'TEAM',
-              tagIds: [],
-            }}
-            initialTrack={[[5, 45, 100]]}
-            suggestedSurfaceType={'GRAVEL' as never}
-            submitButtonText="save"
-            onSubmit={vi.fn()}
-            onCancel={() => {}}
-            isPending={false}
-          />
-        </MantineProvider>
-      </QueryClientProvider>
-    )
-  }
 })
 
 describe('names read from the GPX file', () => {
@@ -316,7 +280,7 @@ describe('names read from the GPX file', () => {
     renderEditor({
       isCreateMode: true,
       initialTrack: undefined,
-      team: { ...TEAM, enableRoutePlanner: false } as TeamDetailDto,
+      team: TEAM as TeamDetailDto,
       initialValues: {
         name: '',
         media: defaultMedia(),
@@ -414,7 +378,7 @@ describe('route generator (WEB-179)', () => {
   })
   afterEach(cleanup)
 
-  it('shows the exclusion box only on a team with the planner, and sends its value', async () => {
+  it('shows the exclusion box and sends its value', async () => {
     const onSubmit = renderEditor()
     const box = screen.getByLabelText(BOX) as HTMLInputElement
     expect(box.checked).toBe(false)
@@ -422,9 +386,6 @@ describe('route generator (WEB-179)', () => {
     save()
     await waitFor(() => expect(onSubmit).toHaveBeenCalled())
     expect(onSubmit.mock.calls[0][0].excludedFromGenerator).toBe(true)
-    cleanup()
-    renderEditor({ team: { ...TEAM, enableRoutePlanner: false } as unknown as TeamDetailDto })
-    expect(screen.queryByLabelText(BOX)).toBeNull()
   })
 
   it('starts the box from the route on an edit', () => {

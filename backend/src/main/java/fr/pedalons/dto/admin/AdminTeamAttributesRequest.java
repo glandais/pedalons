@@ -9,35 +9,41 @@ import org.jspecify.annotations.Nullable;
 @Schema(description = "Platform admin request to update team governance attributes")
 @ValidateSchema
 public record AdminTeamAttributesRequest(
-    @Schema(
-            description = "Whether team admins can change visibility; false locks it (moderation)",
-            examples = "false",
-            required = true)
-        boolean visibilityEditable,
-    @Schema(
-            description = "Whether any domain user can join this public team",
-            examples = "false",
-            required = true)
-        boolean joinable,
-    @Schema(
-            description = "Whether team admins can add members",
-            examples = "false",
-            required = true)
-        boolean addMemberAllowed,
-    @Schema(
-            description = "Whether the interactive route planner is open to this team",
-            examples = "false",
-            required = true)
-        boolean enableRoutePlanner,
-    // Optional so that a client unaware of the flag never withdraws it: a primitive would read an
-    // omitted field as false (docs/LEDGER_*.md API-176).
     @Nullable
         @Schema(
             description =
-                "Whether a private team may publish content as public or unlisted, readable by"
-                    + " link only and kept out of every listing. Omitted: left as it is (off for a"
-                    + " new team).",
+                "Ignored since 16.11.0 (always true); kept so that older clients still send a valid"
+                    + " request.",
+            deprecated = true)
+        Boolean visibilityEditable,
+    @Nullable
+        @Schema(
+            description =
+                "Deprecated: team admins now set it through TeamRequest.joinable. Still applied"
+                    + " when present, so an older client keeps working; omitted: left as it is.",
+            deprecated = true,
             examples = "false")
+        Boolean joinable,
+    @Nullable
+        @Schema(
+            description =
+                "Ignored since 16.11.0 (always true); kept so that older clients still send a valid"
+                    + " request.",
+            deprecated = true)
+        Boolean addMemberAllowed,
+    @Nullable
+        @Schema(
+            description =
+                "Ignored since 16.11.0 (always true); kept so that older clients still send a valid"
+                    + " request.",
+            deprecated = true)
+        Boolean enableRoutePlanner,
+    @Nullable
+        @Schema(
+            description =
+                "Ignored since 16.11.0 (always true); kept so that older clients still send a valid"
+                    + " request.",
+            deprecated = true)
         Boolean publicContentAllowed,
     // Optional for the same reason: a client unaware of the plan never downgrades a team
     // (docs/LEDGER_*.md BILL-10).

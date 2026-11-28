@@ -168,27 +168,13 @@ void main() {
     expect(i.calls + p.calls, 0);
   });
 
-  test(
-    'sans les modules ni l\'invitation par e-mail : étapes absentes',
-    () async {
-      final (
-        FirstStepsState? state,
-        _FakeInvitations i,
-        _FakePublications p,
-      ) = await _read(
-        _dashboard(
-          _team(
-            addMemberAllowed: false,
-            enableRides: true,
-            enableRoutes: false,
-          ),
-        ),
-      );
+  test('sans les modules : étapes absentes', () async {
+    final (FirstStepsState? state, _FakeInvitations i, _FakePublications p) =
+        await _read(_dashboard(_team(enableRides: true, enableRoutes: false)));
 
-      expect(state!.invite, isNull);
-      expect(state.ride, isNull, reason: 'une sortie se crée sur un parcours');
-      expect(state.route, isNull);
-      expect(i.calls + p.calls, 0);
-    },
-  );
+    expect(state!.ride, isNull, reason: 'une sortie se crée sur un parcours');
+    expect(state.route, isNull);
+    // Seule la liste des invitations est lue (une seule personne).
+    expect(p.calls, 0);
+  });
 }

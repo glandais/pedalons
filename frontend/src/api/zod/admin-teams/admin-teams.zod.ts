@@ -32,17 +32,23 @@ export const AdminListTeamsResponse = zod
             visibilityEditable: zod
               .boolean()
               .describe(
-                'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
               ),
-            joinable: zod.boolean().describe('Whether any domain user can join this team'),
-            addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+            joinable: zod.boolean().describe('Whether any domain user can join this team freely'),
+            addMemberAllowed: zod
+              .boolean()
+              .describe(
+                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+              ),
             enableRoutePlanner: zod
               .boolean()
-              .describe('Whether the interactive route planner is open to this team'),
+              .describe(
+                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+              ),
             publicContentAllowed: zod
               .boolean()
               .describe(
-                'Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing'
+                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
               ),
             tier: zod
               .enum(['FREE', 'UNLOCKED'])
@@ -85,17 +91,23 @@ export const AdminGetTeamResponse = zod
     visibilityEditable: zod
       .boolean()
       .describe(
-        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
-    joinable: zod.boolean().describe('Whether any domain user can join this team'),
-    addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+    joinable: zod.boolean().describe('Whether any domain user can join this team freely'),
+    addMemberAllowed: zod
+      .boolean()
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     enableRoutePlanner: zod
       .boolean()
-      .describe('Whether the interactive route planner is open to this team'),
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     publicContentAllowed: zod
       .boolean()
       .describe(
-        'Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
@@ -126,17 +138,33 @@ export const AdminUpdateTeamAttributesBody = zod
   .object({
     visibilityEditable: zod
       .boolean()
-      .describe('Whether team admins can change visibility; false locks it (moderation)'),
-    joinable: zod.boolean().describe('Whether any domain user can join this public team'),
-    addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+      .optional()
+      .describe(
+        'Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.'
+      ),
+    joinable: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Deprecated: team admins now set it through TeamRequest.joinable. Still applied when present, so an older client keeps working; omitted: left as it is.'
+      ),
+    addMemberAllowed: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.'
+      ),
     enableRoutePlanner: zod
       .boolean()
-      .describe('Whether the interactive route planner is open to this team'),
+      .optional()
+      .describe(
+        'Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.'
+      ),
     publicContentAllowed: zod
       .boolean()
       .optional()
       .describe(
-        'Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing. Omitted: left as it is (off for a new team).'
+        'Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
@@ -165,17 +193,23 @@ export const AdminUpdateTeamAttributesResponse = zod
     visibilityEditable: zod
       .boolean()
       .describe(
-        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
-    joinable: zod.boolean().describe('Whether any domain user can join this team'),
-    addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+    joinable: zod.boolean().describe('Whether any domain user can join this team freely'),
+    addMemberAllowed: zod
+      .boolean()
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     enableRoutePlanner: zod
       .boolean()
-      .describe('Whether the interactive route planner is open to this team'),
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     publicContentAllowed: zod
       .boolean()
       .describe(
-        'Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
@@ -211,17 +245,23 @@ export const AdminToggleTeamDeletedResponse = zod
     visibilityEditable: zod
       .boolean()
       .describe(
-        'Whether team admins may change the visibility: true by default, false when a platform admin locked it'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
-    joinable: zod.boolean().describe('Whether any domain user can join this team'),
-    addMemberAllowed: zod.boolean().describe('Whether team admins can add members'),
+    joinable: zod.boolean().describe('Whether any domain user can join this team freely'),
+    addMemberAllowed: zod
+      .boolean()
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     enableRoutePlanner: zod
       .boolean()
-      .describe('Whether the interactive route planner is open to this team'),
+      .describe(
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+      ),
     publicContentAllowed: zod
       .boolean()
       .describe(
-        'Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing'
+        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])

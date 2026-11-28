@@ -42,7 +42,6 @@ class AdminRouteGeneratorResourceTest extends AbstractResourceTest {
     super.setUp();
     FakeRouteGeneratorGateway.reset();
     platformAdmin = dataService.createPlatformAdminUser("admin@example.com", "Platform Admin");
-    dataService.setTeamEnableRoutePlanner(team1, true);
     seeder.seedGrid(team1, user1, 2);
   }
 

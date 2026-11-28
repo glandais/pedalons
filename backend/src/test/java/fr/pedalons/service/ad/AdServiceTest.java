@@ -287,16 +287,15 @@ class AdServiceTest extends AbstractBaseTest {
     }
 
     /**
-     * An ad is members-only whatever its team: public, or private with publicContentAllowed
+     * An ad is members-only whatever its team, public or private, even though a private team may
+     * publish its other content by link
      * (docs/LEDGER_*.md API-176).
      */
     @Test
-    void shouldAlwaysBeTeamOnly_evenInAPrivateTeamWithPublicContentAllowed() {
+    void shouldAlwaysBeTeamOnly_evenInAPrivateTeam() {
       Team privateTeam =
           dataService.createTeam(admin, "Private Team", "private-team", Visibility.TEAM);
       dataService.addUserToTeam(member, privateTeam, TeamRole.MEMBER);
-      dataService.setTeamPublicContentAllowed(privateTeam, true);
-      dataService.setTeamPublicContentAllowed(team, true);
 
       for (Team t : List.of(team, privateTeam)) {
         userService.setUserForTest(member);

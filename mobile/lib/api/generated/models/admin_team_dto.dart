@@ -33,19 +33,22 @@ abstract class AdminTeamDto with _$AdminTeamDto {
     /// Team visibility
     required String visibility,
 
-    /// Whether team admins may change the visibility: true by default, false when a platform admin locked it
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated')
     required bool visibilityEditable,
 
-    /// Whether any domain user can join this team
+    /// Whether any domain user can join this team freely
     required bool joinable,
 
-    /// Whether team admins can add members
-    required bool addMemberAllowed,
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated') required bool addMemberAllowed,
 
-    /// Whether the interactive route planner is open to this team
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated')
     required bool enableRoutePlanner,
 
-    /// Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated')
     required bool publicContentAllowed,
 
     /// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps

@@ -81,19 +81,17 @@ export function useRouteCreateActions(team: TeamDetailDto): CreateAction[] {
     : undefined
   const draw: RouteEditorHandoff = { draw: true }
   const actions: CreateAction[] = []
-  if (team.enableRoutePlanner) {
-    // An SPA link like the other actions: the full page load came from the switch to Mantine with
-    // no reason (docs/LEDGER_*.md WEB-206, D8).
-    actions.push({
-      key: 'route',
-      label: t('routes.create.form.sourceModePlanner'),
-      icon: IconMap,
-      color: 'indigo',
-      to: paths.routeNew(team.slug),
-      state: draw,
-      disabledReason: quotaSpent,
-    })
-  }
+  // An SPA link like the other actions: the full page load came from the switch to Mantine with
+  // no reason (docs/LEDGER_*.md WEB-206, D8).
+  actions.push({
+    key: 'route',
+    label: t('routes.create.form.sourceModePlanner'),
+    icon: IconMap,
+    color: 'indigo',
+    to: paths.routeNew(team.slug),
+    state: draw,
+    disabledReason: quotaSpent,
+  })
   actions.push({
     key: 'route-import',
     label: t('routes.upload.button'),
@@ -108,16 +106,14 @@ export function useRouteCreateActions(team: TeamDetailDto): CreateAction[] {
         })
       : undefined,
   })
-  if (team.enableRoutePlanner) {
-    actions.push({
-      key: 'route-generate',
-      label: t('routeGenerator.title'),
-      icon: IconSparkles,
-      color: 'indigo',
-      to: paths.routeGenerate(team.slug),
-      description: t('routeGenerator.subtitle'),
-      disabledReason: quotaSpent,
-    })
-  }
+  actions.push({
+    key: 'route-generate',
+    label: t('routeGenerator.title'),
+    icon: IconSparkles,
+    color: 'indigo',
+    to: paths.routeGenerate(team.slug),
+    description: t('routeGenerator.subtitle'),
+    disabledReason: quotaSpent,
+  })
   return actions
 }

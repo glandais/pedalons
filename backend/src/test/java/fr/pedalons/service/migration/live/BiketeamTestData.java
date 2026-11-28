@@ -358,22 +358,12 @@ public class BiketeamTestData {
     return new TeamSettings(t.getVisibility(), t.isJoinable());
   }
 
-  public record TeamFlags(
-      boolean enableRoutePlanner,
-      boolean addMemberAllowed,
-      boolean visibilityEditable,
-      boolean joinable,
-      TeamTier tier) {}
+  public record TeamFlags(boolean joinable, TeamTier tier) {}
 
   @Transactional
   public TeamFlags flagsOf(long teamId) {
     Team t = em.find(Team.class, teamId);
-    return new TeamFlags(
-        t.isEnableRoutePlanner(),
-        t.isAddMemberAllowed(),
-        t.isVisibilityEditable(),
-        t.isJoinable(),
-        t.getTier());
+    return new TeamFlags(t.isJoinable(), t.getTier());
   }
 
   @Transactional

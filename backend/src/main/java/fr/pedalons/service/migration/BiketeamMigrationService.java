@@ -405,11 +405,8 @@ public class BiketeamMigrationService {
     team.setEnableTrips(true);
     team.setEnablePosts(true);
     team.setEnableAds(false);
-    team.setEnableRoutePlanner(true);
-    team.setVisibilityEditable(true);
     // Biketeam gates /join behind authorizePublicAccess, so a private team can't be self-joined.
     team.setJoinable(visibility != Visibility.TEAM);
-    team.setAddMemberAllowed(true);
     // Imported clubs are unlocked, as every team that existed before the plan (docs/LEDGER_*.md
     // BILL-10).
     team.setTier(TeamTier.UNLOCKED);

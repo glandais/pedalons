@@ -360,7 +360,7 @@ never per row. This supersedes "author-signed posts name the author to every rea
 ### Nobody joins a team without a click of their own (SEC-43)
 
 A membership starts from the person: joining an open team (`POST …/members/join`) or accepting an
-invitation. A team admin invites (`POST …/invitations`, gated by `addMemberAllowed`) and cannot add
+invitation. A team admin invites (`POST …/invitations`, bounded by the free plan's member cap only, ledger `API-228`) and cannot add
 anyone directly: `POST /api/teams/{slug}/members` answers 403 `FORBIDDEN` to everyone but a
 platform admin, for the platform's own tooling (screenshot seed, e2e, Patrol) and support.
 
@@ -448,7 +448,7 @@ AND (TYPE(te) <> Ad OR te.team.enableAds = true)
 | | LIST/CREATE | No | No | No | Yes |
 | | UPDATE/DELETE | No | No | No | Yes |
 | **Asset** | CREATE | No | Yes | Yes | Yes |
-| | READ | Depends on parent entity visibility; the logo of a private team with `publicContentAllowed` is readable by anyone (ledger `API-176`) |
+| | READ | Depends on parent entity visibility; the logo of a private team is readable by anyone (ledger `API-176`) |
 | | UPDATE/DELETE | No | No | Yes | Yes |
 | **Comment** | LIST/CREATE | No | Yes | Yes | Yes |
 | | UPDATE/DELETE | No | Own only | Yes | Yes |

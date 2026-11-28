@@ -53,7 +53,6 @@ class TeamInvitationServiceTest extends AbstractBaseTest {
     domainResolver.setDomainForTest(domain);
     admin = dataService.createUser("admin@example.com", "Admin");
     team = dataService.createTeam(admin, "Test Team", "test-team", Visibility.PUBLIC);
-    dataService.setTeamAddMemberAllowed(team, true);
     member = dataService.createUser("member@example.com", "A Member");
     dataService.addUserToTeam(member, team, TeamRole.MEMBER);
     outsider = dataService.createVerifiedUser(domain, "outsider@example.com", "An Outsider");
@@ -116,14 +115,6 @@ class TeamInvitationServiceTest extends AbstractBaseTest {
   void invite_toSelf_shouldFail() {
     PedalonsException e = assertThrows(PedalonsException.class, () -> invite(admin.getEmail()));
     assertEquals(ErrorCode.TEAM_INVITE_SELF, e.getErrorCode());
-  }
-
-  @Test
-  void invite_whenAddMemberNotAllowed_shouldFail() {
-    dataService.setTeamAddMemberAllowed(team, false);
-    PedalonsException e =
-        assertThrows(PedalonsException.class, () -> invite("newcomer@example.com"));
-    assertEquals(ErrorCode.TEAM_ADD_MEMBER_NOT_ALLOWED, e.getErrorCode());
   }
 
   @Test
@@ -294,21 +285,6 @@ class TeamInvitationServiceTest extends AbstractBaseTest {
             .getStatus());
   }
 
-  /**
-   * Deliberate: {@code addMemberAllowed} guards the administrator's act of inviting, not the
-   * invitee's consent. Re-reading it here would silently kill legitimate invitations because of a
-   * platform-admin toggle, with a message the invitee could make no sense of.
-   */
-  @Test
-  void accept_afterAddMemberAllowedIsTurnedOff_shouldStillWork() {
-    invite(outsider.getEmail());
-    String token = tokenFromMailTo(outsider.getEmail());
-    dataService.setTeamAddMemberAllowed(team, false);
-
-    queryContext.setUserForTest(outsider);
-    assertNotNull(invitationService.accept(token));
-  }
-
   // ==================== Preview ====================
 
   @Test
@@ -346,7 +322,6 @@ class TeamInvitationServiceTest extends AbstractBaseTest {
   @Test
   void listMine_shouldKeepTwoInvitationsToTwoTeamsIndependent() {
     Team other = dataService.createTeam(admin, "Other Team", "other-team", Visibility.PUBLIC);
-    dataService.setTeamAddMemberAllowed(other, true);
     invite(outsider.getEmail());
     queryContext.setUserForTest(admin);
     invitationService.invite(

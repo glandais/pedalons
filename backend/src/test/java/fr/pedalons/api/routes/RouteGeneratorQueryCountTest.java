@@ -37,7 +37,6 @@ class RouteGeneratorQueryCountTest extends AbstractQueryCountTest {
     guard.clear();
     FakeRouteGeneratorGateway.reset();
     FakeRouteDetailsClient.reset();
-    dataService.setTeamEnableRoutePlanner(team1, true);
     FakeRouteGeneratorGateway.markReady(TsidUtils.toString(team1.getId()), "digest");
   }
 

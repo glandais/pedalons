@@ -240,22 +240,9 @@ class RideTemplateServiceTest extends AbstractBaseTest {
       assertEquals(Visibility.PUBLIC, result.visibility());
     }
 
+    /** The common rule holds for templates too (docs/LEDGER_*.md API-176). */
     @Test
-    void shouldThrowForPublicTemplateOnPrivateTeam() {
-      RideTemplateRequest request =
-          new RideTemplateRequest(
-              "Public Template", "markdown", Visibility.PUBLIC, Status.PUBLISHED, List.of());
-
-      queryContext.setUserForTest(organizer);
-      assertThrows(
-          PedalonsException.class,
-          () -> templateService.createTemplate(privateTeam.getSlug(), request));
-    }
-
-    /** The flag opens the common rule to templates too (docs/LEDGER_*.md API-176). */
-    @Test
-    void shouldCreatePublicTemplateOnPrivateTeamWithPublicContentAllowed() {
-      dataService.setTeamPublicContentAllowed(privateTeam, true);
+    void shouldCreatePublicTemplateOnPrivateTeam() {
       queryContext.setUserForTest(organizer);
 
       for (Visibility visibility : List.of(Visibility.PUBLIC, Visibility.PUBLIC_UNLISTED)) {
@@ -265,27 +252,6 @@ class RideTemplateServiceTest extends AbstractBaseTest {
         RideTemplateDto result = templateService.createTemplate(privateTeam.getSlug(), request);
         assertEquals(visibility, result.visibility());
       }
-    }
-
-    @Test
-    void shouldThrowInvalidVisibilityOnUpdateOfPrivateTeamTemplateWithoutTheFlag() {
-      dataService.createRideTemplate(privateTeam, admin, "Private Template", "private-template");
-      RideTemplateRequest request =
-          new RideTemplateRequest(
-              "Private Template",
-              "markdown",
-              Visibility.PUBLIC_UNLISTED,
-              Status.PUBLISHED,
-              List.of());
-
-      queryContext.setUserForTest(organizer);
-      PedalonsException exception =
-          assertThrows(
-              PedalonsException.class,
-              () ->
-                  templateService.updateTemplate(
-                      privateTeam.getSlug(), "private-template", request));
-      assertTrue(exception.getMessage().contains("INVALID_VISIBILITY"));
     }
 
     @Test
@@ -470,26 +436,6 @@ class RideTemplateServiceTest extends AbstractBaseTest {
       assertThrows(
           PedalonsException.class,
           () -> templateService.updateTemplate(team.getSlug(), "template-slug", request));
-    }
-
-    @Test
-    void shouldThrowForPublicVisibilityOnPrivateTeam() {
-      dataService.createRideTemplate(
-          privateTeam,
-          admin,
-          "Private Template",
-          "private-template",
-          Visibility.TEAM,
-          Status.PUBLISHED);
-
-      RideTemplateRequest request =
-          new RideTemplateRequest(
-              "Template", "markdown", Visibility.PUBLIC, Status.PUBLISHED, List.of());
-
-      queryContext.setUserForTest(organizer);
-      assertThrows(
-          PedalonsException.class,
-          () -> templateService.updateTemplate(privateTeam.getSlug(), "private-template", request));
     }
 
     @Test

@@ -14,7 +14,7 @@ Fédération sur devis), **abonnement annuel seul, facturé et encaissé par Qon
 par l'API, payée par virement, carte plus tard), un moteur d'abonnement écrit chez nous
 (renouvellement, relances, grâce), et une seule fonction `TeamEntitlements` qui combine
 l'abonnement avec les drapeaux de gouvernance existants (`enableRoutePlanner`,
-`addMemberAllowed`…). **Presque rien n'est décidé** : seuls le seuil du gratuit (Q3, 25 membres) et les équipes offertes
+`addMemberAllowed`… ; supprimés depuis `API-228`, toujours vrais). **Presque rien n'est décidé** : seuls le seuil du gratuit (Q3, 25 membres) et les équipes offertes
 (Q7) sont tranchés, avec les limites de l'offre gratuite livrées sous `BILL-10` ; les autres
 questions du §11 sont au propriétaire.
 

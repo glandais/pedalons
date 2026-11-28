@@ -6,7 +6,7 @@ import type {
   TeamWebhookDto,
 } from '../../src/api/dto'
 import { apiGet, withApi, type AuthResponse } from './api'
-import { newTeam, setTeamAttributes } from './data'
+import { newTeam } from './data'
 
 /** The team journey's reads (flow-team.e2e.ts): what the team screens saved, through the API. */
 
@@ -25,14 +25,11 @@ export const pageOf = (who: AuthResponse, slug: string, pageSlug: string) =>
   apiGet<TeamPageDto>(who, `/api/teams/${slug}/pages/${pageSlug}`)
 
 /**
- * A PUBLIC team owned by `owner`, open to join requests from any user of the domain or not
- * (`joinable`: an admin-only attribute, born false, which the platform admin sets).
+ * A PUBLIC team owned by `owner`, open to free joining or not (`joinable`, set by the team's admins
+ * through the team request, docs/LEDGER_*.md API-228).
  */
 export async function publicTeam(owner: AuthResponse, name: string, joinable: boolean) {
-  const team = await newTeam(owner, name, { visibility: 'PUBLIC' })
-  // Born joinable since BILL-10: set either way, so `false` is a team the platform admin closed.
-  if (joinable !== team.joinable) await setTeamAttributes(team, { joinable })
-  return { ...team, joinable }
+  return newTeam(owner, name, { visibility: 'PUBLIC', joinable })
 }
 
 /** POST /api/teams/{slug}/members/join as `who`: the HTTP status, whatever it is. */

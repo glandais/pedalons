@@ -114,10 +114,6 @@ public class TeamInvitationService {
     Team team = teamService.getTeam(teamSlug);
     User inviter = pedalonsContext.getUser();
 
-    if (!pedalonsContext.isPlatformAdmin() && !team.isAddMemberAllowed()) {
-      throw new BusinessException(ErrorCode.TEAM_ADD_MEMBER_NOT_ALLOWED);
-    }
-
     String email = normalize(request.email());
     TeamRole role = request.role() != null ? request.role() : TeamRole.MEMBER;
 
@@ -286,10 +282,10 @@ public class TeamInvitationService {
 
     requireRedeemable(invitation);
 
-    // addMemberAllowed is *not* re-checked here. That flag guards the administrator's act of
-    // inviting, not the invitee's consent; re-reading it would silently kill legitimate invitations
-    // because of a platform-admin toggle, with a message the invitee could make no sense of. Same
-    // for the inviter's role: an invitation is an act of the team, and the recourse if it should no
+    // Nothing about the team's settings is re-checked here (the former addMemberAllowed flag is
+    // gone, docs/LEDGER_*.md API-228): the invitation is the administrator's act, not a setting
+    // to re-read, or legitimate invitations would die silently. Same for the inviter's role: an
+    // invitation is an act of the team, and the recourse if it should no
     // longer stand is for another admin to revoke it, which is explicit and visible.
     MemberDto member = membershipService.addMemberFromInvitation(team, user, invitation);
     invitation.markAccepted(user);

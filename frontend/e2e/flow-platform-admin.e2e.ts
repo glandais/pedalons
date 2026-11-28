@@ -252,89 +252,37 @@ test('the row actions of the platform lists have an accessible name', async ({ p
 })
 
 test.describe('team governance', () => {
-  test("the platform admin unlocks a team's visibility and lets its admins add members, from the settings; the owner then makes it unlisted", async ({
+  test("a team's admin invites and chooses its visibility with no platform-admin step; the platform section has no governance switch left", async ({
     browser,
     page,
   }) => {
     test.setTimeout(90_000)
     const owner = await newUser('Platform governance owner')
-    // A new team is born with addMemberAllowed (BILL-10) and its visibility its admins' to change
-    // (API-227): both closed here, as a platform admin's moderation would, to watch the switches
-    // open them.
-    const team = await newTeam(owner, unique('Gouvernance'), {
-      addMemberAllowed: false,
-      visibilityEditable: false,
-    })
-    expect(team).toMatchObject({ visibilityEditable: false, addMemberAllowed: false })
+    // A new team opens on its own (BILL-10) and its visibility is its admins' (API-227, API-228).
+    const team = await newTeam(owner, unique('Gouvernance'))
 
     const { context: ownerContext, page: ownerPage } = await pageAs(browser, owner)
     try {
-      // Before: the owner reads the visibility, cannot change it, and has no way to add anyone.
-      let ownerForm = await settingsForm(ownerPage, team.slug)
-      await expect(ownerForm.getByRole('combobox', { name: "Visibilité de l'équipe" })).toHaveCount(
-        0
-      )
-      await expect(ownerForm.getByText('Équipe uniquement', { exact: true })).toBeVisible()
-      await expect(
-        ownerForm.getByText("Visibilité verrouillée par l'administration de la plateforme.")
-      ).toBeVisible()
-      for (const name of [
-        'Autoriser les admins à modifier la visibilité',
-        'Autoriser les admins à ajouter des membres',
-      ])
-        await expect(ownerForm.getByRole('switch', { name })).toBeDisabled()
-      await ownerPage.goto(`/equipes/${team.slug}/admin/membres`)
-      await expect(
-        main(ownerPage).getByRole('heading', { level: 2, name: 'Membres', exact: true })
-      ).toBeVisible()
-      await expect(main(ownerPage).getByText(owner.user.displayName)).toBeVisible()
-      await expect(main(ownerPage).getByRole('button', { name: 'Inviter par e-mail' })).toHaveCount(
-        0
-      )
-
-      // The platform admin turns both switches on in the team's settings.
+      // The platform admin's section keeps the tier, and carries none of the removed switches.
       const form = await settingsForm(page, team.slug)
       await expect(
         form.getByRole('heading', { level: 3, name: 'Paramètres plateforme' })
       ).toBeVisible()
-      const visibilityEditable = form.getByRole('switch', {
-        name: 'Autoriser les admins à modifier la visibilité',
-      })
-      const addMemberAllowed = form.getByRole('switch', {
-        name: 'Autoriser les admins à ajouter des membres',
-      })
-      await expect(visibilityEditable).toBeEnabled()
-      await expect(visibilityEditable).not.toBeChecked()
-      await expect(addMemberAllowed).not.toBeChecked()
-      await visibilityEditable.check()
-      await addMemberAllowed.check()
-      await form.getByRole('button', { name: 'Enregistrer' }).click()
-      await expect(page.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
-      await expect(teamHeading(page, team.name)).toBeVisible()
-      expect(await adminTeam(team)).toMatchObject({
-        visibilityEditable: true,
-        addMemberAllowed: true,
-        // Born joinable (BILL-10), and left so by the save.
-        joinable: true,
-        visibility: 'TEAM',
-      })
-      // The settings page reads them back.
-      const reread = await settingsForm(page, team.slug)
-      await expect(
-        reread.getByRole('switch', { name: 'Autoriser les admins à modifier la visibilité' })
-      ).toBeChecked()
-      await expect(
-        reread.getByRole('switch', { name: 'Autoriser les admins à ajouter des membres' })
-      ).toBeChecked()
+      for (const name of [
+        'Autoriser les admins à modifier la visibilité',
+        'Autoriser les admins à ajouter des membres',
+        'Autoriser le contenu public par lien',
+      ])
+        await expect(form.getByRole('switch', { name })).toHaveCount(0)
 
-      // After: the owner may invite…
+      // The owner may invite…
       await ownerPage.goto(`/equipes/${team.slug}/admin/membres`)
       await expect(
         main(ownerPage).getByRole('button', { name: 'Inviter par e-mail' })
       ).toBeVisible()
 
       // …and choose the visibility: unlisted.
-      ownerForm = await settingsForm(ownerPage, team.slug)
+      const ownerForm = await settingsForm(ownerPage, team.slug)
       const visibility = ownerForm.getByRole('combobox', { name: "Visibilité de l'équipe" })
       await expect(visibility).toHaveValue('Équipe uniquement')
       await visibility.click()

@@ -543,9 +543,6 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
       @Nullable PlannerState plannerState) {
     boolean hasPoints = points != null && !points.isEmpty();
     boolean drawing = plannerState != null || hasPoints;
-    if (gpxPath == null && drawing && !team.isEnableRoutePlanner()) {
-      throw new BusinessException(ErrorCode.ROUTE_PLANNER_DISABLED);
-    }
     // Counted: what called the router. A state made of imported pieces only is not governed, as
     // a file is not (WEB-100, C4a).
     boolean counted =

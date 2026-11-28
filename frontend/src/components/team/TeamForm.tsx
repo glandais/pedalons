@@ -19,7 +19,6 @@ import {
   Text,
   Divider,
   Title,
-  Badge,
   Loader,
   Textarea,
 } from '@mantine/core'
@@ -54,11 +53,6 @@ interface TeamFormProps {
   teamSlug?: string
   teamId?: string
   initialValues: TeamRequest & {
-    visibilityEditable?: boolean
-    joinable?: boolean
-    addMemberAllowed?: boolean
-    enableRoutePlanner?: boolean
-    publicContentAllowed?: boolean
     tier?: TeamTier
   }
   onSuccess: (team: TeamDetailDto) => void
@@ -78,21 +72,8 @@ export function TeamForm({
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
-  const [visibilityEditable, setVisibilityEditable] = useState(
-    initialValues.visibilityEditable ?? true
-  )
-  const [joinable, setJoinable] = useState(initialValues.joinable ?? false)
   // A picked place whose position is still being looked up (docs/LEDGER_*.md API-129).
   const [geocoding, setGeocoding] = useState(false)
-  const [addMemberAllowed, setAddMemberAllowed] = useState(initialValues.addMemberAllowed ?? false)
-  const [enableRoutePlanner, setEnableRoutePlanner] = useState(
-    initialValues.enableRoutePlanner ?? false
-  )
-  // Whether this private team may publish content by link (docs/LEDGER_*.md WEB-166, decision D2):
-  // read from TeamDetailDto, sent with the other platform attributes.
-  const [publicContentAllowed, setPublicContentAllowed] = useState(
-    initialValues.publicContentAllowed ?? false
-  )
   // The team's plan (docs/LEDGER_*.md BILL-10): read from TeamDetailDto like the flags. Its note is
   // for the platform admin only and comes from the admin endpoint; left untouched it is not sent,
   // so the PATCH keeps it (an omitted tierNote is left as it is, a blank one clears it).
@@ -205,11 +186,6 @@ export function TeamForm({
                 {
                   teamId,
                   data: {
-                    visibilityEditable,
-                    joinable,
-                    addMemberAllowed,
-                    enableRoutePlanner,
-                    publicContentAllowed,
                     tier,
                     ...(editedTierNote !== null && { tierNote: editedTierNote }),
                   },
@@ -313,40 +289,32 @@ export function TeamForm({
           error={form.errors.timezone}
         />
 
-        {/* The team's admins choose its visibility, at creation and after, whatever its plan;
-            the platform admin may lock it (docs/LEDGER_*.md API-227). */}
-        {create || initialValues.visibilityEditable || isPlatformAdmin ? (
-          <Select
-            label={t('teams.create.form.visibility.label')}
-            description={t('teams.create.form.visibility.hint')}
-            data={[
-              { value: Visibility.TEAM, label: t('visibility.team') },
-              { value: Visibility.PUBLIC_UNLISTED, label: t('visibility.public_unlisted') },
-              { value: Visibility.PUBLIC, label: t('visibility.public') },
-            ]}
-            allowDeselect={false}
-            {...form.getInputProps('visibility')}
-          />
+        {/* The team's admins always choose its visibility and whether anyone may join a public or
+            unlisted team (docs/LEDGER_*.md API-228). */}
+        <Select
+          label={t('teams.create.form.visibility.label')}
+          description={t('teams.create.form.visibility.hint')}
+          data={[
+            { value: Visibility.TEAM, label: t('visibility.team') },
+            { value: Visibility.PUBLIC_UNLISTED, label: t('visibility.public_unlisted') },
+            { value: Visibility.PUBLIC, label: t('visibility.public') },
+          ]}
+          allowDeselect={false}
+          {...form.getInputProps('visibility')}
+        />
+
+        {form.values.visibility === Visibility.TEAM ? (
+          <Text size="xs" c="dimmed" data-testid="team-private-hint">
+            {t('teams.create.form.visibility.privateHint')}
+          </Text>
         ) : (
-          <Stack gap={4}>
-            <Group gap="xs">
-              <Text size="sm" fw={500}>
-                {t('teams.create.form.visibility.label')}
-              </Text>
-              <Badge variant="light">
-                {
-                  {
-                    [Visibility.TEAM]: t('visibility.team'),
-                    [Visibility.PUBLIC_UNLISTED]: t('visibility.public_unlisted'),
-                    [Visibility.PUBLIC]: t('visibility.public'),
-                  }[form.values.visibility]
-                }
-              </Badge>
-            </Group>
-            <Text size="xs" c="dimmed">
-              {t('teams.create.form.visibility.locked')}
-            </Text>
-          </Stack>
+          <Switch
+            label={t('teams.create.form.joinable.label')}
+            description={t('teams.create.form.joinable.hint')}
+            checked={form.values.joinable ?? create}
+            onChange={(e) => form.setFieldValue('joinable', e.currentTarget.checked)}
+            data-testid="team-joinable"
+          />
         )}
 
         <Checkbox
@@ -439,39 +407,6 @@ export function TeamForm({
                   data-testid="team-tier-note"
                 />
               )}
-              <Switch
-                label={t('teams.settings.platformAdmin.visibilityEditable')}
-                checked={visibilityEditable}
-                disabled={!isPlatformAdmin || !teamId}
-                onChange={(e) => setVisibilityEditable(e.currentTarget.checked)}
-              />
-              <Switch
-                label={t('teams.settings.platformAdmin.joinable')}
-                checked={joinable}
-                disabled={!isPlatformAdmin || !teamId}
-                onChange={(e) => setJoinable(e.currentTarget.checked)}
-              />
-              <Switch
-                label={t('teams.settings.platformAdmin.addMemberAllowed')}
-                checked={addMemberAllowed}
-                disabled={!isPlatformAdmin || !teamId}
-                onChange={(e) => setAddMemberAllowed(e.currentTarget.checked)}
-              />
-              <Switch
-                label={t('teams.settings.platformAdmin.enableRoutePlanner')}
-                description={t('teams.settings.platformAdmin.enableRoutePlannerHint')}
-                checked={enableRoutePlanner}
-                disabled={!isPlatformAdmin || !teamId}
-                onChange={(e) => setEnableRoutePlanner(e.currentTarget.checked)}
-              />
-              <Switch
-                label={t('teams.settings.platformAdmin.publicContentAllowed')}
-                description={t('teams.settings.platformAdmin.publicContentAllowedHint')}
-                checked={publicContentAllowed}
-                disabled={!isPlatformAdmin || !teamId}
-                onChange={(e) => setPublicContentAllowed(e.currentTarget.checked)}
-                data-testid="team-public-content-allowed"
-              />
             </Stack>
           </>
         )}

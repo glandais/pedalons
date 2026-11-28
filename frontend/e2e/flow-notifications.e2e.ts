@@ -320,7 +320,7 @@ test.describe('personal notifications', () => {
     const owner = await newUser(unique('Organisatrice'))
     const registered = await newUser(unique('Inscrite'))
     const bystander = await newUser(unique('Non inscrit'))
-    const team = await newTeam(owner, unique('Sorties annulées'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Sorties annulées'))
     await addMember(team.slug, registered)
     await addMember(team.slug, bystander)
     const group = unique('Groupe du matin')
@@ -382,7 +382,7 @@ test.describe('personal notifications', () => {
     const owner = await newUser(unique('Organisatrice'))
     const leader = await newUser(unique('Meneur'))
     const rider = await newUser(unique('Cycliste'))
-    const team = await newTeam(owner, unique('Inscriptions'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Inscriptions'))
     await addMember(team.slug, leader)
     await addMember(team.slug, rider)
     const group = unique('Groupe rapide')
@@ -435,7 +435,7 @@ test.describe('personal notifications', () => {
   }) => {
     const owner = await newUser(unique('Capitaine'))
     const invitee = await newUser(unique('Invitée'))
-    const team = await newTeam(owner, unique('Équipe invitante'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Équipe invitante'))
     await inviteByApi(owner, team.slug, invitee.user.email)
 
     await test.step('the invitee is told who invites them, and where', async () => {
@@ -492,7 +492,7 @@ test.describe('personal notifications', () => {
     const moderator = await newUser(unique('Modératrice'))
     const author = await newUser(unique('Autrice signalée'))
     const reporter = await newUser(unique('Signaleuse'))
-    const team = await newTeam(moderator, unique('Équipe modérée'), { addMemberAllowed: true })
+    const team = await newTeam(moderator, unique('Équipe modérée'))
     await addMember(team.slug, author, 'ORGANIZER')
     await addMember(team.slug, reporter)
     const reported = await newPost(author, team.slug, unique('Article signalé'))

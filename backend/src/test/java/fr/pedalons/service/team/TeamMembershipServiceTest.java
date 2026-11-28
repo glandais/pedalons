@@ -48,7 +48,6 @@ class TeamMembershipServiceTest extends AbstractBaseTest {
     admin = dataService.createUser("admin@example.com", "Admin");
     team = dataService.createTeam(admin, "Test Team", "test-team", Visibility.PUBLIC);
     dataService.setTeamJoinable(team, true);
-    dataService.setTeamAddMemberAllowed(team, true);
     user1 = dataService.createUser("user1@example.com", "User One");
     user2 = dataService.createUser("user2@example.com", "User Two");
   }

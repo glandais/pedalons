@@ -16,12 +16,12 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AdminTeamAttributesRequest {
 
-/// Whether team admins can change visibility; false locks it (moderation)
- bool get visibilityEditable;/// Whether any domain user can join this public team
- bool get joinable;/// Whether team admins can add members
- bool get addMemberAllowed;/// Whether the interactive route planner is open to this team
- bool get enableRoutePlanner;/// Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing. Omitted: left as it is (off for a new team).
- bool? get publicContentAllowed;/// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a new team).
+/// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+@Deprecated('This is marked as deprecated') bool? get visibilityEditable;/// Deprecated: team admins now set it through TeamRequest.joinable. Still applied when present, so an older client keeps working; omitted: left as it is.
+@Deprecated('This is marked as deprecated') bool? get joinable;/// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+@Deprecated('This is marked as deprecated') bool? get addMemberAllowed;/// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+@Deprecated('This is marked as deprecated') bool? get enableRoutePlanner;/// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+@Deprecated('This is marked as deprecated') bool? get publicContentAllowed;/// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a new team).
  String? get tier;/// Why the team has its plan, for the platform admin only (« club pilote », « offert par … »). Omitted: left as it is; blank clears it.
  String? get tierNote;
 /// Create a copy of AdminTeamAttributesRequest
@@ -61,7 +61,7 @@ abstract mixin class $AdminTeamAttributesRequestCopyWith<$Res>  {
   factory $AdminTeamAttributesRequestCopyWith(AdminTeamAttributesRequest value, $Res Function(AdminTeamAttributesRequest) _then) = _$AdminTeamAttributesRequestCopyWithImpl;
 @useResult
 $Res call({
- bool visibilityEditable, bool joinable, bool addMemberAllowed, bool enableRoutePlanner, bool? publicContentAllowed, String? tier, String? tierNote
+@Deprecated('This is marked as deprecated') bool? visibilityEditable,@Deprecated('This is marked as deprecated') bool? joinable,@Deprecated('This is marked as deprecated') bool? addMemberAllowed,@Deprecated('This is marked as deprecated') bool? enableRoutePlanner,@Deprecated('This is marked as deprecated') bool? publicContentAllowed, String? tier, String? tierNote
 });
 
 
@@ -78,13 +78,13 @@ class _$AdminTeamAttributesRequestCopyWithImpl<$Res>
 
 /// Create a copy of AdminTeamAttributesRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? visibilityEditable = null,Object? joinable = null,Object? addMemberAllowed = null,Object? enableRoutePlanner = null,Object? publicContentAllowed = freezed,Object? tier = freezed,Object? tierNote = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? visibilityEditable = freezed,Object? joinable = freezed,Object? addMemberAllowed = freezed,Object? enableRoutePlanner = freezed,Object? publicContentAllowed = freezed,Object? tier = freezed,Object? tierNote = freezed,}) {
   return _then(AdminTeamAttributesRequest(
-visibilityEditable: null == visibilityEditable ? _self.visibilityEditable : visibilityEditable // ignore: cast_nullable_to_non_nullable
-as bool,joinable: null == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
-as bool,addMemberAllowed: null == addMemberAllowed ? _self.addMemberAllowed : addMemberAllowed // ignore: cast_nullable_to_non_nullable
-as bool,enableRoutePlanner: null == enableRoutePlanner ? _self.enableRoutePlanner : enableRoutePlanner // ignore: cast_nullable_to_non_nullable
-as bool,publicContentAllowed: freezed == publicContentAllowed ? _self.publicContentAllowed : publicContentAllowed // ignore: cast_nullable_to_non_nullable
+visibilityEditable: freezed == visibilityEditable ? _self.visibilityEditable : visibilityEditable // ignore: cast_nullable_to_non_nullable
+as bool?,joinable: freezed == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
+as bool?,addMemberAllowed: freezed == addMemberAllowed ? _self.addMemberAllowed : addMemberAllowed // ignore: cast_nullable_to_non_nullable
+as bool?,enableRoutePlanner: freezed == enableRoutePlanner ? _self.enableRoutePlanner : enableRoutePlanner // ignore: cast_nullable_to_non_nullable
+as bool?,publicContentAllowed: freezed == publicContentAllowed ? _self.publicContentAllowed : publicContentAllowed // ignore: cast_nullable_to_non_nullable
 as bool?,tier: freezed == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as String?,tierNote: freezed == tierNote ? _self.tierNote : tierNote // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -172,7 +172,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool visibilityEditable,  bool joinable,  bool addMemberAllowed,  bool enableRoutePlanner,  bool? publicContentAllowed,  String? tier,  String? tierNote)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@Deprecated('This is marked as deprecated')  bool? visibilityEditable, @Deprecated('This is marked as deprecated')  bool? joinable, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? tier,  String? tierNote)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AdminTeamAttributesRequest() when $default != null:
 return $default(_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_that.enableRoutePlanner,_that.publicContentAllowed,_that.tier,_that.tierNote);case _:
@@ -193,7 +193,7 @@ return $default(_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool visibilityEditable,  bool joinable,  bool addMemberAllowed,  bool enableRoutePlanner,  bool? publicContentAllowed,  String? tier,  String? tierNote)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@Deprecated('This is marked as deprecated')  bool? visibilityEditable, @Deprecated('This is marked as deprecated')  bool? joinable, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? tier,  String? tierNote)  $default,) {final _that = this;
 switch (_that) {
 case _AdminTeamAttributesRequest():
 return $default(_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_that.enableRoutePlanner,_that.publicContentAllowed,_that.tier,_that.tierNote);case _:
@@ -213,7 +213,7 @@ return $default(_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool visibilityEditable,  bool joinable,  bool addMemberAllowed,  bool enableRoutePlanner,  bool? publicContentAllowed,  String? tier,  String? tierNote)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@Deprecated('This is marked as deprecated')  bool? visibilityEditable, @Deprecated('This is marked as deprecated')  bool? joinable, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? tier,  String? tierNote)?  $default,) {final _that = this;
 switch (_that) {
 case _AdminTeamAttributesRequest() when $default != null:
 return $default(_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_that.enableRoutePlanner,_that.publicContentAllowed,_that.tier,_that.tierNote);case _:
@@ -228,19 +228,19 @@ return $default(_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_
 @JsonSerializable()
 
 class _AdminTeamAttributesRequest implements AdminTeamAttributesRequest {
-  const _AdminTeamAttributesRequest({required this.visibilityEditable, required this.joinable, required this.addMemberAllowed, required this.enableRoutePlanner, this.publicContentAllowed, this.tier, this.tierNote});
+  const _AdminTeamAttributesRequest({@Deprecated('This is marked as deprecated') this.visibilityEditable, @Deprecated('This is marked as deprecated') this.joinable, @Deprecated('This is marked as deprecated') this.addMemberAllowed, @Deprecated('This is marked as deprecated') this.enableRoutePlanner, @Deprecated('This is marked as deprecated') this.publicContentAllowed, this.tier, this.tierNote});
   factory _AdminTeamAttributesRequest.fromJson(Map<String, dynamic> json) => _$AdminTeamAttributesRequestFromJson(json);
 
-/// Whether team admins can change visibility; false locks it (moderation)
-@override final  bool visibilityEditable;
-/// Whether any domain user can join this public team
-@override final  bool joinable;
-/// Whether team admins can add members
-@override final  bool addMemberAllowed;
-/// Whether the interactive route planner is open to this team
-@override final  bool enableRoutePlanner;
-/// Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing. Omitted: left as it is (off for a new team).
-@override final  bool? publicContentAllowed;
+/// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+@override@Deprecated('This is marked as deprecated') final  bool? visibilityEditable;
+/// Deprecated: team admins now set it through TeamRequest.joinable. Still applied when present, so an older client keeps working; omitted: left as it is.
+@override@Deprecated('This is marked as deprecated') final  bool? joinable;
+/// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+@override@Deprecated('This is marked as deprecated') final  bool? addMemberAllowed;
+/// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+@override@Deprecated('This is marked as deprecated') final  bool? enableRoutePlanner;
+/// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+@override@Deprecated('This is marked as deprecated') final  bool? publicContentAllowed;
 /// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a new team).
 @override final  String? tier;
 /// Why the team has its plan, for the platform admin only (« club pilote », « offert par … »). Omitted: left as it is; blank clears it.
@@ -281,7 +281,7 @@ abstract mixin class _$AdminTeamAttributesRequestCopyWith<$Res> implements $Admi
   factory _$AdminTeamAttributesRequestCopyWith(_AdminTeamAttributesRequest value, $Res Function(_AdminTeamAttributesRequest) _then) = __$AdminTeamAttributesRequestCopyWithImpl;
 @override @useResult
 $Res call({
- bool visibilityEditable, bool joinable, bool addMemberAllowed, bool enableRoutePlanner, bool? publicContentAllowed, String? tier, String? tierNote
+@Deprecated('This is marked as deprecated') bool? visibilityEditable,@Deprecated('This is marked as deprecated') bool? joinable,@Deprecated('This is marked as deprecated') bool? addMemberAllowed,@Deprecated('This is marked as deprecated') bool? enableRoutePlanner,@Deprecated('This is marked as deprecated') bool? publicContentAllowed, String? tier, String? tierNote
 });
 
 
@@ -298,13 +298,13 @@ class __$AdminTeamAttributesRequestCopyWithImpl<$Res>
 
 /// Create a copy of AdminTeamAttributesRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? visibilityEditable = null,Object? joinable = null,Object? addMemberAllowed = null,Object? enableRoutePlanner = null,Object? publicContentAllowed = freezed,Object? tier = freezed,Object? tierNote = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? visibilityEditable = freezed,Object? joinable = freezed,Object? addMemberAllowed = freezed,Object? enableRoutePlanner = freezed,Object? publicContentAllowed = freezed,Object? tier = freezed,Object? tierNote = freezed,}) {
   return _then(_AdminTeamAttributesRequest(
-visibilityEditable: null == visibilityEditable ? _self.visibilityEditable : visibilityEditable // ignore: cast_nullable_to_non_nullable
-as bool,joinable: null == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
-as bool,addMemberAllowed: null == addMemberAllowed ? _self.addMemberAllowed : addMemberAllowed // ignore: cast_nullable_to_non_nullable
-as bool,enableRoutePlanner: null == enableRoutePlanner ? _self.enableRoutePlanner : enableRoutePlanner // ignore: cast_nullable_to_non_nullable
-as bool,publicContentAllowed: freezed == publicContentAllowed ? _self.publicContentAllowed : publicContentAllowed // ignore: cast_nullable_to_non_nullable
+visibilityEditable: freezed == visibilityEditable ? _self.visibilityEditable : visibilityEditable // ignore: cast_nullable_to_non_nullable
+as bool?,joinable: freezed == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
+as bool?,addMemberAllowed: freezed == addMemberAllowed ? _self.addMemberAllowed : addMemberAllowed // ignore: cast_nullable_to_non_nullable
+as bool?,enableRoutePlanner: freezed == enableRoutePlanner ? _self.enableRoutePlanner : enableRoutePlanner // ignore: cast_nullable_to_non_nullable
+as bool?,publicContentAllowed: freezed == publicContentAllowed ? _self.publicContentAllowed : publicContentAllowed // ignore: cast_nullable_to_non_nullable
 as bool?,tier: freezed == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as String?,tierNote: freezed == tierNote ? _self.tierNote : tierNote // ignore: cast_nullable_to_non_nullable
 as String?,

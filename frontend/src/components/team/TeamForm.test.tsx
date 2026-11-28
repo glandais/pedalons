@@ -74,7 +74,11 @@ import { TeamForm } from './TeamForm'
 
 function renderForm(
   tier?: TeamTier,
-  { create = false, visibilityEditable }: { create?: boolean; visibilityEditable?: boolean } = {}
+  {
+    create = false,
+    visibility = Visibility.TEAM,
+    joinable,
+  }: { create?: boolean; visibility?: Visibility; joinable?: boolean } = {}
 ) {
   return render(
     <MantineProvider>
@@ -88,7 +92,7 @@ function renderForm(
             initialValues={{
               name: 'Vélo Club',
               media: { markdown: '', assets: { images: [], attachments: [] } },
-              visibility: Visibility.TEAM,
+              visibility,
               enableTrips: true,
               enableAds: true,
               enablePosts: true,
@@ -98,7 +102,7 @@ function renderForm(
               postsAsTeamByDefault: true,
               timezone: 'Europe/Paris',
               tier,
-              visibilityEditable,
+              joinable,
             }}
           />
         </MemoryRouter>
@@ -218,30 +222,37 @@ describe('TeamForm — plan (docs/LEDGER_*.md BILL-10)', () => {
   })
 })
 
-describe('TeamForm — visibility (docs/LEDGER_*.md API-227)', () => {
-  it('lets the creator of a team choose its visibility', () => {
-    renderForm(undefined, { create: true })
-
-    expect(
-      screen.getByRole('combobox', { name: 'teams.create.form.visibility.label' })
-    ).toBeTruthy()
-    expect(screen.queryByText('teams.create.form.visibility.locked')).toBeNull()
-  })
-
-  it('lets a team admin change it while it is not locked', () => {
-    renderForm(TeamTier.FREE, { visibilityEditable: true })
+describe('TeamForm — visibility and joining (docs/LEDGER_*.md API-228)', () => {
+  it('always lets the team admins choose the visibility', () => {
+    renderForm(TeamTier.FREE)
 
     expect(
       screen.getByRole('combobox', { name: 'teams.create.form.visibility.label' })
     ).toBeTruthy()
   })
 
-  it('shows a locked visibility to a team admin, and says who locked it', () => {
-    renderForm(TeamTier.FREE, { visibilityEditable: false })
+  it('says a private team can still publish by link, and offers no joinable switch', () => {
+    renderForm(TeamTier.FREE, { visibility: Visibility.TEAM })
 
-    expect(
-      screen.queryByRole('combobox', { name: 'teams.create.form.visibility.label' })
-    ).toBeNull()
-    expect(screen.getByText('teams.create.form.visibility.locked')).toBeTruthy()
+    expect(screen.getByTestId('team-private-hint')).toBeTruthy()
+    expect(screen.queryByTestId('team-joinable')).toBeNull()
+  })
+
+  it('shows the joinable switch, and no private line, for a public team', () => {
+    renderForm(TeamTier.FREE, { visibility: Visibility.PUBLIC, joinable: false })
+
+    expect(screen.queryByTestId('team-private-hint')).toBeNull()
+    const sw = screen.getByTestId('team-joinable') as HTMLInputElement
+    expect(sw.checked).toBe(false)
+  })
+
+  it('sends the joinable value chosen with the team', async () => {
+    renderForm(TeamTier.FREE, { visibility: Visibility.PUBLIC_UNLISTED, joinable: false })
+
+    fireEvent.click(screen.getByTestId('team-joinable'))
+    fireEvent.click(screen.getByText('actions.save'))
+
+    await waitFor(() => expect(state.mutate).toHaveBeenCalled())
+    expect(state.mutate.mock.calls[0][0].data.joinable).toBe(true)
   })
 })

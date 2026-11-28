@@ -57,17 +57,15 @@ export function AdminPanel({ team, admin }: AdminPanelProps) {
         <Features team={team} />
         <WebhookStatus webhook={admin.webhook} />
         <Group gap="xs">
-          {team.addMemberAllowed && (
-            <Button
-              component={PrefetchLink}
-              to={paths.teamAdminMembers(team.slug)}
-              state={OPEN_INVITE_STATE}
-              size="xs"
-              leftSection={<IconUserPlus size={14} />}
-            >
-              {t('teams.dashboard.admin.invite')}
-            </Button>
-          )}
+          <Button
+            component={PrefetchLink}
+            to={paths.teamAdminMembers(team.slug)}
+            state={OPEN_INVITE_STATE}
+            size="xs"
+            leftSection={<IconUserPlus size={14} />}
+          >
+            {t('teams.dashboard.admin.invite')}
+          </Button>
           <Button
             component={PrefetchLink}
             to={paths.teamAdminMembers(team.slug)}

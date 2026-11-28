@@ -123,9 +123,9 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .body("publicContentAllowed", equalTo(true));
   }
 
-  /** Off for every team until the platform admin turns it on (docs/LEDGER_*.md API-176). */
+  /** Deprecated fields read true for every team (docs/LEDGER_*.md API-228). */
   @Test
-  void publicContentAllowed_isOffByDefault() {
+  void deprecatedPlatformFlags_alwaysReadTrue() {
     given()
         .auth()
         .oauth2(platformAdminToken())
@@ -133,16 +133,19 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .get("/api/admin/teams/" + TsidUtils.toString(team1.getId()))
         .then()
         .statusCode(200)
-        .body("publicContentAllowed", equalTo(false));
+        .body("visibilityEditable", equalTo(true))
+        .body("addMemberAllowed", equalTo(true))
+        .body("enableRoutePlanner", equalTo(true))
+        .body("publicContentAllowed", equalTo(true));
   }
 
   /**
-   * A client unaware of the flag omits it: the save of the other attributes must leave it as it is,
-   * never withdraw it (docs/LEDGER_*.md API-176).
+   * The four deprecated booleans are ignored, and every field is optional: a request carrying only
+   * the tier is valid, and a request that still sends them false changes nothing (docs/LEDGER_*.md
+   * API-228).
    */
   @Test
-  void updateTeamAttributes_withoutPublicContentAllowed_keepsIt() {
-    dataService.setTeamPublicContentAllowed(team1, true);
+  void updateTeamAttributes_ignoresTheDeprecatedBooleans_andAcceptsATierOnlyRequest() {
     String teamId = TsidUtils.toString(team1.getId());
 
     given()
@@ -157,7 +160,23 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("joinable", equalTo(false))
+        .body("visibilityEditable", equalTo(true))
+        .body("addMemberAllowed", equalTo(true))
+        .body("enableRoutePlanner", equalTo(true))
         .body("publicContentAllowed", equalTo(true));
+
+    given()
+        .auth()
+        .oauth2(platformAdminToken())
+        .contentType("application/json")
+        .body("{\"tier\":\"UNLOCKED\"}")
+        .when()
+        .patch("/api/admin/teams/" + teamId + "/attributes")
+        .then()
+        .statusCode(200)
+        .body("tier", equalTo("UNLOCKED"))
+        // omitted joinable: left as it is
+        .body("joinable", equalTo(false));
   }
 
   // ==================== Tier (docs/LEDGER_*.md BILL-10) ====================
@@ -339,12 +358,9 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .statusCode(400);
   }
 
-  /**
-   * The planner flag is platform-admin territory: it must not ride in on the team's own update
-   * payload, which a team admin controls.
-   */
+  /** The deprecated planner flag still reads true after a team's own update. */
   @Test
-  void updateTeam_asTeamAdmin_shouldNotChangeEnableRoutePlanner() {
+  void updateTeam_asTeamAdmin_deprecatedEnableRoutePlannerStaysTrue() {
     given()
         .auth()
         .oauth2(getAccessToken(USER1))
@@ -367,7 +383,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .put("/api/teams/" + team1.getSlug())
         .then()
         .statusCode(200)
-        .body("enableRoutePlanner", equalTo(false));
+        .body("enableRoutePlanner", equalTo(true));
   }
 
   @Test

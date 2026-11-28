@@ -155,9 +155,9 @@ export function RouteEditor({
     validateInputOnChange: true,
   })
 
-  // Drawing is a per-team feature the platform admin opens; when it is closed the GPX file input
-  // is the only source, and the backend refuses a payload carrying planner points anyway.
-  const plannerOpen = team.enableRoutePlanner && (isCreateMode || !!initialTrack)
+  // Drawing is open to every team (docs/LEDGER_*.md API-228); an existing route without a stored
+  // track has nothing to redraw from.
+  const plannerOpen = isCreateMode || !!initialTrack
   // A free team whose monthly saves of a drawn track are all used (docs/LEDGER_*.md BILL-10): the
   // option stays in sight, disabled, with the reason; the GPX import stays. No counter shown.
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
@@ -568,15 +568,13 @@ export function RouteEditor({
           )}
         </Stack>
 
-        {/* Kept out of the team route generator (WEB-179): only where the planner is on */}
-        {team.enableRoutePlanner && (
-          <Checkbox
-            label={t('routes.create.form.excludedFromGenerator')}
-            description={t('routes.create.form.excludedFromGeneratorHint')}
-            {...form.getInputProps('excludedFromGenerator', { type: 'checkbox' })}
-            disabled={isPending}
-          />
-        )}
+        {/* Kept out of the team route generator (WEB-179) */}
+        <Checkbox
+          label={t('routes.create.form.excludedFromGenerator')}
+          description={t('routes.create.form.excludedFromGeneratorHint')}
+          {...form.getInputProps('excludedFromGenerator', { type: 'checkbox' })}
+          disabled={isPending}
+        />
 
         {/* Visibility */}
         <TagPicker

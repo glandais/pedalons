@@ -216,9 +216,8 @@ helper — reuse before writing a new one, and keep journey-only helpers in thei
   logins and `refresh`.
 - `data.ts` — `roleSession(role)` (cached per worker), `signIn(context, auth)`, `newUser`,
   `freshAddress` (an address with no account), `markdownMedia`, `teamRequest`, `newTeam` (applies
-  the `enable*` flags POST ignores, and a non-TEAM visibility as the platform admin;
-  `{ addMemberAllowed: true }` lets the team's admins add and invite), `getTeam`,
-  `setTeamAttributes`, `addMember` (as the platform admin unless the team allows it), `newTeamPage`.
+  the team request as it is, `joinable` and visibility included), `getTeam`,
+  `updateTeam` (PUT as a team admin), `addMember` (as the platform admin unless the team allows it), `newTeamPage`.
 - `fixtures.ts` — `test`, `expect`, `as(role)`, the `seed` fixture, `unique(label)`.
 - `rides.ts` — `rideRequest`, `newRide`, `readRide` / `findRide`, `readComments`, `readTemplates`,
   `joinGroup`, `postComments`, `openRide`, `groupCard`.

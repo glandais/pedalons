@@ -62,8 +62,8 @@ export function isSingleTeam(): boolean {
 /**
  * True when the domain opens the interactive planner in the team-independent GPX tools. Off by
  * default and platform-admin controlled; uploading a .gpx to the tools stays available either way,
- * so this only governs drawing from scratch. The team-scoped equivalent is
- * `TeamDetailDto.enableRoutePlanner`.
+ * so this only governs drawing from scratch. Teams have no switch of their own any more
+ * (docs/LEDGER_*.md API-228).
  */
 export function isGpxPlannerEnabled(): boolean {
   return getAppConfig()?.enableGpxPlanner ?? false

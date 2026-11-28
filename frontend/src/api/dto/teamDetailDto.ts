@@ -43,13 +43,22 @@ export interface TeamDetailDto {
   enableMemberDirectory: boolean
   /** Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box. */
   postsAsTeamByDefault: boolean
-  /** Whether team admins may change the visibility: true by default, false when a platform admin locked it */
+  /**
+   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * @deprecated
+   */
   visibilityEditable: boolean
-  /** Whether any domain user can join this team */
+  /** Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable. */
   joinable: boolean
-  /** Whether team admins can add members */
+  /**
+   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * @deprecated
+   */
   addMemberAllowed: boolean
-  /** Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only. */
+  /**
+   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * @deprecated
+   */
   enableRoutePlanner: boolean
   /** Number of team members */
   memberCount: number
@@ -71,11 +80,14 @@ export interface TeamDetailDto {
   geometry?: TeamDetailDtoGeometry
   /** The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone. */
   timezone: string
-  /** The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed. */
+  /** The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM. */
   allowedContentVisibilities: ContentVisibilitiesDto
-  /** The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM. */
+  /** The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM. */
   defaultContentVisibility: Visibility
-  /** Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities. */
+  /**
+   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * @deprecated
+   */
   publicContentAllowed: boolean
   /** The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps. */
   tier: TeamTier

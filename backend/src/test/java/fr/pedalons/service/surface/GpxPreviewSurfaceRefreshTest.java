@@ -71,7 +71,6 @@ class GpxPreviewSurfaceRefreshTest extends AbstractResourceTest {
     super.setUp();
     dataService.setDomainEnableGpxPlanner(domain, true);
     domainResolver.setDomainForTest(dataService.getOrCreateDefaultDomain());
-    dataService.setTeamEnableRoutePlanner(team1, true);
     context.setUserForTest(user1);
     service.setEnabledForTest(true);
   }

@@ -21,7 +21,7 @@ abstract class TeamRequest with _$TeamRequest {
     /// Media
     required MediaDto media,
 
-    /// Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY)
+    /// Team visibility. Any of the three, at creation and on update. Going private makes the team's public content team-only.
     required String visibility,
 
     /// Trips enabled for team
@@ -50,6 +50,9 @@ abstract class TeamRequest with _$TeamRequest {
 
     /// The team's IANA zone (Europe/Paris): the one its rides, trips and posts fall back on when no place locates them. Validated against the JDK's timezone database, else 400 INVALID_TIMEZONE. Omitted: Europe/Paris on a creation, left as it is on an update. Changing it keeps the wall time of the upcoming rides, trips and posts that no place locates.
     String? timezone,
+
+    /// Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update.
+    bool? joinable,
   }) = _TeamRequest;
 
   factory TeamRequest.fromJson(Map<String, Object?> json) =>

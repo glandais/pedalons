@@ -114,8 +114,6 @@ class ContentIndexingTest extends AbstractBaseTest {
     Team unlisted =
         dataService.createTeam(owner, "Unlisted", "unlisted", Visibility.PUBLIC_UNLISTED);
     Team linkOnly = dataService.createTeam(owner, "Link", "link-only", Visibility.TEAM);
-    dataService.setTeamPublicContentAllowed(linkOnly, true);
-    linkOnly.setPublicContentAllowed(true);
     Team noPosts = dataService.createTeam(owner, "No posts", "no-posts", Visibility.PUBLIC);
     dataService.setTeamModules(noPosts, true, false);
     noPosts.setEnablePosts(false);

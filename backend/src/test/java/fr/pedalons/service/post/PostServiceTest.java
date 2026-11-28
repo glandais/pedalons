@@ -190,7 +190,7 @@ class PostServiceTest extends AbstractBaseTest {
     }
 
     @Test
-    void shouldThrowForPublicPostInPrivateTeam() {
+    void shouldAllowPublicPostInPrivateTeam() {
       PostRequest request =
           new PostRequest(
               "Public Post",
@@ -202,9 +202,11 @@ class PostServiceTest extends AbstractBaseTest {
               null,
               null);
 
+      // Readable by link only: every team may publish by link (docs/LEDGER_*.md API-228)
       userService.setUserForTest(admin);
-      assertThrows(
-          PedalonsException.class, () -> postService.createPost(privateTeam.getSlug(), request));
+      assertEquals(
+          Visibility.PUBLIC,
+          postService.createPost(privateTeam.getSlug(), request).getVisibility());
     }
 
     @Test
@@ -330,7 +332,7 @@ class PostServiceTest extends AbstractBaseTest {
     }
 
     @Test
-    void shouldThrowForPublicVisibilityInPrivateTeam() {
+    void shouldAllowPublicVisibilityInPrivateTeam() {
       Post post =
           dataService.createPost(privateTeam, admin, "Test", Instant.now(), Visibility.TEAM);
       PostRequest request =
@@ -344,10 +346,11 @@ class PostServiceTest extends AbstractBaseTest {
               null,
               null);
 
+      // Readable by link only: every team may publish by link (docs/LEDGER_*.md API-228)
       userService.setUserForTest(admin);
-      assertThrows(
-          PedalonsException.class,
-          () -> postService.updatePost(privateTeam.getSlug(), post.getSlug(), request));
+      assertEquals(
+          Visibility.PUBLIC,
+          postService.updatePost(privateTeam.getSlug(), post.getSlug(), request).getVisibility());
     }
 
     @Test

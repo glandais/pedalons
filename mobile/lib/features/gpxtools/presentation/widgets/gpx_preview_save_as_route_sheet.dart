@@ -32,21 +32,18 @@ Future<SavedPreviewRoute?> showGpxPreviewSaveAsRouteSheet(
 
 /// Les équipes où [preview] peut devenir un parcours : celles où la personne
 /// organise et dont la section Parcours est ouverte (`enableRoutes`), dans
-/// l'ordre de « Mes équipes ». [GpxPreviewTeamChoice.closed] : un tracé
-/// **dessiné** ne devient un parcours que là où le tracé d'itinéraire est
-/// ouvert — l'équipe reste listée, grisée avec sa raison, plutôt que cachée
-/// (le serveur répondrait `ROUTE_PLANNER_DISABLED`). Un fichier importé va
-/// partout.
+/// l'ordre de « Mes équipes ». Le tracé d'itinéraire est ouvert à toute équipe
+/// (docs/LEDGER_*.md API-228) : un tracé dessiné va partout, comme un fichier.
 List<GpxPreviewTeamChoice> gpxPreviewTeamChoices(
   GpxPreviewDto preview,
   List<TeamDetailDto> teams,
 ) => <GpxPreviewTeamChoice>[
   for (final TeamDetailDto team in teams)
     if (team.enableRoutes && isTeamOrganizer(teamRole: teamRoleOf(team)))
-      (team: team, closed: preview.drawn && !team.enableRoutePlanner),
+      (team: team),
 ];
 
-typedef GpxPreviewTeamChoice = ({TeamDetailDto team, bool closed});
+typedef GpxPreviewTeamChoice = ({TeamDetailDto team});
 
 /// Le choix d'une équipe, puis « Enregistrer » : le parcours prend le nom de
 /// l'aperçu, la surface route, une description vide et la visibilité par
@@ -128,7 +125,6 @@ class _GpxPreviewSaveAsRouteSheetState
       widget.preview,
       teams.value ?? const <TeamDetailDto>[],
     );
-    final bool anyClosed = choices.any((GpxPreviewTeamChoice c) => c.closed);
 
     final Widget body = teams.when(
       loading: () => const Padding(
@@ -176,19 +172,6 @@ class _GpxPreviewSaveAsRouteSheetState
                 style: t.sub.copyWith(color: c.textDimmed),
               ),
             ),
-          if (anyClosed)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                PdlSpacing.section,
-                0,
-                PdlSpacing.section,
-                PdlSpacing.chipGap,
-              ),
-              child: Text(
-                'gpxTools.preview.drawnNeedsPlanner'.tr(),
-                style: t.xs.copyWith(color: c.textDimmed),
-              ),
-            ),
           for (final GpxPreviewTeamChoice choice in choices)
             PdlSettingRow(
               key: keys.gpxTools.saveAsRouteTeam(choice.team.slug),
@@ -198,13 +181,10 @@ class _GpxPreviewSaveAsRouteSheetState
                 size: 28,
               ),
               title: choice.team.name,
-              subtitle: choice.closed
-                  ? 'gpxTools.preview.plannerClosedShort'.tr()
-                  : null,
               trailing: _selected == choice.team.slug
                   ? Icon(PdlIcons.check, size: 20, color: c.primary)
                   : const SizedBox.shrink(),
-              onTap: choice.closed || _saving
+              onTap: _saving
                   ? null
                   : () => setState(() => _selected = choice.team.slug),
             ),

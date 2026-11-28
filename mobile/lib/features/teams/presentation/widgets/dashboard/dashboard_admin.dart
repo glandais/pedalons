@@ -188,18 +188,17 @@ class DashboardAdmin extends ConsumerWidget {
               spacing: PdlSpacing.chipGap,
               runSpacing: PdlSpacing.chipGap,
               children: <Widget>[
-                if (team.addMemberAllowed)
-                  PdlButton(
-                    key: keys.teamDashboard.inviteButton,
-                    label: 'teams.dashboard.admin.invite'.tr(),
-                    icon: PdlIcons.personAdd,
-                    size: PdlButtonSize.sm,
-                    enabled: !full,
-                    // L'écran des membres, feuille d'invitation ouverte
-                    // (ledger `MOB-167`).
-                    onPressed: () =>
-                        context.push(teamAdminMembersInviteLocation(team.slug)),
-                  ),
+                PdlButton(
+                  key: keys.teamDashboard.inviteButton,
+                  label: 'teams.dashboard.admin.invite'.tr(),
+                  icon: PdlIcons.personAdd,
+                  size: PdlButtonSize.sm,
+                  enabled: !full,
+                  // L'écran des membres, feuille d'invitation ouverte
+                  // (ledger `MOB-167`).
+                  onPressed: () =>
+                      context.push(teamAdminMembersInviteLocation(team.slug)),
+                ),
                 PdlButton(
                   key: keys.teamDashboard.manageMembersButton,
                   label: 'teams.dashboard.admin.manageMembers'.tr(),

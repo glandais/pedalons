@@ -462,7 +462,6 @@ class ElevationRefreshTest extends AbstractResourceTest {
 
   @Test
   void worker_keepsThePlannerState_andItsRevisionStaysValid() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     queryContext.setUserForTest(user1);
     PlannerState state = PlannerStateFixtures.example();
     RouteDto created =
@@ -503,7 +502,6 @@ class ElevationRefreshTest extends AbstractResourceTest {
 
   @Test
   void aPlannerState_isNotReadableAcrossDomains() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     queryContext.setUserForTest(user1);
     RouteDto created =
         routeService.createRoute(
@@ -1224,7 +1222,6 @@ class ElevationRefreshTest extends AbstractResourceTest {
   }
 
   private RouteDto createDrawnRoute() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     queryContext.setUserForTest(user1);
     return routeService.createRoute(team1Slug, drawnRequest(), null);
   }
@@ -1337,7 +1334,6 @@ class ElevationRefreshTest extends AbstractResourceTest {
   void anUpdateWithAsyncOff_ofADrawnTrack_laysItsStraightPiecesOver() {
     surfaceService.setEnabledForTest(true);
     service.setAsyncHdEnabledForTest(false);
-    dataService.setTeamEnableRoutePlanner(team1, true);
     queryContext.setUserForTest(user1);
     RouteDto created = createRoute(EXAMPLE);
     assertEquals(List.of("paved"), codes(document(created)));

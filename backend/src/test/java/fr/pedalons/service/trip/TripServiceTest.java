@@ -253,32 +253,6 @@ class TripServiceTest extends AbstractBaseTest {
     }
 
     @Test
-    void shouldThrowForPublicTripInTeamVisibilityTeam() {
-      Team privateTeam =
-          dataService.createTeam(organizer, "Private Team", "private-team", Visibility.TEAM);
-
-      TripRequest request =
-          new TripRequest(
-              "Public Trip",
-              MediaDto.builder().build(),
-              wall(Instant.now().plusSeconds(24 * 3600)),
-              Status.DRAFT,
-              Visibility.PUBLIC,
-              null,
-              null,
-              List.of(),
-              null);
-
-      userService.setUserForTest(organizer);
-      PedalonsException exception =
-          assertThrows(
-              PedalonsException.class,
-              () -> tripService.createTrip(privateTeam.getSlug(), request));
-
-      assertTrue(exception.getMessage().contains("INVALID_VISIBILITY"));
-    }
-
-    @Test
     void shouldThrowForRouteFromDifferentTeam() {
       Team otherTeam = dataService.createTeam(admin, "Other Team", "other-team", Visibility.PUBLIC);
       var foreignRoute =
@@ -705,41 +679,6 @@ class TripServiceTest extends AbstractBaseTest {
       assertThrows(
           PedalonsException.class,
           () -> tripService.updateTrip(team.getSlug(), trip.getSlug(), request));
-    }
-
-    @Test
-    void shouldThrowForPublicVisibilityInTeamVisibilityTeam() {
-      Team privateTeam =
-          dataService.createTeam(organizer, "Private Team", "private-team", Visibility.TEAM);
-      Trip trip =
-          dataService.createTrip(
-              privateTeam,
-              organizer,
-              "Team Trip",
-              Instant.now(),
-              Visibility.TEAM,
-              Status.DRAFT,
-              null);
-
-      TripRequest request =
-          new TripRequest(
-              "Title",
-              MediaDto.builder().build(),
-              wall(Instant.now().plusSeconds(24 * 3600)),
-              Status.DRAFT,
-              Visibility.PUBLIC,
-              null,
-              null,
-              List.of(),
-              null);
-
-      userService.setUserForTest(organizer);
-      PedalonsException exception =
-          assertThrows(
-              PedalonsException.class,
-              () -> tripService.updateTrip(privateTeam.getSlug(), trip.getSlug(), request));
-
-      assertTrue(exception.getMessage().contains("INVALID_VISIBILITY"));
     }
 
     @Test

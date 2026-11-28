@@ -355,7 +355,6 @@ class RouterEngineResourceTest extends AbstractResourceTest {
 
   @Test
   void pedalons_withATeam_shouldSendTheTeamsHeaders_andWithoutOneNone() throws Exception {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     engineAnswers("[]");
 
     routeJson("BIKE", "PEDALONS", team1Slug);
@@ -511,7 +510,6 @@ class RouterEngineResourceTest extends AbstractResourceTest {
 
   @Test
   void pedalons_asNonMember_shouldReturn403BeforeAnyEngine() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     engineAnswers("[]");
 
     route(USER4, "BIKE", "PEDALONS", team1Slug).statusCode(403);
@@ -551,7 +549,6 @@ class RouterEngineResourceTest extends AbstractResourceTest {
 
   @Test
   void engines_withATeam_shouldAnswerTheSameForAMember() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     FakeRouterEngineGateway.offered = true;
 
     engines(USER1, team1Slug).statusCode(200).body("engines.size()", equalTo(2));
@@ -559,15 +556,9 @@ class RouterEngineResourceTest extends AbstractResourceTest {
 
   @Test
   void engines_asNonMember_shouldReturn403() {
-    dataService.setTeamEnableRoutePlanner(team1, true);
     FakeRouterEngineGateway.offered = true;
 
     engines(USER4, team1Slug).statusCode(403);
-  }
-
-  @Test
-  void engines_withATeamWhoseePlannerIsOff_shouldReturn400() {
-    engines(USER1, team1Slug).statusCode(400).body("code", equalTo("ROUTE_PLANNER_DISABLED"));
   }
 
   @Test

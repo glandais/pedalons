@@ -20,7 +20,6 @@ import 'package:pedalons/features/teams/domain/team_form.dart';
 import 'package:pedalons/features/teams/presentation/pages/team_editor_page.dart';
 import 'package:pedalons/features/teams/providers/team_permission_providers.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
-import 'package:pedalons/features/visibility/presentation/visibility_badge.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -199,13 +198,14 @@ const AssetDto _attachment = AssetDto(
 TeamDetailDto _team({
   String? role = 'ADMIN',
   String visibility = 'PUBLIC',
-  bool visibilityEditable = true,
+  bool joinable = true,
 }) =>
     fixtureTeam(
       slug: 'n-peloton',
       name: 'N-Peloton',
       visibility: visibility,
       role: role,
+      joinable: joinable,
     ).copyWith(
       about: const MediaDto(
         markdown: 'Le club du Nord.',
@@ -223,7 +223,6 @@ TeamDetailDto _team({
       enableTrips: false,
       enableMemberDirectory: true,
       postsAsTeamByDefault: false,
-      visibilityEditable: visibilityEditable,
     );
 
 void main() {
@@ -385,15 +384,11 @@ void main() {
     });
 
     testWidgets('un admin de plateforme non membre aussi, visibilité '
-        'modifiable même si l\'équipe ne l\'est pas', (
-      WidgetTester tester,
-    ) async {
-      final _Teams teams = _Teams(_team(role: null, visibilityEditable: false));
+        'modifiable', (WidgetTester tester) async {
+      final _Teams teams = _Teams(_team(role: null));
       await open(tester, teams, platformAdmin: true);
 
       expect(find.byKey(keys.teamEditor.nameField), findsOneWidget);
-      expect(find.byKey(keys.teamEditor.visibilityBadge), findsNothing);
-
       await pickVisibility(tester, 'PUBLIC_UNLISTED');
       await save(tester);
       expect(teams.updates.single.$2.visibility, 'PUBLIC_UNLISTED');
@@ -445,6 +440,7 @@ void main() {
         // La présentation entière : texte, logo, image, pièce jointe.
         'media': _team().about.toJson(),
         'visibility': 'PUBLIC',
+        'joinable': true,
         'enableTrips': false,
         'enableAds': true,
         'enablePosts': true,
@@ -598,31 +594,41 @@ void main() {
   });
 
   group('visibilité', () {
-    testWidgets('non modifiable : un badge, pas de feuille', (
-      WidgetTester tester,
-    ) async {
-      final _Teams teams = _Teams(_team(visibilityEditable: false));
+    testWidgets('équipe publique : l\'interrupteur d\'ouverture libre part '
+        'dans le PUT', (WidgetTester tester) async {
+      final _Teams teams = _Teams(_team());
       await open(tester, teams);
 
-      expect(
-        tester
-            .widget<VisibilityBadge>(
-              find.byKey(keys.teamEditor.visibilityBadge),
-            )
-            .visibility,
-        Visibility.public,
-      );
-
-      await tester.tap(find.byKey(keys.teamEditor.visibilityRow));
+      expect(find.byKey(keys.teamEditor.joinable), findsOneWidget);
+      expect(find.byKey(keys.teamEditor.privateInfo), findsNothing);
+      await tester.ensureVisible(find.byKey(keys.teamEditor.joinable));
+      await tester.tap(find.byKey(keys.teamEditor.joinable));
       await settle(tester);
-      expect(
-        find.byKey(keys.teamEditor.visibilityOption('TEAM')),
-        findsNothing,
-      );
-
-      // La visibilité repart telle quelle.
       await save(tester);
-      expect(teams.updates.single.$2.visibility, 'PUBLIC');
+      expect(teams.updates.single.$2.joinable, isFalse);
+    });
+
+    testWidgets('équipe privée : pas d\'interrupteur, une note', (
+      WidgetTester tester,
+    ) async {
+      final _Teams teams = _Teams(_team(visibility: 'TEAM'));
+      await open(tester, teams);
+
+      expect(find.byKey(keys.teamEditor.joinable), findsNothing);
+      expect(find.byKey(keys.teamEditor.privateInfo), findsOneWidget);
+    });
+
+    testWidgets('passer de privée à publique fait apparaître l\'interrupteur', (
+      WidgetTester tester,
+    ) async {
+      final _Teams teams = _Teams(_team(visibility: 'TEAM', joinable: false));
+      await open(tester, teams);
+
+      await pickVisibility(tester, 'PUBLIC_UNLISTED');
+      expect(find.byKey(keys.teamEditor.joinable), findsOneWidget);
+      expect(find.byKey(keys.teamEditor.privateInfo), findsNothing);
+      await save(tester);
+      expect(teams.updates.single.$2.joinable, isFalse);
     });
 
     testWidgets('modifiable : la feuille propose les trois choix du site', (
@@ -1130,9 +1136,8 @@ void main() {
   testWidgets(
     'rouvrir les paramètres relit l\'équipe au lieu de partir du cache',
     (WidgetTester tester) async {
-      final _Teams teams = _Teams(_team(visibilityEditable: false));
+      final _Teams teams = _Teams(_team());
       await open(tester, teams);
-      expect(find.byKey(keys.teamEditor.visibilityBadge), findsOneWidget);
 
       final GoRouter router = GoRouter.of(
         tester.element(find.byKey(keys.teamEditor.nameField)),
@@ -1141,10 +1146,7 @@ void main() {
       await settle(tester);
 
       // Changé ailleurs pendant que l'écran était fermé.
-      teams.team = teams.team.copyWith(
-        name: 'Nouveau nom',
-        visibilityEditable: true,
-      );
+      teams.team = teams.team.copyWith(name: 'Nouveau nom');
       final int readsBefore = teams.teamReads;
       router.push('/equipes/n-peloton/admin/parametres');
       await settle(tester);
@@ -1157,7 +1159,6 @@ void main() {
             ?.text,
         'Nouveau nom',
       );
-      expect(find.byKey(keys.teamEditor.visibilityBadge), findsNothing);
     },
   );
 }

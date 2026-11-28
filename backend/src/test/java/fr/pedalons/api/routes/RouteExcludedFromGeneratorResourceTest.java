@@ -35,7 +35,6 @@ class RouteExcludedFromGeneratorResourceTest extends AbstractResourceTest {
   @BeforeEach
   public void setUp() {
     super.setUp();
-    dataService.setTeamEnableRoutePlanner(team1, true);
   }
 
   private MultiPartSpecification part(RouteRequest request) {

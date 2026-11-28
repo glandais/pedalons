@@ -78,12 +78,10 @@ public class AdminTeamService {
   @Transactional
   public AdminTeamDto updateTeamAttributes(String teamId, AdminTeamAttributesRequest request) {
     Team team = findTeam(teamId);
-    team.setVisibilityEditable(request.visibilityEditable());
-    team.setJoinable(request.joinable());
-    team.setAddMemberAllowed(request.addMemberAllowed());
-    team.setEnableRoutePlanner(request.enableRoutePlanner());
-    if (request.publicContentAllowed() != null) {
-      team.setPublicContentAllowed(request.publicContentAllowed());
+    // visibilityEditable, addMemberAllowed, enableRoutePlanner and publicContentAllowed are
+    // ignored: always true (docs/LEDGER_*.md API-228). joinable still applies for older clients.
+    if (request.joinable() != null) {
+      team.setJoinable(request.joinable());
     }
     if (request.tier() != null) {
       team.setTier(request.tier());

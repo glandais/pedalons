@@ -51,7 +51,7 @@ plus `GET /api/users/me/invitations`. Quatre décisions à ne pas défaire :
   Sinon tout admin d'une équipe qu'il vient de créer dispose d'une sonde d'existence de compte, ce que
   `requestOtp` / `requestPasswordReset` / `requestEmailChange` refusent déjà. Prix assumé : une faute
   de frappe ne se signale pas — d'où la liste des invitations en attente, qui la rend visible.
-- **`addMemberAllowed` n'est pas revérifié à l'acceptation.** Il garde l'acte de l'admin, pas le
+- **`addMemberAllowed` n'est pas revérifié à l'acceptation** (le drapeau est supprimé depuis `API-228`, toujours vrai). Il gardait l'acte de l'admin, pas le
   consentement de l'invité. Idem pour le rôle de l'inviteur : le recours est la révocation, explicite.
 - **L'acceptation est idempotente et n'écrase jamais le rôle** : une invitation MEMBER ne rétrograde
   pas un ADMIN.

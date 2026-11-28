@@ -977,9 +977,6 @@ public class GpxPreviewService {
     if (drawn) {
       securityVerifier.verifyAccess(EntityType.ROUTE, ActionType.CREATE, List.of(teamSlug));
       Team team = teamService.getTeam(teamSlug);
-      if (!team.isEnableRoutePlanner()) {
-        throw new BusinessException(ErrorCode.ROUTE_PLANNER_DISABLED);
-      }
       // Before the download; RouteService counts the save against the team's quota
       // (docs/LEDGER_*.md BILL-10)
       plannerQuota.requireTeamRoom(team);

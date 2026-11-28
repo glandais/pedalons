@@ -40,11 +40,11 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   n'envoie pas `tier` ne rétrograde jamais une équipe.
   **Écart** : le site renvoie toujours `tier`, même inchangé (`WEB-225`).
 - **RG-4 — L'offre à la naissance.**
-  - une équipe créée naît **Essentielle**, avec `addMemberAllowed`, `enableRoutePlanner`, `joinable` et
-    `visibilityEditable` à `true` (`TeamService.createTeam`), dans la visibilité choisie à la création
+  - une équipe créée naît **Essentielle**, `joinable` (sauf si le formulaire dit le contraire, `TeamRequest.joinable`),
+    sans autre drapeau à régler (`API-228`), dans la visibilité choisie à la création
     (« Équipe uniquement » par défaut dans le formulaire) : elle invite et trace tout de suite, dans la limite des
     plafonds, et une équipe publique ou non répertoriée se rejoint d'un clic (`UserTeamAccessChecker`). Sa
-    visibilité est à la main de son administration, dans les deux offres (`API-227`) : la limite de 25 membres de
+    visibilité est à la main de son administration, dans les deux offres (`API-227`, verrou de modération retiré par `API-228`) : la limite de 25 membres de
     l'offre Essentielle protège contre l'usage « club gratuit » ;
   - toutes les équipes existantes au déploiement de `V89` (11 novembre 2026) sont **Illimitées** ;
   - une équipe importée de biketeam est Illimitée (`BiketeamMigrationService`), et `joinable` sauf si elle est
@@ -52,15 +52,16 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   - une personne qui administre déjà une équipe du domaine ne peut pas en créer une autre
     (`MAX_ADMIN_TEAMS_PER_USER = 1`, `USER_TEAM_LIMIT_REACHED`), quelle que soit l'offre ; l'administration de la
     plateforme est exemptée.
-- **RG-5 — Les interrupteurs l'emportent sur l'offre.** Réservés à l'administration de la plateforme, dans les deux
-  offres : `visibilityEditable` (l'administration de l'équipe peut changer la visibilité ; vrai par défaut depuis
-  `API-227` et `V95` pour toutes les équipes, l'administration de la plateforme le décoche pour verrouiller la
-  visibilité d'une équipe abusive), `joinable`,
-  `addMemberAllowed` (inviter), `enableRoutePlanner` (planificateur, générateur, retouche), `publicContentAllowed`
-  (une équipe privée publie par lien, `API-176`), et au niveau du domaine `Domain.enableGpxPlanner` et
-  `singleTeam`. À `false`, ils ferment la fonction quelle que soit l'offre. Le sont aussi : l'ajout direct d'un
-  membre (`SEC-43`) et la restauration d'une équipe supprimée. L'offre ajoute des plafonds, elle ne remplace pas
-  les interrupteurs. L'administration de l'équipe règle elle-même le nom, la zone, le fuseau, les médias, les
+- **RG-5 — Ce que l'équipe règle, ce que la plateforme règle.** Depuis `API-228` (28 novembre 2026), il n'y a plus
+  d'interrupteur de gouvernance par équipe : `visibilityEditable`, `addMemberAllowed`, `enableRoutePlanner` et
+  `publicContentAllowed` sont supprimés, toujours vrais (les champs restent dans l'API, dépréciés, jusqu'à `API-229`).
+  L'administration d'une équipe choisit sa visibilité, invite (dans le plafond de l'offre), planifie, et publie
+  tout contenu (hors annonces) en public ou non répertorié, y compris dans une équipe privée (lisible par lien
+  seulement, hors listings ; le logo d'une équipe privée est public). Elle règle aussi `joinable` (rejoindre
+  librement, proposé quand la visibilité n'est pas « Équipe uniquement »). Restent à la plateforme : l'offre
+  (`tier`), au niveau du domaine `Domain.enableGpxPlanner` et `singleTeam`, l'ajout direct d'un
+  membre (`SEC-43`) et la restauration d'une équipe supprimée. La modération passe par l'offre, ses plafonds et la
+  suppression de l'équipe. L'administration de l'équipe règle elle-même le nom, la zone, le fuseau, les médias, les
   modules (sorties, voyages, parcours, publications, annonces, annuaire) et la suppression de l'équipe.
 - **RG-6 — Redescendre ne détruit rien.** Une équipe Illimitée remise en Essentielle garde tous ses membres (même
   au-delà de 25) et tous ses parcours ; elle ne peut plus *ajouter* de membre au-delà de la limite ni tracer
@@ -130,7 +131,7 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   personne (`pg_advisory_xact_lock`) : à 19/20, deux enregistrements simultanés n'en laissent passer qu'un.
 - **RG-26 — Le refus.** `403 PLANNER_QUOTA_REACHED`, `details` : `scope` (`TEAM` | `PERSONAL`), `limit`,
   `current`, `resetsOn` (premier jour du mois suivant, dans le fuseau du quota) et `teamName` pour `TEAM`.
-  `ROUTE_PLANNER_DISABLED` reste le refus d'un interrupteur fermé (RG-5).
+  `ROUTE_PLANNER_DISABLED` reste le refus du réglage du domaine (`Domain.enableGpxPlanner`, RG-5).
 - **RG-27 — Exemption.** L'administration de la plateforme.
 
 ### 4.3 Le calcul d'itinéraire

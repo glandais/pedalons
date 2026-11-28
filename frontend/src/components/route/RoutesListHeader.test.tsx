@@ -67,13 +67,6 @@ describe('RoutesListHeader create button', () => {
     expect(screen.queryByRole('button', { name: 'routes.upload.button' })).toBeNull()
   })
 
-  it('without the planner: the GPX import alone, as a plain button', () => {
-    renderHeader(team({ enableRoutePlanner: false }))
-    fireEvent.click(screen.getByRole('button', { name: 'routes.upload.button' }))
-    expect(upload.open).toHaveBeenCalled()
-    expect(screen.queryByRole('button', { name: 'aria.createOther' })).toBeNull()
-  })
-
   it('a spent quota closes drawing and the generator: the import leads', async () => {
     renderHeader(team({ plannerQuota: { limit: 20, used: 20, resetsOn: '2026-12-01' } }))
     fireEvent.click(screen.getByRole('button', { name: 'routes.upload.button' }))

@@ -309,61 +309,58 @@ void main() {
     );
   });
 
-  testWidgets('enregistrer comme parcours : les équipes où l’on organise ; un '
-      'tracé dessiné grise celles sans tracé d’itinéraire', (
-    WidgetTester tester,
-  ) async {
-    final _FakeRepository repository = await open(
-      tester,
-      _preview().copyWith(drawn: true),
-      teams: <TeamDetailDto>[
-        fixtureRouteTeam(role: 'ORGANIZER', enableRoutePlanner: true),
-        fixtureRouteTeam(role: 'ADMIN').copyWith(slug: 'ferme', name: 'Fermée'),
-        fixtureRouteTeam(role: 'MEMBER').copyWith(slug: 'membre'),
-        fixtureRouteTeam(
-          role: 'ADMIN',
-          enableRoutes: false,
-        ).copyWith(slug: 'sans-parcours'),
-      ],
-    );
-    await tester.tap(find.byKey(keys.gpxTools.moreButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(keys.gpxTools.saveAsRouteAction));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'enregistrer comme parcours : les équipes où l’on organise, même pour '
+    'un tracé dessiné',
+    (WidgetTester tester) async {
+      final _FakeRepository repository = await open(
+        tester,
+        _preview().copyWith(drawn: true),
+        teams: <TeamDetailDto>[
+          fixtureRouteTeam(role: 'ORGANIZER'),
+          fixtureRouteTeam(role: 'ADMIN')
+              .copyWith(slug: 'autre', name: 'Autre'),
+          fixtureRouteTeam(role: 'MEMBER').copyWith(slug: 'membre'),
+          fixtureRouteTeam(
+            role: 'ADMIN',
+            enableRoutes: false,
+          ).copyWith(slug: 'sans-parcours'),
+        ],
+      );
+      await tester.tap(find.byKey(keys.gpxTools.moreButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(keys.gpxTools.saveAsRouteAction));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(keys.gpxTools.saveAsRouteTeam('n-peloton')),
-      findsOneWidget,
-    );
-    expect(find.byKey(keys.gpxTools.saveAsRouteTeam('ferme')), findsOneWidget);
-    expect(find.byKey(keys.gpxTools.saveAsRouteTeam('membre')), findsNothing);
-    expect(
-      find.byKey(keys.gpxTools.saveAsRouteTeam('sans-parcours')),
-      findsNothing,
-    );
-    expect(find.text('Tracé d\'itinéraire non activé'), findsOneWidget);
+      expect(
+        find.byKey(keys.gpxTools.saveAsRouteTeam('n-peloton')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(keys.gpxTools.saveAsRouteTeam('autre')),
+        findsOneWidget,
+      );
+      expect(find.byKey(keys.gpxTools.saveAsRouteTeam('membre')), findsNothing);
+      expect(
+        find.byKey(keys.gpxTools.saveAsRouteTeam('sans-parcours')),
+        findsNothing,
+      );
 
-    // L'équipe fermée ne se choisit pas.
-    await tester.tap(find.byKey(keys.gpxTools.saveAsRouteTeam('ferme')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(keys.gpxTools.saveAsRouteSubmit));
-    await tester.pumpAndSettle();
-    expect(repository.routes, isEmpty);
+      await tester.tap(find.byKey(keys.gpxTools.saveAsRouteTeam('n-peloton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(keys.gpxTools.saveAsRouteSubmit));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(keys.gpxTools.saveAsRouteTeam('n-peloton')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(keys.gpxTools.saveAsRouteSubmit));
-    await tester.pumpAndSettle();
-
-    expect(repository.routes, hasLength(1));
-    final (String id, String team, RouteRequest request) =
-        repository.routes.single;
-    expect((id, team), ('p1', 'n-peloton'));
-    expect(request.name, 'Boucle du dimanche');
-    expect(request.surfaceType, 'ROAD');
-    expect(request.visibility, 'PUBLIC');
-    expect(find.text('parcours boucle-du-dimanche'), findsOneWidget);
-  });
+      expect(repository.routes, hasLength(1));
+      final (String id, String team, RouteRequest request) =
+          repository.routes.single;
+      expect((id, team), ('p1', 'n-peloton'));
+      expect(request.name, 'Boucle du dimanche');
+      expect(request.surfaceType, 'ROAD');
+      expect(request.visibility, 'PUBLIC');
+      expect(find.text('parcours boucle-du-dimanche'), findsOneWidget);
+    },
+  );
 
   testWidgets('supprimer : confirmation, appel, puis retour', (
     WidgetTester tester,

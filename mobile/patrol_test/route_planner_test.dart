@@ -23,11 +23,7 @@ void main() {
       final backend = apiClients.backend;
       final owner = await backend.newUser('Planif owner');
       final organizer = await backend.newUser('Planif orga');
-      final team = await backend.newTeam(
-        owner,
-        'Equipe planif',
-        enableRoutePlanner: true,
-      );
+      final team = await backend.newTeam(owner, 'Equipe planif');
       final teamSlug = team['slug'] as String;
       await backend.addMember(teamSlug, organizer, role: 'ORGANIZER');
 

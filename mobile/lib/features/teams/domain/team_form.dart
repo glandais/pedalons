@@ -37,6 +37,7 @@ class TeamForm {
     required this.enableAds,
     required this.enableMemberDirectory,
     required this.postsAsTeamByDefault,
+    this.joinable = true,
     this.location,
   });
 
@@ -72,6 +73,7 @@ class TeamForm {
     enableAds: team.enableAds,
     enableMemberDirectory: team.enableMemberDirectory,
     postsAsTeamByDefault: team.postsAsTeamByDefault,
+    joinable: team.joinable,
     location: team.geometry?.coordinates,
   );
 
@@ -98,6 +100,11 @@ class TeamForm {
   /// la valeur est gardée, comme au site.
   final bool postsAsTeamByDefault;
 
+  /// « Permettre à tout le monde de rejoindre librement » : n'a de sens que
+  /// pour une équipe publique ou non listée (docs/LEDGER_*.md API-228). Une
+  /// équipe naît ouverte.
+  final bool joinable;
+
   /// La position de l'équipe, dans l'ordre GeoJSON **`[longitude, latitude]`**,
   /// ou `null`.
   final List<double>? location;
@@ -113,6 +120,7 @@ class TeamForm {
     bool? enableAds,
     bool? enableMemberDirectory,
     bool? postsAsTeamByDefault,
+    bool? joinable,
     List<double>? Function()? location,
   }) => TeamForm(
     name: name ?? this.name,
@@ -127,6 +135,7 @@ class TeamForm {
     enableAds: enableAds ?? this.enableAds,
     enableMemberDirectory: enableMemberDirectory ?? this.enableMemberDirectory,
     postsAsTeamByDefault: postsAsTeamByDefault ?? this.postsAsTeamByDefault,
+    joinable: joinable ?? this.joinable,
     location: location == null ? this.location : location(),
   );
 
@@ -145,6 +154,7 @@ class TeamForm {
     enableAds: enableAds,
     enableMemberDirectory: enableMemberDirectory,
     postsAsTeamByDefault: postsAsTeamByDefault,
+    joinable: joinable,
     location: location,
   );
 
@@ -162,6 +172,7 @@ class TeamForm {
       enableRoutes: enableRoutes,
       enableMemberDirectory: enableMemberDirectory,
       postsAsTeamByDefault: postsAsTeamByDefault,
+      joinable: joinable,
       geometry: point == null
           ? null
           : TeamRequestGeometry(

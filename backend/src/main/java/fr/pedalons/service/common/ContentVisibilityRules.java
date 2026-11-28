@@ -18,9 +18,7 @@ import java.util.List;
  *   <caption>Accepted visibilities</caption>
  *   <tr><th>Team</th><th>Ride, route, post, trip, stage, template, page</th><th>Ad</th></tr>
  *   <tr><td>{@code PUBLIC}, {@code PUBLIC_UNLISTED}</td><td>all three</td><td>{@code TEAM}</td></tr>
- *   <tr><td>{@code TEAM} with {@code publicContentAllowed}</td><td>all three</td>
- *       <td>{@code TEAM}</td></tr>
- *   <tr><td>{@code TEAM} otherwise</td><td>{@code TEAM}</td><td>{@code TEAM}</td></tr>
+ *   <tr><td>{@code TEAM}</td><td>all three</td><td>{@code TEAM}</td></tr>
  * </table>
  *
  * <p>In a private team, {@code PUBLIC} and {@code PUBLIC_UNLISTED} both mean "readable by link
@@ -28,8 +26,8 @@ import java.util.List;
  * Ads are members-only whatever the team ({@code AdAccessChecker}). A template follows the common
  * rule: its visibility is the one of the rides it creates.
  *
- * <p>Withdrawing the flag leaves existing public content readable by link; it only stops anything
- * new from being saved as non-{@code TEAM}.
+ * <p>Every team accepts the three visibilities for everything but ads: the former {@code
+ * publicContentAllowed} platform flag is gone (docs/LEDGER_*.md API-228).
  */
 @ApplicationScoped
 public class ContentVisibilityRules {
@@ -56,17 +54,14 @@ public class ContentVisibilityRules {
   public static List<Visibility> accepted(Team team, EntityType contentType) {
     return switch (contentType) {
       case AD -> TEAM_ONLY;
-      case RIDE, ROUTE, POST, TRIP, TRIP_STAGE, TEAM_PAGE, RIDE_TEMPLATE ->
-          team.getVisibility() != Visibility.TEAM || team.isPublicContentAllowed()
-              ? ALL
-              : TEAM_ONLY;
+      case RIDE, ROUTE, POST, TRIP, TRIP_STAGE, TEAM_PAGE, RIDE_TEMPLATE -> ALL;
       default -> throw new IllegalArgumentException(contentType + " content carries no visibility");
     };
   }
 
   /**
    * The visibility a creation form starts from: the team's own. A private team starts its content
-   * as {@code TEAM} whether or not it has {@code publicContentAllowed} — publishing by link is a
+   * as {@code TEAM} — publishing by link is a
    * decision taken item by item (docs/LEDGER_*.md API-176, decision D1). Accepted for every type
    * but ads, whose request carries no visibility and which are always {@code TEAM}.
    */
@@ -76,15 +71,13 @@ public class ContentVisibilityRules {
 
   /**
    * Whether anyone, member or not, may download the logo of {@code team}, which otherwise follows
-   * its about page — {@code TEAM} in a private team (docs/LEDGER_*.md API-176). True for a private
-   * team exactly when it has {@code publicContentAllowed}: its content read by link embeds the
-   * team's logo ({@code TeamPublicationDto}), and nothing else of the about page is opened. Read
-   * off the team alone, never off its content: a private team whose flag was withdrawn keeps its
-   * logo closed, even while content published before still reads by link. Public and unlisted
-   * teams answer false: their logo follows the about page, as before.
+   * its about page — {@code TEAM} in a private team (docs/LEDGER_*.md API-176, API-228). True for
+   * every private team: its content read by link embeds the team's logo ({@code
+   * TeamPublicationDto}), and nothing else of the about page is opened. Public and unlisted teams
+   * answer false: their logo follows the about page, as before.
    */
   public static boolean privateTeamLogoIsPublic(Team team) {
-    return team.getVisibility() == Visibility.TEAM && team.isPublicContentAllowed();
+    return team.getVisibility() == Visibility.TEAM;
   }
 
   /** Whether {@code team} accepts {@code visibility} for content of {@code contentType}. */

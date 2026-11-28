@@ -289,7 +289,7 @@ void main() {
     );
   });
 
-  testWidgets('une équipe privée n\'offre pas de visibilité', (
+  testWidgets('une équipe privée offre aussi la visibilité (API-228)', (
     WidgetTester tester,
   ) async {
     await open(
@@ -298,7 +298,7 @@ void main() {
       visibility: 'TEAM',
     );
 
-    expect(find.byKey(keys.rideTemplateEditor.visibility), findsNothing);
+    expect(find.byKey(keys.rideTemplateEditor.visibility), findsOneWidget);
     expect(find.byKey(keys.rideTemplateEditor.status), findsOneWidget);
   });
 

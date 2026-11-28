@@ -13,20 +13,20 @@ part 'admin_team_attributes_request.g.dart';
 @Freezed()
 abstract class AdminTeamAttributesRequest with _$AdminTeamAttributesRequest {
   const factory AdminTeamAttributesRequest({
-    /// Whether team admins can change visibility; false locks it (moderation)
-    required bool visibilityEditable,
+    /// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+    @Deprecated('This is marked as deprecated') bool? visibilityEditable,
 
-    /// Whether any domain user can join this public team
-    required bool joinable,
+    /// Deprecated: team admins now set it through TeamRequest.joinable. Still applied when present, so an older client keeps working; omitted: left as it is.
+    @Deprecated('This is marked as deprecated') bool? joinable,
 
-    /// Whether team admins can add members
-    required bool addMemberAllowed,
+    /// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+    @Deprecated('This is marked as deprecated') bool? addMemberAllowed,
 
-    /// Whether the interactive route planner is open to this team
-    required bool enableRoutePlanner,
+    /// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+    @Deprecated('This is marked as deprecated') bool? enableRoutePlanner,
 
-    /// Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing. Omitted: left as it is (off for a new team).
-    bool? publicContentAllowed,
+    /// Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.
+    @Deprecated('This is marked as deprecated') bool? publicContentAllowed,
 
     /// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a new team).
     String? tier,

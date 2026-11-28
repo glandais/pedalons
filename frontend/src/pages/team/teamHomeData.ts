@@ -74,7 +74,7 @@ export function firstStepsReads(dashboard: TeamDashboardDto | undefined) {
   const admin = !!dashboard?.admin && !!team
   return {
     admin,
-    invitations: admin && team.addMemberAllowed && team.memberCount <= 1,
+    invitations: admin && team.memberCount <= 1,
     rides: admin && team.enableRides && team.enableRoutes && team.upcomingRideCount === 0,
   }
 }
@@ -132,9 +132,7 @@ export function useFirstSteps(
     return undefined
   }
   return {
-    invite: team.addMemberAllowed
-      ? team.memberCount > 1 || (invitations.data?.total ?? 0) > 0
-      : undefined,
+    invite: team.memberCount > 1 || (invitations.data?.total ?? 0) > 0,
     // A ride is created on a route: both modules, as the header's « Créer une sortie ».
     ride:
       team.enableRides && team.enableRoutes

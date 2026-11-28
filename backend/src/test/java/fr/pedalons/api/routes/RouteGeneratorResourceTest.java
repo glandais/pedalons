@@ -58,7 +58,6 @@ class RouteGeneratorResourceTest extends AbstractResourceTest {
     guard.clear();
     FakeRouteGeneratorGateway.reset();
     FakeRouteDetailsClient.reset();
-    dataService.setTeamEnableRoutePlanner(team1, true);
     setTeamLocation(team1, LAT, LON);
     teamRef = TsidUtils.toString(team1.getId());
     FakeRouteGeneratorGateway.markReady(teamRef, "digest");
@@ -489,14 +488,6 @@ class RouteGeneratorResourceTest extends AbstractResourceTest {
     post("platform", team1Slug, loop(40)).statusCode(200);
     // a refused caller reached the engine for none of them
     assertEquals(3, FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes"));
-  }
-
-  @Test
-  void aTeamWithoutThePlanner_isRefused() {
-    dataService.setTeamEnableRoutePlanner(team1, false);
-    post(USER1, team1Slug, loop(40))
-        .statusCode(400)
-        .body("code", equalTo("ROUTE_PLANNER_DISABLED"));
   }
 
   @Test

@@ -38,8 +38,7 @@ public class GeneratorSourceRepository {
             .createNativeQuery(
                 """
                 select tm.id, tm.slug, tm.domain_id,
-                       (not tm.deleted and tm.enable_route_planner
-                        and d.active and not d.deleted) as served,
+                       (not tm.deleted and d.active and not d.deleted) as served,
                        (tm.deleted or d.deleted or not d.active) as gone
                   from teams tm
                   join domains d on d.id = tm.domain_id

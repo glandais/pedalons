@@ -4,7 +4,6 @@ import type {
   AdminDomainDto,
   AdminDomainListResponse,
   AdminTeamAttributesRequest,
-  AdminTeamDto,
   AdminUserDto,
   AssignPlatformRoleRequest,
   CreateDomainAliasRequest,
@@ -509,13 +508,7 @@ export function plannerSite(): Promise<{
     // GPX tools and 20 in a team (docs/LEDGER_*.md BILL-10). Unlocking its team lifts both — the
     // caps themselves are planner-quota.e2e.ts's subject, on users of its own.
     if (team.tier !== 'UNLOCKED') {
-      const current = await apiGet<AdminTeamDto>(admin, `/api/admin/teams/${team.id}`)
       await apiPatch(admin, `/api/admin/teams/${team.id}/attributes`, {
-        visibilityEditable: current.visibilityEditable,
-        joinable: current.joinable,
-        addMemberAllowed: current.addMemberAllowed,
-        enableRoutePlanner: current.enableRoutePlanner,
-        publicContentAllowed: current.publicContentAllowed,
         tier: 'UNLOCKED',
         tierNote: 'e2e: the planner suite',
       } satisfies AdminTeamAttributesRequest)

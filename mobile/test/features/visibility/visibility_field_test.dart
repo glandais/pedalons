@@ -148,7 +148,9 @@ void main() {
 
   group('allowedVisibilitiesFor', () {
     test('la création lit la liste de l\'équipe pour le type', () {
-      final TeamDetailDto team = fixtureTeam(visibility: 'TEAM');
+      final TeamDetailDto team = fixtureTeam().copyWith(
+        allowedContentVisibilities: kTeamOnlyContentVisibilities,
+      );
       expect(allowedVisibilitiesFor(team, VisibilityKind.ride), <Visibility>[
         Visibility.team,
       ]);
@@ -188,7 +190,9 @@ void main() {
       () {
         expect(
           allowedVisibilitiesFor(
-            fixtureTeam(visibility: 'TEAM'),
+            fixtureTeam().copyWith(
+              allowedContentVisibilities: kTeamOnlyContentVisibilities,
+            ),
             VisibilityKind.ride,
             permissions: kNoPermissions,
           ),

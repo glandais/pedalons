@@ -15,7 +15,7 @@ export interface TeamRequest {
   name: string
   /** Media */
   media: MediaDto
-  /** Team visibility. Any of the three at creation; on update, changed only when visibilityEditable is true (or by a platform admin), otherwise it must stay the current one (INVALID_VISIBILITY) */
+  /** Team visibility. Any of the three, at creation and on update. Going private makes the team's public content team-only. */
   visibility: Visibility
   /** Trips enabled for team */
   enableTrips: boolean
@@ -38,4 +38,6 @@ export interface TeamRequest {
    * @maxLength 64
    */
   timezone?: string
+  /** Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update. */
+  joinable?: boolean
 }

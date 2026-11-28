@@ -19,4 +19,4 @@ actions d'édition, de modération et d'administration ouvrent le site dans le n
 les dernières retouches, `test/features/teams` (55) après. **À ne pas défaire** : les blocs
 organisateur et admin ne s'affichent que si l'API les envoie, l'écran ne déduit pas le rôle ;
 `notifyParticipationChanged` invalide `teamDashboardProvider` ; « Inviter » n'apparaît qu'avec
-`team.addMemberAllowed` ; la barre de remplissage d'un groupe est lue comme une seule phrase.
+`team.addMemberAllowed` (toujours vrai depuis `API-228`, champ déprécié) ; la barre de remplissage d'un groupe est lue comme une seule phrase.

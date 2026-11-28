@@ -16,22 +16,6 @@ extension TeamsContentSeed on BackendClient {
               as List)
           .cast<Json>();
 
-  /// Lets the team's administrators change its visibility — a platform attribute, set as the
-  /// platform admin (`PATCH /api/admin/teams/{id}/attributes`), the others left as they are. A
-  /// team is born without it (ledger `MOB-166`).
-  Future<void> allowVisibilityEdit(Json team) async {
-    final admin = await this.admin();
-    final path = '/api/admin/teams/${team['id']}';
-    final current = await get(admin, path);
-    await patch(admin, '$path/attributes', {
-      'visibilityEditable': true,
-      'joinable': current['joinable'],
-      'addMemberAllowed': current['addMemberAllowed'],
-      'enableRoutePlanner': current['enableRoutePlanner'],
-      'publicContentAllowed': current['publicContentAllowed'],
-    });
-  }
-
   // ── Places (ledger `MOB-168`) ───────────────────────────────────────────
 
   /// `POST /api/teams/{slug}/places` as [by], an organizer of the team: a start and end point
@@ -96,8 +80,8 @@ extension TeamsContentSeed on BackendClient {
 
   // ── Invitations ─────────────────────────────────────────────────────────
 
-  /// `POST /api/teams/{slug}/invitations` as [inviter], a team administrator. The team must allow
-  /// adding members (`newTeam(addMemberAllowed: true)`), or the backend answers 403.
+  /// `POST /api/teams/{slug}/invitations` as [inviter], a team administrator. A team's admins may always
+  /// invite (docs/LEDGER_*.md API-228).
   Future<Json> invite(
     TestUser inviter,
     String teamSlug,

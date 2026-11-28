@@ -407,10 +407,11 @@ class TeamEditorKeys {
   final slugField = const _TeamEditorKey('slugField');
   final slugSave = const _TeamEditorKey('slugSave');
 
-  /// La visibilité : sa ligne, son badge quand elle ne se modifie pas, et
+  /// La visibilité : sa ligne, l'interrupteur d'ouverture libre, la note d'une équipe privée et
   /// les choix de sa feuille (`TEAM`, `PUBLIC_UNLISTED`, `PUBLIC`).
   final visibilityRow = const _TeamEditorKey('visibilityRow');
-  final visibilityBadge = const _TeamEditorKey('visibilityBadge');
+  final joinable = const _TeamEditorKey('joinable');
+  final privateInfo = const _TeamEditorKey('privateInfo');
   ValueKey<String> visibilityOption(String visibility) =>
       _TeamEditorKey('visibilityOption_$visibility');
 

@@ -75,7 +75,7 @@ export interface Dataset {
 /**
  * A public team — so an anonymous visitor may read its public screens — owned by a user of its own,
  * with a plain member, an organizer and an admin, and one public entity of every kind a route
- * names. The platform admin adds the members (a team is born with addMemberAllowed=false) and is
+ * names. The platform admin adds the members (no team admin acts here) and is
  * not a member itself. The outsider is a plain signed-in account that joins nothing.
  *
  * Every entity is filled the way a team's real one is, not left at its minimum: a screen only

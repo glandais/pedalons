@@ -16,14 +16,14 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TeamDetailDto {
 
-/// Whether team admins can add members
- bool get addMemberAllowed;/// Team name
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@Deprecated('This is marked as deprecated') bool get addMemberAllowed;/// Team name
  String get name;/// Team URL slug
  String get slug;/// About page content
  MediaDto get about;/// The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps.
  String get tier;/// Routes enabled
- bool get enableRoutes;/// Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.
- bool get publicContentAllowed;/// Whether the team is public
+ bool get enableRoutes;/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@Deprecated('This is marked as deprecated') bool get publicContentAllowed;/// Whether the team is public
  String get visibility;/// Trips enabled
  bool get enableTrips;/// Ads enabled
  bool get enableAds;/// Posts enabled
@@ -31,18 +31,18 @@ mixin _$TeamDetailDto {
  bool get enableRides;/// Team ID (TSID)
  String get id;/// Whether the member directory is readable by every member and not just by administrators. Clients use it to decide whether to offer the directory at all: an entry that always leads to a 403 is worse than no entry. Organisers see the directory whatever its value, but only get each member's role and join date when it is true.
  bool get enableMemberDirectory;/// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
- bool get postsAsTeamByDefault;/// Whether team admins may change the visibility: true by default, false when a platform admin locked it
- bool get visibilityEditable;/// Whether any domain user can join this team
+ bool get postsAsTeamByDefault;/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@Deprecated('This is marked as deprecated') bool get visibilityEditable;/// Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
  bool get joinable;/// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
- int get upcomingTripCount;/// Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.
- bool get enableRoutePlanner;/// Number of team members
+ int get upcomingTripCount;/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@Deprecated('This is marked as deprecated') bool get enableRoutePlanner;/// Number of team members
  int get memberCount;/// Rides of this team dated in the future that the caller may open. Follows the same visibility rules as the ride listing, so it never announces more than the caller can actually see.
  int get upcomingRideCount;/// Routes of this team the caller may open, under the same visibility rules as the route listing.
- int get routeCount;/// The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM.
+ int get routeCount;/// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
  String get defaultContentVisibility;/// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
  int get recentPostCount;/// The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone.
  String get timezone;/// Team creation timestamp
- String get createdAt;/// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.
+ String get createdAt;/// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
  ContentVisibilitiesDto get allowedContentVisibilities;/// Team location coordinates [longitude, latitude]
  TeamDetailDtoGeometry? get geometry;/// Members per role. Only for the team's administrators (platform admins included): null for everyone else, and in the team listings.
  MemberCountByRoleDto? get memberCountByRole;/// URL template of the team's logo, when it has one. Same picture as about.assets.logo, hoisted so a card does not have to walk the asset inventory to find it. Opaque URL: may carry a query string; substitute {size} only.
@@ -89,7 +89,7 @@ abstract mixin class $TeamDetailDtoCopyWith<$Res>  {
   factory $TeamDetailDtoCopyWith(TeamDetailDto value, $Res Function(TeamDetailDto) _then) = _$TeamDetailDtoCopyWithImpl;
 @useResult
 $Res call({
- bool addMemberAllowed, String name, String slug, MediaDto about, String tier, bool enableRoutes, bool publicContentAllowed, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, String id, bool enableMemberDirectory, bool postsAsTeamByDefault, bool visibilityEditable, bool joinable, int upcomingTripCount, bool enableRoutePlanner, int memberCount, int upcomingRideCount, int routeCount, String defaultContentVisibility, int recentPostCount, String timezone, String createdAt, ContentVisibilitiesDto allowedContentVisibilities, TeamDetailDtoGeometry? geometry, MemberCountByRoleDto? memberCountByRole, String? logoUrl, PlannerQuotaDto? plannerQuota, List<TeamPageSummaryDto>? pages, String? excerpt, int? memberLimit, String? role
+@Deprecated('This is marked as deprecated') bool addMemberAllowed, String name, String slug, MediaDto about, String tier, bool enableRoutes,@Deprecated('This is marked as deprecated') bool publicContentAllowed, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, String id, bool enableMemberDirectory, bool postsAsTeamByDefault,@Deprecated('This is marked as deprecated') bool visibilityEditable, bool joinable, int upcomingTripCount,@Deprecated('This is marked as deprecated') bool enableRoutePlanner, int memberCount, int upcomingRideCount, int routeCount, String defaultContentVisibility, int recentPostCount, String timezone, String createdAt, ContentVisibilitiesDto allowedContentVisibilities, TeamDetailDtoGeometry? geometry, MemberCountByRoleDto? memberCountByRole, String? logoUrl, PlannerQuotaDto? plannerQuota, List<TeamPageSummaryDto>? pages, String? excerpt, int? memberLimit, String? role
 });
 
 
@@ -282,7 +282,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool addMemberAllowed,  String name,  String slug,  MediaDto about,  String tier,  bool enableRoutes,  bool publicContentAllowed,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  String id,  bool enableMemberDirectory,  bool postsAsTeamByDefault,  bool visibilityEditable,  bool joinable,  int upcomingTripCount,  bool enableRoutePlanner,  int memberCount,  int upcomingRideCount,  int routeCount,  String defaultContentVisibility,  int recentPostCount,  String timezone,  String createdAt,  ContentVisibilitiesDto allowedContentVisibilities,  TeamDetailDtoGeometry? geometry,  MemberCountByRoleDto? memberCountByRole,  String? logoUrl,  PlannerQuotaDto? plannerQuota,  List<TeamPageSummaryDto>? pages,  String? excerpt,  int? memberLimit,  String? role)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@Deprecated('This is marked as deprecated')  bool addMemberAllowed,  String name,  String slug,  MediaDto about,  String tier,  bool enableRoutes, @Deprecated('This is marked as deprecated')  bool publicContentAllowed,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  String id,  bool enableMemberDirectory,  bool postsAsTeamByDefault, @Deprecated('This is marked as deprecated')  bool visibilityEditable,  bool joinable,  int upcomingTripCount, @Deprecated('This is marked as deprecated')  bool enableRoutePlanner,  int memberCount,  int upcomingRideCount,  int routeCount,  String defaultContentVisibility,  int recentPostCount,  String timezone,  String createdAt,  ContentVisibilitiesDto allowedContentVisibilities,  TeamDetailDtoGeometry? geometry,  MemberCountByRoleDto? memberCountByRole,  String? logoUrl,  PlannerQuotaDto? plannerQuota,  List<TeamPageSummaryDto>? pages,  String? excerpt,  int? memberLimit,  String? role)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TeamDetailDto() when $default != null:
 return $default(_that.addMemberAllowed,_that.name,_that.slug,_that.about,_that.tier,_that.enableRoutes,_that.publicContentAllowed,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.id,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.visibilityEditable,_that.joinable,_that.upcomingTripCount,_that.enableRoutePlanner,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.defaultContentVisibility,_that.recentPostCount,_that.timezone,_that.createdAt,_that.allowedContentVisibilities,_that.geometry,_that.memberCountByRole,_that.logoUrl,_that.plannerQuota,_that.pages,_that.excerpt,_that.memberLimit,_that.role);case _:
@@ -303,7 +303,7 @@ return $default(_that.addMemberAllowed,_that.name,_that.slug,_that.about,_that.t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool addMemberAllowed,  String name,  String slug,  MediaDto about,  String tier,  bool enableRoutes,  bool publicContentAllowed,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  String id,  bool enableMemberDirectory,  bool postsAsTeamByDefault,  bool visibilityEditable,  bool joinable,  int upcomingTripCount,  bool enableRoutePlanner,  int memberCount,  int upcomingRideCount,  int routeCount,  String defaultContentVisibility,  int recentPostCount,  String timezone,  String createdAt,  ContentVisibilitiesDto allowedContentVisibilities,  TeamDetailDtoGeometry? geometry,  MemberCountByRoleDto? memberCountByRole,  String? logoUrl,  PlannerQuotaDto? plannerQuota,  List<TeamPageSummaryDto>? pages,  String? excerpt,  int? memberLimit,  String? role)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@Deprecated('This is marked as deprecated')  bool addMemberAllowed,  String name,  String slug,  MediaDto about,  String tier,  bool enableRoutes, @Deprecated('This is marked as deprecated')  bool publicContentAllowed,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  String id,  bool enableMemberDirectory,  bool postsAsTeamByDefault, @Deprecated('This is marked as deprecated')  bool visibilityEditable,  bool joinable,  int upcomingTripCount, @Deprecated('This is marked as deprecated')  bool enableRoutePlanner,  int memberCount,  int upcomingRideCount,  int routeCount,  String defaultContentVisibility,  int recentPostCount,  String timezone,  String createdAt,  ContentVisibilitiesDto allowedContentVisibilities,  TeamDetailDtoGeometry? geometry,  MemberCountByRoleDto? memberCountByRole,  String? logoUrl,  PlannerQuotaDto? plannerQuota,  List<TeamPageSummaryDto>? pages,  String? excerpt,  int? memberLimit,  String? role)  $default,) {final _that = this;
 switch (_that) {
 case _TeamDetailDto():
 return $default(_that.addMemberAllowed,_that.name,_that.slug,_that.about,_that.tier,_that.enableRoutes,_that.publicContentAllowed,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.id,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.visibilityEditable,_that.joinable,_that.upcomingTripCount,_that.enableRoutePlanner,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.defaultContentVisibility,_that.recentPostCount,_that.timezone,_that.createdAt,_that.allowedContentVisibilities,_that.geometry,_that.memberCountByRole,_that.logoUrl,_that.plannerQuota,_that.pages,_that.excerpt,_that.memberLimit,_that.role);case _:
@@ -323,7 +323,7 @@ return $default(_that.addMemberAllowed,_that.name,_that.slug,_that.about,_that.t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool addMemberAllowed,  String name,  String slug,  MediaDto about,  String tier,  bool enableRoutes,  bool publicContentAllowed,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  String id,  bool enableMemberDirectory,  bool postsAsTeamByDefault,  bool visibilityEditable,  bool joinable,  int upcomingTripCount,  bool enableRoutePlanner,  int memberCount,  int upcomingRideCount,  int routeCount,  String defaultContentVisibility,  int recentPostCount,  String timezone,  String createdAt,  ContentVisibilitiesDto allowedContentVisibilities,  TeamDetailDtoGeometry? geometry,  MemberCountByRoleDto? memberCountByRole,  String? logoUrl,  PlannerQuotaDto? plannerQuota,  List<TeamPageSummaryDto>? pages,  String? excerpt,  int? memberLimit,  String? role)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@Deprecated('This is marked as deprecated')  bool addMemberAllowed,  String name,  String slug,  MediaDto about,  String tier,  bool enableRoutes, @Deprecated('This is marked as deprecated')  bool publicContentAllowed,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  String id,  bool enableMemberDirectory,  bool postsAsTeamByDefault, @Deprecated('This is marked as deprecated')  bool visibilityEditable,  bool joinable,  int upcomingTripCount, @Deprecated('This is marked as deprecated')  bool enableRoutePlanner,  int memberCount,  int upcomingRideCount,  int routeCount,  String defaultContentVisibility,  int recentPostCount,  String timezone,  String createdAt,  ContentVisibilitiesDto allowedContentVisibilities,  TeamDetailDtoGeometry? geometry,  MemberCountByRoleDto? memberCountByRole,  String? logoUrl,  PlannerQuotaDto? plannerQuota,  List<TeamPageSummaryDto>? pages,  String? excerpt,  int? memberLimit,  String? role)?  $default,) {final _that = this;
 switch (_that) {
 case _TeamDetailDto() when $default != null:
 return $default(_that.addMemberAllowed,_that.name,_that.slug,_that.about,_that.tier,_that.enableRoutes,_that.publicContentAllowed,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.id,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.visibilityEditable,_that.joinable,_that.upcomingTripCount,_that.enableRoutePlanner,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.defaultContentVisibility,_that.recentPostCount,_that.timezone,_that.createdAt,_that.allowedContentVisibilities,_that.geometry,_that.memberCountByRole,_that.logoUrl,_that.plannerQuota,_that.pages,_that.excerpt,_that.memberLimit,_that.role);case _:
@@ -338,11 +338,11 @@ return $default(_that.addMemberAllowed,_that.name,_that.slug,_that.about,_that.t
 @JsonSerializable()
 
 class _TeamDetailDto implements TeamDetailDto {
-  const _TeamDetailDto({required this.addMemberAllowed, required this.name, required this.slug, required this.about, required this.tier, required this.enableRoutes, required this.publicContentAllowed, required this.visibility, required this.enableTrips, required this.enableAds, required this.enablePosts, required this.enableRides, required this.id, required this.enableMemberDirectory, required this.postsAsTeamByDefault, required this.visibilityEditable, required this.joinable, required this.upcomingTripCount, required this.enableRoutePlanner, required this.memberCount, required this.upcomingRideCount, required this.routeCount, required this.defaultContentVisibility, required this.recentPostCount, required this.timezone, required this.createdAt, required this.allowedContentVisibilities, this.geometry, this.memberCountByRole, this.logoUrl, this.plannerQuota,  List<TeamPageSummaryDto>? pages, this.excerpt, this.memberLimit, this.role}): _pages = pages;
+  const _TeamDetailDto({@Deprecated('This is marked as deprecated') required this.addMemberAllowed, required this.name, required this.slug, required this.about, required this.tier, required this.enableRoutes, @Deprecated('This is marked as deprecated') required this.publicContentAllowed, required this.visibility, required this.enableTrips, required this.enableAds, required this.enablePosts, required this.enableRides, required this.id, required this.enableMemberDirectory, required this.postsAsTeamByDefault, @Deprecated('This is marked as deprecated') required this.visibilityEditable, required this.joinable, required this.upcomingTripCount, @Deprecated('This is marked as deprecated') required this.enableRoutePlanner, required this.memberCount, required this.upcomingRideCount, required this.routeCount, required this.defaultContentVisibility, required this.recentPostCount, required this.timezone, required this.createdAt, required this.allowedContentVisibilities, this.geometry, this.memberCountByRole, this.logoUrl, this.plannerQuota,  List<TeamPageSummaryDto>? pages, this.excerpt, this.memberLimit, this.role}): _pages = pages;
   factory _TeamDetailDto.fromJson(Map<String, dynamic> json) => _$TeamDetailDtoFromJson(json);
 
-/// Whether team admins can add members
-@override final  bool addMemberAllowed;
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@override@Deprecated('This is marked as deprecated') final  bool addMemberAllowed;
 /// Team name
 @override final  String name;
 /// Team URL slug
@@ -353,8 +353,8 @@ class _TeamDetailDto implements TeamDetailDto {
 @override final  String tier;
 /// Routes enabled
 @override final  bool enableRoutes;
-/// Whether a platform admin allowed this private team to publish content as public or unlisted, readable by link only and kept out of every listing and of the sitemap. Meaningless for a team that is not private. For the platform administration screen: editors read allowedContentVisibilities.
-@override final  bool publicContentAllowed;
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@override@Deprecated('This is marked as deprecated') final  bool publicContentAllowed;
 /// Whether the team is public
 @override final  String visibility;
 /// Trips enabled
@@ -371,21 +371,21 @@ class _TeamDetailDto implements TeamDetailDto {
 @override final  bool enableMemberDirectory;
 /// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
 @override final  bool postsAsTeamByDefault;
-/// Whether team admins may change the visibility: true by default, false when a platform admin locked it
-@override final  bool visibilityEditable;
-/// Whether any domain user can join this team
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@override@Deprecated('This is marked as deprecated') final  bool visibilityEditable;
+/// Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
 @override final  bool joinable;
 /// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
 @override final  int upcomingTripCount;
-/// Whether the interactive route planner is open to this team. Unlike enableRoutes it never hides the routes section: when false the track can still be imported or replaced from a GPX file, only drawing is closed. Platform-admin only.
-@override final  bool enableRoutePlanner;
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@override@Deprecated('This is marked as deprecated') final  bool enableRoutePlanner;
 /// Number of team members
 @override final  int memberCount;
 /// Rides of this team dated in the future that the caller may open. Follows the same visibility rules as the ride listing, so it never announces more than the caller can actually see.
 @override final  int upcomingRideCount;
 /// Routes of this team the caller may open, under the same visibility rules as the route listing.
 @override final  int routeCount;
-/// The visibility a creation form starts from: the team's own, so TEAM for a private team, publicContentAllowed or not. Not for ads, which are always TEAM.
+/// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
 @override final  String defaultContentVisibility;
 /// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
 @override final  int recentPostCount;
@@ -393,7 +393,7 @@ class _TeamDetailDto implements TeamDetailDto {
 @override final  String timezone;
 /// Team creation timestamp
 @override final  String createdAt;
-/// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. A private team holds TEAM only, unless a platform admin set publicContentAllowed.
+/// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
 @override final  ContentVisibilitiesDto allowedContentVisibilities;
 /// Team location coordinates [longitude, latitude]
 @override final  TeamDetailDtoGeometry? geometry;
@@ -456,7 +456,7 @@ abstract mixin class _$TeamDetailDtoCopyWith<$Res> implements $TeamDetailDtoCopy
   factory _$TeamDetailDtoCopyWith(_TeamDetailDto value, $Res Function(_TeamDetailDto) _then) = __$TeamDetailDtoCopyWithImpl;
 @override @useResult
 $Res call({
- bool addMemberAllowed, String name, String slug, MediaDto about, String tier, bool enableRoutes, bool publicContentAllowed, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, String id, bool enableMemberDirectory, bool postsAsTeamByDefault, bool visibilityEditable, bool joinable, int upcomingTripCount, bool enableRoutePlanner, int memberCount, int upcomingRideCount, int routeCount, String defaultContentVisibility, int recentPostCount, String timezone, String createdAt, ContentVisibilitiesDto allowedContentVisibilities, TeamDetailDtoGeometry? geometry, MemberCountByRoleDto? memberCountByRole, String? logoUrl, PlannerQuotaDto? plannerQuota, List<TeamPageSummaryDto>? pages, String? excerpt, int? memberLimit, String? role
+@Deprecated('This is marked as deprecated') bool addMemberAllowed, String name, String slug, MediaDto about, String tier, bool enableRoutes,@Deprecated('This is marked as deprecated') bool publicContentAllowed, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, String id, bool enableMemberDirectory, bool postsAsTeamByDefault,@Deprecated('This is marked as deprecated') bool visibilityEditable, bool joinable, int upcomingTripCount,@Deprecated('This is marked as deprecated') bool enableRoutePlanner, int memberCount, int upcomingRideCount, int routeCount, String defaultContentVisibility, int recentPostCount, String timezone, String createdAt, ContentVisibilitiesDto allowedContentVisibilities, TeamDetailDtoGeometry? geometry, MemberCountByRoleDto? memberCountByRole, String? logoUrl, PlannerQuotaDto? plannerQuota, List<TeamPageSummaryDto>? pages, String? excerpt, int? memberLimit, String? role
 });
 
 

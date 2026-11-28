@@ -15,11 +15,7 @@ void main() {
     final backend = apiClients.backend;
     final mailpit = apiClients.mailpit;
     final owner = await backend.newUser('Invite link owner');
-    final team = await backend.newTeam(
-      owner,
-      'Equipe lien invitation',
-      addMemberAllowed: true,
-    );
+    final team = await backend.newTeam(owner, 'Equipe lien invitation');
     final teamSlug = team['slug'] as String;
     final teamName = team['name'] as String;
     final email =

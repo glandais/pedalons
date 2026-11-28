@@ -203,6 +203,11 @@ class TeamServiceTest extends AbstractBaseTest {
     TeamDetailDto created = teamService.createTeam(request);
     assertEquals(Visibility.PUBLIC, created.visibility());
     assertTrue(created.visibilityEditable());
+    assertTrue(created.addMemberAllowed());
+    assertTrue(created.enableRoutePlanner());
+    assertTrue(created.publicContentAllowed());
+    // Born joinable when the request does not say (docs/LEDGER_*.md API-228).
+    assertTrue(created.joinable());
   }
 
   @Test
@@ -578,7 +583,6 @@ class TeamServiceTest extends AbstractBaseTest {
   @Test
   void updateTeam_shouldUpdateAllFields() {
     Team team = dataService.createTeam(user1, "Original", "original", Visibility.PUBLIC);
-    dataService.setTeamVisibilityEditable(team, true);
     TeamRequest request =
         new TeamRequest(
             "Updated Name",
@@ -660,7 +664,6 @@ class TeamServiceTest extends AbstractBaseTest {
   @Test
   void updateTeam_goingPrivate_makesItsContentTeamOnly() {
     Team team = dataService.createTeam(user1, "Going Private", "going-private", Visibility.PUBLIC);
-    dataService.setTeamVisibilityEditable(team, true);
     Team other = dataService.createTeam(user2, "Other", "other", Visibility.PUBLIC);
     Instant when = Instant.now().plus(1, ChronoUnit.DAYS);
     Ride ride = dataService.createRide(team, user1, "Ride", "ride", when, Visibility.PUBLIC);
@@ -682,14 +685,12 @@ class TeamServiceTest extends AbstractBaseTest {
   }
 
   /**
-   * The flag lets a private team reopen its content item by item; it does not keep it open when the
-   * team goes private (docs/LEDGER_*.md API-176, decision D3).
+   * A private team may reopen its content item by item; that does not keep it open when the team
+   * goes private (docs/LEDGER_*.md API-176, decision D3).
    */
   @Test
-  void updateTeam_goingPrivate_makesItsContentTeamOnly_evenWithPublicContentAllowed() {
+  void updateTeam_goingPrivate_makesItsContentTeamOnly_evenAfterPublishingByLink() {
     Team team = dataService.createTeam(user1, "Going Private", "going-private", Visibility.PUBLIC);
-    dataService.setTeamVisibilityEditable(team, true);
-    dataService.setTeamPublicContentAllowed(team, true);
     Instant when = Instant.now().plus(1, ChronoUnit.DAYS);
     Ride ride = dataService.createRide(team, user1, "Ride", "ride", when, Visibility.PUBLIC);
     Post post = dataService.createPost(team, user1, "Unlisted", when, Visibility.PUBLIC_UNLISTED);
@@ -704,7 +705,6 @@ class TeamServiceTest extends AbstractBaseTest {
   @Test
   void updateTeam_goingPublic_leavesItsContentAsItIs() {
     Team team = dataService.createTeam(user1, "Going Public", "going-public", Visibility.TEAM);
-    dataService.setTeamVisibilityEditable(team, true);
     Instant when = Instant.now().plus(1, ChronoUnit.DAYS);
     Ride ride = dataService.createRide(team, user1, "Ride", "ride", when, Visibility.TEAM);
 
@@ -731,63 +731,56 @@ class TeamServiceTest extends AbstractBaseTest {
         null);
   }
 
-  @Test
-  void updateTeam_withLockedVisibility_shouldThrowWhenChangingVisibility() {
-    Team team = dataService.createTeam(user1, "Locked Team", "locked", Visibility.PUBLIC);
-    // Locked by the platform admin (moderation, docs/LEDGER_*.md API-227).
-    dataService.setTeamVisibilityEditable(team, false);
-    TeamRequest request =
-        new TeamRequest(
-            "Locked Team",
-            MediaDto.builder().build(),
-            Visibility.TEAM,
-            true,
-            true,
-            true,
-            true,
-            true,
-            false,
-            null,
-            null,
-            null);
-
-    queryContext.setUserForTest(user1);
-    BusinessException ex =
-        assertThrows(
-            BusinessException.class, () -> teamService.updateTeam(team.getSlug(), request));
-    assertEquals("INVALID_VISIBILITY", ex.getMessage());
+  private static TeamRequest requestWithJoinable(String name, Visibility visibility, Boolean j) {
+    return new TeamRequest(
+        name,
+        MediaDto.builder().build(),
+        visibility,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        null,
+        null,
+        null,
+        j);
   }
 
   @Test
-  void updateTeam_withLockedVisibility_shouldSucceedWhenVisibilityUnchanged() {
-    Team team = dataService.createTeam(user1, "Locked Team", "locked", Visibility.PUBLIC);
-    dataService.setTeamVisibilityEditable(team, false);
-    TeamRequest request =
-        new TeamRequest(
-            "New Name",
-            MediaDto.builder().build(),
-            Visibility.PUBLIC,
-            true,
-            true,
-            true,
-            true,
-            true,
-            false,
-            null,
-            null,
-            null);
-
+  void createTeam_withJoinableFalse_isBornClosed() {
     queryContext.setUserForTest(user1);
-    TeamDetailDto result = teamService.updateTeam(team.getSlug(), request);
+    TeamDetailDto created =
+        teamService.createTeam(requestWithJoinable("Closed", Visibility.PUBLIC, false));
+    assertFalse(created.joinable());
+  }
 
-    assertEquals("New Name", result.name());
-    assertEquals(Visibility.PUBLIC, result.visibility());
+  @Test
+  void updateTeam_byItsAdmin_setsJoinable_andOmittedLeavesItAsItIs() {
+    Team team = dataService.createTeam(user1, "Joinable", "joinable", Visibility.PUBLIC);
+    queryContext.setUserForTest(user1);
+
+    TeamDetailDto closed =
+        teamService.updateTeam(
+            team.getSlug(), requestWithJoinable("Joinable", Visibility.PUBLIC, false));
+    assertFalse(closed.joinable());
+
+    // A client that does not send the field never changes it.
+    TeamDetailDto untouched =
+        teamService.updateTeam(
+            team.getSlug(), requestWithVisibility("Joinable", Visibility.PUBLIC));
+    assertFalse(untouched.joinable());
+
+    TeamDetailDto reopened =
+        teamService.updateTeam(
+            team.getSlug(), requestWithJoinable("Joinable", Visibility.PUBLIC, true));
+    assertTrue(reopened.joinable());
   }
 
   @Test
   void updateTeam_withEditableVisibility_shouldAllowChange() {
     Team team = dataService.createTeam(user1, "Editable Team", "editable", Visibility.PUBLIC);
-    dataService.setTeamVisibilityEditable(team, true);
     TeamRequest request =
         new TeamRequest(
             "Editable Team",

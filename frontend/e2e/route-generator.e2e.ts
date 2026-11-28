@@ -4,7 +4,7 @@ import type {
   RouteGeneratorResponse,
 } from '../src/api/dto'
 import { encode2 } from '../src/lib/polyline'
-import { addMember, getTeam, newTeam, newUser, setTeamAttributes, signIn } from './support/data'
+import { addMember, getTeam, newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import {
   coordinatesOf,
@@ -45,7 +45,6 @@ function setup() {
     const team = await newTeam(owner, unique('Équipe générateur'), {
       geometry: { type: 'Point', coordinates: [1.4875, 48.4469] },
     })
-    await setTeamAttributes(team, { enableRoutePlanner: true })
     const track = windingTrack(120)
     const road1 = await newRoute(owner, team.slug, unique('Route un'), track)
     const road2 = await newRoute(owner, team.slug, unique('Route deux'), track)
@@ -289,11 +288,7 @@ test('the exclusion box is saved and reread, and gone on a team without the plan
   expect((await getRoute(owner, team.slug, road1.slug)).excludedFromGenerator).toBe(false)
 })
 
-test('a member sees no button and is sent back to the list; a team without the planner shows neither the button nor the box', async ({
-  browser,
-  context,
-  page,
-}) => {
+test('a member sees no button and is sent back to the list', async ({ context, page }) => {
   const { team, member, road1 } = await seeded()
 
   // The member
@@ -304,27 +299,6 @@ test('a member sees no button and is sent back to the list; a team without the p
   await page.goto(GENERATE_PATH(team.slug))
   await expect(page).toHaveURL(`/equipes/${team.slug}/parcours`)
 
-  // The organizer of a team whose planner is off. A team is born with it on (docs/LEDGER_*.md
-  // BILL-10), and a free user owns one team: another owner, and the platform admin's switch
-  const plainOwner = await newUser('generator-plain')
-  const plain = await newTeam(plainOwner, unique('Équipe sans tracé'))
-  const route = await newRoute(plainOwner, plain.slug, unique('Sans tracé'), windingTrack(60))
-  await setTeamAttributes(plain, { enableRoutePlanner: false })
-  const ownerContext = await browser.newContext()
-  const ownerPage = await ownerContext.newPage()
-  await signIn(ownerContext, plainOwner)
-  await ownerPage.goto(`/equipes/${plain.slug}/parcours`)
-  await expect(ownerPage.getByRole('heading', { name: 'Parcours', level: 2 })).toBeVisible()
-  // Without the planner, « Importer des GPX » alone: neither drawing nor the generator
-  await expect(
-    ownerPage.getByRole('main').getByRole('button', { name: 'Importer des GPX' })
-  ).toBeVisible()
-  await expect(ownerPage.getByRole('button', { name: 'Créer autre chose' })).toHaveCount(0)
-  await ownerPage.goto(`/equipes/${plain.slug}/parcours/${route.slug}/modifier`)
-  await expect(
-    ownerPage.getByRole('main').getByLabel('Ne pas utiliser pour générer des parcours')
-  ).toHaveCount(0)
-  await ownerContext.close()
   void road1
 })
 

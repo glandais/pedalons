@@ -419,7 +419,7 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
   }
 
   private void setProperties(AdRequest request, Ad ad) {
-    // An ad is members-only in every team, private or not, publicContentAllowed or not: the
+    // An ad is members-only in every team, private or not: the
     // request carries no visibility, and ContentVisibilityRules accepts TEAM alone for an ad
     // (docs/LEDGER_*.md API-176).
     ad.setVisibility(Visibility.TEAM);

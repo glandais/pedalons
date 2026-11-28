@@ -125,19 +125,6 @@ void main() {
     expect(generator.requests, isEmpty);
   });
 
-  testWidgets('planificateur fermé à l’équipe : le refus le dit', (
-    WidgetTester tester,
-  ) async {
-    await open(tester, planner: false);
-    expect(find.byKey(keys.routeGenerator.generateButton), findsNothing);
-    expect(
-      find.text(
-        'La génération de parcours n\'est pas activée pour cette équipe.',
-      ),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('générer : la requête, les propositions, puis l’éditeur', (
     WidgetTester tester,
   ) async {

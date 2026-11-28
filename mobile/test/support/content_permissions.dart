@@ -52,24 +52,23 @@ api.ContentPermissionsDto permissionsFor({
 }
 
 /// `TeamDetailDto.allowedContentVisibilities` comme le backend le calcule
-/// pour une équipe de visibilité [teamVisibility] (plan 2026-11-11 §4.2) : les
-/// trois valeurs, sauf pour une équipe privée sans [publicContentAllowed], qui
-/// n'a que « Équipe ».
-api.ContentVisibilitiesDto contentVisibilitiesFor(
-  String teamVisibility, {
-  bool publicContentAllowed = false,
-}) {
-  if (teamVisibility != 'TEAM' || publicContentAllowed) {
-    return kAllContentVisibilities;
-  }
-  const List<api.Visibility> team = <api.Visibility>[api.Visibility.team];
-  return const api.ContentVisibilitiesDto(
-    ride: team,
-    rideTemplate: team,
-    route: team,
-    post: team,
-    trip: team,
-    teamPage: team,
-    ad: team,
-  );
-}
+/// pour une équipe de visibilité [teamVisibility] : depuis `API-228`, les trois
+/// valeurs pour toute équipe, privée comprise (lisible par lien seulement), les
+/// annonces restant « Équipe ».
+api.ContentVisibilitiesDto contentVisibilitiesFor(String teamVisibility) =>
+    kAllContentVisibilities;
+
+/// Une réponse où le backend ne permet que « Équipe » partout : ce que rend
+/// encore le contrat pour les annonces — de quoi tester le champ qui se tait
+/// quand une seule valeur est permise.
+const List<api.Visibility> _teamOnly = <api.Visibility>[api.Visibility.team];
+const api.ContentVisibilitiesDto kTeamOnlyContentVisibilities =
+    api.ContentVisibilitiesDto(
+      ride: _teamOnly,
+      rideTemplate: _teamOnly,
+      route: _teamOnly,
+      post: _teamOnly,
+      trip: _teamOnly,
+      teamPage: _teamOnly,
+      ad: _teamOnly,
+    );

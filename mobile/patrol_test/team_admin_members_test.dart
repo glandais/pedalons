@@ -19,11 +19,7 @@ void main() {
       final owner = await backend.newUser('Members owner');
       final promoted = await backend.newUser('Members promoted');
       final removed = await backend.newUser('Members removed');
-      final team = await backend.newTeam(
-        owner,
-        'Equipe membres',
-        addMemberAllowed: true,
-      );
+      final team = await backend.newTeam(owner, 'Equipe membres');
       final slug = team['slug'] as String;
       await backend.addMember(slug, promoted);
       await backend.addMember(slug, removed);
@@ -108,11 +104,7 @@ void main() {
       final backend = apiClients.backend;
       final owner = await backend.newUser('Members gate owner');
       final organizer = await backend.newUser('Members gate organizer');
-      final team = await backend.newTeam(
-        owner,
-        'Equipe membres fermee',
-        addMemberAllowed: true,
-      );
+      final team = await backend.newTeam(owner, 'Equipe membres fermee');
       final slug = team['slug'] as String;
       await backend.addMember(slug, organizer, role: 'ORGANIZER');
 

@@ -58,8 +58,7 @@ import 'route_planner_screen.dart';
 
 /// Créer ([routeSlug] nul) ou modifier un parcours — le pendant mobile de
 /// `CreateRoutePage` / `EditRoutePage` du site (docs/LEDGER_*.md MOB-79). Le
-/// tracé vient d'un fichier GPX ou, là où l'équipe a le planificateur
-/// (`enableRoutePlanner`), du **planificateur du site embarqué** dans une
+/// tracé vient d'un fichier GPX ou du **planificateur du site embarqué** dans une
 /// WebView plein écran (`RoutePlannerScreen`, ledger `MOB-170`) : rien du
 /// planificateur n'est réécrit en Dart, et ce qui part du tracé est le
 /// fragment que la page a calculé (`RouteForm.toRequest`).
@@ -325,7 +324,7 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
     final RouteDetailDto? route = _route;
     final RouteForm initial = route == null
         ? RouteForm.initial(widget.team)
-        : RouteForm.fromRoute(route, planner: widget.team.enableRoutePlanner);
+        : RouteForm.fromRoute(route);
     // Une proposition du générateur garde l'état de départ d'une création
     // vide : la quitter demande confirmation.
     _initialJson = _json(initial);
@@ -347,7 +346,7 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
           _form.copyWith(media: _form.media.copyWith(markdown: _markdown.text)),
         ),
       );
-    if (generated != null && widget.team.enableRoutePlanner) {
+    if (generated != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _openPlanner();
       });
@@ -356,7 +355,6 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
     // mois épuisé — la page de choix dit alors pourquoi.
     if (widget.draw &&
         generated == null &&
-        widget.team.enableRoutePlanner &&
         !isPlannerQuotaSpent(
           widget.team.plannerQuota,
           platformAdmin:
@@ -935,8 +933,7 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
     // reste en vue, désactivée, avec sa raison — mais un planificateur déjà
     // ouvert n'est pas repris (le tracé y vit, son refus s'y lit).
     final TeamDetailDto team = widget.team;
-    final bool plannerOpen =
-        team.enableRoutePlanner && (route == null || isSingleTrack(route));
+    final bool plannerOpen = route == null || isSingleTrack(route);
     final PlannerQuotaDto? quota = team.plannerQuota;
     final bool platformAdmin = ref.watch(
       authProvider.select(

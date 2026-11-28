@@ -2,15 +2,13 @@ import { readFileSync } from 'node:fs'
 import type { BrowserContext } from '@playwright/test'
 import type {
   AddMemberRequest,
-  AdminTeamAttributesRequest,
-  AdminTeamDto,
   TeamDetailDto,
   TeamPageDto,
   TeamPageRequest,
   TeamRequest,
   TeamRole,
 } from '../../src/api/dto'
-import { apiGet, apiPatch, apiPost, loginWithPassword, register, type AuthResponse } from './api'
+import { apiGet, apiPost, apiPut, loginWithPassword, register, type AuthResponse } from './api'
 import { seedPath, stack, type Role } from './stack'
 
 /**
@@ -137,63 +135,41 @@ export function teamRequest(name: string, overrides: Partial<TeamRequest> = {}):
   }
 }
 
-export interface NewTeamOptions extends Partial<TeamRequest> {
-  /**
-   * Whether the team's own admins may add members and send invitations. Born true since BILL-10 (a
-   * new team opens on its own, within the free plan's caps); an admin-only attribute, so the seeded
-   * platform admin sets it when given — `false` closes the team.
-   */
-  addMemberAllowed?: boolean
-  /**
-   * Whether the team's own admins may change its visibility. Born true since API-227; `false` is
-   * the platform admin's moderation lock, set by the seeded platform admin.
-   */
-  visibilityEditable?: boolean
-}
+export type NewTeamOptions = Partial<TeamRequest>
 
 /**
  * A team owned by `owner` (its ADMIN), with the settings of `teamRequest(name, overrides)`, its
- * visibility included: a team may be born public (API-227).
+ * visibility and `joinable` included: a team may be born public (API-227) and closed to free
+ * joining (`joinable: false`, docs/LEDGER_*.md API-228).
  */
 export async function newTeam(
   owner: AuthResponse,
   name: string,
-  { addMemberAllowed, visibilityEditable, ...overrides }: NewTeamOptions = {}
+  overrides: NewTeamOptions = {}
 ): Promise<TeamDetailDto> {
-  let team = await apiPost<TeamDetailDto>(owner, '/api/teams', teamRequest(name, overrides))
-  const changes: Partial<AdminTeamAttributesRequest> = {
-    ...(addMemberAllowed !== undefined &&
-      addMemberAllowed !== team.addMemberAllowed && { addMemberAllowed }),
-    ...(visibilityEditable !== undefined &&
-      visibilityEditable !== team.visibilityEditable && { visibilityEditable }),
-  }
-  if (Object.keys(changes).length > 0) {
-    await setTeamAttributes(team, changes)
-    team = { ...team, ...changes }
-  }
-  return team
+  return apiPost<TeamDetailDto>(owner, '/api/teams', teamRequest(name, overrides))
 }
 
 /** GET /api/teams/{slug}, as `who` — its `role` is the caller's own role in the team. */
 export const getTeam = (who: AuthResponse, slug: string) =>
   apiGet<TeamDetailDto>(who, `/api/teams/${slug}`)
 
-/** Changes the admin-only attributes of a team, as the platform admin. */
-export async function setTeamAttributes(
+/**
+ * Changes a team's settings through the team API, as `owner` (one of its admins): the current
+ * team goes back in the PUT, `changes` on top (`joinable`, the visibility...).
+ */
+export async function updateTeam(
+  owner: AuthResponse,
   team: TeamDetailDto,
-  changes: Partial<AdminTeamAttributesRequest>
-) {
-  const admin = await roleSession('admin')
-  const current = await apiGet<AdminTeamDto>(admin, `/api/admin/teams/${team.id}`)
-  const attributes: AdminTeamAttributesRequest = {
-    visibilityEditable: current.visibilityEditable,
-    joinable: current.joinable,
-    addMemberAllowed: current.addMemberAllowed,
-    enableRoutePlanner: current.enableRoutePlanner,
-    publicContentAllowed: current.publicContentAllowed,
+  changes: Partial<TeamRequest>
+): Promise<TeamDetailDto> {
+  return apiPut<TeamDetailDto>(owner, `/api/teams/${team.slug}`, {
+    ...teamRequest(team.name, {
+      visibility: team.visibility,
+      joinable: team.joinable,
+    }),
     ...changes,
-  }
-  await apiPatch(admin, `/api/admin/teams/${team.id}/attributes`, attributes)
+  })
 }
 
 /**

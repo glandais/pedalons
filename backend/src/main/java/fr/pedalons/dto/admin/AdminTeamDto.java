@@ -20,22 +20,32 @@ public record AdminTeamDto(
     @Schema(description = "Team visibility", required = true) Visibility visibility,
     @Schema(
             description =
-                "Whether team admins may change the visibility: true by default, false when a"
-                    + " platform admin locked it",
+                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
+                    + " later).",
+            deprecated = true,
             required = true)
         boolean visibilityEditable,
-    @Schema(description = "Whether any domain user can join this team", required = true)
+    @Schema(description = "Whether any domain user can join this team freely", required = true)
         boolean joinable,
-    @Schema(description = "Whether team admins can add members", required = true)
+    @Schema(
+            description =
+                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
+                    + " later).",
+            deprecated = true,
+            required = true)
         boolean addMemberAllowed,
     @Schema(
-            description = "Whether the interactive route planner is open to this team",
+            description =
+                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
+                    + " later).",
+            deprecated = true,
             required = true)
         boolean enableRoutePlanner,
     @Schema(
             description =
-                "Whether a private team may publish content as public or unlisted, readable by"
-                    + " link only and kept out of every listing",
+                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
+                    + " later).",
+            deprecated = true,
             required = true)
         boolean publicContentAllowed,
     @Schema(
@@ -58,11 +68,11 @@ public record AdminTeamDto(
         TsidUtils.toString(team.getDomain().getId()),
         team.getDomain().getDomain(),
         team.getVisibility(),
-        team.isVisibilityEditable(),
+        true,
         team.isJoinable(),
-        team.isAddMemberAllowed(),
-        team.isEnableRoutePlanner(),
-        team.isPublicContentAllowed(),
+        true,
+        true,
+        true,
         team.getTier(),
         team.getTierNote(),
         team.isDeleted(),

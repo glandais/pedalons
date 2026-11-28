@@ -165,11 +165,9 @@ public class TeamService {
     Team team = new Team(domain, creator, request.name(), slug, request.visibility());
     // Born open, FREE (docs/LEDGER_*.md BILL-10): the plan's caps protect the platform, not a
     // closed door the platform admin has to open. Its admins choose its visibility, at creation
-    // and after, whatever the plan; the platform admin may lock it (docs/LEDGER_*.md API-227).
-    team.setVisibilityEditable(true);
-    team.setJoinable(true);
-    team.setAddMemberAllowed(true);
-    team.setEnableRoutePlanner(true);
+    // and after, whatever the plan (docs/LEDGER_*.md API-227, API-228). Born joinable unless the
+    // request says otherwise.
+    team.setJoinable(request.joinable() == null || request.joinable());
     applyFeatureFlags(team, request);
     team.setGeometry(request.geometry());
     String timezone = request.timezone();
@@ -306,14 +304,12 @@ public class TeamService {
     Team team = getTeam(teamSlug);
 
     team.setName(request.name());
-    boolean isPlatformAdmin = isPlatformAdmin();
-    if (team.isVisibilityEditable() || isPlatformAdmin) {
-      if (team.getVisibility() != Visibility.TEAM && request.visibility() == Visibility.TEAM) {
-        makeContentTeamOnly(team);
-      }
-      team.setVisibility(request.visibility());
-    } else if (request.visibility() != team.getVisibility()) {
-      throw new BusinessException(INVALID_VISIBILITY);
+    if (team.getVisibility() != Visibility.TEAM && request.visibility() == Visibility.TEAM) {
+      makeContentTeamOnly(team);
+    }
+    team.setVisibility(request.visibility());
+    if (request.joinable() != null) {
+      team.setJoinable(request.joinable());
     }
     applyFeatureFlags(team, request);
     team.setGeometry(request.geometry());
@@ -421,11 +417,9 @@ public class TeamService {
    * the team, and leaving its content readable by link would silently undo it (docs/LEDGER_*.md
    * API-176, decision D3).
    *
-   * <p>Unchanged by {@code Team.publicContentAllowed}: without the flag, a private team only accepts
-   * team-only content ({@link fr.pedalons.service.common.ContentVisibilityRules}), so content left
-   * public could no longer be saved as it is — every edit would be refused until someone changed
-   * its visibility by hand. With it, the team may reopen its content item by item, by link only.
-   * The reverse move changes nothing either way: making content public is a decision per item.
+   * <p>A private team may still publish an item by link only ({@link
+   * fr.pedalons.service.common.ContentVisibilityRules}, docs/LEDGER_*.md API-228), item by item.
+   * The reverse move changes nothing: making content public is a decision per item.
    */
   private void makeContentTeamOnly(Team team) {
     for (String entity : List.of("TeamEntity", "RideTemplate")) {

@@ -46,7 +46,6 @@ class GpxPreviewCopyResourceTest extends AbstractResourceTest {
     super.setUp();
     limitsClock.setForTest(Clock.fixed(NOW, ZoneOffset.UTC));
     dataService.setDomainEnableGpxPlanner(domain, true);
-    dataService.setTeamEnableRoutePlanner(team1, true);
   }
 
   @AfterEach

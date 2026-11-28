@@ -1,8 +1,8 @@
 import 'common.dart';
 
 /// Web counterpart: the anonymous reader of `private-team-public-content.e2e.ts` (ledger
-/// `WEB-166`). A private team that a platform admin allowed to publish by link
-/// (`publicContentAllowed`) shares one public ride: someone signed in who is not a member reads
+/// `WEB-166`). A private team publishing by link (every private team may,
+/// docs/LEDGER_*.md API-228) shares one public ride: someone signed in who is not a member reads
 /// it, with neither registration nor names, and no way into the team — which would only answer
 /// « Équipe indisponible ». Going back leads to the teams tab, not to a rebuilt team page
 /// (docs/LEDGER_*.md MOB-137).
@@ -13,11 +13,7 @@ void main() {
       final backend = apiClients.backend;
       final owner = await backend.newUser('Link owner');
       final outsider = await backend.newUser('Link outsider');
-      final team = await backend.newTeam(
-        owner,
-        'Equipe privee par lien',
-        publicContentAllowed: true,
-      );
+      final team = await backend.newTeam(owner, 'Equipe privee par lien');
       final teamSlug = team['slug'] as String;
       final ride = await backend.newRide(
         owner,

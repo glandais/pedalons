@@ -24,11 +24,10 @@ vi.mock('@/api/endpoints/teams/teams', () => ({
 
 import { useGeneratorTeam } from './featuresData'
 
-const team = (slug: string, role: string, planner = true) => ({
+const team = (slug: string, role: string) => ({
   slug,
   role,
   enableRoutes: true,
-  enableRoutePlanner: planner,
 })
 
 afterEach(() => {
@@ -40,9 +39,9 @@ afterEach(() => {
 })
 
 describe('useGeneratorTeam', () => {
-  it('drops plain members and teams without the planner', () => {
+  it('drops plain members', () => {
     listing.data = {
-      teams: [team('a', 'MEMBER'), team('b', 'ORGANIZER', false), team('c', 'ADMIN')],
+      teams: [team('a', 'MEMBER'), team('b', 'MEMBER'), team('c', 'ADMIN')],
     }
     expect(renderHook(() => useGeneratorTeam()).result.current.team?.slug).toBe('c')
   })

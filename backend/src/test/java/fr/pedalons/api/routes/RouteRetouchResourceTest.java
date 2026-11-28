@@ -65,7 +65,6 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
     FakeRouteGeneratorGateway.reset();
     FakeRouteDetailsClient.reset();
     FakeRouteGeneratorGateway.editEnabled = true;
-    dataService.setTeamEnableRoutePlanner(team1, true);
     route = seedRoute("Out and back", true);
     routeSlug = route.route().getSlug();
   }
@@ -204,8 +203,6 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
         .body("unavailableReason", equalTo("NOT_ALLOWED"))
         .body("operations", hasSize(0));
     offer(USER4, routeSlug).statusCode(200).body("unavailableReason", equalTo("NOT_ALLOWED"));
-    dataService.setTeamEnableRoutePlanner(team1, false);
-    offer(USER2, routeSlug).statusCode(200).body("unavailableReason", equalTo("NOT_ALLOWED"));
     offer(USER2, "no-such-route").statusCode(404);
   }
 
@@ -343,8 +340,6 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
     retouch(USER3, routeSlug, resize(30)).statusCode(403);
     retouch(USER4, routeSlug, resize(30)).statusCode(403);
     retouch(USER2, "no-such-route", resize(30)).statusCode(404);
-    dataService.setTeamEnableRoutePlanner(team1, false);
-    retouch(USER2, routeSlug, resize(30)).body("code", equalTo("ROUTE_PLANNER_DISABLED"));
     assertTrue(FakeRouteGeneratorGateway.EDITS.isEmpty());
   }
 

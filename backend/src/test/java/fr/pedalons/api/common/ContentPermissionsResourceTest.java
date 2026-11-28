@@ -34,12 +34,11 @@ import org.junit.jupiter.api.Test;
  * The computed rights of docs/LEDGER_*.md API-176 (plan §4.5) as the clients receive them: the
  * {@code permissions} block of every entity detail, the {@code accessible} flag of its team, and
  * the content fields of {@code TeamDetailDto} — for an anonymous caller, an outsider, a member, an
- * organizer, a team admin and a platform admin, on a public team, an unlisted one, a private one
- * with {@code publicContentAllowed} and a private one without.
+ * organizer, a team admin and a platform admin, on a public team, an unlisted one and two private ones.
  *
  * <p>On each team user1 is admin, user2 organizer, user3 member; user4 belongs to none of them.
- * The entities are {@code PUBLIC}, except in the private team without the flag, which can only
- * hold {@code TEAM} content ({@code V87}). The ads are written by user3.
+ * The entities are {@code PUBLIC}, except in {@code closedTeam}, which holds {@code TEAM} content
+ * although it would accept the other visibilities (docs/LEDGER_*.md API-228). The ads are written by user3.
  */
 @QuarkusTest
 class ContentPermissionsResourceTest extends AbstractResourceTest {
@@ -60,7 +59,6 @@ class ContentPermissionsResourceTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     dataService.createPlatformAdminUser("root@example.com", "Root");
-    dataService.setTeamPublicContentAllowed(team2, true);
     unlistedTeam =
         dataService.createTeam(user1, "Unlisted", "unlisted-team", Visibility.PUBLIC_UNLISTED);
     closedTeam = dataService.createTeam(user1, "Closed", "closed-team", Visibility.TEAM);
@@ -137,9 +135,7 @@ class ContentPermissionsResourceTest extends AbstractResourceTest {
     if (type.equals("ad")) {
       block.put("allowedVisibilities", TEAM_ONLY);
     } else if (!type.equals("stage")) {
-      block.put(
-          "allowedVisibilities",
-          team.getVisibility() == Visibility.TEAM && team != team2 ? TEAM_ONLY : ALL);
+      block.put("allowedVisibilities", ALL);
     }
     block.put("indexable", team == team1 && !type.equals("ad"));
     return block;
@@ -213,8 +209,7 @@ class ContentPermissionsResourceTest extends AbstractResourceTest {
           continue;
         }
         response.statusCode(200);
-        List<String> teamList =
-            team.getVisibility() == Visibility.TEAM && team != team2 ? TEAM_ONLY : ALL;
+        List<String> teamList = ALL;
         List<String> expected =
             organizes(caller) && team != closedTeam
                 ? List.of("PUBLIC_UNLISTED", "PUBLIC")
@@ -349,7 +344,7 @@ class ContentPermissionsResourceTest extends AbstractResourceTest {
             new Row(team1, ALL, "PUBLIC", false),
             new Row(unlistedTeam, ALL, "PUBLIC_UNLISTED", false),
             new Row(team2, ALL, "TEAM", true),
-            new Row(closedTeam, TEAM_ONLY, "TEAM", false))) {
+            new Row(closedTeam, ALL, "TEAM", false))) {
       for (String caller : CALLERS) {
         boolean readsTeam = row.team().getVisibility() != Visibility.TEAM || belongs(caller);
         if (!readsTeam) {
@@ -372,7 +367,8 @@ class ContentPermissionsResourceTest extends AbstractResourceTest {
         }
         assertEquals(TEAM_ONLY, json.getList("allowedContentVisibilities.ad"), "ad / " + where);
         assertEquals(row.defaultVisibility(), json.getString("defaultContentVisibility"), where);
-        assertEquals(row.flag(), json.getBoolean("publicContentAllowed"), where);
+        // Deprecated, always true (docs/LEDGER_*.md API-228).
+        assertEquals(true, json.getBoolean("publicContentAllowed"), where);
       }
     }
   }
@@ -385,8 +381,7 @@ class ContentPermissionsResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body(
-            "teams.find { it.slug == 'closed-team' }.allowedContentVisibilities.ride",
-            equalTo(TEAM_ONLY))
+            "teams.find { it.slug == 'closed-team' }.allowedContentVisibilities.ride", equalTo(ALL))
         .body("teams.find { it.slug == 'team-2' }.allowedContentVisibilities.ride", equalTo(ALL))
         .body("teams.find { it.slug == 'team-2' }.defaultContentVisibility", equalTo("TEAM"));
   }

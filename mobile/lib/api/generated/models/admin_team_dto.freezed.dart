@@ -22,12 +22,12 @@ mixin _$AdminTeamDto {
  String get slug;/// Domain ID this team belongs to
  String get domainId;/// Domain hostname
  String get domainName;/// Team visibility
- String get visibility;/// Whether team admins may change the visibility: true by default, false when a platform admin locked it
- bool get visibilityEditable;/// Whether any domain user can join this team
- bool get joinable;/// Whether team admins can add members
- bool get addMemberAllowed;/// Whether the interactive route planner is open to this team
- bool get enableRoutePlanner;/// Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing
- bool get publicContentAllowed;/// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps
+ String get visibility;/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@Deprecated('This is marked as deprecated') bool get visibilityEditable;/// Whether any domain user can join this team freely
+ bool get joinable;/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@Deprecated('This is marked as deprecated') bool get addMemberAllowed;/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@Deprecated('This is marked as deprecated') bool get enableRoutePlanner;/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@Deprecated('This is marked as deprecated') bool get publicContentAllowed;/// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps
  String get tier;/// Is team soft-deleted
  bool get deleted;/// Number of members
  int get memberCount;/// Team creation timestamp
@@ -70,7 +70,7 @@ abstract mixin class $AdminTeamDtoCopyWith<$Res>  {
   factory $AdminTeamDtoCopyWith(AdminTeamDto value, $Res Function(AdminTeamDto) _then) = _$AdminTeamDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String slug, String domainId, String domainName, String visibility, bool visibilityEditable, bool joinable, bool addMemberAllowed, bool enableRoutePlanner, bool publicContentAllowed, String tier, bool deleted, int memberCount, String createdAt, String? tierNote
+ String id, String name, String slug, String domainId, String domainName, String visibility,@Deprecated('This is marked as deprecated') bool visibilityEditable, bool joinable,@Deprecated('This is marked as deprecated') bool addMemberAllowed,@Deprecated('This is marked as deprecated') bool enableRoutePlanner,@Deprecated('This is marked as deprecated') bool publicContentAllowed, String tier, bool deleted, int memberCount, String createdAt, String? tierNote
 });
 
 
@@ -190,7 +190,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String slug,  String domainId,  String domainName,  String visibility,  bool visibilityEditable,  bool joinable,  bool addMemberAllowed,  bool enableRoutePlanner,  bool publicContentAllowed,  String tier,  bool deleted,  int memberCount,  String createdAt,  String? tierNote)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String slug,  String domainId,  String domainName,  String visibility, @Deprecated('This is marked as deprecated')  bool visibilityEditable,  bool joinable, @Deprecated('This is marked as deprecated')  bool addMemberAllowed, @Deprecated('This is marked as deprecated')  bool enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool publicContentAllowed,  String tier,  bool deleted,  int memberCount,  String createdAt,  String? tierNote)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AdminTeamDto() when $default != null:
 return $default(_that.id,_that.name,_that.slug,_that.domainId,_that.domainName,_that.visibility,_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_that.enableRoutePlanner,_that.publicContentAllowed,_that.tier,_that.deleted,_that.memberCount,_that.createdAt,_that.tierNote);case _:
@@ -211,7 +211,7 @@ return $default(_that.id,_that.name,_that.slug,_that.domainId,_that.domainName,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String slug,  String domainId,  String domainName,  String visibility,  bool visibilityEditable,  bool joinable,  bool addMemberAllowed,  bool enableRoutePlanner,  bool publicContentAllowed,  String tier,  bool deleted,  int memberCount,  String createdAt,  String? tierNote)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String slug,  String domainId,  String domainName,  String visibility, @Deprecated('This is marked as deprecated')  bool visibilityEditable,  bool joinable, @Deprecated('This is marked as deprecated')  bool addMemberAllowed, @Deprecated('This is marked as deprecated')  bool enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool publicContentAllowed,  String tier,  bool deleted,  int memberCount,  String createdAt,  String? tierNote)  $default,) {final _that = this;
 switch (_that) {
 case _AdminTeamDto():
 return $default(_that.id,_that.name,_that.slug,_that.domainId,_that.domainName,_that.visibility,_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_that.enableRoutePlanner,_that.publicContentAllowed,_that.tier,_that.deleted,_that.memberCount,_that.createdAt,_that.tierNote);case _:
@@ -231,7 +231,7 @@ return $default(_that.id,_that.name,_that.slug,_that.domainId,_that.domainName,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String slug,  String domainId,  String domainName,  String visibility,  bool visibilityEditable,  bool joinable,  bool addMemberAllowed,  bool enableRoutePlanner,  bool publicContentAllowed,  String tier,  bool deleted,  int memberCount,  String createdAt,  String? tierNote)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String slug,  String domainId,  String domainName,  String visibility, @Deprecated('This is marked as deprecated')  bool visibilityEditable,  bool joinable, @Deprecated('This is marked as deprecated')  bool addMemberAllowed, @Deprecated('This is marked as deprecated')  bool enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool publicContentAllowed,  String tier,  bool deleted,  int memberCount,  String createdAt,  String? tierNote)?  $default,) {final _that = this;
 switch (_that) {
 case _AdminTeamDto() when $default != null:
 return $default(_that.id,_that.name,_that.slug,_that.domainId,_that.domainName,_that.visibility,_that.visibilityEditable,_that.joinable,_that.addMemberAllowed,_that.enableRoutePlanner,_that.publicContentAllowed,_that.tier,_that.deleted,_that.memberCount,_that.createdAt,_that.tierNote);case _:
@@ -246,7 +246,7 @@ return $default(_that.id,_that.name,_that.slug,_that.domainId,_that.domainName,_
 @JsonSerializable()
 
 class _AdminTeamDto implements AdminTeamDto {
-  const _AdminTeamDto({required this.id, required this.name, required this.slug, required this.domainId, required this.domainName, required this.visibility, required this.visibilityEditable, required this.joinable, required this.addMemberAllowed, required this.enableRoutePlanner, required this.publicContentAllowed, required this.tier, required this.deleted, required this.memberCount, required this.createdAt, this.tierNote});
+  const _AdminTeamDto({required this.id, required this.name, required this.slug, required this.domainId, required this.domainName, required this.visibility, @Deprecated('This is marked as deprecated') required this.visibilityEditable, required this.joinable, @Deprecated('This is marked as deprecated') required this.addMemberAllowed, @Deprecated('This is marked as deprecated') required this.enableRoutePlanner, @Deprecated('This is marked as deprecated') required this.publicContentAllowed, required this.tier, required this.deleted, required this.memberCount, required this.createdAt, this.tierNote});
   factory _AdminTeamDto.fromJson(Map<String, dynamic> json) => _$AdminTeamDtoFromJson(json);
 
 /// Team ID (TSID)
@@ -261,16 +261,16 @@ class _AdminTeamDto implements AdminTeamDto {
 @override final  String domainName;
 /// Team visibility
 @override final  String visibility;
-/// Whether team admins may change the visibility: true by default, false when a platform admin locked it
-@override final  bool visibilityEditable;
-/// Whether any domain user can join this team
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@override@Deprecated('This is marked as deprecated') final  bool visibilityEditable;
+/// Whether any domain user can join this team freely
 @override final  bool joinable;
-/// Whether team admins can add members
-@override final  bool addMemberAllowed;
-/// Whether the interactive route planner is open to this team
-@override final  bool enableRoutePlanner;
-/// Whether a private team may publish content as public or unlisted, readable by link only and kept out of every listing
-@override final  bool publicContentAllowed;
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@override@Deprecated('This is marked as deprecated') final  bool addMemberAllowed;
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@override@Deprecated('This is marked as deprecated') final  bool enableRoutePlanner;
+/// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+@override@Deprecated('This is marked as deprecated') final  bool publicContentAllowed;
 /// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps
 @override final  String tier;
 /// Is team soft-deleted
@@ -317,7 +317,7 @@ abstract mixin class _$AdminTeamDtoCopyWith<$Res> implements $AdminTeamDtoCopyWi
   factory _$AdminTeamDtoCopyWith(_AdminTeamDto value, $Res Function(_AdminTeamDto) _then) = __$AdminTeamDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String slug, String domainId, String domainName, String visibility, bool visibilityEditable, bool joinable, bool addMemberAllowed, bool enableRoutePlanner, bool publicContentAllowed, String tier, bool deleted, int memberCount, String createdAt, String? tierNote
+ String id, String name, String slug, String domainId, String domainName, String visibility,@Deprecated('This is marked as deprecated') bool visibilityEditable, bool joinable,@Deprecated('This is marked as deprecated') bool addMemberAllowed,@Deprecated('This is marked as deprecated') bool enableRoutePlanner,@Deprecated('This is marked as deprecated') bool publicContentAllowed, String tier, bool deleted, int memberCount, String createdAt, String? tierNote
 });
 
 

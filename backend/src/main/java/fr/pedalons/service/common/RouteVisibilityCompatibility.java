@@ -212,8 +212,8 @@ public class RouteVisibilityCompatibility {
   /**
    * {@code accepted}, the team's list for routes, without {@code TEAM} when the route is used by a
    * container that is not {@code TEAM}: what {@link #requireNoNonTeamUse} lets through. May be
-   * empty — a private team whose {@code publicContentAllowed} was withdrawn accepts only {@code
-   * TEAM}, which its public usages forbid: the route cannot be saved until they go {@code TEAM}.
+   * empty if a team accepted only {@code TEAM}, which its public usages forbid; no team does since
+   * docs/LEDGER_*.md API-228, the guard stays for the rule's sake.
    */
   public static List<Visibility> allowedForRoute(List<Visibility> accepted, boolean inNonTeamUse) {
     return inNonTeamUse

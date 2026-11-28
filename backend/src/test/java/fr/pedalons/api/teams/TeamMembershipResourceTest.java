@@ -64,7 +64,6 @@ class TeamMembershipResourceTest extends AbstractResourceTest {
 
   private void enableAddMember(String slug) {
     Team team = dataService.findTeamBySlug(domain, slug);
-    dataService.setTeamAddMemberAllowed(team, true);
   }
 
   // ==================== Join Team ====================

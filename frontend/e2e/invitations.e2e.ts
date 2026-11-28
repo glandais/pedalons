@@ -71,7 +71,7 @@ test.describe('organiser side', () => {
     context,
   }) => {
     const owner = await newUser('Inviting owner')
-    const team = await newTeam(owner, unique('Invitations identiques'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations identiques'))
     const holder = await newUser('Account holder')
     const stranger = freshAddress('no-account')
 
@@ -141,7 +141,7 @@ test.describe('organiser side', () => {
     context,
   }) => {
     const owner = await newUser('Resending owner')
-    const team = await newTeam(owner, unique('Invitations renvoi'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations renvoi'))
     const email = freshAddress('resend')
     const first = await inviteByApi(owner, team.slug, email)
     expect((await previewInvitation(first.token)).redeemable).toBe(true)
@@ -188,7 +188,7 @@ test.describe('organiser side', () => {
     context,
   }) => {
     const owner = await newUser('Revoking owner')
-    const team = await newTeam(owner, unique('Invitations annulation'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations annulation'))
     const kept = freshAddress('kept')
     const revoked = freshAddress('revoked')
     await inviteByApi(owner, team.slug, kept)
@@ -225,9 +225,7 @@ test.describe('invitee side', () => {
     context,
   }) => {
     const owner = await newUser('Owner mismatch')
-    const team = await newTeam(owner, unique('Invitations mauvais compte'), {
-      addMemberAllowed: true,
-    })
+    const team = await newTeam(owner, unique('Invitations mauvais compte'), {})
     const invitee = await newUser('Invited one')
     const intruder = await newUser('Someone else')
     const { token } = await inviteByApi(owner, team.slug, invitee.user.email)
@@ -261,7 +259,7 @@ test.describe('invitee side', () => {
     // reloads the invitation itself — logout() used to reload the login page, without the
     // invitation to come back to (fixed 2026-09-25).
     const owner = await newUser('Owner switch')
-    const team = await newTeam(owner, unique('Invitations deconnexion'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations deconnexion'))
     const invitee = await newUser('Invited two')
     const intruder = await newUser('Someone other')
     const { token } = await inviteByApi(owner, team.slug, invitee.user.email)
@@ -306,7 +304,7 @@ test.describe('invitee side', () => {
 
   test('accepting twice through the API: no error, a single membership', async () => {
     const owner = await newUser('Owner twice')
-    const team = await newTeam(owner, unique('Invitations deux fois'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations deux fois'))
     const invitee = await newUser('Invited twice')
     const { token } = await inviteByApi(owner, team.slug, invitee.user.email)
 
@@ -328,7 +326,7 @@ test.describe('invitee side', () => {
   }) => {
     // What the replayed link *shows* is the next test; this one is about the data.
     const owner = await newUser('Owner replay')
-    const team = await newTeam(owner, unique('Invitations rejeu'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations rejeu'))
     const invitee = await newUser('Invited replay')
     const { token } = await inviteByApi(owner, team.slug, invitee.user.email)
 
@@ -355,7 +353,7 @@ test.describe('invitee side', () => {
     // as « Cette invitation n'est plus valide » even to the member it made, while the server treats
     // the replay as a success (fixed 2026-09-25: the page checks the membership).
     const owner = await newUser('Owner replay ui')
-    const team = await newTeam(owner, unique('Invitations rejeu ecran'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations rejeu ecran'))
     const invitee = await newUser('Invited replay ui')
     const { token } = await inviteByApi(owner, team.slug, invitee.user.email)
     await acceptByApi(invitee, token)
@@ -436,7 +434,7 @@ test.describe('invitee side', () => {
     // tab, another browser: the end of the activation still leads to the invitation, read from the
     // server by address, and joining lands on the team (docs/LEDGER_*.md WEB-193).
     const owner = await newUser('Owner signup')
-    const team = await newTeam(owner, unique('Invitations inscription'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations inscription'))
     const email = freshAddress('newcomer')
     const { token, mail } = await inviteByApi(owner, team.slug, email)
     expect(mail).toMatch(NO_ACCOUNT)
@@ -471,7 +469,7 @@ test.describe('invitee side', () => {
     page,
   }) => {
     const owner = await newUser('Owner later')
-    const team = await newTeam(owner, unique('Invitations plus tard'), { addMemberAllowed: true })
+    const team = await newTeam(owner, unique('Invitations plus tard'))
     const email = freshAddress('later')
     const { token } = await inviteByApi(owner, team.slug, email)
 

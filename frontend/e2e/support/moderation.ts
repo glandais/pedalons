@@ -81,7 +81,7 @@ export async function moderationWorld(label: string): Promise<ModerationWorld> {
     newUser(unique('Signaleuse Trois')),
     newUser(unique('Témoin')),
   ])
-  const team = await newTeam(moderator, unique(label), { addMemberAllowed: true })
+  const team = await newTeam(moderator, unique(label))
   await addMember(team.slug, author, 'ORGANIZER')
   for (const member of [r1, r2, r3, bystander]) await addMember(team.slug, member)
   return { team, moderator, author, reporters: [r1, r2, r3], bystander }

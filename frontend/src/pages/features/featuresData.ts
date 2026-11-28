@@ -25,8 +25,7 @@ export function useGeneratorTeam(): { team: TeamDetailDto | undefined; isPending
     query: { enabled: isAuthenticated },
   })
   const eligible = (data?.teams ?? []).filter(
-    (team) =>
-      team.enableRoutes && team.enableRoutePlanner && teamAccess(team, isPlatformAdmin).isOrganizer
+    (team) => team.enableRoutes && teamAccess(team, isPlatformAdmin).isOrganizer
   )
   return {
     team: eligible.find((team) => team.slug === storedSlug) ?? eligible[0],

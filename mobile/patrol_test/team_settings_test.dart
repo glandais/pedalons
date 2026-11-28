@@ -35,9 +35,6 @@ void main() {
       expect(modules.teamEditor.name, team['name']);
       expect(modules.teamEditor.slugShows(slug), isTrue);
 
-      // A new team's administrators may not change its visibility: it is only read.
-      expect(await modules.teamEditor.visibilityIsReadOnly(), isTrue);
-
       // A new name, classifieds off: the PUT rewrites the team, and nothing else moved.
       await modules.teamEditor.enterName(renamed);
       await modules.teamEditor.toggleAds();
@@ -56,11 +53,9 @@ void main() {
         (team['about'] as Json)['markdown'],
       );
 
-      // Once the platform lets its administrators change the visibility, going private asks first.
-      await backend.allowVisibilityEdit(team);
+      // Its administrators always change the visibility (API-228): going private asks first.
       await openLink($, Paths.teamSettings(slug));
       await modules.teamEditor.waitUntilShown();
-      expect(await modules.teamEditor.visibilityIsReadOnly(), isFalse);
       await modules.teamEditor.pickVisibility('TEAM');
       await modules.teamEditor.save();
       expect(

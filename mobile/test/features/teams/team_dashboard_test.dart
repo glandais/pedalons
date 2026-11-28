@@ -684,19 +684,6 @@ void main() {
       expect(find.text('membres ${d.team.slug} invite=1'), findsOneWidget);
     });
 
-    testWidgets('sans ajout de membres permis, pas de bouton « Inviter »', (
-      WidgetTester tester,
-    ) async {
-      final TeamDashboardDto d = _dashboard(role: 'ADMIN');
-      await renderBody(
-        tester,
-        d.copyWith(team: d.team.copyWith(addMemberAllowed: false)),
-      );
-
-      expect(find.text('Inviter'), findsNothing);
-      expect(find.text('Gérer les membres'), findsOneWidget);
-    });
-
     testWidgets('offre gratuite : « 24 / 25 membres », invitation ouverte', (
       WidgetTester tester,
     ) async {

@@ -28,11 +28,9 @@ class RouteForm {
 
   /// Un parcours vierge : la visibilité de départ que donne le backend
   /// (`defaultContentVisibility`, docs/LEDGER_*.md MOB-137), surface route,
-  /// sans tag. « Ne pas utiliser pour générer des parcours » n'existe que là
-  /// où le planificateur est ouvert (comme au site) : ailleurs il reste nul,
-  /// et n'est pas envoyé.
+  /// sans tag.
   factory RouteForm.initial(TeamDetailDto team) => RouteForm(
-    excludedFromGenerator: team.enableRoutePlanner ? false : null,
+    excludedFromGenerator: false,
     name: '',
     media: const MediaDto(
       markdown: '',
@@ -44,11 +42,9 @@ class RouteForm {
 
   /// Le parcours tel qu'il est, prêt à être réécrit. Une surface que cette
   /// version de l'app ne connaît pas retombe sur « route », comme au site
-  /// (`route.surfaceType || ROAD`). [planner] : le planificateur est ouvert à
-  /// l'équipe (`TeamDetailDto.enableRoutePlanner`) — la case d'exclusion du
-  /// générateur part alors de la valeur du parcours ; sinon elle reste nulle,
-  /// et le serveur garde la sienne.
-  factory RouteForm.fromRoute(RouteDetailDto route, {bool planner = false}) {
+  /// (`route.surfaceType || ROAD`).
+  /// La case d'exclusion du générateur part de la valeur du parcours.
+  factory RouteForm.fromRoute(RouteDetailDto route) {
     final SurfaceType surface = SurfaceType.fromJson(route.surfaceType);
     return RouteForm(
       name: route.name,
@@ -56,9 +52,7 @@ class RouteForm {
       surfaceType: surface == SurfaceType.$unknown ? SurfaceType.road : surface,
       visibility: Visibility.fromJson(route.visibility),
       tagIds: <String>[for (final TagDto tag in route.tags) tag.id],
-      excludedFromGenerator: planner
-          ? (route.excludedFromGenerator ?? false)
-          : null,
+      excludedFromGenerator: route.excludedFromGenerator ?? false,
     );
   }
 

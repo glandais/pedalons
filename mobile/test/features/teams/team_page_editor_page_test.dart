@@ -489,11 +489,11 @@ void main() {
       final _Pages pages = _Pages();
       await open(
         tester,
-        // Une équipe privée sans contenu public par lien : « Équipe » seule.
+        // Le backend ne permet que « Équipe » : le champ se tait.
         teams: _Teams(
           team: (TeamDetailDto t) => t.copyWith(
             visibility: 'TEAM',
-            allowedContentVisibilities: contentVisibilitiesFor('TEAM'),
+            allowedContentVisibilities: kTeamOnlyContentVisibilities,
           ),
         ),
         pages: pages,

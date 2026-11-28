@@ -81,8 +81,7 @@ final class BackendClient {
   TestUser? _admin;
 
   /// The platform admin the stack bootstraps (`PEDALONS_BOOTSTRAP_ADMIN_EMAIL`): the only one who
-  /// may add members to a team born without `addMemberAllowed`, open a team to the public, or
-  /// make it joinable.
+  /// add members to a team directly (a team's admins invite).
   ///
   /// Its login is an OTP, rate-limited to 3 per 5 minutes per address — and each test is a fresh
   /// launch of the app. So its refresh token is kept in the app's temporary directory, which lives
@@ -132,47 +131,21 @@ final class BackendClient {
 
   // ── Teams ───────────────────────────────────────────────────────────────
 
-  /// A team owned by [owner] (its ADMIN). `POST /api/teams` always creates a members-only team:
-  /// any other [visibility], and the admin-only [joinable] / [addMemberAllowed] /
-  /// [publicContentAllowed] attributes, are applied afterwards as the platform admin — as
-  /// `newTeam` does in the web suite. [publicContentAllowed] lets a private team publish content
-  /// readable by link (docs/LEDGER_*.md MOB-137). [enableRoutePlanner] opens the route planner
-  /// to the team (docs/LEDGER_*.md MOB-170).
+  /// A team owned by [owner] (its ADMIN), created with the given [visibility] and, when given,
+  /// [joinable] — both are part of the team request, set by the team's admins (docs/LEDGER_*.md
+  /// API-228). A team is born joinable, and every team may publish by link and use the planner.
   Future<Json> newTeam(
     TestUser owner,
     String label, {
     String visibility = 'TEAM',
     bool? joinable,
-    bool? addMemberAllowed,
-    bool? publicContentAllowed,
-    bool? enableRoutePlanner,
   }) async {
     final request = _teamRequest(unique(label));
-    var team = await post(owner, '/api/teams', request);
-    if (visibility != 'TEAM') {
-      team = await put(await admin(), '/api/teams/${team['slug']}', {
-        ...request,
-        'visibility': visibility,
-      });
-    }
-    if (joinable != null ||
-        addMemberAllowed != null ||
-        publicContentAllowed != null ||
-        enableRoutePlanner != null) {
-      final admin = await this.admin();
-      final path = '/api/admin/teams/${team['id']}';
-      final current = await get(admin, path);
-      await patch(admin, '$path/attributes', {
-        'visibilityEditable': current['visibilityEditable'],
-        'joinable': joinable ?? current['joinable'],
-        'addMemberAllowed': addMemberAllowed ?? current['addMemberAllowed'],
-        'enableRoutePlanner':
-            enableRoutePlanner ?? current['enableRoutePlanner'],
-        'publicContentAllowed':
-            publicContentAllowed ?? current['publicContentAllowed'],
-      });
-    }
-    return team;
+    return post(owner, '/api/teams', {
+      ...request,
+      'visibility': visibility,
+      'joinable': ?joinable,
+    });
   }
 
   Json _teamRequest(String name) => {

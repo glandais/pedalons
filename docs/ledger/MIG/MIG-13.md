@@ -7,6 +7,8 @@ done: 2026-09-29
 
 ## Livré
 
+> **`API-228` (28 novembre 2026)** : ces trois drapeaux sont supprimés (toujours vrais) ; ne reste que la règle de `joinable`.
+
 `MIG-13` **Une équipe migrée naît avec le planificateur d'itinéraire** (2026-09-29,
 `BiketeamMigrationService.createTargetTeam`) — `enableRoutePlanner` restait à `false` ; il est
 maintenant `true`, à côté de `addMemberAllowed` et `visibilityEditable` (déjà `true`). `joinable`

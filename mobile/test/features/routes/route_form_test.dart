@@ -144,7 +144,7 @@ void main() {
       expect(request.tagIds, <String>['a', 'b']);
     });
 
-    test('sans planificateur : la requête de MOB-79, rien de plus', () {
+    test('sans planificateur embarqué : pas de tracé dans la requête', () {
       final Map<String, dynamic> json = RouteForm.initial(_team())
           .copyWith(name: 'abc')
           .toRequest()
@@ -152,7 +152,7 @@ void main() {
       expect(json['points'], isNull);
       expect(json['plannerState'], isNull);
       expect(json['waypoints'], isNull);
-      expect(json['excludedFromGenerator'], isNull);
+      expect(json['excludedFromGenerator'], isFalse);
     });
   });
 
@@ -297,17 +297,7 @@ void main() {
   });
 
   group('« Ne pas utiliser pour générer des parcours »', () {
-    test('planificateur fermé : jamais envoyé, le serveur garde sa valeur', () {
-      expect(RouteForm.initial(_team()).excludedFromGenerator, isNull);
-      expect(
-        RouteForm.fromRoute(fixtureRouteDetail(excludedFromGenerator: true))
-            .toRequest()
-            .excludedFromGenerator,
-        isNull,
-      );
-    });
-
-    test('planificateur ouvert : la valeur du parcours, faux par défaut', () {
+    test('la valeur du parcours, faux par défaut', () {
       expect(
         RouteForm.initial(fixtureRouteTeam(enableRoutePlanner: true))
             .toRequest()
@@ -315,16 +305,11 @@ void main() {
         isFalse,
       );
       expect(
-        RouteForm.fromRoute(
-          fixtureRouteDetail(excludedFromGenerator: true),
-          planner: true,
-        ).excludedFromGenerator,
+        RouteForm.fromRoute(fixtureRouteDetail(excludedFromGenerator: true))
+            .excludedFromGenerator,
         isTrue,
       );
-      final RouteForm unset = RouteForm.fromRoute(
-        fixtureRouteDetail(),
-        planner: true,
-      );
+      final RouteForm unset = RouteForm.fromRoute(fixtureRouteDetail());
       expect(unset.excludedFromGenerator, isFalse);
       expect(
         unset

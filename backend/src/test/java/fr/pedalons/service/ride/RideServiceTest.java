@@ -199,41 +199,12 @@ class RideServiceTest extends AbstractBaseTest {
     assertThrows(PedalonsException.class, () -> rideService.createRide(team.getSlug(), request));
   }
 
+  /** A private team may publish by link (docs/LEDGER_*.md API-176). */
   @Test
-  void createRide_shouldThrowForPublicRideInTeamVisibilityTeam() {
+  void createRide_shouldSucceedForPublicRideInPrivateTeam() {
     Team privateTeam =
         dataService.createTeam(user2, "Private Team", "private-team", Visibility.TEAM);
     dataService.addUserToTeam(organizer, privateTeam, TeamRole.ORGANIZER);
-
-    RideRequest request =
-        new RideRequest(
-            "Public Ride",
-            MediaDto.builder().build(),
-            wall(Instant.now().plusSeconds(24 * 3600)),
-            Status.DRAFT,
-            Visibility.PUBLIC,
-            null,
-            null,
-            null,
-            null,
-            List.of(),
-            null);
-
-    userService.setUserForTest(organizer);
-    PedalonsException exception =
-        assertThrows(
-            PedalonsException.class, () -> rideService.createRide(privateTeam.getSlug(), request));
-
-    assertTrue(exception.getMessage().contains("INVALID_VISIBILITY"));
-  }
-
-  /** A private team the platform admin allowed may publish by link (docs/LEDGER_*.md API-176). */
-  @Test
-  void createRide_shouldSucceedForPublicRideInPrivateTeamWithPublicContentAllowed() {
-    Team privateTeam =
-        dataService.createTeam(user2, "Private Team", "private-team", Visibility.TEAM);
-    dataService.addUserToTeam(organizer, privateTeam, TeamRole.ORGANIZER);
-    dataService.setTeamPublicContentAllowed(privateTeam, true);
 
     userService.setUserForTest(organizer);
     for (Visibility visibility : List.of(Visibility.PUBLIC, Visibility.PUBLIC_UNLISTED)) {
@@ -614,43 +585,6 @@ class RideServiceTest extends AbstractBaseTest {
     userService.setUserForTest(member);
     assertThrows(
         PedalonsException.class, () -> rideService.updateRide(team.getSlug(), "test", request));
-  }
-
-  @Test
-  void updateRide_shouldThrowForPublicVisibilityInTeamVisibilityTeam() {
-    Team privateTeam =
-        dataService.createTeam(user2, "Private Team", "private-team", Visibility.TEAM);
-    dataService.addUserToTeam(organizer, privateTeam, TeamRole.ORGANIZER);
-    dataService.createRide(
-        privateTeam,
-        organizer,
-        "Team Ride",
-        "team-ride",
-        Instant.now(),
-        Visibility.TEAM,
-        Status.DRAFT);
-
-    RideRequest request =
-        new RideRequest(
-            "Title",
-            MediaDto.builder().build(),
-            wall(Instant.now().plusSeconds(24 * 3600)),
-            Status.DRAFT,
-            Visibility.PUBLIC,
-            null,
-            null,
-            null,
-            null,
-            List.of(),
-            null);
-
-    userService.setUserForTest(organizer);
-    PedalonsException exception =
-        assertThrows(
-            PedalonsException.class,
-            () -> rideService.updateRide(privateTeam.getSlug(), "team-ride", request));
-
-    assertTrue(exception.getMessage().contains("INVALID_VISIBILITY"));
   }
 
   @Test

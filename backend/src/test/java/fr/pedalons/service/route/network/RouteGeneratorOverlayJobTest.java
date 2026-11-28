@@ -59,7 +59,6 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
     FakeRouteGeneratorGateway.reset();
     slept.clear();
     job.setSleeperForTest(slept::add);
-    dataService.setTeamEnableRoutePlanner(team1, true);
     seeder.seedGrid(team1, user1, 3);
     ref1 = TsidUtils.toString(team1.getId());
   }
@@ -232,7 +231,6 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
 
   @Test
   void aSingleTeamCanBeTargeted() {
-    dataService.setTeamEnableRoutePlanner(team2, true);
     Report report = job.runOnce(Instant.now(), new Options(team1.getId(), false, false));
     assertEquals(1, report.items().size());
     assertEquals(1, FakeRouteGeneratorGateway.DEPOSITS.size());
@@ -241,33 +239,22 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
   // ---------------------------------------------------------------- what is deleted
 
   @Test
-  void aDeletedTeamAndATeamWithoutThePlannerLoseTheirOverlay() {
-    dataService.setTeamEnableRoutePlanner(team2, true);
+  void aDeletedTeamLosesItsOverlay() {
     seeder.seedGrid(team2, user1, 2);
     pass();
     String ref2 = TsidUtils.toString(team2.getId());
     assertNotNull(FakeRouteGeneratorGateway.overlayOf(ref1));
     assertNotNull(FakeRouteGeneratorGateway.overlayOf(ref2));
 
-    dataService.setTeamEnableRoutePlanner(team1, false);
     seeder.sql("update teams set deleted = true where id = ?1", team2.getId());
     Report report = pass();
 
-    assertEquals(Reason.PLANNER_OFF, itemOf(report, team1.getId()).reason());
-    assertEquals(Action.DELETE, itemOf(report, team1.getId()).action());
     assertEquals(Reason.TEAM_GONE, itemOf(report, team2.getId()).reason());
-    assertNull(FakeRouteGeneratorGateway.overlayOf(ref1));
+    assertEquals(Action.DELETE, itemOf(report, team2.getId()).action());
+    assertNotNull(FakeRouteGeneratorGateway.overlayOf(ref1));
     assertNull(FakeRouteGeneratorGateway.overlayOf(ref2));
     // a second pass has nothing left to delete
     assertEquals(0, pass().counts().deleted());
-  }
-
-  @Test
-  void aTeamWithoutOverlayAndWithoutThePlannerIsNotEvenListed() {
-    Report report = pass();
-    // team2 has its planner off and never had an overlay
-    assertNull(itemOf(report, team2.getId()));
-    assertEquals(0, FakeRouteGeneratorGateway.calls("DELETE", "/v1/generator/overlay"));
   }
 
   // ---------------------------------------------------------------- failures
@@ -277,7 +264,8 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
     FakeRouteGeneratorGateway.DEPOSIT_PROBLEMS.add(new Problem(503, "overloaded", null, null, 4));
     Report report = pass();
     assertEquals(List.of(Duration.ofSeconds(4)), slept);
-    assertEquals(1, report.counts().deposited());
+    // team1 and team2: every team not deleted is served (docs/LEDGER_*.md API-228)
+    assertEquals(2, report.counts().deposited());
     assertEquals(0, report.counts().failed());
     assertNotNull(FakeRouteGeneratorGateway.overlayOf(ref1));
   }
@@ -295,7 +283,6 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
 
   @Test
   void aDepositInProgressOrATimeoutMovesOnToTheNextTeam() {
-    dataService.setTeamEnableRoutePlanner(team2, true);
     seeder.seedGrid(team2, user1, 2);
     FakeRouteGeneratorGateway.DEPOSIT_PROBLEMS.add(
         new Problem(409, "deposit_in_progress", null, null, null));
@@ -308,7 +295,6 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
 
   @Test
   void aRefusedDepositIsLoggedAsAnErrorAndTheNextTeamStillRuns() {
-    dataService.setTeamEnableRoutePlanner(team2, true);
     seeder.seedGrid(team2, user1, 2);
     FakeRouteGeneratorGateway.DEPOSIT_PROBLEMS.add(
         new Problem(413, "route_too_large", null, null, null));
@@ -319,7 +305,6 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
 
   @Test
   void anEngineWithoutItsDataEndsThePassAndNothingIsDeleted() {
-    dataService.setTeamEnableRoutePlanner(team2, true);
     seeder.seedGrid(team2, user1, 2);
     FakeRouteGeneratorGateway.markReady(ref1, "an old digest");
     FakeRouteGeneratorGateway.DEPOSIT_PROBLEMS.add(

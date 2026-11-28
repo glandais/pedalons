@@ -83,26 +83,22 @@ class ContentPermissionsTest {
     }
   }
 
-  /** The four teams of the plan's matrix. */
+  /** The three teams of the matrix. */
   enum TeamKind {
-    PUBLIC(Visibility.PUBLIC, false),
-    UNLISTED(Visibility.PUBLIC_UNLISTED, false),
-    PRIVATE_WITH_FLAG(Visibility.TEAM, true),
-    PRIVATE(Visibility.TEAM, false);
+    PUBLIC(Visibility.PUBLIC),
+    UNLISTED(Visibility.PUBLIC_UNLISTED),
+    PRIVATE(Visibility.TEAM);
 
     final Visibility visibility;
-    final boolean flag;
 
-    TeamKind(Visibility visibility, boolean flag) {
+    TeamKind(Visibility visibility) {
       this.visibility = visibility;
-      this.flag = flag;
     }
 
     Team build() {
       Team team = new Team();
       team.setId(TEAM_ID);
       team.setVisibility(visibility);
-      team.setPublicContentAllowed(flag);
       return team;
     }
   }
@@ -153,7 +149,7 @@ class ContentPermissionsTest {
     return switch (type) {
       case TRIP_STAGE -> null;
       case AD -> TEAM_ONLY;
-      default -> kind == TeamKind.PRIVATE ? TEAM_ONLY : ALL;
+      default -> ALL;
     };
   }
 

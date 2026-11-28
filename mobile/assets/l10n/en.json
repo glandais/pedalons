@@ -301,7 +301,9 @@
       "slugHint": "Lowercase letters, digits and hyphens. The old address will redirect to the new one.",
       "visibility": "Team visibility",
       "visibilityHint": "Controls who can find and join this team.",
-      "visibilityLocked": "Only the platform's administration can change this team's visibility.",
+      "joinable": "Let anyone join freely",
+      "joinableHint": "No invitation needed: anyone on the site can join the team.",
+      "privateInfo": "The team's content can still be published by link, kept out of listings and search engines.",
       "goPrivate": {
         "title": "Make the team private?",
         "message": "All of the team's content (rides, routes, posts, trips, templates and pages) will become “Team only”: only its members will be able to read it, and links already shared will lead nowhere. Reopening the team afterwards does not reopen its content: each item will have to be reopened one by one.",
@@ -1803,11 +1805,9 @@
       "saveAsRoute": "Save as route",
       "selectTeam": "Team",
       "noTeam": "No team to create a route on",
-      "drawnNeedsPlanner": "This track was drawn: it can only be saved in a team that has route drawing enabled. Other teams are greyed out.",
       "plannerClosedForTeam": "This team has not enabled route drawing: a drawn track cannot be saved in it.",
       "save": "Save",
-      "routeCreated": "Route created in {team}",
-      "plannerClosedShort": "Route drawing not enabled"
+      "routeCreated": "Route created in {team}"
     },
     "departure": {
       "title": "Departure",

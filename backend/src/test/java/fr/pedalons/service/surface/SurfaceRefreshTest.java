@@ -77,7 +77,6 @@ class SurfaceRefreshTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     domainResolver.setDomainForTest(domain);
-    dataService.setTeamEnableRoutePlanner(team1, true);
     try {
       doAnswer(
               invocation -> {

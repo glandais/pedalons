@@ -29,28 +29,25 @@ class ContentVisibilityRulesTest {
 
   private final ContentVisibilityRules rules = new ContentVisibilityRules();
 
-  private static Team team(Visibility visibility, boolean publicContentAllowed) {
+  private static Team team(Visibility visibility) {
     Team team = new Team();
     team.setVisibility(visibility);
-    team.setPublicContentAllowed(publicContentAllowed);
     return team;
   }
 
   @Test
-  void anOpenTeam_acceptsAllThree_withOrWithoutTheFlag() {
+  void anOpenTeam_acceptsAllThree() {
     for (Visibility teamVisibility : List.of(Visibility.PUBLIC, Visibility.PUBLIC_UNLISTED)) {
-      for (boolean flag : List.of(false, true)) {
-        Team team = team(teamVisibility, flag);
-        for (EntityType type : CONTENT) {
-          assertEquals(ALL, rules.allowedVisibilities(team, type), teamVisibility + " " + type);
-        }
+      Team team = team(teamVisibility);
+      for (EntityType type : CONTENT) {
+        assertEquals(ALL, rules.allowedVisibilities(team, type), teamVisibility + " " + type);
       }
     }
   }
 
   @Test
-  void aPrivateTeamWithTheFlag_acceptsAllThree() {
-    Team team = team(Visibility.TEAM, true);
+  void aPrivateTeam_acceptsAllThree() {
+    Team team = team(Visibility.TEAM);
     for (EntityType type : CONTENT) {
       assertEquals(ALL, rules.allowedVisibilities(team, type), type.name());
       for (Visibility visibility : ALL) {
@@ -60,36 +57,19 @@ class ContentVisibilityRulesTest {
   }
 
   @Test
-  void aPrivateTeamWithoutTheFlag_acceptsTeamOnly_andRefusesTheRestAsInvalidVisibility() {
-    Team team = team(Visibility.TEAM, false);
-    for (EntityType type : CONTENT) {
-      assertEquals(List.of(Visibility.TEAM), rules.allowedVisibilities(team, type), type.name());
-      assertDoesNotThrow(() -> rules.requireAllowed(team, type, Visibility.TEAM));
-      for (Visibility visibility : List.of(Visibility.PUBLIC_UNLISTED, Visibility.PUBLIC)) {
-        BusinessException ex =
-            assertThrows(
-                BusinessException.class, () -> rules.requireAllowed(team, type, visibility));
-        assertEquals("INVALID_VISIBILITY", ex.getMessage());
-      }
-    }
-  }
-
-  @Test
   void anAd_isTeamOnly_inEveryTeam() {
     for (Visibility teamVisibility : Visibility.values()) {
-      for (boolean flag : List.of(false, true)) {
-        Team team = team(teamVisibility, flag);
-        assertEquals(List.of(Visibility.TEAM), rules.allowedVisibilities(team, EntityType.AD));
-        assertThrows(
-            BusinessException.class,
-            () -> rules.requireAllowed(team, EntityType.AD, Visibility.PUBLIC_UNLISTED));
-      }
+      Team team = team(teamVisibility);
+      assertEquals(List.of(Visibility.TEAM), rules.allowedVisibilities(team, EntityType.AD));
+      assertThrows(
+          BusinessException.class,
+          () -> rules.requireAllowed(team, EntityType.AD, Visibility.PUBLIC_UNLISTED));
     }
   }
 
   @Test
   void aTypeWithoutVisibility_isAProgrammingError() {
-    Team team = team(Visibility.PUBLIC, false);
+    Team team = team(Visibility.PUBLIC);
     assertThrows(
         IllegalArgumentException.class, () -> rules.allowedVisibilities(team, EntityType.COMMENT));
   }

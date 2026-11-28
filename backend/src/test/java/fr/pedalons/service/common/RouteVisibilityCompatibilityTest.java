@@ -441,25 +441,11 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       assertEquals(List.of(misfit(route)), details(refused).getRoutes());
     }
 
-    /** Aligning asks the team's rule for routes: a team that accepts only TEAM refuses it. */
+    /** A private team publishes a ride by link and aligns its route. */
     @Test
-    void fitRoutes_askTheTeamsRuleBeforeRaising() {
-      Team closed = dataService.createTeam(admin, "Closed", "closed", Visibility.TEAM);
-      Route route = dataService.createRoute(closed, admin, "Closed Loop", Visibility.TEAM);
-      PedalonsException refused =
-          assertThrows(
-              PedalonsException.class,
-              () -> compatibility.fitRoutes(closed, Visibility.PUBLIC, List.of(route), true));
-      assertEquals(ErrorCode.INVALID_VISIBILITY, refused.getErrorCode());
-      assertEquals(Visibility.TEAM, route.getVisibility());
-    }
-
-    /** A private team with publicContentAllowed publishes a ride by link and aligns its route. */
-    @Test
-    void aPrivateTeamWithTheFlag_alignsItsRouteToUnlisted() {
+    void aPrivateTeam_alignsItsRouteToUnlisted() {
       Team closed = dataService.createTeam(admin, "Closed", "closed", Visibility.TEAM);
       dataService.addUserToTeam(organizer, closed, TeamRole.ORGANIZER);
-      dataService.setTeamPublicContentAllowed(closed, true);
       Route route = dataService.createRoute(closed, admin, "Closed Loop", Visibility.TEAM);
       queryContext.setUserForTest(organizer);
 
@@ -786,49 +772,6 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     }
 
     /**
-     * A private team whose flag was withdrawn accepts only TEAM, which the public usage forbids:
-     * the list is empty, and saving the route either way is refused.
-     */
-    @Test
-    void aWithdrawnFlag_withAPublicUsage_leavesNothingToChoose() {
-      Team closed = dataService.createTeam(admin, "Closed", "closed", Visibility.TEAM);
-      dataService.addUserToTeam(organizer, closed, TeamRole.ORGANIZER);
-      Route route = dataService.createRoute(closed, admin, "Loop", Visibility.PUBLIC_UNLISTED);
-      Ride ride = dataService.createRide(closed, admin, "Link", "link", soon, Visibility.PUBLIC);
-      dataService.setRideRoute(ride, route);
-
-      queryContext.setUserForTest(organizer);
-      assertEquals(
-          List.of(),
-          routeService
-              .getDto(closed.getSlug(), route.getSlug())
-              .permissions()
-              .allowedVisibilities());
-      // TEAM: the public usage forbids it.
-      PedalonsException lowered =
-          assertThrows(
-              PedalonsException.class,
-              () ->
-                  routeService.updateRoute(
-                      closed.getSlug(),
-                      route.getSlug(),
-                      routeRequest("Loop", Visibility.TEAM),
-                      null));
-      assertEquals(ErrorCode.INCOMPATIBLE_VISIBILITY, lowered.getErrorCode());
-      // Anything else: the team no longer accepts it.
-      for (Visibility visibility : List.of(Visibility.PUBLIC_UNLISTED, Visibility.PUBLIC)) {
-        PedalonsException kept =
-            assertThrows(
-                PedalonsException.class,
-                () ->
-                    routeService.updateRoute(
-                        closed.getSlug(), route.getSlug(), routeRequest("Loop", visibility), null));
-        assertEquals(ErrorCode.INVALID_VISIBILITY, kept.getErrorCode(), visibility.name());
-      }
-      assertEquals(Visibility.PUBLIC_UNLISTED, dataService.routeVisibility(route));
-    }
-
-    /**
      * Only an editor's list leaves TEAM out: a member reading the route is not told that a draft,
      * which it cannot see, uses it.
      */
@@ -861,7 +804,6 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
    */
   @Test
   void theTeamGoingPrivate_stillWorks_andLeavesEverythingTeam() {
-    dataService.setTeamVisibilityEditable(team, true);
     Route route = dataService.createRoute(team, admin, "Loop", Visibility.PUBLIC);
     Route stageRoute = dataService.createRoute(team, admin, "Day One", Visibility.PUBLIC);
     Ride ride = dataService.createRide(team, admin, "Sunday", "sunday", soon, Visibility.PUBLIC);

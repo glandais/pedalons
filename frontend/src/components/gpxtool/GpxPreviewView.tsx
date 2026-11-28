@@ -95,13 +95,8 @@ export function GpxPreviewView({ preview }: GpxPreviewViewProps) {
     .filter((team) => team.enableRoutes)
     .map((team) => ({
       value: team.slug,
-      // A drawn track only becomes a route where drawing is open (the backend refuses it with
-      // ROUTE_PLANNER_DISABLED otherwise). Disabled rather than hidden, so the user sees why a team
-      // they belong to is out of reach; an imported file goes anywhere.
-      disabled: preview.drawn && !team.enableRoutePlanner,
       label: team.name,
     }))
-  const hasClosedPlanner = teamOptions.some((option) => option.disabled)
 
   const handleSendToDevice = (serviceType: GpsServiceType) => {
     uploadPreview({ serviceType, previewId: preview.id })
@@ -317,7 +312,6 @@ export function GpxPreviewView({ preview }: GpxPreviewViewProps) {
             value={selectedTeam}
             onChange={setSelectedTeam}
             nothingFoundMessage={t('gpxTools.preview.noTeam')}
-            description={hasClosedPlanner ? t('gpxTools.preview.drawnNeedsPlanner') : undefined}
             searchable
           />
           <Group justify="flex-end">

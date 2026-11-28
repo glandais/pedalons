@@ -606,17 +606,8 @@ class GpxPreviewResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void createRouteFromPreview_drawn_whenTeamPlannerDisabled_shouldReturn400() {
-    dataService.setDomainEnableGpxPlanner(domain, true);
-    String previewId = createDrawnPreview(USER1);
-
-    saveAsRoute(previewId, USER1).statusCode(400).body("code", equalTo("ROUTE_PLANNER_DISABLED"));
-  }
-
-  @Test
   void createRouteFromPreview_drawn_whenTeamPlannerEnabled_shouldSucceed() {
     dataService.setDomainEnableGpxPlanner(domain, true);
-    dataService.setTeamEnableRoutePlanner(team1, true);
     String previewId = createDrawnPreview(USER1);
 
     saveAsRoute(previewId, USER1).statusCode(201).body("name", equalTo("From drawn preview"));
@@ -637,16 +628,9 @@ class GpxPreviewResourceTest extends AbstractResourceTest {
     var owner = dataService.createUser(other, "owner@other.example.com", "Owner");
     var otherTeam =
         dataService.createTeam(other, owner, "Other team", "other-team", Visibility.PUBLIC);
-    dataService.setTeamEnableRoutePlanner(otherTeam, true);
     String previewId = createDrawnPreview(USER1);
 
     saveAsRoute(previewId, USER1, "other-team").statusCode(404);
-  }
-
-  /** Only the drawing is governed: an imported file becomes a route of a team without planner. */
-  @Test
-  void createRouteFromPreview_imported_whenTeamPlannerDisabled_shouldSucceed() {
-    saveAsRoute(createPreview(USER1), USER1).statusCode(201);
   }
 
   @Test
@@ -665,7 +649,6 @@ class GpxPreviewResourceTest extends AbstractResourceTest {
         .statusCode(200)
         .body("drawn", equalTo(false));
 
-    dataService.setTeamEnableRoutePlanner(team1, false);
     saveAsRoute(previewId, USER1).statusCode(201);
   }
 
@@ -687,8 +670,6 @@ class GpxPreviewResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("drawn", equalTo(true));
-
-    saveAsRoute(previewId, USER1).statusCode(400).body("code", equalTo("ROUTE_PLANNER_DISABLED"));
   }
 
   // ==================== Send to GPS service ====================

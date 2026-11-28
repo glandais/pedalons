@@ -24,9 +24,8 @@ public record TeamRequest(
     @Schema(description = "Media", required = true) @Valid MediaDto media,
     @Schema(
             description =
-                "Team visibility. Any of the three at creation; on update, changed only when"
-                    + " visibilityEditable is true (or by a platform admin), otherwise it must stay"
-                    + " the current one (INVALID_VISIBILITY)",
+                "Team visibility. Any of the three, at creation and on update. Going private"
+                    + " makes the team's public content team-only.",
             examples = "PUBLIC",
             required = true)
         Visibility visibility,
@@ -68,4 +67,43 @@ public record TeamRequest(
                     + " rides, trips and posts that no place locates.",
             examples = "Europe/Paris")
         @Size(max = 64)
-        String timezone) {}
+        String timezone,
+    @Nullable
+        @Schema(
+            description =
+                "Whether anyone of the domain may join the team freely. Only meaningful for a"
+                    + " public or unlisted team. Omitted: true on a creation, left as it is on an"
+                    + " update.",
+            examples = "true")
+        Boolean joinable) {
+
+  /** Without {@code joinable}: omitted, i.e. true on a creation and unchanged on an update. */
+  public TeamRequest(
+      String name,
+      MediaDto media,
+      Visibility visibility,
+      boolean enableTrips,
+      boolean enableAds,
+      boolean enablePosts,
+      boolean enableRides,
+      boolean enableRoutes,
+      boolean enableMemberDirectory,
+      @Nullable Boolean postsAsTeamByDefault,
+      @Nullable Point<G2D> geometry,
+      @Nullable String timezone) {
+    this(
+        name,
+        media,
+        visibility,
+        enableTrips,
+        enableAds,
+        enablePosts,
+        enableRides,
+        enableRoutes,
+        enableMemberDirectory,
+        postsAsTeamByDefault,
+        geometry,
+        timezone,
+        null);
+  }
+}

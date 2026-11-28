@@ -43,7 +43,6 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
   @BeforeEach
   public void setUp() {
     super.setUp();
-    dataService.setTeamEnableRoutePlanner(team1, true);
   }
 
   // ==================== helpers ====================
@@ -517,14 +516,6 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
         .statusCode(200)
         .body("name", equalTo("Drawn route"));
     assertStateIs(slug, example());
-  }
-
-  @Test
-  void aStateOnATeamWithoutPlanner_isRefused() {
-    dataService.setTeamEnableRoutePlanner(team1, false);
-    create(stateRequest("Closed", drawn()), null)
-        .statusCode(400)
-        .body("code", equalTo("ROUTE_PLANNER_DISABLED"));
   }
 
   @Test

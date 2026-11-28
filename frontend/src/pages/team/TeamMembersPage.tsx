@@ -192,18 +192,16 @@ export function TeamMembersPage() {
               </Text>
             )}
           </Group>
-          {team.addMemberAllowed && (
-            <Button
-              onClick={() => setShowAddMember(true)}
-              leftSection={<IconPlus size={16} />}
-              disabled={inviteBlockedByLimit}
-            >
-              {t('teams.invitations.invite')}
-            </Button>
-          )}
+          <Button
+            onClick={() => setShowAddMember(true)}
+            leftSection={<IconPlus size={16} />}
+            disabled={inviteBlockedByLimit}
+          >
+            {t('teams.invitations.invite')}
+          </Button>
         </Group>
 
-        {team.addMemberAllowed && inviteBlockedByLimit && team.memberLimit != null && (
+        {inviteBlockedByLimit && team.memberLimit != null && (
           <Alert color="yellow" variant="light" mb="lg">
             <TeamFullNotice limit={team.memberLimit} canContact />
           </Alert>
@@ -296,7 +294,7 @@ export function TeamMembersPage() {
 
         {/* Invite by e-mail */}
         <Modal
-          opened={showAddMember && !!team.addMemberAllowed && !inviteBlockedByLimit}
+          opened={showAddMember && !inviteBlockedByLimit}
           onClose={closeInviteModal}
           title={t('teams.invitations.invite')}
           size="md"

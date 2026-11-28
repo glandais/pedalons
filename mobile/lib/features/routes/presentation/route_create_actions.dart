@@ -31,15 +31,14 @@ List<CreateAction> routeCreateActions(
       ? 'routeGenerator.quotaSpent'.tr()
       : null;
   return <CreateAction>[
-    if (team.enableRoutePlanner)
-      CreateAction(
-        key: drawKey,
-        label: 'routes.editor.drawButton'.tr(),
-        icon: PdlIcons.map,
-        tone: _routeTone,
-        location: routeNewLocation(team.slug, start: RouteNewStart.draw),
-        disabledReason: quotaSpent,
-      ),
+    CreateAction(
+      key: drawKey,
+      label: 'routes.editor.drawButton'.tr(),
+      icon: PdlIcons.map,
+      tone: _routeTone,
+      location: routeNewLocation(team.slug, start: RouteNewStart.draw),
+      disabledReason: quotaSpent,
+    ),
     CreateAction(
       key: importKey,
       label: 'routes.create.importGpx'.tr(),
@@ -48,16 +47,15 @@ List<CreateAction> routeCreateActions(
       tone: _routeTone,
       location: routeNewLocation(team.slug, start: RouteNewStart.importGpx),
     ),
-    if (team.enableRoutePlanner)
-      CreateAction(
-        key: generateKey,
-        label: 'routeGenerator.title'.tr(),
-        icon: PdlIcons.generate,
-        tone: _routeTone,
-        location: Paths.routeGenerate(team.slug),
-        subtitle: 'routeGenerator.subtitle'.tr(),
-        disabledReason: quotaSpent,
-      ),
+    CreateAction(
+      key: generateKey,
+      label: 'routeGenerator.title'.tr(),
+      icon: PdlIcons.generate,
+      tone: _routeTone,
+      location: Paths.routeGenerate(team.slug),
+      subtitle: 'routeGenerator.subtitle'.tr(),
+      disabledReason: quotaSpent,
+    ),
   ];
 }
 
@@ -72,9 +70,7 @@ String firstRouteCreateLocation(
   bool platformAdmin = false,
 }) => routeNewLocation(
   team.slug,
-  start:
-      team.enableRoutePlanner &&
-          !isPlannerQuotaSpent(team.plannerQuota, platformAdmin: platformAdmin)
+  start: !isPlannerQuotaSpent(team.plannerQuota, platformAdmin: platformAdmin)
       ? RouteNewStart.draw
       : RouteNewStart.importGpx,
 );

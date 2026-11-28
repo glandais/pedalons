@@ -56,7 +56,6 @@ class RoutePreviewFromRouteResourceTest extends AbstractResourceTest {
   @BeforeEach
   public void setUp() {
     super.setUp();
-    dataService.setTeamEnableRoutePlanner(team1, true);
     dataService.setDomainEnableGpxPlanner(domain, true);
   }
 

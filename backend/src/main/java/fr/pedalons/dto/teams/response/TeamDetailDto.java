@@ -72,19 +72,29 @@ public record TeamDetailDto(
         boolean postsAsTeamByDefault,
     @Schema(
             description =
-                "Whether team admins may change the visibility: true by default, false when a"
-                    + " platform admin locked it",
+                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
+                    + " later).",
+            deprecated = true,
             required = true)
         boolean visibilityEditable,
-    @Schema(description = "Whether any domain user can join this team", required = true)
+    @Schema(
+            description =
+                "Whether any domain user can join this team freely. Only meaningful for a public"
+                    + " or unlisted team; set by the team's admins through TeamRequest.joinable.",
+            required = true)
         boolean joinable,
-    @Schema(description = "Whether team admins can add members", required = true)
+    @Schema(
+            description =
+                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
+                    + " later).",
+            deprecated = true,
+            required = true)
         boolean addMemberAllowed,
     @Schema(
             description =
-                "Whether the interactive route planner is open to this team. Unlike enableRoutes it"
-                    + " never hides the routes section: when false the track can still be imported"
-                    + " or replaced from a GPX file, only drawing is closed. Platform-admin only.",
+                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
+                    + " later).",
+            deprecated = true,
             required = true)
         boolean enableRoutePlanner,
     @Schema(description = "Number of team members", required = true) long memberCount,
@@ -145,22 +155,22 @@ public record TeamDetailDto(
             description =
                 "The visibilities the team accepts for each type of content: what a creation form"
                     + " offers. The same for every caller who may read the team — the server"
-                    + " still decides who may write. A private team holds TEAM only, unless a"
-                    + " platform admin set publicContentAllowed.",
+                    + " still decides who may write. Every team, private included, may publish as"
+                    + " TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean"
+                    + " readable by link only); ads stay TEAM.",
             required = true)
         ContentVisibilitiesDto allowedContentVisibilities,
     @Schema(
             description =
                 "The visibility a creation form starts from: the team's own, so TEAM for a private"
-                    + " team, publicContentAllowed or not. Not for ads, which are always TEAM.",
+                    + " team. Not for ads, which are always TEAM.",
             required = true)
         Visibility defaultContentVisibility,
     @Schema(
             description =
-                "Whether a platform admin allowed this private team to publish content as public"
-                    + " or unlisted, readable by link only and kept out of every listing and of"
-                    + " the sitemap. Meaningless for a team that is not private. For the platform"
-                    + " administration screen: editors read allowedContentVisibilities.",
+                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
+                    + " later).",
+            deprecated = true,
             required = true)
         boolean publicContentAllowed,
     @Schema(
@@ -248,10 +258,10 @@ public record TeamDetailDto(
         team.isEnableRoutes(),
         team.isEnableMemberDirectory(),
         team.isPostsAsTeamByDefault(),
-        team.isVisibilityEditable(),
+        true,
         team.isJoinable(),
-        team.isAddMemberAllowed(),
-        team.isEnableRoutePlanner(),
+        true,
+        true,
         teamAndRole.memberCount(),
         stats.upcomingRideCount(),
         stats.routeCount(),
@@ -268,7 +278,7 @@ public record TeamDetailDto(
         // against (docs/LEDGER_*.md API-176).
         ContentVisibilitiesDto.of(team),
         ContentVisibilityRules.defaultVisibility(team),
-        team.isPublicContentAllowed(),
+        true,
         team.getTier(),
         limits.memberLimit(),
         plannerQuota);

@@ -16,12 +16,12 @@
 |---------|-------------|
 | Multi-tenant architecture | Complete team isolation |
 | Custom profiles | Name, logo, description, custom pages |
-| Visibility control | Team (members only), unlisted (anyone with the link) or public (listed) — for teams and for each item. A members-only team publishes an item outside its members only once the platform admin has allowed it; ads always stay members-only. Member names never reach a non-member — the count only |
+| Visibility control | Team (members only), unlisted (anyone with the link) or public (listed) — for teams and for each item. Any team, members-only included, may publish an item by link (readable by link only, out of listings and search engines); ads always stay members-only. Member names never reach a non-member — the count only |
 | Role-based access | Member, Organizer, Admin |
 | Joining & invitations | Join an open public team, be added by an admin, or be invited by e-mail (people without an account too) or by link, on the web and in the app |
 | Team tags | The team defines its own tags, labels its rides, routes, posts and ads with them, and lists can be filtered by tag (web and app) |
 | Team pages | Custom content with markdown and media |
-| Configurable features | Enable/disable rides, routes, trips, posts and marketplace; member directory (off by default); interactive route planner (on for a new team, switched by the platform admin) |
+| Configurable features | Enable/disable rides, routes, trips, posts and marketplace; member directory (off by default); interactive route planner (on for every team) |
 | Team dashboard | One page per team, by role: next ride, what awaits the organizers and admins; partly open to visitors |
 | Getting started | A person with no team is offered to find or create one; a newly created team is offered its first steps |
 | Agenda & publications | Rides and trips in an agenda ("Upcoming", "Earlier", "All"), posts in their own list; thumbnails, rows or map |
@@ -110,8 +110,7 @@
 | **Organizer** | Create/edit rides, routes, posts, places |
 | **Admin** | Manage members, roles and team settings, delete the team |
 
-Above the teams, the platform admin unlocks a team's free-tier limits, allows a members-only team
-to publish items by link, and sees the platform statistics.
+Above the teams, the platform admin unlocks a team's free-tier limits and sees the platform statistics.
 
 A team always keeps at least one admin: the last one must name another before leaving the team or
 deleting their account.
