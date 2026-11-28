@@ -17,7 +17,6 @@ import '../../../../keys.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../providers/profile_summary_provider.dart';
-import '../widgets/connected_services_section.dart';
 import '../widgets/paired_devices_section.dart';
 import '../widgets/profile_subpage.dart';
 import 'profile_help_page.dart';

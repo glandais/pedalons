@@ -322,6 +322,41 @@ describe('planner quota (BILL-10)', () => {
     expect(screen.getByText('routes.create.form.gpxFile')).toBeTruthy()
   })
 
+  it('keeps the planner open when editing a drawn route at a spent quota, with the message (WEB-226)', () => {
+    renderEditor({
+      team: { ...TEAM, name: 'Club', plannerQuota: SPENT } as unknown as TeamDetailDto,
+    })
+    expect(screen.getByTestId('field')).toBeTruthy()
+    const planner = screen.getByRole('button', { name: 'routes.create.form.sourceModePlanner' })
+    expect((planner as HTMLButtonElement).disabled).toBe(false)
+    expect(screen.getByText('planner.quota.team')).toBeTruthy()
+  })
+
+  it('keeps the planner closed when creating at a spent quota (WEB-226)', () => {
+    renderEditor({
+      team: { ...TEAM, name: 'Club', plannerQuota: SPENT } as unknown as TeamDetailDto,
+      isCreateMode: true,
+      initialTrack: undefined,
+      initialDraw: true,
+    })
+    expect(screen.queryByTestId('field')).toBeNull()
+    const planner = screen.getByRole('button', { name: 'routes.create.form.sourceModePlanner' })
+    expect((planner as HTMLButtonElement).disabled).toBe(true)
+    cleanup()
+
+    renderEditor({
+      team: {
+        ...TEAM,
+        name: 'Club',
+        plannerQuota: { ...SPENT, used: 19 },
+      } as unknown as TeamDetailDto,
+      isCreateMode: true,
+      initialTrack: undefined,
+      initialDraw: true,
+    })
+    expect(screen.getByTestId('field')).toBeTruthy()
+  })
+
   it('keeps the option open below the quota and for the platform admin', () => {
     renderEditor({
       team: { ...TEAM, plannerQuota: { ...SPENT, used: 19 } } as unknown as TeamDetailDto,

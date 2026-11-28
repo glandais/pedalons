@@ -2,12 +2,14 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **647 entrées livrées**, et des 26 entrées encore ouvertes dont une part l'est.
+Index des **650 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants — en partie, le reste est ouvert
+- [x] [`MOB-195`](ledger/MOB/MOB-195.md) Quota du planificateur : quota personnel et équipe de la retouche jamais relus à l'ouverture — 2026-11-28
 - [x] [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil — en partie, le reste est ouvert
 - [x] [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app — en partie, le reste est ouvert
 - [x] [`MOB-190`](ledger/MOB/MOB-190.md) Retouche en nouveau parcours et « Modifier une copie » pour qui lit sans modifier — 2026-11-25
@@ -166,6 +168,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage — en partie, le reste est ouvert
+- [x] [`WEB-226`](ledger/WEB/WEB-226.md) Modifier un parcours à quota plein : le planificateur se ferme, points de passage compris — 2026-11-28
 - [x] [`WEB-222`](ledger/WEB/WEB-222.md) Page Fonctionnalités : vraies cartes MapLibre statiques et vignette GPS — 2026-11-28
 - [x] [`WEB-221`](ledger/WEB/WEB-221.md) Page Fonctionnalités : maquettes alignées sur les vrais écrans (générateur, météo, groupes, page de groupe, bandeau) — 2026-11-28
 - [x] [`WEB-220`](ledger/WEB/WEB-220.md) Page Fonctionnalités à jour : générateur, retouche, envoi automatique au GPS, page de groupe — 2026-11-27
@@ -365,6 +369,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-230`](ledger/API/API-230.md) Plus de limite au nombre d'équipes créées par personne — 2026-11-28
 - [x] [`API-228`](ledger/API/API-228.md) Paramètres plateforme d'une équipe simplifiés : quatre drapeaux toujours vrais, adhésion libre réglée par l'équipe — 2026-11-28
 - [x] [`API-227`](ledger/API/API-227.md) Visibilité d'une équipe : la laisser à la main de ses administrateurs, quelle que soit l'offre — 2026-11-28
+- [x] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants — en partie, le reste est ouvert
+- [x] [`API-224`](ledger/API/API-224.md) Générateur et retouche : le quota du planificateur n'est pas tenu côté serveur — 2026-11-28
 - [x] [`API-223`](ledger/API/API-223.md) Recalcul des vignettes en tâche de fond, comme le pipeline GPX — 2026-11-27
 - [x] [`API-222`](ledger/API/API-222.md) Statistiques de la plateforme (onglet admin) — 2026-11-27
 - [x] [`API-220`](ledger/API/API-220.md) Le backend tourne sur Quarkus 4 et Jackson 3 — 2026-11-25

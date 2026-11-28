@@ -501,4 +501,55 @@ class RouteGeneratorResourceTest extends AbstractResourceTest {
         .body("code", equalTo("ROUTE_GENERATOR_RATE_LIMITED"));
     post(USER2, team1Slug, loop(40)).statusCode(200);
   }
+
+  // ---------------------------------------------------------------- the planner quota (API-224)
+
+  private void spendTheTeamQuota() {
+    dataService.setTeamTier(team1, fr.pedalons.enums.TeamTier.FREE);
+    dataService.addPlannerSaves(user1, team1, 20, java.time.Instant.now());
+  }
+
+  @Test
+  void aTeamWhoseQuotaIsSpentIsRefused_beforeTheGuard_andTheEngineNeverCalled() {
+    spendTheTeamQuota();
+
+    post(USER1, team1Slug, loop(40))
+        .statusCode(403)
+        .body("code", equalTo("PLANNER_QUOTA_REACHED"))
+        .body("errorDetails.scope", equalTo("TEAM"));
+
+    assertEquals(0, FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes"));
+    // A refusal did not draw on the window of 30 requests
+    dataService.setTeamTier(team1, fr.pedalons.enums.TeamTier.UNLOCKED);
+    for (int i = 0; i < 30; i++) {
+      post(USER1, team1Slug, loop(40)).statusCode(200);
+    }
+  }
+
+  @Test
+  void aNonMemberLearnsNothingOfTheQuota() {
+    spendTheTeamQuota();
+
+    post(USER4, team1Slug, loop(40))
+        .statusCode(403)
+        .body("code", org.hamcrest.Matchers.not("PLANNER_QUOTA_REACHED"));
+  }
+
+  @Test
+  void aPlatformAdminGeneratesAtAFullQuota() {
+    spendTheTeamQuota();
+    dataService.createPlatformAdminUser("platform@example.com", "Platform Admin");
+
+    post("platform", team1Slug, loop(40)).statusCode(200);
+  }
+
+  @Test
+  void aGenerationCountsNoPlannerSave() {
+    dataService.setTeamTier(team1, fr.pedalons.enums.TeamTier.FREE);
+    long before = dataService.countPlannerSaves(team1, user1);
+
+    post(USER1, team1Slug, loop(40)).statusCode(200);
+
+    assertEquals(before, dataService.countPlannerSaves(team1, user1));
+  }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/api/pedalons_api_client.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
@@ -141,6 +142,31 @@ class _StubAuthNotifier extends AuthNotifier {
   }
 }
 
+/// `GET /api/users/me` : la personne telle que le serveur la relit.
+class _FakeUsersClient implements UsersClient {
+  _FakeUsersClient(this.quota);
+
+  PlannerQuotaDto quota;
+  int getMeCalls = 0;
+
+  @override
+  Future<UserDto> getMe() async {
+    getMeCalls++;
+    return UserDto(
+      plannerQuota: quota,
+      id: 'u-me',
+      email: 'moi@example.org',
+      displayName: 'Moi',
+      contactableByMembers: true,
+      emailVerified: true,
+      connectedServices: const <GpsServiceConnectionDto>[],
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _Picker implements GpxFilePicker {
   _Picker(this.file);
   final GpxFile? file;
@@ -188,6 +214,7 @@ void main() {
       limit: 10,
       resetsOn: '2026-12-01',
     ),
+    _FakeUsersClient? users,
   }) async {
     tester.view.physicalSize = const Size(402 * 3, 2400 * 3);
     tester.view.devicePixelRatio = 3;
@@ -234,6 +261,10 @@ void main() {
             (Ref ref) async => _config(planner: planner),
           ),
           authProvider.overrideWith((ref) => _StubAuthNotifier(ref, quota)),
+          if (users != null) ...[
+            usersClientProvider.overrideWithValue(users),
+            accessTokenHolderProvider.overrideWith((Ref ref) => 'token'),
+          ],
         ],
         child: MaterialApp.router(
           theme: PedalonsTheme.build(Brightness.light),
@@ -364,6 +395,46 @@ void main() {
         find.byKey(keys.gpxTools.drawButton),
       );
       expect(draw.enabled, isFalse);
+    });
+
+    // docs/LEDGER_*.md MOB-195 : le quota se relit à l'ouverture et au retour
+    // au premier plan, il ne reste pas celui du démarrage de l'app.
+    testWidgets('quota libéré : relu à l\'ouverture puis au retour', (
+      WidgetTester tester,
+    ) async {
+      const PlannerQuotaDto spent = PlannerQuotaDto(
+        used: 10,
+        limit: 10,
+        resetsOn: '2026-12-01',
+      );
+      final _FakeUsersClient users = _FakeUsersClient(spent);
+      await open(tester, planner: true, quota: spent, users: users);
+      expect(users.getMeCalls, 1);
+      expect(find.byKey(keys.gpxTools.quotaMessage), findsOneWidget);
+
+      users.quota = const PlannerQuotaDto(
+        used: 0,
+        limit: 10,
+        resetsOn: '2027-01-01',
+      );
+      for (final AppLifecycleState state in <AppLifecycleState>[
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+
+      expect(users.getMeCalls, 2);
+      expect(find.byKey(keys.gpxTools.quotaMessage), findsNothing);
+      expect(
+        tester.widget<GpxToolRow>(find.byKey(keys.gpxTools.drawButton)).enabled,
+        isTrue,
+      );
     });
   });
 

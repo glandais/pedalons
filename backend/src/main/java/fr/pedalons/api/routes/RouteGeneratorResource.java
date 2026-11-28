@@ -42,13 +42,14 @@ public class RouteGeneratorResource {
               + " default 0.25. The engine is osm-route-details and covers one region for now"
               + " (GENERATOR_OUT_OF_COVERAGE elsewhere); each route was checked by an independent"
               + " checker of the engine and by a geometric sanity check here. Ascent and descent"
-              + " are computed from the fast elevation profile and are absent when it was not"
-              + " ready in time. Same rights as the route planner: the caller must be allowed to"
-              + " create routes in the team and the team must have its route planner on"
+              + " are computed from the fast elevation profile and are absent when it was not ready"
+              + " in time. Same rights as the route planner: the caller must be allowed to create"
+              + " routes in the team and the team must have its route planner on"
               + " (ROUTE_PLANNER_DISABLED otherwise). Nothing is stored, no routing provider is"
-              + " called and no quota is drawn. Failures have their own codes, all 400:"
-              + " GENERATOR_START_TOO_FAR and GENERATOR_END_TOO_FAR (no suitable road near),"
-              + " GENERATOR_DISTANCE_TOO_SHORT, GENERATOR_NETWORK_TOO_SMALL,"
+              + " called and nothing is counted, but a team whose planner quota of the month is"
+              + " spent is refused (PLANNER_QUOTA_REACHED, 403, scope TEAM). Failures have their"
+              + " own codes, all 400: GENERATOR_START_TOO_FAR and GENERATOR_END_TOO_FAR (no"
+              + " suitable road near), GENERATOR_DISTANCE_TOO_SHORT, GENERATOR_NETWORK_TOO_SMALL,"
               + " GENERATOR_OUT_OF_COVERAGE, GENERATOR_NETWORK_NOT_READY (the team's roads are not"
               + " prepared yet; discovery needs no preparation) and GENERATOR_NO_ROUTE. At most 30"
               + " requests per user in 15 minutes (ROUTE_GENERATOR_RATE_LIMITED, 429 with"
@@ -73,7 +74,9 @@ public class RouteGeneratorResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "403",
-        description = "User may not create routes in the team",
+        description =
+            "User may not create routes in the team, or the team's planner quota of the month is"
+                + " spent (PLANNER_QUOTA_REACHED)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "404",

@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../api/generated/export.dart';
-import '../../../../api/pedalons_api_client.dart';
 import '../../../../core/config/config_provider.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
@@ -18,16 +17,6 @@ import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../data/profile_repository.dart';
 import 'confirm_sheet.dart';
-
-/// Relit l'utilisateur pour que l'écran reflète la connexion qui vient de
-/// changer : `UserDto.connectedServices` en est la seule
-/// source, et rien ne la pousse.
-Future<void> refreshCurrentUser(WidgetRef ref) async {
-  if (ref.read(accessTokenHolderProvider) == null) return;
-  // Le client authentifié : un jeton expiré y est rafraîchi, pas refusé.
-  final UserDto user = await ref.read(usersClientProvider).getMe();
-  ref.read(authProvider.notifier).setUser(user);
-}
 
 /// Les services GPS que **le serveur** propose.
 ///

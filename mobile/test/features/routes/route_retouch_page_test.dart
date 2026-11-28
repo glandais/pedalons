@@ -6,6 +6,7 @@ import 'package:pedalons/api/pedalons_api_client.dart';
 import 'package:pedalons/config/locale_context.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/routes/domain/route_retouch.dart';
@@ -43,6 +44,7 @@ void main() {
   late _FakeRetouch client;
   RetouchChoice? choice;
   bool closed = false;
+  int teamReads = 0;
 
   setUp(() async {
     setCurrentLocale('fr');
@@ -51,6 +53,7 @@ void main() {
     client = _FakeRetouch();
     choice = null;
     closed = false;
+    teamReads = 0;
   });
 
   Future<void> pumps(WidgetTester tester, [int n = 10]) async {
@@ -59,7 +62,11 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester tester, {bool canEdit = true}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    bool canEdit = true,
+    PlannerQuotaDto? quota,
+  }) async {
     tester.view.physicalSize = const Size(1200, 3200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -72,10 +79,14 @@ void main() {
         retry: (int _, Object _) => null,
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          teamDetailProvider.overrideWith(
-            (Ref ref, String _) async =>
-                fixtureRouteTeam(role: 'ORGANIZER', enableRoutePlanner: true),
-          ),
+          teamDetailProvider.overrideWith((Ref ref, String _) async {
+            teamReads++;
+            return fixtureRouteTeam(
+              role: 'ORGANIZER',
+              enableRoutePlanner: true,
+              plannerQuota: quota,
+            );
+          }),
           mapStyleProvider.overrideWith(
             (Ref ref, Brightness _) =>
                 const AsyncValue<ResolvedMapStyle?>.data(null),
@@ -98,19 +109,23 @@ void main() {
         ],
         child: MaterialApp(
           theme: PedalonsTheme.build(Brightness.light),
-          home: Builder(
-            builder: (BuildContext context) => TextButton(
-              onPressed: () async {
-                choice = await openRouteRetouch(
-                  context,
-                  route: route,
-                  offer: offer,
-                  canEdit: canEdit,
-                );
-                closed = true;
-              },
-              child: const Text('ouvrir'),
-            ),
+          home: Consumer(
+            builder: (BuildContext context, WidgetRef ref, _) {
+              // La fiche du parcours a déjà lu l'équipe : elle est en cache.
+              ref.watch(teamDetailProvider(route.team.slug));
+              return TextButton(
+                onPressed: () async {
+                  choice = await openRouteRetouch(
+                    context,
+                    route: route,
+                    offer: offer,
+                    canEdit: canEdit,
+                  );
+                  closed = true;
+                },
+                child: const Text('ouvrir'),
+              );
+            },
           ),
         ),
       ),
@@ -151,6 +166,43 @@ void main() {
     expect(choice?.handoff?.type, RouteGeneratorType.gravel);
     // « Modifier » garde le nom du parcours.
     expect(choice?.handoff?.name, fixtureRouteDetail().name);
+  });
+
+  // docs/LEDGER_*.md MOB-195 / MOB-196.
+  testWidgets('l\'équipe est relue à l\'ouverture', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    // Une lecture en cache (la fiche), une seconde après l'invalidation.
+    expect(teamReads, 2);
+  });
+
+  testWidgets('quota épuisé : « Ouvrir » reste fermé devant les propositions', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      quota: const PlannerQuotaDto(used: 20, limit: 20, resetsOn: '2026-12-01'),
+    );
+    await tester.tap(find.byKey(keys.routeRetouch.step(10)));
+    await tester.pump();
+    await tester.tap(find.byKey(keys.routeRetouch.submitButton));
+    await pumps(tester);
+    expect(find.byKey(keys.routeRetouch.card(0)), findsOneWidget);
+
+    expect(
+      tester
+          .widget<PdlButton>(find.byKey(keys.routeRetouch.openButton))
+          .enabled,
+      isFalse,
+    );
+    expect(
+      find.text('Les enregistrements de tracés du mois sont épuisés.'),
+      findsWidgets,
+    );
+    await tester.tap(find.byKey(keys.routeRetouch.openButton));
+    await pumps(tester);
+    expect(closed, isFalse);
   });
 
   testWidgets('la zone morte : dite, et « Proposer » reste fermé', (

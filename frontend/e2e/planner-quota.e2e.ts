@@ -4,6 +4,7 @@ import type {
   GpxPreviewFromPointsRequest,
   RouteDto,
   RouteRequest,
+  TeamDetailDto,
 } from '../src/api/dto'
 import { expectOk, withApi, type AuthResponse } from './support/api'
 import { freshAddress, markdownMedia, newTeam, newUser, signIn } from './support/data'
@@ -16,7 +17,7 @@ import {
   signInOn,
 } from './support/domains'
 import { expect, test, unique } from './support/fixtures'
-import { stubBasemap } from './support/routes'
+import { routePath, stubBasemap } from './support/routes'
 import { hydrated, toasts } from './support/ui'
 
 /**
@@ -147,6 +148,56 @@ test.describe('team quota', () => {
     await expect(toasts(page)).toHaveCount(0)
     await dialog.getByRole('button', { name: 'Fermer', exact: true }).click()
     await expect(dialog).toHaveCount(0)
+  })
+
+  test('at a spent month, editing a drawn route keeps the planner open: a route point is saved and nothing is counted', async ({
+    context,
+    page,
+    isMobile,
+  }) => {
+    // The marker's menu is a mouse's right click
+    test.skip(isMobile, 'a right click on the inline map of a mouse')
+    const owner = await newUser('quota-edit')
+    const team = await newTeam(owner, unique('Quota modification'))
+    const route = await saveDrawnRoute(owner, team.slug, 'Tracé existant')
+    await fillTeamQuota(owner, team.slug, 19)
+    const quotaOf = async () =>
+      (
+        await withApi(owner, async (api) =>
+          expectOk<TeamDetailDto>(await api.get(`/api/teams/${team.slug}`))
+        )
+      ).plannerQuota
+    expect(await quotaOf()).toMatchObject({ used: 20, limit: 20 })
+
+    await signIn(context, owner)
+    await stubBasemap(page)
+    await page.goto(`${routePath(team.slug, route.slug)}/modifier`)
+    const main = page.getByRole('main')
+    // The planner is open on the route, with the reason shown beside it
+    await expect(main.getByText('2 points', { exact: true })).toBeVisible()
+    await expect(
+      main.getByText(`${team.name} utilise l'offre gratuite`, { exact: false })
+    ).toBeVisible()
+    const planner = main.getByRole('button', { name: 'Tracer sur la carte' })
+    await expect(planner).toBeEnabled()
+
+    // A route point on the first control point
+    await main
+      .getByRole('button', { name: /^(?:Départ, )?[Pp]oint 1 sur \d+$/ })
+      .click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Ajouter un point de parcours' }).click()
+    const form = page.getByRole('dialog', { name: 'Nouveau point de parcours' })
+    await form.getByRole('textbox', { name: 'Nom' }).fill('Point d’eau')
+    await form.getByRole('button', { name: 'Ajouter', exact: true }).click()
+    await expect(form).toHaveCount(0)
+
+    const saved = page.waitForResponse(
+      (r) => r.url().includes(`/routes/${route.slug}`) && r.request().method() === 'PUT'
+    )
+    await main.getByRole('button', { name: 'Enregistrer' }).click()
+    expect((await saved).ok()).toBe(true)
+    await expect(page).toHaveURL(new RegExp(`${routePath(team.slug, route.slug)}$`))
+    expect(await quotaOf(), 'route points are not counted').toMatchObject({ used: 20, limit: 20 })
   })
 })
 

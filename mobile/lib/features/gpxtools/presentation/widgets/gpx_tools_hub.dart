@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,6 +76,28 @@ class _GpxToolsHubState extends ConsumerState<GpxToolsHub> {
   Object? _error;
 
   bool get _idle => _busy == _Busy.none;
+
+  /// Le quota personnel (« Tracer ») relu au retour au premier plan.
+  late final AppLifecycleListener _resumeListener = AppLifecycleListener(
+    onResume: () => unawaited(refreshCurrentUser(ref).catchError((_) {})),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _resumeListener;
+    // Relu à l'ouverture : le 1er du mois, ou une équipe débloquée, rouvre
+    // « Tracer » sans visite du profil (`MOB-195`).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(refreshCurrentUser(ref).catchError((_) {}));
+    });
+  }
+
+  @override
+  void dispose() {
+    _resumeListener.dispose();
+    super.dispose();
+  }
 
   void _clearMessages() {
     _refused = null;

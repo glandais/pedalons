@@ -76,7 +76,9 @@ public class RouteRetouchResource {
               + " team); exactly one of the two. Each proposal carries the whole polyline and the"
               + " indices of the stretch that changed. Ascent and descent come from the same"
               + " profile for the original (`originalAscentM`) and the proposals. Nothing is"
-              + " stored, no quota is drawn: the proposal is opened in the planner as a new route."
+              + " stored and nothing is counted: the proposal is opened in the planner as a new"
+              + " route, and its save counts. A team whose planner quota of the month is spent is"
+              + " refused (PLANNER_QUOTA_REACHED, 403, scope TEAM)."
               + " Same rights as the route planner plus reading the route; the route's street edges"
               + " must be computed for its current track (ROUTE_RETOUCH_NOT_READY otherwise:"
               + " nothing is computed on the fly). Refusals are answers, all 400:"
@@ -106,7 +108,9 @@ public class RouteRetouchResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "403",
-        description = "User may not create routes in the team",
+        description =
+            "User may not create routes in the team, or the team's planner quota of the month is"
+                + " spent (PLANNER_QUOTA_REACHED)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "404",

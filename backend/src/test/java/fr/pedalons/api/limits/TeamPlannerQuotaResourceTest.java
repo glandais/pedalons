@@ -238,6 +238,36 @@ class TeamPlannerQuotaResourceTest extends AbstractResourceTest {
   }
 
   @Test
+  void aWaypointsOnlyUpdate_passesAtAFullQuota_andCountsNothing() {
+    // The editor of waypoints sends neither points, nor state, nor file (docs/LEDGER_*.md WEB-226)
+    Route existing = dataService.createRoute(team1, user1, "Boucle");
+    fill(TEAM_QUOTA);
+    var waypoint =
+        new fr.pedalons.dto.routes.request.WaypointRequest(
+            null,
+            new GeoPoint(4.8357, 45.7640),
+            fr.pedalons.enums.WaypointType.values()[0],
+            "Point",
+            null,
+            null,
+            null);
+    var request =
+        new RouteRequest(
+            "Boucle",
+            MediaDto.builder().build(),
+            SurfaceType.ROAD,
+            Visibility.PUBLIC,
+            null,
+            null,
+            null,
+            List.of(waypoint));
+
+    update(existing.getSlug(), request, null).statusCode(200);
+
+    assertEquals(TEAM_QUOTA, saves());
+  }
+
+  @Test
   void deletingARoute_givesNothingBack() {
     fill(TEAM_QUOTA - 1);
     String slug =

@@ -7,6 +7,7 @@ import 'package:pedalons/api/pedalons_api_client.dart';
 import 'package:pedalons/config/locale_context.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/routes/domain/route_generator.dart';
@@ -28,6 +29,7 @@ void main() {
   late SharedPreferences prefs;
   late _FakeGenerator generator;
   GeneratedHandoff? handedOff;
+  int teamReads = 0;
 
   setUp(() async {
     setCurrentLocale('fr');
@@ -35,6 +37,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     generator = _FakeGenerator();
     handedOff = null;
+    teamReads = 0;
   });
 
   Future<void> pumps(WidgetTester tester, [int n = 10]) async {
@@ -47,6 +50,7 @@ void main() {
     WidgetTester tester, {
     bool canManage = true,
     bool planner = true,
+    PlannerQuotaDto? quota,
   }) async {
     tester.view.physicalSize = const Size(1200, 3200);
     tester.view.devicePixelRatio = 1;
@@ -55,6 +59,7 @@ void main() {
         fixtureRouteTeam(
           role: 'ORGANIZER',
           enableRoutePlanner: planner,
+          plannerQuota: quota,
         ).copyWith(
           geometry: const TeamDetailDtoGeometry(
             type: TeamDetailDtoGeometryTypeType.point,
@@ -92,7 +97,10 @@ void main() {
         retry: (int _, Object _) => null,
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          teamDetailProvider.overrideWith((Ref ref, String slug) async => team),
+          teamDetailProvider.overrideWith((Ref ref, String slug) async {
+            teamReads++;
+            return team;
+          }),
           canManageRoutesProvider.overrideWith(
             (Ref ref, String _) => canManage,
           ),
@@ -123,6 +131,58 @@ void main() {
     await open(tester, canManage: false);
     expect(find.byKey(keys.routeGenerator.generateButton), findsNothing);
     expect(generator.requests, isEmpty);
+  });
+
+  // docs/LEDGER_*.md MOB-189 / MOB-196 : le quota du mois ferme « Générer »,
+  // et l'équipe se relit à l'ouverture.
+  testWidgets(
+    'quota épuisé : « Générer » fermé, sa raison dite, rien ne part',
+    (WidgetTester tester) async {
+      await open(
+        tester,
+        quota: const PlannerQuotaDto(
+          used: 20,
+          limit: 20,
+          resetsOn: '2026-12-01',
+        ),
+      );
+      expect(
+        tester
+            .widget<PdlButton>(find.byKey(keys.routeGenerator.generateButton))
+            .enabled,
+        isFalse,
+      );
+      expect(
+        find.text('Les enregistrements de tracés du mois sont épuisés.'),
+        findsWidgets,
+      );
+      await tester.tap(find.byKey(keys.routeGenerator.generateButton));
+      await pumps(tester);
+      expect(generator.requests, isEmpty);
+    },
+  );
+
+  testWidgets('quota disponible : « Générer » ouvert', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      quota: const PlannerQuotaDto(used: 3, limit: 20, resetsOn: '2026-12-01'),
+    );
+    expect(
+      tester
+          .widget<PdlButton>(find.byKey(keys.routeGenerator.generateButton))
+          .enabled,
+      isTrue,
+    );
+  });
+
+  testWidgets('l\'équipe est relue à l\'ouverture', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    // Une lecture pour l'affichage, une seconde après l'invalidation.
+    expect(teamReads, greaterThanOrEqualTo(2));
   });
 
   testWidgets('générer : la requête, les propositions, puis l’éditeur', (

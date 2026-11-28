@@ -21,6 +21,7 @@ import fr.pedalons.infrastructure.routedetails.RouteGeneratorV1.GenerateResponse
 import fr.pedalons.infrastructure.routedetails.RouteGeneratorV1.GeoPoint;
 import fr.pedalons.infrastructure.routedetails.RouteGeneratorV1.OffroadResult;
 import fr.pedalons.infrastructure.routedetails.RouteGeneratorV1.Route;
+import fr.pedalons.service.limits.PlannerQuota;
 import fr.pedalons.service.router.PlannerAccess;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
@@ -73,6 +74,7 @@ public class RouteGeneratorService {
   @Inject PlannerAccess plannerAccess;
   @Inject PedalonsQueryContext pedalonsContext;
   @Inject TeamService teamService;
+  @Inject PlannerQuota plannerQuota;
   @Inject RouteGeneratorGuard guard;
   @Inject RouteGeneratorMetrics metrics;
   @Inject RouteGeneratorGateway gateway;
@@ -84,12 +86,15 @@ public class RouteGeneratorService {
   @Logged
   public RouteGeneratorResponse generate(String teamSlug, RouteGeneratorRequest request) {
     // Rights first, then the planner flag: a non-member learns nothing. Not checkRouting: no
-    // routing provider is called, so no daily count and no quota (plan §3.4).
+    // routing provider is called, so no daily count. The team's quota of the month is required
+    // though (the rule of the plan, docs/LEDGER_*.md API-224), before the guard so that a refusal
+    // does not draw on its window of requests. Nothing is counted: only a save is.
     plannerAccess.check(teamSlug);
     if (!enabled) {
       throw new BusinessException(ErrorCode.ROUTE_PLANNER_DISABLED);
     }
     Team team = teamService.getTeam(teamSlug);
+    plannerQuota.requireTeamRoom(team);
     guard.admit(pedalonsContext.getDomainId(), pedalonsContext.getUser().getId());
 
     GenerateRequest engineRequest = engineRequest(team, request);

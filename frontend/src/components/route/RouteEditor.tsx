@@ -160,9 +160,14 @@ export function RouteEditor({
   const plannerOpen = isCreateMode || !!initialTrack
   // A free team whose monthly saves of a drawn track are all used (docs/LEDGER_*.md BILL-10): the
   // option stays in sight, disabled, with the reason; the GPX import stays. No counter shown.
+  // Only a creation is closed: editing a route that has a track keeps the planner open (WEB-226),
+  // as GpxPreviewEditor does — moving waypoints is not counted, and a new calculation is refused by
+  // the server with the quota dialog (BILL-12). `canUsePlanner` is what a proposal handed over
+  // (generator, retouch) needs: a new track, so it is still ignored at a spent quota.
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const quotaSpent = plannerOpen && isPlannerQuotaSpent(team.plannerQuota, isPlatformAdmin)
   const canUsePlanner = plannerOpen && !quotaSpent
+  const plannerOpenable = plannerOpen && (!quotaSpent || !isCreateMode)
   // A save refused because the quota was spent in the meantime: its dialog says why
   const quotaRefusal = usePlannerQuotaRefusal(team.slug)
   // A generated route (the page's hand-off, or one chosen in the generator's dialog): handled once
@@ -185,7 +190,7 @@ export function RouteEditor({
     setImportRequest((current) => (current?.seq === seq ? undefined : current))
   }, [])
   const [sourceMode, setSourceMode] = useState<RouteSourceMode>(
-    canUsePlanner && !initialGpxFile && (!isCreateMode || importRequest || initialDraw)
+    plannerOpenable && !initialGpxFile && (!isCreateMode || importRequest || initialDraw)
       ? 'planner'
       : 'gpx'
   )
@@ -322,8 +327,8 @@ export function RouteEditor({
     }
   }
 
-  // `sourceMode` is only ever 'planner' when the quota had room: on opening (above) or through a
-  // button a spent quota disables. A quota spent while the planner is open must not take it away —
+  // `sourceMode` is only ever 'planner' when the quota had room or the route is being edited: on
+  // opening (above) or through a button a spent quota disables on a creation. A quota spent while the planner is open must not take it away —
   // its refusal dialog lives in it, and so does the drawing (docs/LEDGER_*.md BILL-12).
   const showPlanner = plannerOpen && sourceMode === 'planner'
 
@@ -387,7 +392,7 @@ export function RouteEditor({
               </Button>
               <Button
                 variant={sourceMode === 'planner' ? 'filled' : 'default'}
-                disabled={quotaSpent}
+                disabled={quotaSpent && isCreateMode}
                 onClick={() => {
                   setSourceMode('planner')
                   setDrawRequest((n) => n + 1)

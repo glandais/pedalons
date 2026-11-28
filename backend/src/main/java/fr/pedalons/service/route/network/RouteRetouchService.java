@@ -41,6 +41,7 @@ import fr.pedalons.repository.place.PlaceRepository;
 import fr.pedalons.repository.route.GpxTrackRepository;
 import fr.pedalons.repository.route.GpxTrackRepository.RetouchHead;
 import fr.pedalons.repository.route.GpxTrackRepository.RetouchSource;
+import fr.pedalons.service.limits.PlannerQuota;
 import fr.pedalons.service.route.RouteService;
 import fr.pedalons.service.route.planner.PolylineCodec;
 import fr.pedalons.service.router.PlannerAccess;
@@ -82,6 +83,7 @@ public class RouteRetouchService {
   @Inject GpxTrackRepository gpxTrackRepository;
   @Inject AssetRepository assetRepository;
   @Inject PlaceRepository placeRepository;
+  @Inject PlannerQuota plannerQuota;
   @Inject RouteGeneratorGuard guard;
   @Inject RouteGeneratorMetrics metrics;
   @Inject RouteGeneratorGateway gateway;
@@ -208,6 +210,8 @@ public class RouteRetouchService {
     // Rights first, then the route, then the flag: a non-member learns nothing
     plannerAccess.check(teamSlug);
     Team team = teamService.getTeam(teamSlug);
+    // Then the quota of the month (docs/LEDGER_*.md API-224), before any work and before the guard
+    plannerQuota.requireTeamRoom(team);
     Located route = locate(team, routeSlug);
     RouteRetouchOperation operation =
         request.targetDistanceKm() != null

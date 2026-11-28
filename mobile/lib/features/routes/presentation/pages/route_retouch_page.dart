@@ -104,6 +104,16 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
   RetouchBounds? get _bounds => retouchBounds(_offer);
 
   @override
+  void initState() {
+    super.initState();
+    // L'équipe relue à l'ouverture : un quota épuisé ou libéré depuis sa
+    // dernière lecture ferme ou rouvre « Retoucher » (`MOB-195`).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(teamDetailProvider(_route.team.slug));
+    });
+  }
+
+  @override
   void dispose() {
     _slowTimer?.cancel();
     _pages.dispose();

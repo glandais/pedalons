@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,11 +97,21 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
   bool _showErrors = false;
   String? _error;
 
+  late final AppLifecycleListener _resumeListener = AppLifecycleListener(
+    onResume: () => unawaited(refreshCurrentUser(ref).catchError((_) {})),
+  );
+
   bool get _creating => widget.previewId == null;
 
   @override
   void initState() {
     super.initState();
+    _resumeListener;
+    // Le quota personnel relu à l'ouverture et au retour au premier plan :
+    // le 1er du mois, ou une équipe débloquée, rouvre « Tracer » (`MOB-195`).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(refreshCurrentUser(ref).catchError((_) {}));
+    });
     _name.addListener(_onNameChanged);
     _opening.then(
       (GpxPreviewDto? preview) {
@@ -128,6 +140,7 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
 
   @override
   void dispose() {
+    _resumeListener.dispose();
     _planner?.dispose();
     _name.dispose();
     _speed.dispose();
@@ -254,7 +267,7 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
   /// rien n'est perdu.
   Future<void> _onQuotaRefused(PlannerQuotaRefusal refusal) async {
     if (!mounted) return;
-    await refreshPlannerQuota(ref);
+    await refreshCurrentUser(ref).catchError((_) {});
     if (!mounted) return;
     await showPlannerQuotaSheet(context, refusal);
   }
@@ -437,7 +450,7 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
       if (!mounted) return;
       _saved = true;
       notifyGpxPreviewChanged(ref, previewId: saved.id);
-      if (drawnSave) await refreshPlannerQuota(ref);
+      if (drawnSave) await refreshCurrentUser(ref).catchError((_) {});
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(

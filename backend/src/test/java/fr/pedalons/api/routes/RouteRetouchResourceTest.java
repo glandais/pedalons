@@ -3,6 +3,7 @@ package fr.pedalons.api.routes;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -341,6 +342,30 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
     retouch(USER4, routeSlug, resize(30)).statusCode(403);
     retouch(USER2, "no-such-route", resize(30)).statusCode(404);
     assertTrue(FakeRouteGeneratorGateway.EDITS.isEmpty());
+  }
+
+  @Test
+  void aTeamWhoseQuotaIsSpentIsRefusedTheRetouch_andTheEngineNeverCalled() {
+    dataService.setTeamTier(team1, fr.pedalons.enums.TeamTier.FREE);
+    dataService.addPlannerSaves(user1, team1, 20, java.time.Instant.now());
+
+    retouch(USER2, routeSlug, resize(30))
+        .statusCode(403)
+        .body("code", equalTo("PLANNER_QUOTA_REACHED"))
+        .body("errorDetails.scope", equalTo("TEAM"));
+    // A non-member still learns nothing of the quota
+    retouch(USER4, routeSlug, resize(30))
+        .statusCode(403)
+        .body("code", not("PLANNER_QUOTA_REACHED"));
+    assertTrue(FakeRouteGeneratorGateway.EDITS.isEmpty());
+
+    // The offer (GET) is unchanged by the quota
+    offer(USER2, routeSlug).statusCode(200).body("available", equalTo(true));
+
+    // The platform administration is exempt
+    dataService.createPlatformAdminUser("platform@example.com", "Platform Admin");
+    int status = retouch("platform", routeSlug, resize(30)).extract().statusCode();
+    assertTrue(status != 403, "POST answered " + status);
   }
 
   @Test

@@ -162,6 +162,21 @@ class RouterEngineResourceTest extends AbstractResourceTest {
   }
 
   @Test
+  void pedalons_withATeamAtAFullQuota_isRefused_andNeitherEngineIsCalled() {
+    engineAnswers("[]");
+    dataService.setTeamTier(team1, fr.pedalons.enums.TeamTier.FREE);
+    dataService.addPlannerSaves(user1, team1, 20, java.time.Instant.now());
+
+    route(USER1, "BIKE", "PEDALONS", team1Slug)
+        .statusCode(403)
+        .body("code", equalTo("PLANNER_QUOTA_REACHED"))
+        .body("errorDetails.scope", equalTo("TEAM"));
+
+    assertEquals(0, FakeRouterEngineGateway.CALLS.size());
+    verify(stadiaMapsClient, never()).route(any());
+  }
+
+  @Test
   void pedalons_shouldProjectTheEnginesUnpavedRangesOnTheOutput() throws Exception {
     // Inclusive indices 6 to 12 of the 21 points: 30 % to 60 % of the line
     engineAnswers("[[6,12]]");

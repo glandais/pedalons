@@ -370,3 +370,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(error: null);
   }
 }
+
+/// Relit la personne connectée (`/api/users/me`) dans [authProvider] : ses
+/// connexions GPS (`UserDto.connectedServices`) et son quota personnel des
+/// outils GPX (`UserDto.plannerQuota`) n'ont pas d'autre source, et rien ne
+/// les pousse. Sans jeton, ne fait rien. Une erreur est propagée : l'appelant
+/// qui peut garder l'ancienne valeur l'avale (`.catchError((_) {})`) — le
+/// serveur reste l'autorité, et refuse un enregistrement de trop.
+Future<void> refreshCurrentUser(WidgetRef ref) async {
+  if (ref.read(accessTokenHolderProvider) == null) return;
+  // Le client authentifié : un jeton expiré y est rafraîchi, pas refusé.
+  final UserDto user = await ref.read(usersClientProvider).getMe();
+  ref.read(authProvider.notifier).setUser(user);
+}

@@ -144,9 +144,11 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   plafonnés (aucun fournisseur facturé).
 - **RG-32 — Générateur et retouche.** `POST /api/teams/{t}/route-generator` et `…/routes/{slug}/retouch` ne
   calculent pas par un fournisseur facturé : hors plafond journalier, bornés par `RouteGeneratorGuard` (30 demandes
-  par 15 minutes et par personne, en mémoire). Un parcours généré compte au quota à son enregistrement (RG-20).
-  **Écart** : le serveur ne regarde pas le quota avant de générer ou de retoucher, et le décompte à l'enregistrement
-  repose sur le drapeau `generated` envoyé par le client (`API-224`).
+  par 15 minutes et par personne, en mémoire). Refusés en `403 PLANNER_QUOTA_REACHED` quand le quota de l'équipe
+  est atteint, après les droits et avant cette fenêtre (`API-224`) ; générer ne compte rien, un parcours généré
+  compte à son enregistrement (RG-20). Le `GET` de l'offre de retouche n'est pas gardé. Le décompte repose sur le
+  drapeau `generated` envoyé par le client : enregistrer une proposition comme un fichier GPX ne compte pas, comme
+  l'export-réimport d'un tracé dessiné (`API-127`) — accepté, puisqu'il faut du quota pour l'obtenir.
 
 ### 4.4 Le journal
 
@@ -168,8 +170,11 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   retiré sous la fenêtre (`BILL-12`).
 - **RG-43 — Après un enregistrement ou un refus**, le quota affiché est relu.
   **Écarts** : messages courts sans pourquoi ni date au menu de création, au générateur et à la retouche
-  (`WEB-227`, `MOB-194`) ; quota personnel non relu à l'ouverture des outils GPX sur mobile (`MOB-195`) ; à
-  quota plein, la modification d'un parcours ferme aussi l'édition des points de parcours sur le site (`WEB-226`).
+  (`WEB-227`, `MOB-194`).
+- **RG-44 — Modifier un parcours à quota plein.** Le planificateur reste ouvert en modification d'un parcours
+  tracé : les points de passage s'y éditent sans compter, un nouveau calcul est refusé par la fenêtre de RG-42
+  (`WEB-226`). Seule la création est fermée d'avance (RG-41). Sur mobile, le quota personnel est relu à l'ouverture
+  des outils GPX et au retour au premier plan, l'équipe à l'ouverture de la retouche (`MOB-195`).
 
 ---
 

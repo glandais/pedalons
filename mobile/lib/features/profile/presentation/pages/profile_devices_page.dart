@@ -6,6 +6,7 @@ import '../../../../config/paths.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/pdl_icons.dart';
+import '../../../auth/providers/auth_provider.dart';
 import '../widgets/connected_services_section.dart';
 import '../widgets/paired_devices_section.dart';
 import '../widgets/profile_subpage.dart';

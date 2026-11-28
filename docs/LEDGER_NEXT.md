@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **183 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **180 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -58,7 +58,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ### Offre gratuite : audit du 28 novembre 2026
 
 - [ ] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants (S)
-- [ ] [`MOB-195`](ledger/MOB/MOB-195.md) Quota du planificateur : quota personnel et équipe de la retouche jamais relus à l'ouverture (XS)
 - [ ] [`MOB-194`](ledger/MOB/MOB-194.md) Équipe pleine : « Rejoindre » non remplacé, compteur sans invitations, message unique (S)
 
 ### Recette sur une application qui tourne
@@ -106,7 +105,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage (S)
 - [ ] [`WEB-227`](ledger/WEB/WEB-227.md) Libellés des offres : Essentielle et Illimitée, raisons incomplètes, contact (S)
-- [ ] [`WEB-226`](ledger/WEB/WEB-226.md) Modifier un parcours à quota plein : le planificateur se ferme, points de passage compris (S)
 - [ ] [`WEB-225`](ledger/WEB/WEB-225.md) Paramètres d'équipe : le palier est renvoyé même inchangé et peut rétrograder une équipe (XS)
 - [ ] [`WEB-224`](ledger/WEB/WEB-224.md) Limite de membres : compteur sans les invitations en cours, états périmés après un refus (S)
 - [ ] [`WEB-223`](ledger/WEB/WEB-223.md) Acceptation par lien d'une invitation à une équipe pleine : « {{limit}} », mauvais titre, message en double (XS)
@@ -184,7 +182,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié (S)
 - [ ] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants (S)
 - [ ] [`API-225`](ledger/API/API-225.md) Invitation de l'administration de la plateforme au-delà de 25 : refusée à l'acceptation (XS)
-- [ ] [`API-224`](ledger/API/API-224.md) Générateur et retouche : le quota du planificateur n'est pas tenu côté serveur (M)
 
 ### Petites évolutions d'API qui suppriment chacune une dégradation nommée
 

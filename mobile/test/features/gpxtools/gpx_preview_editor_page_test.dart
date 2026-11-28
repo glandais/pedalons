@@ -4,10 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/api/pedalons_api_client.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/auth/data/auth_repository.dart';
+import 'package:pedalons/features/auth/data/secure_storage.dart';
+import 'package:pedalons/features/auth/domain/auth_state.dart';
+import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/gpxtools/data/gpx_preview_repository.dart';
 import 'package:pedalons/features/gpxtools/presentation/pages/gpx_preview_editor_page.dart';
 import 'package:pedalons/features/routes/data/gpx_file_source.dart';
@@ -21,16 +27,65 @@ import '../../support/localization.dart';
 /// modification (le nom, le départ changé et lui seul), le refus à qui n'a
 /// pas déposé l'aperçu, la création depuis un fichier puis son renommage.
 
-const ConfigDto _config = ConfigDto(
+ConfigDto _config({bool planner = false}) => ConfigDto(
   webAuthnRpId: 'localhost',
   appName: 'Pédalons',
   singleTeam: false,
-  enableGpxPlanner: false,
-  mapStyles: <MapStyleDto>[],
+  enableGpxPlanner: planner,
+  mapStyles: const <MapStyleDto>[],
   tileServerBaseUrl: 'https://tiles.test',
-  defaultCenter: MapCenterDto(lat: 46.6, lon: 2.5, zoom: 5),
+  defaultCenter: const MapCenterDto(lat: 46.6, lon: 2.5, zoom: 5),
   gpsAutoSyncEnabled: false,
 );
+
+UserDto _user(PlannerQuotaDto quota) => UserDto(
+  plannerQuota: quota,
+  id: 'u-me',
+  email: 'moi@example.org',
+  displayName: 'Moi',
+  contactableByMembers: true,
+  emailVerified: true,
+  connectedServices: const <GpsServiceConnectionDto>[],
+);
+
+class _NoAuth implements AuthRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoStorage implements SecureTokenStorage {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Une session dont le quota personnel des outils GPX vaut [quota].
+class _StubAuthNotifier extends AuthNotifier {
+  _StubAuthNotifier(Ref ref, PlannerQuotaDto quota)
+    : super(_NoAuth(), _NoStorage(), ref) {
+    state = AuthState(
+      isInitialized: true,
+      accessToken: 'token',
+      user: _user(quota),
+    );
+  }
+}
+
+/// `GET /api/users/me` : la personne telle que le serveur la relit.
+class _FakeUsersClient implements UsersClient {
+  _FakeUsersClient(this.quota);
+
+  PlannerQuotaDto quota;
+  int getMeCalls = 0;
+
+  @override
+  Future<UserDto> getMe() async {
+    getMeCalls++;
+    return _user(quota);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 GpxPreviewDto _preview({
   bool owned = true,
@@ -118,6 +173,9 @@ void main() {
     String? previewId = 'p1',
     GpxPreviewDto? preview,
     GpxFile? file,
+    bool planner = false,
+    PlannerQuotaDto? quota,
+    _FakeUsersClient? users,
   }) async {
     tester.view.physicalSize = const Size(402 * 3, 2400 * 3);
     tester.view.devicePixelRatio = 3;
@@ -150,7 +208,17 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           gpxPreviewRepositoryProvider.overrideWithValue(repository),
-          appConfigProvider.overrideWith((Ref ref) async => _config),
+          appConfigProvider.overrideWith(
+            (Ref ref) async => _config(planner: planner),
+          ),
+          if (quota != null)
+            authProvider.overrideWith(
+              (Ref ref) => _StubAuthNotifier(ref, quota),
+            ),
+          if (users != null) ...[
+            usersClientProvider.overrideWithValue(users),
+            accessTokenHolderProvider.overrideWith((Ref ref) => 'token'),
+          ],
           gpxFilePickerProvider.overrideWith((Ref ref) => _Picker(file)),
         ],
         child: MaterialApp.router(
@@ -267,5 +335,71 @@ void main() {
     expect(repo.updates.single.$1, 'new1');
     expect(repo.updates.single.$2.name, 'Ma boucle');
     expect(find.text('fiche new1'), findsOneWidget);
+  });
+
+  // docs/LEDGER_*.md MOB-195 / MOB-196 : le quota personnel (BILL-10) ferme le
+  // tracé, et se relit à l'ouverture et au retour au premier plan.
+  group('quota personnel', () {
+    const PlannerQuotaDto spent = PlannerQuotaDto(
+      used: 10,
+      limit: 10,
+      resetsOn: '2026-12-01',
+    );
+    const PlannerQuotaDto freed = PlannerQuotaDto(
+      used: 0,
+      limit: 10,
+      resetsOn: '2027-01-01',
+    );
+
+    testWidgets('quota épuisé : « Tracer » fermé, sa raison dite', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, previewId: null, planner: true, quota: spent);
+      expect(find.byKey(keys.routeEditor.quotaMessage), findsOneWidget);
+      expect(
+        tester
+            .widget<PdlButton>(find.byKey(keys.routeEditor.drawButton))
+            .enabled,
+        isFalse,
+      );
+    });
+
+    testWidgets('quota libéré : relu à l\'ouverture, puis au retour', (
+      WidgetTester tester,
+    ) async {
+      final _FakeUsersClient users = _FakeUsersClient(spent);
+      await open(
+        tester,
+        previewId: null,
+        planner: true,
+        quota: spent,
+        users: users,
+      );
+      // Relu à l'ouverture : le serveur dit encore « épuisé ».
+      expect(users.getMeCalls, 1);
+      expect(find.byKey(keys.routeEditor.quotaMessage), findsOneWidget);
+
+      users.quota = freed;
+      for (final AppLifecycleState state in <AppLifecycleState>[
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+
+      expect(users.getMeCalls, 2);
+      expect(find.byKey(keys.routeEditor.quotaMessage), findsNothing);
+      expect(
+        tester
+            .widget<PdlButton>(find.byKey(keys.routeEditor.drawButton))
+            .enabled,
+        isTrue,
+      );
+    });
   });
 }
