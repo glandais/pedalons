@@ -1,0 +1,180 @@
+# Offres d'équipe : règles de gestion
+
+Ce que l'offre **Essentielle** et l'offre **Illimitée** permettent, et comment le code l'applique. État
+vérifié dans le code le 28 novembre 2026 (contrat `16.x`, migrations `V89` et `V90`). Origine : ledger
+`BILL-10`, plan archivé [`plans/archive/2026-11-11-limites-offre-gratuite.md`](plans/archive/2026-11-11-limites-offre-gratuite.md).
+Les noms affichés suivent le lexique de [BRANDING.md](BRANDING.md) §8.2 ; les libellés actuels disent encore
+« offre gratuite » / « équipe débloquée » jusqu'à `WEB-227` et `MOB-194`.
+
+Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et le code est signalé
+**Écart** avec l'entrée du ledger qui le corrige.
+
+---
+
+## 1. Les deux offres
+
+| | **Essentielle** (`FREE`) | **Illimitée** (`UNLOCKED`) |
+|---|---|---|
+| Membres | **25 au plus**, invitations en cours comprises à l'envoi d'une invitation | illimité |
+| Enregistrements d'un tracé dessiné au planificateur, dans l'équipe | **20 par mois civil** | illimité |
+| Quota personnel des outils GPX de ses membres | ne le lève pas | **le lève** (illimité) |
+| Calculs d'itinéraire par personne et par jour | 300 | 300 |
+| Tout le reste : sorties, groupes, voyages, import GPX, publications, annonces, calendrier, notifications, applis, envoi vers les compteurs, webhook | ✓ | ✓ |
+
+Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La facturation viendra avec
+`BILL-1` ; l'offre Illimitée deviendra l'offre payante, sans changer de nom.
+
+---
+
+## 2. L'offre d'une équipe
+
+- **RG-1 — Où elle vit.** `teams.tier` (`FREE` | `UNLOCKED`, `TeamTier`) et une note libre `teams.tier_note`
+  (500 caractères au plus). Le résolveur unique est `PlanLimits` (`service/limits/`) : aucun point de contrôle ne
+  connaît les nombres ni les offres, et l'offre se lit sur l'équipe, jamais par une requête par ligne.
+- **RG-2 — Les nombres.** Dans `application.properties`, changés par un redéploiement :
+  `pedalons.limits.free.member-limit=25`, `pedalons.limits.free.team-planner-monthly=20`,
+  `pedalons.limits.free.personal-planner-monthly=10`, `pedalons.limits.router-daily-per-user=300`.
+- **RG-3 — Qui change l'offre.** L'administration de la plateforme seule, par
+  `PATCH /api/admin/teams/{id}/attributes` (`tier`, `tierNote`) : sélecteur dans les paramètres de l'équipe,
+  colonne et filtre dans la liste des équipes de l'administration. Un champ omis reste inchangé : un client qui
+  n'envoie pas `tier` ne rétrograde jamais une équipe.
+  **Écart** : le site renvoie toujours `tier`, même inchangé (`WEB-225`).
+- **RG-4 — L'offre à la naissance.**
+  - une équipe créée naît **Essentielle**, « Équipe uniquement », avec `addMemberAllowed`, `enableRoutePlanner` et
+    `joinable` à `true` et `visibilityEditable` à `false` (`TeamService.createTeam`) : elle invite et trace tout de
+    suite, dans la limite des plafonds. Elle ne peut pas être rejointe d'un clic, car rejoindre exige une équipe qui
+    ne soit pas « Équipe uniquement » (`UserTeamAccessChecker`), et seule l'administration de la plateforme peut lui
+    permettre de changer de visibilité. **Décision ouverte** : `API-227` ;
+  - toutes les équipes existantes au déploiement de `V89` (11 novembre 2026) sont **Illimitées** ;
+  - une équipe importée de biketeam est Illimitée (`BiketeamMigrationService`), et `joinable` sauf si elle est
+    « Équipe uniquement ».
+  - une personne qui administre déjà une équipe du domaine ne peut pas en créer une autre
+    (`MAX_ADMIN_TEAMS_PER_USER = 1`, `USER_TEAM_LIMIT_REACHED`), quelle que soit l'offre ; l'administration de la
+    plateforme est exemptée.
+- **RG-5 — Les interrupteurs l'emportent sur l'offre.** Réservés à l'administration de la plateforme, dans les deux
+  offres : `visibilityEditable` (l'administration de l'équipe peut changer la visibilité), `joinable`,
+  `addMemberAllowed` (inviter), `enableRoutePlanner` (planificateur, générateur, retouche), `publicContentAllowed`
+  (une équipe privée publie par lien, `API-176`), et au niveau du domaine `Domain.enableGpxPlanner` et
+  `singleTeam`. À `false`, ils ferment la fonction quelle que soit l'offre. Le sont aussi : l'ajout direct d'un
+  membre (`SEC-43`) et la restauration d'une équipe supprimée. L'offre ajoute des plafonds, elle ne remplace pas
+  les interrupteurs. L'administration de l'équipe règle elle-même le nom, la zone, le fuseau, les médias, les
+  modules (sorties, voyages, parcours, publications, annonces, annuaire) et la suppression de l'équipe.
+- **RG-6 — Redescendre ne détruit rien.** Une équipe Illimitée remise en Essentielle garde tous ses membres (même
+  au-delà de 25) et tous ses parcours ; elle ne peut plus *ajouter* de membre au-delà de la limite ni tracer
+  au-delà du quota. Le mois en cours repart de zéro : rien n'était inscrit tant qu'elle était Illimitée.
+- **RG-7 — Qui voit quoi.** `TeamDetailDto.tier` et `memberLimit` (null = illimité) sont lus par tout lecteur
+  de l'équipe ; `TeamDetailDto.plannerQuota` seulement par qui peut créer un parcours dans l'équipe, null dans
+  les listes ; `tierNote` seulement par l'administration de la plateforme (`AdminTeamDto`).
+
+---
+
+## 3. La limite de membres (offre Essentielle)
+
+- **RG-10 — Ce qui compte.** Les membres actifs de l'équipe (`UserTeam` d'un compte non supprimé), quel que soit
+  le rôle. Pour l'**envoi** d'une invitation, on y ajoute les invitations en cours non expirées, sauf celle dont la
+  personne est déjà membre.
+- **RG-11 — Les chemins contrôlés.**
+
+  | Chemin | Règle | Code |
+  |---|---|---|
+  | Rejoindre une équipe ouverte | membres < 25 | `TeamMembershipService.joinTeam` |
+  | Envoyer une invitation | membres + invitations en cours < 25 | `TeamInvitationService` |
+  | Accepter une invitation | membres < 25 (une invitation envoyée sous la limite peut buter si d'autres sont entrés entre-temps) | `TeamMembershipService.addMemberFromInvitation` |
+  | Ajouter un membre directement | membres < 25 | `TeamMembershipService` — réservé à l'administration de la plateforme depuis `SEC-43`, donc jamais refusé |
+
+- **RG-12 — Le refus.** `409 TEAM_MEMBER_LIMIT_REACHED`, `details` : `limit`, `current`. Rien n'est créé.
+- **RG-13 — Concurrence.** Les quatre chemins verrouillent la ligne `teams` (`select … for update`) avant de
+  compter : deux arrivées simultanées sur une équipe à 24 n'en laissent passer qu'une.
+- **RG-14 — Exemptions.** L'administration de la plateforme, et l'import biketeam.
+  **Écart** : l'exemption ne regarde que la personne qui fait l'appel ; une invitation envoyée par
+  l'administration de la plateforme au-delà de 25 est refusée quand la personne invitée l'accepte (`API-225`).
+- **RG-15 — Ce que les clients montrent.** « 24 / 25 membres » quand une limite existe ; l'invitation fermée à la
+  limite ; « Rejoindre » remplacé par un message qui dit **pourquoi** (l'offre Essentielle) et qui contacter (une
+  personne qui administre l'équipe ; pour elle, un lien vers le support).
+  **Écarts** : le compteur ignore les invitations en cours (`WEB-224`, `MOB-194`) ; le mobile ne remplace pas
+  « Rejoindre » d'avance (`MOB-194`) ; l'acceptation par lien sur le site affiche mal le refus (`WEB-223`).
+
+---
+
+## 4. Le quota du planificateur
+
+### 4.1 Ce qui compte
+
+- **RG-20 — Une unité : l'enregistrement d'un tracé dessiné.** Créer un parcours dont le tracé est dessiné compte
+  1 ; chaque modification de ce tracé au planificateur compte 1 de plus. Un tracé est « dessiné » quand il n'y a
+  pas de fichier GPX et qu'il y a des points ou un `PlannerState` dont `drawn()` est vrai : au moins un morceau
+  routé ou dessiné, ou un morceau issu d'une proposition du générateur (`generated`).
+- **RG-21 — Ce qui ne compte pas.** L'import ou le remplacement par un fichier GPX ; un renommage ; les points de
+  parcours seuls ; le départ et l'allure ; un `PlannerState` fait seulement de morceaux importés ; une copie
+  (dupliquer un parcours, `API-179` ; faire un aperçu depuis un parcours, `API-180` ; copier un aperçu, `API-197`) ;
+  l'envoi vers les compteurs et le webhook ; un enregistrement refusé.
+- **RG-22 — Supprimer ne rend rien.** Le journal n'a pas de lien vers le parcours : créer, supprimer, recréer compte
+  deux fois.
+
+### 4.2 Les deux quotas
+
+- **RG-23 — Quota d'équipe (offre Essentielle).** 20 enregistrements par mois civil, **dans le fuseau de l'équipe**
+  (`Team.timezone`), pour les parcours de l'équipe : création, modification, et promotion d'un aperçu dessiné des
+  outils GPX vers l'équipe (qui compte encore, dans l'équipe d'arrivée). Une équipe Illimitée n'a pas de quota.
+- **RG-24 — Quota personnel (outils GPX).** 10 enregistrements par mois civil **UTC** (`Crons.ZONE`) pour les
+  aperçus dessinés des outils GPX (`/api/gpx-previews` : création depuis le planificateur, modification du tracé).
+  Il est levé pour qui est membre, quel que soit son rôle, d'au moins une équipe Illimitée **du domaine courant** ;
+  une équipe Illimitée d'un autre domaine ne compte pas. Il ferme la voie de contournement « tracer dans les outils
+  GPX puis promouvoir ».
+  **Décision ouverte** : rejoindre d'un clic une équipe Illimitée ouverte lève ce quota (`BILL-13`).
+- **RG-25 — La règle.** `enregistrements du mois < quota`, contrôlé avant le travail et de nouveau à l'inscription,
+  qui se fait **dans la même transaction** que l'enregistrement, sous un verrou consultatif par équipe ou par
+  personne (`pg_advisory_xact_lock`) : à 19/20, deux enregistrements simultanés n'en laissent passer qu'un.
+- **RG-26 — Le refus.** `403 PLANNER_QUOTA_REACHED`, `details` : `scope` (`TEAM` | `PERSONAL`), `limit`,
+  `current`, `resetsOn` (premier jour du mois suivant, dans le fuseau du quota) et `teamName` pour `TEAM`.
+  `ROUTE_PLANNER_DISABLED` reste le refus d'un interrupteur fermé (RG-5).
+- **RG-27 — Exemption.** L'administration de la plateforme.
+
+### 4.3 Le calcul d'itinéraire
+
+- **RG-30 — Refusé à quota plein.** `POST /api/router` (Stadia comme moteur Pédalons, `API-217`) est refusé en
+  `403 PLANNER_QUOTA_REACHED` dès que le quota est **atteint** : celui de l'équipe avec `teamSlug`, le quota
+  personnel sans. Tant qu'il ne l'est pas, calculer sans enregistrer ne compte pas.
+- **RG-31 — Plafond journalier, toutes offres.** 300 calculs par personne et par jour UTC, comptés en base
+  (`router_daily_calls`, partagé entre répliques) ; au-delà, `429 ROUTING_DAILY_LIMIT_REACHED` avec `Retry-After`.
+  Un calcul refusé par le quota n'entame pas ce plafond. `import-gpx`, `elevation` et `engines` ne sont pas
+  plafonnés (aucun fournisseur facturé).
+- **RG-32 — Générateur et retouche.** `POST /api/teams/{t}/route-generator` et `…/routes/{slug}/retouch` ne
+  calculent pas par un fournisseur facturé : hors plafond journalier, bornés par `RouteGeneratorGuard` (30 demandes
+  par 15 minutes et par personne, en mémoire). Un parcours généré compte au quota à son enregistrement (RG-20).
+  **Écart** : le serveur ne regarde pas le quota avant de générer ou de retoucher, et le décompte à l'enregistrement
+  repose sur le drapeau `generated` envoyé par le client (`API-224`).
+
+### 4.4 Le journal
+
+- **RG-35 — Stockage.** `planner_saves` (`V90`) : une ligne par enregistrement compté (`domain_id`, `user_id`,
+  `team_id` — null pour le quota personnel —, `saved_at`, `target_id` sans clé étrangère, pour le diagnostic).
+- **RG-36 — Purge.** `PlannerQuotaCleanupScheduler`, chaque jour : les lignes de plus de 13 mois et les compteurs
+  journaliers d'avant-hier. Idempotente, sûre sur plusieurs répliques.
+
+### 4.5 Ce que les clients montrent
+
+- **RG-40 — Pas de compteur.** Le planificateur n'affiche jamais « 12 / 20 ».
+- **RG-41 — Points d'entrée fermés d'avance.** Quand le quota est **déjà** atteint (`used >= limit`) : « Tracer sur
+  la carte » et « Générer » à la création d'un parcours d'équipe, « Ouvrir dans l'éditeur » du générateur et de la
+  retouche, « Tracer » des outils GPX. L'import de GPX reste toujours ouvert.
+- **RG-42 — Le refus en cours de route** (un autre membre a enregistré entre-temps, un autre onglet) : une fenêtre
+  bloquante, sur le site comme dans l'app, quel que soit l'appel (enregistrement ou calcul). Elle dit **pourquoi**
+  (l'offre Essentielle de l'équipe, ou aucune équipe en offre Illimitée), **quand le compteur repart**
+  (`resetsOn`), que l'import de GPX reste possible, et comment lever la limite. Le planificateur ouvert n'est pas
+  retiré sous la fenêtre (`BILL-12`).
+- **RG-43 — Après un enregistrement ou un refus**, le quota affiché est relu.
+  **Écarts** : messages courts sans pourquoi ni date au menu de création, au générateur et à la retouche
+  (`WEB-227`, `MOB-194`) ; quota personnel non relu à l'ouverture des outils GPX sur mobile (`MOB-195`) ; à
+  quota plein, la modification d'un parcours ferme aussi l'édition des points de parcours sur le site (`WEB-226`).
+
+---
+
+## 5. Hors du champ des offres
+
+Délibérément non limités, dans aucune offre : le nombre de sorties, de voyages, de publications, d'annonces, de
+parcours importés et le stockage (`GpxLimits` suffit contre l'abus) ; l'export puis le réimport d'un tracé dessiné
+(`API-127`, il ne coûte aucun calcul de plus) ; l'envoi vers les compteurs et le webhook ; une demande de
+déblocage en libre-service et un essai limité dans le temps. Les raisons sont au §9 du plan de `BILL-10`.
+
+Les applis Karoo et Garmin n'ont aucun point de contact avec les offres.

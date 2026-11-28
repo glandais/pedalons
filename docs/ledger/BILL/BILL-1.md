@@ -3,7 +3,7 @@ id: BILL-1
 title: "Décider, vérifier, puis poser le socle"
 status: open
 size: "M"
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire
@@ -24,3 +24,9 @@ sont créés ici qu'une fois `BILL-1` tranché. Prérequis avant le premier euro
 Open-Meteo en plan payant (`OPS-29`), conditions VersaTiles relues (§8 du plan ; le géocodage
 est chez Stadia Maps depuis `OPS-49`, un plan payant déjà, plus rien à relire côté
 Nominatim), et aucun environnement hors prod capable d'émettre une facture.
+
+Nommage décidé le 28 novembre 2026 (lexique de BRANDING §8.2) : les offres s'appellent **Essentielle** (aujourd'hui
+`FREE`) et **Illimitée** (aujourd'hui `UNLOCKED`, demain l'offre payante, sans renommage) ; jamais « gratuit » ni
+« payant ». Les noms « Peloton » et « Club » du plan de monétisation entrent en collision avec ce lexique (« club » et
+« peloton » y sont proscrits pour une équipe et un groupe) : à remplacer en tranchant le §11 ; la Fédération peut
+rester « Fédération » ou devenir « Sur mesure ».

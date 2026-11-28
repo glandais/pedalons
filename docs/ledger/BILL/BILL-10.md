@@ -25,9 +25,9 @@ done: 2026-11-12
   `current`). Web : « 24 / 25 », invitation désactivée, « Rejoindre » remplacé par le message ;
   mobile : compteur du tableau de bord, message sur « Rejoindre ».
 - **Quotas du planificateur** (journal `planner_saves`, purgé au-delà de 13 mois par
-  `PlannerQuotaCleanupScheduler`) : 20 enregistrements d'un tracé dessiné par mois civil (UTC)
-  et par équipe gratuite, chaque création et chaque modification comptent ; 10 par mois dans les
-  outils GPX pour qui n'est membre d'aucune équipe débloquée du domaine, et la promotion d'un
+  `PlannerQuotaCleanupScheduler`) : 20 enregistrements d'un tracé dessiné par mois civil
+  dans le fuseau de l'équipe (`Team.timezone`) et par équipe gratuite, chaque création et chaque
+  modification comptent ; 10 par mois civil UTC (`Crons.ZONE`) dans les outils GPX pour qui n'est membre d'aucune équipe débloquée du domaine, et la promotion d'un
   aperçu dessiné compte encore dans l'équipe d'arrivée. Une copie ne compte pas (duplication
   `API-179`, aperçu depuis un parcours `API-180`). Refus `403 PLANNER_QUOTA_REACHED` (`scope`
   TEAM | PERSONAL, `limit`, `current`, `resetsOn`, `teamName`) ; `/api/router` refusé à quota

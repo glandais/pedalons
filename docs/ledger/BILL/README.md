@@ -4,6 +4,8 @@ Contexte des entrées `BILL-n` : la prose qui entourait ces entrées dans les de
 ledger. Les entrées elles-mêmes sont à côté, une par fichier ; leur liste est dans
 [`LEDGER_NEXT.md`](../../LEDGER_NEXT.md) et [`LEDGER_DONE.md`](../../LEDGER_DONE.md).
 
+Les règles de gestion des deux offres, telles que le code les applique : [`OFFRES.md`](../../OFFRES.md).
+
 ## Reste à faire : contexte
 
 Le plan est [`plans/2026-10-17-monetisation.md`](../../plans/2026-10-17-monetisation.md) : qui paie

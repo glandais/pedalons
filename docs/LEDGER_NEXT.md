@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **169 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **183 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-54 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+56 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code).
 
 ## MOB — Application mobile
@@ -55,6 +55,12 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
 
+### Offre gratuite : audit du 28 novembre 2026
+
+- [ ] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants (S)
+- [ ] [`MOB-195`](ledger/MOB/MOB-195.md) Quota du planificateur : quota personnel et équipe de la retouche jamais relus à l'ouverture (XS)
+- [ ] [`MOB-194`](ledger/MOB/MOB-194.md) Équipe pleine : « Rejoindre » non remplacé, compteur sans invitations, message unique (S)
+
 ### Recette sur une application qui tourne
 
 - [ ] [`MOB-52`](ledger/MOB/MOB-52.md) Météo : recette sur appareil de ce que `MOB-68` ne couvre pas (S) · *recette*
@@ -95,6 +101,15 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune (M) · *recette*
 - [ ] [`WEB-208`](ledger/WEB/WEB-208.md) En-têtes de pages, lot 4 : bandeau d'équipe et administration (M) · *recette*
 - [ ] [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail (L) · *recette*
+
+### Offre gratuite : audit du 28 novembre 2026
+
+- [ ] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage (S)
+- [ ] [`WEB-227`](ledger/WEB/WEB-227.md) Libellés des offres : Essentielle et Illimitée, raisons incomplètes, contact (S)
+- [ ] [`WEB-226`](ledger/WEB/WEB-226.md) Modifier un parcours à quota plein : le planificateur se ferme, points de passage compris (S)
+- [ ] [`WEB-225`](ledger/WEB/WEB-225.md) Paramètres d'équipe : le palier est renvoyé même inchangé et peut rétrograder une équipe (XS)
+- [ ] [`WEB-224`](ledger/WEB/WEB-224.md) Limite de membres : compteur sans les invitations en cours, états périmés après un refus (S)
+- [ ] [`WEB-223`](ledger/WEB/WEB-223.md) Acceptation par lien d'une invitation à une équipe pleine : « {{limit}} », mauvais titre, message en double (XS)
 
 ### Planificateur : audit UX du choix du profil, 24 novembre 2026
 
@@ -163,6 +178,13 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] [`API-103`](ledger/API/API-103.md) Pas de réglage d'unités pour le Royaume-Uni (S, contrat + web + mobile)
 - [ ] [`API-77`](ledger/API/API-77.md) Météo sur Karoo et Garmin (M)
+
+### Offre gratuite : audit du 28 novembre 2026
+
+- [ ] [`API-227`](ledger/API/API-227.md) Visibilité d'une équipe : la laisser à la main de ses administrateurs, quelle que soit l'offre · *decision*
+- [ ] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants (S)
+- [ ] [`API-225`](ledger/API/API-225.md) Invitation de l'administration de la plateforme au-delà de 25 : refusée à l'acceptation (XS)
+- [ ] [`API-224`](ledger/API/API-224.md) Générateur et retouche : le quota du planificateur n'est pas tenu côté serveur (M)
 
 ### Petites évolutions d'API qui suppriment chacune une dégradation nommée
 
@@ -316,6 +338,10 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 - [ ] [`BILL-11`](ledger/BILL/BILL-11.md) Recette des limites de l'offre gratuite (S) · *recette*
 - [ ] [`BILL-1`](ledger/BILL/BILL-1.md) Décider, vérifier, puis poser le socle (M)
 
+### Offre gratuite : audit du 28 novembre 2026
+
+- [ ] [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte · *decision*
+
 ## Ce qui ne se ferme pas par du code
 
 Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne les fait pas avancer.
@@ -377,11 +403,13 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### Attend une décision (`decision`)
 
+- [`API-227`](ledger/API/API-227.md) Visibilité d'une équipe : la laisser à la main de ses administrateurs, quelle que soit l'offre
 - [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe (L, proposition, décision d'abord)
 - [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord)
 - [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
 - [`API-140`](ledger/API/API-140.md) `/api/admin/teams` sans domaine forcé : décision produit à prendre
 - [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
+- [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte
 
 ## Délibérément dehors
 

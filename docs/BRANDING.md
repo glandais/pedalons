@@ -1014,6 +1014,10 @@ aucune formule enthousiaste (« Génial ! », « C'est parti ! » sont hors marq
 | List views | **Vignettes**, **Lignes**, **Carte**, **Calendrier** | « Compact », « Liste » pour une vue |
 | Unread filter | **Toutes** / **Non lues** | « Non lues uniquement » |
 | Teams open to join | **Ouvertes à l'adhésion** | « Publiques », « Ouvertes » seul |
+| Team plan (`TeamTier`), everywhere — people and administration alike | **l'offre Essentielle** (`FREE`) / **l'offre Illimitée** (`UNLOCKED`, et demain l'offre payante) ; en sélecteur ou en colonne, **Offre** : **Essentielle** / **Illimitée** ; l'adjectif s'accorde avec « offre », jamais avec une personne ; en anglais **Essential** / **Unlimited plan** | « gratuit », « offre gratuite », « payant », « débloquée » (le mot d'une personne qu'on débloque), « Palier », « Tier », « premium », « pro » |
+| A plan's limit reached | dire ce qui est atteint, **pourquoi** (l'offre de l'équipe, ou aucune équipe en offre Illimitée) et **quand le compteur repart** : « {limite} enregistrements par mois, tous utilisés ce mois-ci » | « quota dépassé », « limite atteinte » seul |
+| Lifting a limit | **une personne qui administre l'équipe peut nous contacter** | « passez à l'offre supérieure », toute mention de prix avant `BILL-1` |
+| Team at its member limit | **Équipe complète** | « Pleine » |
 | Load failure of a list | **Chargement impossible** (serveur), **Pas de connexion** (réseau), **Réessayer** | « Erreur », « Erreur de chargement », « Fil indisponible » |
 | Ride or trip under way | **En cours** (badge dérivé, comme « J'y vais ») | « en direct », « live » |
 | Ad | **annonce** (rubrique : **Annonces**) | « petite annonce » dans l'UI |
