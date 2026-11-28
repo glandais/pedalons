@@ -58,8 +58,9 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   seulement, hors listings ; le logo d'une équipe privée est public). Elle règle aussi `joinable` (rejoindre
   librement, proposé quand la visibilité n'est pas « Équipe uniquement »). Restent à la plateforme : l'offre
   (`tier`), au niveau du domaine `Domain.enableGpxPlanner` et `singleTeam`, l'ajout direct d'un
-  membre (`SEC-43`) et la restauration d'une équipe supprimée. La modération passe par l'offre, ses plafonds et la
-  suppression de l'équipe. L'administration de l'équipe règle elle-même le nom, la zone, le fuseau, les médias, les
+  membre (`SEC-43`) et la restauration d'une équipe supprimée. La modération d'une équipe passe par sa suppression,
+  seul levier de la plateforme : un choix assumé le 28 novembre 2026, alors que toute personne peut créer des
+  équipes publiques sans limite de nombre (`API-227`, `API-230`). L'administration de l'équipe règle elle-même le nom, la zone, le fuseau, les médias, les
   modules (sorties, voyages, parcours, publications, annonces, annuaire) et la suppression de l'équipe.
 - **RG-6 — Redescendre ne détruit rien.** Une équipe Illimitée remise en Essentielle garde tous ses membres (même
   au-delà de 25) et tous ses parcours ; elle ne peut plus *ajouter* de membre au-delà de la limite ni tracer
@@ -118,6 +119,8 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
 - **RG-23 — Quota d'équipe (offre Essentielle).** 20 enregistrements par mois civil, **dans le fuseau de l'équipe**
   (`Team.timezone`), pour les parcours de l'équipe : création, modification, et promotion d'un aperçu dessiné des
   outils GPX vers l'équipe (qui compte encore, dans l'équipe d'arrivée). Une équipe Illimitée n'a pas de quota.
+  Les plafonds valent **par équipe** : une personne qui crée une équipe de plus obtient 20 enregistrements de plus par
+  mois (et 25 places). C'est accepté le 28 novembre 2026, sans limite par personne (`API-230`).
 - **RG-24 — Quota personnel (outils GPX).** 10 enregistrements par mois civil **UTC** (`Crons.ZONE`) pour les
   aperçus dessinés des outils GPX (`/api/gpx-previews` : création depuis le planificateur, modification du tracé).
   Il est levé pour qui est membre, quel que soit son rôle, d'au moins une équipe Illimitée **du domaine courant** ;
