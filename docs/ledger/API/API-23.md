@@ -4,7 +4,8 @@ title: "`updatedAt` en liste + `?updatedSince=`"
 status: open
 size: "M"
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
-verified: 2026-11-16
+kind: decision
+verified: 2026-11-28
 ---
 
 ## Reste à faire

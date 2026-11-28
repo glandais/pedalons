@@ -3,7 +3,8 @@ id: API-17
 title: "`?format=polyline` sur la géométrie de parcours"
 status: open
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
-verified: 2026-11-16
+kind: decision
+verified: 2026-11-28
 ---
 
 ## Reste à faire

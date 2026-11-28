@@ -4,7 +4,7 @@ title: "Météo sur Karoo et Garmin"
 status: open
 size: "M"
 group: "Météo : ce qui suit `API-74`"
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire

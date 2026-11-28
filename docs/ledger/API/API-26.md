@@ -4,7 +4,7 @@ title: "Carte multi-entités `GET /api/map/features`"
 status: open
 size: "M"
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire

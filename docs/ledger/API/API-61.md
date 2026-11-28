@@ -3,7 +3,8 @@ id: API-61
 title: "Mettre l'intégration Garmin OAuth 2.0 en conformité"
 status: open
 group: "Garmin"
-verified: 2026-11-16
+kind: externe
+verified: 2026-11-28
 ---
 
 ## Reste à faire

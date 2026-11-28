@@ -5,7 +5,7 @@ status: open
 size: "M"
 group: "Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger"
 kind: recette
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire
@@ -22,7 +22,7 @@ au lieu de redemander. Hammerhead y est **obligatoire** (décision du 2 octobre 
 **Code livré et en prod, tous les tests automatisés verts : reste la recette manuelle.** Backend
 (`GpsResourceTest`), e2e web (`flow-device.e2e.ts`) et Patrol (`device_link_test`,
 `device_hammerhead_test`, `device_link_signed_out_test`, `device_manual_code_test`) sont verts.
-Reste la recette sur Karoo et téléphone du §4 du plan (six scénarios), à faire sur la version courante (`karoo.1.0.15` au 16 novembre 2026),
+Reste la recette sur Karoo et téléphone du §4 du plan (six scénarios), à faire sur la version courante (`karoo.1.0.16` au 28 novembre 2026),
 qui embarque aussi « Prochaines sorties » (`API-118`) et l'état de synchro GPS (`API-121`). Les
 connexions Hammerhead créées en prod (trois au 16 octobre 2026) montrent un usage réel, pas que la
 recette a été faite ; l'entrée passe dans `LEDGER_DONE.md` une fois celle-ci faite.

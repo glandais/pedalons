@@ -3,7 +3,7 @@ id: API-27
 title: "Coût du lot de géométries — ce qui reste après 2.0.0"
 status: open
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
-verified: 2026-11-16
+verified: 2026-11-28
 ---
 
 ## Reste à faire
