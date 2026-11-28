@@ -25,7 +25,7 @@ import type { Page } from '@playwright/test'
  * docs/plans/2026-11-24-retouche-parcours-lot7c.md): « Retoucher » menu, the dialog, the proposals
  * over the original, « Ouvrir dans l'éditeur ».
  *
- * WRITTEN, NOT RUN (the session that wrote it was not allowed to start the e2e stack). The e2e
+ * Green with the full suite on the e2e stack on 2026-11-25 (ledger WEB-201). The e2e
  * stack's engine has no graph, so the real offer answers ENGINE_UNAVAILABLE: one test makes that
  * real call, the others stub GET and POST .../routes/{slug}/retouch as route-generator.e2e.ts stubs
  * the generator.
