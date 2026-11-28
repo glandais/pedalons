@@ -24,6 +24,10 @@ const generator: { team: { slug: string } | undefined; isPending: boolean } = {
 }
 vi.mock('./featuresData', () => ({ useGeneratorTeam: () => generator }))
 
+vi.mock('./visuals/DemoMap', () => ({
+  DemoMap: ({ scene }: { scene: string }) => <div data-testid="demo-map" data-scene={scene} />,
+}))
+
 import { FeaturesPage } from './FeaturesPage'
 
 function renderPage() {
@@ -67,6 +71,22 @@ describe('FeaturesPage', () => {
     expect(within(routes).getAllByText('routeGenerator.card.title')).toHaveLength(2)
     expect(within(routes).getByText('routeGenerator.bearing.label')).toBeInTheDocument()
     expect(within(routes).queryByText('routeGenerator.card.use')).toBeNull()
+    expect(within(routes).getAllByTestId('demo-map')).toHaveLength(1)
+    expect(within(routes).getByTestId('demo-map')).toHaveAttribute('data-scene', 'generator')
+    expect(within(routes).getAllByText('routeGenerator.card.teamShare')).toHaveLength(2)
+    expect(within(routes).queryByText('routeGenerator.card.unpaved')).toBeNull()
+    expect(within(routes).queryByText('routeGenerator.unpaved.label')).toBeNull()
+  })
+
+  it('draws the group page on a map and the GPS screen as the real thumbnails', () => {
+    renderPage()
+    const groups = within(document.getElementById('groups')!)
+    expect(groups.getByTestId('demo-map')).toHaveAttribute('data-scene', 'group')
+    const devices = document.getElementById('devices')!
+    const srcs = Array.from(devices.querySelectorAll('img')).map((img) => img.getAttribute('src'))
+    expect(srcs.some((src) => src?.includes('gps-thumbnail-light'))).toBe(true)
+    expect(srcs.some((src) => src?.includes('gps-thumbnail-dark'))).toBe(true)
+    expect(within(devices).queryByText('features.demo.device.distance')).toBeNull()
   })
 
   it("shows the ride's group cards and a group's own page, counts only", () => {
@@ -82,6 +102,15 @@ describe('FeaturesPage', () => {
     expect(groups.getByText('routes.gps.button')).toBeInTheDocument()
     const weather = within(document.getElementById('weather')!)
     expect(weather.getByText('rides.weather.route.timeline.title')).toBeInTheDocument()
+  })
+
+  it('draws the weather from one real forecast: wind map, legend, band and six passages', () => {
+    renderPage()
+    const weather = within(document.getElementById('weather')!)
+    expect(weather.getByTestId('demo-map')).toHaveAttribute('data-scene', 'weather')
+    expect(weather.getByTestId('wind-map-legend')).toBeInTheDocument()
+    expect(weather.getAllByText('rides.weather.relativeWindShort.TAIL').length).toBeGreaterThan(0)
+    expect(weather.getAllByText('rides.weather.percent')).toHaveLength(6)
   })
 
   it('presents the GPS feature by its points, not by a list of makes', () => {

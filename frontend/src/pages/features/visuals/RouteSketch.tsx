@@ -1,40 +1,4 @@
-import { getColorFromGradient } from '@/components/map/mapUtils'
-
-/** A fictional loop, in a 200 × 100 box: a hand-drawn stand-in for a route map, no map library. */
-const TRACE =
-  'M18 78 C 30 52, 52 60, 64 40 S 92 12, 118 22 S 160 18, 176 38 S 168 74, 140 80 S 96 70, 70 84 S 30 92, 18 78 Z'
-
-interface RouteTraceProps {
-  height?: number
-  /** Stroke colour as a CSS value; the primary colour by default. */
-  stroke?: string
-}
-
-/** A route trace with its start marker (green) — the colours of the real maps (BRANDING §3.7). */
-export function RouteTrace({
-  height = 96,
-  stroke = 'var(--mantine-primary-color-filled)',
-}: RouteTraceProps) {
-  return (
-    <svg
-      viewBox="0 0 200 100"
-      width="100%"
-      height={height}
-      preserveAspectRatio="xMidYMid meet"
-      style={{ display: 'block' }}
-    >
-      <path
-        d={TRACE}
-        fill="none"
-        stroke={stroke}
-        strokeWidth={4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx={18} cy={78} r={6} fill="var(--mantine-color-green-filled)" />
-    </svg>
-  )
-}
+import { getColorFromGradient } from '@/components/map/gradientColors'
 
 /** Fictional elevation samples (metres), one every 2 km. */
 const ELEVATIONS = [

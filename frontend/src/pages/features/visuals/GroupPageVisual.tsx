@@ -12,16 +12,14 @@ import {
   type TablerIcon,
 } from '@tabler/icons-react'
 import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
-import { routeColor } from '@/lib/routeColors'
+import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { useUnits } from '@/hooks/useUnits'
 import { VisualFrame } from './VisualFrame'
 import { DemoDayBox } from './DemoDayBox'
 import { DemoButton } from './DemoButton'
 import { FakeSegments } from './FakeControls'
-import { MAP_CASING, MAP_CLASS, MAP_ROAD, MapBackdrop, Pin } from './MapBackdrop'
-
-const TRACE =
-  'M70 105 C60 60 120 30 190 32 C260 34 320 60 300 95 C285 120 200 118 150 115 C110 112 80 118 70 105'
+import { DemoMap } from './DemoMap'
+import { DEMO_GROUP_A, DEMO_TIMEZONE, arrivalOf } from './demoScenario'
 
 /**
  * The page of one group (`RideGroupPage`), drawn inert for the group the ride's cards offer to
@@ -31,19 +29,23 @@ const TRACE =
 export function GroupPageVisual() {
   const { t } = useTranslation()
   const { distance, elevation, speed } = useUnits()
+  const { formatTime } = useRendezvousFormat(DEMO_TIMEZONE)
+  const { route, departure, averageSpeedKmh } = DEMO_GROUP_A
 
   const stats: { icon: TablerIcon; label: string; value: string; hint?: string }[] = [
     {
       icon: IconArrowsMaximize,
       label: t('rides.group.stats.distance'),
-      value: distance(110_000),
+      value: distance(route.distanceM),
     },
-    { icon: IconArrowUp, label: t('rides.group.stats.elevation'), value: elevation(1_520) },
+    { icon: IconArrowUp, label: t('rides.group.stats.elevation'), value: elevation(route.ascentM) },
     {
       icon: IconBolt,
       label: t('rides.group.stats.pace'),
-      value: speed(31),
-      hint: t('rides.group.stats.arrival', { time: '11:35' }),
+      value: speed(averageSpeedKmh),
+      hint: t('rides.group.stats.arrival', {
+        time: formatTime(arrivalOf(departure, route.distanceM, averageSpeedKmh)),
+      }),
     },
   ]
   const option = (
@@ -109,7 +111,7 @@ export function GroupPageVisual() {
             />
             <Stack gap={4}>
               <Text fz={18} fw={700}>
-                {t('departure.block.time', { time: '08:00' })}
+                {t('departure.block.time', { time: formatTime(departure) })}
               </Text>
               <Group gap={6} wrap="nowrap">
                 <IconMapPin size={16} color="var(--mantine-color-green-text)" />
@@ -150,23 +152,7 @@ export function GroupPageVisual() {
               borderRadius: 'var(--mantine-radius-md)',
             }}
           >
-            <svg
-              className={MAP_CLASS}
-              viewBox="0 0 368 140"
-              preserveAspectRatio="xMidYMid slice"
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-            >
-              <MapBackdrop width={368} height={140} />
-              <g stroke={MAP_ROAD} fill="none" strokeLinecap="round">
-                <path d="M30 0 L90 140" strokeWidth={3} />
-                <path d="M0 60 C120 70 240 40 368 66" strokeWidth={3} />
-              </g>
-              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <path d={TRACE} stroke={MAP_CASING} strokeWidth={8} />
-                <path d={TRACE} stroke={routeColor(0)} strokeWidth={4} />
-              </g>
-              <Pin x={70} y={105} />
-            </svg>
+            <DemoMap scene="group" />
           </Box>
 
           <Group justify="space-between" wrap="nowrap">

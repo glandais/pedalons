@@ -1,12 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Badge as MantineBadge, Box, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { IconChevronRight, IconClock, IconMapPin } from '@tabler/icons-react'
-import {
-  CompassPoint,
-  WeatherCondition,
-  WeatherStatus,
-  type RideWeatherSummaryDto,
-} from '@/api/dto'
 import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
 import { routeColor } from '@/lib/routeColors'
 import { TypeBadge } from '@/components/card/common'
@@ -16,20 +10,21 @@ import { RideWeatherSummaryLine } from '@/components/weather/RideWeatherSummaryL
 import { VisualFrame } from './VisualFrame'
 import { DemoDayBox } from './DemoDayBox'
 import { DemoButton } from './DemoButton'
+import { DEMO_WEATHER } from './demoMapData'
+import { DEMO_WEATHER_SUMMARY } from './demoWeatherLeg'
+import { DEMO_GROUP_A, DEMO_GROUP_C_DEPARTURE, DEMO_TIMEZONE } from './demoScenario'
+import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 
 interface DemoGroup {
   nameKey: 'features.demo.ride.groupA' | 'features.demo.ride.groupB' | 'features.demo.ride.groupC'
   color: string
-  time: string
+  /** ISO instant */
+  departure: string
   distanceM: number
   climbM: number
   speed: number
   count: number
   max: number
-  temperatureMin: number
-  temperatureMax: number
-  wind: number
-  rain: number
   state: 'open' | 'joined' | 'full'
 }
 
@@ -38,60 +33,37 @@ const GROUPS: DemoGroup[] = [
   {
     nameKey: 'features.demo.ride.groupB',
     color: routeColor(1),
-    time: '08:15',
-    distanceM: 92_000,
-    climbM: 1_180,
-    speed: 28,
+    departure: DEMO_WEATHER.startTime,
+    distanceM: DEMO_WEATHER.distanceM,
+    climbM: DEMO_WEATHER.ascentM,
+    speed: DEMO_WEATHER.averageSpeedKmh,
     count: 9,
     max: 15,
-    temperatureMin: 9,
-    temperatureMax: 12,
-    wind: 14,
-    rain: 20,
     state: 'joined',
   },
   {
     nameKey: 'features.demo.ride.groupA',
     color: routeColor(0),
-    time: '08:00',
-    distanceM: 110_000,
-    climbM: 1_520,
-    speed: 31,
+    departure: DEMO_GROUP_A.departure,
+    distanceM: DEMO_GROUP_A.route.distanceM,
+    climbM: DEMO_GROUP_A.route.ascentM,
+    speed: DEMO_GROUP_A.averageSpeedKmh,
     count: 12,
     max: 15,
-    temperatureMin: 9,
-    temperatureMax: 12,
-    wind: 14,
-    rain: 25,
     state: 'open',
   },
   {
     nameKey: 'features.demo.ride.groupC',
     color: routeColor(2),
-    time: '08:30',
+    departure: DEMO_GROUP_C_DEPARTURE,
     distanceM: 68_000,
     climbM: 720,
     speed: 25,
     count: 15,
     max: 15,
-    temperatureMin: 10,
-    temperatureMax: 12,
-    wind: 12,
-    rain: 20,
     state: 'full',
   },
 ]
-
-function weatherOf(group: DemoGroup): RideWeatherSummaryDto {
-  return {
-    status: WeatherStatus.OK,
-    condition: WeatherCondition.OVERCAST,
-    temperatureMin: group.temperatureMin,
-    temperatureMax: group.temperatureMax,
-    wind: { speed: group.wind, direction: 315, compass: CompassPoint.NW },
-    maxPrecipitationProbability: group.rain,
-  }
-}
 
 /**
  * A ride and its groups, as on the ride page: the real group cards drawn inert — the colour of the
@@ -100,6 +72,7 @@ function weatherOf(group: DemoGroup): RideWeatherSummaryDto {
  */
 export function RideGroupsVisual() {
   const { t } = useTranslation()
+  const { formatTime } = useRendezvousFormat(DEMO_TIMEZONE)
 
   const renderGroup = (group: DemoGroup) => {
     const joined = group.state === 'joined'
@@ -149,7 +122,7 @@ export function RideGroupsVisual() {
           <Group gap={6} wrap="nowrap">
             <IconClock size={16} color="var(--mantine-primary-color-filled)" />
             <Text fz={14} fw={700}>
-              {t('departure.block.time', { time: group.time })}
+              {t('departure.block.time', { time: formatTime(group.departure) })}
             </Text>
           </Group>
         </Box>
@@ -170,7 +143,7 @@ export function RideGroupsVisual() {
           />
         </Box>
         <Box mt="xs">
-          <RideWeatherSummaryLine summary={weatherOf(group)} timezone="Europe/Paris" />
+          <RideWeatherSummaryLine summary={DEMO_WEATHER_SUMMARY} timezone={DEMO_TIMEZONE} />
         </Box>
         {group.state === 'open' && (
           <DemoButton fullWidth mt="xs">

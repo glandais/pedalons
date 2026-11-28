@@ -2,9 +2,9 @@ import { z } from 'zod'
 import { CompassPoint, RouteGeneratorType, RouteGeneratorUnpaved } from '@/api/dto'
 import { normalizePointParam } from '@/lib/routeGenerator'
 
-/** Bounds of the wished distance, in km (the backend's own, `RouteGeneratorRequest`). */
-export const GENERATOR_MIN_KM = 10
-export const GENERATOR_MAX_KM = 200
+import { GENERATOR_MAX_KM, GENERATOR_MIN_KM } from '@/lib/generatorLimits'
+
+export { GENERATOR_MAX_KM, GENERATOR_MIN_KM }
 export const GENERATOR_DEFAULT_KM = 50
 export const GENERATOR_DEFAULT_DISCOVERY = 0.25
 

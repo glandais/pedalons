@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { Box, Group, Paper, Stack, Text } from '@mantine/core'
+import { Box, Group, Image, Paper, Stack, Text } from '@mantine/core'
 import { IconCheck } from '@tabler/icons-react'
 import { VisualFrame } from './VisualFrame'
 import { DemoDayBox } from './DemoDayBox'
-import { RouteTrace } from './RouteSketch'
+import thumbnailLight from '@/assets/features/gps-thumbnail-light.webp'
+import thumbnailDark from '@/assets/features/gps-thumbnail-dark.webp'
+import { useUnits } from '@/hooks/useUnits'
+import { DEMO_WEATHER } from './demoMapData'
 
 /** The automatic-send switch, drawn with boxes: nothing in an illustration takes focus. */
 function FakeSwitch() {
@@ -34,12 +37,13 @@ function FakeSwitch() {
  */
 export function DevicesVisual() {
   const { t } = useTranslation()
+  const { distance, elevation } = useUnits()
 
   return (
     <VisualFrame color="gray">
       <Stack gap="sm">
         <Group gap="lg" justify="center" align="center">
-          {/* The device stays dark in both colour schemes: it is a screen, not a surface. */}
+          {/* The frame stays dark in both colour schemes; the screen follows the scheme, like the real thumbnails. */}
           <Stack
             w={150}
             h={220}
@@ -57,25 +61,40 @@ export function DevicesVisual() {
                 flex: 1,
                 borderRadius: 10,
                 overflow: 'hidden',
-                display: 'flex',
-                alignItems: 'center',
                 backgroundColor: 'var(--mantine-color-dark-5)',
               }}
             >
-              <RouteTrace height={120} stroke="var(--mantine-color-blue-4)" />
+              <Image
+                src={thumbnailLight}
+                alt=""
+                darkHidden
+                w="100%"
+                h="100%"
+                fit="cover"
+                loading="lazy"
+              />
+              <Image
+                src={thumbnailDark}
+                alt=""
+                lightHidden
+                w="100%"
+                h="100%"
+                fit="cover"
+                loading="lazy"
+              />
             </Box>
             <Group justify="space-between" c="white">
               <Stack gap={0}>
                 <Text size="10px" c="gray.5">
                   {t('features.demo.device.distanceLabel')}
                 </Text>
-                <Text size="xs">{t('features.demo.device.distance')}</Text>
+                <Text size="xs">{distance(DEMO_WEATHER.distanceM)}</Text>
               </Stack>
               <Stack gap={0} align="flex-end">
                 <Text size="10px" c="gray.5">
                   {t('features.demo.device.elevationLabel')}
                 </Text>
-                <Text size="xs">{t('features.demo.device.elevation')}</Text>
+                <Text size="xs">{elevation(DEMO_WEATHER.ascentM)}</Text>
               </Stack>
             </Group>
           </Stack>
