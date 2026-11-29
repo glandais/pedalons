@@ -1,0 +1,277 @@
+filters:
+  and:
+    - file.inFolder("ledger")
+    - file.ext == "md"
+formulas:
+  domaine: file.folder.split("/")[1]
+  jours_sans_relecture: ((today() - verified) / 86400000).floor()
+properties:
+  formula.domaine:
+    displayName: Domaine
+  formula.jours_sans_relecture:
+    displayName: Jours sans relecture
+views:
+  - type: table
+    name: Ouvertes par priorité
+    filters:
+      and:
+        - status == "open"
+    groupBy:
+      property: priority
+      direction: ASC
+    order:
+      - id
+      - title
+      - priority
+      - kind
+      - size
+      - group
+      - verified
+    columnSize:
+      note.title: 580
+  - type: table
+    name: Par domaine
+    filters:
+      and:
+        - status == "open"
+    groupBy:
+      property: formula.domaine
+      direction: ASC
+    order:
+      - id
+      - title
+      - priority
+      - kind
+      - size
+    sort:
+      - property: priority
+        direction: ASC
+    columnSize:
+      note.title: 580
+  - type: table
+    name: Par groupe
+    filters:
+      and:
+        - status == "open"
+        - group != null
+    groupBy:
+      property: group
+      direction: ASC
+    order:
+      - id
+      - title
+      - priority
+      - kind
+      - size
+    sort:
+      - property: priority
+        direction: ASC
+    columnSize:
+      note.title: 580
+  - type: table
+    name: À coder
+    filters:
+      and:
+        - status == "open"
+        - kind == "code"
+    groupBy:
+      property: priority
+      direction: ASC
+    order:
+      - id
+      - title
+      - size
+      - group
+      - e2e
+    sort:
+      - property: size
+        direction: ASC
+    columnSize:
+      note.title: 580
+  - type: table
+    name: Petites tâches (XS, S)
+    filters:
+      and:
+        - status == "open"
+        - kind == "code"
+        - or:
+            - size == "XS"
+            - size == "S"
+    order:
+      - id
+      - title
+      - priority
+      - size
+      - group
+    sort:
+      - property: priority
+        direction: ASC
+    columnSize:
+      note.title: 580
+  - type: table
+    name: Tests e2e à écrire ou faire passer
+    filters:
+      and:
+        - status == "open"
+        - or:
+            - kind == "tests"
+            - e2e.contains("todo")
+            - e2e.contains("written")
+    order:
+      - id
+      - title
+      - priority
+      - kind
+      - e2e
+    sort:
+      - property: priority
+        direction: ASC
+    columnSize:
+      note.title: 580
+  - type: table
+    name: Recettes à faire
+    filters:
+      and:
+        - status == "open"
+        - recette.contains("todo")
+    order:
+      - id
+      - title
+      - priority
+      - kind
+      - recette
+    sort:
+      - property: priority
+        direction: ASC
+    columnSize:
+      note.title: 580
+  - type: table
+    name: Recettes iOS à faire
+    filters:
+      and:
+        - status == "open"
+        - recette.contains("ios:todo")
+    order:
+      - id
+      - title
+      - priority
+      - recette
+  - type: table
+    name: Recettes Android à faire
+    filters:
+      and:
+        - status == "open"
+        - recette.contains("android:todo")
+    order:
+      - id
+      - title
+      - priority
+      - recette
+  - type: table
+    name: Recettes navigateur à faire
+    filters:
+      and:
+        - status == "open"
+        - or:
+            - recette.contains("browser:todo")
+            - recette.contains("phone-web:todo")
+    order:
+      - id
+      - title
+      - priority
+      - recette
+  - type: table
+    name: Recettes en production à faire
+    filters:
+      and:
+        - status == "open"
+        - recette.contains("prod:todo")
+    order:
+      - id
+      - title
+      - priority
+      - recette
+  - type: table
+    name: Recettes Karoo et Garmin à faire
+    filters:
+      and:
+        - status == "open"
+        - or:
+            - recette.contains("karoo:todo")
+            - recette.contains("garmin:todo")
+    order:
+      - id
+      - title
+      - priority
+      - recette
+  - type: table
+    name: Hors code (recette, externe, décision)
+    filters:
+      and:
+        - status == "open"
+        - or:
+            - kind == "recette"
+            - kind == "externe"
+            - kind == "decision"
+    groupBy:
+      property: kind
+      direction: ASC
+    order:
+      - id
+      - title
+      - priority
+      - recette
+    sort:
+      - property: priority
+        direction: ASC
+    columnSize:
+      note.title: 580
+  - type: table
+    name: À relire (plus de 30 jours)
+    filters:
+      and:
+        - status == "open"
+        - or:
+            - verified == null
+            - verified < today() - "30d"
+    order:
+      - id
+      - title
+      - priority
+      - kind
+      - verified
+      - formula.jours_sans_relecture
+    sort:
+      - property: verified
+        direction: ASC
+    columnSize:
+      note.title: 580
+  - type: table
+    name: Livrées récemment
+    filters:
+      and:
+        - status == "done"
+    order:
+      - id
+      - title
+      - done
+      - formula.domaine
+    sort:
+      - property: done
+        direction: DESC
+    limit: 100
+    columnSize:
+      note.title: 580
+  - type: table
+    name: Écartées
+    filters:
+      and:
+        - status == "out"
+    groupBy:
+      property: formula.domaine
+      direction: ASC
+    order:
+      - id
+      - title
+    columnSize:
+      note.title: 580

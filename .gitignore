@@ -120,3 +120,6 @@ data/osm-route-details-graph/
 brag-output/
 # Git worktrees created by Claude Code agents
 .claude/worktrees/
+
+# Obsidian (coffre ouvert sur docs/)
+.obsidian/
