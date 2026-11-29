@@ -3,9 +3,10 @@ id: NOTIF-1
 title: "Recette du webhook d'équipe"
 status: open
 kind: recette
+priority: P3
 e2e: mobile:green
 recette: prod:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

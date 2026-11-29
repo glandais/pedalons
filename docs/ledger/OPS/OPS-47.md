@@ -4,9 +4,10 @@ title: "Un `robots.txt` pour `auth.pedalons.fr`"
 status: open
 group: "Référencement et mesure d'audience"
 kind: externe
+priority: P3
 e2e: none
 recette: prod:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

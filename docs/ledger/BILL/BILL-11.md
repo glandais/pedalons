@@ -4,6 +4,7 @@ title: "Recette des limites de l'offre gratuite"
 status: open
 size: "S"
 kind: recette
+priority: P1
 e2e: web:green
 recette: browser:todo android:done
 verified: 2026-11-29

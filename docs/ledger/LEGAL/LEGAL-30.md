@@ -4,9 +4,10 @@ title: "La politique ne nomme pas les tags parmi le contenu créé"
 status: open
 size: "XS"
 kind: code
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

@@ -3,9 +3,10 @@ id: NOTIF-2
 title: "Décision produit sur l'e-mail"
 status: open
 kind: decision
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

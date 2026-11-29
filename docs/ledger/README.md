@@ -28,6 +28,7 @@ status: open
 size: "S"
 group: "Heure de départ : audit du 7 novembre 2026"
 kind: code
+priority: P2
 e2e: web:green
 recette: browser:done phone-web:todo
 verified: 2026-11-16
@@ -42,8 +43,8 @@ verified: 2026-11-16
 …
 ```
 
-`size` (XS, S, M, L) et `group` (un sous-titre dans l'index) sont facultatifs ; `kind` est obligatoire sur
-une entrée ouverte ; `e2e` et `recette` sont facultatifs, mais leur absence veut dire « pas encore
+`size` (XS, S, M, L) et `group` (un sous-titre dans l'index) sont facultatifs ; `kind` et `priority` sont
+obligatoires sur une entrée ouverte ; `e2e` et `recette` sont facultatifs, mais leur absence veut dire « pas encore
 jugé ». `verified` va avec une entrée ouverte, `done` (la date de livraison) avec une entrée livrée. Pas de commentaire
 dans l'en-tête : le script le lit ligne à ligne.
 
@@ -69,6 +70,20 @@ dans l'en-tête : le script le lit ligne à ligne.
   - `externe` : dépend d'un tiers ou d'une opération hors du dépôt (un store, la Search Console,
     la bascule de biketeam).
   - `decision` : attend un arbitrage avant tout code.
+- `priority` dit combien une entrée ouverte compte, de `P0` à `P3` ; livrée ou écartée, elle la
+  perd, comme `kind`. `new` la demande (`--priority`) et n'en met aucune par défaut : une valeur
+  par défaut viderait le champ de son sens. On pose les questions dans l'ordre, la première qui
+  répond oui gagne :
+  - `P0` : une personne en prod perd des données ou de l'accès, voit ce qu'elle ne devrait pas
+    voir, ou une faille exploitable est ouverte.
+  - `P1` : une personne utilisatrice voit la dégradation dans un parcours courant (sorties,
+    parcours, inscription, connexion, posts, notifications).
+  - `P2` : visible mais dans un coin rare, ou dette qui ralentit le dev ou l'exploitation.
+  - `P3` : presque jamais visible, ou du confort.
+
+  La priorité ne dépend ni de `kind` ni de `size`. `P1` reste autour de 15 à 20 % des entrées
+  ouvertes, sinon le champ ne trie plus rien. L'index affiche la priorité en tête de ligne, trie
+  chaque section par priorité et reprend les `P0` et `P1` en haut, dans « Priorités P0 et P1 ».
 - `e2e` dit ce qu'il reste à faire dans les suites de bout en bout, une valeur par suite :
   `web` (Playwright, `frontend/e2e/`) et `mobile` (Patrol, `mobile/patrol_test/`), à l'état `todo`
   (à écrire), `written` (écrit, pas encore vert ou jamais lancé) ou `green`. Une suite ne porte
@@ -94,9 +109,9 @@ dans l'en-tête : le script le lit ligne à ligne.
 ## Les gestes
 
 ```bash
-node scripts/ledger.mjs new API "Titre de l'entrée" --size S   # crée docs/ledger/API/API-<n>.md
-node scripts/ledger.mjs new MOB "Recette de …" --kind recette  # une entrée qui ne se ferme pas par du code
-node scripts/ledger.mjs new WEB "Titre" --e2e "web:todo" --recette "phone-web:todo"
+node scripts/ledger.mjs new API "Titre de l'entrée" --priority P2 --size S   # crée docs/ledger/API/API-<n>.md
+node scripts/ledger.mjs new MOB "Recette de …" --priority P1 --kind recette  # ne se ferme pas par du code
+node scripts/ledger.mjs new WEB "Titre" --priority P3 --e2e "web:todo" --recette "phone-web:todo"
 node scripts/ledger.mjs next API                               # le prochain numéro libre, sans rien créer
 node scripts/ledger.mjs index                                  # régénère LEDGER_NEXT.md et LEDGER_DONE.md
 node scripts/ledger.mjs check                                  # ce que la CI vérifie
@@ -107,7 +122,7 @@ node scripts/ledger.mjs stale 30                               # entrées ouvert
   elle vit dans le code. Un gros chantier a son plan dans `docs/plans/` et une entrée d'un
   paragraphe qui y renvoie.
 - **Livrer** : dans le commit du travail, passer `status` à `done`, poser `done:`, retirer
-  `verified:` et `kind:`, et réécrire le texte au passé sous « Livré ». S'il reste une part ouverte, garder
+  `verified:`, `kind:` et `priority:`, et réécrire le texte au passé sous « Livré ». S'il reste une part ouverte, garder
   `status: open` et les deux sections ; une scission en deux sujets donne un numéro neuf à l'un
   des deux.
 - **Écarter** : `status: out`, le motif sous « Écarté ». Jamais de suppression silencieuse.

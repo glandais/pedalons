@@ -4,9 +4,10 @@ title: "(Optionnel) Alerte sur la taille du cache de tuiles du backend"
 status: open
 group: "Mémoire, disque et temps de réponse des services"
 kind: externe
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

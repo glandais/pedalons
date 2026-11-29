@@ -3,8 +3,9 @@ id: ISSUE-4
 title: "Boucler avec le membre"
 status: open
 kind: code
+priority: P3
 e2e: web:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

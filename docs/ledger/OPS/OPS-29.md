@@ -5,6 +5,7 @@ status: open
 size: "S"
 group: "Recette du backend en conditions réelles"
 kind: recette
+priority: P2
 e2e: web:green mobile:green
 recette: browser:done android:todo ios:todo
 verified: 2026-11-29

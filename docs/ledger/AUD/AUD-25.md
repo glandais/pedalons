@@ -3,9 +3,10 @@ id: AUD-25
 title: "`BASE_URL` de production en dur (`ApiClient.mc`) : bloque le multi-tenant"
 status: open
 kind: code
+priority: P2
 e2e: none
 recette: garmin:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

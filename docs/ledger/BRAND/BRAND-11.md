@@ -4,9 +4,10 @@ title: "Un design system Pédalons pour /design"
 status: open
 size: "S"
 kind: externe
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-27
+verified: 2026-11-29
 ---
 
 ## Livré

@@ -4,9 +4,10 @@ title: "Liens internes non réécrits"
 status: open
 group: "Mise en production"
 kind: code
+priority: P2
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

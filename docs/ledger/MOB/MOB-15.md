@@ -4,6 +4,7 @@ title: "Profil (33)"
 status: open
 group: "Recette sur une application qui tourne"
 kind: recette
+priority: P2
 e2e: mobile:green
 recette: android:todo ios:todo
 verified: 2026-11-29

@@ -5,9 +5,10 @@ status: open
 size: "M"
 group: "Mémoire, disque et temps de réponse des services"
 kind: code
+priority: P2
 e2e: none
 recette: prod:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

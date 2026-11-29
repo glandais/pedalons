@@ -3,9 +3,10 @@ id: NOTIF-12
 title: "Le mobile enregistre ses push par une API dépréciée"
 status: open
 kind: code
+priority: P2
 e2e: none
 recette: android:todo ios:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

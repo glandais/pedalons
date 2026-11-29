@@ -5,9 +5,10 @@ status: open
 size: "M"
 group: "Météo : ce qui suit `API-74`"
 kind: code
+priority: P3
 e2e: none
 recette: karoo:todo garmin:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

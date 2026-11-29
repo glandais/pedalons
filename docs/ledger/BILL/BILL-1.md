@@ -4,9 +4,10 @@ title: "Décider, vérifier, puis poser le socle"
 status: open
 size: "M"
 kind: code
+priority: P2
 e2e: none
 recette: none
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

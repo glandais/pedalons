@@ -4,9 +4,10 @@ title: "Publier l'app Garmin sur le Connect IQ Store"
 status: open
 group: "Catalogues des compteurs : Garmin et Karoo"
 kind: externe
+priority: P2
 e2e: none
 recette: garmin:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

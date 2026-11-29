@@ -3,9 +3,10 @@ id: AUD-26
 title: "`loadResource()` dans `onUpdate()` ; état comparé à une chaîne localisée ; `_tokenCallback` partagé entre…"
 status: open
 kind: code
+priority: P2
 e2e: none
 recette: garmin:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

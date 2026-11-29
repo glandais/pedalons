@@ -5,8 +5,9 @@ status: open
 size: "M"
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
 kind: code
+priority: P2
 e2e: web:todo mobile:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

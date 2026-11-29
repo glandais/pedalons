@@ -5,9 +5,10 @@ status: open
 size: "L"
 group: "Les chantiers d'infrastructure d'API"
 kind: code
+priority: P1
 e2e: none
 recette: none
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

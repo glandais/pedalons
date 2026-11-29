@@ -4,8 +4,9 @@ title: "Clés d'accès"
 status: open
 group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
 kind: tests
+priority: P2
 e2e: mobile:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

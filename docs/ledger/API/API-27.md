@@ -4,9 +4,10 @@ title: "Coût du lot de géométries — ce qui reste après 2.0.0"
 status: open
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
 kind: code
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

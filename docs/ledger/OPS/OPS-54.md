@@ -4,9 +4,10 @@ title: "Images Docker publiées sur un registry public, construites par la CI (�
 status: open
 group: "Hôte et chaîne de déploiement"
 kind: decision
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

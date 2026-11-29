@@ -5,9 +5,10 @@ status: open
 size: "M"
 group: "Chargement et rendu"
 kind: code
+priority: P1
 e2e: web:todo
 recette: phone-web:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

@@ -3,9 +3,10 @@ id: AUD-24
 title: "Pas de `slow_down` (RFC 8628 — le backend n'en émet aucun à ce jour, voir `AUD-27`)…"
 status: open
 kind: code
+priority: P3
 e2e: none
 recette: karoo:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

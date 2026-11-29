@@ -3,9 +3,10 @@ id: SEC-44
 title: "Une entrée pré-authentification n'est pas bornée en mémoire avant validation"
 status: open
 kind: code
+priority: P1
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

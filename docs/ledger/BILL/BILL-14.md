@@ -5,6 +5,7 @@ status: open
 size: "S"
 group: "Offre gratuite : audit du 28 novembre 2026"
 kind: decision
+priority: P2
 verified: 2026-11-29
 ---
 

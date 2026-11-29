@@ -3,9 +3,10 @@ id: SEC-12
 title: "Voir la table des constats faibles de l'audit ; L1 et L5 à L9 sont livrés sous `SEC-20`, L12 et L13 sous…"
 status: open
 kind: code
+priority: P3
 e2e: none
 recette: karoo:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

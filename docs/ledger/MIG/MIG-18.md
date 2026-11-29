@@ -4,9 +4,10 @@ title: "Une équipe migrée ne peut plus être retirée de Pédalons"
 status: open
 group: "Autour de la migration"
 kind: code
+priority: P2
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

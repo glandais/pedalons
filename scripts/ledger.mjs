@@ -7,8 +7,8 @@
 //   node scripts/ledger.mjs check            fail on a stale index, a malformed entry, a dead link,
 //                                            or a code comment citing an entry that does not exist
 //   node scripts/ledger.mjs next API         print the next free identifier of a prefix
-//   node scripts/ledger.mjs new API "Title" [--size S] [--group "Sub-heading"] [--kind recette]
-//                                [--e2e "web:todo"] [--recette "ios:todo prod:todo"]
+//   node scripts/ledger.mjs new API "Title" --priority P2 [--size S] [--group "Sub-heading"]
+//                                [--kind recette] [--e2e "web:todo"] [--recette "ios:todo prod:todo"]
 //   node scripts/ledger.mjs stale [days]     open entries not reread against the code for N days
 
 import { execFileSync } from 'node:child_process'
@@ -27,6 +27,7 @@ const FIELDS = [
   'size',
   'group',
   'kind',
+  'priority',
   'e2e',
   'recette',
   'verified',
@@ -43,6 +44,11 @@ const KINDS = {
   externe: "Dépend d'un tiers ou d'une opération hors du dépôt",
   decision: 'Attend une décision',
 }
+// How much an open entry matters (scale in docs/ledger/README.md). Every open entry carries one; a
+// delivered or ruled-out entry drops it, like kind. No default: `new` refuses without it.
+const PRIORITIES = ['P0', 'P1', 'P2', 'P3']
+// The order of the sizes in the P0/P1 section; an entry without a size comes last.
+const SIZES = ['XS', 'S', 'M', 'L', 'XL']
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 // `e2e:` and `recette:` are lists of `key:state`, or `none` (judged, nothing to do). Absent: not judged yet.
 // The e2e suites, and the order of the states: an entry keeps the least advanced one of each suite.
@@ -148,6 +154,18 @@ function readEntries() {
 }
 
 const byNumberDesc = (a, b) => b.number - a.number
+// Unknown or missing priority sorts after P3.
+const priorityRank = (e) => {
+  const i = PRIORITIES.indexOf(e.priority)
+  return i === -1 ? PRIORITIES.length : i
+}
+const byPriority = (a, b) => priorityRank(a) - priorityRank(b) || byNumberDesc(a, b)
+// The size field, or the one the title carries (« … (M, backend + web) »).
+const sizeOf = (e) => e.size ?? e.title.match(/\((XS|S|M|L|XL)[,) ]/)?.[1]
+const sizeRank = (e) => {
+  const i = SIZES.indexOf(sizeOf(e))
+  return i === -1 ? SIZES.length : i
+}
 const link = (e) => `[\`${e.id}\`](ledger/${e.dir}/${e.id}.md)`
 // A title never opens a table cell or a list item of its own in the index.
 const oneLine = (s) => s.replace(/\s+/g, ' ').replace(/\|/g, '\\|')
@@ -155,6 +173,7 @@ const oneLine = (s) => s.replace(/\s+/g, ' ').replace(/\|/g, '\\|')
 // The size, unless the title already carries it (« … (M, backend + web) »).
 const sizeSuffix = (e) => (e.size && !/\((XS|S|M|L|XL)[,) ]/.test(e.title) ? ` (${e.size})` : '')
 const kindSuffix = (e) => (e.kind && e.kind !== CODE ? ` · *${e.kind}*` : '')
+const priorityPrefix = (e) => (e.priority ? `**${e.priority}** ` : '')
 const offTheCode = (e) => e.kind !== undefined && !CODE_KINDS.includes(e.kind)
 
 const BANNER = [
@@ -175,8 +194,33 @@ function renderNext(prefixes, entries) {
     `${offCode.length} de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont`,
     'reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite',
     `[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (${open.filter((e) => pending(e, 'e2e').length).length}) et par surface de [recette](#recettes-à-faire) (${open.filter((e) => pending(e, 'recette').length).length}) : ce qui reste à faire.`,
+    '',
+    'Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans',
+    '[`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.',
     ''
   )
+  const urgent = open
+    .filter((e) => e.priority === 'P0' || e.priority === 'P1')
+    .sort((a, b) => {
+      const rank = (e) => prefixes.findIndex((p) => p.prefix === e.dir)
+      return (
+        priorityRank(a) - priorityRank(b) ||
+        sizeRank(a) - sizeRank(b) ||
+        rank(a) - rank(b) ||
+        byNumberDesc(a, b)
+      )
+    })
+  out.push(
+    '## Priorités P0 et P1',
+    '',
+    'Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, puis par taille',
+    '(XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.',
+    ''
+  )
+  if (urgent.length === 0) out.push('Aucune entrée P0 ni P1.')
+  for (const e of urgent)
+    out.push(`- ${priorityPrefix(e)}${link(e)} ${oneLine(e.title)}${sizeSuffix(e)}${kindSuffix(e)}`)
+  out.push('')
   for (const { prefix, name } of prefixes) {
     const mine = open.filter((e) => e.dir === prefix)
     out.push(`## ${prefix} — ${name}`, '')
@@ -199,8 +243,10 @@ function renderNext(prefixes, entries) {
     )
     for (const key of keys) {
       if (key) out.push(`### ${key}`, '')
-      for (const e of groups.get(key).sort(byNumberDesc)) {
-        out.push(`- [ ] ${link(e)} ${oneLine(e.title)}${sizeSuffix(e)}${kindSuffix(e)}`)
+      for (const e of groups.get(key).sort(byPriority)) {
+        out.push(
+          `- [ ] ${priorityPrefix(e)}${link(e)} ${oneLine(e.title)}${sizeSuffix(e)}${kindSuffix(e)}`
+        )
       }
       out.push('')
     }
@@ -216,8 +262,8 @@ function renderNext(prefixes, entries) {
     if (mine.length === 0) continue
     out.push(`### ${heading} (\`${kind}\`)`, '')
     for (const { prefix } of prefixes) {
-      for (const e of mine.filter((x) => x.dir === prefix).sort(byNumberDesc)) {
-        out.push(`- ${link(e)} ${oneLine(e.title)}`)
+      for (const e of mine.filter((x) => x.dir === prefix).sort(byPriority)) {
+        out.push(`- ${priorityPrefix(e)}${link(e)} ${oneLine(e.title)}`)
       }
     }
     out.push('')
@@ -237,8 +283,8 @@ function renderNext(prefixes, entries) {
       if (mine.length === 0) continue
       out.push(`### ${heading} : ${label} (\`${suite}:${state}\`)`, '')
       for (const { prefix } of prefixes) {
-        for (const e of mine.filter((x) => x.dir === prefix).sort(byNumberDesc))
-          out.push(`- ${link(e)} ${oneLine(e.title)}`)
+        for (const e of mine.filter((x) => x.dir === prefix).sort(byPriority))
+          out.push(`- ${priorityPrefix(e)}${link(e)} ${oneLine(e.title)}`)
       }
       out.push('')
     }
@@ -255,8 +301,8 @@ function renderNext(prefixes, entries) {
     if (mine.length === 0) continue
     out.push(`### ${heading} (\`${surface}\`)`, '')
     for (const { prefix } of prefixes) {
-      for (const e of mine.filter((x) => x.dir === prefix).sort(byNumberDesc))
-        out.push(`- ${link(e)} ${oneLine(e.title)}`)
+      for (const e of mine.filter((x) => x.dir === prefix).sort(byPriority))
+        out.push(`- ${priorityPrefix(e)}${link(e)} ${oneLine(e.title)}`)
     }
     out.push('')
   }
@@ -324,6 +370,12 @@ function validate(prefixes, entries) {
       errors.push(`${where}: kind « ${e.kind} » is not one of ${kinds.join(', ')}`)
     if (e.kind !== undefined && e.status !== 'open')
       errors.push(`${where}: kind only goes with an open entry`)
+    if (e.status === 'open' && e.priority === undefined)
+      errors.push(`${where}: an open entry needs a priority (${PRIORITIES.join(', ')})`)
+    if (e.priority !== undefined && !PRIORITIES.includes(e.priority))
+      errors.push(`${where}: priority « ${e.priority} » is not one of ${PRIORITIES.join(', ')}`)
+    if (e.priority !== undefined && e.status !== 'open')
+      errors.push(`${where}: priority only goes with an open entry`)
     for (const field of Object.keys(LISTS)) {
       if (e[field] === undefined) continue
       if (e.status === 'out') errors.push(`${where}: ${field} does not go with an entry ruled out`)
@@ -474,8 +526,15 @@ function main() {
     const title = args[1]
     if (!title || title.startsWith('--'))
       throw new Error(
-        'usage: ledger.mjs new PREFIX "Title" [--size S] [--group "Sub-heading"] [--kind recette] [--e2e "web:todo"] [--recette "ios:todo"]'
+        'usage: ledger.mjs new PREFIX "Title" --priority P2 [--size S] [--group "Sub-heading"] [--kind recette] [--e2e "web:todo"] [--recette "ios:todo"]'
       )
+    const priority = option(args, '--priority')
+    if (priority === undefined)
+      throw new Error(
+        `new needs --priority (${PRIORITIES.join(', ')}): no default, the scale is in docs/ledger/README.md`
+      )
+    if (!PRIORITIES.includes(priority))
+      throw new Error(`unknown priority « ${priority} »: one of ${PRIORITIES.join(', ')}`)
     const size = option(args, '--size')
     const group = option(args, '--group')
     const kind = option(args, '--kind') ?? CODE
@@ -486,7 +545,7 @@ function main() {
     const lines = ['---', `id: ${id}`, `title: ${JSON.stringify(title)}`, 'status: open']
     if (size) lines.push(`size: ${JSON.stringify(size)}`)
     if (group) lines.push(`group: ${JSON.stringify(group)}`)
-    lines.push(`kind: ${kind}`)
+    lines.push(`kind: ${kind}`, `priority: ${priority}`)
     for (const field of Object.keys(LISTS)) {
       const value = option(args, `--${field}`)
       if (value === undefined) continue
@@ -523,7 +582,7 @@ function main() {
   }
 
   console.error(
-    'usage: node scripts/ledger.mjs index | check | next PREFIX | new PREFIX "Title" | stale [days]'
+    'usage: node scripts/ledger.mjs index | check | next PREFIX | new PREFIX "Title" --priority Pn | stale [days]'
   )
   process.exit(2)
 }

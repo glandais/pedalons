@@ -4,9 +4,10 @@ title: "Le relais de contact en production : regarder un message reçu"
 status: open
 group: "Recette du backend en conditions réelles"
 kind: recette
+priority: P3
 e2e: web:green
 recette: prod:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

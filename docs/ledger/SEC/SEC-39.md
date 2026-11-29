@@ -3,9 +3,10 @@ id: SEC-39
 title: "Deux autres émissions de jetons par e-mail gardent le motif compter-puis-insérer que `SEC-35` a fermé pour…"
 status: open
 kind: code
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

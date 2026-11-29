@@ -3,8 +3,9 @@ id: ISSUE-5
 title: "Visiteurs non connectés"
 status: open
 kind: code
+priority: P2
 e2e: web:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

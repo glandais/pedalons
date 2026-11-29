@@ -4,9 +4,10 @@ title: "Passage réel"
 status: open
 group: "Mise en production"
 kind: externe
+priority: P1
 e2e: none
 recette: prod:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

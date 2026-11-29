@@ -3,9 +3,10 @@ id: AUD-10
 title: "Aucune procédure de rotation des secrets dans `OPERATIONS.md` (clés JWT, `ENCRYPTION_KEY`, mots de passe…"
 status: open
 kind: code
+priority: P2
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

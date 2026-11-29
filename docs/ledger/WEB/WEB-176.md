@@ -5,6 +5,7 @@ status: open
 size: "S"
 group: "Refontes d'interface : ce que la recette du 16 novembre 2026 n'a pas vu"
 kind: recette
+priority: P3
 e2e: web:green
 recette: browser:todo phone-web:done
 verified: 2026-11-29

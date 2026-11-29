@@ -4,9 +4,10 @@ title: "Redirections 302 → 301"
 status: open
 group: "Mise en production"
 kind: externe
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

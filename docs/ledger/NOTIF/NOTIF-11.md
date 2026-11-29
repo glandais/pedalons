@@ -3,9 +3,10 @@ id: NOTIF-11
 title: "Rejouer `CoalesceRace` sur le correctif exact de `NOTIF-10`"
 status: open
 kind: code
+priority: P3
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

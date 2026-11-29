@@ -4,8 +4,9 @@ title: "Voisins de publication (`prev`/`next`) — absents de tout le contrat `1
 status: open
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
 kind: code
+priority: P3
 e2e: mobile:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

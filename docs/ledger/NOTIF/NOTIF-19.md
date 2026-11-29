@@ -5,8 +5,9 @@ status: open
 size: "S"
 group: "Onboarding : recherche du 22 novembre 2026"
 kind: code
+priority: P1
 e2e: mobile:todo
-verified: 2026-11-23
+verified: 2026-11-29
 ---
 
 ## Reste à faire

@@ -64,13 +64,13 @@ References cite the **ID only**, never a title or a file: « ledger `WEB-3` » i
 `grep -rn 'WEB-14'` finds the entry and everything that points at it. Read the index first, then
 only the entry files you need — never the whole directory.
 
-- **Creating a task**: `node scripts/ledger.mjs new API "Title" --size S` creates the file with the
+- **Creating a task**: `node scripts/ledger.mjs new API "Title" --priority P2 --size S` creates the file with the
   next free number of that prefix. Under « Reste à faire », name the degradation it removes and
   where it lives in the code. A large task gets its own plan in `docs/plans/` and a one-paragraph
   entry that links to it. Something deliberately **not** done gets `status: out` with its reason
   under « Écarté » — never silently dropped.
 - **Resolving a task**: in the same commit as the work, set `status: done` and `done: <date>`,
-  drop `verified`, and rewrite the text under « Livré » in the past tense, with the API version if
+  drop `verified`, `kind` and `priority`, and rewrite the text under « Livré » in the past tense, with the API version if
   the contract changed, the test that covers it, and the decisions that must not be undone. If a
   part is still open, keep `status: open` and both sections in the same file (a split into two
   subjects keeps the ID on one and takes a new number for the other).
@@ -81,6 +81,9 @@ only the entry files you need — never the whole directory.
   unit or in production), `externe` (a store, a third party, an operation outside the repository)
   or `decision`. The index lists the last three apart; don't spend a session « fixing » one, and
   drop the field with `verified` when the entry is resolved.
+- **`priority` is mandatory on an open entry**: `P0` to `P3`, scale in
+  [docs/ledger/README.md](docs/ledger/README.md). `new` refuses without `--priority`; a resolved or
+  ruled-out entry drops it. Keep `P1` to about 15-20 % of the open entries.
 - **`e2e` and `recette` say what testing remains**, as `key:state` lists: `e2e: web:green
   mobile:todo` (suites `web`/`mobile`, states `todo`/`written`/`green`), `recette: phone-web:done
   ios:todo` (surfaces `browser`, `phone-web`, `android`, `ios`, `karoo`, `garmin`, `prod`, states

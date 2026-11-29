@@ -4,9 +4,10 @@ title: "Check Healthchecks du rafraîchissement des données des relecteurs des 
 status: open
 group: "Hôte et chaîne de déploiement"
 kind: externe
+priority: P2
 e2e: none
 recette: none
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

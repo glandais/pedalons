@@ -4,6 +4,7 @@ title: "Vérifier en prod le plateau du heap après `OPS-55`"
 status: open
 group: "Mémoire, disque et temps de réponse des services"
 kind: externe
+priority: P2
 e2e: none
 recette: prod:done
 verified: 2026-11-29

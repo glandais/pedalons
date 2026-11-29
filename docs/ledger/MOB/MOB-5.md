@@ -4,9 +4,10 @@ title: "Exploration de parcours (21)"
 status: open
 group: "Recette sur une application qui tourne"
 kind: recette
+priority: P2
 e2e: none
 recette: android:todo ios:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

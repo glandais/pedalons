@@ -5,9 +5,10 @@ status: open
 size: "S"
 group: "Référencement et mesure d'audience"
 kind: recette
+priority: P3
 e2e: none
 recette: prod:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire

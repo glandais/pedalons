@@ -5,8 +5,9 @@ status: open
 size: "M"
 group: "Notifications datées : expiration"
 kind: code
+priority: P1
 e2e: web:todo
-verified: 2026-11-17
+verified: 2026-11-29
 ---
 
 ## Reste à faire

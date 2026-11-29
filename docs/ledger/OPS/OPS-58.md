@@ -4,6 +4,7 @@ title: "osm-route-details dans la pile partagée : à régler"
 status: open
 group: "Mémoire, disque et temps de réponse des services"
 kind: code
+priority: P1
 e2e: none
 recette: prod:todo
 verified: 2026-11-29

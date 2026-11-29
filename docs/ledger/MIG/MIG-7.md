@@ -4,9 +4,10 @@ title: "Avant l'arrêt de biketeam"
 status: open
 group: "Mise en production"
 kind: externe
+priority: P2
 e2e: none
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire

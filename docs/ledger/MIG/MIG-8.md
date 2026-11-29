@@ -4,9 +4,10 @@ title: "Après l'arrêt de biketeam"
 status: open
 group: "Mise en production"
 kind: tests
+priority: P3
 e2e: web:todo
 recette: none
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire
