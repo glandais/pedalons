@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **162 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **163 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -331,6 +331,7 @@ Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 
 - [ ] **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 - [ ] **P1** [`SEC-44`](ledger/SEC/SEC-44.md) Une entrée pré-authentification n'est pas bornée en mémoire avant validation
+- [ ] **P2** [`SEC-54`](ledger/SEC/SEC-54.md) Une demande d'envoi liée au compte n'est bornée que par adresse de destination (S)
 - [ ] **P2** [`SEC-50`](ledger/SEC/SEC-50.md) La désactivation d'un domaine ne s'applique pas à tous les chemins de résolution
 - [ ] **P2** [`SEC-48`](ledger/SEC/SEC-48.md) Un appel facturé à un fournisseur n'a pas de quota par compte. Aperçus GPX datés (API-153) : 20 à venir par…
 - [ ] **P2** [`SEC-46`](ledger/SEC/SEC-46.md) Un chemin d'envoi de trace échappe à la borne de taille posée par `SEC-6`
