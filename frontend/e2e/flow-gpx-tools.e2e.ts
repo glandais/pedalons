@@ -1,11 +1,21 @@
 import { writeFileSync } from 'node:fs'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import type { GpxPreviewDto, GpxPreviewListResponse } from '../src/api/dto'
 import { apiGet, apiGetOrNull, expectOk, withApi, type AuthResponse } from './support/api'
 import { newTeam, newUser, signIn } from './support/data'
+import {
+  monthName,
+  openPicker,
+  parisDaysAhead,
+  parisInstant,
+  parisWallClock,
+  pickerText,
+  type WallClock,
+} from './support/dates'
 import { expect, test, unique } from './support/fixtures'
 import { getRoute, gpxOf, routePath, stubBasemap, type GpxPoint } from './support/routes'
 import { actionsMenu, hydrated, openActionsMenu, pageAs, toasts } from './support/ui'
+import { newSpot, previewCells, seedForecast } from './support/weather'
 
 /**
  * The GPX tools (« Outils GPX »), through the UI: a signed-in user drops a GPX file on the hub,
@@ -446,4 +456,112 @@ test.describe('a shared preview link', () => {
     ).toBeVisible()
     await expect(page.getByRole('main').getByRole('heading', { name: 'Outils GPX' })).toHaveCount(0)
   })
+})
+
+/**
+ * Sets an empty DateTimePicker (`field`: its button) to `when`, the way a person does — dates.ts
+ * `pickDateTime` pages from the month the field shows, and a preview not dated yet shows none: the
+ * dropdown opens on today's month.
+ */
+async function pickIntoEmptyPicker(page: Page, field: Locator, when: WallClock) {
+  await expect(field, 'the picker starts empty').toHaveText('')
+  const today = parisWallClock(new Date())
+  const months = when.year * 12 + when.month - (today.year * 12 + today.month)
+  const dropdown = await openPicker(page, field)
+  for (let i = 0; i < months; i++) await dropdown.locator('button[data-direction="next"]').click()
+  const names = ['fr-FR', 'en-US'].map((locale) => monthName(when.month, locale)).join('|')
+  await dropdown
+    .getByRole('button', { name: new RegExp(`^${when.day} (${names}) ${when.year}$`, 'i') })
+    .click()
+  const spinbuttons = dropdown.getByRole('spinbutton')
+  await expect(spinbuttons).toHaveCount(2)
+  await spinbuttons.nth(0).fill(String(when.hour).padStart(2, '0'))
+  await spinbuttons.nth(1).fill(String(when.minute).padStart(2, '0'))
+  await spinbuttons.nth(1).press('Enter')
+  await expect(dropdown).toBeHidden()
+  await expect(field).toHaveText(pickerText(when))
+}
+
+test('an owner dates a preview from its edit page, reads its forecast, then clears the date', async ({
+  page,
+  context,
+}) => {
+  // docs/LEDGER_*.md WEB-133: the weather of a preview follows the date and the speed its edit page
+  // gives, and goes with them. The forecast is the cache's (support/weather.ts): the stack has no
+  // provider to fetch it from.
+  const user = await newUser(unique('Cycliste date de départ'))
+  const name = unique('Tour daté')
+  const spot = newSpot()
+  const metresPerDegLon = 111_320 * Math.cos((spot.lat * Math.PI) / 180)
+  const points: GpxPoint[] = Array.from({ length: 81 }, (_, i) => [
+    spot.lat,
+    Number((spot.lon + (i * 50) / metresPerDegLon).toFixed(7)),
+    450 + i,
+  ])
+  const preview = await uploadPreview(user, name, points)
+  const departure = parisDaysAhead(2, 10, 0)
+  seedForecast(previewCells(preview.id), {
+    hours: { [parisInstant(departure)]: { temperature: 17, weatherCode: 3 } },
+  })
+
+  await signIn(context, user)
+  // No date yet: the page offers one, and shows no weather.
+  const main = await openPreview(page, preview.id, name)
+  const add = main.getByRole('link', { name: 'Ajouter une date de départ pour voir la météo' })
+  await expect(main.getByRole('region', { name: 'Météo du parcours' })).toHaveCount(0)
+  await hydrated(add)
+  await add.click()
+  await expect(page).toHaveURL(`${previewPath(preview.id)}/modifier`)
+
+  // Date and speed, on the edit page.
+  const save = main.getByRole('button', { name: 'Enregistrer' })
+  await hydrated(save)
+  await pickIntoEmptyPicker(
+    page,
+    main.getByRole('button', { name: 'Date et heure de départ' }),
+    departure
+  )
+  await main.getByRole('textbox', { name: 'Vitesse moyenne' }).fill('20')
+  await save.click()
+
+  // Back on the preview: its departure, its pace and the forecast of that hour.
+  await expect(main.getByRole('heading', { level: 1, name })).toBeVisible()
+  await expect(page).toHaveURL(previewPath(preview.id))
+  await expect(main.getByText('Vitesse moyenne : 20 km/h')).toBeVisible()
+  const weather = main.getByRole('region', { name: 'Météo du parcours' })
+  await expect(weather).toContainText('17 °C')
+  await expect(weather).toContainText('Couvert')
+  await expect(weather).toContainText('Passages estimés à 20 km/h')
+  const stored = await getPreview(user, preview.id)
+  expect(new Date(stored!.departureTime!).getTime()).toBe(
+    new Date(parisInstant(departure)).getTime()
+  )
+  expect(stored!.averageSpeed).toBe(20)
+  await expect(main.getByRole('radio', { name: 'Météo' })).toBeAttached()
+
+  // Clearing the date takes the forecast, the speed and the map's weather mode away with it.
+  await page.goto(`${previewPath(preview.id)}/modifier`)
+  const field = main.getByRole('button', { name: 'Date et heure de départ' })
+  await expect(field).toHaveText(pickerText(departure))
+  await hydrated(save)
+  // Mantine's clear button has no name: it is the field's neighbour, in the smallest block holding both.
+  const fieldBlock = main
+    .locator('div')
+    .filter({ has: page.getByRole('button', { name: 'Date et heure de départ' }) })
+    .last()
+  await fieldBlock.getByRole('button').last().click()
+  await expect(field).toHaveText('')
+  await main.getByRole('textbox', { name: 'Vitesse moyenne' }).clear()
+  await save.click()
+
+  await expect(main.getByRole('heading', { level: 1, name })).toBeVisible()
+  await expect(page).toHaveURL(previewPath(preview.id))
+  await expect(
+    main.getByRole('link', { name: 'Ajouter une date de départ pour voir la météo' })
+  ).toBeVisible()
+  await expect(main.getByRole('region', { name: 'Météo du parcours' })).toHaveCount(0)
+  await expect(main.getByRole('radio', { name: 'Météo' })).toHaveCount(0)
+  const cleared = await getPreview(user, preview.id)
+  expect(cleared!.departureTime).toBeUndefined()
+  expect(cleared!.averageSpeed).toBeUndefined()
 })

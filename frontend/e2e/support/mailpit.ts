@@ -15,6 +15,7 @@ interface Address {
 /** A search hit: the envelope only, the content is fetched per message. */
 interface MailpitSummary {
   ID: string
+  Subject: string
   To: Address[] | null
   Cc: Address[] | null
   Bcc: Address[] | null
@@ -56,18 +57,59 @@ export async function mailbox(to: string): Promise<Set<string>> {
   return new Set((await search(to)).map((m) => m.ID))
 }
 
-/** The plain-text content of the first mail to `to` whose id is not in `seen`. */
-export async function waitForNewMail(to: string, seen: Set<string>, timeoutMs = 20_000) {
+/**
+ * A notification e-mail (docs/LEDGER_*.md NOTIF-4): the e2e stack turns the channel on, so a member
+ * who is notified also gets one. Every one carries the link to the notification preferences in its
+ * footer; no OTP, verification, reset or invitation mail does.
+ */
+const NOTIFICATION_FOOTER = '/profile/notifications'
+
+export const isNotificationMail = (m: MailpitMessage) =>
+  partsOf(m).some((part) => part.includes(NOTIFICATION_FOOTER))
+
+export interface WaitOptions {
+  timeoutMs?: number
+  /**
+   * Take only a mail whose subject matches. By default a notification mail is skipped, so the wait
+   * for an OTP or a link never catches one; pass `notification: true` to wait for one on purpose.
+   */
+  subject?: RegExp
+  notification?: boolean
+}
+
+/**
+ * The plain-text content of the first mail to `to` whose id is not in `seen` — leaving out the
+ * notification mails unless `notification` is asked for.
+ */
+export async function waitForNewMail(
+  to: string,
+  seen: Set<string>,
+  options: number | WaitOptions = {}
+) {
+  const {
+    timeoutMs = 20_000,
+    subject,
+    notification = false,
+  } = typeof options === 'number' ? { timeoutMs: options } : options
   const deadline = Date.now() + timeoutMs
+  const skipped = new Set<string>()
   while (Date.now() < deadline) {
-    const fresh = (await search(to)).find((m) => !seen.has(m.ID))
-    if (fresh) {
-      const m = await message(fresh.ID)
-      return m.Text || m.HTML
+    for (const candidate of await search(to)) {
+      if (seen.has(candidate.ID) || skipped.has(candidate.ID)) continue
+      const m = await message(candidate.ID)
+      const wanted =
+        isNotificationMail(m) === notification && (!subject || subject.test(candidate.Subject))
+      if (wanted) return m.Text || m.HTML
+      skipped.add(candidate.ID)
     }
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
   throw new Error(`mailpit: no new mail for ${to} within ${timeoutMs} ms`)
+}
+
+/** The subject of every mail delivered to `to` so far, newest first. */
+export async function subjectsTo(to: string): Promise<string[]> {
+  return (await search(to)).map((m) => m.Subject)
 }
 
 export interface Mail {

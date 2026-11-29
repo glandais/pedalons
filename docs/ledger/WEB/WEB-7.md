@@ -1,15 +1,41 @@
 ---
 id: WEB-7
 title: "Idées de la liste « P2 (à planifier) » qui n'ont pas été retenues"
-status: open
+status: done
 group: "Couverture e2e — ce que l'audit du 27 septembre laisse ouvert"
-kind: tests
-e2e: web:todo
+e2e: web:green
 recette: none
-verified: 2026-11-28
+done: 2026-11-29
 ---
 
-## Reste à faire
+## Livré
+
+`WEB-7` **Idées de la liste « P2 (à planifier) » qui n'ont pas été retenues** — couvertes le 29 novembre 2026 par
+six specs neuves, sans changement de l'application ; chaque idée a d'abord été cherchée dans les specs existantes.
+
+- `frontend/e2e/p2-rides.e2e.ts` (support `support/p2-rides.ts`) : la mention « Capitaine » dans la modale des
+  participants (jusque-là vue sur la carte du groupe seulement), la publication programmée dans le passé refusée, le
+  calendrier parcouru à neuf mois (desktop seulement : `openCalendar` ne sait pas changer d'année sur mobile), la
+  recherche dans les modèles (liste d'administration et sélecteur).
+- `frontend/e2e/p2-content.e2e.ts` : le commentaire d'un compte supprimé, les personnes inscrites à un voyage (une
+  section de la page, pas une modale), l'étape d'une équipe dont le module voyages ou parcours est coupé (« Voyage
+  introuvable » : la redirection vers l'équipe ne se déclenche pas, voir `WEB-230`).
+- `frontend/e2e/p2-ads.e2e.ts` : le brouillon d'autrui introuvable par son URL, les défauts du formulaire (Vente,
+  Brouillon) et Annuler, le signalement puis la redirection.
+- `frontend/e2e/p2-routes.e2e.ts` : le cul-de-sac (`RouteDeadEnd`), les unités impériales des filtres d'une équipe, la
+  liste des équipes proposées par « Enregistrer comme parcours » (sa visibilité restait couverte par
+  `flow-gpx-tools`), les tuiles de la carte d'équipe sans les parcours TEAM, le hub GPX face à un fichier illisible.
+  Le plein écran reste couvert par `routes-render` (`fullscreenMap`).
+- `frontend/e2e/p2-team.e2e.ts` : la promotion en administration et le filtre par rôle, la page d'équipe publique
+  supprimée puis restaurée, le plafond de trois pages. **Établi d'après le backend** : les pages supprimées ne comptent
+  pas (`TeamPageRepository.countAdditionalPages`), et la restauration est refusée au plafond (`TOO_MANY_TEAM_PAGES`).
+  Une page TEAM invisible de l'extérieur reste couverte par `outsider.e2e.ts`.
+- `frontend/e2e/p2-navigation.e2e.ts` : le tiroir mobile, l'entrée Administration selon le rôle, le menu « Plus » du
+  fil d'Ariane, la restauration du défilement au retour (l'assertion « nouvelle page en haut » dépend de
+  l'application ; celle du retour pourrait passer par la restauration native du navigateur).
+- Vertes le 29 novembre 2026, desktop et mobile, dans la suite e2e entière.
+
+La liste d'origine :
 
 `WEB-7` **Idées de la liste « P2 (à planifier) » qui n'ont pas été retenues** parmi les
     21 tests P2 écrits — quelques-unes peuvent être couvertes au passage par une autre spec, à

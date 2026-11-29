@@ -1,0 +1,149 @@
+import type { ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MantineProvider } from '@mantine/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { TeamDetailDto, UserDto } from '@/api/dto'
+import { useAuthStore } from '@/store/authStore'
+
+vi.mock('react-i18next', async () => {
+  const { frenchT } = await import('@/test/frenchT')
+  return { useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }) }
+})
+vi.mock('i18next', async () => {
+  const { frenchT } = await import('@/test/frenchT')
+  return { default: { t: frenchT } }
+})
+
+const state = vi.hoisted(() => ({ team: undefined as unknown, pending: 0 }))
+
+vi.mock('@/api/endpoints/teams/teams', () => ({
+  useGetTeam: () => ({ data: state.team, isLoading: false }),
+  getGetTeamQueryKey: (slug: string) => ['team', slug],
+}))
+vi.mock('@/api/endpoints/team-invitations/team-invitations', () => ({
+  useInvite: () => ({ mutate: vi.fn(), isPending: false }),
+  useListInvitations: () => ({ data: { total: state.pending } }),
+  getListInvitationsQueryKey: (slug: string) => ['invitations', slug],
+}))
+vi.mock('@/api/endpoints/team-members/team-members', () => ({
+  useUpdateMemberRole: () => ({ mutate: vi.fn(), isPending: false }),
+  useRemoveMember: () => ({ mutate: vi.fn(), isPending: false }),
+  getGetMembersQueryKey: (slug: string) => ['members', slug],
+}))
+vi.mock('./teamMembersData', () => ({
+  useTeamMembersData: () => ({
+    filters: { page: 0, size: 20 },
+    setFilters: vi.fn(),
+    members: {
+      data: { members: [], total: 0 },
+      isLoading: false,
+      isError: false,
+      isPlaceholderData: false,
+      refetch: vi.fn(),
+    },
+    totalPages: 0,
+  }),
+}))
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }))
+vi.mock('../../hooks/useCanonicalPath', () => ({ useCanonicalPath: () => {} }))
+vi.mock('../../components/team/TeamAdminLayout', () => ({
+  TeamAdminLayout: ({ children }: { children: ReactNode }) => <>{children}</>,
+}))
+vi.mock('../../components/team/TeamInvitationList', () => ({ TeamInvitationList: () => null }))
+
+import { TeamMembersPage } from './TeamMembersPage'
+
+const team = (over: Record<string, unknown> = {}) =>
+  ({
+    slug: 'club',
+    name: 'Les Vélos',
+    role: 'ADMIN',
+    memberCount: 24,
+    memberLimit: 25,
+    ...over,
+  }) as unknown as TeamDetailDto
+
+function renderPage(t: TeamDetailDto, pending = 0, entry = '/club') {
+  state.team = t
+  state.pending = pending
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MantineProvider>
+        <MemoryRouter initialEntries={[entry]}>
+          <Routes>
+            <Route path="/:teamSlug" element={<TeamMembersPage />} />
+          </Routes>
+        </MemoryRouter>
+      </MantineProvider>
+    </QueryClientProvider>
+  )
+}
+
+const inviteButton = () => screen.getByRole('button', { name: 'Inviter par e-mail' })
+
+/** The members page of a free team: the counter, and the invitation closed at the cap (docs/LEDGER_*.md BILL-10, WEB-228). */
+describe('TeamMembersPage member limit', () => {
+  beforeEach(() => useAuthStore.setState({ user: null }))
+  afterEach(cleanup)
+
+  it('shows the counter and keeps « Inviter par e-mail » open with room left', () => {
+    renderPage(team({ memberCount: 20 }))
+    expect(screen.getByText('20 / 25 membres')).toBeInTheDocument()
+    expect(inviteButton()).not.toBeDisabled()
+    expect(screen.queryByText(/Équipe complète/)).toBeNull()
+  })
+
+  it('counts the pending invitations beside the members', () => {
+    renderPage(team({ memberCount: 20 }), 3)
+    expect(screen.getByText('20 / 25 membres, 3 invitations en cours')).toBeInTheDocument()
+    expect(inviteButton()).not.toBeDisabled()
+  })
+
+  it('disables the invitation and says why when the members fill the team', () => {
+    renderPage(team({ memberCount: 25 }))
+    expect(screen.getByText('25 / 25 membres')).toBeInTheDocument()
+    expect(inviteButton()).toBeDisabled()
+    expect(screen.getByText(/Équipe complète : 25 membres/)).toBeInTheDocument()
+  })
+
+  it('disables it too when members and pending invitations reach the cap', () => {
+    renderPage(team({ memberCount: 22 }), 3)
+    expect(inviteButton()).toBeDisabled()
+    expect(
+      screen.getByText(/les membres et les invitations en cours atteignent 25/)
+    ).toBeInTheDocument()
+  })
+
+  it('opens no invitation dialog from a link when the team is full', () => {
+    renderPage(team({ memberCount: 25 }), 0, '/club?invite=1')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('opens the dialog from a link when there is room', () => {
+    renderPage(team({ memberCount: 20 }), 0, '/club?invite=1')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('opens the dialog on click with room left', async () => {
+    renderPage(team({ memberCount: 20 }))
+    fireEvent.click(inviteButton())
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('shows no counter and no limit on an unlocked team', () => {
+    renderPage(team({ memberCount: 400, memberLimit: null }))
+    expect(screen.queryByText(/membres$/)).toBeNull()
+    expect(inviteButton()).not.toBeDisabled()
+  })
+
+  it('exempts a platform admin from the cap', () => {
+    useAuthStore.setState({
+      user: { id: 'me', platformRole: 'PLATFORM_ADMIN' } as unknown as UserDto,
+    })
+    renderPage(team({ memberCount: 25 }))
+    expect(inviteButton()).not.toBeDisabled()
+    expect(screen.queryByText(/Équipe complète/)).toBeNull()
+  })
+})

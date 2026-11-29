@@ -18,7 +18,7 @@ import {
 } from './support/domains'
 import { expect, test, unique } from './support/fixtures'
 import { routePath, stubBasemap } from './support/routes'
-import { hydrated, toasts } from './support/ui'
+import { hydrated, watchToasts } from './support/ui'
 
 /**
  * The free plan's limit on the planner (docs/LEDGER_*.md BILL-10, plan
@@ -129,6 +129,7 @@ test.describe('team quota', () => {
     // The first point needs no routing; the second asks for one, which the backend refuses
     await canvas.click({ position: { x: box.width / 2 - 80, y: box.height / 2 } })
     await expect(main.getByText('1 point', { exact: true })).toBeVisible()
+    const shown = await watchToasts(page)
     const refused = page.waitForResponse(
       (response) => response.url().endsWith('/api/router') && response.request().method() === 'POST'
     )
@@ -145,7 +146,7 @@ test.describe('team quota', () => {
       dialog.getByText("une personne qui administre l'équipe peut nous contacter", { exact: false })
     ).toBeVisible()
     // The dialog says it: the global toast stays quiet
-    await expect(toasts(page)).toHaveCount(0)
+    expect(await shown()).toEqual([])
     await dialog.getByRole('button', { name: 'Fermer', exact: true }).click()
     await expect(dialog).toHaveCount(0)
   })
@@ -181,10 +182,20 @@ test.describe('team quota', () => {
     const planner = main.getByRole('button', { name: 'Tracer sur la carte' })
     await expect(planner).toBeEnabled()
 
-    // A route point on the first control point
-    await main
+    // A route point in the middle of the track: a right click between the two control points (a
+    // right click on a marker is for deleting it)
+    const first = await main
       .getByRole('button', { name: /^(?:Départ, )?[Pp]oint 1 sur \d+$/ })
-      .click({ button: 'right' })
+      .boundingBox()
+    const last = await main
+      .getByRole('button', { name: /^(?:Arrivée, )?[Pp]oint 2 sur \d+$/ })
+      .boundingBox()
+    if (!first || !last) throw new Error('the control points have no box')
+    await page.mouse.click(
+      (first.x + first.width / 2 + last.x + last.width / 2) / 2,
+      (first.y + first.height / 2 + last.y + last.height / 2) / 2,
+      { button: 'right' }
+    )
     await page.getByRole('menuitem', { name: 'Ajouter un point de parcours' }).click()
     const form = page.getByRole('dialog', { name: 'Nouveau point de parcours' })
     await form.getByRole('textbox', { name: 'Nom' }).fill('Point d’eau')

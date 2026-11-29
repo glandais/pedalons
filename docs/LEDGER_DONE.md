@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **664 entrées livrées**, et des 24 entrées encore ouvertes dont une part l'est.
+Index des **667 entrées livrées**, et des 25 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -171,7 +171,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
-- [x] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage — en partie, le reste est ouvert
+- [x] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage — 2026-11-29
 - [x] [`WEB-227`](ledger/WEB/WEB-227.md) Libellés des offres : Essentielle et Illimitée, raisons incomplètes, contact — 2026-11-28
 - [x] [`WEB-226`](ledger/WEB/WEB-226.md) Modifier un parcours à quota plein : le planificateur se ferme, points de passage compris — 2026-11-28
 - [x] [`WEB-225`](ledger/WEB/WEB-225.md) Paramètres d'équipe : le palier est renvoyé même inchangé et peut rétrograder une équipe — 2026-11-28
@@ -259,6 +259,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-136`](ledger/WEB/WEB-136.md) « L'heure qui me concerne » a une source unique — 2026-11-07
 - [x] [`WEB-135`](ledger/WEB/WEB-135.md) L'en-tête d'une page de groupe donne l'heure du groupe — 2026-11-07
 - [x] [`WEB-134`](ledger/WEB/WEB-134.md) La carte d'une sortie n'est plus repoussée par le texte libre (variante A) — 2026-11-07
+- [x] [`WEB-133`](ledger/WEB/WEB-133.md) La météo des aperçus GPX : recette navigateur — en partie, le reste est ouvert
 - [x] [`WEB-132`](ledger/WEB/WEB-132.md) Les outils GPX saisissent une date de départ et une vitesse moyenne, et montrent la météo du tracé — 2026-11-06
 - [x] [`WEB-131`](ledger/WEB/WEB-131.md) Les pastilles météo restent sur la carte quand elles sont nombreuses à se toucher — 2026-11-06
 - [x] [`WEB-130`](ledger/WEB/WEB-130.md) Survoler un groupe allume sa route sur la carte, relief 3D activé — 2026-11-05
@@ -320,6 +321,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-64`](ledger/WEB/WEB-64.md) Onglets « Sorties » et « Voyages » de la maquette — 2026-10-06
 - [x] [`WEB-63`](ledger/WEB/WEB-63.md) Tableau de bord d'équipe selon le rôle — 2026-10-06
 - [x] [`WEB-62`](ledger/WEB/WEB-62.md) L'outillage i18n remis en état et en CI — 2026-10-12
+- [x] [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu — en partie, le reste est ouvert
 - [x] [`WEB-60`](ledger/WEB/WEB-60.md) Météo des sorties au web — 2026-10-05
 - [x] [`WEB-59`](ledger/WEB/WEB-59.md) « Lien invalide » sur un changement d'adresse pourtant appliqué — 2026-10-04
 - [x] [`WEB-57`](ledger/WEB/WEB-57.md) Le lexique du profil vaut hors du profil, sur les deux clients et dans les e-mails — 2026-10-04
@@ -364,6 +366,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-15`](ledger/WEB/WEB-15.md) Modale « Contacter le vendeur »
 - [x] [`WEB-14`](ledger/WEB/WEB-14.md) « Ma prochaine sortie », badge `Inscrit` et « Mes participations » se rendent **dans le HTML initial** pour…
 - [x] [`WEB-13`](ledger/WEB/WEB-13.md) Les 5 écrans qui affichent le tracé complet d'un parcours
+- [x] [`WEB-7`](ledger/WEB/WEB-7.md) Idées de la liste « P2 (à planifier) » qui n'ont pas été retenues — 2026-11-29
 - [x] [`WEB-6`](ledger/WEB/WEB-6.md) Erreur d'hydratation React #418 (texte), intermittente — corrigée le 29 septembre 2026.
 - [x] [`WEB-5`](ledger/WEB/WEB-5.md) `pnpm ssr-audit:verify` repasse — 2026-09-30
 - [x] [`WEB-4`](ledger/WEB/WEB-4.md) `PUBLIC_UNLISTED` n'est plus indexé — 2026-09-30
@@ -596,6 +599,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`NOTIF-13`](ledger/NOTIF/NOTIF-13.md) Les messages donnent à chaque personne l'heure de son groupe — 2026-11-07
 - [x] [`NOTIF-10`](ledger/NOTIF/NOTIF-10.md) Une modification de sortie faite pendant l'envoi du `RIDE_UPDATED` précédent est de nouveau annoncée — 2026-10-11
 - [x] [`NOTIF-9`](ledger/NOTIF/NOTIF-9.md) Notifications — livrées, en production depuis le 21 septembre 2026 — 2026-09-21
+- [x] [`NOTIF-4`](ledger/NOTIF/NOTIF-4.md) Le canal e-mail des notifications n'a pas de test e2e — 2026-11-29
 
 ## MOD — Modération et signalement de contenu
 
