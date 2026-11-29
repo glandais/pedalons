@@ -1833,6 +1833,24 @@ void main() {
       expect(find.byKey(keys.ride.participantsButton), findsNothing);
     });
 
+    // Une sortie solo n'a pas de page de groupe : sa pratique se lit ici
+    // (ledger `MOB-199`, trouvé en recette iOS).
+    testWidgets('la pratique du groupe se lit en pastille', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        fixtureRide(groups: <RideGroupDto>[fixtureGroup(practice: 'MTB')]),
+        height: 4000,
+      );
+      expect(find.byKey(keys.ride.groupPracticeBadge('g1')), findsOneWidget);
+    });
+
+    testWidgets('sans pratique, pas de pastille', (WidgetTester tester) async {
+      await open(tester, fixtureRide(), height: 4000);
+      expect(find.byKey(keys.ride.groupPracticeBadge('g1')), findsNothing);
+    });
+
     testWidgets('une seule heure à l\'écran : celle du groupe', (
       WidgetTester tester,
     ) async {

@@ -10,6 +10,7 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/enum_colors.dart';
 import '../../../../core/theme/pdl_colors.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
@@ -36,6 +37,7 @@ import '../../../teams/domain/publication_timing.dart';
 import '../../domain/group_title.dart';
 import '../../domain/ride_weather_display.dart';
 import '../../domain/ride_weather_map.dart';
+import '../../domain/ride_form.dart' show practiceOf;
 import '../../domain/solo_group.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
@@ -457,6 +459,23 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           ),
         ),
       ),
+      // La pratique du groupe d'une sortie solo, à la place qu'elle a sur la
+      // page du groupe : une sortie solo n'en a pas, ce détail en tient lieu
+      // (ledger `MOB-199`, vu en recette iOS).
+      if (practiceOf(solo?.practice) case final Practice practice)
+        SliverPadding(
+          padding: block(top: PdlSpacing.chipGap),
+          sliver: SliverToBoxAdapter(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PdlBadge(
+                key: keys.ride.groupPracticeBadge(solo!.id),
+                label: AppFormatters.practiceName(practice.json!),
+                tone: practice.tone(context.pdl),
+              ),
+            ),
+          ),
+        ),
       if (tiles.isNotEmpty)
         SliverPadding(
           padding: block(top: PdlSpacing.chipGap),
