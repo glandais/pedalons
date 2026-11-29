@@ -18,8 +18,8 @@ six specs neuves, sans changement de l'application ; chaque idée a d'abord ét�
   calendrier parcouru à neuf mois (desktop seulement : `openCalendar` ne sait pas changer d'année sur mobile), la
   recherche dans les modèles (liste d'administration et sélecteur).
 - `frontend/e2e/p2-content.e2e.ts` : le commentaire d'un compte supprimé, les personnes inscrites à un voyage (une
-  section de la page, pas une modale), l'étape d'une équipe dont le module voyages ou parcours est coupé (« Voyage
-  introuvable » : la redirection vers l'équipe ne se déclenche pas, voir `WEB-230`).
+  section de la page, pas une modale), l'étape d'une équipe dont le module voyages ou parcours est coupé (renvoi vers
+  l'équipe, rendu possible par `WEB-230`).
 - `frontend/e2e/p2-ads.e2e.ts` : le brouillon d'autrui introuvable par son URL, les défauts du formulaire (Vente,
   Brouillon) et Annuler, le signalement puis la redirection.
 - `frontend/e2e/p2-routes.e2e.ts` : le cul-de-sac (`RouteDeadEnd`), les unités impériales des filtres d'une équipe, la

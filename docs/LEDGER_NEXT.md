@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **165 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **163 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+74 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (24) et par surface de [recette](#recettes-à-faire) (83) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (23) et par surface de [recette](#recettes-à-faire) (83) : ce qui reste à faire.
 
 ## MOB — Application mobile
 
@@ -76,9 +76,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ## WEB — Site web
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
-
-- [ ] [`WEB-230`](ledger/WEB/WEB-230.md) Étape d'une équipe au module coupé : « Voyage introuvable » au lieu de la redirection vers l'équipe (XS) · *decision*
-- [ ] [`WEB-229`](ledger/WEB/WEB-229.md) Suite e2e rouge sur develop : adminStats absent de routes-render, prefetch de la maintenance, visibilité des pages d'équipe (S)
 
 ### Chargement et rendu
 
@@ -426,7 +423,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 ### Attend une décision (`decision`)
 
 - [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil
-- [`WEB-230`](ledger/WEB/WEB-230.md) Étape d'une équipe au module coupé : « Voyage introuvable » au lieu de la redirection vers l'équipe
 - [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)
 - [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord)
 - [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
@@ -460,10 +456,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
-
-### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
-
-- [`WEB-229`](ledger/WEB/WEB-229.md) Suite e2e rouge sur develop : adminStats absent de routes-render, prefetch de la maintenance, visibilité des pages d'équipe
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 

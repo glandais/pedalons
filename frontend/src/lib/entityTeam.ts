@@ -11,12 +11,20 @@ import type { TeamPublicationDto } from '@/api/dto'
  * So the team query waits for the entity: disabled until it is read, and for good when the team is
  * closed. A team already in the cache costs nothing; the route's prefetch reads it the same way
  * ({@link prefetchEntityTeam}), so the server render has it.
+ *
+ * `entityRefused`: the entity's own read failed. A page whose module the team switched off is
+ * refused to everyone, so the summary never comes; the team is then read anyway, so that the page
+ * can send a member back to the team instead of showing « not found » (docs/LEDGER_*.md WEB-230).
+ * To a reader the team does not answer, it answers 404, and the page keeps its « not found ».
  */
 export function useEntityTeam(
   teamSlug: string | undefined,
-  summary: Pick<TeamPublicationDto, 'accessible'> | undefined
+  summary: Pick<TeamPublicationDto, 'accessible'> | undefined,
+  entityRefused = false
 ) {
-  return useGetTeam(teamSlug!, { query: { enabled: !!teamSlug && !!summary?.accessible } })
+  return useGetTeam(teamSlug!, {
+    query: { enabled: !!teamSlug && (!!summary?.accessible || entityRefused) },
+  })
 }
 
 /** Server-side counterpart of {@link useEntityTeam}: the team, only when the entity allows it. */

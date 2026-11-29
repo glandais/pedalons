@@ -87,7 +87,9 @@ test.describe('the participants of a trip', () => {
 
 test.describe('a stage of a team that switched its trips off', () => {
   for (const off of ['enableTrips', 'enableRoutes'] as const) {
-    test(`its URL shows nothing of it, with a way back, when ${off} is false`, async ({ page }) => {
+    test(`its URL and its trip's send the member back to the team when ${off} is false`, async ({
+      page,
+    }) => {
       const owner = await newUser(unique('Direction étape'))
       const member = await newUser(unique('Membre étape'))
       const team = await newTeam(owner, unique(`P2 étape ${off}`))
@@ -106,21 +108,22 @@ test.describe('a stage of a team that switched its trips off', () => {
         `/api/teams/${team.slug}`,
         teamRequest(team.name, { [off]: false })
       )
-      // The API refuses the trip to everyone, the page falls on its « not found » state: no stage,
-      // no trip name, and a way back to the team (the ad pages redirect instead — flow-ads.e2e.ts).
+      // The API refuses the trip to everyone; the page reads the team instead and sends the member
+      // back to it, as the ad pages do (flow-ads.e2e.ts, docs/LEDGER_*.md WEB-230).
       const refused = await apiGet(member, `/api/teams/${team.slug}/trips/${trip.slug}`).catch(
         (error: unknown) => error
       )
       expect(refused).toBeInstanceOf(ApiError)
       expect([403, 404]).toContain((refused as ApiError).status)
-      await page.goto(stagePath(team.slug, trip.slug, stage.slug))
-      await expect(main(page).getByRole('heading', { name: 'Voyage introuvable' })).toBeVisible()
-      await expect(page.getByText(stageName)).toHaveCount(0)
-      await expect(page.getByText(trip.name)).toHaveCount(0)
-      await expect(main(page).getByRole('link', { name: 'Retour aux voyages' })).toHaveAttribute(
-        'href',
-        `/equipes/${team.slug}`
-      )
+      for (const path of [
+        stagePath(team.slug, trip.slug, stage.slug),
+        tripPath(team.slug, trip.slug),
+      ]) {
+        await page.goto(path)
+        await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}$`))
+        await expect(main(page).getByRole('heading', { level: 1, name: team.name })).toBeVisible()
+        await expect(page.getByText(stageName)).toHaveCount(0)
+      }
     })
   }
 })

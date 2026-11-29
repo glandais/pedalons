@@ -55,7 +55,7 @@ export function useStageDetailData(teamSlug?: string, tripSlug?: string, stageSl
     query: { enabled: !!teamSlug && !!tripSlug },
   })
   // Behind the trip, only when it says the team answers the reader (docs/LEDGER_*.md WEB-166).
-  const team = useEntityTeam(teamSlug, trip.data?.team)
+  const team = useEntityTeam(teamSlug, trip.data?.team, !!trip.error)
 
   const routeSlug = stageRouteSlug(trip.data, stageSlug)
 

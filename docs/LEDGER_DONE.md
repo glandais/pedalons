@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **667 entrées livrées**, et des 25 entrées encore ouvertes dont une part l'est.
+Index des **669 entrées livrées**, et des 25 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -171,6 +171,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-230`](ledger/WEB/WEB-230.md) Étape d'une équipe au module coupé : « Voyage introuvable » au lieu de la redirection vers l'équipe — 2026-11-29
+- [x] [`WEB-229`](ledger/WEB/WEB-229.md) Suite e2e rouge sur develop : adminStats absent de routes-render, prefetch de la maintenance, visibilité des pages d'équipe — 2026-11-29
 - [x] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage — 2026-11-29
 - [x] [`WEB-227`](ledger/WEB/WEB-227.md) Libellés des offres : Essentielle et Illimitée, raisons incomplètes, contact — 2026-11-28
 - [x] [`WEB-226`](ledger/WEB/WEB-226.md) Modifier un parcours à quota plein : le planificateur se ferme, points de passage compris — 2026-11-28

@@ -431,9 +431,10 @@ test.describe('team pages', () => {
     await hydrated(titleInput)
     await titleInput.fill(title)
     await writeRichText(form, EDITOR_LABEL.teamPage, content, 10000)
-    // This team only lets a page be « Équipe uniquement »: one value, so no field to choose from
-    // (docs/LEDGER_*.md WEB-166) — the page read back below is TEAM.
-    await expect(form.getByRole('radiogroup', { name: 'Visibilité' })).toHaveCount(0)
+    // Every team offers the three visibilities for a page (docs/LEDGER_*.md API-228); a private
+    // team's form starts on « Équipe uniquement », left as it is — the page read back below is TEAM.
+    const visibility = form.getByRole('radiogroup', { name: 'Visibilité' })
+    await expect(visibility.getByRole('radio', { name: 'Équipe uniquement' })).toBeChecked()
     await form.getByRole('button', { name: 'Créer la page' }).click()
 
     await expect(page.getByText('Page créée avec succès', { exact: true })).toBeVisible()

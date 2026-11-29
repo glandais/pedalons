@@ -681,6 +681,7 @@ const screens: Record<string, Screen> = {
     guards: titled("Modifier l'annonce"),
   },
   admin: platformAdmin('Tableau de bord'),
+  adminStats: platformAdmin('Statistiques'),
   adminDomains: platformAdmin('Domaines'),
   adminTeams: platformAdmin('Équipes'),
   adminUsers: platformAdmin('Comptes'),

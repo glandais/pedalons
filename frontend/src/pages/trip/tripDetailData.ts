@@ -89,7 +89,7 @@ export function useTripDetailData(teamSlug?: string, tripSlug?: string) {
     query: { enabled: !!teamSlug && !!tripSlug },
   })
   // Behind the trip, only when it says the team answers the reader (docs/LEDGER_*.md WEB-166).
-  const team = useEntityTeam(teamSlug, trip.data?.team)
+  const team = useEntityTeam(teamSlug, trip.data?.team, !!trip.error)
   // Each stage card's weather line (docs/LEDGER_*.md API-76).
   const weather = useGetTripWeather(teamSlug!, tripSlug!, {
     query: { enabled: !!teamSlug && !!tripSlug },
