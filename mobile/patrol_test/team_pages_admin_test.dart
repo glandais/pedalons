@@ -171,8 +171,9 @@ void main() {
       await openLink($, Paths.teamAdminPageEdit(slug, pageSlug));
       await modules.teamPagesAdmin.waitUntilEditorIsShown();
       expect(modules.teamPagesAdmin.title, title);
-      // A private team that may not publish by link: « Équipe » alone, so no choice is offered.
-      expect(modules.teamPagesAdmin.offersVisibility('PUBLIC'), isFalse);
+      // Since API-228 every team, a private one included, may publish by link: the choice is
+      // offered (the server's `allowedVisibilities`).
+      expect(modules.teamPagesAdmin.offersVisibility('PUBLIC'), isTrue);
     },
   );
 }

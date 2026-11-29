@@ -99,8 +99,9 @@ void main() {
         description: 'the ad deleted',
         timeout: const Duration(seconds: 15),
       );
-      final deleted = await backend.adOrNull(owner, teamSlug, adSlug);
-      expect(deleted?['deleted'], isTrue);
+      // A deleted ad is not read back, not even by the team's administrator (`AdService.getDto`
+      // goes through `findBySlug`; only the restore looks the deleted ones up).
+      expect(await backend.adOrNull(owner, teamSlug, adSlug), isNull);
 
       // Le lien `…/annonces/nouvelle` ouvre l'éditeur, vide.
       await openLink($, Paths.adNew(teamSlug));

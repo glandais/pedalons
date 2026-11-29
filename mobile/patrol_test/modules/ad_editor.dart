@@ -22,6 +22,8 @@ final class AdEditor extends Module {
   }
 
   Future<void> enterName(String name) async {
+    // The form may have scrolled down (to the position row): bring the title back first.
+    await scrolledUpTo(keys.adEditor.nameField);
     await $(keys.adEditor.nameField).enterText(name);
   }
 
@@ -120,7 +122,8 @@ final class AdEditor extends Module {
   Future<void> waitUntilListShowsDraft(String adSlug) async {
     await scrolledTo(keys.adsList.card(adSlug));
     final deadline = DateTime.now().add(const Duration(seconds: 10));
-    while (!shows(keys.adsList.card(adSlug), 'Brouillon')) {
+    // `PdlBadge` upper-cases its label.
+    while (!shows(keys.adsList.card(adSlug), 'BROUILLON')) {
       if (DateTime.now().isAfter(deadline)) {
         throw TestFailure('the card of $adSlug is not marked « Brouillon »');
       }

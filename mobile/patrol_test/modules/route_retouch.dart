@@ -56,12 +56,16 @@ final class RouteRetouch extends Module {
 
   /// « + »: a kilometre more than the target.
   Future<void> lengthenByOneKm() async {
-    await (await scrolledTo(keys.routeRetouch.plusButton)).tap();
+    // An error or the proposals below may have scrolled the panel past it.
+    await scrolledUpTo(keys.routeRetouch.plusButton);
+    await $(keys.routeRetouch.plusButton).tap();
   }
 
   /// « − »: a kilometre less than the target.
   Future<void> shortenByOneKm() async {
-    await (await scrolledTo(keys.routeRetouch.minusButton)).tap();
+    // An error or the proposals below may have scrolled the panel past it.
+    await scrolledUpTo(keys.routeRetouch.minusButton);
+    await $(keys.routeRetouch.minusButton).tap();
   }
 
   bool targetReads(String text) => shows(keys.routeRetouch.targetValue, text);

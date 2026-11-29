@@ -974,80 +974,84 @@ class _RetouchCard extends StatelessWidget {
     final double? after = candidate.ascentM;
     final RetouchedSpanDto span = candidate.changed;
     final String? variant = _variantKey;
+    // The card's page has the height left under the map: on a phone like the Pixel 6a the six
+    // lines do not fit (32 px short, seen by `route_retouch_test`), so they scroll.
     return PdlCard(
       selected: selected,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'routeRetouch.card.title'.tr(
-                    namedArgs: <String, String>{'index': '${index + 1}'},
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    'routeRetouch.card.title'.tr(
+                      namedArgs: <String, String>{'index': '${index + 1}'},
+                    ),
+                    style: t.cardTitle,
                   ),
-                  style: t.cardTitle,
                 ),
-              ),
-              Text(
-                '${index + 1} / $count',
-                style: t.xs.copyWith(color: c.textDimmed),
-              ),
-            ],
-          ),
-          if (variant != null)
-            Text(variant.tr(), style: t.sub.copyWith(color: c.textDimmed)),
-          const SizedBox(height: PdlSpacing.chipGap),
-          _line(
-            t,
-            c,
-            PdlIcons.distance,
-            'routeRetouch.card.distance'.tr(
-              namedArgs: <String, String>{
-                'before': distance(response.originalDistanceM),
-                'after': distance(candidate.distanceM),
-              },
+                Text(
+                  '${index + 1} / $count',
+                  style: t.xs.copyWith(color: c.textDimmed),
+                ),
+              ],
             ),
-          ),
-          if (before != null && after != null)
+            if (variant != null)
+              Text(variant.tr(), style: t.sub.copyWith(color: c.textDimmed)),
+            const SizedBox(height: PdlSpacing.chipGap),
             _line(
               t,
               c,
-              PdlIcons.elevationUp,
-              'routeRetouch.card.ascent'.tr(
+              PdlIcons.distance,
+              'routeRetouch.card.distance'.tr(
                 namedArgs: <String, String>{
-                  'before': elevation(before),
-                  'after': elevation(after),
+                  'before': distance(response.originalDistanceM),
+                  'after': distance(candidate.distanceM),
                 },
               ),
             ),
-          _line(
-            t,
-            c,
-            PdlIcons.route,
-            'routeRetouch.card.kept'.tr(
-              namedArgs: <String, String>{
-                'percent': '${(candidate.keptShare * 100).round()} %',
-              },
+            if (before != null && after != null)
+              _line(
+                t,
+                c,
+                PdlIcons.elevationUp,
+                'routeRetouch.card.ascent'.tr(
+                  namedArgs: <String, String>{
+                    'before': elevation(before),
+                    'after': elevation(after),
+                  },
+                ),
+              ),
+            _line(
+              t,
+              c,
+              PdlIcons.route,
+              'routeRetouch.card.kept'.tr(
+                namedArgs: <String, String>{
+                  'percent': '${(candidate.keptShare * 100).round()} %',
+                },
+              ),
             ),
-          ),
-          _line(
-            t,
-            c,
-            PdlIcons.edit,
-            isTruncation(candidate)
-                ? 'routeRetouch.card.truncated'.tr()
-                : 'routeRetouch.card.changed'.tr(
-                    namedArgs: <String, String>{
-                      'old': distance(span.toM - span.fromM),
-                      'new': distance(span.newM),
-                    },
-                  ),
-          ),
-          if (candidate.unmatchedM > 0)
-            _line(t, c, PdlIcons.info, 'routeRetouch.card.unmatched'.tr()),
-        ],
+            _line(
+              t,
+              c,
+              PdlIcons.edit,
+              isTruncation(candidate)
+                  ? 'routeRetouch.card.truncated'.tr()
+                  : 'routeRetouch.card.changed'.tr(
+                      namedArgs: <String, String>{
+                        'old': distance(span.toM - span.fromM),
+                        'new': distance(span.newM),
+                      },
+                    ),
+            ),
+            if (candidate.unmatchedM > 0)
+              _line(t, c, PdlIcons.info, 'routeRetouch.card.unmatched'.tr()),
+          ],
+        ),
       ),
     );
   }

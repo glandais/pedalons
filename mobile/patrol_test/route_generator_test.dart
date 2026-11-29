@@ -48,15 +48,20 @@ void main() {
       await modules.routeEditor.waitUntilTeamRoutesShown();
       expect(modules.routeGenerator.offersEntryInTeamRoutes, isFalse);
 
-      // The team's administrator: the entry of the route list, then the dashboard's.
+      // The team's administrator: the entry of the dashboard, then the route list's. In that
+      // order: the Teams tab keeps its stack, so once the route list is open a link to the team
+      // lands on the list again, not on the dashboard.
       modules.routeEditor.enablePlannerTestCommands();
       await openAppSignedIn($, owner);
       final engine = FakeResponses.install($);
+      await openLink($, Paths.team(teamSlug));
+      await modules.routeGenerator.openFromDashboard();
+      // The generator is pushed above the tab shell: back home before the next link.
+      await openLink($, Paths.home());
+      await modules.home.waitUntilShown();
       await openLink($, Paths.routes(teamSlug));
       await modules.routeEditor.waitUntilTeamRoutesShown();
       await modules.routeGenerator.openFromTeamRoutes();
-      await openLink($, Paths.team(teamSlug));
-      await modules.routeGenerator.openFromDashboard();
 
       // The settings: the team's location is the start, a bearing is chosen.
       expect(
