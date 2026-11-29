@@ -310,6 +310,10 @@ Ce que la table ne dit pas d'elle-même :
 - **`ROAD` est gris doux partout**, badge comme trait de rappel. Le near-black `dark` qu'il portait
   au web (et en trait de rappel au mobile) n'est plus une famille de badge : sa famille est `gray`,
   comme `DRAFT`, `MEMBER` et `TEAM`.
+- **La pratique d'un groupe** (`Practice`, `WEB-232`) reprend les familles du revêtement du même nom
+  (`ROAD` gris, `GRAVEL` orange, `MTB` vert), en doux : « Gravel » a une seule couleur, qu'il dise le
+  groupe ou le parcours. La pastille s'affiche dans le formulaire de sortie ou de modèle et sur le
+  détail d'une sortie ou d'un groupe, pas sur les cartes de liste ni dans l'agenda.
 - **Une valeur inconnue** d'un client en retard sur le contrat se rend en `gray`.
 - **Le revêtement d'une piste (`TrackSurface`) se rend en trait, pas en badge** : l'aplat de sa famille
   — celui du thème clair dans les deux thèmes, comme le site (les aplats sombres du mobile, un cran

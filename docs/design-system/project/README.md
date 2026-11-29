@@ -74,6 +74,7 @@ Par défaut un badge est **doux** ; les catégories de col et les points de parc
 | Statut | Brouillon `gray` · Publié `green` · Annulé `red` |
 | Rôle | Administrateur `grape` · Organisateur `blue` · Membre `gray` |
 | Revêtement | Route `gray` · Gravel `orange` · VTT `green` · Mixte `teal` |
+| Pratique d'un groupe | Route `gray` · Gravel `orange` · VTT `green` — les familles du revêtement du même nom ; formulaire et détail seulement, jamais sur une carte de liste |
 | Visibilité | Public `blue` · Non listé `orange` · Équipe uniquement `gray` |
 | Vent relatif | Dos `teal` · Travers `gray` · Face `orange` — toujours doublé du libellé et d'une flèche |
 | Catégorie de col (aplat) | HC `grape` · 1 `red` · 2 `orange` · 3 `yellow` (texte foncé) · 4 `green` |

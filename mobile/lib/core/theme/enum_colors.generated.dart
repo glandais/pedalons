@@ -10,6 +10,7 @@ import '../../api/generated/models/ad_type.dart';
 import '../../api/generated/models/status.dart';
 import '../../api/generated/models/team_role.dart';
 import '../../api/generated/models/surface_type.dart';
+import '../../api/generated/models/practice.dart';
 import '../../api/generated/models/track_surface.dart';
 import '../../api/generated/models/visibility.dart';
 import '../../api/generated/models/relative_wind.dart';
@@ -73,6 +74,17 @@ extension SurfaceTypeTone on SurfaceType {
     SurfaceType.mtb => PdlFamily.green,
     SurfaceType.mixed => PdlFamily.teal,
     SurfaceType.$unknown => PdlFamily.gray,
+  };
+
+  PdlTone tone(PdlColors c) => family.soft(c);
+}
+
+extension PracticeTone on Practice {
+  PdlFamily get family => switch (this) {
+    Practice.road => PdlFamily.gray,
+    Practice.gravel => PdlFamily.orange,
+    Practice.mtb => PdlFamily.green,
+    Practice.$unknown => PdlFamily.gray,
   };
 
   PdlTone tone(PdlColors c) => family.soft(c);

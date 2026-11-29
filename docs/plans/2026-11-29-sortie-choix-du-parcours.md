@@ -681,3 +681,27 @@ temporise (§4.3).
 - `lastUsedAt` peut tomber dans le futur (une sortie prévue) : au site de dire « prévue le … » ou
   « utilisée le … » selon la date (lot B).
 - Le préremplissage de la pratique depuis un modèle est côté client (lots B et C, §8.1).
+
+## 9. Décisions du lot B
+
+Prises le 29 novembre 2026, avant de coder le site ; elles ferment les questions du §7 et du §8.4.
+
+- **Revêtement à plusieurs valeurs [tranché]** : `surfaceType` se répète sur la liste des parcours
+  (contrat `16.14.0`). Un groupe gravel prérègle `GRAVEL` et `MIXED` en une requête ; le sélecteur garde
+  donc une liste dans son état local, pas le champ à une valeur de `RouteFilters`.
+- **Sens du vent [tranché, lu]** : `Route.windDirection` est la direction dans laquelle le parcours part
+  depuis son départ (vcyclist `dominantHeadwindDirection` : l'opposé de la direction moyenne de la
+  sortie, puis `WindEstimator.findDirectionFromVector`, qui garde le secteur opposé à ce vecteur). C'est le
+  secteur d'où souffle le vent de face à l'aller, et qui pousse au retour. Le préréglage prend donc
+  `conditions.wind.compass` du départ **tel quel**, sans inversion. Libellé de la puce : « Retour vent de
+  dos (vent d'ouest) ».
+- **Couleur de la pratique [tranché]** : les familles du revêtement du même nom (`ROAD` gris, `GRAVEL`
+  orange, `MTB` vert), en doux, dans `contracts/brand-colors.yaml` (`PRACTICE_COLORS`, `PracticeTone`).
+- **Affichage de la pratique [tranché]** : pastille dans l'en-tête du groupe du formulaire de sortie et de
+  modèle, et sur le détail (carte du groupe de la page de la sortie, page du groupe), qui lisent
+  `RideGroupDto`. Pas sur les cartes de liste ni dans l'agenda : `RideGroupSummaryDto` ne change pas.
+- **Préréglages de la pratique [tranché]** : revêtement du sélecteur `ROAD` → `ROAD`, `GRAVEL` →
+  `GRAVEL` + `MIXED`, `MTB` → `MTB` ; type du générateur de même nom ; profil du planificateur
+  (`RouterProfile`) `ROAD` → `FASTBIKE`, `GRAVEL` → `GRAVEL`, `MTB` → `MTB`.
+- **`lastUsedAt` [tranché]** : « Prévu le … » quand la date est à venir, sinon « Utilisé le … » ; jamais
+  « Dernière sortie », le champ comptant brouillons et sorties annulées.
