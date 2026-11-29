@@ -179,7 +179,13 @@ test.describe('ride journey', () => {
       .getByRole('button', { name: 'Choisir' })
       .click()
     await expect(picker).toBeHidden()
-    await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(1) // the group's
+    // The group has none of its own: it rides the ride's (« Pas de parcours propre … »)
+    await expect(
+      main(page).getByText(
+        `Pas de parcours propre : ce groupe roule celui de la sortie, ${routeName}`
+      )
+    ).toHaveCount(1)
+    await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(0)
 
     // Two groups, each with a capacity.
     const groupNames = main(page).getByRole('textbox', { name: 'Nom du groupe' })
@@ -1103,9 +1109,15 @@ test.describe('a route from the ride editor', () => {
     await expect(modal).toBeHidden()
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle$`))
     await expect(title).toHaveValue(rideName)
-    await expect(main(page).getByText(routeName)).toBeVisible()
-    // Only the group is still without a route.
-    await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(1)
+    // The ride's preview, by its exact name: the group's line and the forecast's source name it too
+    await expect(main(page).getByText(routeName, { exact: true })).toBeVisible()
+    // Only the group is still without a route of its own: it rides the ride's.
+    await expect(
+      main(page).getByText(
+        `Pas de parcours propre : ce groupe roule celui de la sortie, ${routeName}`
+      )
+    ).toHaveCount(1)
+    await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(0)
 
     await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
     await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
@@ -1177,7 +1189,8 @@ test.describe('a route from the ride editor', () => {
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle$`))
     await expect(title).toHaveValue(rideName)
     await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' })).toHaveValue(group)
-    await expect(main(page).getByText(routeName)).toBeVisible()
+    // The ride's preview, by its exact name: the group's line and the forecast's source name it too
+    await expect(main(page).getByText(routeName, { exact: true })).toBeVisible()
     await expect(main(page).getByRole('radio', { name: 'Public', exact: true })).toBeChecked()
     const count = await apiGet<CountResponse>(
       organizer,

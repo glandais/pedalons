@@ -91,11 +91,30 @@ describe('RoutePickerModal', () => {
       sortBy: 'LAST_USED',
       view: 'COMPACT',
     })
-    expect(screen.getByTestId('route-picker-chip-near')).toBeTruthy()
+    expect(screen.getByTestId('route-picker-chip-near').textContent).toContain(
+      'À moins de 15\u00a0km du départ'
+    )
     expect(screen.getByTestId('route-picker-chip-surface').textContent).toContain('Gravel ou mixte')
     expect(screen.getByTestId('route-picker-chip-wind').textContent).toContain(
       "Retour vent de dos (vent d'ouest)"
     )
+  })
+
+  it('takes the presets of the context it is opened with', () => {
+    const view = renderModal({ isOpen: false, context: context({ practice: undefined }) })
+    view.rerender(
+      <MantineProvider>
+        <RoutePickerModal
+          isOpen
+          onClose={() => {}}
+          onSelect={() => {}}
+          teamSlug="team"
+          context={context()}
+        />
+      </MantineProvider>
+    )
+    expect(lastCall().enabled).toBe(true)
+    expect(lastCall().params).toMatchObject({ surfaceType: ['GRAVEL', 'MIXED'] })
   })
 
   it('drops the wind from the request when its chip is removed', () => {
@@ -104,6 +123,26 @@ describe('RoutePickerModal', () => {
     fireEvent.click(within(chip).getByRole('button'))
     expect('windDirection' in lastCall().params).toBe(false)
     expect(screen.queryByTestId('route-picker-chip-wind')).toBeNull()
+  })
+
+  it('forgets a lifted chip once closed: the next opening is preset again', () => {
+    const modal = (isOpen: boolean) => (
+      <MantineProvider>
+        <RoutePickerModal
+          isOpen={isOpen}
+          onClose={() => {}}
+          onSelect={() => {}}
+          teamSlug="team"
+          context={context()}
+        />
+      </MantineProvider>
+    )
+    const view = render(modal(true))
+    fireEvent.click(within(screen.getByTestId('route-picker-chip-wind')).getByRole('button'))
+    expect('windDirection' in lastCall().params).toBe(false)
+    view.rerender(modal(false))
+    view.rerender(modal(true))
+    expect(lastCall().params).toMatchObject({ windDirection: 'WEST' })
   })
 
   it('never sorts by last use without the right', () => {

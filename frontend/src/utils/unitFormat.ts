@@ -100,6 +100,15 @@ export function distanceText(meters: number, unitSystem: UnitSystem, locale: str
   )
 }
 
+/**
+ * A round distance, to the unit: « 15 km », « 9 mi ». For a search radius, never a route's length,
+ * which keeps its tenth (`distanceText`).
+ */
+export function wholeDistanceText(meters: number, unitSystem: UnitSystem, locale: string): string {
+  const config = getUnitConfig(unitSystem)
+  return withUnit(formatNumber(meters * config.distanceMultiplier, locale), config.distanceUnit)
+}
+
 /** « 1 240 m », « 4,068 ft » (`useUnits().elevation`). */
 export function elevationText(meters: number, unitSystem: UnitSystem, locale: string): string {
   return withUnit(

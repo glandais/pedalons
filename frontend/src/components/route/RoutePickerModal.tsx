@@ -33,6 +33,7 @@ import { Pagination } from '../common/Pagination'
 import { useScrollToListTopWithinContainer } from '@/hooks/useScrollToListTop'
 import { SearchInput } from '../common/SearchInput'
 import { useUnits } from '@/hooks/useUnits'
+import { wholeDistanceText } from '@/utils/unitFormat'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { RangeInput } from '@/components/common/RangeInput'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -79,36 +80,42 @@ export function RoutePickerModal({
   context,
   onGenerate,
 }: RoutePickerModalProps) {
-  const { t } = useTranslation()
-  const { distance, elevation, config, distanceUnit } = useUnits()
+  const { t, i18n } = useTranslation()
+  const { distance, elevation, config, distanceUnit, unitSystem } = useUnits()
+  // A radius is round: « 15 km », not « 15,0 km ».
+  const radius = (m: number) => wholeDistanceText(m, unitSystem, i18n?.language ?? 'fr')
   const colorScheme = useResolvedColorScheme()
   const [page, setPage] = useState(0)
   const { listTopRef, scrollToListTop } = useScrollToListTopWithinContainer()
   const [searchInput, setSearchInput] = useState('')
-  const [filters, setFilters] = useState<PickerFilters>(() => pickerPresets(context))
+  // What the organiser changed in this opening; null: the ride's presets, read from the context
+  // on every render. Nothing is copied into state on opening: a render-phase reset (« adjust state
+  // when a prop changes ») could be dropped by an interrupted render right after hydration, and the
+  // first list went out without the practice's surfaces (docs/LEDGER_*.md WEB-232).
+  const [edited, setEdited] = useState<PickerFilters | null>(null)
+  const [search, setSearch] = useState('')
+  const filters: PickerFilters = { ...(edited ?? pickerPresets(context)), search }
+  const setFilters = (next: PickerFilters) => setEdited(next)
 
-  // Each opening starts again from what the ride presets (the context may have changed meanwhile).
-  const [wasOpen, setWasOpen] = useState(isOpen)
-  if (wasOpen !== isOpen) {
-    setWasOpen(isOpen)
-    if (isOpen) {
-      setFilters(pickerPresets(context))
-      setSearchInput('')
-      setPage(0)
-    }
-  }
+  // Each opening starts again from what the ride presets: closing forgets this opening's changes.
+  useEffect(() => {
+    if (isOpen) return
+    setEdited(null)
+    setSearch('')
+    setSearchInput('')
+    setPage(0)
+  }, [isOpen])
 
   const applyFilters = (next: PickerFilters) => {
-    setFilters(next)
+    setEdited(next)
+    setSearch(next.search)
     setSearchInput(next.search)
     setPage(0)
   }
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setFilters((current) =>
-        current.search === searchInput ? current : { ...current, search: searchInput }
-      )
+      setSearch(searchInput)
       setPage(0)
     }, 300)
 
@@ -142,7 +149,7 @@ export function RoutePickerModal({
   const presetLabel = (preset: PickerPreset): string => {
     switch (preset) {
       case 'near':
-        return t('routes.picker.chip.near', { distance: distance(filters.radiusM ?? 0) })
+        return t('routes.picker.chip.near', { distance: radius(filters.radiusM ?? 0) })
       case 'wind':
         return t(`routes.picker.chip.wind.${filters.wind ?? WindDirection.NORTH}`)
       case 'surface': {
@@ -301,7 +308,7 @@ export function RoutePickerModal({
                         { value: '', label: t('routes.picker.radiusAny') },
                         ...PICKER_RADIUS_CHOICES_M.map((m) => ({
                           value: String(m),
-                          label: distance(m),
+                          label: radius(m),
                         })),
                       ]}
                     />

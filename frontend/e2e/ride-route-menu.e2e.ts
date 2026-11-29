@@ -1,7 +1,7 @@
 import type { Page, Request } from '@playwright/test'
-import type { RideDto, RouteDto } from '../src/api/dto'
+import type { RideDto, RouteDto, RouteRequest } from '../src/api/dto'
 import { expectOk, withApi } from './support/api'
-import { signIn } from './support/data'
+import { markdownMedia, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import { groupCard, readRide, ridePath } from './support/rides'
 import {
@@ -35,8 +35,6 @@ import { hydrated } from './support/ui'
  * place is then already in the form, and the picker's presets are known. The e2e engine has no
  * graph and the stack has no forecast: the generator, the retouch and the forecast are stubbed
  * (route-generator.e2e.ts, route-retouch.e2e.ts); the picker and the lists are the backend's own.
- *
- * Not run when written (no stack in that session): see the ledger entry's `e2e` line.
  */
 
 test.setTimeout(120_000)
@@ -132,8 +130,12 @@ test.describe('the ride form route menu', () => {
     await card(routes.gravel).getByRole('button', { name: 'Choisir' }).click()
     await expect(dialog).toBeHidden()
     await expect(main(page).getByText(routes.gravel.name).first()).toBeVisible()
-    // The route starts on the place: nothing to warn about
-    await expect(page.getByTestId('route-gap-notice')).toHaveCount(0)
+    // The route starts on the place, but the winding track runs east and ends ~5.9 km away while
+    // the ride, with no finish place, is a loop: the notice speaks of the return only
+    const gap = page.getByTestId('route-gap-notice')
+    await expect(gap).toHaveCount(1)
+    await expect(gap).toContainText('Ce parcours revient à')
+    await expect(gap).not.toContainText('part à')
 
     await save(page, team.slug, ride.slug)
     const saved = await readRide(organizer, team.slug, ride.slug)
@@ -328,7 +330,7 @@ test.describe('the ride form route menu', () => {
     const place = await startPlaceOf(admin, team.slug)
     const routes = await pickerRoutes(organizer, team.slug)
     const before = await getRoute(organizer, team.slug, routes.gravel.slug)
-    const { ride } = await menuRide(organizer, team.slug, {
+    const { ride, first } = await menuRide(organizer, team.slug, {
       ride: { startPlaceId: place.id },
       first: { routeSlug: routes.gravel.slug },
     })
@@ -343,7 +345,8 @@ test.describe('the ride form route menu', () => {
 
     await openMore(page, 'group-route-menu-1')
     const derive = page.getByTestId('group-route-menu-1-item-derive-0')
-    await expect(derive).toContainText(`${routes.gravel.name}, à une autre distance`)
+    // Named after the group whose route it derives (mockup: « Rapide, à une autre distance »)
+    await expect(derive).toContainText(`${first}, à une autre distance`)
     expect(retouch.gets).toHaveLength(1)
     expect(retouch.gets[0]).toContain(`/routes/${routes.gravel.slug}/retouch`)
     await derive.click()
@@ -400,17 +403,18 @@ test.describe('the ride form route menu', () => {
               route: {
                 name: 'route.json',
                 mimeType: 'application/json',
+                // Points and no file: a drawn track, what the planner quota counts (planner-quota.e2e.ts)
                 buffer: Buffer.from(
                   JSON.stringify({
                     name: `Tracé ${i}`,
-                    media: { markdown: '', assets: [] },
+                    media: markdownMedia(),
                     surfaceType: 'ROAD',
                     visibility: 'TEAM',
                     points: [
                       { lng: 6.1294, lat: 45.8992 },
                       { lng: 6.1354, lat: 45.9012 },
                     ],
-                  })
+                  } satisfies RouteRequest)
                 ),
               },
             },

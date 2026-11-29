@@ -9,6 +9,7 @@ import {
   formatTemperature,
   formatTemperatureRange,
   temperatureToDisplay,
+  wholeDistanceText,
 } from './unitFormat'
 
 // Intl separates value and unit with a no-break space; compare on plain spaces.
@@ -87,6 +88,13 @@ describe('thousands separator', () => {
 
   it('stays a comma in English', () => {
     expect(formatNumber(1240, 'en')).toBe('1,240')
+  })
+})
+
+describe('wholeDistanceText', () => {
+  it('writes a radius without its tenth', () => {
+    expect(wholeDistanceText(15_000, 'METRIC', 'fr')).toBe('15\u00a0km')
+    expect(wholeDistanceText(15_000, 'IMPERIAL', 'en')).toBe('9\u00a0mi')
   })
 })
 
