@@ -57,9 +57,9 @@ public record UserDto(
             description =
                 "Where the user's personal route planner quota stands this month: the saves of a"
                     + " track drawn on the map in the GPX tools (docs/LEDGER_*.md BILL-10). limit"
-                    + " is null — unlimited — for a member of an unlocked team of this site."
-                    + " Clients show no counter; they close « create a route » in the GPX tools"
-                    + " when used >= limit already.",
+                    + " is null — unlimited — for an organizer or an administrator of an unlocked"
+                    + " team of this site. Clients show no counter; they close « create a route »"
+                    + " in the GPX tools when used >= limit already.",
             required = true)
         PlannerQuotaDto plannerQuota) {
 

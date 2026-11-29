@@ -35,7 +35,9 @@ public class PlanLimits {
 
   /**
    * The saves of a drawn track a user may make per calendar month in the GPX tools: null — unlimited
-   * — for a member, whatever the role, of an {@code UNLOCKED} team of the current domain. One query.
+   * — for an organizer or an administrator of an {@code UNLOCKED} team of the current domain; a
+   * plain member keeps the quota, so joining an open unlocked team in one click lifts nothing
+   * (docs/LEDGER_*.md BILL-13). One query.
    */
   public @Nullable Integer personalPlannerQuota(long userId) {
     return personalPlannerQuota(userId, pedalonsContext.getDomainId());
@@ -43,7 +45,7 @@ public class PlanLimits {
 
   /** As {@link #personalPlannerQuota(long)}, in the given domain. */
   public @Nullable Integer personalPlannerQuota(long userId, long domainId) {
-    if (userTeamRepository.existsMembershipInTier(userId, domainId, TeamTier.UNLOCKED)) {
+    if (userTeamRepository.existsOrganizerMembershipInTier(userId, domainId, TeamTier.UNLOCKED)) {
       return null;
     }
     return config.free().personalPlannerMonthly();

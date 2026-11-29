@@ -4919,7 +4919,7 @@
             "$ref" : "#/components/schemas/ErrorCode"
           },
           "scope" : {
-            "description" : "TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller is a member of no unlocked team and their monthly saves in the GPX tools are spent.",
+            "description" : "TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller organizes or administers no unlocked team and their monthly saves in the GPX tools are spent.",
             "type" : "string",
             "$ref" : "#/components/schemas/PlannerQuotaScope"
           },
@@ -9482,7 +9482,7 @@
             "description" : "Connected GPS services"
           },
           "plannerQuota" : {
-            "description" : "Where the user's personal route planner quota stands this month: the saves of a track drawn on the map in the GPX tools (docs/LEDGER_*.md BILL-10). limit is null — unlimited — for a member of an unlocked team of this site. Clients show no counter; they close « create a route » in the GPX tools when used >= limit already.",
+            "description" : "Where the user's personal route planner quota stands this month: the saves of a track drawn on the map in the GPX tools (docs/LEDGER_*.md BILL-10). limit is null — unlimited — for an organizer or an administrator of an unlocked team of this site. Clients show no counter; they close « create a route » in the GPX tools when used >= limit already.",
             "type" : "object",
             "$ref" : "#/components/schemas/PlannerQuotaDto"
           }
@@ -14777,7 +14777,7 @@
             }
           },
           "403" : {
-            "description" : "The caller's personal planner quota is spent (PLANNER_QUOTA_REACHED, scope PERSONAL, with PlannerQuotaDetails): a member of no unlocked team has a monthly number of saves of a drawn track in the GPX tools",
+            "description" : "The caller's personal planner quota is spent (PLANNER_QUOTA_REACHED, scope PERSONAL, with PlannerQuotaDetails): whoever organizes or administers no unlocked team has a monthly number of saves of a drawn track in the GPX tools",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -28269,7 +28269,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "16.12.1",
+    "version" : "16.12.2",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

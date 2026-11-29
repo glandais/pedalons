@@ -1,7 +1,7 @@
 # Offres d'équipe : règles de gestion
 
 Ce que l'offre **Essentielle** et l'offre **Illimitée** permettent, et comment le code l'applique. État
-vérifié dans le code le 28 novembre 2026 (contrat `16.x`, migrations `V89` et `V90`). Origine : ledger
+vérifié dans le code le 29 novembre 2026 (contrat `16.x`, migrations `V89` et `V90`). Origine : ledger
 `BILL-10`, plan archivé [`plans/archive/2026-11-11-limites-offre-gratuite.md`](plans/archive/2026-11-11-limites-offre-gratuite.md).
 Les noms affichés suivent le lexique de [BRANDING.md](BRANDING.md) §8.2, sur le mobile depuis `MOB-194` et sur le
 site depuis `WEB-227`.
@@ -17,7 +17,7 @@ Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et
 |---|---|---|
 | Membres | **25 au plus**, invitations en cours comprises à l'envoi d'une invitation | illimité |
 | Enregistrements d'un tracé dessiné au planificateur, dans l'équipe | **20 par mois civil** | illimité |
-| Quota personnel des outils GPX de ses membres | ne le lève pas | **le lève** (illimité) |
+| Quota personnel des outils GPX de qui l'organise ou l'administre | ne le lève pas | **le lève** (illimité) ; pas pour un simple membre |
 | Calculs d'itinéraire par personne et par jour | 300 | 300 |
 | Tout le reste : sorties, groupes, voyages, import GPX, publications, annonces, calendrier, notifications, applis, envoi vers les compteurs, webhook | ✓ | ✓ |
 
@@ -123,10 +123,11 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   mois (et 25 places). C'est accepté le 28 novembre 2026, sans limite par personne (`API-230`).
 - **RG-24 — Quota personnel (outils GPX).** 10 enregistrements par mois civil **UTC** (`Crons.ZONE`) pour les
   aperçus dessinés des outils GPX (`/api/gpx-previews` : création depuis le planificateur, modification du tracé).
-  Il est levé pour qui est membre, quel que soit son rôle, d'au moins une équipe Illimitée **du domaine courant** ;
-  une équipe Illimitée d'un autre domaine ne compte pas. Il ferme la voie de contournement « tracer dans les outils
-  GPX puis promouvoir ».
-  Rejoindre d'un clic une équipe Illimitée ouverte le lève aussi : règle gardée le 28 novembre 2026 (`BILL-13`).
+  Il est levé pour qui **organise ou administre** (rôle `ORGANIZER` ou `ADMIN`) au moins une équipe Illimitée
+  **du domaine courant** (`UserTeamRepository.existsOrganizerMembershipInTier`) ; un simple membre (`MEMBER`) le
+  garde, et une équipe Illimitée d'un autre domaine ne compte pas. Rejoindre d'un clic une équipe Illimitée ouverte
+  ne lève donc rien : règle resserrée le 29 novembre 2026 (`BILL-13`), les équipes importées de biketeam étant
+  Illimitées et ouvertes. Il ferme la voie de contournement « tracer dans les outils GPX puis promouvoir ».
 - **RG-25 — La règle.** `enregistrements du mois < quota`, contrôlé avant le travail et de nouveau à l'inscription,
   qui se fait **dans la même transaction** que l'enregistrement, sous un verrou consultatif par équipe ou par
   personne (`pg_advisory_xact_lock`) : à 19/20, deux enregistrements simultanés n'en laissent passer qu'un.

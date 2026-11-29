@@ -11,7 +11,7 @@ import io.smallrye.config.WithDefault;
 @ConfigMapping(prefix = "pedalons.limits")
 public interface LimitsConfig {
 
-  /** What a {@code FREE} team, or a user in no unlocked team, is held to. */
+  /** What a {@code FREE} team, or a user organizing or administering no unlocked team, is held to. */
   Free free();
 
   /**
@@ -30,7 +30,7 @@ public interface LimitsConfig {
     @WithDefault("20")
     int teamPlannerMonthly();
 
-    /** Saves of a drawn track in the GPX tools per calendar month, for a user in no unlocked team. */
+    /** Saves of a drawn track in the GPX tools per calendar month, for a user organizing or administering no unlocked team. */
     @WithDefault("10")
     int personalPlannerMonthly();
   }

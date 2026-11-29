@@ -45,8 +45,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * The personal route planner quota of the GPX tools (docs/LEDGER_*.md BILL-10, design §3.2 and §6):
- * 10 saves of a drawn track per calendar month (UTC) for whoever is a member of no unlocked team of
- * the site, none otherwise; the promotion of a drawn preview counted against the team; the route
+ * 10 saves of a drawn track per calendar month (UTC) for whoever organizes or administers no
+ * unlocked team of the site — a plain member included (BILL-13) —, none otherwise; the promotion of a drawn preview counted against the team; the route
  * calculation without a team refused once the quota is spent; the daily cap of calculations. The
  * clock is injected; Stadia Maps is mocked.
  */
@@ -231,27 +231,47 @@ class PersonalPlannerQuotaResourceTest extends AbstractResourceTest {
   // ==================== who has a quota ====================
 
   @Test
-  void aMemberOfAnUnlockedTeam_whateverTheRole_isUnlimited() {
-    // user3 is a plain member of team2
+  void aPlainMemberOfAnUnlockedTeam_keepsTheQuota() {
+    // user3 is a plain member of team2: joining an open unlocked team lifts nothing (BILL-13)
     dataService.setTeamTier(team2, TeamTier.UNLOCKED);
-    fill(user3, PERSONAL_QUOTA + 3);
+    fill(user3, PERSONAL_QUOTA);
 
-    fromPoints(USER3).statusCode(201);
-    me(USER3)
+    assertPersonalQuotaReached(fromPoints(USER3), PERSONAL_QUOTA);
+    me(USER3).statusCode(200).body("plannerQuota.limit", equalTo(PERSONAL_QUOTA));
+  }
+
+  @Test
+  void anOrganizerOfAnUnlockedTeam_isUnlimited() {
+    // user2 organizes team2
+    dataService.setTeamTier(team2, TeamTier.UNLOCKED);
+    fill(user2, PERSONAL_QUOTA + 3);
+
+    fromPoints(USER2).statusCode(201);
+    me(USER2)
         .statusCode(200)
         .body("plannerQuota.limit", nullValue())
         .body("plannerQuota.used", equalTo(0));
   }
 
   @Test
-  void aMemberOfAnUnlockedTeamOfAnotherDomain_keepsTheQuota() {
+  void anAdministratorOfAnUnlockedTeam_isUnlimited() {
+    // user1 administers team2
+    dataService.setTeamTier(team2, TeamTier.UNLOCKED);
+    fill(user1, PERSONAL_QUOTA + 3);
+
+    fromPoints(USER1).statusCode(201);
+    me(USER1).statusCode(200).body("plannerQuota.limit", nullValue());
+  }
+
+  @Test
+  void anOrganizerOfAnUnlockedTeamOfAnotherDomain_keepsTheQuota() {
     Domain other =
         dataService.createDomain("other.example.com", "Other", "http://other.example.com");
     User otherAdmin = dataService.createUser(other, "boss@other.example.com", "Boss");
     Team otherTeam =
         dataService.createTeam(other, otherAdmin, "Ailleurs", "ailleurs", Visibility.PUBLIC);
     dataService.setTeamTier(otherTeam, TeamTier.UNLOCKED);
-    dataService.addUserToTeam(user4, otherTeam, TeamRole.MEMBER);
+    dataService.addUserToTeam(user4, otherTeam, TeamRole.ORGANIZER);
     fill(user4, PERSONAL_QUOTA);
 
     assertPersonalQuotaReached(fromPoints(USER4), PERSONAL_QUOTA);

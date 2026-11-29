@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$PlannerQuotaDetails {
 
 /// Type
- String get type;/// TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller is a member of no unlocked team and their monthly saves in the GPX tools are spent.
+ String get type;/// TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller organizes or administers no unlocked team and their monthly saves in the GPX tools are spent.
  String get scope;/// Saves of a drawn track allowed per calendar month
  int get limit;/// Saves already counted this month
  int get current;/// The day the count starts again: the first day of next month, in the team's zone for TEAM, in UTC for PERSONAL
@@ -231,7 +231,7 @@ class _PlannerQuotaDetails implements PlannerQuotaDetails {
 
 /// Type
 @override final  String type;
-/// TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller is a member of no unlocked team and their monthly saves in the GPX tools are spent.
+/// TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller organizes or administers no unlocked team and their monthly saves in the GPX tools are spent.
 @override final  String scope;
 /// Saves of a drawn track allowed per calendar month
 @override final  int limit;

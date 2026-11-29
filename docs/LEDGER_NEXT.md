@@ -6,9 +6,9 @@ Index des **162 entrées ouvertes** et des 77 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-71 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+72 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (24) et par surface de [recette](#recettes-à-faire) (80) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (24) et par surface de [recette](#recettes-à-faire) (79) : ce qui reste à faire.
 
 ## MOB — Application mobile
 
@@ -343,7 +343,7 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 
 ### Offre gratuite : audit du 28 novembre 2026
 
-- [ ] [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte
+- [ ] [`BILL-14`](ledger/BILL/BILL-14.md) planner_saves garde le user_id après l'effacement d'un compte (S) · *decision*
 
 ## Ce qui ne se ferme pas par du code
 
@@ -428,6 +428,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours
 - [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
 - [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
+- [`BILL-14`](ledger/BILL/BILL-14.md) planner_saves garde le user_id après l'effacement d'un compte
 
 ## Tests e2e à écrire ou à faire passer
 
@@ -613,7 +614,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - [`MIG-1`](ledger/MIG/MIG-1.md) Passage réel
 - [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 - [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy sans signature d'URL (ni `IMGPROXY_KEY` ni `IMGPROXY_SALT`) — même brique que les URLs signées…
-- [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte
 
 ## Délibérément dehors
 

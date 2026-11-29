@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **672 entrées livrées**, et des 22 entrées encore ouvertes dont une part l'est.
+Index des **673 entrées livrées**, et des 22 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -736,5 +736,6 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## BILL — Monétisation
 
+- [x] [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte — 2026-11-29
 - [x] [`BILL-12`](ledger/BILL/BILL-12.md) Refus de quota en cours de tracé : la fenêtre restait une fraction de seconde — 2026-11-12
 - [x] [`BILL-10`](ledger/BILL/BILL-10.md) Limites de l'offre gratuite, déblocage d'une équipe à la main — 2026-11-12

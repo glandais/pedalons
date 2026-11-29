@@ -1,24 +1,26 @@
 ---
 id: BILL-13
 title: "Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte"
-status: open
+status: done
 group: "Offre gratuite : audit du 28 novembre 2026"
-kind: code
 e2e: none
-recette: prod:todo
-verified: 2026-11-28
+recette: none
+done: 2026-11-29
 ---
 
-## Reste à faire
+## Livré
 
-`BILL-13` **Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte (décision)** — relevé à
-l'audit du 28 novembre 2026. `PlanLimits.personalPlannerQuota` lève la limite des outils GPX pour tout `UserTeam` dans
-une équipe `UNLOCKED` du domaine, quel que soit le rôle (`UserTeamRepository.existsMembershipInTier`), comme le veut le
-plan de `BILL-10`. Or les équipes importées de biketeam sont `UNLOCKED` et `joinable` quand elles ne sont pas privées
-(`BiketeamMigrationService`) : un clic sur « Rejoindre » suffit pour un planificateur personnel sans limite, borné
-seulement par les 300 calculs par jour. **Tranché le 28 novembre 2026** avec `API-227` (les
-équipes Essentielle peuvent désormais être ouvertes par leur administration, mais seules les Illimitées lèvent le
-quota) : la règle est **gardée** — tout membre d'une équipe Illimitée du domaine, entré d'un clic ou non. Reste à
-mesurer combien de personnes en profitent. Encore ouvert : le point de données qui suit. Lié : `planner_saves` garde le `user_id`
-jusqu'à 13 mois après l'effacement d'un compte — donnée pseudonyme, à mentionner dans la politique de confidentialité
-ou à détacher à l'effacement.
+`BILL-13` **Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte** — relevé à l'audit du
+28 novembre 2026 : `PlanLimits.personalPlannerQuota` levait la limite des outils GPX pour tout `UserTeam` d'une
+équipe `UNLOCKED` du domaine, quel que soit le rôle, et les équipes importées de biketeam sont `UNLOCKED` et
+`joinable` quand elles ne sont pas privées : un clic sur « Rejoindre » suffisait pour un planificateur personnel sans
+limite. La règle, d'abord gardée le 28 novembre, a été **resserrée le 29 novembre 2026** : seul qui **organise ou
+administre** (`ORGANIZER`, `ADMIN`) une équipe Illimitée du domaine en est exempté
+(`UserTeamRepository.existsOrganizerMembershipInTier`, qui remplace `existsMembershipInTier`) ; un simple membre
+garde ses 10 enregistrements par mois. Contrat `16.12.2` (descriptions seules). Couvert par
+`PersonalPlannerQuotaResourceTest` (`aPlainMemberOfAnUnlockedTeam_keepsTheQuota`,
+`anOrganizerOfAnUnlockedTeam_isUnlimited`, `anAdministratorOfAnUnlockedTeam_isUnlimited`,
+`anOrganizerOfAnUnlockedTeamOfAnotherDomain_keepsTheQuota`). Les libellés du site (`planner.quota.personal`,
+`planner.quota.personalLift`) le disent. À ne pas défaire : le rôle `MEMBER` ne lève jamais le quota personnel, sans
+quoi rejoindre une équipe ouverte redevient un contournement. Le point de données qui restait ouvert ici est passé
+à `BILL-14`.

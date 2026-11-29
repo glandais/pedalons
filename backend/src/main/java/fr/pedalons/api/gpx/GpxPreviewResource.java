@@ -185,8 +185,8 @@ public class GpxPreviewResource {
         responseCode = "403",
         description =
             "The caller's personal planner quota is spent (PLANNER_QUOTA_REACHED, scope PERSONAL,"
-                + " with PlannerQuotaDetails): a member of no unlocked team has a monthly number of"
-                + " saves of a drawn track in the GPX tools",
+                + " with PlannerQuotaDetails): whoever organizes or administers no unlocked team"
+                + " has a monthly number of saves of a drawn track in the GPX tools",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")

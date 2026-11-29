@@ -69,7 +69,7 @@ sealed class ErrorDetails with _$ErrorDetails {
 
   @FreezedUnionValue('PLANNER_QUOTA_REACHED')
   const factory ErrorDetails.plannerQuotaReached({
-    /// TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller is a member of no unlocked team and their monthly saves in the GPX tools are spent.
+    /// TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller organizes or administers no unlocked team and their monthly saves in the GPX tools are spent.
     required String scope,
 
     /// Saves of a drawn track allowed per calendar month

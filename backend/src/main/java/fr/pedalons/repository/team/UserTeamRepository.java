@@ -212,12 +212,18 @@ public class UserTeamRepository implements BaseRepository<UserTeam> {
    * — for the personal planner quota, which a member of an unlocked team does not have
    * (docs/LEDGER_*.md BILL-10).
    */
-  public boolean existsMembershipInTier(Long userId, Long domainId, TeamTier tier) {
+  /**
+   * Whether the user organizes or administers a live team of the given tier in the domain — a plain
+   * member does not count (docs/LEDGER_*.md BILL-13).
+   */
+  public boolean existsOrganizerMembershipInTier(Long userId, Long domainId, TeamTier tier) {
     return count(
-            "user.id = ?1 and team.domain.id = ?2 and team.tier = ?3 and team.deleted = false",
+            "user.id = ?1 and team.domain.id = ?2 and team.tier = ?3 and team.deleted = false"
+                + " and role in ?4",
             userId,
             domainId,
-            tier)
+            tier,
+            List.of(TeamRole.ORGANIZER, TeamRole.ADMIN))
         > 0;
   }
 

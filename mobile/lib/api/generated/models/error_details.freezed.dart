@@ -658,7 +658,7 @@ class ErrorDetailsPlannerQuotaReached implements ErrorDetails {
   const ErrorDetailsPlannerQuotaReached({required this.scope, required this.limit, required this.current, required this.resetsOn, this.teamName,  String? $type}): $type = $type ?? 'PLANNER_QUOTA_REACHED';
   factory ErrorDetailsPlannerQuotaReached.fromJson(Map<String, dynamic> json) => _$ErrorDetailsPlannerQuotaReachedFromJson(json);
 
-/// TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller is a member of no unlocked team and their monthly saves in the GPX tools are spent.
+/// TEAM: the team is on the free plan and its monthly saves are spent. PERSONAL: the caller organizes or administers no unlocked team and their monthly saves in the GPX tools are spent.
  final  String scope;
 /// Saves of a drawn track allowed per calendar month
  final  int limit;
