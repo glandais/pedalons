@@ -27,8 +27,8 @@ export type CountAllRoutesParams = {
   nearType?: NearType
   /** Search by name/markdown */
   search?: string
-  /** Filter by surface type */
-  surfaceType?: SurfaceType
+  /** Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED) */
+  surfaceType?: SurfaceType[]
   /** Filter by wind direction */
   windDirection?: WindDirection
 }

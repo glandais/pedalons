@@ -203,11 +203,12 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
               Map.of("maxHilliness", (double) query.hilliness().getMaxMetersPerKm()));
     }
 
-    // Surface type filter
-    if (query.surfaceType() != null) {
+    // Surface type filter: any of the values asked (« gravel ou mixte », docs/LEDGER_*.md API-232)
+    if (query.surfaceTypes() != null && !query.surfaceTypes().isEmpty()) {
       pedalonsQuery =
           pedalonsQuery.and(
-              "te.surfaceType = :surfaceType", Map.of("surfaceType", query.surfaceType()));
+              "te.surfaceType in :surfaceTypes",
+              Map.of("surfaceTypes", java.util.Set.copyOf(query.surfaceTypes())));
     }
 
     // Wind direction filter

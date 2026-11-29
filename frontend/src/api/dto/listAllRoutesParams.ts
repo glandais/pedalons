@@ -40,8 +40,8 @@ export type ListAllRoutesParams = {
   sortBy?: RouteSortBy
   /** Sort direction (ASC, DESC) */
   sortDir?: SortDirection
-  /** Filter by surface type */
-  surfaceType?: SurfaceType
+  /** Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED) */
+  surfaceType?: SurfaceType[]
   /** How much of each row to send. COMPACT (case-insensitive) returns media.markdown empty and media.assets trimmed to the logo, the first image and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead, both of which are present either way. The markdown body, the attachments, the GPX and FIT files and every image past the first are dropped. Omitted, or FULL, is the previous behaviour, byte for byte. */
   view?: ListViewMode
   /** Filter by wind direction */

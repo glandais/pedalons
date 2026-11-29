@@ -107,6 +107,15 @@ class RouteFilters {
 
   final Hilliness? hilliness;
   final SurfaceType? surfaceType;
+
+  /// Le revêtement tel que l'API le prend : une liste, où plusieurs valeurs
+  /// valent « l'une d'elles » (`surfaceType` répété, ledger `API-232`). Le
+  /// filtre de l'écran n'en porte qu'une.
+  List<SurfaceType>? get surfaceTypeParam {
+    final SurfaceType? value = surfaceType;
+    return value == null ? null : <SurfaceType>[value];
+  }
+
   final WindDirection? windDirection;
 
   /// Proximité — `nearLat` et `nearLon` vont toujours ensemble : une latitude

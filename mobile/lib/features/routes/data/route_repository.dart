@@ -48,7 +48,7 @@ class RouteRepository {
             search: search,
             sortBy: filters.sortBy,
             sortDir: filters.sortDir,
-            surfaceType: filters.surfaceType,
+            surfaceType: filters.surfaceTypeParam,
             view: view,
             windDirection: filters.windDirection,
           )
@@ -71,7 +71,7 @@ class RouteRepository {
             search: search,
             sortBy: filters.sortBy,
             sortDir: filters.sortDir,
-            surfaceType: filters.surfaceType,
+            surfaceType: filters.surfaceTypeParam,
             view: view,
             windDirection: filters.windDirection,
           );
@@ -102,7 +102,7 @@ class RouteRepository {
                 : null,
             nearType: filters.hasProximity ? filters.nearType : null,
             search: search,
-            surfaceType: filters.surfaceType,
+            surfaceType: filters.surfaceTypeParam,
             windDirection: filters.windDirection,
           )
         : await _routesClient.countRoutes(
@@ -120,7 +120,7 @@ class RouteRepository {
                 : null,
             nearType: filters.hasProximity ? filters.nearType : null,
             search: search,
-            surfaceType: filters.surfaceType,
+            surfaceType: filters.surfaceTypeParam,
             windDirection: filters.windDirection,
           );
     return response.total;
@@ -146,7 +146,7 @@ class RouteRepository {
                 : null,
             nearType: filters.hasProximity ? filters.nearType : null,
             search: search,
-            surfaceType: filters.surfaceType,
+            surfaceType: filters.surfaceTypeParam,
             windDirection: filters.windDirection,
           )
         : await _routesClient.getRoutesBounds(
@@ -164,7 +164,7 @@ class RouteRepository {
                 : null,
             nearType: filters.hasProximity ? filters.nearType : null,
             search: search,
-            surfaceType: filters.surfaceType,
+            surfaceType: filters.surfaceTypeParam,
             windDirection: filters.windDirection,
           );
 

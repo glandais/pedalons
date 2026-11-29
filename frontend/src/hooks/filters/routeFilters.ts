@@ -117,9 +117,21 @@ export const allRouteFiltersAlwaysSerialize = MEMBERSHIP_ALWAYS_SERIALIZE
  * query string — a link carrying `?q=col` has to prefetch *that* list, not the default one.
  */
 export function routeApiParams(filters: RouteFilters | TeamRouteFilters) {
-  const rest = { ...filters, view: ListViewMode.COMPACT }
+  const rest = {
+    ...filters,
+    surfaceType: surfaceTypeParam(filters.surfaceType),
+    view: ListViewMode.COMPACT,
+  }
   delete rest.density
   return rest
+}
+
+/**
+ * The URL holds one surface, the API takes any of several (`surfaceType` repeated, docs/LEDGER_*.md
+ * API-232): one value becomes a one-element list, none stays absent.
+ */
+export function surfaceTypeParam(surfaceType: SurfaceType | undefined): SurfaceType[] | undefined {
+  return surfaceType === undefined ? undefined : [surfaceType]
 }
 
 export type AllRouteFilters = z.infer<ReturnType<typeof makeAllRouteFiltersSchema>>
@@ -129,6 +141,7 @@ export function allRouteApiParams(filters: AllRouteFilters) {
   const { membership, ...withDensity } = filters
   const rest = {
     ...withDensity,
+    surfaceType: surfaceTypeParam(withDensity.surfaceType),
     minRole: membershipToMinRole[membership],
     view: ListViewMode.COMPACT,
   }

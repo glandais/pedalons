@@ -5,6 +5,7 @@ import fr.pedalons.enums.NearType;
 import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.WindDirection;
 import jakarta.ws.rs.QueryParam;
+import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.jspecify.annotations.Nullable;
 
@@ -45,9 +46,12 @@ public class RouteFilterParams {
   @QueryParam("hilliness")
   public @Nullable Hilliness hilliness;
 
-  @Parameter(description = "Filter by surface type")
+  @Parameter(
+      description =
+          "Filter by surface type; repeat it for any of several"
+              + " (surfaceType=GRAVEL&surfaceType=MIXED)")
   @QueryParam("surfaceType")
-  public @Nullable SurfaceType surfaceType;
+  public @Nullable List<SurfaceType> surfaceType;
 
   @Parameter(description = "Filter by wind direction")
   @QueryParam("windDirection")
@@ -81,7 +85,7 @@ public class RouteFilterParams {
         .minElevationGain(minElevationGain)
         .maxElevationGain(maxElevationGain)
         .hilliness(hilliness)
-        .surfaceType(surfaceType)
+        .surfaceTypes(surfaceType)
         .windDirection(windDirection)
         .nearLat(nearLat)
         .nearLon(nearLon)

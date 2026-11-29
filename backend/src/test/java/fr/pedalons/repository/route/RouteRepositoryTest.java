@@ -13,6 +13,7 @@ import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -513,11 +514,26 @@ class RouteRepositoryTest extends AbstractBaseTest {
           6.5);
 
       RouteQuery query =
-          RouteQuery.builder().domainId(domain.getId()).surfaceType(SurfaceType.GRAVEL).build();
+          RouteQuery.builder()
+              .domainId(domain.getId())
+              .surfaceTypes(List.of(SurfaceType.GRAVEL))
+              .build();
       PedalonsPage<Route> result = routeRepository.find(query);
 
       assertEquals(1, result.items().size());
       assertEquals("Gravel Route", result.items().getFirst().getName());
+
+      // « Gravel ou mixte »: any of several values (docs/LEDGER_*.md API-232).
+      RouteQuery either =
+          RouteQuery.builder()
+              .domainId(domain.getId())
+              .surfaceTypes(List.of(SurfaceType.GRAVEL, SurfaceType.MTB))
+              .build();
+      assertEquals(
+          Set.of("Gravel Route", "MTB Route"),
+          routeRepository.find(either).items().stream()
+              .map(Route::getName)
+              .collect(java.util.stream.Collectors.toSet()));
     }
   }
 
@@ -1027,7 +1043,7 @@ class RouteRepositoryTest extends AbstractBaseTest {
           RouteQuery.builder()
               .domainId(domain.getId())
               .minDistance(30000.0f)
-              .surfaceType(SurfaceType.GRAVEL)
+              .surfaceTypes(List.of(SurfaceType.GRAVEL))
               .build();
       PedalonsPage<Route> result = routeRepository.find(query);
 

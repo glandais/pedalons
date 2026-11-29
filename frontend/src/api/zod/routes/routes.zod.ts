@@ -47,9 +47,11 @@ export const ListAllRoutesQueryParams = zod.object({
     ),
   sortDir: zod.enum(['ASC', 'DESC']).optional().describe('Sort direction (ASC, DESC)'),
   surfaceType: zod
-    .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
     .optional()
-    .describe('Filter by surface type'),
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
   view: zod
     .enum(['FULL', 'COMPACT'])
     .optional()
@@ -575,9 +577,11 @@ export const GetAllRoutesBoundsQueryParams = zod.object({
     .describe('Search near START, END, or START_OR_END (default)'),
   search: zod.string().optional().describe('Search by name/markdown'),
   surfaceType: zod
-    .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
     .optional()
-    .describe('Filter by surface type'),
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
   windDirection: zod
     .enum([
       'NORTH',
@@ -635,9 +639,11 @@ export const CountAllRoutesQueryParams = zod.object({
     .describe('Search near START, END, or START_OR_END (default)'),
   search: zod.string().optional().describe('Search by name/markdown'),
   surfaceType: zod
-    .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
     .optional()
-    .describe('Filter by surface type'),
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
   windDirection: zod
     .enum([
       'NORTH',
@@ -693,9 +699,11 @@ export const AllRoutesTileQueryParams = zod.object({
     .describe('Search near START, END, or START_OR_END (default)'),
   search: zod.string().optional().describe('Search by name/markdown'),
   surfaceType: zod
-    .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
     .optional()
-    .describe('Filter by surface type'),
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
   t: zod
     .string()
     .optional()
@@ -764,9 +772,11 @@ export const ListRoutesQueryParams = zod.object({
     ),
   sortDir: zod.enum(['ASC', 'DESC']).optional().describe('Sort direction (ASC, DESC)'),
   surfaceType: zod
-    .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
     .optional()
-    .describe('Filter by surface type'),
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
   tags: zod
     .array(zod.string())
     .optional()
@@ -2308,9 +2318,11 @@ export const GetRoutesBoundsQueryParams = zod.object({
     .describe('Search near START, END, or START_OR_END (default)'),
   search: zod.string().optional().describe('Search by name/markdown'),
   surfaceType: zod
-    .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
     .optional()
-    .describe('Filter by surface type'),
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
   tags: zod
     .array(zod.string())
     .optional()
@@ -3010,9 +3022,11 @@ export const CountRoutesQueryParams = zod.object({
     .describe('Search near START, END, or START_OR_END (default)'),
   search: zod.string().optional().describe('Search by name/markdown'),
   surfaceType: zod
-    .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
     .optional()
-    .describe('Filter by surface type'),
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
   tags: zod
     .array(zod.string())
     .optional()
@@ -3069,9 +3083,11 @@ export const RoutesTileQueryParams = zod.object({
     .describe('Search near START, END, or START_OR_END (default)'),
   search: zod.string().optional().describe('Search by name/markdown'),
   surfaceType: zod
-    .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
     .optional()
-    .describe('Filter by surface type'),
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
   t: zod
     .string()
     .optional()

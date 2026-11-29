@@ -36,7 +36,7 @@ final generatorDominantTypeProvider = FutureProvider.autoDispose
         try {
           return (await client.countRoutes(
             teamSlug: teamSlug,
-            surfaceType: type,
+            surfaceType: <SurfaceType>[type],
           )).total;
         } on Object {
           return null;

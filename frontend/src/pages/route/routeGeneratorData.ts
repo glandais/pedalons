@@ -26,9 +26,9 @@ export const GENERATOR_COUNT_TYPES = [
 
 export function useGeneratorTypeCounts(teamSlug?: string) {
   const enabled = { query: { enabled: !!teamSlug } }
-  const road = useCountRoutes(teamSlug!, { surfaceType: SurfaceType.ROAD }, enabled)
-  const gravel = useCountRoutes(teamSlug!, { surfaceType: SurfaceType.GRAVEL }, enabled)
-  const mtb = useCountRoutes(teamSlug!, { surfaceType: SurfaceType.MTB }, enabled)
+  const road = useCountRoutes(teamSlug!, { surfaceType: [SurfaceType.ROAD] }, enabled)
+  const gravel = useCountRoutes(teamSlug!, { surfaceType: [SurfaceType.GRAVEL] }, enabled)
+  const mtb = useCountRoutes(teamSlug!, { surfaceType: [SurfaceType.MTB] }, enabled)
   return {
     counts: { ROAD: road.data?.total, GRAVEL: gravel.data?.total, MTB: mtb.data?.total },
     // Settled, one way or the other: a failed count leaves ROAD as the default
@@ -78,7 +78,7 @@ export function useRouteGeneratorData(teamSlug?: string) {
 export async function prefetchRouteGenerator(queryClient: QueryClient, teamSlug: string) {
   await Promise.all([
     ...GENERATOR_COUNT_TYPES.map((surfaceType) =>
-      prefetchCountRoutesQuery(queryClient, teamSlug, { surfaceType })
+      prefetchCountRoutesQuery(queryClient, teamSlug, { surfaceType: [surfaceType] })
     ),
     prefetchListPlacesQuery(queryClient, teamSlug, GENERATOR_PLACES_PARAMS),
   ])

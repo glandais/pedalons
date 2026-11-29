@@ -71,7 +71,7 @@ abstract class RoutesClient {
   ///
   /// [sortDir] - Sort direction (ASC, DESC).
   ///
-  /// [surfaceType] - Filter by surface type.
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
   /// [view] - How much of each row to send. COMPACT (case-insensitive) returns media.markdown empty and media.assets trimmed to the logo, the first image and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead, both of which are present either way. The markdown body, the attachments, the GPX and FIT files and every image past the first are dropped. Omitted, or FULL, is the previous behaviour, byte for byte.
   ///
@@ -91,7 +91,7 @@ abstract class RoutesClient {
     @Query('search') String? search,
     @Query('sortBy') RouteSortBy? sortBy,
     @Query('sortDir') SortDirection? sortDir,
-    @Query('surfaceType') SurfaceType? surfaceType,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('view') ListViewMode? view,
     @Query('windDirection') WindDirection? windDirection,
     @Query('excludeDeleted') bool? excludeDeleted = false,
@@ -125,7 +125,7 @@ abstract class RoutesClient {
   ///
   /// [search] - Search by name/markdown.
   ///
-  /// [surfaceType] - Filter by surface type.
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
   /// [windDirection] - Filter by wind direction.
   @GET('/api/routes/bounds')
@@ -141,7 +141,7 @@ abstract class RoutesClient {
     @Query('nearRadius') double? nearRadius,
     @Query('nearType') NearType? nearType,
     @Query('search') String? search,
-    @Query('surfaceType') SurfaceType? surfaceType,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('windDirection') WindDirection? windDirection,
   });
 
@@ -171,7 +171,7 @@ abstract class RoutesClient {
   ///
   /// [search] - Search by name/markdown.
   ///
-  /// [surfaceType] - Filter by surface type.
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
   /// [windDirection] - Filter by wind direction.
   @GET('/api/routes/count')
@@ -187,7 +187,7 @@ abstract class RoutesClient {
     @Query('nearRadius') double? nearRadius,
     @Query('nearType') NearType? nearType,
     @Query('search') String? search,
-    @Query('surfaceType') SurfaceType? surfaceType,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('windDirection') WindDirection? windDirection,
   });
 
@@ -223,7 +223,7 @@ abstract class RoutesClient {
   ///
   /// [search] - Search by name/markdown.
   ///
-  /// [surfaceType] - Filter by surface type.
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
   /// [t] - Tile token from POST /api/tiles/token, for clients whose map renderer cannot carry an Authorization header. Omitted, the request falls back to the session cookie and then to the anonymous visitor.
   ///
@@ -244,7 +244,7 @@ abstract class RoutesClient {
     @Query('nearRadius') double? nearRadius,
     @Query('nearType') NearType? nearType,
     @Query('search') String? search,
-    @Query('surfaceType') SurfaceType? surfaceType,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('t') String? t,
     @Query('windDirection') WindDirection? windDirection,
   });
@@ -285,7 +285,7 @@ abstract class RoutesClient {
   ///
   /// [sortDir] - Sort direction (ASC, DESC).
   ///
-  /// [surfaceType] - Filter by surface type.
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
   /// [tags] - Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.
   ///
@@ -307,7 +307,7 @@ abstract class RoutesClient {
     @Query('search') String? search,
     @Query('sortBy') RouteSortBy? sortBy,
     @Query('sortDir') SortDirection? sortDir,
-    @Query('surfaceType') SurfaceType? surfaceType,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('tags') List<String>? tags,
     @Query('view') ListViewMode? view,
     @Query('windDirection') WindDirection? windDirection,
@@ -359,7 +359,7 @@ abstract class RoutesClient {
   ///
   /// [search] - Search by name/markdown.
   ///
-  /// [surfaceType] - Filter by surface type.
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
   /// [tags] - Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.
   ///
@@ -377,7 +377,7 @@ abstract class RoutesClient {
     @Query('nearRadius') double? nearRadius,
     @Query('nearType') NearType? nearType,
     @Query('search') String? search,
-    @Query('surfaceType') SurfaceType? surfaceType,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('tags') List<String>? tags,
     @Query('windDirection') WindDirection? windDirection,
   });
@@ -424,7 +424,7 @@ abstract class RoutesClient {
   ///
   /// [search] - Search by name/markdown.
   ///
-  /// [surfaceType] - Filter by surface type.
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
   /// [tags] - Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.
   ///
@@ -442,7 +442,7 @@ abstract class RoutesClient {
     @Query('nearRadius') double? nearRadius,
     @Query('nearType') NearType? nearType,
     @Query('search') String? search,
-    @Query('surfaceType') SurfaceType? surfaceType,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('tags') List<String>? tags,
     @Query('windDirection') WindDirection? windDirection,
   });
@@ -479,7 +479,7 @@ abstract class RoutesClient {
   ///
   /// [search] - Search by name/markdown.
   ///
-  /// [surfaceType] - Filter by surface type.
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
   /// [t] - Tile token from POST /api/tiles/token, for clients whose map renderer cannot carry an Authorization header. Omitted, the request falls back to the session cookie and then to the anonymous visitor.
   ///
@@ -502,7 +502,7 @@ abstract class RoutesClient {
     @Query('nearRadius') double? nearRadius,
     @Query('nearType') NearType? nearType,
     @Query('search') String? search,
-    @Query('surfaceType') SurfaceType? surfaceType,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('t') String? t,
     @Query('tags') List<String>? tags,
     @Query('windDirection') WindDirection? windDirection,

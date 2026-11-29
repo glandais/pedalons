@@ -35,7 +35,7 @@ class _RoutesClient implements RoutesClient {
     String? search,
     RouteSortBy? sortBy,
     SortDirection? sortDir,
-    SurfaceType? surfaceType,
+    List<SurfaceType>? surfaceType,
     ListViewMode? view,
     WindDirection? windDirection,
     bool? excludeDeleted = false,
@@ -57,7 +57,7 @@ class _RoutesClient implements RoutesClient {
       r'search': search,
       r'sortBy': sortBy?.toJson(),
       r'sortDir': sortDir?.toJson(),
-      r'surfaceType': surfaceType?.toJson(),
+      r'surfaceType': surfaceType,
       r'view': view?.toJson(),
       r'windDirection': windDirection?.toJson(),
       r'excludeDeleted': excludeDeleted,
@@ -101,7 +101,7 @@ class _RoutesClient implements RoutesClient {
     double? nearRadius,
     NearType? nearType,
     String? search,
-    SurfaceType? surfaceType,
+    List<SurfaceType>? surfaceType,
     WindDirection? windDirection,
   }) async {
     final _extra = <String, dynamic>{};
@@ -117,7 +117,7 @@ class _RoutesClient implements RoutesClient {
       r'nearRadius': nearRadius,
       r'nearType': nearType?.toJson(),
       r'search': search,
-      r'surfaceType': surfaceType?.toJson(),
+      r'surfaceType': surfaceType,
       r'windDirection': windDirection?.toJson(),
     };
     queryParameters.removeWhere((k, v) => v == null);
@@ -157,7 +157,7 @@ class _RoutesClient implements RoutesClient {
     double? nearRadius,
     NearType? nearType,
     String? search,
-    SurfaceType? surfaceType,
+    List<SurfaceType>? surfaceType,
     WindDirection? windDirection,
   }) async {
     final _extra = <String, dynamic>{};
@@ -173,7 +173,7 @@ class _RoutesClient implements RoutesClient {
       r'nearRadius': nearRadius,
       r'nearType': nearType?.toJson(),
       r'search': search,
-      r'surfaceType': surfaceType?.toJson(),
+      r'surfaceType': surfaceType,
       r'windDirection': windDirection?.toJson(),
     };
     queryParameters.removeWhere((k, v) => v == null);
@@ -216,7 +216,7 @@ class _RoutesClient implements RoutesClient {
     double? nearRadius,
     NearType? nearType,
     String? search,
-    SurfaceType? surfaceType,
+    List<SurfaceType>? surfaceType,
     String? t,
     WindDirection? windDirection,
   }) async {
@@ -233,7 +233,7 @@ class _RoutesClient implements RoutesClient {
       r'nearRadius': nearRadius,
       r'nearType': nearType?.toJson(),
       r'search': search,
-      r'surfaceType': surfaceType?.toJson(),
+      r'surfaceType': surfaceType,
       r't': t,
       r'windDirection': windDirection?.toJson(),
     };
@@ -268,7 +268,7 @@ class _RoutesClient implements RoutesClient {
     String? search,
     RouteSortBy? sortBy,
     SortDirection? sortDir,
-    SurfaceType? surfaceType,
+    List<SurfaceType>? surfaceType,
     List<String>? tags,
     ListViewMode? view,
     WindDirection? windDirection,
@@ -290,7 +290,7 @@ class _RoutesClient implements RoutesClient {
       r'search': search,
       r'sortBy': sortBy?.toJson(),
       r'sortDir': sortDir?.toJson(),
-      r'surfaceType': surfaceType?.toJson(),
+      r'surfaceType': surfaceType,
       r'tags': tags,
       r'view': view?.toJson(),
       r'windDirection': windDirection?.toJson(),
@@ -378,7 +378,7 @@ class _RoutesClient implements RoutesClient {
     double? nearRadius,
     NearType? nearType,
     String? search,
-    SurfaceType? surfaceType,
+    List<SurfaceType>? surfaceType,
     List<String>? tags,
     WindDirection? windDirection,
   }) async {
@@ -394,7 +394,7 @@ class _RoutesClient implements RoutesClient {
       r'nearRadius': nearRadius,
       r'nearType': nearType?.toJson(),
       r'search': search,
-      r'surfaceType': surfaceType?.toJson(),
+      r'surfaceType': surfaceType,
       r'tags': tags,
       r'windDirection': windDirection?.toJson(),
     };
@@ -470,7 +470,7 @@ class _RoutesClient implements RoutesClient {
     double? nearRadius,
     NearType? nearType,
     String? search,
-    SurfaceType? surfaceType,
+    List<SurfaceType>? surfaceType,
     List<String>? tags,
     WindDirection? windDirection,
   }) async {
@@ -486,7 +486,7 @@ class _RoutesClient implements RoutesClient {
       r'nearRadius': nearRadius,
       r'nearType': nearType?.toJson(),
       r'search': search,
-      r'surfaceType': surfaceType?.toJson(),
+      r'surfaceType': surfaceType,
       r'tags': tags,
       r'windDirection': windDirection?.toJson(),
     };
@@ -530,7 +530,7 @@ class _RoutesClient implements RoutesClient {
     double? nearRadius,
     NearType? nearType,
     String? search,
-    SurfaceType? surfaceType,
+    List<SurfaceType>? surfaceType,
     String? t,
     List<String>? tags,
     WindDirection? windDirection,
@@ -547,7 +547,7 @@ class _RoutesClient implements RoutesClient {
       r'nearRadius': nearRadius,
       r'nearType': nearType?.toJson(),
       r'search': search,
-      r'surfaceType': surfaceType?.toJson(),
+      r'surfaceType': surfaceType,
       r't': t,
       r'tags': tags,
       r'windDirection': windDirection?.toJson(),

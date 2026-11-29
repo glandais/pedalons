@@ -4,6 +4,7 @@ import fr.pedalons.enums.*;
 import fr.pedalons.repository.common.TeamEntityQueryInterface;
 import fr.pedalons.service.team.request.MinRole;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import lombok.Builder;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +29,8 @@ public record RouteQuery(
     @Nullable Float minElevationGain,
     @Nullable Float maxElevationGain,
     @Nullable Hilliness hilliness,
-    @Nullable SurfaceType surfaceType,
+    // Any of these (docs/LEDGER_*.md API-232); null or empty for no filter
+    @Nullable List<SurfaceType> surfaceTypes,
     @Nullable WindDirection windDirection,
     @Nullable Double nearLat,
     @Nullable Double nearLon,

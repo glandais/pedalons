@@ -1,5 +1,9 @@
-import type { MinRole } from '@/api/dto'
-import type { RouteFilters, TeamRouteFilters } from '@/hooks/filters/routeFilters'
+import type { MinRole, SurfaceType } from '@/api/dto'
+import {
+  surfaceTypeParam,
+  type RouteFilters,
+  type TeamRouteFilters,
+} from '@/hooks/filters/routeFilters'
 
 /** Layer name given to ST_AsMVT by the backend; MapLibre needs it as `source-layer`. */
 export const ROUTES_SOURCE_LAYER = 'routes'
@@ -17,9 +21,8 @@ export type RouteTileFilters = Pick<
   | 'minElevationGain'
   | 'maxElevationGain'
   | 'hilliness'
-  | 'surfaceType'
   | 'windDirection'
-> & { minRole?: MinRole; tags?: string[] }
+> & { surfaceType?: SurfaceType[]; minRole?: MinRole; tags?: string[] }
 
 /** Drops the sort and the page, which the tile endpoints reject. */
 export const toRouteTileFilters = (filters: RouteFilters | TeamRouteFilters): RouteTileFilters => ({
@@ -29,7 +32,7 @@ export const toRouteTileFilters = (filters: RouteFilters | TeamRouteFilters): Ro
   minElevationGain: filters.minElevationGain,
   maxElevationGain: filters.maxElevationGain,
   hilliness: filters.hilliness,
-  surfaceType: filters.surfaceType,
+  surfaceType: surfaceTypeParam(filters.surfaceType),
   windDirection: filters.windDirection,
   // A team's map only: the cross-team schema has no `tags`. A tile URL writes them `a,b`, which
   // the API reads like repeated params.
@@ -53,7 +56,10 @@ const tilesQuery = (filters?: RouteTileFilters) => {
   if (!filters) return ''
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(filters)) {
-    if (value !== undefined && value !== '') {
+    if (Array.isArray(value)) {
+      // Repeated (`surfaceType=GRAVEL&surfaceType=MIXED`), which every list param of the API reads.
+      for (const item of value) params.append(key, String(item))
+    } else if (value !== undefined && value !== '') {
       params.set(key, String(value))
     }
   }

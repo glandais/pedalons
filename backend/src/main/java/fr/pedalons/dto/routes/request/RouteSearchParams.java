@@ -24,7 +24,8 @@ public record RouteSearchParams(
     @Nullable Float minElevationGain,
     @Nullable Float maxElevationGain,
     @Nullable Hilliness hilliness,
-    @Nullable SurfaceType surfaceType,
+    // Any of these (docs/LEDGER_*.md API-232); null or empty for no filter
+    @Nullable List<SurfaceType> surfaceTypes,
     @Nullable WindDirection windDirection,
     @Nullable Double nearLat,
     @Nullable Double nearLon,

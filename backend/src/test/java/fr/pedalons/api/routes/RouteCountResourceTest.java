@@ -110,6 +110,27 @@ class RouteCountResourceTest extends AbstractResourceTest {
         .body("total", equalTo(1));
   }
 
+  /** « Gravel ou mixte »: a repeated surfaceType is any of its values (docs/LEDGER_*.md API-232). */
+  @Test
+  void countAndList_repeatedSurfaceType_matchAnyOfTheValues() {
+    given()
+        .queryParam("surfaceType", "GRAVEL", "ROAD")
+        .when()
+        .get(teamCount())
+        .then()
+        .statusCode(200)
+        .body("total", equalTo(3));
+
+    given()
+        .queryParam("surfaceType", "GRAVEL", "MIXED")
+        .when()
+        .get(teamList())
+        .then()
+        .statusCode(200)
+        .body("total", equalTo(1))
+        .body("routes[0].name", equalTo("Long Gravel"));
+  }
+
   @Test
   void countTeamRoutes_shouldIgnorePaginationAndCountEveryMatch() {
     // page/size are not part of the count contract; passing them changes nothing.

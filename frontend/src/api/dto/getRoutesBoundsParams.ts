@@ -24,8 +24,8 @@ export type GetRoutesBoundsParams = {
   nearType?: NearType
   /** Search by name/markdown */
   search?: string
-  /** Filter by surface type */
-  surfaceType?: SurfaceType
+  /** Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED) */
+  surfaceType?: SurfaceType[]
   /** Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing. */
   tags?: string[]
   /** Filter by wind direction */

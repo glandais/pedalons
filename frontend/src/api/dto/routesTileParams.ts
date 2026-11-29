@@ -24,8 +24,8 @@ export type RoutesTileParams = {
   nearType?: NearType
   /** Search by name/markdown */
   search?: string
-  /** Filter by surface type */
-  surfaceType?: SurfaceType
+  /** Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED) */
+  surfaceType?: SurfaceType[]
   /** Tile token from POST /api/tiles/token, for clients whose map renderer cannot carry an Authorization header. Omitted, the request falls back to the session cookie and then to the anonymous visitor. */
   t?: string
   /** Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing. */
