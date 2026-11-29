@@ -3,10 +3,10 @@ id: OPS-56
 title: "Vérifier en prod le plateau du heap après `OPS-55`"
 status: open
 group: "Mémoire, disque et temps de réponse des services"
-kind: recette
+kind: externe
 e2e: none
-recette: prod:todo
-verified: 2026-11-28
+recette: prod:done
+verified: 2026-11-29
 ---
 
 ## Reste à faire
@@ -49,3 +49,10 @@ ce jour-là : 554 MiB. **Reste donc** : lire le dump (ou le supprimer s'il ne se
 `BACKEND_MEMORY` à 2G maintenant que la recherche de parcours tourne dans osm-route-details, puis
 la mesure du plateau et le retrait de `JAVA_MAX_MEM_RATIO=50` ci-dessus.
 Taille : XS.
+
+**Relevé du 29 novembre 2026** (Prometheus, lecture seule) : sur sept jours, `jvm_gc_live_data_size_bytes` de la
+prod plafonne à **420 MiB** (toutes tâches confondues, déploiements compris ; 102 MiB une heure après celui du
+matin), dans l'attendu ; `BackendHeapFull` n'a pas sonné, et `ContainerNearMemoryLimit` n'a sonné que pour
+osm-route-details et le tileserver de la pile partagée, jamais pour le backend. Le plateau est donc vu ; restent
+les gestes sur l'hôte (le dump, `BACKEND_MEMORY`, `JAVA_MAX_MEM_RATIO`), à faire avec l'accord du
+propriétaire.

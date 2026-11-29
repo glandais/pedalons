@@ -6,8 +6,8 @@ size: "S"
 group: "Refontes d'interface : ce que la recette du 16 novembre 2026 n'a pas vu"
 kind: recette
 e2e: web:green
-recette: browser:todo phone-web:todo
-verified: 2026-11-28
+recette: browser:todo phone-web:done
+verified: 2026-11-29
 ---
 
 ## Reste à faire
@@ -21,6 +21,13 @@ n'annonce aucun canal, la matrice type × canal n'y est pas rendue : à voir sur
 au doigt) ; et Préférences avec un fuseau non enregistré, qui montre celui du navigateur (`WEB-54`) — il faut un
 compte neuf. Les mineurs relevés au passage sont dans `WEB-98` ; les renvois imprécis des textes légaux relèvent de
 la section `LEGAL`.
+
+**Vu le 29 novembre 2026** (pile e2e, Chrome de bureau) : la pile annonce le canal `EMAIL`, la matrice
+« Par type et par canal » s'y affiche (familles Sorties, Voyages, Publications…, colonne E-mail).
+
+Au téléphone le même jour (Pixel 6a, Chrome 158, 411 px, au doigt par CDP, pile e2e, `hors-equipe@`) : chaque case de la matrice fait 20 px mais son
+`label` cliquable mesure 70 × 44 px — la cible de 44 px est tenue. Reste Préférences avec un fuseau non
+enregistré (compte neuf).
 
 ## Livré
 

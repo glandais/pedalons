@@ -5,7 +5,7 @@ status: open
 kind: code
 e2e: web:todo
 recette: browser:todo phone-web:todo prod:todo
-verified: 2026-11-16
+verified: 2026-11-29
 ---
 
 ## Reste à faire
@@ -13,3 +13,14 @@ verified: 2026-11-16
 | ID | Priorité (audit) | Audit | Sévérité | Constat |
 |---|---|---|---|---|
 | `SEC-40` | — | Suite de `SEC-31` | Moyenne | La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les rapports `[csp-report]` de staging et de prod, puis passer `CSP_MODE=enforce` (procédure dans [`OPERATIONS.md`](../../OPERATIONS.md#content-security-policy)). Avant de basculer, vérifier dans un vrai navigateur sur staging, console ouverte et rapports lus : la carte (chaque fond, relief, mode sombre, tracé GPX), la visionneuse PDF d'une pièce jointe, un post markdown avec images externes, la PWA (installation, service worker, inscription au web push en prod), la connexion par passkey, la connexion et la synchronisation Strava, l'éditeur Tiptap. Durcir aussi la route de rapports (budget par client et dédoublonnage, le budget global de 120 lignes/min peut être épuisé par des rapports forgés) et le cache de dix minutes des hôtes raster (un changement de fournisseur de carte sans redémarrage du frontend reste bloqué jusque-là). Restera ensuite : les réponses non HTML (scripts, worker de carte) ne portent que les quatre directives de `SEC-30`. Taille : S |
+
+**Rapports lus le 29 novembre 2026** (Loki, `{stack, service="frontend"} |= "csp-report"`, sept jours) : staging
+n'en a aucun ; la production en a douze, aucun d'une vraie page du site — six vers `http://127.0.0.1:8765/…`
+(des réponses simulées d'un outil local, `test-meteo` et `parcours/generer`), quatre `script-src-elem` « inline »
+dont la source est `sandbox eval code` (une extension) et deux `script-src` sans `blockedURL` sur la même page au
+même instant (une injection, pas le site). Le même jour sur staging (`94cf9b9`, Chrome de bureau, console
+ouverte), aucun rapport n'est parti en parcourant : les huit fonds de carte (Route, Gravel, IGN, Satellite IGN et
+ESRI, OpenStreetMap, SCAN 25, Michelin) avec le terrain 3D, clair et sombre, une sortie à plusieurs groupes et son mode
+Météo, un voyage, une étape, l'éditeur Tiptap d'une sortie, le planificateur et la retouche (moteur), une
+publication avec images. Restent avant de basculer : la visionneuse PDF, un markdown à images externes, la PWA et
+le web push, la passkey, Strava.

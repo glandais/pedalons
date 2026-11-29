@@ -24,6 +24,16 @@ propriétaire : le libellé de l'alerte
 (`rides.weather.summary.rainAlert`, aujourd'hui « Pluie 70 % vers 10:00 » ; la maquette disait
 « Averse 70 % »).
 
+**Vu le 29 novembre 2026** (staging `94cf9b9`, Chrome de bureau, 1349 px) sur « Recette 4 groupes » déplacée au
+1ᵉʳ décembre : `RideWeatherSection` (« Météo au départ » du premier départ, 09:00, 5 °C couvert, ressenti 1 °C,
+pluie 68 %, vent et rafales, lever et coucher, « Mise à jour à 08:21 ») et `GroupWeatherLine` sur chaque carte de
+groupe (« 5–6 °C · ↑ 17 km/h · ⚠ Pluie 68 % vers 09:05 »), en sombre puis en clair ; le mode Météo de la carte
+(pastilles, « Vent sur le tracé : Dos / Travers / Face », crédit). Restent la météo des étapes (le voyage de
+recette est passé) et le libellé de l'alerte à trancher.
+
+Au téléphone le même jour (Pixel 6a, Chrome 158, 411 px, au doigt par CDP, staging) : la météo de la page du groupe G2 (températures, pluie, vent
+« Travers, puis face », marge de jour, frise heure par heure et son curseur) tient en deux colonnes à 411 px.
+
 ## Livré
 
 L'e2e, le 29 novembre 2026, dans `frontend/e2e/weather.e2e.ts` (cache rempli par SQL, voir `WEB-133`) : le bloc

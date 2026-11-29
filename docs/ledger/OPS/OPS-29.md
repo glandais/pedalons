@@ -6,8 +6,8 @@ size: "S"
 group: "Recette du backend en conditions réelles"
 kind: recette
 e2e: web:green mobile:green
-recette: browser:todo android:todo ios:todo
-verified: 2026-11-28
+recette: browser:done android:todo ios:todo
+verified: 2026-11-29
 ---
 
 ## Reste à faire
@@ -28,3 +28,10 @@ commercial ; si Pédalons ne s'y range pas, un plan payant ne demande que `OPEN_
 `OPEN_METEO_API_KEY`. Le plan de monétisation
 ([`2026-10-17-monetisation.md`](../../plans/2026-10-17-monetisation.md), F12) le fixe : passer au
 plan payant avant d'encaisser le premier euro.
+
+**Vu sur le web le 29 novembre 2026** (Chrome de bureau, compte administrateur) : en production, « Test
+météo » (équipe « Gaby », sortie solo du 30 novembre, J+1) affiche « Météo du parcours » mise à jour à 06:28
+(températures, pluie, vent « surtout dans le dos », marge de jour, tableau heure par heure tous les 15 km) ; en
+staging, « Recette 4 groupes » déplacée au 1ᵉʳ décembre (J+2) reçoit sa météo au passage suivant du
+planificateur : « Météo au départ » (09:00, 5 °C, pluie 68 %, vent 17 km/h) et la ligne météo de chaque carte
+de groupe. Restent l'app (Android, iOS).

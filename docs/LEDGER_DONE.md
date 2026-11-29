@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **669 entrées livrées**, et des 25 entrées encore ouvertes dont une part l'est.
+Index des **672 entrées livrées**, et des 22 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -193,16 +193,16 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-211`](ledger/WEB/WEB-211.md) Suites de la recette des en-têtes : bandeau d'équipe sur téléphone, niveaux de titres, onglet de la connexion, lexique — 2026-11-25
 - [x] [`WEB-210`](ledger/WEB/WEB-210.md) Un h1 sur les états 404, 403 et erreur qui remplacent une page — 2026-11-25
 - [x] [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune — en partie, le reste est ouvert
-- [x] [`WEB-208`](ledger/WEB/WEB-208.md) En-têtes de pages, lot 4 : bandeau d'équipe et administration — en partie, le reste est ouvert
+- [x] [`WEB-208`](ledger/WEB/WEB-208.md) En-têtes de pages, lot 4 : bandeau d'équipe et administration — 2026-11-29
 - [x] [`WEB-207`](ledger/WEB/WEB-207.md) En-têtes de pages, lot 3 : un h1 par page — 2026-11-25
 - [x] [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail — en partie, le reste est ouvert
 - [x] [`WEB-205`](ledger/WEB/WEB-205.md) En-têtes de pages, lot 1 : lexique et titre d'onglet — 2026-11-25
 - [x] [`WEB-204`](ledger/WEB/WEB-204.md) En-têtes de pages : cinq libellés et boutons corrigés après audit — 2026-11-25
-- [x] [`WEB-203`](ledger/WEB/WEB-203.md) « GPS » dans la barre d'actions des pages parcours, sortie, groupe et étape — en partie, le reste est ouvert
+- [x] [`WEB-203`](ledger/WEB/WEB-203.md) « GPS » dans la barre d'actions des pages parcours, sortie, groupe et étape — 2026-11-29
 - [x] [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul) — en partie, le reste est ouvert
 - [x] [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée — en partie, le reste est ouvert
 - [x] [`WEB-200`](ledger/WEB/WEB-200.md) Le cadrage des cartes d'exploration dans l'URL (?map=z/lat/lon) — 2026-11-23
-- [x] [`WEB-199`](ledger/WEB/WEB-199.md) La souris déplace les ancres d'un tracé au lieu d'ajouter un point à côté — en partie, le reste est ouvert
+- [x] [`WEB-199`](ledger/WEB/WEB-199.md) La souris déplace les ancres d'un tracé au lieu d'ajouter un point à côté — 2026-11-29
 - [x] [`WEB-198`](ledger/WEB/WEB-198.md) Recette du choix du calcul d'itinéraire dans le planificateur — 2026-11-25
 - [x] [`WEB-197`](ledger/WEB/WEB-197.md) Générateur : réglage « Chemins » du site et ligne de secteur sur la carte — 2026-11-23
 - [x] [`WEB-196`](ledger/WEB/WEB-196.md) Liste des membres : lien vers la gestion, rôle d'un admin modifiable — 2026-11-23

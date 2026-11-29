@@ -7,7 +7,7 @@ group: "Éditeurs dans l'app : recette, tests Patrol et restes"
 kind: recette
 e2e: mobile:green
 recette: android:todo ios:todo
-verified: 2026-11-28
+verified: 2026-11-29
 ---
 
 ## Reste à faire
@@ -48,3 +48,9 @@ liste vide, création, sortie créée « Recette modele #7 » puis compteur pass
 `…/admin/modeles-sortie` : conformes. Sortie : image de la photothèque et modification depuis la fiche : conformes.
 **Restent** : « Charger un modèle » depuis l'éditeur, des GPX de plusieurs outils et d'un compteur, le regard d'un
 simple membre, et iOS.
+
+**Recette Android du 29 novembre 2026** (Pixel 6a, app debug 1.3.0 build 116, pile e2e d'optiplex, `organisation@recette.test` sauf mention) — « Charger un modèle » depuis l'éditeur : la feuille « Choisir un modèle », puis « Modèle « Modèle Recette » chargé »
+remplit nom, description, tag et les deux groupes (vitesses, places, heures) ; « Abandonner les modifications ? » au
+retour. En simple membre (`membre@`) : ni crayon ni « Gérer la sortie » (le ⋯ n'offre que « Signaler »), et
+`…/sorties/nouvelle` affiche « Réservé au rôle Organisateur ». Mineur : « Charger un modèle » ne répond pas au premier
+toucher au centre de sa ligne. Restent des GPX de plusieurs outils et d'un compteur, et iOS.
