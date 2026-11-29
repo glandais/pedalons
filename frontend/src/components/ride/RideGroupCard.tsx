@@ -9,6 +9,7 @@ import { UserAvatar } from '@/components/common/UserAvatar'
 import { AboveLink, ChildCard, ChildFacts } from '@/components/publication/ChildCard'
 import { GroupPeopleRow } from '@/components/ride/group/GroupPeopleRow'
 import { LeaveGroupLink } from '@/components/ride/group/LeaveGroupLink'
+import { PracticeBadge } from '@/components/ride/PracticeBadge'
 import { GroupWeatherLine } from '@/components/weather'
 import { paths } from '@/config/paths'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
@@ -134,10 +135,15 @@ export function RideGroupCard({
         )
       }
       badges={
-        isJoined && (
-          <Badge size="sm" color="primary" variant="light" style={{ flexShrink: 0 }}>
-            {t('rides.detail.groups.joined')}
-          </Badge>
+        (group.practice || isJoined) && (
+          <Group gap={4} wrap="nowrap">
+            <PracticeBadge practice={group.practice} />
+            {isJoined && (
+              <Badge size="sm" color="primary" variant="light" style={{ flexShrink: 0 }}>
+                {t('rides.detail.groups.joined')}
+              </Badge>
+            )}
+          </Group>
         )
       }
       corner={corner}

@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
-import type { RouteDto, TeamDetailDto, SurfaceType, RouteRequest } from '@/api/dto'
+import type { RouteDto, TeamDetailDto, RouteRequest, RouterProfile } from '@/api/dto'
+import type { GeneratedHandoff } from '@/lib/routeGenerator'
 import { RouteEditor } from './RouteEditor'
 import { useCreateRoute } from '@/api/endpoints/routes/routes'
-import { SurfaceType as SurfaceTypeEnum } from '@/api/dto'
+import { SurfaceType } from '@/api/dto'
 import { defaultMedia } from '@/lib/apiUtils'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
@@ -18,9 +19,26 @@ interface CreateRouteModalProps {
   onClose: () => void
   onRouteCreated: (route: RouteDto) => void
   team: TeamDetailDto
+  initialGpxFile?: File
+  initialDraw?: boolean
+  initialGenerated?: GeneratedHandoff
+  /** The planner's profile for this creation (a group's practice); the device's remembered one otherwise. */
+  initialProfile?: RouterProfile
+  /** The form's surface when nothing was generated; ROAD otherwise. */
+  initialSurfaceType?: SurfaceType
 }
 
-export function CreateRouteModal({ isOpen, onClose, onRouteCreated, team }: CreateRouteModalProps) {
+export function CreateRouteModal({
+  isOpen,
+  onClose,
+  onRouteCreated,
+  team,
+  initialGpxFile,
+  initialDraw,
+  initialGenerated,
+  initialProfile,
+  initialSurfaceType,
+}: CreateRouteModalProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const createRouteMutation = useCreateRoute()
@@ -39,7 +57,9 @@ export function CreateRouteModal({ isOpen, onClose, onRouteCreated, team }: Crea
   const initialValues = {
     name: '',
     media: defaultMedia(),
-    surfaceType: SurfaceTypeEnum.ROAD as SurfaceType,
+    surfaceType: initialGenerated
+      ? SurfaceType[initialGenerated.type]
+      : (initialSurfaceType ?? SurfaceType.ROAD),
     visibility: team.defaultContentVisibility,
     excludedFromGenerator: false,
   }
@@ -82,6 +102,10 @@ export function CreateRouteModal({ isOpen, onClose, onRouteCreated, team }: Crea
         teamSlug={team.slug}
         initialValues={initialValues}
         isCreateMode={true}
+        initialGpxFile={initialGpxFile}
+        initialDraw={initialDraw}
+        initialGenerated={initialGenerated}
+        initialProfile={initialProfile}
         onSubmit={handleSubmit}
         onCancel={requestClose}
         isPending={createRouteMutation.isPending}

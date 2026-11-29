@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { groupTitle } from '@/utils/groupTitle'
 import { IconPencil, IconUsersGroup } from '@tabler/icons-react'
-import { Alert, Anchor, Badge, Box, Button, Container, Stack, Text } from '@mantine/core'
+import { Alert, Anchor, Badge, Box, Button, Container, Group, Stack, Text } from '@mantine/core'
 import { startFor } from '@/utils/groupStart'
 import { DepartureBlock } from '@/components/common/DepartureBlock'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
@@ -16,6 +16,7 @@ import { ChildDetailShell } from '@/components/publication/ChildDetailShell'
 import { GpsMenuButton } from '@/components/route/GpsMenuButton'
 import { PlacesLine } from '@/components/publication/PlacesLine'
 import { CHILD_WEATHER_ANCHOR, useWeatherFocus } from '@/components/publication/useWeatherFocus'
+import { PracticeBadge } from '@/components/ride/PracticeBadge'
 import { GroupJoinActions } from '@/components/ride/group/GroupJoinActions'
 import { GroupLeader } from '@/components/ride/group/GroupLeader'
 import { LeaveGroupLink } from '@/components/ride/group/LeaveGroupLink'
@@ -178,10 +179,15 @@ export function RideGroupPage() {
       title={title}
       badges={
         // « Complet » is the disabled button of the actions, not a second badge (R6).
-        group.registered ? (
-          <Badge color="primary" variant="light">
-            {t('rides.detail.groups.joined')}
-          </Badge>
+        group.practice || group.registered ? (
+          <Group gap={4} wrap="nowrap">
+            <PracticeBadge practice={group.practice} />
+            {group.registered && (
+              <Badge color="primary" variant="light">
+                {t('rides.detail.groups.joined')}
+              </Badge>
+            )}
+          </Group>
         ) : undefined
       }
       primary={

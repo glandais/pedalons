@@ -2,7 +2,8 @@ import { useReducer } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionIcon, Box, Modal } from '@mantine/core'
 import { IconArrowLeft } from '@tabler/icons-react'
-import type { GeneratedRouteDto, RouteGeneratorType, TeamDetailDto } from '@/api/dto'
+import type { GeneratedRouteDto, GeoPoint, RouteGeneratorType, TeamDetailDto } from '@/api/dto'
+import { pointToParam } from '@/lib/routeGenerator'
 import {
   GENERATOR_DEFAULT_DISCOVERY,
   GENERATOR_DEFAULT_KM,
@@ -42,12 +43,31 @@ function reduce(state: RouteGeneratorPanelParams, action: Action): RouteGenerato
   }
 }
 
+export interface RouteGeneratorInitialParams {
+  start?: GeoPoint
+  /** Absent: a loop. */
+  end?: GeoPoint
+  /** Absent: the team's dominant type, as today. */
+  type?: RouteGeneratorType
+}
+
+function initialState(p?: RouteGeneratorInitialParams): RouteGeneratorPanelParams {
+  return {
+    ...INITIAL,
+    ...(p?.start && { start: pointToParam(p.start) }),
+    ...(p?.end && { end: pointToParam(p.end) }),
+    ...(p?.type && { type: p.type }),
+  }
+}
+
 interface RouteGeneratorModalProps {
   opened: boolean
   onClose: () => void
   team: TeamDetailDto
   /** A candidate was chosen: the editor loads it into the planner. */
   onUse: (candidate: GeneratedRouteDto, type: RouteGeneratorType) => void
+  /** Read once, at mounting: the host mounts the modal opened. */
+  initialParams?: RouteGeneratorInitialParams
 }
 
 /**
@@ -56,9 +76,15 @@ interface RouteGeneratorModalProps {
  * state. The parameters live here, in local state, kept while the editor is open. The query cache
  * is the page's, so a request already made is not sent again.
  */
-export function RouteGeneratorModal({ opened, onClose, team, onUse }: RouteGeneratorModalProps) {
+export function RouteGeneratorModal({
+  opened,
+  onClose,
+  team,
+  onUse,
+  initialParams,
+}: RouteGeneratorModalProps) {
   const { t } = useTranslation()
-  const [params, dispatch] = useReducer(reduce, INITIAL)
+  const [params, dispatch] = useReducer(reduce, initialParams, initialState)
   return (
     <Modal.Root
       opened={opened}

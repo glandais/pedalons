@@ -172,8 +172,12 @@ test.describe('ride journey', () => {
     // The ride's route, among the team's routes (the first « Sélectionner un parcours » is the
     // ride's; the others belong to the groups).
     await main(page).getByRole('button', { name: 'Sélectionner un parcours' }).first().click()
-    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours pour la sortie' })
-    await picker.getByRole('button').filter({ hasText: routeName }).click()
+    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours' })
+    await picker
+      .getByTestId('route-picker-card')
+      .filter({ hasText: routeName })
+      .getByRole('button', { name: 'Choisir' })
+      .click()
     await expect(picker).toBeHidden()
     await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(1) // the group's
 
@@ -1066,7 +1070,7 @@ test.describe('a route from the ride editor', () => {
 
     // The ride's route picker (the first; the others are the groups').
     await main(page).getByRole('button', { name: 'Sélectionner un parcours' }).first().click()
-    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours pour la sortie' })
+    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours' })
     const createNew = picker.getByRole('button', { name: 'Créer un parcours' })
     await expect(createNew).toBeVisible()
     await createNew.click()
@@ -1141,8 +1145,12 @@ test.describe('a route from the ride editor', () => {
     // A public team's ride is born public (`defaultContentVisibility`): its editor offers the choice.
     await expect(main(page).getByRole('radio', { name: 'Public', exact: true })).toBeChecked()
     await main(page).getByRole('button', { name: 'Sélectionner un parcours' }).first().click()
-    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours pour la sortie' })
-    await picker.getByRole('button').filter({ hasText: routeName }).click()
+    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours' })
+    await picker
+      .getByTestId('route-picker-card')
+      .filter({ hasText: routeName })
+      .getByRole('button', { name: 'Choisir' })
+      .click()
     await expect(picker).toBeHidden()
 
     const shown = await watchToasts(page)

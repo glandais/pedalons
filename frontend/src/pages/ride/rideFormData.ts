@@ -24,6 +24,10 @@ import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
  * `teamScopedPrefetch` in `routes.config.ts`, which already prefetches `GET /api/teams/{slug}` (and
  * gates the whole prefetch on authentication) — the shared machinery ~15 admin routes reuse. This
  * module only adds what's specific to the ride form itself.
+ *
+ * The form's departure weather (`useDepartureWeather`) is client-side only (`CLIENT_ONLY_QUERY`):
+ * rate-limited per account, a function of the instant and read again while `UNAVAILABLE`, so it is
+ * neither prefetched nor declared here (docs/LEDGER_*.md WEB-232).
  */
 
 /**
@@ -173,6 +177,8 @@ export function rideToRequest(ride: RideDto): RideRequest {
       maxParticipants: group.maxParticipants,
       routeSlug: group.routeSlug,
       leaderId: group.leader?.id,
+      // An absent field clears the practice server-side: the status menu goes through here too.
+      practice: group.practice,
     })),
     tagIds: ride.tags.map((tag) => tag.id),
   }

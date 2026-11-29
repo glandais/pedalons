@@ -25,6 +25,8 @@ import { MarkdownEditor } from '../common/MarkdownEditor'
 import type { RideTemplateRequest, TeamDetailDto } from '@/api/dto'
 import { CreateTemplateBody } from '@/api/zod/ride-templates/ride-templates.zod'
 import { TagPicker } from '@/components/tag'
+import { PracticeBadge } from '@/components/ride/PracticeBadge'
+import { PracticeSelect } from '@/components/ride/PracticeSelect'
 
 interface RideTemplateEditorProps {
   team: TeamDetailDto
@@ -175,6 +177,7 @@ export function RideTemplateEditor({
                       {group.name ||
                         t('rides.create.form.groups.defaultName', { number: index + 1 })}
                     </Text>
+                    <PracticeBadge practice={group.practice} />
                   </Group>
                   <Button
                     variant="subtle"
@@ -239,6 +242,13 @@ export function RideTemplateEditor({
                     }
                   />
                 </SimpleGrid>
+                <Box mt="sm" maw={{ sm: 260 }}>
+                  <PracticeSelect
+                    value={form.values.groups[index]?.practice}
+                    onChange={(p) => form.setFieldValue(`groups.${index}.practice`, p)}
+                    data-testid={`template-group-practice-${index}`}
+                  />
+                </Box>
               </Paper>
             ))}
             {groups.length === 0 && (

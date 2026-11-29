@@ -705,3 +705,531 @@ Prises le 29 novembre 2026, avant de coder le site ; elles ferment les questions
   (`RouterProfile`) `ROAD` → `FASTBIKE`, `GRAVEL` → `GRAVEL`, `MTB` → `MTB`.
 - **`lastUsedAt` [tranché]** : « Prévu le … » quand la date est à venir, sinon « Utilisé le … » ; jamais
   « Dernière sortie », le champ comptant brouillons et sorties annulées.
+
+## 10. Conception du lot B
+
+Écrite le 29 novembre 2026 pour des personnes qui codent en parallèle sans refaire l'analyse. Chemins
+relatifs à `frontend/src/` sauf mention contraire. Maquette validée : `Main`, `Menu`, `Picker`,
+`PickerEmpty` et `Weather` (fichiers `.dc.html` de la session de conception) ; quand elle diffère du §9,
+le §9 gagne (la puce de vent dit « Retour vent de dos (vent d'ouest) », pas « Adapté au vent d'ouest »).
+
+### 10.0 Ce qui a été lu, et ce qui en découle
+
+- **(lu)** `components/ride/RideEditor.tsx` : un `Target` (`ride` | `group` + index) partagé par
+  `RoutePickerModal` et `CreateRouteModal` ; `useGetPlace` du lieu de départ seulement ; `useGetRoute` du
+  parcours de la sortie (`rideRoute.data.start`) ; `useRoutesBulk(…, geometry: false)` pour les groupes ;
+  `rideZone` (`useLastKnown` du fuseau résolu), `wallTimeToInstant`.
+- **(lu)** `components/route/RoutePickerModal.tsx` : recherche temporisée, `useListRoutes` avec
+  `excludeDeleted: true` et `enabled: isOpen` ; `TripEditor` est l'autre appelant.
+- **(lu)** `components/route/RouteFilterPanel.tsx` : son état est un `RouteFilters` à un seul
+  `surfaceType` (l'URL de la page des parcours). **Il n'est pas réutilisé** : le §9 garde une liste de
+  revêtements dans l'état local du sélecteur. Ses clés de libellé le sont.
+- **(lu)** `components/route/CreateRouteModal.tsx` ne relaie rien de ce que `RouteEditor` accepte
+  (`initialGpxFile`, `initialDraw`, `initialGenerated`) ; `RouteEditor` lit ses props initiales dans des
+  `useState` : le `Modal` de Mantine démonte son contenu fermé, donc chaque ouverture repart d'elles.
+- **(lu)** `pages/route/CreateRoutePage.tsx` : `surfaceType = SurfaceType[generated.type]` quand une
+  proposition est transmise ; `hooks/useRouteEditorHandoff.ts` lit l'état d'historique, sans objet ici.
+- **(lu)** `components/routeGenerator/RouteGeneratorModal.tsx` : état local `INITIAL` (distance,
+  découverte), aucun départ, arrivée ni type ; `RouteGeneratorPanel` lit `params.start`/`params.end` en
+  chaînes `"lat,lng"` (`lib/routeGenerator.ts`, `pointToParam`) et `params.type` (sinon le type dominant
+  de l'équipe, `useGeneratorTypeCounts`).
+- **(lu)** `components/routeRetouch/RouteRetouchModal.tsx` **ne navigue pas** : il rend la proposition par
+  `onOpen(handoff)` ; c'est `pages/route/RouteDetailPage.tsx` qui navigue. Le formulaire de sortie lui
+  passe donc un `onOpen` qui ouvre `CreateRouteModal` : la page du parcours ne change pas. Il lui faut un
+  `RouteDetailDto` **avec** sa trace (`route.tracks[0].line`) et l'offre
+  (`useRouteRetouchOffer` / `GET …/routes/{slug}/retouch`).
+- **(lu)** Accès au générateur : `useRouteCreateActions` (`components/team/dashboard/useTeamCreateActions.ts`)
+  l'offre dès que `team.enableRoutes`, fermé (raison affichée) quand `teamPlannerQuotaReason` dit le quota
+  épuisé ; **aucun drapeau client ne dit le moteur absent** (la génération répond
+  `GENERATOR_UNAVAILABLE`). Le formulaire de sortie exige déjà `enableRides && enableRoutes` et un rôle
+  d'organisation (`CreateRidePage`) : « Générer » y est donc toujours affiché, grisé au quota épuisé.
+  Le tracé est ouvert à toutes les équipes (`RouteEditor`, API-228) : même règle.
+- **(lu)** `lib/plannerQuota.ts` : `isPlannerQuotaSpent(team.plannerQuota, isPlatformAdmin)`,
+  `resetMonthName`.
+- **(lu)** `hooks/useRoutePlanner.ts` : le profil vit dans `localStorage` (`pedalons-router-profile`,
+  `FASTBIKE` par défaut) ; `setRouterProfile` l'écrit. Pour qu'une pratique prérègle le tracé sans
+  réécrire la mémoire de l'appareil, un **profil de session** s'ajoute (§10.2).
+- **(lu)** `components/weather/DepartureWeather.tsx` (libellé « Au départ » fixe),
+  `WeatherAttribution.tsx`, `WeatherStatusNotice.tsx` (`rides.weather.notYetAvailable`),
+  `WeatherStaleBadge.tsx` ; `errors.api.DEPARTURE_WEATHER_RATE_LIMITED` existe (lot A) ;
+  `lib/apiError.ts` : `ApiClientError.retryAfterSeconds`.
+- **(lu)** `pages/ride/rideFormData.ts` : `rideToRequest` recopie chaque groupe champ par champ. **Il doit
+  recopier `practice`** : un champ absent l'efface (§8.1), et ce projeté sert aussi au menu de publication
+  de la page de la sortie (`rideStatusRequest`) — sans lui, publier une sortie effacerait ses pratiques.
+- **(lu)** `pages/ride/CreateRidePage.tsx` : `templateForNewRide` et `initialValues` **étalent** les
+  groupes du modèle (`...g`) : `practice` passe déjà dans le formulaire ; il ne reste qu'à le tester.
+  `pages/ridetemplate/EditRideTemplatePage.tsx` étale aussi le modèle.
+- **(lu)** `components/ride/RideGroupCard.tsx` (`badges` de `ChildCard`), `pages/ride/RideGroupPage.tsx`
+  (`badges` de `ChildDetailShell`), `components/ride/RideSoloGroupPanel.tsx` (sortie à un seul groupe,
+  affiché à la place des cartes) ; `components/card/common/Badge.tsx` (`SurfaceBadge`, modèle de la
+  pastille) ; `lib/badgeColors.generated.ts` : `PRACTICE_COLORS`, `BADGE_VARIANTS.Practice = 'light'`.
+- **(lu)** `components/common/EmptyState.tsx` (`variant="filtered"`, `actions`),
+  `components/common/ResultCount.tsx` (`resource="routes"`, `order`), `CreateSplitButton.tsx` (modèle du
+  bouton scindé : `Button.Group` + `Menu`, sections, `disabledReason` en deuxième ligne).
+- **(lu)** `GET …/routes` : `minDistance`/`maxDistance` et `nearRadius` en mètres, `nearType`
+  (`START`), `surfaceType` répétable, `windDirection` (`WindDirection`, huit valeurs en toutes lettres) ;
+  la météo donne `CompassPoint` (`N`…`NW`) : une table de correspondance est nécessaire.
+- **(supposé)** `getRoutesBulk(…, geometry: false)` rend encore `start`/`end` (seule la trace est retirée,
+  d'après la description du paramètre) ; sinon l'écart d'un groupe ne s'affiche pas, sans erreur.
+- **(supposé)** `useGetRoute` rend la trace complète (c'est ce que lit `RouteDetailPage` pour la retouche).
+
+### 10.1 Découpage
+
+Trois vagues : le formulaire consomme le sélecteur **et** le menu, qui consomment eux-mêmes les briques ;
+les mettre dans la même vague ferait échouer le typecheck d'une unité sur un module qu'une autre n'a pas
+encore écrit.
+
+| Vague | Unité | Possède |
+|---|---|---|
+| 1 | U1 briques | `lib/rideRouteGap.ts`, `lib/practice.ts`, `lib/routePickerContext.ts`, `hooks/useDepartureWeather.ts`, `components/ride/RideFormWeather.tsx`, `components/ride/RouteGapNotice.tsx`, `components/weather/DepartureWeather.tsx`, `pages/ride/rideFormData.ts` (+ leurs tests) |
+| 1 | U2 modales | `components/route/CreateRouteModal.tsx`, `components/route/RouteEditor.tsx`, `components/planner/RoutePlannerField.tsx`, `hooks/useRoutePlanner.ts`, `components/routeGenerator/RouteGeneratorModal.tsx`, `components/routeRetouch/RouteDeriveModal.tsx` (+ tests) |
+| 1 | U3 pratique | `components/ride/PracticeBadge.tsx`, `components/ride/PracticeSelect.tsx`, `components/ride/RideGroupCard.tsx`, `pages/ride/RideGroupPage.tsx`, `components/ride/RideSoloGroupPanel.tsx`, `components/ridetemplate/RideTemplateEditor.tsx` (+ tests) |
+| 2 | U4 sélecteur | `components/route/RoutePickerModal.tsx`, `components/route/RoutePickerCard.tsx`, `lib/routePickerFilters.ts` (+ tests) |
+| 2 | U5 menu | `components/ride/routeMenu/RideRouteMenu.tsx`, `components/ride/routeMenu/useDeriveOffers.ts`, `components/ride/routeMenu/routeMenuQuota.ts` (+ tests) |
+| 3 | U6 formulaire | `components/ride/RideEditor.tsx`, `pages/ride/CreateRidePage.test.tsx`, `components/ride/RideEditor.test.tsx` (nouveau) |
+| 3 | U7 e2e | `frontend/e2e/ride-route-menu.e2e.ts` (+ au besoin un `frontend/e2e/support/rideRouteMenu.ts`) |
+
+Personne n'édite `locales/*/common.json` (clés posées, §10.6), `src/api/`, un `*.generated.*`, ni ce plan.
+`TripEditor.tsx` n'est pas touché.
+
+### 10.2 Signatures figées de la vague 1
+
+**`lib/practice.ts`** (U1)
+
+```ts
+import { RouteGeneratorType, RouterProfile, SurfaceType, type Practice } from '@/api/dto'
+/** The surfaces the picker presets for a practice (plan §9): GRAVEL also sees MIXED. */
+export function practiceSurfaces(practice: Practice): SurfaceType[] // ROAD→[ROAD], GRAVEL→[GRAVEL, MIXED], MTB→[MTB]
+/** The surface a route created for the group starts with (same name). */
+export function practiceSurfaceType(practice: Practice): SurfaceType
+/** The generator's type of the same name. */
+export function practiceGeneratorType(practice: Practice): RouteGeneratorType
+/** The planner's profile: ROAD→FASTBIKE, GRAVEL→GRAVEL, MTB→MTB. */
+export function practiceRouterProfile(practice: Practice): RouterProfile
+```
+
+**`lib/routePickerContext.ts`** (U1)
+
+```ts
+import type { CompassPoint, GeoPoint, Practice, WindDirection } from '@/api/dto'
+/** What the ride form tells the route picker (plan §4.2). Absent: the picker of TripEditor, unchanged. */
+export interface RoutePickerContext {
+  /** The ride's start place: proximity preset, « Départ à … » and the gap. Absent: none of them. */
+  start?: GeoPoint
+  /** The ride's end place; absent with a start: a loop (the route's end is compared with the start). */
+  end?: GeoPoint
+  /** The departure's wind sector, preset as is (plan §9); absent without a forecast. */
+  wind?: WindDirection
+  /** The target group's practice; absent for the ride itself or a group without one. */
+  practice?: Practice
+  /** The picker's subtitle: « Pour la sortie » or « Pour le groupe {{name}} ». */
+  subject: { kind: 'ride' } | { kind: 'group'; name: string }
+  /** The caller organises or administers the team (or is a platform admin): LAST_USED is offered. */
+  canSortByLastUsed: boolean
+}
+/** N→NORTH … NW→NORTH_WEST. */
+export function compassToWindDirection(compass: CompassPoint): WindDirection
+```
+
+**`lib/rideRouteGap.ts`** (U1)
+
+```ts
+import type { GeoPoint } from '@/api/dto'
+export const ROUTE_GAP_THRESHOLD_M = 500
+/** A GeoJSON point ([lon, lat]) as a GeoPoint; undefined when absent or malformed. */
+export function geoPointOf(point: { coordinates?: number[] } | null | undefined): GeoPoint | undefined
+/** Great-circle distance in metres (the haversine of components/map/gradientColors). */
+export function metersBetween(a: GeoPoint, b: GeoPoint): number
+export interface RouteGap {
+  /** Metres from the route's start to the ride's start place, only when above the threshold. */
+  start?: number
+  /** Metres from the route's end to the ride's end place — its start place when it has none. */
+  end?: number
+  /** True when the end was compared with the start place (no end place: a loop). */
+  endIsLoop: boolean
+}
+/**
+ * Plan §4.4: nothing without a ride start; strictly above `thresholdM`; a missing route point is not
+ * checked. Undefined when nothing exceeds the threshold.
+ */
+export function routeGap(
+  ride: { start?: GeoPoint; end?: GeoPoint },
+  route: { start?: GeoPoint; end?: GeoPoint },
+  thresholdM?: number
+): RouteGap | undefined
+```
+
+**`components/ride/RouteGapNotice.tsx`** (U1)
+
+```ts
+export function RouteGapNotice(props: { gap: RouteGap | undefined; variant?: 'full' | 'short' }): JSX.Element | null
+```
+
+`full` : `Alert` jaune clair (`IconAlertTriangle`), `data-testid="route-gap-notice"`, une phrase :
+départ et arrivée → `rides.routeGap.startAndLoop` (boucle) ou `startAndEnd` ; départ seul →
+`rides.routeGap.start` ; arrivée seule → `rides.routeGap.loop` ou `rides.routeGap.end`. `short` : une
+ligne `Text size="xs"` orange par écart (`rides.routeGap.short.start|loop|end`), même `data-testid`.
+Distances par `useUnits().distance(m)`. `null` sans écart.
+
+**`hooks/useDepartureWeather.ts`** (U1)
+
+```ts
+import type { GeoPoint, GetDepartureWeatherParams, PointWeatherDto, WindDirection } from '@/api/dto'
+export const DEPARTURE_WEATHER_DEBOUNCE_MS = 800
+/** Rereads of an UNAVAILABLE answer, then stop (plan §4.3). */
+export const UNAVAILABLE_REREAD_DELAYS_MS = [3_000, 8_000, 20_000] as const
+/** When a 429 carries no Retry-After. */
+export const RATE_LIMIT_FALLBACK_SECONDS = 60
+export type DepartureWeatherState =
+  | { kind: 'idle' } // no point, no date or an invalid one: nothing asked, nothing shown
+  | { kind: 'loading' }
+  | { kind: 'pending' } // UNAVAILABLE, rereads left
+  | { kind: 'unavailable'; retry: () => void } // UNAVAILABLE after the rereads
+  | { kind: 'rateLimited' } // 429: waits Retry-After, then reads again by itself
+  | { kind: 'error'; retry: () => void }
+  | { kind: 'ready'; weather: PointWeatherDto } // OK, STALE, NOT_YET_AVAILABLE, OUT_OF_RANGE
+/** lat/lon to 5 decimals, `at` as an ISO instant to the second: the query key. */
+export function departureWeatherParams(point: GeoPoint, at: Date): GetDepartureWeatherParams
+/** The wind sector of an OK or STALE forecast, for the picker; undefined otherwise. */
+export function departureWind(state: DepartureWeatherState): WindDirection | undefined
+export function useDepartureWeather(
+  teamSlug: string,
+  point: GeoPoint | undefined,
+  at: Date | undefined
+): DepartureWeatherState
+```
+
+Règles : point et date temporisés (`useDebouncedValue` de `@mantine/hooks`) ; `useGetDepartureWeather`
+avec `enabled` seulement quand les deux existent, `retry: false`, `refetchOnWindowFocus: false`,
+`meta: { [CLIENT_ONLY_QUERY]: true }`, `request: { skipErrorToast: true }` ; relecture d'un `UNAVAILABLE`
+aux délais ci-dessus (compteur remis à zéro par une nouvelle clé ou par `retry`) ; `OUT_OF_RANGE` et
+`NOT_YET_AVAILABLE` jamais relus ; 429 (`ApiClientError`, code `DEPARTURE_WEATHER_RATE_LIMITED`) →
+`rateLimited`, une relecture après `retryAfterSeconds ?? 60` s, aucun bouton.
+
+**`components/ride/RideFormWeather.tsx`** (U1)
+
+```ts
+export interface RideFormWeatherProps {
+  state: DepartureWeatherState
+  /** startPlace: « Au départ » + rides.departureWeather.hint; routeStart: « Au départ du parcours » + routeStart.hint. */
+  source: 'startPlace' | 'routeStart'
+  /** The ride route's name, for routeStart.hint. */
+  routeName?: string
+  /** The departure instant (ISO), shown as the forecast's time. */
+  at: string
+  /** The ride's zone (`rideZone`). */
+  zone: string
+}
+export function RideFormWeather(props: RideFormWeatherProps): JSX.Element | null
+```
+
+`Paper withBorder`, `data-testid="ride-form-weather"`, `data-state={state.kind}` (et
+`data-status={weather.departure.status}` en `ready`). `idle` → `null`. `loading` → `Skeleton`.
+`pending` → `Loader` + `rides.departureWeather.pending`. `unavailable`/`error` →
+`rides.departureWeather.unavailable` + bouton `rides.weather.retry`. `rateLimited` →
+`errors.api.DEPARTURE_WEATHER_RATE_LIMITED`. `ready` : `OK`/`STALE` → `DepartureWeather` (libellé selon la
+source), `WeatherStaleBadge` pour `STALE`, l'aide, `WeatherAttribution` ; `NOT_YET_AVAILABLE` →
+`rides.weather.notYetAvailable` (date d'`availableFrom`, `useFormattedDate().formatDate`) + attribution ;
+`OUT_OF_RANGE` → `rides.departureWeather.past`.
+
+**`components/weather/DepartureWeather.tsx`** (U1) : prop facultative `label?: string`, défaut
+`t('rides.weather.departure.label')` ; rien d'autre ne change.
+
+**`pages/ride/rideFormData.ts`** (U1) : `rideToRequest` recopie `practice: group.practice` ; un
+paragraphe de Javadoc dit que la météo au départ du formulaire est **côté client seulement**
+(`CLIENT_ONLY_QUERY` dans `useDepartureWeather` : bornée en fréquence, dépend de l'instant, relue tant
+qu'`UNAVAILABLE`) et n'est donc pas préchargée.
+
+**`components/route/CreateRouteModal.tsx`** (U2) — props ajoutées, toutes facultatives :
+
+```ts
+initialGpxFile?: File
+initialDraw?: boolean
+initialGenerated?: GeneratedHandoff
+/** The planner's profile for this creation (a group's practice); the device's remembered one otherwise. */
+initialProfile?: RouterProfile
+/** The form's surface when nothing was generated; ROAD otherwise. */
+initialSurfaceType?: SurfaceType
+```
+
+`surfaceType` initial : `initialGenerated ? SurfaceType[initialGenerated.type] : initialSurfaceType ??
+ROAD` (comme `CreateRoutePage`). Les quatre autres sont relayées à `RouteEditor`.
+
+**`RouteEditor` → `RoutePlannerField` → `useRoutePlanner`** (U2) : `initialProfile?: RouterProfile`
+relayé jusqu'à `UseRoutePlannerOptions.initialProfile`. Dans le hook : `const [sessionProfile,
+setSessionProfile] = useState(initialProfile)` ; `routerProfile = sessionProfile ?? <profil mémorisé>` ;
+`setRouterProfile(p)` vide le profil de session puis écrit la mémoire comme aujourd'hui. Ignoré quand
+`initialState` est donné (un tracé enregistré garde le sien). La mémoire de l'appareil n'est écrite que
+par un choix de la personne.
+
+**`components/routeGenerator/RouteGeneratorModal.tsx`** (U2)
+
+```ts
+export interface RouteGeneratorInitialParams {
+  start?: GeoPoint
+  /** Absent: a loop. */
+  end?: GeoPoint
+  /** Absent: the team's dominant type, as today. */
+  type?: RouteGeneratorType
+}
+// prop ajoutée :
+initialParams?: RouteGeneratorInitialParams
+```
+
+Lu une fois, au montage (`useReducer(reduce, initialParams, init)`) : `start`/`end` par `pointToParam`.
+L'hôte ne le monte qu'ouvert. `RouteEditor` ne lui passe rien : inchangé.
+
+**`components/routeRetouch/RouteDeriveModal.tsx`** (U2)
+
+```ts
+export interface RouteDeriveModalProps {
+  opened: boolean
+  onClose: () => void
+  team: TeamDetailDto
+  /** The other group's route; its retouch offer (`available`, RESIZE) is already known. */
+  routeSlug: string
+  offer: RouteRetouchOfferDto
+  /** The proposal chosen: the host opens CreateRouteModal with it — a new route, the original stays. */
+  onOpen: (handoff: GeneratedHandoff) => void
+}
+export function RouteDeriveModal(props: RouteDeriveModalProps): JSX.Element | null
+```
+
+Charge `useGetRoute(team.slug, routeSlug, { query: { enabled: opened } })` ; pendant le chargement un
+`Modal` avec `Loader` ; en erreur un `Modal` avec `error.loading` ; puis `RouteRetouchModal` (`opened`,
+`initialMode="resize"`, `plannerQuota={team.plannerQuota}`, `onOpen`, **sans** `onEdit`).
+`RouteDetailPage` n'est pas touchée.
+
+**`components/ride/PracticeBadge.tsx`** (U3)
+
+```ts
+export function PracticeBadge(props: { practice?: Practice | null; size?: 'xs' | 'sm' | 'md' }): JSX.Element | null
+```
+
+`Badge color={PRACTICE_COLORS[p]} variant={BADGE_VARIANTS.Practice}`, `t(\`practice.${p}\`)`,
+`data-testid="practice-badge"`, `data-practice={p}`. `null` sans pratique.
+
+**`components/ride/PracticeSelect.tsx`** (U3)
+
+```ts
+export function PracticeSelect(props: {
+  value: Practice | undefined
+  onChange: (practice: Practice | undefined) => void
+  /** Shows rides.create.form.groups.practice.hint: the ride form only. */
+  withHint?: boolean
+  'data-testid'?: string
+}): JSX.Element
+```
+
+Mantine `Select` `clearable`, `allowDeselect`, libellé `rides.create.form.groups.practice.label`,
+placeholder `…practice.placeholder`, données `Object.values(Practice)` libellées `practice.*`.
+
+### 10.3 Signatures figées de la vague 2
+
+**`lib/routePickerFilters.ts`** (U4)
+
+```ts
+export const PICKER_DEFAULT_RADIUS_M = 15_000
+export const PICKER_RADIUS_CHOICES_M = [5_000, 15_000, 30_000, 50_000] as const
+export const PICKER_PAGE_SIZE = 20
+export type PickerPreset = 'near' | 'surface' | 'wind'
+export interface PickerFilters {
+  search: string
+  minDistance?: number // metres
+  maxDistance?: number
+  surfaces: SurfaceType[] // empty: every surface
+  wind?: WindDirection
+  radiusM?: number // undefined: no proximity (always undefined without context.start)
+  sortBy?: RouteSortBy // undefined: the server's default
+  sortDir: SortDirection
+}
+/** Presets of plan §4.2: radius 15 km when start, practice's surfaces, the wind; LAST_USED DESC when allowed. */
+export function pickerPresets(context: RoutePickerContext | undefined): PickerFilters
+/** The presets still in force, in the chips' order near, surface, wind. */
+export function activePresets(filters: PickerFilters, context: RoutePickerContext | undefined): PickerPreset[]
+export function liftPreset(filters: PickerFilters, preset: PickerPreset): PickerFilters
+/** « Tout retirer » / « Retirer les filtres »: every filter, search and distances included; the sort stays. */
+export function liftAll(filters: PickerFilters): PickerFilters
+export function hasFilters(filters: PickerFilters): boolean
+/** Without context: exactly today's { page, size, search, excludeDeleted: true } (TripEditor's key). */
+export function pickerListParams(
+  filters: PickerFilters,
+  context: RoutePickerContext | undefined,
+  page: number
+): ListRoutesParams
+```
+
+Avec contexte : `view: COMPACT`, `excludeDeleted: true`, `surfaceType` (liste), `windDirection`,
+`nearLat`/`nearLon`/`nearRadius`/`nearType: START` quand `radiusM` et `context.start`, `sortBy`/`sortDir`.
+`LAST_USED` n'est **jamais** envoyé quand `canSortByLastUsed` est faux.
+
+**`components/route/RoutePickerModal.tsx`** (U4) — props ajoutées :
+
+```ts
+/** The ride form's context (plan §4.2). Absent: the picker as it was — TripEditor keeps it. */
+context?: RoutePickerContext
+/** The filtered empty state's « Générer un parcours … »; absent: no such button. */
+onGenerate?: () => void
+```
+
+Les filtres se remettent aux préréglages à chaque ouverture ; toujours aucune requête fermé.
+`data-testid` : `route-picker` (contenu), `route-picker-chip-near|surface|wind`, `route-picker-clear-all`,
+`route-picker-card` (avec `data-route-slug`), `route-picker-empty`.
+
+**`components/route/RoutePickerCard.tsx`** (U4)
+
+```ts
+export function RoutePickerCard(props: {
+  route: RouteDto
+  context: RoutePickerContext
+  selected: boolean
+  onChoose: (route: RouteDto) => void
+}): JSX.Element
+```
+
+Vignette, nom, distance, dénivelé, `SurfaceBadge`, « Départ à … » (`routes.picker.fromStart`, avec
+`context.start` et `route.start`), dernière utilisation (`routes.picker.lastUsed.future|past|never` :
+futur strictement après maintenant ; `never` seulement quand `context.canSortByLastUsed`, le champ
+n'étant envoyé qu'à l'organisation), `RouteGapNotice variant="short"` (`routeGap` sur `route.start`/`end`),
+bouton `routes.picker.choose`.
+
+**`components/ride/routeMenu/RideRouteMenu.tsx`** (U5)
+
+```ts
+export interface RouteMenuSource {
+  /** 'ride' or the group's index as a string: React key and data-testid suffix. */
+  key: string
+  /** « La sortie » or the group's name. */
+  label: string
+  routeSlug: string
+  /** Metres, for the item's second line. */
+  distanceM?: number
+}
+export interface RideRouteMenuProps {
+  /** Prefix of the data-testids: the main button is `${testId}`, the chevron `${testId}-more`, items `${testId}-item-<x>`. */
+  testId: string
+  teamSlug: string
+  /** « Changer de parcours » instead of « Sélectionner un parcours ». */
+  hasRoute: boolean
+  onSelect: () => void
+  /** Absent: « Générer » not shown. */
+  onGenerate?: () => void
+  /** Second line of « Générer » (rides.routeMenu.generateHint / generateHintPractice), computed by the host. */
+  generateHint?: string
+  onImport: () => void
+  onDraw: () => void
+  /** Set when the team's quota is spent: generate, draw and derive are disabled, generate shows it. */
+  quotaReason?: string
+  /** « Même parcours que »; absent or empty: no section (always so on the ride). */
+  sameAs?: RouteMenuSource[]
+  onSameAs?: (source: RouteMenuSource) => void
+  /** « Dérivé de » candidates: their offers are asked when the menu opens, never before. */
+  deriveFrom?: RouteMenuSource[]
+  onDerive?: (source: RouteMenuSource, offer: RouteRetouchOfferDto) => void
+}
+export function RideRouteMenu(props: RideRouteMenuProps): JSX.Element
+```
+
+Items : `select`, `generate`, `import`, `draw`, `same-<key>`, `derive-<key>`, `derive-loading`.
+Section « Nouveau parcours » (générer, importer, tracer), « Même parcours que », « Dérivé de »
+(seulement les sources dont l'offre est `available` avec `RESIZE` ; ligne grisée
+`rides.routeMenu.derivedLoading` pendant le chargement ; section absente si aucune ne convient).
+
+**`components/ride/routeMenu/useDeriveOffers.ts`** (U5)
+
+```ts
+export function useDeriveOffers(
+  teamSlug: string,
+  routeSlugs: string[],
+  enabled: boolean
+): { offers: Map<string, RouteRetouchOfferDto>; isPending: boolean }
+```
+
+`useQueries` sur `getGetRouteRetouchOfferQueryOptions` (même clé que `useRouteRetouchOffer`, donc même
+cache), mêmes options que lui (`staleTime` 5 min, `retry: false`, client seulement, sans notification),
+slugs dédoublonnés. Une requête par parcours **candidat**, seulement menu ouvert : ce n'est pas une liste
+paginée, le nombre est celui des groupes.
+
+**`components/ride/routeMenu/routeMenuQuota.ts`** (U5)
+
+```ts
+/** « Les 20 tracés du mois de l'équipe sont utilisés. Retour le 1er décembre. », or undefined when not spent. */
+export function routeMenuQuotaReason(
+  t: TFunction,
+  language: string,
+  quota: PlannerQuotaDto | null | undefined,
+  isPlatformAdmin: boolean
+): string | undefined
+```
+
+### 10.4 Le formulaire (U6, vague 3)
+
+- Points : `startPoint = geoPointOf(startPlace.data?.geometry)`, `endPoint` par un `useGetPlace` du lieu
+  d'arrivée (même cache que `PlaceAutocomplete`, préchargé en édition par `rideFormPlaceIds`).
+- Météo : `point = startPoint ?? geoPointOf(rideRoute.data?.start)`, source `startPlace`/`routeStart`,
+  `at = wallTimeToInstant(form.values.dateTime, rideZone)` (mémoïsé sur la chaîne et le fuseau, invalide →
+  `undefined`), `useDepartureWeather(teamSlug, point, at)`, `<RideFormWeather>` sous les deux lieux.
+- Contexte du sélecteur par cible : `{ start: startPoint, end: endPoint, wind: departureWind(weather),
+  practice: <pratique du groupe>, subject, canSortByLastUsed: teamAccess(team, isPlatformAdmin).isOrganizer }`.
+- `RideRouteMenu` remplace les boutons « Sélectionner / Changer » de la sortie et de chaque groupe ;
+  « Retirer » reste à côté (sur un groupe, `rides.routeMenu.useRideRoute` quand la sortie a un parcours).
+  `sameAs` d'un groupe : la sortie (si elle a un parcours) puis les autres groupes à parcours propre,
+  sans celui que le groupe a déjà. `deriveFrom` : les autres groupes à parcours propre.
+- Générer : `RouteGeneratorModal` monté seulement ouvert, `initialParams = { start: point, end: endPoint,
+  type: practice && practiceGeneratorType(practice) }` ; `onUse` ferme et ouvre `CreateRouteModal` avec
+  `initialGenerated = { polyline, type, distanceM }`. Importer : `CreateRouteModal` seul. Tracer :
+  `initialDraw` + `initialProfile = practiceRouterProfile(p)`. Dériver : `RouteDeriveModal` → `onOpen` →
+  `CreateRouteModal` avec `initialGenerated`. `initialSurfaceType = practiceSurfaceType(p)` partout où une
+  pratique existe. La cible (`Target`) est gardée jusqu'à `onRouteCreated`.
+- Écart : `RouteGapNotice` sous l'aperçu de la sortie (`rideRoute.data`) et sous celui d'un groupe **à
+  parcours propre** (`groupRoutesBySlug`) ; un groupe sans parcours dit
+  `rides.routeMenu.groupFallback` et ne répète pas l'écart de la sortie.
+- `PracticeSelect withHint` par groupe, `PracticeBadge` dans l'en-tête du groupe.
+
+### 10.5 Tests attendus
+
+- U1 : `lib/rideRouteGap.test.ts` (sans départ → rien ; 499/500/501 m ; sans arrivée → boucle comparée au
+  départ ; avec arrivée ; point de parcours manquant ; `geoPointOf` malformé) ; `lib/practice.test.ts`
+  (les trois tables, `compassToWindDirection` des huit secteurs) ; `hooks/useDepartureWeather.test.tsx`
+  (aucune requête sans point ou date ; temporisation ; UNAVAILABLE relu puis `unavailable`, `retry`
+  relance ; OK/NOT_YET_AVAILABLE/OUT_OF_RANGE jamais relus ; 429 attend `Retry-After` ; `departureWind`) ;
+  `components/ride/RideFormWeather.test.tsx` (chaque état, attribution, libellé de la source) ;
+  `pages/ride/rideFormData.test.ts` (`practice` recopiée).
+- U2 : `CreateRouteModal.test.tsx` (relais, surface initiale) ; `RouteGeneratorModal.test.tsx`
+  (paramètres initiaux dans la requête) ; `useRoutePlanner` profil de session (mémoire non écrite) ;
+  `RouteDeriveModal.test.tsx` (pas de requête fermé, chargement, `onOpen` relayé, pas de « Remplacer »).
+- U3 : `PracticeBadge.test.tsx`, `PracticeSelect.test.tsx`, `RideGroupCard.test.tsx` et
+  `RideGroupPage.test.tsx` complétés.
+- U4 : `lib/routePickerFilters.test.ts`, `RoutePickerModal.test.tsx` (sans contexte : paramètres d'hier ;
+  préréglages ; puce retirée → requête sans le filtre ; LAST_USED par défaut seulement si permis ; vide
+  filtré et ses deux actions ; aucune requête fermé).
+- U5 : `RideRouteMenu.test.tsx` (entrées selon les props, quota grisé avec raison, import jamais grisé,
+  « Dérivé de » demandé à l'ouverture seulement, filtrage RESIZE) ; `routeMenuQuota.test.ts`.
+- U6 : `RideEditor.test.tsx` (pratique envoyée, menu d'un groupe, « Même parcours que », écart affiché),
+  `CreateRidePage.test.tsx` (pratique reprise du modèle).
+- U7 : `e2e/ride-route-menu.e2e.ts`, non lancé ici.
+
+### 10.6 Clés i18n posées (fr et en)
+
+`practice.ROAD|GRAVEL|MTB` ; `rides.create.form.groups.practice.label|placeholder|hint` ;
+`rides.routeMenu.more|newSection|generate|generateHint|generateHintPractice|import|draw|quotaSpent|
+quotaSameLimit|sameAs|sameAsRide|derivedFrom|derivedItem|derivedHint|derivedLoading|rideSection.label|
+rideSection.hint|useRideRoute|groupFallback|groupsHint` ; `rides.routeGap.start|loop|end|startAndLoop|
+startAndEnd|short.start|short.loop|short.end` ; `rides.departureWeather.hint|routeStart.label|
+routeStart.hint|pending|unavailable|past` ; `routes.picker.forRide|forGroup|radius|radiusAny|presetHint|
+clearAll|chip.near|chip.remove|chip.practice.<Practice>|chip.wind.<WindDirection>|sortHint.LAST_USED|
+fromStart|lastUsed.never|lastUsed.future|lastUsed.past|choose|filteredEmpty.title|
+filteredEmpty.description|filteredEmpty.descriptionOwn|filteredEmpty.clear|generate.<Practice>`.
+Réutilisées : `rides.create.form.route.select`, `routes.form.changeRoute`, `rides.create.form.route.clear`,
+`routes.list.filters.sort.*` (dont `LAST_USED`), `routes.list.filters.distance.*`,
+`routes.list.filters.surfaceType.label`, `routes.list.filters.windDirection.*`, `routes.surfaceType.*`,
+`routes.picker.search|title|clearSelection`, `rides.weather.*`, `errors.api.DEPARTURE_WEATHER_RATE_LIMITED`.
+
+### 10.7 Ce qui reste incertain
+
+- Le moteur absent : aucun signal client, « Générer » reste affiché et le générateur dit l'erreur.
+- « Importer un GPX » ouvre la modale sur son champ de fichier plutôt qu'un sélecteur de fichier direct :
+  un `FileButton` dans un `Menu.Item` est démonté à la fermeture du menu avant le `change`.
+- `start`/`end` de `getRoutesBulk` sans géométrie (§10.0, supposé).
+- `lastUsedAt` daté par `useFormattedDate` (fuseau du lecteur), pas en rendez-vous : c'est la date d'une
+  autre sortie, pas celle-ci.

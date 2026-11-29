@@ -96,6 +96,11 @@ export interface UseRoutePlannerOptions {
    * any request, and adopts its profile.
    */
   initialState?: PlannerState
+  /**
+   * Le profil du planificateur pour cette création (la pratique d'un groupe) ; sinon celui de
+   * l'appareil. Lasts the session: the remembered profile is only written by a choice of the person.
+   */
+  initialProfile?: RouterProfile
   initialTrack?: number[][] // [lng, lat, ele, dist][] from existing route
   /** D+ (m) stored for `initialTrack`: the loaded track's climb is scaled to it. */
   initialAscend?: number
@@ -289,6 +294,14 @@ function copyRoute(route: Route): Route {
 const ROUTER_PROFILE_STORAGE_KEY = 'pedalons-router-profile'
 const ROUTER_TUNING_STORAGE_KEY = 'pedalons-router-tuning'
 
+/** The session's profile wins over the device's remembered one; a stale stored value falls back. */
+export function resolveRouterProfile(
+  session: RouterProfile | undefined,
+  stored: unknown
+): RouterProfile {
+  return session ?? (isRouterProfile(stored) ? stored : RouterProfile.FASTBIKE)
+}
+
 function isRouterProfile(value: unknown): value is RouterProfile {
   return Object.values(RouterProfile).includes(value as RouterProfile)
 }
@@ -296,6 +309,7 @@ function isRouterProfile(value: unknown): value is RouterProfile {
 export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerState {
   const {
     initialState,
+    initialProfile,
     initialTrack,
     initialAscend,
     teamSlug,
@@ -330,7 +344,11 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     directModeRef.current = on
     setDirectModeState(on)
   }, [])
-  const routerProfile = isRouterProfile(storedProfile) ? storedProfile : RouterProfile.FASTBIKE
+  // A saved state brings its own profile (adopted below); otherwise the session's one, not stored.
+  const [sessionProfile, setSessionProfile] = useState<RouterProfile | undefined>(
+    initialState ? undefined : initialProfile
+  )
+  const routerProfile = resolveRouterProfile(sessionProfile, storedProfile)
   const useHills = sanitizeTuning(storedTuning, routerProfile).useHills
   const useRoads = sanitizeTuning(storedTuning, routerProfile).useRoads
   const routerTuning = useMemo<RouterTuning>(
@@ -462,6 +480,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
   const setRouterProfile = useCallback(
     (profile: RouterProfile) => {
       cancelInFlight()
+      setSessionProfile(undefined)
       setStoredProfile(profile)
     },
     [cancelInFlight, setStoredProfile]

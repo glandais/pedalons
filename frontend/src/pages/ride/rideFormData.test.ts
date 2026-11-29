@@ -31,6 +31,28 @@ describe('rideToRequest', () => {
   })
 })
 
+describe('practice of a group', () => {
+  const withPractice = {
+    ...RIDE,
+    groups: [
+      { id: 'g1', name: 'Gravel', time: '08:00', practice: 'GRAVEL' },
+      { id: 'g2', name: 'Libre', time: '08:30' },
+    ],
+  } as unknown as RideDto
+
+  it('goes through rideToRequest, an absent one staying absent', () => {
+    const groups = rideToRequest(withPractice).groups
+    expect(groups?.[0].practice).toBe('GRAVEL')
+    expect(groups?.[1].practice).toBeUndefined()
+  })
+
+  it('goes through rideStatusRequest: publishing must not clear it', () => {
+    const groups = rideStatusRequest(withPractice, 'PUBLISHED').groups
+    expect(groups?.[0].practice).toBe('GRAVEL')
+    expect(groups?.[1].practice).toBeUndefined()
+  })
+})
+
 describe('rideStatusRequest', () => {
   it('keeps the wall times in the ride’s zone and drops the tags', () => {
     const request = rideStatusRequest(RIDE, 'CANCELLED')

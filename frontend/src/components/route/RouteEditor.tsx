@@ -27,6 +27,7 @@ import type {
   WaypointDto,
   GeneratedRouteDto,
   RouteGeneratorType,
+  RouterProfile,
 } from '@/api/dto'
 import { notifications } from '@mantine/notifications'
 import { plannerPayload } from '@/lib/plannerSubmit'
@@ -109,6 +110,8 @@ interface RouteEditorProps {
    * (ledger `WEB-203`), the form's name stays.
    */
   initialGenerated?: GeneratedHandoff
+  /** Le profil du planificateur pour cette création (la pratique d'un groupe) ; sinon celui de l'appareil. */
+  initialProfile?: RouterProfile
   /**
    * Filled with a probe the page's leave guard reads when a navigation happens: whether anything
    * would be lost — a field, a chosen file, a drawn or imported track (docs/LEDGER_*.md WEB-213).
@@ -140,6 +143,7 @@ export function RouteEditor({
   canEditSlug = false,
   onPlannerFullscreenChange,
   initialGenerated,
+  initialProfile,
   initialGpxFile,
   initialDraw = false,
   dirtyRef,
@@ -463,6 +467,7 @@ export function RouteEditor({
             <RoutePlannerField
               plannerRef={plannerRef}
               initialState={initialPlannerState}
+              initialProfile={initialProfile}
               initialWaypoints={initialWaypoints}
               initialWaypointsTotal={initialDistance}
               onPointsChange={setPlannerPoints}

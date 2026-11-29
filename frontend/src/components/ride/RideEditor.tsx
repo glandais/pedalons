@@ -44,8 +44,38 @@ import { useGetPlace } from '@/api/endpoints/places/places'
 import { useGetRoute } from '@/api/endpoints/routes/routes'
 import { chainCandidate, useLastKnown, useZoneResolver, zoneSource } from '@/hooks/useEventTimezone'
 import { wallTimeToInstant } from '@/utils/wallTime'
+import type {
+  GeneratedRouteDto,
+  RouteGeneratorType,
+  RouteRetouchOfferDto,
+  RouterProfile,
+  SurfaceType,
+} from '@/api/dto'
+import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { teamAccess } from '@/lib/teamAccess'
+import type { GeneratedHandoff } from '@/lib/routeGenerator'
+import { geoPointOf, routeGap } from '@/lib/rideRouteGap'
+import { practiceGeneratorType, practiceRouterProfile, practiceSurfaceType } from '@/lib/practice'
+import type { RoutePickerContext } from '@/lib/routePickerContext'
+import { departureWind, useDepartureWeather } from '@/hooks/useDepartureWeather'
+import { RideFormWeather } from './RideFormWeather'
+import { RouteGapNotice } from './RouteGapNotice'
+import { PracticeSelect } from './PracticeSelect'
+import { PracticeBadge } from './PracticeBadge'
+import { RideRouteMenu, type RouteMenuSource } from './routeMenu/RideRouteMenu'
+import { routeMenuQuotaReason } from './routeMenu/routeMenuQuota'
+import { RouteGeneratorModal } from '../routeGenerator/RouteGeneratorModal'
+import { RouteDeriveModal } from '../routeRetouch/RouteDeriveModal'
 
 type Target = { type: 'group'; index: number } | { type: 'ride' }
+
+/** What the route creation dialog starts with, by the way the organiser came to it. */
+interface CreationState {
+  initialGenerated?: GeneratedHandoff
+  initialDraw?: boolean
+  initialProfile?: RouterProfile
+  initialSurfaceType?: SurfaceType
+}
 
 interface RideEditorProps {
   team: TeamDetailDto
@@ -95,10 +125,16 @@ export function RideEditor({
   participantCounts,
   timezone,
 }: RideEditorProps) {
-  const { t } = useTranslation()
-  const { config, decimalSeparator, speedToDisplay, speedFromDisplay } = useUnits()
+  const { t, i18n } = useTranslation()
+  const { config, decimalSeparator, speedToDisplay, speedFromDisplay, distance } = useUnits()
+  const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const [showRoutePickerModal, setShowRoutePickerModal] = useState(false)
-  const [showCreateRouteModal, setShowCreateRouteModal] = useState(false)
+  const [creation, setCreation] = useState<CreationState | null>(null)
+  const [generatorOpen, setGeneratorOpen] = useState(false)
+  const [derive, setDerive] = useState<{
+    routeSlug: string
+    offer: RouteRetouchOfferDto
+  } | null>(null)
   const [pickerTarget, setPickerTarget] = useState<Target | null>(null)
 
   // The ride's zone, read by the validator below: useForm keeps the validator it was given first.
@@ -146,6 +182,10 @@ export function RideEditor({
     query: { enabled: !!startPlaceId },
   })
   const rideRoute = useGetRoute(teamSlug, routeSlug ?? '', { query: { enabled: !!routeSlug } })
+  const endPlaceId = form.values.endPlaceId
+  const endPlace = useGetPlace(teamSlug, endPlaceId ?? '', { query: { enabled: !!endPlaceId } })
+  const startPoint = geoPointOf(startPlace.data?.geometry)
+  const endPoint = geoPointOf(endPlace.data?.geometry)
   const rideCandidate = chainCandidate([
     zoneSource(startPlaceId && `place:${startPlaceId}`, {
       loaded: !!startPlace.data,
@@ -174,6 +214,19 @@ export function RideEditor({
   )
   rideZoneRef.current = rideZone
   const groupTimesMention = useZoneMention(rideZone, form.values.dateTime)
+
+  // The forecast at departure: the start place, else the ride route's start. Nothing is asked
+  // without a point and a valid date (the hook guarantees it).
+  const weatherPoint = startPoint ?? geoPointOf(rideRoute.data?.start)
+  const weatherSource = startPoint ? 'startPlace' : 'routeStart'
+  const weatherAt = useMemo(() => {
+    const d = wallTimeToInstant(form.values.dateTime, rideZone)
+    return isNaN(d.getTime()) ? undefined : d
+  }, [form.values.dateTime, rideZone])
+  const weather = useDepartureWeather(teamSlug, weatherPoint, weatherAt)
+  const wind = departureWind(weather)
+  const canSortByLastUsed = teamAccess(team, isPlatformAdmin).isOrganizer
+  const quotaReason = routeMenuQuotaReason(t, i18n.language, team.plannerQuota, isPlatformAdmin)
 
   // One bulk request for every group's route preview, instead of one `getRoute` per group —
   // groups frequently share the same route. The key string is memoized on the slugs' own
@@ -218,6 +271,106 @@ export function RideEditor({
     !groupRoutesBySlug.has(slug) &&
     !failedGroupRouteSlugs.has(slug) &&
     (isLoadingGroupRoutes || isFetchingGroupRoutes)
+
+  const groupName = (index: number) =>
+    groups[index]?.name || t('rides.create.form.groups.defaultName', { number: index + 1 })
+  const targetPractice = (target: Target | null) =>
+    target?.type === 'group' ? groups[target.index]?.practice : undefined
+  const pickerContext: RoutePickerContext = {
+    start: startPoint,
+    end: endPoint,
+    wind,
+    practice: targetPractice(pickerTarget),
+    subject:
+      pickerTarget?.type === 'group'
+        ? { kind: 'group', name: groupName(pickerTarget.index) }
+        : { kind: 'ride' },
+    canSortByLastUsed,
+  }
+  const generateHintFor = (practice: RideRequest['groups'][number]['practice']) =>
+    startPoint
+      ? practice
+        ? t('rides.routeMenu.generateHintPractice', { practice: t(`practice.${practice}`) })
+        : t('rides.routeMenu.generateHint')
+      : undefined
+
+  /** The other groups with a route of their own, for « Même parcours que » and « Dérivé de ». */
+  const ownRouteSources = (index: number): RouteMenuSource[] =>
+    groups.flatMap((g, j) =>
+      j !== index && g.routeSlug
+        ? [
+            {
+              key: String(j),
+              label: groupName(j),
+              routeSlug: g.routeSlug,
+              distanceM: groupRoutesBySlug.get(g.routeSlug)?.distance,
+            },
+          ]
+        : []
+    )
+  const sameAsSources = (index: number): RouteMenuSource[] => {
+    const own = groups[index]?.routeSlug
+    const sources: RouteMenuSource[] = []
+    if (routeSlug) {
+      sources.push({
+        key: 'ride',
+        label: t('rides.routeMenu.sameAsRide'),
+        routeSlug,
+        distanceM: rideRoute.data?.distance,
+      })
+    }
+    sources.push(...ownRouteSources(index))
+    return sources.filter((source) => source.routeSlug !== own)
+  }
+  const deriveSources = (index: number): RouteMenuSource[] => {
+    const seen = new Set<string>()
+    return ownRouteSources(index).filter((source) => {
+      if (seen.has(source.routeSlug)) return false
+      seen.add(source.routeSlug)
+      return true
+    })
+  }
+
+  const setTargetRoute = (target: Target, slug: string | undefined) => {
+    if (target.type === 'ride') form.setFieldValue('routeSlug', slug)
+    else form.setFieldValue(`groups.${target.index}.routeSlug`, slug)
+  }
+
+  const openPicker = (target: Target) => {
+    setPickerTarget(target)
+    setShowRoutePickerModal(true)
+  }
+  const openGenerator = (target: Target) => {
+    setPickerTarget(target)
+    setShowRoutePickerModal(false)
+    setGeneratorOpen(true)
+  }
+  const openImport = (target: Target) => {
+    setPickerTarget(target)
+    setCreation({ initialSurfaceType: practiceSurfaceOf(target) })
+  }
+  const openDraw = (target: Target) => {
+    setPickerTarget(target)
+    const practice = targetPractice(target)
+    setCreation({
+      initialDraw: true,
+      initialProfile: practice ? practiceRouterProfile(practice) : undefined,
+      initialSurfaceType: practiceSurfaceOf(target),
+    })
+  }
+  function practiceSurfaceOf(target: Target) {
+    const practice = targetPractice(target)
+    return practice ? practiceSurfaceType(practice) : undefined
+  }
+  const closeCreation = () => {
+    setCreation(null)
+    setPickerTarget(null)
+  }
+  const generatorPractice = targetPractice(pickerTarget)
+  const rideGap = routeGap(
+    { start: startPoint, end: endPoint },
+    { start: geoPointOf(rideRoute.data?.start), end: geoPointOf(rideRoute.data?.end) }
+  )
 
   useEffect(() => {
     form.validateField('publishAt')
@@ -339,6 +492,16 @@ export function RideEditor({
           </Stack>
         </SimpleGrid>
 
+        {weatherAt && (
+          <RideFormWeather
+            state={weather}
+            source={weatherSource}
+            routeName={rideRoute.data?.name}
+            at={weatherAt.toISOString()}
+            zone={rideZone}
+          />
+        )}
+
         <TagPicker
           teamSlug={teamSlug}
           type="RIDE"
@@ -380,19 +543,20 @@ export function RideEditor({
         <Stack gap="xs">
           <Group justify="space-between">
             <Text size="sm" fw={500}>
-              {t('rides.create.form.route.label')}
+              {t('rides.routeMenu.rideSection.label')}
             </Text>
             <Group gap="xs">
-              <Button
-                variant="subtle"
-                size="xs"
-                onClick={() => {
-                  setPickerTarget({ type: 'ride' })
-                  setShowRoutePickerModal(true)
-                }}
-              >
-                {routeSlug ? t('routes.form.changeRoute') : t('rides.create.form.route.select')}
-              </Button>
+              <RideRouteMenu
+                testId="ride-route-menu"
+                teamSlug={teamSlug}
+                hasRoute={!!routeSlug}
+                onSelect={() => openPicker({ type: 'ride' })}
+                onGenerate={() => openGenerator({ type: 'ride' })}
+                generateHint={generateHintFor(undefined)}
+                onImport={() => openImport({ type: 'ride' })}
+                onDraw={() => openDraw({ type: 'ride' })}
+                quotaReason={quotaReason}
+              />
               {routeSlug && (
                 <Button
                   variant="subtle"
@@ -406,14 +570,17 @@ export function RideEditor({
             </Group>
           </Group>
           {routeSlug ? (
-            <RoutePreview routeSlug={routeSlug} teamSlug={teamSlug} />
+            <>
+              <RoutePreview routeSlug={routeSlug} teamSlug={teamSlug} />
+              <RouteGapNotice gap={rideGap} />
+            </>
           ) : (
             <Text size="sm" c="dimmed" fs="italic">
               {t('noRouteSelected')}
             </Text>
           )}
           <Text size="xs" c="dimmed">
-            {t('rides.create.form.route.hint')}
+            {t('rides.routeMenu.rideSection.hint')}
           </Text>
         </Stack>
 
@@ -447,9 +614,9 @@ export function RideEditor({
                       onMove={(dir) => handleMoveGroup(index, dir)}
                     />
                     <Text size="sm" fw={500}>
-                      {group.name ||
-                        t('rides.create.form.groups.defaultName', { number: index + 1 })}
+                      {groupName(index)}
                     </Text>
+                    <PracticeBadge practice={group.practice} />
                   </Group>
                   <Button
                     variant="subtle"
@@ -515,6 +682,15 @@ export function RideEditor({
                   />
                 </SimpleGrid>
 
+                <Box mt="sm">
+                  <PracticeSelect
+                    withHint
+                    value={group.practice}
+                    onChange={(p) => form.setFieldValue(`groups.${index}.practice`, p)}
+                    data-testid={`group-practice-${index}`}
+                  />
+                </Box>
+
                 <Box
                   mt="sm"
                   pt="sm"
@@ -565,18 +741,26 @@ export function RideEditor({
                       {t('rides.create.form.groups.route.label')}
                     </Text>
                     <Group gap="xs">
-                      <Button
-                        variant="subtle"
-                        size="xs"
-                        onClick={() => {
+                      <RideRouteMenu
+                        testId={`group-route-menu-${index}`}
+                        teamSlug={teamSlug}
+                        hasRoute={!!group.routeSlug}
+                        onSelect={() => openPicker({ type: 'group', index })}
+                        onGenerate={() => openGenerator({ type: 'group', index })}
+                        generateHint={generateHintFor(group.practice)}
+                        onImport={() => openImport({ type: 'group', index })}
+                        onDraw={() => openDraw({ type: 'group', index })}
+                        quotaReason={quotaReason}
+                        sameAs={sameAsSources(index)}
+                        onSameAs={(source) =>
+                          form.setFieldValue(`groups.${index}.routeSlug`, source.routeSlug)
+                        }
+                        deriveFrom={deriveSources(index)}
+                        onDerive={(source, offer) => {
                           setPickerTarget({ type: 'group', index })
-                          setShowRoutePickerModal(true)
+                          setDerive({ routeSlug: source.routeSlug, offer })
                         }}
-                      >
-                        {group.routeSlug
-                          ? t('routes.form.changeRoute')
-                          : t('rides.create.form.route.select')}
-                      </Button>
+                      />
                       {group.routeSlug && (
                         <Button
                           variant="subtle"
@@ -584,16 +768,36 @@ export function RideEditor({
                           color="danger"
                           onClick={() => form.setFieldValue(`groups.${index}.routeSlug`, undefined)}
                         >
-                          {t('rides.create.form.route.clear')}
+                          {routeSlug
+                            ? t('rides.routeMenu.useRideRoute')
+                            : t('rides.create.form.route.clear')}
                         </Button>
                       )}
                     </Group>
                   </Group>
                   {group.routeSlug ? (
-                    <RoutePreviewCompact
-                      route={groupRoutesBySlug.get(group.routeSlug)}
-                      isLoading={isGroupRouteLoading(group.routeSlug)}
-                    />
+                    <Stack gap="xs">
+                      <RoutePreviewCompact
+                        route={groupRoutesBySlug.get(group.routeSlug)}
+                        isLoading={isGroupRouteLoading(group.routeSlug)}
+                      />
+                      <RouteGapNotice
+                        gap={routeGap(
+                          { start: startPoint, end: endPoint },
+                          {
+                            start: geoPointOf(groupRoutesBySlug.get(group.routeSlug)?.start),
+                            end: geoPointOf(groupRoutesBySlug.get(group.routeSlug)?.end),
+                          }
+                        )}
+                      />
+                    </Stack>
+                  ) : rideRoute.data ? (
+                    <Text size="xs" c="dimmed" fs="italic">
+                      {t('rides.routeMenu.groupFallback', {
+                        name: rideRoute.data.name,
+                        distance: distance(rideRoute.data.distance),
+                      })}
+                    </Text>
                   ) : (
                     <Text size="xs" c="dimmed" fs="italic">
                       {t('noRouteSelected')}
@@ -609,7 +813,7 @@ export function RideEditor({
             )}
           </Stack>
           <Text size="xs" c="dimmed">
-            {t('rides.create.form.groups.hint')}
+            {t('rides.routeMenu.groupsHint')}
           </Text>
         </Stack>
 
@@ -629,16 +833,7 @@ export function RideEditor({
             setPickerTarget(null)
           }}
           onSelect={(route: RouteDto | null) => {
-            if (pickerTarget) {
-              if (pickerTarget.type === 'ride') {
-                form.setFieldValue('routeSlug', route ? route.slug : undefined)
-              } else if (pickerTarget.type === 'group') {
-                form.setFieldValue(
-                  `groups.${pickerTarget.index}.routeSlug`,
-                  route ? route.slug : undefined
-                )
-              }
-            }
+            if (pickerTarget) setTargetRoute(pickerTarget, route ? route.slug : undefined)
             setShowRoutePickerModal(false)
             setPickerTarget(null)
           }}
@@ -651,34 +846,86 @@ export function RideEditor({
                 : null
           }
           title={
-            pickerTarget?.type === 'ride'
-              ? t('rides.create.form.route.selectForRide')
-              : t('rides.create.form.route.selectForGroup')
+            pickerContext
+              ? undefined
+              : pickerTarget?.type === 'ride'
+                ? t('rides.create.form.route.selectForRide')
+                : t('rides.create.form.route.selectForGroup')
           }
+          context={pickerContext}
+          onGenerate={() => {
+            setShowRoutePickerModal(false)
+            setGeneratorOpen(true)
+          }}
           onCreateNew={() => {
             setShowRoutePickerModal(false)
-            setShowCreateRouteModal(true)
+            setCreation({ initialSurfaceType: practiceSurfaceOf(pickerTarget ?? { type: 'ride' }) })
           }}
         />
 
+        {generatorOpen && (
+          <RouteGeneratorModal
+            opened
+            onClose={() => {
+              setGeneratorOpen(false)
+              setPickerTarget(null)
+            }}
+            team={team}
+            initialParams={{
+              start: weatherPoint,
+              end: endPoint,
+              type: generatorPractice ? practiceGeneratorType(generatorPractice) : undefined,
+            }}
+            onUse={(candidate: GeneratedRouteDto, type: RouteGeneratorType) => {
+              setGeneratorOpen(false)
+              setCreation({
+                initialGenerated: {
+                  polyline: candidate.polyline,
+                  type,
+                  distanceM: candidate.distanceM,
+                },
+                initialSurfaceType: generatorPractice
+                  ? practiceSurfaceType(generatorPractice)
+                  : undefined,
+              })
+            }}
+          />
+        )}
+
+        {derive && (
+          <RouteDeriveModal
+            opened
+            onClose={() => {
+              setDerive(null)
+              setPickerTarget(null)
+            }}
+            team={team}
+            routeSlug={derive.routeSlug}
+            offer={derive.offer}
+            onOpen={(handoff) => {
+              setDerive(null)
+              setCreation({
+                initialGenerated: handoff,
+                initialSurfaceType: generatorPractice
+                  ? practiceSurfaceType(generatorPractice)
+                  : undefined,
+              })
+            }}
+          />
+        )}
+
         <CreateRouteModal
-          isOpen={showCreateRouteModal}
-          onClose={() => {
-            setShowCreateRouteModal(false)
-            setPickerTarget(null)
-          }}
+          isOpen={creation !== null}
+          onClose={closeCreation}
           onRouteCreated={(route: RouteDto) => {
-            if (pickerTarget) {
-              if (pickerTarget.type === 'ride') {
-                form.setFieldValue('routeSlug', route.slug)
-              } else if (pickerTarget.type === 'group') {
-                form.setFieldValue(`groups.${pickerTarget.index}.routeSlug`, route.slug)
-              }
-            }
-            setShowCreateRouteModal(false)
-            setPickerTarget(null)
+            if (pickerTarget) setTargetRoute(pickerTarget, route.slug)
+            closeCreation()
           }}
           team={team}
+          initialDraw={creation?.initialDraw}
+          initialGenerated={creation?.initialGenerated}
+          initialProfile={creation?.initialProfile}
+          initialSurfaceType={creation?.initialSurfaceType}
         />
         <ConfirmDialog
           isOpen={pendingRemoval !== null}

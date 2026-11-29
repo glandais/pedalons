@@ -3,6 +3,7 @@ import { groupTitle } from '@/utils/groupTitle'
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { Alert, Badge, Box, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import type { RideGroupDto } from '@/api/dto'
+import { PracticeBadge } from '@/components/ride/PracticeBadge'
 import { GroupJoinActions } from '@/components/ride/group/GroupJoinActions'
 import { GroupLeader } from '@/components/ride/group/GroupLeader'
 import { GroupPlaces } from '@/components/ride/group/GroupPlaces'
@@ -77,6 +78,7 @@ export function RideSoloGroupPanel({
               <Title order={2} size="h4" style={{ minWidth: 0 }} lineClamp={1}>
                 {groupTitle(group.name, t)}
               </Title>
+              <PracticeBadge practice={group.practice} />
               {group.registered && (
                 <Badge size="sm" color="primary" variant="light" style={{ flexShrink: 0 }}>
                   {t('rides.detail.groups.joined')}

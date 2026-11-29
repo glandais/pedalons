@@ -21,10 +21,12 @@ interface DepartureWeatherProps {
   time: Instant
   /** The ride's or stage's zone: passages are rendezvous read in it (docs/LEDGER_*.md API-60). */
   timezone?: string
+  /** Replaces « Au départ » when the forecast is not for the meeting point (the ride form). */
+  label?: string
 }
 
 /** The meeting point at departure: sky, temperature and felt temperature, rain, wind, daylight. */
-export function DepartureWeather({ departure, time, timezone }: DepartureWeatherProps) {
+export function DepartureWeather({ departure, time, timezone, label }: DepartureWeatherProps) {
   const { t } = useTranslation()
   const { temperature, precipitation } = useUnits()
   const { formatTime, isGuessedText } = useRendezvousFormat(timezone)
@@ -46,7 +48,7 @@ export function DepartureWeather({ departure, time, timezone }: DepartureWeather
       <WeatherIcon condition={conditions.condition} daylight={conditions.daylight} size={44} />
       <Stack gap={4} style={{ minWidth: 0 }}>
         <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-          {t('rides.weather.departure.label')}
+          {label ?? t('rides.weather.departure.label')}
         </Text>
         {/* The departure's time at the temperature's level, not a 12 px aside (WEB-138). */}
         <Group gap="xs" align="baseline" wrap="wrap">

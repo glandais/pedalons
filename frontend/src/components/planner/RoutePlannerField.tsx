@@ -29,7 +29,7 @@ const GENERATED_IMPORT: ImportGpxOptions = { keepFile: false, generated: true }
 import { PlannerQuotaModal } from './PlannerQuotaModal'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
 import { useUnits } from '@/hooks/useUnits'
-import type { WaypointDto } from '@/api/dto'
+import type { RouterProfile, WaypointDto } from '@/api/dto'
 import { DIRECT_WARNING_METERS } from '@/lib/planner'
 import { MapFullscreenShell } from '@/components/map/MapFullscreenShell'
 import { MapPanelContext, useMapPanelState } from '@/components/map/mapPanelState'
@@ -56,6 +56,8 @@ interface RoutePlannerFieldProps {
    * request. Wins over `initialTrack`, which still frames the map.
    */
   initialState?: PlannerState
+  /** Le profil du planificateur pour cette création (la pratique d'un groupe) ; sinon celui de l'appareil. */
+  initialProfile?: RouterProfile
   /** Read at submit time: the state to save, and whether the route changed. */
   plannerRef?: Ref<RoutePlannerHandle>
   /** Receives the computed path whenever it changes; empty below two points. */
@@ -122,6 +124,7 @@ export interface PlannerImportRequest {
  */
 export function RoutePlannerField({
   initialState,
+  initialProfile,
   plannerRef,
   onPointsChange,
   initialTrack,
@@ -141,6 +144,7 @@ export function RoutePlannerField({
   const { t } = useTranslation()
   const planner = useRoutePlanner({
     initialState,
+    initialProfile,
     initialTrack,
     initialAscend,
     teamSlug,

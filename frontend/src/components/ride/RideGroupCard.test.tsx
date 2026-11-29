@@ -117,6 +117,14 @@ describe('RideGroupCard (WEB-77)', () => {
     expect(screen.getByText(/3/)).toBeTruthy()
   })
 
+  it('shows the practice badge of a group that has one, none otherwise (WEB-232)', () => {
+    renderCard(undefined, undefined, true, { practice: 'GRAVEL' })
+    expect(screen.getByTestId('practice-badge').textContent).toBe('Gravel')
+    cleanup()
+    renderCard()
+    expect(screen.queryByTestId('practice-badge')).toBeNull()
+  })
+
   it('carries no weather line without a forecast', () => {
     renderCard(undefined)
     expect(screen.queryByTestId('ride-weather-summary')).toBeNull()

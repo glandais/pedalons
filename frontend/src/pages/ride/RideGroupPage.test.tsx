@@ -253,6 +253,16 @@ describe('RideGroupPage (WEB-77)', () => {
     expect(plain(screen.getByTestId('participant-list').textContent)).toBe('g1')
   })
 
+  it('shows the practice badge of a group that has one, none otherwise (WEB-232)', () => {
+    state.ride = ride({ groups: [group({ practice: 'GRAVEL' }), cool()] })
+    renderPage()
+    expect(screen.getByTestId('practice-badge').textContent).toBe('Gravel')
+    cleanup()
+    state.ride = ride({ groups: [group(), cool()] })
+    renderPage()
+    expect(screen.queryByTestId('practice-badge')).toBeNull()
+  })
+
   it('leaves out a stat the group does not have', () => {
     state.ride = ride({
       groups: [

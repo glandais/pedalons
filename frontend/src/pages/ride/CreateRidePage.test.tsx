@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   template: undefined as RideTemplateDto | undefined,
   templateLoading: false,
   templateSlugs: [] as Array<{ slug: string; enabled: boolean }>,
+  mutate: vi.fn(),
 }))
 
 vi.mock('@/pages/ride/rideFormData', () => ({
@@ -33,7 +34,7 @@ vi.mock('@/pages/ride/rideFormData', () => ({
   }),
 }))
 vi.mock('../../api/endpoints/rides/rides', () => ({
-  useCreateRide: () => ({ mutate: vi.fn(), isPending: false }),
+  useCreateRide: () => ({ mutate: state.mutate, isPending: false }),
 }))
 vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
   useGetTemplate: (_team: string, slug: string, options: { query: { enabled: boolean } }) => {
@@ -47,8 +48,17 @@ vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
   },
 }))
 vi.mock('../../components/ride/RideEditor', () => ({
-  RideEditor: ({ initialValues }: { initialValues: { name: string } }) => (
-    <div data-testid="editor">{initialValues.name || '(vide)'}</div>
+  RideEditor: ({
+    initialValues,
+    onSubmit,
+  }: {
+    initialValues: { name: string }
+    onSubmit: (data: unknown) => void
+  }) => (
+    <div>
+      <div data-testid="editor">{initialValues.name || '(vide)'}</div>
+      <button onClick={() => onSubmit(initialValues)}>submit</button>
+    </div>
   ),
 }))
 vi.mock('../../components/ridetemplate/RideTemplatePickerModal', () => ({
@@ -95,6 +105,7 @@ describe('CreateRidePage — « Créer depuis un modèle »', () => {
     state.template = TEMPLATE
     state.templateLoading = false
     state.templateSlugs = []
+    state.mutate = vi.fn()
   })
   afterEach(cleanup)
 
@@ -131,5 +142,18 @@ describe('CreateRidePage — « Créer depuis un modèle »', () => {
 
     expect(state.templateSlugs.every((c) => !c.enabled)).toBe(true)
     expect(screen.getByTestId('editor').textContent).toBe('Depuis le web')
+  })
+
+  it("carries a group's practice from the template into the creation request", () => {
+    state.template = {
+      ...TEMPLATE,
+      groups: [{ name: 'Groupe A', practice: 'MTB' }],
+    } as unknown as RideTemplateDto
+    renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche')
+
+    fireEvent.click(screen.getByText('submit'))
+
+    expect(state.mutate).toHaveBeenCalledTimes(1)
+    expect(state.mutate.mock.calls[0][0].data.groups[0].practice).toBe('MTB')
   })
 })
