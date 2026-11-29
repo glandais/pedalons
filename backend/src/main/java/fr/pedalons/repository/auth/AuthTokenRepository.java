@@ -68,6 +68,19 @@ public class AuthTokenRepository implements PanacheRepository<AuthToken> {
         domainId);
   }
 
+  /**
+   * Spends every live token of a given type issued to a user — e.g. the pending address change when
+   * the password is reset or every session ends (docs/LEDGER_*.md SEC-41).
+   */
+  public int invalidateByUserAndType(Long userId, AuthTokenType tokenType, Long domainId) {
+    return update(
+        "usedAt = instant where user.id = ?1 and tokenType = ?2 and domainId = ?3 and"
+            + " usedAt is null",
+        userId,
+        tokenType,
+        domainId);
+  }
+
   /** Tokens issued to a user on a domain — for the GDPR data export. */
   public List<AuthToken> findByUser(Long domainId, Long userId) {
     return list("user.id = ?2 and domainId = ?1 order by createdAt", domainId, userId);

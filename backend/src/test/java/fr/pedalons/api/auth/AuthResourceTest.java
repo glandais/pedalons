@@ -824,6 +824,112 @@ class AuthResourceTest extends AbstractResourceTest {
         .body("code", equalTo("TOKEN_INVALID"));
   }
 
+  /** A password reset ends the pending address change (docs/LEDGER_*.md SEC-41). */
+  @Test
+  void confirmEmailChange_afterAPasswordReset_isRefused() {
+    createVerifiedUserWithPassword("reset-change@example.com", "Reset Change", "oldpassword");
+    User user = dataService.findUserByEmail("reset-change@example.com");
+    requestEmailChange(user, "reset-change-new@example.com");
+    String changeToken = tokenFromMailTo("reset-change-new@example.com", "/verify-email?token=");
+
+    given()
+        .contentType(ContentType.JSON)
+        .body("{\"email\": \"reset-change@example.com\"}")
+        .when()
+        .post("/api/auth/forgot-password")
+        .then()
+        .statusCode(200);
+    String resetToken = tokenFromMailTo("reset-change@example.com", "/reset-password?token=");
+    given()
+        .contentType(ContentType.JSON)
+        .body("{\"token\": \"" + resetToken + "\", \"newPassword\": \"newpassword123\"}")
+        .when()
+        .post("/api/auth/reset-password")
+        .then()
+        .statusCode(200);
+
+    confirmEmailChange(changeToken).statusCode(400).body("code", equalTo("TOKEN_INVALID"));
+    assertThat(
+        dataService.findUserByEmail("reset-change@example.com").getId(), equalTo(user.getId()));
+    assertThat(userRepository.count("email", "reset-change-new@example.com"), is(0L));
+  }
+
+  /** Ending every session ends the pending address change (docs/LEDGER_*.md SEC-41). */
+  @Test
+  void confirmEmailChange_afterLogoutAll_isRefused() {
+    User user = dataService.createVerifiedUser("logout-change@example.com", "Logout Change");
+    requestEmailChange(user, "logout-change-new@example.com");
+    String changeToken = tokenFromMailTo("logout-change-new@example.com", "/verify-email?token=");
+
+    given()
+        .contentType(ContentType.JSON)
+        .auth()
+        .oauth2(jwtService.generateAccessToken(user))
+        .when()
+        .post("/api/auth/logout-all")
+        .then()
+        .statusCode(204);
+
+    confirmEmailChange(changeToken).statusCode(400).body("code", equalTo("TOKEN_INVALID"));
+    assertThat(
+        dataService.findUserByEmail("logout-change@example.com").getId(), equalTo(user.getId()));
+    assertThat(userRepository.count("email", "logout-change-new@example.com"), is(0L));
+  }
+
+  /** One pending address change per account: the newest request wins (docs/LEDGER_*.md SEC-41). */
+  @Test
+  void requestEmailChange_toASecondAddress_spendsTheFirstLink() {
+    User user = dataService.createVerifiedUser("twice@example.com", "Twice");
+    requestEmailChange(user, "twice-first@example.com");
+    String firstToken = tokenFromMailTo("twice-first@example.com", "/verify-email?token=");
+    requestEmailChange(user, "twice-second@example.com");
+    String secondToken = tokenFromMailTo("twice-second@example.com", "/verify-email?token=");
+
+    confirmEmailChange(firstToken).statusCode(400).body("code", equalTo("TOKEN_INVALID"));
+    confirmEmailChange(secondToken).statusCode(204);
+
+    assertThat(
+        dataService.findUserByEmail("twice-second@example.com").getId(), equalTo(user.getId()));
+    assertThat(userRepository.count("email", "twice-first@example.com"), is(0L));
+  }
+
+  private void requestEmailChange(User user, String newEmail) {
+    given()
+        .contentType(ContentType.JSON)
+        .auth()
+        .oauth2(jwtService.generateAccessToken(user))
+        .body("{\"email\": \"" + newEmail + "\"}")
+        .when()
+        .post("/api/auth/email/change-request")
+        .then()
+        .statusCode(200);
+  }
+
+  private io.restassured.response.ValidatableResponse confirmEmailChange(String token) {
+    return given()
+        .contentType(ContentType.JSON)
+        .body("{\"token\": \"" + token + "\"}")
+        .when()
+        .post("/api/auth/confirm-email-change")
+        .then();
+  }
+
+  /** The token never leaves the mail: read it back out of the last one sent to the address. */
+  private String tokenFromMailTo(String email, String marker) {
+    String body = mailbox.getMailsSentTo(email).getLast().getText();
+    int start = body.indexOf(marker);
+    assertThat("no link in the mail to " + email, start, greaterThanOrEqualTo(0));
+    start += marker.length();
+    int end = start;
+    while (end < body.length()
+        && (Character.isLetterOrDigit(body.charAt(end))
+            || body.charAt(end) == '-'
+            || body.charAt(end) == '_')) {
+      end++;
+    }
+    return body.substring(start, end);
+  }
+
   private io.restassured.response.ValidatableResponse preview(String token) {
     return given()
         .contentType(ContentType.JSON)

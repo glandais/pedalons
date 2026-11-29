@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **673 entrées livrées**, et des 22 entrées encore ouvertes dont une part l'est.
+Index des **674 entrées livrées**, et des 22 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -650,6 +650,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`SEC-51`](ledger/SEC/SEC-51.md) Une réponse de l'API distingue deux cas qu'elle devrait confondre pour un appelant sans droit — 2026-11-17
 - [x] [`SEC-43`](ledger/SEC/SEC-43.md) Un ancien point d'API contourne la règle « personne ne rejoint une équipe sans un clic à soi » — 2026-11-17
 - [x] [`SEC-42`](ledger/SEC/SEC-42.md) Un envoi de fichier refusé laisse sa copie temporaire sur le disque du backend — 2026-11-17
+- [x] [`SEC-41`](ledger/SEC/SEC-41.md) Une demande en cours sur un attribut d'identité survit à la récupération du compte — 2026-11-29
 - [x] [`SEC-38`](ledger/SEC/SEC-38.md) Quitter un groupe ne vérifiait pas que le groupe appartenait à la sortie contrôlée — 2026-10-11
 - [x] [`SEC-37`](ledger/SEC/SEC-37.md) Le challenge d'authentification par passkey est strictement à usage unique — 2026-10-11
 - [x] [`SEC-36`](ledger/SEC/SEC-36.md) Les limites d'échecs d'authentification tiennent sous concurrence — 2026-10-11

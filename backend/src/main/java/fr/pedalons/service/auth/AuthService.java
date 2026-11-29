@@ -300,7 +300,9 @@ public class AuthService {
       return null;
     }
 
-    authTokenRepository.invalidateByEmailAndType(normalized, AuthTokenType.EMAIL_CHANGE, domainId);
+    // One pending address change per account: a new request spends the previous link, whatever
+    // address it was for (docs/LEDGER_*.md SEC-41).
+    authTokenRepository.invalidateByUserAndType(user.getId(), AuthTokenType.EMAIL_CHANGE, domainId);
 
     String token = generateSecureToken();
     AuthToken authToken =
@@ -545,6 +547,9 @@ public class AuthService {
     // browsers, the app, paired GPS devices — ends here, and only the one below survives
     // (docs/LEDGER_*.md SEC-12, audit L1). Before it, not after: this bulk update would revoke it.
     authSessionRepository.revokeAllByUserId(user.getId());
+    // A pending address change ends with the sessions (docs/LEDGER_*.md SEC-41).
+    authTokenRepository.invalidateByUserAndType(
+        user.getId(), AuthTokenType.EMAIL_CHANGE, user.getDomain().getId());
 
     return createAuthResult(user, userAgent, ipAddress);
   }
@@ -635,8 +640,11 @@ public class AuthService {
   @Transactional
   @Logged
   public void logoutAll() {
-    Long userId = queryContext.getUserId();
-    authSessionRepository.revokeAllByUserId(userId);
+    User user = queryContext.getUser();
+    authSessionRepository.revokeAllByUserId(user.getId());
+    // A pending address change ends with the sessions (docs/LEDGER_*.md SEC-41).
+    authTokenRepository.invalidateByUserAndType(
+        user.getId(), AuthTokenType.EMAIL_CHANGE, user.getDomain().getId());
   }
 
   /**
