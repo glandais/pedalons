@@ -380,10 +380,15 @@ class _PracticeField extends StatelessWidget {
               ),
             ),
           ),
-          Wrap(
-            spacing: PdlSpacing.chipGap,
+          // Une `Row`, pas un `Wrap` : `PdlChip` centre sa pastille dans sa
+          // cible de 44 px, et sous une largeur bornée chaque puce prendrait
+          // toute la ligne. Trois mots courts tiennent sur la largeur d'un
+          // téléphone.
+          Row(
             children: <Widget>[
-              for (final Practice p in _values)
+              for (final Practice p in _values) ...<Widget>[
+                if (p != _values.first)
+                  const SizedBox(width: PdlSpacing.chipGap),
                 PdlChip(
                   key: fieldKeys.groupPractice(index, p),
                   label: AppFormatters.practiceName(p.json!),
@@ -392,6 +397,7 @@ class _PracticeField extends StatelessWidget {
                   icon: practice == p ? PdlIcons.check : null,
                   onTap: () => onChanged(practice == p ? null : p),
                 ),
+              ],
             ],
           ),
           if (practice != null)

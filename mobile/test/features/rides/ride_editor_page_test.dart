@@ -460,6 +460,17 @@ void main() {
     await open(tester, rides: rides);
 
     expect(find.byKey(keys.rideEditor.groupPracticeBadge(0)), findsNothing);
+    // Les trois puces sur une ligne : sous un `Wrap`, chaque `PdlChip` (qui
+    // centre sa pastille) prenait toute la largeur — vu en recette Pixel.
+    final double rowY = tester
+        .getCenter(find.byKey(keys.rideEditor.groupPractice(0, Practice.road)))
+        .dy;
+    for (final Practice p in <Practice>[Practice.gravel, Practice.mtb]) {
+      expect(
+        tester.getCenter(find.byKey(keys.rideEditor.groupPractice(0, p))).dy,
+        rowY,
+      );
+    }
     await tester.tap(
       find.byKey(keys.rideEditor.groupPractice(0, Practice.gravel)),
     );

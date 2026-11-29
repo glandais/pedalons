@@ -87,6 +87,7 @@ views:
       - property: size
         direction: ASC
     columnSize:
+      note.id: 89
       note.title: 580
   - type: table
     name: Petites tâches (XS, S)
