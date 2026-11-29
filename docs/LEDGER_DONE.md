@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **660 entrées livrées**, et des 26 entrées encore ouvertes dont une part l'est.
+Index des **664 entrées livrées**, et des 24 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
-- [x] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants — en partie, le reste est ouvert
+- [x] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants — 2026-11-29
 - [x] [`MOB-195`](ledger/MOB/MOB-195.md) Quota du planificateur : quota personnel et équipe de la retouche jamais relus à l'ouverture — 2026-11-28
 - [x] [`MOB-194`](ledger/MOB/MOB-194.md) Équipe pleine : « Rejoindre » remplacé, invitations comptées, bannière unique, offres renommées — 2026-11-28
 - [x] [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil — en partie, le reste est ouvert
@@ -28,6 +28,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-178`](ledger/MOB/MOB-178.md) Les outils GPX dans l'app : recette sur appareil — en partie, le reste est ouvert
 - [x] [`MOB-177`](ledger/MOB/MOB-177.md) Page d'équipe : un seul bouton Créer, comme l'agenda — 2026-11-17
 - [x] [`MOB-176`](ledger/MOB/MOB-176.md) Nouveau parcours : le quota du planificateur reste celui de l'ouverture de l'équipe — 2026-11-17
+- [x] [`MOB-174`](ledger/MOB/MOB-174.md) `maplibre_ios` appelle `setState` sur une carte déjà démontée — 2026-11-29
 - [x] [`MOB-173`](ledger/MOB/MOB-173.md) Supprimer une équipe ou changer son adresse ferme d'abord le clavier — 2026-11-16
 - [x] [`MOB-172`](ledger/MOB/MOB-172.md) Les paramètres d'une équipe relisent l'équipe à leur ouverture — 2026-11-16
 - [x] [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil — en partie, le reste est ouvert
@@ -38,7 +39,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-165`](ledger/MOB/MOB-165.md) Créer une équipe dans l'app, et le socle de la gestion d'équipe — 2026-11-16
 - [x] [`MOB-164`](ledger/MOB/MOB-164.md) Créer, modifier et gérer une publication dans l'app — 2026-11-14
 - [x] [`MOB-162`](ledger/MOB/MOB-162.md) Créer, modifier et gérer un voyage dans l'app — 2026-11-15
-- [x] [`MOB-160`](ledger/MOB/MOB-160.md) Éditeur riche : test de widget du pont et test Patrol de l'écran plein — en partie, le reste est ouvert
+- [x] [`MOB-160`](ledger/MOB/MOB-160.md) Éditeur riche : test de widget du pont et test Patrol de l'écran plein — 2026-11-29
 - [x] [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol — en partie, le reste est ouvert
 - [x] [`MOB-158`](ledger/MOB/MOB-158.md) Publier, modifier et gérer une annonce dans l'app — 2026-11-14
 - [x] [`MOB-156`](ledger/MOB/MOB-156.md) La forte pluie et les averses n'ont plus de parapluie pour icône — 2026-11-15
@@ -129,6 +130,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-51`](ledger/MOB/MOB-51.md) Météo des sorties au mobile — 2026-10-05
 - [x] [`MOB-49`](ledger/MOB/MOB-49.md) Tests Patrol du profil refondu lancés — 2026-10-06
 - [x] [`MOB-48`](ledger/MOB/MOB-48.md) Le profil en vue d'ensemble et sous-pages, même arbre que le site — 2026-10-04
+- [x] [`MOB-47`](ledger/MOB/MOB-47.md) Contact du vendeur : l'échec d'envoi (500) de bout en bout — 2026-11-29
 - [x] [`MOB-46`](ledger/MOB/MOB-46.md) Un lien relatif vers une section d'équipe ouvrait une page vide sans retour
 - [x] [`MOB-45`](ledger/MOB/MOB-45.md) « Cols et montées (1) »
 - [x] [`MOB-44`](ledger/MOB/MOB-44.md) Toucher l'équipe depuis un détail laissait une page vide

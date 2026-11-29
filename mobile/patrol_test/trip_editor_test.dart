@@ -62,6 +62,10 @@ void main() {
     final keptStageId = stages[0]['id'] as String;
 
     // Le brouillon se retrouve dans « À traiter » du tableau de bord de l'équipe.
+    // The trip's page is pushed above the tab shell: back home first, or the team's dashboard
+    // opens underneath it.
+    await openLink($, Paths.home());
+    await modules.home.waitUntilShown();
     await openLink($, Paths.team(teamSlug));
     expect(await modules.tripEditor.draftsToDoNames(name), isTrue);
     await openLink($, Paths.trip(teamSlug, tripSlug));

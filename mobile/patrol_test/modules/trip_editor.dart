@@ -136,8 +136,14 @@ final class TripEditor extends Module {
   // ── On the team dashboard ───────────────────────────────────────────────
 
   /// Whether « À traiter » › its drafts tile names [name] — the team's dashboard must be open.
+  /// Waits up to 20 s: the dashboard reloads its « À traiter » after the save.
   Future<bool> draftsToDoNames(String name) async {
-    await scrolledTo(keys.teamDashboard.todoDrafts);
-    return shows(keys.teamDashboard.todoDrafts, name);
+    await scrolledIntoView(keys.teamDashboard.todoDrafts);
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (!shows(keys.teamDashboard.todoDrafts, name)) {
+      if (DateTime.now().isAfter(deadline)) return false;
+      await $.pump(const Duration(milliseconds: 200));
+    }
+    return true;
   }
 }
