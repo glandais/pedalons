@@ -1,3 +1,5 @@
+import 'package:pedalons/api/generated/export.dart' show Practice;
+
 import 'api/ride_editor_seed.dart';
 import 'api/routes_seed.dart';
 import 'common.dart';
@@ -6,6 +8,9 @@ import 'common.dart';
 /// ride. In the app since ledger `MOB-80`: the ride editor, the pencil of the ride page and its
 /// « Gérer la sortie » menu. What leaves the app is checked through the API — the PUT rewrites
 /// every field, so an edit must keep the group the creation made.
+///
+/// The group's practice (ledger `MOB-199`) rides along: chosen at creation, cleared at the
+/// edit, both read back through the API.
 ///
 /// Not covered here (ledger `MOB-77`): the photo library and the document picker (native
 /// dialogs), the ride's zone from a start place, a template.
@@ -32,6 +37,7 @@ void main() {
       await modules.rideEditor.enterName(name);
       await modules.rideEditor.pickRoute(routeSlug);
       expect(modules.rideEditor.routeRowShows(routeName), isTrue);
+      await modules.rideEditor.tapGroupPractice(0, Practice.gravel);
       await modules.rideEditor.save();
       await modules.rideEditor.waitUntilRideTitleIs(name);
 
@@ -47,21 +53,24 @@ void main() {
       final groups = (created['groups'] as List).cast<Json>();
       expect(groups.length, 1);
       final groupId = groups.single['id'] as String;
+      expect(groups.single['practice'], 'GRAVEL');
 
       // Modification : le nom change, le groupe reste le même.
       expect(modules.rideEditor.offersEdit, isTrue);
       await modules.rideEditor.openEditor();
       final renamed = unique('Sortie renommee');
       await modules.rideEditor.enterName(renamed);
+      // Retoucher la puce choisie retire la pratique.
+      await modules.rideEditor.tapGroupPractice(0, Practice.gravel);
       await modules.rideEditor.save();
       await modules.rideEditor.waitUntilRideTitleIs(renamed);
 
       final edited = await backend.ride(organizer, teamSlug, rideSlug);
       expect(edited['name'], renamed);
       expect(edited['routeSlug'], routeSlug);
-      expect((edited['groups'] as List).cast<Json>().map((g) => g['id']), [
-        groupId,
-      ]);
+      final editedGroups = (edited['groups'] as List).cast<Json>();
+      expect(editedGroups.map((g) => g['id']), [groupId]);
+      expect(editedGroups.single['practice'], isNull);
 
       // Publier depuis « Gérer la sortie ».
       await modules.rideEditor.publish();

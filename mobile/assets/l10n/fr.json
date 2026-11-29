@@ -191,6 +191,11 @@
     "member": "Membre",
     "organizer": "Organisateur"
   },
+  "practices": {
+    "road": "Route",
+    "gravel": "Gravel",
+    "mtb": "VTT"
+  },
   "surfaces": {
     "road": "Route",
     "gravel": "Gravel",
@@ -1039,6 +1044,9 @@
       "groupLeaderSearch": "Rechercher un membre…",
       "groupLeaderEmpty": "Aucun membre trouvé",
       "groupRoute": "Parcours du groupe",
+      "groupPractice": "Pratique",
+      "groupPracticeOptional": "facultative",
+      "groupPracticeClearHint": "Touchez-la de nouveau pour la retirer.",
       "groupUp": "Monter le groupe",
       "groupDown": "Descendre le groupe",
       "groupRemove": "Supprimer le groupe",

@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **675 entrées livrées**, et des 22 entrées encore ouvertes dont une part l'est.
+Index des **675 entrées livrées**, et des 23 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-199`](ledger/MOB/MOB-199.md) Pratique du groupe dans l'éditeur de sortie et de modèle — en partie, le reste est ouvert
 - [x] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants — 2026-11-29
 - [x] [`MOB-195`](ledger/MOB/MOB-195.md) Quota du planificateur : quota personnel et équipe de la retouche jamais relus à l'ouverture — 2026-11-28
 - [x] [`MOB-194`](ledger/MOB/MOB-194.md) Équipe pleine : « Rejoindre » remplacé, invitations comptées, bannière unique, offres renommées — 2026-11-28

@@ -13,6 +13,7 @@ import '../../../../core/widgets/publication_stats_line.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
 import '../../domain/group_title.dart';
+import '../../domain/ride_form.dart' show practiceOf;
 import '../../domain/ride_group_action.dart';
 import 'ride_group_participants_section.dart' show RideGroupLeaveLink;
 import 'ride_group_weather_line.dart';
@@ -216,6 +217,18 @@ class RideGroupCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              // La pratique, quand le groupe en porte une : sur le détail
+              // seulement, jamais sur une carte de liste (ledger `MOB-199`,
+              // plan 2026-11-29-sortie-choix-du-parcours §9).
+              if (practiceOf(group.practice)
+                  case final Practice practice) ...<Widget>[
+                const SizedBox(width: PdlSpacing.chipGap),
+                PdlBadge(
+                  key: keys.ride.groupPracticeBadge(group.id),
+                  label: AppFormatters.practiceName(practice.json!),
+                  tone: practice.tone(c),
+                ),
+              ],
               if (group.registered) ...<Widget>[
                 const SizedBox(width: PdlSpacing.chipGap),
                 PdlBadge(

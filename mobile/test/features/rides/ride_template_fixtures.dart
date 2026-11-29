@@ -21,6 +21,7 @@ RideTemplateGroupDto fixtureTemplateGroup({
   String? time,
   double? averageSpeed,
   int? maxParticipants,
+  String? practice,
 }) => RideTemplateGroupDto(
   id: id,
   name: name,
@@ -28,6 +29,7 @@ RideTemplateGroupDto fixtureTemplateGroup({
   time: time,
   averageSpeed: averageSpeed,
   maxParticipants: maxParticipants,
+  practice: practice,
 );
 
 RideTemplateDto fixtureTemplate({

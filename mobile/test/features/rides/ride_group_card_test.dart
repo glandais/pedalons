@@ -711,4 +711,25 @@ void main() {
       expect(find.textContaining('413'), findsOneWidget);
     }
   });
+
+  // Sur le détail seulement : la carte de groupe de la page de la sortie
+  // (ledger `MOB-199`, plan 2026-11-29-sortie-choix-du-parcours §9).
+  group('pratique du groupe', () {
+    testWidgets('une pratique se lit en pastille à côté du nom', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        g: fixtureGroup(practice: 'GRAVEL'),
+        action: RideGroupAction.join,
+      );
+      expect(find.byKey(keys.ride.groupPracticeBadge('g1')), findsOneWidget);
+      expect(find.text('GRAVEL'), findsOneWidget);
+    });
+
+    testWidgets('sans pratique, rien', (WidgetTester tester) async {
+      await pump(tester, g: fixtureGroup(), action: RideGroupAction.join);
+      expect(find.byKey(keys.ride.groupPracticeBadge('g1')), findsNothing);
+    });
+  });
 }

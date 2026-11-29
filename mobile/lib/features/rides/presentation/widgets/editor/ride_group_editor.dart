@@ -6,6 +6,7 @@ import '../../../../../api/generated/export.dart';
 import '../../../../../core/material.dart';
 import '../../../../../core/pdl/pdl.dart';
 import '../../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../../core/theme/enum_colors.dart';
 import '../../../../../core/theme/pdl_colors.dart';
 import '../../../../../core/theme/pdl_icons.dart';
 import '../../../../../core/theme/pdl_tokens.dart';
@@ -37,8 +38,13 @@ double? parseDecimal(String text) {
   return t.isEmpty ? null : double.tryParse(t);
 }
 
-/// La carte d'un groupe dans l'éditeur : nom, heure, vitesse, places,
-/// meneur, parcours, et ses trois gestes — monter, descendre, retirer.
+/// La carte d'un groupe dans l'éditeur : nom, vitesse, places, pratique,
+/// heure, meneur, parcours, et ses trois gestes — monter, descendre, retirer.
+///
+/// La pratique (ledger `MOB-199`) est trois puces aux couleurs du revêtement
+/// du même nom ; toucher la puce choisie la retire. Choisie, elle se répète
+/// en pastille dans l'en-tête de la carte, comme au site (plan
+/// 2026-11-29-sortie-choix-du-parcours §9).
 ///
 /// Le meneur est `GroupRequest.leaderId` et rien d'autre : sans meneur, la
 /// ligne dit « Aucun meneur », jamais le créateur de la sortie (ledger
@@ -177,6 +183,14 @@ class _RideGroupEditorState extends ConsumerState<RideGroupEditor> {
                       widget.onChanged(g.copyWith(name: v)),
                 ),
               ),
+              if (g.practice != null) ...<Widget>[
+                const SizedBox(width: PdlSpacing.chipGap),
+                PdlBadge(
+                  key: k.groupPracticeBadge(i),
+                  label: AppFormatters.practiceName(g.practice!.json!),
+                  tone: g.practice!.tone(c),
+                ),
+              ],
               EditorIconButton(
                 icon: PdlIcons.chevronUp,
                 label: 'rides.editor.groupUp'.tr(),
@@ -249,6 +263,14 @@ class _RideGroupEditorState extends ConsumerState<RideGroupEditor> {
               ),
             ],
           ),
+          const SizedBox(height: PdlSpacing.chipGap),
+          _PracticeField(
+            index: i,
+            practice: g.practice,
+            fieldKeys: k,
+            onChanged: (Practice? p) =>
+                widget.onChanged(g.copyWith(practice: () => p)),
+          ),
           const SizedBox(height: PdlSpacing.badgeGap),
           PdlSettingRow(
             key: k.groupTime(i),
@@ -299,6 +321,83 @@ class _RideGroupEditorState extends ConsumerState<RideGroupEditor> {
                           widget.onChanged(g.copyWith(routeSlug: () => null)),
                     ),
               onTap: widget.onPickRoute,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// « Pratique · facultative » et ses trois puces. Une seule choisie au plus ;
+/// la toucher de nouveau la retire, et l'aide sous les puces le dit.
+class _PracticeField extends StatelessWidget {
+  const _PracticeField({
+    required this.index,
+    required this.practice,
+    required this.fieldKeys,
+    required this.onChanged,
+  });
+
+  final int index;
+  final Practice? practice;
+  final GroupEditorKeys fieldKeys;
+  final ValueChanged<Practice?> onChanged;
+
+  static const List<Practice> _values = <Practice>[
+    Practice.road,
+    Practice.gravel,
+    Practice.mtb,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final PdlColors c = context.pdl;
+    final PdlTypography t = context.pdlText;
+    final String label = 'rides.editor.groupPractice'.tr();
+    final String optional = 'rides.editor.groupPracticeOptional'.tr();
+
+    return Semantics(
+      container: true,
+      label: '$label, $optional',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          ExcludeSemantics(
+            child: Text.rich(
+              TextSpan(
+                text: label,
+                style: t.sub.copyWith(
+                  color: c.text,
+                  fontWeight: FontWeight.w500,
+                ),
+                children: <InlineSpan>[
+                  TextSpan(
+                    text: ' · $optional',
+                    style: t.sub.copyWith(color: c.textDimmed),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Wrap(
+            spacing: PdlSpacing.chipGap,
+            children: <Widget>[
+              for (final Practice p in _values)
+                PdlChip(
+                  key: fieldKeys.groupPractice(index, p),
+                  label: AppFormatters.practiceName(p.json!),
+                  selected: practice == p,
+                  tone: p.tone(c),
+                  icon: practice == p ? PdlIcons.check : null,
+                  onTap: () => onChanged(practice == p ? null : p),
+                ),
+            ],
+          ),
+          if (practice != null)
+            Text(
+              'rides.editor.groupPracticeClearHint'.tr(),
+              style: t.xs.copyWith(color: c.textDimmed),
             ),
         ],
       ),

@@ -232,4 +232,23 @@ void main() {
       expect(request.maxParticipants, 10);
     });
   });
+
+  group('pratique du groupe (MOB-199)', () {
+    test('un modèle relu garde la pratique de ses groupes et la renvoie', () {
+      final RideTemplateForm form = RideTemplateForm.fromTemplate(
+        fixtureTemplate(
+          groups: <RideTemplateGroupDto>[
+            fixtureTemplateGroup(id: 'a', name: 'A', practice: 'MTB'),
+            fixtureTemplateGroup(id: 'b', name: 'B', sortOrder: 1),
+          ],
+        ),
+      );
+
+      expect(form.groups.first.practice, Practice.mtb);
+      expect(
+        form.toRequest().groups.map((RideTemplateGroupRequest g) => g.practice),
+        <String?>['MTB', null],
+      );
+    });
+  });
 }

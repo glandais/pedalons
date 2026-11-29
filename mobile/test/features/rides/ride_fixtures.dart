@@ -19,6 +19,7 @@ RideGroupDto fixtureGroup({
   PublicUserDto? leader,
   String? routeSlug,
   String startAt = '2026-10-11T06:00:00Z',
+  String? practice,
 }) => RideGroupDto(
   startAt: startAt,
   id: id,
@@ -37,6 +38,7 @@ RideGroupDto fixtureGroup({
   elevationGain: 413,
   leader: leader,
   routeSlug: routeSlug,
+  practice: practice,
 );
 
 RideDto fixtureRide({

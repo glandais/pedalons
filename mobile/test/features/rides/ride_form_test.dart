@@ -311,4 +311,83 @@ void main() {
       );
     });
   });
+
+  // La pratique d'un groupe (ledger `MOB-199`) : facultative, absente de la
+  // requête quand elle est nulle — le PUT l'efface alors.
+  group('pratique du groupe', () {
+    test('practiceOf lit les trois valeurs, rien pour une absente ou une '
+        'inconnue', () {
+      expect(practiceOf('GRAVEL'), Practice.gravel);
+      expect(practiceOf('ROAD'), Practice.road);
+      expect(practiceOf('MTB'), Practice.mtb);
+      expect(practiceOf(null), isNull);
+      expect(practiceOf('BMX'), isNull);
+    });
+
+    test('une sortie relue la garde, et la renvoie telle quelle', () {
+      final RideGroupForm g = RideGroupForm.fromDto(
+        fixtureGroup(practice: 'GRAVEL'),
+      );
+      expect(g.practice, Practice.gravel);
+      expect(g.toRequest().practice, 'GRAVEL');
+    });
+
+    test('retirée, elle part nulle', () {
+      final RideGroupForm g = RideGroupForm.fromDto(
+        fixtureGroup(practice: 'MTB'),
+      ).copyWith(practice: () => null);
+      expect(g.toRequest().practice, isNull);
+    });
+
+    test('un copyWith qui ne la nomme pas la garde', () {
+      final RideGroupForm g = RideGroupForm.fromDto(
+        fixtureGroup(practice: 'ROAD'),
+      ).copyWith(name: 'Autre');
+      expect(g.practice, Practice.road);
+    });
+
+    test('une sortie créée depuis un modèle reprend la pratique de chaque '
+        'groupe', () {
+      final RideForm start = RideForm.initial(
+        team(),
+        firstGroupName: 'Groupe 1',
+        now: DateTime.utc(2026, 10, 14, 10),
+      );
+      const RideTemplateDto template = RideTemplateDto(
+        team: TeamPublicationDto(
+          accessible: true,
+          id: 't1',
+          slug: 'n-peloton',
+          name: 'N-Peloton',
+          visibility: 'PUBLIC',
+        ),
+        id: 'tpl1',
+        slug: 'dimanche',
+        name: 'Sortie du dimanche',
+        markdown: '',
+        visibility: 'PUBLIC',
+        status: 'PUBLISHED',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+        groupCount: 2,
+        groups: <RideTemplateGroupDto>[
+          RideTemplateGroupDto(
+            id: 'tg1',
+            name: 'A',
+            sortOrder: 0,
+            practice: 'GRAVEL',
+          ),
+          RideTemplateGroupDto(id: 'tg2', name: 'B', sortOrder: 1),
+        ],
+        tags: <TagDto>[],
+      );
+
+      final RideRequest request = start.applyTemplate(template).toRequest();
+
+      expect(request.groups.map((GroupRequest g) => g.practice), <String?>[
+        'GRAVEL',
+        null,
+      ]);
+    });
+  });
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../api/generated/export.dart' show Practice;
+
 class _RideDetailKey extends ValueKey<String> {
   const _RideDetailKey(String value) : super('rideDetail_$value');
 }
@@ -187,6 +189,10 @@ class RideDetailKeys {
   ValueKey<String> groupGoingBadge(String groupId) =>
       _RideDetailKey('groupGoing_$groupId');
 
+  /// La pastille de la pratique d'un groupe (ledger `MOB-199`).
+  ValueKey<String> groupPracticeBadge(String groupId) =>
+      _RideDetailKey('groupPractice_$groupId');
+
   /// « Rejoindre », en tête de la carte d'un groupe : inscrit nulle part.
   ValueKey<String> groupJoinButton(String groupId) =>
       _RideDetailKey('groupJoin_$groupId');
@@ -239,6 +245,9 @@ class RideGroupPageKeys {
   /// tuiles de chiffres, « Parcours », « Personnes inscrites », « Météo ».
   final departureBlock = const _RideGroupKey('departureBlock');
   final statTiles = const _RideGroupKey('statTiles');
+
+  /// La pastille de la pratique du groupe (ledger `MOB-199`).
+  final practiceBadge = const _RideGroupKey('practiceBadge');
   final routeSection = const _RideGroupKey('routeSection');
   final participantsSection = const _RideGroupKey('participantsSection');
   final weatherSection = const _RideGroupKey('weatherSection');
@@ -345,6 +354,13 @@ abstract interface class GroupEditorKeys {
   ValueKey<String> groupMax(int index);
   ValueKey<String> groupTime(int index);
   ValueKey<String> groupRemove(int index);
+
+  /// La puce d'une pratique (`ROAD`, `GRAVEL`, `MTB`) sur la carte d'un
+  /// groupe (ledger `MOB-199`).
+  ValueKey<String> groupPractice(int index, Practice practice);
+
+  /// La pastille de la pratique dans l'en-tête de la carte.
+  ValueKey<String> groupPracticeBadge(int index);
 }
 
 /// L'éditeur de sortie, création et modification (ledger `MOB-80`).
@@ -395,6 +411,12 @@ class RideEditorKeys implements GroupEditorKeys {
   @override
   ValueKey<String> groupRemove(int index) =>
       _RideEditorKey('groupRemove_$index');
+  @override
+  ValueKey<String> groupPractice(int index, Practice practice) =>
+      _RideEditorKey('groupPractice_${index}_${practice.json}');
+  @override
+  ValueKey<String> groupPracticeBadge(int index) =>
+      _RideEditorKey('groupPracticeBadge_$index');
   ValueKey<String> pickerOption(String id) => _RideEditorKey('option_$id');
 }
 
@@ -469,6 +491,12 @@ class RideTemplateEditorKeys implements GroupEditorKeys {
   @override
   ValueKey<String> groupRemove(int index) =>
       _RideTemplateEditorKey('groupRemove_$index');
+  @override
+  ValueKey<String> groupPractice(int index, Practice practice) =>
+      _RideTemplateEditorKey('groupPractice_${index}_${practice.json}');
+  @override
+  ValueKey<String> groupPracticeBadge(int index) =>
+      _RideTemplateEditorKey('groupPracticeBadge_$index');
 }
 
 class _RideManageKey extends ValueKey<String> {

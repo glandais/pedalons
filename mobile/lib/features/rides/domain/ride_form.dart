@@ -72,6 +72,16 @@ String nextWeekdayWallTime(
   return '${_wallDateFormat.format(day)}T${hour.toString().padLeft(2, '0')}:00:00';
 }
 
+/// La pratique d'un groupe telle que le contrat la donne (une chaîne), en
+/// énumération ; `null` pour une absente **ou** une valeur que ce client ne
+/// connaît pas encore — l'éditeur n'offre que les trois qu'il sait dire, et
+/// une valeur inconnue s'efface donc à l'enregistrement.
+Practice? practiceOf(String? json) {
+  if (json == null) return null;
+  final Practice p = Practice.fromJson(json);
+  return p == Practice.$unknown ? null : p;
+}
+
 /// Un groupe dans l'éditeur. [id] est nul pour un groupe créé ici ; un
 /// groupe qui avait un id le garde, sinon le serveur le supprimerait et en
 /// créerait un autre — avec ses inscriptions en moins.
@@ -85,6 +95,7 @@ class RideGroupForm {
     this.maxParticipants,
     this.routeSlug,
     this.leaderId,
+    this.practice,
   });
 
   factory RideGroupForm.fromDto(RideGroupDto group) => RideGroupForm(
@@ -95,16 +106,20 @@ class RideGroupForm {
     maxParticipants: group.maxParticipants,
     routeSlug: group.routeSlug,
     leaderId: group.leader?.id,
+    practice: practiceOf(group.practice),
   );
 
   /// Depuis un modèle : un **nouveau** groupe, sans parcours — le modèle
-  /// n'en porte pas, et le site les vide aussi (`templateForNewRide`).
+  /// n'en porte pas, et le site les vide aussi (`templateForNewRide`). La
+  /// pratique, elle, est reprise : c'est au client de la recopier (plan
+  /// 2026-11-29-sortie-choix-du-parcours §8.1, ledger `MOB-199`).
   factory RideGroupForm.fromTemplate(RideTemplateGroupDto group) =>
       RideGroupForm(
         name: group.name,
         time: group.time,
         averageSpeed: group.averageSpeed,
         maxParticipants: group.maxParticipants,
+        practice: practiceOf(group.practice),
       );
 
   /// Le groupe d'un modèle **modifié** : contrairement à [fromTemplate], qui
@@ -118,6 +133,7 @@ class RideGroupForm {
         time: group.time,
         averageSpeed: group.averageSpeed,
         maxParticipants: group.maxParticipants,
+        practice: practiceOf(group.practice),
       );
 
   final String? id;
@@ -132,6 +148,11 @@ class RideGroupForm {
   final String? routeSlug;
   final String? leaderId;
 
+  /// Ce que le groupe roule — route, gravel, VTT —, ou rien. Facultative, et
+  /// absente de la requête quand elle est nulle : le serveur l'efface alors,
+  /// comme `averageSpeed` (ledger `MOB-199`).
+  final Practice? practice;
+
   RideGroupForm copyWith({
     String? name,
     String? Function()? time,
@@ -139,6 +160,7 @@ class RideGroupForm {
     int? Function()? maxParticipants,
     String? Function()? routeSlug,
     String? Function()? leaderId,
+    Practice? Function()? practice,
   }) => RideGroupForm(
     id: id,
     name: name ?? this.name,
@@ -149,6 +171,7 @@ class RideGroupForm {
         : maxParticipants(),
     routeSlug: routeSlug == null ? this.routeSlug : routeSlug(),
     leaderId: leaderId == null ? this.leaderId : leaderId(),
+    practice: practice == null ? this.practice : practice(),
   );
 
   GroupRequest toRequest() => GroupRequest(
@@ -159,6 +182,7 @@ class RideGroupForm {
     maxParticipants: maxParticipants,
     routeSlug: routeSlug,
     leaderId: leaderId,
+    practice: practice?.json,
   );
 
   /// Le groupe d'un **modèle** : ni parcours ni meneur, le modèle n'en porte
@@ -169,6 +193,7 @@ class RideGroupForm {
     time: time,
     averageSpeed: averageSpeed,
     maxParticipants: maxParticipants,
+    practice: practice?.json,
   );
 
   bool get hasName => name.trim().isNotEmpty;

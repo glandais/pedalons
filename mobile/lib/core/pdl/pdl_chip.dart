@@ -1,5 +1,6 @@
 import '../material.dart';
 
+import '../theme/enum_colors.dart';
 import '../theme/pdl_colors.dart';
 import '../theme/pdl_icons.dart';
 import '../theme/pdl_tokens.dart';
@@ -22,6 +23,9 @@ import '../theme/pdl_typography.dart';
 /// [onRemoved] ajoute la croix de retrait, et **toute la pastille** devient
 /// alors la cible du retrait : viser une croix de 16 px dans une chip de 34
 /// est hors de portée d'un pouce, et une chip retirable n'a pas d'autre action.
+/// [tone] remplace le primaire de l'état actif par le fond doux d'une famille
+/// métier : une puce qui **choisit** une valeur d'énumération (la pratique
+/// d'un groupe, ledger `MOB-199`) en porte la couleur, comme son badge.
 class PdlChip extends StatelessWidget {
   const PdlChip({
     super.key,
@@ -32,6 +36,7 @@ class PdlChip extends StatelessWidget {
     this.icon,
     this.trailingIcon,
     this.sortStyle = false,
+    this.tone,
   });
 
   final String label;
@@ -50,13 +55,16 @@ class PdlChip extends StatelessWidget {
   /// Contour `text` : sélecteur de portée ou de tri, à distinguer des filtres.
   final bool sortStyle;
 
+  /// La famille métier de l'état actif ; nulle : le primaire.
+  final PdlTone? tone;
+
   @override
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
 
     final Color foreground = selected
-        ? c.primaryOnSoft
+        ? (tone?.onSoft ?? c.primaryOnSoft)
         : (sortStyle ? c.text : c.textDimmed);
     final TextStyle style = (selected ? t.chipActive : t.chip).copyWith(
       color: foreground,
@@ -66,7 +74,7 @@ class PdlChip extends StatelessWidget {
       height: PdlMetrics.chipVisual,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: selected ? c.primarySoft : null,
+        color: selected ? (tone?.soft ?? c.primarySoft) : null,
         borderRadius: PdlRadii.pillAll,
         border: selected
             ? null

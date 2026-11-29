@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/api/generated/export.dart' show Practice;
 
 import 'module.dart';
 
@@ -47,6 +48,13 @@ final class RideEditor extends Module {
       shows(keys.rideEditor.routeRow, routeName);
 
   /// « Créer la sortie » or « Enregistrer », then waits for the editor to leave.
+  /// Taps the [practice] chip of group [index] (ledger `MOB-199`) — tapping the chosen one
+  /// again clears it.
+  Future<void> tapGroupPractice(int index, Practice practice) async {
+    await (await scrolledTo(keys.rideEditor.groupPractice(index, practice)))
+        .tap();
+  }
+
   Future<void> save() async {
     await $(keys.rideEditor.saveButton).tap();
     await waitUntilGone(

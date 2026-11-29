@@ -8,10 +8,13 @@ import '../../../../config/paths.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/enum_colors.dart';
+import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/scroll_reveal.dart';
 import '../../../../core/utils/share_link.dart';
 import '../../../../core/widgets/detail_stat_tiles.dart';
@@ -19,6 +22,7 @@ import '../../../../keys.dart';
 import '../../../../screenshots/screenshot_mode.dart';
 import '../../../participants/providers/participant_list_provider.dart';
 import '../../domain/group_title.dart';
+import '../../domain/ride_form.dart' show practiceOf;
 import '../../domain/ride_weather_display.dart';
 import '../../domain/ride_weather_map.dart';
 import '../../domain/solo_group.dart';
@@ -452,6 +456,21 @@ class _RideGroupPageState extends ConsumerState<RideGroupPage>
             ),
           ),
         ),
+        // La pratique du groupe, quand il en porte une (ledger `MOB-199`).
+        if (practiceOf(group.practice) case final Practice practice)
+          SliverPadding(
+            padding: block(top: PdlSpacing.chipGap),
+            sliver: SliverToBoxAdapter(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PdlBadge(
+                  key: keys.rideGroup.practiceBadge,
+                  label: AppFormatters.practiceName(practice.json!),
+                  tone: practice.tone(context.pdl),
+                ),
+              ),
+            ),
+          ),
         if (_tiles(group).isNotEmpty)
           SliverPadding(
             padding: block(top: PdlSpacing.chipGap),

@@ -450,4 +450,54 @@ void main() {
 
     expect(find.byKey(keys.rideEditor.forbidden), findsOneWidget);
   });
+
+  // La pratique du groupe (ledger `MOB-199`, variante A de la maquette) :
+  // trois puces, la choisie se répète en pastille, la retoucher la retire.
+  testWidgets('choisir « Gravel » l\'affiche en pastille et l\'envoie', (
+    WidgetTester tester,
+  ) async {
+    final _StubRides rides = _StubRides(fixtureRide());
+    await open(tester, rides: rides);
+
+    expect(find.byKey(keys.rideEditor.groupPracticeBadge(0)), findsNothing);
+    await tester.tap(
+      find.byKey(keys.rideEditor.groupPractice(0, Practice.gravel)),
+    );
+    await tester.pump();
+    expect(find.byKey(keys.rideEditor.groupPracticeBadge(0)), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(keys.rideEditor.nameField),
+      'Sortie du dimanche',
+    );
+    await tester.tap(find.byKey(keys.rideEditor.saveButton));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    expect(rides.created.single.groups.single.practice, 'GRAVEL');
+  });
+
+  testWidgets('retoucher la puce choisie retire la pratique', (
+    WidgetTester tester,
+  ) async {
+    final _StubRides rides = _StubRides(
+      fixtureRide(groups: <RideGroupDto>[fixtureGroup(practice: 'MTB')]),
+    );
+    await open(tester, rides: rides, rideSlug: 'np-665');
+
+    expect(find.byKey(keys.rideEditor.groupPracticeBadge(0)), findsOneWidget);
+    await tester.tap(
+      find.byKey(keys.rideEditor.groupPractice(0, Practice.mtb)),
+    );
+    await tester.pump();
+    expect(find.byKey(keys.rideEditor.groupPracticeBadge(0)), findsNothing);
+
+    await tester.tap(find.byKey(keys.rideEditor.saveButton));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    expect(rides.updated.single.groups.single.practice, isNull);
+  });
 }

@@ -288,6 +288,11 @@ class AppFormatters {
   static String surfaceName(String surface) =>
       tr('surfaces.${surface.toLowerCase()}');
 
+  /// Le nom d'une pratique de groupe (`ROAD`, `GRAVEL`, `MTB` ; ledger
+  /// `MOB-199`) — les mêmes mots que le revêtement, sous leur propre clé.
+  static String practiceName(String practice) =>
+      tr('practices.${practice.toLowerCase()}');
+
   // ─────────────────────────────────────────────────────────────────────────
   // Dates et heures
   //
