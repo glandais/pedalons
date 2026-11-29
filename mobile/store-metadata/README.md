@@ -66,6 +66,9 @@ declared (OpenStreetMap under ODbL, members' content), categories Sports then He
 (`marketplace-tester@pedalons.fr`) were already in place. `asc validate --app 6761760079 --version
 1.0.0 --platform IOS` then reports only the missing screenshots. It checks neither price nor
 Mac/Vision Pro distribution — look at *Pricing and Availability* in the browser.
+On 29 November 2026 (version 1.3.1), Apple's two new age-rating questions were answered `false`
+(`asc age-rating edit --dating-and-relationships false --shared-location false`): an ad shows a sector
+blurred to ~1 km typed by its author, never a person's position.
 
 Pitfalls: adding a locale takes **two** `apply` runs (creating the `app-info` localization makes
 App Store Connect create the version one, and the version half of the same plan fails with "already
