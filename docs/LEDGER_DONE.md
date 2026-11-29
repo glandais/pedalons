@@ -391,7 +391,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-218`](ledger/API/API-218.md) Les sélecteurs de parcours n'offrent plus les parcours supprimés — 2026-11-25
 - [x] [`API-215`](ledger/API/API-215.md) Générateur : consigne de part de chemins en gravel et VTT, contrat 16.3.0 — 2026-11-23
 - [x] [`API-213`](ledger/API/API-213.md) Aucune mesure d'activation des nouveaux comptes — 2026-11-23
-- [x] [`API-212`](ledger/API/API-212.md) Retoucher un parcours existant : viser une distance, déplacer l'arrivée (L, lot 0 mesuré, lot 7c codé) — 2026-11-29
+- [x] [`API-212`](ledger/API/API-212.md) Retoucher un parcours existant : viser une distance, déplacer l'arrivée — 2026-11-29
 - [x] [`API-211`](ledger/API/API-211.md) Météo : un aperçu GPX daté écrase le passage le plus proche d'une sortie sur une cellule partagée — 2026-11-17
 - [x] [`API-210`](ledger/API/API-210.md) Dépôt des surcouches du générateur : la connexion du verrou meurt quand une passe dure — 2026-11-17
 - [x] [`API-208`](ledger/API/API-208.md) `fit-kotlin-sdk-jvm` aligné sur vcyclist par son BOM — 2026-11-16

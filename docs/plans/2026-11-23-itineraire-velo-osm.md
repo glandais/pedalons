@@ -233,7 +233,7 @@ n'est pas décidée.
 | **4. Site** | Pédalons | l'option, e2e bouchonné | entrée `WEB` |
 | **5. App** | Pédalons | bundle du planificateur, liste du pont, Patrol | entrée `MOB` |
 | **6. Données de routage** | osm-route-details | §9, première partie | planète reconstruite |
-| **7. Retouche** | les deux | §8, dans le plan `API-212` | — |
+| **7. Retouche** | les deux | §8, dans le plan `API-212` ; ledger `API-231` | — |
 | **8. Typologie par le graphe** | osm-route-details | §9, seconde partie | jugement sur le banc |
 
 Les lots 1 à 5 livrent l'option. 1 bis peut suivre le lot 2 : l'option reste facultative et le défaut
