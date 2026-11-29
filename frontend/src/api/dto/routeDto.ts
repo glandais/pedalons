@@ -2,11 +2,14 @@ import type { ContentPermissionsDto } from './contentPermissionsDto.ts'
 import type { ElevationState } from './elevationState.ts'
 import type { Instant } from './instant.ts'
 import type { MediaDto } from './mediaDto.ts'
+import type { RouteDtoEnd } from './routeDtoEnd.ts'
+import type { RouteDtoStart } from './routeDtoStart.ts'
 import type { RouteGpsSyncStatusDto } from './routeGpsSyncStatusDto.ts'
 import type { SurfaceType } from './surfaceType.ts'
 import type { TagDto } from './tagDto.ts'
 import type { TeamPublicationDto } from './teamPublicationDto.ts'
 import type { Visibility } from './visibility.ts'
+import type { WindDirection } from './windDirection.ts'
 
 /**
  * Route summary data
@@ -50,4 +53,12 @@ export interface RouteDto {
   gpsSyncStatuses?: RouteGpsSyncStatusDto[]
   /** What the caller may do with the route: edit, delete, comment. A list row and the route of a stage carry no allowedVisibilities; the detail (RouteDetailDto) does. */
   permissions: ContentPermissionsDto
+  /** First point of the route */
+  start?: RouteDtoStart
+  /** Last point of the route */
+  end?: RouteDtoEnd
+  /** Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points) */
+  windDirection?: WindDirection
+  /** When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses. */
+  lastUsedAt?: Instant
 }

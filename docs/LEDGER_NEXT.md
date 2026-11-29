@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **167 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **166 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -190,10 +190,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-189`](ledger/API/API-189.md) Karoo : l'étape Hammerhead ne rend jamais la main (S)
 - [ ] **P2** [`API-187`](ledger/API/API-187.md) Karoo : les touches agissent sous l'écran affiché (S)
 - [ ] **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo) · *recette*
-
-### Formulaire de sortie : météo, choix du parcours, pratique
-
-- [ ] **P2** [`API-232`](ledger/API/API-232.md) Sortie : météo en un point, tri des parcours par dernière utilisation, départ et vent dans la liste, pratique du groupe (M)
 
 ### Garmin
 

@@ -40,9 +40,11 @@ export const ListAllRoutesQueryParams = zod.object({
   search: zod.string().optional().describe('Search by name/markdown'),
   size: zod.int().default(listAllRoutesQuerySizeDefault).describe('Page size'),
   sortBy: zod
-    .enum(['DISTANCE', 'ELEVATION_GAIN', 'HILLINESS', 'DATE_TIME'])
+    .enum(['DISTANCE', 'ELEVATION_GAIN', 'HILLINESS', 'DATE_TIME', 'LAST_USED'])
     .optional()
-    .describe('Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME)'),
+    .describe(
+      "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)"
+    ),
   sortDir: zod.enum(['ASC', 'DESC']).optional().describe('Sort direction (ASC, DESC)'),
   surfaceType: zod
     .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
@@ -500,6 +502,41 @@ export const ListAllRoutesResponse = zod
               .describe(
                 'What the caller may do with the route: edit, delete, comment. A list row and the route of a stage carry no allowedVisibilities; the detail (RouteDetailDto) does.'
               ),
+            start: zod
+              .object({
+                type: zod.enum(['Point']),
+                coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe('First point of the route'),
+            end: zod
+              .object({
+                type: zod.enum(['Point']),
+                coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe('Last point of the route'),
+            windDirection: zod
+              .enum([
+                'NORTH',
+                'NORTH_EAST',
+                'EAST',
+                'SOUTH_EAST',
+                'SOUTH',
+                'SOUTH_WEST',
+                'WEST',
+                'NORTH_WEST',
+              ])
+              .optional()
+              .describe(
+                'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+              ),
+            lastUsedAt: zod.iso
+              .datetime({ offset: true })
+              .optional()
+              .describe(
+                "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+              ),
           })
           .describe('Route summary data')
       )
@@ -720,9 +757,11 @@ export const ListRoutesQueryParams = zod.object({
   search: zod.string().optional().describe('Search by name/markdown'),
   size: zod.int().default(listRoutesQuerySizeDefault).describe('Page size'),
   sortBy: zod
-    .enum(['DISTANCE', 'ELEVATION_GAIN', 'HILLINESS', 'DATE_TIME'])
+    .enum(['DISTANCE', 'ELEVATION_GAIN', 'HILLINESS', 'DATE_TIME', 'LAST_USED'])
     .optional()
-    .describe('Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME)'),
+    .describe(
+      "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)"
+    ),
   sortDir: zod.enum(['ASC', 'DESC']).optional().describe('Sort direction (ASC, DESC)'),
   surfaceType: zod
     .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
@@ -1185,6 +1224,41 @@ export const ListRoutesResponse = zod
               })
               .describe(
                 'What the caller may do with the route: edit, delete, comment. A list row and the route of a stage carry no allowedVisibilities; the detail (RouteDetailDto) does.'
+              ),
+            start: zod
+              .object({
+                type: zod.enum(['Point']),
+                coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe('First point of the route'),
+            end: zod
+              .object({
+                type: zod.enum(['Point']),
+                coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe('Last point of the route'),
+            windDirection: zod
+              .enum([
+                'NORTH',
+                'NORTH_EAST',
+                'EAST',
+                'SOUTH_EAST',
+                'SOUTH',
+                'SOUTH_WEST',
+                'WEST',
+                'NORTH_WEST',
+              ])
+              .optional()
+              .describe(
+                'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+              ),
+            lastUsedAt: zod.iso
+              .datetime({ offset: true })
+              .optional()
+              .describe(
+                "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
               ),
           })
           .describe('Route summary data')
@@ -2169,6 +2243,41 @@ export const CreateRouteResponse = zod
       })
       .describe(
         'What the caller may do with the route: edit, delete, comment. A list row and the route of a stage carry no allowedVisibilities; the detail (RouteDetailDto) does.'
+      ),
+    start: zod
+      .object({
+        type: zod.enum(['Point']),
+        coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('First point of the route'),
+    end: zod
+      .object({
+        type: zod.enum(['Point']),
+        coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Last point of the route'),
+    windDirection: zod
+      .enum([
+        'NORTH',
+        'NORTH_EAST',
+        'EAST',
+        'SOUTH_EAST',
+        'SOUTH',
+        'SOUTH_WEST',
+        'WEST',
+        'NORTH_WEST',
+      ])
+      .optional()
+      .describe(
+        'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+      ),
+    lastUsedAt: zod.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe(
+        "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
       ),
   })
   .describe('Route summary data')
@@ -3967,6 +4076,41 @@ export const UpdateRouteResponse = zod
       .describe(
         'What the caller may do with the route: edit, delete, comment. A list row and the route of a stage carry no allowedVisibilities; the detail (RouteDetailDto) does.'
       ),
+    start: zod
+      .object({
+        type: zod.enum(['Point']),
+        coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('First point of the route'),
+    end: zod
+      .object({
+        type: zod.enum(['Point']),
+        coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Last point of the route'),
+    windDirection: zod
+      .enum([
+        'NORTH',
+        'NORTH_EAST',
+        'EAST',
+        'SOUTH_EAST',
+        'SOUTH',
+        'SOUTH_WEST',
+        'WEST',
+        'NORTH_WEST',
+      ])
+      .optional()
+      .describe(
+        'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+      ),
+    lastUsedAt: zod.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe(
+        "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+      ),
   })
   .describe('Route summary data')
 
@@ -4994,6 +5138,41 @@ export const DuplicateRouteResponse = zod
       })
       .describe(
         'What the caller may do with the route: edit, delete, comment. A list row and the route of a stage carry no allowedVisibilities; the detail (RouteDetailDto) does.'
+      ),
+    start: zod
+      .object({
+        type: zod.enum(['Point']),
+        coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('First point of the route'),
+    end: zod
+      .object({
+        type: zod.enum(['Point']),
+        coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Last point of the route'),
+    windDirection: zod
+      .enum([
+        'NORTH',
+        'NORTH_EAST',
+        'EAST',
+        'SOUTH_EAST',
+        'SOUTH',
+        'SOUTH_WEST',
+        'WEST',
+        'NORTH_WEST',
+      ])
+      .optional()
+      .describe(
+        'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+      ),
+    lastUsedAt: zod.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe(
+        "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
       ),
   })
   .describe('Route summary data')

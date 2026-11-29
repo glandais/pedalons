@@ -27,7 +27,11 @@ public class RouteListParams extends RouteFilterParams {
   @DefaultValue("20")
   public int size;
 
-  @Parameter(description = "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME)")
+  @Parameter(
+      description =
+          "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one"
+              + " on a team's list only, for its organisers and administrators and platform admins:"
+              + " 400 otherwise)")
   @QueryParam("sortBy")
   public @Nullable RouteSortBy sortBy;
 

@@ -15,6 +15,7 @@ _RideTemplateGroupDto _$RideTemplateGroupDtoFromJson(
   time: json['time'] as LocalTime?,
   averageSpeed: (json['averageSpeed'] as num?)?.toDouble(),
   maxParticipants: (json['maxParticipants'] as num?)?.toInt(),
+  practice: json['practice'] as String?,
 );
 
 Map<String, dynamic> _$RideTemplateGroupDtoToJson(
@@ -26,4 +27,5 @@ Map<String, dynamic> _$RideTemplateGroupDtoToJson(
   'time': instance.time,
   'averageSpeed': instance.averageSpeed,
   'maxParticipants': instance.maxParticipants,
+  'practice': instance.practice,
 };

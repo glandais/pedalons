@@ -1,6 +1,7 @@
 package fr.pedalons.dto.ridetemplates.request;
 
 import fr.pedalons.dto.validation.ValidateSchema;
+import fr.pedalons.enums.Practice;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.LocalTime;
@@ -18,4 +19,10 @@ public record RideTemplateGroupRequest(
     @Nullable LocalTime time,
     @Nullable @Schema(description = "Average speed in km/h", examples = "25") Float averageSpeed,
     @Nullable @Schema(description = "Maximum participants", examples = "15")
-        Integer maxParticipants) {}
+        Integer maxParticipants,
+    @Nullable
+        @Schema(
+            description =
+                "What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update"
+                    + " then clears it.")
+        Practice practice) {}

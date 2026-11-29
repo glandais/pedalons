@@ -110,6 +110,8 @@ enum ErrorCode {
   routeGeneratorRateLimited('ROUTE_GENERATOR_RATE_LIMITED'),
   @JsonValue('ROUTE_GENERATOR_BUSY')
   routeGeneratorBusy('ROUTE_GENERATOR_BUSY'),
+  @JsonValue('DEPARTURE_WEATHER_RATE_LIMITED')
+  departureWeatherRateLimited('DEPARTURE_WEATHER_RATE_LIMITED'),
   @JsonValue('ROUTE_RETOUCH_NOT_READY')
   routeRetouchNotReady('ROUTE_RETOUCH_NOT_READY'),
   @JsonValue('ROUTE_RETOUCH_UNSUPPORTED')

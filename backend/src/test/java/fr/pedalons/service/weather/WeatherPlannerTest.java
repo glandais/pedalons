@@ -496,6 +496,33 @@ class WeatherPlannerTest extends AbstractResourceTest {
   }
 
   @Test
+  void planPoint_createsTheCellDueNow() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    Instant at = now.plus(Duration.ofHours(30));
+    CellKey key = CellKey.of(44.0, 4.0);
+
+    planner.planPoint(key, at, now);
+
+    WeatherCell cell = cell(key);
+    assertNotNull(cell);
+    assertEquals(at, cell.getNearestNeedAt());
+    assertFalse(cell.getNextRefreshAt().isAfter(now));
+    assertNull(cell.getFetchedAt());
+  }
+
+  @Test
+  void planPoint_keepsANearerRecentNeed() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    Instant rideTime = now.plus(Duration.ofHours(20));
+    locate(ride(team1, user1, "tomorrow", rideTime, Status.PUBLISHED), 44.0, 4.0, null);
+    planner.plan(now);
+
+    planner.planPoint(CellKey.of(44.0, 4.0), now.plus(Duration.ofDays(2)), now.plusSeconds(60));
+
+    assertEquals(rideTime, cell(CellKey.of(44.0, 4.0)).getNearestNeedAt());
+  }
+
+  @Test
   void nearest_aPassageAheadWinsOverNow_theNearerOfTwoAheadOtherwise() {
     Instant now = Instant.parse("2026-11-17T20:00:00Z");
     Instant soon = now.plus(Duration.ofHours(1));

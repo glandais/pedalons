@@ -55,6 +55,42 @@ class RouteQueryCountTest extends AbstractQueryCountTest {
   }
 
   @Test
+  void listTeamRoutes_lastUsed_costDoesNotScaleWithRowCount() {
+    java.time.Instant base = java.time.Instant.now().plus(java.time.Duration.ofDays(1));
+    for (int i = 0; i < LARGE_PAGE; i++) {
+      Route route = dataService.createRoute(team1, user1, "Used Route " + i, Visibility.PUBLIC);
+      var own =
+          dataService.createRide(team1, user1, "Own " + i, "own-" + i, base.plusSeconds(i * 3600L));
+      dataService.setRideRoute(own, route);
+      var other =
+          dataService.createRide(
+              team1, user1, "Other " + i, "other-" + i, base.plusSeconds(i * 3600L + 60));
+      var group = dataService.createRideGroup(user1, other, "G " + i);
+      dataService.setRideGroupRoute(group, route);
+    }
+    List<String> used =
+        asUser1()
+            .get()
+            .when()
+            .get("/api/teams/" + team1Slug + "/routes?size=" + SMALL_PAGE)
+            .then()
+            .statusCode(200)
+            .extract()
+            .path("routes.lastUsedAt");
+    assertEquals(SMALL_PAGE, used.size());
+    used.forEach(u -> assertTrue(u != null));
+
+    assertFlatQueryCount(
+        "GET /api/teams/{teamSlug}/routes (lastUsedAt)",
+        asUser1(),
+        "/api/teams/" + team1Slug + "/routes");
+    assertFlatQueryCount(
+        "GET /api/teams/{teamSlug}/routes?sortBy=LAST_USED",
+        asUser1(),
+        "/api/teams/" + team1Slug + "/routes?sortBy=LAST_USED");
+  }
+
+  @Test
   void listAllRoutes_costDoesNotScaleWithRowCount() {
     seedRoutes(LARGE_PAGE);
     assertFlatQueryCount("GET /api/routes", asUser1(), "/api/routes");

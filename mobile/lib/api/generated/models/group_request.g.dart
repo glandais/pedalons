@@ -15,6 +15,7 @@ _GroupRequest _$GroupRequestFromJson(Map<String, dynamic> json) =>
       maxParticipants: (json['maxParticipants'] as num?)?.toInt(),
       routeSlug: json['routeSlug'] as String?,
       leaderId: json['leaderId'] as String?,
+      practice: json['practice'] as String?,
     );
 
 Map<String, dynamic> _$GroupRequestToJson(_GroupRequest instance) =>
@@ -26,4 +27,5 @@ Map<String, dynamic> _$GroupRequestToJson(_GroupRequest instance) =>
       'maxParticipants': instance.maxParticipants,
       'routeSlug': instance.routeSlug,
       'leaderId': instance.leaderId,
+      'practice': instance.practice,
     };

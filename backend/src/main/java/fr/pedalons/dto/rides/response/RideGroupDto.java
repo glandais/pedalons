@@ -7,6 +7,7 @@ import fr.pedalons.dto.gps.response.RouteGpsSyncStatusDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.users.response.PublicUserDto;
 import fr.pedalons.dto.validation.ValidateSchema;
+import fr.pedalons.enums.Practice;
 import fr.pedalons.repository.common.MemberRouteVisibility;
 import fr.pedalons.repository.ride.RideGroupRepository.GroupRow;
 import fr.pedalons.service.asset.ThumbnailLookup.ThemedThumbnail;
@@ -120,7 +121,10 @@ public record RideGroupDto(
             description =
                 "Minutes from startAt to estimatedArrival, rounded. Absent when"
                     + " estimatedArrival is.")
-        Integer estimatedDurationMinutes) {
+        Integer estimatedDurationMinutes,
+    @Nullable
+        @Schema(description = "What the group rides, when the organiser said so; absent otherwise.")
+        Practice practice) {
 
   /**
    * @param registeredGroupId the group of this ride the current user joined, or {@code null} — the
@@ -172,7 +176,8 @@ public record RideGroupDto(
         gpsSync.fieldFor(
             MemberRouteVisibility.syncedRouteId(route, group.getRide().getRoute(), moderator)),
         estimate != null ? estimate.arrival() : null,
-        estimate != null ? estimate.durationMinutes() : null);
+        estimate != null ? estimate.durationMinutes() : null,
+        group.getPractice());
   }
 
   /**
@@ -226,6 +231,7 @@ public record RideGroupDto(
         routeThumbnail != null ? routeThumbnail.collapsed() : null,
         gpsSync.fieldFor(row.syncedRouteId(moderator)),
         estimate != null ? estimate.arrival() : null,
-        estimate != null ? estimate.durationMinutes() : null);
+        estimate != null ? estimate.durationMinutes() : null,
+        row.practice());
   }
 }

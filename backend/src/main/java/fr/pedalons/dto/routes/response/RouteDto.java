@@ -5,6 +5,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.dto.comments.response.CommentCounts;
 import fr.pedalons.dto.common.ContentPermissionsDto;
+import fr.pedalons.dto.common.GeoJsonPoint;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatusDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
@@ -16,11 +17,14 @@ import fr.pedalons.enums.ElevationState;
 import fr.pedalons.enums.ListViewMode;
 import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.enums.WindDirection;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.common.ContentPermissions;
 import java.time.Instant;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.geolatte.geom.G2D;
+import org.geolatte.geom.Point;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -92,7 +96,26 @@ public record RouteDto(
                     + " route of a stage carry no allowedVisibilities; the detail"
                     + " (RouteDetailDto) does.",
             required = true)
-        ContentPermissionsDto permissions) {
+        ContentPermissionsDto permissions,
+    @Nullable @Schema(implementation = GeoJsonPoint.class, description = "First point of the route")
+        Point<G2D> start,
+    @Nullable @Schema(implementation = GeoJsonPoint.class, description = "Last point of the route")
+        Point<G2D> end,
+    @Nullable
+        @Schema(
+            description =
+                "Compass sector the wind is estimated to blow from for this route (WindEstimator);"
+                    + " absent when it cannot be estimated (out-and-back, too few points)")
+        WindDirection windDirection,
+    @Nullable
+        @Schema(
+            description =
+                "When the latest ride using this route leaves — its own route or one of its"
+                    + " groups', drafts and cancelled ones included, deleted ones and trip stages"
+                    + " not; may be ahead of now. Only sent to the organisers and administrators"
+                    + " of the route's team and to platform admins: absent for anyone else, and"
+                    + " absent for a route no ride uses.")
+        Instant lastUsedAt) {
 
   public static RouteDto from(
       Route route,
@@ -104,15 +127,6 @@ public record RouteDto(
     return from(route, assetService, commentCounts, tags, gpsSync, permissions, ListViewMode.FULL);
   }
 
-  /**
-   * @param tags the tags of this whole page, resolved in one query by {@code TagLookup}
-   * @param gpsSync the caller's sync statuses of this whole page, resolved at once by {@code
-   *     GpsSyncLookup} — never one lookup per row
-   * @param view {@link ListViewMode#COMPACT} leaves the description and the asset inventory out of the
-   *     row; {@code excerpt} and {@code thumbnailUrl} carry what it renders instead
-   * @param permissions the caller's rights on the page, from one {@code CallerRoles} resolved for
-   *     the whole page (docs/LEDGER_*.md API-176)
-   */
   public static RouteDto from(
       Route route,
       AssetService assetService,
@@ -121,6 +135,30 @@ public record RouteDto(
       RouteGpsSyncStatuses gpsSync,
       ContentPermissions permissions,
       @Nullable ListViewMode view) {
+    return from(
+        route, assetService, commentCounts, tags, gpsSync, permissions, view, RouteLastUses.NONE);
+  }
+
+  /**
+   * @param tags the tags of this whole page, resolved in one query by {@code TagLookup}
+   * @param gpsSync the caller's sync statuses of this whole page, resolved at once by {@code
+   *     GpsSyncLookup} — never one lookup per row
+   * @param view {@link ListViewMode#COMPACT} leaves the description and the asset inventory out of the
+   *     row; {@code excerpt} and {@code thumbnailUrl} carry what it renders instead
+   * @param permissions the caller's rights on the page, from one {@code CallerRoles} resolved for
+   *     the whole page (docs/LEDGER_*.md API-176)
+   * @param lastUses the last-use dates of this whole page, resolved at once by {@code
+   *     RouteLastUseLookup} (docs/LEDGER_*.md API-232)
+   */
+  public static RouteDto from(
+      Route route,
+      AssetService assetService,
+      CommentCounts commentCounts,
+      ContentTags tags,
+      RouteGpsSyncStatuses gpsSync,
+      ContentPermissions permissions,
+      @Nullable ListViewMode view,
+      RouteLastUses lastUses) {
     return new RouteDto(
         TsidUtils.toString(route.getId()),
         route.getSlug(),
@@ -140,7 +178,11 @@ public record RouteDto(
         commentCounts.forEntity(route.getId()),
         tags.forContent(route.getId()),
         gpsSync.fieldFor(route.getId()),
-        permissions.of(route));
+        permissions.of(route),
+        route.getStart(),
+        route.getEnd(),
+        route.getWindDirection(),
+        lastUses.forRoute(route.getId()));
   }
 
   /** The route's own thumbnail, light preferred over dark — the map preview a card shows. */

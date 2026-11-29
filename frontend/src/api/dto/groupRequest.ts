@@ -1,4 +1,5 @@
 import type { LocalTime } from './localTime.ts'
+import type { Practice } from './practice.ts'
 
 /**
  * Ride group creation request
@@ -28,4 +29,6 @@ export interface GroupRequest {
   routeSlug?: string
   /** ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator. */
   leaderId?: string
+  /** What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it, like averageSpeed. */
+  practice?: Practice
 }

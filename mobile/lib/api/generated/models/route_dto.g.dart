@@ -32,6 +32,14 @@ _RouteDto _$RouteDtoFromJson(Map<String, dynamic> json) => _RouteDto(
   gpsSyncStatuses: (json['gpsSyncStatuses'] as List<dynamic>?)
       ?.map((e) => RouteGpsSyncStatusDto.fromJson(e as Map<String, dynamic>))
       .toList(),
+  start: json['start'] == null
+      ? null
+      : RouteDtoStart.fromJson(json['start'] as Map<String, dynamic>),
+  end: json['end'] == null
+      ? null
+      : RouteDtoEnd.fromJson(json['end'] as Map<String, dynamic>),
+  windDirection: json['windDirection'] as String?,
+  lastUsedAt: json['lastUsedAt'] as String?,
 );
 
 Map<String, dynamic> _$RouteDtoToJson(_RouteDto instance) => <String, dynamic>{
@@ -54,4 +62,8 @@ Map<String, dynamic> _$RouteDtoToJson(_RouteDto instance) => <String, dynamic>{
   'thumbnailUrl': instance.thumbnailUrl,
   'commentCount': instance.commentCount,
   'gpsSyncStatuses': instance.gpsSyncStatuses?.map((e) => e.toJson()).toList(),
+  'start': instance.start?.toJson(),
+  'end': instance.end?.toJson(),
+  'windDirection': instance.windDirection,
+  'lastUsedAt': instance.lastUsedAt,
 };

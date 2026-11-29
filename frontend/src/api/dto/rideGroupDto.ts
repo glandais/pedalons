@@ -1,5 +1,6 @@
 import type { Instant } from './instant.ts'
 import type { LocalTime } from './localTime.ts'
+import type { Practice } from './practice.ts'
 import type { PublicUserDto } from './publicUserDto.ts'
 import type { RouteGpsSyncStatusDto } from './routeGpsSyncStatusDto.ts'
 
@@ -49,4 +50,6 @@ export interface RideGroupDto {
   estimatedArrival?: Instant
   /** Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is. */
   estimatedDurationMinutes?: number
+  /** What the group rides, when the organiser said so; absent otherwise. */
+  practice?: Practice
 }

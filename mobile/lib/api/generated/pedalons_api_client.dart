@@ -50,11 +50,12 @@ import 'clients/trip_stage_comments_client.dart';
 import 'clients/tags_client.dart';
 import 'clients/trips_client.dart';
 import 'clients/trip_comments_client.dart';
+import 'clients/weather_client.dart';
 import 'clients/team_webhook_client.dart';
 import 'clients/tiles_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v16.12.2`.
+/// Pedalons API `v16.13.0`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -67,7 +68,7 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '16.12.2';
+  static String get version => '16.13.0';
 
   AdminDomainsClient? _adminDomains;
   AdminElevationClient? _adminElevation;
@@ -115,6 +116,7 @@ class PedalonsApiClient {
   TagsClient? _tags;
   TripsClient? _trips;
   TripCommentsClient? _tripComments;
+  WeatherClient? _weather;
   TeamWebhookClient? _teamWebhook;
   TilesClient? _tiles;
   ServerVersionClient? _serverVersion;
@@ -244,6 +246,9 @@ class PedalonsApiClient {
 
   TripCommentsClient get tripComments =>
       _tripComments ??= TripCommentsClient(_dio, baseUrl: _baseUrl);
+
+  WeatherClient get weather =>
+      _weather ??= WeatherClient(_dio, baseUrl: _baseUrl);
 
   TeamWebhookClient get teamWebhook =>
       _teamWebhook ??= TeamWebhookClient(_dio, baseUrl: _baseUrl);

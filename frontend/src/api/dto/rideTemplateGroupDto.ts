@@ -1,4 +1,5 @@
 import type { LocalTime } from './localTime.ts'
+import type { Practice } from './practice.ts'
 
 /**
  * Ride template group information
@@ -15,4 +16,6 @@ export interface RideTemplateGroupDto {
   maxParticipants?: number
   /** Sort order */
   sortOrder: number
+  /** What the group rides, when the organiser said so; absent otherwise. */
+  practice?: Practice
 }

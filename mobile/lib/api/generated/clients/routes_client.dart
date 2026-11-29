@@ -67,7 +67,7 @@ abstract class RoutesClient {
   ///
   /// [size] - Page size.
   ///
-  /// [sortBy] - Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME).
+  /// [sortBy] - Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise).
   ///
   /// [sortDir] - Sort direction (ASC, DESC).
   ///
@@ -281,7 +281,7 @@ abstract class RoutesClient {
   ///
   /// [size] - Page size.
   ///
-  /// [sortBy] - Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME).
+  /// [sortBy] - Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise).
   ///
   /// [sortDir] - Sort direction (ASC, DESC).
   ///

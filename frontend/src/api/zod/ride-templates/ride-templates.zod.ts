@@ -65,6 +65,12 @@ export const ListTemplatesResponse = zod
                     averageSpeed: zod.number().optional().describe('Average speed in km/h'),
                     maxParticipants: zod.int().optional().describe('Maximum participants'),
                     sortOrder: zod.int().describe('Sort order'),
+                    practice: zod
+                      .enum(['ROAD', 'GRAVEL', 'MTB'])
+                      .optional()
+                      .describe(
+                        'What the group rides, when the organiser said so; absent otherwise.'
+                      ),
                   })
                   .describe('Ride template group information')
               )
@@ -158,6 +164,12 @@ export const CreateTemplateBody = zod
             time: zod.string().optional(),
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
             maxParticipants: zod.int().optional().describe('Maximum participants'),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe(
+                'What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it.'
+              ),
           })
           .describe('Ride template group request')
       )
@@ -220,6 +232,10 @@ export const CreateTemplateResponse = zod
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
             maxParticipants: zod.int().optional().describe('Maximum participants'),
             sortOrder: zod.int().describe('Sort order'),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride template group information')
       )
@@ -297,6 +313,12 @@ export const UpdateTemplateBody = zod
             time: zod.string().optional(),
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
             maxParticipants: zod.int().optional().describe('Maximum participants'),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe(
+                'What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it.'
+              ),
           })
           .describe('Ride template group request')
       )
@@ -359,6 +381,10 @@ export const UpdateTemplateResponse = zod
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
             maxParticipants: zod.int().optional().describe('Maximum participants'),
             sortOrder: zod.int().describe('Sort order'),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride template group information')
       )
@@ -438,6 +464,10 @@ export const GetTemplateResponse = zod
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
             maxParticipants: zod.int().optional().describe('Maximum participants'),
             sortOrder: zod.int().describe('Sort order'),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride template group information')
       )

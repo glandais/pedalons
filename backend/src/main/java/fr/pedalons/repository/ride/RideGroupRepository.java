@@ -1,6 +1,7 @@
 package fr.pedalons.repository.ride;
 
 import fr.pedalons.domain.ride.RideGroup;
+import fr.pedalons.enums.Practice;
 import fr.pedalons.enums.Status;
 import fr.pedalons.repository.common.BaseRepository;
 import fr.pedalons.repository.common.MemberRouteVisibility;
@@ -128,7 +129,8 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
                     + " r.deleted, rr.distance, rr.deleted,"
                     // Who is sent which route (docs/LEDGER_*.md API-164): what the automatic sync
                     // reads to choose between them, again columns of this one statement.
-                    + " r.status, r.moderationHiddenAt, rr.id, rr.status, rr.moderationHiddenAt"
+                    + " r.status, r.moderationHiddenAt, rr.id, rr.status, rr.moderationHiddenAt,"
+                    + " g.practice"
                     + " from RideGroup g join g.ride rd left join g.route r left join g.leader l"
                     + " left join rd.route rr"
                     + " where g.id in (:ids)",
@@ -156,7 +158,8 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
                 (Instant) row[3],
                 riddenDistance(row),
                 syncedRouteId(row, false),
-                syncedRouteId(row, true)))
+                syncedRouteId(row, true),
+                (Practice) row[24]))
         .toList();
   }
 
@@ -212,7 +215,8 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
       Instant startAt,
       @Nullable Float riddenDistance,
       @Nullable Long memberSyncedRouteId,
-      @Nullable Long moderatorSyncedRouteId) {
+      @Nullable Long moderatorSyncedRouteId,
+      @Nullable Practice practice) {
 
     /**
      * The route the automatic sync sends the caller for this group (docs/LEDGER_*.md API-164):

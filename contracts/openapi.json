@@ -2810,7 +2810,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_ADD_MEMBER_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_OAUTH_VERSION_NOT_SUPPORTED", "GPS_CLIENT_SECRET_REQUIRED", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_ADD_MEMBER_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_OAUTH_VERSION_NOT_SUPPORTED", "GPS_CLIENT_SECRET_REQUIRED", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -3608,6 +3608,11 @@
             "type" : "string",
             "description" : "ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator.",
             "examples" : [ "0h4a8xzk8jv80" ]
+          },
+          "practice" : {
+            "description" : "What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it, like averageSpeed.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Practice"
           }
         },
         "required" : [ "name" ]
@@ -5056,6 +5061,28 @@
         "type" : "string",
         "enum" : [ "PLATFORM_ADMIN" ]
       },
+      "PointWeatherDto" : {
+        "description" : "The weather at one point and one instant, read from the server's cache",
+        "type" : "object",
+        "properties" : {
+          "availableFrom" : {
+            "description" : "For NOT_YET_AVAILABLE: when the forecast opens, seven days before the instant",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "departure" : {
+            "description" : "The forecast at the point at the instant. OK and STALE carry conditions; UNAVAILABLE: the server has asked for it, read again a few seconds later; NOT_YET_AVAILABLE beyond seven days; OUT_OF_RANGE for an instant already past.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/DepartureWeatherDto"
+          },
+          "attribution" : {
+            "description" : "The credit the forecast's licence asks for",
+            "type" : "object",
+            "$ref" : "#/components/schemas/WeatherAttributionDto"
+          }
+        },
+        "required" : [ "departure", "attribution" ]
+      },
       "PostDto" : {
         "description" : "Post summary data",
         "type" : "object",
@@ -5236,6 +5263,10 @@
             "description" : "IDs (TSID) of the team's POST tags the post carries, replacing the whole set — at most 10, each a tag of this team and of kind POST, else 400 (TAG_INVALID, TOO_MANY_TAGS). An empty list removes them all. Omitted: none on a creation, left as they are on an update."
           }
         }
+      },
+      "Practice" : {
+        "type" : "string",
+        "enum" : [ "ROAD", "GRAVEL", "MTB" ]
       },
       "ProfileNotificationSummaryDto" : {
         "description" : "Where the current user's notifications go, summed up",
@@ -6010,6 +6041,11 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is."
+          },
+          "practice" : {
+            "description" : "What the group rides, when the organiser said so; absent otherwise.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Practice"
           }
         }
       },
@@ -6301,6 +6337,11 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "Sort order"
+          },
+          "practice" : {
+            "description" : "What the group rides, when the organiser said so; absent otherwise.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Practice"
           }
         }
       },
@@ -6333,6 +6374,11 @@
             "format" : "int32",
             "description" : "Maximum participants",
             "examples" : [ 15 ]
+          },
+          "practice" : {
+            "description" : "What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Practice"
           }
         },
         "required" : [ "name" ]
@@ -6755,6 +6801,58 @@
             "description" : "What the caller may do with the route: edit, delete, comment. A list row and the route of a stage carry no allowedVisibilities; the detail (RouteDetailDto) does.",
             "type" : "object",
             "$ref" : "#/components/schemas/ContentPermissionsDto"
+          },
+          "start" : {
+            "description" : "First point of the route",
+            "type" : "object",
+            "required" : [ "type", "coordinates" ],
+            "properties" : {
+              "type" : {
+                "type" : "string",
+                "examples" : [ "Point" ],
+                "enum" : [ "Point" ]
+              },
+              "coordinates" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "number",
+                  "format" : "double"
+                },
+                "description" : "Coordinates [longitude, latitude]",
+                "examples" : [ [ 2.3522, 48.8566 ] ]
+              }
+            }
+          },
+          "end" : {
+            "description" : "Last point of the route",
+            "type" : "object",
+            "required" : [ "type", "coordinates" ],
+            "properties" : {
+              "type" : {
+                "type" : "string",
+                "examples" : [ "Point" ],
+                "enum" : [ "Point" ]
+              },
+              "coordinates" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "number",
+                  "format" : "double"
+                },
+                "description" : "Coordinates [longitude, latitude]",
+                "examples" : [ [ 2.3522, 48.8566 ] ]
+              }
+            }
+          },
+          "windDirection" : {
+            "description" : "Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)",
+            "type" : "string",
+            "$ref" : "#/components/schemas/WindDirection"
+          },
+          "lastUsedAt" : {
+            "description" : "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
           }
         }
       },
@@ -7211,7 +7309,7 @@
       },
       "RouteSortBy" : {
         "type" : "string",
-        "enum" : [ "DISTANCE", "ELEVATION_GAIN", "HILLINESS", "DATE_TIME" ]
+        "enum" : [ "DISTANCE", "ELEVATION_GAIN", "HILLINESS", "DATE_TIME", "LAST_USED" ]
       },
       "RouteUploadResponse" : {
         "description" : "Result of uploading a route to a GPS service",
@@ -10243,6 +10341,9 @@
   }, {
     "name" : "Users",
     "description" : "User profile management operations"
+  }, {
+    "name" : "Weather",
+    "description" : "Forecasts read from the server's cache"
   } ],
   "paths" : {
     "/api/admin/domains" : {
@@ -16829,7 +16930,7 @@
             "default" : 20
           }
         }, {
-          "description" : "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME)",
+          "description" : "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)",
           "name" : "sortBy",
           "in" : "query",
           "schema" : {
@@ -23525,7 +23626,7 @@
             "default" : 20
           }
         }, {
-          "description" : "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME)",
+          "description" : "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)",
           "name" : "sortBy",
           "in" : "query",
           "schema" : {
@@ -27077,6 +27178,121 @@
         }
       }
     },
+    "/api/teams/{teamSlug}/weather/departure" : {
+      "get" : {
+        "summary" : "Get the weather at a point and time",
+        "description" : "The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.",
+        "operationId" : "getDepartureWeather",
+        "tags" : [ "Weather" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "The instant (ISO 8601)",
+          "required" : true,
+          "name" : "at",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Latitude of the point",
+          "required" : true,
+          "name" : "lat",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90
+          }
+        }, {
+          "description" : "Longitude of the point",
+          "required" : true,
+          "name" : "lon",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 180,
+            "minimum" : -180
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Weather at the point, in whatever state it is",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PointWeatherDto"
+                }
+              }
+            }
+          },
+          "304" : {
+            "description" : "Unchanged since the ETag sent"
+          },
+          "400" : {
+            "description" : "Latitude, longitude or instant invalid",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "User is not an organiser of the team",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Too many reads (DEPARTURE_WEATHER_RATE_LIMITED), with a Retry-After",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/teams/{teamSlug}/webhook" : {
       "put" : {
         "summary" : "Create or change the team's webhook",
@@ -28269,7 +28485,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "16.12.2",
+    "version" : "16.13.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

@@ -116,6 +116,7 @@ public class RideTemplateService {
     group.setTime(groupRequest.time());
     group.setAverageSpeed(groupRequest.averageSpeed());
     group.setMaxParticipants(groupRequest.maxParticipants());
+    group.setPractice(groupRequest.practice());
     group.setSortOrder(sortOrder);
     template.addGroup(group);
     groupRepository.persist(group);
@@ -159,6 +160,7 @@ public class RideTemplateService {
           existingGroup.setTime(groupRequest.time());
           existingGroup.setAverageSpeed(groupRequest.averageSpeed());
           existingGroup.setMaxParticipants(groupRequest.maxParticipants());
+          existingGroup.setPractice(groupRequest.practice());
           existingGroup.setSortOrder(sortOrder);
           template.getGroups().add(existingGroup);
         } else {

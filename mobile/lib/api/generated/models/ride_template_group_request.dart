@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'local_time.dart';
+import 'practice.dart';
 
 part 'ride_template_group_request.freezed.dart';
 part 'ride_template_group_request.g.dart';
@@ -25,6 +26,9 @@ abstract class RideTemplateGroupRequest with _$RideTemplateGroupRequest {
 
     /// Maximum participants
     int? maxParticipants,
+
+    /// What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it.
+    String? practice,
   }) = _RideTemplateGroupRequest;
 
   factory RideTemplateGroupRequest.fromJson(Map<String, Object?> json) =>

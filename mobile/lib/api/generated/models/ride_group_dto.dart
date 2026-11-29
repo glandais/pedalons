@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'instant.dart';
 import 'local_time.dart';
+import 'practice.dart';
 import 'public_user_dto.dart';
 import 'route_gps_sync_status_dto.dart';
 
@@ -78,6 +79,9 @@ abstract class RideGroupDto with _$RideGroupDto {
 
     /// Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.
     int? estimatedDurationMinutes,
+
+    /// What the group rides, when the organiser said so; absent otherwise.
+    String? practice,
   }) = _RideGroupDto;
 
   factory RideGroupDto.fromJson(Map<String, Object?> json) =>

@@ -203,6 +203,29 @@ public class WeatherPlanner {
     }
   }
 
+  /**
+   * The cell of one point at one instant (docs/LEDGER_*.md API-232). Public for the tests, without
+   * the guard of {@link #requestPoint}.
+   */
+  public void planPoint(CellKey key, Instant at, Instant now) {
+    upsert(Map.of(key, at), now, true);
+  }
+
+  /**
+   * Asks for a point's cell when {@code GET …/weather/departure} reads it missing or stale. Never
+   * fails; nothing when the fetch worker is off.
+   */
+  public void requestPoint(CellKey key, Instant at) {
+    if (!fetchWorker.isEnabled()) {
+      return;
+    }
+    try {
+      planPoint(key, at, Instant.now());
+    } catch (Exception e) {
+      LOG.warnf(e, "Weather demand of a point failed");
+    }
+  }
+
   private Map<CellKey, Instant> previewDemand(long previewId, Instant now) {
     Instant until = now.plus(RideWeatherCalculator.HORIZON);
     return gpxPreviewRepository

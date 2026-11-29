@@ -484,7 +484,9 @@ class _SortSheetState extends State<_SortSheet> {
         ),
       ),
       children: [
-        for (final value in RouteSortBy.$valuesDefined)
+        for (final value in RouteSortBy.$valuesDefined.where(
+          (v) => v != RouteSortBy.lastUsed,
+        ))
           _OptionRow(
             label: RouteFilterLabels.routeSortByName(value),
             isSelected: _by == value,

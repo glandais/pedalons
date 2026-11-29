@@ -8,6 +8,7 @@ import fr.pedalons.domain.route.Route;
 import fr.pedalons.dto.routes.response.BoundsDto;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.NearType;
+import fr.pedalons.enums.RouteSortBy;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.enums.TeamEntityType;
 import fr.pedalons.infrastructure.geom.TileUtils;
@@ -16,6 +17,9 @@ import fr.pedalons.repository.query.PedalonsQuery;
 import fr.pedalons.repository.tag.TagFilter;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.TypedQuery;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -122,6 +126,33 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
         (Double) corners[0], (Double) corners[1], (Double) corners[2], (Double) corners[3]);
   }
 
+  /**
+   * When the latest live ride using each of these routes leaves; routes no ride uses are omitted.
+   * One query, none for an empty list (docs/LEDGER_*.md API-232).
+   */
+  public Map<Long, Instant> findLastUses(Long domainId, Collection<Long> routeIds) {
+    if (routeIds.isEmpty()) {
+      return Map.of();
+    }
+    List<Object[]> rows =
+        getEntityManager()
+            .createQuery(
+                "select rt.id, "
+                    + RouteLastUse.of("rt")
+                    + " from Route rt where rt.id in (:ids) and rt.team.domain.id = :domainId",
+                Object[].class)
+            .setParameter("ids", routeIds)
+            .setParameter("domainId", domainId)
+            .getResultList();
+    Map<Long, Instant> result = new HashMap<>();
+    for (Object[] row : rows) {
+      if (row[1] != null) {
+        result.put((Long) row[0], (Instant) row[1]);
+      }
+    }
+    return result;
+  }
+
   @Override
   public EntityType getAllEntityType() {
     return EntityType.ROUTE;
@@ -216,7 +247,15 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
       // The route id ends the key, in the same direction: two routes of one distance must come
       // back in one fixed order, or offset pagination repeats one and skips the other.
       String d = dir.name().toLowerCase();
-      String orderClause = query.sortBy().getField() + " " + d + ", te.id " + d;
+      String key =
+          query.sortBy() == RouteSortBy.LAST_USED
+              // Never used first when descending, last when ascending (docs/LEDGER_*.md API-232).
+              ? RouteLastUse.of("te")
+                  + " "
+                  + d
+                  + (dir == SortDirection.DESC ? " nulls first" : " nulls last")
+              : query.sortBy().getField() + " " + d;
+      String orderClause = key + ", te.id " + d;
       pedalonsQuery = pedalonsQuery.order(orderClause);
     }
 

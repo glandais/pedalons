@@ -3,6 +3,7 @@ package fr.pedalons.service.route;
 import fr.pedalons.common.GeoPoint;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.common.exception.BusinessException;
+import fr.pedalons.common.exception.ValidationException;
 import fr.pedalons.common.planner.PlannerState;
 import fr.pedalons.domain.asset.Asset;
 import fr.pedalons.domain.common.TeamEntity;
@@ -18,6 +19,8 @@ import fr.pedalons.dto.common.CountResponse;
 import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.error.ErrorCode;
+import fr.pedalons.dto.error.ErrorValidationDetails;
+import fr.pedalons.dto.error.FieldError;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.routes.request.RouteRequest;
 import fr.pedalons.dto.routes.request.RouteSearchParams;
@@ -27,6 +30,7 @@ import fr.pedalons.dto.routes.response.PlannerStateResponse;
 import fr.pedalons.dto.routes.response.RouteBoundsResponse;
 import fr.pedalons.dto.routes.response.RouteDetailDto;
 import fr.pedalons.dto.routes.response.RouteDto;
+import fr.pedalons.dto.routes.response.RouteLastUses;
 import fr.pedalons.dto.routes.response.RouteListResponse;
 import fr.pedalons.dto.routes.response.RouteUsageDto;
 import fr.pedalons.dto.routes.response.RouteUsagesResponse;
@@ -39,6 +43,7 @@ import fr.pedalons.enums.ElevationQuality;
 import fr.pedalons.enums.ElevationState;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.ListViewMode;
+import fr.pedalons.enums.RouteSortBy;
 import fr.pedalons.enums.TagTarget;
 import fr.pedalons.enums.WaypointOrigin;
 import fr.pedalons.enums.WindDirection;
@@ -103,6 +108,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
   @Inject PlannerQuota plannerQuota;
 
   @Inject MemberNamesVisibility memberNamesVisibility;
+
+  @Inject RouteLastUseLookup routeLastUseLookup;
 
   /**
    * A route's track points are the heaviest column of the schema; a batch beyond this is not "a
@@ -859,6 +866,12 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
   @CheckAccess(entityType = EntityType.ROUTE, action = ActionType.LIST)
   public RouteListResponse getRoutes(String teamSlug, RouteSearchParams params) {
     Team team = teamService.getTeam(teamSlug);
+    if (params.sortBy() == RouteSortBy.LAST_USED) {
+      CallerRoles caller = memberNamesVisibility.callerRoles(team.getId());
+      if (!caller.platformAdmin() && !caller.moderates(team.getId())) {
+        throw lastUsedRefused();
+      }
+    }
     return getRoutesWithTeamIds(
         Set.of(team.getId()),
         pedalonsContext.getUserNullable(),
@@ -884,11 +897,27 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         null);
   }
 
+  /** 400 on field sortBy: a sort silently ignored would show another order than the one asked. */
+  private static ValidationException lastUsedRefused() {
+    return new ValidationException(
+        ErrorCode.VALIDATION,
+        new ErrorValidationDetails(
+            List.of(
+                new FieldError(
+                    "sortBy",
+                    "LAST_USED is only offered on a team's list, to its organisers and"
+                        + " administrators"))),
+        null);
+  }
+
   /**
    * List all routes across all accessible teams with pagination, filtering, and access control.
    */
   @CheckAccess(entityType = EntityType.ROUTE, action = ActionType.LIST_ALL_TEAMS)
   public RouteListResponse getAllRoutes(RouteSearchParams params) {
+    if (params.sortBy() == RouteSortBy.LAST_USED) {
+      throw lastUsedRefused();
+    }
     return getRoutesWithTeamIds(null, pedalonsContext.getUserNullable(), params, false, null);
   }
 
@@ -1074,15 +1103,25 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         gpsSyncLookup.forRoutes(routes.items().stream().map(Route::getId).toList());
     // One more for the caller's role in the page's teams, the permissions block of every row
     // (docs/LEDGER_*.md API-176); none for a visitor or a platform admin.
-    ContentPermissions permissions =
-        ContentPermissions.forList(
-            memberNamesVisibility.callerRoles(
-                routes.items().stream().map(r -> r.getTeam().getId()).distinct().toList()));
+    CallerRoles pageCaller =
+        memberNamesVisibility.callerRoles(
+            routes.items().stream().map(r -> r.getTeam().getId()).distinct().toList());
+    ContentPermissions permissions = ContentPermissions.forList(pageCaller);
+    // One more, only for the rows of teams the caller organises or administers
+    // (docs/LEDGER_*.md API-232).
+    RouteLastUses lastUses = routeLastUseLookup.forPage(routes.items(), pageCaller);
     List<RouteDto> dtos =
         routes.items().stream()
             .map(route ->
                 RouteDto.from(
-                    route, assetService, commentCounts, tags, gpsSync, permissions, params.view()))
+                    route,
+                    assetService,
+                    commentCounts,
+                    tags,
+                    gpsSync,
+                    permissions,
+                    params.view(),
+                    lastUses))
             .toList();
     return new RouteListResponse(dtos, routes.total(), params.page(), params.size());
   }

@@ -84,12 +84,14 @@ export function RouteFilterPanel({
               onChange={(value) => value && updateFilter('sortBy', value as RouteSortBy)}
               allowDeselect={false}
               w={180}
-              data={Object.values(RouteSortBy).map((sort) => ({
-                value: sort,
-                label: t(
-                  `routes.list.filters.sort.${sort satisfies 'DISTANCE' | 'ELEVATION_GAIN' | 'HILLINESS' | 'DATE_TIME'}`
-                ),
-              }))}
+              data={Object.values(RouteSortBy)
+                .filter((sort) => sort !== RouteSortBy.LAST_USED)
+                .map((sort) => ({
+                  value: sort,
+                  label: t(
+                    `routes.list.filters.sort.${sort satisfies 'DISTANCE' | 'ELEVATION_GAIN' | 'HILLINESS' | 'DATE_TIME'}`
+                  ),
+                }))}
             />
             <Button
               variant="default"

@@ -120,6 +120,11 @@ public enum ErrorCode {
    */
   ROUTE_GENERATOR_BUSY,
   /**
+   * The caller asked for the weather at a point too often (60 per 15 minutes) — HTTP 429 with a
+   * Retry-After (docs/LEDGER_*.md API-232).
+   */
+  DEPARTURE_WEATHER_RATE_LIMITED,
+  /**
    * Route retouch (docs/plans/2026-11-24-retouche-parcours-lot7c.md), HTTP 400: the route's street
    * edges are not computed for its current track yet (the analysis runs after a save, and every
    * night); try again later.

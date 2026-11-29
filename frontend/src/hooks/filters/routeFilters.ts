@@ -57,7 +57,16 @@ export const routeFiltersSchema = z.object({
   hilliness: z.enum(Hilliness).optional().catch(undefined),
   surfaceType: z.enum(SurfaceType).optional().catch(undefined),
   windDirection: z.enum(WindDirection).optional().catch(undefined),
-  sortBy: z.enum(RouteSortBy).default(DEFAULT_ROUTE_SORT_BY).catch(DEFAULT_ROUTE_SORT_BY),
+  /** LAST_USED is a moderator-only sort of a team's list, never a generic filter (API-232). */
+  sortBy: z
+    .enum(
+      Object.values(RouteSortBy).filter((s) => s !== RouteSortBy.LAST_USED) as [
+        RouteSortBy,
+        ...RouteSortBy[],
+      ]
+    )
+    .default(DEFAULT_ROUTE_SORT_BY)
+    .catch(DEFAULT_ROUTE_SORT_BY),
   sortDir: z.enum(SortDirection).default(DEFAULT_ROUTE_SORT_DIR).catch(DEFAULT_ROUTE_SORT_DIR),
   page: pageField,
   size: sizeField(ROUTE_PAGE_SIZE),

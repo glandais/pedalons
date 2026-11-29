@@ -2,6 +2,7 @@ package fr.pedalons.domain.ridetemplate;
 
 import fr.pedalons.domain.common.BaseEntity;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.Practice;
 import jakarta.persistence.*;
 import java.time.LocalTime;
 import lombok.Getter;
@@ -38,6 +39,12 @@ public class RideTemplateGroup extends BaseEntity {
   @Column(name = "max_participants")
   @Nullable
   private Integer maxParticipants;
+
+  /** What the group rides, when the organiser said so (docs/LEDGER_*.md API-232). Null: not said. */
+  @Enumerated(EnumType.STRING)
+  @Column(name = "practice", length = 16)
+  @Nullable
+  private Practice practice;
 
   @Column(name = "sort_order", nullable = false)
   private int sortOrder = 0;

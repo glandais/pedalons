@@ -300,6 +300,7 @@ public final class ContentExport {
       @Nullable Float averageSpeed,
       @Nullable Integer maxParticipants,
       int sortOrder,
+      @Nullable String practice,
       Instant createdAt,
       Instant updatedAt) {
 
@@ -315,6 +316,7 @@ public final class ContentExport {
           g.getAverageSpeed(),
           g.getMaxParticipants(),
           g.getSortOrder(),
+          g.getPractice() == null ? null : g.getPractice().name(),
           g.getCreatedAt(),
           g.getUpdatedAt());
     }
@@ -354,7 +356,8 @@ public final class ContentExport {
       @Nullable LocalTime time,
       @Nullable Float averageSpeed,
       @Nullable Integer maxParticipants,
-      int sortOrder) {
+      int sortOrder,
+      @Nullable String practice) {
 
     public static RideTemplateGroupEntry from(RideTemplateGroup g) {
       return new RideTemplateGroupEntry(
@@ -363,7 +366,8 @@ public final class ContentExport {
           g.getTime(),
           g.getAverageSpeed(),
           g.getMaxParticipants(),
-          g.getSortOrder());
+          g.getSortOrder(),
+          g.getPractice() == null ? null : g.getPractice().name());
     }
   }
 

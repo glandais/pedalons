@@ -21,7 +21,8 @@ mixin _$RideTemplateGroupDto {
  String get name;/// Sort order
  int get sortOrder; LocalTime? get time;/// Average speed in km/h
  double? get averageSpeed;/// Maximum participants
- int? get maxParticipants;
+ int? get maxParticipants;/// What the group rides, when the organiser said so; absent otherwise.
+ String? get practice;
 /// Create a copy of RideTemplateGroupDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,20 +36,20 @@ $RideTemplateGroupDtoCopyWith<RideTemplateGroupDto> get copyWith => _$RideTempla
 @override
 bool operator ==(Object other) {
   final _this = this as RideTemplateGroupDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideTemplateGroupDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.averageSpeed, _this.averageSpeed) || other.averageSpeed == _this.averageSpeed)&&(identical(other.maxParticipants, _this.maxParticipants) || other.maxParticipants == _this.maxParticipants));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideTemplateGroupDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.averageSpeed, _this.averageSpeed) || other.averageSpeed == _this.averageSpeed)&&(identical(other.maxParticipants, _this.maxParticipants) || other.maxParticipants == _this.maxParticipants)&&(identical(other.practice, _this.practice) || other.practice == _this.practice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RideTemplateGroupDto;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.sortOrder,_this.time,_this.averageSpeed,_this.maxParticipants);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.sortOrder,_this.time,_this.averageSpeed,_this.maxParticipants,_this.practice);
 }
 
 @override
 String toString() {
   final _this = this as RideTemplateGroupDto;
-  return 'RideTemplateGroupDto(id: ${_this.id}, name: ${_this.name}, sortOrder: ${_this.sortOrder}, time: ${_this.time}, averageSpeed: ${_this.averageSpeed}, maxParticipants: ${_this.maxParticipants})';
+  return 'RideTemplateGroupDto(id: ${_this.id}, name: ${_this.name}, sortOrder: ${_this.sortOrder}, time: ${_this.time}, averageSpeed: ${_this.averageSpeed}, maxParticipants: ${_this.maxParticipants}, practice: ${_this.practice})';
 }
 
 
@@ -59,7 +60,7 @@ abstract mixin class $RideTemplateGroupDtoCopyWith<$Res>  {
   factory $RideTemplateGroupDtoCopyWith(RideTemplateGroupDto value, $Res Function(RideTemplateGroupDto) _then) = _$RideTemplateGroupDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, int sortOrder, LocalTime? time, double? averageSpeed, int? maxParticipants
+ String id, String name, int sortOrder, LocalTime? time, double? averageSpeed, int? maxParticipants, String? practice
 });
 
 
@@ -76,7 +77,7 @@ class _$RideTemplateGroupDtoCopyWithImpl<$Res>
 
 /// Create a copy of RideTemplateGroupDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? sortOrder = null,Object? time = freezed,Object? averageSpeed = freezed,Object? maxParticipants = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? sortOrder = null,Object? time = freezed,Object? averageSpeed = freezed,Object? maxParticipants = freezed,Object? practice = freezed,}) {
   return _then(RideTemplateGroupDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -84,7 +85,8 @@ as String,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: 
 as int,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
 as LocalTime?,averageSpeed: freezed == averageSpeed ? _self.averageSpeed : averageSpeed // ignore: cast_nullable_to_non_nullable
 as double?,maxParticipants: freezed == maxParticipants ? _self.maxParticipants : maxParticipants // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,practice: freezed == practice ? _self.practice : practice // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -169,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  int sortOrder,  LocalTime? time,  double? averageSpeed,  int? maxParticipants)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  int sortOrder,  LocalTime? time,  double? averageSpeed,  int? maxParticipants,  String? practice)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RideTemplateGroupDto() when $default != null:
-return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpeed,_that.maxParticipants);case _:
+return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpeed,_that.maxParticipants,_that.practice);case _:
   return orElse();
 
 }
@@ -190,10 +192,10 @@ return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpee
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  int sortOrder,  LocalTime? time,  double? averageSpeed,  int? maxParticipants)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  int sortOrder,  LocalTime? time,  double? averageSpeed,  int? maxParticipants,  String? practice)  $default,) {final _that = this;
 switch (_that) {
 case _RideTemplateGroupDto():
-return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpeed,_that.maxParticipants);case _:
+return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpeed,_that.maxParticipants,_that.practice);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -210,10 +212,10 @@ return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpee
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  int sortOrder,  LocalTime? time,  double? averageSpeed,  int? maxParticipants)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  int sortOrder,  LocalTime? time,  double? averageSpeed,  int? maxParticipants,  String? practice)?  $default,) {final _that = this;
 switch (_that) {
 case _RideTemplateGroupDto() when $default != null:
-return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpeed,_that.maxParticipants);case _:
+return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpeed,_that.maxParticipants,_that.practice);case _:
   return null;
 
 }
@@ -225,7 +227,7 @@ return $default(_that.id,_that.name,_that.sortOrder,_that.time,_that.averageSpee
 @JsonSerializable()
 
 class _RideTemplateGroupDto implements RideTemplateGroupDto {
-  const _RideTemplateGroupDto({required this.id, required this.name, required this.sortOrder, this.time, this.averageSpeed, this.maxParticipants});
+  const _RideTemplateGroupDto({required this.id, required this.name, required this.sortOrder, this.time, this.averageSpeed, this.maxParticipants, this.practice});
   factory _RideTemplateGroupDto.fromJson(Map<String, dynamic> json) => _$RideTemplateGroupDtoFromJson(json);
 
 /// Group ID (TSID)
@@ -239,6 +241,8 @@ class _RideTemplateGroupDto implements RideTemplateGroupDto {
 @override final  double? averageSpeed;
 /// Maximum participants
 @override final  int? maxParticipants;
+/// What the group rides, when the organiser said so; absent otherwise.
+@override final  String? practice;
 
 /// Create a copy of RideTemplateGroupDto
 /// with the given fields replaced by the non-null parameter values.
@@ -253,18 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideTemplateGroupDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.time, time) || other.time == time)&&(identical(other.averageSpeed, averageSpeed) || other.averageSpeed == averageSpeed)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideTemplateGroupDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.time, time) || other.time == time)&&(identical(other.averageSpeed, averageSpeed) || other.averageSpeed == averageSpeed)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.practice, practice) || other.practice == practice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,sortOrder,time,averageSpeed,maxParticipants);
+    return Object.hash(runtimeType,id,name,sortOrder,time,averageSpeed,maxParticipants,practice);
 }
 
 @override
 String toString() {
-    return 'RideTemplateGroupDto(id: $id, name: $name, sortOrder: $sortOrder, time: $time, averageSpeed: $averageSpeed, maxParticipants: $maxParticipants)';
+    return 'RideTemplateGroupDto(id: $id, name: $name, sortOrder: $sortOrder, time: $time, averageSpeed: $averageSpeed, maxParticipants: $maxParticipants, practice: $practice)';
 }
 
 
@@ -275,7 +279,7 @@ abstract mixin class _$RideTemplateGroupDtoCopyWith<$Res> implements $RideTempla
   factory _$RideTemplateGroupDtoCopyWith(_RideTemplateGroupDto value, $Res Function(_RideTemplateGroupDto) _then) = __$RideTemplateGroupDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, int sortOrder, LocalTime? time, double? averageSpeed, int? maxParticipants
+ String id, String name, int sortOrder, LocalTime? time, double? averageSpeed, int? maxParticipants, String? practice
 });
 
 
@@ -292,7 +296,7 @@ class __$RideTemplateGroupDtoCopyWithImpl<$Res>
 
 /// Create a copy of RideTemplateGroupDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? sortOrder = null,Object? time = freezed,Object? averageSpeed = freezed,Object? maxParticipants = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? sortOrder = null,Object? time = freezed,Object? averageSpeed = freezed,Object? maxParticipants = freezed,Object? practice = freezed,}) {
   return _then(_RideTemplateGroupDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -300,7 +304,8 @@ as String,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: 
 as int,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
 as LocalTime?,averageSpeed: freezed == averageSpeed ? _self.averageSpeed : averageSpeed // ignore: cast_nullable_to_non_nullable
 as double?,maxParticipants: freezed == maxParticipants ? _self.maxParticipants : maxParticipants // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,practice: freezed == practice ? _self.practice : practice // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

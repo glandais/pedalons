@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'local_time.dart';
+import 'practice.dart';
 
 part 'ride_template_group_dto.freezed.dart';
 part 'ride_template_group_dto.g.dart';
@@ -28,6 +29,9 @@ abstract class RideTemplateGroupDto with _$RideTemplateGroupDto {
 
     /// Maximum participants
     int? maxParticipants,
+
+    /// What the group rides, when the organiser said so; absent otherwise.
+    String? practice,
   }) = _RideTemplateGroupDto;
 
   factory RideTemplateGroupDto.fromJson(Map<String, Object?> json) =>

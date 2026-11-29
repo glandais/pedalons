@@ -341,6 +341,12 @@ export const CreateRideBody = zod
               .describe(
                 "ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator."
               ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe(
+                'What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it, like averageSpeed.'
+              ),
           })
           .describe('Ride group creation request')
       )
@@ -815,6 +821,10 @@ export const CreateRideResponse = zod
               .describe(
                 'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
               ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride group information')
       )
@@ -1084,6 +1094,10 @@ export const CreateRideResponse = zod
           .describe(
             'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
           ),
+        practice: zod
+          .enum(['ROAD', 'GRAVEL', 'MTB'])
+          .optional()
+          .describe('What the group rides, when the organiser said so; absent otherwise.'),
       })
       .optional()
       .describe(
@@ -1644,6 +1658,12 @@ export const UpdateRideBody = zod
               .describe(
                 "ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator."
               ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe(
+                'What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it, like averageSpeed.'
+              ),
           })
           .describe('Ride group creation request')
       )
@@ -2118,6 +2138,10 @@ export const UpdateRideResponse = zod
               .describe(
                 'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
               ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride group information')
       )
@@ -2387,6 +2411,10 @@ export const UpdateRideResponse = zod
           .describe(
             'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
           ),
+        practice: zod
+          .enum(['ROAD', 'GRAVEL', 'MTB'])
+          .optional()
+          .describe('What the group rides, when the organiser said so; absent otherwise.'),
       })
       .optional()
       .describe(
@@ -3063,6 +3091,10 @@ export const GetRideResponse = zod
               .describe(
                 'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
               ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride group information')
       )
@@ -3332,6 +3364,10 @@ export const GetRideResponse = zod
           .describe(
             'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
           ),
+        practice: zod
+          .enum(['ROAD', 'GRAVEL', 'MTB'])
+          .optional()
+          .describe('What the group rides, when the organiser said so; absent otherwise.'),
       })
       .optional()
       .describe(
@@ -4137,6 +4173,10 @@ export const ChangeRideSlugResponse = zod
               .describe(
                 'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
               ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride group information')
       )
@@ -4406,6 +4446,10 @@ export const ChangeRideSlugResponse = zod
           .describe(
             'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
           ),
+        practice: zod
+          .enum(['ROAD', 'GRAVEL', 'MTB'])
+          .optional()
+          .describe('What the group rides, when the organiser said so; absent otherwise.'),
       })
       .optional()
       .describe(
@@ -5088,6 +5132,10 @@ export const ChangeRideStatusResponse = zod
               .describe(
                 'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
               ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride group information')
       )
@@ -5357,6 +5405,10 @@ export const ChangeRideStatusResponse = zod
           .describe(
             'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
           ),
+        practice: zod
+          .enum(['ROAD', 'GRAVEL', 'MTB'])
+          .optional()
+          .describe('What the group rides, when the organiser said so; absent otherwise.'),
       })
       .optional()
       .describe(
@@ -6033,6 +6085,10 @@ export const UndeleteRideResponse = zod
               .describe(
                 'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
               ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe('What the group rides, when the organiser said so; absent otherwise.'),
           })
           .describe('Ride group information')
       )
@@ -6302,6 +6358,10 @@ export const UndeleteRideResponse = zod
           .describe(
             'Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.'
           ),
+        practice: zod
+          .enum(['ROAD', 'GRAVEL', 'MTB'])
+          .optional()
+          .describe('What the group rides, when the organiser said so; absent otherwise.'),
       })
       .optional()
       .describe(

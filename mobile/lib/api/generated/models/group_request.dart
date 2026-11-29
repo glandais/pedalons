@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'local_time.dart';
+import 'practice.dart';
 
 part 'group_request.freezed.dart';
 part 'group_request.g.dart';
@@ -31,6 +32,9 @@ abstract class GroupRequest with _$GroupRequest {
 
     /// ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator.
     String? leaderId,
+
+    /// What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it, like averageSpeed.
+    String? practice,
   }) = _GroupRequest;
 
   factory GroupRequest.fromJson(Map<String, Object?> json) =>

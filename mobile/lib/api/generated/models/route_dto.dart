@@ -8,11 +8,14 @@ import 'content_permissions_dto.dart';
 import 'elevation_state.dart';
 import 'instant.dart';
 import 'media_dto.dart';
+import 'route_dto_end.dart';
+import 'route_dto_start.dart';
 import 'route_gps_sync_status_dto.dart';
 import 'surface_type.dart';
 import 'tag_dto.dart';
 import 'team_publication_dto.dart';
 import 'visibility.dart';
+import 'wind_direction.dart';
 
 part 'route_dto.freezed.dart';
 part 'route_dto.g.dart';
@@ -77,6 +80,18 @@ abstract class RouteDto with _$RouteDto {
 
     /// Where this route stands at each of the caller's GPS services whose automatic sync is on and which hold it (sent for one of their rides or trip stages, or uploaded by hand), sorted by service. Only ever about the caller's own connections. Absent when there is none — anonymous caller, no such service, or a response that does not report it (create, update).
     List<RouteGpsSyncStatusDto>? gpsSyncStatuses,
+
+    /// First point of the route
+    RouteDtoStart? start,
+
+    /// Last point of the route
+    RouteDtoEnd? end,
+
+    /// Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)
+    String? windDirection,
+
+    /// When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses.
+    String? lastUsedAt,
   }) = _RouteDto;
 
   factory RouteDto.fromJson(Map<String, Object?> json) =>

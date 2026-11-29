@@ -36,6 +36,7 @@ _RideGroupDto _$RideGroupDtoFromJson(
       .toList(),
   estimatedArrival: json['estimatedArrival'] as String?,
   estimatedDurationMinutes: (json['estimatedDurationMinutes'] as num?)?.toInt(),
+  practice: json['practice'] as String?,
 );
 
 Map<String, dynamic> _$RideGroupDtoToJson(
@@ -62,4 +63,5 @@ Map<String, dynamic> _$RideGroupDtoToJson(
   'gpsSyncStatuses': instance.gpsSyncStatuses?.map((e) => e.toJson()).toList(),
   'estimatedArrival': instance.estimatedArrival,
   'estimatedDurationMinutes': instance.estimatedDurationMinutes,
+  'practice': instance.practice,
 };

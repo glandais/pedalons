@@ -1,6 +1,7 @@
 package fr.pedalons.dto.rides.request;
 
 import fr.pedalons.dto.validation.ValidateSchema;
+import fr.pedalons.enums.Practice;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -31,7 +32,13 @@ public record GroupRequest(
                     + " ride. Omit or send null for no designated leader — clients then show no"
                     + " leader at all rather than falling back on the ride's creator.",
             examples = "0h4a8xzk8jv80")
-        String leaderId) {
+        String leaderId,
+    @Nullable
+        @Schema(
+            description =
+                "What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update"
+                    + " then clears it, like averageSpeed.")
+        Practice practice) {
 
   /**
    * The shape this record had before group leaders existed, kept so the thirty-odd call sites that
@@ -45,6 +52,18 @@ public record GroupRequest(
       @Nullable Float averageSpeed,
       @Nullable Integer maxParticipants,
       @Nullable String routeSlug) {
-    this(id, name, time, averageSpeed, maxParticipants, routeSlug, null);
+    this(id, name, time, averageSpeed, maxParticipants, routeSlug, null, null);
+  }
+
+  /** The shape this record had before group practice existed (docs/LEDGER_*.md API-232). */
+  public GroupRequest(
+      @Nullable String id,
+      String name,
+      @Nullable LocalTime time,
+      @Nullable Float averageSpeed,
+      @Nullable Integer maxParticipants,
+      @Nullable String routeSlug,
+      @Nullable String leaderId) {
+    this(id, name, time, averageSpeed, maxParticipants, routeSlug, leaderId, null);
   }
 }

@@ -331,6 +331,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     Route groupRoute = routeOf(routes, groupRequest.routeSlug());
     group.setAverageSpeed(groupRequest.averageSpeed());
     group.setMaxParticipants(groupRequest.maxParticipants());
+    group.setPractice(groupRequest.practice());
     group.setSortOrder(sortOrder);
     group.setRoute(groupRoute);
     group.setLeader(resolveLeader(ride, group.getLeader(), groupRequest.leaderId()));

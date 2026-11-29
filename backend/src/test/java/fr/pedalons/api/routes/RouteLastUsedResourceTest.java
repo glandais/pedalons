@@ -1,0 +1,222 @@
+package fr.pedalons.api.routes;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.route.Route;
+import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.domain.trip.TripStage;
+import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.Status;
+import fr.pedalons.enums.SurfaceType;
+import fr.pedalons.enums.Visibility;
+import fr.pedalons.enums.WindDirection;
+import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.response.Response;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/**
+ * {@code lastUsedAt}, {@code sortBy=LAST_USED}, and the start, end and wind of a list row
+ * (docs/LEDGER_*.md API-232).
+ */
+@QuarkusTest
+class RouteLastUsedResourceTest extends AbstractResourceTest {
+
+  private static final Instant NOW = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+
+  private Route routeA;
+  private Route routeB;
+  private Route routeC;
+  private Route routeD;
+
+  private static Instant days(long d) {
+    return NOW.plus(Duration.ofDays(d));
+  }
+
+  private String teamList() {
+    return "/api/teams/" + team1Slug + "/routes";
+  }
+
+  private Response as(String token, String path) {
+    var spec = given();
+    if (token != null) {
+      spec = spec.auth().oauth2(token);
+    }
+    return spec.when().get(path);
+  }
+
+  @Override
+  @BeforeEach
+  public void setUp() {
+    super.setUp();
+    routeA = dataService.createRoute(team1, user1, "Route A", Visibility.PUBLIC);
+    routeB = dataService.createRoute(team1, user1, "Route B", Visibility.PUBLIC);
+    routeC = dataService.createRoute(team1, user1, "Route C", Visibility.PUBLIC);
+    routeD = dataService.createRoute(team1, user1, "Route D", Visibility.PUBLIC);
+
+    // A: its own route of a ride at J-10, a group's route of a ride at J-3 — and a deleted ride
+    // at J+2 that must not count.
+    Ride old = dataService.createRide(team1, user1, "Old", "old-ride", days(-10));
+    dataService.setRideRoute(old, routeA);
+    Ride recent = dataService.createRide(team1, user1, "Recent", "recent-ride", days(-3));
+    var group = dataService.createRideGroup(user1, recent, "Groupe");
+    dataService.setRideGroupRoute(group, routeA);
+    Ride deleted = dataService.createRide(team1, user1, "Deleted", "deleted-ride", days(2));
+    dataService.setRideRoute(deleted, routeA);
+    var deletedGroup = dataService.createRideGroup(user1, deleted, "Groupe supprimé");
+    dataService.setRideGroupRoute(deletedGroup, routeA);
+    dataService.deleteRide(deleted);
+
+    // C: a draft at J-1 counts.
+    Ride draft =
+        dataService.createRide(team1, user1, "Draft", "draft-ride", days(-1), Status.DRAFT);
+    dataService.setRideRoute(draft, routeC);
+
+    // D: only a trip stage, which does not count.
+    Trip trip = dataService.createTrip(team1, user1, "Trip", days(-2));
+    TripStage stage = dataService.createTripStage(user1, trip, "Stage");
+    dataService.setTripStageRoute(stage, routeD);
+  }
+
+  private static String row(String name) {
+    return "routes.find { it.name == '" + name + "' }";
+  }
+
+  @Test
+  void lastUsedAt_isTheLatestRideOfItsOwnRouteOrAGroups() {
+    Response r = as(getAccessToken(USER1), teamList()).then().statusCode(200).extract().response();
+    assertEquals(days(-3), Instant.parse(r.path(row("Route A") + ".lastUsedAt")));
+    assertEquals(days(-1), Instant.parse(r.path(row("Route C") + ".lastUsedAt")));
+    r.then()
+        .body(row("Route B"), not(hasKey("lastUsedAt")))
+        .body(row("Route D"), not(hasKey("lastUsedAt")));
+  }
+
+  @Test
+  void lastUsedAt_onlyForModerators() {
+    User admin = dataService.createPlatformAdminUser("admin@example.com", "Platform Admin");
+    String[] moderators = {
+      getAccessToken(USER1), getAccessToken(USER2), jwtService.generateAccessToken(admin)
+    };
+    for (String token : moderators) {
+      for (String view : List.of("", "?view=COMPACT")) {
+        as(token, teamList() + view)
+            .then()
+            .statusCode(200)
+            .body(row("Route A") + ".lastUsedAt", notNullValue());
+      }
+    }
+    List<String> others = new ArrayList<>();
+    others.add(getAccessToken(USER3));
+    others.add(getAccessToken(USER4));
+    others.add(null);
+    for (String token : others) {
+      for (String view : List.of("", "?view=COMPACT")) {
+        as(token, teamList() + view)
+            .then()
+            .statusCode(200)
+            .body(row("Route A"), not(hasKey("lastUsedAt")));
+      }
+    }
+  }
+
+  @Test
+  void sortByLastUsed_neverUsedFirstThenLatest() {
+    // Descending: never used first (id descending: D, B), then the most recent.
+    as(getAccessToken(USER1), teamList() + "?sortBy=LAST_USED")
+        .then()
+        .statusCode(200)
+        .body("routes.name", contains("Route D", "Route B", "Route C", "Route A"));
+    as(getAccessToken(USER1), teamList() + "?sortBy=LAST_USED&sortDir=ASC")
+        .then()
+        .statusCode(200)
+        .body("routes.name", contains("Route A", "Route C", "Route B", "Route D"));
+
+    // Pages of two: no duplicate, no gap.
+    List<String> paged = new ArrayList<>();
+    for (int page = 0; page < 2; page++) {
+      List<String> names =
+          as(getAccessToken(USER1), teamList() + "?sortBy=LAST_USED&size=2&page=" + page)
+              .then()
+              .statusCode(200)
+              .extract()
+              .path("routes.name");
+      paged.addAll(names);
+    }
+    assertEquals(List.of("Route D", "Route B", "Route C", "Route A"), paged);
+
+    List<String> pagedAsc = new ArrayList<>();
+    for (int page = 0; page < 2; page++) {
+      List<String> names =
+          as(
+                  getAccessToken(USER1),
+                  teamList() + "?sortBy=LAST_USED&sortDir=ASC&size=2&page=" + page)
+              .then()
+              .statusCode(200)
+              .extract()
+              .path("routes.name");
+      pagedAsc.addAll(names);
+    }
+    assertEquals(List.of("Route A", "Route C", "Route B", "Route D"), pagedAsc);
+  }
+
+  @Test
+  void sortByLastUsed_refused() {
+    for (String token : new String[] {getAccessToken(USER3), getAccessToken(USER4)}) {
+      as(token, teamList() + "?sortBy=LAST_USED")
+          .then()
+          .statusCode(400)
+          .body("code", equalTo("VALIDATION"))
+          .body("errorDetails.fieldErrors.field", hasItem("sortBy"));
+    }
+    as(getAccessToken(USER1), "/api/routes?sortBy=LAST_USED")
+        .then()
+        .statusCode(400)
+        .body("errorDetails.fieldErrors.field", hasItem("sortBy"));
+    as(getAccessToken(USER1), teamList() + "/count?sortBy=LAST_USED").then().statusCode(200);
+  }
+
+  @Test
+  void listRow_carriesStartEndAndWind() {
+    Route wind =
+        dataService.createRouteWithProperties(
+            team1,
+            user1,
+            "Route Vent",
+            Visibility.PUBLIC,
+            40000,
+            400,
+            SurfaceType.ROAD,
+            WindDirection.NORTH_EAST,
+            45.0,
+            6.0,
+            45.1,
+            6.1);
+    for (String view : List.of("", "?view=COMPACT")) {
+      as(getAccessToken(USER3), teamList() + view)
+          .then()
+          .statusCode(200)
+          .body(row("Route Vent") + ".start.type", equalTo("Point"))
+          .body(row("Route Vent") + ".start.coordinates", contains(6.0f, 45.0f))
+          .body(row("Route Vent") + ".end.type", equalTo("Point"))
+          .body(row("Route Vent") + ".end.coordinates", contains(6.1f, 45.1f))
+          .body(row("Route Vent") + ".windDirection", equalTo(wind.getWindDirection().name()));
+    }
+    as(getAccessToken(USER3), teamList()).then().body("routes", not(empty()));
+  }
+}

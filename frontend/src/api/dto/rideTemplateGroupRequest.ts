@@ -1,4 +1,5 @@
 import type { LocalTime } from './localTime.ts'
+import type { Practice } from './practice.ts'
 
 /**
  * Ride template group request
@@ -18,4 +19,6 @@ export interface RideTemplateGroupRequest {
   averageSpeed?: number
   /** Maximum participants */
   maxParticipants?: number
+  /** What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it. */
+  practice?: Practice
 }
