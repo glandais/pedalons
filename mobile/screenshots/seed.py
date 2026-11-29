@@ -781,7 +781,10 @@ def seed_club(locale: str, acc: dict, viewer: dict) -> list:
         {"id": "04-route", "path": f"{prefix}/{slug}/{parcours}/{routes['forclaz']}", "devices": ["ipad"], "wait": 12},
         {"id": "05-dashboard", "path": f"{prefix}/{slug}"},
         {"id": "06-routes", "path": f"{prefix}/{slug}/{parcours}"},
-        {"id": "07-calendar", "path": "/calendrier" if fr else "/calendar"},
+        # The rides sit in the next three weeks: in a month's last ten days, the
+        # calendar opens on the next one, which carries most of them.
+        {"id": "07-calendar", "path": "/calendrier" if fr else "/calendar",
+         **({"push": "calendarNextMonth"} if date.today().day > 20 else {})},
     ]
 
 

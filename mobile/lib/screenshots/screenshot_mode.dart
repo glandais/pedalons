@@ -72,7 +72,9 @@ Future<void> screenshotSignIn(WidgetRef ref) async {
 /// `rideGroups`, a scroll of a ride's detail down to its group cards, which
 /// the weather at the start pushes below the map —, or `routeMap`, a scroll of
 /// a route's detail down to its map, so that the profile, the surface and the
-/// « GPS » button fit under it on a phone. True once for [name], so a rebuild of the page
+/// « GPS » button fit under it on a phone —, or `calendarNextMonth`, the
+/// calendar moved on to the next month, for a capture taken in the last days of
+/// one. True once for [name], so a rebuild of the page
 /// underneath does not push it a second time.
 bool screenshotTakePush(String name) {
   if (!kScreenshotMode || _launch['push'] != name) return false;

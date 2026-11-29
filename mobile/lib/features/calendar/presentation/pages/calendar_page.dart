@@ -11,6 +11,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../keys.dart';
+import '../../../../screenshots/screenshot_mode.dart';
 import '../../providers/calendar_month_provider.dart';
 import '../widgets/agenda_card.dart';
 import '../widgets/calendar_subscription_card.dart';
@@ -76,6 +77,21 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   /// Le mois pour lequel l'agenda a déjà été positionné : sans ce garde-fou,
   /// chaque cadre ramènerait la liste sur aujourd'hui.
   CalendarMonthKey? _positionedFor;
+
+  @override
+  void initState() {
+    super.initState();
+    // Captures des stores, en fin de mois : le mois suivant porte les sorties
+    // semées (`calendarNextMonth` dans screenshots/plan.json).
+    if (screenshotTakePush('calendarNextMonth')) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _setMonth(
+          ref.read(calendarMonthKeyProvider(widget.teamSlug)).shifted(1),
+        );
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
