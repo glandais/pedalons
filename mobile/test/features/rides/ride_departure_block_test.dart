@@ -318,6 +318,48 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('un libellé long passe sous l’heure, qui tient sur une ligne '
+      '(MOB-175)', (WidgetTester tester) async {
+    // La largeur d'un Pixel 6a : 412 dp.
+    tester.view.physicalSize = const Size(412, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> pumpTrailing({required bool below}) => tester.pumpWidget(
+      MaterialApp(
+        theme: PedalonsTheme.build(Brightness.light),
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: RideDepartureBlock(
+              ride: fixtureRide(dateTime: tomorrow),
+              now: now,
+              trailingBelow: below,
+              trailing: PdlButton(
+                label: 'Changer pour Groupe découverte',
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pumpTrailing(below: true);
+    final Rect headline = tester.getRect(find.text('Départ 09:00'));
+    final Rect button = tester.getRect(find.byType(PdlButton));
+    expect(button.top, greaterThan(headline.bottom));
+    // Une ligne de 22 px, pas deux.
+    expect(headline.height, lessThan(40));
+    expect(find.text('Changer pour Groupe découverte'), findsOneWidget);
+
+    // À droite, comme avant : le bouton partage la ligne de l'heure.
+    await pumpTrailing(below: false);
+    expect(
+      tester.getRect(find.byType(PdlButton)).top,
+      lessThan(tester.getRect(find.text('Départ 09:00')).bottom),
+    );
+  });
 }
 
 /// L'index du seul `Text.rich` du bloc : la ligne du groupe.

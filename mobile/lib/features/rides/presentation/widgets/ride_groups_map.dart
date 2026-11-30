@@ -12,6 +12,7 @@ import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
+import '../../../../core/units/unit_system.dart';
 import '../../../../keys.dart';
 import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/track_slope_colors.dart';
@@ -440,7 +441,7 @@ class RideGroupsMap extends ConsumerWidget {
         selectedSlug ?? (tracks.isEmpty ? null : tracks.first.id);
     final List<PdlKmMarker> kmMarkers =
         windLeg == null && rideMapShowsKmMarkers(ride, onlyGroup)
-        ? _kmMarkers(geometries[kmSlug])
+        ? _kmMarkers(geometries[kmSlug], units)
         : const <PdlKmMarker>[];
 
     return ValueListenableBuilder<WaypointSelection?>(
@@ -462,6 +463,7 @@ class RideGroupsMap extends ConsumerWidget {
           },
           kmMarkers: kmMarkers,
           markers: weatherMarkers,
+          revealTappedMarker: fullscreen,
           onMarkerTapped: weatherMarkers.isEmpty
               ? null
               : fullscreen
@@ -602,17 +604,21 @@ class RideGroupsMap extends ConsumerWidget {
 
   /// Les bornes de [route], mémorisées : la carte se reconstruit à chaque
   /// mouvement du réticule, et les calculer parcourt tout le tracé.
-  List<PdlKmMarker> _kmMarkers(RouteDetailDto? route) {
+  List<PdlKmMarker> _kmMarkers(RouteDetailDto? route, UnitSystem units) {
     if (route == null) return const <PdlKmMarker>[];
-    return _kmMemo[route] ??= computePdlKmMarkers(
+    final (UnitSystem, List<PdlKmMarker>)? memo = _kmMemo[route];
+    if (memo != null && memo.$1 == units) return memo.$2;
+    final List<PdlKmMarker> markers = computePdlKmMarkers(
       routeLinesOf(route),
       totalMeters: route.distance,
+      unitMeters: units.longDistanceUnitMeters,
     );
+    _kmMemo[route] = (units, markers);
+    return markers;
   }
 
-  static final Expando<List<PdlKmMarker>> _kmMemo = Expando<List<PdlKmMarker>>(
-    'rideMapKmMarkers',
-  );
+  static final Expando<(UnitSystem, List<PdlKmMarker>)> _kmMemo =
+      Expando<(UnitSystem, List<PdlKmMarker>)>('rideMapKmMarkers');
 
   static final Expando<_CursorPoint> _cursorMemo = Expando<_CursorPoint>(
     'rideMapCursor',

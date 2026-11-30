@@ -61,6 +61,10 @@ extension UnitSystemConversion on UnitSystem {
   double longDistance(num meters) =>
       isImperial ? meters / kMetersPerMile : meters / 1000;
 
+  /// Mètres dans une unité de distance de parcours : le pas des bornes de la
+  /// carte (ledger `MOB-175`).
+  double get longDistanceUnitMeters => isImperial ? kMetersPerMile : 1000;
+
   String get longDistanceSymbol =>
       isImperial ? UnitSymbols.mile : UnitSymbols.kilometer;
 

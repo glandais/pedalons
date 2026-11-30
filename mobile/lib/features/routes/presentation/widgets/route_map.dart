@@ -12,6 +12,7 @@ import '../../../../core/pdl/map/pdl_map_marker.dart';
 import '../../../../core/pdl/map/pdl_waypoint_mark.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/pdl_colors.dart';
+import '../../../../core/units/unit_system.dart';
 import '../../domain/shown_route.dart';
 import '../../domain/track_slope_colors.dart';
 import '../../domain/track_surfaces.dart';
@@ -350,7 +351,13 @@ class _RouteMapState extends ConsumerState<RouteMap> {
         onWaypointTapped: widget.selection == null ? null : _openWaypoint,
         kmMarkers: layer?.segmentColors != null
             ? const <PdlKmMarker>[]
-            : computePdlKmMarkers(_lines, totalMeters: route.distance),
+            : computePdlKmMarkers(
+                _lines,
+                totalMeters: route.distance,
+                unitMeters: ref
+                    .watch(unitSystemProvider)
+                    .longDistanceUnitMeters,
+              ),
         initialCenter: defaultCenter == null
             ? null
             : PdlMapPoint(lon: defaultCenter.lon, lat: defaultCenter.lat),

@@ -41,6 +41,7 @@ class PdlMap extends StatefulWidget {
     this.kmMarkers = const <PdlKmMarker>[],
     this.markers = const <PdlMapMarker>[],
     this.onMarkerTapped,
+    this.revealTappedMarker = false,
     this.cursor,
     this.start,
     this.end,
@@ -115,6 +116,11 @@ class PdlMap extends StatefulWidget {
   /// Toucher d'un marqueur : son id. Sans lui, les marqueurs ne sont que des
   /// images et laissent passer les gestes à la carte.
   final ValueChanged<String>? onMarkerTapped;
+
+  /// Avant [onMarkerTapped], amener le marqueur touché dans la moitié haute
+  /// de la carte : la feuille de détail qu'ouvre le plein écran couvre le bas,
+  /// et une pastille du bas restait cachée dessous (ledger `MOB-175`).
+  final bool revealTappedMarker;
 
   /// Le réticule posé sur la carte (un point, à la couleur primaire), ou
   /// `null` pour aucun. La forme déclarative de
@@ -426,6 +432,18 @@ class _PdlMapState extends State<PdlMap> {
   /// elle qui décale le tracé au-dessus de la feuille.
   static const double _kMaxPaddingRatio = 0.8;
 
+  /// Le marqueur au centre de la moitié haute, au zoom courant.
+  void _revealMarker(Geographic point) {
+    final Size? size = _lastSize;
+    if (size == null || size.isEmpty) return;
+    _controller.revealPoint(
+      point.lon,
+      point.lat,
+      padding: EdgeInsets.only(bottom: size.height / 2),
+      animate: !PdlMotion.reducedOf(context),
+    );
+  }
+
   EdgeInsets _padding() {
     final Size? size = _lastSize;
     final EdgeInsets p = widget.fitPadding;
@@ -629,7 +647,12 @@ class _PdlMapState extends State<PdlMap> {
                               marker: m,
                               onTap: widget.onMarkerTapped == null
                                   ? null
-                                  : () => widget.onMarkerTapped!(m.id),
+                                  : () {
+                                      if (widget.revealTappedMarker) {
+                                        _revealMarker(point);
+                                      }
+                                      widget.onMarkerTapped!(m.id);
+                                    },
                             ),
                           ),
                         ),

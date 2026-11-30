@@ -34,6 +34,12 @@ const double _kBarHeight = PdlMetrics.appBar;
 /// haut repousse la première carte du fil hors de l'écran.
 const double _kExpandedBlock = 56;
 
+/// Le bloc déployé à la taille de texte du lecteur : le nom et les badges y
+/// grandissent avec elle, l'avatar non. À 130 %, 56 px laissaient le bandeau
+/// « BOTTOM OVERFLOWED BY 5.0 PIXELS » sous les badges (ledger `MOB-175`).
+double _expandedBlock(BuildContext context) =>
+    _kExpandedBlock * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+
 /// L'en-tête d'une équipe : barre, identité, et l'action d'adhésion.
 ///
 /// **L'action ne vit pas dans la partie qui se replie.** C'est le point de
@@ -56,9 +62,13 @@ class TeamHeader extends ConsumerWidget {
     required this.section,
     required this.t,
     this.topPadding = 0,
+    this.expandedBlock = _kExpandedBlock,
   });
 
   final TeamDetailDto team;
+
+  /// Hauteur du bloc déployé, sous la barre (`_expandedBlock`).
+  final double expandedBlock;
 
   /// La section affichée sous l'en-tête : celle où mène « Mes équipes » dans
   /// l'autre équipe, quand elle l'a.
@@ -82,8 +92,10 @@ class TeamHeader extends ConsumerWidget {
         ? (section: section, teams: teams)
         : null;
 
+    // Opaque : `overlaySolid` (95 %) laissait lire le fil qui défile derrière
+    // la barre d'état et le nom de l'équipe (ledger `MOB-175`).
     return Material(
-      color: c.overlaySolid,
+      color: c.surface,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,7 +115,7 @@ class TeamHeader extends ConsumerWidget {
               child: Opacity(
                 opacity: (1 - t * 1.6).clamp(0, 1),
                 child: SizedBox(
-                  height: _kExpandedBlock,
+                  height: expandedBlock,
                   child: _Identity(team: team, switcher: switcher),
                 ),
               ),
@@ -493,6 +505,7 @@ class TeamHeaderSliver extends StatelessWidget {
         // L'en-tête est le premier pixel de l'écran : il n'y a pas d'`AppBar`
         // au-dessus de lui, c'est donc à lui de tenir la barre d'état.
         topPadding: MediaQuery.paddingOf(context).top,
+        expandedBlock: _expandedBlock(context),
       ),
     );
   }
@@ -503,14 +516,16 @@ class _TeamHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.team,
     required this.section,
     required this.topPadding,
+    required this.expandedBlock,
   });
 
   final TeamDetailDto team;
   final TeamSectionKind section;
   final double topPadding;
+  final double expandedBlock;
 
   @override
-  double get maxExtent => topPadding + _kBarHeight + _kExpandedBlock;
+  double get maxExtent => topPadding + _kBarHeight + expandedBlock;
 
   @override
   double get minExtent => topPadding + _kBarHeight;
@@ -534,8 +549,9 @@ class _TeamHeaderDelegate extends SliverPersistentHeaderDelegate {
       child: TeamHeader(
         team: team,
         section: section,
-        t: (shrinkOffset / _kExpandedBlock).clamp(0, 1),
+        t: (shrinkOffset / expandedBlock).clamp(0, 1),
         topPadding: topPadding,
+        expandedBlock: expandedBlock,
       ),
     );
   }
@@ -544,7 +560,8 @@ class _TeamHeaderDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_TeamHeaderDelegate oldDelegate) =>
       oldDelegate.team != team ||
       oldDelegate.section != section ||
-      oldDelegate.topPadding != topPadding;
+      oldDelegate.topPadding != topPadding ||
+      oldDelegate.expandedBlock != expandedBlock;
 }
 
 /// L'en-tête rétracté, en boîte fixe.

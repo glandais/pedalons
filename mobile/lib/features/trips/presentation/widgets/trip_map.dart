@@ -11,6 +11,7 @@ import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
+import '../../../../core/units/unit_system.dart';
 import '../../../../keys.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
 import '../../../rides/presentation/widgets/ride_wind_map_legend.dart';
@@ -116,7 +117,7 @@ class TripMap extends ConsumerWidget {
     // `MOB-122`). Pas en mode « Météo », où les pastilles prennent la place.
     final List<PdlKmMarker> kmMarkers = windMode
         ? const <PdlKmMarker>[]
-        : _kmMarkers(stages, tracks);
+        : _kmMarkers(stages, tracks, units);
 
     // Pas de légende tant qu'aucune étape colorée n'est dessinée (géométries
     // encore en vol, ou en échec) : elle n'aurait aucune part à montrer.
@@ -184,6 +185,7 @@ class TripMap extends ConsumerWidget {
               PdlMap(
                 kmMarkers: kmMarkers,
                 markers: weatherMarkers,
+                revealTappedMarker: fullscreen,
                 onMarkerTapped: weatherMarkers.isEmpty
                     ? null
                     : (String id) =>
@@ -361,20 +363,29 @@ class TripMap extends ConsumerWidget {
   List<PdlKmMarker> _kmMarkers(
     List<TripStageDto> stages,
     TripTracksState state,
+    UnitSystem units,
   ) => <PdlKmMarker>[
     for (final TripStageDto stage in stages)
       if (state.geometries[stage.route?.slug] case final RouteDetailDto route)
-        ...(_kmMemo[route] ??= computePdlKmMarkers(
-          routeLinesOf(route),
-          totalMeters: route.distance,
-        )),
+        ..._routeKmMarkers(route, units),
   ];
+
+  List<PdlKmMarker> _routeKmMarkers(RouteDetailDto route, UnitSystem units) {
+    final (UnitSystem, List<PdlKmMarker>)? memo = _kmMemo[route];
+    if (memo != null && memo.$1 == units) return memo.$2;
+    final List<PdlKmMarker> markers = computePdlKmMarkers(
+      routeLinesOf(route),
+      totalMeters: route.distance,
+      unitMeters: units.longDistanceUnitMeters,
+    );
+    _kmMemo[route] = (units, markers);
+    return markers;
+  }
 
   /// Calculer des bornes parcourt tout le tracé : mémorisées par parcours,
   /// pour ne pas recommencer à chaque changement d'étape sélectionnée.
-  static final Expando<List<PdlKmMarker>> _kmMemo = Expando<List<PdlKmMarker>>(
-    'tripMapKmMarkers',
-  );
+  static final Expando<(UnitSystem, List<PdlKmMarker>)> _kmMemo =
+      Expando<(UnitSystem, List<PdlKmMarker>)>('tripMapKmMarkers');
 
   /// Le préfixe des marqueurs météo d'une étape : les pastilles de toutes
   /// les étapes partagent la carte, leurs ids doivent rester distincts.

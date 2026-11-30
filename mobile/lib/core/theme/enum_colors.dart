@@ -81,7 +81,7 @@ extension PdlFamilyTone on PdlFamily {
     PdlFamily.orange => PdlTone.pair(c.softOrange, c.accentOrange),
     PdlFamily.grape => PdlTone.pair(c.softGrape, c.accentGrape),
     PdlFamily.teal => PdlTone.pair(c.softTeal, c.accentTeal),
-    PdlFamily.gray => PdlTone.pair(c.softGray, c.neutral),
+    PdlFamily.gray => PdlTone.pair(c.softGray, c.neutralMark),
   };
 
   /// La même teinte, rendue en aplat (`filledStyle`).

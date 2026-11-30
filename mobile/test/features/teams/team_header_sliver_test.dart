@@ -20,7 +20,11 @@ import 'team_fixtures.dart';
 void main() {
   final TeamDetailDto team = fixtureTeam();
 
-  Future<ScrollController> open(WidgetTester tester, double topPadding) async {
+  Future<ScrollController> open(
+    WidgetTester tester,
+    double topPadding, {
+    double textScale = 1,
+  }) async {
     final ScrollController controller = ScrollController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -36,6 +40,7 @@ void main() {
             data: MediaQueryData(
               size: const Size(440, 956),
               padding: EdgeInsets.only(top: topPadding),
+              textScaler: TextScaler.linear(textScale),
             ),
             child: Scaffold(
               body: CustomScrollView(
@@ -109,6 +114,40 @@ void main() {
       controller.jumpTo(200);
       await tester.pump();
       expect(tester.getSize(find.byType(TeamHeader)).height, 62 + 56);
+    },
+  );
+
+  for (final double scale in <double>[1.3, 1.6, 2]) {
+    testWidgets('à ${(scale * 100).round()} % de texte, le bloc déployé tient '
+        'le nom et les badges (MOB-175)', (WidgetTester tester) async {
+      final ScrollController controller = await open(
+        tester,
+        47,
+        textScale: scale,
+      );
+      expect(tester.takeException(), isNull);
+      // Et pendant le repli.
+      for (double offset = 0; offset <= 120; offset += 7.3) {
+        controller.jumpTo(offset);
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: 'offset $offset');
+      }
+    });
+  }
+
+  testWidgets(
+    'l’en-tête est opaque : le fil ne se lit pas derrière (MOB-175)',
+    (WidgetTester tester) async {
+      await open(tester, 47);
+      final Material material = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(TeamHeader),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(material.color?.a, 1);
     },
   );
 }

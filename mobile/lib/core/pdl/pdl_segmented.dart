@@ -172,9 +172,12 @@ class _Segment<T> extends StatelessWidget {
                       const SizedBox(width: 6),
                     ],
                     Flexible(
+                      // Deux lignes plutôt qu'une ellipse : à 130 % de texte,
+                      // « Toutes les dates » se lisait « Toutes les … »
+                      // (ledger `MOB-175`). Le segment grandit en hauteur.
                       child: Text(
                         segment.label,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: style.copyWith(color: foreground),

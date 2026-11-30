@@ -39,6 +39,7 @@ import '../widgets/ride_group_participants_section.dart';
 import '../widgets/ride_group_route_actions.dart';
 import '../widgets/ride_group_stats.dart';
 import '../widgets/ride_registration_control.dart';
+import '../../domain/ride_group_action.dart';
 import '../widgets/ride_route_section.dart';
 import '../widgets/ride_weather_widgets.dart';
 import '../widgets/weather_section.dart';
@@ -451,6 +452,16 @@ class _RideGroupPageState extends ConsumerState<RideGroupPage>
                       now: widget.now,
                     )
                   : null,
+              // « Changer pour <groupe> » est trop long pour la droite de
+              // l'heure : il passe dessous (ledger `MOB-175`).
+              trailingBelow:
+                  RideRegistrationControl.actionOf(
+                    ref,
+                    ride,
+                    group,
+                    now: widget.now,
+                  ) ==
+                  RideGroupAction.switchTo,
               places: ridePlaceLinks(context, ride),
               now: widget.now,
             ),
@@ -675,12 +686,15 @@ class _RideGroupPageState extends ConsumerState<RideGroupPage>
       child: PdlChipRow(
         children: <Widget>[
           for (final RideGroupDto g in ride.groups)
-            PdlChip(
-              key: keys.rideGroup.groupChip(g.id),
-              label: '${g.name} · ${_fill(g)}',
-              icon: g.id == mine ? PdlIcons.check : null,
+            _RevealWhenSelected(
               selected: g.id == group.id,
-              onTap: () => _selectGroup(g.id),
+              child: PdlChip(
+                key: keys.rideGroup.groupChip(g.id),
+                label: '${g.name} · ${_fill(g)}',
+                icon: g.id == mine ? PdlIcons.check : null,
+                selected: g.id == group.id,
+                onTap: () => _selectGroup(g.id),
+              ),
             ),
         ],
       ),
@@ -755,4 +769,50 @@ class _RideGroupPageState extends ConsumerState<RideGroupPage>
       ),
     ),
   );
+}
+
+/// Amène la pastille du groupe affiché dans la rangée qui défile : sans lui,
+/// le troisième groupe d'une sortie ouvrait sa page avec sa pastille hors de
+/// l'écran, à droite (ledger `MOB-175`). Ne fait défiler que la rangée, pas
+/// la page.
+class _RevealWhenSelected extends StatefulWidget {
+  const _RevealWhenSelected({required this.selected, required this.child});
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  State<_RevealWhenSelected> createState() => _RevealWhenSelectedState();
+}
+
+class _RevealWhenSelectedState extends State<_RevealWhenSelected> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) _reveal(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(_RevealWhenSelected old) {
+    super.didUpdateWidget(old);
+    if (widget.selected && !old.selected) _reveal(animate: true);
+  }
+
+  void _reveal({required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final RenderObject? box = context.findRenderObject();
+      final ScrollableState? row = Scrollable.maybeOf(context);
+      if (box == null || row == null) return;
+      row.position.ensureVisible(
+        box,
+        alignment: 0.5,
+        duration: animate ? PdlMotion.stateChange : Duration.zero,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -43,6 +43,7 @@ class PdlDepartureBlock extends StatelessWidget {
     this.groupLineDetail,
     this.semanticLabel,
     this.trailing,
+    this.trailingBelow = false,
     this.places = const <Widget>[],
     this.footnote,
   });
@@ -73,6 +74,11 @@ class PdlDepartureBlock extends StatelessWidget {
   /// À droite de l'en-tête, centré sur sa hauteur : un `PdlButton`
   /// « Rejoindre » ou un `PdlBadge` « J'y vais ».
   final Widget? trailing;
+
+  /// Place [trailing] sous l'en-tête, sur toute la largeur, au lieu de sa
+  /// droite : pour un libellé long (« Changer pour Groupe découverte »), qui
+  /// sinon s'abrège et replie l'heure sur deux lignes (ledger `MOB-175`).
+  final bool trailingBelow;
 
   /// Les lieux de départ et d'arrivée, sous l'en-tête (`PdlPlaceRow.link`).
   final List<Widget> places;
@@ -179,7 +185,11 @@ class PdlDepartureBlock extends StatelessWidget {
         children: <Widget>[
           if (trailing == null)
             labelledHeader
-          else
+          else if (trailingBelow) ...<Widget>[
+            labelledHeader,
+            const SizedBox(height: PdlSpacing.cardTight),
+            trailing!,
+          ] else
             LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) => Row(
                 children: <Widget>[

@@ -58,6 +58,7 @@ class PdlColors extends ThemeExtension<PdlColors> {
     required this.neutral,
     required this.neutralSoft,
     required this.neutralOnSoft,
+    required this.neutralMark,
     required this.disabledBg,
     required this.disabledText,
     required this.disabledBorder,
@@ -150,6 +151,13 @@ class PdlColors extends ThemeExtension<PdlColors> {
   final Color neutral;
   final Color neutralSoft;
   final Color neutralOnSoft;
+
+  /// Le gris d'une marque sans texte — pastille de légende, tronçon de barre,
+  /// flèche de vent, point d'un tag sans couleur. `neutral` sombre (`#343a40`,
+  /// publié par la charte pour les aplats) ne se distingue pas d'une carte
+  /// `#2e2e2e` (1,3:1) ; la marque prend gray-6 dans les deux thèmes, 4:1 sur la
+  /// carte sombre, 3,3:1 sur le blanc (ledger `MOB-175`).
+  final Color neutralMark;
   final Color disabledBg;
   final Color disabledText;
   final Color disabledBorder;
@@ -320,6 +328,7 @@ class PdlColors extends ThemeExtension<PdlColors> {
     neutral: Color(0xFF868E96),
     neutralSoft: Color(0xFFF1F3F5),
     neutralOnSoft: Color(0xFF212529),
+    neutralMark: Color(0xFF868E96),
     disabledBg: Color(0xFFE9ECEF),
     disabledText: Color(0xFFADB5BD),
     disabledBorder: Color(0xFFCED4DA),
@@ -389,6 +398,7 @@ class PdlColors extends ThemeExtension<PdlColors> {
     neutral: Color(0xFF343A40),
     neutralSoft: Color(0xFF111315),
     neutralOnSoft: Color(0xFFF8F9FA),
+    neutralMark: Color(0xFF868E96),
     disabledBg: Color(0xFF2E2E2E),
     disabledText: Color(0xFF696969),
     disabledBorder: Color(0xFF424242),
@@ -462,6 +472,7 @@ class PdlColors extends ThemeExtension<PdlColors> {
     Color? neutral,
     Color? neutralSoft,
     Color? neutralOnSoft,
+    Color? neutralMark,
     Color? disabledBg,
     Color? disabledText,
     Color? disabledBorder,
@@ -530,6 +541,7 @@ class PdlColors extends ThemeExtension<PdlColors> {
       neutral: neutral ?? this.neutral,
       neutralSoft: neutralSoft ?? this.neutralSoft,
       neutralOnSoft: neutralOnSoft ?? this.neutralOnSoft,
+      neutralMark: neutralMark ?? this.neutralMark,
       disabledBg: disabledBg ?? this.disabledBg,
       disabledText: disabledText ?? this.disabledText,
       disabledBorder: disabledBorder ?? this.disabledBorder,
@@ -605,6 +617,7 @@ class PdlColors extends ThemeExtension<PdlColors> {
       neutral: c(neutral, other.neutral),
       neutralSoft: c(neutralSoft, other.neutralSoft),
       neutralOnSoft: c(neutralOnSoft, other.neutralOnSoft),
+      neutralMark: c(neutralMark, other.neutralMark),
       disabledBg: c(disabledBg, other.disabledBg),
       disabledText: c(disabledText, other.disabledText),
       disabledBorder: c(disabledBorder, other.disabledBorder),

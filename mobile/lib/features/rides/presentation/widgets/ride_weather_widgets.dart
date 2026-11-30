@@ -31,7 +31,7 @@ bool watchCanSeeWeatherNoLocation(WidgetRef ref, String teamSlug) {
 
 /// La teinte d'un vent relatif, `neutral` pour un vent inconnu.
 Color relativeWindColor(PdlColors c, RelativeWind? wind) =>
-    wind == null ? c.neutral : wind.tone(c).fill;
+    wind == null ? c.neutralMark : wind.tone(c).fill;
 
 /// L'icône de la condition, teintée du texte courant.
 class WeatherConditionIcon extends StatelessWidget {

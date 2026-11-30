@@ -345,7 +345,7 @@ class PdlKmMarker {
   /// Qui cède la place quand les bornes se toucheraient : voir [pdlKmMarkerRank].
   final int rank;
 
-  /// Le nombre de kilomètres, en clair. `core/pdl` ne formate pas d'unité :
+  /// Le nombre d'unités (kilomètres ou milles), en clair. `core/pdl` ne formate pas d'unité :
   /// c'est l'appelant qui décide s'il écrit « 10 » ou « 6.2 ».
   final String label;
 }
@@ -380,6 +380,7 @@ List<PdlKmMarker> computePdlKmMarkers(
   Iterable<List<List<double>>> lines, {
   double? totalMeters,
   String Function(int km)? formatKm,
+  double unitMeters = 1000,
 }) {
   final PolylineIndex index = PolylineIndex.fromLineStrings(lines);
   if (index.isEmpty) return const <PdlKmMarker>[];
@@ -389,14 +390,17 @@ List<PdlKmMarker> computePdlKmMarkers(
       : index.totalDistance;
   if (total <= 0) return const <PdlKmMarker>[];
 
-  final double intervalM = pdlKmMarkerIntervalKm(total / 1000) * 1000.0;
+  // [unitMeters] : 1000 en métrique, un mille en impérial — les bornes
+  // tombent alors sur les milles ronds (ledger `MOB-175`).
+  final double intervalM =
+      pdlKmMarkerIntervalKm(total / unitMeters) * unitMeters;
   final String Function(int) label = formatKm ?? (int km) => '$km';
 
   final List<PdlKmMarker> markers = <PdlKmMarker>[];
   for (double d = intervalM; d < total; d += intervalM) {
     final LngLat? p = index.positionAt(d);
     if (p == null) continue;
-    final int km = (d / 1000).round();
+    final int km = (d / unitMeters).round();
     markers.add(
       PdlKmMarker(
         lon: p.lng,
@@ -1360,6 +1364,36 @@ class PdlMapController extends ChangeNotifier {
       }
     } catch (error) {
       debugPrint('Waypoint not revealed: $error');
+    }
+  }
+
+  /// Amène la caméra sur un point sans changer le zoom, centré dans la région
+  /// que laisse [padding] : une pastille touchée, au-dessus de la feuille qui
+  /// s'ouvre (ledger `MOB-175`).
+  Future<void> revealPoint(
+    double lon,
+    double lat, {
+    EdgeInsets padding = EdgeInsets.zero,
+    bool animate = true,
+  }) async {
+    final MapController? m = _map;
+    if (m == null) return;
+    try {
+      final CameraUpdate update = .position(
+        center: Geographic(lon: lon, lat: lat),
+        zoom: m.getCamera().zoom,
+        padding: padding,
+      );
+      if (animate) {
+        await m.animateCamera(
+          update,
+          animation: const .fly(duration: PdlMotion.mapFocus),
+        );
+      } else {
+        await m.moveCamera(update);
+      }
+    } catch (error) {
+      debugPrint('Point not revealed: $error');
     }
   }
 

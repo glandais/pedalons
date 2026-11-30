@@ -33,6 +33,7 @@ class RideDepartureBlock extends StatelessWidget {
     this.group,
     this.arrival,
     this.trailing,
+    this.trailingBelow = false,
     this.places = const <Widget>[],
     this.footnote,
     this.firstDeparture = false,
@@ -50,6 +51,9 @@ class RideDepartureBlock extends StatelessWidget {
   /// À droite de l'heure : le contrôle d'inscription
   /// (`RideRegistrationControl`, ledger `MOB-134`).
   final Widget? trailing;
+
+  /// Voir [PdlDepartureBlock.trailingBelow].
+  final bool trailingBelow;
 
   /// Les lieux de départ et d'arrivée, sous l'heure ([ridePlaceLinks]).
   final List<Widget> places;
@@ -138,6 +142,7 @@ class RideDepartureBlock extends StatelessWidget {
       groupLineDetail: groupLineDetail,
       semanticLabel: semanticLabel,
       trailing: trailing,
+      trailingBelow: trailingBelow,
       places: places,
       footnote: footnote,
     );

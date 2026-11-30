@@ -288,6 +288,24 @@ void main() {
       expect(computePdlKmMarkers(const <List<List<double>>>[]), isEmpty);
     });
 
+    test('en impérial, les bornes tombent sur les milles (MOB-175)', () {
+      // 0,01° ≈ 1,112 km ; 50 pas ≈ 55,6 km ≈ 34,5 mi : pas de 5 mi.
+      final List<PdlKmMarker> markers = computePdlKmMarkers(
+        <List<List<double>>>[equatorLine(51, 0.01)],
+        unitMeters: 1609.344,
+      );
+      expect(markers.map((PdlKmMarker m) => m.label), <String>[
+        '5',
+        '10',
+        '15',
+        '20',
+        '25',
+        '30',
+      ]);
+      // La première à 5 mi = 8,047 km, soit ~0,07237°.
+      expect(markers.first.lon, closeTo(0.07237, 0.0005));
+    });
+
     test('le formatage du libellé est délégué à l\'appelant', () {
       final List<PdlKmMarker> markers = computePdlKmMarkers(
         <List<List<double>>>[equatorLine(51, 0.001)],

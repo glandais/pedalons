@@ -441,6 +441,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('la pastille du groupe affiché est amenée à l’écran, et '
+        '« Changer pour … » passe sous l’heure (MOB-175)', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather(),
+        groupId: 'g3',
+        ride: fixtureRide(
+          registered: true,
+          registeredGroupId: 'g2',
+          groups: <RideGroupDto>[
+            fixtureGroup(id: 'g1', name: 'Groupe rapide'),
+            fixtureGroup(
+              id: 'g2',
+              name: 'Groupe intermédiaire',
+              sortOrder: 1,
+              registered: true,
+            ),
+            fixtureGroup(id: 'g3', name: 'Groupe découverte', sortOrder: 2),
+          ],
+        ),
+        overrides: mapOverrides(),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final Rect chip = tester.getRect(
+        find.byKey(keys.rideGroup.groupChip('g3')),
+      );
+      expect(chip.left, greaterThanOrEqualTo(0));
+      expect(chip.right, lessThanOrEqualTo(402));
+      // Le bouton sous l'heure, pas à sa droite.
+      final Rect headline = tester.getRect(find.textContaining('Départ'));
+      final Rect button = tester.getRect(
+        find.byKey(keys.rideGroup.switchButton),
+      );
+      expect(button.top, greaterThan(headline.bottom));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('« GPS » dans la barre, inscription ou pas, et plus dans le '
         'corps (MOB-184)', (WidgetTester tester) async {
       await open(
@@ -1729,6 +1770,10 @@ void main() {
       expect(probe(tester).cursor, isNotNull);
 
       await tester.tap(find.byKey(keys.rideGroup.groupChip('g2')));
+      await tester.pump();
+      // La rangée amène la pastille du groupe affiché à l'écran (MOB-175) :
+      // celle du premier a pu en sortir.
+      await tester.ensureVisible(find.byKey(keys.rideGroup.groupChip('g1')));
       await tester.pump();
       await tester.tap(find.byKey(keys.rideGroup.groupChip('g1')));
       await tester.pump();

@@ -8,6 +8,7 @@ import 'core/material.dart';
 import 'core/preferences/user_preferences_provider.dart';
 import 'core/theme/theme.dart';
 import 'core/utils/formatters.dart';
+import 'core/utils/rebuild_all.dart';
 import 'features/auth/providers/auth_provider.dart';
 
 class PedalonsApp extends ConsumerStatefulWidget {
@@ -47,8 +48,15 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
     }
     if (target == null) return;
     final Locale resolved = target;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.setLocale(resolved);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await context.setLocale(resolved);
+      // Une fois l'app reconstruite dans la nouvelle locale, tout l'arbre
+      // l'est à son tour : sinon le titre « Préférences », « Se déconnecter »,
+      // l'accueil ou l'agenda d'une équipe restaient dans l'ancienne.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) rebuildAllBelow(context);
+      });
     });
   }
 
