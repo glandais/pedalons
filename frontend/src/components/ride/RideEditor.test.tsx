@@ -69,9 +69,20 @@ vi.mock('@/components/tag', () => ({ TagPicker: () => null }))
 vi.mock('@/components/visibility/VisibilitySelector', () => ({ VisibilitySelector: () => null }))
 vi.mock('@/components/common/WallDateTimePicker', () => ({ WallDateTimePicker: () => null }))
 vi.mock('../route/RoutePreview', () => ({
-  RoutePreview: () => <div data-testid="preview" />,
-  RoutePreviewCard: ({ route }: { route?: { name: string } }) => (
-    <div data-testid="group-preview">{route?.name}</div>
+  RoutePreview: ({ actions }: { actions?: React.ReactNode }) => (
+    <div data-testid="preview">{actions}</div>
+  ),
+  RoutePreviewCard: ({
+    route,
+    actions,
+  }: {
+    route?: { name: string }
+    actions?: React.ReactNode
+  }) => (
+    <div data-testid="group-preview">
+      <span>{route?.name}</span>
+      {actions}
+    </div>
   ),
 }))
 vi.mock('../route/RoutePickerModal', () => ({
@@ -211,7 +222,30 @@ describe('RideEditor, actions on a chosen route (WEB-238)', () => {
   it('shows a group route with the same card as the ride’s, from the bulk read (WEB-239)', () => {
     state.bulk = [{ slug: 'r-b', name: 'Boucle B', permissions: canEdit }]
     renderEditor(baseValues())
-    expect(screen.getAllByTestId('group-preview').map((el) => el.textContent)).toEqual(['Boucle B'])
+    const cards = screen.getAllByTestId('group-preview')
+    expect(cards).toHaveLength(1)
+    expect(cards[0].textContent).toContain('Boucle B')
+  })
+
+  it('carries open, edit and remove inside the card; removing takes the route off (WEB-240)', async () => {
+    state.routes = { 'r-ride': { slug: 'r-ride', permissions: canEdit } }
+    state.bulk = [{ slug: 'r-b', name: 'Boucle B', permissions: canEdit }]
+    const { onSubmit } = renderEditor(baseValues({ routeSlug: 'r-ride' }))
+    const rideCard = screen.getByTestId('preview')
+    for (const action of ['view', 'edit', 'remove']) {
+      expect(rideCard.querySelector(`[data-testid="ride-route-${action}"]`)).toBeTruthy()
+    }
+    const groupCard = screen.getByTestId('group-preview')
+    // The ride has a route: removing the group's own rides the ride's
+    const groupRemove = groupCard.querySelector('[data-testid="group-route-1-remove"]')!
+    expect(groupRemove.getAttribute('aria-label')).toBe('Rouler celui de la sortie')
+    fireEvent.click(groupRemove)
+    fireEvent.click(screen.getByTestId('ride-route-remove'))
+    expect(screen.queryByTestId('preview')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+    expect(onSubmit.mock.calls[0][0].routeSlug).toBeUndefined()
+    expect(onSubmit.mock.calls[0][0].groups[1].routeSlug).toBeUndefined()
   })
 
   it('offers no edit on a route the backend does not let the caller edit', () => {

@@ -73,8 +73,15 @@ async function save(page: Page, teamSlug: string, rideSlug: string) {
   expect((await saved).ok()).toBe(true)
 }
 
+/**
+ * Opens a route menu's chevron, again until its menu shows: the cards above it (a group's route,
+ * its gap notice) can still be settling, and a click during that shift lands beside the chevron.
+ */
 const openMore = async (page: Page, testId: string) => {
-  await page.getByTestId(`${testId}-more`).click()
+  await expect(async () => {
+    await page.getByTestId(`${testId}-more`).click()
+    await expect(page.getByTestId(`${testId}-item-select`)).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 15_000 })
 }
 
 test.describe('the ride form route menu', () => {

@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconArrowsMaximize, IconArrowUp } from '@tabler/icons-react'
-import { Paper, Group, Text, Image, Stack, Loader } from '@mantine/core'
+import { Box, Paper, Group, Text, Image, Stack, Loader } from '@mantine/core'
 import { useGetRoute } from '@/api/endpoints/routes/routes'
 import type { RouteDetailDto } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
@@ -9,12 +10,14 @@ import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 interface RoutePreviewProps {
   routeSlug: string
   teamSlug: string
+  /** Buttons on the card's right (open, edit, remove: `RouteQuickActions`). */
+  actions?: ReactNode
 }
 
 /** The card of one route, read by its slug: the ride's own route in its form. */
-export function RoutePreview({ routeSlug, teamSlug }: RoutePreviewProps) {
+export function RoutePreview({ routeSlug, teamSlug, actions }: RoutePreviewProps) {
   const { data: route, isLoading } = useGetRoute(teamSlug, routeSlug)
-  return <RoutePreviewCard route={route} isLoading={isLoading} />
+  return <RoutePreviewCard route={route} isLoading={isLoading} actions={actions} />
 }
 
 interface RoutePreviewCardProps {
@@ -24,64 +27,81 @@ interface RoutePreviewCardProps {
    */
   route: RouteDetailDto | undefined
   isLoading: boolean
+  /**
+   * Buttons on the card's right, shown in every state — a route not found must still be
+   * removable (docs/LEDGER_*.md WEB-240).
+   */
+  actions?: ReactNode
 }
 
-/** A route's card: its thumbnail, name, distance and elevation gain. */
-export function RoutePreviewCard({ route, isLoading }: RoutePreviewCardProps) {
+/** A route's card: its thumbnail, name, distance and elevation gain, and its actions. */
+export function RoutePreviewCard({ route, isLoading, actions }: RoutePreviewCardProps) {
   const { t } = useTranslation()
   const { distance, elevation } = useUnits()
   const colorScheme = useResolvedColorScheme()
 
-  if (isLoading)
-    return (
-      <Group gap="xs">
-        <Loader size="sm" />
-        <Text size="sm" c="dimmed">
-          {t('loading')}
-        </Text>
-      </Group>
-    )
-
-  if (!route)
-    return (
-      <Text size="sm" c="red">
-        {t('routes.preview.notFound')}
+  const loading = (
+    <Group gap="xs">
+      <Loader size="sm" />
+      <Text size="sm" c="dimmed">
+        {t('loading')}
       </Text>
-    )
+    </Group>
+  )
+  const notFound = (
+    <Text size="sm" c="red">
+      {t('routes.preview.notFound')}
+    </Text>
+  )
+  // Without actions, a loading or missing route is a line of text, as it always was
+  if (!actions && (isLoading || !route)) return isLoading ? loading : notFound
 
   return (
     <Paper withBorder p="sm" bg="var(--mantine-color-body)">
       <Group wrap="nowrap">
-        <Image
-          src={(colorScheme === 'dark'
-            ? route.media.assets.thumbnailDark
-            : route.media.assets.thumbnailLight
-          )?.imageUrl?.replace('{size}', '128')}
-          alt={route.name}
-          w={64}
-          h={64}
-          fit="cover"
-          radius="sm"
-        />
-        <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
-          <Text size="sm" fw={500} truncate>
-            {route.name}
-          </Text>
-          <Group>
-            <Group gap={4}>
-              <IconArrowsMaximize size={14} />
-              <Text size="xs" c="dimmed">
-                {distance(route.distance)}
+        {isLoading ? (
+          <Box style={{ flex: 1 }}>{loading}</Box>
+        ) : !route ? (
+          <Box style={{ flex: 1 }}>{notFound}</Box>
+        ) : (
+          <>
+            <Image
+              src={(colorScheme === 'dark'
+                ? route.media.assets.thumbnailDark
+                : route.media.assets.thumbnailLight
+              )?.imageUrl?.replace('{size}', '128')}
+              alt={route.name}
+              w={64}
+              h={64}
+              fit="cover"
+              radius="sm"
+            />
+            <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
+              <Text size="sm" fw={500} truncate>
+                {route.name}
               </Text>
-            </Group>
-            <Group gap={4}>
-              <IconArrowUp size={14} />
-              <Text size="xs" c="dimmed">
-                {elevation(route.elevationGain)}
-              </Text>
-            </Group>
+              <Group>
+                <Group gap={4}>
+                  <IconArrowsMaximize size={14} />
+                  <Text size="xs" c="dimmed">
+                    {distance(route.distance)}
+                  </Text>
+                </Group>
+                <Group gap={4}>
+                  <IconArrowUp size={14} />
+                  <Text size="xs" c="dimmed">
+                    {elevation(route.elevationGain)}
+                  </Text>
+                </Group>
+              </Group>
+            </Stack>
+          </>
+        )}
+        {actions && (
+          <Group gap={4} wrap="nowrap" style={{ flexShrink: 0, alignSelf: 'flex-start' }}>
+            {actions}
           </Group>
-        </Stack>
+        )}
       </Group>
     </Paper>
   )

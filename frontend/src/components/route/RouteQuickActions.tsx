@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ActionIcon, Tooltip } from '@mantine/core'
-import { IconExternalLink, IconPencil } from '@tabler/icons-react'
+import { IconExternalLink, IconPencil, IconX } from '@tabler/icons-react'
 import { paths } from '@/config/paths'
 
 interface RouteQuickActionsProps {
@@ -9,18 +9,25 @@ interface RouteQuickActionsProps {
   /** The backend's answer for this route; without it, no « Modifier ». */
   canEdit: boolean
   onEdit: () => void
+  /** Takes the route off the form (the ride's, or a group's back to the ride's). */
+  onRemove: () => void
+  /** What removing does, as the button's name: « Retirer le parcours », « Rouler celui de la sortie ». */
+  removeLabel: string
   testId: string
 }
 
 /**
- * Beside a route chosen in a form (a ride's, a group's): open its page in a new tab, so the form
- * stays as it is, and edit it in a dialog over the form (docs/LEDGER_*.md WEB-238).
+ * On the card of a route chosen in a form (a ride's, a group's): open its page in a new tab, so the
+ * form stays as it is, edit it in a dialog over the form (docs/LEDGER_*.md WEB-238), take it off the
+ * form. The main « Changer de parcours » stays outside the card (docs/LEDGER_*.md WEB-240).
  */
 export function RouteQuickActions({
   teamSlug,
   routeSlug,
   canEdit,
   onEdit,
+  onRemove,
+  removeLabel,
   testId,
 }: RouteQuickActionsProps) {
   const { t } = useTranslation()
@@ -55,6 +62,17 @@ export function RouteQuickActions({
           </ActionIcon>
         </Tooltip>
       )}
+      <Tooltip label={removeLabel}>
+        <ActionIcon
+          variant="subtle"
+          color="red"
+          aria-label={removeLabel}
+          data-testid={`${testId}-remove`}
+          onClick={onRemove}
+        >
+          <IconX size={16} />
+        </ActionIcon>
+      </Tooltip>
     </>
   )
 }

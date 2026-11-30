@@ -576,30 +576,25 @@ export function RideEditor({
                 onDraw={() => openDraw({ type: 'ride' })}
                 quotaReason={quotaReason}
               />
-              {routeSlug && (
-                <RouteQuickActions
-                  teamSlug={teamSlug}
-                  routeSlug={routeSlug}
-                  canEdit={!!rideRoute.data?.permissions?.canEdit}
-                  onEdit={() => setEditingRoute(routeSlug)}
-                  testId="ride-route"
-                />
-              )}
-              {routeSlug && (
-                <Button
-                  variant="subtle"
-                  size="xs"
-                  color="danger"
-                  onClick={() => form.setFieldValue('routeSlug', undefined)}
-                >
-                  {t('rides.create.form.route.clear')}
-                </Button>
-              )}
             </Group>
           </Group>
           {routeSlug ? (
             <>
-              <RoutePreview routeSlug={routeSlug} teamSlug={teamSlug} />
+              <RoutePreview
+                routeSlug={routeSlug}
+                teamSlug={teamSlug}
+                actions={
+                  <RouteQuickActions
+                    teamSlug={teamSlug}
+                    routeSlug={routeSlug}
+                    canEdit={!!rideRoute.data?.permissions?.canEdit}
+                    onEdit={() => setEditingRoute(routeSlug)}
+                    onRemove={() => form.setFieldValue('routeSlug', undefined)}
+                    removeLabel={t('rides.routeActions.remove')}
+                    testId="ride-route"
+                  />
+                }
+              />
               <RouteGapNotice gap={rideGap} />
             </>
           ) : (
@@ -790,27 +785,6 @@ export function RideEditor({
                           setDerive({ routeSlug: source.routeSlug, offer })
                         }}
                       />
-                      {group.routeSlug && (
-                        <RouteQuickActions
-                          teamSlug={teamSlug}
-                          routeSlug={group.routeSlug}
-                          canEdit={!!groupRoutesBySlug.get(group.routeSlug)?.permissions?.canEdit}
-                          onEdit={() => setEditingRoute(group.routeSlug ?? null)}
-                          testId={`group-route-${index}`}
-                        />
-                      )}
-                      {group.routeSlug && (
-                        <Button
-                          variant="subtle"
-                          size="xs"
-                          color="danger"
-                          onClick={() => form.setFieldValue(`groups.${index}.routeSlug`, undefined)}
-                        >
-                          {routeSlug
-                            ? t('rides.routeMenu.useRideRoute')
-                            : t('rides.create.form.route.clear')}
-                        </Button>
-                      )}
                     </Group>
                   </Group>
                   {group.routeSlug ? (
@@ -818,6 +792,24 @@ export function RideEditor({
                       <RoutePreviewCard
                         route={groupRoutesBySlug.get(group.routeSlug)}
                         isLoading={isGroupRouteLoading(group.routeSlug)}
+                        actions={
+                          <RouteQuickActions
+                            teamSlug={teamSlug}
+                            routeSlug={group.routeSlug}
+                            canEdit={!!groupRoutesBySlug.get(group.routeSlug)?.permissions?.canEdit}
+                            onEdit={() => setEditingRoute(group.routeSlug ?? null)}
+                            onRemove={() =>
+                              form.setFieldValue(`groups.${index}.routeSlug`, undefined)
+                            }
+                            // Removed, the group rides the ride's route when it has one
+                            removeLabel={
+                              routeSlug
+                                ? t('rides.routeMenu.useRideRoute')
+                                : t('rides.routeActions.remove')
+                            }
+                            testId={`group-route-${index}`}
+                          />
+                        }
                       />
                       <RouteGapNotice
                         gap={routeGap(
