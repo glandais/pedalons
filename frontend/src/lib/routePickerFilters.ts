@@ -46,7 +46,11 @@ export function pickerPresets(context: RoutePickerContext | undefined): PickerFi
   if (context.start) filters.radiusM = PICKER_DEFAULT_RADIUS_M
   if (context.practice) filters.surfaces = practiceSurfaces(context.practice)
   if (context.wind) filters.wind = context.wind
-  if (context.canSortByLastUsed) filters.sortBy = RouteSortBy.LAST_USED
+  // The routes left aside longest first, the never-used ones last (docs/LEDGER_*.md WEB-232).
+  if (context.canSortByLastUsed) {
+    filters.sortBy = RouteSortBy.LAST_USED
+    filters.sortDir = SortDirection.ASC
+  }
   return filters
 }
 

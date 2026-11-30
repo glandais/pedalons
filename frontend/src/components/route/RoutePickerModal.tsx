@@ -384,8 +384,8 @@ export function RoutePickerModal({
               total={routesResponse?.total}
               resource="routes"
               order={
-                filters.sortBy === RouteSortBy.LAST_USED && filters.sortDir !== SortDirection.ASC
-                  ? t('routes.picker.sortHint.LAST_USED')
+                filters.sortBy === RouteSortBy.LAST_USED
+                  ? t(`routes.picker.sortHint.LAST_USED.${direction}`)
                   : undefined
               }
             />

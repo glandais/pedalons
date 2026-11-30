@@ -39,7 +39,7 @@ describe('pickerPresets', () => {
       wind: WindDirection.WEST,
       radiusM: PICKER_DEFAULT_RADIUS_M,
       sortBy: RouteSortBy.LAST_USED,
-      sortDir: SortDirection.DESC,
+      sortDir: SortDirection.ASC,
     })
   })
 
@@ -74,7 +74,7 @@ describe('presets lifting', () => {
       search: '',
       surfaces: [],
       sortBy: RouteSortBy.LAST_USED,
-      sortDir: SortDirection.DESC,
+      sortDir: SortDirection.ASC,
     })
     expect(hasFilters(lifted)).toBe(false)
   })
@@ -115,7 +115,7 @@ describe('pickerListParams', () => {
       nearRadius: 300,
       nearType: 'START',
       sortBy: 'LAST_USED',
-      sortDir: 'DESC',
+      sortDir: 'ASC',
     })
     expect(Object.values(params)).not.toContain(undefined)
   })
