@@ -2057,6 +2057,8 @@
   "rides.notifications.uncancelled": "Sortie restaurée avec succès",
   "rides.notifications.unpublished": "Sortie dépubliée avec succès",
   "rides.notifications.updated": "Sortie mise à jour avec succès",
+  "rides.routeActions.edit": "Modifier le parcours",
+  "rides.routeActions.view": "Voir le parcours (nouvel onglet)",
   "rides.routeGap.end": "Ce parcours arrive à {{end}} du lieu d'arrivée de la sortie. Vous pouvez enregistrer quand même.",
   "rides.routeGap.loop": "Ce parcours revient à {{end}} du lieu de départ de la sortie. Vous pouvez enregistrer quand même.",
   "rides.routeGap.short.end": "Arrive à {{distance}} du lieu d'arrivée de la sortie",

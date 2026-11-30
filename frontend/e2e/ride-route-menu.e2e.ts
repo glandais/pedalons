@@ -295,6 +295,52 @@ test.describe('the ride form route menu', () => {
     expect(route.surfaceType).toBe('MTB')
   })
 
+  test('a chosen route opens in a new tab, and edited in a dialog it shows its new name in the form', async ({
+    context,
+    page,
+  }) => {
+    const { admin, team, organizer } = await menuTeam('voir modifier')
+    const place = await startPlaceOf(admin, team.slug)
+    const routes = await pickerRoutes(organizer, team.slug)
+    const { ride } = await menuRide(organizer, team.slug, {
+      ride: { startPlaceId: place.id },
+      first: { routeSlug: routes.gravel.slug },
+    })
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+    await openForm(page, context, organizer, team.slug, ride)
+    await expect(main(page).getByText(routes.gravel.name).first()).toBeVisible()
+    // Only the group that has a route offers them (WEB-238)
+    await expect(page.getByTestId('group-route-1-view')).toHaveCount(0)
+
+    const view = page.getByTestId('group-route-0-view')
+    await expect(view).toHaveAttribute('target', '_blank')
+    expect(await view.getAttribute('href')).toMatch(new RegExp(`/${routes.gravel.slug}$`))
+
+    await page.getByTestId('group-route-0-edit').click()
+    const dialog = page.getByRole('dialog', { name: 'Modifier le parcours' })
+    const name = dialog.getByRole('textbox', { name: 'Nom du parcours' })
+    await expect(name).toHaveValue(routes.gravel.name)
+    const renamed = unique('Boucle renommée')
+    await name.fill(renamed)
+    const updated = page.waitForResponse(
+      (r) =>
+        r.request().method() === 'PUT' &&
+        new URL(r.url()).pathname === `/api/teams/${team.slug}/routes/${routes.gravel.slug}`
+    )
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click()
+    expect((await updated).ok()).toBe(true)
+    await expect(dialog).toBeHidden()
+    // The form below reads the route again: the new name, without reloading the page
+    await expect(main(page).getByText(renamed).first()).toBeVisible()
+    expect((await getRoute(organizer, team.slug, routes.gravel.slug)).name).toBe(renamed)
+
+    // The ride still holds the route by its slug
+    await save(page, team.slug, ride.slug)
+    expect((await readRide(organizer, team.slug, ride.slug)).groups[0].routeSlug).toBe(
+      routes.gravel.slug
+    )
+  })
+
   test('« Même parcours que » gives the second group the first one’s route', async ({
     context,
     page,

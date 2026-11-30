@@ -29,6 +29,8 @@ import { paths } from '@/config/paths'
 import { ReorderControls } from '../common/ReorderControls'
 import { RoutePickerModal } from '../route/RoutePickerModal'
 import { CreateRouteModal } from '../route/CreateRouteModal'
+import { EditRouteModal } from '../route/EditRouteModal'
+import { RouteQuickActions } from '../route/RouteQuickActions'
 import { RoutePreview } from '../route/RoutePreview'
 import { RoutePreviewCompact } from '../route/RoutePreviewCompact'
 import { MediaEditor } from '../common/MediaEditor'
@@ -133,6 +135,8 @@ export function RideEditor({
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const [showRoutePickerModal, setShowRoutePickerModal] = useState(false)
   const [creation, setCreation] = useState<CreationState | null>(null)
+  // The chosen route being edited in a dialog over the form (WEB-238)
+  const [editingRoute, setEditingRoute] = useState<string | null>(null)
   const [generatorOpen, setGeneratorOpen] = useState(false)
   const [derive, setDerive] = useState<{
     routeSlug: string
@@ -574,6 +578,15 @@ export function RideEditor({
                 quotaReason={quotaReason}
               />
               {routeSlug && (
+                <RouteQuickActions
+                  teamSlug={teamSlug}
+                  routeSlug={routeSlug}
+                  canEdit={!!rideRoute.data?.permissions?.canEdit}
+                  onEdit={() => setEditingRoute(routeSlug)}
+                  testId="ride-route"
+                />
+              )}
+              {routeSlug && (
                 <Button
                   variant="subtle"
                   size="xs"
@@ -779,6 +792,15 @@ export function RideEditor({
                         }}
                       />
                       {group.routeSlug && (
+                        <RouteQuickActions
+                          teamSlug={teamSlug}
+                          routeSlug={group.routeSlug}
+                          canEdit={!!groupRoutesBySlug.get(group.routeSlug)?.permissions?.canEdit}
+                          onEdit={() => setEditingRoute(group.routeSlug ?? null)}
+                          testId={`group-route-${index}`}
+                        />
+                      )}
+                      {group.routeSlug && (
                         <Button
                           variant="subtle"
                           size="xs"
@@ -932,6 +954,11 @@ export function RideEditor({
         )}
 
         {gpxImport.input}
+        <EditRouteModal
+          team={team}
+          routeSlug={editingRoute}
+          onClose={() => setEditingRoute(null)}
+        />
         <CreateRouteModal
           isOpen={creation !== null}
           onClose={closeCreation}

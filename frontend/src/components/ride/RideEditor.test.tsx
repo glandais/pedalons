@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { RideRequest, TeamDetailDto } from '@/api/dto'
@@ -23,6 +23,7 @@ const state = vi.hoisted(() => ({
   create: undefined as Record<string, unknown> | undefined,
   generator: undefined as Record<string, unknown> | undefined,
   derive: undefined as Record<string, unknown> | undefined,
+  edit: undefined as Record<string, unknown> | undefined,
 }))
 
 vi.mock('@/api/endpoints/places/places', () => ({
@@ -78,6 +79,12 @@ vi.mock('../route/RoutePickerModal', () => ({
 vi.mock('../route/CreateRouteModal', () => ({
   CreateRouteModal: (props: Record<string, unknown>) => {
     state.create = props
+    return null
+  },
+}))
+vi.mock('../route/EditRouteModal', () => ({
+  EditRouteModal: (props: Record<string, unknown>) => {
+    state.edit = props
     return null
   },
 }))
@@ -167,9 +174,43 @@ beforeEach(() => {
   state.routes = {}
   state.bulk = []
   state.weatherCalls = []
-  state.picker = state.create = state.generator = state.derive = undefined
+  state.picker = state.create = state.generator = state.derive = state.edit = undefined
 })
 afterEach(cleanup)
+
+describe('RideEditor, actions on a chosen route (WEB-238)', () => {
+  const canEdit = { canEdit: true, canDelete: true }
+
+  it('opens the ride route in a new tab and edits it in a dialog', () => {
+    state.routes = { 'r-ride': { slug: 'r-ride', permissions: canEdit } }
+    renderEditor(baseValues({ routeSlug: 'r-ride' }))
+    const view = screen.getByTestId('ride-route-view')
+    expect(view.getAttribute('href')).toContain('/r-ride')
+    expect(view.getAttribute('target')).toBe('_blank')
+    expect(state.edit?.routeSlug).toBeNull()
+    fireEvent.click(screen.getByTestId('ride-route-edit'))
+    expect(state.edit?.routeSlug).toBe('r-ride')
+    const close = state.edit!.onClose as () => void
+    act(() => close())
+    expect(state.edit?.routeSlug).toBeNull()
+  })
+
+  it('edits a group route', () => {
+    state.bulk = [{ slug: 'r-b', name: 'B', permissions: canEdit }]
+    renderEditor(baseValues())
+    expect(screen.getByTestId('group-route-1-view')).toBeTruthy()
+    expect(screen.queryByTestId('group-route-0-view')).toBeNull()
+    fireEvent.click(screen.getByTestId('group-route-1-edit'))
+    expect(state.edit?.routeSlug).toBe('r-b')
+  })
+
+  it('offers no edit on a route the backend does not let the caller edit', () => {
+    state.bulk = [{ slug: 'r-b', name: 'B', permissions: { canEdit: false, canDelete: false } }]
+    renderEditor(baseValues())
+    expect(screen.getByTestId('group-route-1-view')).toBeTruthy()
+    expect(screen.queryByTestId('group-route-1-edit')).toBeNull()
+  })
+})
 
 describe('RideEditor, route menu and practice', () => {
   it('sends the practice picked for a group', async () => {

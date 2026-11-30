@@ -1,0 +1,175 @@
+import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
+import { notifications } from '@mantine/notifications'
+import { Alert, Center, Loader, Modal } from '@mantine/core'
+import type { RouteRequest, TeamDetailDto } from '@/api/dto'
+import { SurfaceType } from '@/api/dto'
+import { useUpdateRoute } from '@/api/endpoints/routes/routes'
+import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
+import { invalidatePlannerQuota } from '@/lib/plannerQuota'
+import { suggestSurfaceType } from '@/lib/trackSurface'
+import { useEditRouteFormData } from '@/pages/route/routeFormData'
+import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
+import { useRouteUsagesRefusal } from '@/components/visibility/useVisibilityAlignment'
+import { ConfirmDialog } from '../common/ConfirmDialog'
+import { RouteEditor } from './RouteEditor'
+
+interface EditRouteModalProps {
+  team: TeamDetailDto
+  /** The route to edit; null closes the dialog. */
+  routeSlug: string | null
+  onClose: () => void
+}
+
+/**
+ * The route's edit form in a dialog, over the form that uses the route (a ride's): what
+ * `EditRoutePage` does, minus the slug — the ride holds the route by its slug, and a new one would
+ * leave it pointing at nothing. A save refreshes every cached view of the route, so the form below
+ * shows the new name, distance and track at once (docs/LEDGER_*.md WEB-238).
+ */
+export function EditRouteModal({ team, routeSlug, onClose }: EditRouteModalProps) {
+  const { t } = useTranslation()
+  // Escape closes every Mantine modal at once: not while the planner's fullscreen editor is open
+  const [plannerFullscreen, setPlannerFullscreen] = useState(false)
+  // Closing asks first when a drawing, a file or a change would be lost (docs/LEDGER_*.md WEB-213)
+  const dirtyRef = useRef<(() => boolean) | null>(null)
+  const [confirmingClose, setConfirmingClose] = useState(false)
+  const requestClose = () => {
+    if (dirtyRef.current?.()) setConfirmingClose(true)
+    else onClose()
+  }
+
+  return (
+    <Modal
+      opened={!!routeSlug}
+      onClose={requestClose}
+      title={t('routes.edit.title')}
+      fullScreen
+      closeOnEscape={!plannerFullscreen && !confirmingClose}
+    >
+      {routeSlug && (
+        <EditRouteForm
+          team={team}
+          routeSlug={routeSlug}
+          onDone={onClose}
+          onCancel={requestClose}
+          onPlannerFullscreenChange={setPlannerFullscreen}
+          dirtyRef={dirtyRef}
+        />
+      )}
+      <ConfirmDialog
+        isOpen={confirmingClose}
+        onClose={() => setConfirmingClose(false)}
+        onConfirm={() => {
+          setConfirmingClose(false)
+          onClose()
+        }}
+        title={t('leaveGuard.title')}
+        message={t('leaveGuard.message')}
+        confirmText={t('leaveGuard.leave')}
+        cancelText={t('leaveGuard.stay')}
+      />
+    </Modal>
+  )
+}
+
+interface EditRouteFormProps {
+  team: TeamDetailDto
+  routeSlug: string
+  onDone: () => void
+  onCancel: () => void
+  onPlannerFullscreenChange: (fullscreen: boolean) => void
+  dirtyRef: React.MutableRefObject<(() => boolean) | null>
+}
+
+function EditRouteForm({
+  team,
+  routeSlug,
+  onDone,
+  onCancel,
+  onPlannerFullscreenChange,
+  dirtyRef,
+}: EditRouteFormProps) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const { route: routeQuery, plannerState } = useEditRouteFormData(team.slug, routeSlug)
+  const updateRoute = useUpdateRoute()
+  // A route used by a ride or a trip seen outside the team cannot go « Équipe » (decision D6)
+  const usagesRefusal = useRouteUsagesRefusal(team.slug)
+  const route = routeQuery.data
+
+  // The planner takes its initial state once, on mounting: the editor waits for the saved state
+  if (routeQuery.isLoading || plannerState.isLoading) {
+    return (
+      <Center py="xl">
+        <Loader />
+      </Center>
+    )
+  }
+  if (!route || !route.permissions.canEdit) {
+    return (
+      <Alert color="red" variant="light">
+        {t('routes.detail.notFound.message')}
+      </Alert>
+    )
+  }
+
+  const initialTrack = route.tracks.length === 1 ? route.tracks[0].line.coordinates : undefined
+
+  const handleSubmit = async (data: RouteRequest, gpxFile?: File) => {
+    try {
+      await updateRoute.mutateAsync({
+        teamSlug: team.slug,
+        routeSlug,
+        data: { route: data, gpxFile },
+      })
+    } catch (error) {
+      // Its dialog lists the rides and trips in the way; not saved, nothing dropped
+      if (usagesRefusal.offer(error, () => {})) return false
+      throw error
+    }
+    invalidateRouteQueries(queryClient, team.slug, routeSlug)
+    // A redrawn track counted against the team's quota
+    invalidatePlannerQuota(queryClient, team.slug)
+    notifications.show({ message: t('routes.notifications.updated'), color: 'green' })
+    onDone()
+  }
+
+  return (
+    <>
+      {plannerState.isError && (
+        <Alert color="yellow" variant="light" mb="md">
+          {t('planner.state.readFailed')}
+        </Alert>
+      )}
+      <RouteEditor
+        team={team}
+        allowedVisibilities={allowedVisibilitiesFor(team, 'route', route.permissions)}
+        teamSlug={team.slug}
+        initialValues={{
+          name: route.name,
+          media: route.media,
+          surfaceType: route.surfaceType || SurfaceType.ROAD,
+          visibility: route.visibility,
+          tagIds: route.tags.map((tag) => tag.id),
+          excludedFromGenerator: route.excludedFromGenerator ?? false,
+        }}
+        initialTrack={initialTrack}
+        initialAscend={route.elevationGain}
+        initialPlannerState={plannerState.data?.state}
+        initialWaypoints={route.waypoints}
+        initialDistance={route.distance}
+        suggestedSurfaceType={suggestSurfaceType(route.tracks)}
+        onSubmit={handleSubmit}
+        onCancel={onCancel}
+        isPending={updateRoute.isPending}
+        error={updateRoute.error}
+        submitButtonText={t('actions.save')}
+        onPlannerFullscreenChange={onPlannerFullscreenChange}
+        dirtyRef={dirtyRef}
+      />
+      {usagesRefusal.dialog}
+    </>
+  )
+}
