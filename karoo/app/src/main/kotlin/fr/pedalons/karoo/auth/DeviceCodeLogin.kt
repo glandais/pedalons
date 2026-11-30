@@ -24,9 +24,9 @@ internal sealed interface AuthState {
 
 /**
  * The device code flow (RFC 8628): asks for a code, shows it through [state] and polls at the
- * server's interval until the rider authorizes it, the code expires or the server refuses. [run]
- * must run in the composition's coroutine context (a `LaunchedEffect`), so that its delays follow
- * the frame clock.
+ * server's interval until the rider authorizes it, the code expires or the server refuses it. A
+ * poll that gets no answer, or a 5xx, is only retried at the next interval. [run] must run in the
+ * composition's coroutine context (a `LaunchedEffect`), so that its delays follow the frame clock.
  */
 internal class DeviceCodeLogin(
     private val repo: DeviceAuthRepository,
@@ -62,9 +62,11 @@ internal class DeviceCodeLogin(
                     delay(1000) // Show success briefly
                     return true
                 }
-                DevicePoll.Pending -> {
-                    // Continue polling
-                }
+                // Not yet; or the network or the server failed this once: the code is still
+                // shown and still good until it expires, so the loop goes on (docs/LEDGER_*.md
+                // AUD-29).
+                DevicePoll.Pending,
+                DevicePoll.Unavailable -> Unit
                 DevicePoll.Expired -> {
                     _state.value = AuthState.Expired
                     return false

@@ -1,5 +1,6 @@
 package fr.pedalons.karoo.data
 
+import fr.pedalons.karoo.api.ApiException
 import fr.pedalons.karoo.api.AuthorizationPendingException
 import fr.pedalons.karoo.api.DeviceCodeResponse
 import fr.pedalons.karoo.api.PedalonsApiClient
@@ -20,6 +21,13 @@ internal sealed interface DevicePoll {
 
     data object Expired : DevicePoll
 
+    /**
+     * No answer, or one that says « later » (a 5xx, 429, 408): the code may still be good, the loop
+     * polls again (docs/LEDGER_*.md AUD-29).
+     */
+    data object Unavailable : DevicePoll
+
+    /** The server refused the code: polling again cannot help. */
     data class Failed(val message: String?) : DevicePoll
 }
 
@@ -45,7 +53,14 @@ internal class DeviceAuthRepository(private val api: PedalonsApiClient) {
                         is CancellationException -> throw it
                         is AuthorizationPendingException -> DevicePoll.Pending
                         is TokenExpiredException -> DevicePoll.Expired
-                        else -> DevicePoll.Failed(it.message)
+                        is ApiException ->
+                            if (it.status >= 500 || it.status == 429 || it.status == 408) {
+                                DevicePoll.Unavailable
+                            } else {
+                                DevicePoll.Failed(it.message)
+                            }
+                        // No answer at all (network, a body that does not read): try again.
+                        else -> DevicePoll.Unavailable
                     }
                 },
             )

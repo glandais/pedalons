@@ -130,9 +130,46 @@ class DeviceCodeLoginTest {
         assertFalse(noCode.login.run())
         assertEquals(AuthState.Error("Failed to start authentication"), noCode.login.state.value)
 
-        val noPoll = rig({ code() }) { throw IOException() }
+        val noPoll = rig({ code() }) { json("""{"code":"X"}""", HttpStatusCode.Forbidden) }
         assertFalse(noPoll.login.run())
-        assertEquals(AuthState.Error("Unknown error"), noPoll.login.state.value)
+        assertEquals(AuthState.Error("{\"code\":\"X\"}"), noPoll.login.state.value)
+    }
+
+    @Test
+    fun aNetworkErrorOrAServerError_isRetriedAtTheNextInterval() = runTest {
+        val rig =
+            rig({ code() }) { n ->
+                when (n) {
+                    1 -> throw IOException("offline")
+                    2 -> json("down", HttpStatusCode.ServiceUnavailable)
+                    3 -> json("slow", HttpStatusCode.TooManyRequests)
+                    4 -> pending()
+                    else -> json(Fixtures.tokenJson("tok", "ref"))
+                }
+            }
+        assertTrue(rig.login.run())
+        assertEquals(listOf(2_000L, 4_000L, 6_000L, 8_000L, 10_000L), rig.pollTimes)
+        assertEquals("tok", rig.tokens.access)
+    }
+
+    @Test
+    fun aNetworkErrorUntilTheEnd_endsExpired_notOnAnError() = runTest {
+        val rig = rig({ code(expiresIn = 7) }) { throw IOException("offline") }
+        assertFalse(rig.login.run())
+        assertTrue(rig.pollTimes.size >= 3)
+        assertEquals(AuthState.Expired, rig.login.state.value)
+    }
+
+    @Test
+    fun aCodeAlreadyGone_isExpired() = runTest {
+        // Exchanged for tokens whose answer was lost: the server deleted the code.
+        val rig =
+            rig({ code() }) { n ->
+                if (n == 1) throw IOException("lost")
+                else json("""{"code":"TOKEN_INVALID"}""", HttpStatusCode.BadRequest)
+            }
+        assertFalse(rig.login.run())
+        assertEquals(AuthState.Expired, rig.login.state.value)
     }
 
     @Test

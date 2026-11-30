@@ -2,6 +2,7 @@ using Toybox.Application;
 using Toybox.Communications;
 using Toybox.Lang;
 using Toybox.System;
+using Toybox.Time;
 using Toybox.Timer;
 using Toybox.WatchUi;
 
@@ -16,6 +17,10 @@ class PedalonsApp extends Application.AppBase {
     private var _loginView;
     private var _pollTimer;
     private var _deviceCode;
+    // When the code shown expires (seconds since the epoch), null while there is none.
+    private var _codeExpiresAt;
+    // A poll request has not answered yet: the next tick waits for it.
+    private var _pollInFlight;
 
     function initialize() {
         AppBase.initialize();
@@ -24,6 +29,8 @@ class PedalonsApp extends Application.AppBase {
         _loginView = null;
         _pollTimer = null;
         _deviceCode = null;
+        _codeExpiresAt = null;
+        _pollInFlight = false;
     }
 
     function onStart(state) {}
@@ -74,6 +81,11 @@ class PedalonsApp extends Application.AppBase {
      * Requests a device code, displays it, and starts polling.
      */
     function startDeviceCodeFlow() {
+        // A flow is never resumed: the code lives as long as this screen (docs/LEDGER_*.md
+        // AUD-29). What an older version stored for a resume that never came is dropped.
+        _authManager.clearDeviceCode();
+        stopPolling();
+        _codeExpiresAt = null;
         _apiClient.requestDeviceCode(method(:onDeviceCodeReceived));
     }
 
@@ -87,8 +99,8 @@ class PedalonsApp extends Application.AppBase {
             var expiresIn = result.get("expiresIn");
             var interval = result.get("interval");
 
-            // Save device code for potential resume
-            _authManager.saveDeviceCode(_deviceCode, userCode, expiresIn);
+            _codeExpiresAt = Time.now().value() + expiresIn;
+            _pollInFlight = false;
 
             // Update the login view to show the code
             if (_loginView != null) {
@@ -124,28 +136,36 @@ class PedalonsApp extends Application.AppBase {
      */
     function pollForToken() as Void {
         // Check if device code expired
-        if (_authManager.isDeviceCodeExpired()) {
-            stopPolling();
-            _authManager.clearDeviceCode();
-
-            if (_loginView != null) {
-                _loginView.setStatus(WatchUi.loadResource(Rez.Strings.CodeExpired));
-            }
+        if (_codeExpiresAt == null || Time.now().value() > _codeExpiresAt) {
+            codeExpired();
+            return;
+        }
+        // One request at a time: a slow answer must not stack requests behind it.
+        if (_pollInFlight) {
             return;
         }
 
-        // Poll for token
+        _pollInFlight = true;
         _apiClient.pollForToken(_deviceCode, method(:onPollResponse));
+    }
+
+    private function codeExpired() {
+        stopPolling();
+        _codeExpiresAt = null;
+        if (_loginView != null) {
+            _loginView.setStatus(WatchUi.loadResource(Rez.Strings.CodeExpired));
+        }
     }
 
     /**
      * Callback when poll response is received.
      */
     function onPollResponse(result) {
+        _pollInFlight = false;
         if (result.get("success") == true) {
             // Success! Tokens received and saved
             stopPolling();
-            _authManager.clearDeviceCode();
+            _codeExpiresAt = null;
 
             // Switch to route list
             var viewPair = showRouteList();
@@ -159,18 +179,19 @@ class PedalonsApp extends Application.AppBase {
         }
 
         if (result.get("expired") == true) {
-            // Device code expired
-            stopPolling();
-            _authManager.clearDeviceCode();
-
-            if (_loginView != null) {
-                _loginView.setStatus(WatchUi.loadResource(Rez.Strings.CodeExpired));
-            }
+            codeExpired();
             return;
         }
 
-        // Other error - stop polling and show error
+        if (result.get("transient") == true) {
+            // No phone or network for a moment, or the server busy: the code is still shown and
+            // still good, the next tick tries again (docs/LEDGER_*.md AUD-29).
+            return;
+        }
+
+        // The server refused the code: stop polling and show error
         stopPolling();
+        _codeExpiresAt = null;
 
         if (_loginView != null) {
             _loginView.setStatus(WatchUi.loadResource(Rez.Strings.AuthError));

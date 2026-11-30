@@ -120,11 +120,20 @@ class AuthActivityTest : AppTestBase() {
     }
 
     @Test
-    fun serverErrorWhilePolling_isAnError() {
-        backend.devicePoll = { Reply(500, "kaput") }
+    fun serverErrorWhilePolling_isRetried_thenSignsIn() {
+        // A 5xx says « later », not « no » (docs/LEDGER_*.md AUD-29): the code stays on screen.
+        var polls = 0
+        backend.devicePoll = {
+            polls++
+            if (polls < 2) Reply(500, "kaput")
+            else ok(Fixtures.tokenJson("device-access", "device-refresh"))
+        }
         start()
-        waitForText("Authentication failed", 20_000)
-        assertShown("kaput")
+
+        waitForText("Connected", 20_000)
+        assertEquals(2, pollRequests().size)
+        assertNotShown("Authentication failed")
+        assertEquals("device-refresh", runBlocking { AuthManager(context).getRefreshToken() })
     }
 
     @Test

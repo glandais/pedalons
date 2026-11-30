@@ -99,46 +99,8 @@ class AuthManager {
     // === Device Code Flow State ===
 
     /**
-     * Save device code data for polling.
-     */
-    function saveDeviceCode(deviceCode, userCode, expiresIn) {
-        Storage.setValue(DEVICE_CODE_KEY, deviceCode);
-        Storage.setValue(USER_CODE_KEY, userCode);
-
-        // Calculate expiry timestamp
-        var expiry = Time.now().value() + expiresIn;
-        Storage.setValue(CODE_EXPIRY_KEY, expiry);
-    }
-
-    /**
-     * Get the current device code.
-     */
-    function getDeviceCode() {
-        return Storage.getValue(DEVICE_CODE_KEY);
-    }
-
-    /**
-     * Get the current user code.
-     */
-    function getUserCode() {
-        return Storage.getValue(USER_CODE_KEY);
-    }
-
-    /**
-     * Check if the device code has expired.
-     */
-    function isDeviceCodeExpired() {
-        var expiry = Storage.getValue(CODE_EXPIRY_KEY);
-        if (expiry == null) {
-            return true;
-        }
-
-        var now = Time.now().value();
-        return now > expiry;
-    }
-
-    /**
-     * Clear device code data.
+     * Drops the device code an older version stored for a resume it never implemented
+     * (docs/LEDGER_*.md AUD-29): the code now lives in memory, as long as the login screen.
      */
     function clearDeviceCode() {
         Storage.deleteValue(DEVICE_CODE_KEY);

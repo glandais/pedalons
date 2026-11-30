@@ -109,7 +109,10 @@ private constructor(
                 val error = response.body<ErrorResponse>()
                 when (error.code) {
                     "AUTHORIZATION_PENDING" -> throw AuthorizationPendingException()
-                    "TOKEN_EXPIRED" -> throw TokenExpiredException()
+                    // The code is gone: expired, or already exchanged for tokens whose answer
+                    // was lost. Either way only a new code helps (docs/LEDGER_*.md AUD-29).
+                    "TOKEN_EXPIRED",
+                    "TOKEN_INVALID" -> throw TokenExpiredException()
                     else -> throw ApiException(error.message ?: "Bad request", 400)
                 }
             }

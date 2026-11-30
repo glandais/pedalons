@@ -164,7 +164,12 @@ class ApiClient {
                 return;
             }
 
-            if (errorCode != null && errorCode.equals("TOKEN_EXPIRED")) {
+            // The code is gone: expired, or already exchanged for tokens whose answer was lost.
+            // Either way only a new code helps (docs/LEDGER_*.md AUD-29).
+            if (
+                errorCode != null &&
+                (errorCode.equals("TOKEN_EXPIRED") || errorCode.equals("TOKEN_INVALID"))
+            ) {
                 // Device code expired
                 if (callback != null) {
                     callback.invoke({
@@ -176,9 +181,14 @@ class ApiClient {
             }
         }
 
+        // No answer (a negative code: no phone, no network, a timeout), or one that says
+        // « later » (5xx, 429, 408): the code may still be good, polling goes on.
+        var transient =
+            responseCode <= 0 || responseCode >= 500 || responseCode == 429 || responseCode == 408;
         if (callback != null) {
             callback.invoke({
                 "success" => false,
+                "transient" => transient,
             });
         }
     }
