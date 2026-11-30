@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **676 entrées livrées**, et des 33 entrées encore ouvertes dont une part l'est.
+Index des **677 entrées livrées**, et des 32 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -29,7 +29,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-178`](ledger/MOB/MOB-178.md) Les outils GPX dans l'app : recette sur appareil — en partie, le reste est ouvert
 - [x] [`MOB-177`](ledger/MOB/MOB-177.md) Page d'équipe : un seul bouton Créer, comme l'agenda — 2026-11-17
 - [x] [`MOB-176`](ledger/MOB/MOB-176.md) Nouveau parcours : le quota du planificateur reste celui de l'ouverture de l'équipe — 2026-11-17
-- [x] [`MOB-175`](ledger/MOB/MOB-175.md) Recette sur Pixel de la 1.2.0 : défauts d'affichage des pages groupe, équipe et carte — en partie, le reste est ouvert
+- [x] [`MOB-175`](ledger/MOB/MOB-175.md) Recette sur Pixel de la 1.2.0 : défauts d'affichage des pages groupe, équipe et carte — 2026-11-30
 - [x] [`MOB-174`](ledger/MOB/MOB-174.md) `maplibre_ios` appelle `setState` sur une carte déjà démontée — 2026-11-29
 - [x] [`MOB-173`](ledger/MOB/MOB-173.md) Supprimer une équipe ou changer son adresse ferme d'abord le clavier — 2026-11-16
 - [x] [`MOB-172`](ledger/MOB/MOB-172.md) Les paramètres d'une équipe relisent l'équipe à leur ouverture — 2026-11-16
