@@ -195,6 +195,18 @@ public enum ErrorCode {
   GPS_SERVICE_NOT_CONFIGURED,
   GPS_INVALID_STATE,
   GPS_STATE_EXPIRED,
+  /**
+   * The service refused the user's token even after a refresh, or (Garmin) the course permission
+   * was withdrawn: only connecting the service again helps — HTTP 409 (docs/LEDGER_*.md API-126).
+   */
+  GPS_RECONNECT_REQUIRED,
+  /**
+   * The service asked us (429) to wait before calling it again for this user — HTTP 429, {@code
+   * Retry-After} in seconds (docs/LEDGER_*.md API-126).
+   */
+  GPS_RATE_LIMITED,
+  /** The service failed or refused the upload for another reason — HTTP 503. */
+  GPS_UPLOAD_FAILED,
   GPX_NOT_FOUND,
   // Device code flow errors (RFC 8628)
   AUTHORIZATION_PENDING,

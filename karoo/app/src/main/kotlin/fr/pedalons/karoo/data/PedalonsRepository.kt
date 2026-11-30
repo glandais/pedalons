@@ -121,7 +121,13 @@ internal class PedalonsRepository(
                     // mandatory step rather than a bare « sync failed » (docs/LEDGER_*.md API-63).
                     // Kept for parity: a substring of the raw error body, wherever the code sits
                     // in it. The owner may switch to parsing ErrorResponse.code.
-                    if (it.message?.contains(GPS_SERVICE_NOT_CONNECTED) == true) {
+                    // Hammerhead refuses our token (GPS_RECONNECT_REQUIRED): linking it again is
+                    // what fixes it, so the same step is offered (docs/LEDGER_*.md API-126).
+                    val body = it.message.orEmpty()
+                    if (
+                        body.contains(GPS_SERVICE_NOT_CONNECTED) ||
+                            body.contains(GPS_RECONNECT_REQUIRED)
+                    ) {
                         SyncResult.HammerheadNotLinked
                     } else {
                         SyncResult.Failed
@@ -132,5 +138,6 @@ internal class PedalonsRepository(
 
     private companion object {
         const val GPS_SERVICE_NOT_CONNECTED = "GPS_SERVICE_NOT_CONNECTED"
+        const val GPS_RECONNECT_REQUIRED = "GPS_RECONNECT_REQUIRED"
     }
 }

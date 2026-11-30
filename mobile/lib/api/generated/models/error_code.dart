@@ -182,6 +182,12 @@ enum ErrorCode {
   gpsInvalidState('GPS_INVALID_STATE'),
   @JsonValue('GPS_STATE_EXPIRED')
   gpsStateExpired('GPS_STATE_EXPIRED'),
+  @JsonValue('GPS_RECONNECT_REQUIRED')
+  gpsReconnectRequired('GPS_RECONNECT_REQUIRED'),
+  @JsonValue('GPS_RATE_LIMITED')
+  gpsRateLimited('GPS_RATE_LIMITED'),
+  @JsonValue('GPS_UPLOAD_FAILED')
+  gpsUploadFailed('GPS_UPLOAD_FAILED'),
   @JsonValue('GPX_NOT_FOUND')
   gpxNotFound('GPX_NOT_FOUND'),
   @JsonValue('AUTHORIZATION_PENDING')

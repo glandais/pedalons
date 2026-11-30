@@ -4,22 +4,24 @@ import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
 import { useAuth } from './useAuth'
 import { AXIOS_INSTANCE } from '@/lib/axiosInstance'
+import { ApiClientError } from '@/lib/apiError'
 import { getGetMeQueryKey } from '@/api/endpoints/users/users'
 import {
+  uploadRoute,
   useGetAvailableServices,
   useSetGpsAutoSync,
 } from '@/api/endpoints/gps-services/gps-services'
 import { uploadToGpsService } from '@/api/endpoints/gpx-previews/gpx-previews'
-import type { GpsConnectReturn, GpsServiceType, GpsServiceConnectionDto, UserDto } from '@/api/dto'
+import type {
+  GpsConnectReturn,
+  GpsServiceType,
+  GpsServiceConnectionDto,
+  RouteUploadResponse,
+  UserDto,
+} from '@/api/dto'
 
 interface GpsOAuthUrlResponse {
   authorizationUrl: string
-}
-
-interface RouteUploadResponse {
-  success: boolean
-  message?: string
-  externalRouteId?: string
 }
 
 /**
@@ -160,7 +162,10 @@ export function useGpsConnections() {
     }
   }
 
-  const notifyUploadFailure = () => {
+  // An error the API named (a service to reconnect, a pause to wait out, docs/LEDGER_*.md API-126)
+  // was already told by the API client's own toast, from its `errors.api.*` message.
+  const notifyUploadFailure = (error: unknown) => {
+    if (error instanceof ApiClientError) return
     notifications.show({ message: i18next.t('gps.notifications.uploadFailed'), color: 'red' })
   }
 
@@ -176,12 +181,7 @@ export function useGpsConnections() {
       serviceType: GpsServiceType
       teamSlug: string
       routeSlug: string
-    }) => {
-      const response = await AXIOS_INSTANCE.post<RouteUploadResponse>(
-        `/api/gps/upload/${serviceType}/${teamSlug}/${routeSlug}`
-      )
-      return response.data
-    },
+    }) => uploadRoute(serviceType, teamSlug, routeSlug),
     onSuccess: (result, { teamSlug }) => {
       notifyUploadResult(result)
       // The upload is recorded: the team's routes re-read their `gpsSyncStatuses`, so the device

@@ -262,4 +262,6 @@ export const DeviceSyncRouteResponse = zod
     message: zod.string().optional().describe('Error message if upload failed'),
     externalRouteId: zod.string().optional().describe('External route ID on the GPS service'),
   })
-  .describe('Result of uploading a route to a GPS service')
+  .describe(
+    "Result of uploading a route to a GPS service. A route's upload answers success only: its failures are errors (GPS_RECONNECT_REQUIRED, GPS_RATE_LIMITED, GPS_UPLOAD_FAILED); a GPX preview's still answers success false with a message"
+  )

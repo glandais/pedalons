@@ -2,10 +2,13 @@ package fr.pedalons.service.gps.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -13,19 +16,26 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.common.exception.PedalonsException;
+import fr.pedalons.common.exception.TooManyRequestsException;
+import fr.pedalons.domain.gps.DomainGpsCredential;
 import fr.pedalons.domain.gps.GpsRouteSync;
 import fr.pedalons.domain.gps.GpsServiceConnection;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.route.Route;
+import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.gps.response.GpsServiceConnectionDto;
 import fr.pedalons.dto.gps.response.RouteUploadResponse;
 import fr.pedalons.enums.GpsAutoSyncState;
 import fr.pedalons.enums.GpsRouteSyncState;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.infrastructure.gps.GpsAuth;
 import fr.pedalons.infrastructure.gps.GpsCallResult;
+import fr.pedalons.infrastructure.gps.GpsTokenRefusedException;
 import fr.pedalons.infrastructure.gps.HammerheadClient;
 import fr.pedalons.infrastructure.gps.RouteMeta;
+import fr.pedalons.infrastructure.gps.TokenResponse;
 import fr.pedalons.infrastructure.security.TokenEncryptionService;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.service.gps.GpsRouteGpx;
@@ -175,6 +185,114 @@ class GpsRouteSyncServiceTest extends AbstractResourceTest {
     List<GpsRouteSync> rows = sync.rows(connection.getId());
     assertEquals(1, rows.size());
     assertTrue(rows.getFirst().isAutomatic());
+  }
+
+  // ------------------------------------------------------------------ manual upload failures
+
+  /** The error a manual upload throws, as the API returns it (docs/LEDGER_*.md API-126). */
+  private ErrorCode uploadError() {
+    return assertThrows(PedalonsException.class, this::upload).getErrorCode();
+  }
+
+  @Test
+  void manualUpload_unauthorized_refreshesTheTokenOnceAndReplays() {
+    when(hammerhead.createRoute(any(), any(), any()))
+        .thenReturn(new GpsCallResult.Unauthorized())
+        .thenReturn(new GpsCallResult.Ok("ext-1"));
+    when(hammerhead.refreshToken(any(DomainGpsCredential.class), eq(GpsSyncTestData.REFRESH_TOKEN)))
+        .thenReturn(new TokenResponse("fresh-token", "fresh-refresh", 3600L, null));
+
+    RouteUploadResponse response = upload();
+
+    assertTrue(response.success());
+    assertEquals("ext-1", response.externalRouteId());
+    verify(hammerhead)
+        .createRoute(
+            argThat(
+                auth -> auth instanceof GpsAuth.Bearer b && b.accessToken().equals("fresh-token")),
+            any(),
+            any());
+    assertNull(sync.connection(connection.getId()).getSyncReconnectRequiredAt());
+  }
+
+  @Test
+  void manualUpload_unauthorizedAfterTheRefresh_requiresAReconnection() {
+    when(hammerhead.createRoute(any(), any(), any())).thenReturn(new GpsCallResult.Unauthorized());
+    when(hammerhead.refreshToken(any(DomainGpsCredential.class), anyString()))
+        .thenReturn(new TokenResponse("fresh-token", null, 3600L, null));
+
+    assertEquals(ErrorCode.GPS_RECONNECT_REQUIRED, uploadError());
+    assertNotNull(sync.connection(connection.getId()).getSyncReconnectRequiredAt());
+    assertTrue(sync.rows(connection.getId()).isEmpty());
+
+    // Refused from then on without calling the service, until a reconnection.
+    assertEquals(ErrorCode.GPS_RECONNECT_REQUIRED, uploadError());
+    verify(hammerhead, times(2)).createRoute(any(), any(), any());
+  }
+
+  @Test
+  void manualUpload_refusedRefreshOfAnExpiredToken_requiresAReconnection() {
+    sync.expireToken(connection.getId());
+    when(hammerhead.refreshToken(any(DomainGpsCredential.class), anyString()))
+        .thenThrow(new GpsTokenRefusedException("Hammerhead", 400));
+
+    assertEquals(ErrorCode.GPS_RECONNECT_REQUIRED, uploadError());
+    assertNotNull(sync.connection(connection.getId()).getSyncReconnectRequiredAt());
+    verify(hammerhead, never()).createRoute(any(), any(), any());
+  }
+
+  @Test
+  void manualUpload_permissionRevoked_requiresAReconnection() {
+    when(hammerhead.createRoute(any(), any(), any()))
+        .thenReturn(new GpsCallResult.PermissionRevoked());
+
+    assertEquals(ErrorCode.GPS_RECONNECT_REQUIRED, uploadError());
+    assertNotNull(sync.connection(connection.getId()).getSyncReconnectRequiredAt());
+    verify(hammerhead, never()).refreshToken(any(DomainGpsCredential.class), anyString());
+  }
+
+  @Test
+  void manualUpload_rateLimited_pausesTheConnectionAndWaits() {
+    Instant retryAt = Instant.now().plus(10, ChronoUnit.MINUTES);
+    when(hammerhead.createRoute(any(), any(), any()))
+        .thenReturn(new GpsCallResult.RateLimited(retryAt));
+
+    TooManyRequestsException e = assertThrows(TooManyRequestsException.class, this::upload);
+
+    assertEquals(ErrorCode.GPS_RATE_LIMITED, e.getErrorCode());
+    assertTrue(e.getRetryAfterSeconds() > 500 && e.getRetryAfterSeconds() <= 601);
+    Instant paused = sync.connection(connection.getId()).getSyncPausedUntil();
+    assertNotNull(paused);
+    assertEquals(retryAt.truncatedTo(ChronoUnit.SECONDS), paused.truncatedTo(ChronoUnit.SECONDS));
+    // The pause holds for the next upload too, which does not call the service.
+    assertEquals(ErrorCode.GPS_RATE_LIMITED, uploadError());
+    verify(hammerhead, times(1)).createRoute(any(), any(), any());
+    assertNull(sync.connection(connection.getId()).getSyncReconnectRequiredAt());
+  }
+
+  @Test
+  void manualUpload_otherFailure_isAnErrorThatStopsNothing() {
+    when(hammerhead.createRoute(any(), any(), any()))
+        .thenReturn(new GpsCallResult.Failed(500, "HTTP 500"));
+
+    assertEquals(ErrorCode.GPS_UPLOAD_FAILED, uploadError());
+    GpsServiceConnection after = sync.connection(connection.getId());
+    assertNull(after.getSyncReconnectRequiredAt());
+    assertNull(after.getSyncPausedUntil());
+    assertTrue(sync.rows(connection.getId()).isEmpty());
+  }
+
+  @Test
+  void manualUpload_ofARouteTheSyncHolds_rateLimited_isAnError() {
+    sync.setAutoSync(connection.getId(), true);
+    dataService.createParticipation(group, user1);
+    planner.plan(Instant.now());
+    worker.processDue();
+    when(hammerhead.updateRoute(any(), anyString(), any(), any()))
+        .thenReturn(new GpsCallResult.RateLimited(Instant.now().plus(5, ChronoUnit.MINUTES)));
+
+    assertEquals(ErrorCode.GPS_RATE_LIMITED, uploadError());
+    assertNotNull(sync.connection(connection.getId()).getSyncPausedUntil());
   }
 
   @Test

@@ -218,6 +218,28 @@ class PedalonsRepositoryTest {
     }
 
     @Test
+    fun sync_reconnectRequired_offersTheLinkAgain() = runBlocking {
+        val body = """{"code":"GPS_RECONNECT_REQUIRED","message":"x"}"""
+        val rig = rig { answer(body, HttpStatusCode.Conflict) }
+        assertEquals(SyncResult.HammerheadNotLinked, rig.repo.syncRoute("t", "r"))
+    }
+
+    @Test
+    fun sync_rateLimitedOrFailedAtTheService_isFailed() = runBlocking {
+        for ((code, status) in
+            listOf(
+                "GPS_RATE_LIMITED" to HttpStatusCode.TooManyRequests,
+                "GPS_UPLOAD_FAILED" to HttpStatusCode.ServiceUnavailable,
+            )) {
+            val body = """{"code":"$code","message":"x"}"""
+            assertEquals(
+                SyncResult.Failed,
+                rig { answer(body, status) }.repo.syncRoute("t", "r"),
+            )
+        }
+    }
+
+    @Test
     fun sync_otherFailures_areFailed() = runBlocking {
         assertEquals(
             SyncResult.Failed,

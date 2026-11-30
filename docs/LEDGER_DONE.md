@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **678 entrées livrées**, et des 33 entrées encore ouvertes dont une part l'est.
+Index des **678 entrées livrées**, et des 34 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -467,6 +467,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-130`](ledger/API/API-130.md) Une panne de la recherche d'adresse n'est plus mise en cache 24 heures — 2026-10-17
 - [x] [`API-129`](ledger/API/API-129.md) Géocodage des formulaires en `v2`, position résolue à la sélection (17 octobre 2026, contrat `11.7.0`) — 2026-10-17
 - [x] [`API-128`](ledger/API/API-128.md) Les URLs des fichiers d'un parcours survivent à une modification du tracé (contrat `11.6.1`)
+- [x] [`API-126`](ledger/API/API-126.md) L'envoi manuel vers un service GPS traite 401, 412 et 429 comme la synchronisation — en partie, le reste est ouvert
 - [x] [`API-123`](ledger/API/API-123.md) Jour ou nuit jugé à l'instant montré, pas à l'heure ronde du modèle (contrat `11.5.1`)
 - [x] [`API-121`](ledger/API/API-121.md) « Prochaines sorties » dit si le parcours est déjà chez le service GPS de l'appareil (contrat `11.5.0`)
 - [x] [`API-120`](ledger/API/API-120.md) Envoi automatique des parcours de mes sorties vers mes services GPS (16 octobre 2026, contrat `11.5.0`) — 2026-10-16

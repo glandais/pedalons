@@ -2886,6 +2886,9 @@ components:
       - GPS_SERVICE_NOT_CONFIGURED
       - GPS_INVALID_STATE
       - GPS_STATE_EXPIRED
+      - GPS_RECONNECT_REQUIRED
+      - GPS_RATE_LIMITED
+      - GPS_UPLOAD_FAILED
       - GPX_NOT_FOUND
       - AUTHORIZATION_PENDING
       - DEVICE_CODE_RATE_LIMITED
@@ -7495,7 +7498,9 @@ components:
       - DATE_TIME
       - LAST_USED
     RouteUploadResponse:
-      description: Result of uploading a route to a GPS service
+      description: "Result of uploading a route to a GPS service. A route's upload\
+        \ answers success only: its failures are errors (GPS_RECONNECT_REQUIRED, GPS_RATE_LIMITED,\
+        \ GPS_UPLOAD_FAILED); a GPX preview's still answers success false with a message"
       type: object
       required:
       - success
@@ -13022,6 +13027,27 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "GPS_RECONNECT_REQUIRED: the service refuses the user's token,\
+            \ or (Garmin) the course permission was withdrawn; only connecting the\
+            \ service again helps"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "GPS_RATE_LIMITED: the service asked to wait; Retry-After gives\
+            \ the seconds"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "GPS_UPLOAD_FAILED: the service failed or refused the upload"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Route not found
           content:
@@ -13760,6 +13786,27 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "GPS_RECONNECT_REQUIRED: the service refuses the user's token,\
+            \ or (Garmin) the course permission was withdrawn; only connecting the\
+            \ service again helps"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "GPS_RATE_LIMITED: the service asked to wait; Retry-After gives\
+            \ the seconds"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "GPS_UPLOAD_FAILED: the service failed or refused the upload"
           content:
             application/json:
               schema:
@@ -23904,7 +23951,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.16.0
+  version: 16.17.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

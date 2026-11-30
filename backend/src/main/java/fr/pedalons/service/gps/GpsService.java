@@ -1,6 +1,7 @@
 package fr.pedalons.service.gps;
 
 import fr.pedalons.common.exception.BusinessException;
+import fr.pedalons.common.exception.ConflictException;
 import fr.pedalons.domain.gps.DomainGpsCredential;
 import fr.pedalons.domain.gps.GpsOAuthState;
 import fr.pedalons.domain.gps.GpsServiceConnection;
@@ -481,7 +482,8 @@ public class GpsService {
               return new Resolved(route.getId(), connection.getId());
             });
     if (resolved.connectionId() == null) {
-      return new RouteUploadResponse(false, "Reconnect " + serviceType.name(), null);
+      // Thrown once the deletion is committed: the connection is gone, a new one is needed.
+      throw new ConflictException(ErrorCode.GPS_RECONNECT_REQUIRED);
     }
     return routeSyncService.uploadManually(
         domainId, userId, resolved.connectionId(), resolved.routeId());
