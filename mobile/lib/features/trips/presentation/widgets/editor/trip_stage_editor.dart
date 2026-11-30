@@ -14,6 +14,7 @@ import '../../../../../core/units/unit_system.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../keys.dart';
 import '../../../../rides/domain/ride_form.dart';
+import '../../../../rides/presentation/widgets/editor/place_picker.dart';
 import '../../../../rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
 import '../../../../rides/presentation/widgets/editor/ride_group_editor.dart';
 import '../../../domain/trip_form.dart';
@@ -134,7 +135,6 @@ class _TripStageEditorState extends ConsumerState<TripStageEditor> {
     final bool speedError =
         _speed.text.trim().isNotEmpty && (speed == null || speed <= 0);
     final DateTime? wall = parseWallTime(s.dateTime);
-    final String none = 'rides.editor.placeNone'.tr();
 
     return PdlCard(
       key: k.stage(i),
@@ -212,36 +212,22 @@ class _TripStageEditorState extends ConsumerState<TripStageEditor> {
             subtitle: wall == null ? '…' : AppFormatters.formatTime(wall),
             onTap: on ? widget.onPickTime : null,
           ),
-          PdlSettingRow(
+          EditorPlaceRow(
             key: k.stageStartPlace(i),
-            padding: EdgeInsets.zero,
-            icon: PdlIcons.placeStart,
-            title: 'rides.editor.startPlace'.tr(),
-            subtitle: s.startPlaceId == null
-                ? none
-                : (widget.startPlaceName ?? '…'),
-            trailing: s.startPlaceId == null
-                ? null
-                : EditorClearButton(
-                    onTap: () =>
-                        widget.onChanged(s.copyWith(startPlaceId: () => null)),
-                  ),
+            start: true,
+            placeId: s.startPlaceId,
+            placeName: widget.startPlaceName,
+            onCleared: () =>
+                widget.onChanged(s.copyWith(startPlaceId: () => null)),
             onTap: on ? widget.onPickStartPlace : null,
           ),
-          PdlSettingRow(
+          EditorPlaceRow(
             key: k.stageEndPlace(i),
-            padding: EdgeInsets.zero,
-            icon: PdlIcons.placeEnd,
-            title: 'rides.editor.endPlace'.tr(),
-            subtitle: s.endPlaceId == null
-                ? none
-                : (widget.endPlaceName ?? '…'),
-            trailing: s.endPlaceId == null
-                ? null
-                : EditorClearButton(
-                    onTap: () =>
-                        widget.onChanged(s.copyWith(endPlaceId: () => null)),
-                  ),
+            start: false,
+            placeId: s.endPlaceId,
+            placeName: widget.endPlaceName,
+            onCleared: () =>
+                widget.onChanged(s.copyWith(endPlaceId: () => null)),
             onTap: on ? widget.onPickEndPlace : null,
           ),
           PdlSettingRow(

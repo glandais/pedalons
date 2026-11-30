@@ -60,7 +60,7 @@ vi.mock('./RideFormWeather', () => ({
   RideFormWeather: ({ source, state: s }: { source: string; state: { kind: string } }) =>
     s.kind === 'idle' ? null : <div data-testid="weather">{source}</div>,
 }))
-vi.mock('../common/PlaceAutocomplete', () => ({ PlaceAutocomplete: () => null }))
+vi.mock('../common/PlaceSelect', () => ({ PlaceSelect: () => null }))
 vi.mock('../common/MediaEditor', () => ({ MediaEditor: () => null }))
 vi.mock('../common/TeamMemberAutocomplete', () => ({ TeamMemberAutocomplete: () => null }))
 vi.mock('@/components/tag', () => ({ TagPicker: () => null }))

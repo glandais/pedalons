@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **168 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **169 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 72 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (25) et par surface de [recette](#recettes-à-faire) (83) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (26) et par surface de [recette](#recettes-à-faire) (84) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -113,6 +113,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile (S) · *tests*
 - [ ] **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie (S)
 
 ### Chargement et rendu
@@ -501,6 +502,10 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
+### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
+
+- **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
+
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
@@ -531,6 +536,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe
 - **P2** [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
 - **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
 - **P3** [`WEB-176`](ledger/WEB/WEB-176.md) Listes homogènes : recette en navigateur de `WEB-175`
@@ -579,6 +585,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
+- **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
 - **P1** [`API-126`](ledger/API/API-126.md) L'envoi manuel vers un service GPS traite 401, 412 et 429 comme la synchronisation
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste

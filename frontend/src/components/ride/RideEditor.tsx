@@ -32,7 +32,7 @@ import { CreateRouteModal } from '../route/CreateRouteModal'
 import { RoutePreview } from '../route/RoutePreview'
 import { RoutePreviewCompact } from '../route/RoutePreviewCompact'
 import { MediaEditor } from '../common/MediaEditor'
-import { PlaceAutocomplete } from '../common/PlaceAutocomplete'
+import { PlaceSelect } from '../common/PlaceSelect'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import type { RouteDto, RouteDetailDto, TeamDetailDto, RideRequest, PublicUserDto } from '@/api/dto'
 import { TeamMemberAutocomplete } from '../common/TeamMemberAutocomplete'
@@ -177,7 +177,7 @@ export function RideEditor({
 
   // The ride's zone, for the « heure de … » mention of its date fields (docs/LEDGER_*.md API-60,
   // plan §4): its start place, else its route's start, else the team. Group routes play no part.
-  // Both lookups share their cache with PlaceAutocomplete and RoutePreview.
+  // Both lookups share their cache with PlaceSelect and RoutePreview.
   const startPlace = useGetPlace(teamSlug, startPlaceId ?? '', {
     query: { enabled: !!startPlaceId },
   })
@@ -470,7 +470,7 @@ export function RideEditor({
             <Text size="sm" fw={500}>
               {t('rides.create.form.startPlace.label')}
             </Text>
-            <PlaceAutocomplete
+            <PlaceSelect
               teamSlug={teamSlug}
               value={form.values.startPlaceId}
               onChange={(placeId) => form.setFieldValue('startPlaceId', placeId)}
@@ -482,7 +482,7 @@ export function RideEditor({
             <Text size="sm" fw={500}>
               {t('rides.create.form.endPlace.label')}
             </Text>
-            <PlaceAutocomplete
+            <PlaceSelect
               teamSlug={teamSlug}
               value={form.values.endPlaceId}
               onChange={(placeId) => form.setFieldValue('endPlaceId', placeId)}

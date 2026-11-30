@@ -18,7 +18,7 @@ import type { QueryClient } from '@tanstack/react-query'
  *
  * Its own module rather than exports of `TeamPageDetailPage.tsx`: `routes.config.ts` is imported
  * eagerly and must not pull the page out of its lazy chunk (same contract as
- * `pages/home/nextRideParams.ts` and `components/common/placeAutocompleteParams.ts`).
+ * `pages/home/nextRideParams.ts` and `components/common/placeSelectParams.ts`).
  */
 
 /** Every query `TeamPageDetailPage` itself owns, returned as the raw query results. */

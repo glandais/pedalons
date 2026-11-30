@@ -1,0 +1,86 @@
+import 'package:easy_localization/easy_localization.dart';
+
+import '../../../../../api/generated/export.dart';
+import '../../../../../core/material.dart';
+import '../../../../../core/pdl/pdl.dart';
+import '../../../../../core/theme/pdl_icons.dart';
+import '../../../data/ride_editor_repository.dart';
+import 'ride_group_editor.dart';
+import 'search_picker_sheet.dart';
+
+/// Ouvre le choix d'un lieu de l'équipe, de départ ([start]) ou d'arrivée :
+/// la feuille liste les lieux dès l'ouverture, avant toute saisie, et la
+/// recherche part au serveur. Le seul sélecteur de lieu de l'app — éditeurs de
+/// sortie, de modèle et de voyage. Rend le lieu choisi, ou `null`.
+Future<PlaceDetailDto?> showTeamPlacePicker(
+  BuildContext context, {
+  required RideEditorRepository repo,
+  required String teamSlug,
+  required bool start,
+}) {
+  return showSearchPickerSheet<PlaceDetailDto>(
+    context,
+    title: start
+        ? 'rides.editor.startPlace'.tr()
+        : 'rides.editor.endPlace'.tr(),
+    searchHint: 'rides.editor.placeSearch'.tr(),
+    emptyMessage: 'rides.editor.placeEmpty'.tr(),
+    idOf: (PlaceDetailDto p) => p.id,
+    load: (String? search, int page) async {
+      final PlaceListResponse r = await repo.searchPlaces(
+        teamSlug,
+        start: start,
+        search: search,
+        page: page,
+      );
+      return (items: r.places, total: r.total);
+    },
+    itemBuilder: (BuildContext _, PlaceDetailDto p, VoidCallback onTap) =>
+        PdlPlaceRow(
+          kind: start ? PdlPlaceKind.start : PdlPlaceKind.end,
+          name: p.name,
+          address: p.address,
+          onTap: onTap,
+        ),
+  );
+}
+
+/// La ligne « Lieu de départ » / « Lieu d'arrivée » d'un éditeur : le nom du
+/// lieu choisi (ou « Aucun »), une croix pour le retirer, le choix au toucher
+/// — [onTap] ouvre [showTeamPlacePicker] ; nul (enregistrement en cours), la
+/// ligne est inerte.
+///
+/// [placeId] dit s'il y a un lieu ; [placeName] est son nom quand on le
+/// connaît déjà (sinon « … », le temps de le charger).
+class EditorPlaceRow extends StatelessWidget {
+  const EditorPlaceRow({
+    super.key,
+    required this.start,
+    required this.placeId,
+    required this.placeName,
+    required this.onTap,
+    required this.onCleared,
+  });
+
+  final bool start;
+  final String? placeId;
+  final String? placeName;
+  final VoidCallback? onTap;
+  final VoidCallback onCleared;
+
+  @override
+  Widget build(BuildContext context) {
+    return PdlSettingRow(
+      padding: EdgeInsets.zero,
+      icon: start ? PdlIcons.placeStart : PdlIcons.placeEnd,
+      title: start
+          ? 'rides.editor.startPlace'.tr()
+          : 'rides.editor.endPlace'.tr(),
+      subtitle: placeId == null
+          ? 'rides.editor.placeNone'.tr()
+          : (placeName ?? '…'),
+      trailing: placeId == null ? null : EditorClearButton(onTap: onCleared),
+      onTap: onTap,
+    );
+  }
+}

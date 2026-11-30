@@ -3,7 +3,7 @@ import { useGetTeam } from '@/api/endpoints/teams/teams'
 import { useGetRide, prefetchGetRideQuery, getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import { prefetchListPlacesQuery, prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
 import { prefetchGetRouteQuery } from '@/api/endpoints/routes/routes'
-import { placeAutocompleteParams } from '@/components/common/placeAutocompleteParams'
+import { placeSelectParams } from '@/components/common/placeSelectParams'
 import { prefetchRoutesBulkChunked, prefetchTeamTags } from '@/config/prefetchHelpers'
 import type { RideDto, RideRequest, Status } from '@/api/dto'
 import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
@@ -31,7 +31,7 @@ import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
  */
 
 /**
- * The two `PlaceAutocomplete` fields a ride form mounts (start and end), each querying its own
+ * The two `PlaceSelect` fields a ride form mounts (start and end), each querying its own
  * filtered place list before the visitor touches anything.
  *
  * Moved here verbatim from `routes.config.ts`, where it lived as a private helper — both `ride-new`
@@ -40,14 +40,14 @@ import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
  */
 export async function prefetchRideFormPlaces(queryClient: QueryClient, teamSlug: string) {
   await Promise.all([
-    prefetchListPlacesQuery(queryClient, teamSlug, placeAutocompleteParams({ filterStart: true })),
-    prefetchListPlacesQuery(queryClient, teamSlug, placeAutocompleteParams({ filterEnd: true })),
+    prefetchListPlacesQuery(queryClient, teamSlug, placeSelectParams({ filterStart: true })),
+    prefetchListPlacesQuery(queryClient, teamSlug, placeSelectParams({ filterEnd: true })),
   ])
 }
 
 /**
  * The places the edit form already has selected — `RideEditor` seeds `startPlaceId`/`endPlaceId`
- * from the ride, and each `PlaceAutocomplete` looks its own up by id to render a name rather than
+ * from the ride, and each `PlaceSelect` looks its own up by id to render a name rather than
  * an id. Nothing to open, nothing to click: both fire on the first paint.
  */
 export function rideFormPlaceIds(ride: RideDto | undefined): string[] {
@@ -89,7 +89,7 @@ export function useCreateRideFormData(teamSlug?: string) {
 /**
  * Server-side counterpart of {@link useCreateRideFormData}'s ride-form-specific data (the team
  * itself comes from the `teamScopedPrefetch` wrapper). Covers more than the hook: the two
- * `PlaceAutocomplete` fields and the `TagPicker` are queried by `RideEditor`'s children, not by
+ * `PlaceSelect` fields and the `TagPicker` are queried by `RideEditor`'s children, not by
  * `CreateRidePage` itself.
  */
 export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug: string) {

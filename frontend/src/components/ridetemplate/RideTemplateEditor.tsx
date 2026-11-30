@@ -27,7 +27,7 @@ import { CreateTemplateBody } from '@/api/zod/ride-templates/ride-templates.zod'
 import { TagPicker } from '@/components/tag'
 import { PracticeBadge } from '@/components/ride/PracticeBadge'
 import { PracticeSelect } from '@/components/ride/PracticeSelect'
-import { PlaceAutocomplete } from '../common/PlaceAutocomplete'
+import { PlaceSelect } from '../common/PlaceSelect'
 
 interface RideTemplateEditorProps {
   team: TeamDetailDto
@@ -121,7 +121,7 @@ export function RideTemplateEditor({
             <Text size="sm" fw={500}>
               {t('rides.create.form.startPlace.label')}
             </Text>
-            <PlaceAutocomplete
+            <PlaceSelect
               teamSlug={teamSlug}
               value={form.values.startPlaceId}
               onChange={(placeId) => form.setFieldValue('startPlaceId', placeId)}
@@ -133,7 +133,7 @@ export function RideTemplateEditor({
             <Text size="sm" fw={500}>
               {t('rides.create.form.endPlace.label')}
             </Text>
-            <PlaceAutocomplete
+            <PlaceSelect
               teamSlug={teamSlug}
               value={form.values.endPlaceId}
               onChange={(placeId) => form.setFieldValue('endPlaceId', placeId)}

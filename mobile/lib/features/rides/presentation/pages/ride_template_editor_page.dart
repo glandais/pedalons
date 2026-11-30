@@ -29,7 +29,7 @@ import '../../providers/ride_template_providers.dart';
 import '../widgets/editor/editor_section.dart';
 import '../widgets/editor/rich_markdown_editor_field.dart';
 import '../widgets/editor/ride_group_editor.dart';
-import '../widgets/editor/search_picker_sheet.dart';
+import '../widgets/editor/place_picker.dart';
 import '../widgets/templates/ride_template_gate.dart';
 
 /// Créer ([templateSlug] nul) ou modifier un modèle de sortie — le pendant
@@ -335,64 +335,31 @@ class _RideTemplateEditorFormState
     }
   }
 
-  Future<PlaceDetailDto?> _choosePlace({required bool start}) {
-    final RideEditorRepository repo = ref.read(rideEditorRepositoryProvider);
-    return showSearchPickerSheet<PlaceDetailDto>(
-      context,
-      title: start
-          ? 'rides.editor.startPlace'.tr()
-          : 'rides.editor.endPlace'.tr(),
-      searchHint: 'rides.editor.placeSearch'.tr(),
-      emptyMessage: 'rides.editor.placeEmpty'.tr(),
-      idOf: (PlaceDetailDto p) => p.id,
-      load: (String? search, int page) async {
-        final PlaceListResponse r = await repo.searchPlaces(
-          _teamSlug,
-          start: start,
-          search: search,
-          page: page,
-        );
-        return (items: r.places, total: r.total);
-      },
-      itemBuilder: (BuildContext _, PlaceDetailDto p, VoidCallback onTap) =>
-          PdlPlaceRow(
-            kind: start ? PdlPlaceKind.start : PdlPlaceKind.end,
-            name: p.name,
-            address: p.address,
-            onTap: onTap,
-          ),
-    );
-  }
-
   Widget _placeRow({required bool start}) {
     final String? id = start ? _form.startPlaceId : _form.endPlaceId;
     final PlaceDetailDto? place = id == null
         ? null
         : ref.watch(editorPlaceProvider((teamSlug: _teamSlug, id: id))).value;
-    return PdlSettingRow(
+    return EditorPlaceRow(
       key: start ? keys.rideEditor.startPlaceRow : keys.rideEditor.endPlaceRow,
-      padding: EdgeInsets.zero,
-      icon: start ? PdlIcons.placeStart : PdlIcons.placeEnd,
-      title: start
-          ? 'rides.editor.startPlace'.tr()
-          : 'rides.editor.endPlace'.tr(),
-      subtitle: id == null
-          ? 'rides.editor.placeNone'.tr()
-          : (place?.name ?? _pickedNames[id] ?? '…'),
-      trailing: id == null
-          ? null
-          : EditorClearButton(
-              onTap: () => _update(
-                start
-                    ? _form.copyWith(startPlaceId: () => null)
-                    : _form.copyWith(endPlaceId: () => null),
-              ),
-            ),
+      start: start,
+      placeId: id,
+      placeName: id == null ? null : (place?.name ?? _pickedNames[id]),
+      onCleared: () => _update(
+        start
+            ? _form.copyWith(startPlaceId: () => null)
+            : _form.copyWith(endPlaceId: () => null),
+      ),
       onTap: _saving
           ? null
           : () async {
-              final PlaceDetailDto? p = await _choosePlace(start: start);
-              if (p == null) return;
+              final PlaceDetailDto? p = await showTeamPlacePicker(
+                context,
+                repo: ref.read(rideEditorRepositoryProvider),
+                teamSlug: _teamSlug,
+                start: start,
+              );
+              if (p == null || !mounted) return;
               _pickedNames[p.id] = p.name;
               _update(
                 start

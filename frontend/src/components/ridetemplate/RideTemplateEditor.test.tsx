@@ -21,8 +21,8 @@ vi.mock('@/hooks/useUnits', () => ({
 vi.mock('../common/MarkdownEditor', () => ({ MarkdownEditor: () => null }))
 vi.mock('@/components/tag', () => ({ TagPicker: () => null }))
 vi.mock('@/components/visibility/VisibilitySelector', () => ({ VisibilitySelector: () => null }))
-vi.mock('../common/PlaceAutocomplete', () => ({
-  PlaceAutocomplete: ({
+vi.mock('../common/PlaceSelect', () => ({
+  PlaceSelect: ({
     value,
     onChange,
     filterStart,

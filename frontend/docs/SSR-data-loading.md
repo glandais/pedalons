@@ -49,7 +49,7 @@ prefetch: (queryClient, params, url) => prefetchRouteList(queryClient, params.te
 
 - **Its own module, never an export of the page.** `routes.config.ts` is imported eagerly by both
   entries; importing the page would drag its lazy chunk into the main bundle. (Same reason
-  `pages/home/nextRideParams.ts` and `components/common/placeAutocompleteParams.ts` exist.)
+  `pages/home/nextRideParams.ts` and `components/common/placeSelectParams.ts` exist.)
   Check after a build: the page must still have its own chunk.
 - **Derive, never copy.** If both sides call the same function, they cannot drift. That is the
   whole point — a comment saying "keep in sync with…" is the thing being replaced.
@@ -137,7 +137,7 @@ added to the page and forgotten in the prefetch. Don't reintroduce the exception
 | `pages/team/teamMembersData.ts` | `team-members`, `team-directory` | member filters, the pending-invitations params (admin screen only) |
 | `pages/team/teamPlacesData.ts` | `team-admin-places` | the place filters `PlaceList` reads |
 | `pages/ridetemplate/rideTemplateListData.ts` | `ride-templates` | ride-template filters |
-| `pages/ride/rideFormData.ts` | `ride-new`, `ride-edit` | the two `PlaceAutocomplete` param sets the form mounts |
+| `pages/ride/rideFormData.ts` | `ride-new`, `ride-edit` | the two `PlaceSelect` param sets the form mounts |
 | `pages/gpxtool/gpxPreviewData.ts` | `gpx-tools-view`, `gpx-tools-map` | the preview query (public: the unguessable id *is* the credential) |
 | `pages/team/teamAboutData.ts` | `team-about` | the team query |
 | `pages/team/teamPageData.ts` | `team-page` | team + page pair |

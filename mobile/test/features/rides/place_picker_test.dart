@@ -1,0 +1,153 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/rides/data/ride_editor_repository.dart';
+import 'package:pedalons/features/rides/presentation/widgets/editor/place_picker.dart';
+import 'package:pedalons/features/rides/presentation/widgets/editor/ride_group_editor.dart';
+import 'package:pedalons/keys.dart';
+
+import '../../support/localization.dart';
+
+/// Le sélecteur de lieu de l'équipe, commun aux éditeurs de sortie, de modèle
+/// et de voyage : la liste est là dès l'ouverture, la recherche part au
+/// serveur, avec le filtre départ/arrivée.
+class _Repo implements RideEditorRepository {
+  final List<({String? search, bool start})> calls =
+      <({String? search, bool start})>[];
+
+  static const List<PlaceDetailDto> _all = <PlaceDetailDto>[
+    PlaceDetailDto(
+      id: 'p1',
+      name: 'Café du port',
+      startPlace: true,
+      endPlace: true,
+    ),
+    PlaceDetailDto(id: 'p2', name: 'Gare', startPlace: true, endPlace: false),
+  ];
+
+  @override
+  Future<PlaceListResponse> searchPlaces(
+    String teamSlug, {
+    required bool start,
+    String? search,
+    int page = 0,
+  }) async {
+    calls.add((search: search, start: start));
+    final List<PlaceDetailDto> places = _all
+        .where(
+          (PlaceDetailDto p) =>
+              search == null ||
+              p.name.toLowerCase().contains(search.toLowerCase()),
+        )
+        .toList();
+    return PlaceListResponse(
+      places: places,
+      total: places.length,
+      page: page,
+      size: 20,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  setUpAll(loadTestTranslations);
+
+  late List<PlaceDetailDto?> picks;
+
+  Future<void> settle(WidgetTester tester) async {
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> open(
+    WidgetTester tester,
+    _Repo repo, {
+    bool start = true,
+  }) async {
+    picks = <PlaceDetailDto?>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PedalonsTheme.build(Brightness.light),
+        home: Scaffold(
+          body: Builder(
+            builder: (BuildContext context) => TextButton(
+              onPressed: () async => picks.add(
+                await showTeamPlacePicker(
+                  context,
+                  repo: repo,
+                  teamSlug: 'n-peloton',
+                  start: start,
+                ),
+              ),
+              child: const Text('choisir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('choisir'));
+    await settle(tester);
+  }
+
+  testWidgets("liste les lieux de l'équipe dès l'ouverture, sans saisie", (
+    WidgetTester tester,
+  ) async {
+    final _Repo repo = _Repo();
+    await open(tester, repo);
+
+    expect(find.text('Lieu de départ'), findsOneWidget);
+    expect(find.byKey(keys.rideEditor.pickerOption('p1')), findsOneWidget);
+    expect(find.byKey(keys.rideEditor.pickerOption('p2')), findsOneWidget);
+    expect(repo.calls.single, (search: null, start: true));
+  });
+
+  testWidgets('cherche au serveur et rend le lieu choisi', (
+    WidgetTester tester,
+  ) async {
+    final _Repo repo = _Repo();
+    await open(tester, repo, start: false);
+
+    await tester.enterText(find.byKey(keys.rideEditor.pickerSearch), 'gare');
+    await settle(tester);
+    expect(repo.calls.last, (search: 'gare', start: false));
+    expect(find.byKey(keys.rideEditor.pickerOption('p1')), findsNothing);
+
+    await tester.tap(find.byKey(keys.rideEditor.pickerOption('p2')));
+    await settle(tester);
+    expect(picks.single?.id, 'p2');
+  });
+
+  testWidgets('la ligne dit « Aucun » sans lieu, et la croix le retire', (
+    WidgetTester tester,
+  ) async {
+    int cleared = 0;
+    Future<void> row(String? id) => tester.pumpWidget(
+      MaterialApp(
+        theme: PedalonsTheme.build(Brightness.light),
+        home: Scaffold(
+          body: EditorPlaceRow(
+            start: false,
+            placeId: id,
+            placeName: id == null ? null : 'Gare',
+            onTap: () {},
+            onCleared: () => cleared++,
+          ),
+        ),
+      ),
+    );
+
+    await row(null);
+    expect(find.text("Lieu d'arrivée"), findsOneWidget);
+    expect(find.byType(EditorClearButton), findsNothing);
+
+    await row('p2');
+    expect(find.text('Gare'), findsOneWidget);
+    await tester.tap(find.byType(EditorClearButton));
+    expect(cleared, 1);
+  });
+}

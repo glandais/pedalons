@@ -231,11 +231,11 @@ test('move the finish to a place of the team: the request carries end.placeId', 
   await openActionsMenu(page)
   await page.getByRole('menuitem', { name: "Déplacer l'arrivée" }).click()
   const dialog = page.getByRole('dialog')
-  await dialog
-    .getByPlaceholder(/lieu|Rechercher/i)
-    .first()
-    .fill('Café')
-  await dialog.getByText('Café du port').click()
+  // The place field opens a list of the team's places, searchable in its dropdown (a portal,
+  // outside the dialog).
+  await dialog.getByRole('button', { name: 'Choisir un lieu' }).click()
+  await page.getByPlaceholder('Rechercher des lieux...').fill('Café')
+  await page.getByRole('option', { name: /Café du port/ }).click()
   await dialog.getByRole('button', { name: 'Proposer' }).click()
   await expect(cards(page)).toHaveCount(3)
   expect(bodies[0].end).toEqual({ placeId: place.id })

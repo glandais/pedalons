@@ -40,7 +40,7 @@ import {
   type RetouchTarget,
 } from '@/lib/routeRetouch'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
-import { PlaceAutocomplete } from '../common/PlaceAutocomplete'
+import { PlaceSelect } from '../common/PlaceSelect'
 import { RetouchedRouteCard } from './RetouchedRouteCard'
 import { RouteRetouchMap } from './RouteRetouchMap'
 import { useRouteRetouch } from './useRouteRetouch'
@@ -238,7 +238,7 @@ export function RouteRetouchModal({
           <Text size="sm" fw={500}>
             {t('routeRetouch.moveEnd.place')}
           </Text>
-          <PlaceAutocomplete
+          <PlaceSelect
             teamSlug={teamSlug}
             value={placeId}
             filterEnd

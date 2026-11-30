@@ -30,8 +30,8 @@ vi.mock('@/api/endpoints/places/places', () => ({
       : undefined,
   }),
 }))
-vi.mock('../common/PlaceAutocomplete', () => ({
-  PlaceAutocomplete: (props: { onChange: (id: string | undefined) => void }) => (
+vi.mock('../common/PlaceSelect', () => ({
+  PlaceSelect: (props: { onChange: (id: string | undefined) => void }) => (
     <button onClick={() => props.onChange('place1')}>choose place</button>
   ),
 }))

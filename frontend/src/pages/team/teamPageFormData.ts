@@ -20,7 +20,7 @@ import { useGetPage, prefetchGetPageQuery } from '@/api/endpoints/team-pages/tea
  *
  * `team-admin-page-new` has no `prefetch<Screen>` function here: beyond the team, which
  * `teamScopedPrefetch` already covers, `CreateTeamPagePage` and the `TeamPageForm` it mounts read
- * nothing else — no `PlaceAutocomplete`-style child query to add. Its route entry stays a bare
+ * nothing else — no `PlaceSelect`-style child query to add. Its route entry stays a bare
  * `teamScopedPrefetch()` in `routes.config.ts`. The hook lives here anyway, next to its edit
  * sibling, so both routes' fetch and prefetch stay declared in one place.
  */

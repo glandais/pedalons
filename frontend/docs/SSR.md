@@ -200,7 +200,7 @@ just pays one harmless extra render with the same value. `useComputedColorScheme
   until someone edits the page, and no test fails when it stops being. Each list already has a
   single source of truth to call instead — its filter schema (`placeFiltersSchema.parse({})` is
   literally what `useUrlFilters` seeds itself with), a shared params builder
-  (`publicationApiParams`, `placeAutocompleteParams`) or a shared constant (`COMMENT_LIST_OPTIONS`,
+  (`publicationApiParams`, `placeSelectParams`) or a shared constant (`COMMENT_LIST_OPTIONS`,
   `NEXT_RIDE_PARAMS`, `PARTICIPATION_COUNT_PARAMS`). When one has to live in its own tiny module,
   it is because `routes.config.ts` is eagerly imported by both entries and must not drag a lazy
   page component into the main bundle. A screen with more than one thing to share (a derivation, a

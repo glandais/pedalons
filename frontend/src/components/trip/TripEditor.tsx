@@ -30,7 +30,7 @@ import { CreateRouteModal } from '../route/CreateRouteModal'
 import { RoutePreview } from '../route/RoutePreview'
 import { RoutePreviewCompact } from '../route/RoutePreviewCompact'
 import { MediaEditor } from '../common/MediaEditor'
-import { PlaceAutocomplete } from '../common/PlaceAutocomplete'
+import { PlaceSelect } from '../common/PlaceSelect'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import type { RouteDto, RouteDetailDto, TeamDetailDto, TripRequest } from '@/api/dto'
 import { Status } from '@/api/dto'
@@ -183,7 +183,7 @@ export function TripEditor({
   // else its route's, else the team. Derived on every render rather than held per stage, so that
   // reordering, inserting or removing a stage re-chains the inheritance.
   //
-  // One place query per distinct start place (the cache PlaceAutocomplete fills), the stage routes'
+  // One place query per distinct start place (the cache PlaceSelect fills), the stage routes'
   // starts from the bulk query above, the trip route from RoutePreview's cache.
   const stagePlaceIdsKey = Array.from(
     new Set(stages.map((s) => s.startPlaceId).filter((id): id is string => !!id))
@@ -559,7 +559,7 @@ export function TripEditor({
                       <Text size="sm" fw={500}>
                         {t('trips.create.form.stages.startPlace.label')}
                       </Text>
-                      <PlaceAutocomplete
+                      <PlaceSelect
                         teamSlug={teamSlug}
                         value={stage.startPlaceId}
                         onChange={(placeId) =>
@@ -573,7 +573,7 @@ export function TripEditor({
                       <Text size="sm" fw={500}>
                         {t('trips.create.form.stages.endPlace.label')}
                       </Text>
-                      <PlaceAutocomplete
+                      <PlaceSelect
                         teamSlug={teamSlug}
                         value={stage.endPlaceId}
                         onChange={(placeId) =>

@@ -26,6 +26,7 @@ import '../../../rides/presentation/widgets/editor/editor_section.dart';
 import '../../../rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
 import '../../../rides/presentation/widgets/editor/ride_group_editor.dart';
 import '../../../rides/presentation/widgets/editor/ride_media_section.dart';
+import '../../../rides/presentation/widgets/editor/place_picker.dart';
 import '../../../rides/presentation/widgets/editor/search_picker_sheet.dart';
 import '../../../rides/presentation/widgets/editor/slug_edit_sheet.dart';
 import '../../../rides/providers/ride_editor_providers.dart';
@@ -390,30 +391,11 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
   // ── Lieux, parcours, tags ──────────────────────────────────────────────
 
   Future<PlaceDetailDto?> _choosePlace({required bool start}) {
-    return showSearchPickerSheet<PlaceDetailDto>(
+    return showTeamPlacePicker(
       context,
-      title: start
-          ? 'rides.editor.startPlace'.tr()
-          : 'rides.editor.endPlace'.tr(),
-      searchHint: 'rides.editor.placeSearch'.tr(),
-      emptyMessage: 'rides.editor.placeEmpty'.tr(),
-      idOf: (PlaceDetailDto p) => p.id,
-      load: (String? search, int page) async {
-        final PlaceListResponse r = await _repo.searchPlaces(
-          _teamSlug,
-          start: start,
-          search: search,
-          page: page,
-        );
-        return (items: r.places, total: r.total);
-      },
-      itemBuilder: (BuildContext _, PlaceDetailDto p, VoidCallback onTap) =>
-          PdlPlaceRow(
-            kind: start ? PdlPlaceKind.start : PdlPlaceKind.end,
-            name: p.name,
-            address: p.address,
-            onTap: onTap,
-          ),
+      repo: _repo,
+      teamSlug: _teamSlug,
+      start: start,
     );
   }
 

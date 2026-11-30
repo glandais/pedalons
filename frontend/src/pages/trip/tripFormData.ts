@@ -64,7 +64,7 @@ export function tripFormStageRouteSlugs(trip: TripDto | undefined): string[] {
 
 /**
  * The stages' start places, which `TripEditor` looks up on the first paint to name each stage's zone
- * (docs/LEDGER_*.md API-60) — one `getPlace` per distinct place, the key `PlaceAutocomplete` uses.
+ * (docs/LEDGER_*.md API-60) — one `getPlace` per distinct place, the key `PlaceSelect` uses.
  */
 export function tripFormStagePlaceIds(trip: TripDto | undefined): string[] {
   const ids = (trip?.stages ?? []).map((s) => s.startPlace?.id).filter((id): id is string => !!id)
@@ -102,7 +102,7 @@ export async function prefetchCreateTripForm(queryClient: QueryClient, teamSlug:
  *
  * The same second phase primes each stage's start place ({@link tripFormStagePlaceIds}): the editor
  * reads them on the first paint to name the stages' zones. The place *lists* of the stages'
- * `PlaceAutocomplete` fields are still not covered: nobody has seen them query on the first paint.
+ * `PlaceSelect` fields are still not covered: nobody has seen them query on the first paint.
  */
 export async function prefetchEditTripForm(
   queryClient: QueryClient,
