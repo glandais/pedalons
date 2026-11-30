@@ -121,15 +121,15 @@ vi.mock('./routeMenu/RideRouteMenu', () => ({
     onSelect: () => void
     onGenerate?: () => void
     onDraw: () => void
-    sameAs?: Array<{ key: string; routeSlug: string }>
-    onSameAs?: (s: { key: string; routeSlug: string }) => void
+    sameAs?: Array<{ key: string; routeSlug: string; label: string }>
+    onSameAs?: (s: { key: string; routeSlug: string; label: string }) => void
   }) => (
     <div data-testid={props.testId}>
       <button onClick={props.onSelect}>{props.testId}-select</button>
       <button onClick={props.onGenerate}>{props.testId}-generate</button>
       <button onClick={props.onDraw}>{props.testId}-draw</button>
       {props.sameAs?.map((s) => (
-        <button key={s.key} onClick={() => props.onSameAs?.(s)}>
+        <button key={s.key} title={s.label} onClick={() => props.onSameAs?.(s)}>
           {props.testId}-same-{s.key}
         </button>
       ))}
@@ -272,6 +272,31 @@ describe('RideEditor, route menu and practice', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalled())
     expect(onSubmit.mock.calls[0][0].groups[0].routeSlug).toBe('r-b')
+  })
+
+  it('names the ride and the groups riding the same route on one line (WEB-241)', () => {
+    renderEditor(
+      baseValues({
+        routeSlug: 'r-b',
+        groups: [
+          { name: 'Groupe A' },
+          { name: 'Groupe B', routeSlug: 'r-b' },
+          { name: 'Groupe C', routeSlug: 'r-b' },
+          { name: 'Groupe D', routeSlug: 'r-d' },
+        ],
+      } as Partial<RideRequest>)
+    )
+    const lines = screen
+      .getAllByText(/^group-route-menu-0-same-/)
+      .map((el) => [el.textContent, el.getAttribute('title')])
+    expect(lines).toEqual([
+      ['group-route-menu-0-same-ride', 'La sortie, Groupe B et Groupe C'],
+      ['group-route-menu-0-same-3', 'Groupe D'],
+    ])
+    // A group riding one of them is not offered its own route
+    expect(
+      screen.getAllByText(/^group-route-menu-1-same-/).map((el) => el.getAttribute('title'))
+    ).toEqual(['Groupe D'])
   })
 
   it('opens the drawing dialog with the profile and surface of the practice', () => {

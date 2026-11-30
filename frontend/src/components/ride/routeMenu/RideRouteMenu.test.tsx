@@ -134,13 +134,23 @@ describe('RideRouteMenu', () => {
     release()
     fireEvent.click(await item('derive-0'))
     expect(offerFetch).toHaveBeenCalledTimes(3)
-    expect(screen.queryByTestId('rm-item-derive-1')).toBeNull()
-    expect(screen.queryByTestId('rm-item-derive-2')).toBeNull()
     expect(h.onDerive).toHaveBeenCalledWith(groupA, offer())
+    // Greyed, with the reason (WEB-241): still being analysed, or no distance within bounds
+    open()
+    const notReady = await item('derive-1')
+    expect(isDisabled(notReady)).toBe(true)
+    expect(notReady.textContent).toContain('En cours d')
+    const noResize = screen.getByTestId('rm-item-derive-2')
+    expect(isDisabled(noResize)).toBe(true)
+    expect(noResize.textContent).toContain('Sa distance ne peut pas changer')
+    fireEvent.click(notReady)
+    expect(h.onDerive).toHaveBeenCalledTimes(1)
   })
 
-  it('drops the section when no source fits', async () => {
-    offerFetch.mockResolvedValue(offer({ operations: ['MOVE_END'] }))
+  it('drops the section when no source can be retouched at all', async () => {
+    offerFetch.mockResolvedValue(
+      offer({ available: false, operations: [], unavailableReason: 'UNSUPPORTED' })
+    )
     renderMenu({ deriveFrom: [groupA] })
     open()
     await item('import')

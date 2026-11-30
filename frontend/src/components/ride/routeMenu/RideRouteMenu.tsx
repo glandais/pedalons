@@ -2,7 +2,11 @@ import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Menu, Text } from '@mantine/core'
 import { IconChevronDown, IconFileUpload, IconMap, IconSparkles } from '@tabler/icons-react'
-import { RouteRetouchOperation, type RouteRetouchOfferDto } from '@/api/dto'
+import {
+  RouteRetouchOperation,
+  RouteRetouchUnavailable,
+  type RouteRetouchOfferDto,
+} from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
 import { useDeriveOffers } from './useDeriveOffers'
 
@@ -79,9 +83,21 @@ export function RideRouteMenu({
     deriveFrom.map((s) => s.routeSlug),
     opened && deriveFrom.length > 0
   )
-  const derivable = deriveFrom.filter((s) => {
-    const offer = offers.get(s.routeSlug)
-    return offer?.available && offer.operations.includes(RouteRetouchOperation.RESIZE)
+  // Each source the retouch could start from: offered, greyed with why not yet, or left out
+  // (not allowed, no engine, a track it cannot read: nothing to say) — docs/LEDGER_*.md WEB-241
+  type Derivable = { source: RouteMenuSource; offer: RouteRetouchOfferDto; blocked?: string }
+  const derivable = deriveFrom.flatMap((source): Derivable[] => {
+    const offer = offers.get(source.routeSlug)
+    if (!offer) return []
+    if (offer.available && offer.operations.includes(RouteRetouchOperation.RESIZE)) {
+      return [{ source, offer }]
+    }
+    if (!offer.available && offer.unavailableReason === RouteRetouchUnavailable.NOT_READY) {
+      return [{ source, offer, blocked: t('rides.routeMenu.derivedNotReady') }]
+    }
+    // The engine edits the route, but no distance is within its bounds
+    if (offer.available) return [{ source, offer, blocked: t('rides.routeMenu.derivedNoResize') }]
+    return []
   })
   const showDerive = deriveFrom.length > 0 && (isPending || derivable.length > 0)
 
@@ -169,19 +185,21 @@ export function RideRouteMenu({
                   <ItemText label={t('rides.routeMenu.derivedLoading')} />
                 </Menu.Item>
               ) : (
-                derivable.map((source) => (
+                derivable.map(({ source, offer, blocked }) => (
                   <Fragment key={source.key}>
                     <Menu.Item
                       data-testid={`${testId}-item-derive-${source.key}`}
-                      disabled={!!quotaReason}
-                      onClick={() => {
-                        const offer = offers.get(source.routeSlug)
-                        if (offer) onDerive?.(source, offer)
-                      }}
+                      disabled={!!quotaReason || !!blocked}
+                      onClick={() => onDerive?.(source, offer)}
                     >
                       <ItemText
                         label={t('rides.routeMenu.derivedItem', { name: source.label })}
-                        hint={t('rides.routeMenu.derivedHint', { name: source.label })}
+                        hint={
+                          blocked ??
+                          (quotaReason
+                            ? t('rides.routeMenu.quotaSameLimit')
+                            : t('rides.routeMenu.derivedHint', { name: source.label }))
+                        }
                       />
                     </Menu.Item>
                   </Fragment>

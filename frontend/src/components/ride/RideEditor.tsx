@@ -326,7 +326,20 @@ export function RideEditor({
       })
     }
     sources.push(...ownRouteSources(index))
-    return sources.filter((source) => source.routeSlug !== own)
+    // One line per route: the ride and the groups riding the same one are named together
+    // (« La sortie et Groupe B »), under the first one's key (docs/LEDGER_*.md WEB-241).
+    const byRoute = new Map<string, { first: RouteMenuSource; labels: string[] }>()
+    for (const source of sources) {
+      if (source.routeSlug === own) continue
+      const entry = byRoute.get(source.routeSlug)
+      if (entry) entry.labels.push(source.label)
+      else byRoute.set(source.routeSlug, { first: source, labels: [source.label] })
+    }
+    const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' })
+    return [...byRoute.values()].map(({ first, labels }) => ({
+      ...first,
+      label: names.format(labels),
+    }))
   }
   const deriveSources = (index: number): RouteMenuSource[] => {
     const seen = new Set<string>()

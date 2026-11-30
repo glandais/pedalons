@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
-import type { RouteRetouchOfferDto } from '@/api/dto'
+import { RouteRetouchUnavailable, type RouteRetouchOfferDto } from '@/api/dto'
 import { getGetRouteRetouchOfferQueryOptions } from '@/api/endpoints/route-generator/route-generator'
 import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
 
@@ -21,7 +21,11 @@ export function useDeriveOffers(
       getGetRouteRetouchOfferQueryOptions(teamSlug, slug, {
         query: {
           enabled,
-          staleTime: 5 * 60_000,
+          // A route still being analysed is asked again at the menu's next opening (WEB-241)
+          staleTime: (query) =>
+            query.state.data?.unavailableReason === RouteRetouchUnavailable.NOT_READY
+              ? 0
+              : 5 * 60_000,
           retry: false,
           refetchOnWindowFocus: false,
           meta: { [CLIENT_ONLY_QUERY]: true },

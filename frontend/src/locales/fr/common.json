@@ -2071,6 +2071,8 @@
   "rides.routeMenu.derivedHint": "Crée un nouveau parcours, celui de {{name}} ne change pas",
   "rides.routeMenu.derivedItem": "{{name}}, à une autre distance",
   "rides.routeMenu.derivedLoading": "Recherche des parcours à dériver…",
+  "rides.routeMenu.derivedNoResize": "Sa distance ne peut pas changer : trop court, ou déjà au plus long",
+  "rides.routeMenu.derivedNotReady": "En cours d'analyse : réessayez dans quelques minutes",
   "rides.routeMenu.draw": "Tracer sur la carte",
   "rides.routeMenu.generate": "Générer un parcours",
   "rides.routeMenu.generateHint": "Depuis le lieu de départ",

@@ -2014,6 +2014,8 @@
   "rides.routeMenu.derivedHint": "Creates a new route, {{name}}'s stays as it is",
   "rides.routeMenu.derivedItem": "{{name}}, at another distance",
   "rides.routeMenu.derivedLoading": "Looking for routes to derive…",
+  "rides.routeMenu.derivedNoResize": "Its distance cannot change: too short, or already at the longest",
+  "rides.routeMenu.derivedNotReady": "Still being analysed: try again in a few minutes",
   "rides.routeMenu.draw": "Draw on the map",
   "rides.routeMenu.generate": "Generate a route",
   "rides.routeMenu.generateHint": "From the start place",
