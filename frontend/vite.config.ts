@@ -221,12 +221,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
               },
               {
                 name: 'chart-vendor',
-                test: fromPackages(
-                  'chart.js/',
-                  'react-chartjs-2/',
-                  'chartjs-plugin-zoom/',
-                  'hammerjs/'
-                ),
+                test: fromPackages('chart.js/', 'react-chartjs-2/', 'chartjs-plugin-zoom/'),
                 priority: 10,
               },
               {

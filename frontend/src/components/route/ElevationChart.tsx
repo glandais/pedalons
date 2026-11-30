@@ -58,9 +58,9 @@ const SAMPLE_WINDOW_DEBOUNCE_MS = 250
 const ZOOM_COMPLETE_DEBOUNCE_MS = 250
 
 /**
- * chartjs-plugin-zoom transitively imports hammerjs, which reads `window` at module load and
- * crashes SSR (the route's Suspense boundary falls back). Load it dynamically, client-side,
- * only when a chart opts into zoom; the chart remounts once it resolves (see the `key` on `<Line>`).
+ * chartjs-plugin-zoom is loaded dynamically, client-side, only when a chart opts into zoom, so the
+ * charts that never zoom (SSR, the embedded profile) never fetch it; the chart remounts once it
+ * resolves (see the `key` on `<Line>`). Since 3.0 it no longer pulls hammerjs (native Pointer Events).
  */
 function useZoomPlugin(enabled: boolean): Plugin<'line'> | null {
   const [plugin, setPlugin] = useState<Plugin<'line'> | null>(null)
