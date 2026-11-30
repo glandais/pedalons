@@ -187,6 +187,12 @@ export async function stubGenerator(page: Page) {
   return bodies
 }
 
+/** A retouch offer that allows moving the finish too (« Recaler l'arrivée », WEB-242). */
+export const MOVE_END_OFFER = (): RouteRetouchOfferDto => ({
+  ...RESIZE_OFFER,
+  operations: ['RESIZE', 'MOVE_END'],
+})
+
 /** A retouch offer that allows resizing. */
 export const RESIZE_OFFER: RouteRetouchOfferDto = {
   available: true,
@@ -238,14 +244,14 @@ function proposals(): RetouchedRouteDto[] {
  * Answers GET (the offer) and POST (the proposals) of …/routes/{slug}/retouch as route-retouch.e2e.ts
  * does. `gets` lists every offer asked, in order; `posts` every proposal's body.
  */
-export async function stubRetouch(page: Page) {
+export async function stubRetouch(page: Page, offer: RouteRetouchOfferDto = RESIZE_OFFER) {
   const gets: string[] = []
   const posts: RouteRetouchRequest[] = []
   await page.route('**/api/teams/*/routes/*/retouch', async (route) => {
     const request = route.request()
     if (request.method() === 'GET') {
       gets.push(new URL(request.url()).pathname)
-      await route.fulfill({ json: RESIZE_OFFER })
+      await route.fulfill({ json: offer })
       return
     }
     posts.push(request.postDataJSON() as RouteRetouchRequest)

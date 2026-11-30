@@ -1,3 +1,4 @@
+import { RouteRetouchUnavailable } from '@/api/dto'
 import { useGetRouteRetouchOffer } from '@/api/endpoints/route-generator/route-generator'
 import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
 
@@ -15,7 +16,9 @@ export function useRouteRetouchOffer(
   return useGetRouteRetouchOffer(teamSlug ?? '', routeSlug ?? '', {
     query: {
       enabled: enabled && !!teamSlug && !!routeSlug,
-      staleTime: 5 * 60_000,
+      // A route still being analysed is asked again at the next look (docs/LEDGER_*.md WEB-241)
+      staleTime: (query) =>
+        query.state.data?.unavailableReason === RouteRetouchUnavailable.NOT_READY ? 0 : 5 * 60_000,
       retry: false,
       refetchOnWindowFocus: false,
       meta: { [CLIENT_ONLY_QUERY]: true },

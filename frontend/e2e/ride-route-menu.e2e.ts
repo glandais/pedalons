@@ -5,6 +5,7 @@ import { markdownMedia, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import { groupCard, readRide, ridePath } from './support/rides'
 import {
+  MOVE_END_OFFER,
   START_LAT,
   START_LON,
   editRidePath,
@@ -106,14 +107,15 @@ test.describe('the ride form route menu', () => {
     expect(asked.getAll('surfaceType').sort()).toEqual(['GRAVEL', 'MIXED'])
     expect(asked.get('sortBy')).toBe('LAST_USED')
     expect(asked.get('view')).toBe('COMPACT')
-    expect(asked.get('nearRadius')).toBe('15000')
+    // On the place itself by default (WEB-242)
+    expect(asked.get('nearRadius')).toBe('300')
     expect(Number(asked.get('nearLat'))).toBeCloseTo(START_LAT, 3)
     expect(Number(asked.get('nearLon'))).toBeCloseTo(START_LON, 3)
 
     const dialog = picker(page)
     await expect(dialog).toBeVisible()
     await expect(dialog.getByTestId('route-picker-chip-near')).toContainText(
-      'À moins de 15 km du départ'
+      'À moins de 300 m du départ'
     )
     await expect(dialog.getByTestId('route-picker-chip-surface')).toContainText('Gravel ou mixte')
     await expect(dialog.getByTestId('route-picker-chip-wind')).toHaveCount(0)
@@ -348,6 +350,81 @@ test.describe('the ride form route menu', () => {
     )
   })
 
+  test('« Recaler l’arrivée » moves the group route’s finish onto the ride’s, replacing its track', async ({
+    context,
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "the planner of the form is the mouse's inline map")
+    const { admin, team, organizer } = await menuTeam('recaler')
+    const place = await startPlaceOf(admin, team.slug)
+    const routes = await pickerRoutes(organizer, team.slug)
+    // No finish place: a loop, the winding track ends ~5.9 km from the start
+    const { ride } = await menuRide(organizer, team.slug, {
+      ride: { startPlaceId: place.id },
+      first: { routeSlug: routes.gravel.slug },
+    })
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+    await stubElevation(page)
+    const routerRequests = await stubRouter(page)
+    const retouch = await stubRetouch(page, MOVE_END_OFFER())
+    await openForm(page, context, organizer, team.slug, ride)
+
+    const realign = page.getByTestId('group-route-0-realign')
+    await expect(realign).toBeEnabled()
+    await realign.click()
+    const retouchDialog = page.getByRole('dialog', {
+      name: `Retoucher « ${routes.gravel.name} »`,
+    })
+    await expect(retouchDialog).toBeVisible()
+    // No distance tab; the ride's place is asked at once
+    await expect(retouchDialog.getByText('Ajuster la distance')).toHaveCount(0)
+    await expect(page.getByTestId('retouched-route-card')).toHaveCount(3)
+    expect(retouch.posts).toHaveLength(1)
+    expect(retouch.posts[0].end).toEqual({ placeId: place.id })
+
+    // The organiser may edit the route: its track is replaced, the ride keeps it by its slug
+    await retouchDialog.getByRole('button', { name: 'Remplacer le tracé' }).click()
+    const edit = page.getByRole('dialog', { name: 'Modifier le parcours' })
+    await expect(edit).toBeVisible()
+    await expect(edit.locator('canvas.maplibregl-canvas').first()).toBeVisible()
+    const updated = page.waitForResponse(
+      (r) =>
+        r.request().method() === 'PUT' &&
+        new URL(r.url()).pathname === `/api/teams/${team.slug}/routes/${routes.gravel.slug}`
+    )
+    await edit.getByRole('button', { name: 'Enregistrer' }).click()
+    expect((await updated).ok()).toBe(true)
+    await expect(edit).toBeHidden()
+    expect(routerRequests).toHaveLength(0)
+
+    await save(page, team.slug, ride.slug)
+    expect((await readRide(organizer, team.slug, ride.slug)).groups[0].routeSlug).toBe(
+      routes.gravel.slug
+    )
+  })
+
+  test('« Recaler l’arrivée » is greyed with the reason while the route is being analysed', async ({
+    context,
+    page,
+  }) => {
+    const { admin, team, organizer } = await menuTeam('recaler grisé')
+    const place = await startPlaceOf(admin, team.slug)
+    const routes = await pickerRoutes(organizer, team.slug)
+    const { ride } = await menuRide(organizer, team.slug, {
+      ride: { startPlaceId: place.id },
+      first: { routeSlug: routes.gravel.slug },
+    })
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+    await stubRetouch(page, { available: false, operations: [], unavailableReason: 'NOT_READY' })
+    await openForm(page, context, organizer, team.slug, ride)
+
+    await expect(page.getByTestId('group-route-0-realign')).toBeDisabled()
+    await expect(page.getByTestId('group-route-0-realign-reason')).toContainText(
+      "le parcours est en cours d'analyse"
+    )
+  })
+
   test('« Même parcours que » gives the second group the first one’s route', async ({
     context,
     page,
@@ -375,7 +452,7 @@ test.describe('the ride form route menu', () => {
     expect(saved.groups[1].routeSlug).toBe(routes.gravel.slug)
   })
 
-  test('« Dérivé de » asks the offer only when the menu opens, and keeps the first group’s route untouched', async ({
+  test('« Dérivé de » reads the first group’s offer once, and keeps its route untouched', async ({
     context,
     page,
     isMobile,
@@ -395,8 +472,13 @@ test.describe('the ride form route menu', () => {
     const retouch = await stubRetouch(page)
     await openForm(page, context, organizer, team.slug, ride)
     await expect(main(page).getByText(routes.gravel.name).first()).toBeVisible()
-    // Nothing asked while the menu is closed
-    expect(retouch.gets).toEqual([])
+    // The gap notice's « Recaler l'arrivée » asks the first group's offer (the loop ends ~5.9 km
+    // away, WEB-242); the menu reads the same cached answer instead of asking again
+    // — an offer without MOVE_END: greyed, with why
+    await expect(page.getByTestId('group-route-0-realign-reason')).toContainText(
+      "ne sait pas déplacer l'arrivée"
+    )
+    expect(retouch.gets).toHaveLength(1)
 
     await openMore(page, 'group-route-menu-1')
     const derive = page.getByTestId('group-route-menu-1-item-derive-0')
@@ -410,11 +492,16 @@ test.describe('the ride form route menu', () => {
       name: `Retoucher « ${routes.gravel.name} »`,
     })
     await expect(retouchDialog).toBeVisible()
-    // The original never changes: no « Remplacer le tracé »
-    await retouchDialog.getByLabel('Distance visée').fill('5')
+    // The distance on the app's slider, and no finish to move (WEB-242)
+    await expect(retouchDialog.getByText("Déplacer l'arrivée")).toHaveCount(0)
+    await expect(retouchDialog.getByTestId('retouch-distance-value')).toHaveText('5,9 km')
+    await retouchDialog.getByTestId('retouch-distance-minus').click()
+    await expect(retouchDialog.getByTestId('retouch-distance-value')).toHaveText('4,9 km')
     await retouchDialog.getByRole('button', { name: 'Proposer' }).click()
     await expect(page.getByTestId('retouched-route-card')).toHaveCount(3)
     expect(retouch.posts).toHaveLength(1)
+    expect(retouch.posts[0].targetDistanceKm).toBe(4.9)
+    // The original never changes: no « Remplacer le tracé »
     await expect(retouchDialog.getByRole('button', { name: 'Remplacer le tracé' })).toHaveCount(0)
     await retouchDialog.getByRole('button', { name: "Ouvrir dans l'éditeur" }).click()
 
@@ -499,7 +586,7 @@ test.describe('the ride form route menu', () => {
     const place = await startPlaceOf(admin, team.slug)
     const routes = await pickerRoutes(organizer, team.slug)
     const { ride, second } = await menuRide(organizer, team.slug, {
-      // The route starts about 1.1 km from the place: beyond the 500 m of the notice
+      // The route starts about 1.1 km from the place: beyond the 100 m of the notice
       ride: { startPlaceId: place.id, routeSlug: routes.offset.slug },
     })
     const asks = await stubDepartureWeather(page, 'OK')

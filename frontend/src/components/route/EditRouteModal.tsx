@@ -10,6 +10,7 @@ import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
 import { suggestSurfaceType } from '@/lib/trackSurface'
 import { useEditRouteFormData } from '@/pages/route/routeFormData'
+import type { GeneratedHandoff } from '@/lib/routeGenerator'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 import { useRouteUsagesRefusal } from '@/components/visibility/useVisibilityAlignment'
 import { ConfirmDialog } from '../common/ConfirmDialog'
@@ -20,6 +21,8 @@ interface EditRouteModalProps {
   /** The route to edit; null closes the dialog. */
   routeSlug: string | null
   onClose: () => void
+  /** A retouch to put in place of the track (« Remplacer le tracé », docs/LEDGER_*.md WEB-242). */
+  initialGenerated?: GeneratedHandoff
 }
 
 /**
@@ -28,7 +31,12 @@ interface EditRouteModalProps {
  * leave it pointing at nothing. A save refreshes every cached view of the route, so the form below
  * shows the new name, distance and track at once (docs/LEDGER_*.md WEB-238).
  */
-export function EditRouteModal({ team, routeSlug, onClose }: EditRouteModalProps) {
+export function EditRouteModal({
+  team,
+  routeSlug,
+  onClose,
+  initialGenerated,
+}: EditRouteModalProps) {
   const { t } = useTranslation()
   // Escape closes every Mantine modal at once: not while the planner's fullscreen editor is open
   const [plannerFullscreen, setPlannerFullscreen] = useState(false)
@@ -52,6 +60,7 @@ export function EditRouteModal({ team, routeSlug, onClose }: EditRouteModalProps
         <EditRouteForm
           team={team}
           routeSlug={routeSlug}
+          initialGenerated={initialGenerated}
           onDone={onClose}
           onCancel={requestClose}
           onPlannerFullscreenChange={setPlannerFullscreen}
@@ -77,6 +86,7 @@ export function EditRouteModal({ team, routeSlug, onClose }: EditRouteModalProps
 interface EditRouteFormProps {
   team: TeamDetailDto
   routeSlug: string
+  initialGenerated?: GeneratedHandoff
   onDone: () => void
   onCancel: () => void
   onPlannerFullscreenChange: (fullscreen: boolean) => void
@@ -86,6 +96,7 @@ interface EditRouteFormProps {
 function EditRouteForm({
   team,
   routeSlug,
+  initialGenerated,
   onDone,
   onCancel,
   onPlannerFullscreenChange,
@@ -160,6 +171,7 @@ function EditRouteForm({
         initialPlannerState={plannerState.data?.state}
         initialWaypoints={route.waypoints}
         initialDistance={route.distance}
+        initialGenerated={initialGenerated}
         suggestedSurfaceType={suggestSurfaceType(route.tracks)}
         onSubmit={handleSubmit}
         onCancel={onCancel}

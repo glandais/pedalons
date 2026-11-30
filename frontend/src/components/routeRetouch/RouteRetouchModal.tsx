@@ -41,6 +41,7 @@ import {
 } from '@/lib/routeRetouch'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
 import { PlaceSelect } from '../common/PlaceSelect'
+import { RetouchDistanceSlider } from './RetouchDistanceSlider'
 import { RetouchedRouteCard } from './RetouchedRouteCard'
 import { RouteRetouchMap } from './RouteRetouchMap'
 import { useRouteRetouch } from './useRouteRetouch'
@@ -64,6 +65,15 @@ interface RouteRetouchModalProps {
    * (ledger `WEB-203`). Absent for a reader who cannot edit the route: no button.
    */
   onEdit?: (handoff: GeneratedHandoff) => void
+  /**
+   * The operations offered as tabs, among the offer's; one alone shows no tabs. « Dérivé de » keeps
+   * the distance, « Recaler l'arrivée » the finish (docs/LEDGER_*.md WEB-242).
+   */
+  modes?: RetouchMode[]
+  /** How the distance is aimed at: a number field (the route's page) or the app's slider. */
+  distanceInput?: 'field' | 'slider'
+  /** A finish already chosen (the ride's place): the dialog opens asking for it. */
+  initialEndPlaceId?: string
 }
 
 interface Submitted {
@@ -90,6 +100,9 @@ export function RouteRetouchModal({
   plannerQuota,
   onOpen,
   onEdit,
+  modes,
+  distanceInput = 'field',
+  initialEndPlaceId,
 }: RouteRetouchModalProps) {
   const { t } = useTranslation()
   const { distance, distanceToDisplay, distanceFromDisplay, unitSystem, percent } = useUnits()
@@ -100,9 +113,15 @@ export function RouteRetouchModal({
 
   const [mode, setMode] = useState<RetouchMode>(initialMode)
   const [value, setValue] = useState<string | number>('')
+  // The slider's target, in kilometres; undefined until moved (the route's own length)
+  const [sliderKm, setSliderKm] = useState<number | undefined>()
   const [endPoint, setEndPoint] = useState<GeoPoint | undefined>()
-  const [placeId, setPlaceId] = useState<string | undefined>()
-  const [submitted, setSubmitted] = useState<Submitted | undefined>()
+  const [placeId, setPlaceId] = useState<string | undefined>(initialEndPlaceId)
+  const [submitted, setSubmitted] = useState<Submitted | undefined>(() =>
+    initialEndPlaceId
+      ? { target: { mode: 'moveEnd', placeId: initialEndPlaceId }, seed: 0 }
+      : undefined
+  )
   const [selected, setSelected] = useState(0)
   const [hovered, setHovered] = useState<number | null>(null)
 
@@ -123,10 +142,11 @@ export function RouteRetouchModal({
   const original = useMemo(() => route.tracks[0]?.line.coordinates ?? [], [route.tracks])
 
   const targetKm = useMemo(() => {
+    if (distanceInput === 'slider') return sliderKm
     if (value === '' || !bounds) return undefined
     const meters = distanceFromDisplay(value)
     return meters === undefined || !Number.isFinite(meters) ? undefined : meters / 1000
-  }, [value, bounds, distanceFromDisplay])
+  }, [value, bounds, distanceFromDisplay, distanceInput, sliderKm])
 
   if (!bounds) return null
 
@@ -139,6 +159,14 @@ export function RouteRetouchModal({
   const canSubmit =
     mode === 'resize' ? resizeValid : endShown !== undefined || placeId !== undefined
   const unitLabel = unitSystem === 'IMPERIAL' ? 'mi' : 'km'
+  // The offer's operations, narrowed to the host's: « Dérivé de » has no finish to move
+  const offered = (m: RetouchMode) =>
+    (!modes || modes.includes(m)) &&
+    offer.operations.includes(m === 'resize' ? 'RESIZE' : 'MOVE_END')
+  const tabs = [
+    ...(offered('resize') ? [{ value: 'resize', label: t('routeRetouch.resize.action') }] : []),
+    ...(offered('moveEnd') ? [{ value: 'moveEnd', label: t('routeRetouch.moveEnd.action') }] : []),
+  ]
 
   const reset = () => {
     setSubmitted(undefined)
@@ -194,7 +222,24 @@ export function RouteRetouchModal({
   )
 
   const fields =
-    mode === 'resize' ? (
+    mode === 'resize' && distanceInput === 'slider' ? (
+      <Stack gap="xs">
+        <Text size="sm">{t('routeRetouch.current', { distance: currentText })}</Text>
+        <RetouchDistanceSlider
+          bounds={bounds}
+          targetKm={sliderKm}
+          onChange={(km) => {
+            setSliderKm(km)
+            reset()
+          }}
+        />
+        {resizeValid && isShortening(targetKm, bounds.currentKm) && (
+          <Text size="xs" c="dimmed">
+            {t('routeRetouch.resize.shortenHint')}
+          </Text>
+        )}
+      </Stack>
+    ) : mode === 'resize' ? (
       <Stack gap="xs">
         <Text size="sm">{t('routeRetouch.current', { distance: currentText })}</Text>
         <NumberInput
@@ -270,7 +315,7 @@ export function RouteRetouchModal({
               })}
             </Text>
             <Group gap="xs">
-              {isNoShorter(error) && (
+              {isNoShorter(error) && offered('moveEnd') && (
                 <Button
                   size="compact-sm"
                   variant="default"
@@ -394,21 +439,16 @@ export function RouteRetouchModal({
       zIndex={300}
     >
       <Stack gap="md">
-        <SegmentedControl
-          value={mode}
-          onChange={(next) => {
-            setMode(next as RetouchMode)
-            reset()
-          }}
-          data={[
-            ...(offer.operations.includes('RESIZE')
-              ? [{ value: 'resize', label: t('routeRetouch.resize.action') }]
-              : []),
-            ...(offer.operations.includes('MOVE_END')
-              ? [{ value: 'moveEnd', label: t('routeRetouch.moveEnd.action') }]
-              : []),
-          ]}
-        />
+        {tabs.length > 1 && (
+          <SegmentedControl
+            value={mode}
+            onChange={(next) => {
+              setMode(next as RetouchMode)
+              reset()
+            }}
+            data={tabs}
+          />
+        )}
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
           <Stack gap="md">
             {fields}

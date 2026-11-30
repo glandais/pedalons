@@ -28,7 +28,11 @@ const quota = { used: 1, limit: 20 }
 const team = { slug: 'team', plannerQuota: quota } as unknown as TeamDetailDto
 const offer = { available: true, operations: ['RESIZE'] } as RouteRetouchOfferDto
 
-function renderModal(opened = true, onOpen = vi.fn()) {
+function renderModal(
+  opened = true,
+  onOpen = vi.fn(),
+  extra: Partial<React.ComponentProps<typeof RouteDeriveModal>> = {}
+) {
   render(
     <MantineProvider>
       <RouteDeriveModal
@@ -38,6 +42,7 @@ function renderModal(opened = true, onOpen = vi.fn()) {
         routeSlug="r1"
         offer={offer}
         onOpen={onOpen}
+        {...extra}
       />
     </MantineProvider>
   )
@@ -80,11 +85,27 @@ describe('RouteDeriveModal', () => {
     const p = retouchProps.current!
     expect(p.route).toBe(route)
     expect(p.initialMode).toBe('resize')
+    // The distance on the app's slider, no finish to move (WEB-242)
+    expect(p.modes).toEqual(['resize'])
+    expect(p.distanceInput).toBe('slider')
     expect(p.onEdit).toBeUndefined()
     expect(p.plannerQuota).toBe(quota)
     expect(p.offer).toBe(offer)
     const handoff = { polyline: 'x', type: 'ROAD', distanceM: 1 }
     ;(p.onOpen as (h: unknown) => void)(handoff)
     expect(onOpen).toHaveBeenCalledWith(handoff)
+  })
+})
+
+describe('RouteDeriveModal, « Recaler l’arrivée » (WEB-242)', () => {
+  it('opens the finish tab alone on the ride’s place, and passes « Remplacer le tracé »', () => {
+    getRoute.mockReturnValue({ data: { slug: 'r1' }, isError: false })
+    const onEdit = vi.fn()
+    renderModal(true, vi.fn(), { variant: 'realign', endPlaceId: 'finish', onEdit })
+    const p = retouchProps.current!
+    expect(p.initialMode).toBe('moveEnd')
+    expect(p.modes).toEqual(['moveEnd'])
+    expect(p.initialEndPlaceId).toBe('finish')
+    expect(p.onEdit).toBe(onEdit)
   })
 })

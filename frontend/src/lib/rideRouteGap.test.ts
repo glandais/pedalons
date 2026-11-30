@@ -10,15 +10,15 @@ describe('routeGap', () => {
     expect(routeGap({}, { start: northOf(5000), end: northOf(9000) })).toBeUndefined()
   })
 
-  it('reports from 501 m only', () => {
-    expect(metersBetween(origin, northOf(499))).toBeCloseTo(499, 0)
-    expect(routeGap({ start: origin, end: origin }, { start: northOf(499) })).toBeUndefined()
-    const exactly = northOf(500)
+  it('reports from 101 m only', () => {
+    expect(metersBetween(origin, northOf(99))).toBeCloseTo(99, 0)
+    expect(routeGap({ start: origin, end: origin }, { start: northOf(99) })).toBeUndefined()
+    const exactly = northOf(100)
     expect(
       routeGap({ start: origin, end: origin }, { start: exactly }, metersBetween(origin, exactly))
     ).toBeUndefined()
-    const gap = routeGap({ start: origin, end: origin }, { start: northOf(501) })
-    expect(gap?.start).toBeCloseTo(501, 0)
+    const gap = routeGap({ start: origin, end: origin }, { start: northOf(101) })
+    expect(gap?.start).toBeCloseTo(101, 0)
     expect(gap?.end).toBeUndefined()
   })
 

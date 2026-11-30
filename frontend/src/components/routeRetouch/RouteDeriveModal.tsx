@@ -14,12 +14,23 @@ export interface RouteDeriveModalProps {
   offer: RouteRetouchOfferDto
   /** The proposal chosen: the host opens CreateRouteModal with it — a new route, the original stays. */
   onOpen: (handoff: GeneratedHandoff) => void
+  /**
+   * `derive` (« Dérivé de »): another distance, aimed with the slider, no finish to move.
+   * `realign` (« Recaler l'arrivée »): the finish moved to `endPlaceId`, asked at once, no distance
+   * tab (docs/LEDGER_*.md WEB-242).
+   */
+  variant?: 'derive' | 'realign'
+  /** The ride's finish (its start for a loop), for `realign`. */
+  endPlaceId?: string
+  /** « Remplacer le tracé » of the route itself; absent: only a new route. */
+  onEdit?: (handoff: GeneratedHandoff) => void
 }
 
 /**
- * « Dérivé de » of the ride form: the retouch dialog over another group's route, to resize it into
- * a new route. No « Remplacer le tracé »: the original never changes. Loads the full route (the
- * dialog reads its track) only while opened.
+ * The ride form's retouch dialogs, over a route of the ride: « Dérivé de » resizes another group's
+ * route into a new route (no « Remplacer le tracé »: the original never changes); « Recaler
+ * l'arrivée » moves a route's finish to the ride's. Loads the full route (the dialog reads its
+ * track) only while opened.
  */
 export function RouteDeriveModal({
   opened,
@@ -28,6 +39,9 @@ export function RouteDeriveModal({
   routeSlug,
   offer,
   onOpen,
+  variant = 'derive',
+  endPlaceId,
+  onEdit,
 }: RouteDeriveModalProps) {
   const { t } = useTranslation()
   const { data, isError } = useGetRoute(team.slug, routeSlug, { query: { enabled: opened } })
@@ -40,9 +54,12 @@ export function RouteDeriveModal({
         teamSlug={team.slug}
         route={data}
         offer={offer}
-        initialMode="resize"
         plannerQuota={team.plannerQuota}
         onOpen={onOpen}
+        onEdit={onEdit}
+        {...(variant === 'realign'
+          ? { initialMode: 'moveEnd', modes: ['moveEnd'], initialEndPlaceId: endPlaceId }
+          : { initialMode: 'resize', modes: ['resize'], distanceInput: 'slider' })}
       />
     )
   }

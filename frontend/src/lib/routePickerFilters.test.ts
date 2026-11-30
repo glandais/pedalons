@@ -112,7 +112,7 @@ describe('pickerListParams', () => {
       windDirection: 'WEST',
       nearLat: 45,
       nearLon: 5,
-      nearRadius: 15000,
+      nearRadius: 300,
       nearType: 'START',
       sortBy: 'LAST_USED',
       sortDir: 'DESC',

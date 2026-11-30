@@ -15,9 +15,12 @@ import type { RoutePickerContext } from '@/lib/routePickerContext'
  * (docs/LEDGER_*.md WEB-232, plan `2026-11-29-sortie-choix-du-parcours.md` §4.2 and §9).
  */
 
-/** The proximity preset: routes starting within this distance of the ride's start. */
-export const PICKER_DEFAULT_RADIUS_M = 15_000
-export const PICKER_RADIUS_CHOICES_M = [5_000, 15_000, 30_000, 50_000] as const
+/**
+ * The proximity preset: routes starting within this distance of the ride's start — on the place
+ * itself, by default (docs/LEDGER_*.md WEB-242). « Partout » lifts it.
+ */
+export const PICKER_DEFAULT_RADIUS_M = 300
+export const PICKER_RADIUS_CHOICES_M = [300, 5_000, 15_000, 30_000] as const
 export const PICKER_PAGE_SIZE = 20
 
 /** What the ride form presets: the proximity, the practice's surfaces, the departure's wind. */

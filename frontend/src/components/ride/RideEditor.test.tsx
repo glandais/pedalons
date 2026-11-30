@@ -115,6 +115,13 @@ vi.mock('../routeRetouch/RouteDeriveModal', () => ({
     return null
   },
 }))
+vi.mock('./RealignEndButton', () => ({
+  RealignEndButton: (props: { testId: string; onRealign: (offer: unknown) => void }) => (
+    <button data-testid={props.testId} onClick={() => props.onRealign({ available: true })}>
+      realign
+    </button>
+  ),
+}))
 vi.mock('./routeMenu/RideRouteMenu', () => ({
   RideRouteMenu: (props: {
     testId: string
@@ -253,6 +260,64 @@ describe('RideEditor, actions on a chosen route (WEB-238)', () => {
     renderEditor(baseValues())
     expect(screen.getByTestId('group-route-1-view')).toBeTruthy()
     expect(screen.queryByTestId('group-route-1-edit')).toBeNull()
+  })
+})
+
+describe('RideEditor, « Recaler l’arrivée » (WEB-242)', () => {
+  const canEdit = { canEdit: true, canDelete: true }
+
+  it('offers it under a route ending away from the ride’s finish, and opens the retouch on it', () => {
+    state.places = { p1: { geometry: point(4.8, 45.7) }, p2: { geometry: point(4.9, 45.7) } }
+    // Starts on the place, ends ~200 m from the finish: over the 100 m threshold
+    state.routes = {
+      'r-ride': {
+        slug: 'r-ride',
+        permissions: canEdit,
+        start: point(4.8, 45.7),
+        end: point(4.9026, 45.7),
+      },
+    }
+    renderEditor(baseValues({ routeSlug: 'r-ride', startPlaceId: 'p1', endPlaceId: 'p2' }))
+    expect(screen.getByTestId('route-gap-notice')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('ride-route-realign'))
+    expect(state.derive).toMatchObject({
+      routeSlug: 'r-ride',
+      variant: 'realign',
+      endPlaceId: 'p2',
+    })
+    expect(state.derive?.onEdit).toBeTypeOf('function')
+  })
+
+  it('targets the start place for a loop, and offers nothing when only the start is away', () => {
+    state.places = { p1: { geometry: point(4.8, 45.7) } }
+    state.bulk = [
+      {
+        slug: 'r-b',
+        name: 'B',
+        permissions: canEdit,
+        start: point(4.81, 45.7),
+        end: point(4.8, 45.7),
+      },
+      {
+        slug: 'r-c',
+        name: 'C',
+        permissions: canEdit,
+        start: point(4.8, 45.7),
+        end: point(4.81, 45.7),
+      },
+    ]
+    renderEditor(
+      baseValues({
+        startPlaceId: 'p1',
+        groups: [
+          { name: 'Groupe A', routeSlug: 'r-b' },
+          { name: 'Groupe B', routeSlug: 'r-c' },
+        ],
+      } as Partial<RideRequest>)
+    )
+    expect(screen.queryByTestId('group-route-0-realign')).toBeNull()
+    fireEvent.click(screen.getByTestId('group-route-1-realign'))
+    expect(state.derive).toMatchObject({ routeSlug: 'r-c', variant: 'realign', endPlaceId: 'p1' })
   })
 })
 

@@ -85,14 +85,14 @@ describe('RoutePickerModal', () => {
     renderModal({ context: context() })
     expect(lastCall().params).toMatchObject({
       surfaceType: ['GRAVEL', 'MIXED'],
-      nearRadius: 15000,
+      nearRadius: 300,
       nearType: 'START',
       windDirection: 'WEST',
       sortBy: 'LAST_USED',
       view: 'COMPACT',
     })
     expect(screen.getByTestId('route-picker-chip-near').textContent).toContain(
-      'À moins de 15\u00a0km du départ'
+      'À moins de 300\u00a0m du départ'
     )
     expect(screen.getByTestId('route-picker-chip-surface').textContent).toContain('Gravel ou mixte')
     expect(screen.getByTestId('route-picker-chip-wind').textContent).toContain(

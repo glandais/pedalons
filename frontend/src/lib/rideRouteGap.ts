@@ -6,8 +6,11 @@ import { distance } from '@/components/map/gradientColors'
  * notice when picking a route (docs/LEDGER_*.md WEB-232, plan §4.4 and §9).
  */
 
-/** Beyond this, a route's start or end is reported as away from the ride's places. */
-export const ROUTE_GAP_THRESHOLD_M = 500
+/**
+ * Beyond this, a route's start or end is reported as away from the ride's places: 100 m, since the
+ * form offers to move the end there (docs/LEDGER_*.md WEB-242; 500 m before).
+ */
+export const ROUTE_GAP_THRESHOLD_M = 100
 
 /** A GeoJSON point (`[lon, lat]`) as a {@link GeoPoint}; undefined when absent or malformed. */
 export function geoPointOf(
@@ -35,9 +38,8 @@ export interface RouteGap {
 }
 
 /**
- * The gaps over `thresholdM` (strictly), or undefined when there is none. Without a ride start
- * nothing is checked; without a ride finish the ride is a loop and the route's end is compared to
- * the start.
+ * The gaps over `thresholdM` (strictly), or undefined when there is none. Without a ride start nothing is checked; without a ride
+ * finish the ride is a loop and the route's end is compared to the start.
  */
 export function routeGap(
   ride: { start?: GeoPoint; end?: GeoPoint },

@@ -124,7 +124,12 @@ const onClose = vi.fn()
 
 function renderModal(
   mode: RetouchMode = 'resize',
-  extra: { plannerQuota?: PlannerQuotaDto; offer?: RouteRetouchOfferDto; editable?: boolean } = {}
+  extra: {
+    plannerQuota?: PlannerQuotaDto
+    offer?: RouteRetouchOfferDto
+    editable?: boolean
+    props?: Partial<React.ComponentProps<typeof RouteRetouchModal>>
+  } = {}
 ) {
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -140,6 +145,7 @@ function renderModal(
             plannerQuota={extra.plannerQuota}
             onOpen={onOpen}
             onEdit={extra.editable ? onEdit : undefined}
+            {...extra.props}
           />
         </MemoryRouter>
       </MantineProvider>
@@ -396,5 +402,46 @@ describe('RouteRetouchModal, move the finish', () => {
   it('offers only the operations of the offer', () => {
     renderModal('resize', { offer: { ...OFFER, operations: ['RESIZE'] } })
     expect(screen.queryByText("Déplacer l'arrivée")).toBeNull()
+  })
+})
+
+describe('RouteRetouchModal in the ride form (WEB-242)', () => {
+  it('« Dérivé de »: the distance on a slider, without the finish tab', async () => {
+    renderModal('resize', { props: { modes: ['resize'], distanceInput: 'slider' } })
+    expect(screen.queryByText("Déplacer l'arrivée")).toBeNull()
+    expect(screen.getByTestId('retouch-distance-slider')).toBeTruthy()
+    // Nothing aimed yet: the route's own length, inside the dead zone
+    expect(screen.getByTestId('retouch-distance-value').textContent).toBe('82,4\u00a0km')
+    expect(submit().disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('retouch-distance-step-5'))
+    expect(screen.getByTestId('retouch-distance-value').textContent).toBe('87,4\u00a0km')
+    fireEvent.click(screen.getByTestId('retouch-distance-plus'))
+    expect(screen.getByTestId('retouch-distance-value').textContent).toBe('88,4\u00a0km')
+    fireEvent.click(submit())
+    await waitFor(() => expect(retouchMock).toHaveBeenCalled())
+    expect(retouchMock.mock.calls[0][2]).toMatchObject({ targetDistanceKm: 88.4 })
+  })
+
+  it('greys the steps a retouch cannot reach', () => {
+    renderModal('resize', {
+      props: { modes: ['resize'], distanceInput: 'slider' },
+      offer: { ...OFFER, maxDistanceKm: 86 },
+    })
+    expect((screen.getByTestId('retouch-distance-step-10') as HTMLButtonElement).disabled).toBe(
+      true
+    )
+    expect((screen.getByTestId('retouch-distance-step-5') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTestId('retouch-distance-step--5') as HTMLButtonElement).disabled).toBe(
+      false
+    )
+  })
+
+  it('« Recaler l’arrivée »: asks at once for the ride’s finish, without the distance tab', async () => {
+    renderModal('moveEnd', {
+      props: { modes: ['moveEnd'], initialEndPlaceId: 'finish' },
+    })
+    expect(screen.queryByText('Ajuster la distance')).toBeNull()
+    await waitFor(() => expect(retouchMock).toHaveBeenCalled())
+    expect(retouchMock.mock.calls[0][2]).toMatchObject({ end: { placeId: 'finish' }, seed: 0 })
   })
 })

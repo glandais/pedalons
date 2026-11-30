@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Stack, Text } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
@@ -8,10 +9,12 @@ interface RouteGapNoticeProps {
   gap: RouteGap | undefined
   /** `full`: one sentence in an alert (the form); `short`: one line per gap (a picker card). */
   variant?: 'full' | 'short'
+  /** Under the sentence of the `full` alert: « Recaler l'arrivée » (WEB-242). */
+  action?: ReactNode
 }
 
 /** The route starts or ends away from the ride's places: informative, never blocking (WEB-232). */
-export function RouteGapNotice({ gap, variant = 'full' }: RouteGapNoticeProps) {
+export function RouteGapNotice({ gap, variant = 'full', action }: RouteGapNoticeProps) {
   const { t } = useTranslation()
   const { distance } = useUnits()
   if (!gap) return null
@@ -56,7 +59,10 @@ export function RouteGapNotice({ gap, variant = 'full' }: RouteGapNoticeProps) {
       icon={<IconAlertTriangle size={16} aria-hidden />}
       data-testid="route-gap-notice"
     >
-      {message}
+      <Stack gap="xs">
+        <Text size="sm">{message}</Text>
+        {action}
+      </Stack>
     </Alert>
   )
 }

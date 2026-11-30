@@ -61,6 +61,7 @@ import type { RoutePickerContext } from '@/lib/routePickerContext'
 import { departureWind, useDepartureWeather } from '@/hooks/useDepartureWeather'
 import { RideFormWeather } from './RideFormWeather'
 import { RouteGapNotice } from './RouteGapNotice'
+import { RealignEndButton } from './RealignEndButton'
 import { PracticeSelect } from './PracticeSelect'
 import { PracticeBadge } from './PracticeBadge'
 import { RideRouteMenu, type RouteMenuSource } from './routeMenu/RideRouteMenu'
@@ -136,10 +137,14 @@ export function RideEditor({
   const [creation, setCreation] = useState<CreationState | null>(null)
   // The chosen route being edited in a dialog over the form (WEB-238)
   const [editingRoute, setEditingRoute] = useState<string | null>(null)
+  // A retouch put in place of the edited route's track (« Recaler l'arrivée », WEB-242)
+  const [editingGenerated, setEditingGenerated] = useState<GeneratedHandoff | undefined>()
   const [generatorOpen, setGeneratorOpen] = useState(false)
   const [derive, setDerive] = useState<{
     routeSlug: string
     offer: RouteRetouchOfferDto
+    /** « Recaler l'arrivée »: the finish moved onto the ride's (WEB-242); « Dérivé de » otherwise */
+    realign?: { canEdit: boolean }
   } | null>(null)
   const [pickerTarget, setPickerTarget] = useState<Target | null>(null)
 
@@ -398,6 +403,24 @@ export function RideEditor({
     setPickerTarget(null)
   }
   const generatorPractice = targetPractice(pickerTarget)
+  const groupGap = (slug: string) =>
+    routeGap(
+      { start: startPoint, end: endPoint },
+      {
+        start: geoPointOf(groupRoutesBySlug.get(slug)?.start),
+        end: geoPointOf(groupRoutesBySlug.get(slug)?.end),
+      }
+    )
+  // « Recaler l'arrivée »: the retouch's finish moved onto the ride's place (WEB-242). Its result
+  // replaces the route's track when the organiser may edit it, or becomes a new route of the target.
+  const openRealign = (target: Target, slug: string, offer: RouteRetouchOfferDto) => {
+    const canEdit =
+      target.type === 'ride'
+        ? !!rideRoute.data?.permissions?.canEdit
+        : !!groupRoutesBySlug.get(slug)?.permissions?.canEdit
+    setPickerTarget(target)
+    setDerive({ routeSlug: slug, offer, realign: { canEdit } })
+  }
   const rideGap = routeGap(
     { start: startPoint, end: endPoint },
     { start: geoPointOf(rideRoute.data?.start), end: geoPointOf(rideRoute.data?.end) }
@@ -608,7 +631,19 @@ export function RideEditor({
                   />
                 }
               />
-              <RouteGapNotice gap={rideGap} />
+              <RouteGapNotice
+                gap={rideGap}
+                action={
+                  rideGap?.end !== undefined && (
+                    <RealignEndButton
+                      teamSlug={teamSlug}
+                      routeSlug={routeSlug}
+                      onRealign={(offer) => openRealign({ type: 'ride' }, routeSlug, offer)}
+                      testId="ride-route-realign"
+                    />
+                  )
+                }
+              />
             </>
           ) : (
             <Text size="sm" c="dimmed" fs="italic">
@@ -825,13 +860,19 @@ export function RideEditor({
                         }
                       />
                       <RouteGapNotice
-                        gap={routeGap(
-                          { start: startPoint, end: endPoint },
-                          {
-                            start: geoPointOf(groupRoutesBySlug.get(group.routeSlug)?.start),
-                            end: geoPointOf(groupRoutesBySlug.get(group.routeSlug)?.end),
-                          }
-                        )}
+                        gap={groupGap(group.routeSlug)}
+                        action={
+                          groupGap(group.routeSlug)?.end !== undefined && (
+                            <RealignEndButton
+                              teamSlug={teamSlug}
+                              routeSlug={group.routeSlug}
+                              onRealign={(offer) =>
+                                openRealign({ type: 'group', index }, group.routeSlug ?? '', offer)
+                              }
+                              testId={`group-route-${index}-realign`}
+                            />
+                          )
+                        }
                       />
                     </Stack>
                   ) : rideRoute.data ? (
@@ -945,6 +986,19 @@ export function RideEditor({
             team={team}
             routeSlug={derive.routeSlug}
             offer={derive.offer}
+            variant={derive.realign ? 'realign' : 'derive'}
+            endPlaceId={endPlaceId ?? startPlaceId}
+            onEdit={
+              derive.realign?.canEdit
+                ? (handoff) => {
+                    // The route itself gets the new finish: the ride keeps it by its slug
+                    setEditingGenerated(handoff)
+                    setEditingRoute(derive.routeSlug)
+                    setDerive(null)
+                    setPickerTarget(null)
+                  }
+                : undefined
+            }
             onOpen={(handoff) => {
               setDerive(null)
               setCreation({
@@ -961,7 +1015,11 @@ export function RideEditor({
         <EditRouteModal
           team={team}
           routeSlug={editingRoute}
-          onClose={() => setEditingRoute(null)}
+          initialGenerated={editingGenerated}
+          onClose={() => {
+            setEditingRoute(null)
+            setEditingGenerated(undefined)
+          }}
         />
         <CreateRouteModal
           isOpen={creation !== null}

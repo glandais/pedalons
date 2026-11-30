@@ -82,8 +82,9 @@ export function RoutePickerModal({
 }: RoutePickerModalProps) {
   const { t, i18n } = useTranslation()
   const { distance, elevation, config, distanceUnit, unitSystem } = useUnits()
-  // A radius is round: « 15 km », not « 15,0 km ».
-  const radius = (m: number) => wholeDistanceText(m, unitSystem, i18n?.language ?? 'fr')
+  // A radius is round: « 15 km », not « 15,0 km »; under a kilometre, in metres (« 300 m »)
+  const radius = (m: number) =>
+    m < 1000 ? elevation(m) : wholeDistanceText(m, unitSystem, i18n?.language ?? 'fr')
   const colorScheme = useResolvedColorScheme()
   const [page, setPage] = useState(0)
   const { listTopRef, scrollToListTop } = useScrollToListTopWithinContainer()
