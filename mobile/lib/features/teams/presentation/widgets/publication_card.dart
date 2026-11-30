@@ -490,9 +490,10 @@ class _RideBody extends ConsumerWidget {
     // du tracé seulement sous une photo (règle R10, KIT §9).
     final CardHeaderImage header = cardHeaderImage(
       photo: firstPhotoUrl(ride.media),
-      trackMap: ride.routeSlug == null
-          ? null
-          : _themed(context, ride.thumbnailLightUrl, ride.thumbnailDarkUrl),
+      // Pas de condition sur `routeSlug` : la vignette est celle de la sortie,
+      // sinon de son parcours, et existe aussi quand le parcours est porté par
+      // les groupes (ledger `MOB-175`), comme sur le site (`cardBanner.ts`).
+      trackMap: _themed(context, ride.thumbnailLightUrl, ride.thumbnailDarkUrl),
     );
 
     // Sous « Départ 09:30 », « Groupe B · Place de la Mairie » : le groupe
