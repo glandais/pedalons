@@ -29,6 +29,7 @@ vi.mock('@/api/endpoints/places/places', () => ({
   useGetPlace: (_team: string, id: string) => ({ data: state.places[id], isError: false }),
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
+  useCreateRoute: () => ({ mutateAsync: vi.fn() }),
   useGetRoute: (_team: string, slug: string, o?: { query?: { enabled?: boolean } }) => ({
     data: o?.query?.enabled === false ? undefined : state.routes[slug],
     isError: false,

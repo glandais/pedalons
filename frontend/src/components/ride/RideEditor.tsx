@@ -66,6 +66,7 @@ import { RideRouteMenu, type RouteMenuSource } from './routeMenu/RideRouteMenu'
 import { routeMenuQuotaReason } from './routeMenu/routeMenuQuota'
 import { RouteGeneratorModal } from '../routeGenerator/RouteGeneratorModal'
 import { RouteDeriveModal } from '../routeRetouch/RouteDeriveModal'
+import { useGpxRouteImport } from './routeMenu/useGpxRouteImport'
 
 type Target = { type: 'group'; index: number } | { type: 'ride' }
 
@@ -73,6 +74,8 @@ type Target = { type: 'group'; index: number } | { type: 'ride' }
 interface CreationState {
   initialGenerated?: GeneratedHandoff
   initialDraw?: boolean
+  /** A file « Importer un GPX » could not name: the form opens on it (WEB-237). */
+  initialGpxFile?: File
   initialProfile?: RouterProfile
   initialSurfaceType?: SurfaceType
 }
@@ -345,9 +348,21 @@ export function RideEditor({
     setShowRoutePickerModal(false)
     setGeneratorOpen(true)
   }
-  const openImport = (target: Target) => {
-    setPickerTarget(target)
-    setCreation({ initialSurfaceType: practiceSurfaceOf(target) })
+  // « Importer un GPX »: the file dialog at once, the route created from it and taken; the
+  // creation form only for a file it cannot name (docs/LEDGER_*.md WEB-237).
+  const gpxImport = useGpxRouteImport<Target>({
+    team,
+    onImported: (target, route) => setTargetRoute(target, route.slug),
+    onNeedsForm: (target, file) => {
+      setPickerTarget(target)
+      setCreation({ initialGpxFile: file, initialSurfaceType: practiceSurfaceOf(target) })
+    },
+  })
+  const openImport = (target: Target) => gpxImport.open(target, practiceSurfaceOf(target))
+  const importingFor = (target: Target) => {
+    const busy = gpxImport.importing
+    if (!busy || busy.type !== target.type) return false
+    return busy.type === 'ride' || (target.type === 'group' && busy.index === target.index)
   }
   const openDraw = (target: Target) => {
     setPickerTarget(target)
@@ -554,6 +569,7 @@ export function RideEditor({
                 onGenerate={() => openGenerator({ type: 'ride' })}
                 generateHint={generateHintFor(undefined)}
                 onImport={() => openImport({ type: 'ride' })}
+                importing={importingFor({ type: 'ride' })}
                 onDraw={() => openDraw({ type: 'ride' })}
                 quotaReason={quotaReason}
               />
@@ -749,6 +765,7 @@ export function RideEditor({
                         onGenerate={() => openGenerator({ type: 'group', index })}
                         generateHint={generateHintFor(group.practice)}
                         onImport={() => openImport({ type: 'group', index })}
+                        importing={importingFor({ type: 'group', index })}
                         onDraw={() => openDraw({ type: 'group', index })}
                         quotaReason={quotaReason}
                         sameAs={sameAsSources(index)}
@@ -914,6 +931,7 @@ export function RideEditor({
           />
         )}
 
+        {gpxImport.input}
         <CreateRouteModal
           isOpen={creation !== null}
           onClose={closeCreation}
@@ -922,6 +940,7 @@ export function RideEditor({
             closeCreation()
           }}
           team={team}
+          initialGpxFile={creation?.initialGpxFile}
           initialDraw={creation?.initialDraw}
           initialGenerated={creation?.initialGenerated}
           initialProfile={creation?.initialProfile}

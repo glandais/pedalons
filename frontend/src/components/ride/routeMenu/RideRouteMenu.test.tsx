@@ -73,6 +73,12 @@ describe('RideRouteMenu', () => {
     expect(screen.getByText('Changer de parcours')).toBeTruthy()
   })
 
+  it('waits while a file of this menu is being imported (WEB-237)', () => {
+    renderMenu({ importing: true })
+    expect(screen.getByTestId('rm').hasAttribute('data-loading')).toBe(true)
+    expect(isDisabled(screen.getByTestId('rm-more'))).toBe(true)
+  })
+
   it('shows no group sections on the ride', async () => {
     renderMenu()
     open()

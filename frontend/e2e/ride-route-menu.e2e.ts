@@ -202,7 +202,7 @@ test.describe('the ride form route menu', () => {
     expect(routerRequests).toHaveLength(0)
   })
 
-  test('« Importer un GPX » opens the creation on its file field, the new route is the group’s', async ({
+  test('« Importer un GPX » creates the route from the file at once, and it is the group’s', async ({
     context,
     page,
   }) => {
@@ -216,24 +216,26 @@ test.describe('the ride form route menu', () => {
     await openForm(page, context, organizer, team.slug, ride)
 
     await openMore(page, 'group-route-menu-1')
+    // The file dialog opens from the menu itself, and no creation form follows (WEB-237)
+    const chooser = page.waitForEvent('filechooser')
     await page.getByTestId('group-route-menu-1-item-import').click()
-    const modal = page.getByRole('dialog', { name: 'Créer un parcours' })
-    await expect(modal).toBeVisible()
     const routeName = unique('Boucle importée')
-    await modal.getByTestId('gpx-file-input').setInputFiles({
-      name: 'importe.gpx',
-      mimeType: 'application/gpx+xml',
-      buffer: Buffer.from(gpxOf(routeName, windingTrack(80))),
-    })
-    await expect(modal.getByRole('textbox', { name: 'Nom du parcours' })).toHaveValue(routeName)
     const created = page.waitForResponse(
       (r) =>
         r.request().method() === 'POST' &&
         new URL(r.url()).pathname === `/api/teams/${team.slug}/routes`
     )
-    await modal.getByRole('button', { name: 'Créer le parcours' }).click()
+    await (
+      await chooser
+    ).setFiles({
+      name: 'importe.gpx',
+      mimeType: 'application/gpx+xml',
+      buffer: Buffer.from(gpxOf(routeName, windingTrack(80))),
+    })
     const route = (await (await created).json()) as RouteDto
-    await expect(modal).toBeHidden()
+    // Named after the file's track
+    expect(route.name).toBe(routeName)
+    await expect(page.getByRole('dialog', { name: 'Créer un parcours' })).toHaveCount(0)
     await expect(main(page).getByText(routeName).first()).toBeVisible()
 
     await save(page, team.slug, ride.slug)

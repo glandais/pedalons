@@ -23,7 +23,10 @@ export interface RideRouteMenuProps {
   onSelect: () => void
   onGenerate?: () => void
   generateHint?: string
+  /** Opens the file dialog; the route is created from the file without a form (WEB-237). */
   onImport: () => void
+  /** A file of this menu is being imported: the button waits. */
+  importing?: boolean
   onDraw: () => void
   quotaReason?: string
   sameAs?: RouteMenuSource[]
@@ -60,6 +63,7 @@ export function RideRouteMenu({
   onGenerate,
   generateHint,
   onImport,
+  importing = false,
   onDraw,
   quotaReason,
   sameAs = [],
@@ -83,7 +87,7 @@ export function RideRouteMenu({
 
   return (
     <Button.Group>
-      <Button variant="light" size="xs" data-testid={testId} onClick={onSelect}>
+      <Button variant="light" size="xs" data-testid={testId} loading={importing} onClick={onSelect}>
         {hasRoute ? t('routes.form.changeRoute') : t('rides.create.form.route.select')}
       </Button>
       <Menu
@@ -100,6 +104,7 @@ export function RideRouteMenu({
             px="xs"
             aria-label={t('rides.routeMenu.more')}
             data-testid={`${testId}-more`}
+            disabled={importing}
           >
             <IconChevronDown size={16} />
           </Button>
