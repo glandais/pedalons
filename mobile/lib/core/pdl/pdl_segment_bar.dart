@@ -58,7 +58,13 @@ class PdlSegmentBar extends StatelessWidget {
             // `Expanded` au pour-mille plutôt que des largeurs calculées : la
             // somme de largeurs flottantes dépasse parfois la boîte d'un
             // epsilon, ce qu'une `Row` signale comme un débordement.
+            //
+            // `stretch` est indispensable : un `ColoredBox` sans enfant prend
+            // la plus petite taille permise, et la `Row` centrée ne lui laisse
+            // qu'une hauteur lâche — chaque tronçon tombait à 0 px, la barre
+            // gardait sa place sans rien peindre (docs/LEDGER_*.md MOB-197).
             : Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   for (final PdlSegmentBarEntry e in entries)
                     if (e.extent > 0)

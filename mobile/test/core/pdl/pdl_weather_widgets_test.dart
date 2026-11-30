@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
+import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 
 /// `PdlWindArrow` et `PdlSegmentBar`, les deux briques génériques de la météo.
@@ -58,18 +59,25 @@ void main() {
       ),
     );
 
-    final List<double> widths = tester
+    final List<Size> sizes = tester
         .widgetList<ColoredBox>(
           find.descendant(
             of: find.byType(PdlSegmentBar),
             matching: find.byType(ColoredBox),
           ),
         )
-        .map((ColoredBox box) => tester.getSize(find.byWidget(box)).width)
+        .map((ColoredBox box) => tester.getSize(find.byWidget(box)))
         .toList();
-    expect(widths, hasLength(2));
-    expect(widths[0], closeTo(75, 0.5));
-    expect(widths[1], closeTo(225, 0.5));
+    expect(sizes, hasLength(2));
+    expect(sizes[0].width, closeTo(75, 0.5));
+    expect(sizes[1].width, closeTo(225, 0.5));
+    // Chaque tronçon a la hauteur de la barre : sans elle, la barre garde sa
+    // place et ne peint rien (docs/LEDGER_*.md MOB-197).
+    final double barHeight = tester.getSize(find.byType(PdlSegmentBar)).height;
+    expect(barHeight, PdlMetrics.segmentBar);
+    for (final Size size in sizes) {
+      expect(size.height, barHeight);
+    }
     expect(tester.takeException(), isNull);
   });
 
