@@ -42,6 +42,26 @@ vi.mock('@/lib/teamDashboardCache', () => ({
   invalidateTeamDashboard: vi.fn(),
   invalidateTeamEventTimes: vi.fn(),
 }))
+const places = vi.hoisted(() => ({ place: undefined as unknown }))
+vi.mock('@/api/endpoints/places/places', () => ({
+  useGetPlace: () => ({ data: places.place }),
+}))
+// A button stands in for picking the place with id « p1 » as the default start / end.
+vi.mock('../common/PlaceSelect', () => ({
+  PlaceSelect: ({
+    filterStart,
+    value,
+    onChange,
+  }: {
+    filterStart?: boolean
+    value?: string
+    onChange: (id?: string) => void
+  }) => (
+    <button type="button" onClick={() => onChange('p1')}>
+      {filterStart ? 'pick-start' : 'pick-end'}:{value ?? 'none'}
+    </button>
+  ),
+}))
 vi.mock('../common/SlugEditor', () => ({ SlugEditor: () => null }))
 vi.mock('../common/MediaEditor', () => ({ MediaEditor: () => null }))
 // Two buttons stand in for a picked place whose position starts, then stops, resolving.
@@ -78,7 +98,15 @@ function renderForm(
     create = false,
     visibility = Visibility.TEAM,
     joinable,
-  }: { create?: boolean; visibility?: Visibility; joinable?: boolean } = {}
+    geometry,
+    defaultStartPlaceId,
+  }: {
+    create?: boolean
+    visibility?: Visibility
+    joinable?: boolean
+    geometry?: { type: 'Point'; coordinates: number[] }
+    defaultStartPlaceId?: string
+  } = {}
 ) {
   return render(
     <MantineProvider>
@@ -103,6 +131,8 @@ function renderForm(
               timezone: 'Europe/Paris',
               tier,
               joinable,
+              geometry: geometry as never,
+              defaultStartPlaceId,
             }}
           />
         </MemoryRouter>
@@ -112,6 +142,7 @@ function renderForm(
 }
 
 beforeEach(() => {
+  places.place = undefined
   state.preview = { data: undefined, isError: true, isFetching: false }
   state.refetch.mockReset()
   state.mutate.mockReset()
@@ -272,5 +303,50 @@ describe('TeamForm — visibility and joining (docs/LEDGER_*.md API-228)', () =>
 
     await waitFor(() => expect(state.mutate).toHaveBeenCalled())
     expect(state.mutate.mock.calls[0][0].data.joinable).toBe(true)
+  })
+})
+
+describe('TeamForm — default places', () => {
+  it('shows both pickers when editing, none at creation', () => {
+    renderForm()
+    expect(screen.getByText('teams.create.form.defaultStartPlace.label')).toBeInTheDocument()
+    expect(screen.getByText('teams.create.form.defaultEndPlace.label')).toBeInTheDocument()
+    cleanup()
+    renderForm(undefined, { create: true })
+    expect(screen.queryByText('teams.create.form.defaultStartPlace.label')).toBeNull()
+  })
+
+  it('sends the picked ids in the request', async () => {
+    renderForm()
+    fireEvent.click(screen.getByText(/pick-start/))
+    fireEvent.click(screen.getByText(/pick-end/))
+    fireEvent.submit(screen.getByText(/pick-start/).closest('form')!)
+    await waitFor(() => expect(state.mutate).toHaveBeenCalled())
+    expect(state.mutate.mock.calls[0][0].data).toMatchObject({
+      defaultStartPlaceId: 'p1',
+      defaultEndPlaceId: 'p1',
+    })
+  })
+
+  it('proposes the place as the team location, and applies it only when accepted', () => {
+    places.place = { id: 'p1', geometry: { type: 'Point', coordinates: [4.8, 45.7] } }
+    renderForm(undefined, { geometry: { type: 'Point', coordinates: [2.3, 48.8] } })
+    expect(screen.queryByTestId('team-default-start-location-proposal')).toBeNull()
+    fireEvent.click(screen.getByText(/pick-start/))
+    expect(screen.getByTestId('team-default-start-location-proposal')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('teams.create.form.defaultStartPlace.useAsLocation'))
+    expect(screen.queryByTestId('team-default-start-location-proposal')).toBeNull()
+  })
+
+  it('can be dismissed, and is not offered when the location already matches', () => {
+    places.place = { id: 'p1', geometry: { type: 'Point', coordinates: [4.8, 45.7] } }
+    renderForm(undefined, { geometry: { type: 'Point', coordinates: [2.3, 48.8] } })
+    fireEvent.click(screen.getByText(/pick-start/))
+    fireEvent.click(screen.getByText('teams.create.form.defaultStartPlace.dismiss'))
+    expect(screen.queryByTestId('team-default-start-location-proposal')).toBeNull()
+    cleanup()
+    renderForm(undefined, { geometry: { type: 'Point', coordinates: [4.8, 45.7] } })
+    fireEvent.click(screen.getByText(/pick-start/))
+    expect(screen.queryByTestId('team-default-start-location-proposal')).toBeNull()
   })
 })

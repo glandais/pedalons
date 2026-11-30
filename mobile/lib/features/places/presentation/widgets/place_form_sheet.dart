@@ -17,17 +17,25 @@ import '../../domain/place_form.dart';
 import '../../providers/places_provider.dart';
 
 /// Ouvre le formulaire d'un lieu de [teamSlug] : un nouveau lieu, ou [place]
-/// à modifier (docs/LEDGER_*.md MOB-168). Rend le lieu enregistré, ou `null`
+/// à modifier (docs/LEDGER_*.md MOB-168) ; [startPlace] et [endPlace] fixent
+/// les usages d'un nouveau lieu (créé depuis un sélecteur de départ ou
+/// d'arrivée). Rend le lieu enregistré, ou `null`
 /// si la feuille a été fermée sans enregistrer.
 Future<PlaceDetailDto?> showPlaceFormSheet(
   BuildContext context,
   String teamSlug, {
   PlaceDetailDto? place,
+  bool? startPlace,
+  bool? endPlace,
 }) {
   return PdlFullSheet.show<PlaceDetailDto>(
     context: context,
-    builder: (BuildContext _) =>
-        PlaceFormSheet(teamSlug: teamSlug, place: place),
+    builder: (BuildContext _) => PlaceFormSheet(
+      teamSlug: teamSlug,
+      place: place,
+      startPlace: startPlace,
+      endPlace: endPlace,
+    ),
   );
 }
 
@@ -38,12 +46,22 @@ Future<PlaceDetailDto?> showPlaceFormSheet(
 /// d'enregistrement ; ce que le serveur refuse se lit dans un bandeau, la
 /// saisie gardée.
 class PlaceFormSheet extends ConsumerStatefulWidget {
-  const PlaceFormSheet({super.key, required this.teamSlug, this.place});
+  const PlaceFormSheet({
+    super.key,
+    required this.teamSlug,
+    this.place,
+    this.startPlace,
+    this.endPlace,
+  });
 
   final String teamSlug;
 
   /// Le lieu à modifier ; `null` pour un nouveau lieu.
   final PlaceDetailDto? place;
+
+  /// Les usages d'un **nouveau** lieu ; `null` garde ceux du formulaire vide.
+  final bool? startPlace;
+  final bool? endPlace;
 
   @override
   ConsumerState<PlaceFormSheet> createState() => _PlaceFormSheetState();
@@ -51,7 +69,10 @@ class PlaceFormSheet extends ConsumerStatefulWidget {
 
 class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
   late PlaceForm _form = widget.place == null
-      ? PlaceForm.initial()
+      ? PlaceForm.initial().copyWith(
+          startPlace: widget.startPlace,
+          endPlace: widget.endPlace,
+        )
       : PlaceForm.fromPlace(widget.place!);
 
   late final TextEditingController _name = TextEditingController(

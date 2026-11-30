@@ -398,7 +398,12 @@
       "enableMemberDirectory": "Open the member directory to members",
       "enableMemberDirectoryHint": "Without this option, only administrators see the member list. Organizers can always read it, but without roles or join dates.",
       "postsAsTeamByDefault": "Posts in the team's name by default",
-      "postsAsTeamByDefaultHint": "A new post is signed by the team rather than by the person who writes it, who can change this for each post."
+      "postsAsTeamByDefaultHint": "A new post is signed by the team rather than by the person who writes it, who can change this for each post.",
+      "defaultPlaces": "Default places",
+      "useLocationTitle": "Use this place as the team location?",
+      "useLocationMessage": "The start place \"{place}\" is not at the team's location. Do you want to move it there?",
+      "useLocationKeep": "Keep the location",
+      "useLocationConfirm": "Use this place"
     },
     "about": "About",
     "tabs": {

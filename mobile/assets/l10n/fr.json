@@ -398,7 +398,12 @@
       "enableMemberDirectory": "Ouvrir le trombinoscope aux membres",
       "enableMemberDirectoryHint": "Sans cette option, seul le rôle Administrateur voit la liste des membres. Le rôle Organisateur y a accès dans tous les cas, mais sans les rôles ni les dates d'adhésion.",
       "postsAsTeamByDefault": "Publications au nom de l'équipe par défaut",
-      "postsAsTeamByDefaultHint": "Une nouvelle publication est signée par l'équipe plutôt que par la personne qui l'écrit, qui peut changer ce choix pour chaque publication."
+      "postsAsTeamByDefaultHint": "Une nouvelle publication est signée par l'équipe plutôt que par la personne qui l'écrit, qui peut changer ce choix pour chaque publication.",
+      "defaultPlaces": "Lieux par défaut",
+      "useLocationTitle": "Utiliser ce lieu comme localisation ?",
+      "useLocationMessage": "Le lieu de départ « {place} » n'est pas à la localisation de l'équipe. Voulez-vous la déplacer là ?",
+      "useLocationKeep": "Garder la localisation",
+      "useLocationConfirm": "Utiliser ce lieu"
     },
     "about": "À propos",
     "tabs": {

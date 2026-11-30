@@ -390,6 +390,9 @@ class TeamEditorKeys {
   final markdownField = const _TeamEditorKey('markdownField');
   final locationRow = const _TeamEditorKey('locationRow');
   final locationClear = const _TeamEditorKey('locationClear');
+  final defaultStartPlaceRow = const _TeamEditorKey('defaultStartPlaceRow');
+  final defaultEndPlaceRow = const _TeamEditorKey('defaultEndPlaceRow');
+  final useLocationConfirm = const _TeamEditorKey('useLocationConfirm');
   final timezoneRow = const _TeamEditorKey('timezoneRow');
   final enableRoutes = const _TeamEditorKey('enableRoutes');
   final enableRides = const _TeamEditorKey('enableRides');

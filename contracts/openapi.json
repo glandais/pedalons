@@ -8147,6 +8147,16 @@
             "description" : "Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already.",
             "type" : "object",
             "$ref" : "#/components/schemas/PlannerQuotaDto"
+          },
+          "defaultStartPlace" : {
+            "description" : "Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/PlaceDetailDto"
+          },
+          "defaultEndPlace" : {
+            "description" : "Default end place of a new ride. Same visibility rule as defaultStartPlace.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/PlaceDetailDto"
           }
         }
       },
@@ -8510,6 +8520,14 @@
             "type" : "boolean",
             "description" : "Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update.",
             "examples" : [ true ]
+          },
+          "defaultStartPlaceId" : {
+            "type" : "string",
+            "description" : "Default start place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation."
+          },
+          "defaultEndPlaceId" : {
+            "type" : "string",
+            "description" : "Default end place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation."
           }
         }
       },
@@ -28527,7 +28545,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "16.15.0",
+    "version" : "16.16.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

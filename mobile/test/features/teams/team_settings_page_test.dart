@@ -10,6 +10,7 @@ import 'package:pedalons/core/material.dart' hide Visibility;
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/rides/data/ride_editor_repository.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/ride_media_section.dart';
@@ -137,6 +138,36 @@ class _Teams implements TeamRepository {
     if (previewFails) throw _apiError(500, 'INTERNAL_ERROR');
     return preview;
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+const PlaceDetailDto _gare = PlaceDetailDto(
+  id: 'gare',
+  name: 'Gare',
+  startPlace: true,
+  endPlace: true,
+  geometry: GeoJsonPoint(
+    type: GeoJsonPointTypeType.point,
+    coordinates: <double>[6.12, 45.9],
+  ),
+);
+
+/// Le sélecteur de lieux : la seule gare de l'équipe.
+class _Editor implements RideEditorRepository {
+  @override
+  Future<PlaceListResponse> searchPlaces(
+    String teamSlug, {
+    required bool start,
+    String? search,
+    int page = 0,
+  }) async => const PlaceListResponse(
+    places: <PlaceDetailDto>[_gare],
+    total: 1,
+    page: 0,
+    size: 20,
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -288,6 +319,7 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         teamRepositoryProvider.overrideWithValue(teams),
         rideRepositoryProvider.overrideWithValue(rides),
+        rideEditorRepositoryProvider.overrideWithValue(_Editor()),
         teamWebhookRepositoryProvider.overrideWithValue(_Webhooks()),
         isPlatformAdminProvider.overrideWithValue(platformAdmin),
       ],
@@ -453,6 +485,9 @@ void main() {
           'coordinates': <double>[3.06, 50.63],
         },
         'timezone': 'Europe/Paris',
+        // Sans lieu par défaut, la clé part à `null` : le PUT les retire.
+        'defaultStartPlaceId': null,
+        'defaultEndPlaceId': null,
       });
       // C'est aussi ce que rend le modèle seul.
       expect(sent, TeamForm.fromTeam(_team()).toRequest());
@@ -494,6 +529,61 @@ void main() {
       expect(sent.timezone, 'Europe/Paris');
       expect(sent.enableTrips, isFalse);
       expect(sent.postsAsTeamByDefault, isFalse);
+    });
+
+    testWidgets('un départ par défaut : sa position est proposée, et prise '
+        'seulement si on l\'accepte', (WidgetTester tester) async {
+      final _Teams teams = _Teams(_team());
+      await open(tester, teams);
+
+      await tester.tap(find.byKey(keys.teamEditor.defaultStartPlaceRow));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.rideEditor.pickerOption('gare')));
+      await settle(tester);
+
+      expect(find.byKey(keys.teamEditor.useLocationConfirm), findsOneWidget);
+      await tester.tap(find.byKey(keys.teamEditor.useLocationConfirm));
+      await settle(tester);
+      await save(tester);
+
+      final TeamRequest sent = teams.updates.single.$2;
+      expect(sent.defaultStartPlaceId, 'gare');
+      expect(sent.defaultEndPlaceId, isNull);
+      expect(sent.geometry!.coordinates, <double>[6.12, 45.9]);
+    });
+
+    testWidgets('proposition refusée : la position de l\'équipe reste, le '
+        'lieu par défaut est gardé', (WidgetTester tester) async {
+      final _Teams teams = _Teams(_team());
+      await open(tester, teams);
+
+      await tester.tap(find.byKey(keys.teamEditor.defaultStartPlaceRow));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.rideEditor.pickerOption('gare')));
+      await settle(tester);
+      await tester.tap(find.text('Garder la localisation'));
+      await settle(tester);
+      await save(tester);
+
+      final TeamRequest sent = teams.updates.single.$2;
+      expect(sent.defaultStartPlaceId, 'gare');
+      expect(sent.geometry!.coordinates, <double>[3.06, 50.63]);
+    });
+
+    testWidgets('un lieu d\'arrivée par défaut ne propose rien', (
+      WidgetTester tester,
+    ) async {
+      final _Teams teams = _Teams(_team());
+      await open(tester, teams);
+
+      await tester.tap(find.byKey(keys.teamEditor.defaultEndPlaceRow));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.rideEditor.pickerOption('gare')));
+      await settle(tester);
+
+      expect(find.byKey(keys.teamEditor.useLocationConfirm), findsNothing);
+      await save(tester);
+      expect(teams.updates.single.$2.defaultEndPlaceId, 'gare');
     });
 
     testWidgets('« Enregistrer » touché deux fois pendant l\'envoi : une '

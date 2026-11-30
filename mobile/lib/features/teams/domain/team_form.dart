@@ -39,6 +39,8 @@ class TeamForm {
     required this.postsAsTeamByDefault,
     this.joinable = true,
     this.location,
+    this.defaultStartPlaceId,
+    this.defaultEndPlaceId,
   });
 
   /// Le formulaire vide du site (`CreateTeamPage`) : tous les modules actifs,
@@ -75,6 +77,8 @@ class TeamForm {
     postsAsTeamByDefault: team.postsAsTeamByDefault,
     joinable: team.joinable,
     location: team.geometry?.coordinates,
+    defaultStartPlaceId: team.defaultStartPlace?.id,
+    defaultEndPlaceId: team.defaultEndPlace?.id,
   );
 
   final String name;
@@ -109,6 +113,12 @@ class TeamForm {
   /// ou `null`.
   final List<double>? location;
 
+  /// Les lieux de départ et d'arrivée que prend une nouvelle sortie de
+  /// l'équipe (ledger `API-234`). Réservés à la modification : un lieu
+  /// n'existe pas avant l'équipe. Le PUT les réécrit, `null` les retire.
+  final String? defaultStartPlaceId;
+  final String? defaultEndPlaceId;
+
   TeamForm copyWith({
     String? name,
     MediaDto? media,
@@ -122,6 +132,8 @@ class TeamForm {
     bool? postsAsTeamByDefault,
     bool? joinable,
     List<double>? Function()? location,
+    String? Function()? defaultStartPlaceId,
+    String? Function()? defaultEndPlaceId,
   }) => TeamForm(
     name: name ?? this.name,
     media: media ?? this.media,
@@ -137,6 +149,12 @@ class TeamForm {
     postsAsTeamByDefault: postsAsTeamByDefault ?? this.postsAsTeamByDefault,
     joinable: joinable ?? this.joinable,
     location: location == null ? this.location : location(),
+    defaultStartPlaceId: defaultStartPlaceId == null
+        ? this.defaultStartPlaceId
+        : defaultStartPlaceId(),
+    defaultEndPlaceId: defaultEndPlaceId == null
+        ? this.defaultEndPlaceId
+        : defaultEndPlaceId(),
   );
 
   /// Active ou coupe les parcours. Les couper coupe aussi les sorties et les
@@ -156,6 +174,8 @@ class TeamForm {
     postsAsTeamByDefault: postsAsTeamByDefault,
     joinable: joinable,
     location: location,
+    defaultStartPlaceId: defaultStartPlaceId,
+    defaultEndPlaceId: defaultEndPlaceId,
   );
 
   /// La requête, création comme modification.
@@ -180,6 +200,8 @@ class TeamForm {
               coordinates: point,
             ),
       timezone: timezone,
+      defaultStartPlaceId: defaultStartPlaceId,
+      defaultEndPlaceId: defaultEndPlaceId,
     );
   }
 

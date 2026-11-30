@@ -29,6 +29,31 @@ vi.mock('@/api/endpoints/places/places', () => ({
   useGetPlace: (_team: string, id: string) => ({ data: PLACES.find((p) => p.id === id) }),
 }))
 
+// The form itself is PlaceForm's business: a button stands in for « saved ».
+vi.mock('../team/PlaceForm', () => ({
+  PlaceForm: ({
+    place,
+    onSaved,
+    onClose,
+  }: {
+    place: { name: string }
+    onSaved?: (p: { id: string }) => void
+    onClose: () => void
+  }) => (
+    <div>
+      <span data-testid="prefill">{place.name}</span>
+      <button
+        onClick={() => {
+          onSaved?.({ id: 'new1' })
+          onClose()
+        }}
+      >
+        form-save
+      </button>
+    </div>
+  ),
+}))
+
 import { PlaceSelect } from './PlaceSelect'
 
 function renderSelect(value?: string, onChange = vi.fn()) {
@@ -74,5 +99,26 @@ describe('PlaceSelect', () => {
     expect(screen.getByRole('button', { name: /Café du port/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Effacer' }))
     expect(onChange).toHaveBeenCalledWith(undefined)
+  })
+
+  it('creates a place from the dropdown, named after the search, and selects it', async () => {
+    const onChange = renderSelect()
+    fireEvent.click(screen.getByRole('button', { name: 'Choisir un lieu' }))
+    fireEvent.change(await screen.findByPlaceholderText('Rechercher des lieux...'), {
+      target: { value: 'Salle des fêtes' },
+    })
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Créer « Salle des fêtes »/, hidden: true })
+    )
+    expect(screen.getByTestId('prefill').textContent).toBe('Salle des fêtes')
+    fireEvent.click(screen.getByRole('button', { name: 'form-save' }))
+    expect(onChange).toHaveBeenCalledWith('new1')
+  })
+
+  it('offers a plain « Créer un lieu » when nothing is typed', async () => {
+    renderSelect()
+    fireEvent.click(screen.getByRole('button', { name: 'Choisir un lieu' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Créer un lieu', hidden: true }))
+    expect(screen.getByTestId('prefill').textContent).toBe('')
   })
 })

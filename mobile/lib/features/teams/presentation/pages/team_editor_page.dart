@@ -21,6 +21,8 @@ import '../../../profile/presentation/widgets/confirm_sheet.dart';
 import '../../../profile/presentation/widgets/timezone_sheet.dart';
 import '../../../rides/presentation/widgets/editor/editor_media_actions.dart';
 import '../../../rides/presentation/widgets/editor/editor_section.dart';
+import '../../../rides/presentation/widgets/editor/place_picker.dart';
+import '../../../rides/data/ride_editor_repository.dart';
 import '../../../rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
 import '../../../rides/presentation/widgets/editor/ride_group_editor.dart'
     show EditorClearButton;
@@ -391,6 +393,79 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
         ? 'geocoder.none'.tr()
         : 'geocoder.saved'.tr();
   }
+
+  // ── Lieux par défaut ───────────────────────────────────────────────────
+
+  /// Les noms des lieux par défaut : ceux que la fiche porte, puis ceux
+  /// choisis dans cette session.
+  late final Map<String, String> _placeNames = <String, String>{
+    for (final PlaceDetailDto? p in <PlaceDetailDto?>[
+      widget.team?.defaultStartPlace,
+      widget.team?.defaultEndPlace,
+    ])
+      if (p != null) p.id: p.name,
+  };
+
+  Future<void> _pickDefaultPlace({required bool start}) async {
+    final TeamDetailDto? team = _team;
+    if (team == null || _blocked || _saving) return;
+    final PlaceDetailDto? p = await showTeamPlacePicker(
+      context,
+      repo: ref.read(rideEditorRepositoryProvider),
+      teamSlug: team.slug,
+      start: start,
+    );
+    if (p == null || !mounted) return;
+    _placeNames[p.id] = p.name;
+    setState(() {
+      _form = start
+          ? _form.copyWith(defaultStartPlaceId: () => p.id)
+          : _form.copyWith(defaultEndPlaceId: () => p.id);
+    });
+    if (start) await _proposeLocation(p);
+  }
+
+  /// Le départ par défaut change : si son lieu a une position qui n'est pas
+  /// celle de l'équipe, propose de la reprendre. Rien ne change sans accord.
+  Future<void> _proposeLocation(PlaceDetailDto place) async {
+    final List<double>? target = place.geometry?.coordinates;
+    if (target == null || _sameLocation(target, _form.location)) return;
+    final bool? use = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text('teams.editor.useLocationTitle'.tr()),
+        content: Text(
+          'teams.editor.useLocationMessage'.tr(
+            namedArgs: <String, String>{'place': place.name},
+          ),
+        ),
+        actions: <Widget>[
+          PdlButton(
+            variant: PdlButtonVariant.text,
+            label: 'teams.editor.useLocationKeep'.tr(),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+          ),
+          PdlButton(
+            key: keys.teamEditor.useLocationConfirm,
+            label: 'teams.editor.useLocationConfirm'.tr(),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (use != true || !mounted) return;
+    setState(() {
+      _pickedPlaceName = place.name;
+      _form = _form.copyWith(location: () => target);
+    });
+  }
+
+  static bool _sameLocation(List<double> a, List<double>? b) =>
+      b != null &&
+      a.length >= 2 &&
+      b.length >= 2 &&
+      a[0] == b[0] &&
+      a[1] == b[1];
 
   // ── Fuseau ─────────────────────────────────────────────────────────────
 
@@ -782,6 +857,46 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                     onTap: busy ? null : _pickPlace,
                   ),
                 ),
+
+                // ── Lieux par défaut ── Seulement à la modification : un lieu
+                // n'existe pas avant l'équipe.
+                if (_team != null)
+                  EditorSection(
+                    title: 'teams.editor.defaultPlaces'.tr(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        for (final bool start in <bool>[true, false])
+                          Builder(
+                            builder: (BuildContext _) {
+                              final String? id = start
+                                  ? _form.defaultStartPlaceId
+                                  : _form.defaultEndPlaceId;
+                              return EditorPlaceRow(
+                                key: start
+                                    ? keys.teamEditor.defaultStartPlaceRow
+                                    : keys.teamEditor.defaultEndPlaceRow,
+                                start: start,
+                                placeId: id,
+                                placeName: id == null ? null : _placeNames[id],
+                                onCleared: () => setState(
+                                  () => _form = start
+                                      ? _form.copyWith(
+                                          defaultStartPlaceId: () => null,
+                                        )
+                                      : _form.copyWith(
+                                          defaultEndPlaceId: () => null,
+                                        ),
+                                ),
+                                onTap: busy
+                                    ? null
+                                    : () => _pickDefaultPlace(start: start),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
 
                 // ── Fuseau ──
                 EditorSection(

@@ -2,6 +2,7 @@ package fr.pedalons.domain.team;
 
 import fr.pedalons.domain.common.BaseEntity;
 import fr.pedalons.domain.common.NotNullableDbValue;
+import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.TeamTier;
@@ -18,6 +19,8 @@ import lombok.Setter;
 import org.geolatte.geom.G2D;
 import org.geolatte.geom.Point;
 import org.hibernate.annotations.Formula;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.SQLRestriction;
 import org.jspecify.annotations.Nullable;
 
@@ -41,6 +44,22 @@ public class Team extends BaseEntity {
 
   @Column(name = "name", nullable = false, length = 250)
   private String name;
+
+  /** Optional default start place, prefilled on a new ride (V99). */
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "default_start_place_id")
+  // As in V99: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
+  @Nullable
+  private Place defaultStartPlace;
+
+  /** Optional default end place, prefilled on a new ride (V99). */
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "default_end_place_id")
+  // As in V99: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
+  @Nullable
+  private Place defaultEndPlace;
 
   @Column(name = "slug", nullable = false, length = 250)
   private String slug;

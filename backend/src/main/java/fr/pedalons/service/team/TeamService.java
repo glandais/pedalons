@@ -7,6 +7,7 @@ import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.common.exception.ConflictException;
 import fr.pedalons.domain.common.TeamEntity;
+import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.team.Team;
@@ -34,6 +35,7 @@ import fr.pedalons.enums.TeamSortBy;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.exception.*;
 import fr.pedalons.repository.migration.BiketeamMigrationMapRepository;
+import fr.pedalons.repository.place.PlaceRepository;
 import fr.pedalons.repository.team.TeamQuery;
 import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.TeamStatsRepository;
@@ -91,6 +93,8 @@ public class TeamService {
   @Inject PlannerQuota plannerQuota;
 
   @Inject SecurityVerifier securityVerifier;
+
+  @Inject PlaceRepository placeRepository;
 
   /**
    * Resolves a team by slug.
@@ -272,7 +276,9 @@ public class TeamService {
         stats,
         memberCountByRole,
         planLimits.forTeam(team),
-        plannerQuota);
+        plannerQuota,
+        // Places are organizer-only data.
+        securityVerifier.canAccess(EntityType.PLACE, ActionType.LIST, List.of(teamSlug)));
   }
 
   /**
@@ -305,6 +311,8 @@ public class TeamService {
     }
     applyFeatureFlags(team, request);
     team.setGeometry(request.geometry());
+    team.setDefaultStartPlace(teamPlace(request.defaultStartPlaceId(), team));
+    team.setDefaultEndPlace(teamPlace(request.defaultEndPlaceId(), team));
     String timezone = request.timezone();
     if (timezone != null) {
       changeTimezone(team, validZone(timezone));
@@ -313,6 +321,15 @@ public class TeamService {
 
     teamRepository.persist(team);
     return getTeamDetailDto(teamSlug);
+  }
+
+  private @Nullable Place teamPlace(@Nullable String placeId, Team team) {
+    if (placeId == null) {
+      return null;
+    }
+    return placeRepository
+        .findByIdAndTeam(TsidUtils.toLong(placeId), team.getId())
+        .orElseThrow(() -> new NotFoundException(EntityType.PLACE, placeId));
   }
 
   /**

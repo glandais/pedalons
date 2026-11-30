@@ -21,6 +21,7 @@ import {
   Title,
   Loader,
   Textarea,
+  Alert,
 } from '@mantine/core'
 import {
   useCreateTeam,
@@ -37,6 +38,8 @@ import {
 } from '@/api/endpoints/admin-teams/admin-teams'
 import { SlugEditor } from '../common/SlugEditor'
 import { Visibility, TeamDetailDto, TeamRequest, GeoJsonPoint, TeamTier } from '@/api/dto'
+import { PlaceSelect } from '../common/PlaceSelect'
+import { useGetPlace } from '@/api/endpoints/places/places'
 import { MediaEditor } from '../common/MediaEditor'
 import { GeocoderAutocomplete } from '../common/GeocoderAutocomplete'
 import { paths } from '@/config/paths'
@@ -48,6 +51,12 @@ import { TimezoneChangePreview } from './TimezoneChangePreview'
 import { useBrowserTimezone } from '@/utils/timezones'
 
 const teamSchema = CreateTeamBody
+
+function sameCoordinates(a?: GeoJsonPoint | null, b?: GeoJsonPoint | null): boolean {
+  const ca = a?.coordinates
+  const cb = b?.coordinates
+  return !!ca && !!cb && ca[0] === cb[0] && ca[1] === cb[1]
+}
 
 interface TeamFormProps {
   teamSlug?: string
@@ -88,6 +97,10 @@ export function TeamForm({
   const [editedTierNote, setEditedTierNote] = useState<string | null>(null)
   const tierNote = editedTierNote ?? adminTeam.data?.tierNote ?? ''
 
+  // Changing the default start place offers to move the team's location there; nothing moves unless
+  // the admin accepts. The place is read from the cache PlaceSelect fills.
+  const [dismissedStartPlaceId, setDismissedStartPlaceId] = useState<string | undefined>()
+
   const createMutation = useCreateTeam()
   const updateMutation = useUpdateTeam()
   const adminAttrsMutation = useAdminUpdateTeamAttributes()
@@ -105,6 +118,20 @@ export function TeamForm({
     initialValues,
     validateInputOnChange: true,
   })
+
+  const startPlaceId = form.values.defaultStartPlaceId
+  const startPlaceQuery = useGetPlace(teamSlug ?? '', startPlaceId ?? '', {
+    query: { enabled: !create && !!teamSlug && !!startPlaceId },
+  })
+  const startPlaceGeometry = startPlaceQuery.data?.geometry as GeoJsonPoint | undefined
+  const currentGeometry = form.values.geometry as GeoJsonPoint | null | undefined
+  const proposeLocation =
+    !create &&
+    !!startPlaceId &&
+    startPlaceId !== initialValues.defaultStartPlaceId &&
+    startPlaceId !== dismissedStartPlaceId &&
+    !!startPlaceGeometry?.coordinates &&
+    !sameCoordinates(startPlaceGeometry, currentGeometry)
 
   // A new team starts in its creator's zone (plan §2.1), set once hydrated: useForm reads its
   // initial values only once, and the server rendering the page does not know the browser's zone.
@@ -279,6 +306,63 @@ export function TeamForm({
           disabled={mutation.isPending}
           onResolvingChange={setGeocoding}
         />
+
+        {!create && teamSlug && (
+          <>
+            <Stack gap={4}>
+              <Text size="sm" fw={500}>
+                {t('teams.create.form.defaultStartPlace.label')}
+              </Text>
+              <PlaceSelect
+                teamSlug={teamSlug}
+                value={form.values.defaultStartPlaceId}
+                onChange={(id) => form.setFieldValue('defaultStartPlaceId', id)}
+                filterStart
+              />
+              <Text size="xs" c="dimmed">
+                {t('teams.create.form.defaultStartPlace.hint')}
+              </Text>
+            </Stack>
+            {proposeLocation && (
+              <Alert variant="light" data-testid="team-default-start-location-proposal">
+                <Stack gap="xs">
+                  <Text size="sm">
+                    {t('teams.create.form.defaultStartPlace.useAsLocationHint')}
+                  </Text>
+                  <Group gap="xs">
+                    <Button
+                      size="compact-sm"
+                      onClick={() => form.setFieldValue('geometry', startPlaceGeometry)}
+                    >
+                      {t('teams.create.form.defaultStartPlace.useAsLocation')}
+                    </Button>
+                    <Button
+                      size="compact-sm"
+                      variant="default"
+                      onClick={() => setDismissedStartPlaceId(startPlaceId)}
+                    >
+                      {t('teams.create.form.defaultStartPlace.dismiss')}
+                    </Button>
+                  </Group>
+                </Stack>
+              </Alert>
+            )}
+            <Stack gap={4}>
+              <Text size="sm" fw={500}>
+                {t('teams.create.form.defaultEndPlace.label')}
+              </Text>
+              <PlaceSelect
+                teamSlug={teamSlug}
+                value={form.values.defaultEndPlaceId}
+                onChange={(id) => form.setFieldValue('defaultEndPlaceId', id)}
+                filterEnd
+              />
+              <Text size="xs" c="dimmed">
+                {t('teams.create.form.defaultEndPlace.hint')}
+              </Text>
+            </Stack>
+          </>
+        )}
 
         <TimezoneSelect
           label={t('teams.create.form.timezone.label')}

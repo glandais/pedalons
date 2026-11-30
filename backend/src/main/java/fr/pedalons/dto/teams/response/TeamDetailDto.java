@@ -9,6 +9,7 @@ import fr.pedalons.dto.common.asset.AssetDto;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.limits.response.PlannerQuotaDto;
 import fr.pedalons.dto.pages.response.TeamPageSummaryDto;
+import fr.pedalons.dto.places.response.PlaceDetailDto;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.TeamRole;
@@ -194,7 +195,19 @@ public record TeamDetailDto(
                     + " caller who may create routes in the team, and only when one team is read:"
                     + " null for everyone else and in the team listings. Clients show no counter;"
                     + " they close « draw on the map » when used >= limit already.")
-        PlannerQuotaDto plannerQuota) {
+        PlannerQuotaDto plannerQuota,
+    @Nullable
+        @Schema(
+            description =
+                "Default start place of a new ride. Places are organizer-only data: filled only"
+                    + " when one team is read by someone who may list its places, null for everyone"
+                    + " else and in the team listings.")
+        PlaceDetailDto defaultStartPlace,
+    @Nullable
+        @Schema(
+            description =
+                "Default end place of a new ride. Same visibility rule as defaultStartPlace.")
+        PlaceDetailDto defaultEndPlace) {
   public static TeamDetailDto from(
       TeamAndRole teamAndRole, AssetService assetService, boolean seeAllPages, TeamLimits limits) {
     return from(teamAndRole, assetService, seeAllPages, TeamStats.EMPTY, limits);
@@ -232,6 +245,30 @@ public record TeamDetailDto(
       @Nullable MemberCountByRoleDto memberCountByRole,
       TeamLimits limits,
       @Nullable PlannerQuotaDto plannerQuota) {
+    return from(
+        teamAndRole,
+        assetService,
+        seeAllPages,
+        stats,
+        memberCountByRole,
+        limits,
+        plannerQuota,
+        false);
+  }
+
+  /**
+   * @param withPlaces whether the caller may list the team's places: only then are the default
+   *     places rendered (places are organizer-only data)
+   */
+  public static TeamDetailDto from(
+      TeamAndRole teamAndRole,
+      AssetService assetService,
+      boolean seeAllPages,
+      TeamStats stats,
+      @Nullable MemberCountByRoleDto memberCountByRole,
+      TeamLimits limits,
+      @Nullable PlannerQuotaDto plannerQuota,
+      boolean withPlaces) {
     Team team = teamAndRole.team();
     List<TeamPageSummaryDto> pages =
         team.getAdditionalPages().stream()
@@ -281,7 +318,13 @@ public record TeamDetailDto(
         true,
         team.getTier(),
         limits.memberLimit(),
-        plannerQuota);
+        plannerQuota,
+        withPlaces && team.getDefaultStartPlace() != null
+            ? PlaceDetailDto.from(team.getDefaultStartPlace())
+            : null,
+        withPlaces && team.getDefaultEndPlace() != null
+            ? PlaceDetailDto.from(team.getDefaultEndPlace())
+            : null);
   }
 
   /**

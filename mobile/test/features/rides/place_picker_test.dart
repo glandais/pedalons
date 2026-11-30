@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/places/data/places_repository.dart';
 import 'package:pedalons/features/rides/data/ride_editor_repository.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/place_picker.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/ride_group_editor.dart';
@@ -46,6 +48,24 @@ class _Repo implements RideEditorRepository {
       total: places.length,
       page: page,
       size: 20,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Places implements PlacesRepository {
+  final List<PlaceRequest> created = <PlaceRequest>[];
+
+  @override
+  Future<PlaceDetailDto> create(String teamSlug, PlaceRequest request) async {
+    created.add(request);
+    return PlaceDetailDto(
+      id: 'new',
+      name: request.name,
+      startPlace: request.startPlace,
+      endPlace: request.endPlace,
     );
   }
 
@@ -121,6 +141,60 @@ void main() {
     await settle(tester);
     expect(picks.single?.id, 'p2');
   });
+
+  for (final bool start in <bool>[true, false]) {
+    testWidgets(
+      'crée un lieu depuis le sélecteur ${start ? 'de départ' : "d'arrivée"} '
+      'et le rend',
+      (WidgetTester tester) async {
+        final _Places places = _Places();
+        picks = <PlaceDetailDto?>[];
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [placesRepositoryProvider.overrideWithValue(places)],
+            child: MaterialApp(
+              theme: PedalonsTheme.build(Brightness.light),
+              home: Scaffold(
+                body: Builder(
+                  builder: (BuildContext context) => TextButton(
+                    onPressed: () async => picks.add(
+                      await showTeamPlacePicker(
+                        context,
+                        repo: _Repo(),
+                        teamSlug: 'n-peloton',
+                        start: start,
+                      ),
+                    ),
+                    child: const Text('choisir'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('choisir'));
+        await settle(tester);
+
+        await tester.tap(find.byKey(keys.rideEditor.createPlaceButton));
+        await settle(tester);
+        await tester.enterText(find.byKey(keys.teamPlaces.formName), 'Mairie');
+        await tester.pump();
+        await tester.tap(find.byKey(keys.teamPlaces.formSubmit));
+        await settle(tester);
+
+        expect(places.created.single.name, 'Mairie');
+        // L'usage du sélecteur est coché ; l'autre garde le défaut du
+        // formulaire.
+        expect(
+          start
+              ? places.created.single.startPlace
+              : places.created.single.endPlace,
+          isTrue,
+        );
+        expect(picks.single?.id, 'new');
+      },
+    );
+  }
 
   testWidgets('la ligne dit « Aucun » sans lieu, et la croix le retire', (
     WidgetTester tester,

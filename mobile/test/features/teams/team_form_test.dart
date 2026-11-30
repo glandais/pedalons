@@ -212,6 +212,19 @@ void main() {
       expect(request.postsAsTeamByDefault, isFalse);
     });
 
+    test('les lieux par défaut partent, et un `null` les retire', () {
+      final TeamForm form = TeamForm.fromTeam(team).copyWith(
+        defaultStartPlaceId: () => 'p1',
+        defaultEndPlaceId: () => 'p2',
+      );
+      expect(form.toRequest().defaultStartPlaceId, 'p1');
+      expect(form.toRequest().defaultEndPlaceId, 'p2');
+
+      final TeamForm cleared = form.copyWith(defaultStartPlaceId: () => null);
+      expect(cleared.toRequest().defaultStartPlaceId, isNull);
+      expect(cleared.toRequest().defaultEndPlaceId, 'p2');
+    });
+
     test('un formulaire intact se réécrit à l\'identique : sa requête ne '
         'dépend que de l\'équipe', () {
       final TeamForm form = TeamForm.fromTeam(team);

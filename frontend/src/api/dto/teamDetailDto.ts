@@ -2,6 +2,7 @@ import type { ContentVisibilitiesDto } from './contentVisibilitiesDto.ts'
 import type { Instant } from './instant.ts'
 import type { MediaDto } from './mediaDto.ts'
 import type { MemberCountByRoleDto } from './memberCountByRoleDto.ts'
+import type { PlaceDetailDto } from './placeDetailDto.ts'
 import type { PlannerQuotaDto } from './plannerQuotaDto.ts'
 import type { TeamDetailDtoGeometry } from './teamDetailDtoGeometry.ts'
 import type { TeamPageSummaryDto } from './teamPageSummaryDto.ts'
@@ -95,4 +96,8 @@ export interface TeamDetailDto {
   memberLimit?: number
   /** Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already. */
   plannerQuota?: PlannerQuotaDto
+  /** Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings. */
+  defaultStartPlace?: PlaceDetailDto
+  /** Default end place of a new ride. Same visibility rule as defaultStartPlace. */
+  defaultEndPlace?: PlaceDetailDto
 }

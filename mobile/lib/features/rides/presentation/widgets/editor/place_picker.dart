@@ -4,13 +4,18 @@ import '../../../../../api/generated/export.dart';
 import '../../../../../core/material.dart';
 import '../../../../../core/pdl/pdl.dart';
 import '../../../../../core/theme/pdl_icons.dart';
+import '../../../../../core/theme/pdl_tokens.dart';
+import '../../../../../keys.dart';
+import '../../../../places/presentation/widgets/place_form_sheet.dart';
 import '../../../data/ride_editor_repository.dart';
 import 'ride_group_editor.dart';
 import 'search_picker_sheet.dart';
 
 /// Ouvre le choix d'un lieu de l'équipe, de départ ([start]) ou d'arrivée :
 /// la feuille liste les lieux dès l'ouverture, avant toute saisie, et la
-/// recherche part au serveur. Le seul sélecteur de lieu de l'app — éditeurs de
+/// recherche part au serveur ; « Créer un lieu » en pied ouvre le formulaire
+/// d'un lieu (départ ou arrivée selon [start]) et rend le lieu créé (ledger
+/// `API-234`). Le seul sélecteur de lieu de l'app — éditeurs de
 /// sortie, de modèle et de voyage. Rend le lieu choisi, ou `null`.
 Future<PlaceDetailDto?> showTeamPlacePicker(
   BuildContext context, {
@@ -35,6 +40,29 @@ Future<PlaceDetailDto?> showTeamPlacePicker(
       );
       return (items: r.places, total: r.total);
     },
+    footerBuilder: (BuildContext sheetContext) => SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(PdlSpacing.section),
+        child: PdlButton(
+          key: keys.rideEditor.createPlaceButton,
+          label: 'places.add'.tr(),
+          icon: PdlIcons.add,
+          variant: PdlButtonVariant.outline,
+          fullWidth: true,
+          onPressed: () async {
+            final PlaceDetailDto? created = await showPlaceFormSheet(
+              sheetContext,
+              teamSlug,
+              startPlace: start ? true : null,
+              endPlace: start ? null : true,
+            );
+            if (created == null || !sheetContext.mounted) return;
+            Navigator.of(sheetContext).pop(created);
+          },
+        ),
+      ),
+    ),
     itemBuilder: (BuildContext _, PlaceDetailDto p, VoidCallback onTap) =>
         PdlPlaceRow(
           kind: start ? PdlPlaceKind.start : PdlPlaceKind.end,

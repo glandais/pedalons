@@ -110,6 +110,13 @@ class TeamAdminPage extends ConsumerWidget {
     if (!organizer) return forbidden(teamReadable: true);
 
     final List<_AdminRow> rows = <_AdminRow>[
+      if (admin)
+        _AdminRow(
+          key: keys.teamAdmin.settings,
+          icon: PdlIcons.settings,
+          label: 'teams.manage.settings'.tr(),
+          appPath: Paths.teamSettings(teamSlug),
+        ),
       _AdminRow(
         key: keys.teamAdmin.rideTemplates,
         icon: PdlIcons.template,
@@ -148,13 +155,6 @@ class TeamAdminPage extends ConsumerWidget {
         label: 'teams.manage.reports'.tr(),
         appPath: Paths.teamAdminReports(teamSlug),
       ),
-      if (admin)
-        _AdminRow(
-          key: keys.teamAdmin.settings,
-          icon: PdlIcons.settings,
-          label: 'teams.manage.settings'.tr(),
-          appPath: Paths.teamSettings(teamSlug),
-        ),
     ];
 
     return shell(

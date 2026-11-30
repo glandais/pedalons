@@ -493,6 +493,50 @@ export const ListTeamsResponse = zod
               .describe(
                 "Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already."
               ),
+            defaultStartPlace: zod
+              .object({
+                id: zod.string().describe('Place ID (TSID)'),
+                name: zod.string(),
+                address: zod.string().optional(),
+                link: zod.string().optional(),
+                startPlace: zod.boolean(),
+                endPlace: zod.boolean(),
+                geometry: zod
+                  .object({
+                    type: zod.enum(['Point']),
+                    coordinates: zod
+                      .array(zod.number())
+                      .describe('Coordinates [longitude, latitude]'),
+                  })
+                  .optional()
+                  .describe('Location coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe(
+                'Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.'
+              ),
+            defaultEndPlace: zod
+              .object({
+                id: zod.string().describe('Place ID (TSID)'),
+                name: zod.string(),
+                address: zod.string().optional(),
+                link: zod.string().optional(),
+                startPlace: zod.boolean(),
+                endPlace: zod.boolean(),
+                geometry: zod
+                  .object({
+                    type: zod.enum(['Point']),
+                    coordinates: zod
+                      .array(zod.number())
+                      .describe('Coordinates [longitude, latitude]'),
+                  })
+                  .optional()
+                  .describe('Location coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe(
+                'Default end place of a new ride. Same visibility rule as defaultStartPlace.'
+              ),
           })
           .describe('Detailed team information')
       )
@@ -830,6 +874,18 @@ export const CreateTeamBody = zod
       .optional()
       .describe(
         'Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update.'
+      ),
+    defaultStartPlaceId: zod
+      .string()
+      .optional()
+      .describe(
+        'Default start place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation.'
+      ),
+    defaultEndPlaceId: zod
+      .string()
+      .optional()
+      .describe(
+        'Default end place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation.'
       ),
   })
   .describe('Team creation request')
@@ -1288,6 +1344,44 @@ export const CreateTeamResponse = zod
       .describe(
         "Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already."
       ),
+    defaultStartPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe(
+        'Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.'
+      ),
+    defaultEndPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
   })
   .describe('Detailed team information')
 
@@ -1622,6 +1716,18 @@ export const UpdateTeamBody = zod
       .optional()
       .describe(
         'Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update.'
+      ),
+    defaultStartPlaceId: zod
+      .string()
+      .optional()
+      .describe(
+        'Default start place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation.'
+      ),
+    defaultEndPlaceId: zod
+      .string()
+      .optional()
+      .describe(
+        'Default end place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation.'
       ),
   })
   .describe('Team creation request')
@@ -2080,6 +2186,44 @@ export const UpdateTeamResponse = zod
       .describe(
         "Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already."
       ),
+    defaultStartPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe(
+        'Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.'
+      ),
+    defaultEndPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
   })
   .describe('Detailed team information')
 
@@ -2545,6 +2689,44 @@ export const GetTeamResponse = zod
       .describe(
         "Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already."
       ),
+    defaultStartPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe(
+        'Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.'
+      ),
+    defaultEndPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
   })
   .describe('Detailed team information')
 
@@ -3089,6 +3271,44 @@ export const GetTeamDashboardResponse = zod
           .describe(
             "Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already."
           ),
+        defaultStartPlace: zod
+          .object({
+            id: zod.string().describe('Place ID (TSID)'),
+            name: zod.string(),
+            address: zod.string().optional(),
+            link: zod.string().optional(),
+            startPlace: zod.boolean(),
+            endPlace: zod.boolean(),
+            geometry: zod
+              .object({
+                type: zod.enum(['Point']),
+                coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe('Location coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe(
+            'Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.'
+          ),
+        defaultEndPlace: zod
+          .object({
+            id: zod.string().describe('Place ID (TSID)'),
+            name: zod.string(),
+            address: zod.string().optional(),
+            link: zod.string().optional(),
+            startPlace: zod.boolean(),
+            endPlace: zod.boolean(),
+            geometry: zod
+              .object({
+                type: zod.enum(['Point']),
+                coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe('Location coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
       })
       .describe(
         'The team, as GET /api/teams/{teamSlug} returns it — header, feature flags, memberCount; memberCountByRole is filled for an administrator.'
@@ -22760,6 +22980,44 @@ export const ChangeTeamSlugResponse = zod
       .describe(
         "Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already."
       ),
+    defaultStartPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe(
+        'Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.'
+      ),
+    defaultEndPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
   })
   .describe('Detailed team information')
 

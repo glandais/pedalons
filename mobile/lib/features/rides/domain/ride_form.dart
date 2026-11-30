@@ -247,6 +247,10 @@ class RideForm {
     status: Status.draft,
     visibility: defaultContentVisibilityOf(team),
     groups: <RideGroupForm>[RideGroupForm(name: firstGroupName)],
+    // Les lieux par défaut de l'équipe (ledger `API-234`), pour une sortie
+    // créée sans modèle : `applyTemplate` les retire.
+    startPlaceId: team.defaultStartPlace?.id,
+    endPlaceId: team.defaultEndPlace?.id,
   );
 
   /// La sortie telle qu'elle est, prête à être réécrite : chaque groupe avec
@@ -319,9 +323,16 @@ class RideForm {
   /// Le formulaire repris d'un modèle, comme « Charger un modèle » au site
   /// (`templateForNewRide`) : le nom numéroté « Nom #n » quand le modèle
   /// compte ses sorties (ledger `API-108`), la description, la visibilité, le
-  /// statut, les tags, et des groupes **neufs** sans parcours. La date et les
-  /// lieux restent ceux du formulaire.
-  RideForm applyTemplate(RideTemplateDto template) => copyWith(
+  /// statut, les tags, et des groupes **neufs** sans parcours. La date reste
+  /// celle du formulaire. Les lieux sont ceux du modèle : les lieux par défaut
+  /// de l'équipe ([teamStartPlaceId], [teamEndPlaceId]) ne valent que pour une
+  /// sortie créée sans modèle, et s'effacent ; un lieu choisi à la main reste
+  /// quand le modèle n'en porte pas.
+  RideForm applyTemplate(
+    RideTemplateDto template, {
+    String? teamStartPlaceId,
+    String? teamEndPlaceId,
+  }) => copyWith(
     name: template.nextNumber == null
         ? template.name
         : '${template.name} #${template.nextNumber}',
@@ -333,10 +344,12 @@ class RideForm {
       for (final RideTemplateGroupDto group in template.groups)
         RideGroupForm.fromTemplate(group),
     ],
-    // Les lieux du modèle préremplissent la sortie ; un modèle sans lieu
-    // laisse ceux déjà choisis.
-    startPlaceId: () => template.startPlace?.id ?? startPlaceId,
-    endPlaceId: () => template.endPlace?.id ?? endPlaceId,
+    startPlaceId: () =>
+        template.startPlace?.id ??
+        (startPlaceId == teamStartPlaceId ? null : startPlaceId),
+    endPlaceId: () =>
+        template.endPlace?.id ??
+        (endPlaceId == teamEndPlaceId ? null : endPlaceId),
     templateId: () => template.id,
   );
 

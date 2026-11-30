@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.common.request.SlugChangeRequest;
@@ -859,5 +860,124 @@ class TeamResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("pages.slug", contains("horaires", "codes-du-local"));
+  }
+
+  // ==================== Default places ====================
+
+  private String teamPutBodyWithPlaces(String startJson, String endJson) {
+    return """
+    {
+      "name": "Team 1",
+      "media": {"markdown": "", "assets": {"images": [], "attachments": []}},
+      "visibility": "TEAM",
+      "enableTrips": true,
+      "enableAds": true,
+      "enablePosts": true,
+      "enableRides": true,
+      "enableRoutes": true,
+      "enableMemberDirectory": false,
+      "defaultStartPlaceId": %s,
+      "defaultEndPlaceId": %s
+    }
+    """
+        .formatted(startJson, endJson);
+  }
+
+  private static String quoted(String id) {
+    return id == null ? "null" : "\"" + id + "\"";
+  }
+
+  private io.restassured.response.ValidatableResponse putPlaces(
+      String user, String startId, String endId) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(user))
+        .contentType("application/json")
+        .body(teamPutBodyWithPlaces(quoted(startId), quoted(endId)))
+        .when()
+        .put("/api/teams/" + team1Slug)
+        .then();
+  }
+
+  @Test
+  void updateTeam_setsDefaultPlaces_andReadsThemBack() {
+    var start = dataService.createPlace(team1, user1, "Départ équipe");
+    var end = dataService.createPlace(team1, user1, "Arrivée équipe");
+    String startId = TsidUtils.toString(start.getId());
+    String endId = TsidUtils.toString(end.getId());
+
+    putPlaces(USER1, startId, endId)
+        .statusCode(200)
+        .body("defaultStartPlace.id", equalTo(startId))
+        .body("defaultEndPlace.id", equalTo(endId));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug)
+        .then()
+        .statusCode(200)
+        .body("defaultStartPlace.name", equalTo("Départ équipe"))
+        .body("defaultEndPlace.name", equalTo("Arrivée équipe"));
+  }
+
+  @Test
+  void updateTeam_withNullPlaces_clearsThem() {
+    var start = dataService.createPlace(team1, user1, "Départ à vider");
+    putPlaces(USER1, TsidUtils.toString(start.getId()), null)
+        .statusCode(200)
+        .body("defaultStartPlace.name", equalTo("Départ à vider"));
+
+    putPlaces(USER1, null, null)
+        .statusCode(200)
+        .body("defaultStartPlace", nullValue())
+        .body("defaultEndPlace", nullValue());
+  }
+
+  @Test
+  void updateTeam_withAPlaceOfAnotherTeam_shouldReturn404() {
+    var foreign = dataService.createPlace(team2, user1, "Lieu d'une autre équipe");
+    putPlaces(USER1, TsidUtils.toString(foreign.getId()), null).statusCode(404);
+  }
+
+  @Test
+  void getTeam_defaultPlacesAreHiddenFromAPlainMember() {
+    var start = dataService.createPlace(team1, user1, "Départ réservé");
+    putPlaces(USER1, TsidUtils.toString(start.getId()), null).statusCode(200);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get("/api/teams/" + team1Slug)
+        .then()
+        .statusCode(200)
+        .body("defaultStartPlace", nullValue())
+        .body("defaultEndPlace", nullValue());
+  }
+
+  @Test
+  void deletePlace_leavesTheTeamWithoutIt() {
+    var start = dataService.createPlace(team1, user1, "Départ supprimé");
+    String placeId = TsidUtils.toString(start.getId());
+    putPlaces(USER1, placeId, null).statusCode(200);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .delete("/api/teams/" + team1Slug + "/places/" + placeId)
+        .then()
+        .statusCode(204);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug)
+        .then()
+        .statusCode(200)
+        .body("defaultStartPlace", nullValue());
   }
 }

@@ -8377,6 +8377,16 @@ components:
             \ limit already."
           type: object
           $ref: "#/components/schemas/PlannerQuotaDto"
+        defaultStartPlace:
+          description: "Default start place of a new ride. Places are organizer-only\
+            \ data: filled only when one team is read by someone who may list its\
+            \ places, null for everyone else and in the team listings."
+          type: object
+          $ref: "#/components/schemas/PlaceDetailDto"
+        defaultEndPlace:
+          description: Default end place of a new ride. Same visibility rule as defaultStartPlace.
+          type: object
+          $ref: "#/components/schemas/PlaceDetailDto"
     TeamInvitationDto:
       description: A pending or settled invitation to join a team
       type: object
@@ -8750,6 +8760,16 @@ components:
             \ left as it is on an update."
           examples:
           - true
+        defaultStartPlaceId:
+          type: string
+          description: "Default start place ID (TSID), a place of this team, else\
+            \ 404. Prefilled on a new ride. Null: none (on an update, clears it).\
+            \ Ignored on a creation."
+        defaultEndPlaceId:
+          type: string
+          description: "Default end place ID (TSID), a place of this team, else 404.\
+            \ Prefilled on a new ride. Null: none (on an update, clears it). Ignored\
+            \ on a creation."
     TeamRole:
       type: string
       enum:
@@ -23884,7 +23904,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.15.0
+  version: 16.16.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

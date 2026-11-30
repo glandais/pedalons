@@ -244,6 +244,14 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
         if (leader != null) _leaderNames[leader.id] = leader.displayName;
       }
     }
+    if (ride == null) {
+      for (final PlaceDetailDto? p in <PlaceDetailDto?>[
+        widget.team.defaultStartPlace,
+        widget.team.defaultEndPlace,
+      ]) {
+        if (p != null) _pickedNames[p.id] = p.name;
+      }
+    }
     _lastZone = ride?.timezone ?? widget.team.timezone;
     final String? template = widget.templateSlug;
     if (ride == null && template != null) _loadTemplateSlug(template);
@@ -328,7 +336,11 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   }
 
   void _applyTemplate(RideTemplateDto template) {
-    final RideForm next = _form.applyTemplate(template);
+    final RideForm next = _form.applyTemplate(
+      template,
+      teamStartPlaceId: widget.team.defaultStartPlace?.id,
+      teamEndPlaceId: widget.team.defaultEndPlace?.id,
+    );
     setState(() {
       _form = next;
       _groupUids

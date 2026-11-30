@@ -103,6 +103,7 @@ export function CreateRidePage() {
         // The template's tags are copied onto the ride, then editable like any other (plan D14).
         tagIds: templateValues.tags.map((tag) => tag.id),
         // The template's places prefill the ride's, editable before saving.
+        // Only the template's: the team's default places are for a ride created without one.
         startPlaceId: templateValues.startPlace?.id,
         endPlaceId: templateValues.endPlace?.id,
       }
@@ -114,6 +115,10 @@ export function CreateRidePage() {
         status: Status.DRAFT,
         publishAt: undefined,
         routeSlug: undefined,
+        // The team's default places, for a ride created without a template (only organizers read
+        // them, and only organizers get here).
+        startPlaceId: team.defaultStartPlace?.id,
+        endPlaceId: team.defaultEndPlace?.id,
         groups: [
           {
             name: t('rides.create.form.groups.defaultName', { number: 1 }),

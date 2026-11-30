@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   templateLoading: false,
   templateSlugs: [] as Array<{ slug: string; enabled: boolean }>,
   mutate: vi.fn(),
+  defaults: {} as { defaultStartPlace?: { id: string }; defaultEndPlace?: { id: string } },
 }))
 
 vi.mock('@/pages/ride/rideFormData', () => ({
@@ -28,6 +29,7 @@ vi.mock('@/pages/ride/rideFormData', () => ({
         enableRoutes: true,
         visibility: 'PUBLIC',
         timezone: 'Europe/Paris',
+        ...state.defaults,
       },
       isLoading: false,
     },
@@ -52,11 +54,14 @@ vi.mock('../../components/ride/RideEditor', () => ({
     initialValues,
     onSubmit,
   }: {
-    initialValues: { name: string }
+    initialValues: { name: string; startPlaceId?: string; endPlaceId?: string }
     onSubmit: (data: unknown) => void
   }) => (
     <div>
       <div data-testid="editor">{initialValues.name || '(vide)'}</div>
+      <div data-testid="places">
+        {initialValues.startPlaceId ?? '-'}|{initialValues.endPlaceId ?? '-'}
+      </div>
       <button onClick={() => onSubmit(initialValues)}>submit</button>
     </div>
   ),
@@ -170,5 +175,40 @@ describe('CreateRidePage — « Créer depuis un modèle »', () => {
     const data = state.mutate.mock.calls[0][0].data
     expect(data.startPlaceId).toBe('p1')
     expect(data.endPlaceId).toBe('p2')
+  })
+})
+
+describe('CreateRidePage — the team default places', () => {
+  beforeEach(() => {
+    state.template = TEMPLATE
+    state.templateLoading = false
+    state.templateSlugs = []
+    state.defaults = { defaultStartPlace: { id: 'ts' }, defaultEndPlace: { id: 'te' } }
+  })
+  afterEach(() => {
+    cleanup()
+    state.defaults = {}
+  })
+
+  it('prefills a new ride with the default start and end', () => {
+    renderAt('/teams/velo-club/rides/new')
+    expect(screen.getByTestId('places').textContent).toBe('ts|te')
+  })
+
+  it('leaves them empty when the team has none', () => {
+    state.defaults = {}
+    renderAt('/teams/velo-club/rides/new')
+    expect(screen.getByTestId('places').textContent).toBe('-|-')
+  })
+
+  it('a ride from a template without places gets none of the defaults', () => {
+    renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche')
+    expect(screen.getByTestId('places').textContent).toBe('-|-')
+  })
+
+  it("a ride from a template takes only the template's places", () => {
+    state.template = { ...TEMPLATE, startPlace: { id: 'tpl-s' } } as unknown as RideTemplateDto
+    renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche')
+    expect(screen.getByTestId('places').textContent).toBe('tpl-s|-')
   })
 })

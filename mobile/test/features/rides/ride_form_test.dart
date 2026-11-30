@@ -16,7 +16,13 @@ void main() {
     AppFormatters.timezoneNames();
   });
 
-  TeamDetailDto team({String visibility = 'PUBLIC'}) => TeamDetailDto(
+  TeamDetailDto team({
+    String visibility = 'PUBLIC',
+    PlaceDetailDto? defaultStart,
+    PlaceDetailDto? defaultEnd,
+  }) => TeamDetailDto(
+    defaultStartPlace: defaultStart,
+    defaultEndPlace: defaultEnd,
     allowedContentVisibilities: contentVisibilitiesFor(visibility),
     defaultContentVisibility: visibility,
     publicContentAllowed: false,
@@ -154,6 +160,95 @@ void main() {
       expect(form.dateTime, '2026-10-18T08:00:00');
       expect(form.groups.single.name, 'Groupe 1');
       expect(form.groups.single.id, isNull);
+    });
+  });
+
+  group("lieux par défaut de l'équipe", () {
+    const PlaceDetailDto start = PlaceDetailDto(
+      id: 'ds',
+      name: 'Parking',
+      startPlace: true,
+      endPlace: false,
+    );
+    const PlaceDetailDto end = PlaceDetailDto(
+      id: 'de',
+      name: 'Café',
+      startPlace: false,
+      endPlace: true,
+    );
+
+    RideTemplateDto template({PlaceDetailDto? s, PlaceDetailDto? e}) =>
+        RideTemplateDto(
+          team: const TeamPublicationDto(
+            accessible: true,
+            id: 't1',
+            slug: 'n-peloton',
+            name: 'N-Peloton',
+            visibility: 'PUBLIC',
+          ),
+          id: 'tpl1',
+          slug: 'dimanche',
+          name: 'Sortie',
+          markdown: '',
+          visibility: 'PUBLIC',
+          status: 'PUBLISHED',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          groupCount: 0,
+          groups: const <RideTemplateGroupDto>[],
+          tags: const <TagDto>[],
+          nextNumber: 1,
+          startPlace: s,
+          endPlace: e,
+        );
+
+    test('une nouvelle sortie les reprend', () {
+      final RideForm form = RideForm.initial(
+        team(defaultStart: start, defaultEnd: end),
+        firstGroupName: 'Groupe 1',
+      );
+      expect(form.startPlaceId, 'ds');
+      expect(form.endPlaceId, 'de');
+    });
+
+    test('sans lieux par défaut, rien', () {
+      final RideForm form = RideForm.initial(
+        team(),
+        firstGroupName: 'Groupe 1',
+      );
+      expect(form.startPlaceId, isNull);
+      expect(form.endPlaceId, isNull);
+    });
+
+    test('depuis un modèle, seuls ses lieux comptent', () {
+      const PlaceDetailDto other = PlaceDetailDto(
+        id: 'tp',
+        name: 'Gare',
+        startPlace: true,
+        endPlace: true,
+      );
+      final RideForm form =
+          RideForm.initial(
+            team(defaultStart: start, defaultEnd: end),
+            firstGroupName: 'Groupe 1',
+          ).applyTemplate(
+            template(s: other),
+            teamStartPlaceId: 'ds',
+            teamEndPlaceId: 'de',
+          );
+      expect(form.startPlaceId, 'tp');
+      expect(form.endPlaceId, isNull);
+    });
+
+    test('un lieu déjà choisi n\'est pas écrasé par un modèle sans lieu', () {
+      final RideForm form =
+          RideForm.initial(
+                team(defaultStart: start),
+                firstGroupName: 'Groupe 1',
+              )
+              .copyWith(startPlaceId: () => 'mine')
+              .applyTemplate(template(), teamStartPlaceId: 'ds');
+      expect(form.startPlaceId, 'mine');
     });
   });
 

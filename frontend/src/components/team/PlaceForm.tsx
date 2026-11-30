@@ -32,9 +32,11 @@ interface PlaceFormProps {
   teamSlug: string
   place: PlaceDetailDto
   onClose: () => void
+  /** Called with the saved place once it is created or updated. */
+  onSaved?: (place: PlaceDetailDto) => void
 }
 
-export function PlaceForm({ teamSlug, place, onClose }: PlaceFormProps) {
+export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const createMutation = useCreatePlace()
@@ -72,12 +74,13 @@ export function PlaceForm({ teamSlug, place, onClose }: PlaceFormProps) {
       createMutation.mutate(
         { teamSlug, data },
         {
-          onSuccess: () => {
+          onSuccess: (created) => {
             queryClient.invalidateQueries({ queryKey: getListPlacesQueryKey(teamSlug) })
             notifications.show({
               message: i18next.t('teams.notifications.placeCreated'),
               color: 'green',
             })
+            onSaved?.(created)
             onClose()
           },
         }
@@ -94,7 +97,15 @@ export function PlaceForm({ teamSlug, place, onClose }: PlaceFormProps) {
       title={isEditing ? t('places.form.editTitle') : t('places.add')}
       size="md"
     >
-      <form id="place-form" onSubmit={form.onSubmit(handleSubmit)}>
+      <form
+        id="place-form"
+        onSubmit={(event) => {
+          // The modal is portalled, yet React events follow the component tree: without this, the
+          // submit would also reach the <form> of a parent (ride, team, template) rendering this one.
+          event.stopPropagation()
+          form.onSubmit(handleSubmit)(event)
+        }}
+      >
         <Stack>
           <TextInput
             label={

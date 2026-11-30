@@ -2,6 +2,7 @@ package fr.pedalons.service.place;
 
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.place.Place;
+import fr.pedalons.domain.team.Team;
 import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.dto.places.request.PlaceRequest;
 import fr.pedalons.dto.places.response.PlaceDetailDto;
@@ -17,6 +18,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
 public class PlaceService {
@@ -80,13 +82,27 @@ public class PlaceService {
   @CheckAccess(entityType = EntityType.PLACE, action = ActionType.DELETE)
   @Transactional
   public void deletePlace(String teamSlug, String placeId) {
-    Long teamId = teamService.getTeam(teamSlug).getId();
+    Team team = teamService.getTeam(teamSlug);
     Place place =
         placeRepository
-            .findByIdAndTeam(TsidUtils.toLong(placeId), teamId)
+            .findByIdAndTeam(TsidUtils.toLong(placeId), team.getId())
             .orElseThrow(() -> new NotFoundException(EntityType.PLACE, placeId));
 
+    // The team is in this session and may name the place as a default (docs/LEDGER_*.md API-234):
+    // left as is, the flush would find it pointing at a deleted place. The foreign key's ON DELETE
+    // SET NULL covers every other row; this one Hibernate would write back.
+    if (isPlace(team.getDefaultStartPlace(), place)) {
+      team.setDefaultStartPlace(null);
+    }
+    if (isPlace(team.getDefaultEndPlace(), place)) {
+      team.setDefaultEndPlace(null);
+    }
     placeRepository.delete(place);
+  }
+
+  /** By id: a LAZY proxy answers {@code getId()} without being loaded. */
+  private static boolean isPlace(@Nullable Place reference, Place place) {
+    return reference != null && place.getId().equals(reference.getId());
   }
 
   private void updatePlaceFromRequest(Place place, PlaceRequest request) {

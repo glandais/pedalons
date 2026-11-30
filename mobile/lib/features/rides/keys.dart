@@ -395,6 +395,9 @@ class RideEditorKeys implements GroupEditorKeys {
   /// (ledger `MOB-78`).
   final manageTemplatesButton = const _RideEditorKey('manageTemplatesButton');
 
+  /// « Créer un lieu », en pied du sélecteur de lieu (ledger `API-234`).
+  final createPlaceButton = const _RideEditorKey('createPlaceButton');
+
   @override
   ValueKey<String> group(int index) => _RideEditorKey('group_$index');
   @override

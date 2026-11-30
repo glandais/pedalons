@@ -110,7 +110,13 @@ export function TeamSettingsPage() {
         <TeamForm
           teamSlug={teamSlug}
           teamId={team.id}
-          initialValues={{ ...team, media: team.about }}
+          initialValues={{
+            ...team,
+            media: team.about,
+            // The form edits ids; the DTO carries the places (organizers only, null otherwise).
+            defaultStartPlaceId: team.defaultStartPlace?.id,
+            defaultEndPlaceId: team.defaultEndPlace?.id,
+          }}
           onSuccess={handleSuccess}
           create={false}
           onSlugChange={handleSlugChange}

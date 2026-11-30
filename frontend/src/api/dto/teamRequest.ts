@@ -40,4 +40,8 @@ export interface TeamRequest {
   timezone?: string
   /** Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update. */
   joinable?: boolean
+  /** Default start place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation. */
+  defaultStartPlaceId?: string
+  /** Default end place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation. */
+  defaultEndPlaceId?: string
 }

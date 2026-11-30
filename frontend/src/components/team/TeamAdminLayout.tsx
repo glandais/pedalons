@@ -38,6 +38,13 @@ export function TeamAdminLayout({ team, currentTab, children }: TeamAdminLayoutP
 
   const tabs: (NavButtonItem & { adminOnly?: boolean })[] = [
     {
+      id: 'settings',
+      path: paths.teamSettings(team.slug),
+      label: t('teams.admin.tabs.settings'),
+      icon: IconSettings,
+      adminOnly: true,
+    },
+    {
       id: 'ride-templates',
       path: paths.rideTemplates(team.slug),
       label: t('teams.admin.tabs.rideTemplates'),
@@ -76,13 +83,6 @@ export function TeamAdminLayout({ team, currentTab, children }: TeamAdminLayoutP
       path: paths.teamAdminReports(team.slug),
       label: t('teams.admin.tabs.reports'),
       icon: IconFlag,
-    },
-    {
-      id: 'settings',
-      path: paths.teamSettings(team.slug),
-      label: t('teams.admin.tabs.settings'),
-      icon: IconSettings,
-      adminOnly: true,
     },
   ]
 

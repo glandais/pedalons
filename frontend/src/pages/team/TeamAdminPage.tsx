@@ -24,8 +24,15 @@ export function TeamAdminPage() {
     }
 
     // A platform admin administers every team, member or not (docs/LEDGER_*.md API-137).
-    if (!teamAccess(team, isPlatformAdmin).isOrganizer) {
+    const access = teamAccess(team, isPlatformAdmin)
+    if (!access.isOrganizer) {
       navigate(paths.team(teamSlug!), { replace: true })
+      return
+    }
+
+    // Settings is the first tab, for admins; organizers start on the ride templates.
+    if (access.isAdmin) {
+      navigate(paths.teamSettings(teamSlug!), { replace: true })
       return
     }
 

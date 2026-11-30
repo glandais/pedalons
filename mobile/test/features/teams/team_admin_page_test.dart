@@ -164,13 +164,13 @@ void main() {
   /// Les clés des lignes rendues, de haut en bas.
   List<Key> shownRows(WidgetTester tester) {
     final List<Key> all = <Key>[
+      keys.teamAdmin.settings,
       keys.teamAdmin.rideTemplates,
       keys.teamAdmin.places,
       keys.teamAdmin.tags,
       keys.teamAdmin.pages,
       keys.teamAdmin.members,
       keys.teamAdmin.reports,
-      keys.teamAdmin.settings,
     ];
     final List<Key> shown = <Key>[
       for (final Key key in all)
@@ -238,13 +238,13 @@ void main() {
     await open(tester, role: 'ADMIN');
 
     expect(shownRows(tester), <Key>[
+      keys.teamAdmin.settings,
       keys.teamAdmin.rideTemplates,
       keys.teamAdmin.places,
       keys.teamAdmin.tags,
       keys.teamAdmin.pages,
       keys.teamAdmin.members,
       keys.teamAdmin.reports,
-      keys.teamAdmin.settings,
     ]);
     expect(find.text('Modèles de sortie'), findsOneWidget);
     expect(find.text('Lieux'), findsOneWidget);

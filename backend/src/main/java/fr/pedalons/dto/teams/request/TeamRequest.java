@@ -75,7 +75,52 @@ public record TeamRequest(
                     + " public or unlisted team. Omitted: true on a creation, left as it is on an"
                     + " update.",
             examples = "true")
-        Boolean joinable) {
+        Boolean joinable,
+    @Nullable
+        @Schema(
+            description =
+                "Default start place ID (TSID), a place of this team, else 404. Prefilled on a new"
+                    + " ride. Null: none (on an update, clears it). Ignored on a creation.")
+        String defaultStartPlaceId,
+    @Nullable
+        @Schema(
+            description =
+                "Default end place ID (TSID), a place of this team, else 404. Prefilled on a new"
+                    + " ride. Null: none (on an update, clears it). Ignored on a creation.")
+        String defaultEndPlaceId) {
+
+  /** Without default places: the shape this record had before them. */
+  public TeamRequest(
+      String name,
+      MediaDto media,
+      Visibility visibility,
+      boolean enableTrips,
+      boolean enableAds,
+      boolean enablePosts,
+      boolean enableRides,
+      boolean enableRoutes,
+      boolean enableMemberDirectory,
+      @Nullable Boolean postsAsTeamByDefault,
+      @Nullable Point<G2D> geometry,
+      @Nullable String timezone,
+      @Nullable Boolean joinable) {
+    this(
+        name,
+        media,
+        visibility,
+        enableTrips,
+        enableAds,
+        enablePosts,
+        enableRides,
+        enableRoutes,
+        enableMemberDirectory,
+        postsAsTeamByDefault,
+        geometry,
+        timezone,
+        joinable,
+        null,
+        null);
+  }
 
   /** Without {@code joinable}: omitted, i.e. true on a creation and unchanged on an update. */
   public TeamRequest(
@@ -104,6 +149,8 @@ public record TeamRequest(
         postsAsTeamByDefault,
         geometry,
         timezone,
+        null,
+        null,
         null);
   }
 }
