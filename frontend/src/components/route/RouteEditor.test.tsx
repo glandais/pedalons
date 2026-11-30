@@ -117,6 +117,43 @@ function renderEditor(props: Partial<React.ComponentProps<typeof RouteEditor>> =
 }
 
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'save' }))
+/** A file chosen in the dialog the « Importer un fichier GPX… » button opens. */
+const chooseGpx = (file: File) =>
+  fireEvent.change(screen.getByTestId('gpx-file-input'), { target: { files: [file] } })
+
+describe('the GPX source opens the file dialog (WEB-236)', () => {
+  afterEach(cleanup)
+
+  it('a click opens the dialog and leaves the source as it was', () => {
+    renderEditor()
+    const input = screen.getByTestId('gpx-file-input') as HTMLInputElement
+    const click = vi.spyOn(input, 'click')
+    fireEvent.click(screen.getByRole('button', { name: 'routes.create.form.sourceModeGpx' }))
+    expect(click).toHaveBeenCalledOnce()
+    // No file chosen yet: the planner stays
+    expect(screen.getByTestId('field')).toBeTruthy()
+  })
+
+  it('a file chosen becomes the source, shown with its name; removing it empties the source', async () => {
+    renderEditor()
+    chooseGpx(new File(['<gpx/>'], 'boucle.gpx'))
+    expect(screen.queryByTestId('field')).toBeNull()
+    const card = screen.getByRole('group', { name: 'routes.create.form.gpxFile' })
+    expect(card.textContent).toContain('boucle.gpx')
+    fireEvent.click(screen.getByRole('button', { name: 'routes.create.form.gpxFileRemove' }))
+    expect(screen.queryByRole('group', { name: 'routes.create.form.gpxFile' })).toBeNull()
+    // The same file can be chosen again
+    chooseGpx(new File(['<gpx/>'], 'boucle.gpx'))
+    expect(screen.getByRole('group', { name: 'routes.create.form.gpxFile' })).toBeTruthy()
+  })
+
+  it('creating a route, nothing shows below the source until a file is chosen', () => {
+    renderEditor({ isCreateMode: true, initialTrack: undefined })
+    expect(screen.queryByTestId('field')).toBeNull()
+    expect(screen.queryByRole('group', { name: 'routes.create.form.gpxFile' })).toBeNull()
+    expect((screen.getByRole('button', { name: 'save' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+})
 
 describe('RouteEditor planner state (C4a)', () => {
   beforeEach(() => {
@@ -319,7 +356,8 @@ describe('planner quota (BILL-10)', () => {
     expect((planner as HTMLButtonElement).disabled).toBe(true)
     expect(screen.getByText('planner.quota.team')).toBeTruthy()
     expect(screen.getByText('planner.quota.alternative')).toBeTruthy()
-    expect(screen.getByText('routes.create.form.gpxFile')).toBeTruthy()
+    const gpx = screen.getByRole('button', { name: 'routes.create.form.sourceModeGpx' })
+    expect((gpx as HTMLButtonElement).disabled).toBe(false)
   })
 
   it('keeps the planner open when editing a drawn route at a spent quota, with the message (WEB-226)', () => {
@@ -484,7 +522,7 @@ describe('route generator (WEB-179)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'use generated' }))
     await screen.findByTestId('field')
     expect(fieldProps.taken).toHaveLength(1)
-    fireEvent.click(screen.getByRole('button', { name: 'routes.create.form.sourceModeGpx' }))
+    chooseGpx(new File(['<gpx/>'], 'boucle.gpx'))
     expect(screen.queryByTestId('field')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'routes.create.form.sourceModePlanner' }))
     await screen.findByTestId('field')

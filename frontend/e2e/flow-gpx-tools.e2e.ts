@@ -197,9 +197,9 @@ test("an owner replaces a preview's track with another GPX", async ({
   await expect(nameInput).toHaveValue(name)
   const save = main.getByRole('button', { name: 'Enregistrer' })
   await hydrated(save)
-  // Mantine's FileInput: a button, and the hidden input accepting .gpx.
-  await main.locator('input[type="file"][accept=".gpx"]').setInputFiles(longer)
-  await expect(main.getByRole('button', { name: 'Fichier GPX' })).toHaveText('trace-longue.gpx')
+  // The form's hidden GPX input, the one « Importer un fichier GPX… » opens (WEB-236).
+  await main.getByTestId('gpx-file-input').setInputFiles(longer)
+  await expect(main.getByRole('group', { name: 'Fichier GPX' })).toContainText('trace-longue.gpx')
   await save.click()
 
   // The name typed in the form wins over the new file's; the stats are the new track's.
@@ -229,9 +229,9 @@ test("an owner replaces a preview's track with a GPX whose extension is in capit
   await expect(main.getByRole('textbox', { name: 'Nom du parcours' })).toHaveValue(name)
   const save = main.getByRole('button', { name: 'Enregistrer' })
   await hydrated(save)
-  await main.locator('input[type="file"][accept=".gpx"]').setInputFiles(upper)
+  await main.getByTestId('gpx-file-input').setInputFiles(upper)
   await expect(main.getByRole('alert')).toHaveCount(0)
-  await expect(main.getByRole('button', { name: 'Fichier GPX' })).toHaveText('TRACE.GPX', {
+  await expect(main.getByRole('group', { name: 'Fichier GPX' })).toContainText('TRACE.GPX', {
     timeout: 5_000,
   })
   await save.click()

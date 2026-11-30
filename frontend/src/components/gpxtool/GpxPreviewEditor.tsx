@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMediaMatch } from '@/hooks/useResponsive'
-import { Alert, Box, Button, FileInput, Group, Stack, Text, TextInput } from '@mantine/core'
+import { Alert, Box, Button, Group, Stack, Text, TextInput } from '@mantine/core'
+import { IconFileImport } from '@tabler/icons-react'
 import type { GeoPoint, PlannerState, WaypointDto, WaypointRequest } from '@/api/dto'
 import { notifications } from '@mantine/notifications'
 import { plannerPayload } from '@/lib/plannerSubmit'
@@ -10,6 +11,8 @@ import { usePlannerQuotaRefusal } from '../planner/usePlannerQuotaRefusal'
 import { isGpxPlannerEnabled } from '@/config/appConfig'
 import { DepartureFields } from './DepartureFields'
 import { departureChange, type DepartureChange, type DepartureValue } from './departure'
+import { GpxFileCard } from '../route/GpxFileChoice'
+import { useGpxFilePicker } from '../route/useGpxFilePicker'
 
 type SourceMode = 'gpx' | 'planner'
 
@@ -113,6 +116,13 @@ export function GpxPreviewEditor({
     [t]
   )
 
+  // Same as RouteEditor: the button opens the file dialog, a file chosen becomes the source
+  // (docs/LEDGER_*.md WEB-236).
+  const gpxPicker = useGpxFilePicker((file) => {
+    setSourceMode('gpx')
+    handleFileChange(file)
+  })
+
   // The planner read a file: it names the track when the name is still empty.
   const handleImportName = useCallback((importedName: string) => {
     setName((current) => (current.trim() ? current : importedName.trim()))
@@ -184,8 +194,9 @@ export function GpxPreviewEditor({
           </Text>
           <Group gap="xs">
             <Button
-              variant={sourceMode === 'gpx' ? 'filled' : 'default'}
-              onClick={() => setSourceMode('gpx')}
+              variant={sourceMode === 'gpx' && gpxFile ? 'filled' : 'default'}
+              leftSection={<IconFileImport size={16} />}
+              onClick={gpxPicker.open}
             >
               {t('routes.create.form.sourceModeGpx')}
             </Button>
@@ -202,14 +213,27 @@ export function GpxPreviewEditor({
         </Stack>
       )}
 
-      {/* GPX upload — replaces the track when a file is provided; leave empty to rename only. */}
-      {(sourceMode === 'gpx' || !canUsePlanner) && (
-        <FileInput
-          label={t('routes.create.form.gpxFile')}
-          description={t('gpxTools.edit.gpxFileHint')}
-          accept=".gpx"
-          value={gpxFile}
-          onChange={handleFileChange}
+      {/* GPX upload — replaces the track when a file is chosen; none chosen renames only. */}
+      {!create && gpxPicker.input}
+      {!canUsePlanner && !gpxFile && (
+        <Stack gap={4} align="flex-start">
+          <Button
+            variant="default"
+            leftSection={<IconFileImport size={16} />}
+            onClick={gpxPicker.open}
+          >
+            {t('routes.create.form.sourceModeGpx')}
+          </Button>
+          <Text size="xs" c="dimmed">
+            {t('gpxTools.edit.gpxFileHint')}
+          </Text>
+        </Stack>
+      )}
+      {!showPlanner && gpxFile && (
+        <GpxFileCard
+          file={gpxFile}
+          onChange={gpxPicker.open}
+          onRemove={() => handleFileChange(null)}
         />
       )}
 

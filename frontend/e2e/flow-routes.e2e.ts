@@ -99,11 +99,12 @@ async function openRouteList(page: Page, teamSlug: string) {
 const routeCard = entityCard
 
 /**
- * The route form's file field. A team draws by default (docs/LEDGER_*.md BILL-10), so the form also
- * has the source choice « Importer un fichier GPX » / « Tracer sur la carte »: the field is named
- * from its label's start.
+ * The route form's chosen GPX file: « Importer un fichier GPX… » opens the file dialog, and the file
+ * chosen is shown in its place, with « Changer » and « Retirer le fichier » (docs/LEDGER_*.md WEB-236).
  */
-const gpxField = (main: Locator) => main.getByRole('button', { name: /^Fichier GPX/ })
+const gpxField = (main: Locator) => main.getByRole('group', { name: 'Fichier GPX' })
+/** The form's hidden GPX input, the one its buttons open; the planner's has a test id of its own. */
+const gpxInput = (main: Locator) => main.getByTestId('gpx-file-input')
 
 /** The value shown under one of the detail page's stat labels (« Distance », « Dénivelé positif »). */
 const statValue = (main: Locator, label: string) =>
@@ -135,19 +136,19 @@ test('a team admin creates a route by uploading a GPX; its page shows its stats,
 
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { level: 1, name: 'Créer un parcours' })).toBeVisible()
-  // The form's source choice, by its text: the planner's toolbar carries an icon-only button of the
-  // same name.
-  await main
-    .getByRole('button', { name: 'Importer un fichier GPX' })
-    .filter({ hasText: 'Importer un fichier GPX' })
-    .click()
   const submit = main.getByRole('button', { name: 'Créer le parcours' })
   await hydrated(submit)
   // No file yet: nothing to create.
   await expect(submit).toBeDisabled()
-  // Mantine's FileInput: a button, and a hidden input the description editor's uploads share the
-  // page with — the GPX one is the one accepting .gpx.
-  await main.locator('input[type="file"][accept=".gpx"]').setInputFiles(gpxPath)
+  // The form's source choice opens the file dialog itself (WEB-236). By its text: the planner's
+  // toolbar carries an icon-only button of the same name.
+  const chooser = page.waitForEvent('filechooser')
+  await main
+    .getByRole('button', { name: 'Importer un fichier GPX' })
+    .filter({ hasText: 'Importer un fichier GPX' })
+    .click()
+  await (await chooser).setFiles(gpxPath)
+  await expect(gpxField(main)).toContainText('vers-le-gresivaudan.gpx')
   // The track's name pre-fills the route's; the file's name is offered beside it.
   const nameInput = main.getByRole('textbox', { name: 'Nom du parcours' })
   await expect(nameInput).toHaveValue(name)
@@ -994,9 +995,9 @@ test.describe('GPX files in the route forms', () => {
     const main = page.getByRole('main')
     const submit = main.getByRole('button', { name: 'Créer le parcours' })
     await hydrated(submit)
-    await main.locator('input[type="file"][accept=".gpx"]').setInputFiles(notes)
+    await gpxInput(main).setInputFiles(notes)
     await expect(main.getByRole('alert')).toHaveText('Le fichier doit être au format .gpx')
-    await expect(gpxField(main)).not.toHaveText('notes.txt')
+    await expect(gpxField(main)).toHaveCount(0)
     await main.getByRole('textbox', { name: 'Nom du parcours' }).fill(unique('Sans trace'))
     await expect(submit).toBeDisabled()
     expect((await listRoutes(owner, team.slug)).routes).toEqual([])
@@ -1017,9 +1018,9 @@ test.describe('GPX files in the route forms', () => {
     const main = page.getByRole('main')
     const submit = main.getByRole('button', { name: 'Créer le parcours' })
     await hydrated(submit)
-    await main.locator('input[type="file"][accept=".gpx"]').setInputFiles(upper)
+    await gpxInput(main).setInputFiles(upper)
     await expect(main.getByRole('textbox', { name: 'Nom du parcours' })).toHaveValue('Boucle')
-    await expect(gpxField(main)).toHaveText('BOUCLE.GPX', {
+    await expect(gpxField(main)).toContainText('BOUCLE.GPX', {
       timeout: 5_000,
     })
     await expect(main.getByRole('alert')).toHaveCount(0)
@@ -1048,12 +1049,12 @@ test.describe('GPX files in the route forms', () => {
     await expect(main.getByRole('textbox', { name: 'Nom du parcours' })).toHaveValue(name)
     const save = main.getByRole('button', { name: 'Enregistrer' })
     await hydrated(save)
-    // A route with a track opens on the planner: the file field comes with the other source.
+    // A route with a track opens on the planner; the other source opens the file dialog.
     // By its text: the planner's toolbar has a button of the same name, an icon with a label.
+    const chooser = page.waitForEvent('filechooser')
     await main.locator('button').filter({ hasText: 'Importer un fichier GPX' }).click()
-    await expect(gpxField(main)).toBeVisible()
-    await main.locator('input[type="file"][accept=".gpx"]').setInputFiles(longerPath)
-    await expect(gpxField(main)).toHaveText('boucle-longue.gpx')
+    await (await chooser).setFiles(longerPath)
+    await expect(gpxField(main)).toContainText('boucle-longue.gpx')
     // The new track is parsed and stored before the answer: under load that outlasts the 5 s of
     // an expect, so the page is checked once the server has answered.
     const replaced = page.waitForResponse(
@@ -1125,7 +1126,7 @@ test.describe('the visibility chosen in the route form', () => {
     const main = page.getByRole('main')
     const submit = main.getByRole('button', { name: 'Créer le parcours' })
     await hydrated(submit)
-    await main.locator('input[type="file"][accept=".gpx"]').setInputFiles(gpxPath)
+    await gpxInput(main).setInputFiles(gpxPath)
     await main.getByRole('textbox', { name: 'Nom du parcours' }).fill(unlisted)
     const visibility = main.getByRole('radiogroup', { name: 'Visibilité' })
     // A public team's route starts public.

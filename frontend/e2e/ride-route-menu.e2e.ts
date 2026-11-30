@@ -220,7 +220,7 @@ test.describe('the ride form route menu', () => {
     const modal = page.getByRole('dialog', { name: 'Créer un parcours' })
     await expect(modal).toBeVisible()
     const routeName = unique('Boucle importée')
-    await modal.locator('input[type="file"][accept=".gpx"]').setInputFiles({
+    await modal.getByTestId('gpx-file-input').setInputFiles({
       name: 'importe.gpx',
       mimeType: 'application/gpx+xml',
       buffer: Buffer.from(gpxOf(routeName, windingTrack(80))),

@@ -14,7 +14,6 @@ import {
   Text,
   Select,
   Alert,
-  FileInput,
   Box,
   Badge,
   Checkbox,
@@ -50,6 +49,9 @@ import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { CreateRouteBody } from '@/api/zod/routes/routes.zod'
 import { TagPicker } from '@/components/tag'
 import { defaultGpxName, gpxNameCandidates, readGpxNames } from '@/lib/gpxNames'
+import { IconFileImport } from '@tabler/icons-react'
+import { GpxFileCard } from './GpxFileChoice'
+import { useGpxFilePicker } from './useGpxFilePicker'
 
 const SURFACE_TYPE_LABEL_KEYS = {
   ROAD: 'routes.surfaceType.ROAD',
@@ -283,6 +285,13 @@ export function RouteEditor({
     [t, form]
   )
 
+  // « Importer un fichier GPX… » opens the file dialog: a file chosen switches the source to it, a
+  // dialog dismissed leaves the source as it was (docs/LEDGER_*.md WEB-236).
+  const gpxPicker = useGpxFilePicker((file) => {
+    setSourceMode('gpx')
+    handleFileChange(file)
+  })
+
   // The file handed over by the route's page, taken once
   const handedFile = useRef(initialGpxFile)
   useEffect(() => {
@@ -403,8 +412,9 @@ export function RouteEditor({
             </Text>
             <Group gap="xs">
               <Button
-                variant={sourceMode === 'gpx' ? 'filled' : 'default'}
-                onClick={() => setSourceMode('gpx')}
+                variant={sourceMode === 'gpx' && gpxFile ? 'filled' : 'default'}
+                leftSection={<IconFileImport size={16} />}
+                onClick={gpxPicker.open}
               >
                 {t('routes.create.form.sourceModeGpx')}
               </Button>
@@ -433,23 +443,27 @@ export function RouteEditor({
           </Stack>
         )}
 
-        {/* GPX File Upload */}
-        {!showPlanner && (
-          <FileInput
-            label={
-              <>
-                {t('routes.create.form.gpxFile')}{' '}
-                {isCreateMode && sourceMode === 'gpx' && (
-                  <Text span c="red">
-                    *
-                  </Text>
-                )}
-              </>
-            }
-            description={t('routes.create.form.gpxFileHint')}
-            accept=".gpx"
-            value={gpxFile}
-            onChange={handleFileChange}
+        {/* GPX file: the hidden input both buttons open, then the file chosen */}
+        {gpxPicker.input}
+        {!plannerOpen && !gpxFile && (
+          <Stack gap={4} align="flex-start">
+            <Button
+              variant="default"
+              leftSection={<IconFileImport size={16} />}
+              onClick={gpxPicker.open}
+            >
+              {t('routes.create.form.sourceModeGpx')}
+            </Button>
+            <Text size="xs" c="dimmed">
+              {t('routes.create.form.gpxFileHint')}
+            </Text>
+          </Stack>
+        )}
+        {!showPlanner && gpxFile && (
+          <GpxFileCard
+            file={gpxFile}
+            onChange={gpxPicker.open}
+            onRemove={() => handleFileChange(null)}
           />
         )}
 
