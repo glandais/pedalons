@@ -9,8 +9,10 @@ Les couleurs et les contrôles des cartes interactives et des vignettes. Source 
   (magenta, 18 % et plus) en passant par le jaune et le rouge ; plats et descentes en
   `slope-neutral`. Même règle pour la carte et le profil altimétrique.
 - **Revêtement** : l'aplat de sa famille (§4 du README), celui du thème clair dans les deux thèmes ;
-  les trois classes grises prennent chacune une nuance (asphalte foncé, hors réseau moyen, inconnu
-  pâle en clair ; l'inverse en sombre).
+  les deux classes grises prennent chacune une nuance (asphalte foncé, inconnu pâle en clair ;
+  l'inverse en sombre). Les familles sont celles qui restent lisibles sur la carte
+  (`contracts/map-colors.yaml`) : asphalte gris, dégradé indigo, gravier orange, terre rouge,
+  sentier raisin, hors réseau teal, inconnu gris.
 - **Vent** : Dos `fam-teal`, Travers `fam-gray`, Face `fam-orange`, nuance 6 dans les deux thèmes ;
   un tronçon sans vent connu prend `slope-neutral`, jamais du gris. Toujours une légende en mots
   (« Dos 32 km · Travers 18 km · Face 40 km »).

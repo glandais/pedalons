@@ -83,7 +83,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
     required this.doneOnSoft,
     required this.mapTrack,
     required this.mapSurfacePaved,
-    required this.mapSurfaceOffNetwork,
     required this.mapSurfaceUnknown,
     required this.mapStart,
     required this.mapEnd,
@@ -197,9 +196,9 @@ class PdlColors extends ThemeExtension<PdlColors> {
   // ── Carte ──────────────────────────────────────────────────────────────
   final Color mapTrack;
 
-  /// Les trois classes de revêtement grises de la carte et du profil (`MOB-81`).
+  /// Les deux classes de revêtement grises de la carte et du profil (`MOB-81`) ;
+  /// le hors réseau est teal depuis `BRAND-12`.
   final Color mapSurfacePaved;
-  final Color mapSurfaceOffNetwork;
   final Color mapSurfaceUnknown;
   final Color mapStart;
   final Color mapEnd;
@@ -353,7 +352,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
     doneOnSoft: Color(0xFF495057),
     mapTrack: Color(0xFF228BE6),
     mapSurfacePaved: Color(0xFF212529),
-    mapSurfaceOffNetwork: Color(0xFF495057),
     mapSurfaceUnknown: Color(0xFF868E96),
     mapStart: Color(0xFF40C057),
     mapEnd: Color(0xFFFA5252),
@@ -423,7 +421,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
     doneOnSoft: Color(0xFFF8F9FA),
     mapTrack: Color(0xFF4DABF7),
     mapSurfacePaved: Color(0xFFE9ECEF),
-    mapSurfaceOffNetwork: Color(0xFFCED4DA),
     mapSurfaceUnknown: Color(0xFF868E96),
     mapStart: Color(0xFF40C057),
     mapEnd: Color(0xFFFA5252),
@@ -497,7 +494,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
     Color? doneOnSoft,
     Color? mapTrack,
     Color? mapSurfacePaved,
-    Color? mapSurfaceOffNetwork,
     Color? mapSurfaceUnknown,
     Color? mapStart,
     Color? mapEnd,
@@ -566,7 +562,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
       doneOnSoft: doneOnSoft ?? this.doneOnSoft,
       mapTrack: mapTrack ?? this.mapTrack,
       mapSurfacePaved: mapSurfacePaved ?? this.mapSurfacePaved,
-      mapSurfaceOffNetwork: mapSurfaceOffNetwork ?? this.mapSurfaceOffNetwork,
       mapSurfaceUnknown: mapSurfaceUnknown ?? this.mapSurfaceUnknown,
       mapStart: mapStart ?? this.mapStart,
       mapEnd: mapEnd ?? this.mapEnd,
@@ -642,7 +637,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
       doneOnSoft: c(doneOnSoft, other.doneOnSoft),
       mapTrack: c(mapTrack, other.mapTrack),
       mapSurfacePaved: c(mapSurfacePaved, other.mapSurfacePaved),
-      mapSurfaceOffNetwork: c(mapSurfaceOffNetwork, other.mapSurfaceOffNetwork),
       mapSurfaceUnknown: c(mapSurfaceUnknown, other.mapSurfaceUnknown),
       mapStart: c(mapStart, other.mapStart),
       mapEnd: c(mapEnd, other.mapEnd),

@@ -93,12 +93,12 @@ extension PracticeTone on Practice {
 extension TrackSurfaceTone on TrackSurface {
   PdlFamily get family => switch (this) {
     TrackSurface.paved => PdlFamily.gray,
-    TrackSurface.pavedRough => PdlFamily.yellow,
+    TrackSurface.pavedRough => PdlFamily.indigo,
     TrackSurface.gravel => PdlFamily.orange,
-    TrackSurface.dirt => PdlFamily.green,
+    TrackSurface.dirt => PdlFamily.red,
     TrackSurface.path => PdlFamily.grape,
     TrackSurface.unknown => PdlFamily.gray,
-    TrackSurface.offNetwork => PdlFamily.gray,
+    TrackSurface.offNetwork => PdlFamily.teal,
     TrackSurface.$unknown => PdlFamily.gray,
   };
 

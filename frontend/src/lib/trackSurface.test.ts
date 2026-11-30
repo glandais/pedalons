@@ -67,7 +67,7 @@ describe('trackSurfaceColors', () => {
   const theme = mergeMantineTheme(DEFAULT_THEME, createTheme({}))
 
   it.each(['light', 'dark'] as const)(
-    'resolves the generated families at the %s shades, the three greys apart',
+    'resolves the generated families at the %s shades, the two greys apart',
     (scheme) => {
       const colors = trackSurfaceColors(theme, scheme)
       for (const s of TRACK_SURFACES) {
@@ -75,14 +75,14 @@ describe('trackSurfaceColors', () => {
           theme.colors[TRACK_SURFACE_COLORS[s]][TRACK_SURFACE_SHADES[scheme][s]]
         )
       }
-      expect(new Set([colors.PAVED, colors.UNKNOWN, colors.OFF_NETWORK]).size).toBe(3)
+      expect(colors.PAVED).not.toBe(colors.UNKNOWN)
     }
   )
 
   it('keeps unknown visible on a light basemap', () => {
     const light = trackSurfaceColors(theme, 'light')
     expect(light.PAVED).toBe(theme.colors.gray[9])
-    expect(light.OFF_NETWORK).toBe(theme.colors.gray[7])
+    expect(light.OFF_NETWORK).toBe(theme.colors.teal[7])
     expect(light.UNKNOWN).toBe(theme.colors.gray[6])
   })
 
@@ -90,7 +90,7 @@ describe('trackSurfaceColors', () => {
     const dark = trackSurfaceColors(theme, 'dark')
     expect(dark.PAVED).toBe(theme.colors.gray[2])
     expect(dark.UNKNOWN).toBe(theme.colors.gray[6])
-    expect(dark.OFF_NETWORK).toBe(theme.colors.gray[4])
+    expect(dark.OFF_NETWORK).toBe(theme.colors.teal[4])
   })
 })
 
@@ -102,13 +102,13 @@ describe('the route being drawn (C1a)', () => {
       paved: theme.colors.gray[9],
       unpaved: theme.colors.orange[6],
       unknown: theme.colors.gray[6],
-      offNetwork: theme.colors.gray[7],
+      offNetwork: theme.colors.teal[7],
     })
     expect(surfaceColors(theme, 'dark')).toEqual({
       paved: theme.colors.gray[2],
       unpaved: theme.colors.orange[6],
       unknown: theme.colors.gray[6],
-      offNetwork: theme.colors.gray[4],
+      offNetwork: theme.colors.teal[4],
     })
     for (const scheme of ['light', 'dark'] as const) {
       const saved = trackSurfaceColors(theme, scheme)

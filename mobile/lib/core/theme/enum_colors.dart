@@ -170,7 +170,6 @@ extension TrackSurfaceStroke on TrackSurface {
     if (family != PdlFamily.gray) return family.soft(PdlColors.light).fill;
     return switch (this) {
       TrackSurface.paved => c.mapSurfacePaved,
-      TrackSurface.offNetwork => c.mapSurfaceOffNetwork,
       _ => c.mapSurfaceUnknown,
     };
   }

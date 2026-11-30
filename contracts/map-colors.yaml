@@ -1,0 +1,157 @@
+# Couleurs des tracés sur les cartes — source unique, web et mobile (PROPOSITION, non branchée).
+#
+# Chaque tracé est dessiné **sur un liseré** (`casing`), et ses couleurs dépendent du **ton du fond**
+# sur lequel il est posé, pas du thème de l'interface : un satellite est sombre à midi, et la carte
+# claire reste claire en thème sombre. Le ton d'un fond se lit dans `tones.<ton>.basemaps` (noms de
+# `contracts/map-basemap-samples.yaml`, qui rattache eux-mêmes les ids de `GET /api/config`).
+#
+# Une couleur s'écrit `#rrggbb` ou `famille.nuance` (palettes Mantine, nuances 0 à 9). Les jeux de
+# `aligned` s'écrivent obligatoirement en `famille.nuance`, et la famille doit être celle que
+# `contracts/brand-colors.yaml` donne à la même valeur : la pastille « Terre » d'une fiche et le
+# tronçon en terre de sa carte sont de la même couleur, seule la nuance change avec le fond.
+#
+# `node scripts/check-map-colors.mjs` vérifie chaque couleur contre les fonds mesurés : contraste avec
+# son liseré, part de la carte où le tracé se fond dans le sol, ressemblance avec une route ou un
+# chemin du fond, et séparation des couleurs affichées ensemble (vision normale et daltonisme).
+
+# Jeu de la carte → énumération de brand-colors.yaml dont il reprend les familles.
+aligned:
+  surface: TrackSurface
+  wind: RelativeWind
+
+thresholds:
+  casingContrast: 3 # contraste WCAG minimal entre un tracé et son liseré
+  areaFill: 15 # ΔE00 sous lequel le tracé seul se confond avec une surface du fond
+  areaVisible: 20 # … et sous lequel ni le tracé ni le liseré ne s'en détachent
+  areaConfusedMax: 1 # % de la carte toléré où le tracé ne se détache pas (erreur au-delà)
+  areaFillWarn: 10 # % de la carte où le tracé ne tient que par son liseré (avertissement au-delà)
+  featureMin: 10 # ΔE00 minimal avec une route, un chemin ou un cours d'eau du fond
+  together: 20 # ΔE00 minimal entre deux couleurs affichées ensemble
+  togetherCvd: 8 # … et pour un daltonien protanope ou deutéranope
+
+# Géométrie commune à tous les tons (px CSS au web, dp au mobile). Le liseré déborde de `casing` de
+# chaque côté. L'opacité reste à 1 : un tracé translucide prend la couleur du sol, et tout ce qui
+# précède n'est plus vrai.
+stroke:
+  track: { width: 6, casing: 2, opacity: 1 }
+  trackSelected: { width: 8, casing: 2, opacity: 1 }
+  trackMuted: { width: 4, casing: 1.5, opacity: 1, dash: [2, 1.5] }
+  trackMass: { width: [[6, 1], [10, 2.5], [14, 4]], casing: 1, opacity: 1 }
+  trackGhost: { width: 3, casing: 1, opacity: 1, dash: [2, 2] }
+  trackChanged: { width: 8, casing: 2.5, opacity: 1 }
+
+# Rôles qui ne sont pas des traits de tracé (marqueurs) : vérifiés seulement entre eux.
+notLines: [start, end, cursor]
+
+# Couleurs affichées en même temps sur une même carte : elles doivent se distinguer.
+together:
+  - name: retouche
+    members: [track, trackMuted, trackChanged]
+  - name: masse
+    members: [trackMass, trackHover]
+  - name: multi-parcours
+    members: [multiTrack]
+  - name: marqueurs
+    members: [start, end, cursor]
+  - name: revêtement
+    members: [surface]
+    minDeltaE: 12 # l'inconnu, tireté, n'est qu'à 14 de l'asphalte
+  - name: vent
+    members: [wind, slope.neutral] # un tronçon sans vent connu prend le bleu neutre
+  - name: pente
+    members: [slope]
+    ordered: true # une rampe : chaque palier se compare à ses voisins
+    minDeltaE: 12
+  - name: pente-neutre
+    members: [slope]
+    minDeltaE: 12
+    minDeltaECvd: 4
+
+tones:
+  # Fonds clairs : liseré blanc, couleurs foncées et saturées (L* 30–55), qui tiennent sur le blanc
+  # comme sur la forêt vert pâle. Pas de vert clair, de jaune ni d'orange vif : ce sont les forêts et
+  # les routes des fonds.
+  light:
+    basemaps: [cycling, osm, ign-vector, ign-scan25, michelin]
+    casing: '#ffffff'
+    arrow: { fill: '#ffffff', rim: '#000000b3' }
+    roles:
+      track: '#3b5bdb' # un tracé seul, hors montée ; la proposition retenue
+      trackMass: '#3b5bdb' # la carte de tous les parcours
+      trackHover: '#e64980' # survol sur la carte de tous les parcours
+      trackMuted: '#5c5f66' # l'origine d'une retouche, les propositions non retenues
+      trackChanged: '#e64980' # la portion modifiée d'une retouche
+      trackGhost: '#3b5bdb' # ligne fantôme d'un glissement, tronçon en ligne droite
+      start: '#2b8a3e'
+      end: '#c92a2a'
+      cursor: '#1c7ed6'
+    sets:
+      # Une couleur par parcours (étapes, groupes, propositions), dans cet ordre : les premiers sont
+      # les plus éloignés entre eux. Au-delà de 7, on reboucle en tireté (`stroke.trackMuted.dash`).
+      # Choisies par recherche exhaustive dans les nuances Mantine 6–9 : écart minimal 21 (ΔE00) entre
+      # deux couleurs, 8 pour un daltonien.
+      multiTrack: ['#3b5bdb', '#f76707', '#087f5b', '#e64980', '#212529', '#1098ad', '#c92a2a']
+      # Choisi par recherche exhaustive sur les familles des badges, les deux tons à la fois : écart
+      # minimal 20 (ΔE00) entre deux revêtements, 11 pour un daltonien. La terre est rouge (terre
+      # battue) : verte, elle se confond avec la forêt et les chemins verts du style Gravel.
+      surface:
+        PAVED: gray.9
+        PAVED_ROUGH: indigo.6
+        GRAVEL: orange.7
+        DIRT: red.9
+        PATH: grape.9
+        UNKNOWN: gray.7 # tireté : stroke.trackMuted.dash
+        OFF_NETWORK: teal.9
+      # Les familles des badges : le bleu, plus lisible pour le dos, se confondrait avec le bleu neutre
+      # d'un tronçon sans vent connu (slope.neutral, groupe « vent » ci-dessus).
+      wind:
+        HEAD: orange.7
+        CROSS: gray.7
+        TAIL: teal.9
+    slope:
+      neutral: '#1c7ed6'
+      stops:
+        - { grade: 0, color: '#5c940d' }
+        - { grade: 4, color: '#e8590c' }
+        - { grade: 8, color: '#c92a2a' }
+        - { grade: 12, color: '#a61e4d' }
+        - { grade: 18, color: '#5f3dc4' }
+
+  # Fonds sombres et photos aériennes : liseré presque noir, couleurs vives et claires (L* 65–90).
+  dark:
+    basemaps: [cycling-dark, ign-satellite, esri-satellite]
+    casing: '#101113'
+    arrow: { fill: '#ffffff', rim: '#000000b3' }
+    roles:
+      track: '#ffd43b'
+      trackMass: '#ffd43b'
+      trackHover: '#ff6b6b'
+      trackMuted: '#ced4da'
+      trackChanged: '#ff6b6b'
+      trackGhost: '#ffd43b'
+      start: '#69db7c'
+      end: '#ff8787'
+      cursor: '#74c0fc'
+    sets:
+      # Même recherche, nuances 3–5 et blanc : écart minimal 23, 9 pour un daltonien.
+      multiTrack: ['#ffd43b', '#5c7cfa', '#ff6b6b', '#8ce99a', '#ffffff', '#e599f7', '#ff922b']
+      surface:
+        PAVED: gray.2
+        PAVED_ROUGH: indigo.5
+        GRAVEL: orange.4
+        DIRT: red.5
+        PATH: grape.3
+        UNKNOWN: gray.5
+        OFF_NETWORK: teal.4
+      wind:
+        HEAD: orange.4
+        CROSS: gray.4
+        TAIL: teal.4
+    slope:
+      neutral: '#4dabf7'
+      stops:
+        - { grade: 0, color: '#d8f5a2' }
+        - { grade: 4, color: '#ffd43b' }
+        - { grade: 8, color: '#ff922b' }
+        - { grade: 12, color: '#fa5252' }
+        - { grade: 18, color: '#cc5de8' }

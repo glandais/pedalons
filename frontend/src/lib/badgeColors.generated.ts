@@ -45,12 +45,12 @@ export const PRACTICE_COLORS = {
 
 export const TRACK_SURFACE_COLORS = {
   PAVED: 'gray',
-  PAVED_ROUGH: 'yellow',
+  PAVED_ROUGH: 'indigo',
   GRAVEL: 'orange',
-  DIRT: 'green',
+  DIRT: 'red',
   PATH: 'grape',
   UNKNOWN: 'gray',
-  OFF_NETWORK: 'gray',
+  OFF_NETWORK: 'teal',
 } as const satisfies Record<TrackSurface, BadgeFamily>
 
 export const VISIBILITY_COLORS = {

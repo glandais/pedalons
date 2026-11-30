@@ -48,13 +48,11 @@ void main() {
         expect(TrackSurface.$unknown.stroke(c), TrackSurface.unknown.stroke(c));
       });
 
-      test('les trois gris sont distincts deux à deux', () {
-        final Set<int> grays = <int>{
-          TrackSurface.paved.stroke(c).toARGB32(),
-          TrackSurface.unknown.stroke(c).toARGB32(),
-          TrackSurface.offNetwork.stroke(c).toARGB32(),
-        };
-        expect(grays, hasLength(3));
+      test('l\'asphalte et l\'inconnu, seuls gris, sont distincts', () {
+        expect(
+          TrackSurface.paved.stroke(c),
+          isNot(TrackSurface.unknown.stroke(c)),
+        );
       });
 
       test(

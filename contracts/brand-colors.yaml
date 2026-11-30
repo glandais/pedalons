@@ -44,12 +44,16 @@ enums:
     style: soft
     values: { ROAD: gray, GRAVEL: orange, MTB: green }
   # Surface le long d'un tracé (ledger WEB-100, C1b) : profil, carte et répartition de la fiche.
-  # Gris pour l'asphalte comme ROAD, orange pour le compacté comme GRAVEL, vert pour la terre comme
-  # MTB ; l'inconnu et le hors réseau sont gris aussi, plus clairs (la nuance est au client).
+  # Les familles sont celles qui restent lisibles **sur la carte** (contracts/map-colors.yaml,
+  # vérifié par scripts/check-map-colors.mjs, ledger BRAND-12) : gris pour l'asphalte comme ROAD,
+  # orange pour le compacté comme GRAVEL, indigo pour l'asphalte dégradé (le jaune ne tient pas sur
+  # un liseré blanc et se confond avec les routes IGN), rouge pour la terre (terre battue : le vert se
+  # confond avec la forêt et les chemins verts du fond Gravel), teal pour le hors réseau ; seul
+  # l'inconnu reste gris avec l'asphalte (la nuance est au client).
   TrackSurface:
     style: soft
     values:
-      { PAVED: gray, PAVED_ROUGH: yellow, GRAVEL: orange, DIRT: green, PATH: grape, UNKNOWN: gray, OFF_NETWORK: gray }
+      { PAVED: gray, PAVED_ROUGH: indigo, GRAVEL: orange, DIRT: red, PATH: grape, UNKNOWN: gray, OFF_NETWORK: teal }
   Visibility:
     style: soft
     values: { PUBLIC: blue, PUBLIC_UNLISTED: orange, TEAM: gray }

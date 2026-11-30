@@ -1,0 +1,308 @@
+# Couleurs observées sur les fonds de carte — les données d'entrée de `scripts/check-map-colors.mjs`.
+#
+# Ce n'est pas une source de vérité sur les fonds (ils appartiennent à leurs fournisseurs), mais la
+# mesure contre laquelle on vérifie que `contracts/map-colors.yaml` reste lisible. À refaire quand un
+# fond change ou qu'un fond s'ajoute.
+#
+# `areas` : teintes dominantes et part de la surface (en %). Mesurées le 2026-11-30 sur
+#   https://www.pedalons.fr/outils-gpx/carte?map=11.43/45.1953/5.7622 (Grenoble, z11,4 : ville,
+#   vallée, forêts et rochers), en lisant les pixels du canvas MapLibre, classes de 16 niveaux par
+#   canal, « Carte claire » activée, terrain 3D coupé. Sans ombrage (`flat`) et avec (`shaded`).
+# `features` : couleurs des traits du fond (routes, chemins, pistes, eau) qu'un tracé peut longer ou
+#   croiser. Lues dans les styles vectoriels ; pour les fonds raster, celles des légendes connues.
+#   Un trait fin couvre peu de surface mais se confond facilement avec un tracé : on les vérifie à part.
+
+basemaps:
+  # cycling-road (« Route ») et cycling (« Gravel ») donnent les mêmes pixels sous le zoom 13 : ils ne
+  # diffèrent que par les couches `cyclo-*`, qui n'apparaissent qu'au-delà.
+  cycling:
+    ids: [cycling-road, cycling]
+    areas:
+      flat:
+        '#95bd84': 44.6 # forêt
+        '#faf0e6': 16.4 # fond
+        '#eae8d7': 14.0 # agricole
+        '#dae2ce': 2.5
+        '#e4dcd3': 2.1
+        '#d9d7d8': 1.8 # bâti
+        '#8ecbeb': 1.1 # eau
+        '#a8c898': 1.1
+        '#c9ddb5': 0.9
+        '#b6d2a5': 0.9
+        '#c7c6c5': 0.7
+        '#d5d6a9': 0.7
+        '#888887': 0.5 # texte
+        '#aabb67': 0.2 # broussailles
+      shaded:
+        '#e9e6d8': 10.2
+        '#faf0e5': 6.6
+        '#96b889': 6.4
+        '#b5caa6': 6.4
+        '#a8c599': 6.1
+        '#f6ede3': 5.5
+        '#d7d9c9': 4.6
+        '#a4bb99': 4.0
+        '#8ca688': 4.0
+        '#c7d8b5': 3.4
+        '#9cb593': 3.3
+        '#92ab8c': 2.6
+        '#869b87': 1.6
+        '#8ecae9': 0.7
+    features:
+      '#f6f8d2': route
+      '#f4dfc3': route
+      '#f4c3c3': route principale
+      '#888888': bordure de route
+      '#0a8a3a': piste cyclable
+      '#16a34a': voie partagée
+      '#62ff96': piste cyclable (remplissage)
+      '#00c0a0': chemin
+      '#007360': chemin
+      '#114021': piste (track)
+      '#6fc794': voie partagée
+      '#7a5b36': sentier, marches
+      '#d8b267': route non revêtue
+      '#b1bb5d': route non revêtue
+      '#ff5555': danger
+      '#6ec4f0': cours d'eau
+      '#acacac': voie ferrée
+
+  cycling-dark:
+    ids: [cycling-road:dark, cycling:dark]
+    # Mesuré en thème sombre, « Carte claire » coupée (même point, même méthode). L'ombrage, dont la
+    # lumière #FFFFE4 n'est pas adaptée au sombre, éclaircit tout le relief.
+    areas:
+      flat:
+        '#1d3a22': 45.5 # forêt
+        '#272b2a': 23.0 # fond
+        '#27261f': 5.4 # agricole
+        '#253727': 4.9 # prés
+        '#1f2124': 4.4
+        '#302d2a': 1.7
+        '#44474c': 1.3 # bâti
+        '#1f3f57': 1.1 # eau
+        '#4a4d52': 1.1 # route
+        '#6e7340': 0.7 # route non revêtue
+      shaded:
+        '#566859': 7.4
+        '#282929': 7.4
+        '#677867': 7.3
+        '#353838': 6.7
+        '#46584a': 5.4
+        '#798875': 5.2
+        '#454948': 4.3
+        '#37483a': 3.2
+        '#2d2d31': 2.8
+        '#8a9784': 2.4
+        '#84937c': 1.8
+    features:
+      '#4a4d52': route
+      '#6b7078': route principale
+      '#86c08c': voie partagée
+      '#b08d63': sentier
+      '#2fa35b': piste cyclable
+      '#2fbf9f': chemin
+      '#237a49': piste
+      '#c49a4a': route non revêtue
+      '#a3ad55': route non revêtue
+      '#8a4f55': route principale
+      '#0f6591': cours d'eau
+      '#408db6': cours d'eau
+
+  ign-vector:
+    ids: [ign-vector]
+    areas:
+      flat:
+        '#dfe8d5': 36.6 # forêt
+        '#ffffff': 24.6 # fond
+        '#e8e3d2': 10.4
+        '#d9d9d9': 4.3 # bâti
+        '#d9caab': 2.4 # rocher
+        '#dbd4b9': 2.2
+        '#aad5e9': 1.9 # eau
+        '#c7c7c6': 1.3
+        '#fdf395': 1.2 # route
+        '#494947': 0.2 # texte
+      shaded:
+        '#fafbf9': 14.4
+        '#e6e6d4': 13.4
+        '#d6daca': 9.8
+        '#d8d9d8': 6.3
+        '#dde4d2': 5.7
+        '#ccd3c5': 4.2
+        '#c5c8bb': 4.1
+        '#b5bbb4': 3.8
+        '#abb3ac': 1.7
+        '#abd4e7': 1.6
+    features:
+      '#f18800': autoroute
+      '#de460e': autoroute (filet)
+      '#f2b230': autoroute
+      '#e2a52a': route principale (filet)
+      '#f3c66d': route principale
+      '#fdf28b': route régionale
+      '#fcf4a8': route locale
+      '#9b5ccc': piste cyclable
+      '#8c7274': chemin, sentier
+      '#646464': route non revêtue (filet)
+      '#787878': voie ferrée
+      '#aad5e9': cours d'eau
+      '#42a266': limite de parc
+      '#d9c8a9': courbe de niveau
+
+  osm:
+    ids: [osm]
+    areas:
+      flat:
+        '#add19e': 32.2 # forêt
+        '#d9dad9': 9.8 # bâti
+        '#cdeab1': 8.0 # prairie
+        '#b6d6a6': 4.3
+        '#eef0d5': 3.8 # agricole
+        '#e8e8d8': 2.6
+        '#cacac9': 2.2
+        '#f5f8bc': 1.7
+        '#f2efe9': 1.3 # fond
+        '#abd3da': 0.5 # eau
+      shaded:
+        '#c6d9b6': 9.5
+        '#d8d9d7': 8.5
+        '#b5caa9': 6.6
+        '#b9d4aa': 6.0
+        '#cce5b5': 3.9
+        '#adc5a3': 3.7
+        '#97aa96': 3.5
+        '#a3b99d': 3.4
+        '#e8ead6': 3.2
+    # Légende OpenStreetMap Carto.
+    features:
+      '#e892a2': autoroute
+      '#f9b29c': voie rapide
+      '#fcd6a4': route principale
+      '#f7fabf': route secondaire
+      '#996600': piste (track)
+      '#fa8072': sentier
+      '#0000ff': piste cyclable
+      '#aad3df': cours d'eau
+
+  ign-scan25:
+    ids: [ign-scan25]
+    areas:
+      flat:
+        '#c7d898': 3.7
+        '#fafaf8': 3.7
+        '#b8c789': 2.4
+        '#9aa776': 2.3
+        '#c8d8a6': 2.3
+        '#a9b787': 2.2
+        '#969968': 1.9
+        '#c8c7b8': 1.9
+        '#b8b7a7': 1.7
+        '#cbe5a6': 1.4
+        '#c5b9a8': 0.9 # rocher
+        '#8a9767': 0.9
+      shaded:
+        '#c9d6a9': 4.2
+        '#d5dab6': 4.2
+        '#c5c9a8': 3.8
+        '#959a87': 3.6
+        '#d8e5b7': 3.3
+        '#a7a996': 3.2
+        '#9aa589': 3.2
+        '#b7b8a7': 3.2
+        '#8c9584': 1.6
+    # Légende du SCAN 25 (approximative : non mesurée).
+    features:
+      '#e2001a': route principale
+      '#f39200': route secondaire
+      '#ffed00': route locale
+      '#1d1d1b': chemin, sentier (tireté noir)
+      '#c8a070': courbe de niveau
+      '#009fe3': cours d'eau
+
+  michelin:
+    ids: [michelin]
+    areas:
+      flat:
+        '#bbdbb4': 10.7 # forêt
+        '#fcfcfc': 10.3
+        '#e7e7e7': 3.2
+        '#98b996': 3.0
+        '#fee9cd': 3.0 # ville
+        '#d8d8d7': 2.8
+        '#b4d5ac': 2.5
+        '#c8c8c7': 2.4
+        '#a9caa5': 2.2
+        '#8ab384': 1.9
+        '#888986': 1.1 # estompage
+        '#686966': 0.7
+      shaded:
+        '#fafaf9': 5.9
+        '#c5d9bb': 4.4
+        '#97a997': 3.6
+        '#e8e9e7': 3.2
+        '#d7d9d7': 3.1
+        '#a8b8a5': 2.7
+        '#fce8cd': 2.6
+        '#889889': 2.0
+    features:
+      '#fcf114': route secondaire
+      '#e41919': route principale
+      '#29aa29': route pittoresque
+      '#474a46': estompage
+
+  ign-satellite:
+    ids: [ign-satellite]
+    areas:
+      flat:
+        '#273926': 12.3
+        '#1b2718': 6.0
+        '#374935': 5.7
+        '#2b432a': 4.9
+        '#35462a': 4.6
+        '#27351c': 4.5
+        '#45573a': 3.9
+        '#485945': 3.9
+        '#566649': 3.2
+        '#666958': 2.5
+        '#767868': 2.4
+        '#868778': 1.7
+        '#969689': 1.0
+      shaded:
+        '#697666': 11.0
+        '#596757': 9.9
+        '#7a8575': 6.7
+        '#747a69': 6.0
+        '#848a79': 5.5
+        '#495847': 5.4
+        '#646b59': 4.4
+        '#959988': 3.2
+        '#394937': 2.3
+    features: {}
+
+  esri-satellite:
+    ids: [esri-satellite]
+    areas:
+      flat:
+        '#253b26': 12.8
+        '#2a442a': 11.7
+        '#364b34': 6.8
+        '#46573b': 5.0
+        '#57654a': 4.7
+        '#495944': 4.6
+        '#3a5437': 4.5
+        '#5a6854': 3.6
+        '#656b58': 3.1
+        '#172918': 2.6
+        '#757968': 2.0
+        '#09160b': 1.0
+      shaded:
+        '#697766': 12.7
+        '#586857': 12.1
+        '#798675': 7.6
+        '#485947': 6.7
+        '#66745b': 4.4
+        '#747b69': 4.2
+        '#8a9684': 3.3
+        '#939b89': 1.9
+    features: {}

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **183 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
+Index des **184 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -343,6 +343,7 @@ Contexte du domaine : [`ledger/MIG/README.md`](ledger/MIG/README.md).
 
 Contexte du domaine : [`ledger/BRAND/README.md`](ledger/BRAND/README.md).
 
+- [ ] **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes (M)
 - [ ] **P3** [`BRAND-11`](ledger/BRAND/BRAND-11.md) Un design system Pédalons pour /design (S) · *externe*
 
 ## SEC — Sécurité applicative

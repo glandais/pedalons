@@ -26,11 +26,11 @@ export const TRACK_SURFACES: TrackSurface[] = [
 ]
 
 /**
- * The shade of each class within its family, per colour scheme. Three classes share the grey: in
- * light, paved is the dark one, unknown the palest and off the network in between, unknown no paler
- * than gray-6 (a lighter grey vanishes on the light basemap, ~#f2efe9); the dark theme
- * loads the basemap's dark variant, where a dark grey vanishes, so there paved is the light one and
- * unknown the dimmer.
+ * The shade of each class within its family, per colour scheme. Two classes share the grey: in
+ * light, paved is the dark one and unknown the paler, no paler than gray-6 (a lighter grey vanishes
+ * on the light basemap, ~#f2efe9); the dark theme loads the basemap's dark variant, where a dark grey
+ * vanishes, so there paved is the light one and unknown the dimmer. Off the network is teal since
+ * docs/LEDGER_*.md BRAND-12.
  */
 export const TRACK_SURFACE_SHADES: Record<'light' | 'dark', Record<TrackSurface, number>> = {
   light: {
