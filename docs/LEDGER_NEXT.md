@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **176 entrées ouvertes** et des 77 entrées écartées. Chaque entrée a son fichier
+Index des **175 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -35,7 +35,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré (M)
 - **P1** [`API-214`](ledger/API/API-214.md) Typologie des tuiles de route-details : 12,6 % des tronçons gravel sans classe de revêtement (M)
 - **P1** [`NOTIF-15`](ledger/NOTIF/NOTIF-15.md) Une notification datée reste non lue après le rendez-vous (M)
-- **P1** [`API-21`](ledger/API/API-21.md) Pagination par curseur — **à faire avant d'étendre le scroll infini (L)
 - **P1** [`OPS-58`](ledger/OPS/OPS-58.md) osm-route-details dans la pile partagée : à régler
 - **P1** [`OPS-4`](ledger/OPS/OPS-4.md) Les quatre gabarits d'invitation en production : les recevoir · *recette*
 - **P1** [`MIG-1`](ledger/MIG/MIG-1.md) Passage réel · *externe*
@@ -211,10 +210,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-196`](ledger/API/API-196.md) Garmin : fuseau de la sortie, lieu, équipe, état — ce que `details=true` donnerait (M)
 - [ ] **P2** [`API-160`](ledger/API/API-160.md) iCal : une étape n'a pas d'heure de départ (à trancher) · *decision*
-
-### Les chantiers d'infrastructure d'API
-
-- [ ] **P1** [`API-21`](ledger/API/API-21.md) Pagination par curseur — **à faire avant d'étendre le scroll infini (L)
 
 ### Météo : ce qui suit `API-74`
 
@@ -761,6 +756,7 @@ identifiant.
 - [`API-31`](ledger/API/API-31.md) Position exacte d'une annonce
 - [`API-30`](ledger/API/API-30.md) Repli sur `createdBy` pour le meneur
 - [`API-29`](ledger/API/API-29.md) Liste d'attente (`waitlisted`)
+- [`API-21`](ledger/API/API-21.md) Pagination par curseur
 - [`API-19`](ledger/API/API-19.md) `GET /api/search?q&types=&limit` unifié
 - [`OPS-63`](ledger/OPS/OPS-63.md) Erreurs côté client web et mobile (GlitchTip)
 - [`OPS-62`](ledger/OPS/OPS-62.md) Métriques du frontend SSR
