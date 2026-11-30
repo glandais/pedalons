@@ -31,8 +31,7 @@ import { RoutePickerModal } from '../route/RoutePickerModal'
 import { CreateRouteModal } from '../route/CreateRouteModal'
 import { EditRouteModal } from '../route/EditRouteModal'
 import { RouteQuickActions } from '../route/RouteQuickActions'
-import { RoutePreview } from '../route/RoutePreview'
-import { RoutePreviewCompact } from '../route/RoutePreviewCompact'
+import { RoutePreview, RoutePreviewCard } from '../route/RoutePreview'
 import { MediaEditor } from '../common/MediaEditor'
 import { PlaceSelect } from '../common/PlaceSelect'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
@@ -254,8 +253,8 @@ export function RideEditor({
     isFetching: isFetchingGroupRoutes,
     failedSlugs: failedGroupRouteSlugs,
   } = useRoutesBulk(teamSlug, {
-    // Only the name, distance and elevation gain are shown — ask for no geometry at all rather
-    // than downloading each group's track to throw it away.
+    // The card shows the thumbnail, name, distance and elevation gain — ask for no geometry at
+    // all rather than downloading each group's track to throw it away.
     slug: groupRouteSlugs,
     geometry: false,
   })
@@ -272,7 +271,7 @@ export function RideEditor({
   // yet) or stale data for a different route. Rows whose slug is already resolved keep rendering
   // from the previous data untouched. A slug whose chunk failed (`failedGroupRouteSlugs`) is never
   // "loading" — even while another chunk is still in flight — so its row falls through to
-  // `RoutePreviewCompact`'s "not found" state instead of spinning forever.
+  // `RoutePreviewCard`'s "not found" state instead of spinning forever.
   const isGroupRouteLoading = (slug: string | undefined) =>
     !!slug &&
     !groupRoutesBySlug.has(slug) &&
@@ -816,7 +815,7 @@ export function RideEditor({
                   </Group>
                   {group.routeSlug ? (
                     <Stack gap="xs">
-                      <RoutePreviewCompact
+                      <RoutePreviewCard
                         route={groupRoutesBySlug.get(group.routeSlug)}
                         isLoading={isGroupRouteLoading(group.routeSlug)}
                       />

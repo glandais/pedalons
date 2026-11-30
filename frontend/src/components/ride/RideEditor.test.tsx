@@ -68,8 +68,12 @@ vi.mock('../common/TeamMemberAutocomplete', () => ({ TeamMemberAutocomplete: () 
 vi.mock('@/components/tag', () => ({ TagPicker: () => null }))
 vi.mock('@/components/visibility/VisibilitySelector', () => ({ VisibilitySelector: () => null }))
 vi.mock('@/components/common/WallDateTimePicker', () => ({ WallDateTimePicker: () => null }))
-vi.mock('../route/RoutePreview', () => ({ RoutePreview: () => <div data-testid="preview" /> }))
-vi.mock('../route/RoutePreviewCompact', () => ({ RoutePreviewCompact: () => null }))
+vi.mock('../route/RoutePreview', () => ({
+  RoutePreview: () => <div data-testid="preview" />,
+  RoutePreviewCard: ({ route }: { route?: { name: string } }) => (
+    <div data-testid="group-preview">{route?.name}</div>
+  ),
+}))
 vi.mock('../route/RoutePickerModal', () => ({
   RoutePickerModal: (props: Record<string, unknown>) => {
     state.picker = props
@@ -202,6 +206,12 @@ describe('RideEditor, actions on a chosen route (WEB-238)', () => {
     expect(screen.queryByTestId('group-route-0-view')).toBeNull()
     fireEvent.click(screen.getByTestId('group-route-1-edit'))
     expect(state.edit?.routeSlug).toBe('r-b')
+  })
+
+  it('shows a group route with the same card as the ride’s, from the bulk read (WEB-239)', () => {
+    state.bulk = [{ slug: 'r-b', name: 'Boucle B', permissions: canEdit }]
+    renderEditor(baseValues())
+    expect(screen.getAllByTestId('group-preview').map((el) => el.textContent)).toEqual(['Boucle B'])
   })
 
   it('offers no edit on a route the backend does not let the caller edit', () => {
