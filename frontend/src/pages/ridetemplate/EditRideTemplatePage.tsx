@@ -53,7 +53,12 @@ export function EditRideTemplatePage() {
     return <Navigate to={paths.rideTemplates(teamSlug!)} replace />
   }
 
-  const initialValues = { ...template, tagIds: template.tags.map((tag) => tag.id) }
+  const initialValues = {
+    ...template,
+    tagIds: template.tags.map((tag) => tag.id),
+    startPlaceId: template.startPlace?.id,
+    endPlaceId: template.endPlace?.id,
+  }
 
   const handleSubmit = (data: RideTemplateRequest) => {
     updateMutation.mutate(

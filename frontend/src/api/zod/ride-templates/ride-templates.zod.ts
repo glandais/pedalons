@@ -106,6 +106,46 @@ export const ListTemplatesResponse = zod
               .describe(
                 "The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing."
               ),
+            startPlace: zod
+              .object({
+                id: zod.string().describe('Place ID (TSID)'),
+                name: zod.string(),
+                address: zod.string().optional(),
+                link: zod.string().optional(),
+                startPlace: zod.boolean(),
+                endPlace: zod.boolean(),
+                geometry: zod
+                  .object({
+                    type: zod.enum(['Point']),
+                    coordinates: zod
+                      .array(zod.number())
+                      .describe('Coordinates [longitude, latitude]'),
+                  })
+                  .optional()
+                  .describe('Location coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe('Start place, prefilled on a ride created from this template.'),
+            endPlace: zod
+              .object({
+                id: zod.string().describe('Place ID (TSID)'),
+                name: zod.string(),
+                address: zod.string().optional(),
+                link: zod.string().optional(),
+                startPlace: zod.boolean(),
+                endPlace: zod.boolean(),
+                geometry: zod
+                  .object({
+                    type: zod.enum(['Point']),
+                    coordinates: zod
+                      .array(zod.number())
+                      .describe('Coordinates [longitude, latitude]'),
+                  })
+                  .optional()
+                  .describe('Location coordinates [longitude, latitude]'),
+              })
+              .optional()
+              .describe('End place, prefilled on a ride created from this template.'),
           })
           .describe('Ride template response')
       )
@@ -187,6 +227,18 @@ export const CreateTemplateBody = zod
       .describe(
         'The number the next ride created from this template takes: a client titles it « name #nextNumber » and the creation of that ride (RideRequest.templateId) raises it by one. Null: the template numbers nothing.'
       ),
+    startPlaceId: zod
+      .string()
+      .optional()
+      .describe(
+        'Start place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).'
+      ),
+    endPlaceId: zod
+      .string()
+      .optional()
+      .describe(
+        'End place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).'
+      ),
   })
   .describe('Ride template request')
 
@@ -261,6 +313,42 @@ export const CreateTemplateResponse = zod
       .describe(
         "The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing."
       ),
+    startPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Start place, prefilled on a ride created from this template.'),
+    endPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('End place, prefilled on a ride created from this template.'),
   })
   .describe('Ride template response')
 
@@ -336,6 +424,18 @@ export const UpdateTemplateBody = zod
       .describe(
         'The number the next ride created from this template takes: a client titles it « name #nextNumber » and the creation of that ride (RideRequest.templateId) raises it by one. Null: the template numbers nothing.'
       ),
+    startPlaceId: zod
+      .string()
+      .optional()
+      .describe(
+        'Start place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).'
+      ),
+    endPlaceId: zod
+      .string()
+      .optional()
+      .describe(
+        'End place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).'
+      ),
   })
   .describe('Ride template request')
 
@@ -410,6 +510,42 @@ export const UpdateTemplateResponse = zod
       .describe(
         "The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing."
       ),
+    startPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Start place, prefilled on a ride created from this template.'),
+    endPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('End place, prefilled on a ride created from this template.'),
   })
   .describe('Ride template response')
 
@@ -493,6 +629,42 @@ export const GetTemplateResponse = zod
       .describe(
         "The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing."
       ),
+    startPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Start place, prefilled on a ride created from this template.'),
+    endPlace: zod
+      .object({
+        id: zod.string().describe('Place ID (TSID)'),
+        name: zod.string(),
+        address: zod.string().optional(),
+        link: zod.string().optional(),
+        startPlace: zod.boolean(),
+        endPlace: zod.boolean(),
+        geometry: zod
+          .object({
+            type: zod.enum(['Point']),
+            coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+          })
+          .optional()
+          .describe('Location coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('End place, prefilled on a ride created from this template.'),
   })
   .describe('Ride template response')
 

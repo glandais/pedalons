@@ -102,6 +102,9 @@ export function CreateRidePage() {
         routeSlug: undefined,
         // The template's tags are copied onto the ride, then editable like any other (plan D14).
         tagIds: templateValues.tags.map((tag) => tag.id),
+        // The template's places prefill the ride's, editable before saving.
+        startPlaceId: templateValues.startPlace?.id,
+        endPlaceId: templateValues.endPlace?.id,
       }
     : {
         name: '',

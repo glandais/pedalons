@@ -16,7 +16,8 @@ const int kRideTemplateNextNumberMaxDigits = 9;
 /// Le formulaire d'un modèle de sortie — la projection de
 /// `RideTemplateRequest` que l'éditeur tient (ledger `MOB-78`).
 ///
-/// Un modèle ne porte ni date, ni lieux, ni parcours, ni meneur, ni médias :
+/// Un modèle ne porte ni date, ni parcours, ni meneur, ni médias, mais un
+/// lieu de départ et d'arrivée facultatifs (ledger `API-233`) :
 /// ses groupes sont des [RideGroupForm] dont `routeSlug` et `leaderId`
 /// restent nuls.
 @immutable
@@ -29,6 +30,8 @@ class RideTemplateForm {
     required this.groups,
     this.nextNumber,
     this.tagIds = const <String>[],
+    this.startPlaceId,
+    this.endPlaceId,
   });
 
   /// Le formulaire vide du site (`CreateRideTemplatePage`) : sans nom, la
@@ -61,6 +64,8 @@ class RideTemplateForm {
       ],
       nextNumber: template.nextNumber,
       tagIds: <String>[for (final TagDto tag in template.tags) tag.id],
+      startPlaceId: template.startPlace?.id,
+      endPlaceId: template.endPlace?.id,
     );
   }
 
@@ -75,6 +80,10 @@ class RideTemplateForm {
   final int? nextNumber;
   final List<String> tagIds;
 
+  /// Lieux de départ et d'arrivée ; nuls : aucun.
+  final String? startPlaceId;
+  final String? endPlaceId;
+
   RideTemplateForm copyWith({
     String? name,
     String? markdown,
@@ -83,6 +92,8 @@ class RideTemplateForm {
     List<RideGroupForm>? groups,
     int? Function()? nextNumber,
     List<String>? tagIds,
+    String? Function()? startPlaceId,
+    String? Function()? endPlaceId,
   }) => RideTemplateForm(
     name: name ?? this.name,
     markdown: markdown ?? this.markdown,
@@ -91,6 +102,8 @@ class RideTemplateForm {
     groups: groups ?? this.groups,
     nextNumber: nextNumber == null ? this.nextNumber : nextNumber(),
     tagIds: tagIds ?? this.tagIds,
+    startPlaceId: startPlaceId == null ? this.startPlaceId : startPlaceId(),
+    endPlaceId: endPlaceId == null ? this.endPlaceId : endPlaceId(),
   );
 
   /// La requête, groupes sans nom écartés (le site les filtre aussi) ;
@@ -106,6 +119,8 @@ class RideTemplateForm {
     ],
     tagIds: tagIds,
     nextNumber: nextNumber,
+    startPlaceId: startPlaceId,
+    endPlaceId: endPlaceId,
   );
 
   // --- Validation : les contraintes de `RideTemplateRequest`, lues avant

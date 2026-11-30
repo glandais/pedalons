@@ -5,6 +5,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.common.TsidUtils;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.rides.request.GroupRequest;
 import fr.pedalons.dto.rides.request.RideRequest;
@@ -778,5 +779,116 @@ class RideTemplateResourceTest extends AbstractResourceTest {
         .delete("/api/teams/" + team1Slug + "/ride-templates/nonexistent-slug")
         .then()
         .statusCode(403);
+  }
+
+  // ==================== Places (API-233) ====================
+
+  private RideTemplateRequest withPlaces(
+      String name, @Nullable String start, @Nullable String end) {
+    RideTemplateRequest base = createValidRequest(name);
+    return new RideTemplateRequest(
+        base.name(),
+        base.markdown(),
+        base.visibility(),
+        base.status(),
+        base.groups(),
+        null,
+        null,
+        start,
+        end);
+  }
+
+  private String postTemplate(RideTemplateRequest request) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(request)
+        .when()
+        .post("/api/teams/" + team1Slug + "/ride-templates")
+        .then()
+        .statusCode(201)
+        .extract()
+        .path("slug");
+  }
+
+  @Test
+  void createTemplate_withPlaces_returnsThem() {
+    var start = dataService.createPlace(team1, user1, "Départ modèle");
+    var end = dataService.createPlace(team1, user1, "Arrivée modèle");
+    RideTemplateRequest request =
+        withPlaces(
+            "With places", TsidUtils.toString(start.getId()), TsidUtils.toString(end.getId()));
+
+    String slug = postTemplate(request);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/ride-templates/" + slug)
+        .then()
+        .statusCode(200)
+        .body("startPlace.id", equalTo(TsidUtils.toString(start.getId())))
+        .body("startPlace.name", equalTo("Départ modèle"))
+        .body("endPlace.id", equalTo(TsidUtils.toString(end.getId())))
+        .body("endPlace.name", equalTo("Arrivée modèle"));
+  }
+
+  @Test
+  void updateTemplate_withNullPlaces_clearsThem() {
+    var start = dataService.createPlace(team1, user1, "Départ à vider");
+    String slug = postTemplate(withPlaces("To clear", TsidUtils.toString(start.getId()), null));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(withPlaces("To clear", null, null))
+        .when()
+        .put("/api/teams/" + team1Slug + "/ride-templates/" + slug)
+        .then()
+        .statusCode(200)
+        .body("startPlace", nullValue())
+        .body("endPlace", nullValue());
+  }
+
+  @Test
+  void createTemplate_withAPlaceOfAnotherTeam_shouldReturn404() {
+    var foreign = dataService.createPlace(team2, user1, "Lieu d'une autre équipe");
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(withPlaces("Foreign place", TsidUtils.toString(foreign.getId()), null))
+        .when()
+        .post("/api/teams/" + team1Slug + "/ride-templates")
+        .then()
+        .statusCode(404);
+  }
+
+  @Test
+  void deletePlace_leavesTheTemplateWithoutIt() {
+    var start = dataService.createPlace(team1, user1, "Départ supprimé");
+    String placeId = TsidUtils.toString(start.getId());
+    String slug = postTemplate(withPlaces("Place deleted", placeId, null));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .delete("/api/teams/" + team1Slug + "/places/" + placeId)
+        .then()
+        .statusCode(204);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/ride-templates/" + slug)
+        .then()
+        .statusCode(200)
+        .body("startPlace", nullValue());
   }
 }

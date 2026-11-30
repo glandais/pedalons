@@ -1,6 +1,7 @@
 package fr.pedalons.domain.ridetemplate;
 
 import fr.pedalons.domain.common.BaseEntity;
+import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.Status;
@@ -11,6 +12,8 @@ import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.jspecify.annotations.Nullable;
 
 @Setter
@@ -58,6 +61,22 @@ public class RideTemplate extends BaseEntity {
   @Column(name = "next_number")
   @Nullable
   private Integer nextNumber;
+
+  /** Optional start place, prefilled on a ride created from the template (API-233). */
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "place_start_id")
+  // As in V98: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
+  @Nullable
+  private Place start;
+
+  /** Optional end place, prefilled on a ride created from the template. */
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "place_end_id")
+  // As in V98: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
+  @Nullable
+  private Place end;
 
   // Without it the groups come back in whatever order the table holds them, which an update
   // reshuffles: a renamed group moves to the end.

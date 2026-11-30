@@ -41,7 +41,31 @@ public record RideTemplateRequest(
                 "The number the next ride created from this template takes: a client titles it"
                     + " « name #nextNumber » and the creation of that ride (RideRequest.templateId)"
                     + " raises it by one. Null: the template numbers nothing.")
-        Integer nextNumber) {
+        Integer nextNumber,
+    @Nullable
+        @Schema(
+            description =
+                "Start place ID (TSID), a place of this team, else 404. Null: none (on an update,"
+                    + " clears it).")
+        String startPlaceId,
+    @Nullable
+        @Schema(
+            description =
+                "End place ID (TSID), a place of this team, else 404. Null: none (on an update,"
+                    + " clears it).")
+        String endPlaceId) {
+
+  /** Without places: the shape this record had before API-233. */
+  public RideTemplateRequest(
+      String name,
+      String markdown,
+      Visibility visibility,
+      Status status,
+      List<RideTemplateGroupRequest> groups,
+      @Nullable List<String> tagIds,
+      @Nullable Integer nextNumber) {
+    this(name, markdown, visibility, status, groups, tagIds, nextNumber, null, null);
+  }
 
   /** Without tags: the shape this record had before API-59 — leaves the tags as they are. */
   public RideTemplateRequest(
@@ -50,7 +74,7 @@ public record RideTemplateRequest(
       Visibility visibility,
       Status status,
       List<RideTemplateGroupRequest> groups) {
-    this(name, markdown, visibility, status, groups, null, null);
+    this(name, markdown, visibility, status, groups, null, null, null, null);
   }
 
   /** Without a number: the shape this record had before API-108 — the template numbers nothing. */
@@ -61,6 +85,6 @@ public record RideTemplateRequest(
       Status status,
       List<RideTemplateGroupRequest> groups,
       @Nullable List<String> tagIds) {
-    this(name, markdown, visibility, status, groups, tagIds, null);
+    this(name, markdown, visibility, status, groups, tagIds, null, null, null);
   }
 }

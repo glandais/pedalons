@@ -18,6 +18,8 @@ _RideTemplateRequest _$RideTemplateRequestFromJson(
       .toList(),
   tagIds: (json['tagIds'] as List<dynamic>?)?.map((e) => e as String).toList(),
   nextNumber: (json['nextNumber'] as num?)?.toInt(),
+  startPlaceId: json['startPlaceId'] as String?,
+  endPlaceId: json['endPlaceId'] as String?,
 );
 
 Map<String, dynamic> _$RideTemplateRequestToJson(
@@ -30,4 +32,6 @@ Map<String, dynamic> _$RideTemplateRequestToJson(
   'groups': instance.groups.map((e) => e.toJson()).toList(),
   'tagIds': instance.tagIds,
   'nextNumber': instance.nextNumber,
+  'startPlaceId': instance.startPlaceId,
+  'endPlaceId': instance.endPlaceId,
 };

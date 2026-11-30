@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'instant.dart';
+import 'place_detail_dto.dart';
 import 'ride_template_group_dto.dart';
 import 'status.dart';
 import 'tag_dto.dart';
@@ -56,6 +57,12 @@ abstract class RideTemplateDto with _$RideTemplateDto {
 
     /// The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing.
     int? nextNumber,
+
+    /// Start place, prefilled on a ride created from this template.
+    PlaceDetailDto? startPlace,
+
+    /// End place, prefilled on a ride created from this template.
+    PlaceDetailDto? endPlace,
   }) = _RideTemplateDto;
 
   factory RideTemplateDto.fromJson(Map<String, Object?> json) =>

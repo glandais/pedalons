@@ -331,6 +331,8 @@ public final class ContentExport {
       String markdown,
       String visibility,
       String status,
+      @Nullable String startPlaceName,
+      @Nullable String endPlaceName,
       List<RideTemplateGroupEntry> groups,
       Instant createdAt,
       Instant updatedAt) {
@@ -344,6 +346,8 @@ public final class ContentExport {
           t.getMarkdown(),
           t.getVisibility().name(),
           t.getStatus().name(),
+          t.getStart() == null ? null : t.getStart().getName(),
+          t.getEnd() == null ? null : t.getEnd().getName(),
           t.getGroups().stream().map(RideTemplateGroupEntry::from).toList(),
           t.getCreatedAt(),
           t.getUpdatedAt());

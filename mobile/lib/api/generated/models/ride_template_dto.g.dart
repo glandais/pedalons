@@ -25,6 +25,12 @@ _RideTemplateDto _$RideTemplateDtoFromJson(Map<String, dynamic> json) =>
           .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
           .toList(),
       nextNumber: (json['nextNumber'] as num?)?.toInt(),
+      startPlace: json['startPlace'] == null
+          ? null
+          : PlaceDetailDto.fromJson(json['startPlace'] as Map<String, dynamic>),
+      endPlace: json['endPlace'] == null
+          ? null
+          : PlaceDetailDto.fromJson(json['endPlace'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$RideTemplateDtoToJson(_RideTemplateDto instance) =>
@@ -42,4 +48,6 @@ Map<String, dynamic> _$RideTemplateDtoToJson(_RideTemplateDto instance) =>
       'groups': instance.groups.map((e) => e.toJson()).toList(),
       'tags': instance.tags.map((e) => e.toJson()).toList(),
       'nextNumber': instance.nextNumber,
+      'startPlace': instance.startPlace?.toJson(),
+      'endPlace': instance.endPlace?.toJson(),
     };

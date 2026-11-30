@@ -31,4 +31,8 @@ export interface RideTemplateRequest {
    * @minimum 0
    */
   nextNumber?: number
+  /** Start place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it). */
+  startPlaceId?: string
+  /** End place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it). */
+  endPlaceId?: string
 }

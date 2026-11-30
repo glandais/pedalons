@@ -156,4 +156,19 @@ describe('CreateRidePage — « Créer depuis un modèle »', () => {
     expect(state.mutate).toHaveBeenCalledTimes(1)
     expect(state.mutate.mock.calls[0][0].data.groups[0].practice).toBe('MTB')
   })
+
+  it("prefills the ride's start and end places from the template", () => {
+    state.template = {
+      ...TEMPLATE,
+      startPlace: { id: 'p1', name: 'Place' },
+      endPlace: { id: 'p2', name: 'Parc' },
+    } as unknown as RideTemplateDto
+    renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche')
+
+    fireEvent.click(screen.getByText('submit'))
+
+    const data = state.mutate.mock.calls[0][0].data
+    expect(data.startPlaceId).toBe('p1')
+    expect(data.endPlaceId).toBe('p2')
+  })
 })

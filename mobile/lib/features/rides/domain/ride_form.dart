@@ -333,6 +333,10 @@ class RideForm {
       for (final RideTemplateGroupDto group in template.groups)
         RideGroupForm.fromTemplate(group),
     ],
+    // Les lieux du modèle préremplissent la sortie ; un modèle sans lieu
+    // laisse ceux déjà choisis.
+    startPlaceId: () => template.startPlace?.id ?? startPlaceId,
+    endPlaceId: () => template.endPlace?.id ?? endPlaceId,
     templateId: () => template.id,
   );
 

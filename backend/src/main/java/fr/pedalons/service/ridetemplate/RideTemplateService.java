@@ -1,6 +1,7 @@
 package fr.pedalons.service.ridetemplate;
 
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.ridetemplate.RideTemplate;
 import fr.pedalons.domain.ridetemplate.RideTemplateGroup;
 import fr.pedalons.domain.team.Team;
@@ -15,6 +16,7 @@ import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.exception.NotFoundException;
+import fr.pedalons.repository.place.PlaceRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateGroupRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateRepository;
 import fr.pedalons.service.common.ContentVisibilityRules;
@@ -49,6 +51,8 @@ public class RideTemplateService {
   @Inject TagService tagService;
 
   @Inject TagLookup tagLookup;
+
+  @Inject PlaceRepository placeRepository;
 
   /** The visibility rule shared with every other content type (docs/LEDGER_*.md API-176). */
   @Inject ContentVisibilityRules contentVisibilityRules;
@@ -97,6 +101,8 @@ public class RideTemplateService {
         new RideTemplate(
             creator, team, request.name(), slug, request.markdown(), visibility, request.status());
     template.setNextNumber(request.nextNumber());
+    template.setStart(getPlace(request.startPlaceId(), team));
+    template.setEnd(getPlace(request.endPlaceId(), team));
 
     templateRepository.persistAndFlush(template);
 
@@ -140,6 +146,8 @@ public class RideTemplateService {
     template.setVisibility(request.visibility());
     template.setStatus(request.status());
     template.setNextNumber(request.nextNumber());
+    template.setStart(getPlace(request.startPlaceId(), team));
+    template.setEnd(getPlace(request.endPlaceId(), team));
 
     // Update groups - clear and re-add existing or create new
     Map<Long, RideTemplateGroup> existingGroups =
@@ -174,6 +182,15 @@ public class RideTemplateService {
     templateRepository.persist(template);
 
     return toDto(template);
+  }
+
+  private @Nullable Place getPlace(@Nullable String placeId, Team team) {
+    if (placeId == null) {
+      return null;
+    }
+    return placeRepository
+        .findByIdAndTeam(TsidUtils.toLong(placeId), team.getId())
+        .orElseThrow(() -> new NotFoundException(EntityType.PLACE, placeId));
   }
 
   private RideTemplateDto toDto(RideTemplate template) {

@@ -113,6 +113,37 @@ void main() {
       );
     });
 
+    test('lieux : lus du modèle, renvoyés, effaçables', () {
+      final RideTemplateDto template = fixtureTemplate().copyWith(
+        startPlace: const PlaceDetailDto(
+          id: 'p1',
+          name: 'Fonderies',
+          startPlace: true,
+          endPlace: false,
+        ),
+        endPlace: const PlaceDetailDto(
+          id: 'p2',
+          name: 'Gare',
+          startPlace: false,
+          endPlace: true,
+        ),
+      );
+      final RideTemplateForm form = RideTemplateForm.fromTemplate(template);
+
+      expect(form.startPlaceId, 'p1');
+      expect(form.endPlaceId, 'p2');
+      final RideTemplateRequest request = form.toRequest();
+      expect(request.startPlaceId, 'p1');
+      expect(request.endPlaceId, 'p2');
+
+      final RideTemplateRequest cleared = form
+          .copyWith(startPlaceId: () => null)
+          .toRequest();
+      expect(cleared.startPlaceId, isNull);
+      expect(cleared.endPlaceId, 'p2');
+      expect(valid().toRequest().startPlaceId, isNull);
+    });
+
     test('renvoie l\'id des groupes d\'un modèle relu', () {
       final RideTemplateRequest request = RideTemplateForm.fromTemplate(
         fixtureTemplate(),

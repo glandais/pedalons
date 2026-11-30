@@ -212,6 +212,51 @@ void main() {
       expect(request.groups.first.time, '08:00');
       expect(request.groups.first.averageSpeed, 30);
     });
+
+    test('les lieux du modèle préremplissent la sortie', () {
+      final RideForm start = RideForm.initial(
+        team(),
+        firstGroupName: 'Groupe 1',
+        now: DateTime.utc(2026, 10, 14, 10),
+      ).copyWith(startPlaceId: () => 'p0');
+      final RideTemplateDto template = RideTemplateDto(
+        team: const TeamPublicationDto(
+          accessible: true,
+          id: 't1',
+          slug: 'n-peloton',
+          name: 'N-Peloton',
+          visibility: 'PUBLIC',
+        ),
+        id: 'tpl1',
+        slug: 'dimanche',
+        name: 'Sortie du dimanche',
+        markdown: '',
+        visibility: 'PUBLIC',
+        status: 'PUBLISHED',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+        groupCount: 0,
+        groups: const <RideTemplateGroupDto>[],
+        tags: const <TagDto>[],
+        startPlace: const PlaceDetailDto(
+          id: 'p1',
+          name: 'Fonderies',
+          startPlace: true,
+          endPlace: false,
+        ),
+        endPlace: const PlaceDetailDto(
+          id: 'p2',
+          name: 'Gare',
+          startPlace: false,
+          endPlace: true,
+        ),
+      );
+
+      final RideRequest request = start.applyTemplate(template).toRequest();
+
+      expect(request.startPlaceId, 'p1');
+      expect(request.endPlaceId, 'p2');
+    });
   });
 
   group('toRequest et validation', () {

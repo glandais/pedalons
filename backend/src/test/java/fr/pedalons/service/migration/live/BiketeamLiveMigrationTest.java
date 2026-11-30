@@ -296,6 +296,17 @@ class BiketeamLiveMigrationTest extends AbstractResourceTest {
     assertEquals(Integer.valueOf(7), biketeamData.templateNextNumber(teamId, "Sortie du samedi"));
   }
 
+  /** The places a template carries in the source come out with it (API-233). */
+  @Test
+  void rideTemplate_keepsItsStartAndEndPlaces() throws IOException {
+    migrate(USER4);
+    long teamId = biketeamData.team(domain, TEAM).id();
+
+    assertEquals(
+        java.util.Arrays.asList("Place du Barachois", null),
+        biketeamData.templatePlaceNames(teamId, "Sortie du samedi"));
+  }
+
   /** The import goes through the same creation as the API: every end is stored (API-85). */
   @Test
   void importedRidesAndTrips_haveTheirEndStored() throws IOException {

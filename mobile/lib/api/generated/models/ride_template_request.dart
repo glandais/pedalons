@@ -35,6 +35,12 @@ abstract class RideTemplateRequest with _$RideTemplateRequest {
 
     /// The number the next ride created from this template takes: a client titles it « name #nextNumber » and the creation of that ride (RideRequest.templateId) raises it by one. Null: the template numbers nothing.
     int? nextNumber,
+
+    /// Start place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).
+    String? startPlaceId,
+
+    /// End place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).
+    String? endPlaceId,
   }) = _RideTemplateRequest;
 
   factory RideTemplateRequest.fromJson(Map<String, Object?> json) =>

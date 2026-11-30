@@ -22128,6 +22128,46 @@ export const GetTeamDashboardResponse = zod
                       .describe(
                         "The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing."
                       ),
+                    startPlace: zod
+                      .object({
+                        id: zod.string().describe('Place ID (TSID)'),
+                        name: zod.string(),
+                        address: zod.string().optional(),
+                        link: zod.string().optional(),
+                        startPlace: zod.boolean(),
+                        endPlace: zod.boolean(),
+                        geometry: zod
+                          .object({
+                            type: zod.enum(['Point']),
+                            coordinates: zod
+                              .array(zod.number())
+                              .describe('Coordinates [longitude, latitude]'),
+                          })
+                          .optional()
+                          .describe('Location coordinates [longitude, latitude]'),
+                      })
+                      .optional()
+                      .describe('Start place, prefilled on a ride created from this template.'),
+                    endPlace: zod
+                      .object({
+                        id: zod.string().describe('Place ID (TSID)'),
+                        name: zod.string(),
+                        address: zod.string().optional(),
+                        link: zod.string().optional(),
+                        startPlace: zod.boolean(),
+                        endPlace: zod.boolean(),
+                        geometry: zod
+                          .object({
+                            type: zod.enum(['Point']),
+                            coordinates: zod
+                              .array(zod.number())
+                              .describe('Coordinates [longitude, latitude]'),
+                          })
+                          .optional()
+                          .describe('Location coordinates [longitude, latitude]'),
+                      })
+                      .optional()
+                      .describe('End place, prefilled on a ride created from this template.'),
                   })
                   .describe('Ride template response')
               )

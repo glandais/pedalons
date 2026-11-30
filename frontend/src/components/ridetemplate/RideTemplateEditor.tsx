@@ -27,6 +27,7 @@ import { CreateTemplateBody } from '@/api/zod/ride-templates/ride-templates.zod'
 import { TagPicker } from '@/components/tag'
 import { PracticeBadge } from '@/components/ride/PracticeBadge'
 import { PracticeSelect } from '@/components/ride/PracticeSelect'
+import { PlaceAutocomplete } from '../common/PlaceAutocomplete'
 
 interface RideTemplateEditorProps {
   team: TeamDetailDto
@@ -114,6 +115,33 @@ export function RideTemplateEditor({
             ariaLabel={t('form.description')}
           />
         </Stack>
+
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+          <Stack gap="xs">
+            <Text size="sm" fw={500}>
+              {t('rides.create.form.startPlace.label')}
+            </Text>
+            <PlaceAutocomplete
+              teamSlug={teamSlug}
+              value={form.values.startPlaceId}
+              onChange={(placeId) => form.setFieldValue('startPlaceId', placeId)}
+              filterStart={true}
+              placeholder={t('rides.create.form.startPlace.placeholder')}
+            />
+          </Stack>
+          <Stack gap="xs">
+            <Text size="sm" fw={500}>
+              {t('rides.create.form.endPlace.label')}
+            </Text>
+            <PlaceAutocomplete
+              teamSlug={teamSlug}
+              value={form.values.endPlaceId}
+              onChange={(placeId) => form.setFieldValue('endPlaceId', placeId)}
+              filterEnd={true}
+              placeholder={t('rides.create.form.endPlace.placeholder')}
+            />
+          </Stack>
+        </SimpleGrid>
 
         <NumberInput
           label={t('rideTemplates.form.nextNumber.label')}

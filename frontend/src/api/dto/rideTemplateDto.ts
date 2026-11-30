@@ -1,4 +1,5 @@
 import type { Instant } from './instant.ts'
+import type { PlaceDetailDto } from './placeDetailDto.ts'
 import type { RideTemplateGroupDto } from './rideTemplateGroupDto.ts'
 import type { Status } from './status.ts'
 import type { TagDto } from './tagDto.ts'
@@ -35,4 +36,8 @@ export interface RideTemplateDto {
   tags: TagDto[]
   /** The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing. */
   nextNumber?: number
+  /** Start place, prefilled on a ride created from this template. */
+  startPlace?: PlaceDetailDto
+  /** End place, prefilled on a ride created from this template. */
+  endPlace?: PlaceDetailDto
 }

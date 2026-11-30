@@ -20,13 +20,16 @@ import '../../../tags/presentation/tag_filter.dart';
 import '../../../tags/providers/team_tags_provider.dart';
 import '../../../visibility/domain/content_visibility.dart';
 import '../../../visibility/presentation/visibility_field.dart';
+import '../../data/ride_editor_repository.dart';
 import '../../data/ride_template_repository.dart';
+import '../../providers/ride_editor_providers.dart';
 import '../../domain/ride_form.dart';
 import '../../domain/ride_template_form.dart';
 import '../../providers/ride_template_providers.dart';
 import '../widgets/editor/editor_section.dart';
 import '../widgets/editor/rich_markdown_editor_field.dart';
 import '../widgets/editor/ride_group_editor.dart';
+import '../widgets/editor/search_picker_sheet.dart';
 import '../widgets/templates/ride_template_gate.dart';
 
 /// Créer ([templateSlug] nul) ou modifier un modèle de sortie — le pendant
@@ -106,6 +109,8 @@ class _RideTemplateEditorFormState
   final List<int> _groupUids = <int>[];
   int _nextUid = 0;
 
+  final Map<String, String> _pickedNames = <String, String>{};
+
   bool _saving = false;
   bool _saved = false;
   bool _showErrors = false;
@@ -118,6 +123,12 @@ class _RideTemplateEditorFormState
   void initState() {
     super.initState();
     final RideTemplateDto? template = _template;
+    for (final PlaceDetailDto? p in <PlaceDetailDto?>[
+      template?.startPlace,
+      template?.endPlace,
+    ]) {
+      if (p != null) _pickedNames[p.id] = p.name;
+    }
     _form = template == null
         ? RideTemplateForm.initial(
             widget.team,
@@ -324,6 +335,74 @@ class _RideTemplateEditorFormState
     }
   }
 
+  Future<PlaceDetailDto?> _choosePlace({required bool start}) {
+    final RideEditorRepository repo = ref.read(rideEditorRepositoryProvider);
+    return showSearchPickerSheet<PlaceDetailDto>(
+      context,
+      title: start
+          ? 'rides.editor.startPlace'.tr()
+          : 'rides.editor.endPlace'.tr(),
+      searchHint: 'rides.editor.placeSearch'.tr(),
+      emptyMessage: 'rides.editor.placeEmpty'.tr(),
+      idOf: (PlaceDetailDto p) => p.id,
+      load: (String? search, int page) async {
+        final PlaceListResponse r = await repo.searchPlaces(
+          _teamSlug,
+          start: start,
+          search: search,
+          page: page,
+        );
+        return (items: r.places, total: r.total);
+      },
+      itemBuilder: (BuildContext _, PlaceDetailDto p, VoidCallback onTap) =>
+          PdlPlaceRow(
+            kind: start ? PdlPlaceKind.start : PdlPlaceKind.end,
+            name: p.name,
+            address: p.address,
+            onTap: onTap,
+          ),
+    );
+  }
+
+  Widget _placeRow({required bool start}) {
+    final String? id = start ? _form.startPlaceId : _form.endPlaceId;
+    final PlaceDetailDto? place = id == null
+        ? null
+        : ref.watch(editorPlaceProvider((teamSlug: _teamSlug, id: id))).value;
+    return PdlSettingRow(
+      key: start ? keys.rideEditor.startPlaceRow : keys.rideEditor.endPlaceRow,
+      padding: EdgeInsets.zero,
+      icon: start ? PdlIcons.placeStart : PdlIcons.placeEnd,
+      title: start
+          ? 'rides.editor.startPlace'.tr()
+          : 'rides.editor.endPlace'.tr(),
+      subtitle: id == null
+          ? 'rides.editor.placeNone'.tr()
+          : (place?.name ?? _pickedNames[id] ?? '…'),
+      trailing: id == null
+          ? null
+          : EditorClearButton(
+              onTap: () => _update(
+                start
+                    ? _form.copyWith(startPlaceId: () => null)
+                    : _form.copyWith(endPlaceId: () => null),
+              ),
+            ),
+      onTap: _saving
+          ? null
+          : () async {
+              final PlaceDetailDto? p = await _choosePlace(start: start);
+              if (p == null) return;
+              _pickedNames[p.id] = p.name;
+              _update(
+                start
+                    ? _form.copyWith(startPlaceId: () => p.id)
+                    : _form.copyWith(endPlaceId: () => p.id),
+              );
+            },
+    );
+  }
+
   // ── Écran ──────────────────────────────────────────────────────────────
 
   @override
@@ -443,6 +522,18 @@ class _RideTemplateEditorFormState
                     errorText: _form.markdownValid
                         ? null
                         : 'rides.editor.markdownTooLong'.tr(),
+                  ),
+                ),
+
+                // ── Lieux ──
+                EditorSection(
+                  title: 'rides.editor.places'.tr(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _placeRow(start: true),
+                      _placeRow(start: false),
+                    ],
                   ),
                 ),
 

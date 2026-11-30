@@ -6467,6 +6467,14 @@ components:
             \ a client prefills the ride's name with « name #nextNumber » and sends\
             \ RideRequest.templateId, which raises it by one. Null: the template numbers\
             \ nothing."
+        startPlace:
+          description: "Start place, prefilled on a ride created from this template."
+          type: object
+          $ref: "#/components/schemas/PlaceDetailDto"
+        endPlace:
+          description: "End place, prefilled on a ride created from this template."
+          type: object
+          $ref: "#/components/schemas/PlaceDetailDto"
     RideTemplateGroupDto:
       type: object
       description: Ride template group information
@@ -6609,6 +6617,14 @@ components:
             \ (RideRequest.templateId) raises it by one. Null: the template numbers\
             \ nothing."
           minimum: 0
+        startPlaceId:
+          type: string
+          description: "Start place ID (TSID), a place of this team, else 404. Null:\
+            \ none (on an update, clears it)."
+        endPlaceId:
+          type: string
+          description: "End place ID (TSID), a place of this team, else 404. Null:\
+            \ none (on an update, clears it)."
     RideWeatherDto:
       description: "A ride's weather, for its detail page: the meeting point at departure,\
         \ then one leg per group. Read from the server's cache only — the forecast\
@@ -23868,7 +23884,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.14.0
+  version: 16.15.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

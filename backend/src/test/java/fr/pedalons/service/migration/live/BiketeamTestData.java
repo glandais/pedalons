@@ -7,6 +7,7 @@ import fr.pedalons.domain.migration.BiketeamMigrationMap;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
+import fr.pedalons.domain.ridetemplate.RideTemplate;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.trip.Trip;
@@ -259,6 +260,21 @@ public class BiketeamTestData {
         .setParameter("t", teamId)
         .setParameter("n", name)
         .getSingleResult();
+  }
+
+  /** The names of the start and end places of a migrated ride template (API-233). */
+  @Transactional
+  public List<@Nullable String> templatePlaceNames(long teamId, String name) {
+    RideTemplate t =
+        em.createQuery(
+                "select t from RideTemplate t where t.team.id = :t and t.name = :n",
+                RideTemplate.class)
+            .setParameter("t", teamId)
+            .setParameter("n", name)
+            .getSingleResult();
+    return java.util.Arrays.asList(
+        t.getStart() == null ? null : t.getStart().getName(),
+        t.getEnd() == null ? null : t.getEnd().getName());
   }
 
   /** The end stored on a migrated ride or trip, and what the calculator makes of it now. */

@@ -307,7 +307,7 @@ public class BiketeamMigrationService {
 
     Map<String, Long> placeIds = migratePlaces(r);
     Map<String, Long> routeIds = migrateMaps(r);
-    migrateRideTemplates(r);
+    migrateRideTemplates(r, placeIds);
     migratePublications(r);
     migrateRides(r, routeIds, placeIds);
     migrateTrips(r, routeIds);
@@ -972,7 +972,7 @@ public class BiketeamMigrationService {
 
   // ─── Ride templates ───────────────────────────────────────────────────────
 
-  private void migrateRideTemplates(Run r) {
+  private void migrateRideTemplates(Run r, Map<String, Long> placeIds) {
     List<BtRideTemplate> templates = r.source().rideTemplates();
     r.progress().phase(Phase.RIDE_TEMPLATES, templates.size());
     if (templates.isEmpty()) {
@@ -988,7 +988,7 @@ public class BiketeamMigrationService {
       r.progress().beforeItem();
       try {
         QuarkusTransaction.requiringNew()
-            .run(() -> migrateOneRideTemplate(r, tpl, groupsByTemplate));
+            .run(() -> migrateOneRideTemplate(r, tpl, groupsByTemplate, placeIds));
         r.progress().count(Counter.RIDE_TEMPLATES, Outcome.MIGRATED);
       } catch (Exception e) {
         LOG.warnf(e, "Failed to migrate ride template biketeam.id=%s", tpl.id());
@@ -999,7 +999,10 @@ public class BiketeamMigrationService {
   }
 
   private void migrateOneRideTemplate(
-      Run r, BtRideTemplate tpl, Map<String, List<BtRideGroupTemplate>> groupsByTemplate) {
+      Run r,
+      BtRideTemplate tpl,
+      Map<String, List<BtRideGroupTemplate>> groupsByTemplate,
+      Map<String, Long> placeIds) {
     Team team = r.team();
     Long mapped = mapRepo.findTriblyId(T_RIDE_TEMPLATE, tpl.id());
     RideTemplate target =
@@ -1029,6 +1032,10 @@ public class BiketeamMigrationService {
     // Biketeam's increment is already the number its next ride takes, and a re-run brings the one
     // biketeam has reached since (docs/LEDGER_*.md API-108).
     target.setNextNumber(tpl.increment());
+    // The places the source carries, resolved through the map built by migratePlaces
+    // (docs/LEDGER_*.md API-233).
+    target.setStart(templatePlace(placeIds, tpl.startPlaceId()));
+    target.setEnd(templatePlace(placeIds, tpl.endPlaceId()));
     map(r, T_RIDE_TEMPLATE, tpl.id(), target.getId());
 
     target.getGroups().clear();
@@ -1904,6 +1911,11 @@ public class BiketeamMigrationService {
     if (triblyId == null) return null;
     Route route = owned(routeRepository.findByIdOptional(triblyId).orElse(null), team);
     return route == null ? null : route.getSlug();
+  }
+
+  private @Nullable Place templatePlace(Map<String, Long> placeIds, @Nullable String btId) {
+    Long id = btId == null ? null : placeIds.get(btId);
+    return id == null ? null : placeRepository.findById(id);
   }
 
   private static @Nullable String placeIdString(Map<String, Long> placeIds, @Nullable String btId) {

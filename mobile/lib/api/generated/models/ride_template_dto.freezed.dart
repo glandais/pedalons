@@ -29,7 +29,9 @@ mixin _$RideTemplateDto {
  int get groupCount;/// Template groups
  List<RideTemplateGroupDto> get groups;/// The team's RIDE tags of the template, sorted by label. Copied onto a ride created from it: a client prefills the ride's tagIds with them, editable before and after.
  List<TagDto> get tags;/// The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing.
- int? get nextNumber;
+ int? get nextNumber;/// Start place, prefilled on a ride created from this template.
+ PlaceDetailDto? get startPlace;/// End place, prefilled on a ride created from this template.
+ PlaceDetailDto? get endPlace;
 /// Create a copy of RideTemplateDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -43,20 +45,20 @@ $RideTemplateDtoCopyWith<RideTemplateDto> get copyWith => _$RideTemplateDtoCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as RideTemplateDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideTemplateDto&&(identical(other.team, _this.team) || other.team == _this.team)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.markdown, _this.markdown) || other.markdown == _this.markdown)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.groupCount, _this.groupCount) || other.groupCount == _this.groupCount)&&const DeepCollectionEquality().equals(other.groups, _this.groups)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.nextNumber, _this.nextNumber) || other.nextNumber == _this.nextNumber));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideTemplateDto&&(identical(other.team, _this.team) || other.team == _this.team)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.markdown, _this.markdown) || other.markdown == _this.markdown)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.groupCount, _this.groupCount) || other.groupCount == _this.groupCount)&&const DeepCollectionEquality().equals(other.groups, _this.groups)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.nextNumber, _this.nextNumber) || other.nextNumber == _this.nextNumber)&&(identical(other.startPlace, _this.startPlace) || other.startPlace == _this.startPlace)&&(identical(other.endPlace, _this.endPlace) || other.endPlace == _this.endPlace));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RideTemplateDto;
-  return Object.hash(runtimeType,_this.team,_this.id,_this.slug,_this.name,_this.markdown,_this.visibility,_this.status,_this.createdAt,_this.updatedAt,_this.groupCount,const DeepCollectionEquality().hash(_this.groups),const DeepCollectionEquality().hash(_this.tags),_this.nextNumber);
+  return Object.hash(runtimeType,_this.team,_this.id,_this.slug,_this.name,_this.markdown,_this.visibility,_this.status,_this.createdAt,_this.updatedAt,_this.groupCount,const DeepCollectionEquality().hash(_this.groups),const DeepCollectionEquality().hash(_this.tags),_this.nextNumber,_this.startPlace,_this.endPlace);
 }
 
 @override
 String toString() {
   final _this = this as RideTemplateDto;
-  return 'RideTemplateDto(team: ${_this.team}, id: ${_this.id}, slug: ${_this.slug}, name: ${_this.name}, markdown: ${_this.markdown}, visibility: ${_this.visibility}, status: ${_this.status}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, groupCount: ${_this.groupCount}, groups: ${_this.groups}, tags: ${_this.tags}, nextNumber: ${_this.nextNumber})';
+  return 'RideTemplateDto(team: ${_this.team}, id: ${_this.id}, slug: ${_this.slug}, name: ${_this.name}, markdown: ${_this.markdown}, visibility: ${_this.visibility}, status: ${_this.status}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, groupCount: ${_this.groupCount}, groups: ${_this.groups}, tags: ${_this.tags}, nextNumber: ${_this.nextNumber}, startPlace: ${_this.startPlace}, endPlace: ${_this.endPlace})';
 }
 
 
@@ -67,11 +69,11 @@ abstract mixin class $RideTemplateDtoCopyWith<$Res>  {
   factory $RideTemplateDtoCopyWith(RideTemplateDto value, $Res Function(RideTemplateDto) _then) = _$RideTemplateDtoCopyWithImpl;
 @useResult
 $Res call({
- TeamPublicationDto team, String id, String slug, String name, String markdown, String visibility, String status, String createdAt, String updatedAt, int groupCount, List<RideTemplateGroupDto> groups, List<TagDto> tags, int? nextNumber
+ TeamPublicationDto team, String id, String slug, String name, String markdown, String visibility, String status, String createdAt, String updatedAt, int groupCount, List<RideTemplateGroupDto> groups, List<TagDto> tags, int? nextNumber, PlaceDetailDto? startPlace, PlaceDetailDto? endPlace
 });
 
 
-$TeamPublicationDtoCopyWith<$Res> get team;
+$TeamPublicationDtoCopyWith<$Res> get team;$PlaceDetailDtoCopyWith<$Res>? get startPlace;$PlaceDetailDtoCopyWith<$Res>? get endPlace;
 
 }
 /// @nodoc
@@ -84,7 +86,7 @@ class _$RideTemplateDtoCopyWithImpl<$Res>
 
 /// Create a copy of RideTemplateDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? team = null,Object? id = null,Object? slug = null,Object? name = null,Object? markdown = null,Object? visibility = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? groupCount = null,Object? groups = null,Object? tags = null,Object? nextNumber = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? team = null,Object? id = null,Object? slug = null,Object? name = null,Object? markdown = null,Object? visibility = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? groupCount = null,Object? groups = null,Object? tags = null,Object? nextNumber = freezed,Object? startPlace = freezed,Object? endPlace = freezed,}) {
   return _then(RideTemplateDto(
 team: null == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
 as TeamPublicationDto,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
@@ -99,7 +101,9 @@ as String,groupCount: null == groupCount ? _self.groupCount : groupCount // igno
 as int,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_to_non_nullable
 as List<RideTemplateGroupDto>,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
 as List<TagDto>,nextNumber: freezed == nextNumber ? _self.nextNumber : nextNumber // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,startPlace: freezed == startPlace ? _self.startPlace : startPlace // ignore: cast_nullable_to_non_nullable
+as PlaceDetailDto?,endPlace: freezed == endPlace ? _self.endPlace : endPlace // ignore: cast_nullable_to_non_nullable
+as PlaceDetailDto?,
   ));
 }
 /// Create a copy of RideTemplateDto
@@ -110,6 +114,30 @@ $TeamPublicationDtoCopyWith<$Res> get team {
   
   return $TeamPublicationDtoCopyWith<$Res>(_self.team, (value) {
     return _then(_self.copyWith(team: value));
+  });
+}/// Create a copy of RideTemplateDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PlaceDetailDtoCopyWith<$Res>? get startPlace {
+    if (_self.startPlace == null) {
+    return null;
+  }
+
+  return $PlaceDetailDtoCopyWith<$Res>(_self.startPlace!, (value) {
+    return _then(_self.copyWith(startPlace: value));
+  });
+}/// Create a copy of RideTemplateDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PlaceDetailDtoCopyWith<$Res>? get endPlace {
+    if (_self.endPlace == null) {
+    return null;
+  }
+
+  return $PlaceDetailDtoCopyWith<$Res>(_self.endPlace!, (value) {
+    return _then(_self.copyWith(endPlace: value));
   });
 }
 }
@@ -193,10 +221,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  String markdown,  String visibility,  String status,  String createdAt,  String updatedAt,  int groupCount,  List<RideTemplateGroupDto> groups,  List<TagDto> tags,  int? nextNumber)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  String markdown,  String visibility,  String status,  String createdAt,  String updatedAt,  int groupCount,  List<RideTemplateGroupDto> groups,  List<TagDto> tags,  int? nextNumber,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RideTemplateDto() when $default != null:
-return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.visibility,_that.status,_that.createdAt,_that.updatedAt,_that.groupCount,_that.groups,_that.tags,_that.nextNumber);case _:
+return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.visibility,_that.status,_that.createdAt,_that.updatedAt,_that.groupCount,_that.groups,_that.tags,_that.nextNumber,_that.startPlace,_that.endPlace);case _:
   return orElse();
 
 }
@@ -214,10 +242,10 @@ return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.v
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  String markdown,  String visibility,  String status,  String createdAt,  String updatedAt,  int groupCount,  List<RideTemplateGroupDto> groups,  List<TagDto> tags,  int? nextNumber)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  String markdown,  String visibility,  String status,  String createdAt,  String updatedAt,  int groupCount,  List<RideTemplateGroupDto> groups,  List<TagDto> tags,  int? nextNumber,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace)  $default,) {final _that = this;
 switch (_that) {
 case _RideTemplateDto():
-return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.visibility,_that.status,_that.createdAt,_that.updatedAt,_that.groupCount,_that.groups,_that.tags,_that.nextNumber);case _:
+return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.visibility,_that.status,_that.createdAt,_that.updatedAt,_that.groupCount,_that.groups,_that.tags,_that.nextNumber,_that.startPlace,_that.endPlace);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -234,10 +262,10 @@ return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.v
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TeamPublicationDto team,  String id,  String slug,  String name,  String markdown,  String visibility,  String status,  String createdAt,  String updatedAt,  int groupCount,  List<RideTemplateGroupDto> groups,  List<TagDto> tags,  int? nextNumber)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TeamPublicationDto team,  String id,  String slug,  String name,  String markdown,  String visibility,  String status,  String createdAt,  String updatedAt,  int groupCount,  List<RideTemplateGroupDto> groups,  List<TagDto> tags,  int? nextNumber,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace)?  $default,) {final _that = this;
 switch (_that) {
 case _RideTemplateDto() when $default != null:
-return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.visibility,_that.status,_that.createdAt,_that.updatedAt,_that.groupCount,_that.groups,_that.tags,_that.nextNumber);case _:
+return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.visibility,_that.status,_that.createdAt,_that.updatedAt,_that.groupCount,_that.groups,_that.tags,_that.nextNumber,_that.startPlace,_that.endPlace);case _:
   return null;
 
 }
@@ -249,7 +277,7 @@ return $default(_that.team,_that.id,_that.slug,_that.name,_that.markdown,_that.v
 @JsonSerializable()
 
 class _RideTemplateDto implements RideTemplateDto {
-  const _RideTemplateDto({required this.team, required this.id, required this.slug, required this.name, required this.markdown, required this.visibility, required this.status, required this.createdAt, required this.updatedAt, required this.groupCount, required  List<RideTemplateGroupDto> groups, required  List<TagDto> tags, this.nextNumber}): _groups = groups,_tags = tags;
+  const _RideTemplateDto({required this.team, required this.id, required this.slug, required this.name, required this.markdown, required this.visibility, required this.status, required this.createdAt, required this.updatedAt, required this.groupCount, required  List<RideTemplateGroupDto> groups, required  List<TagDto> tags, this.nextNumber, this.startPlace, this.endPlace}): _groups = groups,_tags = tags;
   factory _RideTemplateDto.fromJson(Map<String, dynamic> json) => _$RideTemplateDtoFromJson(json);
 
 /// Team
@@ -292,6 +320,10 @@ class _RideTemplateDto implements RideTemplateDto {
 
 /// The number the next ride created from this template takes: a client prefills the ride's name with « name #nextNumber » and sends RideRequest.templateId, which raises it by one. Null: the template numbers nothing.
 @override final  int? nextNumber;
+/// Start place, prefilled on a ride created from this template.
+@override final  PlaceDetailDto? startPlace;
+/// End place, prefilled on a ride created from this template.
+@override final  PlaceDetailDto? endPlace;
 
 /// Create a copy of RideTemplateDto
 /// with the given fields replaced by the non-null parameter values.
@@ -306,18 +338,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideTemplateDto&&(identical(other.team, team) || other.team == team)&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.groupCount, groupCount) || other.groupCount == groupCount)&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.nextNumber, nextNumber) || other.nextNumber == nextNumber));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideTemplateDto&&(identical(other.team, team) || other.team == team)&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.groupCount, groupCount) || other.groupCount == groupCount)&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.nextNumber, nextNumber) || other.nextNumber == nextNumber)&&(identical(other.startPlace, startPlace) || other.startPlace == startPlace)&&(identical(other.endPlace, endPlace) || other.endPlace == endPlace));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,team,id,slug,name,markdown,visibility,status,createdAt,updatedAt,groupCount,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_tags),nextNumber);
+    return Object.hash(runtimeType,team,id,slug,name,markdown,visibility,status,createdAt,updatedAt,groupCount,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_tags),nextNumber,startPlace,endPlace);
 }
 
 @override
 String toString() {
-    return 'RideTemplateDto(team: $team, id: $id, slug: $slug, name: $name, markdown: $markdown, visibility: $visibility, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, groupCount: $groupCount, groups: $groups, tags: $tags, nextNumber: $nextNumber)';
+    return 'RideTemplateDto(team: $team, id: $id, slug: $slug, name: $name, markdown: $markdown, visibility: $visibility, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, groupCount: $groupCount, groups: $groups, tags: $tags, nextNumber: $nextNumber, startPlace: $startPlace, endPlace: $endPlace)';
 }
 
 
@@ -328,11 +360,11 @@ abstract mixin class _$RideTemplateDtoCopyWith<$Res> implements $RideTemplateDto
   factory _$RideTemplateDtoCopyWith(_RideTemplateDto value, $Res Function(_RideTemplateDto) _then) = __$RideTemplateDtoCopyWithImpl;
 @override @useResult
 $Res call({
- TeamPublicationDto team, String id, String slug, String name, String markdown, String visibility, String status, String createdAt, String updatedAt, int groupCount, List<RideTemplateGroupDto> groups, List<TagDto> tags, int? nextNumber
+ TeamPublicationDto team, String id, String slug, String name, String markdown, String visibility, String status, String createdAt, String updatedAt, int groupCount, List<RideTemplateGroupDto> groups, List<TagDto> tags, int? nextNumber, PlaceDetailDto? startPlace, PlaceDetailDto? endPlace
 });
 
 
-@override $TeamPublicationDtoCopyWith<$Res> get team;
+@override $TeamPublicationDtoCopyWith<$Res> get team;@override $PlaceDetailDtoCopyWith<$Res>? get startPlace;@override $PlaceDetailDtoCopyWith<$Res>? get endPlace;
 
 }
 /// @nodoc
@@ -345,7 +377,7 @@ class __$RideTemplateDtoCopyWithImpl<$Res>
 
 /// Create a copy of RideTemplateDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? team = null,Object? id = null,Object? slug = null,Object? name = null,Object? markdown = null,Object? visibility = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? groupCount = null,Object? groups = null,Object? tags = null,Object? nextNumber = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? team = null,Object? id = null,Object? slug = null,Object? name = null,Object? markdown = null,Object? visibility = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? groupCount = null,Object? groups = null,Object? tags = null,Object? nextNumber = freezed,Object? startPlace = freezed,Object? endPlace = freezed,}) {
   return _then(_RideTemplateDto(
 team: null == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
 as TeamPublicationDto,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
@@ -360,7 +392,9 @@ as String,groupCount: null == groupCount ? _self.groupCount : groupCount // igno
 as int,groups: null == groups ? _self._groups : groups // ignore: cast_nullable_to_non_nullable
 as List<RideTemplateGroupDto>,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
 as List<TagDto>,nextNumber: freezed == nextNumber ? _self.nextNumber : nextNumber // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,startPlace: freezed == startPlace ? _self.startPlace : startPlace // ignore: cast_nullable_to_non_nullable
+as PlaceDetailDto?,endPlace: freezed == endPlace ? _self.endPlace : endPlace // ignore: cast_nullable_to_non_nullable
+as PlaceDetailDto?,
   ));
 }
 
@@ -372,6 +406,30 @@ $TeamPublicationDtoCopyWith<$Res> get team {
   
   return $TeamPublicationDtoCopyWith<$Res>(_self.team, (value) {
     return _then(_self.copyWith(team: value));
+  });
+}/// Create a copy of RideTemplateDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PlaceDetailDtoCopyWith<$Res>? get startPlace {
+    if (_self.startPlace == null) {
+    return null;
+  }
+
+  return $PlaceDetailDtoCopyWith<$Res>(_self.startPlace!, (value) {
+    return _then(_self.copyWith(startPlace: value));
+  });
+}/// Create a copy of RideTemplateDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PlaceDetailDtoCopyWith<$Res>? get endPlace {
+    if (_self.endPlace == null) {
+    return null;
+  }
+
+  return $PlaceDetailDtoCopyWith<$Res>(_self.endPlace!, (value) {
+    return _then(_self.copyWith(endPlace: value));
   });
 }
 }
