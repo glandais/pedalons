@@ -341,7 +341,7 @@ public class GpxPreviewService {
             if (quality == ElevationQuality.FAST) {
               // The row first: the request points at it
               gpxPreviewRepository.flush();
-              elevationRefreshService.requestPreview(preview.getId(), revision);
+              elevationRefreshService.requestPreview(preview, revision);
             }
           });
     } catch (RuntimeException e) {
@@ -708,7 +708,7 @@ public class GpxPreviewService {
                       : new PreviewSurfacesDocument(revision, computedSurfaces));
               if (quality == ElevationQuality.FAST) {
                 gpxPreviewRepository.flush();
-                elevationRefreshService.requestPreview(previewId, revision);
+                elevationRefreshService.requestPreview(managed, revision);
               }
               deleteTrackFilesAfterCommit(pid, previous);
               return toDto(

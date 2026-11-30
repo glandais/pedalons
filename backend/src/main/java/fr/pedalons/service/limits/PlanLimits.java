@@ -51,6 +51,24 @@ public class PlanLimits {
     return config.free().personalPlannerMonthly();
   }
 
+  /**
+   * Whether the HD recompute (altitude, surface, edges) of a route saved in this team starts at
+   * once instead of after the quiet period: the {@code UNLOCKED} plan (docs/LEDGER_*.md API-236).
+   * From the team alone, so no query.
+   */
+  public boolean immediateTrackProcessing(Team team) {
+    return team.getTier() == TeamTier.UNLOCKED;
+  }
+
+  /**
+   * As {@link #immediateTrackProcessing(Team)}, for a GPX-tool preview: true exactly when the user
+   * has no personal planner quota, i.e. organizes or administers an {@code UNLOCKED} team of the
+   * domain (BILL-13: a plain member does not count). One query.
+   */
+  public boolean immediateTrackProcessing(long userId, long domainId) {
+    return personalPlannerQuota(userId, domainId) == null;
+  }
+
   /** Route calculations one user may ask for per UTC day, whatever the plan. */
   public int routerDailyPerUser() {
     return config.routerDailyPerUser();

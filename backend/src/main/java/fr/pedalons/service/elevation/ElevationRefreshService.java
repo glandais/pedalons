@@ -27,6 +27,7 @@ import fr.pedalons.repository.route.GpxTrackRepository.NetworkEdgesHead;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.gpx.PreviewWaypoints;
+import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.publication.PublicationEndCalculator;
 import fr.pedalons.service.route.GpxPipeline;
 import fr.pedalons.service.route.GpxProcessingService;
@@ -174,6 +175,8 @@ public class ElevationRefreshService {
   @Inject EntityManager entityManager;
   @Inject GpxPipeline pipeline;
   @Inject NetworkEdgesMetrics edgesMetrics;
+  @Inject PlanLimits planLimits;
+  @Inject ElevationRefreshWake wake;
 
   public boolean isAsyncHdEnabled() {
     return enabled;
@@ -198,22 +201,55 @@ public class ElevationRefreshService {
 
   /**
    * Asks for the HD recompute of a route saved on the fast source, in the saving transaction (so
-   * the request exists exactly when the FAST track does), or postpones the pending one.
+   * the request exists exactly when the FAST track does), or postpones the pending one. A team of
+   * the Illimitée plan has no quiet period: the request is due at once and the worker is woken
+   * after the commit (docs/LEDGER_*.md API-236, {@link PlanLimits#immediateTrackProcessing}).
    *
    * @param sourceRevision the {@code file_id} of the route's original GPX after the save
    */
   public void requestRoute(Route route, long sourceRevision) {
-    refreshRepository.requestForRoute(route.getId(), sourceRevision, Instant.now(), quiet, maxWait);
+    Duration routeQuiet = quietFor(route);
+    refreshRepository.requestForRoute(
+        route.getId(), sourceRevision, Instant.now(), routeQuiet, maxWait);
+    if (routeQuiet.isZero()) {
+      wake.wakeAfterCommit();
+    }
   }
 
   /**
    * As {@link #requestRoute}, for a GPX-tool preview saved on the fast source, in the saving
-   * transaction and after the preview row is flushed.
+   * transaction and after the preview row is flushed. Immediate when its creator organizes or
+   * administers an Illimitée team of the preview's domain.
    *
    * @param filesRevision the preview's {@code files_revision} after the save
    */
-  public void requestPreview(Long previewId, long filesRevision) {
-    refreshRepository.requestForPreview(previewId, filesRevision, Instant.now(), quiet, maxWait);
+  public void requestPreview(GpxPreview preview, long filesRevision) {
+    Duration previewQuiet = quietFor(preview);
+    refreshRepository.requestForPreview(
+        preview.getId(), filesRevision, Instant.now(), previewQuiet, maxWait);
+    if (previewQuiet.isZero()) {
+      wake.wakeAfterCommit();
+    }
+  }
+
+  /**
+   * The quiet period of a route's request: none for a team of the Illimitée plan (docs/LEDGER_*.md
+   * API-236), the configured one otherwise or when the route is gone. Used by the save's request
+   * and by every realignment, so a track changed during its compute is not pushed back to {@code
+   * now + quiet} for a team that has no quiet period, and keeps it for one that has.
+   */
+  private Duration quietFor(@Nullable Route route) {
+    return route != null && planLimits.immediateTrackProcessing(route.getTeam())
+        ? Duration.ZERO
+        : quiet;
+  }
+
+  /** As {@link #quietFor(Route)}, for a preview: none when its creator's plan lifts it. One query. */
+  private Duration quietFor(GpxPreview preview) {
+    return planLimits.immediateTrackProcessing(
+            preview.getCreatedBy().getId(), preview.getDomain().getId())
+        ? Duration.ZERO
+        : quiet;
   }
 
   // ------------------------------------------------------------------ claim
@@ -335,7 +371,7 @@ public class ElevationRefreshService {
         }
         route.setElevationState(ElevationState.PENDING);
         Instant now = Instant.now();
-        refreshRepository.realign(claim.id(), current, now, now.plus(quiet));
+        refreshRepository.realign(claim.id(), current, now, now.plus(quietFor(route)));
         return Outcome.REALIGNED;
       }
       List<Long> trackIds =
@@ -382,7 +418,7 @@ public class ElevationRefreshService {
         route.setElevationState(ElevationState.PENDING);
       }
       Instant now = Instant.now();
-      refreshRepository.realign(claim.id(), original, now, now.plus(quiet));
+      refreshRepository.realign(claim.id(), original, now, now.plus(quietFor(route)));
       LOG.debugf(
           "Route %d changed since its HD elevation was requested, request realigned",
           claim.routeId());
@@ -536,7 +572,7 @@ public class ElevationRefreshService {
         }
         route.setElevationState(ElevationState.PENDING);
         Instant now = Instant.now();
-        refreshRepository.realign(claim.id(), current, now, now.plus(quiet));
+        refreshRepository.realign(claim.id(), current, now, now.plus(quietFor(route)));
         LOG.debugf(
             "Route %d changed during its HD elevation compute, request realigned", claim.routeId());
         return Outcome.REALIGNED;
@@ -746,7 +782,7 @@ public class ElevationRefreshService {
       }
       preview.setElevationState(ElevationState.PENDING);
       Instant now = Instant.now();
-      refreshRepository.realign(claim.id(), current, now, now.plus(quiet));
+      refreshRepository.realign(claim.id(), current, now, now.plus(quietFor(preview)));
       LOG.debugf(
           "Preview %d changed since its HD elevation was requested, request realigned",
           claim.previewId());
@@ -876,7 +912,7 @@ public class ElevationRefreshService {
         }
         preview.setElevationState(ElevationState.PENDING);
         Instant now = Instant.now();
-        refreshRepository.realign(claim.id(), current, now, now.plus(quiet));
+        refreshRepository.realign(claim.id(), current, now, now.plus(quietFor(preview)));
         LOG.debugf(
             "Preview %d changed during its HD elevation compute, request realigned",
             claim.previewId());

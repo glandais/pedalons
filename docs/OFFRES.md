@@ -18,6 +18,7 @@ Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et
 | Membres | **25 au plus**, invitations en cours comprises à l'envoi d'une invitation | illimité |
 | Enregistrements d'un tracé dessiné au planificateur, dans l'équipe | **20 par mois civil** | illimité |
 | Quota personnel des outils GPX de qui l'organise ou l'administre | ne le lève pas | **le lève** (illimité) ; pas pour un simple membre |
+| Altitude HD et surface d'un tracé enregistré | calculées environ 90 s après la dernière modification | démarrées dès l'enregistrement, et pour les outils GPX de qui organise ou administre une équipe Illimitée (RG-45) |
 | Calculs d'itinéraire par personne et par jour | 300 | 300 |
 | Tout le reste : sorties, groupes, voyages, import GPX, publications, annonces, calendrier, notifications, applis, envoi vers les compteurs, webhook | ✓ | ✓ |
 
@@ -179,6 +180,11 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   tracé : les points de passage s'y éditent sans compter, un nouveau calcul est refusé par la fenêtre de RG-42
   (`WEB-226`). Seule la création est fermée d'avance (RG-41). Sur mobile, le quota personnel est relu à l'ouverture
   des outils GPX et au retour au premier plan, l'équipe à l'ouverture de la retouche (`MOB-195`).
+- **RG-45 — Calcul HD dès l'enregistrement.** L'altitude HD, la surface et les arêtes d'un tracé enregistré
+  se calculent en arrière-plan. Essentielle : environ 90 s après la dernière modification. Illimitée : le calcul
+  démarre dès l'enregistrement ; de même pour un aperçu des outils GPX dont la personne organise ou administre
+  une équipe Illimitée du domaine (pas pour un simple membre, comme RG-24). `PlanLimits.immediateTrackProcessing`
+  est la seule porte (`API-236`).
 
 ---
 

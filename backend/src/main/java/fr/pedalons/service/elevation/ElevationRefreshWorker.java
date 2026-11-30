@@ -4,10 +4,12 @@ import fr.pedalons.repository.route.ElevationRefreshRepository.Claim;
 import fr.pedalons.repository.route.ElevationRefreshRepository.PreviewClaim;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.jboss.logging.Logger;
 
 /**
@@ -43,13 +45,37 @@ public class ElevationRefreshWorker {
 
   @Scheduled(every = "30s", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
   void tick() {
-    try {
-      int processed = processDue();
-      if (processed > 0) {
-        LOG.debugf("Elevation refresh worker: %d request(s) processed", processed);
+    drain();
+  }
+
+  /** One drain at a time in this JVM, shared by the tick and the wake-ups. */
+  private final AtomicBoolean running = new AtomicBoolean();
+
+  /** A drain was asked for while another one ran: the running one goes round again. */
+  private final AtomicBoolean pending = new AtomicBoolean();
+
+  /**
+   * Drains the due requests, alone in this JVM: the tick and {@link ElevationRefreshWake} both come
+   * here, and IGN's rate is shared, so two drains never run at once. A call made while one runs
+   * only flags {@code pending}; the running one then goes round once more, so a request queued
+   * right after its last empty pass is not left to the next tick (docs/LEDGER_*.md API-236).
+   * Activates a request context: the wake-up thread has none.
+   */
+  @ActivateRequestContext
+  public void drain() {
+    pending.set(true);
+    while (pending.get() && running.compareAndSet(false, true)) {
+      try {
+        pending.set(false);
+        int processed = processDue();
+        if (processed > 0) {
+          LOG.debugf("Elevation refresh worker: %d request(s) processed", processed);
+        }
+      } catch (Exception e) {
+        LOG.error("Elevation refresh failed", e);
+      } finally {
+        running.set(false);
       }
-    } catch (Exception e) {
-      LOG.error("Elevation refresh failed", e);
     }
   }
 

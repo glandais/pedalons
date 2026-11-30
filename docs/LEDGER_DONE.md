@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **678 entrées livrées**, et des 36 entrées encore ouvertes dont une part l'est.
+Index des **678 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -390,6 +390,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée — en partie, le reste est ouvert
 - [x] [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe — en partie, le reste est ouvert
 - [x] [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie — en partie, le reste est ouvert
 - [x] [`API-232`](ledger/API/API-232.md) Sortie : météo en un point, tri des parcours par dernière utilisation, départ et vent dans la liste, pratique du groupe — 2026-11-29
