@@ -7,6 +7,7 @@ import fr.pedalons.karoo.api.DeviceRoute
 import fr.pedalons.karoo.api.RoutesResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The transitions of [BrowseState], without Android. */
@@ -180,11 +181,41 @@ class BrowseStateTest {
     }
 
     @Test
-    fun requestSync_isIgnoredWhileSyncing_onAnyRow() {
+    fun requestSync_ofARouteInFlight_isIgnored_fromAnyRowOrScreen() {
+        val first = home.sync("team", "g1", 0)
+        val again = first.state.sync("team", "g1", 3)
+        assertSame(first.state, again.state)
+        assertEquals(BrowseOutcome.None, again.outcome)
+        // Leaving the screen does not forget it: the sync still reaches Hammerhead.
+        val back = first.state.back().state.sync("team", "g1", null)
+        assertEquals(BrowseOutcome.None, back.outcome)
+    }
+
+    @Test
+    fun requestSync_ofAnotherRoute_startsAtOnce_andTheFeedbackFollowsIt() {
         val first = home.sync("team", "g1", 0)
         val second = first.state.sync("team", "g2", 1)
-        assertSame(first.state, second.state)
-        assertEquals(BrowseOutcome.None, second.outcome)
+        assertEquals(
+            BrowseOutcome.StartSync("team", "g2", first.state.syncGeneration + 1),
+            second.outcome,
+        )
+        assertEquals(1, second.state.syncTargetIndex)
+        assertEquals(setOf("team/g1", "team/g2"), second.state.syncingRoutes)
+        // The first answers late: recorded, without taking the feedback back.
+        val gen1 = (first.outcome as BrowseOutcome.StartSync).generation
+        val after = second.state.syncFinished(gen1, "team", "g1", SyncState.SUCCESS)
+        assertEquals(SyncState.SYNCING, after.sync)
+        assertEquals(setOf("team/g2"), after.syncingRoutes)
+        assertTrue("team/g1" in after.syncedRoutes)
+    }
+
+    @Test
+    fun syncFinished_letsTheRouteBeSentAgain() {
+        val first = home.sync("team", "g1", 0)
+        val gen = (first.outcome as BrowseOutcome.StartSync).generation
+        val done = first.state.syncFinished(gen, "team", "g1", SyncState.ERROR)
+        assertTrue(done.syncingRoutes.isEmpty())
+        assertTrue(done.sync("team", "g1", 0).outcome is BrowseOutcome.StartSync)
     }
 
     @Test

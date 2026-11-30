@@ -46,7 +46,11 @@ internal sealed interface HammerheadStatus {
 internal sealed interface SyncResult {
     data object Synced : SyncResult
 
+    /** Hammerhead is not linked, or refuses our token: the link step fixes both. */
     data object HammerheadNotLinked : SyncResult
+
+    /** The session is over, as [RoutesResult.Unauthorized]. */
+    data object Unauthorized : SyncResult
 
     data object Failed : SyncResult
 }
@@ -62,7 +66,7 @@ internal class PedalonsRepository(
             call = { api.getRoutes(it) },
             onSuccess = { RoutesResult.Loaded(it) },
             unauthorized = RoutesResult.Unauthorized,
-            failed = { RoutesResult.Failed(it) },
+            failed = { RoutesResult.Failed(LoadError.of(it)) },
         )
 
     suspend fun hammerheadStatus(): HammerheadStatus =
@@ -73,25 +77,25 @@ internal class PedalonsRepository(
                 else HammerheadStatus.NotLinked
             },
             unauthorized = HammerheadStatus.Unauthorized,
-            failed = { HammerheadStatus.Failed(it) },
+            failed = { HammerheadStatus.Failed(LoadError.of(it)) },
         )
 
     /**
      * One rule for every call made with a fresh token (docs/LEDGER_*.md API-188): a 401 or a
      * refused refresh ends the session, a refresh that could not be had and any other failure are a
-     * [LoadError] that leaves the tokens alone.
+     * failure that leaves the tokens alone, [failed] given its cause.
      */
     private suspend fun <T, R> authenticated(
         call: suspend (String) -> Result<T>,
         onSuccess: (T) -> R,
         unauthorized: R,
-        failed: (LoadError) -> R,
+        failed: (Throwable) -> R,
     ): R {
         val token =
             when (val fresh = session.freshToken()) {
                 is FreshToken.Token -> fresh.value
                 FreshToken.Refused -> return unauthorized
-                is FreshToken.Failed -> return failed(LoadError.of(fresh.cause))
+                is FreshToken.Failed -> return failed(fresh.cause)
             }
         return call(token)
             .fold(
@@ -100,44 +104,32 @@ internal class PedalonsRepository(
                     when (it) {
                         is CancellationException -> throw it
                         is UnauthorizedException -> unauthorized
-                        else -> failed(LoadError.of(it))
+                        else -> failed(it)
                     }
                 },
             )
     }
 
     /**
-     * Syncing never refreshes the token. Any 2xx answer is [SyncResult.Synced], even
-     * `{"success":false}` (pinned by the characterization tests).
+     * Sends a route to Hammerhead, under the same token rule as every call (docs/LEDGER_*.md
+     * API-186): an expired token is refreshed, a 401 ends the session. A 2xx counts only when it
+     * says `success` — an older server answered its failures that way. Hammerhead unlinked since
+     * launch (from the profile), or refusing our token, sends the rider back to the link step
+     * rather than a bare « could not send » (docs/LEDGER_*.md API-63, API-126); read from the
+     * `code` of the error, not from its text.
      */
-    suspend fun syncRoute(teamSlug: String, routeSlug: String): SyncResult {
-        val token = session.currentAccessToken() ?: return SyncResult.Failed
-        return api.syncRoute(token, teamSlug, routeSlug)
-            .fold(
-                onSuccess = { SyncResult.Synced },
-                onFailure = {
-                    if (it is CancellationException) throw it
-                    // Hammerhead was unlinked since launch (from the profile): back to the
-                    // mandatory step rather than a bare « sync failed » (docs/LEDGER_*.md API-63).
-                    // Kept for parity: a substring of the raw error body, wherever the code sits
-                    // in it. The owner may switch to parsing ErrorResponse.code.
-                    // Hammerhead refuses our token (GPS_RECONNECT_REQUIRED): linking it again is
-                    // what fixes it, so the same step is offered (docs/LEDGER_*.md API-126).
-                    val body = it.message.orEmpty()
-                    if (
-                        body.contains(GPS_SERVICE_NOT_CONNECTED) ||
-                            body.contains(GPS_RECONNECT_REQUIRED)
-                    ) {
-                        SyncResult.HammerheadNotLinked
-                    } else {
-                        SyncResult.Failed
-                    }
-                },
-            )
-    }
+    suspend fun syncRoute(teamSlug: String, routeSlug: String): SyncResult =
+        authenticated(
+            call = { api.syncRoute(it, teamSlug, routeSlug) },
+            onSuccess = { if (it.success) SyncResult.Synced else SyncResult.Failed },
+            unauthorized = SyncResult.Unauthorized,
+            failed = {
+                if (it is ApiException && it.code in RELINK_CODES) SyncResult.HammerheadNotLinked
+                else SyncResult.Failed
+            },
+        )
 
     private companion object {
-        const val GPS_SERVICE_NOT_CONNECTED = "GPS_SERVICE_NOT_CONNECTED"
-        const val GPS_RECONNECT_REQUIRED = "GPS_RECONNECT_REQUIRED"
+        val RELINK_CODES = setOf("GPS_SERVICE_NOT_CONNECTED", "GPS_RECONNECT_REQUIRED")
     }
 }

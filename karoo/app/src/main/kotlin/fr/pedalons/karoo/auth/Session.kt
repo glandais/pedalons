@@ -17,9 +17,6 @@ internal class Session(private val tokens: TokenStore, private val api: Pedalons
 
     private val refreshLock = Mutex()
 
-    /** The stored access token while it is usable; never refreshes (what a sync relies on). */
-    suspend fun currentAccessToken(): String? = tokens.validAccessToken()
-
     /**
      * A usable access token, refreshing the stored one when it is expired, or why there is none:
      * [FreshToken.Refused] when the session is over (no refresh token, an access token missing

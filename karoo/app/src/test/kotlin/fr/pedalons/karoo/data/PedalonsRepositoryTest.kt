@@ -183,16 +183,58 @@ class PedalonsRepositoryTest {
     }
 
     @Test
-    fun sync_successFalse_isStillSynced() = runBlocking {
+    fun sync_successFalse_isFailed() = runBlocking {
         val rig = rig { answer("""{"success":false,"message":"nope"}""") }
-        assertEquals(SyncResult.Synced, rig.repo.syncRoute("t", "r"))
+        assertEquals(SyncResult.Failed, rig.repo.syncRoute("t", "r"))
     }
 
     @Test
-    fun sync_neverRefreshes_noValidToken_isFailed_withoutARequest() = runBlocking {
-        val rig = rig(FakeTokenStore(expired = true)) { answer("{}") }
+    fun sync_unreadableAnswer_isFailed() = runBlocking {
+        assertEquals(SyncResult.Failed, rig { answer("<html>") }.repo.syncRoute("t", "r"))
+    }
+
+    @Test
+    fun sync_refreshesAnExpiredToken_thenSyncs() = runBlocking {
+        val store = FakeTokenStore(expired = true)
+        val rig =
+            rig(store) {
+                if (it.url.encodedPath.endsWith("/token")) {
+                    answer(
+                        """{"accessToken":"n","tokenType":"Bearer","expiresIn":3600,"refreshToken":"r2"}""",
+                    )
+                } else {
+                    answer("""{"success":true}""")
+                }
+            }
+        assertEquals(SyncResult.Synced, rig.repo.syncRoute("t", "r"))
+        assertEquals("Bearer n", rig.engine.requestHistory.last().headers["Authorization"])
+        assertEquals("r2", store.refresh)
+    }
+
+    @Test
+    fun sync_aRefusedRefresh_isUnauthorized_withoutASync() = runBlocking {
+        val rig = rig(FakeTokenStore(expired = true)) { answer("{}", HttpStatusCode.BadRequest) }
+        assertEquals(SyncResult.Unauthorized, rig.repo.syncRoute("t", "r"))
+        assertEquals(1, rig.engine.requestHistory.size)
+    }
+
+    @Test
+    fun sync_aRefreshThatCouldNotBeHad_isFailed_notUnauthorized() = runBlocking {
+        val rig = rig(FakeTokenStore(expired = true)) { throw IOException("offline") }
         assertEquals(SyncResult.Failed, rig.repo.syncRoute("t", "r"))
+    }
+
+    @Test
+    fun sync_noToken_isUnauthorized_withoutARequest() = runBlocking {
+        val rig = rig(signedOut) { answer("{}") }
+        assertEquals(SyncResult.Unauthorized, rig.repo.syncRoute("t", "r"))
         assertTrue(rig.engine.requestHistory.isEmpty())
+    }
+
+    @Test
+    fun sync_401_isUnauthorized() = runBlocking {
+        val rig = rig { answer("", HttpStatusCode.Unauthorized) }
+        assertEquals(SyncResult.Unauthorized, rig.repo.syncRoute("t", "r"))
     }
 
     @Test
@@ -203,18 +245,18 @@ class PedalonsRepositoryTest {
     }
 
     @Test
-    fun sync_gpsServiceNotConnected_insideTheMessage() = runBlocking {
+    fun sync_theCodeCounts_notTheText() = runBlocking {
         val body = """{"code":"OTHER","message":"failed: GPS_SERVICE_NOT_CONNECTED for you"}"""
-        val rig = rig { answer(body, HttpStatusCode.BadRequest) }
-        assertEquals(SyncResult.HammerheadNotLinked, rig.repo.syncRoute("t", "r"))
-    }
-
-    @Test
-    fun sync_gpsServiceNotConnected_inANonJson500Body() = runBlocking {
-        val rig = rig {
-            answer("error GPS_SERVICE_NOT_CONNECTED", HttpStatusCode.InternalServerError)
-        }
-        assertEquals(SyncResult.HammerheadNotLinked, rig.repo.syncRoute("t", "r"))
+        assertEquals(
+            SyncResult.Failed,
+            rig { answer(body, HttpStatusCode.BadRequest) }.repo.syncRoute("t", "r"),
+        )
+        assertEquals(
+            SyncResult.Failed,
+            rig { answer("error GPS_SERVICE_NOT_CONNECTED", HttpStatusCode.InternalServerError) }
+                .repo
+                .syncRoute("t", "r"),
+        )
     }
 
     @Test
@@ -244,10 +286,6 @@ class PedalonsRepositoryTest {
         assertEquals(
             SyncResult.Failed,
             rig { answer("boom", HttpStatusCode.InternalServerError) }.repo.syncRoute("t", "r"),
-        )
-        assertEquals(
-            SyncResult.Failed,
-            rig { answer("", HttpStatusCode.Unauthorized) }.repo.syncRoute("t", "r"),
         )
         assertEquals(
             SyncResult.Failed,

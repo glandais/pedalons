@@ -21,6 +21,7 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
 /**
@@ -189,13 +190,22 @@ private constructor(
                 bearerAuth(accessToken)
             }
         if (response.status.isSuccess()) {
-            response.body<SyncResponse>()
+            response.readBody<SyncResponse>()
         } else if (response.status.value == 401) {
             throw UnauthorizedException()
         } else {
-            throw ApiException(response.bodyAsText(), response.status.value)
+            val body = response.bodyAsText()
+            throw ApiException(body, response.status.value, errorCode(body))
         }
     }
+
+    /** The `code` of an [ErrorResponse] body; null when the body is not one. */
+    private fun errorCode(body: String): String? =
+        try {
+            json.decodeFromString<ErrorResponse>(body).code
+        } catch (e: Exception) {
+            null
+        }
 
     /**
      * The body of a 2xx answer; one that does not parse is the server's fault, so it is an
@@ -217,8 +227,11 @@ private constructor(
 
 // Exceptions
 
-/** The server answered, with [status], but not with what was asked: never a network failure. */
-class ApiException(message: String, val status: Int) : Exception(message)
+/**
+ * The server answered, with [status], but not with what was asked: never a network failure. [code]
+ * is the business code of its [ErrorResponse], when the caller read one.
+ */
+class ApiException(message: String, val status: Int, val code: String? = null) : Exception(message)
 
 class AuthorizationPendingException : Exception("Authorization pending")
 

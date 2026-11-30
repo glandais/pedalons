@@ -14,7 +14,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -123,15 +122,6 @@ class SessionTest {
         assertEquals(List(2) { FreshToken.Token("new-access") }, callers.awaitAll())
         assertEquals(1, engine.requestHistory.size)
         assertEquals(1, store.saves)
-    }
-
-    @Test
-    fun currentAccessToken_neverRefreshes() = runBlocking {
-        val engine = engine()
-        val session = session(FakeTokenStore(expired = true), engine)
-        assertNull(session.currentAccessToken())
-        assertTrue(engine.requestHistory.isEmpty())
-        assertEquals("stored-access", session(FakeTokenStore(), engine).currentAccessToken())
     }
 
     @Test

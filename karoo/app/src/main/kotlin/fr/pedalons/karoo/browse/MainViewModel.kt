@@ -264,11 +264,21 @@ internal class MainViewModel(
         }
     }
 
-    // Not cancelled by navigation: the generation keeps a late result off another screen.
+    /**
+     * Not cancelled by navigation, on purpose (docs/LEDGER_*.md API-186): the server sends the
+     * route to Hammerhead whether the Karoo still waits or not, so cancelling would only lose a
+     * success that did happen. The generation keeps a late result off another screen, and the route
+     * stays « in flight » until its answer, so it is never sent twice at once.
+     */
     private fun launchSync(sync: BrowseOutcome.StartSync) {
         scope.launch {
             val result = repo.syncRoute(sync.teamSlug, sync.routeSlug)
-            if (result is SyncResult.HammerheadNotLinked) channel.send(MainEffect.StartGpsConnect)
+            when (result) {
+                SyncResult.HammerheadNotLinked -> channel.send(MainEffect.StartGpsConnect)
+                SyncResult.Unauthorized -> sessionRefused()
+                SyncResult.Synced,
+                SyncResult.Failed -> Unit
+            }
             val state = if (result is SyncResult.Synced) SyncState.SUCCESS else SyncState.ERROR
             _state.update {
                 it.copy(

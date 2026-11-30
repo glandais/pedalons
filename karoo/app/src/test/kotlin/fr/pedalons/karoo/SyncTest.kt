@@ -186,38 +186,34 @@ class SyncTest : AppTestBase() {
     }
 
     @Test
-    fun detail_successWithSuccessFalseIsStillShownAsSynced() {
-        // CHARACTERIZATION: only the HTTP status counts; {"success":false} on a 200 shows « Route
-        // synced! ».
+    fun detail_successFalseIsShownAsAFailure() {
+        // An older server answered its failures with a 200 (docs/LEDGER_*.md API-186).
         backend.sync = { ok("""{"success":false,"message":"nope"}""") }
         home()
         openRouteDetail()
         select()
-        waitForText("Route sent")
+        waitForText("Could not send")
+        assertNotShown("Route sent")
     }
 
     @Test
-    fun detail_expiredAccessTokenFailsWithoutAnyRequest() {
-        // CHARACTERIZATION: syncing never refreshes the token; an access token that expired since
-        // the routes were loaded gives « Could not send » and nothing is sent.
+    fun detail_expiredAccessTokenIsRefreshedThenTheRouteIsSent() {
         home()
         openRouteDetail()
         signIn(access = "late", refresh = "late-r", expiresIn = -10)
         select()
-        waitForText("Could not send")
-        assertTrue(backend.syncRequests().isEmpty())
+        waitForText("Route sent")
+        assertEquals("refreshed", backend.syncRequests().single().bearer)
     }
 
     @Test
-    fun detail_401_failsButKeepsTheSession() {
-        // CHARACTERIZATION: a 401 on sync is « Could not send », not a sign-out.
+    fun detail_401_signsTheKarooOut() {
         backend.sync = { Reply(401, "{}") }
         home()
         openRouteDetail()
         select()
-        waitForText("Could not send")
-        assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
-        assertNotShown("Sign in")
+        compose.waitUntil(10_000) { runBlocking { auth.getRefreshToken() } == null }
+        waitForText("Sign in")
     }
 
     @Test
@@ -441,7 +437,7 @@ class SyncTest : AppTestBase() {
     }
 
     @Test
-    fun registered_whileSyncingOtherRowsAreIgnored() {
+    fun registered_whileARouteSyncs_itIsNotSentAgain_butAnotherRouteIs() {
         val gate = CompletableDeferred<Unit>()
         backend.sync = {
             gate.await()
@@ -452,13 +448,52 @@ class SyncTest : AppTestBase() {
         select()
         awaitSyncRequests(1)
 
-        next()
+        // The same row again, by key and by touch: nothing more is sent.
         select()
-        click("Easy")
+        click("Fast")
         compose.waitForIdle()
         assertEquals(1, backend.syncRequests().size)
+
+        // Another route starts its own sync at once (docs/LEDGER_*.md API-186).
+        next()
+        select()
+        awaitSyncRequests(2)
+        assertEquals(
+            listOf(
+                "/api/device/routes/team-a/route-Fast/sync",
+                "/api/device/routes/team-a/route-Easy/sync",
+            ),
+            backend.syncRequests().map { it.path },
+        )
         gate.complete(Unit)
         waitForText("Route sent")
+    }
+
+    @Test
+    fun detail_aSyncLeftRunningIsNotSentAgainOnReturn() {
+        val gate = CompletableDeferred<Unit>()
+        val responded = CompletableDeferred<Unit>()
+        backend.sync = {
+            gate.await()
+            responded.complete(Unit)
+            ok(syncOk)
+        }
+        home()
+        openRouteDetail()
+        select()
+        awaitSyncRequests(1)
+
+        back()
+        select() // the same route
+        compose.waitForIdle()
+        select()
+        compose.waitForIdle()
+        assertEquals(1, backend.syncRequests().size)
+
+        gate.complete(Unit)
+        settleAfter(responded)
+        select()
+        awaitSyncRequests(2)
     }
 
     @Test

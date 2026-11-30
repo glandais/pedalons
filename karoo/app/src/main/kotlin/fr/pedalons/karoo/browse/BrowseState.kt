@@ -44,6 +44,10 @@ internal data class BrowseState(
     // shows them as on the Karoo rather than the stale state (docs/LEDGER_*.md API-121). Reset
     // with every new response, whose states then supersede it.
     val syncedRoutes: Set<String> = emptySet(),
+    // The routes ("teamSlug/routeSlug") whose sync has not answered yet, whatever the screen:
+    // asking for one of them again does nothing, another route starts its own (docs/LEDGER_*.md
+    // API-186). Navigation leaves it alone, since a sync left running still reaches Hammerhead.
+    val syncingRoutes: Set<String> = emptySet(),
 ) {
 
     /** The rows of the current screen (0 for the detail, which has none). */
@@ -132,13 +136,20 @@ internal data class BrowseState(
     /**
      * Syncs a route to Hammerhead, the one action shared by the route detail screen and the
      * registered groups list ([row] is the row of that list, null from the detail screen). One sync
-     * at a time, on any row or screen.
+     * at a time per route: a route whose sync has not answered is not sent again, from any row or
+     * screen; another route starts at once, and the feedback follows the latest.
      */
     fun sync(teamSlug: String, routeSlug: String, row: Int?): BrowseStep {
-        if (sync == SyncState.SYNCING) return BrowseStep(this)
+        val key = routeKey(teamSlug, routeSlug)
+        if (key in syncingRoutes) return BrowseStep(this)
         val generation = syncGeneration + 1
         return BrowseStep(
-            copy(syncGeneration = generation, syncTargetIndex = row, sync = SyncState.SYNCING),
+            copy(
+                syncGeneration = generation,
+                syncTargetIndex = row,
+                sync = SyncState.SYNCING,
+                syncingRoutes = syncingRoutes + key,
+            ),
             BrowseOutcome.StartSync(teamSlug, routeSlug, generation),
         )
     }
@@ -160,6 +171,7 @@ internal data class BrowseState(
             syncedRoutes =
                 if (result == SyncState.SUCCESS) syncedRoutes + routeKey(teamSlug, routeSlug)
                 else syncedRoutes,
+            syncingRoutes = syncingRoutes - routeKey(teamSlug, routeSlug),
             sync = if (generation == syncGeneration) result else sync,
         )
 
