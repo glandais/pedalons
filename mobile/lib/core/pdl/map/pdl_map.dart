@@ -188,6 +188,28 @@ class PdlMap extends StatefulWidget {
   /// au-dessus.
   final List<Widget> overlays;
 
+  /// Où vont les erreurs de MapLibre (style, rendu, glyphes, sprite), en
+  /// clair : « style: … ». `main.dart` le branche sur `AppLog`, que
+  /// `core/pdl` ne peut pas importer (il tire `api/generated`).
+  ///
+  /// Sans lui, `maplibre_native` ne fait qu'un `debugPrint` que rien
+  /// n'écoute : une carte restée vide (fond du style seul, sans tuiles ni
+  /// tracé ni cadrage, docs/LEDGER_*.md MOB-198) ne laissait aucune trace dans
+  /// le journal joint à un signalement.
+  static void Function(String message)? errorSink;
+
+  /// Remet une erreur de MapLibre à [errorSink], ou à `debugPrint` sans lui.
+  @visibleForTesting
+  static void reportError(MapEventError event) {
+    final String message = '${event.kind.name}: ${event.message}';
+    final void Function(String)? sink = errorSink;
+    if (sink == null) {
+      debugPrint('PdlMap: $message');
+    } else {
+      sink(message);
+    }
+  }
+
   @override
   State<PdlMap> createState() => _PdlMapState();
 }
@@ -595,6 +617,7 @@ class _PdlMapState extends State<PdlMap> {
       onClick: _onClick,
       onCameraMoveEnd: _onCameraMoveEnd,
       onIdle: (_) => _settle(),
+      onError: PdlMap.reportError,
       children: <Widget>[
         if (widget.kmMarkers.isNotEmpty)
           // Reconstruite à chaque mouvement de la caméra : les bornes qui se

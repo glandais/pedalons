@@ -15,6 +15,7 @@ import 'core/logging/app_log.dart';
 import 'core/logging/client_context.dart';
 import 'core/logging/error_reporter.dart';
 import 'core/material.dart';
+import 'core/pdl/pdl.dart';
 import 'core/preferences/user_preferences_provider.dart';
 import 'core/utils/link_launcher.dart';
 import 'core/utils/provider_retry.dart';
@@ -142,6 +143,8 @@ Future<Widget> createApp({bool installErrorHandlers = true}) async {
 /// `PlatformDispatcher.onError` reçoit les erreurs asynchrones que rien n'a
 /// attendues : toutes comptent comme un plantage.
 void _installErrorHandlers(ErrorReporter reporter) {
+  // Une erreur de MapLibre ne casse pas l'écran : au journal seulement.
+  PdlMap.errorSink = (String message) => AppLog.instance.warn('map', message);
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
     if (details.silent) {
