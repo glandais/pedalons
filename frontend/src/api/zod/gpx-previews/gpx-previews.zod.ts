@@ -276,6 +276,8 @@ export const createPreviewFromPointsBodyPlannerStatePiecesItemEleMax = 2000000
 
 export const createPreviewFromPointsBodyPlannerStatePiecesItemUnpavedItemFromMin = 0
 
+export const createPreviewFromPointsBodyPlannerStatePiecesItemUnpavedItemToMin = 1
+
 export const createPreviewFromPointsBodyPlannerStatePiecesItemUnpavedMax = 50000
 
 export const createPreviewFromPointsBodyPlannerStatePiecesItemShapeMax = 2000000
@@ -419,7 +421,9 @@ export const CreatePreviewFromPointsBody = zod
                       from: zod
                         .int()
                         .min(createPreviewFromPointsBodyPlannerStatePiecesItemUnpavedItemFromMin),
-                      to: zod.int().min(1),
+                      to: zod
+                        .int()
+                        .min(createPreviewFromPointsBodyPlannerStatePiecesItemUnpavedItemToMin),
                     })
                     .describe(
                       'Half-open run of unpaved edges [from, to) of a line; edge i joins points i and i + 1'
@@ -950,6 +954,8 @@ export const updatePreviewBodyPreviewPlannerStatePiecesItemEleMax = 2000000
 
 export const updatePreviewBodyPreviewPlannerStatePiecesItemUnpavedItemFromMin = 0
 
+export const updatePreviewBodyPreviewPlannerStatePiecesItemUnpavedItemToMin = 1
+
 export const updatePreviewBodyPreviewPlannerStatePiecesItemUnpavedMax = 50000
 
 export const updatePreviewBodyPreviewPlannerStatePiecesItemShapeMax = 2000000
@@ -1092,7 +1098,9 @@ export const UpdatePreviewBody = zod.object({
                         from: zod
                           .int()
                           .min(updatePreviewBodyPreviewPlannerStatePiecesItemUnpavedItemFromMin),
-                        to: zod.int().min(1),
+                        to: zod
+                          .int()
+                          .min(updatePreviewBodyPreviewPlannerStatePiecesItemUnpavedItemToMin),
                       })
                       .describe(
                         'Half-open run of unpaved edges [from, to) of a line; edge i joins points i and i + 1'
@@ -1876,6 +1884,8 @@ export const getPreviewPlannerStateResponseStatePiecesItemEleMax = 2000000
 
 export const getPreviewPlannerStateResponseStatePiecesItemUnpavedItemFromMin = 0
 
+export const getPreviewPlannerStateResponseStatePiecesItemUnpavedItemToMin = 1
+
 export const getPreviewPlannerStateResponseStatePiecesItemUnpavedMax = 50000
 
 export const getPreviewPlannerStateResponseStatePiecesItemShapeMax = 2000000
@@ -1978,7 +1988,9 @@ export const GetPreviewPlannerStateResponse = zod
                       from: zod
                         .int()
                         .min(getPreviewPlannerStateResponseStatePiecesItemUnpavedItemFromMin),
-                      to: zod.int().min(1),
+                      to: zod
+                        .int()
+                        .min(getPreviewPlannerStateResponseStatePiecesItemUnpavedItemToMin),
                     })
                     .describe(
                       'Half-open run of unpaved edges [from, to) of a line; edge i joins points i and i + 1'
@@ -2045,6 +2057,8 @@ export const createRouteFromPreviewBodyPlannerStatePiecesItemLineMax = 2000000
 export const createRouteFromPreviewBodyPlannerStatePiecesItemEleMax = 2000000
 
 export const createRouteFromPreviewBodyPlannerStatePiecesItemUnpavedItemFromMin = 0
+
+export const createRouteFromPreviewBodyPlannerStatePiecesItemUnpavedItemToMin = 1
 
 export const createRouteFromPreviewBodyPlannerStatePiecesItemUnpavedMax = 50000
 
@@ -2461,7 +2475,9 @@ export const CreateRouteFromPreviewBody = zod
                       from: zod
                         .int()
                         .min(createRouteFromPreviewBodyPlannerStatePiecesItemUnpavedItemFromMin),
-                      to: zod.int().min(1),
+                      to: zod
+                        .int()
+                        .min(createRouteFromPreviewBodyPlannerStatePiecesItemUnpavedItemToMin),
                     })
                     .describe(
                       'Half-open run of unpaved edges [from, to) of a line; edge i joins points i and i + 1'

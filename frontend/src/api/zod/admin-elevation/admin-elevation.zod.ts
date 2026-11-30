@@ -8,6 +8,7 @@ export const AdminRetryElevationRefreshQueryParams = zod.object({
   domainId: zod.string().optional().describe("Target domain ID (defaults to the request's domain)"),
 })
 
+export const adminRetryElevationRefreshBodyLimitMin = 1
 export const adminRetryElevationRefreshBodyLimitMax = 1000
 
 export const AdminRetryElevationRefreshBody = zod
@@ -15,7 +16,7 @@ export const AdminRetryElevationRefreshBody = zod
     dryRun: zod.boolean().describe('List what would be retried, without changing anything'),
     limit: zod
       .int()
-      .min(1)
+      .min(adminRetryElevationRefreshBodyLimitMin)
       .max(adminRetryElevationRefreshBodyLimitMax)
       .optional()
       .describe('Retry at most this many targets, oldest first (default 100)'),

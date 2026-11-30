@@ -38,6 +38,7 @@ export const CreatePageParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const createPageBodyTitleMin = 1
 export const createPageBodyTitleMax = 100
 
 export const createPageBodyTitleRegExp = new RegExp('\\S')
@@ -47,7 +48,7 @@ export const CreatePageBody = zod
   .object({
     title: zod
       .string()
-      .min(1)
+      .min(createPageBodyTitleMin)
       .max(createPageBodyTitleMax)
       .regex(createPageBodyTitleRegExp)
       .describe('Page title'),
@@ -713,6 +714,7 @@ export const UpdatePageParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const updatePageBodyTitleMin = 1
 export const updatePageBodyTitleMax = 100
 
 export const updatePageBodyTitleRegExp = new RegExp('\\S')
@@ -722,7 +724,7 @@ export const UpdatePageBody = zod
   .object({
     title: zod
       .string()
-      .min(1)
+      .min(updatePageBodyTitleMin)
       .max(updatePageBodyTitleMax)
       .regex(updatePageBodyTitleRegExp)
       .describe('Page title'),

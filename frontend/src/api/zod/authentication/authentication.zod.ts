@@ -508,6 +508,7 @@ export const RefreshResponse = zod
 export const registerBodyEmailMax = 250
 
 export const registerBodyEmailRegExp = new RegExp('\\S')
+export const registerBodyDisplayNameMin = 1
 export const registerBodyDisplayNameMax = 200
 
 export const registerBodyDisplayNameRegExp = new RegExp('\\S')
@@ -521,7 +522,7 @@ export const RegisterBody = zod
       .describe('Email address'),
     displayName: zod
       .string()
-      .min(1)
+      .min(registerBodyDisplayNameMin)
       .max(registerBodyDisplayNameMax)
       .regex(registerBodyDisplayNameRegExp)
       .describe('Display name'),

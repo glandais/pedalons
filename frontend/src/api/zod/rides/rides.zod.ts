@@ -14,6 +14,7 @@ export const createRideBodyNameMax = 200
 export const createRideBodyNameRegExp = new RegExp('\\S')
 export const createRideBodyMediaMarkdownMax = 100000
 
+export const createRideBodyGroupsItemNameMin = 1
 export const createRideBodyGroupsItemNameMax = 200
 
 export const createRideBodyGroupsItemNameRegExp = new RegExp('\\S')
@@ -319,7 +320,7 @@ export const CreateRideBody = zod
             id: zod.string().optional().describe('id'),
             name: zod
               .string()
-              .min(1)
+              .min(createRideBodyGroupsItemNameMin)
               .max(createRideBodyGroupsItemNameMax)
               .regex(createRideBodyGroupsItemNameRegExp)
               .describe('Group name'),
@@ -1331,6 +1332,7 @@ export const updateRideBodyNameMax = 200
 export const updateRideBodyNameRegExp = new RegExp('\\S')
 export const updateRideBodyMediaMarkdownMax = 100000
 
+export const updateRideBodyGroupsItemNameMin = 1
 export const updateRideBodyGroupsItemNameMax = 200
 
 export const updateRideBodyGroupsItemNameRegExp = new RegExp('\\S')
@@ -1636,7 +1638,7 @@ export const UpdateRideBody = zod
             id: zod.string().optional().describe('id'),
             name: zod
               .string()
-              .min(1)
+              .min(updateRideBodyGroupsItemNameMin)
               .max(updateRideBodyGroupsItemNameMax)
               .regex(updateRideBodyGroupsItemNameRegExp)
               .describe('Group name'),

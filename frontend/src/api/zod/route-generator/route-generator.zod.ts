@@ -173,6 +173,7 @@ export const RetouchRouteParams = zod.object({
   teamSlug: zod.string(),
 })
 
+export const retouchRouteBodyTargetDistanceKmMin = 1
 export const retouchRouteBodyTargetDistanceKmMax = 1000
 
 export const retouchRouteBodyEndPointLngMin = -180
@@ -190,7 +191,7 @@ export const RetouchRouteBody = zod
   .object({
     targetDistanceKm: zod
       .number()
-      .min(1)
+      .min(retouchRouteBodyTargetDistanceKmMin)
       .max(retouchRouteBodyTargetDistanceKmMax)
       .optional()
       .describe(

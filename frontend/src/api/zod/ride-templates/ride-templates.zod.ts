@@ -164,11 +164,13 @@ export const CreateTemplateParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const createTemplateBodyNameMin = 1
 export const createTemplateBodyNameMax = 200
 
 export const createTemplateBodyNameRegExp = new RegExp('\\S')
 export const createTemplateBodyMarkdownMax = 100000
 
+export const createTemplateBodyGroupsItemNameMin = 1
 export const createTemplateBodyGroupsItemNameMax = 200
 
 export const createTemplateBodyGroupsItemNameRegExp = new RegExp('\\S')
@@ -178,7 +180,7 @@ export const CreateTemplateBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(createTemplateBodyNameMin)
       .max(createTemplateBodyNameMax)
       .regex(createTemplateBodyNameRegExp)
       .describe('Template name'),
@@ -197,7 +199,7 @@ export const CreateTemplateBody = zod
             id: zod.string().optional().describe('Group ID (TSID) - only for updates'),
             name: zod
               .string()
-              .min(1)
+              .min(createTemplateBodyGroupsItemNameMin)
               .max(createTemplateBodyGroupsItemNameMax)
               .regex(createTemplateBodyGroupsItemNameRegExp)
               .describe('Group name'),
@@ -361,11 +363,13 @@ export const UpdateTemplateParams = zod.object({
   templateSlug: zod.string().describe('Template URL slug'),
 })
 
+export const updateTemplateBodyNameMin = 1
 export const updateTemplateBodyNameMax = 200
 
 export const updateTemplateBodyNameRegExp = new RegExp('\\S')
 export const updateTemplateBodyMarkdownMax = 100000
 
+export const updateTemplateBodyGroupsItemNameMin = 1
 export const updateTemplateBodyGroupsItemNameMax = 200
 
 export const updateTemplateBodyGroupsItemNameRegExp = new RegExp('\\S')
@@ -375,7 +379,7 @@ export const UpdateTemplateBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(updateTemplateBodyNameMin)
       .max(updateTemplateBodyNameMax)
       .regex(updateTemplateBodyNameRegExp)
       .describe('Template name'),
@@ -394,7 +398,7 @@ export const UpdateTemplateBody = zod
             id: zod.string().optional().describe('Group ID (TSID) - only for updates'),
             name: zod
               .string()
-              .min(1)
+              .min(updateTemplateBodyGroupsItemNameMin)
               .max(updateTemplateBodyGroupsItemNameMax)
               .regex(updateTemplateBodyGroupsItemNameRegExp)
               .describe('Group name'),

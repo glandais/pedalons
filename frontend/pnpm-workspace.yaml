@@ -5,13 +5,7 @@ allowBuilds:
   msw: true
   protobufjs: false
   sharp: true
-minimumReleaseAgeExclude:
-  - i18next@27.1.2
-  - '@mantine/core@9.8.1'
-  - '@mantine/dates@9.8.1'
-  - '@mantine/form@9.8.1'
-  - '@mantine/hooks@9.8.1'
-  - '@mantine/notifications@9.8.1'
-  - '@mantine/schedule@9.8.1'
-  - '@mantine/store@9.8.1'
-  - '@mantine/tiptap@9.8.1'
+# Délai de publication : celui de pnpm par défaut, sans exception permanente. Une version trop
+# récente pour `pnpm update` s'attend ; s'il faut vraiment la prendre tout de suite, l'exclure par
+# `minimumReleaseAgeExclude: ['paquet@version']` dans le commit de la montée, et retirer l'entrée
+# à la mise à jour suivante.

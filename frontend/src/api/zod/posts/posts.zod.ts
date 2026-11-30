@@ -8,6 +8,7 @@ export const CreatePostParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const createPostBodyNameMin = 1
 export const createPostBodyNameMax = 200
 
 export const createPostBodyNameRegExp = new RegExp('\\S')
@@ -17,7 +18,7 @@ export const CreatePostBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(createPostBodyNameMin)
       .max(createPostBodyNameMax)
       .regex(createPostBodyNameRegExp)
       .describe('Post name'),
@@ -726,6 +727,7 @@ export const UpdatePostParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const updatePostBodyNameMin = 1
 export const updatePostBodyNameMax = 200
 
 export const updatePostBodyNameRegExp = new RegExp('\\S')
@@ -735,7 +737,7 @@ export const UpdatePostBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(updatePostBodyNameMin)
       .max(updatePostBodyNameMax)
       .regex(updatePostBodyNameRegExp)
       .describe('Post name'),

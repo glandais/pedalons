@@ -886,7 +886,10 @@ export const createRoute = (
 ) => {
   const formData = new FormData()
   if (createRouteBody.route !== undefined) {
-    formData.append(`route`, JSON.stringify(createRouteBody.route))
+    formData.append(
+      `route`,
+      new Blob([JSON.stringify(createRouteBody.route)], { type: 'application/json' })
+    )
   }
   if (createRouteBody.gpxFile !== undefined) {
     formData.append(`gpxFile`, createRouteBody.gpxFile)
@@ -1678,7 +1681,10 @@ export const updateRoute = (
 ) => {
   const formData = new FormData()
   if (updateRouteBody.route !== undefined) {
-    formData.append(`route`, JSON.stringify(updateRouteBody.route))
+    formData.append(
+      `route`,
+      new Blob([JSON.stringify(updateRouteBody.route)], { type: 'application/json' })
+    )
   }
   if (updateRouteBody.gpxFile !== undefined) {
     formData.append(`gpxFile`, updateRouteBody.gpxFile)

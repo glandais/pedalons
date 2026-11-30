@@ -1320,6 +1320,8 @@ export const createRouteBodyRoutePlannerStatePiecesItemEleMax = 2000000
 
 export const createRouteBodyRoutePlannerStatePiecesItemUnpavedItemFromMin = 0
 
+export const createRouteBodyRoutePlannerStatePiecesItemUnpavedItemToMin = 1
+
 export const createRouteBodyRoutePlannerStatePiecesItemUnpavedMax = 50000
 
 export const createRouteBodyRoutePlannerStatePiecesItemShapeMax = 2000000
@@ -1736,7 +1738,9 @@ export const CreateRouteBody = zod.object({
                         from: zod
                           .int()
                           .min(createRouteBodyRoutePlannerStatePiecesItemUnpavedItemFromMin),
-                        to: zod.int().min(1),
+                        to: zod
+                          .int()
+                          .min(createRouteBodyRoutePlannerStatePiecesItemUnpavedItemToMin),
                       })
                       .describe(
                         'Half-open run of unpaved edges [from, to) of a line; edge i joins points i and i + 1'
@@ -3158,6 +3162,8 @@ export const updateRouteBodyRoutePlannerStatePiecesItemEleMax = 2000000
 
 export const updateRouteBodyRoutePlannerStatePiecesItemUnpavedItemFromMin = 0
 
+export const updateRouteBodyRoutePlannerStatePiecesItemUnpavedItemToMin = 1
+
 export const updateRouteBodyRoutePlannerStatePiecesItemUnpavedMax = 50000
 
 export const updateRouteBodyRoutePlannerStatePiecesItemShapeMax = 2000000
@@ -3574,7 +3580,9 @@ export const UpdateRouteBody = zod.object({
                         from: zod
                           .int()
                           .min(updateRouteBodyRoutePlannerStatePiecesItemUnpavedItemFromMin),
-                        to: zod.int().min(1),
+                        to: zod
+                          .int()
+                          .min(updateRouteBodyRoutePlannerStatePiecesItemUnpavedItemToMin),
                       })
                       .describe(
                         'Half-open run of unpaved edges [from, to) of a line; edge i joins points i and i + 1'
@@ -5220,6 +5228,8 @@ export const getRoutePlannerStateResponseStatePiecesItemEleMax = 2000000
 
 export const getRoutePlannerStateResponseStatePiecesItemUnpavedItemFromMin = 0
 
+export const getRoutePlannerStateResponseStatePiecesItemUnpavedItemToMin = 1
+
 export const getRoutePlannerStateResponseStatePiecesItemUnpavedMax = 50000
 
 export const getRoutePlannerStateResponseStatePiecesItemShapeMax = 2000000
@@ -5322,7 +5332,9 @@ export const GetRoutePlannerStateResponse = zod
                       from: zod
                         .int()
                         .min(getRoutePlannerStateResponseStatePiecesItemUnpavedItemFromMin),
-                      to: zod.int().min(1),
+                      to: zod
+                        .int()
+                        .min(getRoutePlannerStateResponseStatePiecesItemUnpavedItemToMin),
                     })
                     .describe(
                       'Half-open run of unpaved edges [from, to) of a line; edge i joins points i and i + 1'

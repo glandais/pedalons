@@ -507,6 +507,7 @@ export const ListTeamsResponse = zod
  * Create a new team. The current user will be set as the team owner.
  * @summary Create team
  */
+export const createTeamBodyNameMin = 1
 export const createTeamBodyNameMax = 200
 
 export const createTeamBodyNameRegExp = new RegExp('\\S')
@@ -518,7 +519,7 @@ export const CreateTeamBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(createTeamBodyNameMin)
       .max(createTeamBodyNameMax)
       .regex(createTeamBodyNameRegExp)
       .describe('Team name'),
@@ -1298,6 +1299,7 @@ export const UpdateTeamParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const updateTeamBodyNameMin = 1
 export const updateTeamBodyNameMax = 200
 
 export const updateTeamBodyNameRegExp = new RegExp('\\S')
@@ -1309,7 +1311,7 @@ export const UpdateTeamBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(updateTeamBodyNameMin)
       .max(updateTeamBodyNameMax)
       .regex(updateTeamBodyNameRegExp)
       .describe('Team name'),

@@ -31,6 +31,9 @@ export const AdminRegenerateThumbnailsQueryParams = zod.object({
   domainId: zod.string().optional().describe("Target domain ID (defaults to the request's domain)"),
 })
 
+export const adminRegenerateThumbnailsBodySuspectBelowBytesMin = 1
+
+export const adminRegenerateThumbnailsBodyLimitMin = 1
 export const adminRegenerateThumbnailsBodyLimitMax = 1000
 
 export const AdminRegenerateThumbnailsBody = zod
@@ -45,7 +48,7 @@ export const AdminRegenerateThumbnailsBody = zod
       .describe('Only thumbnails drawn before this instant'),
     suspectBelowBytes: zod
       .int()
-      .min(1)
+      .min(adminRegenerateThumbnailsBodySuspectBelowBytesMin)
       .optional()
       .describe(
         'Only thumbnails whose stored file is smaller than this many bytes, or has no file. A map drawn without its background weighs a few kB, a real one tens.'
@@ -71,7 +74,7 @@ export const AdminRegenerateThumbnailsBody = zod
     dryRun: zod.boolean().describe('List what would be redrawn, without redrawing anything'),
     limit: zod
       .int()
-      .min(1)
+      .min(adminRegenerateThumbnailsBodyLimitMin)
       .max(adminRegenerateThumbnailsBodyLimitMax)
       .optional()
       .describe('Redraw at most this many entities (default 100)'),

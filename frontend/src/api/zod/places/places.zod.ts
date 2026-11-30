@@ -62,6 +62,7 @@ export const CreatePlaceParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const createPlaceBodyNameMin = 1
 export const createPlaceBodyNameMax = 200
 
 export const createPlaceBodyNameRegExp = new RegExp('\\S')
@@ -75,7 +76,7 @@ export const CreatePlaceBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(createPlaceBodyNameMin)
       .max(createPlaceBodyNameMax)
       .regex(createPlaceBodyNameRegExp)
       .describe('Place name'),
@@ -128,6 +129,7 @@ export const UpdatePlaceParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const updatePlaceBodyNameMin = 1
 export const updatePlaceBodyNameMax = 200
 
 export const updatePlaceBodyNameRegExp = new RegExp('\\S')
@@ -141,7 +143,7 @@ export const UpdatePlaceBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(updatePlaceBodyNameMin)
       .max(updatePlaceBodyNameMax)
       .regex(updatePlaceBodyNameRegExp)
       .describe('Place name'),

@@ -490,6 +490,7 @@ export const CreateAdParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const createAdBodyNameMin = 1
 export const createAdBodyNameMax = 200
 
 export const createAdBodyNameRegExp = new RegExp('\\S')
@@ -501,7 +502,7 @@ export const CreateAdBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(createAdBodyNameMin)
       .max(createAdBodyNameMax)
       .regex(createAdBodyNameRegExp)
       .describe('Ad name'),
@@ -1253,6 +1254,7 @@ export const UpdateAdParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const updateAdBodyNameMin = 1
 export const updateAdBodyNameMax = 200
 
 export const updateAdBodyNameRegExp = new RegExp('\\S')
@@ -1264,7 +1266,7 @@ export const UpdateAdBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(updateAdBodyNameMin)
       .max(updateAdBodyNameMax)
       .regex(updateAdBodyNameRegExp)
       .describe('Ad name'),

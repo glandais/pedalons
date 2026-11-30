@@ -8,11 +8,13 @@ export const CreateTripParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
 })
 
+export const createTripBodyNameMin = 1
 export const createTripBodyNameMax = 200
 
 export const createTripBodyNameRegExp = new RegExp('\\S')
 export const createTripBodyMediaMarkdownMax = 100000
 
+export const createTripBodyStagesItemNameMin = 1
 export const createTripBodyStagesItemNameMax = 200
 
 export const createTripBodyStagesItemNameRegExp = new RegExp('\\S')
@@ -24,7 +26,7 @@ export const CreateTripBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(createTripBodyNameMin)
       .max(createTripBodyNameMax)
       .regex(createTripBodyNameRegExp)
       .describe('Trip name'),
@@ -316,7 +318,7 @@ export const CreateTripBody = zod
             id: zod.string().optional().describe('Stage ID (for updates)'),
             name: zod
               .string()
-              .min(1)
+              .min(createTripBodyStagesItemNameMin)
               .max(createTripBodyStagesItemNameMax)
               .regex(createTripBodyStagesItemNameRegExp)
               .describe('Stage name'),
@@ -2059,11 +2061,13 @@ export const UpdateTripParams = zod.object({
   tripSlug: zod.string().describe('Trip URL slug'),
 })
 
+export const updateTripBodyNameMin = 1
 export const updateTripBodyNameMax = 200
 
 export const updateTripBodyNameRegExp = new RegExp('\\S')
 export const updateTripBodyMediaMarkdownMax = 100000
 
+export const updateTripBodyStagesItemNameMin = 1
 export const updateTripBodyStagesItemNameMax = 200
 
 export const updateTripBodyStagesItemNameRegExp = new RegExp('\\S')
@@ -2075,7 +2079,7 @@ export const UpdateTripBody = zod
   .object({
     name: zod
       .string()
-      .min(1)
+      .min(updateTripBodyNameMin)
       .max(updateTripBodyNameMax)
       .regex(updateTripBodyNameRegExp)
       .describe('Trip name'),
@@ -2367,7 +2371,7 @@ export const UpdateTripBody = zod
             id: zod.string().optional().describe('Stage ID (for updates)'),
             name: zod
               .string()
-              .min(1)
+              .min(updateTripBodyStagesItemNameMin)
               .max(updateTripBodyStagesItemNameMax)
               .regex(updateTripBodyStagesItemNameRegExp)
               .describe('Stage name'),

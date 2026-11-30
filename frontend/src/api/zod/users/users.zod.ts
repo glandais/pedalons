@@ -14,13 +14,14 @@ export const DownloadDataExportResponse = zod.unknown()
  * Update the current user's profile
  * @summary Update current user
  */
+export const updateMeBodyDisplayNameMin = 1
 export const updateMeBodyDisplayNameMax = 200
 
 export const UpdateMeBody = zod
   .object({
     displayName: zod
       .string()
-      .min(1)
+      .min(updateMeBodyDisplayNameMin)
       .max(updateMeBodyDisplayNameMax)
       .optional()
       .describe('User display name'),

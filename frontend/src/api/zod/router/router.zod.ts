@@ -73,6 +73,8 @@ export const RouteBody = zod.object({
 
 export const routeResponseUnpavedItemFromMin = 0
 
+export const routeResponseUnpavedItemToMin = 1
+
 export const RouteResponse = zod.object({
   route: zod.object({
     type: zod.enum(['LineString']),
@@ -89,7 +91,7 @@ export const RouteResponse = zod.object({
       zod
         .object({
           from: zod.int().min(routeResponseUnpavedItemFromMin),
-          to: zod.int().min(1),
+          to: zod.int().min(routeResponseUnpavedItemToMin),
         })
         .describe(
           'Half-open run of unpaved edges [from, to) of a line; edge i joins points i and i + 1'
@@ -125,6 +127,7 @@ export const lineElevationBodyLinesItemToLngMax = 180
 export const lineElevationBodyLinesItemToLatMin = -90
 export const lineElevationBodyLinesItemToLatMax = 90
 
+export const lineElevationBodyLinesMin = 1
 export const lineElevationBodyLinesMax = 50
 
 export const LineElevationBody = zod.object({
@@ -160,7 +163,7 @@ export const LineElevationBody = zod.object({
         }),
       })
     )
-    .min(1)
+    .min(lineElevationBodyLinesMin)
     .max(lineElevationBodyLinesMax)
     .describe(
       'Straight lines to read the relief of, 1 to 50, at most 100 km each and 200 km together'

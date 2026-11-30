@@ -504,7 +504,10 @@ export const updatePreview = (
 ) => {
   const formData = new FormData()
   if (updatePreviewBody.preview !== undefined) {
-    formData.append(`preview`, JSON.stringify(updatePreviewBody.preview))
+    formData.append(
+      `preview`,
+      new Blob([JSON.stringify(updatePreviewBody.preview)], { type: 'application/json' })
+    )
   }
   if (updatePreviewBody.gpxFile !== undefined) {
     formData.append(`gpxFile`, updatePreviewBody.gpxFile)
