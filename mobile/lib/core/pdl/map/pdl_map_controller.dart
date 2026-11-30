@@ -7,6 +7,7 @@ import 'package:maplibre/maplibre.dart';
 import '../../geo/polyline_index.dart';
 import '../../material.dart';
 import '../../theme/pdl_tokens.dart';
+import 'pdl_hillshade_placement.dart';
 import 'pdl_map_camera.dart';
 import 'pdl_mass_layer.dart';
 import 'pdl_route_arrow.dart';
@@ -280,6 +281,7 @@ class PdlHillshade {
     required this.shadowColor,
     required this.highlightColor,
     this.exaggeration = 0.4,
+    this.belowLayerId,
   });
 
   /// L'URL du TileJSON décrivant des tuiles raster-DEM.
@@ -295,9 +297,14 @@ class PdlHillshade {
   /// tracé, qui est ce qu'on est venu regarder.
   final double exaggeration;
 
+  /// L'id d'une couche du style sous laquelle poser l'ombrage, servi par le
+  /// fond ; `null` = règle de repli (`hillshadeBelowLayerId`, BRAND-12).
+  final String? belowLayerId;
+
   @override
   bool operator ==(Object other) =>
       other is PdlHillshade &&
+      other.belowLayerId == belowLayerId &&
       other.url == url &&
       other.encoding == encoding &&
       other.shadowColor == shadowColor &&
@@ -305,8 +312,14 @@ class PdlHillshade {
       other.exaggeration == exaggeration;
 
   @override
-  int get hashCode =>
-      Object.hash(url, encoding, shadowColor, highlightColor, exaggeration);
+  int get hashCode => Object.hash(
+    url,
+    encoding,
+    shadowColor,
+    highlightColor,
+    exaggeration,
+    belowLayerId,
+  );
 }
 
 /// Épaisseurs et opacités des tracés (§1.3.2).
@@ -843,7 +856,7 @@ class PdlMapController extends ChangeNotifier {
     await _safe(() => style.layers.remove(_waypointIconLayerId));
     await _safe(() => style.layers.remove(_waypointLabelLayerId));
 
-    // La masse juste au-dessus de l'ombrage, et sous tout le reste : c'est un
+    // La masse au sommet du fond, sous tout le reste : c'est un
     // fond, et le tracé sélectionné comme les marqueurs doivent rester lisibles
     // par-dessus.
     await _applyMassLayer(style);
@@ -880,9 +893,10 @@ class PdlMapController extends ChangeNotifier {
 
   /// Pose — ou retire — l'ombrage du relief, **avant tout le reste**.
   ///
-  /// L'ordre compte : ajoutée en premier de nos couches, elle passe au-dessus du
-  /// fond de carte (comme sur le web) mais reste sous les tracés, les marqueurs
-  /// et le réticule.
+  /// Elle se pose sous l'ancre servie par le fond ([PdlHillshade.belowLayerId]),
+  /// sinon sous la première couche qui n'est pas un aplat : noms, routes, eau et
+  /// courbes restent lisibles (BRAND-12). Les tracés, les marqueurs et le
+  /// réticule, reposés ensuite, restent toujours au-dessus.
   ///
   /// La source est un `RasterDemSource` construit sur l'URL du TileJSON, avec
   /// l'encodage que ce document déclare ([PdlHillshade.encoding]), mais **sans
@@ -910,6 +924,13 @@ class PdlMapController extends ChangeNotifier {
         ),
       ),
     );
+    final String? below = hillshadeBelowLayerId(
+      <({String id, String type})>[
+        for (final StyleLayer l in style.layers) (id: l.id, type: l.type),
+      ],
+      anchor: hillshade.belowLayerId,
+      selfId: '$_hillshadeSourceId-layer',
+    );
     await _safe(
       () => style.layers.add(
         HillshadeStyleLayer(
@@ -919,6 +940,7 @@ class PdlMapController extends ChangeNotifier {
           shadowColor: _singleColor(hillshade.shadowColor),
           highlightColor: _singleColor(hillshade.highlightColor),
         ),
+        belowLayerId: below,
       ),
     );
   }

@@ -276,6 +276,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
       bottomLayer: layer?.bottomLayer,
       styles: servedMapStyleOptions(ref),
       hillshadeEnabled: servedHillshadeEnabled(ref),
+      hillshadeHint: servedHillshadeHint(context, ref),
       onHillshadeChanged: (bool on) =>
           ref.read(hillshadeEnabledProvider.notifier).set(on),
       selectedStyleId: resolved.selectedId,

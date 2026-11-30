@@ -1349,6 +1349,7 @@
   "map.fullscreen.title": "Carte",
   "map.hideTrack.hide": "Masquer la trace (H)",
   "map.hideTrack.show": "Afficher la trace (H)",
+  "map.hillshade.builtIn": "Relief déjà dessiné sur cette carte",
   "map.hillshade.label": "Ombrage",
   "map.locate.find": "Me localiser",
   "map.locate.unavailable": "Position indisponible",

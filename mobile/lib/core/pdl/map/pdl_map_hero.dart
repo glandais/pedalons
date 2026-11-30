@@ -170,6 +170,7 @@ class PdlMapHero extends StatefulWidget {
     this.onStyleSelected,
     this.hillshadeEnabled,
     this.onHillshadeChanged,
+    this.hillshadeHint,
     this.switches = const <PdlMapHeroSwitch>[],
     this.trackToggles = const <PdlMapTrackToggle>[],
     this.onTrackVisibilityChanged,
@@ -211,6 +212,10 @@ class PdlMapHero extends StatefulWidget {
   /// plutôt qu'un réglage sans effet.
   final bool? hillshadeEnabled;
   final ValueChanged<bool>? onHillshadeChanged;
+
+  /// Non nul : le fond dessine déjà son relief. L'interrupteur reste affiché
+  /// mais grisé, à sa valeur, avec cette phrase (déjà traduite) sous l'intitulé.
+  final String? hillshadeHint;
 
   /// Les interrupteurs de mode, rendus sous l'ombrage. Vide = aucun.
   final List<PdlMapHeroSwitch> switches;
@@ -594,9 +599,12 @@ class _PdlMapHeroState extends State<PdlMapHero> {
           // feuille — on veut pouvoir juger de l'ombrage puis changer de fond.
           if (_hasHillshade)
             _SwitchRow(
+              key: const ValueKey<String>('pdlMapHeroHillshade'),
               label: w.labels.hillshade!,
               initialValue: w.hillshadeEnabled!,
               onChanged: w.onHillshadeChanged!,
+              subtitle: w.hillshadeHint,
+              enabled: w.hillshadeHint == null,
             ),
           for (final PdlMapHeroSwitch option in w.switches)
             _SwitchRow(
@@ -679,11 +687,15 @@ class _SwitchRow extends StatefulWidget {
     required this.label,
     required this.initialValue,
     required this.onChanged,
+    this.subtitle,
+    this.enabled = true,
   });
 
   final String label;
   final bool initialValue;
   final ValueChanged<bool> onChanged;
+  final String? subtitle;
+  final bool enabled;
 
   @override
   State<_SwitchRow> createState() => _SwitchRowState();
@@ -700,12 +712,13 @@ class _SwitchRowState extends State<_SwitchRow> {
   @override
   Widget build(BuildContext context) => PdlSettingRow(
     title: widget.label,
-    onTap: _toggle,
+    subtitle: widget.subtitle,
+    onTap: widget.enabled ? _toggle : null,
     trailing: PdlSwitch(
       value: _value,
       // La ligne entière est déjà une cible tactile de 44 px ; l'interrupteur
       // n'en ouvre pas une seconde qui ferait diverger les deux états.
-      onChanged: (bool _) => _toggle(),
+      onChanged: widget.enabled ? (bool _) => _toggle() : null,
       semanticLabel: widget.label,
     ),
   );

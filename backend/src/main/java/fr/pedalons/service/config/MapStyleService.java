@@ -60,7 +60,10 @@ public class MapStyleService {
                 style.group(),
                 style.url().orElseGet(() -> generatedStyleUrl(baseUrl, style.id())),
                 style.darkVariant().filter(url -> !url.isBlank()).orElse(null),
-                style.attribution().filter(text -> !text.isBlank()).orElse(null)))
+                style.attribution().filter(text -> !text.isBlank()).orElse(null),
+                style.hillshade(),
+                style.darkHillshade().orElse(null),
+                style.hillshadeBelow().filter(id -> !id.isBlank()).orElse(null)))
         .toList();
   }
 

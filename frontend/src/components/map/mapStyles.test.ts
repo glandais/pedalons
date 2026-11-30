@@ -19,6 +19,7 @@ const style = (
   label: id,
   group,
   url: `https://tiles.example/${id}.json`,
+  hillshade: 'FULL',
   ...(darkVariant ? { darkVariant } : {}),
   ...(attribution ? { attribution } : {}),
 })

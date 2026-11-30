@@ -1,7 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
+
+import '../material.dart' show Theme;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../api/generated/models/hillshade_mode.dart';
 import '../../api/generated/models/map_style_dto.dart';
 import '../../api/generated/models/map_terrain_dto.dart';
 import '../../api/generated/models/unit_system.dart';
@@ -132,14 +136,53 @@ PdlMapScale mapScaleFor(UnitSystem units) {
 PdlHillshade? servedHillshade(BuildContext context, WidgetRef ref) {
   final MapTerrainDto? terrain = ref.watch(mapTerrainProvider);
   if (terrain == null || !ref.watch(hillshadeEnabledProvider)) return null;
-  final PdlDemEncoding? encoding = ref.watch(mapTerrainEncodingProvider).value;
-  if (encoding == null) return null;
-  final PdlColors c = context.pdl;
+  return hillshadeFor(
+    terrain: terrain,
+    enabled: true,
+    encoding: ref.watch(mapTerrainEncodingProvider).value,
+    style: ref.watch(mapStyleProvider(Theme.of(context).brightness)).value,
+    colors: context.pdl,
+  );
+}
+
+/// L'ombrage selon ce que le fond déclare (BRAND-12) : `null` si pas de source,
+/// interrupteur éteint, encodage inconnu, ou fond qui dessine déjà son relief
+/// (`none`). `shadow` garde l'ombre mais rend la lumière transparente, dérivée
+/// du jeton ; sans fond résolu, le mode est `full` et sans ancre.
+PdlHillshade? hillshadeFor({
+  required MapTerrainDto? terrain,
+  required bool enabled,
+  required PdlDemEncoding? encoding,
+  required ResolvedMapStyle? style,
+  required PdlColors colors,
+}) {
+  if (terrain == null || !enabled || encoding == null) return null;
+  final HillshadeMode mode = style?.hillshadeMode ?? HillshadeMode.full;
+  if (mode == HillshadeMode.none) return null;
   return PdlHillshade(
     url: terrain.url,
     encoding: encoding,
-    shadowColor: c.mapHillshadeShadow,
-    highlightColor: c.mapHillshadeHighlight,
+    shadowColor: colors.mapHillshadeShadow,
+    highlightColor: mode == HillshadeMode.shadow
+        ? colors.mapHillshadeHighlight.withValues(alpha: 0)
+        : colors.mapHillshadeHighlight,
+    belowLayerId: style?.style.hillshadeBelow,
+  );
+}
+
+/// La phrase sous l'interrupteur grisé quand le fond dessine déjà son relief.
+String? hillshadeHint(HillshadeMode? mode) =>
+    mode == HillshadeMode.none ? 'map.hillshadeBuiltIn'.tr() : null;
+
+/// [hillshadeHint] pour le fond résolu ; `null` sans source d'élévation (la
+/// ligne est alors déjà retirée).
+String? servedHillshadeHint(BuildContext context, WidgetRef ref) {
+  if (ref.watch(mapTerrainProvider) == null) return null;
+  return hillshadeHint(
+    ref
+        .watch(mapStyleProvider(Theme.of(context).brightness))
+        .value
+        ?.hillshadeMode,
   );
 }
 

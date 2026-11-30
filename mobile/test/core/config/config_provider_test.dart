@@ -1,21 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/api/generated/models/hillshade_mode.dart';
 import 'package:pedalons/api/generated/models/map_style_dto.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 
 void main() {
   const MapStyleDto colorful = MapStyleDto(
+    hillshade: 'FULL',
     id: 'colorful',
     label: 'Coloré',
     group: 'vector',
     url: 'https://tiles.example/colorful.json',
     darkVariant: 'https://tiles.example/eclipse.json',
+    darkHillshade: 'SHADOW',
   );
   const MapStyleDto satellite = MapStyleDto(
+    hillshade: 'FULL',
     id: 'satellite',
     label: 'Satellite',
     group: 'satellite',
     url: 'https://tiles.example/satellite.json',
+  );
+  const MapStyleDto satelliteShadow = MapStyleDto(
+    hillshade: 'SHADOW',
+    id: 'sat2',
+    label: 'Sat',
+    group: 'satellite',
+    url: 'https://tiles.example/sat2.json',
   );
   const List<MapStyleDto> styles = <MapStyleDto>[colorful, satellite];
 
@@ -136,6 +147,54 @@ void main() {
 
     test('une composante illisible vaut zéro plutôt que de lever', () {
       expect(compareSemver('1.x.3', '1.0.3'), 0);
+    });
+  });
+
+  group('ombrage par fond (BRAND-12)', () {
+    test('effectiveHillshadeMode', () {
+      expect(effectiveHillshadeMode(colorful, dark: false), HillshadeMode.full);
+      expect(
+        effectiveHillshadeMode(colorful, dark: true),
+        HillshadeMode.shadow,
+      );
+      expect(
+        effectiveHillshadeMode(satelliteShadow, dark: true),
+        HillshadeMode.shadow,
+      );
+      expect(effectiveHillshadeMode(satellite, dark: true), HillshadeMode.full);
+      const MapStyleDto odd = MapStyleDto(
+        hillshade: 'WHATEVER',
+        id: 'x',
+        label: 'x',
+        group: 'x',
+        url: 'u',
+      );
+      expect(effectiveHillshadeMode(odd, dark: false), HillshadeMode.full);
+    });
+
+    test('resolveMapStyle porte le rendu et le mode', () {
+      final ResolvedMapStyle dark = resolveMapStyle(
+        styles,
+        'colorful',
+        Brightness.dark,
+      )!;
+      expect(dark.dark, isTrue);
+      expect(dark.hillshadeMode, HillshadeMode.shadow);
+      final ResolvedMapStyle light = resolveMapStyle(
+        styles,
+        'colorful',
+        Brightness.dark,
+        lightInDark: true,
+      )!;
+      expect(light.dark, isFalse);
+      expect(light.hillshadeMode, HillshadeMode.full);
+      final ResolvedMapStyle noVariant = resolveMapStyle(
+        <MapStyleDto>[satelliteShadow],
+        'sat2',
+        Brightness.dark,
+      )!;
+      expect(noVariant.dark, isFalse);
+      expect(noVariant.hillshadeMode, HillshadeMode.shadow);
     });
   });
 }

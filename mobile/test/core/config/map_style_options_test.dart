@@ -1,9 +1,13 @@
 import 'package:pedalons/core/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:pedalons/api/generated/models/hillshade_mode.dart';
 import 'package:pedalons/api/generated/models/map_style_dto.dart';
+import 'package:pedalons/api/generated/models/map_terrain_dto.dart';
 import 'package:pedalons/api/generated/models/unit_system.dart';
+import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/config/map_style_options.dart';
+import 'package:pedalons/core/theme/pdl_colors.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 
 void main() {
@@ -21,6 +25,7 @@ void main() {
     test('une ligne par fond servi, variante sombre ou non', () {
       const List<MapStyleDto> styles = <MapStyleDto>[
         MapStyleDto(
+          hillshade: 'FULL',
           id: 'cycling-road',
           label: 'Route',
           group: 'ign',
@@ -28,6 +33,7 @@ void main() {
           darkVariant: 'https://tiles.example/road-dark.json',
         ),
         MapStyleDto(
+          hillshade: 'FULL',
           id: 'scan',
           label: 'Scan',
           group: 'ign',
@@ -96,6 +102,68 @@ void main() {
     test('sans résolution exploitable, pas de barre', () {
       expect(mapScaleFor(UnitSystem.metric).pick(0, 100), isNull);
       expect(mapScaleFor(UnitSystem.metric).pick(double.nan, 100), isNull);
+    });
+  });
+
+  group('hillshadeFor (BRAND-12)', () {
+    const MapTerrainDto terrain = MapTerrainDto(
+      url: 'https://dem.test/t.json',
+      maxZoom: 12,
+    );
+    final PdlColors colors = PdlColors.light;
+
+    ResolvedMapStyle resolved(String mode, {String? below}) => ResolvedMapStyle(
+      style: MapStyleDto(
+        hillshade: mode,
+        id: 'x',
+        label: 'x',
+        group: 'x',
+        url: 'u',
+        hillshadeBelow: below,
+      ),
+      url: 'u',
+      selectedId: 'x',
+    );
+
+    PdlHillshade? shade(ResolvedMapStyle? style, {bool enabled = true}) =>
+        hillshadeFor(
+          terrain: terrain,
+          enabled: enabled,
+          encoding: PdlDemEncoding.terrarium,
+          style: style,
+          colors: colors,
+        );
+
+    test('FULL : la lumière du jeton, ancre reportée', () {
+      final PdlHillshade h = shade(resolved('FULL', below: 'slot'))!;
+      expect(h.highlightColor, colors.mapHillshadeHighlight);
+      expect(h.shadowColor, colors.mapHillshadeShadow);
+      expect(h.belowLayerId, 'slot');
+      expect(h.exaggeration, 0.4);
+    });
+
+    test('SHADOW : même ombre, lumière transparente', () {
+      final PdlHillshade h = shade(resolved('SHADOW'))!;
+      expect(h.shadowColor, colors.mapHillshadeShadow);
+      expect(h.highlightColor.a, 0);
+      expect(h.exaggeration, 0.4);
+    });
+
+    test('NONE, interrupteur éteint : rien', () {
+      expect(shade(resolved('NONE')), isNull);
+      expect(shade(resolved('FULL'), enabled: false), isNull);
+    });
+
+    test('sans fond résolu : FULL sans ancre', () {
+      final PdlHillshade h = shade(null)!;
+      expect(h.highlightColor, colors.mapHillshadeHighlight);
+      expect(h.belowLayerId, isNull);
+    });
+
+    test('hillshadeHint', () {
+      expect(hillshadeHint(HillshadeMode.none), isNotNull);
+      expect(hillshadeHint(HillshadeMode.full), isNull);
+      expect(hillshadeHint(null), isNull);
     });
   });
 }

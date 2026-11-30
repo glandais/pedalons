@@ -97,6 +97,9 @@ class _StrictStyle extends Fake implements StyleController {
   @override
   StyleLayers get layers => _layers;
 
+  /// Sème la pile d'un fond de carte déjà chargé (JSON de style).
+  void seed(List<Map<String, Object?>> layers) => _layers.load(layers);
+
   List<String> get layerIds => <String>[
     for (final StyleLayer layer in _layers) layer.id,
   ];
@@ -739,6 +742,87 @@ void main() {
       final PdlMapController controller = PdlMapController();
       addTearDown(controller.dispose);
       expect(await controller.waypointKeyAt(const Offset(10, 10)), isNull);
+    });
+  });
+
+  group('PdlMapController — ombrage (BRAND-12)', () {
+    PdlHillshade shade({String? below}) => PdlHillshade(
+      url: 'https://dem.test/tiles.json',
+      encoding: PdlDemEncoding.terrarium,
+      shadowColor: const Color(0xFF111111),
+      highlightColor: const Color(0xFF222222),
+      belowLayerId: below,
+    );
+
+    Map<String, Object?> layer(String id, String type) => <String, Object?>{
+      'id': id,
+      'type': type,
+    };
+
+    List<Map<String, Object?>> cycling({bool slot = true}) =>
+        <Map<String, Object?>>[
+          layer('bg', 'background'),
+          layer('water', 'fill'),
+          if (slot) layer('slot-below-streets', 'background'),
+          layer('road', 'line'),
+          layer('label', 'symbol'),
+        ];
+
+    test("sous l'ancre servie, et le tracé reste au-dessus des noms", () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle()..seed(cycling());
+      await controller.setHillshade(shade(below: 'slot-below-streets'));
+      await controller.setContent(tracks: <PdlMapTrack>[_track('a')]);
+      await controller.attachStyle(style);
+
+      final List<String> ids = style.layerIds;
+      expect(
+        ids.indexOf('pdl-track-hillshade-layer'),
+        ids.indexOf('slot-below-streets') - 1,
+      );
+      expect(ids.indexOf('pdl-track-a'), greaterThan(ids.indexOf('label')));
+    });
+
+    test(
+      "ancre absente du style : sous la première couche non-aplat",
+      () async {
+        final PdlMapController controller = PdlMapController();
+        addTearDown(controller.dispose);
+        final _StrictStyle style = _StrictStyle()..seed(cycling(slot: false));
+        await controller.setHillshade(shade(below: 'slot-below-streets'));
+        await controller.attachStyle(style);
+
+        final List<String> ids = style.layerIds;
+        expect(
+          ids.indexOf('pdl-track-hillshade-layer'),
+          ids.indexOf('road') - 1,
+        );
+      },
+    );
+
+    test("fond raster : au-dessus du raster, sous tous les tracés", () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle()
+        ..seed(<Map<String, Object?>>[layer('raster', 'raster')]);
+      await controller.setHillshade(shade());
+      await controller.setContent(
+        tracks: <PdlMapTrack>[_track('a'), _track('b')],
+      );
+      await controller.attachStyle(style);
+
+      final List<String> ids = style.layerIds;
+      final int h = ids.indexOf('pdl-track-hillshade-layer');
+      expect(h, greaterThan(ids.indexOf('raster')));
+      expect(h, lessThan(ids.indexOf('pdl-track-a')));
+      expect(h, lessThan(ids.indexOf('pdl-track-b')));
+    });
+
+    test("changer seulement l'ancre repose la pile", () {
+      expect(shade(below: 'a'), isNot(shade(below: 'b')));
+      expect(shade(below: 'a'), shade(below: 'a'));
+      expect(shade(below: 'a').hashCode, shade(below: 'a').hashCode);
     });
   });
 }

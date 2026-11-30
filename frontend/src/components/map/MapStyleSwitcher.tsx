@@ -31,6 +31,8 @@ export interface MapStyleSwitcherProps {
   onTerrain3DChange?: (enabled: boolean) => void
   hillshade?: boolean
   onHillshadeChange?: (enabled: boolean) => void
+  /** The basemap already draws its relief: the switch is disabled, the preference kept (BRAND-12). */
+  hillshadeBuiltIn?: boolean
   lightMap?: boolean
   /** Left out where the switch would do nothing: a light theme, a basemap without a dark counterpart. */
   onLightMapChange?: (enabled: boolean) => void
@@ -47,6 +49,7 @@ export function MapStyleSwitcher({
   onTerrain3DChange,
   hillshade = false,
   onHillshadeChange,
+  hillshadeBuiltIn = false,
   lightMap = false,
   onLightMapChange,
   traces,
@@ -134,6 +137,8 @@ export function MapStyleSwitcher({
                     checked={hillshade}
                     onChange={(e) => onHillshadeChange(e.currentTarget.checked)}
                     label={t('map.hillshade.label')}
+                    disabled={hillshadeBuiltIn}
+                    description={hillshadeBuiltIn ? t('map.hillshade.builtIn') : undefined}
                   />
                 )}
               </Stack>

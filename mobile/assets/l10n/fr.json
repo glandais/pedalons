@@ -2588,6 +2588,7 @@
     "background": "Fond de carte",
     "chooseBackground": "Choisir le fond de carte",
     "hillshade": "Ombrage du relief",
+    "hillshadeBuiltIn": "Relief déjà dessiné sur cette carte",
     "tracks": "Tracés",
     "attribution": "Crédits cartographiques",
     "lightMap": "Carte claire",

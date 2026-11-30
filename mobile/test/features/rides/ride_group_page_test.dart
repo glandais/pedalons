@@ -346,6 +346,7 @@ void main() {
         ResolvedMapStyle(
           selectedId: 's',
           style: MapStyleDto(
+            hillshade: 'FULL',
             id: 'plan',
             label: 'Plan',
             group: 'vector',

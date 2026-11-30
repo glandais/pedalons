@@ -43,6 +43,8 @@ export const PedalonsMap = forwardRef<MapRef, PedalonsMapProps>(
       setTerrain3d,
       hillshade,
       setHillshade,
+      hillshadeMode,
+      hillshadeBelow,
       lightInDark,
       setLightInDark,
       canForceLight,
@@ -85,7 +87,13 @@ export const PedalonsMap = forwardRef<MapRef, PedalonsMapProps>(
           <RotationMarker />
           <MapAttribution />
           <MapScale />
-          <Terrain3D source={terrainSource} terrain={terrain3d} hillshade={hillshade} />
+          <Terrain3D
+            source={terrainSource}
+            terrain={terrain3d}
+            hillshade={hillshade}
+            mode={hillshadeMode}
+            below={hillshadeBelow}
+          />
           {/* Every trace on the site shows its direction (`routeArrowLayout`): the image is ready on
           every map rather than registered by each page that draws one. */}
           <MapImages />
@@ -95,6 +103,7 @@ export const PedalonsMap = forwardRef<MapRef, PedalonsMapProps>(
             onStyleChange={setStyleId}
             terrain3d={terrain3d}
             hillshade={hillshade}
+            hillshadeBuiltIn={hillshadeMode === 'NONE'}
             // No served elevation source, no relief controls: the switches would toggle nothing.
             onTerrain3DChange={terrainSource ? setTerrain3d : undefined}
             onHillshadeChange={terrainSource ? setHillshade : undefined}

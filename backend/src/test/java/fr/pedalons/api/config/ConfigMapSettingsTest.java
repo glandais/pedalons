@@ -67,6 +67,38 @@ class ConfigMapSettingsTest extends AbstractResourceTest {
   }
 
   @Test
+  void getConfig_shouldDeclareHowEachBasemapTakesTheHillshade() {
+    // The light of the shading veils an aerial image, and SCAN 25 and Michelin already have their
+    // own relief shading: each basemap says what it takes (BRAND-12).
+    String c = "mapStyles.find { it.id == 'cycling-road' }";
+    String g = "mapStyles.find { it.id == 'cycling' }";
+    String ign = "mapStyles.find { it.id == 'ign-vector' }";
+    given()
+        .when()
+        .get("/api/config")
+        .then()
+        .statusCode(200)
+        .body("mapStyles.hillshade", everyItem(not(emptyOrNullString())))
+        .body(c + ".hillshade", equalTo("FULL"))
+        .body(c + ".darkHillshade", equalTo("SHADOW"))
+        .body(c + ".hillshadeBelow", equalTo("slot-below-streets"))
+        .body(g + ".hillshade", equalTo("FULL"))
+        .body(g + ".darkHillshade", equalTo("SHADOW"))
+        .body(g + ".hillshadeBelow", equalTo("slot-below-streets"))
+        .body(ign + ".hillshade", equalTo("FULL"))
+        .body(ign + ".darkHillshade", nullValue())
+        .body(ign + ".hillshadeBelow", equalTo("oro - courbe et cuvette maitresse"))
+        .body("mapStyles.find { it.id == 'ign-satellite' }.hillshade", equalTo("SHADOW"))
+        .body("mapStyles.find { it.id == 'ign-satellite' }.hillshadeBelow", nullValue())
+        .body("mapStyles.find { it.id == 'esri-satellite' }.hillshade", equalTo("SHADOW"))
+        .body("mapStyles.find { it.id == 'esri-satellite' }.hillshadeBelow", nullValue())
+        .body("mapStyles.find { it.id == 'osm' }.hillshade", equalTo("SHADOW"))
+        .body("mapStyles.find { it.id == 'osm' }.hillshadeBelow", nullValue())
+        .body("mapStyles.find { it.id == 'ign-scan25' }.hillshade", equalTo("NONE"))
+        .body("mapStyles.find { it.id == 'michelin' }.hillshade", equalTo("NONE"));
+  }
+
+  @Test
   void getConfig_shouldCarryTheAttributionOnlyWhereTheStyleDocumentHasNone() {
     // `attribution` is ADDITIVE: a client shows it on top of what the map engine reads from the
     // style document. Filling it in for a provider that already credits itself would double the

@@ -698,6 +698,7 @@ void main() {
         final List<Map<String, dynamic>> styles = await plannerMapStyles(
           const <MapStyleDto>[
             MapStyleDto(
+              hillshade: 'FULL',
               id: 'osm',
               label: 'OSM',
               group: 'Raster',
@@ -705,6 +706,7 @@ void main() {
               darkVariant: 'https://api.test/api/map/styles/osm-dark.json',
             ),
             MapStyleDto(
+              hillshade: 'FULL',
               id: 'route',
               label: 'Route',
               group: 'Vectoriel',
@@ -717,6 +719,7 @@ void main() {
         );
 
         expect(styles[0], <String, dynamic>{
+          'hillshade': 'FULL',
           'id': 'osm',
           'label': 'OSM',
           'group': 'Raster',
@@ -724,6 +727,7 @@ void main() {
           'darkStyle': <String, dynamic>{'version': 8, 'layers': <dynamic>[]},
         });
         expect(styles[1], <String, dynamic>{
+          'hillshade': 'FULL',
           'id': 'route',
           'label': 'Route',
           'group': 'Vectoriel',
@@ -747,6 +751,7 @@ void main() {
         final List<Map<String, dynamic>> styles = await plannerMapStyles(
           const <MapStyleDto>[
             MapStyleDto(
+              hillshade: 'FULL',
               id: 'osm',
               label: 'OSM',
               group: 'Raster',
@@ -758,6 +763,7 @@ void main() {
         );
 
         expect(styles.single, <String, dynamic>{
+          'hillshade': 'FULL',
           'id': 'osm',
           'label': 'OSM',
           'group': 'Raster',

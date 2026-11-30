@@ -190,6 +190,7 @@ const ConfigDto _config = ConfigDto(
   enableGpxPlanner: true,
   mapStyles: <MapStyleDto>[
     MapStyleDto(
+      hillshade: 'FULL',
       id: 'route',
       label: 'Route',
       group: 'Vectoriel',
@@ -1268,6 +1269,7 @@ void main() {
         'label': 'Route',
         'group': 'Vectoriel',
         'url': 'https://cdn.test/route.json',
+        'hillshade': 'FULL',
       });
       expect(load.containsKey('state'), isFalse);
       expect(load.containsKey('track'), isFalse);

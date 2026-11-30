@@ -152,6 +152,7 @@ class TripMap extends ConsumerWidget {
             styles: servedMapStyleOptions(ref),
             switches: servedLightMapSwitch(ref, brightness),
             hillshadeEnabled: servedHillshadeEnabled(ref),
+            hillshadeHint: servedHillshadeHint(context, ref),
             onHillshadeChanged: (bool on) =>
                 ref.read(hillshadeEnabledProvider.notifier).set(on),
             selectedStyleId: resolved.selectedId,

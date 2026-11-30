@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
 import type { MapTerrainDto } from '@/api/dto'
+import { hillshadeBeforeId, hillshadePaint, type HillshadeModeValue } from './hillshadeLayer'
 import { HILLSHADE_SOURCE_ID, HILLSHADE_LAYER_ID, TERRAIN_SOURCE_ID } from './mapStyles'
 
 interface Terrain3DProps {
@@ -8,9 +9,13 @@ interface Terrain3DProps {
   source: MapTerrainDto | undefined
   terrain: boolean
   hillshade: boolean
+  /** How the basemap takes the shading (BRAND-12). NONE: no layer at all. */
+  mode?: HillshadeModeValue
+  /** Id of the style layer to insert the shading just below, when the basemap declares one. */
+  below?: string | null
 }
 
-export function Terrain3D({ source, terrain, hillshade }: Terrain3DProps) {
+export function Terrain3D({ source, terrain, hillshade, mode = 'FULL', below }: Terrain3DProps) {
   const { current: mapRef } = useMap()
   const url = source?.url
   const maxzoom = source?.maxZoom
@@ -19,24 +24,41 @@ export function Terrain3D({ source, terrain, hillshade }: Terrain3DProps) {
     if (!mapRef) return
     const map = mapRef.getMap()
 
+    // Put the layer back just below its target. `moveLayer` emits `styledata`, so only move when it
+    // is not already there.
+    const placeHillshade = () => {
+      if (!map.getLayer(HILLSHADE_LAYER_ID)) return
+      const layers = map.getStyle().layers ?? []
+      const target = hillshadeBeforeId(layers, below, HILLSHADE_LAYER_ID)
+      const idx = layers.findIndex((l) => l.id === HILLSHADE_LAYER_ID)
+      if (layers[idx + 1]?.id !== target) map.moveLayer(HILLSHADE_LAYER_ID, target)
+    }
+
     const apply = () => {
       // Hillshade source — needed by hillshade layer
-      if (hillshade && url) {
+      if (hillshade && url && mode !== 'NONE') {
         if (!map.getSource(HILLSHADE_SOURCE_ID)) {
           map.addSource(HILLSHADE_SOURCE_ID, { type: 'raster-dem', url, maxzoom })
         }
+        const layers = map.getStyle().layers ?? []
+        const target = hillshadeBeforeId(layers, below, HILLSHADE_LAYER_ID)
         if (!map.getLayer(HILLSHADE_LAYER_ID)) {
-          map.addLayer({
-            id: HILLSHADE_LAYER_ID,
-            type: 'hillshade',
-            source: HILLSHADE_SOURCE_ID,
-            paint: {
-              'hillshade-method': 'igor',
-              'hillshade-exaggeration': 0.4,
-              'hillshade-highlight-color': 'rgb(255, 255, 228)',
-              'hillshade-shadow-color': 'rgb(114, 124, 131)',
+          map.addLayer(
+            {
+              id: HILLSHADE_LAYER_ID,
+              type: 'hillshade',
+              source: HILLSHADE_SOURCE_ID,
+              paint: hillshadePaint(mode),
             },
-          })
+            target
+          )
+        } else {
+          map.setPaintProperty(
+            HILLSHADE_LAYER_ID,
+            'hillshade-highlight-color',
+            hillshadePaint(mode)['hillshade-highlight-color']
+          )
+          placeHillshade()
         }
       } else {
         if (map.getLayer(HILLSHADE_LAYER_ID)) map.removeLayer(HILLSHADE_LAYER_ID)
@@ -60,10 +82,12 @@ export function Terrain3D({ source, terrain, hillshade }: Terrain3DProps) {
     }
 
     map.on('style.load', apply)
+    map.on('styledata', placeHillshade)
     return () => {
       map.off('style.load', apply)
+      map.off('styledata', placeHillshade)
     }
-  }, [terrain, hillshade, url, maxzoom, mapRef])
+  }, [terrain, hillshade, url, maxzoom, mode, below, mapRef])
 
   return null
 }

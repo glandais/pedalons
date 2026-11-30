@@ -8,6 +8,7 @@ import {
   type MapStyle,
   type MapStyleId,
 } from '../components/map/mapStyles'
+import { effectiveHillshadeMode } from '../components/map/hillshadeLayer'
 import { useMapStyleStore } from '@/store/mapStyleStore'
 
 const NO_STYLES: MapStyle[] = []
@@ -54,6 +55,8 @@ export function useMapStyle() {
   const style = currentStyle ? styleUrlFor(currentStyle, renderDark) : undefined
   const darkBasemap = isDarkBasemap(currentStyle, renderDark)
 
+  const hillshadeMode = effectiveHillshadeMode(currentStyle, renderDark)
+
   return {
     styleId,
     styles: served,
@@ -68,6 +71,9 @@ export function useMapStyle() {
     setTerrain3d,
     hillshade,
     setHillshade,
+    /** How the current basemap takes the shading, for the rendered variant (BRAND-12). */
+    hillshadeMode,
+    hillshadeBelow: currentStyle?.hillshadeBelow,
     lightInDark,
     setLightInDark,
     canForceLight,

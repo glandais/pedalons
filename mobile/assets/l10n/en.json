@@ -2588,6 +2588,7 @@
     "background": "Map background",
     "chooseBackground": "Choose map background",
     "hillshade": "Hillshading",
+    "hillshadeBuiltIn": "Relief already drawn on this map",
     "tracks": "Routes",
     "attribution": "Map credits",
     "lightMap": "Light map",

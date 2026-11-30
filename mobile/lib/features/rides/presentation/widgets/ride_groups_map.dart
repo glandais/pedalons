@@ -301,6 +301,7 @@ class RideGroupsMap extends ConsumerWidget {
       ),
       styles: servedMapStyleOptions(ref),
       hillshadeEnabled: servedHillshadeEnabled(ref),
+      hillshadeHint: servedHillshadeHint(context, ref),
       onHillshadeChanged: (bool on) =>
           ref.read(hillshadeEnabledProvider.notifier).set(on),
       // Une carte à une couleur par couche (sortie solo dont le groupe roule

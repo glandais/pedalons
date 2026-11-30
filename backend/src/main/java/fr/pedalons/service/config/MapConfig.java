@@ -1,5 +1,6 @@
 package fr.pedalons.service.config;
 
+import fr.pedalons.dto.config.HillshadeMode;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
 import java.util.List;
@@ -93,6 +94,22 @@ public interface MapConfig {
      * document carries no attribution at all, so that fond was rendering uncredited.
      */
     Optional<String> attribution();
+
+    /**
+     * How the client shades the relief over this basemap. Defaults to FULL so that a basemap added
+     * without a thought keeps the rendering it had before (docs/LEDGER_*.md BRAND-12).
+     */
+    @WithDefault("full")
+    HillshadeMode hillshade();
+
+    /** The mode when the client loads {@link #darkVariant()}; empty means the same as {@link #hillshade()}. */
+    Optional<HillshadeMode> darkHillshade();
+
+    /**
+     * Id of a layer of the style document under which the client inserts the hillshade; empty
+     * means the client's rule (under the first layer that is not a flat fill).
+     */
+    Optional<String> hillshadeBelow();
   }
 
   /** An XYZ raster source the server wraps into a one-layer MapLibre style. */

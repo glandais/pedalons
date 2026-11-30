@@ -5,7 +5,8 @@ status: open
 size: "M"
 kind: code
 priority: P2
-verified: 2026-11-30
+recette: browser:todo android:todo ios:todo
+verified: 2026-12-01
 ---
 
 ## Reste à faire
@@ -42,8 +43,10 @@ Ce qui reste :
    `kMultiTrackPalette`, `slopeNeutral`, `mapTrack`…) ; le ton vient du fond (`isDarkBasemap`), pas
    du thème.
 3. Le liseré sous chaque tracé, à opacité 1.
-4. L'ombrage inséré sous la première couche de routes ou de noms du style, adouci (ombre seule) sur
-   les satellites et sur le fond sombre ; à discuter pour SCAN 25 et Michelin.
+4. Recette de l'ombrage déclaré (livré le 2026-12-01, ci-dessous) dans un navigateur et sur les deux
+   téléphones : activer l'ombrage avec un tracé affiché (il reste dessous), changer de fond ombrage actif,
+   SCAN 25 et Michelin grisés ; puis refaire la mesure des fonds ombrés (`areas.shaded` de
+   `contracts/map-basemap-samples.yaml`, même méthode) et repasser `check-map-colors.mjs`.
 5. `node scripts/check-map-colors.mjs` en CI.
 
 ## Livré
@@ -68,3 +71,20 @@ Le 2026-11-30, la palette déclarative et son vérificateur, non branchés :
   à rouge (terre battue), `OFF_NETWORK` de gris à teal ; le jeton mobile `mapSurfaceOffNetwork`
   disparaît. Le vent garde ses familles : en bleu, le dos se confondrait avec le bleu neutre d'un
   tronçon sans prévision. Couvert par `trackSurface.test.ts` et `track_surface_stroke_test.dart`.
+
+Le 2026-12-01, l'ombrage déclaré par fond de carte (contrat `16.18.0`) :
+
+- `MapStyleDto` gagne `hillshade` (`HillshadeMode` : `FULL`, `SHADOW`, `NONE`, `FULL` par défaut),
+  `darkHillshade` (mode de la variante sombre, nul = le même) et `hillshadeBelow` (couche sous laquelle
+  insérer). Valeurs : Route et Gravel `full` / `shadow` en sombre, sous `slot-below-streets` ; IGN plan
+  `full`, sous `oro - courbe et cuvette maitresse` ; satellites IGN et Esri et OSM `shadow` ; SCAN 25 et
+  Michelin `none`. Test : `ConfigMapSettingsTest.getConfig_shouldDeclareHowEachBasemapTakesTheHillshade`.
+- Mode effectif : `(rendu sombre && darkHillshade != null) ? darkHillshade : hillshade`. `SHADOW` rend la
+  lumière transparente, `NONE` n'ajoute aucune couche et désactive l'interrupteur « Ombrage » (préférence
+  conservée, aide « Relief déjà dessiné sur cette carte »).
+- Placement, même règle web et mobile : l'ancre si présente, sinon sous la première couche qui n'est ni
+  `background`, `fill`, `raster` ni `hillshade`, sinon au sommet. Les tracés restent au-dessus. Web :
+  `hillshadeLayer.ts` (testé par `hillshadeLayer.test.ts`), `Terrain3D` replace la couche au `styledata`
+  (`moveLayer` seulement si elle n'est pas déjà sous la cible, sinon boucle). Mobile :
+  `pdl_hillshade_placement.dart` (`pdl_hillshade_placement_test.dart`).
+- Reste ouvert : le reste de la liste ci-dessus (palettes branchées, liseré, retouche mobile).

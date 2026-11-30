@@ -1308,6 +1308,7 @@
   "map.fullscreen.title": "Map",
   "map.hideTrack.hide": "Hide the track (H)",
   "map.hideTrack.show": "Show the track (H)",
+  "map.hillshade.builtIn": "Relief already drawn on this map",
   "map.hillshade.label": "Hillshade",
   "map.locate.find": "Find my location",
   "map.locate.unavailable": "Location not available",

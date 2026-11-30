@@ -162,6 +162,7 @@ class ResolvedMapStyle {
     required this.style,
     required this.url,
     required this.selectedId,
+    this.dark = false,
   });
 
   final MapStyleDto style;
@@ -170,9 +171,29 @@ class ResolvedMapStyle {
   /// La ligne du sélecteur qui correspond à ce fond.
   final String selectedId;
 
+  /// Vrai quand [url] est la variante sombre du fond.
+  final bool dark;
+
+  /// Le mode d'ombrage effectif pour ce rendu (BRAND-12).
+  HillshadeMode get hillshadeMode => effectiveHillshadeMode(style, dark: dark);
+
   /// Le fond a une variante sombre : c'est ce qui donne un effet à « Carte
   /// claire ».
   bool get hasDarkVariant => style.darkVariant?.isNotEmpty ?? false;
+}
+
+/// Le mode d'ombrage d'un fond selon le rendu : la variante sombre peut
+/// déclarer le sien (`darkHillshade`). Un mode inconnu se lit `full`.
+HillshadeMode effectiveHillshadeMode(MapStyleDto style, {required bool dark}) {
+  // Le client généré sert ces champs en texte : on les lit ici, une fois.
+  final String? darkName = style.darkHillshade;
+  final HillshadeMode darkMode = darkName == null
+      ? HillshadeMode.$unknown
+      : HillshadeMode.fromJson(darkName);
+  final HillshadeMode mode = dark && darkMode != HillshadeMode.$unknown
+      ? darkMode
+      : HillshadeMode.fromJson(style.hillshade);
+  return mode == HillshadeMode.$unknown ? HillshadeMode.full : mode;
 }
 
 ResolvedMapStyle? resolveMapStyle(
@@ -197,12 +218,12 @@ ResolvedMapStyle? resolveMapStyle(
   chosen ??= styles.first;
   final String? dark = chosen.darkVariant;
   final bool hasDark = dark != null && dark.isNotEmpty;
+  final bool useDark = brightness == Brightness.dark && !lightInDark && hasDark;
   return ResolvedMapStyle(
     style: chosen,
-    url: brightness == Brightness.dark && !lightInDark && hasDark
-        ? dark
-        : chosen.url,
+    url: useDark ? dark : chosen.url,
     selectedId: chosen.id,
+    dark: useDark,
   );
 }
 
