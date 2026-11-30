@@ -7,6 +7,8 @@
  * What the list brief changes: Camille is an **organizer** of the Vélo Club des Monts and a plain
  * member of Gravel Bretagne (the card gallery has it the other way round).
  */
+import { formatInTimeZone } from 'date-fns-tz'
+
 import type {
   AdDto,
   CalendarEventDto,
@@ -45,6 +47,7 @@ import {
   VCM_REF,
   VCM_TEAM,
   WEEK_EVENTS,
+  ZONE,
   day,
   member,
   post,
@@ -266,7 +269,18 @@ export const TEMPLATES: RideTemplateDto[] = [
 
 /** The month: the five events of the week (a ride, Camille's, a stage, a cancelled one, a draft). */
 export const MONTH_EVENTS: CalendarEventDto[] = WEEK_EVENTS
-export const MONTH_RIDES_ONLY = WEEK_EVENTS.filter((e) => e.type === 'RIDE')
+/**
+ * The rides of the week, moved to today at the same hour: the week runs one to six days ahead, so
+ * at the end of a month it falls wholly in the next one, and the month shown would be empty with
+ * no filter at all instead of empty « pour ces filtres ». Today is always in the month shown.
+ */
+export const MONTH_RIDES_ONLY: CalendarEventDto[] = WEEK_EVENTS.filter(
+  (e) => e.type === 'RIDE'
+).map((e) => ({
+  ...e,
+  start: day(0, formatInTimeZone(e.start, ZONE, 'HH:mm')),
+  end: e.end ? day(0, formatInTimeZone(e.end, ZONE, 'HH:mm')) : e.end,
+}))
 /**
  * Nothing this month, a ride some forty days on: the empty month offers « Aller au prochain mois
  * avec une sortie » (RL10), found in the loaded window without another read.
