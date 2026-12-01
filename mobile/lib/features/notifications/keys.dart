@@ -21,6 +21,9 @@ class NotificationsKeys {
   ValueKey<String> tile(String notificationId) =>
       _NotificationsKey('tile_$notificationId');
 
+  /// Le point d'une ligne non lue — absent d'une lue comme d'une expirée.
+  final unreadDot = const _NotificationsKey('unreadDot');
+
   /// La boîte : son accès aux réglages des notifications.
   final settingsButton = const _NotificationsKey('settingsButton');
 

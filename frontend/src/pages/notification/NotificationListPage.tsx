@@ -10,6 +10,7 @@ import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 import { OutOfRangeState } from '@/components/common/OutOfRangeState'
 import { ResultCount } from '@/components/common/ResultCount'
 import { NotificationItem } from '@/components/notification/NotificationItem'
+import { isUnread } from '@/components/notification/notificationDisplay'
 import { useNotificationActions } from '@/hooks/useNotifications'
 import { useScrollToListTop } from '@/hooks/useScrollToListTop'
 import { isNotificationFiltered } from '@/hooks/filters/notificationFilters'
@@ -111,7 +112,7 @@ export function NotificationListPage() {
               <NotificationItem
                 key={notification.id}
                 notification={notification}
-                onOpen={(entry) => markRead(entry.id, entry.read)}
+                onOpen={(entry) => markRead(entry.id, !isUnread(entry))}
               />
             ))}
           </Stack>

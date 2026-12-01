@@ -19,6 +19,16 @@ extension NotificationDisplay on NotificationDto {
   NotificationSubjectType get subjectTypeEnum =>
       NotificationSubjectType.fromJson(subjectType);
 
+  /// Non lue au sens de la pastille et du filtre « Non lues » : ni ouverte, ni
+  /// **expirée** (docs/LEDGER_*.md NOTIF-17).
+  ///
+  /// Une notification datée dont le rendez-vous est passé ne compte plus,
+  /// qu'on l'ait ouverte ou non. Le serveur le décide (`expired`, calculé à la
+  /// réponse) et met déjà `read` à `true` dans ce cas ; on lit tout de même les
+  /// deux champs plutôt que de recalculer l'expiration avec l'horloge du
+  /// téléphone, qui peut avancer ou retarder.
+  bool get isUnread => !read && !expired;
+
   /// La phrase affichée en titre.
   ///
   /// `actorName` manque pour une publication programmée (aucun acteur humain) :

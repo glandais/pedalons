@@ -49,7 +49,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     // hors session, comme en test.
     final int unread = ref.watch(unreadNotificationCountProvider);
     final bool hasUnread =
-        unread > 0 || state.items.any((NotificationDto item) => !item.read);
+        unread > 0 || state.items.any((NotificationDto item) => item.isUnread);
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -165,7 +165,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     NotificationsNotifier notifier,
     NotificationDto notification,
   ) {
-    if (notification.read) return;
+    if (!notification.isUnread) return;
     notifier
         .markRead(notification)
         .then((_) {

@@ -10,6 +10,9 @@ import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/features/notifications/data/notifications_repository.dart';
 import 'package:pedalons/features/notifications/presentation/notification_display.dart';
 import 'package:pedalons/features/notifications/presentation/pages/notifications_page.dart';
+import 'package:pedalons/features/notifications/presentation/widgets/notification_tile.dart';
+import 'package:pedalons/features/notifications/providers/notifications_provider.dart';
+import 'package:pedalons/keys.dart';
 
 import '../../support/localization.dart';
 
@@ -38,7 +41,7 @@ class _StubRepository implements NotificationsRepository {
     bool unreadOnly = false,
   }) async {
     final List<NotificationDto> visible = unreadOnly
-        ? items.where((NotificationDto n) => !n.read).toList()
+        ? items.where((NotificationDto n) => n.isUnread).toList()
         : items;
     return PageResult<NotificationDto>(
       items: page == 0 ? visible : <NotificationDto>[],
@@ -93,6 +96,7 @@ NotificationDto _notification({
   NotificationType type = NotificationType.ridePublished,
   NotificationSubjectType subject = NotificationSubjectType.ride,
   bool read = false,
+  bool expired = false,
   String? actorName = 'Gaby Landais',
   List<NotificationChange> changes = const <NotificationChange>[],
   String? excerpt,
@@ -104,7 +108,7 @@ NotificationDto _notification({
     id: id,
     type: type.toJson(),
     read: read,
-    expired: false,
+    expired: expired,
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 5))
         .toUtc()
@@ -469,5 +473,109 @@ void main() {
     expect(find.text('Rien ne correspond à : Non lues.'), findsOneWidget);
     expect(find.text('Effacer les filtres'), findsOneWidget);
     expect(find.bySemanticsLabel('Tout marquer lu'), findsNothing);
+  });
+
+  group('une notification expirée (NOTIF-17)', () {
+    testWidgets('se lit comme lue et atténuée, sans pastille ni graisse', (
+      WidgetTester tester,
+    ) async {
+      // Le serveur met `read` à vrai sur une expirée : c'est le cas réel.
+      await open(
+        tester,
+        _StubRepository(<NotificationDto>[
+          _notification(id: 'live', subjectName: 'Sortie à venir'),
+          _notification(
+            id: 'past',
+            subjectName: 'Sortie passée',
+            read: true,
+            expired: true,
+          ),
+        ], unread: 1),
+      );
+
+      // Une seule pastille : celle de la non lue.
+      expect(find.byKey(keys.notifications.unreadDot), findsOneWidget);
+      final Finder pastTile = find.ancestor(
+        of: find.text('Sortie passée'),
+        matching: find.byType(NotificationTile),
+      );
+      final Finder liveTile = find.ancestor(
+        of: find.text('Sortie à venir'),
+        matching: find.byType(NotificationTile),
+      );
+      expect(
+        tester
+            .widget<Opacity>(
+              find.descendant(of: pastTile, matching: find.byType(Opacity)),
+            )
+            .opacity,
+        lessThan(1),
+      );
+      expect(
+        find.descendant(of: liveTile, matching: find.byType(Opacity)),
+        findsNothing,
+      );
+      // Le texte ne change pas, et le titre perd sa graisse de non lue.
+      final Text title = tester.widget<Text>(
+        find.descendant(
+          of: pastTile,
+          matching: find.text('Gaby Landais a publié une sortie'),
+        ),
+      );
+      expect(title.style?.fontWeight, isNot(FontWeight.w600));
+    });
+
+    testWidgets('jamais ouverte, elle ne compte toujours pas comme non lue', (
+      WidgetTester tester,
+    ) async {
+      // `read` à faux et `expired` à vrai : le client se fie à `expired`
+      // plutôt que de recompter avec l'horloge du téléphone.
+      final _StubRepository repository = _StubRepository(<NotificationDto>[
+        _notification(id: 'past', subjectName: 'Sortie passée', expired: true),
+      ]);
+      await open(tester, repository);
+
+      expect(find.byKey(keys.notifications.unreadDot), findsNothing);
+      expect(find.bySemanticsLabel('Tout marquer lu'), findsNothing);
+    });
+
+    test('l\'ouvrir n\'envoie rien : elle n\'est déjà plus non lue', () async {
+      final NotificationDto past = _notification(id: 'past', expired: true);
+      final _StubRepository repository = _StubRepository(<NotificationDto>[
+        past,
+      ]);
+      final NotificationsNotifier notifier = NotificationsNotifier(
+        repository,
+        unreadOnly: false,
+      );
+      await notifier.markRead(past);
+      expect(repository.markedRead, isEmpty);
+      notifier.dispose();
+    });
+
+    testWidgets('n\'apparaît pas sous « Non lues »', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        _StubRepository(<NotificationDto>[
+          _notification(id: 'live', subjectName: 'Sortie à venir'),
+          _notification(
+            id: 'past',
+            subjectName: 'Sortie passée',
+            read: true,
+            expired: true,
+          ),
+        ], unread: 1),
+      );
+      expect(find.text('Sortie passée'), findsOneWidget);
+
+      await tester.tap(find.text('Non lues'));
+      for (int i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(find.text('Sortie à venir'), findsOneWidget);
+      expect(find.text('Sortie passée'), findsNothing);
+    });
   });
 }

@@ -24,6 +24,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
 vi.mock('@/lib/prefetch', () => ({ prefetchUrl: vi.fn() }))
 
 import { NotificationItem } from './NotificationItem'
+import { isUnread } from './notificationDisplay'
 
 function notification(overrides: Partial<NotificationDto>): NotificationDto {
   return {
@@ -169,6 +170,53 @@ describe('NotificationItem', () => {
       [[], 'Une sortie a été modifiée'],
     ])('%j → « %s »', (changes, title) => {
       expect(titleOf(changes)).toBe(title)
+    })
+  })
+
+  // docs/LEDGER_*.md NOTIF-17: past its rendezvous, a notification reads as read and is toned
+  // down, whatever its `read` says; its text is untouched.
+  describe('an expired notification', () => {
+    const renderItem = (dto: NotificationDto) =>
+      render(
+        <MantineProvider>
+          <QueryClientProvider client={new QueryClient()}>
+            <MemoryRouter>
+              <NotificationItem notification={dto} onOpen={() => {}} />
+            </MemoryRouter>
+          </QueryClientProvider>
+        </MantineProvider>
+      )
+    const past = { subjectDateTime: '2026-09-30T07:00:00Z', subjectTimezone: 'Europe/Paris' }
+
+    it('shows an unread, unexpired one with its dot, undimmed', () => {
+      renderItem(notification({}))
+      expect(screen.getByLabelText('Non lue')).toBeTruthy()
+      expect(screen.getByRole('link').style.opacity).toBe('')
+      expect(screen.getByRole('link').getAttribute('data-expired')).toBeNull()
+    })
+
+    it('has no dot and is dimmed, even when the server still says unread', () => {
+      renderItem(notification({ ...past, read: false, expired: true }))
+      expect(screen.queryByLabelText('Non lue')).toBeNull()
+      expect(screen.getByRole('link').style.opacity).toBe('0.6')
+      expect(screen.getByRole('link').getAttribute('data-expired')).toBe('true')
+    })
+
+    it('keeps its text: the date is simply in the past', () => {
+      renderItem(notification({ ...past, read: true, expired: true }))
+      expect(screen.getByText('Sortie du dimanche')).toBeTruthy()
+      expect(screen.getByText(/^Départ : /)).toBeTruthy()
+    })
+  })
+
+  describe('isUnread', () => {
+    it.each([
+      [false, false, true],
+      [true, false, false],
+      [false, true, false],
+      [true, true, false],
+    ])('read %s, expired %s → %s', (read, expired, unread) => {
+      expect(isUnread(notification({ read, expired }))).toBe(unread)
     })
   })
 })

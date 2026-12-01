@@ -302,6 +302,87 @@ test('muting a team in the profile silences its announcements, but not a reply',
 })
 
 /**
+ * A dated notification lapses at its rendezvous (docs/LEDGER_*.md NOTIF-15, NOTIF-17): once the
+ * ride it announces has started, it is no longer counted in the bell nor listed under « Non lues »,
+ * and the inbox shows it read and toned down — though nobody opened it.
+ *
+ * The backend offers no way to backdate a notification, and announces no ride already past
+ * (`NotificationRecipientResolver.live`): the ride starts a little after now, the announcement is
+ * waited for while it is still due, then the departure itself. Hence this test's longer budget.
+ */
+test('a ride announcement stops being unread once the ride has started, opened or not', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  test.setTimeout(240_000)
+  // Long enough for the dispatcher to announce it (DISPATCH_TIMEOUT_MS at worst) and for the
+  // first look at the inbox, short enough to wait for.
+  const leadMs = 100_000
+  const { author, member, team } = await teamWithMember('Échéance')
+  const ride = await newRide(author, team.slug, unique('Sortie imminente'), {
+    dateTime: wallTimeOf(Date.now() + leadMs),
+  })
+  const departure = new Date(ride.dateTime).getTime()
+  const main = page.getByRole('main')
+  const entry = main.getByRole('link').filter({ hasText: ride.name })
+
+  await test.step('before the departure, the announcement is unread and counted', async () => {
+    const found = await waitForNotification(
+      member,
+      about('RIDE_PUBLISHED', ride.slug),
+      'the RIDE_PUBLISHED notification'
+    )
+    expect(found).toMatchObject({ read: false, expired: false, subjectName: ride.name })
+    expect(await unreadCount(member)).toBe(1)
+
+    await signIn(context, member)
+    await openInbox(page, isMobile)
+    await expect(entry.getByLabel('Non lue', { exact: true })).toBeVisible()
+    await expect(entry).not.toHaveAttribute('data-expired')
+    expect(Date.now(), 'the first look must happen before the departure').toBeLessThan(departure)
+  })
+
+  await test.step('past the departure, the server no longer counts it', async () => {
+    await expect
+      .poll(() => unreadCount(member), {
+        message: 'the unread count drops once the ride has started',
+        timeout: Math.max(departure - Date.now(), 0) + 30_000,
+        intervals: [5_000],
+      })
+      .toBe(0)
+    const [stored] = (await listNotifications(member)).items.filter(
+      about('RIDE_PUBLISHED', ride.slug)
+    )
+    // Expired is not opened: `read` says it no longer counts, nothing marked it read.
+    expect(stored).toMatchObject({ read: true, expired: true })
+    expect(
+      (await listNotifications(member, true)).items.filter(about('RIDE_PUBLISHED', ride.slug))
+    ).toEqual([])
+  })
+
+  await test.step('the inbox shows it read and toned down, with its text unchanged', async () => {
+    await openInbox(page, isMobile)
+    await expect(entry).toBeVisible()
+    await expect(entry).toHaveAttribute('data-expired', 'true')
+    await expect(entry.getByLabel('Non lue', { exact: true })).toHaveCount(0)
+    await expect(main.getByRole('button', { name: 'Tout marquer lu' })).toHaveCount(0)
+    if (!isMobile)
+      await expect(
+        page.getByRole('banner').getByRole('button', { name: 'Notifications', exact: true })
+      ).toBeVisible()
+  })
+
+  await test.step('« Non lues » does not list it', async () => {
+    await page.goto('/notifications?unread=true')
+    await expect(
+      main.getByRole('heading', { name: 'Aucune notification pour ces filtres' })
+    ).toBeVisible()
+    await expect(entry).toHaveCount(0)
+  })
+})
+
+/**
  * Personal notifications: addressed to someone in particular, and worded by the client from the
  * type and the structured fields (NotificationItem.tsx:33-60), with a destination picked from the
  * subject's type (notificationDisplay.ts:78-97) — never from a text or a link the API would send.

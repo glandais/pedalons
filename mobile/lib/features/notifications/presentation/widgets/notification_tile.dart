@@ -5,13 +5,15 @@ import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../keys.dart';
 import '../notification_display.dart';
 
 /// Une entrée de la boîte de réception.
 ///
 /// Une non lue se signale par un **point** et un titre en graisse 600, pas par
 /// un fond teinté : la ligne entière est une cible tactile, et un fond de
-/// couleur entrerait en concurrence avec son état pressé.
+/// couleur entrerait en concurrence avec son état pressé. Une expirée n'a ni
+/// point ni graisse, même jamais ouverte, et sa ligne est atténuée.
 ///
 /// La ligne fait au moins [PdlSettingRow.minHeight] de haut comme toutes les
 /// lignes tapables de l'app, et reste tapable même sans destination — c'est
@@ -30,9 +32,9 @@ class NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
-    final bool unread = !notification.read;
+    final bool unread = notification.isUnread;
 
-    return Semantics(
+    final Widget tile = Semantics(
       button: onTap != null,
       child: InkWell(
         onTap: onTap,
@@ -102,6 +104,7 @@ class NotificationTile extends StatelessWidget {
                       top: 6,
                     ),
                     child: Container(
+                      key: keys.notifications.unreadDot,
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
@@ -116,5 +119,10 @@ class NotificationTile extends StatelessWidget {
         ),
       ),
     );
+
+    // Une notification expirée (son rendez-vous est passé) se lit comme lue
+    // et s'efface sans disparaître, comme une sortie passée de l'agenda : elle
+    // reste une information, plus une chose à faire. Le texte ne change pas.
+    return notification.expired ? Opacity(opacity: 0.55, child: tile) : tile;
   }
 }

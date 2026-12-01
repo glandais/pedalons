@@ -7,6 +7,7 @@ import { useListMyNotifications } from '@/api/endpoints/notifications/notificati
 import { useNotificationActions, useUnreadNotificationCount } from '@/hooks/useNotifications'
 import { paths } from '@/config/paths'
 import { NotificationItem } from './NotificationItem'
+import { isUnread } from './notificationDisplay'
 
 /** How many entries the dropdown shows. Anything longer belongs on the notifications page. */
 const PREVIEW_SIZE = 6
@@ -99,7 +100,7 @@ export function NotificationBell() {
                 notification={notification}
                 compact
                 onOpen={(entry) => {
-                  markRead(entry.id, entry.read)
+                  markRead(entry.id, !isUnread(entry))
                   close()
                 }}
               />

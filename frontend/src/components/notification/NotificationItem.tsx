@@ -5,7 +5,12 @@ import { useFormattedDate } from '@/utils/dateFormat'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import type { NotificationDto } from '@/api/dto'
 import { NotificationChange, NotificationType } from '@/api/dto'
-import { notificationColor, notificationIcon, notificationPath } from './notificationDisplay'
+import {
+  isUnread,
+  notificationColor,
+  notificationIcon,
+  notificationPath,
+} from './notificationDisplay'
 
 interface NotificationItemProps {
   notification: NotificationDto
@@ -22,6 +27,10 @@ interface NotificationItemProps {
  * text (`docs/plans/archive/2026-09-18-notifications.md` §3). An unread entry is marked by a dot and a
  * heavier title rather than a background tint: the row is a link, and a tinted link fights the
  * hover state.
+ *
+ * An expired one — its rendezvous has passed (docs/LEDGER_*.md NOTIF-17) — reads as read and is
+ * toned down as a whole: no dot, no heavier title, the row dimmed. Its text does not change: the
+ * date it carries is simply in the past.
  */
 export function NotificationItem({ notification, onOpen, compact = false }: NotificationItemProps) {
   const { t } = useTranslation()
@@ -32,6 +41,7 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
   const { formatRelative } = useFormattedDate()
   const rendezvous = useRendezvousFormat(notification.subjectTimezone)
 
+  const unread = isUnread(notification)
   const Icon = notificationIcon(notification.type)
   const color = notificationColor(notification.type)
 
@@ -88,14 +98,19 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
       to={notificationPath(notification)}
       onClick={() => onOpen(notification)}
       p={compact ? 'xs' : 'sm'}
-      style={{ borderRadius: 'var(--mantine-radius-md)', display: 'block' }}
+      style={{
+        borderRadius: 'var(--mantine-radius-md)',
+        display: 'block',
+        opacity: notification.expired ? 0.6 : undefined,
+      }}
+      data-expired={notification.expired || undefined}
     >
       <Group gap="sm" wrap="nowrap" align="flex-start">
         <ThemeIcon variant="light" color={color} size={compact ? 'md' : 'lg'} radius="xl">
           <Icon size={compact ? 16 : 18} />
         </ThemeIcon>
         <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
-          <Text size="sm" fw={notification.read ? 400 : 600} lineClamp={2}>
+          <Text size="sm" fw={unread ? 600 : 400} lineClamp={2}>
             {title}
           </Text>
           <Text size="sm" c="dimmed" lineClamp={compact ? 1 : 2}>
@@ -122,7 +137,7 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
             })}
           </Text>
         </Stack>
-        {!notification.read && (
+        {unread && (
           <Box
             w={8}
             h={8}

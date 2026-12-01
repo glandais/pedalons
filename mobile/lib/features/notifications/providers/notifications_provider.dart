@@ -106,9 +106,11 @@ class NotificationsNotifier extends PagedListNotifier<NotificationDto> {
   /// suivant ne s'ouvre par-dessus.
   ///
   /// Déjà lue, rien n'est envoyé : l'endpoint est idempotent, mais un aller-
-  /// retour par ouverture d'une notification ancienne ne sert à rien.
+  /// retour par ouverture d'une notification ancienne ne sert à rien. Une
+  /// expirée ne compte déjà plus comme non lue (`isUnread`, docs/LEDGER_*.md NOTIF-17) : rien à
+  /// envoyer non plus.
   Future<void> markRead(NotificationDto notification) async {
-    if (notification.read) return;
+    if (notification.read || notification.expired) return;
     state = state.copyWith(
       items: <NotificationDto>[
         for (final NotificationDto item in state.items)
