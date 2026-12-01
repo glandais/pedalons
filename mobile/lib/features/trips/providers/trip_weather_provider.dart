@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/generated/export.dart';
 import '../data/trip_repository.dart';
+import '../../rides/providers/weather_rearrival.dart';
 import 'trip_detail_provider.dart';
 
 /// La météo d'un voyage, étape par étape
@@ -19,11 +20,27 @@ import 'trip_detail_provider.dart';
 /// Aucun calcul côté app : le serveur fait tout, l'app traduit et convertit
 /// les unités.
 final tripWeatherProvider = FutureProvider.autoDispose
-    .family<TripWeatherDto, TripKey>(
-      (Ref ref, TripKey key) => ref
+    .family<TripWeatherDto, TripKey>((Ref ref, TripKey key) async {
+      // Relue seule tant que le cache est vide (ledger MOB-208).
+      final WeatherRereadWindow window = watchRereadWindow(
+        ref,
+        'trip:${key.teamSlug}/${key.tripSlug}',
+      );
+      final TripWeatherDto weather = await ref
           .watch(tripRepositoryProvider)
-          .getTripWeather(key.teamSlug, key.tripSlug),
-    );
+          .getTripWeather(key.teamSlug, key.tripSlug);
+      rereadWhileArriving(
+        ref,
+        window,
+        arriving: weatherStillArriving(weather.status, <String>[
+          for (final TripStageWeatherDto s in weather.stages) ...<String>[
+            s.leg.status,
+            s.departure.status,
+          ],
+        ]),
+      );
+      return weather;
+    });
 
 /// La météo de l'étape [stageId] (`TripStageDto.id`), ou `null` si la réponse
 /// ne la porte pas (voyage non publié, étape supprimée entre deux lectures).

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../api/generated/export.dart';
 import '../data/ride_repository.dart';
 import 'ride_detail_provider.dart';
+import 'weather_rearrival.dart';
 
 /// La météo d'une sortie (`GET …/rides/{rideSlug}/weather`).
 ///
@@ -20,8 +21,25 @@ import 'ride_detail_provider.dart';
 /// faits par le serveur : l'app n'en refait aucun, elle traduit et convertit
 /// les unités.
 final rideWeatherProvider = FutureProvider.autoDispose
-    .family<RideWeatherDto, RideKey>(
-      (Ref ref, RideKey key) => ref
+    .family<RideWeatherDto, RideKey>((Ref ref, RideKey key) async {
+      // Relue seule tant que le cache est vide (ledger MOB-208).
+      final WeatherRereadWindow window = watchRereadWindow(
+        ref,
+        'ride:${key.teamSlug}/${key.rideSlug}',
+      );
+      final RideWeatherDto weather = await ref
           .watch(rideRepositoryProvider)
-          .getRideWeather(key.teamSlug, key.rideSlug),
-    );
+          .getRideWeather(key.teamSlug, key.rideSlug);
+      rereadWhileArriving(
+        ref,
+        window,
+        arriving: weatherStillArriving(weather.status, <String>[
+          weather.departure.status,
+          for (final WeatherLegDto l in weather.legs) ...<String>[
+            l.status,
+            if (l.departure != null) l.departure!.status,
+          ],
+        ]),
+      );
+      return weather;
+    });
