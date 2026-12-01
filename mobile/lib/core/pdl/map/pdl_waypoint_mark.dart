@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:maplibre/maplibre.dart';
 
+import 'pdl_map_image.dart';
+
 /// Un point de parcours, vu de `core/pdl` : **sans DTO ni traduction**. C'est
 /// `features/routes` qui convertit un `WaypointDto` en [PdlMapWaypoint] et en
 /// [PdlWaypointMark] (ledger `MOB-84`).
@@ -190,73 +192,114 @@ void paintPdlWaypointDisc(
   glyph.dispose();
 }
 
-Future<Uint8List?> _png(ui.Picture picture, int w, int h) async {
-  final ui.Image image = await picture.toImage(w, h);
-  try {
-    final ByteData? bytes = await image.toByteData(
-      format: ui.ImageByteFormat.png,
-    );
-    return bytes?.buffer.asUint8List();
-  } finally {
-    image.dispose();
-  }
-}
-
 /// Le pictogramme d'un type en PNG : 26 pt × 3 = 78 px de côté.
+///
+/// Vérifié et mémorisé pour toute l'app par `pdlCheckedMapPng` : les coins
+/// sont transparents, l'anneau porte [ring] et le disque `mark.disc` — au bord
+/// gauche, là où le glyphe ne va pas.
 Future<Uint8List?> pdlWaypointIconPng(
   PdlWaypointMark mark, {
   required Color ring,
-}) async {
-  final ui.PictureRecorder recorder = ui.PictureRecorder();
-  final Canvas canvas = Canvas(recorder)
-    ..scale(_supersample.toDouble(), _supersample.toDouble());
-  paintPdlWaypointDisc(
-    canvas,
-    const Offset(_iconSide / 2, _iconSide / 2),
-    _iconDisc,
-    mark,
-    ring: ring,
-  );
+}) {
   const int side = 26 * _supersample;
-  return _png(recorder.endRecording(), side, side);
+  const double center = _iconSide / 2;
+  const double ringWidth = _iconDisc >= 20 ? 2 : 1.5;
+  int px(double pt) => (pt * _supersample).floor();
+  return pdlCheckedMapPng(
+    cacheKey:
+        'waypoint-icon|${mark.glyph.codePoint}|${mark.glyph.fontFamily}'
+        '|${mark.glyph.fontPackage}|${mark.disc.toARGB32()}'
+        '|${mark.onDisc.toARGB32()}|${ring.toARGB32()}',
+    draw: () {
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      final Canvas canvas = Canvas(recorder)
+        ..scale(_supersample.toDouble(), _supersample.toDouble());
+      paintPdlWaypointDisc(
+        canvas,
+        const Offset(center, center),
+        _iconDisc,
+        mark,
+        ring: ring,
+      );
+      return recorder.endRecording();
+    },
+    width: side,
+    height: side,
+    transparent: pdlImageCorners(side, side),
+    probes: <PdlPixelProbe>[
+      // Au milieu de l'anneau, à gauche du centre.
+      (
+        x: px(center - _iconDisc / 2 + ringWidth / 2),
+        y: px(center),
+        color: ring,
+      ),
+      // Dans le disque, entre l'anneau et le glyphe (62 % du diamètre).
+      (
+        x: px(center - _iconDisc / 2 + ringWidth + 1.5),
+        y: px(center),
+        color: mark.disc,
+      ),
+    ],
+  );
 }
 
 /// Le nom d'un point en PNG : une pastille de 22 pt de haut × 3, à coins de
 /// 4 pt, tronquée à 28 graphèmes.
+///
+/// Vérifié et mémorisé pour toute l'app par `pdlCheckedMapPng` : les coins
+/// arrondis sont transparents, et les marges à gauche et à droite du texte
+/// portent [background].
 Future<Uint8List?> pdlWaypointLabelPng(
   String text, {
   required TextStyle style,
   required Color background,
   required Color foreground,
-}) async {
-  final TextPainter painter = TextPainter(
+}) {
+  final String shown = pdlWaypointLabelText(text);
+  TextPainter layout() => TextPainter(
     textDirection: TextDirection.ltr,
     maxLines: 1,
     text: TextSpan(
-      text: pdlWaypointLabelText(text),
+      text: shown,
       style: style.copyWith(color: foreground),
     ),
   )..layout();
-  final double width = (painter.width + 2 * _labelPadH).ceilToDouble();
-  final ui.PictureRecorder recorder = ui.PictureRecorder();
-  final Canvas canvas = Canvas(recorder)
-    ..scale(_supersample.toDouble(), _supersample.toDouble());
-  canvas.drawRRect(
-    RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, 0, width, _labelHeight),
-      const Radius.circular(4),
-    ),
-    Paint()..color = background,
-  );
-  painter.paint(
-    canvas,
-    Offset(_labelPadH, (_labelHeight - painter.height) / 2),
-  );
-  painter.dispose();
-  return _png(
-    recorder.endRecording(),
-    (width * _supersample).toInt(),
-    (_labelHeight * _supersample).toInt(),
+  final TextPainter measure = layout();
+  final double width = (measure.width + 2 * _labelPadH).ceilToDouble();
+  measure.dispose();
+  final int w = (width * _supersample).toInt();
+  final int h = (_labelHeight * _supersample).toInt();
+  final int marginX = (_labelPadH / 2 * _supersample).floor();
+  return pdlCheckedMapPng(
+    cacheKey:
+        'waypoint-label|$shown|${style.hashCode}|${background.toARGB32()}'
+        '|${foreground.toARGB32()}',
+    draw: () {
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      final Canvas canvas = Canvas(recorder)
+        ..scale(_supersample.toDouble(), _supersample.toDouble());
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, width, _labelHeight),
+          const Radius.circular(4),
+        ),
+        Paint()..color = background,
+      );
+      final TextPainter painter = layout();
+      painter.paint(
+        canvas,
+        Offset(_labelPadH, (_labelHeight - painter.height) / 2),
+      );
+      painter.dispose();
+      return recorder.endRecording();
+    },
+    width: w,
+    height: h,
+    transparent: pdlImageCorners(w, h),
+    probes: <PdlPixelProbe>[
+      (x: marginX, y: h ~/ 2, color: background),
+      (x: w - 1 - marginX, y: h ~/ 2, color: background),
+    ],
   );
 }
 

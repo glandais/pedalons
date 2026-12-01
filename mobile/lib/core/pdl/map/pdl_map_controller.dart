@@ -1227,20 +1227,10 @@ class PdlMapController extends ChangeNotifier {
     }
   }
 
-  Future<Uint8List?>? _arrowPngCache;
-  Color? _arrowPngFill;
-  Color? _arrowPngRim;
-
-  Future<Uint8List?> _arrowPng() {
-    if (_arrowPngCache == null ||
-        _arrowPngFill != _arrowColor ||
-        _arrowPngRim != _arrowRimColor) {
-      _arrowPngFill = _arrowColor;
-      _arrowPngRim = _arrowRimColor;
-      _arrowPngCache = pdlRouteArrowPng(fill: _arrowColor, rim: _arrowRimColor);
-    }
-    return _arrowPngCache!;
-  }
+  /// Mémorisé par `pdlRouteArrowPng` pour toute l'app, une fois vérifié : pas
+  /// de cache ici, qui garderait un rendu raté (voir sa documentation).
+  Future<Uint8List?> _arrowPng() =>
+      pdlRouteArrowPng(fill: _arrowColor, rim: _arrowRimColor);
 
   String _arrowsGeoJson() => jsonEncode(<String, Object?>{
     'type': 'FeatureCollection',
@@ -1300,7 +1290,8 @@ class PdlMapController extends ChangeNotifier {
   ///
   /// Les **images** (un pictogramme par type, un nom par texte) sont reposées à
   /// chaque pose, comme le chevron : un changement de fond de carte remplace le
-  /// style, et ses images avec. Leurs PNG, eux, sont mémorisés. Un échec
+  /// style, et ses images avec. Leurs PNG, eux, sont vérifiés et mémorisés pour
+  /// toute l'app (`pdl_map_image.dart`). Un échec
   /// n'emporte pas le reste de la pile.
   Future<void> _addWaypointLayers(StyleController style) async {
     await _safe(() => style.sources.remove(_waypointsSourceId));
@@ -1366,23 +1357,16 @@ class PdlMapController extends ChangeNotifier {
     }
   }
 
-  final Map<String, Future<Uint8List?>> _waypointPngs =
-      <String, Future<Uint8List?>>{};
+  // Mémorisés par `pdlCheckedMapPng` pour toute l'app, une fois vérifiés :
+  // pas de cache ici, qui garderait un rendu raté (voir `pdl_map_image.dart`).
+  Future<Uint8List?> _iconPng(PdlMapWaypoint w) =>
+      pdlWaypointIconPng(w.mark, ring: _waypointRingColor);
 
-  Future<Uint8List?> _iconPng(PdlMapWaypoint w) => _waypointPngs.putIfAbsent(
-    'icon|${w.iconId}|${w.mark.hashCode}|${_waypointRingColor.toARGB32()}',
-    () => pdlWaypointIconPng(w.mark, ring: _waypointRingColor),
-  );
-
-  Future<Uint8List?> _labelPng(String text) => _waypointPngs.putIfAbsent(
-    'label|$text|${_labelBackground.toARGB32()}|${_labelForeground.toARGB32()}'
-    '|${_labelStyle.hashCode}',
-    () => pdlWaypointLabelPng(
-      text,
-      style: _labelStyle,
-      background: _labelBackground,
-      foreground: _labelForeground,
-    ),
+  Future<Uint8List?> _labelPng(String text) => pdlWaypointLabelPng(
+    text,
+    style: _labelStyle,
+    background: _labelBackground,
+    foreground: _labelForeground,
   );
 
   /// Une entité par point. Aucun filtre sur la valeur des coordonnées : un

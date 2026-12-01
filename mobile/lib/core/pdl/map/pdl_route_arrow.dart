@@ -1,7 +1,9 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:maplibre/maplibre.dart';
+
+import 'pdl_map_image.dart';
 
 /// Le chevron répété le long d'un tracé pour en montrer le sens — le même que
 /// celui du site (`frontend/src/components/map/RouteArrows.tsx`,
@@ -41,12 +43,29 @@ SymbolStyleLayer pdlRouteArrowLayer({
 );
 
 /// Le chevron en PNG : un trait [fill] sur un liseré [rim], lisible sur toutes
-/// les couleurs de tracé et tous les fonds. `null` si l'encodage échoue.
+/// les couleurs de tracé et tous les fonds. `null` si aucun rendu n'a abouti.
+///
+/// Vérifié et mémorisé pour toute l'app par `pdlCheckedMapPng` : les coins
+/// sont transparents, le milieu de la première branche porte [fill].
 Future<Uint8List?> pdlRouteArrowPng({
   required ui.Color fill,
   required ui.Color rim,
-}) async {
+}) {
   const int size = _displaySize * _supersample;
+  return pdlCheckedMapPng(
+    cacheKey: 'arrow|${fill.toARGB32()}|${rim.toARGB32()}',
+    draw: () => _drawArrow(fill, rim),
+    width: size,
+    height: size,
+    transparent: pdlImageCorners(size, size),
+    // Le milieu de la branche (6, 4) → (10.5, 8), sur la grille de 16 points.
+    probes: <PdlPixelProbe>[
+      (x: (8.25 * _supersample).floor(), y: 6 * _supersample, color: fill),
+    ],
+  );
+}
+
+ui.Picture _drawArrow(ui.Color fill, ui.Color rim) {
   // Le tracé du site, sur sa grille de 16 points.
   final double s = _supersample.toDouble();
   final ui.Path chevron = ui.Path()
@@ -65,13 +84,5 @@ Future<Uint8List?> pdlRouteArrowPng({
   ui.Canvas(recorder)
     ..drawPath(chevron, stroke(rim, 3.5))
     ..drawPath(chevron, stroke(fill, 2));
-  final ui.Image image = await recorder.endRecording().toImage(size, size);
-  try {
-    final ByteData? bytes = await image.toByteData(
-      format: ui.ImageByteFormat.png,
-    );
-    return bytes?.buffer.asUint8List();
-  } finally {
-    image.dispose();
-  }
+  return recorder.endRecording();
 }
