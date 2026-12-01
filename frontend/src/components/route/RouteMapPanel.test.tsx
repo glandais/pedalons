@@ -180,7 +180,7 @@ describe('RouteMapPanel', () => {
       show(route({ line: LINE } as Partial<TrackDto>), weatherLeg('g1'))
       expect((await screen.findByTestId('map-color-by')).textContent).toBe('grade')
       const control = screen.getByRole('radiogroup', { name: /Colorer le tracé selon/ })
-      expect(plain(control.textContent)).toBe('PenteMétéo')
+      expect(plain(control.textContent)).toBe('PenteMétéoDifficulté')
       expect(screen.queryByTestId('map-line-color')).toBeNull()
       expect(screen.queryByTestId('wind-map-legend')).toBeNull()
     })
@@ -196,7 +196,7 @@ describe('RouteMapPanel', () => {
       )
       await screen.findByTestId('map')
       const control = screen.getByRole('radiogroup', { name: /Colorer le tracé selon/ })
-      expect(plain(control.textContent)).toBe('PenteRevêtementMétéo')
+      expect(plain(control.textContent)).toBe('PenteRevêtementMétéoDifficulté')
     })
 
     it('colours the line by the wind, the profile staying on the grade, and says it in words', async () => {

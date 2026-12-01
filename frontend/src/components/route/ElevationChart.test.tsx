@@ -282,6 +282,22 @@ describe('ElevationChart', () => {
       ])
     })
 
+    it('draws no band in the Difficulté mode, whose colours the profile itself takes (WEB-247)', async () => {
+      renderWind({
+        winds: [HEAD_FULL, undefined, undefined, TAIL_FULL, TAIL_FULL],
+        pointColors: ['#111111', '#222222', '#222222', '#333333', '#333333'],
+        colors,
+        neutral: FLAT,
+      })
+      await waitFor(() => expect(lastOptions.value).not.toBeNull())
+      expect(options().plugins.windBand.runs).toEqual([])
+      expect(options().scales.x.ticks.padding).toBeUndefined()
+      // The tooltip still says the wind
+      expect(options().plugins.tooltip.callbacks.afterLabel({ dataIndex: 0 })).toEqual([
+        expect.stringMatching(/windSector\.HEAD\|30\D/),
+      ])
+    })
+
     it('draws no band and says no wind outside the Météo mode', async () => {
       renderWind()
       await waitFor(() => expect(lastOptions.value).not.toBeNull())

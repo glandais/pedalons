@@ -12,6 +12,11 @@ import type { ChartWithCrosshair } from './chartCrosshair'
 export interface ProfileWind {
   /** How the wind meets every point of the profile (`pointRelativeWinds`). */
   winds: readonly (PointWind | undefined)[]
+  /**
+   * The difficulty's colour of every point (WEB-247): the profile itself takes them, in place of
+   * the grade, and draws no band.
+   */
+  pointColors?: readonly string[]
   colors: Record<RelativeWind, string>
   /** The band's colour where no wind is known (the palette's `slope.neutral`). */
   neutral: string

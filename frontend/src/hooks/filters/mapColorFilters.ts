@@ -2,7 +2,12 @@ import { z } from 'zod'
 import type { ColorByOption } from '@/components/route/ColorByControl'
 
 /** Every mode a fullscreen map's line can arrive in, as its URL spells it. */
-const MAP_COLOR_MODES = ['grade', 'surface', 'wind'] as const satisfies readonly ColorByOption[]
+const MAP_COLOR_MODES = [
+  'grade',
+  'surface',
+  'wind',
+  'difficulty',
+] as const satisfies readonly ColorByOption[]
 
 const DEFAULT_MAP_COLOR: ColorByOption = 'grade'
 

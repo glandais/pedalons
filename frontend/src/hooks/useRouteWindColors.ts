@@ -2,14 +2,51 @@ import { useMemo } from 'react'
 import type { RelativeWind, TrackDto, WeatherLegDto } from '@/api/dto'
 import type { ProfileWind } from '@/components/route/windBand'
 import { pointRelativeWinds, windIntensity, type PointWind } from '@/lib/weatherOnRoute'
-import { useMapPalette, useThemePalette, windAlignmentColor } from '@/lib/mapPalette'
+import {
+  difficultyColor,
+  useMapPalette,
+  useThemePalette,
+  windAlignmentColor,
+} from '@/lib/mapPalette'
+import type { MapTonePalette } from '@/lib/mapColors.generated'
+import { DIFFICULTY_EASY_AT, pointDifficulties } from '@/lib/routeDifficulty'
 
 type Winds = (PointWind | undefined)[][]
 
-function colorOf(winds: Winds, colors: Record<RelativeWind, string>, neutral: string) {
+/** What the line's colour reads: the wind alone (WEB-115), or the grade and the wind together (WEB-247). */
+export type WindColoring = 'wind' | 'difficulty'
+
+/**
+ * The value of every point, undefined where nothing is known: the wind's ramp value, -1 to 1
+ * (`windIntensity`), or the equivalent grade, % (`pointDifficulties`).
+ */
+function pointValues(
+  tracks: Pick<TrackDto, 'line'>[],
+  winds: Winds,
+  coloring: WindColoring
+): (number | undefined)[][] {
+  if (coloring === 'difficulty') return pointDifficulties(tracks, winds)
+  return winds.map((row) => row.map((w) => (w ? windIntensity(w) : undefined)))
+}
+
+/** How a value of `pointValues` is drawn on a palette. */
+function valueColor(
+  palette: Pick<MapTonePalette, 'wind' | 'slope'>,
+  coloring: WindColoring
+): (value: number) => string {
+  return coloring === 'difficulty'
+    ? (grade) => difficultyColor(palette as MapTonePalette, grade, DIFFICULTY_EASY_AT)
+    : (value) => windAlignmentColor(palette.wind, value)
+}
+
+function colorOf(
+  values: (number | undefined)[][],
+  color: (value: number) => string,
+  neutral: string
+) {
   return (trackIndex: number, pointIndex: number) => {
-    const wind = winds[trackIndex]?.[pointIndex]
-    return wind ? windAlignmentColor(colors, windIntensity(wind)) : neutral
+    const value = values[trackIndex]?.[pointIndex]
+    return value === undefined ? neutral : color(value)
   }
 }
 
@@ -32,7 +69,11 @@ export function windLineColorAt(
   colors: Record<RelativeWind, string>,
   neutral: string
 ): (trackIndex: number, pointIndex: number) => string {
-  return colorOf(pointRelativeWinds(tracks, leg.checkpoints), colors, neutral)
+  return colorOf(
+    pointValues(tracks, pointRelativeWinds(tracks, leg.checkpoints), 'wind'),
+    (value) => windAlignmentColor(colors, value),
+    neutral
+  )
 }
 
 /**
@@ -47,13 +88,30 @@ export function routeWind(
   leg: WeatherLegDto,
   colors: Record<RelativeWind, string>,
   neutral: string,
-  profile: { colors: Record<RelativeWind, string>; neutral: string } = { colors, neutral }
+  profile: { colors: Record<RelativeWind, string>; neutral: string } = { colors, neutral },
+  coloring: WindColoring = 'wind',
+  /** The grade's stops of the line's and the profile's palettes, which the difficulty reads (WEB-247). */
+  slopes?: { line: MapTonePalette['slope']; profile: MapTonePalette['slope'] }
 ): { lineColorAt: (trackIndex: number, pointIndex: number) => string; profileWind: ProfileWind } {
   const winds = pointRelativeWinds(tracks, leg.checkpoints)
+  const mode = coloring === 'difficulty' && slopes ? 'difficulty' : 'wind'
+  const values = pointValues(tracks, winds, mode)
+  const lineColor = valueColor(
+    { wind: colors, slope: slopes?.line ?? { neutral, stops: [] } },
+    mode
+  )
+  const profileColor = valueColor(
+    { wind: profile.colors, slope: slopes?.profile ?? { neutral, stops: [] } },
+    mode
+  )
   return {
-    lineColorAt: colorOf(winds, colors, neutral),
+    lineColorAt: colorOf(values, lineColor, neutral),
     profileWind: {
       winds: winds.flat(),
+      pointColors:
+        mode === 'difficulty'
+          ? values.flat().map((v) => (v === undefined ? profile.neutral : profileColor(v)))
+          : undefined,
       colors: profile.colors,
       neutral: profile.neutral,
     },
@@ -65,18 +123,30 @@ export function routeWind(
  * from {@link routeWind}. Both undefined without a leg — the line then keeps its grade or surface,
  * the profile its grade without a band.
  */
-export function useRouteWindColors(tracks: TrackDto[], leg: WeatherLegDto | undefined) {
+export function useRouteWindColors(
+  tracks: TrackDto[],
+  leg: WeatherLegDto | undefined,
+  coloring: WindColoring = 'wind'
+) {
   const line = useMapPalette()
   const chart = useThemePalette()
   const wind = useMemo(
     () =>
       leg
-        ? routeWind(tracks, leg, line.wind, line.slope.neutral, {
-            colors: chart.wind,
-            neutral: chart.slope.neutral,
-          })
+        ? routeWind(
+            tracks,
+            leg,
+            line.wind,
+            line.slope.neutral,
+            {
+              colors: chart.wind,
+              neutral: chart.slope.neutral,
+            },
+            coloring,
+            { line: line.slope, profile: chart.slope }
+          )
         : undefined,
-    [tracks, leg, line, chart]
+    [tracks, leg, line, chart, coloring]
   )
   return { lineColorAt: wind?.lineColorAt, profileWind: wind?.profileWind }
 }

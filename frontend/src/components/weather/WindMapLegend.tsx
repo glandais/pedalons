@@ -4,7 +4,8 @@ import type { WeatherAttributionDto } from '@/api/dto'
 import { WeatherStatus } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
 import { windShares } from '@/lib/weatherOnRoute'
-import { useMapPalette } from '@/lib/mapPalette'
+import { difficultyColor, useMapPalette } from '@/lib/mapPalette'
+import { DIFFICULTY_EASY_AT } from '@/lib/routeDifficulty'
 import { TraceSwatch } from '@/components/map/TraceSwatch'
 import type { WindLegendSource } from '@/lib/tripWeatherOnMap'
 import { useWeatherLabels } from './useWeatherLabels'
@@ -27,7 +28,12 @@ interface WindMapLegendProps {
   subject?: WindLegendSubject
   /** The forecast's credit, repeated under the map: the profile overlay can cover the map's own. */
   attribution?: WeatherAttributionDto
+  /** The line reads the grade and the wind together (ledger WEB-247): a scale of equivalent grades instead of the wind's shares. */
+  difficulty?: boolean
 }
+
+/** The equivalent grades the difficulty legend shows a stroke for, %. */
+const DIFFICULTY_STOPS = [DIFFICULTY_EASY_AT, 0, 2, 4, 6, 8, 12]
 
 /**
  * What the wind colouring of a group's route says, in words (ledger WEB-115): « Dos 32 km ·
@@ -35,38 +41,71 @@ interface WindMapLegendProps {
  * (docs/BRANDING.md §3.6). Says when the forecast is old and when the passages assume the default
  * speed, which the wind of each stretch depends on.
  */
-export function WindMapLegend({ leg, subject = 'group', attribution }: WindMapLegendProps) {
+export function WindMapLegend({
+  leg,
+  subject = 'group',
+  attribution,
+  difficulty = false,
+}: WindMapLegendProps) {
   const { t } = useTranslation()
   const { distance, speed } = useUnits()
   const labels = useWeatherLabels()
   // The legend of the map's line: the colours the line has on the basemap on screen (ledger BRAND-12)
-  const colors = useMapPalette().wind
+  const palette = useMapPalette()
+  const colors = palette.wind
   const shares = windShares(leg)
 
   return (
     <Stack gap={4} data-testid="wind-map-legend">
-      <Group gap="md" wrap="wrap" style={{ rowGap: 2 }}>
-        <Text size="xs" c="dimmed">
-          {t('rides.weather.map.legend')}
-        </Text>
-        {shares.map(({ relativeWind, length }) => (
-          <Group key={relativeWind} gap={4} wrap="nowrap">
-            {/* A stroke of the line's colour, as in the surface legend */}
-            <TraceSwatch color={colors[relativeWind]} variant="bar" size={14} thickness={4} />
-            <Text size="xs">
-              {t('rides.weather.exposure.total', {
-                relativeWind: labels.relativeWindShort(relativeWind),
-                distance: distance(length),
-              })}
+      {difficulty ? (
+        <>
+          <Group gap="md" wrap="wrap" style={{ rowGap: 2 }}>
+            <Text size="xs" c="dimmed">
+              {t('rides.weather.map.difficulty.legend')}
             </Text>
+            {DIFFICULTY_STOPS.map((grade) => (
+              <Group key={grade} gap={4} wrap="nowrap">
+                <TraceSwatch
+                  color={difficultyColor(palette, grade, DIFFICULTY_EASY_AT)}
+                  variant="bar"
+                  size={14}
+                  thickness={4}
+                />
+                <Text size="xs">{t('rides.weather.map.difficulty.stop', { grade })}</Text>
+              </Group>
+            ))}
+            {leg.status === WeatherStatus.STALE && <WeatherStaleBadge />}
           </Group>
-        ))}
-        {leg.status === WeatherStatus.STALE && <WeatherStaleBadge />}
-      </Group>
-      {/* The line's shade follows the wind's strength along the route (`windIntensity`) */}
-      <Text size="xs" c="dimmed">
-        {t('rides.weather.map.intensity')}
-      </Text>
+          <Text size="xs" c="dimmed">
+            {t('rides.weather.map.difficulty.explain')}
+          </Text>
+        </>
+      ) : (
+        <>
+          <Group gap="md" wrap="wrap" style={{ rowGap: 2 }}>
+            <Text size="xs" c="dimmed">
+              {t('rides.weather.map.legend')}
+            </Text>
+            {shares.map(({ relativeWind, length }) => (
+              <Group key={relativeWind} gap={4} wrap="nowrap">
+                {/* A stroke of the line's colour, as in the surface legend */}
+                <TraceSwatch color={colors[relativeWind]} variant="bar" size={14} thickness={4} />
+                <Text size="xs">
+                  {t('rides.weather.exposure.total', {
+                    relativeWind: labels.relativeWindShort(relativeWind),
+                    distance: distance(length),
+                  })}
+                </Text>
+              </Group>
+            ))}
+            {leg.status === WeatherStatus.STALE && <WeatherStaleBadge />}
+          </Group>
+          {/* The line's shade follows the wind's strength along the route (`windIntensity`) */}
+          <Text size="xs" c="dimmed">
+            {t('rides.weather.map.intensity')}
+          </Text>
+        </>
+      )}
       {leg.speedIsDefault && (
         <Text size="xs" c="dimmed">
           {t(SPEED_DEFAULT_KEYS[subject], { speed: speed(leg.averageSpeed) })}

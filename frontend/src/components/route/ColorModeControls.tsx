@@ -28,7 +28,12 @@ export function ColorModeControls({
     <Stack gap="xs">
       <ColorByControl value={mode.colorBy} onChange={mode.setColorBy} options={mode.options} />
       {mode.windLeg && (
-        <WindMapLegend leg={mode.windLeg} subject={subject} attribution={attribution} />
+        <WindMapLegend
+          leg={mode.windLeg}
+          subject={subject}
+          attribution={attribution}
+          difficulty={mode.colorBy === 'difficulty'}
+        />
       )}
       <RouteSurfaceSummary
         tracks={tracks}

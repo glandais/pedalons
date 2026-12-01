@@ -21,7 +21,7 @@ import type { PlannerColorBy } from '@/lib/plannerSurface'
  * What colours the line: the planner's modes, plus the wind of the leg (WEB-115). The panel's own
  * type: `PlannerColorBy` serves the planner and every route view, which have no wind.
  */
-export type RouteMapColorBy = PlannerColorBy | 'wind'
+export type RouteMapColorBy = PlannerColorBy | 'wind' | 'difficulty'
 
 // Lazy: the map pulls in map-vendor (~1 MB) and the elevation chart chart-vendor.
 const RouteMapView = lazy(() =>

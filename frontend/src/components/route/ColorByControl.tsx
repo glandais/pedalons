@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '@mantine/core'
 
 /** Every way a route's line can be coloured: the grade, the surface (WEB-100 C1b), the wind (WEB-115). */
-export type ColorByOption = 'grade' | 'surface' | 'wind'
+export type ColorByOption = 'grade' | 'surface' | 'wind' | 'difficulty'
 
 /**
  * Every mode the switch can name: a route's line modes, plus a map of several routes' default — one
@@ -15,6 +15,7 @@ const OPTION_LABEL_KEYS = {
   grade: 'routes.surface.colorBy.grade',
   surface: 'routes.surface.colorBy.surface',
   wind: 'routes.surface.colorBy.wind',
+  difficulty: 'routes.surface.colorBy.difficulty',
   stages: 'routes.surface.colorBy.stages',
   routes: 'routes.surface.colorBy.routes',
 } as const satisfies Record<LineModeOption, string>
@@ -53,7 +54,7 @@ export function ColorByControl<T extends LineModeOption>({
       onChange={(next) => onChange(next as T)}
       // The wind colours the line alone, the profile keeps its grade (WEB-115).
       aria-label={t(
-        options.includes('wind' as T)
+        options.includes('wind' as T) || options.includes('difficulty' as T)
           ? 'routes.surface.colorBy.lineLabel'
           : 'routes.surface.colorBy.label'
       )}

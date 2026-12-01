@@ -129,3 +129,29 @@ export function windAlignmentColor(
     ? mixOklab(colors[RelativeWind.CROSS], colors[RelativeWind.HEAD], -a)
     : mixOklab(colors[RelativeWind.CROSS], colors[RelativeWind.TAIL], a)
 }
+
+/** Steps of the equivalent grade the difficulty line is drawn in, %: one colour per step, so a stretch stays one feature. */
+const DIFFICULTY_STEP = 0.5
+
+/**
+ * The colour of an equivalent grade, % (ledger WEB-247): the grade's own palette — so 4 % into the
+ * wind on the flat wears the colour of a 4 % climb in the « Pente » mode —, but mixed in OKLab
+ * between its stops instead of stepping from one to the next, by half percents. Below 0 the first
+ * stop turns to the wind's `TAIL` colour, full at `easyAt` (a negative grade): the stretches that
+ * ride easier than a flat road in a calm.
+ */
+export function difficultyColor(palette: MapTonePalette, grade: number, easyAt: number): string {
+  const stops = palette.slope.stops
+  if (grade < 0) {
+    const t = Math.round(Math.min(1, grade / easyAt) * WIND_ALIGNMENT_STEPS) / WIND_ALIGNMENT_STEPS
+    return mixOklab(stops[0].color, palette.wind[RelativeWind.TAIL], t)
+  }
+  const g = Math.round(grade / DIFFICULTY_STEP) * DIFFICULTY_STEP
+  for (let k = 1; k < stops.length; k++) {
+    if (g <= stops[k].grade) {
+      const a = stops[k - 1]
+      return mixOklab(a.color, stops[k].color, (g - a.grade) / (stops[k].grade - a.grade))
+    }
+  }
+  return stops[stops.length - 1].color
+}

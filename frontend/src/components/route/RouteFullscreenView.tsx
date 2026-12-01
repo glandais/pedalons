@@ -107,10 +107,10 @@ export function RouteFullscreenView({
   const withSurface = hasSurfaces(route.tracks)
   const options: ColorByOption[] = ['grade']
   if (withSurface) options.push('surface')
-  if (windLeg) options.push('wind')
+  if (windLeg) options.push('wind', 'difficulty')
   // A mode the route cannot offer (a link's `?color=`, a forecast gone) reads as the grade
   const colorBy: ColorByOption = options.includes(requested) ? requested : 'grade'
-  const wind = colorBy === 'wind' && windLeg ? windLeg : undefined
+  const wind = (colorBy === 'wind' || colorBy === 'difficulty') && windLeg ? windLeg : undefined
   const planner: PlannerColorBy = colorBy === 'surface' ? 'surface' : 'grade'
   const [waypointSelection, setWaypointSelection] = useState<WaypointSelection | null>(null)
   const {
@@ -118,7 +118,11 @@ export function RouteFullscreenView({
     surfaceLabelAt,
     lineColorAt: surfaceColorAt,
   } = useRouteSurfaceColors(route.tracks, planner)
-  const { lineColorAt: windColorAt, profileWind } = useRouteWindColors(route.tracks, wind)
+  const { lineColorAt: windColorAt, profileWind } = useRouteWindColors(
+    route.tracks,
+    wind,
+    colorBy === 'difficulty' ? 'difficulty' : 'wind'
+  )
   const lineColorAt = windColorAt ?? surfaceColorAt
 
   const {
@@ -218,7 +222,12 @@ export function RouteFullscreenView({
                 backgroundColor: stripBg,
               }}
             >
-              <WindMapLegend leg={wind} subject={windSubject} attribution={windAttribution} />
+              <WindMapLegend
+                leg={wind}
+                subject={windSubject}
+                attribution={windAttribution}
+                difficulty={colorBy === 'difficulty'}
+              />
             </Box>
           )}
           {/* Fixed elevation strip below the map (no overlap) */}

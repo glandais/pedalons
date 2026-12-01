@@ -236,12 +236,18 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
     // The colour (and dash) of the segment starting at each point, worked out once: the scriptable
     // options below run per segment on every draw.
     const bySurface = colorBy === 'surface' && surfaceAt !== undefined
+    // The difficulty (WEB-247) colours the profile itself, as it colours the line: no band then
+    const pointColors = wind?.pointColors
     const colors = useMemo(
       () =>
         trackPoints.map((p, i) =>
-          bySurface ? surfaceAt(i) : slopeColor(palette, getPointClimbGradient(p, climbs))
+          pointColors
+            ? (pointColors[i] ?? neutral)
+            : bySurface
+              ? surfaceAt(i)
+              : slopeColor(palette, getPointClimbGradient(p, climbs))
         ),
-      [trackPoints, climbs, bySurface, surfaceAt, palette]
+      [trackPoints, climbs, bySurface, surfaceAt, palette, pointColors, neutral]
     )
     const dashed = useMemo(
       () => (dashedSegment ? trackPoints.map((_, i) => dashedSegment(i)) : null),
@@ -284,7 +290,10 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
       [route.tracks]
     )
     const windRuns = useMemo(
-      () => (wind ? windBandRuns(xs, windBandColors(wind, xs.length), trackSizes) : null),
+      () =>
+        wind && !wind.pointColors
+          ? windBandRuns(xs, windBandColors(wind, xs.length), trackSizes)
+          : null,
       [wind, xs, trackSizes]
     )
     const chartData: ChartData<'line'> = useMemo(() => {

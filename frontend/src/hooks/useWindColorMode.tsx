@@ -56,13 +56,17 @@ export function useWindColorMode({
   const options = useMemo(() => {
     const modes: ColorByOption[] = ['grade']
     if (hasSurfaces(tracks)) modes.push('surface')
-    if (leg) modes.push('wind')
+    if (leg) modes.push('wind', 'difficulty')
     return modes
   }, [tracks, leg])
   // A mode the route cannot offer (no surface, the forecast gone) reads as the grade.
   const colorBy: ColorByOption = options.includes(chosen) ? chosen : 'grade'
-  const windLeg = colorBy === 'wind' ? leg : undefined
-  const { lineColorAt, profileWind } = useRouteWindColors(tracks, windLeg)
+  const windLeg = colorBy === 'wind' || colorBy === 'difficulty' ? leg : undefined
+  const { lineColorAt, profileWind } = useRouteWindColors(
+    tracks,
+    windLeg,
+    colorBy === 'difficulty' ? 'difficulty' : 'wind'
+  )
   const overlays: ReactNode = windLeg ? (
     <Suspense fallback={null}>
       <WeatherCheckpointMarkers

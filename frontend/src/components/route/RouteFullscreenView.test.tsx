@@ -259,7 +259,7 @@ describe('RouteFullscreenView Météo mode (WEB-117)', () => {
   it('offers « Pente | Météo » with a forecast, the grade by default', () => {
     renderWind({ windLeg: weatherLeg('g1') })
     const control = screen.getByTestId('route-fullscreen-color-by')
-    expect(plain(control.textContent)).toBe('PenteMétéo')
+    expect(plain(control.textContent)).toBe('PenteMétéoDifficulté')
     expect(seen.map.lineColorAt).toBeUndefined()
     expect(seen.chart.wind).toBeUndefined()
     expect(seen.map.kmMarkers).toBe(true)
