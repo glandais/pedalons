@@ -91,9 +91,13 @@ class ArchitectureTest {
       classes()
           .that()
           .areAnnotatedWith(Schema.class)
+          .and()
+          .areNotEnums()
           .should()
           .beAnnotatedWith(ValidateSchema.class)
-          .because("all @Schema annotated types must have @ValidateSchema for validation");
+          .because(
+              "all @Schema annotated types must have @ValidateSchema for validation; an enum only"
+                  + " carries @Schema for its description, there is no object to validate");
 
   @ArchTest
   static final ArchRule api_calls_to_service_must_have_check_access =
