@@ -9,26 +9,25 @@
 #      and `e2e.sh reset` empties.
 #   2. The backend reads .env.e2e, not the .env next to it — which may be a real one.
 #   3. mailpit, publishing only its HTTP API: the tests read OTP codes and verification links there.
-#   4. tileserver is not run: the `shared` network is the workstation stack's, joined from outside
-#      (E2E_SHARED_NETWORK). Routing goes to the Stadia Maps API: STADIAMAPS_API_KEY is taken from
+#   4. the `shared` network is an empty one of this stack's own (E2E_SHARED_NETWORK, created by
+#      e2e.sh): nothing is borrowed from the workstation stack. Routing goes to the Stadia Maps API: STADIAMAPS_API_KEY is taken from
 #      the shell's environment (scripts/e2e.sh reads it from the workstation's .env, the CI from a
 #      secret), never from .env.e2e, which is committed and holds no key.
 #   5. what docker-compose.local.yml turns back on a workstation, since docker-compose.yml is written
 #      for Swarm: traefik's Docker provider and loopback port, postgres published on the loopback,
 #      a bridge network instead of an overlay. Not by layering docker-compose.local.yml, whose
-#      mailpit, tileserver and fixed dev ports would clash with the workstation stack.
+#      mailpit, osm-route-details and fixed dev ports would clash with the workstation stack.
 #   6. an osm-route-details of its own (docs/LEDGER_*.md API-150): every saved route, import and
-#      straight line reads its elevations there, so unlike tileserver it cannot be borrowed from a
-#      stack that may be down, and the CI has none to borrow. Only on `pedalons`: on `shared` the bare
-#      name is the workstation's container, hence the container name in OSM_ROUTE_DETAILS_URL. No
+#      straight line reads its elevations there, so it is never borrowed from a stack that may be
+#      down, and the CI has none to borrow. Only on `pedalons`, reached by its container name
+#      (OSM_ROUTE_DETAILS_URL). No
 #      published port (only the backend calls it, and 18003 stays the workstation's), a named volume
 #      rather than .e2e/cache (the image runs as 65532 and owns its VOLUME; a directory e2e.sh created
 #      would not be writable by it), emptied by `e2e.sh reset`. .env.e2e keeps the HD catch-up out of
 #      a run, so the suite only ever asks for `fast` and never reads the IGN.
 #   7. static-map, the thumbnail renderer: the base file's service is enough (network `pedalons`,
 #      no published port, STATIC_MAP_URL in .env.e2e). Like osm-route-details it is the stack's own, never
-#      borrowed. Only the tileserver of the workstation stack is still borrowed, for a backend of
-#      before API-238 that draws its thumbnails with it.
+#      borrowed.
 services:
   backend:
     env_file: !override

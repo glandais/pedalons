@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **688 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
+Index des **689 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -573,6 +573,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-73`](ledger/OPS/OPS-73.md) Retirer tileserver-gl de la pile partagée après la bascule des vignettes — 2026-12-01
 - [x] [`OPS-72`](ledger/OPS/OPS-72.md) Service static-map (versatiles) à la place de tileserver-gl pour les vignettes — 2026-12-01
 - [x] [`OPS-71`](ledger/OPS/OPS-71.md) Vignettes dessinées sur le fond « Route » (cycling-style) — 2026-11-28
 - [x] [`OPS-69`](ledger/OPS/OPS-69.md) Mettre en service osm-route-details 1.18.0 (retouche, api 1.17) — 2026-11-25

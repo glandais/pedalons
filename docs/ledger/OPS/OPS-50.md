@@ -24,7 +24,7 @@ identiques au style en ligne, servis sous les ids `colorful-v7` et `colorful-dar
 (`MapThumbnailRenderer`), les anciens `colorful` et `eclipse` restant des alias le temps du
 déploiement (`OPS-51`). Rendu vérifié sur un tileserver-gl v5.6.0 jetable (Paris, z14, clair et
 sombre, icônes présentes, aucun avertissement). Procédure de mise à jour : « Thumbnail basemaps
-(shared tileserver) » dans [`OPERATIONS.md`](../../OPERATIONS.md#thumbnail-basemaps-shared-tileserver).
+(shared tileserver) » dans [`OPERATIONS.md`](../../OPERATIONS.md#thumbnail-basemaps-static-map).
 Pas de test automatisé : aucun test ne passe par le tileserver. **À ne pas défaire** : un nouveau
 style de vignette prend un **nouvel id**, car le cache de tuiles de vcyclist est indexé par URL et
 mêlerait sinon dans une même vignette des tuiles des deux versions ; la projection reste forcée

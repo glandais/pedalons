@@ -39,7 +39,7 @@ The workstation overlay `docker-compose.local.yml` starts the backing services a
 | PostgreSQL + PostGIS | `POSTGRES_HOST_PORT` (5432) | Database |
 | MinIO | 9000 (API), 9001 (console) | S3-compatible object storage |
 | imgproxy | 38080 | Image transformation |
-| tileserver | 18080 | Server-side raster map rendering |
+| static-map | 18004 | Server-side rendering of the map thumbnails |
 | Mailpit | 1025 (SMTP), 8025 (web) | Email testing |
 
 ### 2. Start the backend

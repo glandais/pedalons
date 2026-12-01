@@ -41,15 +41,9 @@ prepare_state() {
   fi
 }
 
-# tileserver comes from the workstation stack. Without it, start on an empty network of our own:
-# everything works except map tiles.
+# docker-compose.yml declares `shared` external (on a host, the shared stack's). The e2e stack
+# borrows nothing from it (docs/LEDGER_*.md OPS-73): an empty network of its own is enough.
 ensure_shared_network() {
-  if docker network inspect "$E2E_SHARED_NETWORK" >/dev/null 2>&1; then
-    return
-  fi
-  echo "e2e: network $E2E_SHARED_NETWORK not found (workstation stack down?) —" \
-    "starting without tileserver" >&2
-  export E2E_SHARED_NETWORK="$ENV_NAME-shared"
   docker network inspect "$E2E_SHARED_NETWORK" >/dev/null 2>&1 ||
     docker network create "$E2E_SHARED_NETWORK" >/dev/null
 }

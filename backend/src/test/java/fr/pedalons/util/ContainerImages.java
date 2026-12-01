@@ -27,8 +27,8 @@ import java.util.regex.Pattern;
  */
 public final class ContainerImages {
 
-  // Not read for tileserver any more (the tests build static-map from its Dockerfile); the shared
-  // file stays for services such as osm-route-details, the others being in the environment one.
+  // The shared file holds osm-route-details, the others being in the environment one (static-map is
+  // built from its Dockerfile by the tests).
   private static final List<Path> COMPOSE_FILES =
       List.of(Path.of("../docker-compose.yml"), Path.of("../docker-compose.shared.yml"));
   private static final Pattern SERVICE = Pattern.compile("^ {2}([\\w-]+):\\s*$");

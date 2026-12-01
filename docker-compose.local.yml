@@ -11,14 +11,14 @@
 #
 #   1. mailpit. No SQL client here: postgres is published on the loopback, so bring your own —
 #      psql, pgAdmin, DBeaver, an IDE. See "Running SQL" in README.md.
-#   2. tileserver and osm-route-details, pulled from docker-compose.shared.yml with `extends`. A host runs that stack
+#   2. osm-route-details, pulled from docker-compose.shared.yml with `extends`. A host runs that stack
 #      once and shares it between every environment; a workstation has one environment, so it
 #      runs one stack instead of two — and the `shared` network becomes an ordinary project
 #      network (see the bottom of this file) instead of one that must exist beforehand. Routing
 #      is not a container: the backend calls the Stadia Maps API with STADIAMAPS_API_KEY (.env).
 #   3. the host ports `mvn quarkus:dev` and `pnpm dev` talk to. A deployed backend reaches every
 #      service over the compose network and publishes none of them; the %dev profile runs outside
-#      Docker and expects imgproxy on 38080, tileserver on 18080, osm-route-details on 18003, static-map on 18004, MinIO on 9000
+#      Docker and expects imgproxy on 38080, osm-route-details on 18003, static-map on 18004, MinIO on 9000
 #      and SMTP on 1025, and postgres on POSTGRES_HOST_PORT.
 #   4. an `app` profile on backend/frontend/traefik, so that a plain `up` starts the backing services
 #      alone — see the comment on those three below — and an `analytics` profile on goatcounter,
@@ -37,17 +37,6 @@ services:
     ports:
       - "127.0.0.1:1025:1025" # SMTP, for the backend in dev mode
       - "127.0.0.1:8025:8025" # Web UI
-
-  # Image, volumes and memory limit come from the shared file — only the container name and the
-  # published port are ours.
-  tileserver:
-    extends:
-      file: docker-compose.shared.yml
-      service: tileserver
-    container_name: ${ENV_NAME}-tileserver
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:18080:8080"
 
   # Image, cache volume, memory limit and settings from the shared file (docs/LEDGER_*.md OPS-58): GpxPipeline reads its elevations there (API-150). The port is for the %dev
   # backend (OSM_ROUTE_DETAILS_URL defaults to localhost:18003 there); 9090, the metrics, stays unpublished.

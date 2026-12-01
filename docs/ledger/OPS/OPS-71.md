@@ -17,7 +17,7 @@ de cycling-style 1.0.1, servis sous les ids `cycling-road-v1` et `cycling-road-d
 fichiers, pour le backend précédent pendant le déploiement. Rendu vérifié sur un tileserver-gl v5.7.0
 jetable (Paris, z8, z11 et z14, clair et sombre, sprite double `base` + `cyclo`, aucun avertissement). Le
 parc existant a été redessiné par le rattrapage de `API-223`. Procédure : « Thumbnail basemaps (shared
-tileserver) » dans [`OPERATIONS.md`](../../OPERATIONS.md#thumbnail-basemaps-shared-tileserver).
+tileserver) » dans [`OPERATIONS.md`](../../OPERATIONS.md#thumbnail-basemaps-static-map).
 
 En exploitation, du 27 au 28 novembre 2026 : la pile partagée déployée d'abord (tileserver redémarré de
 force), puis staging et prod (V94 passée le 27 vers 22 h 10 et 22 h 25 UTC). Le rattrapage a fini le

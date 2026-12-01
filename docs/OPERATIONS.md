@@ -13,8 +13,7 @@ Caddy terminates TLS on the host and reverse-proxies each hostname to that envir
 reconciles: a `deploy` converges the running services onto the file, and a task that dies is
 rescheduled rather than left for a `restart:` policy.
 
-`docker-compose.shared.yml` holds what carries no application data: `tileserver`
-(server-side raster rendering, ~1.8 GB resident), `osm-route-details` (elevation profile and surface
+`docker-compose.shared.yml` holds what carries no application data: `osm-route-details` (elevation profile and surface
 of routes: the backends read their elevations there, `fast` for a save or the planner, `full` for the
 HD catch-up, which also writes the surface; ledger `API-150`, `OPS-58`). `osm-surface`, which only
 a release older than phase E called, left it on 2026-11-07 (see
@@ -22,14 +21,16 @@ a release older than phase E called, left it on 2026-11-07 (see
 before a backend that calls it**: without it nothing fails visibly, but every save keeps the file's
 elevations (a planner route gets 0 m and no D+) and every HD catch-up gives up after five attempts,
 with no surface.
-One instance of each serves every environment. It owns the `pedalons-shared` overlay network. Route computation is not hosted at all any more: it is
+One instance serves every environment. `tileserver` (tileserver-gl, which drew the thumbnails,
+~1.8 GB resident) left it on 2026-12-01: each environment now has its own static-map (ledger
+`OPS-72`, `OPS-73`). It owns the `pedalons-shared` overlay network. Route computation is not hosted at all any more: it is
 bought from Stadia Maps, with a key per environment, and so is geocoding (see
 [Stadia Maps: routing and geocoding](#stadia-maps-routing-and-geocoding)).
 
 `docker-compose.yml` holds everything that must stay isolated per environment: traefik, backend,
 frontend, postgres, minio, imgproxy and varnish — and goatcounter, which runs in production only
 (see [Web analytics](#web-analytics-goatcounter)). Its `backend` also joins `pedalons-shared` to reach
-the shared services, by their service names `tileserver` and `osm-route-details`.
+the shared service by its service name, `osm-route-details`.
 
 Each environment's `.env` differs from a workstation's in five keys only — see
 [The `.env`, on a workstation and on a server](../README.md#the-env-on-a-workstation-and-on-a-server).
@@ -128,7 +129,6 @@ limit is killed by the kernel (`OOMKilled` in `docker inspect`, `task: non-zero 
 | static-map | 1G | ≈ 360 Mo résidents, 2 rendus à la fois, renderer recréé tous les 250 rendus, `MALLOC_ARENA_MAX=2` |
 | traefik | 256M | |
 | goatcounter | 128M | production only; 36 to 40 MiB at rest, the rest for CSV exports and the dashboard |
-| tileserver (shared) | 3G | ~1.8 GB resident |
 | osm-route-details (shared) | 3G | 2G until 2026-11-17, raised for the graph of France (ledger `OPS-61`: 105 MB after start, 1.0 GB after thirteen deposits and the first generations in production; 1.10 GB at worst on a workstation with 18 team overlays, the altitude alone reached 1.4 GB, both peaks together not measured); ledger `OPS-58`; with the route generator's graph in service since 2026-11-16 (ledger `OPS-60`): 238 MB after start, 621 MB after thirteen overlay deposits and two generations, peak 662 MB (about 1.07 GiB at worst measured outside a container). Its two tile caches at 256 MB each (512 by default) plus the requests in flight, `MALLOC_ARENA_MAX=2`; 1G was measured too tight on 2026-11-10 (~1.4 GB with swap under the backfill), still being watched |
 | monitoring stack | 2G in all | see [Monitoring](#monitoring); ~1 GB resident |
 
@@ -164,8 +164,8 @@ resident memory once the cache fills; keep `VARNISH_MEMORY` about half as much a
 
 **What a host must hold**: these are ceilings, not usage — but a host should hold the sum of them.
 Per environment, 7.3 GB (7.4 GB in production, with goatcounter), plus 2 GB during a rolling update (a second backend and frontend run
-beside the old ones, see above); on top, the shared stack's tileserver (3 GB) and osm-route-details
-(1 GB), and the monitoring stack (2 GB). Two environments with the defaults come to about 24 GB with the host's own share
+beside the old ones, see above); on top, the shared stack's osm-route-details
+(3 GB), and the monitoring stack (2 GB). Two environments with the defaults come to about 24 GB with the host's own share
 (Caddy, Docker, the OS): a 32 GB host holds them with room to spare — since 2026-10-17 no routing
 tiles compete for its page cache (`OPS-48`). A staging environment can take less through its own `.env` (`BACKEND_MEMORY=1G`,
 `VARNISH_SIZE=256M`, `VARNISH_MEMORY=512M`); prod, more `BACKEND_MEMORY` if `docker stats` shows the
@@ -947,7 +947,8 @@ No failure deletes an overlay: the old one serves until it expires, seven nights
 `ign-lidar-hd-mnt` and `ign-lidar-hd-mns` in each environment's `data/cache` (about 7 GB in
 production) serve nothing, and only a release older than phase B would read them. Regenerable, so
 remove them by hand once no rollback to such a release is planned, from a root context, in `~/prod`
-and `~/staging`. The map tiles of the thumbnails (`tileserver_8080/`, the rest of `data/cache`) stay.
+and `~/staging`. (`tileserver_8080/`, the tiles of the old thumbnail renderer, was removed on
+2026-12-01 with `OPS-73`.)
 
 ```bash
 docker run --rm -v "$PWD/data/cache:/d" alpine rm -rf /d/mapterhorn /d/ign-lidar-hd-mnt /d/ign-lidar-hd-mns
@@ -1047,40 +1048,32 @@ The account cannot be deleted from the apps: `pedalons.account-deletion.protecte
 and `DELETE /api/users/me` then only signs it out (ledger `API-147`). If it is missing anyway, the
 full rebuild recreates it.
 
-### Thumbnail basemaps (shared tileserver)
+### Thumbnail basemaps (static-map)
 
 The thumbnails are drawn on the clients' default basemap, « Route » — `@glandais/cycling-style`
 `style-road.json` and `style-road-dark.json` (ledger `OPS-71`). The clients load it from jsDelivr,
-pinned on its major (`@1`); tileserver-gl renders the thumbnails from a **copy**,
-`data/tileserver/styles/cycling-road*.json` (1.0.1), which only changes when someone replaces it.
-The copy keeps pointing at VersaTiles' tiles, glyphs and `base` sprite and at the `cyclo` sprite on
-GitHub Pages, so a release that renames a sprite can still break it — as on 14 September 2026, when
-the `basics` sprite went away and every thumbnail came out black.
+pinned on its major (`@1`); static-map renders the thumbnails from a **copy**,
+`static-map/styles/cycling-road*.json` (1.0.1), built into its image, which only changes when
+someone replaces it (ledger `OPS-72`; tileserver-gl and its copy under `data/tileserver/` left on
+2026-12-01, `OPS-73`). The copy keeps pointing at VersaTiles' tiles, glyphs and `base` sprite and at
+the `cyclo` sprite on GitHub Pages, so a release that renames a sprite can still break it — as on 14
+September 2026, when the `basics` sprite went away and every thumbnail came out black. static-map no
+longer draws such a map: a missing tile, sprite or glyph range answers `502` (« whole map or
+nothing », `static-map/CLAUDE.md`), the backend keeps the old thumbnail and retries later.
 
 To move the copy to a new release (or another style):
 
 1. take `dist/style-road.json` and `dist/style-road-dark.json` of the release
    (`https://cdn.jsdelivr.net/npm/@glandais/cycling-style@<version>/dist/…`) into
-   `data/tileserver/styles/`, and check the render on a throwaway tileserver-gl of the same version
-   as the shared one (`docker run -p 127.0.0.1:18299:8080 -v <dir>:/data maptiler/tileserver-gl:<v>`,
-   then a few `/styles/<id>/256/{z}/{x}/{y}.png`, no warning in its log);
-2. give the styles **new ids** in `data/tileserver/config.json` (`cycling-road-v1` → `cycling-road-v2`…)
-   and the same ones to `MapThumbnailRenderer`, and bump `MapThumbnailRenderer.VERSION` (with a
-   migration recreating the partial index `team_entities_thumbnail_behind`, which inlines it). The
-   backend's tile cache (`data/cache`) is keyed by URL: under the same id, new tiles would sit beside
-   stale ones in one thumbnail. Keep the old ids, on their old files, for the backend still running
-   them during the deploy;
-3. deploy the shared stack **first**, and force the restart — tileserver-gl reads its styles at
-   start, and `docker stack deploy` leaves a service whose spec did not change alone:
-   ```bash
-   cd ~/shared && git pull && scripts/deploy.sh --shared
-   docker service update --force pedalons-shared_tileserver
-   ```
-4. then each environment (`scripts/deploy.sh`). The thumbnails already drawn are redrawn by the
-   catch-up below; new saves draw on the new style at once;
-5. once every environment runs the new ids, the old ids and their files can leave `config.json`, and
-   the old ids' tiles leave each environment's cache (`data/cache/tileserver_8080/styles/<old id>`) —
-   redeploying and forcing the tileserver again, as in step 3.
+   `static-map/styles/`, and check the render locally (`docker compose up -d static-map`, then
+   `POST http://127.0.0.1:18004/v1/render` in both tones, see `static-map/CLAUDE.md`): a `502` names
+   the resource that failed;
+2. bump `MapThumbnailRenderer.VERSION`, with a migration recreating the partial index
+   `team_entities_thumbnail_behind`, which inlines it (V101 for version 3);
+3. deploy each environment (`scripts/deploy.sh`): static-map and the backend come from the same
+   commit. The thumbnails already drawn are redrawn by the catch-up below; new saves draw on the
+   new style at once. static-map keeps no tile on disk (its 64 MiB cache is in memory), so nothing
+   is left to purge.
 
 #### The thumbnail catch-up
 
@@ -1418,8 +1411,7 @@ does not recognise its own data. A run that still trips 23/24 (an upload landing
 gets one more rsync pass before it is called failed.
 
 **Not** in a snapshot, and to be rebuilt by hand: the Docker images (`./build.sh` at the MANIFEST's
-commit), `data/cache` (regenerable, just slow), and the shared tileserver's data
-(`data/tileserver`: two styles and a config, tracked by git).
+commit), `data/cache` (regenerable, just slow).
 Nor, by choice, the **`goatcounter` database**: the web analytics are disposable statistics, and a
 restore starts them again from empty (see [Web analytics](#web-analytics-goatcounter)). Backing
 them up one day would mean rewriting the privacy policy's sentence on backups in the same commit.

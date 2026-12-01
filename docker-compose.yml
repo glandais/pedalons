@@ -79,7 +79,7 @@ services:
     user: "${PUID:-1000}:${PGID:-1000}"
     networks:
       - pedalons
-      # tileserver vit dans la stack pedalons-shared (docker-compose.shared.yml).
+      # osm-route-details vit dans la stack pedalons-shared (docker-compose.shared.yml).
       - shared
     # `docker stack deploy` honours env_file too: .env is read at deploy time, and a changed value
     # rolls the service on the next deploy.
@@ -242,7 +242,7 @@ services:
           memory: 512M
       labels: *frontend-labels
 
-  # The thumbnail renderer (docs/plans/2026-12-01-vignettes-versatiles.md, docs/LEDGER_*.md OPS-72):
+  # The thumbnail renderer (docs/plans/archive/2026-12-01-vignettes-versatiles.md, docs/LEDGER_*.md OPS-72):
   # the backend POSTs it the geometry of a route and gets the basemap with the trace as a PNG
   # (static-map/CLAUDE.md, « HTTP contract »). One per environment, built by build.sh like the
   # backend and the frontend, and NOT in the shared stack: the style and the palette travel with the
@@ -558,7 +558,7 @@ networks:
   pedalons:
     name: ${ENV_NAME}-net
     driver: overlay
-  # Fourni par docker-compose.shared.yml (tileserver). Le deploiement echoue tant que la
+  # Fourni par docker-compose.shared.yml (osm-route-details). Le deploiement echoue tant que la
   # stack partagee n'a pas ete demarree, plutot que de creer un reseau vide.
   shared:
     name: pedalons-shared

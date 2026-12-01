@@ -13,7 +13,7 @@ done: 2026-12-01
 au banc du 1er décembre 2026 : « renderer is hung », 503 après 30 s) puis assemblées par vcyclist
 `TileMapProducer` (`MapThumbnailRenderer`). Remplacé par **static-map**, un service Node par
 environnement qui rend le même style `cycling-road(-dark)` avec `@versatiles/png-renderer`, trois
-fois plus vite et avec cinq fois moins de mémoire : plan [`2026-12-01-vignettes-versatiles.md`](../../plans/2026-12-01-vignettes-versatiles.md), §3 et §4, lots 0 et 1.
+fois plus vite et avec cinq fois moins de mémoire : plan [`2026-12-01-vignettes-versatiles.md`](../../plans/archive/2026-12-01-vignettes-versatiles.md), §3 et §4, lots 0 et 1.
 
 - Lot 0, fait le 1er décembre 2026 (banc `tools/static-map-eval/`, plan §2) : une tuile vide répond
   `200`, le tireté se dessine, mais un renderer gardé retient de la mémoire sans plafond (RSS de

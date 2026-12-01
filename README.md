@@ -48,7 +48,7 @@ Everything else has a working default.
 ### 2. Start the backing services
 
 ```bash
-docker compose up -d   # postgres, MinIO, imgproxy, varnish, tileserver, osm-route-details, static-map, mailpit
+docker compose up -d   # postgres, MinIO, imgproxy, varnish, osm-route-details, static-map, mailpit
 ```
 
 Everything is up in seconds. Mail, whatever its recipient, lands in mailpit:
@@ -112,7 +112,7 @@ A workstation and a deployment differ in six keys, and only those:
   biketeam migration the local database holds thousands of real member addresses, and one OTP or
   team invitation is enough to reach them.
 - **`COMPOSE_FILE` adds the workstation overlay**, `docker-compose.local.yml`: mailpit, the
-  tileserver and osm-route-details a host gets from its shared stack, static-map (the thumbnail renderer, built from `static-map/`, on 127.0.0.1:18004), the loopback ports dev mode talks to, and an
+  the osm-route-details a host gets from its shared stack, static-map (the thumbnail renderer, built from `static-map/`, on 127.0.0.1:18004), the loopback ports dev mode talks to, and an
   `app` profile on `backend`/`frontend`/`traefik` so that a plain `docker compose up -d` starts the
   backing services alone. A deployed `.env` has no `COMPOSE_FILE`, which is why the overlay is a
   separate file rather than a profile. Its header comment lists what it changes.
@@ -198,7 +198,7 @@ tribly/
 ├── docs/             # Ledger (docs/ledger/, indexed by LEDGER_NEXT.md), plans, the operations runbook
 ├── privacy/          # Privacy policy, terms and support pages (served by the site, bundled in the app)
 ├── assets/           # Logo and icon sources (see docs/BRANDING.md)
-├── data/             # Runtime data of the stack (keys, storage, cache, tileserver)
+├── data/             # Runtime data of the stack (keys, storage, cache)
 ├── docker-compose.yml         # One deployed environment (prod, staging, ...): a Swarm stack
 ├── docker-compose.local.yml   # Workstation overlay. Never deployed
 ├── docker-compose.e2e.yml     # End-to-end test stack (scripts/e2e.sh)
@@ -237,8 +237,8 @@ IDs are TSIDs (`bigint`), not sequences: generate one inline with
 
 ## Deployment and operations
 
-A host runs one shared stack (`docker-compose.shared.yml`: the tileserver
-and osm-route-details for the elevation profile and surface of routes, on the `pedalons-shared` network) plus one `docker-compose.yml` stack per environment, behind Caddy.
+A host runs one shared stack (`docker-compose.shared.yml`:
+osm-route-details for the elevation profile and surface of routes, on the `pedalons-shared` network) plus one `docker-compose.yml` stack per environment, behind Caddy.
 Route computation and geocoding are bought from Stadia Maps, with a key per environment; the
 maps' search bar calls Stadia Maps from the browser, authenticated by the page's domain, so a new
 hostname has to be declared on their dashboard.
