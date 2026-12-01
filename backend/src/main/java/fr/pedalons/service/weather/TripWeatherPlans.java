@@ -4,6 +4,7 @@ import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.repository.route.GpxTrackRepository;
+import fr.pedalons.repository.route.GpxTrackRepository.TrackRevision;
 import fr.pedalons.service.publication.PublicationEndCalculator;
 import fr.pedalons.service.weather.RideWeatherCalculator.LegInput;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -50,8 +51,9 @@ public class TripWeatherPlans {
     List<TripStage> stages = liveStages(trip);
     if (stages.isEmpty()) {
       Route route = RideWeatherPlans.live(trip.getRoute());
-      Map<Long, List<Long>> trackIds =
-          gpxTrackRepository.findIdsByRouteIds(route == null ? Set.of() : Set.of(route.getId()));
+      Map<Long, List<TrackRevision>> trackIds =
+          gpxTrackRepository.findRevisionsByRouteIds(
+              route == null ? Set.of() : Set.of(route.getId()));
       return List.of(
           new StagePlan(
               null,
@@ -75,7 +77,7 @@ public class TripWeatherPlans {
         routeIds.add(route.getId());
       }
     }
-    Map<Long, List<Long>> trackIds = gpxTrackRepository.findIdsByRouteIds(routeIds);
+    Map<Long, List<TrackRevision>> trackIds = gpxTrackRepository.findRevisionsByRouteIds(routeIds);
     List<StagePlan> plans = new ArrayList<>(trips.size());
     for (Trip trip : trips) {
       plans.add(
@@ -101,7 +103,7 @@ public class TripWeatherPlans {
         routeIds.add(route.getId());
       }
     }
-    Map<Long, List<Long>> trackIds = gpxTrackRepository.findIdsByRouteIds(routeIds);
+    Map<Long, List<TrackRevision>> trackIds = gpxTrackRepository.findRevisionsByRouteIds(routeIds);
     List<StagePlan> plans = new ArrayList<>(stages.size());
     for (TripStage stage : stages) {
       plans.add(

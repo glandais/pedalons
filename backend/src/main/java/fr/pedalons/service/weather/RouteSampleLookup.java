@@ -6,6 +6,7 @@ import fr.pedalons.domain.route.GpxTrack.TrackPoint;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
 import fr.pedalons.repository.gpx.GpxPreviewRepository.PreviewTracks;
 import fr.pedalons.repository.route.GpxTrackRepository;
+import fr.pedalons.repository.route.GpxTrackRepository.TrackRevision;
 import io.quarkus.cache.CacheResult;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -19,9 +20,13 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Its own bean, like {@code GeocodingLookup}, because {@code @CacheResult} is an interceptor: a
  * call from a sibling method of the same bean would bypass the proxy and never hit the cache. The
- * key is the route's <b>sorted track ids</b>: a GPX upload replaces the tracks with new rows rather
- * than editing them ({@code RouteService}), so an entry can never describe a geometry that changed
- * — a new upload is a new key.
+ * key is the route's <b>sorted track ids with their versions</b>: a GPX upload replaces the tracks
+ * with new rows ({@code RouteService}), and the HD recompute rewrites the points, distance and
+ * altitudes of the same rows in place ({@code GpxProcessingService#applyRecompute}), which bumps
+ * their {@code @Version}. Either way the key changes, so an entry never keeps the fast profile's
+ * altitudes — its elevation bands — and distances once the HD ones are written (docs/LEDGER_*.md
+ * API-241). An entry stored under an older version by a read racing the recompute is never asked
+ * for again.
  *
  * <p>A miss reads the tracks' {@code track_points} JSON, the only heavy read of the weather, and
  * never writes anything.
@@ -43,15 +48,16 @@ public class RouteSampleLookup {
   @Inject GpxPreviewRepository gpxPreviewRepository;
 
   /**
-   * @param sortedTrackIds the route's track ids, ascending — the order they are chained in
+   * @param sortedTracks the route's tracks, by ascending id — the order they are chained in
    */
   @CacheResult(cacheName = "weather-route-samples")
-  public RouteSamples samples(List<Long> sortedTrackIds) {
-    if (sortedTrackIds.isEmpty()) {
+  public RouteSamples samples(List<TrackRevision> sortedTracks) {
+    if (sortedTracks.isEmpty()) {
       return RouteSamples.EMPTY;
     }
     List<List<TrackPoint>> tracks = new ArrayList<>();
-    for (GpxTrack track : gpxTrackRepository.findTracksByIds(sortedTrackIds)) {
+    List<Long> ids = sortedTracks.stream().map(TrackRevision::id).toList();
+    for (GpxTrack track : gpxTrackRepository.findTracksByIds(ids)) {
       tracks.add(track.getTrackPoints());
     }
     return sample(tracks, sampleStepKm * 1000);

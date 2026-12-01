@@ -14,11 +14,13 @@ import fr.pedalons.repository.weather.WeatherHourlyRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
@@ -87,23 +89,49 @@ public class WeatherFetchWorker {
 
   @Scheduled(every = "1m", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
   void tick() {
+    drain();
+  }
+
+  /** One drain at a time in this JVM, shared by the tick and the wake-ups. */
+  private final AtomicBoolean running = new AtomicBoolean();
+
+  /** A drain was asked for while another one ran: the running one goes round again. */
+  private final AtomicBoolean pending = new AtomicBoolean();
+
+  /**
+   * Refreshes the due cells, alone in this JVM: the tick and {@link WeatherFetchWake} both come
+   * here. The breaker's budget is read ({@code remainingBudget}) then spent ({@code recordCalls})
+   * in two steps, so two rounds at once could each take a full batch past the per-minute budget.
+   * A call made while a drain runs only flags {@code pending}; the running one goes round once
+   * more, so a cell asked for right after its last empty pass is not left to the next tick
+   * (docs/LEDGER_*.md API-239, as {@code ElevationRefreshWorker#drain}). Activates a request
+   * context: the wake-up thread has none. Never throws.
+   */
+  @ActivateRequestContext
+  public void drain() {
     if (!gateway.isEnabled()) {
       return;
     }
-    try {
-      int fetched = fetchDue();
-      if (fetched > 0) {
-        LOG.debugf("Weather: %d cell(s) refreshed", fetched);
+    pending.set(true);
+    while (pending.get() && running.compareAndSet(false, true)) {
+      try {
+        pending.set(false);
+        int fetched = fetchDue();
+        if (fetched > 0) {
+          LOG.debugf("Weather: %d cell(s) refreshed", fetched);
+        }
+      } catch (Exception e) {
+        LOG.error("Weather refresh failed", e);
+      } finally {
+        running.set(false);
       }
-    } catch (Exception e) {
-      LOG.error("Weather refresh failed", e);
     }
   }
 
   /**
    * Refreshes due cells until none is left, the breaker opens, the budget runs out or {@value
-   * #MAX_ROUNDS} rounds have run. Public for the tests (scheduler off, gateway mocked). No
-   * {@code @Transactional}: each step opens its own.
+   * #MAX_ROUNDS} rounds have run. Public for the tests (scheduler off, gateway mocked); everything
+   * else goes through {@link #drain()}. No {@code @Transactional}: each step opens its own.
    *
    * @return how many cells were stored
    */

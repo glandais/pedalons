@@ -57,6 +57,7 @@ public class WeatherPlanner {
   @Inject TripWeatherPlans tripPlans;
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherFetchWorker fetchWorker;
+  @Inject WeatherFetchWake fetchWake;
 
   @Scheduled(every = "5m", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
   void tick() {
@@ -212,8 +213,10 @@ public class WeatherPlanner {
   }
 
   /**
-   * Asks for a point's cell when {@code GET …/weather/departure} reads it missing or stale. Never
-   * fails; nothing when the fetch worker is off.
+   * Asks for a point's cell when {@code GET …/weather/departure} reads it missing or stale, then
+   * wakes the fetch worker: the form reads again within half a minute, sooner than the worker's
+   * next tick (docs/LEDGER_*.md API-239). Whatever the plan; the read is already capped by {@code
+   * DepartureWeatherGuard}. Never fails; nothing when the fetch worker is off.
    */
   public void requestPoint(CellKey key, Instant at) {
     if (!fetchWorker.isEnabled()) {
@@ -223,7 +226,9 @@ public class WeatherPlanner {
       planPoint(key, at, Instant.now());
     } catch (Exception e) {
       LOG.warnf(e, "Weather demand of a point failed");
+      return;
     }
+    fetchWake.wakeAfterCommit();
   }
 
   private Map<CellKey, Instant> previewDemand(long previewId, Instant now) {

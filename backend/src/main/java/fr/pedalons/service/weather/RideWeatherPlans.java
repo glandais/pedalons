@@ -6,6 +6,7 @@ import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.repository.gpx.PreviewWeatherRow;
 import fr.pedalons.repository.route.GpxTrackRepository;
+import fr.pedalons.repository.route.GpxTrackRepository.TrackRevision;
 import fr.pedalons.service.weather.RideWeatherCalculator.LegInput;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -113,7 +114,7 @@ public class RideWeatherPlans {
         routeIds.add(route.getId());
       }
     }
-    Map<Long, List<Long>> trackIds = gpxTrackRepository.findIdsByRouteIds(routeIds);
+    Map<Long, List<TrackRevision>> trackIds = gpxTrackRepository.findRevisionsByRouteIds(routeIds);
     List<RidePlan> plans = new ArrayList<>(rides.size());
     for (Ride ride : rides) {
       plans.add(plan(ride, trackIds));
@@ -121,7 +122,7 @@ public class RideWeatherPlans {
     return plans;
   }
 
-  private RidePlan plan(Ride ride, Map<Long, List<Long>> trackIds) {
+  private RidePlan plan(Ride ride, Map<Long, List<TrackRevision>> trackIds) {
     Departure departure = departure(ride);
     List<LegInput> legs = new ArrayList<>();
     List<RideGroup> groups = sortedGroups(ride);
@@ -212,15 +213,15 @@ public class RideWeatherPlans {
     return routes;
   }
 
-  @Nullable RouteSamples samples(@Nullable Route route, Map<Long, List<Long>> trackIds) {
+  @Nullable RouteSamples samples(@Nullable Route route, Map<Long, List<TrackRevision>> trackIds) {
     if (route == null) {
       return null;
     }
-    List<Long> ids = trackIds.getOrDefault(route.getId(), List.of());
-    if (ids.isEmpty()) {
+    List<TrackRevision> tracks = trackIds.getOrDefault(route.getId(), List.of());
+    if (tracks.isEmpty()) {
       return null;
     }
-    RouteSamples samples = routeSampleLookup.samples(List.copyOf(ids));
+    RouteSamples samples = routeSampleLookup.samples(List.copyOf(tracks));
     return samples.isEmpty() ? null : samples;
   }
 

@@ -47,6 +47,36 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
     return ids;
   }
 
+  /**
+   * A track as the weather's route-sample cache knows it: its id and its {@code @Version}, which
+   * the in-place HD recompute bumps ({@code GpxProcessingService#applyRecompute}, docs/LEDGER_*.md
+   * API-241).
+   */
+  public record TrackRevision(long id, long version) {}
+
+  /**
+   * As {@link #findIdsByRouteIds}, with each track's version: the key of the weather's samples of a
+   * route. One query for all the routes, without the track points.
+   */
+  public Map<Long, List<TrackRevision>> findRevisionsByRouteIds(Collection<Long> routeIds) {
+    if (routeIds.isEmpty()) {
+      return Map.of();
+    }
+    Map<Long, List<TrackRevision>> revisions = new HashMap<>();
+    getEntityManager()
+        .createQuery(
+            "select t.route.id, t.id, t.version from GpxTrack t where t.route.id in :routeIds"
+                + " order by t.route.id, t.id",
+            Object[].class)
+        .setParameter("routeIds", routeIds)
+        .getResultList()
+        .forEach(row ->
+            revisions
+                .computeIfAbsent((Long) row[0], k -> new ArrayList<>())
+                .add(new TrackRevision((Long) row[1], (Long) row[2])));
+    return revisions;
+  }
+
   /** The tracks themselves, in id order. */
   public List<GpxTrack> findTracksByIds(Collection<Long> ids) {
     if (ids.isEmpty()) {

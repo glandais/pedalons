@@ -43,6 +43,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -251,6 +254,57 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
     worker.fetchDue();
 
     assertTrue(worker.claim(10, Instant.now()).isEmpty());
+  }
+
+  // --- drain (docs/LEDGER_*.md API-239) ----------------------------------------------------------
+
+  @Test
+  void drain_whenTheProviderIsOff_shouldFetchNothing() {
+    seedDue(45.76, 4.83, null, Duration.ofHours(2));
+    when(gateway.isEnabled()).thenReturn(false);
+
+    worker.drain();
+
+    verify(gateway, never()).forecast(anyList());
+    assertNull(cells().getFirst().getFetchedAt());
+  }
+
+  @Test
+  void drain_askedWhileOneRuns_shouldNotStartASecond_butTheRunningOneGoesRoundAgain()
+      throws Exception {
+    when(gateway.isEnabled()).thenReturn(true);
+    seedDue(45.76, 4.83, null, Duration.ofHours(2));
+    CountDownLatch inside = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+    AtomicInteger calling = new AtomicInteger();
+    AtomicInteger mostAtOnce = new AtomicInteger();
+    doAnswer(
+            invocation -> {
+              mostAtOnce.accumulateAndGet(calling.incrementAndGet(), Math::max);
+              inside.countDown();
+              try {
+                assertTrue(release.await(10, TimeUnit.SECONDS));
+              } finally {
+                calling.decrementAndGet();
+              }
+              List<Location> locations = invocation.getArgument(0);
+              return locations.stream().map(WeatherTestFixtures::forecast).toList();
+            })
+        .when(gateway)
+        .forecast(anyList());
+
+    Thread first = Thread.ofVirtual().start(worker::drain);
+    assertTrue(inside.await(10, TimeUnit.SECONDS));
+    // Asked for while the first drain waits on the provider, as the form's demand would be
+    CellKey late = seedDue(46.76, 4.83, null, Duration.ofHours(2));
+    worker.drain();
+    release.countDown();
+    first.join(Duration.ofSeconds(10));
+
+    assertFalse(first.isAlive());
+    assertEquals(1, mostAtOnce.get());
+    assertNotNull(cell(late).getFetchedAt());
+    verify(gateway, times(2)).forecast(anyList());
   }
 
   // --- success ----------------------------------------------------------------------------------
