@@ -3,9 +3,12 @@ filters:
     - file.inFolder("ledger")
     - file.ext == "md"
 formulas:
+  lien: file.asLink(id)
   domaine: file.folder.split("/")[1]
   jours_sans_relecture: ((today() - verified) / 86400000).floor()
 properties:
+  formula.lien:
+    displayName: ID
   formula.domaine:
     displayName: Domaine
   formula.jours_sans_relecture:
@@ -20,7 +23,7 @@ views:
       property: priority
       direction: ASC
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - kind
@@ -38,7 +41,7 @@ views:
       property: formula.domaine
       direction: ASC
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - kind
@@ -58,7 +61,7 @@ views:
       property: group
       direction: ASC
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - kind
@@ -78,7 +81,7 @@ views:
       property: priority
       direction: ASC
     order:
-      - id
+      - formula.lien
       - title
       - size
       - group
@@ -87,7 +90,7 @@ views:
       - property: size
         direction: ASC
     columnSize:
-      note.id: 89
+      formula.lien: 89
       note.title: 580
   - type: table
     name: Petites tâches (XS, S)
@@ -99,7 +102,7 @@ views:
             - size == "XS"
             - size == "S"
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - size
@@ -119,7 +122,7 @@ views:
             - e2e.contains("todo")
             - e2e.contains("written")
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - kind
@@ -136,7 +139,7 @@ views:
         - status == "open"
         - recette.contains("todo")
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - kind
@@ -153,7 +156,7 @@ views:
         - status == "open"
         - recette.contains("ios:todo")
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - recette
@@ -164,7 +167,7 @@ views:
         - status == "open"
         - recette.contains("android:todo")
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - recette
@@ -177,7 +180,7 @@ views:
             - recette.contains("browser:todo")
             - recette.contains("phone-web:todo")
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - recette
@@ -188,7 +191,7 @@ views:
         - status == "open"
         - recette.contains("prod:todo")
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - recette
@@ -201,7 +204,7 @@ views:
             - recette.contains("karoo:todo")
             - recette.contains("garmin:todo")
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - recette
@@ -218,7 +221,7 @@ views:
       property: kind
       direction: ASC
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - recette
@@ -236,7 +239,7 @@ views:
             - verified == null
             - verified < today() - "30d"
     order:
-      - id
+      - formula.lien
       - title
       - priority
       - kind
@@ -253,7 +256,7 @@ views:
       and:
         - status == "done"
     order:
-      - id
+      - formula.lien
       - title
       - done
       - formula.domaine
@@ -272,7 +275,7 @@ views:
       property: formula.domaine
       direction: ASC
     order:
-      - id
+      - formula.lien
       - title
     columnSize:
       note.title: 580
