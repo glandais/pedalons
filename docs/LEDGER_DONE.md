@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **699 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
+Index des **700 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -603,7 +603,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`OPS-45`](ledger/OPS/OPS-45.md) Les tests tournent sur le PostGIS de la prod — 2026-10-25
 - [x] [`OPS-44`](ledger/OPS/OPS-44.md) Un test automatisé pour « `AdDto` ne porte aucun champ de contact » — 2026-11-17
 - [x] [`OPS-43`](ledger/OPS/OPS-43.md) Mise à jour des données Valhalla sans coupure du routage — 2026-10-16
-- [x] [`OPS-42`](ledger/OPS/OPS-42.md) Envoi automatique des parcours : la recette sur appareil, faite après l'allumage — en partie, le reste est ouvert
+- [x] [`OPS-42`](ledger/OPS/OPS-42.md) Envoi automatique des parcours : la recette sur appareil, faite après l'allumage — 2026-12-01
 - [x] [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois — en partie, le reste est ouvert
 - [x] [`OPS-36`](ledger/OPS/OPS-36.md) GoatCounter auto-hébergé pour la mesure d'audience du site — 2026-10-15
 - [x] [`OPS-32`](ledger/OPS/OPS-32.md) Manifest d'extension Karoo, URL stable et lien d'installation — 2026-10-15
