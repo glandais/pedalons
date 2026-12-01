@@ -13,7 +13,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
- * Plans the weather of rides and trips once the transaction that saved them has committed, then
+ * Plans the weather of rides, trips and GPX previews once the transaction that saved them has committed, then
  * drains the fetch (docs/LEDGER_*.md API-240): the Illimitée plan's fast lane, so a ride published
  * now shows its forecast in seconds instead of after the planner's next pass and the fetch's next
  * tick. The caller checks the plan ({@code PlanLimits#immediateWeather}); this bean does not.
@@ -49,16 +49,33 @@ public class WeatherDemandWake {
     ridesAndTripsAfterCommit(List.of(), List.of(tripId));
   }
 
+  /**
+   * Plans one dated GPX preview after the commit: its HD write moves forecast points between
+   * altitude bands, and the cells of the new ones would otherwise wait for the planner's next pass
+   * (docs/LEDGER_*.md API-240).
+   */
+  public void previewAfterCommit(long previewId) {
+    afterCommit(List.of(), List.of(), List.of(previewId));
+  }
+
   /** Plans these rides and trips after the commit, then drains the fetch once. */
   public void ridesAndTripsAfterCommit(Collection<Long> rideIds, Collection<Long> tripIds) {
-    if (!enabled || !worker.isEnabled() || (rideIds.isEmpty() && tripIds.isEmpty())) {
+    afterCommit(rideIds, tripIds, List.of());
+  }
+
+  private void afterCommit(
+      Collection<Long> rideIds, Collection<Long> tripIds, Collection<Long> previewIds) {
+    if (!enabled
+        || !worker.isEnabled()
+        || (rideIds.isEmpty() && tripIds.isEmpty() && previewIds.isEmpty())) {
       return;
     }
     List<Long> rides = List.copyOf(rideIds);
     List<Long> trips = List.copyOf(tripIds);
+    List<Long> previews = List.copyOf(previewIds);
     int status = txRegistry.getTransactionStatus();
     if (status == Status.STATUS_NO_TRANSACTION) {
-      start(rides, trips);
+      start(rides, trips, previews);
       return;
     }
     if (status != Status.STATUS_ACTIVE) {
@@ -74,17 +91,17 @@ public class WeatherDemandWake {
           @Override
           public void afterCompletion(int outcome) {
             if (outcome == Status.STATUS_COMMITTED) {
-              start(rides, trips);
+              start(rides, trips, previews);
             }
           }
         });
   }
 
-  private void start(List<Long> rides, List<Long> trips) {
-    Thread.ofVirtual().name("weather-demand-wake").start(() -> run(rides, trips));
+  private void start(List<Long> rides, List<Long> trips, List<Long> previews) {
+    Thread.ofVirtual().name("weather-demand-wake").start(() -> run(rides, trips, previews));
   }
 
-  private void run(List<Long> rides, List<Long> trips) {
+  private void run(List<Long> rides, List<Long> trips, List<Long> previews) {
     // one context per thread: a shared RequestContextController keeps its state in one field
     ManagedContext requestContext = Arc.container().requestContext();
     boolean activated = !requestContext.isActive();
@@ -94,6 +111,7 @@ public class WeatherDemandWake {
     try {
       rides.forEach(planner::requestRide);
       trips.forEach(planner::requestTrip);
+      previews.forEach(planner::requestPreview);
       worker.drain();
     } catch (RuntimeException e) {
       LOG.warn("Weather demand wake-up failed", e);

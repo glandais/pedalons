@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
@@ -23,9 +26,11 @@ import fr.pedalons.service.route.RouteService;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.thumbnail.MapThumbnailRenderer;
+import fr.pedalons.service.weather.WeatherDemandWake;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.mockito.InjectSpy;
 import jakarta.inject.Inject;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -57,6 +62,9 @@ class ImmediateTrackProcessingTest extends AbstractResourceTest {
   @Inject ElevationRefreshRepository refreshRepository;
   @Inject PedalonsQueryContext queryContext;
   @Inject DomainResolver domainResolver;
+  @Inject jakarta.persistence.EntityManager em;
+
+  @InjectSpy WeatherDemandWake demandWake;
 
   @Override
   @BeforeEach
@@ -170,5 +178,55 @@ class ImmediateTrackProcessingTest extends AbstractResourceTest {
 
     assertNotNull(request);
     assertTrue(request.getDueAt().isAfter(Instant.now().plus(Duration.ofSeconds(60))));
+  }
+
+  /** Dates the preview for tomorrow, as a save with a departure would, and makes its request due. */
+  private void datedAndDue(GpxPreview preview) {
+    QuarkusTransaction.requiringNew()
+        .run(() -> {
+          em.find(GpxPreview.class, preview.getId())
+              .setDepartureAt(Instant.now().plus(Duration.ofDays(1)));
+          refreshRepository.update(
+              "dueAt = ?1 where preview.id = ?2", Instant.now().minusSeconds(1), preview.getId());
+        });
+  }
+
+  /**
+   * The HD write of a dated preview of who organizes an Illimitée team asks for its forecast again:
+   * the new profile moves forecast points between altitude bands (docs/LEDGER_*.md API-240).
+   */
+  @Test
+  void hdWrite_ofADatedPreview_ofAnUnlockedTeamOrganizer_plansItsWeatherAgain() {
+    dataService.setTeamTier(team1, TeamTier.UNLOCKED);
+    GpxPreview preview = createPreviewAs(user2);
+    datedAndDue(preview);
+
+    worker.drain();
+
+    assertNull(previewRefresh(preview), "the HD profile was written");
+    verify(demandWake).previewAfterCommit(preview.getId());
+  }
+
+  @Test
+  void hdWrite_ofAnUndatedPreview_plansNoWeather() {
+    dataService.setTeamTier(team1, TeamTier.UNLOCKED);
+    GpxPreview preview = createPreviewAs(user2);
+
+    worker.drain();
+
+    assertNull(previewRefresh(preview), "the HD profile was written");
+    verify(demandWake, never()).previewAfterCommit(anyLong());
+  }
+
+  @Test
+  void hdWrite_ofADatedPreview_ofAPlainMember_leavesItToThePlanner() {
+    dataService.setTeamTier(team1, TeamTier.UNLOCKED);
+    GpxPreview preview = createPreviewAs(user3);
+    datedAndDue(preview);
+
+    worker.drain();
+
+    assertNull(previewRefresh(preview), "the HD profile was written");
+    verify(demandWake, never()).previewAfterCommit(anyLong());
   }
 }

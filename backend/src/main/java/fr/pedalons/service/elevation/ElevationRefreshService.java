@@ -617,6 +617,19 @@ public class ElevationRefreshService {
     weatherDemandWake.ridesAndTripsAfterCommit(users.rideIds(), users.tripIds());
   }
 
+  /**
+   * As {@link #planWeatherOfUsers}, for a dated GPX preview: its forecast is asked for again once
+   * the HD write commits, when its creator organizes or administers an Illimitée team of its domain
+   * (docs/LEDGER_*.md API-240). Otherwise the planner's next pass does it.
+   */
+  private void planWeatherOf(GpxPreview preview) {
+    if (preview.getDepartureAt() != null
+        && planLimits.immediateWeather(
+            preview.getCreatedBy().getId(), preview.getDomain().getId())) {
+      weatherDemandWake.previewAfterCommit(preview.getId());
+    }
+  }
+
   /** Deletes the uploaded files whatever this transaction's outcome. */
   private void discard(Claim claim, Recomputed recomputed) {
     for (var pa : List.of(recomputed.recompute().filtered(), recomputed.recompute().fit())) {
@@ -991,6 +1004,7 @@ public class ElevationRefreshService {
       preview.setElevationPipeline(gpxProcessingService.hdPipeline());
       gpxPreviewService.deleteTrackFilesAfterCommit(publicId, current);
       refreshRepository.deleteIfRevision(claim.id(), claim.sourceRevision());
+      planWeatherOf(preview);
       return Outcome.REFRESHED;
     });
   }
