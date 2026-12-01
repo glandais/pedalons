@@ -20,12 +20,17 @@ import 'weather_rearrival.dart';
 /// Les calculs (passages, vent relatif, exposition, alerte pluie) sont tous
 /// faits par le serveur : l'app n'en refait aucun, elle traduit et convertit
 /// les unités.
+/// La clé de la fenêtre de relecture de la météo d'une sortie
+/// ([weatherRereadWindowProvider]).
+String rideWeatherWindowKey(RideKey key) =>
+    'ride:${key.teamSlug}/${key.rideSlug}';
+
 final rideWeatherProvider = FutureProvider.autoDispose
     .family<RideWeatherDto, RideKey>((Ref ref, RideKey key) async {
       // Relue seule tant que le cache est vide (ledger MOB-208).
       final WeatherRereadWindow window = watchRereadWindow(
         ref,
-        'ride:${key.teamSlug}/${key.rideSlug}',
+        rideWeatherWindowKey(key),
       );
       final RideWeatherDto weather = await ref
           .watch(rideRepositoryProvider)

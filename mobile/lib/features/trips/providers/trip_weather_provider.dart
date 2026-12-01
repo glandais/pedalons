@@ -19,12 +19,17 @@ import 'trip_detail_provider.dart';
 ///
 /// Aucun calcul côté app : le serveur fait tout, l'app traduit et convertit
 /// les unités.
+/// La clé de la fenêtre de relecture de la météo d'un voyage
+/// ([weatherRereadWindowProvider]).
+String tripWeatherWindowKey(TripKey key) =>
+    'trip:${key.teamSlug}/${key.tripSlug}';
+
 final tripWeatherProvider = FutureProvider.autoDispose
     .family<TripWeatherDto, TripKey>((Ref ref, TripKey key) async {
       // Relue seule tant que le cache est vide (ledger MOB-208).
       final WeatherRereadWindow window = watchRereadWindow(
         ref,
-        'trip:${key.teamSlug}/${key.tripSlug}',
+        tripWeatherWindowKey(key),
       );
       final TripWeatherDto weather = await ref
           .watch(tripRepositoryProvider)

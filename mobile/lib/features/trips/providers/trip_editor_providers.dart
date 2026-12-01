@@ -9,6 +9,7 @@ import '../../tags/providers/team_tags_provider.dart';
 import '../../teams/providers/team_dashboard_provider.dart';
 import '../domain/trip_form.dart';
 import 'trip_detail_provider.dart';
+import '../../rides/providers/weather_rearrival.dart';
 import 'trip_weather_provider.dart';
 
 /// L'utilisateur peut-il créer un voyage dans [teamSlug] ? `null` tant que
@@ -37,6 +38,8 @@ void notifyTripChanged(
   if (tripKey != null) {
     ref.invalidate(tripDetailProvider(tripKey));
     ref.invalidate(tripWeatherProvider(tripKey));
+    // La fenêtre de relecture repart pour les nouveaux tracés (ledger MOB-209).
+    ref.invalidate(weatherRereadWindowProvider(tripWeatherWindowKey(tripKey)));
   }
   ref.invalidate(publicationFeedProvider);
   ref.invalidate(teamDashboardProvider);

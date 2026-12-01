@@ -15,6 +15,12 @@ final int kWeatherRereadMax =
 /// Le compte des relectures d'une page, tenu hors du fournisseur de météo
 /// pour survivre à ses invalidations. `autoDispose` : il disparaît avec les
 /// écrans, et la fenêtre de 3 min repart à leur ouverture suivante.
+///
+/// Elle repart aussi dès que la météo n'est plus en attente, et quand la sortie
+/// ou le voyage est réécrit (`notifyRideChanged`, `notifyTripChanged`
+/// invalident ce fournisseur) : sans cela, un détail resté ouvert sous
+/// l'éditeur pouvait avoir consommé ses relectures avant l'enregistrement, et
+/// la météo des nouveaux tracés n'était plus relue (ledger `MOB-209`).
 class WeatherRereadWindow {
   int rereads = 0;
 }
@@ -55,9 +61,12 @@ void rereadWhileArriving(
 }) {
   // Après l'`await` du fournisseur, la `Ref` a pu être jetée (écran quitté)
   // ou remplacée (« Réessayer », invalidation) : `onDispose` y lèverait.
-  if (!ref.mounted || !arriving || window.rereads >= kWeatherRereadMax) {
+  if (!ref.mounted) return;
+  if (!arriving) {
+    window.rereads = 0;
     return;
   }
+  if (window.rereads >= kWeatherRereadMax) return;
   final Timer timer = Timer(kWeatherArrivalInterval, () {
     if (!ref.mounted) return;
     window.rereads++;

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **189 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
+Index des **188 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -81,7 +81,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ### Événements de changement : plan du 2026-12-01
 
 - [ ] **P2** [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements (M)
-- [ ] **P2** [`MOB-209`](ledger/MOB/MOB-209.md) Le compteur de relectures de la météo se remet à zéro (XS)
 
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 

@@ -8,6 +8,7 @@ import '../../teams/providers/team_dashboard_provider.dart';
 import 'ride_detail_provider.dart';
 import 'ride_template_providers.dart';
 import 'ride_weather_provider.dart';
+import 'weather_rearrival.dart';
 
 /// **Le** point où l'app dit « un organisateur vient de changer une sortie »
 /// — créée, réécrite, publiée, annulée, supprimée ou restaurée (ledger
@@ -28,6 +29,8 @@ void notifyRideChanged(WidgetRef ref, {RideKey? rideKey}) {
   if (rideKey != null) {
     ref.invalidate(rideDetailProvider(rideKey));
     ref.invalidate(rideWeatherProvider(rideKey));
+    // La fenêtre de relecture repart pour les nouveaux tracés (ledger MOB-209).
+    ref.invalidate(weatherRereadWindowProvider(rideWeatherWindowKey(rideKey)));
   }
   ref.invalidate(publicationFeedProvider);
   ref.invalidate(teamDashboardProvider);

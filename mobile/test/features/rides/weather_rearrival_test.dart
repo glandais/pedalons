@@ -119,6 +119,42 @@ void main() {
     expect(kWeatherRereadMax, 12);
   });
 
+  // docs/LEDGER_*.md MOB-209 : la fenêtre de 3 min repart.
+  testWidgets('sortie : une météo arrivée remet la fenêtre à zéro', (
+    WidgetTester tester,
+  ) async {
+    String status = 'UNAVAILABLE';
+    final _Rides repo = _Rides((_) => fixtureWeather(status: status));
+    final ProviderContainer c = rideContainer(repo);
+    await tester.pump();
+    await elapse(tester, const Duration(minutes: 2, seconds: 50));
+    expect(repo.calls, 12);
+    status = 'OK';
+    await elapse(tester, const Duration(seconds: 15));
+    expect(repo.calls, 13);
+    // De nouveau en attente (un tirer-pour-rafraîchir après un changement de
+    // parcours) : 12 relectures de plus, pas une.
+    status = 'UNAVAILABLE';
+    c.invalidate(rideWeatherProvider(_ride));
+    await tester.pump();
+    await elapse(tester, const Duration(minutes: 10));
+    expect(repo.calls, 14 + kWeatherRereadMax);
+  });
+
+  testWidgets('sortie : invalider la fenêtre, comme notifyRideChanged, '
+      'rouvre les relectures épuisées', (WidgetTester tester) async {
+    final _Rides repo = _Rides((_) => fixtureWeather(status: 'UNAVAILABLE'));
+    final ProviderContainer c = rideContainer(repo);
+    await tester.pump();
+    await elapse(tester, const Duration(minutes: 10));
+    expect(repo.calls, 1 + kWeatherRereadMax);
+    c.invalidate(rideWeatherProvider(_ride));
+    c.invalidate(weatherRereadWindowProvider(rideWeatherWindowKey(_ride)));
+    await tester.pump();
+    await elapse(tester, const Duration(minutes: 10));
+    expect(repo.calls, 2 + 2 * kWeatherRereadMax);
+  });
+
   test(
     'un départ UNAVAILABLE sous un statut STALE relit, hors horizon non',
     () {
