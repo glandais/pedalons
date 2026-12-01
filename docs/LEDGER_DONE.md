@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **695 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **696 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -578,6 +578,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-74`](ledger/OPS/OPS-74.md) Le flux de changements SSE tient derrière Traefik en production — 2026-12-01
 - [x] [`OPS-73`](ledger/OPS/OPS-73.md) Retirer tileserver-gl de la pile partagée après la bascule des vignettes — 2026-12-01
 - [x] [`OPS-72`](ledger/OPS/OPS-72.md) Service static-map (versatiles) à la place de tileserver-gl pour les vignettes — 2026-12-01
 - [x] [`OPS-71`](ledger/OPS/OPS-71.md) Vignettes dessinées sur le fond « Route » (cycling-style) — 2026-11-28
