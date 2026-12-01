@@ -46,6 +46,7 @@ import fr.pedalons.service.common.ParticipationLookup;
 import fr.pedalons.service.common.RouteVisibilityCompatibility;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.gps.sync.GpsSyncLookup;
+import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.notification.NotificationPublisher;
 import fr.pedalons.service.publication.PublicationEndCalculator;
 import fr.pedalons.service.route.RouteService;
@@ -55,6 +56,7 @@ import fr.pedalons.service.tag.TagService;
 import fr.pedalons.service.thumbnail.ThumbnailService;
 import fr.pedalons.service.timezone.EventTimezoneResolver;
 import fr.pedalons.service.weather.TripWeatherService;
+import fr.pedalons.service.weather.WeatherDemandWake;
 import fr.pedalons.service.weather.WeatherEtag;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -109,6 +111,10 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
   @Inject ObjectMapper objectMapper;
 
   @Inject PublicationEndCalculator publicationEndCalculator;
+
+  @Inject PlanLimits planLimits;
+
+  @Inject WeatherDemandWake weatherDemandWake;
 
   @Inject RouteVisibilityCompatibility routeVisibilityCompatibility;
 
@@ -279,6 +285,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
 
     thumbnailService.generateTripThumbnails(trip);
     notificationPublisher.publicationStatusChanged(trip, null, creator);
+    planWeatherNow(team, trip);
 
     return toDto(trip);
   }
@@ -484,6 +491,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
 
     thumbnailService.refreshTripThumbnails(trip, previousThumbnailInput);
     notificationPublisher.publicationStatusChanged(trip, previousStatus, user);
+    planWeatherNow(team, trip);
 
     return toDto(trip);
   }
@@ -507,7 +515,19 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     }
     tripRepository.persist(trip);
     notificationPublisher.publicationStatusChanged(trip, previousStatus, pedalonsContext.getUser());
+    planWeatherNow(team, trip);
     return toDto(trip);
+  }
+
+  /**
+   * The fast lane of the Illimitée plan (docs/LEDGER_*.md API-240): a published trip of an {@code
+   * UNLOCKED} team has its weather planned and fetched as soon as this transaction commits, not at
+   * the next planner pass. Registers the work only; nothing runs on a rollback.
+   */
+  private void planWeatherNow(Team team, Trip trip) {
+    if (trip.getStatus() == Status.PUBLISHED && planLimits.immediateWeather(team)) {
+      weatherDemandWake.tripAfterCommit(trip.getId());
+    }
   }
 
   @Transactional

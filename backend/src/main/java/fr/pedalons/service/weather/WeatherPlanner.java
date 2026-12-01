@@ -205,6 +205,75 @@ public class WeatherPlanner {
   }
 
   /**
+   * The cells of one ride, now (docs/LEDGER_*.md API-240). Public for the tests, without the guard
+   * of {@link #requestRide}; 0 when the ride is not published, or not within the window the pass
+   * reads ({@code RideRepository#findForWeather}).
+   */
+  public int planRide(long rideId, Instant now) {
+    Map<CellKey, Instant> demand =
+        QuarkusTransaction.requiringNew().call(() -> rideDemand(rideId, now));
+    upsert(demand, now, true);
+    return demand.size();
+  }
+
+  /**
+   * The cells of one trip, now: its live stages, or its own leg when it has none (docs/LEDGER_*.md
+   * API-240). Public for the tests, without the guard of {@link #requestTrip}.
+   */
+  public int planTrip(long tripId, Instant now) {
+    Map<CellKey, Instant> demand =
+        QuarkusTransaction.requiringNew().call(() -> tripDemand(tripId, now));
+    upsert(demand, now, true);
+    return demand.size();
+  }
+
+  /**
+   * Asks for the cells of a ride that has just been saved, so its first forecast does not wait for
+   * the next pass (docs/LEDGER_*.md API-240). Called once the save is committed, with no lock held,
+   * and not from a transaction callback ({@link WeatherDemandWake} runs it on its own thread);
+   * never fails: the next pass writes the same thing. Does not wake the fetch.
+   */
+  public void requestRide(long rideId) {
+    if (!fetchWorker.isEnabled()) {
+      return;
+    }
+    try {
+      planRide(rideId, Instant.now());
+    } catch (Exception e) {
+      LOG.warnf(e, "Weather demand of ride %d failed", rideId);
+    }
+  }
+
+  /** As {@link #requestRide(long)}, for a trip. */
+  public void requestTrip(long tripId) {
+    if (!fetchWorker.isEnabled()) {
+      return;
+    }
+    try {
+      planTrip(tripId, Instant.now());
+    } catch (Exception e) {
+      LOG.warnf(e, "Weather demand of trip %d failed", tripId);
+    }
+  }
+
+  private Map<CellKey, Instant> rideDemand(long rideId, Instant now) {
+    Instant until = now.plus(RideWeatherCalculator.HORIZON);
+    return rideRepository
+        .findForWeather(rideId, now, until)
+        .map(ride -> demand(List.of(plans.plan(ride)), List.of(), now))
+        .orElse(Map.of());
+  }
+
+  private Map<CellKey, Instant> tripDemand(long tripId, Instant now) {
+    Instant until = now.plus(RideWeatherCalculator.HORIZON);
+    List<StagePlan> stages =
+        new ArrayList<>(
+            tripPlans.stagePlans(tripStageRepository.findForWeather(tripId, now, until)));
+    stages.addAll(tripPlans.tripPlans(tripRepository.findStagelessForWeather(tripId, now, until)));
+    return demand(List.of(), stages, now);
+  }
+
+  /**
    * The cell of one point at one instant (docs/LEDGER_*.md API-232). Public for the tests, without
    * the guard of {@link #requestPoint}.
    */

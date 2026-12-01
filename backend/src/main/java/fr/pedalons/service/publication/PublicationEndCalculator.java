@@ -115,6 +115,35 @@ public class PublicationEndCalculator {
     trips.forEach(this::refresh);
   }
 
+  /** The ids of the live rides and trips that use a route, see {@link #usersIdsOf}. */
+  public record RouteUsers(List<Long> rideIds, List<Long> tripIds) {}
+
+  /**
+   * The same rides and trips as {@link #refreshUsersOf}, as ids and without the deleted ones, in
+   * one query each, to plan their weather (docs/LEDGER_*.md API-240).
+   */
+  public RouteUsers usersIdsOf(Route route) {
+    List<Long> rideIds =
+        entityManager
+            .createQuery(
+                "select r.id from Ride r where r.deleted = false and (r.route.id = :routeId or"
+                    + " exists (select 1 from RideGroup g where g.ride.id = r.id and g.route.id ="
+                    + " :routeId))",
+                Long.class)
+            .setParameter("routeId", route.getId())
+            .getResultList();
+    List<Long> tripIds =
+        entityManager
+            .createQuery(
+                "select t.id from Trip t where t.deleted = false and (t.route.id = :routeId or"
+                    + " exists (select 1 from TripStage s where s.trip.id = t.id and s.deleted ="
+                    + " false and s.route.id = :routeId))",
+                Long.class)
+            .setParameter("routeId", route.getId())
+            .getResultList();
+    return new RouteUsers(rideIds, tripIds);
+  }
+
   /**
    * {@link #effectiveEnd} of several team entities by id, in one query — for a caller holding DTOs
    * rather than entities. An unknown id is absent from the map.

@@ -48,6 +48,7 @@ import fr.pedalons.repository.gpx.PreviewWeatherRow;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.elevation.ElevationRefreshService;
 import fr.pedalons.service.gps.GpsService;
+import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.limits.PlannerQuota;
 import fr.pedalons.service.route.GpxLimits;
 import fr.pedalons.service.route.GpxProcessingService;
@@ -73,6 +74,7 @@ import fr.pedalons.service.team.TeamService;
 import fr.pedalons.service.thumbnail.ThumbnailService;
 import fr.pedalons.service.weather.RideWeatherService;
 import fr.pedalons.service.weather.WeatherEtag;
+import fr.pedalons.service.weather.WeatherFetchWake;
 import fr.pedalons.service.weather.WeatherPlanner;
 import io.github.glandais.engine.gpx.GpxDocument;
 import io.hypersistence.tsid.TSID;
@@ -177,6 +179,10 @@ public class GpxPreviewService {
   @Inject PreviewDepartures previewDepartures;
 
   @Inject WeatherPlanner weatherPlanner;
+
+  @Inject WeatherFetchWake weatherFetchWake;
+
+  @Inject PlanLimits planLimits;
 
   @Inject RideWeatherService rideWeatherService;
 
@@ -351,6 +357,7 @@ public class GpxPreviewService {
     LOG.infov("Created GPX preview {0}", publicId);
     if (preview.getDepartureAt() != null) {
       weatherPlanner.requestPreview(preview.getId());
+      wakeWeatherFetch();
     }
     return preview;
   }
@@ -725,8 +732,25 @@ public class GpxPreviewService {
   private GpxPreviewDto withForecastRequested(Long previewId, GpxPreviewDto saved) {
     if (saved.departureTime() != null) {
       weatherPlanner.requestPreview(previewId);
+      wakeWeatherFetch();
     }
     return saved;
+  }
+
+  /**
+   * The fast lane of the Illimitée plan (docs/LEDGER_*.md API-240): fetches the cells just asked
+   * for at once, for who organizes or administers an {@code UNLOCKED} team — the caller, who owns
+   * the preview. Planning at the save stays for everyone. Runs after the save's transaction, so the
+   * wake-up starts straight away; never fails.
+   */
+  private void wakeWeatherFetch() {
+    try {
+      if (planLimits.immediateWeather(pedalonsContext.getUserId(), pedalonsContext.getDomainId())) {
+        weatherFetchWake.wakeAfterCommit();
+      }
+    } catch (RuntimeException e) {
+      LOG.warn("Weather fetch wake-up of a preview failed", e);
+    }
   }
 
   /**

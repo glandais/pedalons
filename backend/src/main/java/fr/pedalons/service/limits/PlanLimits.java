@@ -69,6 +69,25 @@ public class PlanLimits {
     return personalPlannerQuota(userId, domainId) == null;
   }
 
+  /**
+   * Whether the weather of a ride or a trip saved in this team is planned and fetched at once,
+   * instead of at the next planner pass and fetch tick: the {@code UNLOCKED} plan (docs/LEDGER_*.md
+   * API-240). Apart from {@link #immediateTrackProcessing(Team)} though it answers the same today,
+   * so the monetisation can sell the two separately. From the team alone, so no query.
+   */
+  public boolean immediateWeather(Team team) {
+    return team.getTier() == TeamTier.UNLOCKED;
+  }
+
+  /**
+   * As {@link #immediateWeather(Team)}, for a GPX-tool preview: true exactly when the user
+   * organizes or administers an {@code UNLOCKED} team of the domain (BILL-13: a plain member does
+   * not count). One query.
+   */
+  public boolean immediateWeather(long userId, long domainId) {
+    return personalPlannerQuota(userId, domainId) == null;
+  }
+
   /** Route calculations one user may ask for per UTC day, whatever the plan. */
   public int routerDailyPerUser() {
     return config.routerDailyPerUser();

@@ -45,4 +45,20 @@ public class TripStageRepository implements BaseRepository<TripStage> {
         from,
         to);
   }
+
+  /**
+   * {@link #findForWeather(Instant, Instant)} for the stages of one trip (docs/LEDGER_*.md
+   * API-240).
+   */
+  public List<TripStage> findForWeather(long tripId, Instant from, Instant to) {
+    return list(
+        "from TripStage s where s.trip.id = ?1 and s.deleted = false and s.team.deleted = false"
+            + " and s.trip.deleted = false and s.trip.status = ?2"
+            + " and coalesce(s.endDateTime, s.dateTime) >= ?3 and s.dateTime <= ?4"
+            + " order by s.sortOrder, s.id",
+        tripId,
+        Status.PUBLISHED,
+        from,
+        to);
+  }
 }

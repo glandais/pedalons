@@ -29,6 +29,7 @@ import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.gpx.PreviewWaypoints;
 import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.publication.PublicationEndCalculator;
+import fr.pedalons.service.publication.PublicationEndCalculator.RouteUsers;
 import fr.pedalons.service.route.GpxPipeline;
 import fr.pedalons.service.route.GpxProcessingService;
 import fr.pedalons.service.route.GpxProcessingService.ComputedGpx;
@@ -40,6 +41,7 @@ import fr.pedalons.service.route.waypoint.WaypointDraft;
 import fr.pedalons.service.route.waypoint.WaypointDrafts;
 import fr.pedalons.service.route.waypoint.WaypointPlan;
 import fr.pedalons.service.route.waypoint.WaypointRows;
+import fr.pedalons.service.weather.WeatherDemandWake;
 import io.github.glandais.engine.gpx.GpxDocument;
 import io.github.glandais.engine.gpx.GpxModelJvm;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -176,6 +178,8 @@ public class ElevationRefreshService {
   @Inject GpxPipeline pipeline;
   @Inject NetworkEdgesMetrics edgesMetrics;
   @Inject PlanLimits planLimits;
+
+  @Inject WeatherDemandWake weatherDemandWake;
   @Inject ElevationRefreshWake wake;
 
   public boolean isAsyncHdEnabled() {
@@ -594,8 +598,23 @@ public class ElevationRefreshService {
         publicationEndCalculator.refreshUsersOf(route);
       }
       refreshRepository.deleteIfRevision(claim.id(), claim.sourceRevision());
+      planWeatherOfUsers(route);
       return Outcome.REFRESHED;
     });
+  }
+
+  /**
+   * The HD profile moves forecast points between altitude bands: the rides and trips that use the
+   * route ask for their cells again once this transaction commits, for the Illimitée plan, whose
+   * weather is planned at the save (docs/LEDGER_*.md API-240); the planner's next pass does it for
+   * the others.
+   */
+  private void planWeatherOfUsers(Route route) {
+    if (!planLimits.immediateWeather(route.getTeam())) {
+      return;
+    }
+    RouteUsers users = publicationEndCalculator.usersIdsOf(route);
+    weatherDemandWake.ridesAndTripsAfterCommit(users.rideIds(), users.tripIds());
   }
 
   /** Deletes the uploaded files whatever this transaction's outcome. */

@@ -125,4 +125,20 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
         from,
         to);
   }
+
+  /**
+   * {@link #findForWeather(Instant, Instant)} for one ride: empty when it is not published, not
+   * live, or outside the window (docs/LEDGER_*.md API-240).
+   */
+  public java.util.Optional<Ride> findForWeather(long rideId, Instant from, Instant to) {
+    return find(
+            "from Ride r where r.id = ?1 and r.status = ?2 and r.deleted = false"
+                + " and r.team.deleted = false"
+                + " and coalesce(r.endDateTime, r.dateTime) >= ?3 and r.dateTime <= ?4",
+            rideId,
+            Status.PUBLISHED,
+            from,
+            to)
+        .firstResultOptional();
+  }
 }

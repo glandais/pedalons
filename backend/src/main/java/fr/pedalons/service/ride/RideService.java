@@ -49,6 +49,7 @@ import fr.pedalons.service.common.ParticipationLookup;
 import fr.pedalons.service.common.RouteVisibilityCompatibility;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.gps.sync.GpsSyncLookup;
+import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.notification.NotificationPublisher;
 import fr.pedalons.service.notification.event.RideGroupRemoved;
 import fr.pedalons.service.notification.event.RideJoined;
@@ -62,6 +63,7 @@ import fr.pedalons.service.thumbnail.ThumbnailService;
 import fr.pedalons.service.timezone.EventTimezoneResolver;
 import fr.pedalons.service.weather.RideWeatherLookup;
 import fr.pedalons.service.weather.RideWeatherService;
+import fr.pedalons.service.weather.WeatherDemandWake;
 import fr.pedalons.service.weather.WeatherEtag;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -121,6 +123,10 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   @Inject ObjectMapper objectMapper;
 
   @Inject PublicationEndCalculator publicationEndCalculator;
+
+  @Inject PlanLimits planLimits;
+
+  @Inject WeatherDemandWake weatherDemandWake;
 
   @Inject EventTimezoneResolver eventTimezoneResolver;
 
@@ -297,6 +303,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
 
     thumbnailService.generateRideThumbnails(ride);
     notificationPublisher.publicationStatusChanged(ride, null, creator);
+    planWeatherNow(team, ride);
 
     return toDto(ride);
   }
@@ -509,6 +516,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
 
     thumbnailService.refreshRideThumbnails(ride, previousThumbnailInput);
     notificationPublisher.publicationStatusChanged(ride, previousStatus, user);
+    planWeatherNow(team, ride);
     // Only a ride that stays published has riders to warn; the resolver compares the state before
     // with the state after the delay, so an edit undone in the meantime notifies nobody. A group's
     // own time moved alone counts: its riders leave at another time (docs/LEDGER_*.md NOTIF-13).
@@ -526,6 +534,17 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     }
 
     return toDto(ride);
+  }
+
+  /**
+   * The fast lane of the Illimitée plan (docs/LEDGER_*.md API-240): a published ride of an {@code
+   * UNLOCKED} team has its weather planned and fetched as soon as this transaction commits, not at
+   * the next planner pass. Registers the work only; nothing runs on a rollback.
+   */
+  private void planWeatherNow(Team team, Ride ride) {
+    if (ride.getStatus() == Status.PUBLISHED && planLimits.immediateWeather(team)) {
+      weatherDemandWake.rideAfterCommit(ride.getId());
+    }
   }
 
   /** Group id → start, for the groups the ride has — saved ones only. */
@@ -567,6 +586,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     }
     rideRepository.persist(ride);
     notificationPublisher.publicationStatusChanged(ride, previousStatus, pedalonsContext.getUser());
+    planWeatherNow(team, ride);
     return toDto(ride);
   }
 

@@ -181,7 +181,7 @@ Sans eux, le gain reste invisible : la page d'une sortie lit la météo une fois
   - `API-241` : défaut 2.1 (lot 0), livré le 2026-12-01 ;
   - `API-239` : réveil de la récupération et `drain()` à instance unique (lot 1, défaut 2.2), livré le
     2026-12-01 ;
-  - `API-240` : coupe-file météo (§4.2, lot 2) ;
+  - `API-240` : coupe-file météo (§4.2, lot 2), livré le 2026-12-01 (recette en production à faire) ;
   - `WEB-243` et `MOB-208` : interrogation répétée de la météo d'une sortie ou d'un voyage (§4.3, lot 3).
 
 ## 5. Ordre et taille

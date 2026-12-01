@@ -19,6 +19,7 @@ Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et
 | Enregistrements d'un tracé dessiné au planificateur, dans l'équipe | **20 par mois civil** | illimité |
 | Quota personnel des outils GPX de qui l'organise ou l'administre | ne le lève pas | **le lève** (illimité) ; pas pour un simple membre |
 | Altitude HD et surface d'un tracé enregistré | calculées environ 90 s après la dernière modification | démarrées dès l'enregistrement, et pour les outils GPX de qui organise ou administre une équipe Illimitée (RG-45) |
+| Météo d'une sortie, d'un voyage ou d'un aperçu | sortie ou voyage : prévision attendue au plus environ 6 min après la publication ; aperçu : planifié à l'enregistrement, récupéré dans la minute | prévision en quelques secondes : planifiée et récupérée dès la publication, et pour les aperçus de qui organise ou administre une équipe Illimitée (RG-46) |
 | Calculs d'itinéraire par personne et par jour | 300 | 300 |
 | Tout le reste : sorties, groupes, voyages, import GPX, publications, annonces, calendrier, notifications, applis, envoi vers les compteurs, webhook | ✓ | ✓ |
 
@@ -185,6 +186,16 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   démarre dès l'enregistrement ; de même pour un aperçu des outils GPX dont la personne organise ou administre
   une équipe Illimitée du domaine (pas pour un simple membre, comme RG-24). `PlanLimits.immediateTrackProcessing`
   est la seule porte (`API-236`).
+- **RG-46 — Météo dès la publication.** Une sortie ou un voyage publié attend sa première prévision jusqu'à
+  environ 6 min (passage du planificateur toutes les 5 min, puis récupération toutes les minutes). Illimitée : la
+  météo est planifiée et récupérée dès que l'enregistrement est validé (création, modification, passage à publié),
+  puis de nouveau après l'écriture HD d'un parcours utilisé (RG-45), qui peut déplacer des points d'une bande
+  d'altitude. De même pour la récupération d'un aperçu des outils GPX dont la personne organise ou administre une
+  équipe Illimitée du domaine (pas pour un simple membre, comme RG-24) ; la planification d'un aperçu à
+  l'enregistrement reste pour tout le monde. Le point de départ du formulaire d'une sortie est récupéré tout de
+  suite pour toutes les offres (`API-239`). Pas d'annonce dans l'interface. `PlanLimits.immediateWeather` est la
+  seule porte, distincte de `immediateTrackProcessing` pour que les deux avantages puissent se vendre séparément
+  (`API-240`).
 
 ---
 

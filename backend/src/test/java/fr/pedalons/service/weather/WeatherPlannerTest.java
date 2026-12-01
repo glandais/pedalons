@@ -562,6 +562,68 @@ class WeatherPlannerTest extends AbstractResourceTest {
     assertTrue(cells().isEmpty());
   }
 
+  /** docs/LEDGER_*.md API-240: one ride planned alone, with the filter of the full pass. */
+  @Test
+  void planRide_putsTheCellsOfThatRideInDemand_andNothingOutsideTheWindow() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    Ride mine = ride(team1, user1, "mine", now.plus(Duration.ofDays(1)), Status.PUBLISHED);
+    Ride other = ride(team1, user1, "other", now.plus(Duration.ofDays(1)), Status.PUBLISHED);
+    Ride draft = ride(team1, user1, "draft", now.plus(Duration.ofDays(1)), Status.DRAFT);
+    Ride far = ride(team1, user1, "far", now.plus(Duration.ofDays(9)), Status.PUBLISHED);
+    locate(mine, 44.0, 4.0, null);
+    locate(other, 45.0, 4.0, null);
+    locate(draft, 46.0, 4.0, null);
+    locate(far, 47.0, 4.0, null);
+
+    assertTrue(planner.planRide(mine.getId(), now) > 0);
+
+    assertTrue(plannedAround(44.0));
+    assertFalse(plannedAround(45.0), "another ride is not planned");
+    assertEquals(0, planner.planRide(draft.getId(), now));
+    assertEquals(0, planner.planRide(far.getId(), now));
+    assertEquals(0, planner.planRide(-1L, now));
+    assertFalse(plannedAround(46.0));
+    assertFalse(plannedAround(47.0));
+  }
+
+  @Test
+  void planTrip_putsTheCellsOfThatTripInDemand_andNothingOutsideTheWindow() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    Instant tomorrow = now.plus(Duration.ofDays(1));
+    Trip mine =
+        dataService.createTrip(
+            team1, user1, "Mine", now, Visibility.PUBLIC, Status.PUBLISHED, null);
+    Trip other =
+        dataService.createTrip(
+            team1, user1, "Other", now, Visibility.PUBLIC, Status.PUBLISHED, null);
+    Trip draft =
+        dataService.createTrip(team1, user1, "Draft", now, Visibility.PUBLIC, Status.DRAFT, null);
+    Trip far =
+        dataService.createTrip(team1, user1, "Far", now, Visibility.PUBLIC, Status.PUBLISHED, null);
+    routedStage(mine, "Mine stage", 44.0, tomorrow);
+    routedStage(other, "Other stage", 45.0, tomorrow);
+    routedStage(draft, "Draft stage", 46.0, tomorrow);
+    routedStage(far, "Far stage", 47.0, now.plus(Duration.ofDays(9)));
+
+    assertTrue(planner.planTrip(mine.getId(), now) > 0);
+
+    assertTrue(plannedAround(44.0));
+    assertFalse(plannedAround(45.0), "another trip is not planned");
+    assertEquals(0, planner.planTrip(draft.getId(), now));
+    assertEquals(0, planner.planTrip(far.getId(), now));
+    assertEquals(0, planner.planTrip(-1L, now));
+    assertFalse(plannedAround(46.0));
+    assertFalse(plannedAround(47.0));
+  }
+
+  @Test
+  void requestRideAndTrip_withTheWeatherOff_doNothing_andNeverFail() {
+    planner.requestRide(-1L);
+    planner.requestTrip(-1L);
+
+    assertTrue(cells().isEmpty());
+  }
+
   @Test
   void plan_aNewRevision_asksForTheCellsOfTheNewGeometry() {
     Instant departure = Instant.now().plus(Duration.ofDays(1)).truncatedTo(ChronoUnit.SECONDS);
