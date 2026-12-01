@@ -6,9 +6,9 @@ Index des **188 entrées ouvertes** et des 78 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-90 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+91 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (28) et par surface de [recette](#recettes-à-faire) (96) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (28) et par surface de [recette](#recettes-à-faire) (97) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -167,7 +167,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
-- [ ] **P2** [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3 (M)
+- [ ] **P2** [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3 (M) · *recette*
 - [ ] **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine (M) · *tests*
 - [ ] **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée (S) · *recette*
 - [ ] **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe (M) · *tests*
@@ -456,6 +456,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur
 - **P1** [`API-186`](ledger/API/API-186.md) Karoo : une synchro qui échoue ou réussit à tort
 - **P1** [`API-126`](ledger/API/API-126.md) L'envoi manuel vers un service GPS traite 401, 412 et 429 comme la synchronisation
+- **P2** [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3
 - **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-119`](ledger/API/API-119.md) « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
@@ -716,6 +717,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### En production (`prod`)
 
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
+- **P2** [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3
 - **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée
 - **P2** [`API-221`](ledger/API/API-221.md) Le backend vient de passer à Quarkus 4.0.0
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : nom envoyé, envoi manuel d'une route suivie, étape 0

@@ -27,6 +27,15 @@ fois plus vite et avec cinq fois moins de mémoire : plan [`2026-12-01-vignettes
   avec `API-238` (lot 3), la mémoire à remesurer en production avec le cache de tuiles de 64 Mio, et
   le retour arrière `deploy.sh --rev` vers un commit sans image static-map, jamais exercé sur un
   vrai swarm.
+- Lot 3, déployé le 1er décembre 2026 avec `API-238` (staging puis prod, commit `f5b45c274`) : un
+  service `static-map` par environnement, 49 Mo au démarrage, 130 à 210 Mo pendant le rattrapage,
+  environ 140 ms par rendu, aucun `502`. Le suivi du rattrapage et la recette en prod sont portés
+  par `API-238`. Reste ici : la mémoire sur la durée (cache de tuiles de 64 Mio), et le retour
+  arrière `--rev` jamais exercé.
+- Sur le serveur, `build.sh` lancé par `ssh` sans shell interactif ne trouve pas `mvn` (sdkman) :
+  `source ~/.sdkman/bin/sdkman-init.sh` d'abord. Et aucun fichier non suivi dans le checkout
+  (une sauvegarde de `.env` y compris), sinon `build.sh` n'écrit pas le tag du commit et
+  `deploy.sh` refuse.
 - À ne pas oublier : versatiles rend sans erreur malgré une tuile, un sprite ou des glyphes
   manquants. Le service doit répondre `502` dans ces cas, pour garder la règle « une vignette est
   une carte entière ou rien » (plan §4.3).
