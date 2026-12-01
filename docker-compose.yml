@@ -16,7 +16,7 @@
 services:
   # Reverse proxy
   traefik:
-    image: traefik:v3.7
+    image: traefik:v3.8
     container_name: ${ENV_NAME}-traefik
     restart: unless-stopped
     networks:
