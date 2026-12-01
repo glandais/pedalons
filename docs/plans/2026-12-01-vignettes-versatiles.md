@@ -1,6 +1,6 @@
 # Vignettes de carte rendues par versatiles (service static-map)
 
-Écrit le 1er décembre 2026. **État : lot 0 fait (§2), décisions prises (§8), lots 1 et 2 codés le 1er décembre 2026 (module `static-map/`, backend), tests du service et suite backend verts ; déployés en staging et en prod le 1er décembre 2026 (lot 3), rattrapage en cours.** Ledger `OPS-72` (le
+Écrit le 1er décembre 2026. **État : lot 0 fait (§2), décisions prises (§8), lots 1 et 2 codés le 1er décembre 2026 (module `static-map/`, backend), tests du service et suite backend verts ; déployés en staging et en prod le 1er décembre 2026 ; lot 3 fini le même jour (parc redessiné, recette en prod). Reste le lot 4 (`OPS-73`).** Ledger `OPS-72` (le
 service), `API-238` (le backend et le redessin du parc), `OPS-73` (retrait de tileserver-gl).
 
 Marques : **(lu)** relu dans le code le 1er décembre 2026 ; **(mesuré)** constaté au banc du §2 ;

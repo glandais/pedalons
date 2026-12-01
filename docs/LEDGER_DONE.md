@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **686 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
+Index des **688 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -399,6 +399,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-241`](ledger/API/API-241.md) Points météo d'un parcours périmés après le recalcul HD — 2026-12-01
 - [x] [`API-240`](ledger/API/API-240.md) Météo dès la publication pour l'offre Illimitée — 2026-12-01
 - [x] [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique — en partie, le reste est ouvert
+- [x] [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3 — 2026-12-01
 - [x] [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine — en partie, le reste est ouvert
 - [x] [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée — en partie, le reste est ouvert
 - [x] [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe — en partie, le reste est ouvert
@@ -572,6 +573,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-72`](ledger/OPS/OPS-72.md) Service static-map (versatiles) à la place de tileserver-gl pour les vignettes — 2026-12-01
 - [x] [`OPS-71`](ledger/OPS/OPS-71.md) Vignettes dessinées sur le fond « Route » (cycling-style) — 2026-11-28
 - [x] [`OPS-69`](ledger/OPS/OPS-69.md) Mettre en service osm-route-details 1.18.0 (retouche, api 1.17) — 2026-11-25
 - [x] [`OPS-68`](ledger/OPS/OPS-68.md) Mettre en service osm-route-details 1.16.0 (itinéraire de A à B, api 1.15) — 2026-11-24
