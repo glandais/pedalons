@@ -4,8 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../core/pdl/elevation/elevation_samples.dart';
-import '../../../core/theme/enum_colors.dart';
-import '../../../core/theme/pdl_tokens.dart';
+import '../../../core/theme/map_colors.generated.dart';
 import '../../rides/domain/ride_weather_map.dart';
 import 'track_surfaces.dart';
 
@@ -31,8 +30,8 @@ class WindBars {
   /// pont entre deux traces).
   final List<RelativeWind?> winds;
 
-  /// La couleur du tracé ([RelativeWindStroke.stroke]) de chaque vent,
-  /// [slopeNeutral] d'un vent inconnu — jamais le gris, qui dit « travers ».
+  /// La couleur de chaque vent dans la palette ([MapPalette.wind]),
+  /// `slopeNeutral` d'un vent inconnu — jamais le gris, qui dit « travers ».
   final List<Color> colors;
 }
 
@@ -51,8 +50,9 @@ const List<RelativeWind> _order = <RelativeWind>[
 WindBars windBars(
   ElevationSamples samples,
   List<TrackDto> tracks,
-  WeatherLegDto leg,
-) {
+  WeatherLegDto leg, {
+  required MapPalette palette,
+}) {
   // Une valeur par intervalle des lignes brutes aplaties, comme la carte.
   final List<RelativeWind> flat = windSegmentColors<RelativeWind>(
     <List<List<double>>>[for (final TrackDto t in tracks) t.line.coordinates],
@@ -92,7 +92,8 @@ WindBars windBars(
   return WindBars(
     winds: List<RelativeWind?>.unmodifiable(winds),
     colors: List<Color>.unmodifiable(<Color>[
-      for (final RelativeWind? w in winds) w?.stroke ?? slopeNeutral,
+      for (final RelativeWind? w in winds)
+        w == null ? palette.slopeNeutral : palette.wind(w),
     ]),
   );
 }
@@ -113,17 +114,22 @@ RelativeWind? windTip(ElevationSamples samples, WindBars bars, double at) {
 /// tel quel tant qu'il ne change pas.
 @immutable
 class WindBarsKey<K> {
-  const WindBarsKey(this.route, this.leg);
+  const WindBarsKey(this.route, this.leg, {required this.tone});
 
   final K route;
   final WeatherLegDto leg;
+
+  /// Le ton de la palette des barres : celui du thème, le profil se pose sur
+  /// l'interface.
+  final MapTone tone;
 
   @override
   bool operator ==(Object other) =>
       other is WindBarsKey<K> &&
       other.route == route &&
+      other.tone == tone &&
       identical(other.leg, leg);
 
   @override
-  int get hashCode => Object.hash(route, identityHashCode(leg));
+  int get hashCode => Object.hash(route, tone, identityHashCode(leg));
 }

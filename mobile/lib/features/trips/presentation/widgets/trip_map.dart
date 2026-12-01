@@ -7,6 +7,8 @@ import '../../../../core/config/map_style_options.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -48,7 +50,7 @@ import '../../../routes/domain/shown_route.dart';
 /// ou non ([watchTripMapWindMode]), et l'éteindre ici laisse un Revêtement
 /// choisi sur une étape ([setTripMapWindMode]). En mode « Météo », une étape
 /// sans prévision — déjà partie, trop lointaine — passe au bleu neutre
-/// ([slopeNeutral]), comme un tronçon sans vent connu : ni sa couleur
+/// (`MapPalette.slopeNeutral`), comme un tronçon sans vent connu : ni sa couleur
 /// d'étape, qui se lirait comme un vent, ni le gris du travers ; la légende
 /// additionne les parts des étapes colorées et dit lesquelles.
 class TripMap extends ConsumerWidget {
@@ -95,6 +97,10 @@ class TripMap extends ConsumerWidget {
     );
 
     final ResolvedMapStyle? resolved = style.value;
+    // Le ton du fond rendu, pas celui du thème : il choisit la palette des
+    // tracés, de la pastille et de la légende (BRAND-12).
+    final MapTone tone = resolved?.tone ?? MapTone.light;
+    final MapPalette palette = MapPalette.of(tone);
     // Le vent, étape par étape : une prévision, et le mode choisi.
     final Map<String, WeatherLegDto> windLegs = tripMapWindLegs(
       trip,
@@ -106,6 +112,7 @@ class TripMap extends ConsumerWidget {
       stages,
       tracks,
       windMode ? windLegs : const <String, WeatherLegDto>{},
+      palette,
       windMode: windMode,
     );
     final TripStageDto? selected = _selectedStage(stages);
@@ -122,12 +129,13 @@ class TripMap extends ConsumerWidget {
     // Pas de légende tant qu'aucune étape colorée n'est dessinée (géométries
     // encore en vol, ou en échec) : elle n'aurait aucune part à montrer.
     final Widget? legend = windMode
-        ? _legend(stages, tracks, windLegs, units, ref)
+        ? _legend(stages, tracks, windLegs, units, ref, tone)
         : null;
 
     final Widget? hero = resolved == null
         ? null
         : PdlMapHero(
+            tone: tone,
             height: fullscreen ? null : mapHeight,
             isFullscreen: fullscreen,
             // Encastrée, une vignette : « Agrandir » seul, les couches se
@@ -178,12 +186,19 @@ class TripMap extends ConsumerWidget {
                 : PdlMapPill(
                     label: _pillLabel(selected),
                     leading: PdlColorTrack(
-                      color: multiTrackColor(selected.paletteIndex),
+                      color: palette
+                          .multiTrackStroke(selected.paletteIndex)
+                          .color,
+                      dashed: palette
+                          .multiTrackStroke(selected.paletteIndex)
+                          .dashed,
+                      casing: palette.casing,
                       shape: PdlColorTrackShape.legend,
                     ),
                   ),
             mapBuilder: (BuildContext context) => _native(
               PdlMap(
+                tone: tone,
                 kmMarkers: kmMarkers,
                 markers: weatherMarkers,
                 revealTappedMarker: fullscreen,
@@ -322,7 +337,8 @@ class TripMap extends ConsumerWidget {
   List<PdlMapTrack> _tracks(
     List<TripStageDto> stages,
     TripTracksState state,
-    Map<String, WeatherLegDto> windLegs, {
+    Map<String, WeatherLegDto> windLegs,
+    MapPalette palette, {
     required bool windMode,
   }) {
     final List<PdlMapTrack> tracks = <PdlMapTrack>[];
@@ -332,21 +348,22 @@ class TripMap extends ConsumerWidget {
           ? null
           : state.geometries[slug];
       if (route == null) continue;
-      final Color color = multiTrackColor(stage.paletteIndex);
+      final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
+        stage.paletteIndex,
+      );
       final WeatherLegDto? leg = windLegs[stage.id];
       tracks.add(
         PdlMapTrack(
           id: stage.id,
           lines: routeLinesOf(route),
-          color: windMode ? slopeNeutral : color,
+          color: windMode ? palette.slopeNeutral : stroke.color,
+          // En mode « Météo », une étape sans prévision garde le bleu neutre
+          // plein : seul le tracé coloré par couleur d'étape reboucle.
+          dashed: !windMode && stroke.dashed,
           label: stage.name,
           segmentColors: leg == null
               ? null
-              : weatherTrackColors(route.shown, leg),
-          // Sans sélection, toutes les étapes sont à l'opacité d'un tracé
-          // non sélectionné : le vent y ressortirait délavé, loin des teintes
-          // de la légende.
-          emphasized: leg != null,
+              : weatherTrackColors(route.shown, leg, palette: palette),
         ),
       );
     }
@@ -447,6 +464,7 @@ class TripMap extends ConsumerWidget {
     Map<String, WeatherLegDto> windLegs,
     UnitSystem units,
     WidgetRef ref,
+    MapTone tone,
   ) {
     final List<TripStageDto> drawn = <TripStageDto>[
       for (final TripStageDto s in stages)
@@ -475,6 +493,7 @@ class TripMap extends ConsumerWidget {
           );
     return RideWindMapLegend.combined(
       key: keys.trip.windMapLegend,
+      tone: tone,
       legs: <WeatherLegDto>[
         for (final TripStageDto s in colored) windLegs[s.id]!,
       ],

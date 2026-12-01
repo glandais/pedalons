@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { TrackDto } from '@/api/dto'
-import { NEUTRAL_COLOR, createGradientLineFeatures, elevationsInWindow } from './mapUtils'
+import { createGradientLineFeatures, elevationsInWindow } from './mapUtils'
+
+const FLAT = '#flat'
+const GRADE = { slopeColor: () => FLAT }
 
 function track(n: number, lon0: number): TrackDto {
   return {
@@ -14,19 +17,19 @@ function track(n: number, lon0: number): TrackDto {
 
 describe('createGradientLineFeatures', () => {
   it('is empty without track', () => {
-    expect(createGradientLineFeatures([]).features).toEqual([])
+    expect(createGradientLineFeatures([], undefined, GRADE).features).toEqual([])
   })
 
   it('keeps one neutral line on the flat when no colour is given', () => {
-    const { features } = createGradientLineFeatures([track(4, 2)])
+    const { features } = createGradientLineFeatures([track(4, 2)], undefined, GRADE)
     expect(features).toHaveLength(1)
-    expect(features[0].properties?.color).toBe(NEUTRAL_COLOR)
+    expect(features[0].properties?.color).toBe(FLAT)
     expect(features[0].geometry.coordinates).toHaveLength(4)
   })
 
   it('cuts at each change of colour, the cut point closing one piece and opening the next', () => {
     const colors = ['red', 'red', 'blue', 'blue', 'blue']
-    const { features } = createGradientLineFeatures([track(5, 2)], (_, i) => colors[i])
+    const { features } = createGradientLineFeatures([track(5, 2)], (_, i) => colors[i], GRADE)
     expect(features.map((f) => f.properties?.color)).toEqual(['red', 'blue'])
     // point 2 changes the colour: it ends the red piece and starts the blue one
     expect(features[0].geometry.coordinates.map((c) => c[0])).toEqual([2, 2.001, 2.002])
@@ -35,10 +38,14 @@ describe('createGradientLineFeatures', () => {
 
   it('hands the track and point index of the colour, one piece per track', () => {
     const seen: [number, number][] = []
-    const { features } = createGradientLineFeatures([track(3, 2), track(2, 3)], (j, i) => {
-      seen.push([j, i])
-      return j === 0 ? 'green' : 'orange'
-    })
+    const { features } = createGradientLineFeatures(
+      [track(3, 2), track(2, 3)],
+      (j, i) => {
+        seen.push([j, i])
+        return j === 0 ? 'green' : 'orange'
+      },
+      GRADE
+    )
     expect(seen).toEqual([
       [0, 0],
       [0, 0],
@@ -52,8 +59,31 @@ describe('createGradientLineFeatures', () => {
 
   it('keeps the grade where the colour gives none', () => {
     const colors = ['teal', undefined, undefined, 'teal', 'teal']
-    const { features } = createGradientLineFeatures([track(5, 2)], (_, i) => colors[i])
-    expect(features.map((f) => f.properties?.color)).toEqual(['teal', NEUTRAL_COLOR, 'teal'])
+    const { features } = createGradientLineFeatures([track(5, 2)], (_, i) => colors[i], GRADE)
+    expect(features.map((f) => f.properties?.color)).toEqual(['teal', FLAT, 'teal'])
+  })
+
+  it('colours the grade with the palette it is given, in place of the legacy ramp', () => {
+    const { features } = createGradientLineFeatures([track(3, 2)], undefined, {
+      slopeColor: () => '#123456',
+    })
+    expect(features.map((f) => f.properties?.color)).toEqual(['#123456'])
+  })
+
+  it('marks the dashed pieces, a change of dash cutting the line like a change of colour', () => {
+    const { features } = createGradientLineFeatures([track(5, 2)], () => 'teal', {
+      ...GRADE,
+      dashedAt: (_, i) => i >= 2,
+    })
+    expect(features.map((f) => f.properties)).toEqual([
+      { color: 'teal', dashed: false },
+      { color: 'teal', dashed: true },
+    ])
+  })
+
+  it('adds no `dashed` property when nobody asks for it', () => {
+    const { features } = createGradientLineFeatures([track(3, 2)], () => 'teal', GRADE)
+    expect(features[0].properties).toEqual({ color: 'teal' })
   })
 })
 

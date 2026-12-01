@@ -1,6 +1,7 @@
 import { Fragment, useState, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
 import { IconUsersGroup } from '@tabler/icons-react'
 import { Container, Stack, Title, Box, Divider } from '@mantine/core'
 import { rideRouteSlugs, useRideDetailData } from './rideDetailData'
@@ -99,8 +100,13 @@ export function RideDetailPage() {
   const {
     items: mapItems,
     itemIdByGroupId,
-    colorByGroupId: trackColors,
+    indexByGroupId: trackIndexes,
   } = useMemo(() => rideMapRoutes(ride, mainRouteLabel), [ride, mainRouteLabel])
+  const palette = useMapPalette()
+  const trackStrokeOf = (groupId: string) => {
+    const index = trackIndexes.get(groupId)
+    return index === undefined ? undefined : multiTrackStroke(palette, index)
+  }
   // The reader's group's wind on that map, its Météo mode (WEB-178)
   const mapWinds = useMemo(
     () => rideMapWinds(ride, weather.data, itemIdByGroupId),
@@ -254,7 +260,7 @@ export function RideDetailPage() {
                   action={groupAction(ride, solo)}
                   membership={membership}
                   // On its single-route map (graded, not a coloured trace) the bar would match nothing.
-                  trackColor={soloRouteSlug ? undefined : trackColors.get(solo.id)}
+                  trackStroke={soloRouteSlug ? undefined : trackStrokeOf(solo.id)}
                   error={groupError?.groupId === solo.id ? groupError.message : undefined}
                 />
                 <GroupStats
@@ -296,7 +302,7 @@ export function RideDetailPage() {
                               teamSlug={teamSlug!}
                               teamName={ride.team.name}
                               rideSlug={ride.slug}
-                              trackColor={trackColors.get(group.id)}
+                              trackStroke={trackStrokeOf(group.id)}
                               weatherLeg={
                                 weather.data && hasForecast(weather.data.status)
                                   ? weather.data.legs.find((leg) => leg.groupId === group.id)

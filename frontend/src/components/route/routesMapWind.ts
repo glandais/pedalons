@@ -1,5 +1,5 @@
 import type { RelativeWind, TrackDto } from '@/api/dto'
-import { createGradientLineFeatures, NEUTRAL_COLOR } from '@/components/map/mapUtils'
+import { createGradientLineFeatures } from '@/components/map/mapUtils'
 import { windLineColorAt } from '@/hooks/useRouteWindColors'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 
@@ -13,10 +13,12 @@ import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 export function windTraceLines(
   tracks: TrackDto[],
   wind: MapItemWind | undefined,
-  colors: Record<RelativeWind, string>
+  colors: Record<RelativeWind, string>,
+  neutralColor: string
 ): GeoJSON.FeatureCollection<GeoJSON.LineString> {
   return createGradientLineFeatures(
     tracks,
-    wind ? windLineColorAt(tracks, wind.leg, colors) : () => NEUTRAL_COLOR
+    wind ? windLineColorAt(tracks, wind.leg, colors, neutralColor) : () => neutralColor,
+    { slopeColor: () => neutralColor }
   )
 }

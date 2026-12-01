@@ -96,6 +96,7 @@ class AdLocationMap extends ConsumerWidget {
                       children: <Widget>[
                         PdlMap(
                           key: keys.ad.locationMap,
+                          tone: style.tone,
                           styleUrl: style.url,
                           credit: servedMapCredit(style),
                           scale: servedMapScale(ref),

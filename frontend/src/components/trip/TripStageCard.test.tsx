@@ -41,7 +41,11 @@ const stage = {
   stageCount: 3,
 } as unknown as TripStageDto
 
-function renderCard(overrides: Partial<TripStageDto> = {}, riding = false, trackColor?: string) {
+function renderCard(
+  overrides: Partial<TripStageDto> = {},
+  riding = false,
+  trackStroke?: { color: string; dashed: boolean }
+) {
   return render(
     <MantineProvider>
       <QueryClientProvider client={new QueryClient()}>
@@ -52,7 +56,7 @@ function renderCard(overrides: Partial<TripStageDto> = {}, riding = false, track
             teamSlug="np"
             tripSlug="vosges"
             riding={riding}
-            trackColor={trackColor}
+            trackStroke={trackStroke}
           />
         </MemoryRouter>
       </QueryClientProvider>
@@ -143,9 +147,11 @@ describe('TripStageCard (WEB-155)', () => {
 
   // docs/LEDGER_*.md WEB-167, R10: the colour of its trace after its name, as the app's card.
   it('recalls its trace’s colour after its name, and nothing without a trace', () => {
-    renderCard({}, false, '#1d32a8')
+    renderCard({}, false, { color: '#3b5bdb', dashed: false })
     const bar = screen.getByTestId('stage-track-color')
-    expect(bar.style.backgroundColor).toBe('rgb(29, 50, 168)')
+    expect(bar.querySelector<HTMLElement>('[data-trace-swatch]')!.style.background).toBe(
+      'rgb(59, 91, 219)'
+    )
     // After the name, inside the name's link, before its chevron.
     expect(bar.closest('a')?.textContent).toContain('Munster → Gérardmer')
     cleanup()

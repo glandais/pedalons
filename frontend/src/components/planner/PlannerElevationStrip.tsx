@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Group, SegmentedControl, Text, useMantineTheme } from '@mantine/core'
-import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { Box, Group, SegmentedControl, Text } from '@mantine/core'
+import { useThemePalette } from '@/lib/mapPalette'
 import type { WaypointDto } from '@/api/dto'
 import type { PlannerMappable, SurfaceClass, SurfaceStats } from '@/lib/planner'
-import { SURFACE_CLASSES, surfaceColors, type PlannerColorBy } from '@/lib/plannerSurface'
+import { SURFACE_CLASSES, plannerSurfaceColors, type PlannerColorBy } from '@/lib/plannerSurface'
 import { ElevationChart } from '../route/ElevationChart'
 
 interface PlannerElevationStripProps {
@@ -46,9 +46,9 @@ export function PlannerElevationStrip({
   onSelectWaypoint,
 }: PlannerElevationStripProps) {
   const { t } = useTranslation()
-  const theme = useMantineTheme()
-  const colorScheme = useResolvedColorScheme()
-  const colors = useMemo(() => surfaceColors(theme, colorScheme), [theme, colorScheme])
+  // A chart on the interface: the palette of the theme, not of a basemap (ledger BRAND-12)
+  const palette = useThemePalette()
+  const colors = useMemo(() => plannerSurfaceColors(palette), [palette])
   const bySurface = colorBy === 'surface'
   const surfaceAt = useMemo(
     () => (i: number) => colors[mappable?.surface[i] ?? 'unknown'],

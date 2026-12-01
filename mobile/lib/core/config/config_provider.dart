@@ -10,6 +10,7 @@ import '../../api/pedalons_api_client.dart';
 import '../material.dart';
 import '../pdl/map/pdl_map_controller.dart' show PdlDemEncoding;
 import '../preferences/user_preferences_provider.dart';
+import '../theme/map_colors.generated.dart' show MapTone;
 import '../utils/provider_retry.dart';
 
 /// `GET /api/config`, la configuration servie plutôt que compilée.
@@ -173,6 +174,12 @@ class ResolvedMapStyle {
 
   /// Vrai quand [url] est la variante sombre du fond.
   final bool dark;
+
+  /// Le ton du fond tel qu'il est rendu : sombre pour une variante sombre ou
+  /// un satellite, quel que soit le thème — c'est lui qui choisit la palette
+  /// des tracés (BRAND-12), comme `isDarkBasemap` au web.
+  MapTone get tone =>
+      dark || style.group == 'satellite' ? MapTone.dark : MapTone.light;
 
   /// Le mode d'ombrage effectif pour ce rendu (BRAND-12).
   HillshadeMode get hillshadeMode => effectiveHillshadeMode(style, dark: dark);

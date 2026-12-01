@@ -1,6 +1,5 @@
 import type { Chart as ChartJS, ChartType, Plugin } from 'chart.js'
 import type { RelativeWind } from '@/api/dto'
-import { NEUTRAL_COLOR } from '../map/mapUtils'
 import type { ChartWithCrosshair } from './chartCrosshair'
 
 /**
@@ -12,6 +11,8 @@ import type { ChartWithCrosshair } from './chartCrosshair'
 export interface ProfileWind {
   winds: readonly (RelativeWind | undefined)[]
   colors: Record<RelativeWind, string>
+  /** The band's colour where no wind is known (the palette's `slope.neutral`). */
+  neutral: string
 }
 
 /** A stretch of the band in one colour, from one distance of the profile's axis to another. */
@@ -38,12 +39,12 @@ export const WIND_BAND_GAP = 2
 /** The room the x axis' labels leave above them for the band (`ticks.padding`, tick marks off). */
 export const WIND_BAND_LABEL_PADDING = WIND_BAND_GAP + WIND_BAND_HEIGHT + 4
 
-/** The band's colour of every point: its wind's, the neutral blue where no wind is known. */
+/** The band's colour of every point: its wind's, the neutral colour where no wind is known. */
 export function windBandColors(wind: ProfileWind, count: number): string[] {
   return Array.from({ length: count }, (_, i) => {
     const kind = wind.winds[i]
     // A wind this build does not know yet reads as unknown, never as its neighbour's colour
-    return (kind && wind.colors[kind]) || NEUTRAL_COLOR
+    return (kind && wind.colors[kind]) || wind.neutral
   })
 }
 

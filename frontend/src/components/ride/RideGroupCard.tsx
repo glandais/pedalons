@@ -12,6 +12,8 @@ import { LeaveGroupLink } from '@/components/ride/group/LeaveGroupLink'
 import { PracticeBadge } from '@/components/ride/PracticeBadge'
 import { GroupWeatherLine } from '@/components/weather'
 import { paths } from '@/config/paths'
+import { TraceSwatch } from '@/components/map/TraceSwatch'
+import type { TrackStroke } from '@/lib/routeColors'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import type { GroupAction } from '@/pages/ride/rideGroupData'
 import { ParticipantListModal } from './ParticipantListModal'
@@ -27,10 +29,10 @@ interface RideGroupCardProps {
   teamName?: string
   rideSlug: string
   /**
-   * The colour of the group's trace on the ride's map (`rideMapRoutes`), recalled by a bar in
-   * front of its name — the same for every group on that route; absent when it rides no route.
+   * The stroke of the group's trace on the ride's map (`rideMapRoutes` index, `multiTrackStroke`),
+   * recalled by a bar in front of its name — the same for every group on that route; absent when it rides no route.
    */
-  trackColor?: string
+  trackStroke?: TrackStroke
   /**
    * The group's leg of the ride's forecast, when it has one (OK or STALE): a line on the card, not
    * a link — the whole weather is on the group's page.
@@ -72,7 +74,7 @@ export function RideGroupCard({
   teamSlug,
   teamName,
   rideSlug,
-  trackColor,
+  trackStroke,
   weatherLeg,
   showStartTime,
   action,
@@ -124,14 +126,15 @@ export function RideGroupCard({
       href={paths.rideGroup(teamSlug, rideSlug, group.id)}
       name={title}
       marker={
-        trackColor && (
-          <Box
-            data-testid="group-track-color"
-            aria-hidden
-            w={4}
-            h={20}
-            style={{ flexShrink: 0, borderRadius: 2, backgroundColor: trackColor }}
-          />
+        trackStroke && (
+          <Box component="span" data-testid="group-track-color" style={{ display: 'inline-flex' }}>
+            <TraceSwatch
+              variant="bar"
+              size={20}
+              color={trackStroke.color}
+              dashed={trackStroke.dashed}
+            />
+          </Box>
         )
       }
       badges={

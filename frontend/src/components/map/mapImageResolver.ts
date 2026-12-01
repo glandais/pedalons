@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { getOverlayBg } from '@/lib/colors'
+import { MAP_PALETTE } from '@/lib/mapColors.generated'
 import {
   WAYPOINT_ICON_PREFIX,
   WAYPOINT_LABEL_PREFIX,
@@ -44,12 +45,14 @@ function drawArrow(): ImageData | null {
     ctx.lineTo(21, 16)
     ctx.lineTo(12, 24)
   }
-  // A dark rim under a white stroke: readable on every trace colour and every basemap.
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)'
+  // A rim under the stroke: readable on every trace colour and every basemap. One image for both
+  // tones: the generator refuses a palette whose arrow differs between them (ledger BRAND-12).
+  const { fill, rim } = MAP_PALETTE.light.arrow
+  ctx.strokeStyle = rim
   ctx.lineWidth = 7
   chevron()
   ctx.stroke()
-  ctx.strokeStyle = '#fff'
+  ctx.strokeStyle = fill
   ctx.lineWidth = 4
   chevron()
   ctx.stroke()

@@ -4,8 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../core/pdl/elevation/elevation_samples.dart';
-import '../../../core/theme/enum_colors.dart';
-import '../../../core/theme/pdl_colors.dart';
+import '../../../core/theme/map_colors.generated.dart';
 
 /// Le revêtement le long d'un parcours (`MOB-81`) : la logique du site
 /// (`frontend/src/lib/trackSurface.ts`), en Dart.
@@ -132,9 +131,18 @@ List<TrackSurface>? segmentSurfaces(List<TrackDto> tracks) {
   ];
 }
 
-/// Les traits de la carte : un par segment ([segmentSurfaces]).
-List<Color>? surfaceSegmentColors(List<TrackDto> tracks, PdlColors c) =>
-    segmentSurfaces(tracks)?.map((TrackSurface s) => s.stroke(c)).toList();
+/// Les traits de la carte : un par segment ([segmentSurfaces]), à la couleur
+/// de [palette].
+List<Color>? surfaceSegmentColors(List<TrackDto> tracks, MapPalette palette) {
+  return segmentSurfaces(tracks)?.map(palette.surface).toList();
+}
+
+/// Les segments au revêtement inconnu, à tirer ([surfaceSegmentColors] en
+/// parallèle) : l'inconnu se dessine en tiretés aux deux clients.
+List<bool>? surfaceSegmentDashes(List<TrackDto> tracks) =>
+    segmentSurfaces(tracks)
+        ?.map((TrackSurface s) => s == TrackSurface.unknown)
+        .toList();
 
 /// Longueur et part de chaque classe sur les pistes prêtes, dans l'ordre de la
 /// légende, classes vides retirées.

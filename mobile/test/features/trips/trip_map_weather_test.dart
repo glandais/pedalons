@@ -1,3 +1,5 @@
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +9,7 @@ import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
-import 'package:pedalons/core/theme/enum_colors.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
-import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
@@ -296,7 +296,6 @@ void main() {
     expect(track(tester, 's1').segmentColors, isNull);
     expect(track(tester, 's2').segmentColors, isNull);
     expect(find.byKey(keys.trip.windMapLegend), findsNothing);
-    expect(track(tester, 's1').emphasized, isFalse);
 
     await tester.tap(segment(keys.trip.mapColorBy, TripMapColorBy.wind));
     await tester.pump();
@@ -336,16 +335,28 @@ void main() {
     // J1 : 0 → 15 km face, 15 → 30 km dos (le leg du fixture).
     final List<Color> j1 = track(tester, 's1').segmentColors!;
     expect(j1.length, 30);
-    expect(j1.sublist(0, 15), everyElement(RelativeWind.head.stroke));
-    expect(j1.sublist(15), everyElement(RelativeWind.tail.stroke));
+    expect(
+      j1.sublist(0, 15),
+      everyElement(MapPalette.light.wind(RelativeWind.head)),
+    );
+    expect(
+      j1.sublist(15),
+      everyElement(MapPalette.light.wind(RelativeWind.tail)),
+    );
 
     // J2 : deux traces de 10 intervalles. La seconde repart de 0 et commence
     // loin de la première : chaînée **sans saut**, elle couvre 10 → 20 km,
     // face. Compter le saut l'aurait poussée au-delà des tronçons.
     final List<Color> j2 = track(tester, 's2').segmentColors!;
     expect(j2.length, 20);
-    expect(j2.sublist(0, 10), everyElement(RelativeWind.tail.stroke));
-    expect(j2.sublist(10), everyElement(RelativeWind.head.stroke));
+    expect(
+      j2.sublist(0, 10),
+      everyElement(MapPalette.light.wind(RelativeWind.tail)),
+    );
+    expect(
+      j2.sublist(10),
+      everyElement(MapPalette.light.wind(RelativeWind.head)),
+    );
 
     // La légende additionne les parts des deux étapes tracées, et le dit.
     expect(find.byKey(keys.trip.windMapLegend), findsOneWidget);
@@ -444,11 +455,9 @@ void main() {
     expect(track(tester, 's1').segmentColors, isNotNull);
     expect(track(tester, 's2').segmentColors, isNull);
     // Sa couleur d'étape se lirait comme un vent (ledger `MOB-105`).
-    expect(track(tester, 's2').color, slopeNeutral);
+    expect(track(tester, 's2').color, MapPalette.light.slopeNeutral);
     // Aucune étape n'est sélectionnée : le vent garde pourtant l'opacité et
     // la largeur d'un tracé sélectionné, l'étape sans prévision non.
-    expect(track(tester, 's1').emphasized, isTrue);
-    expect(track(tester, 's2').emphasized, isFalse);
     expect(
       find.text('Parts de la seule étape avec prévision : J1'),
       findsOneWidget,

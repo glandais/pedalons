@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import type { RouteDetailDto, WeatherLegDto } from '@/api/dto'
-import { NEUTRAL_COLOR } from '@/components/map/mapUtils'
-import { routeColor } from '@/lib/routeColors'
+import { MAP_PALETTE, MAP_STROKE } from '@/lib/mapColors.generated'
+import { multiTrackStroke } from '@/lib/mapPalette'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 import { weatherLeg } from '@/test/weatherFixtures'
 
@@ -14,7 +14,10 @@ const state = vi.hoisted(() => ({
   toggleTrace: undefined as ((itemId: string) => void) | undefined,
   toggleTracks: undefined as (() => void) | undefined,
   moved: [] as string[],
+  dark: false,
 }))
+
+vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: state.dark }) }))
 
 // The map and its layers as plain DOM: what matters is what each trace is handed.
 vi.mock('react-map-gl/maplibre', () => ({
@@ -141,6 +144,7 @@ function lineColors(id: string): unknown[] {
   const data = source?.data as GeoJSON.FeatureCollection
   return data.features.map((f) => f.properties?.color)
 }
+const light = (index: number) => multiTrackStroke(MAP_PALETTE.light, index).color
 const linePaint = (id: string) =>
   state.layers.findLast((l) => l.id === `line-${id}`)?.paint as Record<string, unknown>
 
@@ -175,15 +179,41 @@ describe('RoutesMapView', () => {
     state.layers = []
     state.moved = []
     state.markers = []
+    state.dark = false
   })
   afterEach(cleanup)
 
   it('draws each trace in its own colour, no forecast point, without the Météo mode', () => {
     show()
-    expect(linePaint('s1')['line-color']).toBe(routeColor(0))
-    expect(linePaint('s2')['line-color']).toBe(routeColor(1))
+    expect(linePaint('s1')['line-color']).toBe(light(0))
+    expect(linePaint('s2')['line-color']).toBe(light(1))
     expect(screen.queryAllByTestId('weather-markers')).toHaveLength(0)
     expect(state.sources.some((s) => s.id === 'routes-wind-credit')).toBe(false)
+  })
+
+  it('takes the palette of the basemap on screen, a satellite or a dark map having its own tone', () => {
+    state.dark = true
+    show()
+    expect(linePaint('s1')['line-color']).toBe(multiTrackStroke(MAP_PALETTE.dark, 0).color)
+    expect(state.layers.find((l) => l.id === 'line-s1-casing')?.paint).toMatchObject({
+      'line-color': MAP_PALETTE.dark.casing,
+    })
+  })
+
+  it('dashes the traces past the seventh, in the colour of the first', () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({
+      id: `m${i}`,
+      name: `M${i}`,
+      routeSlug: 'aller',
+    }))
+    render(
+      <MantineProvider>
+        <RoutesMapView items={many} teamSlug="np" />
+      </MantineProvider>
+    )
+    expect(linePaint('m7')['line-color']).toBe(light(0))
+    expect(linePaint('m7')['line-dasharray']).toBeDefined()
+    expect(linePaint('m0')['line-dasharray']).toBeUndefined()
   })
 
   it('draws on a browser without Array.prototype.toSorted (WEB-182)', () => {
@@ -192,7 +222,7 @@ describe('RoutesMapView', () => {
     delete Array.prototype.toSorted
     try {
       show()
-      expect(linePaint('s1')['line-color']).toBe(routeColor(0))
+      expect(linePaint('s1')['line-color']).toBe(light(0))
     } finally {
       Object.defineProperty(Array.prototype, 'toSorted', toSorted)
     }
@@ -212,11 +242,11 @@ describe('RoutesMapView', () => {
       </MantineProvider>
     )
     const { rerender } = render(lit('s2'))
-    expect(state.moved).toEqual(['line-s2', 'arrows-s2'])
+    expect(state.moved).toEqual(['line-s2-casing', 'line-s2', 'arrows-s2'])
 
     state.moved = []
     rerender(lit('s3'))
-    expect(state.moved).toEqual(['line-s3', 'arrows-s3'])
+    expect(state.moved).toEqual(['line-s3-casing', 'line-s3', 'arrows-s3'])
 
     state.moved = []
     rerender(lit('s3'))
@@ -226,11 +256,11 @@ describe('RoutesMapView', () => {
   // WEB-130: the first trace is lit from the start, so hovering it changes nothing afterwards
   it('mounts the lit trace last, so it starts above the others', () => {
     show()
-    expect(state.layers.filter((l) => String(l.id).startsWith('line-')).map((l) => l.id)).toEqual([
-      'line-s2',
-      'line-s3',
-      'line-s1',
-    ])
+    expect(
+      state.layers
+        .filter((l) => String(l.id).startsWith('line-') && !String(l.id).endsWith('-casing'))
+        .map((l) => l.id)
+    ).toEqual(['line-s2', 'line-s3', 'line-s1'])
   })
 
   it('stays on the last hovered trace once nothing is hovered', () => {
@@ -241,8 +271,8 @@ describe('RoutesMapView', () => {
     )
     const { rerender } = render(lit('s2'))
     rerender(lit(null))
-    expect(linePaint('s2')['line-width']).toBe(8)
-    expect(linePaint('s1')['line-width']).toBe(5)
+    expect(linePaint('s2')['line-width']).toBe(MAP_STROKE.trackSelected.width)
+    expect(linePaint('s1')['line-width']).toBe(MAP_STROKE.track.width)
   })
 
   it('goes back to the first trace when the last hovered one is unticked', () => {
@@ -254,7 +284,7 @@ describe('RoutesMapView', () => {
     const { rerender } = render(lit('s2'))
     rerender(lit(null))
     act(() => state.toggleTrace!('s2'))
-    expect(linePaint('s1')['line-width']).toBe(8)
+    expect(linePaint('s1')['line-width']).toBe(MAP_STROKE.trackSelected.width)
   })
 
   // WEB-130: the texture is drawn once, so a fade would stay frozen at its first frames
@@ -274,7 +304,7 @@ describe('RoutesMapView', () => {
       const [tail] = lineColors('s2')
       expect(head).not.toBe(tail)
       expect(lineColors('s1').every((c) => c === head)).toBe(true)
-      expect(lineColors('s3')).toEqual([NEUTRAL_COLOR])
+      expect(lineColors('s3')).toEqual([MAP_PALETTE.light.slope.neutral])
       // The chevrons keep the whole tracks, on a source of their own
       expect(state.sources.findLast((s) => s.id === 'route-arrows-s1')?.data).toBeDefined()
       expect(state.layers.some((l) => l.id === 'wind-arrows-s1')).toBe(true)

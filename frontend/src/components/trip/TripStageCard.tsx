@@ -7,6 +7,8 @@ import { ChildCard, ChildFacts } from '@/components/publication/ChildCard'
 import { DepartureLine } from '../common/DepartureLine'
 import { EntityLogo } from '../common/EntityLogo'
 import { paths } from '@/config/paths'
+import { TraceSwatch } from '@/components/map/TraceSwatch'
+import type { TrackStroke } from '@/lib/routeColors'
 import { stageIsOver } from '@/utils/publicationEnd'
 
 interface TripStageCardProps {
@@ -24,11 +26,11 @@ interface TripStageCardProps {
    */
   riding?: boolean
   /**
-   * The colour of the stage's trace on the trip's map (`routeColorsById` over the map's items, the
-   * ride page's rule), recalled by a short bar after its name as in the app (KIT §8 « la couleur
+   * The stroke of the stage's trace on the trip's map (`routeIndexById` over the map's items, the
+   * ride page's rule, then `multiTrackStroke`), recalled by a short bar after its name as in the app (KIT §8 « la couleur
    * est sur chaque carte d'étape », docs/LEDGER_*.md WEB-167 R10); absent when it rides no route.
    */
-  trackColor?: string
+  trackStroke?: TrackStroke
 }
 
 /** « Autun → Château-Chinon », or the one place it has; undefined with neither. */
@@ -54,7 +56,7 @@ export function TripStageCard({
   isHighlighted = false,
   weather,
   riding = false,
-  trackColor,
+  trackStroke,
 }: TripStageCardProps) {
   const route = stageRouteLabel(stage)
   return (
@@ -71,15 +73,21 @@ export function TripStageCard({
         )
       }
       nameTrailing={
-        trackColor && (
+        trackStroke && (
           <Box
+            component="span"
             data-testid="stage-track-color"
-            aria-hidden
-            w={14}
-            h={4}
             ml={6}
-            style={{ flexShrink: 0, borderRadius: 2, backgroundColor: trackColor }}
-          />
+            style={{ display: 'inline-flex', flexShrink: 0 }}
+          >
+            <TraceSwatch
+              variant="bar"
+              size={14}
+              thickness={4}
+              color={trackStroke.color}
+              dashed={trackStroke.dashed}
+            />
+          </Box>
         )
       }
       highlighted={isHighlighted}

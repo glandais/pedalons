@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { RelativeWind, type TrackDto } from '@/api/dto'
 import { routeWind } from '@/hooks/useRouteWindColors'
 import { weatherLeg } from '@/test/weatherFixtures'
-import { NEUTRAL_COLOR } from '../map/mapUtils'
 import type { Chart } from 'chart.js'
 import {
   WIND_BAND_GAP,
@@ -53,10 +52,15 @@ describe('windBandRuns', () => {
   })
 })
 
+const FLAT = '#neutral'
+
 describe('windBandColors', () => {
   it('gives an unknown wind the neutral blue, never the grey of a cross wind', () => {
-    const band = windBandColors({ winds: [RelativeWind.CROSS, undefined], colors }, 3)
-    expect(band).toEqual(['#cross', NEUTRAL_COLOR, NEUTRAL_COLOR])
+    const band = windBandColors(
+      { winds: [RelativeWind.CROSS, undefined], colors, neutral: FLAT },
+      3
+    )
+    expect(band).toEqual(['#cross', FLAT, FLAT])
   })
 })
 
@@ -71,7 +75,7 @@ describe('the band of a route of several tracks', () => {
       { fromDistance: 20_000, toDistance: 40_000, relativeWind: RelativeWind.TAIL, headwind: -10 },
     ],
   })
-  const { lineColorAt, profileWind } = routeWind(tracks, leg, colors)
+  const { lineColorAt, profileWind } = routeWind(tracks, leg, colors, FLAT)
   // The profile's axis: the points laid one after the other, their own distance as is
   const xs = tracks.flatMap((t) => t.line.coordinates.map((p) => p[3]))
   const sizes = tracks.map((t) => t.line.coordinates.length)
@@ -141,5 +145,16 @@ describe('windBandPlugin', () => {
 
   it('draws nothing without stretches', () => {
     expect(chart([]).fills).toEqual([])
+  })
+})
+
+describe('windBandColors neutral', () => {
+  it("takes the profile's own neutral colour where no wind is known", () => {
+    const wind = {
+      winds: [undefined],
+      colors: { HEAD: '#h', CROSS: '#c', TAIL: '#t' },
+      neutral: '#n',
+    }
+    expect(windBandColors(wind, 1)).toEqual(['#n'])
   })
 })

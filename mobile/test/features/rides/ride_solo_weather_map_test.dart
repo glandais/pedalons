@@ -1,3 +1,5 @@
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +9,7 @@ import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
-import 'package:pedalons/core/theme/enum_colors.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
-import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
@@ -156,8 +156,14 @@ void main() {
     await pump(tester, ride: solo, leg: fixtureLeg());
 
     final List<Color> colors = track(tester, 'court').segmentColors!;
-    expect(colors.sublist(0, 15), everyElement(RelativeWind.head.stroke));
-    expect(colors.sublist(15), everyElement(RelativeWind.tail.stroke));
+    expect(
+      colors.sublist(0, 15),
+      everyElement(MapPalette.light.wind(RelativeWind.head)),
+    );
+    expect(
+      colors.sublist(15),
+      everyElement(MapPalette.light.wind(RelativeWind.tail)),
+    );
     expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
     expect(find.byKey(keys.rideGroup.windMapCredit), findsOneWidget);
     // Ledger `MOB-107` : les pastilles encastrées, un toucher ouvre le plein
@@ -214,7 +220,10 @@ void main() {
     await pump(tester, ride: solo, leg: fixtureLeg(), mode: RouteColorBy.grade);
     // Plus la couleur unie du groupe (ledger `MOB-105`) : sans montée, le
     // bleu neutre.
-    expect(track(tester, 'court').segmentColors, everyElement(slopeNeutral));
+    expect(
+      track(tester, 'court').segmentColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
 
     await tester.tap(find.byIcon(PdlIcons.fullscreen));
@@ -234,8 +243,6 @@ void main() {
     expect(track(tester, 'court').segmentColors, isNotNull);
     // Le parcours coloré garde le trait d'un tracé sélectionné, même quand
     // la sélection est sur le principal : délavé, il trahirait sa légende.
-    expect(track(tester, 'court').emphasized, isTrue);
-    expect(track(tester, 'principal').emphasized, isFalse);
   });
 
   for (final RouteColorBy mode in <RouteColorBy>[
@@ -352,7 +359,6 @@ void main() {
 
     expect(track(tester, 'court').segmentColors, isNull);
     expect(track(tester, 'long').segmentColors, isNotNull);
-    expect(track(tester, 'long').emphasized, isTrue);
     expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
     expect(map(tester).markers, hasLength(2));
   });
@@ -388,7 +394,10 @@ void main() {
         leg: fixtureLeg(status: status),
       );
 
-      expect(track(tester, 'court').segmentColors, everyElement(slopeNeutral));
+      expect(
+        track(tester, 'court').segmentColors,
+        everyElement(MapPalette.light.slopeNeutral),
+      );
       expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     });
   }

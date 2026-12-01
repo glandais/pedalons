@@ -38,6 +38,7 @@
 import 'package:maplibre/maplibre.dart';
 
 import '../../material.dart';
+import '../../theme/map_colors.generated.dart';
 
 /// Les tuiles vectorielles de parcours servies par le backend.
 abstract final class PdlMassTiles {
@@ -67,7 +68,18 @@ abstract final class PdlMassTiles {
     volatile: true,
   );
 
-  /// La couche de tracés adossée à [source], au trait [color].
+  /// La largeur de la masse à un zoom, sans le liseré : `massStops`.
+  static Expression<num> _widths({double extra = 0}) =>
+      Expression.interpolate<num>(
+        const Interpolation.linear(),
+        Expression.zoom(),
+        <num, Expression<num>>{
+          for (final (double zoom, double width) in MapStroke.massStops)
+            zoom: Expression.literal(width + extra),
+        },
+      );
+
+  /// La couche de tracés adossée à [source], au trait [color], opaque.
   static LineStyleLayer layer({
     required String id,
     required String sourceId,
@@ -79,15 +91,22 @@ abstract final class PdlMassTiles {
     cap: const .literal(LineCap.round),
     join: const .literal(LineJoin.round),
     color: .literal(color),
-    width: Expression.interpolate<num>(
-      const Interpolation.linear(),
-      Expression.zoom(),
-      <num, Expression<num>>{
-        6: const Expression.literal(1.0),
-        10: const Expression.literal(2.0),
-        14: const Expression.literal(4.0),
-      },
-    ),
-    opacity: const .literal(0.7),
+    width: _widths(),
+  );
+
+  /// Le liseré de la masse, **sous** [layer] : la même source, la largeur du
+  /// trait plus `massCasing` de chaque côté.
+  static LineStyleLayer casingLayer({
+    required String id,
+    required String sourceId,
+    required Color color,
+  }) => LineStyleLayer(
+    id: id,
+    sourceId: sourceId,
+    sourceLayerId: sourceLayerId,
+    cap: const .literal(LineCap.round),
+    join: const .literal(LineJoin.round),
+    color: .literal(color),
+    width: _widths(extra: 2 * MapStroke.massCasing),
   );
 }

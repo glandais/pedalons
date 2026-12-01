@@ -3,3 +3,4 @@ src/api
 src/config/paths.generated.ts
 public/.well-known/apple-app-site-association
 src/lib/badgeColors.generated.ts
+src/lib/mapColors.generated.ts

@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
-import 'package:pedalons/core/theme/pdl_tokens.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 
 /// La section « Tracés » de la feuille des couches : une case par tracé, qui
@@ -22,6 +23,7 @@ void main() {
     theme: PedalonsTheme.build(Brightness.light),
     home: Scaffold(
       body: PdlMapHero(
+        tone: MapTone.light,
         labels: labels,
         showFullscreenButton: false,
         trackToggles: toggles,
@@ -34,7 +36,7 @@ void main() {
   PdlMapTrackToggle toggle(String id, String label, int i) => PdlMapTrackToggle(
     id: id,
     label: label,
-    color: multiTrackColor(i),
+    color: MapPalette.light.multiTrackStroke(i).color,
     visible: true,
   );
 

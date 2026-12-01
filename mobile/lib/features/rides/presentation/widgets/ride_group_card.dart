@@ -57,6 +57,8 @@ class RideGroupCard extends StatelessWidget {
     required this.showDeparture,
     required this.action,
     required this.trackColor,
+    this.trackDashed = false,
+    this.trackCasing,
     required this.units,
     this.selected = false,
     this.pending = false,
@@ -91,9 +93,16 @@ class RideGroupCard extends StatelessWidget {
   final RideGroupAction action;
 
   /// Couleur du parcours du groupe sur la carte de la sortie
-  /// (`groupTrackColorIndex` dans `kMultiTrackPalette`), partagée par les
+  /// (`groupTrackColorIndex` dans `MapPalette.multiTrack`), partagée par les
   /// groupes qui roulent le même parcours — c'est le lien visuel entre les deux.
   final Color trackColor;
+
+  /// La couleur reboucle au-delà de la septième : la barre passe en tireté,
+  /// comme le tracé sur la carte.
+  final bool trackDashed;
+
+  /// Le liseré de la barre (`MapPalette.casing` du fond de la carte).
+  final Color? trackCasing;
 
   final UnitSystem units;
 
@@ -204,7 +213,11 @@ class RideGroupCard extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        PdlColorTrack(color: trackColor),
+        PdlColorTrack(
+          color: trackColor,
+          dashed: trackDashed,
+          casing: trackCasing,
+        ),
         const SizedBox(width: PdlSpacing.chipGap),
         Expanded(
           child: Row(

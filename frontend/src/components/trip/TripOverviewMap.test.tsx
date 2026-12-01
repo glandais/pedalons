@@ -6,6 +6,8 @@ import { Status, WeatherStatus } from '@/api/dto'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 import { plain, weatherLeg } from '@/test/weatherFixtures'
 
+vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
+
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
   return {

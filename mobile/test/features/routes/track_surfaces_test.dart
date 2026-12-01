@@ -2,8 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/elevation/elevation_samples.dart';
-import 'package:pedalons/core/theme/enum_colors.dart';
-import 'package:pedalons/core/theme/pdl_colors.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/features/routes/domain/route_elevation_builder.dart';
 import 'package:pedalons/features/routes/domain/track_slope_colors.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
@@ -238,15 +237,22 @@ void main() {
   });
 
   test('surfaceSegmentColors rend le trait de chaque classe', () {
-    final PdlColors c = PdlColors.light;
     final List<Color>? colors = surfaceSegmentColors(<TrackDto>[
       track(vertices: 4, spans: spans),
-    ], c);
+    ], MapPalette.light);
     expect(colors, <Color>[
-      TrackSurface.paved.stroke(c),
-      TrackSurface.gravel.stroke(c),
-      TrackSurface.gravel.stroke(c),
+      MapPalette.light.surface(TrackSurface.paved),
+      MapPalette.light.surface(TrackSurface.gravel),
+      MapPalette.light.surface(TrackSurface.gravel),
     ]);
-    expect(colors![1], TrackSurface.gravel.family.soft(c).fill);
+  });
+
+  test('surfaceSegmentColors suit la palette du ton qu\'on lui donne', () {
+    final List<TrackDto> tracks = <TrackDto>[track(vertices: 4, spans: spans)];
+    expect(surfaceSegmentColors(tracks, MapPalette.dark), <Color>[
+      MapPalette.dark.surface(TrackSurface.paved),
+      MapPalette.dark.surface(TrackSurface.gravel),
+      MapPalette.dark.surface(TrackSurface.gravel),
+    ]);
   });
 }

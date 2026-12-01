@@ -81,16 +81,11 @@ class PdlColors extends ThemeExtension<PdlColors> {
     required this.orangeOnSoft,
     required this.doneSoft,
     required this.doneOnSoft,
-    required this.mapTrack,
-    required this.mapSurfacePaved,
-    required this.mapSurfaceUnknown,
     required this.mapStart,
     required this.mapEnd,
     required this.mapWaypointRing,
     required this.mapHillshadeShadow,
     required this.mapHillshadeHighlight,
-    required this.mapArrow,
-    required this.mapArrowRim,
   });
 
   // ── Surfaces, bordures, texte ──────────────────────────────────────────
@@ -194,12 +189,8 @@ class PdlColors extends ThemeExtension<PdlColors> {
   final Color doneOnSoft;
 
   // ── Carte ──────────────────────────────────────────────────────────────
-  final Color mapTrack;
-
-  /// Les deux classes de revêtement grises de la carte et du profil (`MOB-81`) ;
-  /// le hors réseau est teal depuis `BRAND-12`.
-  final Color mapSurfacePaved;
-  final Color mapSurfaceUnknown;
+  // Les tracés, le revêtement, le vent et les chevrons ne sont plus ici :
+  // ils viennent de `MapPalette` (`BRAND-12`), par ton du fond de carte.
   final Color mapStart;
   final Color mapEnd;
 
@@ -217,14 +208,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
   /// ailleurs que dans `core/theme` est le défaut que la règle interdit.
   final Color mapHillshadeShadow;
   final Color mapHillshadeHighlight;
-
-  /// Le chevron répété le long d'un tracé pour en montrer le sens, et son
-  /// liseré. Comme l'ombrage, il ne suit pas le thème : il se peint sur le
-  /// tracé, dont la couleur ne change pas, et un trait blanc cerné de sombre
-  /// se lit sur toutes les teintes et tous les fonds (le site dessine le même,
-  /// `frontend/src/components/map/RouteArrows.tsx`).
-  final Color mapArrow;
-  final Color mapArrowRim;
 
   /// Alias de [surface] : la charte nomme `--pdl-bg` le fond de page, qui vaut
   /// la surface dans les deux modes.
@@ -350,16 +333,11 @@ class PdlColors extends ThemeExtension<PdlColors> {
     orangeOnSoft: Color(0xFFD9480F),
     doneSoft: Color(0xFFE9ECEF),
     doneOnSoft: Color(0xFF495057),
-    mapTrack: Color(0xFF228BE6),
-    mapSurfacePaved: Color(0xFF212529),
-    mapSurfaceUnknown: Color(0xFF868E96),
     mapStart: Color(0xFF40C057),
     mapEnd: Color(0xFFFA5252),
     mapWaypointRing: Color(0xFFFFFFFF),
     mapHillshadeShadow: Color(0xFF727C83),
     mapHillshadeHighlight: Color(0xFFFFFFE4),
-    mapArrow: Color(0xFFFFFFFF),
-    mapArrowRim: Color(0x8C000000),
   );
 
   static const PdlColors dark = PdlColors(
@@ -419,16 +397,11 @@ class PdlColors extends ThemeExtension<PdlColors> {
     orangeOnSoft: Color(0xFFFFF4E6),
     doneSoft: Color(0xFF24282B),
     doneOnSoft: Color(0xFFF8F9FA),
-    mapTrack: Color(0xFF4DABF7),
-    mapSurfacePaved: Color(0xFFE9ECEF),
-    mapSurfaceUnknown: Color(0xFF868E96),
     mapStart: Color(0xFF40C057),
     mapEnd: Color(0xFFFA5252),
     mapWaypointRing: Color(0xFFFFFFFF),
     mapHillshadeShadow: Color(0xFF727C83),
     mapHillshadeHighlight: Color(0xFFFFFFE4),
-    mapArrow: Color(0xFFFFFFFF),
-    mapArrowRim: Color(0x8C000000),
   );
 
   static PdlColors of(Brightness brightness) =>
@@ -492,16 +465,11 @@ class PdlColors extends ThemeExtension<PdlColors> {
     Color? orangeOnSoft,
     Color? doneSoft,
     Color? doneOnSoft,
-    Color? mapTrack,
-    Color? mapSurfacePaved,
-    Color? mapSurfaceUnknown,
     Color? mapStart,
     Color? mapEnd,
     Color? mapWaypointRing,
     Color? mapHillshadeShadow,
     Color? mapHillshadeHighlight,
-    Color? mapArrow,
-    Color? mapArrowRim,
   }) {
     return PdlColors(
       surface: surface ?? this.surface,
@@ -560,17 +528,12 @@ class PdlColors extends ThemeExtension<PdlColors> {
       orangeOnSoft: orangeOnSoft ?? this.orangeOnSoft,
       doneSoft: doneSoft ?? this.doneSoft,
       doneOnSoft: doneOnSoft ?? this.doneOnSoft,
-      mapTrack: mapTrack ?? this.mapTrack,
-      mapSurfacePaved: mapSurfacePaved ?? this.mapSurfacePaved,
-      mapSurfaceUnknown: mapSurfaceUnknown ?? this.mapSurfaceUnknown,
       mapStart: mapStart ?? this.mapStart,
       mapEnd: mapEnd ?? this.mapEnd,
       mapWaypointRing: mapWaypointRing ?? this.mapWaypointRing,
       mapHillshadeShadow: mapHillshadeShadow ?? this.mapHillshadeShadow,
       mapHillshadeHighlight:
           mapHillshadeHighlight ?? this.mapHillshadeHighlight,
-      mapArrow: mapArrow ?? this.mapArrow,
-      mapArrowRim: mapArrowRim ?? this.mapArrowRim,
     );
   }
 
@@ -635,9 +598,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
       orangeOnSoft: c(orangeOnSoft, other.orangeOnSoft),
       doneSoft: c(doneSoft, other.doneSoft),
       doneOnSoft: c(doneOnSoft, other.doneOnSoft),
-      mapTrack: c(mapTrack, other.mapTrack),
-      mapSurfacePaved: c(mapSurfacePaved, other.mapSurfacePaved),
-      mapSurfaceUnknown: c(mapSurfaceUnknown, other.mapSurfaceUnknown),
       mapStart: c(mapStart, other.mapStart),
       mapEnd: c(mapEnd, other.mapEnd),
       mapWaypointRing: c(mapWaypointRing, other.mapWaypointRing),
@@ -646,8 +606,6 @@ class PdlColors extends ThemeExtension<PdlColors> {
         mapHillshadeHighlight,
         other.mapHillshadeHighlight,
       ),
-      mapArrow: c(mapArrow, other.mapArrow),
-      mapArrowRim: c(mapArrowRim, other.mapArrowRim),
     );
   }
 }

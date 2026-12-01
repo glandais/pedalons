@@ -3,7 +3,8 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
-import '../../../../core/theme/enum_colors.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
@@ -82,16 +83,19 @@ String windTipLabel(ElevationSamples samples, WindBars bars, double at) {
 /// painter les compare par identité, il repeindrait sinon à chaque `build`.
 class TrackSurfaceBarColors {
   List<TrackSurface?>? _bars;
-  PdlColors? _colors;
+  MapTone? _tone;
   List<Color?>? _barColors;
 
-  /// Recalculées seulement si les classes ou le thème changent.
-  List<Color?> of(List<TrackSurface?> bars, PdlColors c) {
-    if (identical(bars, _bars) && c == _colors) return _barColors!;
+  /// Recalculées seulement si les classes ou le thème changent. Le profil se
+  /// pose sur l'interface : la palette est celle du **ton du thème** [tone].
+  List<Color?> of(List<TrackSurface?> bars, MapTone tone) {
+    if (identical(bars, _bars) && tone == _tone) return _barColors!;
     _bars = bars;
-    _colors = c;
+    _tone = tone;
+    final MapPalette palette = MapPalette.of(tone);
     return _barColors = <Color?>[
-      for (final TrackSurface? s in bars) s?.stroke(c),
+      for (final TrackSurface? s in bars)
+        if (s == null) null else palette.surface(s),
     ];
   }
 }
@@ -135,6 +139,9 @@ class RouteSurfaceSection extends StatelessWidget {
       );
     }
 
+    final MapPalette palette = MapPalette.of(
+      toneOfBrightness(Theme.of(context).brightness),
+    );
     final List<TrackSurfaceShare> shares = surfaceShares(tracks);
     final List<String> labels = <String>[
       for (final TrackSurfaceShare s in shares)
@@ -145,7 +152,11 @@ class RouteSurfaceSection extends StatelessWidget {
       padding: EdgeInsets.zero,
       entries: <PdlLegendEntry>[
         for (int i = 0; i < shares.length; i++)
-          PdlLegendEntry(color: shares[i].surface.stroke(c), label: labels[i]),
+          PdlLegendEntry(
+            color: palette.surface(shares[i].surface),
+            label: labels[i],
+            dashed: shares[i].surface == TrackSurface.unknown,
+          ),
       ],
     );
 
@@ -163,7 +174,7 @@ class RouteSurfaceSection extends StatelessWidget {
               for (final TrackSurfaceShare s in shares)
                 PdlSegmentBarEntry(
                   extent: s.length,
-                  color: s.surface.stroke(c),
+                  color: palette.surface(s.surface),
                 ),
             ],
           ),

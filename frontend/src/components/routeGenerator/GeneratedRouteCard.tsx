@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { Box, Button, Card, Group, Stack, Text, Tooltip, UnstyledButton } from '@mantine/core'
+import { Button, Card, Group, Stack, Text, Tooltip, UnstyledButton } from '@mantine/core'
 import type { GeneratedRouteDto, RouteGeneratorType } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
 import { SHARED_MIN_METERS } from '@/lib/routeGenerator'
-import { routeColor } from '@/lib/routeColors'
+import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
+import { TraceSwatch } from '../map/TraceSwatch'
 
 interface GeneratedRouteCardProps {
   candidate: GeneratedRouteDto
@@ -38,7 +39,7 @@ export function GeneratedRouteCard({
 }: GeneratedRouteCardProps) {
   const { t } = useTranslation()
   const { distance, elevation, percent } = useUnits()
-  const color = routeColor(index)
+  const { color, dashed } = multiTrackStroke(useMapPalette(), index)
   // Unpaved is worth saying where it is a choice (gravel, MTB), and from 1 % on a road ride
   const showUnpaved = candidate.unpavedShare >= 0.01 || type !== 'ROAD'
   return (
@@ -51,7 +52,7 @@ export function GeneratedRouteCard({
       onMouseLeave={() => onHover(null)}
       onClick={() => onSelect(index)}
       style={{
-        borderColor: selected ? color : undefined,
+        borderColor: selected ? 'var(--mantine-primary-color-filled)' : undefined,
         borderWidth: selected ? 2 : undefined,
         opacity: dimmed ? 0.5 : 1,
         cursor: 'pointer',
@@ -70,7 +71,7 @@ export function GeneratedRouteCard({
         >
           <Group justify="space-between" wrap="nowrap" gap="xs">
             <Group gap="xs" wrap="nowrap">
-              <Box w={4} h={20} style={{ backgroundColor: color, borderRadius: 2 }} />
+              <TraceSwatch variant="bar" size={20} color={color} dashed={dashed} />
               <Text fw={600}>{t('routeGenerator.card.title', { index: index + 1 })}</Text>
             </Group>
             <Text fw={600}>{distance(candidate.distanceM)}</Text>

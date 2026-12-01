@@ -25,7 +25,7 @@ import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import type { RouteDetailDto, WeatherAttributionDto } from '@/api/dto'
 import { WeatherLegsMarkers } from '@/components/weather/WeatherLegsMarkers'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
-import { attributionHtml, relativeWindStrokeColors } from '@/lib/weatherOnRoute'
+import { attributionHtml } from '@/lib/weatherOnRoute'
 import { windTraceLines } from './routesMapWind'
 import { StartMarker, EndMarker, HoverMarker, KmMarkersTracesLayer } from '../map/MapMarkers'
 import {
@@ -44,7 +44,8 @@ import { routeArrowLayout } from '../map/routeArrowLayout'
 import { useHideTrackKey } from '@/hooks/useHideTrackKey'
 import { useUnits } from '../../hooks/useUnits'
 import { getOverlayBg } from '@/lib/colors'
-import { routeColor } from '@/lib/routeColors'
+import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
+import { TraceLayers } from '../map/TraceLayers'
 // maplibre-gl CSS is provided by maplibre-theme in index.css
 
 // Register Chart.js components
@@ -77,6 +78,8 @@ interface RouteData {
   itemId: string
   itemName: string
   color: string
+  /** A colour of `multiTrack` looped past the seventh: the trace and its samples are dashed. */
+  dashed: boolean
   route: RouteDetailDto
   trackPoints: number[][]
   distance: number
@@ -114,8 +117,6 @@ export interface RoutesMapViewProps {
   kmMarkers?: boolean
 }
 
-const NO_TRANSITION = { duration: 0 }
-
 export function RoutesMapView({
   items,
   teamSlug,
@@ -132,6 +133,7 @@ export function RoutesMapView({
   const mapHeight = useMapHeight(variant)
   const colorScheme = useResolvedColorScheme()
   const theme = useMantineTheme()
+  const palette = useMapPalette()
   const { config, distance, formatDistance, formatElevation, elevation } = useUnits()
   const mapRef = useRef<MapRef>(null)
 
@@ -200,6 +202,7 @@ export function RoutesMapView({
   const routesData = useMemo<RouteData[]>(
     () =>
       itemsWithRoutes.flatMap((item, i) => {
+        const { color, dashed } = multiTrackStroke(palette, i)
         const routeDetail = routesBySlug.get(item.routeSlug!)
         if (!routeDetail) return []
         const trackPoints = routeDetail.tracks?.flatMap((track) => track.line.coordinates) || []
@@ -208,7 +211,8 @@ export function RoutesMapView({
           {
             itemId: item.id,
             itemName: item.name,
-            color: routeColor(i),
+            color,
+            dashed,
             route: routeDetail,
             trackPoints,
             distance: routeDetail.distance,
@@ -216,7 +220,7 @@ export function RoutesMapView({
           },
         ]
       }),
-    [itemsWithRoutes, routesBySlug]
+    [itemsWithRoutes, routesBySlug, palette]
   )
 
   // The extent to open on. Prefer the server-computed `extent` (built from the same decimated
@@ -283,6 +287,7 @@ export function RoutesMapView({
             id: r.itemId,
             label: r.itemName,
             color: r.color,
+            dashed: r.dashed,
             visible: !hiddenItemIds.has(r.itemId),
           }))
         : undefined,
@@ -372,8 +377,13 @@ export function RoutesMapView({
   useEffect(() => {
     const map = mapRef.current?.getMap()
     if (!map || !highlightedItemIdOnMap) return
-    for (const prefix of ['line', 'arrows', 'wind-arrows']) {
-      const layerId = `${prefix}-${highlightedItemIdOnMap}`
+    // The casing first, so the trace is drawn over it, then the chevrons over both.
+    for (const layerId of [
+      `line-${highlightedItemIdOnMap}-casing`,
+      `line-${highlightedItemIdOnMap}`,
+      `arrows-${highlightedItemIdOnMap}`,
+      `wind-arrows-${highlightedItemIdOnMap}`,
+    ]) {
       if (map.getLayer(layerId)) map.moveLayer(layerId)
     }
   }, [highlightedItemIdOnMap])
@@ -400,7 +410,7 @@ export function RoutesMapView({
 
   // Create GeoJSON data for each route: its whole tracks (and its chevrons), plus, in the Météo
   // mode, its stretches of one wind colour
-  const windColors = useMemo(() => relativeWindStrokeColors(theme), [theme])
+  const windColors = palette.wind
   const litItemId = highlightedRoute?.itemId
   const litRank = useCallback(
     (route: { itemId: string }) => (route.itemId === litItemId ? 1 : 0),
@@ -410,12 +420,18 @@ export function RoutesMapView({
     return routesData.map((route) => ({
       itemId: route.itemId,
       color: route.color,
+      dashed: route.dashed,
       geojson: routeToGeoJSON(route.route, { id: route.itemId }),
       windLines: winds
-        ? windTraceLines(route.route.tracks, winds.get(route.itemId), windColors)
+        ? windTraceLines(
+            route.route.tracks,
+            winds.get(route.itemId),
+            windColors,
+            palette.slope.neutral
+          )
         : undefined,
     }))
-  }, [routesData, winds, windColors])
+  }, [routesData, winds, windColors, palette.slope.neutral])
   const routesLitLast = useMemo(
     // Not toSorted: Chrome < 110 and Safari < 16 lack it (docs/LEDGER_*.md WEB-182).
     () => [...routeGeoJSONs].sort((a, b) => litRank(a) - litRank(b)),
@@ -690,20 +706,19 @@ export function RoutesMapView({
                       type="geojson"
                       data={route.windLines ?? route.geojson}
                     >
-                      <Layer
+                      {/* A casing under the trace; the lit one is wider, only when there is
+                          another to tell it from. No fade: under the 3D terrain the texture
+                          would freeze it halfway through, drawn only once when the lit trace
+                          moves above the others. */}
+                      <TraceLayers
                         id={`line-${route.itemId}`}
-                        type="line"
-                        layout={{ visibility }}
-                        paint={{
-                          // In the Météo mode, the colour of each stretch, every trace as legible
-                          'line-color': route.windLines ? ['get', 'color'] : route.color,
-                          'line-width': isHighlighted ? 8 : 5,
-                          'line-opacity': isHighlighted || route.windLines ? 0.9 : 0.5,
-                          // No fade: under the 3D terrain the texture would freeze it halfway
-                          // through, drawn only once when the lit trace moves above the others.
-                          'line-width-transition': NO_TRANSITION,
-                          'line-opacity-transition': NO_TRANSITION,
-                        }}
+                        stroke="track"
+                        // In the Météo mode, the colour of each stretch, every trace as legible
+                        color={route.windLines ? ['get', 'color'] : route.color}
+                        selected={isHighlighted && routesData.length > 1}
+                        dashed={route.dashed && !route.windLines}
+                        visibility={visibility}
+                        noTransition
                       />
                       {!route.windLines && arrows}
                     </Source>

@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Anchor, Box, Group, Progress, Stack, Text, Tooltip, useMantineTheme } from '@mantine/core'
-import type { TrackDto, TrackSurface } from '@/api/dto'
-import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { Anchor, Box, Group, Progress, Stack, Text, Tooltip } from '@mantine/core'
+import { TrackSurface, type TrackDto } from '@/api/dto'
+import { useThemePalette } from '@/lib/mapPalette'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
-import { hasSurfaces, surfaceShares, surfacesPending, trackSurfaceColors } from '@/lib/trackSurface'
+import { hasSurfaces, surfaceShares, surfacesPending } from '@/lib/trackSurface'
 import { ColorByControl } from './ColorByControl'
 
 const SURFACE_OPTIONS: readonly PlannerColorBy[] = ['grade', 'surface']
@@ -43,9 +43,8 @@ export function RouteSurfaceSummary({
   withControl = true,
 }: RouteSurfaceSummaryProps) {
   const { t } = useTranslation()
-  const theme = useMantineTheme()
-  const colorScheme = useResolvedColorScheme()
-  const colors = useMemo(() => trackSurfaceColors(theme, colorScheme), [theme, colorScheme])
+  // A breakdown on the page, not on the map: the palette of the theme's tone (ledger BRAND-12)
+  const colors = useThemePalette().surface
   const shares = useMemo(() => surfaceShares(tracks), [tracks])
 
   if (!hasSurfaces(tracks)) {
@@ -86,7 +85,10 @@ export function RouteSurfaceSummary({
             <Box
               w={14}
               h={0}
-              style={{ borderTop: `4px solid ${colors[surface]}`, flexShrink: 0 }}
+              style={{
+                borderTop: `4px ${surface === TrackSurface.UNKNOWN ? 'dashed' : 'solid'} ${colors[surface]}`,
+                flexShrink: 0,
+              }}
             />
             <Text size="xs">
               {t(CLASS_LABEL_KEYS[surface])} {percent(share)}

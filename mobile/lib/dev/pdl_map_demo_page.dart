@@ -14,7 +14,7 @@
 // ```
 //
 // Ce qu'elle démontre, point par point, ce sont les critères de fin de F-TE-8 :
-// dix tracés colorisés par `kMultiTrackPalette`, la sélection croisée entre la
+// dix tracés colorisés par `MapPalette.multiTrack`, la sélection croisée entre la
 // carte et la liste, le cadrage sur `MapEventStyleLoaded`, le plein écran et le
 // sélecteur de fond.
 
@@ -30,6 +30,8 @@ import '../core/pdl/map/pdl_map.dart';
 import '../core/pdl/map/pdl_map_buttons.dart';
 import '../core/pdl/map/pdl_map_controller.dart';
 import '../core/pdl/map/pdl_map_hero.dart';
+import '../core/theme/map_colors.generated.dart';
+import '../core/theme/map_palette.dart';
 import '../core/theme/pdl_colors.dart';
 import '../core/theme/pdl_tokens.dart';
 import '../core/theme/pdl_typography.dart';
@@ -42,7 +44,8 @@ class PdlMapDemoPage extends ConsumerStatefulWidget {
 }
 
 class _PdlMapDemoPageState extends ConsumerState<PdlMapDemoPage> {
-  late final List<PdlMapTrack> _tracks = _syntheticTracks();
+  MapTone _tone = MapTone.light;
+  late List<PdlMapTrack> _tracks = _syntheticTracks(MapPalette.light);
   String? _selected;
 
   @override
@@ -53,6 +56,12 @@ class _PdlMapDemoPageState extends ConsumerState<PdlMapDemoPage> {
         .watch(mapStyleProvider(brightness))
         .value;
     final MapCenterDto? center = ref.watch(defaultCenterProvider).value;
+    // Les couleurs suivent le ton du fond rendu, pas celui du thème.
+    final MapTone tone = style?.tone ?? MapTone.light;
+    if (tone != _tone) {
+      _tone = tone;
+      _tracks = _syntheticTracks(MapPalette.of(tone));
+    }
 
     if (style == null) {
       return Scaffold(
@@ -70,6 +79,7 @@ class _PdlMapDemoPageState extends ConsumerState<PdlMapDemoPage> {
           Expanded(
             flex: 3,
             child: PdlMapHero(
+              tone: tone,
               // La démo n'a pas de variante plein écran : la galerie montre le
               // hero encastré, et une page en plus n'y apprendrait rien.
               showFullscreenButton: false,
@@ -119,6 +129,7 @@ class _PdlMapDemoPageState extends ConsumerState<PdlMapDemoPage> {
                       ),
                     ),
               mapBuilder: (BuildContext context) => PdlMap(
+                tone: _tone,
                 hillshade: servedHillshade(context, ref),
                 styleUrl: style.url,
                 credit: servedMapCredit(style),
@@ -168,8 +179,8 @@ class _PdlMapDemoPageState extends ConsumerState<PdlMapDemoPage> {
 }
 
 /// Dix boucles synthétiques autour de Clermont-Ferrand, colorisées par
-/// `kMultiTrackPalette` — l'ordre imposé du §1.1.5.
-List<PdlMapTrack> _syntheticTracks() {
+/// `MapPalette.multiTrack` — l'ordre imposé du §1.1.5.
+List<PdlMapTrack> _syntheticTracks(MapPalette palette) {
   const double lon0 = 3.0870;
   const double lat0 = 45.7772;
   return <PdlMapTrack>[
@@ -177,7 +188,8 @@ List<PdlMapTrack> _syntheticTracks() {
       PdlMapTrack(
         id: 'g$i',
         label: 'Groupe ${i + 1}',
-        color: multiTrackColor(i),
+        color: palette.multiTrackStroke(i).color,
+        dashed: palette.multiTrackStroke(i).dashed,
         lines: <List<List<double>>>[
           <List<double>>[
             for (int p = 0; p <= 64; p++)

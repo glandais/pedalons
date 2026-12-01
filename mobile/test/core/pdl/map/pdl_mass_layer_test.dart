@@ -45,6 +45,24 @@ void main() {
       expect(layer.color, const Expression.literal(Color(0xFF228BE6)));
     });
 
+    test('le liseré a la largeur du trait plus massCasing de chaque côté', () {
+      final LineStyleLayer layer = PdlMassTiles.casingLayer(
+        id: 'mass-casing',
+        sourceId: 'mass',
+        color: const Color(0xFFFFFFFF),
+      );
+      final LineStyleLayer line = PdlMassTiles.layer(
+        id: 'mass-line',
+        sourceId: 'mass',
+        color: const Color(0xFF228BE6),
+      );
+
+      expect(layer.sourceLayerId, PdlMassTiles.sourceLayerId);
+      expect(layer.width, isNot(line.width));
+      expect(line.opacity, const Expression<num>.literal(1));
+      expect(layer.opacity, const Expression<num>.literal(1));
+    });
+
     /// Le nom de la couche est celui que `ST_AsMVT` donne côté backend : le
     /// changer d'un côté sans l'autre produit une carte vide, sans erreur.
     test('la couche de tuile s\'appelle routes', () {

@@ -14,15 +14,14 @@ import { PedalonsMap } from '../map/PedalonsMap'
 import { MapSearchControl } from '../map/MapSearchControl'
 import { LocateControl } from '../map/LocateControl'
 import { routeArrowLayout } from '../map/routeArrowLayout'
-import {
-  ROUTES_FIT_OPTIONS,
-  ROUTES_SOURCE_LAYER,
-  ROUTE_LINE_COLOR,
-  ROUTE_LINE_HOVER_COLOR,
-} from '../map/mapConstants'
+import { TraceLayers } from '../map/TraceLayers'
+import { useMapPalette } from '@/lib/mapPalette'
+import { ROUTES_FIT_OPTIONS, ROUTES_SOURCE_LAYER } from '../map/mapConstants'
 
 const SOURCE_ID = 'routes-tiles'
 const LINES_LAYER = 'routes-lines'
+/** The hovered route, redrawn above the mass. */
+const HOVER_LAYER = 'routes-hover'
 /** Wide transparent copy of the lines: thin tracks are near impossible to click otherwise. */
 const HIT_LAYER = 'routes-hit'
 
@@ -64,6 +63,7 @@ export interface RoutesTileMapProps {
 export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMapProps) {
   const { distance, elevation } = useUnits()
   const colorScheme = useResolvedColorScheme()
+  const palette = useMapPalette()
   // A dedicated map page can afford more room than the maps embedded in detail pages.
   const mapHeight = useMapHeight('fullscreen')
   const defaultView = useDefaultMapView()
@@ -139,21 +139,20 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMap
       <MapSearchControl />
       <LocateControl />
       <Source id={SOURCE_ID} type="vector" tiles={tiles} minzoom={0} maxzoom={14}>
-        <Layer
+        <TraceLayers
           id={LINES_LAYER}
-          type="line"
-          source-layer={ROUTES_SOURCE_LAYER}
-          layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-          paint={{
-            'line-color': [
-              'case',
-              ['==', ['get', 'slug'], hoveredSlug ?? ''],
-              ROUTE_LINE_HOVER_COLOR,
-              ROUTE_LINE_COLOR,
-            ],
-            'line-opacity': 0.75,
-            'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1, 10, 2.5, 14, 4],
-          }}
+          stroke="mass"
+          color={palette.roles.trackMass}
+          sourceLayer={ROUTES_SOURCE_LAYER}
+        />
+        {/* The route under the pointer, above the others: drawn in the mass layer it would pass
+            under its neighbours' casing. Matches nothing while no route is hovered. */}
+        <TraceLayers
+          id={HOVER_LAYER}
+          stroke="mass"
+          color={palette.roles.trackHover}
+          sourceLayer={ROUTES_SOURCE_LAYER}
+          filter={['==', ['get', 'slug'], hoveredSlug ?? '']}
         />
         {/* Direction chevrons on the route under the pointer (or whose popup is open) only:
             on every trace at once they would bury the map. */}
@@ -168,7 +167,7 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMap
           id={HIT_LAYER}
           type="line"
           source-layer={ROUTES_SOURCE_LAYER}
-          paint={{ 'line-color': ROUTE_LINE_COLOR, 'line-opacity': 0, 'line-width': 12 }}
+          paint={{ 'line-color': palette.roles.trackMass, 'line-opacity': 0, 'line-width': 12 }}
         />
       </Source>
 

@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/elevation/elevation_samples.dart';
-import 'package:pedalons/core/theme/pdl_tokens.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/features/routes/domain/route_color_mode.dart';
 import 'package:pedalons/features/routes/domain/route_elevation_builder.dart';
 import 'package:pedalons/features/routes/domain/track_slope_colors.dart';
@@ -88,13 +89,18 @@ void main() {
       final List<TrackDto> tracks = <TrackDto>[
         track(vertices: 6, climbs: <ClimbDto>[climb(1000, 3000, 6)]),
       ];
-      final List<Color> colors = climbSegmentColors(tracks);
+      final List<Color> colors = climbSegmentColors(
+        tracks,
+        palette: MapPalette.light,
+      );
       expect(colors, <Color>[
-        slopeNeutral,
-        slopeColor(6),
-        slopeColor(6),
-        slopeColor(6), // le sommet 3000 m est la borne haute, incluse
-        slopeNeutral,
+        MapPalette.light.slopeNeutral,
+        MapPalette.light.slopeColor(6),
+        MapPalette.light.slopeColor(6),
+        MapPalette.light.slopeColor(
+          6,
+        ), // le sommet 3000 m est la borne haute, incluse
+        MapPalette.light.slopeNeutral,
       ]);
     });
 
@@ -103,11 +109,11 @@ void main() {
         track(vertices: 3, climbs: <ClimbDto>[climb(0, 1000, 4)]),
         track(vertices: 3, lat: 46, climbs: <ClimbDto>[climb(1000, 2000, 9)]),
       ];
-      expect(climbSegmentColors(tracks), <Color>[
-        slopeColor(4),
-        slopeColor(4),
-        slopeNeutral,
-        slopeColor(9),
+      expect(climbSegmentColors(tracks, palette: MapPalette.light), <Color>[
+        MapPalette.light.slopeColor(4),
+        MapPalette.light.slopeColor(4),
+        MapPalette.light.slopeNeutral,
+        MapPalette.light.slopeColor(9),
       ]);
     });
 
@@ -122,15 +128,42 @@ void main() {
         ),
         climbs: <ClimbDto>[climb(0, 5000, 10)],
       );
-      expect(climbSegmentColors(<TrackDto>[noMeasure]), <Color>[slopeNeutral]);
+      expect(
+        climbSegmentColors(<TrackDto>[noMeasure], palette: MapPalette.light),
+        <Color>[MapPalette.light.slopeNeutral],
+      );
     });
 
     test('mémorisées par liste de pistes', () {
       final List<TrackDto> tracks = <TrackDto>[track(vertices: 4)];
       expect(
-        identical(climbSegmentColors(tracks), climbSegmentColors(tracks)),
+        identical(
+          climbSegmentColors(tracks, palette: MapPalette.light),
+          climbSegmentColors(tracks, palette: MapPalette.light),
+        ),
         isTrue,
       );
+    });
+
+    test('une palette par ton : mémorisées et distinctes par palette', () {
+      final List<TrackDto> tracks = <TrackDto>[track(vertices: 4)];
+      final List<Color> dark = climbSegmentColors(
+        tracks,
+        palette: MapPalette.dark,
+      );
+      expect(
+        identical(dark, climbSegmentColors(tracks, palette: MapPalette.dark)),
+        isTrue,
+      );
+      expect(
+        identical(dark, climbSegmentColors(tracks, palette: MapPalette.light)),
+        isFalse,
+      );
+      expect(
+        dark.toSet(),
+        isNot(climbSegmentColors(tracks, palette: MapPalette.light).toSet()),
+      );
+      expect(dark.first, MapPalette.dark.slopeNeutral);
     });
 
     test('autant de couleurs que de segments', () {
@@ -139,7 +172,7 @@ void main() {
         track(vertices: 4, lat: 46),
       ];
       expect(
-        climbSegmentColors(tracks),
+        climbSegmentColors(tracks, palette: MapPalette.light),
         hasLength(segmentCount(tracks.map((TrackDto t) => t.line.coordinates))),
       );
     });
@@ -156,7 +189,11 @@ void main() {
         tracks.map((TrackDto t) => t.line.coordinates),
         targetBars: 10,
       )!;
-      final ClimbBars bars = climbBars(samples, tracks);
+      final ClimbBars bars = climbBars(
+        samples,
+        tracks,
+        palette: MapPalette.light,
+      );
 
       expect(bars.grades, hasLength(10));
       expect(bars.grades.sublist(0, 2), everyElement(0));
@@ -164,8 +201,8 @@ void main() {
       // haute incluse), comme sur la carte.
       expect(bars.grades.sublist(2, 6), everyElement(6));
       expect(bars.grades.sublist(6), everyElement(0));
-      expect(bars.colors[0], slopeNeutral);
-      expect(bars.colors[3], slopeColor(6));
+      expect(bars.colors[0], MapPalette.light.slopeNeutral);
+      expect(bars.colors[3], MapPalette.light.slopeColor(6));
     });
 
     test('l\'infobulle ne dit la pente qu\'en montée', () {
@@ -176,7 +213,11 @@ void main() {
         tracks.map((TrackDto t) => t.line.coordinates),
         targetBars: 10,
       )!;
-      final ClimbBars bars = climbBars(samples, tracks);
+      final ClimbBars bars = climbBars(
+        samples,
+        tracks,
+        palette: MapPalette.light,
+      );
       expect(climbGradeTip(samples, bars, 3500), 6);
       expect(climbGradeTip(samples, bars, 500), isNull);
     });

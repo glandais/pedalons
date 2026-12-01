@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../api/generated/export.dart';
 import '../../core/material.dart';
+import '../../core/theme/map_colors.generated.dart';
+import '../../core/theme/map_palette.dart';
 import '../../core/theme/pdl_tokens.dart';
 import '../../features/ads/presentation/widgets/ad_card.dart';
 import '../../features/calendar/presentation/widgets/agenda_card.dart';
@@ -507,7 +509,10 @@ Widget _groupCard(GalleryData d, RideDto ride, RideGroupDto group) =>
         group: group,
         canRegister: ride.permissions.canRegister ?? false,
       ),
-      trackColor: multiTrackColor(groupTrackColorIndex(ride, group)),
+      trackColor: MapPalette.light
+          .multiTrackStroke(groupTrackColorIndex(ride, group))
+          .color,
+      trackCasing: MapPalette.light.casing,
       units: UnitSystem.metric,
       currentUserId: GalleryData.camille.id,
       weatherLeg: null,

@@ -1,11 +1,10 @@
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
-import 'package:pedalons/core/theme/enum_colors.dart';
-import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_elevation_section.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
@@ -107,7 +106,10 @@ void main() {
     expect(find.byKey(keys.routeDetail.surfaceColorBy), findsNothing);
     // La pente des montées : aucune ici, tout au bleu neutre (ledger
     // `MOB-105`).
-    expect(profile(tester).barColors, everyElement(slopeNeutral));
+    expect(
+      profile(tester).barColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
   });
 
   testWidgets('mode Revêtement : le revêtement sur le profil', (
@@ -116,7 +118,10 @@ void main() {
     await pump(tester, _track(spans: _spans), colorBy: RouteColorBy.surface);
 
     expect(profile(tester).barColors, isNotEmpty);
-    expect(profile(tester).barColors, isNot(everyElement(slopeNeutral)));
+    expect(
+      profile(tester).barColors,
+      isNot(everyElement(MapPalette.light.slopeNeutral)),
+    );
   });
 
   testWidgets('mode Météo : le profil reste sur la pente', (
@@ -124,7 +129,10 @@ void main() {
   ) async {
     await pump(tester, _track(spans: _spans), colorBy: RouteColorBy.wind);
 
-    expect(profile(tester).barColors, everyElement(slopeNeutral));
+    expect(
+      profile(tester).barColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
   });
 
   testWidgets('en cours de calcul, une ligne d\'attente et la pente', (
@@ -134,7 +142,10 @@ void main() {
 
     expect(find.byKey(keys.routeDetail.surfacePending), findsOneWidget);
     expect(find.byKey(keys.routeDetail.surfaceColorBy), findsNothing);
-    expect(profile(tester).barColors, everyElement(slopeNeutral));
+    expect(
+      profile(tester).barColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
   });
 
   testWidgets('sans revêtement, rien', (WidgetTester tester) async {
@@ -187,9 +198,15 @@ void main() {
       windLeg: fixtureLeg(),
     );
 
-    expect(profile(tester).barColors, everyElement(slopeNeutral));
+    expect(
+      profile(tester).barColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
     expect(profile(tester).bandColors, isNotEmpty);
-    expect(profile(tester).bandColors, everyElement(RelativeWind.head.stroke));
+    expect(
+      profile(tester).bandColors,
+      everyElement(MapPalette.light.wind(RelativeWind.head)),
+    );
     expect(tip(tester, 500), contains('Vent de face'));
   });
 
@@ -213,7 +230,10 @@ void main() {
       ),
     );
 
-    expect(profile(tester).bandColors, everyElement(slopeNeutral));
+    expect(
+      profile(tester).bandColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
     expect(tip(tester, 500), contains('Vent inconnu'));
   });
 
@@ -240,7 +260,10 @@ void main() {
     await tester.tap(find.byKey(keys.routeDetail.colorByMode('surface')));
     await tester.pump();
     expect(changes, <bool>[true]);
-    expect(profile(tester).barColors, isNot(everyElement(slopeNeutral)));
+    expect(
+      profile(tester).barColors,
+      isNot(everyElement(MapPalette.light.slopeNeutral)),
+    );
   });
 
   testWidgets('interrupteur propre au profil en Météo (MOB-152) : le profil '
@@ -257,7 +280,10 @@ void main() {
       onMapWindChanged: changes.add,
     );
 
-    expect(profile(tester).barColors, everyElement(slopeNeutral));
+    expect(
+      profile(tester).barColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
     expect(profile(tester).bandColors, isNotNull);
     await tester.tap(find.byKey(keys.routeDetail.colorByMode('grade')));
     await tester.pump();

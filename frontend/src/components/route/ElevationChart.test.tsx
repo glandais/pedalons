@@ -3,8 +3,9 @@ import { render, cleanup, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { MantineProvider } from '@mantine/core'
 import { RelativeWind, type WaypointDto } from '@/api/dto'
-import { NEUTRAL_COLOR } from '../map/mapUtils'
 import type { MappableRoute } from './RouteMapView'
+
+const FLAT = '#neutral'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }),
@@ -208,11 +209,12 @@ describe('ElevationChart', () => {
         // Flat, as the profile indexes them: head, then unknown, on the first track; tail on the second
         winds: [RelativeWind.HEAD, undefined, undefined, RelativeWind.TAIL, RelativeWind.TAIL],
         colors,
+        neutral: FLAT,
       })
       await waitFor(() => expect(lastOptions.value).not.toBeNull())
       expect(options().plugins.windBand.runs).toEqual([
         { from: 0, to: 500, color: '#head' },
-        { from: 500, to: 1000, color: NEUTRAL_COLOR },
+        { from: 500, to: 1000, color: FLAT },
         // The second track at its own points, where the profile draws them
         { from: 0, to: 1000, color: '#tail' },
       ])
@@ -225,6 +227,7 @@ describe('ElevationChart', () => {
       renderWind({
         winds: [RelativeWind.HEAD, undefined, undefined, RelativeWind.TAIL, RelativeWind.TAIL],
         colors,
+        neutral: FLAT,
       })
       await waitFor(() => expect(lastOptions.value).not.toBeNull())
       const afterLabel = options().plugins.tooltip.callbacks.afterLabel

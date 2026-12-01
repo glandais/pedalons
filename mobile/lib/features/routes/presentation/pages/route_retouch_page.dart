@@ -11,6 +11,7 @@ import '../../../../core/geo/polyline_index.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -285,9 +286,11 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
   List<PdlMapTrack>? _tracksCache;
   Object? _tracksOf;
 
-  List<PdlMapTrack> _tracks(PdlColors c) {
+  /// Les tracés de la carte, aux couleurs du ton du fond rendu ([retouchTracks]).
+  List<PdlMapTrack> _tracks(MapTone tone) {
+    final MapPalette palette = MapPalette.of(tone);
     final RouteRetouchResponse? response = _response;
-    final Object key = (response, _selected);
+    final Object key = (response, _selected, tone);
     if (_tracksCache != null && _tracksOf == key) return _tracksCache!;
     _tracksOf = key;
     final List<List<double>> original = _original;
@@ -296,7 +299,7 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
         PdlMapTrack(
           id: 'original',
           lines: <List<List<double>>>[original],
-          color: c.mapTrack,
+          color: palette.track,
         ),
       ];
     }
@@ -305,32 +308,18 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
       for (final LngLat p in decodePolyline6(candidate.polyline))
         <double>[p.lng, p.lat],
     ];
-    final List<List<double>> changed = isTruncation(candidate)
-        ? const <List<double>>[]
-        : changedCoords(
-            line,
-            candidate.changed.startIndex,
-            candidate.changed.endIndex,
-          );
-    return _tracksCache = <PdlMapTrack>[
-      PdlMapTrack(
-        id: 'original',
-        lines: <List<List<double>>>[original],
-        color: c.neutral,
-      ),
-      PdlMapTrack(
-        id: 'retouched',
-        lines: <List<List<double>>>[line],
-        color: c.mapTrack,
-      ),
-      if (changed.length >= 2)
-        PdlMapTrack(
-          id: 'changed',
-          lines: <List<List<double>>>[changed],
-          color: c.accentOrange,
-          emphasized: true,
-        ),
-    ];
+    return _tracksCache = retouchTracks(
+      palette: palette,
+      original: original,
+      retouched: line,
+      changed: isTruncation(candidate)
+          ? const <List<double>>[]
+          : changedCoords(
+              line,
+              candidate.changed.startIndex,
+              candidate.changed.endIndex,
+            ),
+    );
   }
 
   PdlMapPoint? get _endShown {
@@ -357,10 +346,11 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
       label: 'routeRetouch.mapLabel'.tr(),
       child: PdlMap(
         key: keys.routeRetouch.map,
+        tone: style.tone,
         styleUrl: style.url,
         credit: servedMapCredit(style),
         scale: servedMapScale(ref),
-        tracks: _tracks(c),
+        tracks: _tracks(style.tone),
         selectedTrackId: response == null ? 'original' : 'retouched',
         start: original.isEmpty
             ? null
@@ -391,7 +381,7 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
             Positioned(
               left: PdlSpacing.cardTight,
               bottom: PdlSpacing.cardTight,
-              child: _Legend(colors: c),
+              child: _Legend(colors: c, palette: MapPalette.of(style.tone)),
             ),
         ],
       ),
@@ -895,24 +885,58 @@ class GeneratorPlace {
   }
 }
 
-class _Legend extends StatelessWidget {
-  const _Legend({required this.colors});
+/// Les trois tracés de la carte d'une proposition (BRAND-12) : l'origine en
+/// `muted` (tiretée, sous les autres), la proposition retenue en `track`, la
+/// portion modifiée en `changed`, que le contrôleur dessine **au-dessus** de
+/// tout, sélection comprise. Sans portion de deux points, pas de `changed`.
+@visibleForTesting
+List<PdlMapTrack> retouchTracks({
+  required MapPalette palette,
+  required List<List<double>> original,
+  required List<List<double>> retouched,
+  required List<List<double>> changed,
+}) => <PdlMapTrack>[
+  PdlMapTrack(
+    id: 'original',
+    lines: <List<List<double>>>[original],
+    color: palette.trackMuted,
+    stroke: PdlTrackStroke.muted,
+    dashed: true,
+  ),
+  PdlMapTrack(
+    id: 'retouched',
+    lines: <List<List<double>>>[retouched],
+    color: palette.track,
+  ),
+  if (changed.length >= 2)
+    PdlMapTrack(
+      id: 'changed',
+      lines: <List<List<double>>>[changed],
+      color: palette.trackChanged,
+      stroke: PdlTrackStroke.changed,
+    ),
+];
 
+class _Legend extends StatelessWidget {
+  const _Legend({required this.colors, required this.palette});
+
+  /// Le thème, pour le panneau de la légende.
   final PdlColors colors;
+
+  /// La palette du fond rendu : un échantillon est celui du tracé.
+  final MapPalette palette;
 
   @override
   Widget build(BuildContext context) {
     final PdlTypography t = context.pdlText;
-    Widget row(Color color, String label) => Row(
+    Widget row(Color color, String label, {bool dashed = false}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Container(
-          width: 18,
-          height: 4,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: PdlRadii.pillAll,
-          ),
+        PdlColorTrack(
+          color: color,
+          shape: PdlColorTrackShape.legend,
+          casing: palette.casing,
+          dashed: dashed,
         ),
         const SizedBox(width: PdlSpacing.chipGap),
         Text(label, style: t.xs),
@@ -929,9 +953,13 @@ class _Legend extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            row(colors.mapTrack, 'routeRetouch.legend.kept'.tr()),
-            row(colors.accentOrange, 'routeRetouch.legend.new'.tr()),
-            row(colors.neutral, 'routeRetouch.legend.original'.tr()),
+            row(palette.track, 'routeRetouch.legend.kept'.tr()),
+            row(palette.trackChanged, 'routeRetouch.legend.new'.tr()),
+            row(
+              palette.trackMuted,
+              'routeRetouch.legend.original'.tr(),
+              dashed: true,
+            ),
           ],
         ),
       ),

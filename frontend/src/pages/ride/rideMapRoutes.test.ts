@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RideDto, RideGroupDto, RideWeatherDto } from '@/api/dto'
 import { Status, WeatherStatus } from '@/api/dto'
-import { ROUTE_COLORS } from '@/lib/routeColors'
 import { weatherLeg } from '@/test/weatherFixtures'
 import { rideMapRoutes, rideMapWinds, routeItemId } from './rideMapRoutes'
 
@@ -33,24 +32,24 @@ describe('rideMapRoutes', () => {
     expect(items.map((i) => i.name)).toEqual(['Parcours principal', 'Rapide', 'Cool'])
   })
 
-  it('gives a colour per route, the same to every group on it', () => {
-    const { colorByGroupId } = rideMapRoutes(
+  it('gives an index per route, the same to every group on it', () => {
+    const { indexByGroupId } = rideMapRoutes(
       ride('boucle', [g('g1', 'A'), g('g2', 'B', 'col'), g('g3', 'C')]),
       'main'
     )
-    expect(colorByGroupId.get('g1')).toBe(ROUTE_COLORS[0])
-    expect(colorByGroupId.get('g3')).toBe(ROUTE_COLORS[0])
-    expect(colorByGroupId.get('g2')).toBe(ROUTE_COLORS[1])
+    expect(indexByGroupId.get('g1')).toBe(0)
+    expect(indexByGroupId.get('g3')).toBe(0)
+    expect(indexByGroupId.get('g2')).toBe(1)
   })
 
   it('leaves out a group without any route', () => {
-    const { items, itemIdByGroupId, colorByGroupId } = rideMapRoutes(
+    const { items, itemIdByGroupId, indexByGroupId } = rideMapRoutes(
       ride(undefined, [g('g1', 'A'), g('g2', 'B', 'col')]),
       'main'
     )
     expect(items).toEqual([{ id: routeItemId('col'), name: 'B', routeSlug: 'col' }])
     expect(itemIdByGroupId.has('g1')).toBe(false)
-    expect(colorByGroupId.has('g1')).toBe(false)
+    expect(indexByGroupId.has('g1')).toBe(false)
   })
 
   it('has no item for a ride without routes, nor for no ride', () => {

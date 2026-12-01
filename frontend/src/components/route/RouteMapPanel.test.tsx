@@ -10,8 +10,11 @@ import {
   type TrackDto,
   type WeatherLegDto,
 } from '@/api/dto'
-import { NEUTRAL_COLOR, getColorFromGradient } from '@/components/map/mapUtils'
+import { MAP_PALETTE } from '@/lib/mapColors.generated'
+import { slopeColor } from '@/lib/mapPalette'
 import { okWeather, plain, weatherLeg } from '@/test/weatherFixtures'
+
+vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
 
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
@@ -55,7 +58,9 @@ vi.mock('@/components/route/RouteMapView', async () => {
           <>
             <span data-testid="map-line-color">{lineColorAt(0, 0) ?? 'default'}</span>
             <span data-testid="map-line-pieces">
-              {createGradientLineFeatures(route.tracks, lineColorAt)
+              {createGradientLineFeatures(route.tracks, lineColorAt, {
+                slopeColor: () => '#flat',
+              })
                 .features.map((f) => f.properties?.color)
                 .join(' ')}
             </span>
@@ -191,7 +196,7 @@ describe('RouteMapPanel', () => {
       fireEvent.click(screen.getByLabelText('Météo'))
       expect(screen.getByTestId('map-color-by').textContent).toBe('grade')
       // The fixture's head wind: orange-6 of the generated family
-      expect(screen.getByTestId('map-line-color').textContent).toBe('#fd7e14')
+      expect(screen.getByTestId('map-line-color').textContent).toBe(MAP_PALETTE.light.wind.HEAD)
       expect(screen.getByTestId('map-credit').textContent).toContain('Open-Meteo.com')
       const legend = plain(screen.getByTestId('wind-map-legend').textContent)
       expect(legend).toContain('Vent sur le tracé :')
@@ -242,13 +247,13 @@ describe('RouteMapPanel', () => {
       )
       await screen.findByTestId('map')
       fireEvent.click(screen.getByLabelText('Météo'))
-      expect(screen.getByTestId('map-line-color').textContent).toBe(NEUTRAL_COLOR)
+      expect(screen.getByTestId('map-line-color').textContent).toBe(MAP_PALETTE.light.slope.neutral)
       // The unknown stretch in the climb's default colour, never its grade's, then the tail wind
       const pieces = screen.getByTestId('map-line-pieces').textContent!.split(' ')
       expect(pieces).toHaveLength(2)
-      expect(pieces[0]).toBe(NEUTRAL_COLOR)
-      expect(pieces[0]).not.toBe(getColorFromGradient(7))
-      expect(pieces[1]).not.toBe(NEUTRAL_COLOR)
+      expect(pieces[0]).toBe(MAP_PALETTE.light.slope.neutral)
+      expect(pieces[0]).not.toBe(slopeColor(MAP_PALETTE.light, 7))
+      expect(pieces[1]).not.toBe(MAP_PALETTE.light.slope.neutral)
     })
 
     it('falls back to the grade when the forecast goes', async () => {

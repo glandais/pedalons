@@ -7,6 +7,8 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../keys.dart';
 import '../../../rides/domain/ride_weather_map.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../rides/presentation/widgets/map_track_palette.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
 import '../../../rides/presentation/widgets/ride_wind_map_legend.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
@@ -70,6 +72,7 @@ RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>
       final mode = watchGpxPreviewColorMode(ref, preview);
       final WeatherLegDto? windLeg = mode.windLeg;
       final UnitSystem units = ref.watch(unitSystemProvider);
+      final MapTone tone = watchMapTone(context, ref);
       final String? zone = preview.departureTimezone;
       final RideWeatherDto? weather = preview.departureTime == null
           ? null
@@ -78,7 +81,7 @@ RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>
         colorBy: mode.colorBy,
         segmentColors: windLeg == null
             ? null
-            : weatherTrackColors(route, windLeg),
+            : weatherTrackColors(route, windLeg, palette: MapPalette.of(tone)),
         markers: windLeg == null
             ? const <PdlMapMarker>[]
             : weatherMarkersOnRoute(
@@ -119,6 +122,7 @@ RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>
           legend: windLeg == null
               ? null
               : RideWindMapLegend(
+                  tone: tone,
                   leg: windLeg,
                   units: units,
                   attribution: weather?.attribution,

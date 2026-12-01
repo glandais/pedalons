@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../core/pdl/elevation/elevation_samples.dart';
+import '../../../core/theme/map_colors.generated.dart';
 import '../../gpxtools/providers/gpx_preview_provider.dart';
 import '../domain/shown_route.dart';
 import '../domain/track_slope_colors.dart';
@@ -90,15 +91,25 @@ final routeSurfaceBarsProvider =
 /// ses couleurs par identité.
 ///
 /// `null` sans profil.
+///
+/// Les couleurs sont celles du [MapTone] de la clé : le **ton du thème**, le
+/// profil se pose sur l'interface, pas sur le fond de carte.
 final routeClimbBarsProvider =
-    Provider.family<AsyncValue<ClimbBars?>, TrackKey>((Ref ref, TrackKey key) {
-      final AsyncValue<ShownRoute> detail = ref.watch(shownRouteProvider(key));
+    Provider.family<AsyncValue<ClimbBars?>, ({TrackKey key, MapTone tone})>((
+      Ref ref,
+      ({TrackKey key, MapTone tone}) arg,
+    ) {
+      final AsyncValue<ShownRoute> detail = ref.watch(
+        shownRouteProvider(arg.key),
+      );
       final AsyncValue<ElevationSamples?> samples = ref.watch(
-        routeElevationSamplesProvider(key),
+        routeElevationSamplesProvider(arg.key),
       );
       return detail.whenData((ShownRoute route) {
         final ElevationSamples? s = samples.value;
-        return s == null ? null : climbBars(s, route.tracks);
+        return s == null
+            ? null
+            : climbBars(s, route.tracks, palette: MapPalette.of(arg.tone));
       });
     }, isAutoDispose: true);
 
@@ -120,6 +131,13 @@ final routeWindBarsProvider =
       );
       return detail.whenData((ShownRoute route) {
         final ElevationSamples? s = samples.value;
-        return s == null ? null : windBars(s, route.tracks, key.leg);
+        return s == null
+            ? null
+            : windBars(
+                s,
+                route.tracks,
+                key.leg,
+                palette: MapPalette.of(key.tone),
+              );
       });
     }, isAutoDispose: true);

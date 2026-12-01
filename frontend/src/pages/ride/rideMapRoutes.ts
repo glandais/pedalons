@@ -1,6 +1,6 @@
 import type { RideDto, RideWeatherDto } from '@/api/dto'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
-import { routeColorsById } from '@/lib/routeColors'
+import { routeIndexById } from '@/lib/routeColors'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 import { soloGroup } from '@/utils/soloGroup'
 import { groupWindLeg } from './rideGroupData'
@@ -8,7 +8,7 @@ import { groupWindLeg } from './rideGroupData'
 /**
  * The ride page's map: **one layer per distinct route**, never one per group. A group with no route
  * of its own rides the ride's (`group.routeSlug || ride.routeSlug`), and several groups on the same
- * route share one trace, one checkbox, one colour — the bar on each of their cards.
+ * route share one trace, one checkbox, one colour (its index) — the bar on each of their cards.
  *
  * Built here rather than in `RoutesMapView`, which stays one layer per item for the trip page (one
  * per stage).
@@ -18,8 +18,8 @@ export interface RideMapRoutes {
   items: MapRouteItem[]
   /** The item (route) each group rides; a group without any route has none. */
   itemIdByGroupId: Map<string, string>
-  /** The colour of each group's trace, by group id — the same as its route's on the map. */
-  colorByGroupId: Map<string, string>
+  /** The index of each group's trace among the map's (`multiTrack`) — its route's, by group id. */
+  indexByGroupId: Map<string, number>
 }
 
 /** A route's item id: its slug, so two groups on the same route land on the same item. */
@@ -49,14 +49,14 @@ export function rideMapRoutes(ride: RideDto | undefined, mainRouteLabel: string)
     routeSlug: slug,
   }))
 
-  const colorByItemId = routeColorsById(items)
-  const colorByGroupId = new Map<string, string>()
+  const indexByItemId = routeIndexById(items)
+  const indexByGroupId = new Map<string, number>()
   for (const [groupId, itemId] of itemIdByGroupId) {
-    const color = colorByItemId.get(itemId)
-    if (color) colorByGroupId.set(groupId, color)
+    const index = indexByItemId.get(itemId)
+    if (index !== undefined) indexByGroupId.set(groupId, index)
   }
 
-  return { items, itemIdByGroupId, colorByGroupId }
+  return { items, itemIdByGroupId, indexByGroupId }
 }
 
 /**

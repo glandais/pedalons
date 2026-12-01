@@ -9,6 +9,8 @@ import { IconPlus, IconMinus } from '@tabler/icons-react'
 import { MapImages } from '@/components/map/MapImages'
 import { routeArrowLayout } from '@/components/map/routeArrowLayout'
 import { useMapStyle } from '@/hooks/useMapStyle'
+import { MapToneProvider, toneOf, useMapPalette } from '@/lib/mapPalette'
+import { TraceLayers } from '@/components/map/TraceLayers'
 
 const DEFAULT_ZOOM = 15
 const MIN_ZOOM = 1
@@ -22,7 +24,7 @@ interface RoutePlannerMiniMapProps {
 export function RoutePlannerMiniMap({ center, routeGeoJson }: RoutePlannerMiniMapProps) {
   const { t } = useTranslation()
   const mapRef = useRef<MapRef>(null)
-  const { style } = useMapStyle()
+  const { style, darkBasemap } = useMapStyle()
   const [zoom, setZoom] = useState(DEFAULT_ZOOM)
 
   useEffect(() => {
@@ -65,31 +67,29 @@ export function RoutePlannerMiniMap({ center, routeGeoJson }: RoutePlannerMiniMa
         pointerEvents: 'none',
       }}
     >
-      <Map
-        ref={mapRef}
-        mapLib={maplibregl}
-        mapStyle={style}
-        // Same projection as the main map whatever the style asks for (see PedalonsMap).
-        projection="mercator"
-        style={{ width: '100%', height: '100%' }}
-        initialViewState={{ longitude: center.lng, latitude: center.lat, zoom: DEFAULT_ZOOM }}
-        interactive={false}
-        attributionControl={false}
-      >
-        {/* No attribution here: the inset sits on top of the planner's main map, which shows the
+      <MapToneProvider tone={toneOf(darkBasemap)}>
+        <Map
+          ref={mapRef}
+          mapLib={maplibregl}
+          mapStyle={style}
+          // Same projection as the main map whatever the style asks for (see PedalonsMap).
+          projection="mercator"
+          style={{ width: '100%', height: '100%' }}
+          initialViewState={{ longitude: center.lng, latitude: center.lat, zoom: DEFAULT_ZOOM }}
+          interactive={false}
+          attributionControl={false}
+        >
+          {/* No attribution here: the inset sits on top of the planner's main map, which shows the
             same tiles and already credits them. */}
-        <MapImages />
-        {routeGeoJson && (
-          <Source id="mini-route" type="geojson" data={routeGeoJson}>
-            <Layer
-              id="mini-route-line"
-              type="line"
-              paint={{ 'line-color': '#4F46E5', 'line-width': 3, 'line-opacity': 0.8 }}
-            />
-            <Layer id="mini-route-arrows" type="symbol" layout={routeArrowLayout} />
-          </Source>
-        )}
-      </Map>
+          <MapImages />
+          {routeGeoJson && (
+            <Source id="mini-route" type="geojson" data={routeGeoJson}>
+              <MiniTrace />
+              <Layer id="mini-route-arrows" type="symbol" layout={routeArrowLayout} />
+            </Source>
+          )}
+        </Map>
+      </MapToneProvider>
 
       {/* Crosshair */}
       <Box
@@ -136,4 +136,10 @@ export function RoutePlannerMiniMap({ center, routeGeoJson }: RoutePlannerMiniMa
       </Stack>
     </Box>
   )
+}
+
+/** The route of the inset: the trace colour of the style it is drawn over. */
+function MiniTrace() {
+  const { roles } = useMapPalette()
+  return <TraceLayers id="mini-route-line" stroke="trackMini" color={roles.track} />
 }

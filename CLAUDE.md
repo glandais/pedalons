@@ -192,6 +192,8 @@ Five rules hold whatever the change:
 
 **Business colour code**: `contracts/brand-colors.yaml` (enum value → colour family, fallback gradients) is its single source. Edit it, then run `pnpm generate-brand-colors` in frontend/ to regenerate `frontend/src/lib/badgeColors.generated.ts` and `mobile/lib/core/theme/enum_colors.generated.dart`. Never hand-edit those, and never add a local colour table for an enum in a component. See [docs/BRANDING.md](docs/BRANDING.md) §3.6.
 
+**Trace palette** (route lines on every map, their casing, the surface, wind and slope colours): `contracts/map-colors.yaml` is its single source — one palette per **basemap tone** (light or dark, read from the basemap on screen, never from the theme), an opaque casing under every trace, `multiTrack` of 7 colours then dashed. Edit it, then run `pnpm generate-map-colors` in frontend/ to regenerate `frontend/src/lib/mapColors.generated.ts` and `mobile/lib/core/theme/map_colors.generated.dart` (CI fails on a stale pair; `node scripts/check-map-colors.mjs` checks legibility on every basemap). Never hand-edit those, never write a trace colour or width in a component or a widget: web `useMapPalette()` / `TraceLayers` / `TraceSwatch`, mobile `MapPalette.of(tone)` with the `tone` of `ResolvedMapStyle` passed to every `PdlMap` and `PdlMapHero`. Map and swatches follow the basemap, charts (elevation profile, wind band) follow the theme. See [docs/BRANDING.md](docs/BRANDING.md) §3.7.
+
 ## Formatting
 
 ```bash

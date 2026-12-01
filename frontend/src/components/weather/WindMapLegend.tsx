@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Anchor, Box, Group, Stack, Text, useMantineTheme } from '@mantine/core'
+import { Anchor, Group, Stack, Text } from '@mantine/core'
 import type { WeatherAttributionDto } from '@/api/dto'
 import { WeatherStatus } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
-import { relativeWindStrokeColors, windShares } from '@/lib/weatherOnRoute'
+import { windShares } from '@/lib/weatherOnRoute'
+import { useMapPalette } from '@/lib/mapPalette'
+import { TraceSwatch } from '@/components/map/TraceSwatch'
 import type { WindLegendSource } from '@/lib/tripWeatherOnMap'
 import { useWeatherLabels } from './useWeatherLabels'
 import { WeatherStaleBadge } from './WeatherStaleBadge'
@@ -36,10 +37,10 @@ interface WindMapLegendProps {
  */
 export function WindMapLegend({ leg, subject = 'group', attribution }: WindMapLegendProps) {
   const { t } = useTranslation()
-  const theme = useMantineTheme()
   const { distance, speed } = useUnits()
   const labels = useWeatherLabels()
-  const colors = useMemo(() => relativeWindStrokeColors(theme), [theme])
+  // The legend of the map's line: the colours the line has on the basemap on screen (ledger BRAND-12)
+  const colors = useMapPalette().wind
   const shares = windShares(leg)
 
   return (
@@ -51,12 +52,7 @@ export function WindMapLegend({ leg, subject = 'group', attribution }: WindMapLe
         {shares.map(({ relativeWind, length }) => (
           <Group key={relativeWind} gap={4} wrap="nowrap">
             {/* A stroke of the line's colour, as in the surface legend */}
-            <Box
-              w={14}
-              h={0}
-              aria-hidden
-              style={{ borderTop: `4px solid ${colors[relativeWind]}`, flexShrink: 0 }}
-            />
+            <TraceSwatch color={colors[relativeWind]} variant="bar" size={14} thickness={4} />
             <Text size="xs">
               {t('rides.weather.exposure.total', {
                 relativeWind: labels.relativeWindShort(relativeWind),

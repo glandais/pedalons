@@ -11,6 +11,7 @@ import '../../../../core/pdl/map/pdl_map_hero.dart';
 import '../../../../core/pdl/map/pdl_map_marker.dart';
 import '../../../../core/pdl/map/pdl_waypoint_mark.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/units/unit_system.dart';
 import '../../domain/shown_route.dart';
@@ -218,11 +219,14 @@ class _RouteMapState extends ConsumerState<RouteMap> {
       fullscreen: widget.fullscreen,
     );
 
+    // Les couleurs du tracé suivent le **fond rendu**, jamais le thème.
+    final MapPalette palette = MapPalette.of(resolved.tone);
+
     final List<PdlMapTrack> tracks = <PdlMapTrack>[
       PdlMapTrack(
         id: route.id,
         lines: _lines,
-        color: context.pdl.mapTrack,
+        color: palette.track,
         label: route.name,
         // Colorisation **par segment** : les montées à la teinte de leur
         // pente, partie par partie, le reste au bleu neutre — la règle du
@@ -233,17 +237,26 @@ class _RouteMapState extends ConsumerState<RouteMap> {
             layer?.segmentColors ??
             switch (layer?.colorBy ?? widget.colorBy) {
               RouteColorBy.surface =>
-                surfaceSegmentColors(route.tracks, context.pdl) ??
-                    climbSegmentColors(route.tracks),
-              RouteColorBy.grade ||
-              RouteColorBy.wind => climbSegmentColors(route.tracks),
+                surfaceSegmentColors(route.tracks, palette) ??
+                    climbSegmentColors(route.tracks, palette: palette),
+              RouteColorBy.grade || RouteColorBy.wind => climbSegmentColors(
+                route.tracks,
+                palette: palette,
+              ),
             },
+        dashedSegments:
+            layer?.segmentColors == null &&
+                (layer?.colorBy ?? widget.colorBy) == RouteColorBy.surface &&
+                surfaceSegmentColors(route.tracks, palette) != null
+            ? surfaceSegmentDashes(route.tracks)
+            : null,
       ),
     ];
 
     final MapCenterDto? defaultCenter = center.value;
 
     return PdlMapHero(
+      tone: resolved.tone,
       labels: PdlMapHeroLabels(
         enterFullscreen: 'map.fullscreen'.tr(),
         exitFullscreen: 'map.exitFullscreen'.tr(),
@@ -330,6 +343,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
     final void Function(BuildContext, String)? onMarker = layer?.onMarkerTapped;
     return _native(
       PdlMap(
+        tone: resolved.tone,
         markers: layer?.markers ?? const <PdlMapMarker>[],
         onMarkerTapped: onMarker == null || (layer?.markers.isEmpty ?? true)
             ? null

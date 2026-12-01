@@ -3,6 +3,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { weatherLeg } from '@/test/weatherFixtures'
 
+vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
+
 vi.mock('react-i18next', async () => {
   const { frenchT } = await import('@/test/frenchT')
   return { useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }) }

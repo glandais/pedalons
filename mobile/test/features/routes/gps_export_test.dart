@@ -9,6 +9,8 @@ import 'package:pedalons/config/locale_context.dart';
 import 'package:pedalons/config/paths.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/share_file.dart';
@@ -797,7 +799,7 @@ void main() {
           timezone: 'Europe/Paris',
           showDeparture: false,
           action: RideGroupAction.leave,
-          trackColor: multiTrackColor(0),
+          trackColor: MapPalette.light.multiTrackStroke(0).color,
           units: UnitSystem.metric,
         ),
       );

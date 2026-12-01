@@ -4,7 +4,7 @@ import '../../../../api/generated/export.dart';
 import '../../../../core/geo/polyline_index.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
-import '../../../../core/theme/enum_colors.dart';
+import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../routes/domain/shown_route.dart';
@@ -39,19 +39,28 @@ List<List<List<double>>> routeLinesOf(RouteDetailDto route) =>
 /// La mémoire s'accroche au leg (même objet tant que le provider de la météo
 /// le garde) et part avec lui ; deux étapes d'un voyage qui roulent le même
 /// parcours ont chacune la leur. Un tronçon sans vent connu prend le bleu
-/// neutre de la pente ([slopeNeutral], le `NEUTRAL_COLOR` du site) **partout**
+/// neutre de la pente (`MapPalette.slopeNeutral`) **partout**
 /// — groupe, sortie solo, étape, voyage (ledger `MOB-105`) : ni la couleur
 /// d'un groupe ou d'une étape, qui pourrait se lire comme un vent, ni le gris,
 /// qui dit « travers ».
-List<Color> weatherTrackColors(ShownRoute route, WeatherLegDto leg) {
+List<Color> weatherTrackColors(
+  ShownRoute route,
+  WeatherLegDto leg, {
+  required MapPalette palette,
+}) {
   final _WindColors? memo = _windMemo[leg];
-  if (memo != null && identical(memo.route, route)) return memo.colors;
+  if (memo != null &&
+      identical(memo.route, route) &&
+      identical(memo.palette, palette)) {
+    return memo.colors;
+  }
   final List<Color> colors = windSegmentColors<Color>(
     route.lines,
     leg.segments,
-    (RelativeWind? wind) => wind?.stroke ?? slopeNeutral,
+    (RelativeWind? wind) =>
+        wind == null ? palette.slopeNeutral : palette.wind(wind),
   );
-  _windMemo[leg] = _WindColors(route, colors);
+  _windMemo[leg] = _WindColors(route, colors, palette);
   return colors;
 }
 
@@ -99,10 +108,11 @@ final Expando<_WeatherPoints> _pointsMemo = Expando<_WeatherPoints>(
 
 /// Une entrée de la mémoire des couleurs du vent d'un leg.
 class _WindColors {
-  const _WindColors(this.route, this.colors);
+  const _WindColors(this.route, this.colors, this.palette);
 
   final ShownRoute route;
   final List<Color> colors;
+  final MapPalette palette;
 }
 
 /// Une entrée de la mémoire des positions météo d'un leg.

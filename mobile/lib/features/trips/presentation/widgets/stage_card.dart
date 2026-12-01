@@ -5,6 +5,8 @@ import '../../../../api/generated/export.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -13,6 +15,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/publication_stats_line.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
+import '../../../rides/presentation/widgets/map_track_palette.dart';
 import '../../../rides/presentation/widgets/ride_weather_summary_line.dart';
 import '../../../routes/presentation/gps_export_runner.dart';
 import '../../../routes/presentation/widgets/gps_button.dart';
@@ -118,6 +121,10 @@ class _StageCardState extends ConsumerState<StageCard>
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final UnitSystem units = ref.watch(unitSystemProvider);
+    final MapPalette palette = watchMapTrackPalette(context, ref);
+    final ({Color color, bool dashed}) trackStroke = palette.multiTrackStroke(
+      stage.paletteIndex,
+    );
     final RouteDto? route = stage.route;
     final DateTime? instant = DateTime.tryParse(stage.dateTime);
 
@@ -169,7 +176,9 @@ class _StageCardState extends ConsumerState<StageCard>
                     ),
                     const SizedBox(width: 6),
                     PdlColorTrack(
-                      color: multiTrackColor(stage.paletteIndex),
+                      color: trackStroke.color,
+                      dashed: trackStroke.dashed,
+                      casing: palette.casing,
                       shape: PdlColorTrackShape.legend,
                     ),
                   ],

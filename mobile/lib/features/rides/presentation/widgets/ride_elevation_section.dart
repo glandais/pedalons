@@ -5,6 +5,8 @@ import '../../../../api/generated/export.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
@@ -137,6 +139,8 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
       ),
     );
     final List<PdlProfileMarker> markers = profileMarkersOf(waypoints);
+    // Le profil se pose sur l'interface : le ton du thème, pas celui du fond.
+    final MapTone tone = toneOfBrightness(Theme.of(context).brightness);
     final RouteColorBy? shared = widget.colorBy;
     // L'interrupteur propre au profil : Pente | Revêtement, pour le parcours
     // qu'il montre.
@@ -160,7 +164,9 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
     // La pente des montées, barre par barre, comme la carte (ledger
     // `MOB-105`).
     final ClimbBars? climbs = bars == null
-        ? ref.watch(rideRouteClimbBarsProvider(routeRef)).value
+        ? ref
+              .watch(rideRouteClimbBarsProvider((route: routeRef, tone: tone)))
+              .value
         : null;
     // Le vent sous le profil, en mode Météo seulement (ledger `MOB-106`).
     final WeatherLegDto? windLeg = shared == RouteColorBy.wind || windOn
@@ -171,7 +177,7 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
         : ref
               .watch(
                 rideRouteWindBarsProvider(
-                  WindBarsKey<RouteRef>(routeRef, windLeg),
+                  WindBarsKey<RouteRef>(routeRef, windLeg, tone: tone),
                 ),
               )
               .value;
@@ -292,7 +298,7 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
                         height: PdlMetrics.elevationMedium,
                         barColors: bars == null
                             ? climbs?.colors
-                            : _barColors.of(bars, context.pdl),
+                            : _barColors.of(bars, tone),
                         bandColors: wind?.colors,
                         // Seule la dernière graduation porte l'unité (§1.3.1).
                         axisLabel: (double meters, {required bool isLast}) =>

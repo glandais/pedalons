@@ -1,3 +1,5 @@
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +9,7 @@ import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
-import 'package:pedalons/core/theme/enum_colors.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
-import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/comments/data/comment_repository.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
@@ -244,7 +244,7 @@ void main() {
     final List<Color>? slope = map(tester).tracks.single.segmentColors;
 
     // Pas de montée sur ce parcours plat : tout au bleu neutre.
-    expect(slope, everyElement(slopeNeutral));
+    expect(slope, everyElement(MapPalette.light.slopeNeutral));
 
     await tester.tap(chip);
     await tester.pump();
@@ -252,8 +252,14 @@ void main() {
 
     final List<Color> colors = map(tester).tracks.single.segmentColors!;
     expect(colors, isNot(slope));
-    expect(colors.sublist(0, 15), everyElement(RelativeWind.head.stroke));
-    expect(colors.sublist(15), everyElement(RelativeWind.tail.stroke));
+    expect(
+      colors.sublist(0, 15),
+      everyElement(MapPalette.light.wind(RelativeWind.head)),
+    );
+    expect(
+      colors.sublist(15),
+      everyElement(MapPalette.light.wind(RelativeWind.tail)),
+    );
     // Les bornes km s'effacent en mode « Météo ».
     expect(map(tester).kmMarkers, isEmpty);
     expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
@@ -345,7 +351,10 @@ void main() {
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
     expect(tester.widget<RouteColorModeSwitch>(full).value, RouteColorBy.grade);
     expect(map(tester).markers, isEmpty);
-    expect(map(tester).tracks.single.segmentColors, everyElement(slopeNeutral));
+    expect(
+      map(tester).tracks.single.segmentColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
 
     // Retour : la carte encastrée et son interrupteur ont suivi.
@@ -358,7 +367,10 @@ void main() {
           .value,
       RouteColorBy.grade,
     );
-    expect(map(tester).tracks.single.segmentColors, everyElement(slopeNeutral));
+    expect(
+      map(tester).tracks.single.segmentColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
   });
 
   testWidgets('une prévision perdue au refetch ramène le mode sur la pente', (

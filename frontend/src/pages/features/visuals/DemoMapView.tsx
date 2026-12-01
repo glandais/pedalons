@@ -8,6 +8,7 @@ import type { LngLat } from './demoMapTypes'
 import type { DemoMapScene } from './DemoMap'
 import { GeneratorScene, GroupScene, WeatherScene } from './demoMapScenes'
 import { DEMO_GROUP_A } from './demoScenario'
+import { MapToneProvider } from '@/lib/mapPalette'
 
 type Bounds = [LngLat, LngLat]
 type Padding = number | { top: number; right: number; bottom: number; left: number }
@@ -50,9 +51,12 @@ export function DemoMapView({ scene, styleUrl, attribution, dark }: DemoMapViewP
             opened. The key rebuilds the control on a light/dark switch. */}
         <AttributionControl key={styleUrl} customAttribution={attribution} compact={false} />
         <MapImages />
-        {scene === 'generator' && <GeneratorScene />}
-        {scene === 'group' && <GroupScene />}
-        {scene === 'weather' && <WeatherScene />}
+        {/* The traces take the tone of this map's own basemap (light or dark, never the visitor's). */}
+        <MapToneProvider tone={dark ? 'dark' : 'light'}>
+          {scene === 'generator' && <GeneratorScene />}
+          {scene === 'group' && <GroupScene />}
+          {scene === 'weather' && <WeatherScene />}
+        </MapToneProvider>
       </Map>
     </Box>
   )

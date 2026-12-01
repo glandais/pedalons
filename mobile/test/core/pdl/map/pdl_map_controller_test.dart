@@ -8,6 +8,7 @@ import 'package:maplibre_platform_interface/maplibre_platform_interface.dart'
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_controller.dart';
 import 'package:pedalons/core/pdl/map/pdl_route_arrow.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/pdl/map/pdl_waypoint_mark.dart';
 
 /// La carte native vue des collections : chaque commande rend la main, comme
@@ -481,41 +482,226 @@ void main() {
     });
   });
 
-  group('PdlMapController — tracé mis en avant (MOB-94)', () {
-    test('un tracé mis en avant prend le trait du sélectionné, sans '
-        'changer la sélection', () async {
+  group('PdlMapController — liseré et rôles (BRAND-12)', () {
+    PdlMapTrack role(
+      String id,
+      PdlTrackStroke stroke, {
+      bool dashed = false,
+      List<Color>? colors,
+      List<bool>? dashedSegments,
+    }) => PdlMapTrack(
+      id: id,
+      color: const Color(0xFF000000),
+      lines: _track(id).lines,
+      stroke: stroke,
+      dashed: dashed,
+      segmentColors: colors,
+      dashedSegments: dashedSegments,
+    );
+
+    LineStyleLayer line(_StrictStyle style, String id) =>
+        style.layers[id]! as LineStyleLayer;
+
+    test('chaque tracé a sa couche de liseré, sous son trait', () async {
       final PdlMapController controller = PdlMapController();
       addTearDown(controller.dispose);
       final _StrictStyle style = _StrictStyle();
-      final PdlMapTrack emphasized = PdlMapTrack(
-        id: 'b',
-        color: const Color(0xFF000000),
-        lines: _track('b').lines,
-        segmentColors: const <Color>[Color(0xFF111111)],
-        emphasized: true,
-      );
-
       await controller.setContent(
-        tracks: <PdlMapTrack>[_track('a'), emphasized],
+        tracks: <PdlMapTrack>[_track('a'), _track('b')],
       );
       await controller.attachStyle(style);
 
+      final List<String> ids = style.layerIds;
+      for (final String t in <String>['a', 'b']) {
+        expect(ids, contains('pdl-track-$t-casing'));
+        expect(
+          ids.indexOf('pdl-track-$t-casing'),
+          ids.indexOf('pdl-track-$t') - 1,
+        );
+      }
+      expect(
+        line(style, 'pdl-track-a-casing').color,
+        Expression<Color>.literal(MapPalette.light.casing),
+      );
+      expect(ids, isNot(contains('pdl-track-a-dash')));
+    });
+
+    test('un tracé seul fait 6 dp, liseré 10 : la sélection implicite ne '
+        "l'élargit pas", () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setContent(tracks: <PdlMapTrack>[_track('a')]);
+      await controller.attachStyle(style);
+
+      expect(controller.selectedTrackId, 'a');
+      expect(
+        line(style, 'pdl-track-a').width,
+        const Expression<num>.literal(6.0),
+      );
+      expect(
+        line(style, 'pdl-track-a-casing').width,
+        const Expression<num>.literal(10.0),
+      );
+    });
+
+    test('à plusieurs tracés, la largeur suit la sélection', () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setContent(
+        tracks: <PdlMapTrack>[_track('a'), _track('b')],
+      );
+      await controller.attachStyle(style);
+
+      expect(
+        line(style, 'pdl-track-a').width,
+        isNot(const Expression<num>.literal(6.0)),
+      );
+    });
+
+    test('la portion modifiée reste au-dessus du sélectionné', () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setContent(
+        tracks: <PdlMapTrack>[
+          role('original', PdlTrackStroke.muted),
+          role('retouched', PdlTrackStroke.track),
+          role('changed', PdlTrackStroke.changed),
+        ],
+      );
+      await controller.select('retouched');
+      await controller.attachStyle(style);
+
+      List<String> order() => style.layerIds;
+      int at(String id) => order().indexOf(id);
+      expect(
+        at('pdl-track-original'),
+        lessThan(at('pdl-track-retouched-casing')),
+      );
+      expect(
+        at('pdl-track-retouched'),
+        lessThan(at('pdl-track-changed-casing')),
+      );
+      expect(at('pdl-track-changed'), lessThan(at('pdl-track-arrows-layer')));
+
+      // Resélectionner ne passe jamais le sélectionné devant `changed`.
+      await controller.select(null);
+      await controller.select('retouched');
+      expect(
+        at('pdl-track-retouched'),
+        lessThan(at('pdl-track-changed-casing')),
+      );
+      expect(at('pdl-track-changed'), lessThan(at('pdl-track-arrows-layer')));
+      // Un seul tracé de rôle `track` : sa largeur reste celle du rôle.
+      expect(
+        line(style, 'pdl-track-retouched').width,
+        const Expression<num>.literal(6.0),
+      );
+    });
+
+    test('trackIdOfLayer lit le tracé sous un liseré ou un tireté', () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      await controller.setContent(
+        tracks: <PdlMapTrack>[_track('a'), _track('mass')],
+      );
+      expect(controller.trackIdOfLayer('pdl-track-a-casing'), 'a');
+      expect(controller.trackIdOfLayer('pdl-track-a-dash'), 'a');
+      expect(controller.trackIdOfLayer('pdl-track-a'), 'a');
+      expect(controller.trackIdOfLayer('pdl-track-mass-casing'), 'mass');
+      expect(controller.trackIdOfLayer('pdl-track-zzz-casing'), isNull);
+    });
+
+    test('un tracé en retrait est tireté, liseré plein', () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setContent(
+        tracks: <PdlMapTrack>[role('m', PdlTrackStroke.muted)],
+      );
+      await controller.attachStyle(style);
+
+      expect(style.layerIds, contains('pdl-track-m-dash'));
+      expect(line(style, 'pdl-track-m-casing').dasharray, isNull);
+      expect(line(style, 'pdl-track-m-dash').dasharray, isNotNull);
       final List<dynamic> features =
           (jsonDecode(style.geoJson('pdl-track-src'))
                   as Map<String, dynamic>)['features']
               as List<dynamic>;
-      int selOf(String id) =>
-          ((features.firstWhere(
-                    (dynamic f) =>
-                        (f as Map<String, dynamic>)['properties']['trackId'] ==
-                        id,
-                  ) as Map<String, dynamic>)['properties']
-                  as Map<String, dynamic>)['sel']
-              as int;
-      expect(selOf('a'), 0);
-      expect(selOf('b'), 1);
-      expect(controller.selectedTrackId, isNull);
-      expect(emphasized, isNot(_track('b')));
+      expect(
+        (features.single as Map<String, dynamic>)['properties']['dash'],
+        1,
+      );
+    });
+
+    test('des tronçons tiretés fusionnent par couleur et par tireté', () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      const Color red = Color(0xFFFF0000);
+      final PdlMapTrack t = PdlMapTrack(
+        id: 'p',
+        color: const Color(0xFF000000),
+        lines: const <List<List<double>>>[
+          <List<double>>[
+            <double>[2.0, 48.0],
+            <double>[2.1, 48.0],
+            <double>[2.2, 48.0],
+            <double>[2.3, 48.0],
+          ],
+        ],
+        segmentColors: const <Color>[red, red, red],
+        dashedSegments: const <bool>[false, true, true],
+      );
+      await controller.setContent(tracks: <PdlMapTrack>[t]);
+      await controller.attachStyle(style);
+
+      expect(style.layerIds, contains('pdl-track-p-dash'));
+      final List<dynamic> features =
+          (jsonDecode(style.geoJson('pdl-track-src'))
+                  as Map<String, dynamic>)['features']
+              as List<dynamic>;
+      expect(
+        <Object?>[
+          for (final dynamic f in features)
+            (f as Map<String, dynamic>)['properties']['dash'],
+        ],
+        <Object?>[0, 1],
+      );
+    });
+
+    test('le ton sombre pose le liseré sombre', () async {
+      final PdlMapController controller = PdlMapController()
+        ..setTone(MapTone.dark);
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setContent(tracks: <PdlMapTrack>[_track('a')]);
+      await controller.attachStyle(style);
+
+      expect(
+        line(style, 'pdl-track-a-casing').color,
+        Expression<Color>.literal(MapPalette.dark.casing),
+      );
+    });
+
+    test('la masse a son liseré, opaque, sous le trait', () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setMassTileUrl('https://t.test/{z}/{x}/{y}.mvt');
+      await controller.attachStyle(style);
+
+      final List<String> ids = style.layerIds;
+      expect(
+        ids.indexOf('pdl-track-mass-casing'),
+        ids.indexOf('pdl-track-mass') - 1,
+      );
+      expect(
+        line(style, 'pdl-track-mass').opacity,
+        const Expression<num>.literal(1),
+      );
     });
   });
 

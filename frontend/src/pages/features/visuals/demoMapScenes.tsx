@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { Layer, Source } from 'react-map-gl/maplibre'
-import { useMantineTheme } from '@mantine/core'
 import { WeatherCheckpointMarkers } from '@/components/weather/WeatherCheckpointMarkers'
-import { attributionHtml, relativeWindStrokeColors } from '@/lib/weatherOnRoute'
+import { attributionHtml } from '@/lib/weatherOnRoute'
 import { EndMarker, StartMarker } from '@/components/map/MapMarkers'
 import { routeArrowLayout } from '@/components/map/routeArrowLayout'
-import { routeColor } from '@/lib/routeColors'
+import { TraceLayers } from '@/components/map/TraceLayers'
+import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
 import { DEMO_PROPOSALS, DEMO_START, DEMO_WEATHER } from './demoMapData'
 import type { LngLat } from './demoMapTypes'
 import { DEMO_GROUP_A, DEMO_TIMEZONE } from './demoScenario'
@@ -22,8 +22,6 @@ const line = (coordinates: LngLat[]): GeoJSON.Feature<GeoJSON.LineString> => ({
   geometry: { type: 'LineString', coordinates },
 })
 
-const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const
-
 const GENERATOR_LINES = [line(DEMO_PROPOSALS[0].coordinates), line(DEMO_PROPOSALS[1].coordinates)]
 const GROUP_LINE = line(DEMO_GROUP_A.route.coordinates)
 
@@ -32,27 +30,17 @@ const GROUP_LINE = line(DEMO_GROUP_A.route.coordinates)
  * insertion order, so the second goes first and the selected line lands on top.
  */
 export function GeneratorScene() {
+  const palette = useMapPalette()
   return (
     <>
       {[1, 0].map((i) => (
         <Source key={i} id={`gen-${i}`} type="geojson" data={GENERATOR_LINES[i]}>
-          {i === 0 && (
-            <Layer
-              id="gen-casing-0"
-              type="line"
-              layout={LINE_LAYOUT}
-              paint={{ 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 1 }}
-            />
-          )}
-          <Layer
+          <TraceLayers
             id={`gen-line-${i}`}
-            type="line"
-            layout={LINE_LAYOUT}
-            paint={{
-              'line-color': routeColor(i),
-              'line-width': i === 0 ? 5 : 3,
-              'line-opacity': i === 0 ? 1 : 0.75,
-            }}
+            stroke="track"
+            color={multiTrackStroke(palette, i).color}
+            dashed={multiTrackStroke(palette, i).dashed}
+            selected={i === 0}
           />
           {i === 0 && <Layer id="gen-arrows-0" type="symbol" layout={routeArrowLayout} />}
         </Source>
@@ -64,24 +52,14 @@ export function GeneratorScene() {
 
 /** The group's route, a generated one made static, in the colour of the group's card. */
 export function GroupScene() {
+  const palette = useMapPalette()
   const coordinates = DEMO_GROUP_A.route.coordinates
   const first = coordinates[0]
   const last = coordinates[coordinates.length - 1]
   return (
     <>
       <Source id="group-route" type="geojson" data={GROUP_LINE}>
-        <Layer
-          id="group-casing"
-          type="line"
-          layout={LINE_LAYOUT}
-          paint={{ 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 1 }}
-        />
-        <Layer
-          id="group-line"
-          type="line"
-          layout={LINE_LAYOUT}
-          paint={{ 'line-color': routeColor(0), 'line-width': 5, 'line-opacity': 1 }}
-        />
+        <TraceLayers id="group-line" stroke="track" color={multiTrackStroke(palette, 0).color} />
         <Layer id="group-arrows" type="symbol" layout={routeArrowLayout} />
       </Source>
       <StartMarker longitude={first[0]} latitude={first[1]} />
@@ -100,8 +78,8 @@ const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', f
  * checkpoint badges.
  */
 export function WeatherScene() {
-  const theme = useMantineTheme()
-  const colors = useMemo(() => relativeWindStrokeColors(theme), [theme])
+  const palette = useMapPalette()
+  const colors = palette.wind
   const segments = useMemo<GeoJSON.FeatureCollection>(
     () => ({
       type: 'FeatureCollection',
@@ -118,11 +96,7 @@ export function WeatherScene() {
   return (
     <>
       <Source id="route-segments" type="geojson" data={segments}>
-        <Layer
-          id="route-line"
-          type="line"
-          paint={{ 'line-color': ['get', 'color'], 'line-width': 8, 'line-opacity': 0.8 }}
-        />
+        <TraceLayers id="route-line" stroke="track" color={['get', 'color']} />
       </Source>
       {/* The credit of what colours the line, on a source of its own as on the real map. */}
       <Source

@@ -1,3 +1,5 @@
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
@@ -79,7 +81,9 @@ void main() {
                     groupLeavesAtOwnTime(g.startAt, '2026-10-11T06:00:00Z'),
                 action: action,
                 pending: pending,
-                trackColor: multiTrackColor(g.sortOrder),
+                trackColor: MapPalette.light
+                    .multiTrackStroke(g.sortOrder)
+                    .color,
                 units: UnitSystem.metric,
                 onJoin: () {},
                 onSwitch: () => switched++,

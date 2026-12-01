@@ -17,7 +17,7 @@ import {
   IconPlayerPlayFilled,
   IconTrash,
 } from '@tabler/icons-react'
-import { Box, Button, Loader, Menu, Skeleton, Stack, Text, useMantineTheme } from '@mantine/core'
+import { Box, Button, Loader, Menu, Skeleton, Stack, Text } from '@mantine/core'
 import { useMediaMatch } from '@/hooks/useResponsive'
 import { PedalonsMap } from '../map/PedalonsMap'
 import { MapControlButton, MapControlGroup } from '../map/MapControl'
@@ -26,11 +26,12 @@ import { LocateControl } from '../map/LocateControl'
 import { MapSearchControl, type SearchedPlace } from '../map/MapSearchControl'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { useDefaultMapView } from '@/hooks/useDefaultMapView'
-import { useMapStyle } from '@/hooks/useMapStyle'
 import { HoverMarker, KmMarkersLayer } from '../map/MapMarkers'
 import { routeArrowLayout } from '../map/routeArrowLayout'
-import type { ExpressionSpecification } from 'maplibre-gl'
-import { surfaceColors } from '@/lib/plannerSurface'
+import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl'
+import { plannerSurfaceColors } from '@/lib/plannerSurface'
+import { useMapPalette } from '@/lib/mapPalette'
+import { TraceLayers } from '../map/TraceLayers'
 import { PlannerMapControlsContext } from './plannerMapControls'
 import { PlannerToolbar } from './PlannerToolbar'
 import { ROUTE_SETTINGS_DOCK_WIDTH_PX, RouteSettingsDock } from './RouteSettings'
@@ -83,8 +84,6 @@ const FIT_PADDING_PX = 40
  * and 44 px high on a touch screen (index.css), plus a 10 px gap.
  */
 const TOUCH_INSTRUCTIONS_TOP_PX = 64
-/** The route line when it is not coloured by surface. */
-const ROUTE_COLOR = '#4F46E5'
 
 interface RoutePlannerProps {
   /** The planner's state, owned by the parent so it outlives this view being moved or hidden. */
@@ -160,7 +159,14 @@ const LINE_TOUCH_RADIUS_PX = 25
 const LINE_CLICK_RADIUS_PX = 15
 
 /** Both layers of the route line (plain and dashed): what hit tests and hover queries must target. */
-const ROUTE_LINE_LAYERS = ['route-line', 'route-line-direct']
+const ROUTE_LINE_LAYERS = ['route-line', 'route-line-dashed', 'route-line-direct']
+/** The unknown surface is drawn dashed, as on a saved route. */
+const UNKNOWN_SURFACE_FILTER = [
+  '!',
+  ['in', ['get', 'surface'], ['literal', ['paved', 'unpaved', 'offNetwork']]],
+] as FilterSpecification
+/** Matches nothing: keeps `route-line-dashed` mounted (and in its place in the stack) when no surface is drawn. */
+const NO_FEATURE = ['==', ['get', 'surface'], '__none__'] as FilterSpecification
 
 /**
  * Index of the visible anchor nearest `at` within `radiusPx`, or null (shared by a finger's touch
@@ -217,8 +223,7 @@ export function RoutePlanner({
 }: RoutePlannerProps) {
   const { t } = useTranslation()
   const colorScheme = useResolvedColorScheme()
-  const { darkBasemap } = useMapStyle()
-  const theme = useMantineTheme()
+  const palette = useMapPalette()
   const mapRef = useRef<MapRef>(null)
   const mapContainerRef = useRef<HTMLDivElement>(null)
 
@@ -250,9 +255,9 @@ export function RoutePlanner({
 
   // The route line: one colour, or the surface of each edge (a `match` on the features' `surface`)
   const lineColor = useMemo(() => {
-    if (colorBy !== 'surface') return ROUTE_COLOR
+    if (colorBy !== 'surface') return palette.roles.track
     // Over the basemap: its tone decides, not the theme (a light basemap in dark mode, a satellite)
-    const c = surfaceColors(theme, darkBasemap ? 'dark' : 'light')
+    const c = plannerSurfaceColors(palette)
     return [
       'match',
       ['get', 'surface'],
@@ -264,7 +269,7 @@ export function RoutePlanner({
       c.offNetwork,
       c.unknown,
     ] as ExpressionSpecification
-  }, [colorBy, theme, darkBasemap])
+  }, [colorBy, palette])
 
   const getMapZoom = useCallback(() => mapRef.current?.getZoom() ?? DEFAULT_ZOOM, [])
 
@@ -1837,28 +1842,25 @@ export function RoutePlanner({
                 {/* Route line */}
                 {routeGeoJson && routeLegsGeoJson && (
                   <Source id="route" type="geojson" data={routeLegsGeoJson}>
-                    <Layer
+                    <TraceLayers
                       id="route-line"
-                      type="line"
+                      stroke="track"
+                      color={lineColor}
                       filter={['!=', ['get', 'direct'], true]}
-                      paint={{
-                        'line-color': lineColor,
-                        'line-width': 5,
-                        'line-opacity': 0.8,
-                      }}
+                      dashed={colorBy === 'surface' ? UNKNOWN_SURFACE_FILTER : NO_FEATURE}
                     />
-                    {/* Straight legs: dashed (dash lengths in line widths), apart from the green
-                        4 px connection lines of a drag */}
-                    <Layer
+                    {/* Straight legs keep the trace's colour and width, dashed; the green
+                        connection lines of a drag are `trackGhost` */}
+                    <TraceLayers
                       id="route-line-direct"
-                      type="line"
+                      stroke="track"
+                      color={
+                        colorBy === 'surface'
+                          ? plannerSurfaceColors(palette).offNetwork
+                          : palette.roles.track
+                      }
                       filter={['==', ['get', 'direct'], true]}
-                      paint={{
-                        'line-color': lineColor,
-                        'line-width': 5,
-                        'line-opacity': 0.8,
-                        'line-dasharray': [1.5, 1.5],
-                      }}
+                      dashed
                     />
                     <Layer id="route-arrows" type="symbol" layout={routeArrowLayout} />
                   </Source>
@@ -1874,9 +1876,9 @@ export function RoutePlanner({
                       paint={{
                         // Grabbed by a mouse (handleMapMouseDown) or a finger (handleMapTouchStart); bigger on a finger
                         'circle-radius': isCoarsePointer ? 8 : 5,
-                        'circle-color': 'white',
+                        'circle-color': palette.casing,
                         'circle-stroke-width': isCoarsePointer ? 3 : 2,
-                        'circle-stroke-color': '#4F46E5',
+                        'circle-stroke-color': palette.roles.track,
                         'circle-opacity': 0.9,
                       }}
                     />
@@ -1891,15 +1893,10 @@ export function RoutePlanner({
                 {/* Drag connection lines */}
                 {dragConnectionLines && (
                   <Source id="drag-connections" type="geojson" data={dragConnectionLines}>
-                    <Layer
+                    <TraceLayers
                       id="drag-connection-line"
-                      type="line"
-                      paint={{
-                        'line-color': '#10B981',
-                        'line-width': 3,
-                        'line-dasharray': [4, 4],
-                        'line-opacity': 1,
-                      }}
+                      stroke="trackGhost"
+                      color={palette.roles.trackGhost}
                     />
                   </Source>
                 )}
@@ -2114,8 +2111,8 @@ export function RoutePlanner({
                       w={14}
                       h={14}
                       style={{
-                        backgroundColor: '#10B981',
-                        border: '2px solid white',
+                        backgroundColor: palette.roles.trackGhost,
+                        border: `2px solid ${palette.casing}`,
                         borderRadius: '50%',
                         boxShadow: 'var(--mantine-shadow-sm)',
                         pointerEvents: 'none',
@@ -2135,8 +2132,8 @@ export function RoutePlanner({
                       w={14}
                       h={14}
                       style={{
-                        backgroundColor: '#10B981',
-                        border: '2px solid white',
+                        backgroundColor: palette.roles.trackGhost,
+                        border: `2px solid ${palette.casing}`,
                         borderRadius: '50%',
                         boxShadow: 'var(--mantine-shadow-sm)',
                         pointerEvents: 'none',

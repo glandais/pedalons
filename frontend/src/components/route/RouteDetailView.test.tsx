@@ -7,6 +7,8 @@ import { weatherLeg } from '@/test/weatherFixtures'
 import { withMapColor } from '@/hooks/filters/mapColorFilters'
 import type { ColorByOption } from './ColorByControl'
 
+vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
+
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
   return {

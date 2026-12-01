@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { Box, Center, Divider, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { IconCircleDot, IconMap, IconMinus, IconPlus, IconSelector } from '@tabler/icons-react'
 import { useUnits } from '@/hooks/useUnits'
-import { routeColor } from '@/lib/routeColors'
+import { MapToneProvider, multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
+import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { TraceSwatch } from '@/components/map/TraceSwatch'
 import { RouteGeneratorType } from '@/api/dto'
 import { GENERATOR_MAX_KM, GENERATOR_MIN_KM } from '@/lib/generatorLimits'
 import { DemoButton } from './DemoButton'
@@ -40,6 +42,7 @@ function ProposalCard({
 }) {
   const { t } = useTranslation()
   const { distance, elevation, percent } = useUnits()
+  const { color, dashed } = multiTrackStroke(useMapPalette(), index)
   // As the real card: unpaved is worth saying where it is a choice, and from 1 % on a road ride.
   const showUnpaved =
     proposal.unpavedShare >= 0.01 || DEMO_GENERATOR.type !== RouteGeneratorType.ROAD
@@ -49,12 +52,16 @@ function ProposalCard({
       withBorder
       radius="md"
       p="sm"
-      style={selected ? { borderColor: routeColor(index), borderWidth: 2 } : undefined}
+      style={
+        selected
+          ? { borderColor: 'var(--mantine-primary-color-filled)', borderWidth: 2 }
+          : undefined
+      }
     >
       <Stack gap={4}>
         <Group justify="space-between" wrap="nowrap" gap="xs">
           <Group gap="xs" wrap="nowrap">
-            <Box w={4} h={20} bg={routeColor(index)} style={{ borderRadius: 2 }} />
+            <TraceSwatch variant="bar" size={20} color={color} dashed={dashed} />
             <Text fw={600}>{t('routeGenerator.card.title', { index: index + 1 })}</Text>
           </Group>
           <Text fw={600}>{distance(proposal.distanceM)}</Text>
@@ -86,6 +93,15 @@ function ProposalCard({
  * go through `useUnits` like the real cards.
  */
 export function GeneratorVisual() {
+  const tone = useResolvedColorScheme()
+  return (
+    <MapToneProvider tone={tone}>
+      <GeneratorPanel />
+    </MapToneProvider>
+  )
+}
+
+function GeneratorPanel() {
   const { t } = useTranslation()
   const { distance } = useUnits()
 

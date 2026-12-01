@@ -8,6 +8,8 @@ import { GroupJoinActions } from '@/components/ride/group/GroupJoinActions'
 import { GroupLeader } from '@/components/ride/group/GroupLeader'
 import { GroupPlaces } from '@/components/ride/group/GroupPlaces'
 import { LeaveGroupLink } from '@/components/ride/group/LeaveGroupLink'
+import { TraceSwatch } from '@/components/map/TraceSwatch'
+import type { TrackStroke } from '@/lib/routeColors'
 import type { GroupAction } from '@/pages/ride/rideGroupData'
 
 interface RideSoloGroupPanelProps {
@@ -20,8 +22,8 @@ interface RideSoloGroupPanelProps {
     leave: (groupId: string) => void
     isPending: boolean
   }
-  /** The colour of the group's trace on the ride's map (`routeColorsById`). */
-  trackColor?: string
+  /** The stroke of the group's trace on the ride's map (`multiTrackStroke`). */
+  trackStroke?: TrackStroke
   /** Why the last join/leave failed. */
   error?: string
 }
@@ -40,7 +42,7 @@ export function RideSoloGroupPanel({
   group,
   action,
   membership,
-  trackColor,
+  trackStroke,
   error,
 }: RideSoloGroupPanelProps) {
   const { t } = useTranslation()
@@ -66,14 +68,19 @@ export function RideSoloGroupPanel({
               {t('rides.detail.groups.soloLabel')}
             </Text>
             <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-              {trackColor && (
+              {trackStroke && (
                 <Box
+                  component="span"
                   data-testid="group-track-color"
-                  aria-hidden
-                  w={4}
-                  h={20}
-                  style={{ flexShrink: 0, borderRadius: 2, backgroundColor: trackColor }}
-                />
+                  style={{ display: 'inline-flex' }}
+                >
+                  <TraceSwatch
+                    variant="bar"
+                    size={20}
+                    color={trackStroke.color}
+                    dashed={trackStroke.dashed}
+                  />
+                </Box>
               )}
               <Title order={2} size="h4" style={{ minWidth: 0 }} lineClamp={1}>
                 {groupTitle(group.name, t)}

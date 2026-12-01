@@ -3,7 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
-import '../../../../core/theme/enum_colors.dart';
+import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
@@ -41,6 +41,7 @@ class RideWindMapLegend extends StatelessWidget {
     required WeatherLegDto leg,
     required this.units,
     this.attribution,
+    required this.tone,
   }) : exposure = leg.windExposure,
        stale = _isStale(leg),
        defaultSpeed = leg.speedIsDefault ? leg.averageSpeed : null,
@@ -58,6 +59,7 @@ class RideWindMapLegend extends StatelessWidget {
     required this.units,
     required this.scopeNote,
     this.attribution,
+    required this.tone,
   }) : exposure = WindExposureDto(
          head: legs.fold(
            0,
@@ -93,6 +95,9 @@ class RideWindMapLegend extends StatelessWidget {
 
   final UnitSystem units;
 
+  /// Le ton du fond rendu : il choisit les couleurs du vent, celles du tracé.
+  final MapTone tone;
+
   /// Le crédit des prévisions, `null` tant que la réponse ne l'a pas apporté.
   final WeatherAttributionDto? attribution;
 
@@ -104,6 +109,7 @@ class RideWindMapLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
+    final MapPalette palette = MapPalette.of(tone);
     final List<(RelativeWind, double)> entries = <(RelativeWind, double)>[
       (RelativeWind.tail, exposure.tail),
       (RelativeWind.cross, exposure.cross),
@@ -149,7 +155,8 @@ class RideWindMapLegend extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       PdlColorTrack(
-                        color: wind.stroke,
+                        color: palette.wind(wind),
+                        casing: palette.casing,
                         shape: PdlColorTrackShape.legend,
                       ),
                       const SizedBox(width: PdlSpacing.badgeGap),

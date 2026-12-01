@@ -21,13 +21,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Box, Flex, Text, useMantineTheme } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import {
-  NEUTRAL_COLOR,
-  getColorFromGradient,
-  elevationsInWindow,
-  getElevationAxisBounds,
-  getPointClimbGradient,
-} from '../map/mapUtils'
+import { elevationsInWindow, getElevationAxisBounds, getPointClimbGradient } from '../map/mapUtils'
 import { crosshairPlugin, type ChartWithCrosshair } from './chartCrosshair'
 import { elevationAfterBuildTicks } from './elevationAxis'
 import { waypointAt, waypointMarkersPlugin } from './waypointMarkersPlugin'
@@ -36,6 +30,7 @@ import type { WaypointDto } from '@/api/dto'
 import { useUnits } from '../../hooks/useUnits'
 import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { slopeColor, useThemePalette } from '@/lib/mapPalette'
 import type { MappableRoute } from './RouteMapView'
 import { breaksGradient, colorBreaks, sampleProfile, sampledIndexOf } from './profileSampling'
 import {
@@ -137,6 +132,9 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
     const { t } = useTranslation()
     const colorScheme = useResolvedColorScheme()
     const theme = useMantineTheme()
+    // The profile is laid on the page: the palette of the theme's tone, not of the basemap
+    const palette = useThemePalette()
+    const neutral = palette.slope.neutral
     const {
       config,
       distance: distanceFormat,
@@ -235,9 +233,9 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
     const colors = useMemo(
       () =>
         trackPoints.map((p, i) =>
-          bySurface ? surfaceAt(i) : getColorFromGradient(getPointClimbGradient(p, climbs))
+          bySurface ? surfaceAt(i) : slopeColor(palette, getPointClimbGradient(p, climbs))
         ),
-      [trackPoints, climbs, bySurface, surfaceAt]
+      [trackPoints, climbs, bySurface, surfaceAt, palette]
     )
     const dashed = useMemo(
       () => (dashedSegment ? trackPoints.map((_, i) => dashedSegment(i)) : null),
@@ -289,7 +287,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
         const { chart } = context
         const area = chart.chartArea
         const x = chart.scales?.x
-        if (!area || !x) return colors[0] ?? NEUTRAL_COLOR
+        if (!area || !x) return colors[0] ?? neutral
         const key = `${area.left} ${area.right} ${x.min} ${x.max}`
         if (cached?.key !== key) {
           cached = {
@@ -313,8 +311,8 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
             pointRadius: 0,
             // Static, so Chart.js shares one options object across the (invisible) points instead
             // of resolving the scriptable gradient for each; the tooltip reads `colors` itself.
-            pointBorderColor: NEUTRAL_COLOR,
-            pointBackgroundColor: NEUTRAL_COLOR,
+            pointBorderColor: neutral,
+            pointBackgroundColor: neutral,
             segment: dashed
               ? {
                   borderDash: (ctx: ScriptableLineSegmentContext) =>
@@ -324,7 +322,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
           },
         ],
       }
-    }, [sources, xs, ys, colors, breaks, dashed, filled])
+    }, [sources, xs, ys, colors, breaks, dashed, filled, neutral])
 
     const chartOptions: ChartOptions<'line'> = useMemo(
       () => ({
@@ -359,7 +357,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
                 return ''
               },
               labelColor: (item: TooltipItem<'line'>) => {
-                const color = colors[sources[item.dataIndex]] ?? NEUTRAL_COLOR
+                const color = colors[sources[item.dataIndex]] ?? neutral
                 return { borderColor: color, backgroundColor: color }
               },
               label: (item: TooltipItem<'line'>) => {
@@ -557,6 +555,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
         xs,
         sources,
         colors,
+        neutral,
         climbs,
         chartColors,
         config,

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { createTheme, DEFAULT_THEME, mergeMantineTheme } from '@mantine/core'
 import { RelativeWind, WeatherStatus, type TrackDto, type WindSegmentDto } from '@/api/dto'
 import { windPhases } from '@/components/weather/windPhases'
 import { routeLeg, weatherLeg } from '@/test/weatherFixtures'
@@ -14,7 +13,6 @@ import {
   spreadBadges,
   mapWindRotation,
   pointWinds,
-  relativeWindStrokeColors,
   windShares,
 } from './weatherOnRoute'
 
@@ -155,17 +153,6 @@ describe('hasWindForecast', () => {
         checkpoints: bare.checkpoints.map((c) => ({ ...c, weather: undefined })),
       })
     ).toBe(false)
-  })
-})
-
-describe('relativeWindStrokeColors', () => {
-  it('takes shade 6 of the generated families', () => {
-    const theme = mergeMantineTheme(DEFAULT_THEME, createTheme({}))
-    expect(relativeWindStrokeColors(theme)).toEqual({
-      TAIL: theme.colors.teal[6],
-      CROSS: theme.colors.gray[6],
-      HEAD: theme.colors.orange[6],
-    })
   })
 })
 

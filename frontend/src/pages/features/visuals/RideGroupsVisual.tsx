@@ -2,7 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Badge as MantineBadge, Box, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { IconChevronRight, IconClock, IconMapPin } from '@tabler/icons-react'
 import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
-import { routeColor } from '@/lib/routeColors'
+import { MapToneProvider, multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
+import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { TraceSwatch } from '@/components/map/TraceSwatch'
 import { TypeBadge } from '@/components/card/common'
 import { ChildFacts } from '@/components/publication/ChildCard'
 import { GroupPeopleRow } from '@/components/ride/group/GroupPeopleRow'
@@ -17,7 +19,8 @@ import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 
 interface DemoGroup {
   nameKey: 'features.demo.ride.groupA' | 'features.demo.ride.groupB' | 'features.demo.ride.groupC'
-  color: string
+  /** Index of the group's trace among the map's (`multiTrack`). */
+  traceIndex: number
   /** ISO instant */
   departure: string
   distanceM: number
@@ -32,7 +35,7 @@ interface DemoGroup {
 const GROUPS: DemoGroup[] = [
   {
     nameKey: 'features.demo.ride.groupB',
-    color: routeColor(1),
+    traceIndex: 1,
     departure: DEMO_WEATHER.startTime,
     distanceM: DEMO_WEATHER.distanceM,
     climbM: DEMO_WEATHER.ascentM,
@@ -43,7 +46,7 @@ const GROUPS: DemoGroup[] = [
   },
   {
     nameKey: 'features.demo.ride.groupA',
-    color: routeColor(0),
+    traceIndex: 0,
     departure: DEMO_GROUP_A.departure,
     distanceM: DEMO_GROUP_A.route.distanceM,
     climbM: DEMO_GROUP_A.route.ascentM,
@@ -54,7 +57,7 @@ const GROUPS: DemoGroup[] = [
   },
   {
     nameKey: 'features.demo.ride.groupC',
-    color: routeColor(2),
+    traceIndex: 2,
     departure: DEMO_GROUP_C_DEPARTURE,
     distanceM: 68_000,
     climbM: 720,
@@ -71,10 +74,21 @@ const GROUPS: DemoGroup[] = [
  * group you joined on top, one filled button at most per card.
  */
 export function RideGroupsVisual() {
+  const tone = useResolvedColorScheme()
+  return (
+    <MapToneProvider tone={tone}>
+      <RideGroupsCards />
+    </MapToneProvider>
+  )
+}
+
+function RideGroupsCards() {
   const { t } = useTranslation()
+  const palette = useMapPalette()
   const { formatTime } = useRendezvousFormat(DEMO_TIMEZONE)
 
   const renderGroup = (group: DemoGroup) => {
+    const { color, dashed } = multiTrackStroke(palette, group.traceIndex)
     const joined = group.state === 'joined'
     return (
       <Paper
@@ -93,7 +107,7 @@ export function RideGroupsVisual() {
       >
         <Group justify="space-between" wrap="nowrap" gap="sm">
           <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-            <Box w={4} h={20} bg={group.color} style={{ borderRadius: 2, flex: 'none' }} />
+            <TraceSwatch variant="bar" size={20} color={color} dashed={dashed} />
             <Group gap={2} wrap="nowrap">
               <Text fw={600} truncate>
                 {t(group.nameKey)}

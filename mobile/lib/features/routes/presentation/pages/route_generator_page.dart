@@ -13,6 +13,8 @@ import '../../../../core/geo/polyline_index.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -436,29 +438,35 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
 
   List<PdlMapTrack>? _tracksCache;
   RouteGeneratorResponse? _tracksOf;
+  MapTone? _tracksTone;
 
-  List<PdlMapTrack> _tracks(PdlColors c) {
+  /// Le ton du fond rendu ; clair tant que le style n'est pas servi.
+  MapTone get _tone =>
+      ref.watch(mapStyleProvider(Theme.of(context).brightness)).value?.tone ??
+      MapTone.light;
+
+  /// Une couleur par proposition, comme les fiches de `GeneratedRouteCard` au
+  /// site : [MapPalette.multiTrackStroke] (D10), tireté au-delà de sept.
+  List<PdlMapTrack> _tracks(MapTone tone) {
     final RouteGeneratorResponse? response = _response;
     if (response == null) return const <PdlMapTrack>[];
-    if (identical(_tracksOf, response) && _tracksCache != null) {
+    if (identical(_tracksOf, response) &&
+        _tracksTone == tone &&
+        _tracksCache != null) {
       return _tracksCache!;
     }
     _tracksOf = response;
-    return _tracksCache = <PdlMapTrack>[
-      for (int i = 0; i < response.candidates.length; i++)
-        PdlMapTrack(
-          id: 'candidate$i',
-          lines: <List<List<double>>>[
-            <List<double>>[
-              for (final LngLat p in decodePolyline6(
-                response.candidates[i].polyline,
-              ))
-                <double>[p.lng, p.lat],
-            ],
+    _tracksTone = tone;
+    final MapPalette palette = MapPalette.of(tone);
+    return _tracksCache = generatorTracks(palette, <List<List<List<double>>>>[
+      for (final GeneratedRouteDto candidate in response.candidates)
+        <List<List<double>>>[
+          <List<double>>[
+            for (final LngLat p in decodePolyline6(candidate.polyline))
+              <double>[p.lng, p.lat],
           ],
-          color: c.mapTrack,
-        ),
-    ];
+        ],
+    ]);
   }
 
   PdlMapBox? get _fitBox {
@@ -503,11 +511,12 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
     if (style == null) return ColoredBox(color: c.surfaceAlt);
     final GeneratorPoint? start = _start;
     final GeneratorPoint? end = _settings.effectiveEnd;
-    final List<PdlMapTrack> tracks = _tracks(c);
+    final List<PdlMapTrack> tracks = _tracks(style.tone);
     return Semantics(
       label: 'routeGenerator.mapLabel'.tr(),
       child: PdlMap(
         key: keys.routeGenerator.map,
+        tone: style.tone,
         styleUrl: style.url,
         credit: servedMapCredit(style),
         scale: servedMapScale(ref),
@@ -936,6 +945,7 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
                 index: i,
                 count: count,
                 candidate: response.candidates[i],
+                palette: MapPalette.of(_tone),
                 selected: i == _selected,
                 units: units,
                 onTap: () => setState(() => _selected = i),
@@ -1090,12 +1100,30 @@ class _GeneratorSlider extends StatelessWidget {
 
 /// Une proposition : distance, dénivelé, part sur les routes de l'équipe,
 /// part non revêtue.
+/// Les tracés des propositions (BRAND-12, D10) : la i-ème en
+/// [MapPalette.multiTrackStroke], tiretée au-delà de sept. Le contrôleur dessine
+/// la retenue en dernier et l'élargit (`trackSelected`).
+@visibleForTesting
+List<PdlMapTrack> generatorTracks(
+  MapPalette palette,
+  List<List<List<List<double>>>> candidateLines,
+) => <PdlMapTrack>[
+  for (int i = 0; i < candidateLines.length; i++)
+    PdlMapTrack(
+      id: 'candidate$i',
+      lines: candidateLines[i],
+      color: palette.multiTrackStroke(i).color,
+      dashed: palette.multiTrackStroke(i).dashed,
+    ),
+];
+
 class _CandidateCard extends StatelessWidget {
   const _CandidateCard({
     super.key,
     required this.index,
     required this.count,
     required this.candidate,
+    required this.palette,
     required this.selected,
     required this.units,
     required this.onTap,
@@ -1104,6 +1132,9 @@ class _CandidateCard extends StatelessWidget {
   final int index;
   final int count;
   final GeneratedRouteDto candidate;
+
+  /// La palette du fond rendu : l'échantillon est celui du tracé sur la carte.
+  final MapPalette palette;
   final bool selected;
   final UnitSystem units;
   final VoidCallback onTap;
@@ -1126,6 +1157,13 @@ class _CandidateCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
+              PdlColorTrack(
+                key: keys.routeGenerator.cardColor(index),
+                color: palette.multiTrackStroke(index).color,
+                dashed: palette.multiTrackStroke(index).dashed,
+                casing: palette.casing,
+              ),
+              const SizedBox(width: PdlSpacing.chipGap),
               Expanded(
                 child: Text(
                   'routeGenerator.card.title'.tr(

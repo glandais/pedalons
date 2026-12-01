@@ -10,8 +10,9 @@
 
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { dartEnumIdentifiers, snake, writeIfChanged } from './lib/codegen.mjs'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(scriptDir, '..')
@@ -32,27 +33,8 @@ const outputs = {
   dart: path.join(repoRoot, 'mobile', 'lib', 'core', 'theme', 'enum_colors.generated.dart'),
 }
 
-const snake = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()
 const constCase = (name) => snake(name).toUpperCase()
 const lowerFirst = (name) => name[0].toLowerCase() + name.slice(1)
-
-/** API value → Dart identifier, read from the Freezed enum so naming quirks never matter. */
-function dartEnumIdentifiers(enumName) {
-  const file = path.join(outputs.dartModels, `${snake(enumName)}.dart`)
-  let source
-  try {
-    source = readFileSync(file, 'utf8')
-  } catch {
-    throw new Error(
-      `${path.relative(repoRoot, file)} is missing: generate the mobile client first ` +
-        '(regenerate.sh and check.sh do it before pnpm check — docs/LEDGER_*.md BRAND-5)'
-    )
-  }
-  const ids = new Map()
-  for (const m of source.matchAll(/@JsonValue\('([^']+)'\)\s*\n\s*(\w+)\(/g)) ids.set(m[1], m[2])
-  if (ids.size === 0) throw new Error(`${file}: no @JsonValue found`)
-  return ids
-}
 
 function mantineStop(stop, where) {
   const m = /^([a-z]+)-(\d)$/.exec(stop)
@@ -179,16 +161,6 @@ function generateDart({ families, enums, gradients }) {
   lines.push('}')
   lines.push('')
   return lines.join('\n')
-}
-
-function writeIfChanged(target, content) {
-  let prev = null
-  try {
-    prev = readFileSync(target, 'utf8')
-  } catch {}
-  if (prev === content) return false
-  writeFileSync(target, content)
-  return true
 }
 
 function main() {

@@ -6,7 +6,8 @@ import 'package:flutter/foundation.dart';
 import '../../../api/generated/export.dart';
 import '../../../core/geo/polyline_index.dart';
 import '../../../core/pdl/elevation/elevation_samples.dart';
-import '../../../core/theme/pdl_tokens.dart';
+import '../../../core/theme/map_colors.generated.dart';
+import '../../../core/theme/map_palette.dart';
 import 'track_surfaces.dart';
 
 /// La couleur de la **pente** le long d'un parcours, sur la carte comme sur le
@@ -17,7 +18,7 @@ import 'track_surfaces.dart';
 /// **Seules les montées se colorent.** La source est `TrackDto.climbs`, partie
 /// par partie (`ClimbDto.parts`) quand le serveur les donne, sinon la pente
 /// moyenne de la montée ; tout le reste — plats, descentes, faux plats que le
-/// détecteur ne retient pas — prend [slopeNeutral], le bleu neutre. La
+/// détecteur ne retient pas — prend `MapPalette.slopeNeutral`, le bleu neutre. La
 /// géométrie seule colorait chaque segment, descentes comprises, et ne disait
 /// donc pas la même chose que le site.
 ///
@@ -51,23 +52,25 @@ List<double> _segmentGrades(List<ClimbDto> climbs, List<List<double>> coords) =>
     ];
 
 /// Les traits de la carte en mode « Pente » : un par segment des lignes
-/// aplaties (autant que [segmentCount]), **mémorisés par liste de pistes** —
-/// `PdlMapTrack.==` compare la liste élément par élément, et le DTO ne change
-/// pas d'un `build` à l'autre.
-List<Color> climbSegmentColors(List<TrackDto> tracks) {
-  final List<Color>? memo = _segmentMemo[tracks];
-  if (memo != null) return memo;
-  final List<Color> colors = List<Color>.unmodifiable(<Color>[
+/// aplaties (autant que [segmentCount]), à la couleur de [palette] — celle du
+/// **ton du fond** sur une carte, du ton du thème sur un profil —,
+/// **mémorisés par liste de pistes et par palette** : `PdlMapTrack.==` compare
+/// la liste élément par élément, et le DTO ne change pas d'un `build` à
+/// l'autre.
+List<Color> climbSegmentColors(
+  List<TrackDto> tracks, {
+  required MapPalette palette,
+}) {
+  final Map<MapPalette, List<Color>> memo = _segmentMemo[tracks] ??=
+      Map<MapPalette, List<Color>>.identity();
+  return memo[palette] ??= List<Color>.unmodifiable(<Color>[
     for (final TrackDto t in tracks)
-      ..._segmentGrades(t.climbs, t.line.coordinates).map(slopeColor),
+      ..._segmentGrades(t.climbs, t.line.coordinates).map(palette.slopeColor),
   ]);
-  _segmentMemo[tracks] = colors;
-  return colors;
 }
 
-final Expando<List<Color>> _segmentMemo = Expando<List<Color>>(
-  'climbSegmentColors',
-);
+final Expando<Map<MapPalette, List<Color>>> _segmentMemo =
+    Expando<Map<MapPalette, List<Color>>>('climbSegmentColors');
 
 /// La pente et la couleur de chaque barre du profil en mode « Pente » —
 /// mémorisées avec le profil : `ElevationAreaPainter` compare ses couleurs par
@@ -80,14 +83,18 @@ class ClimbBars {
   /// barre sans segment couvert (le pont entre deux pistes).
   final List<double?> grades;
 
-  /// `slopeColor` de chaque pente, `null` (neutre) d'une barre sans segment.
+  /// La couleur de chaque pente, `null` (neutre) d'une barre sans segment.
   final List<Color?> colors;
 }
 
 /// Les barres de [samples] colorées par les montées de [tracks] : chaque barre
 /// prend la pente qui en couvre la plus grande longueur, sur les mêmes sommets
 /// que `elevationPointsFromLines` (la règle de `barSurfaces`).
-ClimbBars climbBars(ElevationSamples samples, List<TrackDto> tracks) {
+ClimbBars climbBars(
+  ElevationSamples samples,
+  List<TrackDto> tracks, {
+  required MapPalette palette,
+}) {
   final List<double?> grades = barDominant<double>(
     samples,
     tracks,
@@ -96,7 +103,7 @@ ClimbBars climbBars(ElevationSamples samples, List<TrackDto> tracks) {
   return ClimbBars(
     grades: List<double?>.unmodifiable(grades),
     colors: List<Color?>.unmodifiable(<Color?>[
-      for (final double? g in grades) g == null ? null : slopeColor(g),
+      for (final double? g in grades) g == null ? null : palette.slopeColor(g),
     ]),
   );
 }

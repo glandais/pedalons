@@ -1,7 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../../api/generated/models/relative_wind.dart';
-import '../../api/generated/models/track_surface.dart';
 import '../../api/generated/models/waypoint_type.dart';
 import 'enum_colors.generated.dart';
 import 'pdl_colors.dart';
@@ -152,45 +150,11 @@ abstract final class PdlDerivedTones {
   );
 }
 
-// ── Revêtement ──────────────────────────────────────────────────────────────
-
-/// Le trait d'une classe de revêtement sur la carte et le profil (`MOB-81`) :
-/// l'aplat de sa famille (`contracts/brand-colors.yaml`), et, pour les classes
-/// grises, la nuance que le site prend dans `TRACK_SURFACE_SHADES` — asphalte
-/// foncé, hors réseau moyen, inconnu pâle en clair ; l'inverse, lisible, sur
-/// le fond sombre.
-///
-/// Une famille non grise prend l'aplat **du thème clair dans les deux
-/// thèmes**, comme le site (nuances 6–7 en clair comme en sombre) : les aplats
-/// de [PdlColors.dark] sont un cran plus foncés, faits pour porter du texte
-/// blanc, et le violet du sentier y tombe sous 3:1 sur le fond de carte sombre
-/// et la surface du profil.
-extension TrackSurfaceStroke on TrackSurface {
-  Color stroke(PdlColors c) {
-    if (family != PdlFamily.gray) return family.soft(PdlColors.light).fill;
-    return switch (this) {
-      TrackSurface.paved => c.mapSurfacePaved,
-      _ => c.mapSurfaceUnknown,
-    };
-  }
-}
-
-// ── Vent relatif ────────────────────────────────────────────────────────────
-
-/// Le trait d'un vent relatif sur la carte (ledger `MOB-91`) : l'aplat de sa
-/// famille (`contracts/brand-colors.yaml` — dos teal, travers gris, face
-/// orange), **du thème clair dans les deux thèmes** (nuance 6 au site), comme
-/// [TrackSurfaceStroke]. La teinte `soft` des badges est trop pâle sur une
-/// tuile, et les aplats de [PdlColors.dark] s'y éteignent.
-extension RelativeWindStroke on RelativeWind {
-  Color get stroke => family.soft(PdlColors.light).fill;
-}
-
 // ── Points de parcours ──────────────────────────────────────────────────────
 
 /// Le disque d'un point de parcours sur la carte et le profil (`MOB-84`).
 ///
-/// Comme [TrackSurfaceStroke] : la **teinte claire dans les deux thèmes**
+/// La **teinte claire dans les deux thèmes**
 /// (nuance 6 au site), parce que les aplats de [PdlColors.dark] s'éteignent sur
 /// un fond de carte sombre. La liste et la feuille, elles, prennent
 /// `WaypointTypeTone.tone` (l'aplat du thème et son `onFill`).

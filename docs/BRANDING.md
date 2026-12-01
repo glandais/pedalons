@@ -315,23 +315,21 @@ Ce que la table ne dit pas d'elle-même :
   groupe ou le parcours. La pastille s'affiche dans le formulaire de sortie ou de modèle et sur le
   détail d'une sortie ou d'un groupe, pas sur les cartes de liste ni dans l'agenda.
 - **Une valeur inconnue** d'un client en retard sur le contrat se rend en `gray`.
-- **Le revêtement d'une piste (`TrackSurface`) se rend en trait, pas en badge** : l'aplat de sa famille
-  — celui du thème clair dans les deux thèmes, comme le site (les aplats sombres du mobile, un cran
-  plus foncés, s'éteignent sur le fond de carte sombre) —, sauf les deux classes grises, qui prennent chacune une nuance (asphalte foncé,
-  inconnu pâle en clair ; l'inverse en sombre) — `TRACK_SURFACE_SHADES` au web, `TrackSurfaceStroke`
-  et les jetons `mapSurface*` de `pdl_colors.dart` au mobile (`MOB-81`). Ses familles sont choisies
-  pour rester lisibles **sur les fonds de carte** : dégradé indigo, terre rouge, hors réseau teal
-  (`contracts/map-colors.yaml`, vérifié par `scripts/check-map-colors.mjs`, ledger `BRAND-12`).
+- **Le revêtement d'une piste (`TrackSurface`) se rend en trait, pas en badge** : la **famille** du
+  badge, dont la nuance dépend du **ton du fond de carte** (`MapPalette.surface` / `MAP_PALETTE`,
+  générés de `contracts/map-colors.yaml`, §3.7) — foncée sur un fond clair, claire sur un fond sombre
+  ou un satellite ; l'inconnu se dessine en tiretés (`MOB-81`). Ses familles sont choisies pour rester
+  lisibles **sur les fonds de carte** : dégradé indigo, terre rouge, hors réseau teal (vérifié par
+  `scripts/check-map-colors.mjs`, ledger `BRAND-12`). Le badge d'une fiche et le trait de sa carte
+  gardent la même famille ; l'échantillon d'une fiche prend le ton du fond rendu.
 - **Le vent relatif** (`RelativeWind`, météo des sorties) : `TAIL` teal, `CROSS` gray, `HEAD`
   orange, en doux. La couleur n'y porte **jamais seule** : barre d'exposition et points de passage
   la doublent toujours du libellé (« Vent de face », « de travers », « dans le dos ») et d'une
-  flèche orientée. **Sur la carte** d'un groupe (mode « Météo », `WEB-115`, `MOB-91`), le vent
-  colore le tracé en trait, pas en badge : l'aplat de sa famille, nuance 6 **dans les deux thèmes**
-  comme `TrackSurface` (le doux est trop pâle sur une tuile, les aplats sombres s'éteignent sur le
-  fond de carte sombre) — `relativeWindStrokeColors` au web, `RelativeWindStroke` au mobile. Un
-  tronçon sans vent connu prend le **bleu neutre** de la pente (`NEUTRAL_COLOR` au web,
-  `slopeNeutral` au mobile — `MOB-105`), **jamais le gris**, qui dirait « de travers », ni la
-  couleur d'un groupe ou d'une étape, qui pourrait se lire comme un vent. La carte a toujours sa légende en mots (« Dos 32 km · Travers 18 km · Face
+  flèche orientée. **Sur la carte** d'un groupe (mode « Météo »,
+  `WEB-115`, `MOB-91`), le vent colore le tracé en trait, pas en badge : la famille du badge, nuance
+  du **ton du fond** (`MapPalette.wind` / `MAP_PALETTE`, §3.7). Un tronçon sans vent connu prend le
+  **bleu neutre** de la pente (`slope.neutral` du ton — `MOB-105`), **jamais le gris**, qui dirait
+  « de travers », ni la couleur d'un groupe ou d'une étape, qui pourrait se lire comme un vent. La carte a toujours sa légende en mots (« Dos 32 km · Travers 18 km · Face
   40 km »), et le mode est exclusif de la pente et du revêtement : le gris du travers s'y confondrait
   avec l'asphalte. Les **conditions météo** (soleil, pluie…) n'ont pas de couleur : leur icône prend
   celle du texte. Leur en donner une passerait par le YAML, jamais par une table dans un client.
@@ -347,32 +345,73 @@ Les libellés de ces valeurs viennent des traductions de chaque client ; le lexi
 
 ### 3.7 Couleurs cartographiques
 
-| Élément | Clair | Sombre |
+**Source unique** : [`contracts/map-colors.yaml`](../contracts/map-colors.yaml). Après l'avoir éditée,
+`pnpm generate-map-colors` (depuis `frontend/`) régénère `frontend/src/lib/mapColors.generated.ts`
+(`MAP_PALETTE`, `MAP_STROKE`) et `mobile/lib/core/theme/map_colors.generated.dart` (`MapPalette`,
+`MapStroke`) ; la CI échoue si l'on modifie le YAML sans régénérer, et `node scripts/check-map-colors.mjs`
+(dans `pnpm check`) le vérifie contre les fonds mesurés (`contracts/map-basemap-samples.yaml`) :
+contraste avec le liseré, part de la carte où le tracé se fond dans le sol, ressemblance avec une route
+du fond, séparation des couleurs affichées ensemble (vision normale et daltonisme). Jamais de table
+de couleurs de tracé dans un composant.
+
+**Le ton vient du fond de carte, pas du thème.** Deux tons : *clair* (Route, Gravel, OSM, IGN, SCAN 25,
+Michelin) et *sombre* (Route sombre, IGN satellite, Esri satellite). Un satellite est sombre en plein
+jour et un fond clair le reste en thème sombre : le web le lit par `useMapPalette()`
+(`isDarkBasemap` du fond choisi), le mobile par `ResolvedMapStyle.tone`, passé en `tone` à chaque
+`PdlMap` et `PdlMapHero`. Règle : **carte = ton du fond ; graphique (profil, bande de vent) = ton du
+thème** (`useThemePalette()`, `toneOfBrightness`) ; **échantillon** (pastille d'une fiche, légende,
+`TraceSwatch` / `PdlColorTrack`) **= ton du fond**, avec liseré, pour être identique au tracé.
+
+**Un liseré opaque sous chaque tracé** (`casing` du ton : blanc en clair, `#101113` en sombre), et
+l'opacité de tous les tracés vaut 1 : un tracé translucide prend la couleur du sol. Géométrie
+(`stroke`, px au web, dp au mobile) :
+
+| Trait | Largeur | Liseré (de chaque côté) | Particularité |
+|---|---|---|---|
+| `track` | 6 | 2 | tracé seul ; au-delà d'un seul tracé, le sélectionné prend `trackSelected` |
+| `trackSelected` | 8 | 2 | parmi plusieurs tracés seulement |
+| `trackMuted` | 4 | 1,5 | tiretés `[2 ; 1,5]` (multiples de la largeur) |
+| `trackMass` | 1 à 4 selon le zoom (6 → 1, 10 → 2,5, 14 → 4) | 1 | carte de tous les parcours |
+| `trackGhost` | 3 | 1 | tiretés `[2 ; 2]` : ligne fantôme d'un glissement |
+| `trackChanged` | 8 | 2,5 | portion modifiée d'une retouche |
+| `trackMini` | 3 | 1 | mini-carte du planificateur |
+
+| Rôle | Ton clair | Ton sombre |
 |---|---|---|
-| Tracé d'un parcours (fiche, groupe, sortie solo, étape) | Pente des montées, revêtement ou vent (voir « Profil altimétrique ») | idem |
-| Tracé de la carte multi-parcours | `#1d32a8`, `#c90808` au survol | idem |
-| Marqueur de départ | `green` nuance 6 `#40c057` | `green` nuance 8 `#2f9e44` |
-| Marqueur d'arrivée | `red` nuance 6 `#fa5252` | `red` nuance 8 `#e03131` |
-| Marqueur survolé | `blue` nuance 6 `#228be6` | `blue` nuance 8 `#1971c2` |
+| Tracé seul, proposition retenue (`track`) | `#3b5bdb` | `#ffd43b` |
+| Carte de tous les parcours (`trackMass`) ; survol (`trackHover`) | `#3b5bdb` ; `#e64980` | `#ffd43b` ; `#ff6b6b` |
+| Origine d'une retouche (`trackMuted`) | `#5c5f66` | `#ced4da` |
+| Portion modifiée (`trackChanged`) | `#e64980` | `#ff6b6b` |
+| Ligne fantôme (`trackGhost`) | `#3b5bdb` | `#ffd43b` |
+| Départ ; arrivée ; curseur (marqueur survolé) | `#2b8a3e` ; `#c92a2a` ; `#1c7ed6` | `#69db7c` ; `#ff8787` ; `#74c0fc` |
 | Point de parcours | famille de son type (§3.6) | idem |
-| Événement calendrier « Sortie » | `blue`, variante `light` | `blue`, variante `light` |
-| Événement calendrier « Étape » | `green`, variante `light` | `green`, variante `light` |
+| Événement calendrier « Sortie » | `blue`, variante `light` | idem |
+| Événement calendrier « Étape » | `green`, variante `light` | idem |
 
-**Palette multi-parcours** (superposition de plusieurs tracés, dans cet ordre) :
-`#566B13`, `#1d32a8`, `#732C7B`, `#bdbd22`, `#c90808`, `#b81491`, `#628de3`, `#6dcc5c`,
-`#c694d4`, `#e3a209`.
+Au planificateur, la ligne tracée à la main entre deux points (« ligne droite ») garde la couleur et la
+largeur du tracé (`track`) **en tiretés** ; `trackGhost` est réservé à la ligne fantôme d'un glissement.
 
-**Pente (tracé et profil)** : seules les **montées** se colorent (`climbs` d'une piste, partie
-par partie quand elles en ont, sinon leur pente moyenne) ; tout le reste — plats, descentes — est
-**neutre** `hsl(210, 86%, 62%)`, comme une pente nulle. Dans une montée, la teinte **descend**
-linéairement de 85 à 0 % jusqu'à −105 à 18 % et au-delà, arrondie au degré puis enroulée
-(−105 → 255) : vert `hsl(85, 86%, 62%)` → jaune → rouge → magenta `hsl(255, 86%, 62%)`, sans
-jamais passer par le cyan ni le bleu du neutre. Une seule règle pour la carte et le profil, au web
-(`getColorFromGradient` / `getPointClimbGradient`) comme au mobile (`slopeColor` /
-`climbGradeAt`, `MOB-105`). Le tracé d'un groupe, ou d'une sortie solo à un seul parcours, se colore comme celui d'un
-parcours ; une carte qui montre plusieurs parcours (plusieurs groupes, une sortie solo dont le
-parcours principal diffère de celui du groupe, les étapes d'un voyage) garde la palette
-multi-parcours.
+**Plusieurs parcours** (`multiTrack`, dans cet ordre) : 7 couleurs choisies par recherche exhaustive dans
+les nuances Mantine (écart minimal 21 en ΔE00 en clair, 23 en sombre ; 8 et 9 pour un daltonien).
+Clair : `#3b5bdb`, `#f76707`, `#087f5b`, `#e64980`, `#212529`, `#1098ad`, `#c92a2a`. Sombre : `#ffd43b`,
+`#5c7cfa`, `#ff6b6b`, `#8ce99a`, `#ffffff`, `#e599f7`, `#ff922b`. **Au-delà de 7, on reboucle en
+tiretés** (le trait de `trackMuted`, à la largeur du rôle), sur la carte comme sur la barre ou la pastille
+de la fiche. Le 8e parcours d'une carte en mode « Météo » reste plein : la couleur y dit le vent.
+
+**Pente (tracé et profil)** : seules les **montées** se colorent (`climbs` d'une piste, partie par partie
+quand elles en ont, sinon leur pente moyenne) ; plats et descentes sont **neutres** (`slope.neutral`,
+`#1c7ed6` en clair, `#4dabf7` en sombre), comme une pente nulle. Dans une montée, la couleur est celle du
+**dernier palier** que la pente atteint — 0, 4, 8, 12 et 18 % : en clair `#5c940d`, `#e8590c`, `#c92a2a`,
+`#a61e4d`, `#5f3dc4` ; en sombre `#d8f5a2`, `#ffd43b`, `#ff922b`, `#fa5252`, `#cc5de8`. Plus de dégradé
+de teinte : la rampe par paliers reste lisible sur un fond vert ou orangé. Une seule règle pour la carte et
+le profil, au web (`slopeColor(palette, grade)` / `getPointClimbGradient`) comme au mobile
+(`MapPalette.slopeColor` / `climbGradeAt`, `MOB-105`). Le tracé d'un groupe, ou d'une sortie solo à un
+seul parcours, se colore comme celui d'un parcours ; une carte qui montre plusieurs parcours (plusieurs
+groupes, une sortie solo dont le parcours principal diffère de celui du groupe, les étapes d'un voyage)
+prend `multiTrack`.
+
+**Revêtement et vent** (`surface`, `wind`) : la famille du badge (§3.6), la nuance du ton, en
+`famille.nuance` dans le YAML ; le vérificateur refuse une famille qui s'écarte de `brand-colors.yaml`.
 
 ### 3.8 Contrôles de carte
 
@@ -406,6 +445,9 @@ Règles :
 - **Mobile, calque du bas** : l'interrupteur Pente · Revêtement · Météo du plein écran et la
   légende du vent vivent dans **une seule** carte, en bas ; sous une carte encastrée,
   l'interrupteur reste sous la carte. Au web il reste sous la carte dans tous les cas.
+- **Ordre des couches** : ombrage du relief < liseré < tracé < chevrons de sens < marqueurs. L'ombrage se
+  pose sous le premier tracé (ancre déclarée par fond, `hillshadeBelow`), jamais dessus, et la portion
+  modifiée d'une retouche est le dernier des tracés.
 - **Pas de « Me localiser » sur les cartes de l'app** : elle ne demande qu'une position
   approximative, une fois, pour « Autour de moi », et n'affiche jamais la position sur la carte.
 
@@ -1416,11 +1458,15 @@ production (voir l'en-tête). [`pedalons.css`](pedalons.css) en est la version c
   --pdl-climb-cat3: #fab005;
   --pdl-climb-cat4: #40c057;
 
-  /* Carte */
-  --pdl-map-route-line: #228be6;
-  --pdl-map-marker-start: #40c057;
-  --pdl-map-marker-end: #fa5252;
-  --pdl-map-marker-hover: #228be6;
+  /* Carte : ton clair du fond (§3.7). Le ton sombre (satellites, Route sombre) ne suit pas le thème de
+     la page : il se pose par le fond de carte, jamais par prefers-color-scheme. */
+  --pdl-map-casing: #ffffff;
+  --pdl-map-track: #3b5bdb;
+  --pdl-map-track-muted: #5c5f66;
+  --pdl-map-track-changed: #e64980;
+  --pdl-map-marker-start: #2b8a3e;
+  --pdl-map-marker-end: #c92a2a;
+  --pdl-map-marker-hover: #1c7ed6;
   --pdl-map-event-ride: #228be6;
   --pdl-map-event-stage: #40c057;
   --pdl-elevation-flat: hsl(85, 86%, 62%); /* début de montée */
@@ -1518,8 +1564,6 @@ production (voir l'en-tête). [`pedalons.css`](pedalons.css) en est la version c
     --pdl-climb-cat2: #e8590c;
     --pdl-climb-cat3: #f08c00;
     --pdl-climb-cat4: #2f9e44;
-
-    --pdl-map-route-line: #4dabf7;
   }
 }
 
@@ -1610,8 +1654,6 @@ production (voir l'en-tête). [`pedalons.css`](pedalons.css) en est la version c
   --pdl-climb-cat2: #e8590c;
   --pdl-climb-cat3: #f08c00;
   --pdl-climb-cat4: #2f9e44;
-
-  --pdl-map-route-line: #4dabf7;
 }
 
 /* Le mode clair reste disponible en bascule explicite : les valeurs

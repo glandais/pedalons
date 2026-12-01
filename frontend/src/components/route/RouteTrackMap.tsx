@@ -6,7 +6,7 @@ import {
   MapLayerMouseEvent,
   ViewStateChangeEvent,
 } from 'react-map-gl/maplibre'
-import type { PaddingOptions } from 'maplibre-gl'
+import type { FilterSpecification, PaddingOptions } from 'maplibre-gl'
 import { Box } from '@mantine/core'
 import { useUncontrolled } from '@mantine/hooks'
 import { StartMarker, EndMarker, HoverMarker, KmMarkersLayer } from '../map/MapMarkers'
@@ -15,17 +15,23 @@ import {
   distance,
   nearestPointFinder,
   createGradientLineFeatures,
+  type LineColorAt,
 } from '../map/mapUtils'
+import { TraceLayers } from '../map/TraceLayers'
 import { PedalonsMap } from '../map/PedalonsMap'
 import { routeArrowLayout } from '../map/routeArrowLayout'
 import { HideTrackControl } from '../map/HideTrackControl'
 import { WAYPOINT_HIT_LAYER, WaypointLayer } from '../map/WaypointLayer'
 import { useMapStyle } from '@/hooks/useMapStyle'
+import { slopeColor, useMapPalette } from '@/lib/mapPalette'
 import type { WaypointSelection } from '@/lib/waypoints'
 import { useHideTrackKey } from '@/hooks/useHideTrackKey'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import type { MappableRoute } from './RouteMapView'
 // maplibre-gl CSS is provided by maplibre-theme in index.css
+
+/** The features `createGradientLineFeatures` marks `dashed`: they get the dashed layer. */
+const DASHED_FILTER: FilterSpecification = ['==', ['get', 'dashed'], true]
 
 const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
@@ -40,9 +46,10 @@ interface RouteTrackMapProps {
   /**
    * The colour of the segment starting at a point (track index, point index in the track), instead
    * of the climb's grade (surface of a saved route, WEB-100 C1b; wind of a group's leg, WEB-115).
-   * Undefined for a point keeps the grade there. Keep its identity stable.
+   * Undefined for a point keeps the grade there. Keep its identity stable. Its `dashedAt`, if it
+   * has one, marks the segments drawn dashed (an unknown surface).
    */
-  lineColorAt?: (trackIndex: number, pointIndex: number) => string | undefined
+  lineColorAt?: LineColorAt
   /**
    * A credit the line's data owes (HTML, as MapLibre's attribution control takes it): the forecast
    * of the wind colouring. Shown by the map's attribution control while set.
@@ -100,6 +107,8 @@ export function RouteTrackMap({
 }: RouteTrackMapProps) {
   const colorScheme = useResolvedColorScheme()
   const { darkBasemap } = useMapStyle()
+  // The traces take the palette of the basemap on screen, not of the theme (ledger BRAND-12)
+  const palette = useMapPalette()
   const [selection, setSelection] = useUncontrolled<WaypointSelection | null>({
     value: waypointSelection,
     defaultValue: null,
@@ -120,9 +129,14 @@ export function RouteTrackMap({
   const findNearest = useMemo(() => nearestPointFinder(trackPoints), [trackPoints])
 
   // Create gradient line GeoJSON
+  const dashedAt = lineColorAt?.dashedAt
   const lineFeatures = useMemo(
-    () => createGradientLineFeatures(route.tracks, lineColorAt),
-    [route.tracks, lineColorAt]
+    () =>
+      createGradientLineFeatures(route.tracks, lineColorAt, {
+        slopeColor: (grade) => slopeColor(palette, grade),
+        dashedAt,
+      }),
+    [route.tracks, lineColorAt, dashedAt, palette]
   )
 
   // The direction chevrons follow whole tracks: placed on the gradient's short segments, they
@@ -244,14 +258,11 @@ export function RouteTrackMap({
           <>
             {/* Gradient-colored route line */}
             <Source id="route-segments" type="geojson" data={lineFeatures}>
-              <Layer
+              <TraceLayers
                 id="route-line"
-                type="line"
-                paint={{
-                  'line-color': ['get', 'color'],
-                  'line-width': 8,
-                  'line-opacity': 0.8,
-                }}
+                stroke="track"
+                color={['get', 'color']}
+                dashed={DASHED_FILTER}
               />
             </Source>
             {/* The credit of what colours the line. On a source of its own, remounted when it

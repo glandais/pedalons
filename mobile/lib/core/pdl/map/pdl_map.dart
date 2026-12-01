@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:maplibre/maplibre.dart';
 
 import '../../material.dart';
+import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_tokens.dart';
 import '../../theme/pdl_typography.dart';
@@ -58,7 +59,7 @@ class PdlMap extends StatefulWidget {
     this.movements,
     this.overlays = const <Widget>[],
     this.massTileUrl,
-    this.massTileColor,
+    required this.tone,
     this.onMassFeatureTapped,
   });
 
@@ -82,8 +83,10 @@ class PdlMap extends StatefulWidget {
   /// `features/routes/data/route_tile_urls.dart`.
   final String? massTileUrl;
 
-  /// Couleur du trait de la masse. À défaut, la primaire du thème.
-  final Color? massTileColor;
+  /// Le ton du **fond rendu** (`ResolvedMapStyle.tone`), jamais celui du thème :
+  /// il choisit la palette — liseré, masse, marqueurs, chevrons. **Requis** : un
+  /// écran qui l'oublierait peindrait la palette claire sur un satellite.
+  final MapTone tone;
 
   /// Contrôleur externe, quand l'écran a besoin de piloter la sélection ou de
   /// lire la région visible. À défaut, [PdlMap] en crée un et le possède.
@@ -261,40 +264,58 @@ class _PdlMapState extends State<PdlMap> {
   }
 
   Brightness? _injectedBrightness;
+  MapTone? _injectedTone;
+
+  MapTone get _tone => widget.tone;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Les couleurs de la carte (anneau, étiquettes) ne sont lues qu'au
-    // chargement du style : un changement de thème sur la même URL de fond
-    // garderait les anciennes.
+    // chargement du style : un changement de thème, ou de ton du fond, sur la
+    // même URL garderait les anciennes.
     final Brightness brightness = Theme.of(context).brightness;
-    if (_injectedBrightness != null && _injectedBrightness != brightness) {
+    final MapTone tone = _tone;
+    if ((_injectedBrightness != null && _injectedBrightness != brightness) ||
+        (_injectedTone != null && _injectedTone != tone)) {
       _injectColors();
       _controller.refreshMarkers();
     }
     _injectedBrightness = brightness;
+    _injectedTone = tone;
   }
 
   void _injectColors() {
     final PdlColors c = context.pdl;
+    final MapTone tone = _tone;
+    final MapPalette palette = MapPalette.of(tone);
+    _injectedTone = tone;
+    _controller.setTone(tone);
+    // Départ, arrivée, réticule et chevrons sont posés sur la carte : palette
+    // du fond, anneau à la couleur du liseré. Les étiquettes sont de
+    // l'interface : jetons du thème.
     _controller.setMarkerColors(
-      start: c.mapStart,
-      end: c.mapEnd,
+      start: palette.start,
+      end: palette.end,
       waypointRing: c.mapWaypointRing,
       labelBackground: c.overlaySolid,
       labelText: c.text,
       labelStyle: context.pdlText.xs.copyWith(fontWeight: FontWeight.w500),
-      stroke: c.surface,
-      cursor: c.primary,
-      arrow: c.mapArrow,
-      arrowRim: c.mapArrowRim,
+      stroke: palette.casing,
+      cursor: palette.cursor,
+      arrow: palette.arrowFill,
+      arrowRim: palette.arrowRim,
     );
   }
 
   @override
   void didUpdateWidget(PdlMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (widget.tone != oldWidget.tone) {
+      _injectColors();
+      _controller.refreshMarkers();
+    }
 
     // Changer de fond de carte **efface toutes les couches** : la carte charge
     // le nouveau style que `build` lui passe, et `onStyleLoaded` les repose.
@@ -360,10 +381,7 @@ class _PdlMapState extends State<PdlMap> {
   }
 
   void _pushMassTiles() {
-    _controller.setMassTileUrl(
-      widget.massTileUrl,
-      color: widget.massTileColor ?? context.pdl.primary,
-    );
+    _controller.setMassTileUrl(widget.massTileUrl);
   }
 
   void _pushContent() {

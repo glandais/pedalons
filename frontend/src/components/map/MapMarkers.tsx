@@ -4,6 +4,7 @@ import { Box, Text } from '@mantine/core'
 import { getOverlayBg } from '@/lib/colors'
 import { computeKmMarkers } from './mapUtils'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { useMapPalette } from '@/lib/mapPalette'
 import { useBadgeLayout } from '@/components/weather/useBadgeLayout'
 
 /** The 22 px disc and a gap: closer than this, two km markers would touch (ledger WEB-144). */
@@ -21,15 +22,16 @@ interface MarkerProps {
 }
 
 export function StartMarker({ longitude, latitude }: MarkerProps) {
+  const palette = useMapPalette()
   return (
     <Marker longitude={longitude} latitude={latitude} anchor="center">
       <Box
         w={16}
         h={16}
-        bg="var(--mantine-color-green-filled)"
+        bg={palette.roles.start}
         style={{
           borderRadius: '50%',
-          border: '2px solid white',
+          border: `2px solid ${palette.casing}`,
           boxShadow: 'var(--mantine-shadow-lg)',
         }}
       />
@@ -38,15 +40,16 @@ export function StartMarker({ longitude, latitude }: MarkerProps) {
 }
 
 export function EndMarker({ longitude, latitude }: MarkerProps) {
+  const palette = useMapPalette()
   return (
     <Marker longitude={longitude} latitude={latitude} anchor="center">
       <Box
         w={16}
         h={16}
-        bg="var(--mantine-color-red-filled)"
+        bg={palette.roles.end}
         style={{
           borderRadius: '50%',
-          border: '2px solid white',
+          border: `2px solid ${palette.casing}`,
           boxShadow: 'var(--mantine-shadow-lg)',
         }}
       />
@@ -60,6 +63,7 @@ export function HoverMarker({
   style,
   testId,
 }: MarkerProps & { style?: CSSProperties; testId?: string }) {
+  const palette = useMapPalette()
   return (
     // A mere echo of the pointer: it follows it, so it must never take its clicks from what lies
     // under it — a weather badge on the track (docs/LEDGER_*.md WEB-186)
@@ -72,11 +76,11 @@ export function HoverMarker({
       <Box
         w={24}
         h={24}
-        bg="var(--mantine-color-blue-filled)"
+        bg={palette.roles.cursor}
         data-testid={testId}
         style={{
           borderRadius: '50%',
-          border: '2px solid white',
+          border: `2px solid ${palette.casing}`,
           boxShadow: 'var(--mantine-shadow-lg)',
         }}
       />

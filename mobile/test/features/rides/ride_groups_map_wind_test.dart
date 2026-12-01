@@ -1,3 +1,6 @@
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +10,6 @@ import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
-import 'package:pedalons/core/theme/enum_colors.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
@@ -78,6 +80,7 @@ void main() {
     WeatherAttributionDto? attribution,
     double? cursorDistance,
     RouteDetailDto? geometry,
+    String styleGroup = 'vector',
   }) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -89,14 +92,14 @@ void main() {
           (Ref ref) => Completer<ConfigDto>().future,
         ),
         mapStyleProvider.overrideWith(
-          (Ref ref, Brightness b) => const AsyncValue<ResolvedMapStyle?>.data(
+          (Ref ref, Brightness b) => AsyncValue<ResolvedMapStyle?>.data(
             ResolvedMapStyle(
               selectedId: 's',
               style: MapStyleDto(
                 hillshade: 'FULL',
                 id: 'plan',
                 label: 'Plan',
-                group: 'vector',
+                group: styleGroup,
                 url: 'https://tiles.example/plan.json',
               ),
               url: 'https://tiles.example/plan.json',
@@ -162,8 +165,40 @@ void main() {
 
     final List<Color> colors = track(tester).segmentColors!;
     expect(colors.length, 30);
-    expect(colors.sublist(0, 15), everyElement(RelativeWind.head.stroke));
-    expect(colors.sublist(15), everyElement(RelativeWind.tail.stroke));
+    expect(
+      colors.sublist(0, 15),
+      everyElement(MapPalette.light.wind(RelativeWind.head)),
+    );
+    expect(
+      colors.sublist(15),
+      everyElement(MapPalette.light.wind(RelativeWind.tail)),
+    );
+  });
+
+  testWidgets('sur un satellite, le hero et le tracé prennent le ton sombre '
+      '(BRAND-12)', (WidgetTester tester) async {
+    await pump(tester, leg: fixtureLeg(), styleGroup: 'satellite');
+
+    expect(
+      tester
+          .widget<RideGroupsMapProbe>(find.byType(RideGroupsMapProbe))
+          .map
+          .tone,
+      MapTone.dark,
+    );
+    final List<Color> colors = track(tester).segmentColors!;
+    expect(
+      colors.sublist(0, 15),
+      everyElement(MapPalette.dark.wind(RelativeWind.head)),
+    );
+    expect(
+      colors.sublist(15),
+      everyElement(MapPalette.dark.wind(RelativeWind.tail)),
+    );
+    expect(
+      MapPalette.dark.wind(RelativeWind.head),
+      isNot(MapPalette.light.wind(RelativeWind.head)),
+    );
   });
 
   testWidgets('STALE et vitesse par défaut : la légende le dit', (
@@ -185,7 +220,7 @@ void main() {
     // la couleur unie du groupe.
     final List<Color> colors = track(tester).segmentColors!;
     expect(colors, hasLength(30));
-    expect(colors, everyElement(slopeNeutral));
+    expect(colors, everyElement(MapPalette.light.slopeNeutral));
   });
 
   testWidgets('mode Pente : une montée prend la teinte de sa pente, le reste '
@@ -214,10 +249,10 @@ void main() {
     );
 
     final List<Color> colors = track(tester).segmentColors!;
-    expect(colors.sublist(0, 5), everyElement(slopeNeutral));
+    expect(colors.sublist(0, 5), everyElement(MapPalette.light.slopeNeutral));
     // Un segment se lit sur son sommet de départ, bornes incluses.
-    expect(colors.sublist(5, 11), everyElement(slopeColor(6)));
-    expect(colors.sublist(11), everyElement(slopeNeutral));
+    expect(colors.sublist(5, 11), everyElement(MapPalette.light.slopeColor(6)));
+    expect(colors.sublist(11), everyElement(MapPalette.light.slopeNeutral));
   });
 
   testWidgets('mode Revêtement sans revêtement connu : la pente', (
@@ -225,7 +260,10 @@ void main() {
   ) async {
     await pump(tester, leg: fixtureLeg(), mode: RouteColorBy.surface);
 
-    expect(track(tester).segmentColors, everyElement(slopeNeutral));
+    expect(
+      track(tester).segmentColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
   });
 
   testWidgets('un tronçon sans vent connu prend le bleu neutre', (
@@ -238,8 +276,11 @@ void main() {
     );
 
     final List<Color> colors = track(tester).segmentColors!;
-    expect(colors.sublist(0, 15), everyElement(RelativeWind.head.stroke));
-    expect(colors.sublist(15), everyElement(slopeNeutral));
+    expect(
+      colors.sublist(0, 15),
+      everyElement(MapPalette.light.wind(RelativeWind.head)),
+    );
+    expect(colors.sublist(15), everyElement(MapPalette.light.slopeNeutral));
   });
 
   for (final String status in <String>[
@@ -254,7 +295,10 @@ void main() {
       await pump(tester, leg: fixtureLeg(status: status));
 
       expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
-      expect(track(tester).segmentColors, everyElement(slopeNeutral));
+      expect(
+        track(tester).segmentColors,
+        everyElement(MapPalette.light.slopeNeutral),
+      );
     });
   }
 
@@ -309,13 +353,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.grade);
     expect(map(tester).markers, isEmpty);
-    expect(map(tester).tracks.single.segmentColors, everyElement(slopeNeutral));
+    expect(
+      map(tester).tracks.single.segmentColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
 
     // Retour : la carte encastrée aussi.
     await tester.tap(find.byIcon(PdlIcons.close));
     await tester.pumpAndSettle();
     expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
-    expect(track(tester).segmentColors, everyElement(slopeNeutral));
+    expect(
+      track(tester).segmentColors,
+      everyElement(MapPalette.light.slopeNeutral),
+    );
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
   });
 

@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { Box, Card, Group, Stack, Text, UnstyledButton } from '@mantine/core'
+import { Card, Group, Stack, Text, UnstyledButton } from '@mantine/core'
 import { RetouchVariant, type RetouchedRouteDto } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
-import { routeColor } from '@/lib/routeColors'
 import { isTruncation } from '@/lib/routeRetouch'
 
 /** From this many metres kept without a map check, a discreet note is shown. */
@@ -35,7 +34,6 @@ export function RetouchedRouteCard({
 }: RetouchedRouteCardProps) {
   const { t } = useTranslation()
   const { distance, elevation, percent } = useUnits()
-  const color = routeColor(index)
   const truncated = isTruncation(candidate)
   const { changed } = candidate
   const variant =
@@ -56,7 +54,7 @@ export function RetouchedRouteCard({
       onMouseLeave={() => onHover(null)}
       onClick={() => onSelect(index)}
       style={{
-        borderColor: selected ? color : undefined,
+        borderColor: selected ? 'var(--mantine-primary-color-filled)' : undefined,
         borderWidth: selected ? 2 : undefined,
         opacity: dimmed ? 0.5 : 1,
         cursor: 'pointer',
@@ -75,7 +73,6 @@ export function RetouchedRouteCard({
         >
           <Group justify="space-between" wrap="nowrap" gap="xs">
             <Group gap="xs" wrap="nowrap">
-              <Box w={4} h={20} style={{ backgroundColor: color, borderRadius: 2 }} />
               <Text fw={600}>{t('routeRetouch.card.title', { index: index + 1 })}</Text>
             </Group>
             <Text fw={600}>

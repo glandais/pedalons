@@ -1,10 +1,9 @@
 // The surface along a saved track (WEB-100 C1b): the spans the API derives from OpenStreetMap
 // after the save, turned into the colour of each profile and map segment and into the breakdown of
-// the route sheet. The families come from the business colour code (docs/BRANDING.md §3.6,
-// `TrackSurface`); only the shades live here. The route being drawn takes its colours from here too
+// the route sheet. The colours come from the trace palette (`mapPalette.ts`, docs/BRANDING.md §3.6,
+// `TrackSurface`). The route being drawn takes its colours from the same palette
 // (`plannerSurface.ts`), so it looks like the saved one. `suggestSurfaceType` (C1c) reads the same
 // spans to offer a value for the route form's surface type, never to apply it.
-import type { MantineTheme } from '@mantine/core'
 import {
   SurfaceType,
   TrackSurface,
@@ -12,7 +11,6 @@ import {
   type SurfaceSpanDto,
   type TrackDto,
 } from '@/api/dto'
-import { TRACK_SURFACE_COLORS } from '@/lib/badgeColors.generated'
 
 /** The classes, in the order of the legend. */
 export const TRACK_SURFACES: TrackSurface[] = [
@@ -24,47 +22,6 @@ export const TRACK_SURFACES: TrackSurface[] = [
   TrackSurface.UNKNOWN,
   TrackSurface.OFF_NETWORK,
 ]
-
-/**
- * The shade of each class within its family, per colour scheme. Two classes share the grey: in
- * light, paved is the dark one and unknown the paler, no paler than gray-6 (a lighter grey vanishes
- * on the light basemap, ~#f2efe9); the dark theme loads the basemap's dark variant, where a dark grey
- * vanishes, so there paved is the light one and unknown the dimmer. Off the network is teal since
- * docs/LEDGER_*.md BRAND-12.
- */
-export const TRACK_SURFACE_SHADES: Record<'light' | 'dark', Record<TrackSurface, number>> = {
-  light: {
-    PAVED: 9,
-    PAVED_ROUGH: 6,
-    GRAVEL: 6,
-    DIRT: 7,
-    PATH: 6,
-    UNKNOWN: 6,
-    OFF_NETWORK: 7,
-  },
-  dark: {
-    PAVED: 2,
-    PAVED_ROUGH: 6,
-    GRAVEL: 6,
-    DIRT: 7,
-    PATH: 6,
-    UNKNOWN: 6,
-    OFF_NETWORK: 4,
-  },
-}
-
-/** The colour of every class, resolved from the Mantine theme for the given colour scheme. */
-export function trackSurfaceColors(
-  theme: MantineTheme,
-  colorScheme: 'light' | 'dark'
-): Record<TrackSurface, string> {
-  const shades = TRACK_SURFACE_SHADES[colorScheme]
-  const colors = {} as Record<TrackSurface, string>
-  for (const surface of TRACK_SURFACES) {
-    colors[surface] = theme.colors[TRACK_SURFACE_COLORS[surface]][shades[surface]]
-  }
-  return colors
-}
 
 /**
  * The class at `m` metres (binary search: the spans are contiguous and sorted), UNKNOWN outside the

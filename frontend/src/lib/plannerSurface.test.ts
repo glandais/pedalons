@@ -261,3 +261,19 @@ describe('the surface through the other route operations', () => {
     for (let i = a + 1; i <= b; i++) expect(edgeSurface(next.points, i)).toBe('unknown')
   })
 })
+
+describe('plannerSurfaceColors (BRAND-12)', () => {
+  it('takes the four classes from the trace palette of the tone', async () => {
+    const { MAP_PALETTE } = await import('./mapColors.generated')
+    const { plannerSurfaceColors } = await import('./plannerSurface')
+    for (const tone of ['light', 'dark'] as const) {
+      const p = MAP_PALETTE[tone]
+      expect(plannerSurfaceColors(p)).toEqual({
+        paved: p.surface.PAVED,
+        unpaved: p.surface.GRAVEL,
+        unknown: p.surface.UNKNOWN,
+        offNetwork: p.surface.OFF_NETWORK,
+      })
+    }
+  })
+})

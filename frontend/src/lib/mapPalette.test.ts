@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest'
+import { MAP_PALETTE, MAP_STROKE, MAP_STROKE_MASS } from './mapColors.generated'
+import { multiTrackStroke, slopeColor, toneOf } from './mapPalette'
+
+const light = MAP_PALETTE.light
+const dark = MAP_PALETTE.dark
+
+describe('toneOf', () => {
+  it('reads the basemap, not the theme', () => {
+    expect(toneOf(true)).toBe('dark')
+    expect(toneOf(false)).toBe('light')
+  })
+})
+
+describe('slopeColor', () => {
+  const stops = light.slope.stops
+
+  it('is the neutral colour for a zero grade', () => {
+    expect(slopeColor(light, 0)).toBe(light.slope.neutral)
+    expect(slopeColor(dark, 0)).toBe(dark.slope.neutral)
+  })
+
+  it('takes the last stop not above the grade', () => {
+    expect(slopeColor(light, 0.4)).toBe(stops[0].color)
+    expect(slopeColor(light, 4)).toBe(stops[1].color)
+    expect(slopeColor(light, 7.9)).toBe(stops[1].color)
+    expect(slopeColor(light, 12)).toBe(stops[3].color)
+    expect(slopeColor(light, 40)).toBe(stops[stops.length - 1].color)
+  })
+
+  it('keeps a descent on the first stop', () => {
+    expect(slopeColor(light, -6)).toBe(stops[0].color)
+  })
+
+  it('follows the tone', () => {
+    expect(slopeColor(dark, 9)).toBe(dark.slope.stops[2].color)
+  })
+})
+
+describe('multiTrackStroke', () => {
+  const n = light.multiTrack.length
+
+  it('walks the palette in order, plain', () => {
+    expect(multiTrackStroke(light, 0)).toEqual({ color: light.multiTrack[0], dashed: false })
+    expect(multiTrackStroke(light, n - 1)).toEqual({
+      color: light.multiTrack[n - 1],
+      dashed: false,
+    })
+  })
+
+  it('loops dashed after the last colour', () => {
+    expect(multiTrackStroke(light, n)).toEqual({ color: light.multiTrack[0], dashed: true })
+    expect(multiTrackStroke(light, n + 2)).toEqual({ color: light.multiTrack[2], dashed: true })
+    expect(multiTrackStroke(dark, n + 1).dashed).toBe(true)
+  })
+})
+
+describe('generated palette', () => {
+  it('has the same number of colours per tone', () => {
+    expect(dark.multiTrack).toHaveLength(light.multiTrack.length)
+  })
+
+  it('draws the chevrons the same in both tones (one image)', () => {
+    expect(dark.arrow).toEqual(light.arrow)
+  })
+
+  it('covers every surface and wind in both tones', () => {
+    for (const p of [light, dark]) {
+      expect(Object.keys(p.surface)).toEqual(Object.keys(light.surface))
+      expect(Object.keys(p.surface)).toContain('OFF_NETWORK')
+      expect(Object.keys(p.wind)).toEqual(['HEAD', 'CROSS', 'TAIL'])
+    }
+  })
+
+  it('keeps every colour an exact hex', () => {
+    const all = [
+      light.casing,
+      ...Object.values(light.roles),
+      ...light.multiTrack,
+      ...Object.values(light.surface),
+      ...dark.multiTrack,
+    ]
+    for (const c of all) expect(c).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/)
+  })
+
+  it('has the geometry of the contract', () => {
+    expect(MAP_STROKE.track).toMatchObject({ width: 6, casing: 2, opacity: 1 })
+    expect(MAP_STROKE.trackMini).toMatchObject({ width: 3, casing: 1 })
+    expect(MAP_STROKE.trackMuted.dash).toEqual([2, 1.5])
+    expect(MAP_STROKE_MASS.stops[0]).toEqual([6, 1])
+  })
+})

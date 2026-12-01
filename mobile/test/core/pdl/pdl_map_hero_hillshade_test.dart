@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
@@ -18,6 +19,7 @@ void main() {
     theme: PedalonsTheme.build(Brightness.light),
     home: Scaffold(
       body: PdlMapHero(
+        tone: MapTone.light,
         labels: labels,
         showFullscreenButton: false,
         hillshadeEnabled: true,

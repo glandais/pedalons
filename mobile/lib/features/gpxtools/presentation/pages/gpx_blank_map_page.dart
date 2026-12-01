@@ -98,6 +98,7 @@ class _GpxBlankMapPageState extends ConsumerState<GpxBlankMapPage> {
       );
     } else {
       body = PdlMapHero(
+        tone: resolved.tone,
         labels: PdlMapHeroLabels(
           enterFullscreen: 'map.fullscreen'.tr(),
           exitFullscreen: 'map.exitFullscreen'.tr(),
@@ -124,6 +125,7 @@ class _GpxBlankMapPageState extends ConsumerState<GpxBlankMapPage> {
           ),
         ],
         mapBuilder: (BuildContext context) => PdlMap(
+          tone: resolved.tone,
           controller: _controller,
           styleUrl: resolved.url,
           credit: servedMapCredit(resolved),

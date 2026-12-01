@@ -7,14 +7,12 @@ import type { GeoPoint, RetouchedRouteDto } from '@/api/dto'
 import { useDefaultMapView } from '@/hooks/useDefaultMapView'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { decode2 } from '@/lib/polyline'
-import { routeColor } from '@/lib/routeColors'
+import { useMapPalette } from '@/lib/mapPalette'
 import { changedCoords, circleCoords, isTruncation } from '@/lib/routeRetouch'
 import { EndMarker, StartMarker } from '../map/MapMarkers'
 import { PedalonsMap } from '../map/PedalonsMap'
 import { routeArrowLayout } from '../map/routeArrowLayout'
-
-/** The accent of the stretch that changed: it has to stand out from every route colour. */
-export const CHANGED_COLOR = '#e8590c'
+import { TraceLayers } from '../map/TraceLayers'
 
 interface RouteRetouchMapProps {
   /** The original route, `[lng, lat]` pairs. */
@@ -40,9 +38,10 @@ function lineFeature(coordinates: number[][]): GeoJSON.Feature<GeoJSON.LineStrin
 }
 
 /**
- * The preview of a retouch: the original in grey behind, the proposals over it (the selected one
- * thicker, with direction chevrons), the stretch that changed in an accent colour on top, the asked
- * finish with the range searched round it. A tap places the finish while `placing`.
+ * The preview of a retouch, in the palette of the basemap (ledger BRAND-12): the original dashed
+ * behind (`trackMuted`), the proposals over it — the kept or hovered one in `track` and above the
+ * others, which stay `trackMuted`; the kept one carries direction chevrons —, the stretch that
+ * changed (`trackChanged`) on top of every trace, the asked finish with the range searched round it. A tap places the finish while `placing`.
  */
 export function RouteRetouchMap({
   original,
@@ -57,6 +56,7 @@ export function RouteRetouchMap({
 }: RouteRetouchMapProps) {
   const { t } = useTranslation()
   const colorScheme = useResolvedColorScheme()
+  const palette = useMapPalette()
   const defaultView = useDefaultMapView()
   const mapRef = useRef<MapRef>(null)
 
@@ -125,6 +125,40 @@ export function RouteRetouchMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- on a moved point, not a new object
   }, [end?.lat, end?.lng])
 
+  // The kept and the hovered proposals above the others, the changed stretch above all. MapLibre
+  // stacks layers in the order they were added and react-maplibre only moves a layer when its
+  // `beforeId` changes, so the order of the JSX holds for the first mount only: the move is done
+  // here, and again on every `styledata` (a change of basemap reloads the style) when the top of the
+  // stack is not already right (a move fires `styledata` itself).
+  const lineCount = lines.length
+  const hasChanged = !!changedLine
+  useEffect(() => {
+    const map = mapRef.current?.getMap()
+    if (!map) return
+    const of = (i: number) => [
+      `retouch-line-${i}-casing`,
+      `retouch-line-${i}`,
+      `retouch-arrows-${i}`,
+    ]
+    const wanted = [
+      ...(hovered !== null && hovered !== selected ? of(hovered) : []),
+      ...of(selected),
+      ...(hasChanged ? ['retouch-changed-line-casing', 'retouch-changed-line'] : []),
+    ]
+    const raise = () => {
+      const ids = wanted.filter((id) => map.getLayer(id))
+      if (ids.length === 0) return
+      const top = map.getLayersOrder().slice(-ids.length)
+      if (top.join() === ids.join()) return
+      for (const id of ids) map.moveLayer(id)
+    }
+    raise()
+    map.on('styledata', raise)
+    return () => {
+      map.off('styledata', raise)
+    }
+  }, [selected, hovered, lineCount, hasChanged])
+
   const first = original[0]
   const initialViewState = first
     ? { longitude: first[0], latitude: first[1], zoom: 10 }
@@ -158,11 +192,10 @@ export function RouteRetouchMap({
           onClick={handleClick}
         >
           <Source id="retouch-original" type="geojson" data={originalLine}>
-            <Layer
+            <TraceLayers
               id="retouch-original-line"
-              type="line"
-              layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-              paint={{ 'line-color': '#868e96', 'line-width': 4, 'line-opacity': 0.6 }}
+              stroke="trackMuted"
+              color={palette.roles.trackMuted}
             />
           </Source>
           {rangeFeature && (
@@ -170,46 +203,35 @@ export function RouteRetouchMap({
               <Layer
                 id="retouch-range-fill"
                 type="fill"
-                paint={{ 'fill-color': CHANGED_COLOR, 'fill-opacity': 0.12 }}
+                paint={{ 'fill-color': palette.roles.trackChanged, 'fill-opacity': 0.12 }}
               />
             </Source>
           )}
-          {lines.map((line, i) => {
-            const isSelected = i === selected
-            const active = isSelected || i === hovered
-            return (
+          {/* The kept and the hovered proposals are drawn after the others, over them. */}
+          {lines
+            .map((line, i) => ({ line, i, active: i === selected || i === hovered }))
+            .sort((a, b) => Number(a.active) - Number(b.active) || a.i - b.i)
+            .map(({ line, i, active }) => (
               <Source key={i} id={`retouch-${i}`} type="geojson" data={line}>
-                <Layer
+                <TraceLayers
                   id={`retouch-line-${i}`}
-                  type="line"
-                  layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-                  paint={{
-                    'line-color': routeColor(i),
-                    'line-width': active ? 5 : 3,
-                    'line-opacity': active ? 1 : 0.55,
-                  }}
+                  stroke={active ? 'track' : 'trackMuted'}
+                  color={active ? palette.roles.track : palette.roles.trackMuted}
                 />
                 <Layer
                   id={`retouch-arrows-${i}`}
                   type="symbol"
-                  layout={{ ...routeArrowLayout, visibility: isSelected ? 'visible' : 'none' }}
+                  layout={{ ...routeArrowLayout, visibility: i === selected ? 'visible' : 'none' }}
                 />
               </Source>
-            )
-          })}
+            ))}
+          {/* The last trace layer of the map: nothing is drawn over the stretch that changed. */}
           {changedLine && (
             <Source id="retouch-changed" type="geojson" data={changedLine}>
-              <Layer
-                id="retouch-changed-casing"
-                type="line"
-                layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-                paint={{ 'line-color': '#ffffff', 'line-width': 10 }}
-              />
-              <Layer
+              <TraceLayers
                 id="retouch-changed-line"
-                type="line"
-                layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-                paint={{ 'line-color': CHANGED_COLOR, 'line-width': 7 }}
+                stroke="trackChanged"
+                color={palette.roles.trackChanged}
               />
             </Source>
           )}

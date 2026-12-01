@@ -315,7 +315,9 @@ describe('RideDetailPage — one trace per route, shared by the groups that ride
   const card = (name: string) =>
     screen.getByRole('link', { name }).closest<HTMLElement>('.mantine-Paper-root')!
   const bar = (name: string) =>
-    within(card(name)).getByTestId('group-track-color').style.backgroundColor
+    within(card(name))
+      .getByTestId('group-track-color')
+      .querySelector<HTMLElement>('[data-trace-swatch]')!.style.background
   const isLit = (name: string) =>
     card(name).style.backgroundColor === 'var(--mantine-primary-color-light)'
 

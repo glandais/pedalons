@@ -7,12 +7,13 @@ import type { GeneratedRouteDto, GeoPoint } from '@/api/dto'
 import { useDefaultMapView } from '@/hooks/useDefaultMapView'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { decode2 } from '@/lib/polyline'
-import { routeColor } from '@/lib/routeColors'
+import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
 import { EndMarker, StartMarker } from '../map/MapMarkers'
 import { MapSearchControl, type SearchedPlace } from '../map/MapSearchControl'
 import { FoundPlaceOverlay } from './FoundPlaceOverlay'
 import { PedalonsMap } from '../map/PedalonsMap'
 import { routeArrowLayout } from '../map/routeArrowLayout'
+import { TraceLayers } from '../map/TraceLayers'
 
 /** What a click on the map places: the start, the end, or nothing (it then selects a line). */
 export type GeneratorClickMode = 'start' | 'end' | null
@@ -40,7 +41,7 @@ const round5 = (n: number) => Math.round(n * ROUND) / ROUND
 
 /**
  * The map of the generator: the start and the end (placed by a click), and up to three candidate
- * lines in the multi-route palette. The selected one is thicker and carries direction chevrons,
+ * lines in the multi-route palette (`multiTrack`, dashed past the seventh). The selected one is thicker and carries direction chevrons,
  * because which way a loop runs matters. Ledger `WEB-179`.
  */
 export function RouteGeneratorMap({
@@ -59,6 +60,7 @@ export function RouteGeneratorMap({
 }: RouteGeneratorMapProps) {
   const { t } = useTranslation()
   const colorScheme = useResolvedColorScheme()
+  const palette = useMapPalette()
   const defaultView = useDefaultMapView()
   const mapRef = useRef<MapRef>(null)
   const [foundPlace, setFoundPlace] = useState<SearchedPlace | null>(null)
@@ -127,7 +129,7 @@ export function RouteGeneratorMap({
 
   // The selected line is drawn last, over the others. MapLibre stacks layers in the order they
   // were added and react-maplibre does not reorder them, so the layers of every candidate stay
-  // mounted (casing and chevrons hidden when not selected) and the selected candidate's are moved
+  // mounted (chevrons hidden when not selected) and the selected candidate's are moved
   // to the top of the stack. A change of basemap reloads the style and react-maplibre adds the
   // layers back in their React order, which drops that move: it is done again on every
   // `styledata`, only when the selected layers are not already on top (a move fires `styledata`).
@@ -135,7 +137,7 @@ export function RouteGeneratorMap({
     const map = mapRef.current?.getMap()
     if (!map) return
     const ids = [
-      `gen-casing-${selected}`,
+      `gen-line-${selected}-casing`,
       `gen-line-${selected}`,
       `gen-arrows-${selected}`,
       `${HIT_PREFIX}${selected}`,
@@ -183,25 +185,12 @@ export function RouteGeneratorMap({
             const active = isSelected || i === hovered
             return (
               <Source key={i} id={`gen-${i}`} type="geojson" data={lines[i]}>
-                <Layer
-                  id={`gen-casing-${i}`}
-                  type="line"
-                  layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-                  paint={{
-                    'line-color': '#ffffff',
-                    'line-width': 7,
-                    'line-opacity': isSelected ? 1 : 0,
-                  }}
-                />
-                <Layer
+                <TraceLayers
                   id={`gen-line-${i}`}
-                  type="line"
-                  layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-                  paint={{
-                    'line-color': routeColor(i),
-                    'line-width': isSelected ? 5 : active ? 5 : 3,
-                    'line-opacity': isSelected || active ? 1 : 0.75,
-                  }}
+                  stroke="track"
+                  color={multiTrackStroke(palette, i).color}
+                  dashed={multiTrackStroke(palette, i).dashed}
+                  selected={active && lines.length > 1}
                 />
                 <Layer
                   id={`gen-arrows-${i}`}
@@ -211,7 +200,11 @@ export function RouteGeneratorMap({
                 <Layer
                   id={`${HIT_PREFIX}${i}`}
                   type="line"
-                  paint={{ 'line-color': routeColor(i), 'line-opacity': 0, 'line-width': 14 }}
+                  paint={{
+                    'line-color': multiTrackStroke(palette, i).color,
+                    'line-opacity': 0,
+                    'line-width': 14,
+                  }}
                 />
               </Source>
             )

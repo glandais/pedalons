@@ -41,7 +41,7 @@ const group = {
 
 function renderCard(
   weather?: WeatherLegDto,
-  trackColor?: string,
+  trackStroke?: { color: string; dashed: boolean },
   canSeeParticipants = true,
   overrides: Partial<RideGroupDto> = {},
   showStartTime = groupLeavesAtOwnTime(overrides.startAt ?? group.startAt, RIDE_START),
@@ -59,7 +59,7 @@ function renderCard(
             teamSlug="np"
             rideSlug="sortie"
             weatherLeg={weather}
-            trackColor={trackColor}
+            trackStroke={trackStroke}
             action="join"
             canSeeParticipants={canSeeParticipants}
             {...cardProps}
@@ -131,8 +131,17 @@ describe('RideGroupCard (WEB-77)', () => {
   })
 
   it('recalls the colour of its trace on the map in front of its name', () => {
-    renderCard(undefined, '#1d32a8')
-    expect(screen.getByTestId('group-track-color')).toHaveStyle({ backgroundColor: '#1d32a8' })
+    renderCard(undefined, { color: '#3b5bdb', dashed: false })
+    const swatch = screen.getByTestId('group-track-color').querySelector('[data-trace-swatch]')!
+    expect(swatch).toHaveStyle({ background: '#3b5bdb' })
+    expect(swatch).not.toHaveAttribute('data-dashed')
+  })
+
+  it('dashes the bar of a trace looped past the seventh', () => {
+    renderCard(undefined, { color: '#3b5bdb', dashed: true })
+    expect(
+      screen.getByTestId('group-track-color').querySelector('[data-trace-swatch]')
+    ).toHaveAttribute('data-dashed', 'true')
   })
 
   it('shows no colour bar for a group with no trace on the map', () => {

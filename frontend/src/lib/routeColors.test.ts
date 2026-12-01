@@ -1,23 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { ROUTE_COLORS, routeColorsById } from './routeColors'
+import { MAP_PALETTE } from './mapColors.generated'
+import { multiTrackStroke } from './mapPalette'
+import { routeIndexById } from './routeColors'
 
-describe('routeColorsById', () => {
+describe('routeIndexById', () => {
   it('numbers only the items that have a route, as the map does', () => {
-    const colors = routeColorsById([
+    const indexes = routeIndexById([
       { id: 'ride-main-route', routeSlug: 'main' },
       { id: 'a' },
       { id: 'b', routeSlug: 'b' },
     ])
-    expect(colors.get('ride-main-route')).toBe(ROUTE_COLORS[0])
-    expect(colors.has('a')).toBe(false)
-    expect(colors.get('b')).toBe(ROUTE_COLORS[1])
+    expect(indexes.get('ride-main-route')).toBe(0)
+    expect(indexes.has('a')).toBe(false)
+    expect(indexes.get('b')).toBe(1)
   })
 
-  it('wraps around the palette', () => {
-    const items = Array.from({ length: ROUTE_COLORS.length + 1 }, (_, i) => ({
-      id: String(i),
-      routeSlug: 'r',
-    }))
-    expect(routeColorsById(items).get(String(ROUTE_COLORS.length))).toBe(ROUTE_COLORS[0])
+  it('loops the palette dashed past the seventh trace, in the same colour (BRAND-12)', () => {
+    const palette = MAP_PALETTE.light
+    const n = palette.multiTrack.length
+    const items = Array.from({ length: n + 1 }, (_, i) => ({ id: String(i), routeSlug: 'r' }))
+    const eighth = multiTrackStroke(palette, routeIndexById(items).get(String(n))!)
+    expect(eighth).toEqual({ color: palette.multiTrack[0], dashed: true })
+    expect(multiTrackStroke(palette, 0).dashed).toBe(false)
   })
 })

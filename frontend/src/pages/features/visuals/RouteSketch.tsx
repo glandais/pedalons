@@ -1,4 +1,4 @@
-import { getColorFromGradient } from '@/components/map/gradientColors'
+import { slopeColor, useThemePalette } from '@/lib/mapPalette'
 
 /** Fictional elevation samples (metres), one every 2 km. */
 const ELEVATIONS = [
@@ -9,9 +9,10 @@ const STEP_M = 2000
 
 /**
  * An elevation profile coloured by gradient, with the very ramp of the route pages
- * (`getColorFromGradient`, BRANDING §3.7 « Profil altimétrique »). Static demo data.
+ * (`slopeColor`, BRANDING §3.7 « Profil altimétrique »). Static demo data.
  */
 export function ElevationSketch({ height = 72 }: { height?: number }) {
+  const palette = useThemePalette()
   const width = 300
   const min = Math.min(...ELEVATIONS) - 60
   const max = Math.max(...ELEVATIONS) + 20
@@ -34,7 +35,7 @@ export function ElevationSketch({ height = 72 }: { height?: number }) {
           <polygon
             key={i}
             points={`${x(i)},${height} ${x(i)},${y(prev)} ${x(i + 1)},${y(e)} ${x(i + 1)},${height}`}
-            fill={getColorFromGradient(gradient)}
+            fill={slopeColor(palette, gradient)}
           />
         )
       })}

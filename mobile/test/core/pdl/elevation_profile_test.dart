@@ -8,7 +8,9 @@ import 'package:pedalons/core/pdl/elevation/elevation_markers_painter.dart';
 import 'package:pedalons/core/pdl/elevation/elevation_samples.dart';
 import 'package:pedalons/core/pdl/elevation/pdl_elevation_profile.dart';
 import 'package:pedalons/core/pdl/map/pdl_waypoint_mark.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/pdl_tokens.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 
 /// 300 points synthétiques — la taille maximale que le serveur renvoie.
@@ -91,8 +93,8 @@ void main() {
 
       ElevationAreaPainter(
         samples: samples,
-        neutralColor: slopeNeutral,
-        slopeColorOf: slopeColor,
+        neutralColor: MapPalette.light.slopeNeutral,
+        slopeColorOf: MapPalette.light.slopeColor,
       ).paint(canvas, const Size(380, 110));
 
       // Une ligne de crête et un aplat par tranche.
@@ -100,12 +102,18 @@ void main() {
       expect(canvas.fills, hasLength(samples.bars.length));
       expect(samples.bars.length, kElevationBarTarget);
 
-      // Pente nulle → le neutre (teinte 210), pente ≥ 18 % → teinte −105
-      // enroulée en 255 (l'échelle du site, ledger `MOB-105`).
+      // Pente nulle → le neutre, pente ≥ 18 % → le dernier palier de la palette
+      // (BRAND-12).
       expect(samples.bars.first.grade, closeTo(0, 1e-9));
       expect(samples.bars.last.grade, closeTo(20, 1e-9));
-      expect(HSLColor.fromColor(canvas.lines.first.$3).hue, closeTo(210, 1.5));
-      expect(HSLColor.fromColor(canvas.lines.last.$3).hue, closeTo(255, 1.5));
+      expect(
+        canvas.lines.first.$3.toARGB32(),
+        MapPalette.light.slopeNeutral.toARGB32(),
+      );
+      expect(
+        canvas.lines.last.$3.toARGB32(),
+        MapPalette.light.slopeStops.last.$2.toARGB32(),
+      );
 
       // L'aplat est la même teinte, en translucide : c'est la ligne qui porte
       // la lecture.
@@ -130,14 +138,14 @@ void main() {
 
         ElevationAreaPainter(
           samples: samples,
-          neutralColor: slopeNeutral,
-          slopeColorOf: slopeColor,
+          neutralColor: MapPalette.light.slopeNeutral,
+          slopeColorOf: MapPalette.light.slopeColor,
           barColors: colors,
         ).paint(canvas, const Size(380, 110));
 
         expect(canvas.lines.map((l) => l.$3.toARGB32()).toList(), <int>[
           0xFF112233,
-          slopeNeutral.toARGB32(),
+          MapPalette.light.slopeNeutral.toARGB32(),
           0xFF445566,
           0xFF778899,
         ]);
@@ -150,8 +158,8 @@ void main() {
       ElevationAreaPainter painter(List<Color?>? colors) =>
           ElevationAreaPainter(
             samples: samples,
-            neutralColor: slopeNeutral,
-            slopeColorOf: slopeColor,
+            neutralColor: MapPalette.light.slopeNeutral,
+            slopeColorOf: MapPalette.light.slopeColor,
             barColors: colors,
           );
 
@@ -172,13 +180,16 @@ void main() {
 
       ElevationAreaPainter(
         samples: samples,
-        neutralColor: slopeNeutral,
-        slopeColorOf: slopeColor,
+        neutralColor: MapPalette.light.slopeNeutral,
+        slopeColorOf: MapPalette.light.slopeColor,
       ).paint(canvas, const Size(380, 110));
 
       // Comparaison sur l'entier ARGB : `Paint.color` fait un aller-retour en
       // flottants, deux couleurs identiques à l'œil n'y sont pas `==`.
-      expect(canvas.lines.single.$3.toARGB32(), slopeNeutral.toARGB32());
+      expect(
+        canvas.lines.single.$3.toARGB32(),
+        MapPalette.light.slopeNeutral.toARGB32(),
+      );
     });
 
     test('la silhouette est continue et couvre toute la largeur', () {
@@ -188,8 +199,8 @@ void main() {
 
       ElevationAreaPainter(
         samples: samples,
-        neutralColor: slopeNeutral,
-        slopeColorOf: slopeColor,
+        neutralColor: MapPalette.light.slopeNeutral,
+        slopeColorOf: MapPalette.light.slopeColor,
       ).paint(canvas, size);
 
       expect(canvas.lines.first.$1.dx, closeTo(0, 1e-9));

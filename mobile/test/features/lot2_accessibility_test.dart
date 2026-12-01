@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/units/unit_system.dart';
@@ -124,7 +126,7 @@ void main() {
                   timezone: 'Europe/Paris',
                   showDeparture: false,
                   action: action,
-                  trackColor: multiTrackColor(0),
+                  trackColor: MapPalette.light.multiTrackStroke(0).color,
                   units: units,
                   selected: true,
                   onJoin: () {},

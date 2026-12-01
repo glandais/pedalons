@@ -7,9 +7,14 @@ import { TripStageCard } from '@/components/trip/TripStageCard'
 import { canSwitchTo, groupAction, groupsRegisteredFirst } from '@/pages/ride/rideGroupData'
 import { rideMapRoutes } from '@/pages/ride/rideMapRoutes'
 import { someGroupLeavesAtOwnTime } from '@/utils/groupStart'
-import { routeColor } from '@/lib/routeColors'
+import { multiTrackStroke } from '@/lib/mapPalette'
+import { MAP_PALETTE } from '@/lib/mapColors.generated'
 import type { GallerySection } from '../galleryLayout'
 import { TRIP_SLUG, VCM_SLUG, ride, stages, weatherLeg, weatherSummary } from '../fixtures'
+
+/** The traces of the gallery are drawn in the palette of a light basemap. */
+const strokeOf = (index: number | undefined) =>
+  index === undefined ? undefined : multiTrackStroke(MAP_PALETTE.light, index)
 
 /**
  * A ride's group cards with the props `RideDetailPage` gives them — same helpers, same order (the
@@ -29,7 +34,7 @@ function GroupCards({
   fullOn?: string
 }) {
   const { t } = useTranslation()
-  const { colorByGroupId } = useMemo(
+  const { indexByGroupId } = useMemo(
     () => rideMapRoutes(theRide, t('rides.detail.mainRoute')),
     [theRide, t]
   )
@@ -52,7 +57,7 @@ function GroupCards({
             showStartTime={someGroupLeavesAtOwnTime(theRide.groups, theRide.dateTime)}
             teamSlug={VCM_SLUG}
             rideSlug={theRide.slug}
-            trackColor={colorByGroupId.get(group.id)}
+            trackStroke={strokeOf(indexByGroupId.get(group.id))}
             weatherLeg={withWeather ? weatherLeg(group) : undefined}
             action={groupAction(theRide, group)}
             canSwitch={canSwitchTo(theRide, group)}
@@ -176,7 +181,7 @@ function StageCards({
           tripSlug={TRIP_SLUG}
           weather={weather ? weatherSummary(false, 10 + index) : undefined}
           riding={riding}
-          trackColor={stage.route ? routeColor(index) : undefined}
+          trackStroke={stage.route ? strokeOf(index) : undefined}
         />
       ))}
     </Stack>
@@ -207,7 +212,7 @@ export const stagesSection: GallerySection = {
             tripSlug={TRIP_SLUG}
             weather={weatherSummary(false, 10)}
             riding
-            trackColor={routeColor(0)}
+            trackStroke={strokeOf(0)}
           />
         )
       },
@@ -226,7 +231,7 @@ export const stagesSection: GallerySection = {
             teamSlug={VCM_SLUG}
             tripSlug={TRIP_SLUG}
             weather={weatherSummary(false, 10)}
-            trackColor={routeColor(0)}
+            trackStroke={strokeOf(0)}
           />
         )
       },
@@ -257,7 +262,7 @@ export const stagesSection: GallerySection = {
             teamSlug={VCM_SLUG}
             tripSlug={TRIP_SLUG}
             weather={weatherSummary(true, 10)}
-            trackColor={routeColor(0)}
+            trackStroke={strokeOf(0)}
           />
         )
       },

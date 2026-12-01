@@ -341,6 +341,8 @@ class RouteGeneratorKeys {
   final error = const _RouteGeneratorKey('error');
   final retryButton = const _RouteGeneratorKey('retryButton');
   ValueKey<String> card(int index) => _RouteGeneratorKey('card_$index');
+  ValueKey<String> cardColor(int index) =>
+      _RouteGeneratorKey('cardColor_$index');
   final moreButton = const _RouteGeneratorKey('moreButton');
   final useButton = const _RouteGeneratorKey('useButton');
   final pickHint = const _RouteGeneratorKey('pickHint');

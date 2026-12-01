@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
-import { useMantineTheme } from '@mantine/core'
-import type { TrackDto } from '@/api/dto'
-import { pointSurfaces, trackSurfaceColors } from '@/lib/trackSurface'
+import { TrackSurface, type TrackDto } from '@/api/dto'
+import type { LineColorAt } from '@/components/map/mapUtils'
+import { pointSurfaces } from '@/lib/trackSurface'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
-import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
-import { useMapStyle } from '@/hooks/useMapStyle'
+import { useMapPalette, useThemePalette } from '@/lib/mapPalette'
 
 /**
  * The surface colouring of a saved route's profile and line (WEB-100 C1b), shared by the embedded
@@ -12,21 +11,15 @@ import { useMapStyle } from '@/hooks/useMapStyle'
  * its surface: the profile and the line then keep the grade.
  */
 export function useRouteSurfaceColors(tracks: TrackDto[], colorBy: PlannerColorBy) {
-  const theme = useMantineTheme()
-  const colorScheme = useResolvedColorScheme()
-  const { darkBasemap } = useMapStyle()
+  // The profile is drawn on the page, so by the theme's tone; the line over the basemap, by its
+  // tone (a light basemap kept in dark mode, a satellite), as in the editor (ledger BRAND-12).
+  const chartColors = useThemePalette().surface
+  const lineColors = useMapPalette().surface
 
   // Class of every point of the flattened tracks, null while the route has no surface.
   const surfaces = useMemo(
     () => (colorBy === 'surface' ? pointSurfaces(tracks) : null),
     [colorBy, tracks]
-  )
-  // The profile is drawn on the page, so by the theme; the line over the basemap, by its tone (a
-  // light basemap kept in dark mode, a satellite), as in the editor.
-  const chartColors = useMemo(() => trackSurfaceColors(theme, colorScheme), [theme, colorScheme])
-  const lineColors = useMemo(
-    () => trackSurfaceColors(theme, darkBasemap ? 'dark' : 'light'),
-    [theme, darkBasemap]
   )
   const surfaceAt = useMemo(
     () => (surfaces ? (i: number) => chartColors[surfaces[i]] : undefined),
@@ -41,8 +34,12 @@ export function useRouteSurfaceColors(tracks: TrackDto[], colorBy: PlannerColorB
       offsets.push(offset)
       offset += track.line.coordinates.length
     }
-    return (trackIndex: number, pointIndex: number) =>
+    const colorAt: LineColorAt = (trackIndex, pointIndex) =>
       lineColors[surfaces[offsets[trackIndex] + pointIndex]]
+    // An unknown surface is drawn dashed, in the colour of its class (the gaps show the casing)
+    colorAt.dashedAt = (trackIndex, pointIndex) =>
+      surfaces[offsets[trackIndex] + pointIndex] === TrackSurface.UNKNOWN
+    return colorAt
   }, [surfaces, lineColors, tracks])
 
   return { surfaceAt, lineColorAt }

@@ -3,6 +3,7 @@ import 'package:pedalons/api/generated/models/hillshade_mode.dart';
 import 'package:pedalons/api/generated/models/map_style_dto.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 
 void main() {
   const MapStyleDto colorful = MapStyleDto(
@@ -195,6 +196,41 @@ void main() {
       )!;
       expect(noVariant.dark, isFalse);
       expect(noVariant.hillshadeMode, HillshadeMode.shadow);
+    });
+
+    test('le ton suit le fond rendu, pas le thème', () {
+      // Fond vectoriel : sombre seulement par sa variante sombre.
+      expect(
+        resolveMapStyle(styles, 'colorful', Brightness.light)!.tone,
+        MapTone.light,
+      );
+      expect(
+        resolveMapStyle(styles, 'colorful', Brightness.dark)!.tone,
+        MapTone.dark,
+      );
+      expect(
+        resolveMapStyle(
+          styles,
+          'colorful',
+          Brightness.dark,
+          lightInDark: true,
+        )!.tone,
+        MapTone.light,
+      );
+      // Un satellite est sombre à toute heure, même sans variante.
+      expect(
+        resolveMapStyle(styles, 'satellite', Brightness.light)!.tone,
+        MapTone.dark,
+      );
+      expect(
+        resolveMapStyle(
+          styles,
+          'satellite',
+          Brightness.dark,
+          lightInDark: true,
+        )!.tone,
+        MapTone.dark,
+      );
     });
   });
 }

@@ -2,9 +2,9 @@ import type { LngLatBoundsLike } from 'maplibre-gl'
 import KDBush from 'kdbush'
 import { around } from 'geokdbush'
 import type { ClimbDto, RouteDetailDto, TrackDto } from '@/api/dto'
-import { NEUTRAL_COLOR, distance, getColorFromGradient } from './gradientColors'
+import { distance } from './gradientColors'
 
-export { NEUTRAL_COLOR, distance, getColorFromGradient }
+export { distance }
 
 // Determine if a point is in a climb and get its gradient.
 // When the containing climb exposes parts, return the grade of the specific part the point falls
@@ -229,10 +229,27 @@ export function nearestPointFinder(
 // `colorAt` the colour of a point (track index, point index) replaces the grade's: it colours the
 // segment that starts there, like the grade does. A point it has no colour for (undefined) keeps
 // the grade's — so a caller that must not read as the grade (the wind colouring) gives every point
-// a colour, `NEUTRAL_COLOR` where it knows none.
+// a colour, the palette's neutral one where it knows none.
+// `options.slopeColor` colours the grade (the palette of the basemap on screen, BRAND-12); `options.dashedAt` marks the segments drawn dashed (an unknown surface): the
+// feature carries `dashed`, and a change of it cuts the line as a change of colour does.
+export interface GradientLineOptions {
+  slopeColor: (grade: number) => string
+  dashedAt?: (trackIndex: number, pointIndex: number) => boolean
+}
+
+/**
+ * The colour of the segment starting at a point (track index, point index). It may carry `dashedAt`,
+ * which says which segments the map draws dashed (an unknown surface) — a property of the function
+ * so the components that merely hand it down need not know of it.
+ */
+export type LineColorAt = ((trackIndex: number, pointIndex: number) => string | undefined) & {
+  dashedAt?: (trackIndex: number, pointIndex: number) => boolean
+}
+
 export function createGradientLineFeatures(
   tracks: TrackDto[],
-  colorAt?: (trackIndex: number, pointIndex: number) => string | undefined
+  colorAt: ((trackIndex: number, pointIndex: number) => string | undefined) | undefined,
+  options: GradientLineOptions
 ): GeoJSON.FeatureCollection<GeoJSON.LineString> {
   const features: GeoJSON.Feature<GeoJSON.LineString>[] = []
 
@@ -240,16 +257,23 @@ export function createGradientLineFeatures(
     return { type: 'FeatureCollection', features }
   }
 
+  const gradeColor = options.slopeColor
+  const dashedAt = options.dashedAt
   const colorOf = (trackIndex: number, pointIndex: number) =>
     colorAt?.(trackIndex, pointIndex) ??
-    getColorFromGradient(
+    gradeColor(
       getPointClimbGradient(
         tracks[trackIndex].line.coordinates[pointIndex],
         tracks[trackIndex].climbs
       )
     )
+  // `dashed` is a property of the features only when the caller asks for it
+  const propsOf = (color: string, dashed: boolean) => (dashedAt ? { color, dashed } : { color })
+  const dashedOf = (trackIndex: number, pointIndex: number) =>
+    dashedAt ? dashedAt(trackIndex, pointIndex) : false
 
   let currentColor = colorOf(0, 0)
+  let currentDashed = dashedOf(0, 0)
   let currentSegment: [number, number][] = []
 
   for (let j = 0; j < tracks.length; j++) {
@@ -258,16 +282,20 @@ export function createGradientLineFeatures(
     for (let i = 0; i < trackPoints.length; i++) {
       const point = trackPoints[i]
       const color = colorOf(j, i)
+      const dashed = dashedOf(j, i)
       // A new track opens its own piece, whatever the previous one ended with
-      if (i === 0) currentColor = color
+      if (i === 0) {
+        currentColor = color
+        currentDashed = dashed
+      }
 
-      if (color !== currentColor && currentSegment.length > 0) {
+      if ((color !== currentColor || dashed !== currentDashed) && currentSegment.length > 0) {
         // Add last point of previous segment for continuity
         currentSegment.push([point[0], point[1]])
 
         features.push({
           type: 'Feature',
-          properties: { color: currentColor },
+          properties: propsOf(currentColor, currentDashed),
           geometry: {
             type: 'LineString',
             coordinates: currentSegment,
@@ -276,6 +304,7 @@ export function createGradientLineFeatures(
 
         currentSegment = [[point[0], point[1]]]
         currentColor = color
+        currentDashed = dashed
       } else {
         currentSegment.push([point[0], point[1]])
       }
@@ -285,7 +314,7 @@ export function createGradientLineFeatures(
     if (currentSegment.length > 1) {
       features.push({
         type: 'Feature',
-        properties: { color: currentColor },
+        properties: propsOf(currentColor, currentDashed),
         geometry: {
           type: 'LineString',
           coordinates: currentSegment,

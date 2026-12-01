@@ -9,7 +9,8 @@ import { useAuth } from '../../hooks/useAuth'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
 import { TripStageCard } from '../../components/trip/TripStageCard'
-import { routeColorsById } from '@/lib/routeColors'
+import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
+import { routeIndexById } from '@/lib/routeColors'
 import { TeamContextBanner } from '../../components/team/TeamContextBanner'
 
 import { GpsMenuButton } from '../../components/route/GpsMenuButton'
@@ -85,8 +86,16 @@ export function TripDetailPage() {
     }))
   }, [trip])
 
-  // The colour of each stage's trace on the map, by stage id: the map's own rule (R10).
-  const stageColors = useMemo(() => routeColorsById(mapItems), [mapItems])
+  // The stroke of each stage's trace on the map, by stage id: the map's own rule (R10), in the
+  // palette of the basemap on screen.
+  const palette = useMapPalette()
+  const stageStrokes = useMemo(() => {
+    const strokes = new Map<string, ReturnType<typeof multiTrackStroke>>()
+    for (const [id, index] of routeIndexById(mapItems)) {
+      strokes.set(id, multiTrackStroke(palette, index))
+    }
+    return strokes
+  }, [mapItems, palette])
 
   if (fullTeam && (!fullTeam.enableTrips || !fullTeam.enableRoutes)) {
     return <Navigate to={paths.team(teamSlug!)} replace />
@@ -214,7 +223,7 @@ export function TripDetailPage() {
                     isHighlighted={litStageId === stage.id}
                     weather={weatherQuery.data?.stages.find((w) => w.stageId === stage.id)?.summary}
                     riding={hasJoined && trip.status !== Status.CANCELLED}
-                    trackColor={stageColors.get(stage.id)}
+                    trackStroke={stageStrokes.get(stage.id)}
                   />
                 ))}
               </Stack>

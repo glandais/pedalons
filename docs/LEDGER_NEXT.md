@@ -6,7 +6,7 @@ Index des **184 entrées ouvertes** et des 78 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-89 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+90 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (27) et par surface de [recette](#recettes-à-faire) (95) : ce qui reste à faire.
 
@@ -343,7 +343,7 @@ Contexte du domaine : [`ledger/MIG/README.md`](ledger/MIG/README.md).
 
 Contexte du domaine : [`ledger/BRAND/README.md`](ledger/BRAND/README.md).
 
-- [ ] **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes (M)
+- [ ] **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes (M) · *recette*
 - [ ] **P3** [`BRAND-11`](ledger/BRAND/BRAND-11.md) Un design system Pédalons pour /design (S) · *externe*
 
 ## SEC — Sécurité applicative
@@ -462,6 +462,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
 - **P3** [`OPS-3`](ledger/OPS/OPS-3.md) Le relais de contact en production : regarder un message reçu
 - **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe
+- **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes
 - **P1** [`AUD-29`](ledger/AUD/AUD-29.md) Le polling du device flow s'arrête à la **première erreur réseau** : toute erreur qui n'est ni « en attente »…
 - **P1** [`BILL-11`](ledger/BILL/BILL-11.md) Recette des limites de l'offre gratuite
 

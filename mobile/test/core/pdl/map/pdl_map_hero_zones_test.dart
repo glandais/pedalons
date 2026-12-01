@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
@@ -73,6 +74,7 @@ void main() {
     Widget? pill,
     WidgetBuilder? fullscreenBuilder,
   }) => PdlMapHero(
+    tone: MapTone.light,
     labels: labels,
     styles: styles,
     onStyleSelected: (String _) {},

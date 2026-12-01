@@ -1,3 +1,4 @@
+import { MAP_PALETTE } from '@/lib/mapColors.generated'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -269,7 +270,7 @@ describe('RouteFullscreenView Météo mode (WEB-117)', () => {
     renderWind({ colorBy: 'wind', windLeg: weatherLeg('g1', { status: WeatherStatus.STALE }) })
     const lineColorAt = seen.map.lineColorAt as (t: number, p: number) => string
     // The fixture's head wind: orange-6 of the generated family
-    expect(lineColorAt(0, 0)).toBe('#fd7e14')
+    expect(lineColorAt(0, 0)).toBe(MAP_PALETTE.light.wind.HEAD)
     expect(seen.map.overlays).toBeTruthy()
     expect(seen.map.kmMarkers).toBe(false)
     expect(seen.map.lineAttribution).toContain('Open-Meteo.com')
@@ -277,7 +278,7 @@ describe('RouteFullscreenView Météo mode (WEB-117)', () => {
     // The wind as a band under the profile (WEB-129), in the line's colours
     const wind = seen.chart.wind as { winds: string[]; colors: Record<string, string> }
     expect(wind.winds).toEqual(Array(6).fill('HEAD'))
-    expect(wind.colors.HEAD).toBe('#fd7e14')
+    expect(wind.colors.HEAD).toBe(MAP_PALETTE.light.wind.HEAD)
     const legend = plain(screen.getByTestId('wind-map-legend').textContent)
     expect(legend).toMatch(/Face 50[.,]0 km/)
     expect(legend).toContain('Prévision ancienne')

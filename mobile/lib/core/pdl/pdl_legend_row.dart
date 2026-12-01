@@ -7,10 +7,23 @@ import 'pdl_color_track.dart';
 /// Une entrée de légende : une couleur de tracé et son nom.
 @immutable
 class PdlLegendEntry {
-  const PdlLegendEntry({required this.color, required this.label, this.onTap});
+  const PdlLegendEntry({
+    required this.color,
+    required this.label,
+    this.onTap,
+    this.casing,
+    this.dashed = false,
+  });
 
-  /// Couleur issue de `kMultiTrackPalette`, jamais d'une teinte de rôle.
+  /// Couleur issue de `MapPalette.multiTrackStroke`, jamais d'une teinte de
+  /// rôle.
   final Color color;
+
+  /// Le liseré de l'échantillon (`MapPalette.casing`), `null` sans liseré.
+  final Color? casing;
+
+  /// L'échantillon en tireté : le tracé qui reboucle au-delà de sept.
+  final bool dashed;
 
   final String label;
   final VoidCallback? onTap;
@@ -79,7 +92,12 @@ class _Entry extends StatelessWidget {
     final Widget content = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        PdlColorTrack(color: entry.color, shape: PdlColorTrackShape.legend),
+        PdlColorTrack(
+          color: entry.color,
+          casing: entry.casing,
+          dashed: entry.dashed,
+          shape: PdlColorTrackShape.legend,
+        ),
         const SizedBox(width: 6),
         Text(entry.label, maxLines: 1, style: style),
       ],

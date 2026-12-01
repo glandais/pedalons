@@ -1,5 +1,7 @@
 import '../../material.dart';
 
+import '../../theme/map_colors.generated.dart';
+import '../../theme/map_palette.dart';
 import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_icons.dart';
 import '../../theme/pdl_tokens.dart';
@@ -287,6 +289,11 @@ class _PdlElevationProfileState extends State<PdlElevationProfile> {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final ElevationSamples samples = widget.samples!;
+    // Le profil se pose sur l'interface, pas sur le fond de carte : la palette
+    // du ton du thème (les paliers du ton sombre sont illisibles sur du blanc).
+    final MapPalette slopePalette = MapPalette.of(
+      toneOfBrightness(Theme.of(context).brightness),
+    );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -320,8 +327,8 @@ class _PdlElevationProfileState extends State<PdlElevationProfile> {
                         willChange: false,
                         painter: ElevationAreaPainter(
                           samples: samples,
-                          neutralColor: slopeNeutral,
-                          slopeColorOf: slopeColor,
+                          neutralColor: slopePalette.slopeNeutral,
+                          slopeColorOf: slopePalette.slopeColor,
                           barColors: widget.barColors,
                         ),
                       ),

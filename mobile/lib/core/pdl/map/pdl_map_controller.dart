@@ -6,12 +6,32 @@ import 'package:maplibre/maplibre.dart';
 
 import '../../geo/polyline_index.dart';
 import '../../material.dart';
+import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_tokens.dart';
 import 'pdl_hillshade_placement.dart';
 import 'pdl_map_camera.dart';
 import 'pdl_mass_layer.dart';
 import 'pdl_route_arrow.dart';
 import 'pdl_waypoint_mark.dart';
+
+/// Le rôle d'un tracé : ce qui fixe sa largeur et son liseré (`MapStroke`).
+///
+/// La **couleur** vient de l'appelant (`MapPalette`) ; le rôle dit seulement
+/// quel trait lui va. L'ordre de dessin le suit : `muted` et `ghost` dessous,
+/// puis `track`, puis le tracé sélectionné, puis `changed` au-dessus de tout.
+enum PdlTrackStroke {
+  /// Un tracé ordinaire (`MapStroke.track`).
+  track,
+
+  /// Un tracé en retrait, toujours tireté (`MapStroke.trackMuted`).
+  muted,
+
+  /// La portion modifiée d'une retouche (`MapStroke.trackChanged`).
+  changed,
+
+  /// Une ligne fantôme, toujours tiretée (`MapStroke.trackGhost`).
+  ghost,
+}
 
 /// Un tracé à dessiner, **sans aucun DTO**.
 ///
@@ -27,7 +47,9 @@ class PdlMapTrack {
     required this.color,
     this.label,
     this.segmentColors,
-    this.emphasized = false,
+    this.stroke = PdlTrackStroke.track,
+    this.dashed = false,
+    this.dashedSegments,
   });
 
   /// Identité du tracé. Elle finit dans le `layerId` de la couche MapLibre,
@@ -42,8 +64,8 @@ class PdlMapTrack {
   /// `[lon, lat, alt]` ou `[lon, lat, alt, m]`.
   final List<List<List<double>>> lines;
 
-  /// Couleur du trait. Vient de `kMultiTrackPalette` pour un groupe ou une
-  /// étape, de `PdlColors.mapTrack` pour un tracé unique — jamais d'ici.
+  /// Couleur du trait. Vient de `MapPalette` (le ton du fond rendu) : jamais
+  /// choisie ici.
   final Color color;
 
   /// Libellé facultatif, à l'usage de l'appelant (légende, carte flottante).
@@ -64,15 +86,28 @@ class PdlMapTrack {
 
   bool get isSegmented => segmentColors != null && segmentColors!.isNotEmpty;
 
-  /// Dessiné **comme s'il était sélectionné** — l'opacité et la largeur du
-  /// tracé sélectionné —, sans l'être : ni l'ordre de dessin, ni la
-  /// sélection ne changent.
-  ///
-  /// Pour un tracé dont les couleurs portent un sens qu'une légende décrit
-  /// (le vent d'une étape, ledger `MOB-94`) : à l'opacité d'un tracé non
-  /// sélectionné, ses teintes ressortiraient délavées, loin de celles de la
-  /// légende.
-  final bool emphasized;
+  /// Le rôle du tracé : sa largeur et son liseré. Défaut [PdlTrackStroke.track].
+  final PdlTrackStroke stroke;
+
+  /// Tout le tracé en tireté (le trait de `MapStroke.trackMuted`, à la largeur
+  /// du rôle) : les couleurs de `multiTrack` qui rebouclent. Le liseré reste
+  /// plein.
+  final bool dashed;
+
+  /// Un indicateur par intervalle, parallèle à [segmentColors] : `true` pour un
+  /// tronçon en tireté (une ligne droite du planificateur). Une entrée
+  /// manquante vaut `false`.
+  final List<bool>? dashedSegments;
+
+  /// Le tracé entier est tireté, par son rôle ou par [dashed].
+  bool get isWhollyDashed =>
+      dashed ||
+      stroke == PdlTrackStroke.muted ||
+      stroke == PdlTrackStroke.ghost;
+
+  /// Au moins un tronçon est tireté.
+  bool get hasDashes =>
+      isWhollyDashed || (dashedSegments?.any((bool d) => d) ?? false);
 
   /// Égalité **de valeur**, avec les géométries comparées par référence.
   ///
@@ -89,8 +124,11 @@ class PdlMapTrack {
       other.id == id &&
       other.color == color &&
       other.label == label &&
+      other.stroke == stroke &&
+      other.dashed == dashed &&
       _sameLines(other.lines, lines) &&
-      listEquals(other.segmentColors, segmentColors);
+      listEquals(other.segmentColors, segmentColors) &&
+      listEquals(other.dashedSegments, dashedSegments);
 
   @override
   int get hashCode => Object.hash(id, color, label, lines.length);
@@ -322,26 +360,6 @@ class PdlHillshade {
   );
 }
 
-/// Épaisseurs et opacités des tracés (§1.3.2).
-///
-/// MapLibre n'a pas de `zIndex` sur les lignes : c'est **l'ordre de dessin**
-/// qui place le tracé sélectionné en dernier, ce dont
-/// [PdlMapController.select] se charge.
-@immutable
-class PdlMapTrackTheme {
-  const PdlMapTrackTheme({
-    this.selectedWidth = 8,
-    this.selectedOpacity = 0.9,
-    this.width = 5,
-    this.opacity = 0.5,
-  });
-
-  final double selectedWidth;
-  final double selectedOpacity;
-  final double width;
-  final double opacity;
-}
-
 /// Une borne kilométrique calculée le long d'un tracé.
 @immutable
 class PdlKmMarker {
@@ -435,16 +453,11 @@ List<PdlKmMarker> computePdlKmMarkers(
 /// carte), où **toutes les couches ajoutées sont perdues** et doivent être
 /// réappliquées.
 class PdlMapController extends ChangeNotifier {
-  PdlMapController({
-    this.layerPrefix = 'pdl-track',
-    this.trackTheme = const PdlMapTrackTheme(),
-  });
+  PdlMapController({this.layerPrefix = 'pdl-track'});
 
   /// Préfixe des identifiants de couche. `ride-track` sur l'écran 12,
   /// `stage-track` sur l'écran 24 — le contrat du §1.3.2.
   final String layerPrefix;
-
-  final PdlMapTrackTheme trackTheme;
 
   MapController? _map;
   StyleController? _style;
@@ -459,7 +472,10 @@ class PdlMapController extends ChangeNotifier {
   PdlHillshade? _hillshade;
   bool _styleReady = false;
   String? _massTileUrl;
-  Color _massColor = const Color(0xFF1D32A8);
+
+  /// La palette du ton du fond rendu (`MapPalette.light` jusqu'au premier
+  /// [setTone]) : liseré, masse, couleurs des marqueurs et des chevrons.
+  MapPalette _palette = MapPalette.light;
 
   /// Les couches de tracé réellement posées dans le style, dans leur ordre de
   /// dessin. Elles y restent jusqu'au prochain [_applyAll], qui doit les
@@ -599,11 +615,9 @@ class PdlMapController extends ChangeNotifier {
   /// garantir que le tracé sélectionné, les marqueurs et le réticule restent
   /// **au-dessus** de la masse après un renouvellement de jeton — c'est-à-dire
   /// douze minutes après l'ouverture, ce qu'aucun test de démarrage ne verrait.
-  Future<void> setMassTileUrl(String? template, {Color? color}) async {
-    final Color nextColor = color ?? _massColor;
-    if (template == _massTileUrl && nextColor == _massColor) return;
+  Future<void> setMassTileUrl(String? template) async {
+    if (template == _massTileUrl) return;
     _massTileUrl = template;
-    _massColor = nextColor;
     if (_style == null) return;
     await _applyAll();
   }
@@ -733,19 +747,35 @@ class PdlMapController extends ChangeNotifier {
       for (final RenderedFeature hit in hits) {
         final String? layerId = hit.layerId;
         if (layerId == null) continue;
-        final String? id = _trackIdOfLayer(layerId);
+        final String? id = trackIdOfLayer(layerId);
         if (id != null) return id;
       }
     }
     return null;
   }
 
-  String? _trackIdOfLayer(String layerId) {
+  @visibleForTesting
+  String? trackIdOfLayer(String layerId) {
     final String prefix = '$layerPrefix-';
     if (!layerId.startsWith(prefix)) return null;
-    final String candidate = layerId.substring(prefix.length);
+    String candidate = layerId.substring(prefix.length);
+    // Le liseré et le tireté d'un tracé sont des couches à part.
+    for (final String suffix in _layerSuffixes) {
+      if (candidate.endsWith(suffix)) {
+        final String bare = candidate.substring(
+          0,
+          candidate.length - suffix.length,
+        );
+        if (_tracks.any((PdlMapTrack t) => t.id == bare)) {
+          candidate = bare;
+          break;
+        }
+      }
+    }
     return _tracks.any((PdlMapTrack t) => t.id == candidate) ? candidate : null;
   }
+
+  static const List<String> _layerSuffixes = <String>['-casing', '-dash'];
 
   /// Largeur du monde entier, en pixels logiques, au zoom 0.
   ///
@@ -875,14 +905,11 @@ class PdlMapController extends ChangeNotifier {
       await style.sources.add(
         GeoJsonSource.data(id: _sourceId, data: .text(_tracksGeoJson())),
       );
-      for (final PdlMapTrack track in _tracks) {
-        if (track.id == _selectedId) continue;
-        await _addTrackLayer(style, track);
+      // Retrait puis tracés, puis sélectionné, puis portion modifiée : c'est
+      // l'ordre de dessin qui fait le premier plan.
+      for (final PdlMapTrack track in _drawOrder) {
+        await _addTrackLayers(style, track);
       }
-      // Le sélectionné en dernier : c'est l'ordre de dessin qui fait le
-      // premier plan.
-      final PdlMapTrack? selected = _selectedTrack;
-      if (selected != null) await _addTrackLayer(style, selected);
       await _addArrowLayer(style);
     }
 
@@ -952,6 +979,7 @@ class PdlMapController extends ChangeNotifier {
 
   /// Pose — ou retire — la couche de tuiles vectorielles de masse.
   Future<void> _applyMassLayer(StyleController style) async {
+    await _safe(() => style.layers.remove('$massLayerId-casing'));
     await _safe(() => style.layers.remove(massLayerId));
     await _safe(() => style.sources.remove(_massSourceId));
     final String? template = _massTileUrl;
@@ -963,10 +991,17 @@ class PdlMapController extends ChangeNotifier {
         PdlMassTiles.source(id: _massSourceId, tileUrlTemplate: template),
       );
       await style.layers.add(
+        PdlMassTiles.casingLayer(
+          id: '$massLayerId-casing',
+          sourceId: _massSourceId,
+          color: _palette.casing,
+        ),
+      );
+      await style.layers.add(
         PdlMassTiles.layer(
           id: massLayerId,
           sourceId: _massSourceId,
-          color: _massColor,
+          color: _palette.trackMass,
         ),
       );
     } catch (error) {
@@ -1003,26 +1038,110 @@ class PdlMapController extends ChangeNotifier {
     return null;
   }
 
-  Future<void> _addTrackLayer(StyleController style, PdlMapTrack track) async {
-    final String id = '$layerPrefix-${track.id}';
+  /// Les tracés dans leur ordre de dessin : `muted` et `ghost`, puis `track`,
+  /// puis le sélectionné, puis `changed`. MapLibre n'a pas de `zIndex`.
+  List<PdlMapTrack> get _drawOrder => <PdlMapTrack>[
+    for (int rank = 0; rank <= 3; rank++)
+      for (final PdlMapTrack t in _tracks)
+        if (_drawRank(t) == rank) t,
+  ];
+
+  int _drawRank(PdlMapTrack t) => switch (t.stroke) {
+    PdlTrackStroke.muted || PdlTrackStroke.ghost => 0,
+    PdlTrackStroke.track => t.id == _selectedId ? 2 : 1,
+    PdlTrackStroke.changed => 3,
+  };
+
+  static MapStrokeSpec _specOf(PdlTrackStroke stroke) => switch (stroke) {
+    PdlTrackStroke.track => MapStroke.track,
+    PdlTrackStroke.muted => MapStroke.trackMuted,
+    PdlTrackStroke.changed => MapStroke.trackChanged,
+    PdlTrackStroke.ghost => MapStroke.trackGhost,
+  };
+
+  /// Le liseré, le trait et, pour un tracé tireté, le tireté : trois couches
+  /// d'une même source, dans cet ordre.
+  String _casingLayerId(PdlMapTrack t) => '$layerPrefix-${t.id}-casing';
+  String _lineLayerId(PdlMapTrack t) => '$layerPrefix-${t.id}';
+  String _dashLayerId(PdlMapTrack t) => '$layerPrefix-${t.id}-dash';
+
+  /// La largeur d'un trait : celle du rôle. Seul le rôle `track` s'élargit à la
+  /// sélection, et seulement quand la carte porte plusieurs tracés — la
+  /// sélection implicite d'un tracé seul ne l'élargit pas.
+  Expression<num> _widthOf(PdlMapTrack t, {required bool casing}) {
+    final MapStrokeSpec spec = _specOf(t.stroke);
+    double of(MapStrokeSpec s) => casing ? s.width + 2 * s.casing : s.width;
+    if (t.stroke != PdlTrackStroke.track ||
+        _tracks
+                .where((PdlMapTrack x) => x.stroke == PdlTrackStroke.track)
+                .length <
+            2) {
+      return Expression.literal(of(spec));
+    }
+    return _whenSelected(of(MapStroke.trackSelected), of(spec));
+  }
+
+  Future<void> _addTrackLayers(StyleController style, PdlMapTrack track) async {
+    final Expression<bool> trackFilter = Expression.equal(
+      Expression.get('trackId'),
+      Expression.literal(track.id),
+    );
+    final bool hasDashes = track.hasDashes;
+    // Le liseré est **plein**, tireté ou non : les vides du trait laissent voir
+    // le liseré, et le tracé reste continu.
     await style.layers.add(
       LineStyleLayer(
-        id: id,
+        id: _casingLayerId(track),
         sourceId: _sourceId,
-        filter: Expression.equal(
-          Expression.get('trackId'),
-          Expression.literal(track.id),
-        ),
+        filter: trackFilter,
+        cap: const .literal(LineCap.round),
+        join: const .literal(LineJoin.round),
+        color: .literal(_palette.casing),
+        width: _widthOf(track, casing: true),
+      ),
+    );
+    _drawnLayers.add(_casingLayerId(track));
+    await style.layers.add(
+      LineStyleLayer(
+        id: _lineLayerId(track),
+        sourceId: _sourceId,
+        filter: hasDashes
+            ? Expression.all(<Expression<bool>>[
+                trackFilter,
+                Expression.notEqual(
+                  Expression.get('dash'),
+                  const Expression.literal(1),
+                ),
+              ])
+            : trackFilter,
         cap: const .literal(LineCap.round),
         join: const .literal(LineJoin.round),
         // Lue sur l'entité, jamais figée sur la couche : c'est ce qui permet
         // à un tracé colorisé par pente de tenir sur **une** couche.
         color: Expression.get('color').cast<Color>(),
-        width: _whenSelected(trackTheme.selectedWidth, trackTheme.width),
-        opacity: _whenSelected(trackTheme.selectedOpacity, trackTheme.opacity),
+        width: _widthOf(track, casing: false),
       ),
     );
-    _drawnLayers.add(id);
+    _drawnLayers.add(_lineLayerId(track));
+    if (!hasDashes) return;
+    final (double, double) dash =
+        _specOf(track.stroke).dash ?? MapStroke.trackMuted.dash!;
+    await style.layers.add(
+      LineStyleLayer(
+        id: _dashLayerId(track),
+        sourceId: _sourceId,
+        filter: Expression.all(<Expression<bool>>[
+          trackFilter,
+          Expression.equal(Expression.get('dash'), const Expression.literal(1)),
+        ]),
+        cap: const .literal(LineCap.butt),
+        join: const .literal(LineJoin.round),
+        color: Expression.get('color').cast<Color>(),
+        width: _widthOf(track, casing: false),
+        dasharray: Expression<List<num>>.literal(<num>[dash.$1, dash.$2]),
+      ),
+    );
+    _drawnLayers.add(_dashLayerId(track));
   }
 
   /// [selected] pour une entité dont `sel` vaut 1, [other] sinon.
@@ -1039,20 +1158,45 @@ class PdlMapController extends ChangeNotifier {
     if (style == null) return;
     final PdlMapTrack? track = _selectedTrack;
     if (track == null || track.id != trackId) return;
-    final String id = '$layerPrefix-$trackId';
-    if (_drawnLayers.isEmpty || _drawnLayers.last == id) return;
-    // Juste sous les chevrons : le tracé repassé au premier plan ne doit pas
-    // recouvrir ses propres flèches.
-    final bool arrows = style.layers[_arrowsLayerId] != null;
+    // Seul un tracé ordinaire monte : `changed` est déjà au-dessus de tout.
+    if (track.stroke != PdlTrackStroke.track) return;
+    final List<String> own = <String>[
+      for (final String id in <String>[
+        _casingLayerId(track),
+        _lineLayerId(track),
+        _dashLayerId(track),
+      ])
+        if (_drawnLayers.contains(id)) id,
+    ];
+    if (own.isEmpty) return;
+    // Sous la portion modifiée s'il y en a une, sinon sous les chevrons : le
+    // tracé repassé au premier plan ne doit pas recouvrir ses propres flèches.
+    String? below;
+    for (final PdlMapTrack t in _tracks) {
+      if (t.stroke == PdlTrackStroke.changed &&
+          _drawnLayers.contains(_casingLayerId(t))) {
+        below = _casingLayerId(t);
+        break;
+      }
+    }
+    if (below == null && style.layers[_arrowsLayerId] != null) {
+      below = _arrowsLayerId;
+    }
     try {
-      style.layers.move(id, belowLayerId: arrows ? _arrowsLayerId : null);
+      for (final String id in own) {
+        style.layers.move(id, belowLayerId: below);
+      }
     } catch (_) {
       // La couche n'est plus dans le style : la prochaine pose la remettra.
       return;
     }
-    _drawnLayers
-      ..remove(id)
-      ..add(id);
+    _drawnLayers.removeWhere(own.contains);
+    final int at = below == null ? -1 : _drawnLayers.indexOf(below);
+    if (at < 0) {
+      _drawnLayers.addAll(own);
+    } else {
+      _drawnLayers.insertAll(at, own);
+    }
   }
 
   /// Pose les chevrons du sens de parcours, au-dessus de tous les tracés.
@@ -1425,23 +1569,30 @@ class PdlMapController extends ChangeNotifier {
   }
 
   /// Couleurs des marqueurs, injectées par [PdlMap] depuis `PdlColors`.
-  Color _startColor = const Color(0xFF40C057);
-  Color _endColor = const Color(0xFFFA5252);
+  Color _startColor = MapPalette.light.start;
+  Color _endColor = MapPalette.light.end;
   Color _waypointRingColor = const Color(0xFFFFFFFF);
   Color _labelBackground = const Color(0xFFFFFFFF);
   Color _labelForeground = const Color(0xFF212529);
   TextStyle _labelStyle = const TextStyle(fontSize: 12);
-  Color _pointStroke = const Color(0xFFFFFFFF);
-  Color _cursorColor = const Color(0xFF4C6EF5);
-  Color _arrowColor = const Color(0xFFFFFFFF);
-  Color _arrowRimColor = const Color(0x8C000000);
+  Color _pointStroke = MapPalette.light.casing;
+  Color _cursorColor = MapPalette.light.cursor;
+  Color _arrowColor = MapPalette.light.arrowFill;
+  Color _arrowRimColor = MapPalette.light.arrowRim;
 
-  /// Injecte les couleurs de marqueur lues sur le thème.
+  /// Le ton du fond rendu : choisit le liseré et la masse. À appeler avant
+  /// [setMarkerColors], puis [refreshMarkers] si une pile est déjà posée.
+  void setTone(MapTone tone) {
+    _palette = MapPalette.of(tone);
+  }
+
+  /// Injecte les couleurs de marqueur.
   ///
   /// `core/pdl` interdit les littéraux de couleur : les valeurs par défaut
-  /// ci-dessus ne sont qu'un filet avant le premier `build`, et [PdlMap] les
-  /// remplace systématiquement par `context.pdl.mapStart` / `mapEnd` /
-  /// `mapWaypointRing` / `surface` / `mapArrow` / `mapArrowRim`.
+  /// ci-dessus (`MapPalette.light`) ne sont qu'un filet avant le premier
+  /// `build`, et [PdlMap] les remplace par la palette du ton du fond
+  /// (`start`, `end`, `cursor`, `casing`, `arrowFill`, `arrowRim`) et, pour
+  /// l'interface posée sur la carte, par les jetons du thème.
   void setMarkerColors({
     required Color start,
     required Color end,
@@ -1483,8 +1634,8 @@ class PdlMapController extends ChangeNotifier {
   String _tracksGeoJson() {
     final List<Map<String, Object?>> features = <Map<String, Object?>>[];
     for (final PdlMapTrack track in _tracks) {
-      // `sel` ne pilote que le trait : un tracé mis en avant le prend aussi.
-      final bool selected = track.id == _selectedId || track.emphasized;
+      // `sel` ne pilote que la largeur du rôle `track`.
+      final bool selected = track.id == _selectedId;
       if (track.isSegmented) {
         _appendSegments(features, track, selected);
         continue;
@@ -1496,6 +1647,7 @@ class PdlMapController extends ChangeNotifier {
           'properties': <String, Object?>{
             'trackId': track.id,
             'sel': selected ? 1 : 0,
+            'dash': track.isWhollyDashed ? 1 : 0,
             'color': track.color.toHexString(),
           },
           'geometry': <String, Object?>{
@@ -1528,6 +1680,13 @@ class PdlMapController extends ChangeNotifier {
     bool selected,
   ) {
     final List<Color> colors = track.segmentColors!;
+    final List<bool>? dashes = track.dashedSegments;
+    String colorOf(int index) =>
+        (index < colors.length ? colors[index] : track.color).toHexString();
+    // Un tronçon est tireté si tout le tracé l'est, ou s'il l'est lui-même.
+    bool dashOf(int index) =>
+        track.isWhollyDashed ||
+        (dashes != null && index < dashes.length && dashes[index]);
     int segment = 0;
 
     for (final List<List<double>> line in track.lines) {
@@ -1538,20 +1697,20 @@ class PdlMapController extends ChangeNotifier {
       List<List<double>> run = <List<double>>[
         <double>[line[0][0], line[0][1]],
       ];
-      String runColor =
-          (segment < colors.length ? colors[segment] : track.color)
-              .toHexString();
+      String runColor = colorOf(segment);
+      bool runDash = dashOf(segment);
 
       for (int i = 1; i < line.length; i++) {
         final int index = segment + i - 1;
-        final String color =
-            (index < colors.length ? colors[index] : track.color).toHexString();
-        if (color != runColor) {
+        final String color = colorOf(index);
+        final bool dash = dashOf(index);
+        if (color != runColor || dash != runDash) {
           features.add(
             _segmentFeature(
               track.id,
               selected,
               runColor,
+              runDash,
               List<List<double>>.of(run),
             ),
           );
@@ -1560,11 +1719,14 @@ class PdlMapController extends ChangeNotifier {
           // changement de teinte.
           run = <List<double>>[run.last];
           runColor = color;
+          runDash = dash;
         }
         run.add(<double>[line[i][0], line[i][1]]);
       }
       if (run.length >= 2) {
-        features.add(_segmentFeature(track.id, selected, runColor, run));
+        features.add(
+          _segmentFeature(track.id, selected, runColor, runDash, run),
+        );
       }
       segment += line.length - 1;
     }
@@ -1574,12 +1736,14 @@ class PdlMapController extends ChangeNotifier {
     String trackId,
     bool selected,
     String color,
+    bool dash,
     List<List<double>> coordinates,
   ) => <String, Object?>{
     'type': 'Feature',
     'properties': <String, Object?>{
       'trackId': trackId,
       'sel': selected ? 1 : 0,
+      'dash': dash ? 1 : 0,
       'color': color,
     },
     'geometry': <String, Object?>{

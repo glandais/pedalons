@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_buttons.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_hero.dart';
@@ -124,6 +125,7 @@ void main() {
         theme: PedalonsTheme.build(Brightness.light),
         home: Scaffold(
           body: PdlMapHero(
+            tone: MapTone.light,
             isFullscreen: true,
             labels: const PdlMapHeroLabels(
               enterFullscreen: 'Plein écran',

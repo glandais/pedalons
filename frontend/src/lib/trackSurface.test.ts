@@ -1,6 +1,5 @@
 // The surface of a saved track (WEB-100 C1b): reading the spans per point and per class.
 import { describe, expect, it } from 'vitest'
-import { createTheme, DEFAULT_THEME, mergeMantineTheme } from '@mantine/core'
 import {
   SurfaceType,
   TrackSurface,
@@ -8,19 +7,15 @@ import {
   type SurfaceSpanDto,
   type TrackDto,
 } from '@/api/dto'
-import { TRACK_SURFACE_COLORS } from '@/lib/badgeColors.generated'
 import {
   TRACK_SURFACES,
-  TRACK_SURFACE_SHADES,
   hasSurfaces,
   pointSurfaces,
   surfaceAtDistance,
   surfaceShares,
   suggestSurfaceType,
   surfacesPending,
-  trackSurfaceColors,
 } from './trackSurface'
-import { surfaceColors } from './plannerSurface'
 
 const span = (from: number, to: number, surface: TrackSurface): SurfaceSpanDto => ({
   from,
@@ -57,68 +52,6 @@ describe('TRACK_SURFACES', () => {
       'UNKNOWN',
       'OFF_NETWORK',
     ])
-    for (const shades of Object.values(TRACK_SURFACE_SHADES)) {
-      expect(Object.keys(shades).sort()).toEqual([...TRACK_SURFACES].sort())
-    }
-  })
-})
-
-describe('trackSurfaceColors', () => {
-  const theme = mergeMantineTheme(DEFAULT_THEME, createTheme({}))
-
-  it.each(['light', 'dark'] as const)(
-    'resolves the generated families at the %s shades, the two greys apart',
-    (scheme) => {
-      const colors = trackSurfaceColors(theme, scheme)
-      for (const s of TRACK_SURFACES) {
-        expect(colors[s]).toBe(
-          theme.colors[TRACK_SURFACE_COLORS[s]][TRACK_SURFACE_SHADES[scheme][s]]
-        )
-      }
-      expect(colors.PAVED).not.toBe(colors.UNKNOWN)
-    }
-  )
-
-  it('keeps unknown visible on a light basemap', () => {
-    const light = trackSurfaceColors(theme, 'light')
-    expect(light.PAVED).toBe(theme.colors.gray[9])
-    expect(light.OFF_NETWORK).toBe(theme.colors.teal[7])
-    expect(light.UNKNOWN).toBe(theme.colors.gray[6])
-  })
-
-  it('lightens paved and dims unknown on the dark basemap', () => {
-    const dark = trackSurfaceColors(theme, 'dark')
-    expect(dark.PAVED).toBe(theme.colors.gray[2])
-    expect(dark.UNKNOWN).toBe(theme.colors.gray[6])
-    expect(dark.OFF_NETWORK).toBe(theme.colors.teal[4])
-  })
-})
-
-describe('the route being drawn (C1a)', () => {
-  const theme = mergeMantineTheme(DEFAULT_THEME, createTheme({}))
-
-  it('keeps its colours, now read from the saved route', () => {
-    expect(surfaceColors(theme, 'light')).toEqual({
-      paved: theme.colors.gray[9],
-      unpaved: theme.colors.orange[6],
-      unknown: theme.colors.gray[6],
-      offNetwork: theme.colors.teal[7],
-    })
-    expect(surfaceColors(theme, 'dark')).toEqual({
-      paved: theme.colors.gray[2],
-      unpaved: theme.colors.orange[6],
-      unknown: theme.colors.gray[6],
-      offNetwork: theme.colors.teal[4],
-    })
-    for (const scheme of ['light', 'dark'] as const) {
-      const saved = trackSurfaceColors(theme, scheme)
-      expect(surfaceColors(theme, scheme)).toEqual({
-        paved: saved.PAVED,
-        unpaved: saved.GRAVEL,
-        unknown: saved.UNKNOWN,
-        offNetwork: saved.OFF_NETWORK,
-      })
-    }
   })
 })
 

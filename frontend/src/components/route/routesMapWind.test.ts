@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { RelativeWind, TrackDto } from '@/api/dto'
-import { NEUTRAL_COLOR } from '@/components/map/mapUtils'
 import { weatherLeg } from '@/test/weatherFixtures'
 import { windTraceLines } from './routesMapWind'
 
 const COLORS: Record<RelativeWind, string> = { HEAD: 'head', CROSS: 'cross', TAIL: 'tail' }
+const NEUTRAL = 'neutral'
 
 /** A straight track of `n + 1` points, 1 km apart, its 4th coordinate from `from` metres. */
 const track = (lon: number, n: number, from = 0): TrackDto =>
@@ -39,12 +39,12 @@ describe('windTraceLines: a trip stage by its own wind (WEB-118)', () => {
   })
 
   it("colours each stage by its own leg, the second from its own start, not the trip's", () => {
-    expect(colorsOf(windTraceLines(first, { leg: headAll, timezone: 'UTC' }, COLORS))).toEqual([
-      ['head', 21],
-    ])
+    expect(
+      colorsOf(windTraceLines(first, { leg: headAll, timezone: 'UTC' }, COLORS, NEUTRAL))
+    ).toEqual([['head', 21]])
     // Chained from the trip's start (20 km on), the second stage would read no wind at all
     expect(
-      colorsOf(windTraceLines(second, { leg: tailThenCross, timezone: 'UTC' }, COLORS))
+      colorsOf(windTraceLines(second, { leg: tailThenCross, timezone: 'UTC' }, COLORS, NEUTRAL))
     ).toEqual([
       ['tail', 11],
       ['cross', 11],
@@ -55,7 +55,7 @@ describe('windTraceLines: a trip stage by its own wind (WEB-118)', () => {
     // The stage's second track restarts its 4th coordinate at 0: it carries on from 10 km
     const twoTracks = [track(6, 10), track(6.1, 10)]
     expect(
-      colorsOf(windTraceLines(twoTracks, { leg: tailThenCross, timezone: 'UTC' }, COLORS))
+      colorsOf(windTraceLines(twoTracks, { leg: tailThenCross, timezone: 'UTC' }, COLORS, NEUTRAL))
     ).toEqual([
       ['tail', 11],
       ['cross', 11],
@@ -63,7 +63,7 @@ describe('windTraceLines: a trip stage by its own wind (WEB-118)', () => {
   })
 
   it("draws a stage without a forecast in the line's default colour, never grey", () => {
-    expect(colorsOf(windTraceLines(first, undefined, COLORS))).toEqual([[NEUTRAL_COLOR, 21]])
-    expect(NEUTRAL_COLOR).not.toBe(COLORS.CROSS)
+    expect(colorsOf(windTraceLines(first, undefined, COLORS, NEUTRAL))).toEqual([[NEUTRAL, 21]])
+    expect(NEUTRAL).not.toBe(COLORS.CROSS)
   })
 })

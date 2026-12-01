@@ -1,4 +1,4 @@
-# Couleurs des tracés sur les cartes — source unique, web et mobile (PROPOSITION, non branchée).
+# Couleurs des tracés sur les cartes — source unique, web et mobile (BRAND-12 ; `pnpm generate-map-colors`).
 #
 # Chaque tracé est dessiné **sur un liseré** (`casing`), et ses couleurs dépendent du **ton du fond**
 # sur lequel il est posé, pas du thème de l'interface : un satellite est sombre à midi, et la carte
@@ -39,6 +39,7 @@ stroke:
   trackMass: { width: [[6, 1], [10, 2.5], [14, 4]], casing: 1, opacity: 1 }
   trackGhost: { width: 3, casing: 1, opacity: 1, dash: [2, 2] }
   trackChanged: { width: 8, casing: 2.5, opacity: 1 }
+  trackMini: { width: 3, casing: 1, opacity: 1 } # mini-carte du planificateur
 
 # Rôles qui ne sont pas des traits de tracé (marqueurs) : vérifiés seulement entre eux.
 notLines: [start, end, cursor]

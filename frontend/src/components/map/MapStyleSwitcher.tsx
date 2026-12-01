@@ -1,17 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { IconMap } from '@tabler/icons-react'
-import {
-  Group,
-  Text,
-  Stack,
-  UnstyledButton,
-  Switch,
-  Checkbox,
-  ColorSwatch,
-  Divider,
-} from '@mantine/core'
+import { Group, Text, Stack, UnstyledButton, Switch, Checkbox, Divider } from '@mantine/core'
 import { groupStyles, isKnownGroup, type MapStyle, type MapStyleId } from './mapStyles'
 import { MapPanel } from './MapPanel'
+import { TraceSwatch } from './TraceSwatch'
 
 /** A trace the visitor can show or hide on its own: a ride's group, a trip's stage. */
 export interface MapTraceOption {
@@ -19,6 +11,8 @@ export interface MapTraceOption {
   label: string
   /** The trace's colour on the map, repeated beside its name. */
   color: string
+  /** The trace is drawn dashed on the map (a looped colour): its sample is too. */
+  dashed?: boolean
   visible: boolean
 }
 
@@ -159,7 +153,7 @@ export function MapStyleSwitcher({
                     onChange={() => onTraceToggle(trace.id)}
                     label={
                       <Group gap={6} wrap="nowrap">
-                        <ColorSwatch color={trace.color} size={12} withShadow={false} />
+                        <TraceSwatch color={trace.color} dashed={trace.dashed} size={12} />
                         <Text size="sm" truncate>
                           {trace.label}
                         </Text>

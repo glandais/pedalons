@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
@@ -62,6 +63,7 @@ void main() {
         body: SizedBox(
           height: 240,
           child: PdlMapHero(
+            tone: MapTone.light,
             labels: labels,
             tapOpensFullscreen: true,
             fullscreenBuilder: (BuildContext context) =>
@@ -119,6 +121,7 @@ void main() {
     WidgetTester tester,
   ) async {
     Widget hero({required bool isFullscreen}) => PdlMapHero(
+      tone: MapTone.light,
       labels: labels,
       isFullscreen: isFullscreen,
       fullscreenBuilder: isFullscreen
@@ -156,6 +159,7 @@ void main() {
   ) async {
     expect(
       () => PdlMapHero(
+        tone: MapTone.light,
         labels: labels,
         mapBuilder: (BuildContext context) => const SizedBox.shrink(),
       ),
@@ -175,6 +179,7 @@ class _Map extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final String selected = ref.watch(_styleId);
     return PdlMapHero(
+      tone: MapTone.light,
       isFullscreen: fullscreen,
       fullscreenBuilder: fullscreen
           ? null

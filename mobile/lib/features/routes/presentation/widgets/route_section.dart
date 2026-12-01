@@ -7,6 +7,8 @@ import '../../../../config/paths.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -394,19 +396,25 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
   ) {
     final UnitSystem units = ref.watch(unitSystemProvider);
     final TrackKey key = widget.trackKey;
+    // Le profil se pose sur l'interface : la palette du ton du thème.
+    final MapTone tone = toneOfBrightness(Theme.of(context).brightness);
     final List<TrackSurface?>? bars = colorBy == RouteColorBy.surface
         ? ref.watch(routeSurfaceBarsProvider(key)).value
         : null;
     // La pente des montées, barre par barre, comme la carte (ledger
     // `MOB-105`).
     final ClimbBars? climbs = bars == null
-        ? ref.watch(routeClimbBarsProvider(key)).value
+        ? ref.watch(routeClimbBarsProvider((key: key, tone: tone))).value
         : null;
     // Le vent sous le profil, en mode Météo seulement (ledger `MOB-106`).
     final WindBars? wind = windLeg == null
         ? null
         : ref
-              .watch(routeWindBarsProvider(WindBarsKey<TrackKey>(key, windLeg)))
+              .watch(
+                routeWindBarsProvider(
+                  WindBarsKey<TrackKey>(key, windLeg, tone: tone),
+                ),
+              )
               .value;
 
     return ref
@@ -434,7 +442,7 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
                     // réticule bouge à chaque image du glissé.
                     barColors: bars == null
                         ? climbs?.colors
-                        : _barColors.of(bars, context.pdl),
+                        : _barColors.of(bars, tone),
                     bandColors: wind?.colors,
                     cursorDistance: cursor.distance,
                     // Seule la dernière graduation porte l'unité.

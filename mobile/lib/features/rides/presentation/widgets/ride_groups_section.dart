@@ -5,6 +5,8 @@ import '../../../../api/generated/export.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
@@ -18,6 +20,7 @@ import '../../domain/ride_route_layers.dart';
 import '../../domain/ride_weather_display.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_registration_controller.dart';
+import 'map_track_palette.dart';
 import 'registration_failure_banner.dart';
 import 'ride_group_card.dart';
 import 'ride_registration_control.dart';
@@ -216,6 +219,10 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
       now: widget.now,
     );
     final RegistrationFailure? failure = registration.failure;
+    final MapPalette palette = watchMapTrackPalette(context, ref);
+    final ({Color color, bool dashed}) trackStroke = palette.multiTrackStroke(
+      groupTrackColorIndex(ride, group),
+    );
     return RideGroupCard(
       key: keys.ride.group(group.id),
       group: group,
@@ -227,7 +234,9 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
       action: action,
       // La couleur de son parcours : les groupes qui le partagent portent la
       // même, celle de leur trace commune.
-      trackColor: multiTrackColor(groupTrackColorIndex(ride, group)),
+      trackColor: trackStroke.color,
+      trackDashed: trackStroke.dashed,
+      trackCasing: palette.casing,
       units: units,
       selected: routeSlug != null && routeSlug == widget.selectedRouteSlug,
       pending: registration.pendingGroupId == group.id,

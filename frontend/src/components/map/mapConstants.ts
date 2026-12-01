@@ -79,6 +79,3 @@ export const teamRoutesTilesUrl = (teamSlug: string, filters?: RouteTileFilters)
  * otherwise answer with the deepest zoom the style allows.
  */
 export const ROUTES_FIT_OPTIONS = { padding: 40, maxZoom: 13 } as const
-
-export const ROUTE_LINE_COLOR = '#1d32a8'
-export const ROUTE_LINE_HOVER_COLOR = '#c90808'

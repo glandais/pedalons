@@ -1,17 +1,38 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
+import type { LineColorAt } from '../map/mapUtils'
+import { MAP_PALETTE } from '@/lib/mapColors.generated'
 import type { MappableRoute } from './RouteMapView'
 
 // The map and its layers as plain DOM: what matters here is which markers the track carries.
+const seen = vi.hoisted(() => ({
+  layers: [] as { id: string; paint?: Record<string, unknown> }[],
+  sources: [] as { id: string; data: GeoJSON.FeatureCollection }[],
+  dark: false,
+}))
 vi.mock('react-map-gl/maplibre', () => ({
-  Source: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
-  Layer: () => null,
+  Source: ({
+    id,
+    data,
+    children,
+  }: {
+    id: string
+    data: GeoJSON.FeatureCollection
+    children?: React.ReactNode
+  }) => {
+    seen.sources.push({ id, data })
+    return <>{children}</>
+  },
+  Layer: (props: { id: string; paint?: Record<string, unknown> }) => {
+    seen.layers.push(props)
+    return null
+  },
 }))
 vi.mock('../map/PedalonsMap', () => ({
   PedalonsMap: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }))
-vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
+vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: seen.dark }) }))
 vi.mock('../map/HideTrackControl', () => ({ HideTrackControl: () => null }))
 vi.mock('../map/WaypointLayer', () => ({ WAYPOINT_HIT_LAYER: 'hit', WaypointLayer: () => null }))
 vi.mock('../map/MapMarkers', () => ({
@@ -55,7 +76,53 @@ function show(props: Partial<Parameters<typeof RouteTrackMap>[0]> = {}) {
 }
 
 describe('RouteTrackMap', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    seen.layers.length = 0
+    seen.sources.length = 0
+    seen.dark = false
+  })
+
+  it('draws a solid casing under the line, both opaque (ledger BRAND-12)', () => {
+    show()
+    const ids = seen.layers.map((l) => l.id)
+    expect(ids.indexOf('route-line-casing')).toBeGreaterThanOrEqual(0)
+    expect(ids.indexOf('route-line-casing')).toBeLessThan(ids.indexOf('route-line'))
+    const line = seen.layers.find((l) => l.id === 'route-line')!
+    expect(line.paint?.['line-opacity']).toBe(1)
+    expect(line.paint?.['line-color']).toEqual(['get', 'color'])
+  })
+
+  it('changes palette with the basemap, the theme left alone', () => {
+    show()
+    const light = seen.layers.find((l) => l.id === 'route-line-casing')!.paint?.['line-color']
+    expect(light).toBe(MAP_PALETTE.light.casing)
+    const grade = seen.sources[0].data.features[0].properties?.color
+    expect(grade).toBe(MAP_PALETTE.light.slope.neutral)
+    cleanup()
+    seen.layers.length = 0
+    seen.sources.length = 0
+    seen.dark = true
+    show()
+    expect(seen.layers.find((l) => l.id === 'route-line-casing')!.paint?.['line-color']).toBe(
+      MAP_PALETTE.dark.casing
+    )
+    expect(seen.sources[0].data.features[0].properties?.color).toBe(MAP_PALETTE.dark.slope.neutral)
+  })
+
+  it('draws the segments the colour function marks dashed on a layer of their own', () => {
+    const colorAt: LineColorAt = () => '#abcdef'
+    colorAt.dashedAt = (_, i) => i === 0
+    show({ lineColorAt: colorAt })
+    expect(seen.layers.map((l) => l.id)).toContain('route-line-dashed')
+    expect(seen.sources[0].data.features[0].properties?.dashed).toBe(true)
+  })
+
+  it('keeps the dashed layer mounted (stack order) but marks no feature dashed without dashedAt', () => {
+    show()
+    expect(seen.layers.map((l) => l.id)).toContain('route-line-dashed')
+    expect(seen.sources[0].data.features.some((f) => f.properties?.dashed === true)).toBe(false)
+  })
 
   it('shows the km markers by default', () => {
     show()

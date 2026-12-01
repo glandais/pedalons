@@ -155,7 +155,6 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
 
   @override
   Widget build(BuildContext context) {
-    final PdlColors c = context.pdl;
     final Brightness brightness = Theme.of(context).brightness;
     final AsyncValue<ResolvedMapStyle?> style = ref.watch(
       mapStyleProvider(brightness),
@@ -177,6 +176,7 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
         : (proximity == _framingProximity ? null : proximity);
 
     return PdlMapHero(
+      tone: resolved.tone,
       isFullscreen: widget.fullscreen,
       fullscreenBuilder: widget.fullscreen
           ? null
@@ -222,13 +222,13 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
         ),
       ),
       mapBuilder: (BuildContext context) => PdlMap(
+        tone: resolved.tone,
         hillshade: servedHillshade(context, ref),
         styleUrl: resolved.url,
         credit: servedMapCredit(resolved),
         scale: servedMapScale(ref),
         controller: _controller,
         massTileUrl: _tileUrl,
-        massTileColor: c.mapTrack,
         onMassFeatureTapped: _onFeatureTapped,
         initialCenter: view != null
             ? PdlMapPoint(lon: view.lon, lat: view.lat)

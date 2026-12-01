@@ -8,6 +8,7 @@ import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/enum_colors.dart';
+import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -29,6 +30,7 @@ import '../../../comments/presentation/widgets/comment_thread.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
 import '../../../rides/domain/ride_weather_display.dart';
 import '../../../rides/domain/ride_weather_map.dart';
+import '../../../rides/presentation/widgets/map_track_palette.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
 import '../../../rides/presentation/widgets/ride_weather_widgets.dart';
 import '../../../rides/presentation/widgets/ride_wind_map_legend.dart';
@@ -771,13 +773,15 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
     );
     final WeatherLegDto? windLeg = colorBy == RouteColorBy.wind ? leg : null;
     final UnitSystem units = ref.watch(unitSystemProvider);
+    final MapTone tone = watchMapTone(context, ref);
+    final MapPalette palette = MapPalette.of(tone);
     return RouteMapLayer(
       colorBy: colorBy,
       // Un tronçon sans vent connu prend le bleu neutre, jamais le gris du
       // travers.
       segmentColors: windLeg == null
           ? null
-          : weatherTrackColors(route, windLeg),
+          : weatherTrackColors(route, windLeg, palette: palette),
       markers: windLeg != null
           ? weatherMarkersOnRoute(
               route,
@@ -813,6 +817,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
         legend: windLeg == null
             ? null
             : RideWindMapLegend(
+                tone: tone,
                 leg: windLeg,
                 units: units,
                 attribution: weather?.attribution,

@@ -21,7 +21,7 @@ class RideRouteLayer {
 
   final String routeSlug;
 
-  /// L'indice de la couleur dans `kMultiTrackPalette` — l'ordre d'apparition
+  /// L'indice de la couleur dans `MapPalette.multiTrack` — l'ordre d'apparition
   /// du parcours, pas le `sortOrder` d'un groupe.
   final int colorIndex;
 

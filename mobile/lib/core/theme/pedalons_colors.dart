@@ -49,12 +49,6 @@ abstract final class BrandColors {
   static const limeLight = Color(0xFF82c91e);
   static const limeDark = Color(0xFF66a80f);
 
-  // ── Map colors (hex strings for MapLibre paint properties) ─────────────
-  static const mapRouteLineHexLight = '#228be6';
-  static const mapRouteLineHexDark = '#4dabf7';
-  static const mapStartMarkerHex = '#40c057';
-  static const mapEndMarkerHex = '#fa5252';
-
   /// Picks the light or dark shade based on [brightness].
   static Color resolve(Color light, Color dark, Brightness brightness) =>
       brightness == Brightness.light ? light : dark;

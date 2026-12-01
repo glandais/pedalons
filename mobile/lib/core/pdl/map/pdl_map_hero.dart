@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../material.dart';
+import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_icons.dart';
 import '../../theme/pdl_tokens.dart';
@@ -47,7 +48,7 @@ class PdlMapStyleOption {
 ///
 /// Rien d'un DTO : un identifiant (celui du `PdlMapTrack` qu'il commande), un
 /// libellé **déjà localisé** et la couleur du trait, que l'appelant tire de
-/// `kMultiTrackPalette`.
+/// `MapPalette.multiTrack`.
 @immutable
 class PdlMapTrackToggle {
   const PdlMapTrackToggle({
@@ -55,12 +56,19 @@ class PdlMapTrackToggle {
     required this.label,
     required this.color,
     required this.visible,
+    this.casing,
+    this.dashed = false,
   });
 
   final String id;
   final String label;
   final Color color;
   final bool visible;
+
+  /// Le liseré de l'échantillon (`MapPalette.casing`), et son tireté au-delà
+  /// de la septième couleur : le même trait que la carte.
+  final Color? casing;
+  final bool dashed;
 }
 
 /// Un interrupteur de plus dans la feuille des couches, sous l'ombrage : un
@@ -185,6 +193,7 @@ class PdlMapHero extends StatefulWidget {
     this.vignette = false,
     this.foreground,
     this.isFullscreen = false,
+    required this.tone,
   }) : assert(
          !showFullscreenButton || isFullscreen || fullscreenBuilder != null,
          'Un bouton plein écran sans fullscreenBuilder : la page ne pourrait '
@@ -193,6 +202,10 @@ class PdlMapHero extends StatefulWidget {
          'showFullscreenButton: false.',
        ),
        assert(bottomInset >= 0, 'bottomInset se compte depuis le bas : ≥ 0.');
+
+  /// Le ton du fond rendu (`ResolvedMapStyle.tone`), jamais celui du thème.
+  /// Relayé au `mapBuilder` par l'appelant, sans effet sur le hero lui-même.
+  final MapTone tone;
 
   /// Construit la carte elle-même — typiquement un `PdlMap`.
   final WidgetBuilder mapBuilder;
@@ -757,6 +770,8 @@ class _TrackToggleRowState extends State<_TrackToggleRow> {
       title: widget.track.label,
       leading: PdlColorTrack(
         color: widget.track.color,
+        casing: widget.track.casing,
+        dashed: widget.track.dashed,
         shape: PdlColorTrackShape.legend,
       ),
       onTap: _toggle,

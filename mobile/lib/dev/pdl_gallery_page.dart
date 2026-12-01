@@ -21,6 +21,8 @@ import 'dart:async';
 import '../core/material.dart';
 import '../core/pdl/pdl.dart';
 import '../core/theme/enum_colors.dart' show PdlTone;
+import '../core/theme/map_colors.generated.dart';
+import '../core/theme/map_palette.dart';
 import '../core/theme/pdl_colors.dart';
 import '../core/theme/pdl_icons.dart';
 import '../core/theme/pdl_tokens.dart';
@@ -421,21 +423,15 @@ class _GalleryBodyState extends State<_GalleryBody> {
             const SizedBox(height: 12),
             Row(
               children: <Widget>[
-                PdlColorTrack(color: multiTrackColor(0)),
+                _track(0),
                 const SizedBox(width: 8),
-                PdlColorTrack(color: multiTrackColor(1)),
+                _track(1),
                 const SizedBox(width: 8),
-                PdlColorTrack(color: multiTrackColor(2)),
+                _track(2),
                 const SizedBox(width: 16),
-                PdlColorTrack(
-                  color: multiTrackColor(3),
-                  shape: PdlColorTrackShape.legend,
-                ),
+                _track(3, PdlColorTrackShape.legend),
                 const SizedBox(width: 8),
-                PdlColorTrack(
-                  color: multiTrackColor(4),
-                  shape: PdlColorTrackShape.legend,
-                ),
+                _track(4, PdlColorTrackShape.legend),
                 const SizedBox(width: 16),
                 const PdlNumberPill(value: 1),
                 const SizedBox(width: 8),
@@ -1179,22 +1175,26 @@ class _GalleryBodyState extends State<_GalleryBody> {
               activeIndex: 1,
               entries: <PdlLegendEntry>[
                 PdlLegendEntry(
-                  color: multiTrackColor(0),
+                  color: MapPalette.light.multiTrackStroke(0).color,
+                  casing: MapPalette.light.casing,
                   label: 'Chill Route Court',
                   onTap: () {},
                 ),
                 PdlLegendEntry(
-                  color: multiTrackColor(1),
+                  color: MapPalette.light.multiTrackStroke(1).color,
+                  casing: MapPalette.light.casing,
                   label: 'Chill Route Long',
                   onTap: () {},
                 ),
                 PdlLegendEntry(
-                  color: multiTrackColor(2),
+                  color: MapPalette.light.multiTrackStroke(2).color,
+                  casing: MapPalette.light.casing,
                   label: 'G1',
                   onTap: () {},
                 ),
                 PdlLegendEntry(
-                  color: multiTrackColor(3),
+                  color: MapPalette.light.multiTrackStroke(3).color,
+                  casing: MapPalette.light.casing,
                   label: 'G2',
                   onTap: () {},
                 ),
@@ -2057,3 +2057,17 @@ String _demoTipLabel(ElevationReading reading) {
 
 PdlWaypointMark _demoMark(IconData glyph, Color disc) =>
     PdlWaypointMark(glyph: glyph, disc: disc, onDisc: const Color(0xFFFFFFFF));
+
+/// Un échantillon de couleur de tracé, tel que la carte claire le dessine :
+/// liseré compris, tireté au-delà de la septième couleur.
+Widget _track(int index, [PdlColorTrackShape shape = PdlColorTrackShape.bar]) {
+  final ({Color color, bool dashed}) stroke = MapPalette.light.multiTrackStroke(
+    index,
+  );
+  return PdlColorTrack(
+    color: stroke.color,
+    dashed: stroke.dashed,
+    casing: MapPalette.light.casing,
+    shape: shape,
+  );
+}

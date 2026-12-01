@@ -30,7 +30,7 @@ class ElevationAreaPainter extends CustomPainter {
 
   final ElevationSamples samples;
 
-  /// Couleur d'une tranche dont la pente est inconnue — `slopeNeutral`.
+  /// Couleur d'une tranche dont la pente est inconnue — `MapPalette.slopeNeutral`.
   final Color neutralColor;
 
   /// Échelle de pente. Injectée plutôt qu'appelée en dur pour que le test de

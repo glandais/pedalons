@@ -7,7 +7,6 @@
 // end to end *without* the gap between the end of one track and the start of the next
 // (`RouteSampleLookup.chain`), while the 4th coordinate of a track restarts at 0 on each track.
 // `chainedDistances` rebuilds the API's measure; nothing here measures the jump between tracks.
-import type { MantineTheme } from '@mantine/core'
 import { RelativeWind, WeatherCheckpointKind } from '@/api/dto'
 import type {
   TrackDto,
@@ -16,7 +15,6 @@ import type {
   WeatherConditionsDto,
   WeatherLegDto,
 } from '@/api/dto'
-import { RELATIVE_WIND_COLORS } from '@/lib/badgeColors.generated'
 import { hasForecast } from '@/components/weather/weatherDisplay'
 import { phaseAt, type WindPhase } from '@/components/weather/windPhases'
 
@@ -317,22 +315,6 @@ export function windShares(
  */
 export function hasWindForecast(leg: WeatherLegDto | undefined): leg is WeatherLegDto {
   return !!leg && hasForecast(leg.status) && leg.checkpoints.some((c) => !!c.weather)
-}
-
-/**
- * The shade of the wind on the map and in its legend: 6 in both themes, as the surface's — the
- * darker shades of the dark theme vanish on a dark basemap (docs/BRANDING.md §3.6). The families
- * are the generated ones (contracts/brand-colors.yaml).
- */
-export const RELATIVE_WIND_MAP_SHADE = 6
-
-/** The stroke of every relative wind, resolved from the Mantine theme. */
-export function relativeWindStrokeColors(theme: MantineTheme): Record<RelativeWind, string> {
-  const colors = {} as Record<RelativeWind, string>
-  for (const kind of WIND_SHARE_ORDER) {
-    colors[kind] = theme.colors[RELATIVE_WIND_COLORS[kind]][RELATIVE_WIND_MAP_SHADE]
-  }
-  return colors
 }
 
 const HTML_ESCAPES: Record<string, string> = {

@@ -10,28 +10,12 @@
 // glance); contrast is the WCAG ratio. Colour-vision deficiency is simulated with Machado et al.
 // (2009), severity 1.0, for protanopia and deuteranopia.
 
-import { createRequire } from 'node:module'
-import { fileURLToPath } from 'node:url'
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
 import { contrast, dE, dEcvd } from './lib/color-math.mjs'
+import { colorsOf, loadMapPalette } from './lib/map-palette.mjs'
 
-const scriptDir = path.dirname(fileURLToPath(import.meta.url))
-const repoRoot = path.resolve(scriptDir, '..')
-const frontendReq = createRequire(path.join(repoRoot, 'frontend', 'package.json'))
-const YAML = frontendReq('yaml')
-const { DEFAULT_THEME } = frontendReq('@mantine/core')
 const verbose = process.argv.includes('--verbose')
 
-const palette = YAML.parse(
-  readFileSync(path.join(repoRoot, 'contracts', 'map-colors.yaml'), 'utf8')
-)
-const brand = YAML.parse(
-  readFileSync(path.join(repoRoot, 'contracts', 'brand-colors.yaml'), 'utf8')
-)
-const samples = YAML.parse(
-  readFileSync(path.join(repoRoot, 'contracts', 'map-basemap-samples.yaml'), 'utf8')
-)
+const { palette, brand, samples } = loadMapPalette()
 
 // ---------------------------------------------------------------------------------------------
 // Checks
@@ -41,28 +25,6 @@ const errors = []
 const warnings = []
 const lines = []
 const fmt = (n) => n.toFixed(1)
-
-/** `#rrggbb`, or `family.shade` resolved on the Mantine palettes the web theme uses. */
-function resolve(value) {
-  if (value.startsWith('#')) return value
-  const [family, shade] = value.split('.')
-  const hex = DEFAULT_THEME.colors[family]?.[Number(shade)]
-  if (!hex) throw new Error(`unknown colour token: ${value}`)
-  return hex
-}
-
-/** Every colour a tone defines, flattened to `role` / `set.key` → hex. */
-function colorsOf(tone) {
-  const out = {}
-  for (const [role, value] of Object.entries(tone.roles)) out[role] = resolve(value)
-  for (const [set, values] of Object.entries(tone.sets)) {
-    if (Array.isArray(values)) values.forEach((v, i) => (out[`${set}.${i}`] = resolve(v)))
-    else for (const [k, v] of Object.entries(values)) out[`${set}.${k}`] = resolve(v)
-  }
-  for (const stop of tone.slope.stops) out[`slope.${stop.grade}%`] = resolve(stop.color)
-  out['slope.neutral'] = resolve(tone.slope.neutral)
-  return out
-}
 
 // 0. The aligned sets use the badge families of brand-colors.yaml, value for value.
 for (const [toneName, tone] of Object.entries(palette.tones)) {

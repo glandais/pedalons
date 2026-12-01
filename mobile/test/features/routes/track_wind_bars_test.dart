@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/pdl/elevation/elevation_samples.dart';
-import 'package:pedalons/core/theme/enum_colors.dart';
-import 'package:pedalons/core/theme/pdl_tokens.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/features/routes/domain/route_elevation_builder.dart';
 import 'package:pedalons/features/routes/domain/track_wind_bars.dart';
 
@@ -60,6 +59,7 @@ void main() {
         _segment(0, 10000, 'TAIL'),
         _segment(10000, 20000, 'HEAD'),
       ]),
+      palette: MapPalette.light,
     );
 
     expect(bars.winds, hasLength(samples.bars.length));
@@ -68,13 +68,13 @@ void main() {
       final ElevationBar bar = samples.bars[i];
       if (bar.end <= firstEnd) {
         expect(bars.winds[i], RelativeWind.tail, reason: 'barre $i');
-        expect(bars.colors[i], RelativeWind.tail.stroke);
+        expect(bars.colors[i], MapPalette.light.wind(RelativeWind.tail));
       } else if (bar.start >= secondStart) {
         expect(bars.winds[i], RelativeWind.head, reason: 'barre $i');
-        expect(bars.colors[i], RelativeWind.head.stroke);
+        expect(bars.colors[i], MapPalette.light.wind(RelativeWind.head));
       } else if (bar.start >= firstEnd && bar.end <= secondStart) {
         expect(bars.winds[i], isNull, reason: 'barre $i (pont)');
-        expect(bars.colors[i], slopeNeutral);
+        expect(bars.colors[i], MapPalette.light.slopeNeutral);
       }
     }
     // L'info-bulle lit la barre sous le réticule.
@@ -96,20 +96,25 @@ void main() {
         _segment(0, 3000, 'CROSS'),
         _segment(3000, 6000, 'GUSTY'),
       ]),
+      palette: MapPalette.light,
     );
 
     expect(bars.winds.sublist(0, 3), everyElement(RelativeWind.cross));
-    expect(bars.colors[0], RelativeWind.cross.stroke);
+    expect(bars.colors[0], MapPalette.light.wind(RelativeWind.cross));
     expect(bars.winds.sublist(3), everyElement(isNull));
-    expect(bars.colors.sublist(3), everyElement(slopeNeutral));
+    expect(bars.colors.sublist(3), everyElement(MapPalette.light.slopeNeutral));
     expect(windTip(samples, bars, 8000), isNull);
   });
 
   test('la clé compare le leg par identité', () {
     final WeatherLegDto leg = fixtureLeg();
-    expect(WindBarsKey<String>('a', leg), WindBarsKey<String>('a', leg));
     expect(
-      WindBarsKey<String>('a', leg) == WindBarsKey<String>('a', leg.copyWith()),
+      WindBarsKey<String>('a', leg, tone: MapTone.light),
+      WindBarsKey<String>('a', leg, tone: MapTone.light),
+    );
+    expect(
+      WindBarsKey<String>('a', leg, tone: MapTone.light) ==
+          WindBarsKey<String>('a', leg.copyWith(), tone: MapTone.light),
       isFalse,
     );
   });

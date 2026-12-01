@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/geo/polyline_index.dart';
-import 'package:pedalons/core/theme/enum_colors.dart';
-import 'package:pedalons/core/theme/pdl_colors.dart';
 import 'package:pedalons/features/rides/domain/ride_weather_map.dart';
 
 import 'ride_fixtures.dart';
@@ -181,12 +179,6 @@ void main() {
         isFalse,
       );
     });
-  });
-
-  test('le trait du vent : nuance 6 du thème clair, dans les deux thèmes', () {
-    expect(RelativeWind.tail.stroke, PdlColors.light.accentTeal);
-    expect(RelativeWind.cross.stroke, PdlColors.light.neutral);
-    expect(RelativeWind.head.stroke, PdlColors.light.accentOrange);
   });
 
   group('pointsAtDistances', () {

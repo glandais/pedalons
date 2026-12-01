@@ -9,6 +9,8 @@ import '../../../../core/geo/polyline_index.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -227,6 +229,11 @@ class RideGroupsMap extends ConsumerWidget {
         ? RouteColorBy.wind
         : null;
 
+    // Le ton du fond rendu, pas celui du thème : il choisit la palette des
+    // tracés, des pastilles et de la légende (BRAND-12).
+    final MapTone tone = style.value?.tone ?? MapTone.light;
+    final MapPalette palette = MapPalette.of(tone);
+
     final List<PdlMapTrack> tracks = _tracks(
       layers,
       geometries,
@@ -237,6 +244,7 @@ class RideGroupsMap extends ConsumerWidget {
       windMode ? windLeg : null,
       weatherSlug,
       context.pdl,
+      palette,
     );
 
     // L'emprise vient du serveur (`RoutesBulkResponse.extent`), pas d'un
@@ -269,6 +277,7 @@ class RideGroupsMap extends ConsumerWidget {
     }
 
     final Widget hero = PdlMapHero(
+      tone: tone,
       isFullscreen: fullscreen,
       // Encastrée, une vignette : « Agrandir » seul, les couches se règlent
       // en plein écran (ledger `docs/LEDGER_*.md MOB-129`).
@@ -277,7 +286,7 @@ class RideGroupsMap extends ConsumerWidget {
       // `overlays` de la carte : en plein écran, le hero l'écarte de
       // « Fermer », en haut à gauche.
       pill: multi && selectedLayer != null
-          ? _pill(selectedLayer, mainRouteLabel)
+          ? _pill(selectedLayer, mainRouteLabel, palette)
           : null,
       fullscreenBuilder: fullscreen
           ? null
@@ -328,7 +337,9 @@ class RideGroupsMap extends ConsumerWidget {
                 PdlMapTrackToggle(
                   id: l.routeSlug,
                   label: l.label(mainRouteLabel),
-                  color: multiTrackColor(l.colorIndex),
+                  color: palette.multiTrackStroke(l.colorIndex).color,
+                  dashed: palette.multiTrackStroke(l.colorIndex).dashed,
+                  casing: palette.casing,
                   visible: !hidden.contains(l.routeSlug),
                 ),
             ]
@@ -364,6 +375,7 @@ class RideGroupsMap extends ConsumerWidget {
             : null,
         legend: windMode
             ? RideWindMapLegend(
+                tone: tone,
                 leg: windLeg,
                 units: ref.watch(unitSystemProvider),
                 attribution: weatherAttribution,
@@ -384,6 +396,7 @@ class RideGroupsMap extends ConsumerWidget {
             ? null
             : geometries[weatherSlug],
         _cursor(geometries[selectedSlug]),
+        tone,
       ),
     );
 
@@ -403,6 +416,7 @@ class RideGroupsMap extends ConsumerWidget {
     WeatherLegDto? windLeg,
     RouteDetailDto? windRoute,
     PdlMapPoint? cursor,
+    MapTone tone,
   ) {
     // **La carte encastrée ne se manipule pas.** Elle vit au milieu d'une liste
     // qui défile : un pan y dispute le doigt au défilement de la page, et le
@@ -449,6 +463,7 @@ class RideGroupsMap extends ConsumerWidget {
       valueListenable: selection,
       builder: (BuildContext context, WaypointSelection? picked, _) => _native(
         PdlMap(
+          tone: tone,
           waypoints: mapWaypointsOf(waypoints),
           focusedWaypoint: picked?.focus,
           onWaypointTapped: (String key) {
@@ -510,14 +525,25 @@ class RideGroupsMap extends ConsumerWidget {
   Widget _native(PdlMap map) =>
       debugSkipNativeMap ? RideGroupsMapProbe(map: map) : map;
 
-  Widget _pill(RideRouteLayer layer, String mainRouteLabel) => PdlMapPill(
-    key: keys.ride.groupsMapPill,
-    label: layer.label(mainRouteLabel),
-    leading: PdlColorTrack(
-      color: multiTrackColor(layer.colorIndex),
-      shape: PdlColorTrackShape.legend,
-    ),
-  );
+  Widget _pill(
+    RideRouteLayer layer,
+    String mainRouteLabel,
+    MapPalette palette,
+  ) {
+    final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
+      layer.colorIndex,
+    );
+    return PdlMapPill(
+      key: keys.ride.groupsMapPill,
+      label: layer.label(mainRouteLabel),
+      leading: PdlColorTrack(
+        color: stroke.color,
+        dashed: stroke.dashed,
+        casing: palette.casing,
+        shape: PdlColorTrackShape.legend,
+      ),
+    );
+  }
 
   /// Un tracé par parcours — **pas** un par groupe : les groupes qui le
   /// partagent s'allument ensemble, puisque leur trace est la même.
@@ -531,32 +557,36 @@ class RideGroupsMap extends ConsumerWidget {
     WeatherLegDto? windLeg,
     String? weatherSlug,
     PdlColors c,
+    MapPalette palette,
   ) {
     final List<PdlMapTrack> tracks = <PdlMapTrack>[];
     for (final RideRouteLayer layer in layers) {
       if (hidden.contains(layer.routeSlug)) continue;
       final RouteDetailDto? route = geometries[layer.routeSlug];
       if (route == null) continue;
-      final Color color = multiTrackColor(layer.colorIndex);
+      final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
+        layer.colorIndex,
+      );
+      final bool isColored = colorBy != null && layer.routeSlug == weatherSlug;
       tracks.add(
         PdlMapTrack(
           id: layer.routeSlug,
           lines: <List<List<double>>>[
             for (final TrackDto t in route.tracks) t.line.coordinates,
           ],
-          color: color,
+          color: stroke.color,
+          dashed: stroke.dashed && !(isColored && colorBy == RouteColorBy.wind),
           label: layer.label(mainRouteLabel),
           // Seul le parcours du groupe se colore : sur le détail d'une sortie
           // solo à deux parcours, le parcours principal que personne ne roule
           // garde son trait, et une sortie à plusieurs groupes une couleur par
           // couche.
-          segmentColors: colorBy == null || layer.routeSlug != weatherSlug
+          segmentColors: !isColored
               ? null
-              : _segmentColors(route, colorBy, windLeg, c),
-          // Le tracé coloré par le vent garde l'opacité et la largeur du
-          // tracé sélectionné, même quand l'autre parcours l'est : délavé, il
-          // ne ressemblerait plus à sa légende.
-          emphasized: windLeg != null && layer.routeSlug == weatherSlug,
+              : _segmentColors(route, colorBy, windLeg, c, palette),
+          dashedSegments: isColored && colorBy == RouteColorBy.surface
+              ? surfaceSegmentDashes(route.tracks)
+              : null,
         ),
       );
     }
@@ -576,14 +606,17 @@ class RideGroupsMap extends ConsumerWidget {
     RouteColorBy colorBy,
     WeatherLegDto? windLeg,
     PdlColors c,
+    MapPalette palette,
   ) => switch (colorBy) {
     RouteColorBy.wind when windLeg != null => weatherTrackColors(
       route.shown,
       windLeg,
+      palette: palette,
     ),
     RouteColorBy.surface =>
-      surfaceSegmentColors(route.tracks, c) ?? climbSegmentColors(route.tracks),
-    _ => climbSegmentColors(route.tracks),
+      surfaceSegmentColors(route.tracks, palette) ??
+          climbSegmentColors(route.tracks, palette: palette),
+    _ => climbSegmentColors(route.tracks, palette: palette),
   };
 
   /// Le réticule de [cursorDistance] sur le parcours, mémorisé par

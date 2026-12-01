@@ -1,8 +1,9 @@
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
-import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/features/rides/domain/ride_group_action.dart';
@@ -40,7 +41,7 @@ void main() {
               timezone: 'Europe/Paris',
               showDeparture: false,
               action: RideGroupAction.join,
-              trackColor: multiTrackColor(g.sortOrder),
+              trackColor: MapPalette.light.multiTrackStroke(g.sortOrder).color,
               units: UnitSystem.metric,
               weatherLeg: leg,
               onTap: () {},

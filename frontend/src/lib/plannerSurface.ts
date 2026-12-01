@@ -8,10 +8,9 @@
 // faint one: on a dark background a dark grey vanishes, so there paved is the light grey. The map
 // passes the basemap's tone (a satellite view, a light basemap kept in dark mode), the profile and
 // its legend the theme's, which is their strip's.
-import type { MantineTheme } from '@mantine/core'
 import { TrackSurface } from '@/api/dto'
 import type { SurfaceClass } from '@/lib/planner'
-import { trackSurfaceColors } from '@/lib/trackSurface'
+import type { MapTonePalette } from '@/lib/mapColors.generated'
 
 /** What the profile and the map colour by. */
 export type PlannerColorBy = 'grade' | 'surface'
@@ -27,16 +26,15 @@ const CLASS: Record<SurfaceClass, TrackSurface> = {
   offNetwork: TrackSurface.OFF_NETWORK,
 }
 
-/** The colour of every class, resolved from the Mantine theme for a background of that tone. */
-export function surfaceColors(
-  theme: MantineTheme,
-  background: 'light' | 'dark'
-): Record<SurfaceClass, string> {
-  const saved = trackSurfaceColors(theme, background)
+/**
+ * The colour of every class from a trace palette (ledger BRAND-12): the map's own tone for the line,
+ * the theme's for the legend and the profile.
+ */
+export function plannerSurfaceColors(palette: MapTonePalette): Record<SurfaceClass, string> {
   return {
-    paved: saved[CLASS.paved],
-    unpaved: saved[CLASS.unpaved],
-    unknown: saved[CLASS.unknown],
-    offNetwork: saved[CLASS.offNetwork],
+    paved: palette.surface[CLASS.paved],
+    unpaved: palette.surface[CLASS.unpaved],
+    unknown: palette.surface[CLASS.unknown],
+    offNetwork: palette.surface[CLASS.offNetwork],
   }
 }

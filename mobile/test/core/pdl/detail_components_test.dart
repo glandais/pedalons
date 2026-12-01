@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/pdl_colors.dart';
 import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pdl_typography.dart';
@@ -338,6 +339,90 @@ void main() {
       final Rect title = tester.getRect(find.text('Participants'));
       final Rect count = tester.getRect(find.text('40'));
       expect(count.left - title.right, lessThan(12));
+    });
+  });
+
+  group('PdlColorTrack (BRAND-12)', () {
+    testWidgets(
+      'un liseré et un tireté : le tracé tel que la carte le dessine',
+      (WidgetTester tester) async {
+        await pump(
+          tester,
+          Row(
+            children: <Widget>[
+              PdlColorTrack(
+                color: MapPalette.dark.multiTrack[0],
+                casing: MapPalette.dark.casing,
+                shape: PdlColorTrackShape.legend,
+              ),
+              PdlColorTrack(
+                color: MapPalette.dark.multiTrack[0],
+                casing: MapPalette.dark.casing,
+                dashed: true,
+                shape: PdlColorTrackShape.legend,
+              ),
+            ],
+          ),
+        );
+
+        final Finder boxes = find.descendant(
+          of: find.byType(PdlColorTrack),
+          matching: find.byType(Container),
+        );
+        for (final Element e in boxes.evaluate()) {
+          final BoxDecoration d =
+              ((e.widget as Container).decoration! as BoxDecoration);
+          expect(d.border, isNotNull);
+          expect((d.border! as Border).top.color, MapPalette.dark.casing);
+        }
+        // Plein : un seul aplat ; tireté : trois traits séparés par des vides.
+        expect(
+          find.descendant(
+            of: find.byType(PdlColorTrack).first,
+            matching: find.byType(ColoredBox),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(PdlColorTrack).last,
+            matching: find.byType(ColoredBox),
+          ),
+          findsNWidgets(3),
+        );
+      },
+    );
+
+    testWidgets('PdlLegendRow relaie le liseré et le tireté de chaque entrée', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        PdlLegendRow(
+          entries: <PdlLegendEntry>[
+            PdlLegendEntry(
+              color: MapPalette.light.multiTrack[0],
+              casing: MapPalette.light.casing,
+              label: 'A',
+            ),
+            PdlLegendEntry(
+              color: MapPalette.light.multiTrack[0],
+              casing: MapPalette.light.casing,
+              dashed: true,
+              label: 'B',
+            ),
+          ],
+        ),
+      );
+
+      final List<PdlColorTrack> tracks = tester
+          .widgetList<PdlColorTrack>(find.byType(PdlColorTrack))
+          .toList();
+      expect(tracks.map((PdlColorTrack t) => t.dashed), <bool>[false, true]);
+      expect(
+        tracks.map((PdlColorTrack t) => t.casing),
+        everyElement(MapPalette.light.casing),
+      );
     });
   });
 }

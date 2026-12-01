@@ -25,7 +25,7 @@ step "backend: build + lint (also regenerates contracts/openapi.yaml)"
 (cd "$ROOT/backend" && bash check.sh)
 
 # After the backend (fresh contract) and before the frontend: clean.sh regenerates the mobile client,
-# whose Freezed enums generate-brand-colors reads (docs/LEDGER_*.md BRAND-5).
+# whose Freezed enums generate-brand-colors and generate-map-colors read (docs/LEDGER_*.md BRAND-5, BRAND-12).
 step "mobile: clean"
 (cd "$ROOT/mobile" && bash clean.sh)
 
