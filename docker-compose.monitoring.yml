@@ -93,7 +93,7 @@ services:
   # Per-container CPU and memory, against each service's limit. Only the two Swarm labels are kept:
   # every other container label would become a Prometheus label.
   cadvisor:
-    image: ghcr.io/google/cadvisor:v0.60.6
+    image: ghcr.io/google/cadvisor:v0.61.1
     command:
       - --docker_only=true
       - --housekeeping_interval=30s
