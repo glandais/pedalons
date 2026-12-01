@@ -133,6 +133,16 @@ describe('TraceLayers', () => {
     }
   })
 
+  it('hands every layer the source its parent <Source> clones it with', () => {
+    // A <Source> sets `source` on its direct children only: the nested layers get it from here, or
+    // MapLibre refuses them ("missing required property source") and no trace is drawn.
+    render(
+      <TraceLayers id="t" stroke="track" color="#3b5bdb" dashed={['==', 1, 1]} source="route" />
+    )
+    expect(seen.layers).toHaveLength(3)
+    for (const l of seen.layers) expect(l.source).toBe('route')
+  })
+
   it('adds a dashed layer for the features a filter matches, and takes them off the plain one', () => {
     const unknown = ['==', ['get', 'surface'], 'UNKNOWN']
     render(

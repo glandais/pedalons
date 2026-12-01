@@ -100,6 +100,11 @@ export interface TraceLayersProps {
   dashed?: boolean | FilterSpecification
   filter?: FilterSpecification
   sourceLayer?: string
+  /**
+   * Set by the parent `<Source>`, which clones its direct children with it: a `<Layer>` nested in
+   * this component would not get it otherwise, and MapLibre refuses a layer without a source.
+   */
+  source?: string
   visibility?: 'visible' | 'none'
   /** No fade: under the 3D terrain a transition would freeze halfway. */
   noTransition?: boolean
@@ -117,6 +122,7 @@ export function TraceLayers({
   dashed,
   filter,
   sourceLayer,
+  source,
   visibility,
   noTransition,
 }: TraceLayersProps) {
@@ -124,6 +130,7 @@ export function TraceLayers({
   const opts = { stroke, selected, noTransition }
   const common = {
     type: 'line' as const,
+    ...(source && { source }),
     ...(sourceLayer && { 'source-layer': sourceLayer }),
   }
   // MapLibre validates every key it is given: an undefined `visibility` or `filter` refuses the layer.
