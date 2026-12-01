@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **185 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
+Index des **188 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -167,6 +167,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
+- [ ] **P2** [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3 (M)
 - [ ] **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine (M) · *tests*
 - [ ] **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée (S) · *recette*
 - [ ] **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe (M) · *tests*
@@ -256,6 +257,9 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ## OPS — Exploitation
 
 Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
+
+- [ ] **P2** [`OPS-72`](ledger/OPS/OPS-72.md) Service static-map (versatiles) à la place de tileserver-gl pour les vignettes (M)
+- [ ] **P3** [`OPS-73`](ledger/OPS/OPS-73.md) Retirer tileserver-gl de la pile partagée après la bascule des vignettes (XS)
 
 ### Catalogues des compteurs : Garmin et Karoo
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # End-to-end test stack: a full application (traefik + SSR frontend + backend + postgres + MinIO +
-# imgproxy + mailpit + osm-route-details) on an empty database, next to — never instead of — the
+# imgproxy + mailpit + osm-route-details + static-map) on an empty database, next to — never instead of — the
 # workstation stack.
 #
-#   scripts/e2e.sh build [all|frontend|backend]   build the tribly-e2e images (build.sh + .env.e2e)
+#   scripts/e2e.sh build [all|frontend|backend|static-map]   build the tribly-e2e images (build.sh + .env.e2e)
 #   scripts/e2e.sh up                             start the stack and wait until it answers
 #   scripts/e2e.sh test [playwright args…]        run the Playwright suite against it
 #   scripts/e2e.sh run [playwright args…]         up, then test
@@ -96,16 +96,14 @@ ensure_namespace_key() {
 }
 
 ensure_images() {
-  local backend=0 frontend=0 missing=""
-  docker image inspect "pedalons-backend:$ENV_NAME" >/dev/null 2>&1 || backend=1
-  docker image inspect "pedalons-frontend:$ENV_NAME" >/dev/null 2>&1 || frontend=1
-  if [ $backend = 1 ] && [ $frontend = 1 ]; then
-    missing=all
-  elif [ $backend = 1 ]; then
-    missing=backend
-  elif [ $frontend = 1 ]; then
-    missing=frontend
-  fi
+  local count=0 missing=""
+  for target in backend frontend static-map; do
+    docker image inspect "pedalons-$target:$ENV_NAME" >/dev/null 2>&1 && continue
+    count=$((count + 1))
+    missing=$target
+  done
+  # More than one missing: build everything; exactly one: just that target.
+  [ $count -gt 1 ] && missing=all
   if [ -n "$missing" ]; then
     echo "e2e: no pedalons-*:$ENV_NAME image yet, building ($missing)"
     build "$missing"

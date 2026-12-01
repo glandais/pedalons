@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Pedalons: multi-tenant cycling team platform (rides, routes with GPX/maps, posts). Contract-first API development.
 
 Each module has its own `CLAUDE.md` with commands, architecture, and gotchas — it loads automatically when you work with files in that directory:
-[backend/](backend/CLAUDE.md) · [frontend/](frontend/CLAUDE.md) · [mobile/](mobile/CLAUDE.md) · [karoo/](karoo/CLAUDE.md) · [garmin-app/](garmin-app/CLAUDE.md)
+[backend/](backend/CLAUDE.md) · [frontend/](frontend/CLAUDE.md) · [mobile/](mobile/CLAUDE.md) · [karoo/](karoo/CLAUDE.md) · [garmin-app/](garmin-app/CLAUDE.md) · [static-map/](static-map/CLAUDE.md)
 
 See [docs/BRANDING.md](docs/BRANDING.md) for the brand charter — logo and icon assets, palette,
 typography, components, French lexicon. **Start there**: its header maps which of the two brand
@@ -48,6 +48,7 @@ notifications alike. Rephrase rather than agree: « Vous participez » not « Vo
 | Retouching an existing route with the generator's engine (aim at a distance, move the finish, by a local splice that leaves the rest of the route untouched) — decided on 2026-11-22; lot 0 measured the same day; delivered (`API-212`): engine osm-route-details 1.18.0 (api 1.17, `generator/routes/edit`) in production since 2026-11-24 (`OPS-69`), lot 7c (backend `GET`/`POST …/routes/{slug}/retouch`, contract `16.6.0`, and the site's « Retoucher » on a route's page, `WEB-201`), backend tests green, e2e green on 2026-11-25, seen in desktop and phone Chrome on 2026-11-29 (production recette of `WEB-201` still open); shortening via the A-to-B routing engine is `API-231` | [docs/plans/2026-11-22-retouche-parcours.md](docs/plans/2026-11-22-retouche-parcours.md) + [docs/plans/2026-11-24-retouche-parcours-lot7c.md](docs/plans/2026-11-24-retouche-parcours-lot7c.md) (ledger `API-212`, `WEB-201`, `OPS-69`, `API-231`) |
 | Bike routing from A to B by the generator's engine (road, gravel, MTB; no hills; team affinity kept), offered as an option beside Stadia in the web and mobile planner — decided on 2026-11-23 (silent fallback to Stadia when the engine cannot answer); lots 1 to 5 delivered (contract `16.5.0`) and in production since 2026-11-24 with engine `1.17.1` (api 1.16: traffic knob, main roads avoided, sharp turns priced instead of refused); backend tests green, recette done, e2e green on 2026-11-25; lots 6 to 8 not started (lot 7, the retouch on the routing engine, is `API-231`) | [docs/plans/2026-11-23-itineraire-velo-osm.md](docs/plans/2026-11-23-itineraire-velo-osm.md) (ledger `API-217`, `OPS-68`, `WEB-198`, `API-231`) |
 | Who may read or write a team entity (audit of 2026-11-11), and the plan to let a private team publish one by link with backend-computed permissions — delivered (contract `13.6.0`–`13.8.0`, e2e and Patrol green on 2026-11-16) | [docs/plans/archive/2026-11-11-visibilite-contenu-equipe-privee.md](docs/plans/archive/2026-11-11-visibilite-contenu-equipe-privee.md) (ledger `API-176`, `WEB-166`, `MOB-137`) |
+| Map thumbnails rendered by static-map (`@versatiles/png-renderer`, one Node service per environment) instead of tileserver-gl + vcyclist: the evaluation of 2026-12-01 (3× faster, 5× less memory, faithful), the « full map or nothing » rule the service must enforce itself, the track on the BRAND-12 palette; decided on 2026-12-01 (per-environment service, 512 px, no disk tile cache); lot 0 measured, lots 1 (`static-map/`) and 2 (backend) coded, not deployed; tileserver-gl is removed by `OPS-73` | [docs/plans/2026-12-01-vignettes-versatiles.md](docs/plans/2026-12-01-vignettes-versatiles.md) (ledger `OPS-72`, `API-238`, `OPS-73`) |
 | The design brief the v2 came from (state *before* v2) | [docs/plans/archive/audit-ux/](docs/plans/archive/audit-ux/) |
 
 ### Task workflow: one file per ledger entry
@@ -125,6 +126,7 @@ Four invariants that cut across modules, each of which a plausible-looking chang
 | Frontend | TypeScript 7 (tsgo native compiler), React 19, Vite 8, Mantine UI, Zustand, React Query |
 | Mobile | Flutter, Dart (see `mobile/RULES.md` for detailed guidelines) |
 | Karoo | Kotlin, Jetpack Compose, karoo-ext SDK, ktor-client-karoo |
+| Static map | Node 24 + TypeScript run by type stripping (no build step), `@versatiles/png-renderer` 2.9.1 pinned exactly, one instance per environment |
 | Auth | Database auth with JWT (password, OTP, passkeys/WebAuthn) |
 | IDs | TSID via hypersistence-tsid — `@Tsid` is `fr.pedalons.infrastructure.hibernate.Tsid` (Long internally, lowercase string in API) |
 | API | OpenAPI 3.1 contract-first with code generation |
@@ -192,13 +194,13 @@ Five rules hold whatever the change:
 
 **Business colour code**: `contracts/brand-colors.yaml` (enum value → colour family, fallback gradients) is its single source. Edit it, then run `pnpm generate-brand-colors` in frontend/ to regenerate `frontend/src/lib/badgeColors.generated.ts` and `mobile/lib/core/theme/enum_colors.generated.dart`. Never hand-edit those, and never add a local colour table for an enum in a component. See [docs/BRANDING.md](docs/BRANDING.md) §3.6.
 
-**Trace palette** (route lines on every map, their casing, the surface, wind and slope colours): `contracts/map-colors.yaml` is its single source — one palette per **basemap tone** (light or dark, read from the basemap on screen, never from the theme), an opaque casing under every trace, `multiTrack` of 7 colours then dashed. Edit it, then run `pnpm generate-map-colors` in frontend/ to regenerate `frontend/src/lib/mapColors.generated.ts` and `mobile/lib/core/theme/map_colors.generated.dart` (CI fails on a stale pair; `node scripts/check-map-colors.mjs` checks legibility on every basemap). Never hand-edit those, never write a trace colour or width in a component or a widget: web `useMapPalette()` / `TraceLayers` / `TraceSwatch`, mobile `MapPalette.of(tone)` with the `tone` of `ResolvedMapStyle` passed to every `PdlMap` and `PdlMapHero`. Map and swatches follow the basemap, charts (elevation profile, wind band) follow the theme. See [docs/BRANDING.md](docs/BRANDING.md) §3.7.
+**Trace palette** (route lines on every map, their casing, the surface, wind and slope colours): `contracts/map-colors.yaml` is its single source — one palette per **basemap tone** (light or dark, read from the basemap on screen, never from the theme), an opaque casing under every trace, `multiTrack` of 7 colours then dashed. Edit it, then run `pnpm generate-map-colors` in frontend/ to regenerate `frontend/src/lib/mapColors.generated.ts`, `mobile/lib/core/theme/map_colors.generated.dart` and `static-map/src/mapColors.generated.ts` (the thumbnails' copy; CI fails on a stale one; `node scripts/check-map-colors.mjs` checks legibility on every basemap). Never hand-edit those, never write a trace colour or width in a component or a widget: web `useMapPalette()` / `TraceLayers` / `TraceSwatch`, mobile `MapPalette.of(tone)` with the `tone` of `ResolvedMapStyle` passed to every `PdlMap` and `PdlMapHero`. Map and swatches follow the basemap, charts (elevation profile, wind band) follow the theme. See [docs/BRANDING.md](docs/BRANDING.md) §3.7.
 
 ## Formatting
 
 ```bash
 ./format.sh                        # format every module
-./format.sh mobile                 # or one module: backend|frontend|mobile|karoo|garmin-app
+./format.sh mobile                 # or one module: backend|frontend|mobile|karoo|garmin-app|static-map
 ```
 
 Every module has an auto-formatter (Spotless/google-java-format, Prettier, `dart format`, Spotless/ktfmt,

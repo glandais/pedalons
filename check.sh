@@ -32,6 +32,10 @@ step "mobile: clean"
 step "frontend: install + generate + format + typecheck + lint + build + test"
 (cd "$ROOT/frontend" && bash check.sh)
 
+# After the frontend, whose generate-map-colors regenerates static-map/src/mapColors.generated.ts.
+step "static-map: install + format + typecheck + test"
+(cd "$ROOT/static-map" && bash check.sh)
+
 step "mobile: regenerate + format + analyze + test"
 (cd "$ROOT/mobile" && bash check.sh)
 

@@ -18,7 +18,7 @@
 #      is not a container: the backend calls the Stadia Maps API with STADIAMAPS_API_KEY (.env).
 #   3. the host ports `mvn quarkus:dev` and `pnpm dev` talk to. A deployed backend reaches every
 #      service over the compose network and publishes none of them; the %dev profile runs outside
-#      Docker and expects imgproxy on 38080, tileserver on 18080, osm-route-details on 18003, MinIO on 9000
+#      Docker and expects imgproxy on 38080, tileserver on 18080, osm-route-details on 18003, static-map on 18004, MinIO on 9000
 #      and SMTP on 1025, and postgres on POSTGRES_HOST_PORT.
 #   4. an `app` profile on backend/frontend/traefik, so that a plain `up` starts the backing services
 #      alone — see the comment on those three below — and an `analytics` profile on goatcounter,
@@ -95,6 +95,14 @@ services:
   postgres:
     ports:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+
+  # The %dev backend reaches the thumbnail renderer here (STATIC_MAP_URL defaults to localhost:18004
+  # there). No profile: like postgres, it is a backing service of `mvn quarkus:dev`. `build` makes a
+  # bare `docker compose up -d --build` work before ./build.sh has ever run.
+  static-map:
+    build: static-map
+    ports:
+      - "127.0.0.1:18004:8080"
 
   imgproxy:
     ports:

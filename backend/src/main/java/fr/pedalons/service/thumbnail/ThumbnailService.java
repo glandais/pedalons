@@ -18,7 +18,6 @@ import io.github.glandais.engine.path.PathJvm;
 import io.hypersistence.tsid.TSID;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.awt.Color;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -35,22 +34,6 @@ import org.jboss.logging.Logger;
 public class ThumbnailService {
 
   private static final Logger LOG = Logger.getLogger(ThumbnailService.class);
-
-  private static final List<Color> ROUTE_COLORS =
-      List.of(
-          Color.decode("#566B13"),
-          Color.decode("#1d32a8"),
-          Color.decode("#732C7B"),
-          Color.decode("#bdbd22"),
-          Color.decode("#c90808"),
-          Color.decode("#b81491"),
-          Color.decode("#628de3"),
-          Color.decode("#6dcc5c"),
-          Color.decode("#c694d4"),
-          Color.decode("#e3a209"));
-
-  /** A route's own thumbnail draws every track in red, as {@code GpxProcessingService} does. */
-  static final List<Color> ROUTE_TRACK_COLORS = List.of(Color.RED);
 
   @Inject MapThumbnailRenderer renderer;
 
@@ -166,7 +149,7 @@ public class ThumbnailService {
   /**
    * As {@link #redraw}, for the catch-up of the fleet ({@code ThumbnailBackfill}): a failure must
    * <b>keep</b> the existing thumbnails, a restyle being no reason to lose a good one (and a
-   * tileserver outage must not wipe the fleet's). Both files are drawn and uploaded first; only
+   * static-map outage must not wipe the fleet's). Both files are drawn and uploaded first; only
    * when both made it are they stored, otherwise nothing is touched. With nothing to draw the
    * existing thumbnails stay too.
    *
@@ -194,7 +177,7 @@ public class ThumbnailService {
               List.of(route),
               AssetType.ROUTE_THUMBNAIL_LIGHT,
               AssetType.ROUTE_THUMBNAIL_DARK,
-              ROUTE_TRACK_COLORS,
+              MapThumbnailRenderer.Palette.TRACK,
               keepOnFailure);
       case Ride ride ->
           generateThumbnails(
@@ -202,7 +185,7 @@ public class ThumbnailService {
               collectRideRoutes(ride),
               AssetType.RIDE_THUMBNAIL_LIGHT,
               AssetType.RIDE_THUMBNAIL_DARK,
-              ROUTE_COLORS,
+              MapThumbnailRenderer.Palette.MULTI_TRACK,
               keepOnFailure);
       case Trip trip ->
           generateThumbnails(
@@ -210,7 +193,7 @@ public class ThumbnailService {
               collectTripRoutes(trip),
               AssetType.TRIP_THUMBNAIL_LIGHT,
               AssetType.TRIP_THUMBNAIL_DARK,
-              ROUTE_COLORS,
+              MapThumbnailRenderer.Palette.MULTI_TRACK,
               keepOnFailure);
       default ->
           throw new IllegalArgumentException(
@@ -260,7 +243,7 @@ public class ThumbnailService {
       List<Route> routes,
       AssetType lightType,
       AssetType darkType,
-      List<Color> colors,
+      MapThumbnailRenderer.Palette palette,
       boolean keepOnFailure) {
     if (routes.isEmpty()) {
       // Nothing to draw, nothing left to redraw
@@ -289,22 +272,22 @@ public class ThumbnailService {
 
     boolean drawn;
     if (keepOnFailure) {
-      drawn = generateThumbnailPair(entity, paths, colors, lightType, darkType);
+      drawn = generateThumbnailPair(entity, paths, palette, lightType, darkType);
     } else {
       boolean light =
           generateThumbnail(
               entity,
               paths,
-              MapThumbnailRenderer.LIGHT_STYLE,
-              colors,
+              MapThumbnailRenderer.Tone.LIGHT,
+              palette,
               lightType,
               "thumbnail-light.png");
       boolean dark =
           generateThumbnail(
               entity,
               paths,
-              MapThumbnailRenderer.DARK_STYLE,
-              colors,
+              MapThumbnailRenderer.Tone.DARK,
+              palette,
               darkType,
               "thumbnail-dark.png");
       drawn = light && dark;
@@ -341,7 +324,8 @@ public class ThumbnailService {
       return false;
     }
     try {
-      renderer.render(output, paths, MapThumbnailRenderer.LIGHT_STYLE, ROUTE_COLORS);
+      renderer.render(
+          output, paths, MapThumbnailRenderer.Tone.LIGHT, MapThumbnailRenderer.Palette.TRACK);
       return true;
     } catch (Exception e) {
       LOG.warnv("Preview thumbnail generation failed: {0}", e.getMessage());
@@ -379,8 +363,8 @@ public class ThumbnailService {
   private boolean generateThumbnail(
       TeamEntity entity,
       List<Path> paths,
-      String style,
-      List<Color> colors,
+      MapThumbnailRenderer.Tone tone,
+      MapThumbnailRenderer.Palette palette,
       AssetType assetType,
       String fileName) {
     File rendered = null;
@@ -389,14 +373,14 @@ public class ThumbnailService {
     AssetService.UploadedFile stored;
     try {
       rendered = File.createTempFile("thumbnail-", ".png");
-      renderer.render(rendered, paths, style, colors);
+      renderer.render(rendered, paths, tone, palette);
       temp = assetService.createTempFile(fileId);
       Files.move(rendered.toPath(), temp.toPath(), StandardCopyOption.REPLACE_EXISTING);
       stored = assetService.uploadTempFileToS3(entity.getTeam(), assetType, fileId, fileName);
     } catch (Exception e) {
       LOG.warnv(
           "Thumbnail generation ({0}) failed for {1} {2}, left without one: {3}",
-          style, entity.getClass().getSimpleName(), entity.getId(), e.getMessage());
+          tone, entity.getClass().getSimpleName(), entity.getId(), e.getMessage());
       // A missing thumbnail beats a wrong one
       assetService.removeAssetsOfTypes(entity, List.of(assetType));
       return false;
@@ -413,7 +397,7 @@ public class ThumbnailService {
         entity.getTeam(), entity, assetType, fileId, fileName, stored, false);
     LOG.infov(
         "Generated {0} thumbnail for {1} {2}",
-        style, entity.getClass().getSimpleName(), entity.getId());
+        tone, entity.getClass().getSimpleName(), entity.getId());
     return true;
   }
 
@@ -429,7 +413,7 @@ public class ThumbnailService {
   private boolean generateThumbnailPair(
       TeamEntity entity,
       List<Path> paths,
-      List<Color> colors,
+      MapThumbnailRenderer.Palette palette,
       AssetType lightType,
       AssetType darkType) {
     String owner = entity.getClass().getSimpleName() + " " + entity.getId();
@@ -438,9 +422,9 @@ public class ThumbnailService {
     List<Uploaded> uploaded = new ArrayList<>();
     try {
       light = File.createTempFile("thumbnail-", ".png");
-      renderer.render(light, paths, MapThumbnailRenderer.LIGHT_STYLE, colors);
+      renderer.render(light, paths, MapThumbnailRenderer.Tone.LIGHT, palette);
       dark = File.createTempFile("thumbnail-", ".png");
-      renderer.render(dark, paths, MapThumbnailRenderer.DARK_STYLE, colors);
+      renderer.render(dark, paths, MapThumbnailRenderer.Tone.DARK, palette);
       uploaded.add(upload(entity, light, lightType, "thumbnail-light.png"));
       uploaded.add(upload(entity, dark, darkType, "thumbnail-dark.png"));
     } catch (Exception e) {

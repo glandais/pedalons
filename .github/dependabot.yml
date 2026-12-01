@@ -46,6 +46,30 @@ updates:
           - "minor"
           - "patch"
 
+  # npm dependencies (static-map, the thumbnail renderer)
+  - package-ecosystem: "npm"
+    directory: "/static-map"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:30"
+      timezone: "Europe/Paris"
+    open-pull-requests-limit: 5
+    assignees:
+      - "glandais"
+    commit-message:
+      prefix: "deps(npm)"
+      include: "scope"
+    ignore:
+      # Pinned exactly: a young library, whose bump goes through the bench of tools/static-map-eval/
+      # and may raise MapThumbnailRenderer.VERSION (static-map/CLAUDE.md, « Gotchas »).
+      - dependency-name: "@versatiles/png-renderer"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
   # Gradle dependencies (Karoo Extension)
   - package-ecosystem: "gradle"
     directory: "/karoo"
@@ -128,10 +152,11 @@ updates:
           - "minor"
           - "patch"
 
-  # Docker dependencies (Frontend, Garmin build images)
+  # Docker dependencies (Frontend, static-map, Garmin build images)
   - package-ecosystem: "docker"
     directories:
       - "/frontend"
+      - "/static-map"
       - "/garmin-app"
     schedule:
       interval: "weekly"

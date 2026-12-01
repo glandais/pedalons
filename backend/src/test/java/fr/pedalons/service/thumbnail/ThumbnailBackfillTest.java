@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.times;
@@ -69,14 +68,18 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
       doAnswer(
               invocation -> {
                 if (failing.get()) {
-                  throw new IOException("tileserver down");
+                  throw new IOException("static-map down");
                 }
                 File output = invocation.getArgument(0);
                 ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
                 return null;
               })
           .when(renderer)
-          .render(any(File.class), anyList(), anyString(), anyList());
+          .render(
+              any(File.class),
+              anyList(),
+              any(MapThumbnailRenderer.Tone.class),
+              any(MapThumbnailRenderer.Palette.class));
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }
@@ -149,7 +152,12 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
   }
 
   private void verifyRenders(int count) throws Exception {
-    verify(renderer, times(count)).render(any(File.class), anyList(), anyString(), anyList());
+    verify(renderer, times(count))
+        .render(
+            any(File.class),
+            anyList(),
+            any(MapThumbnailRenderer.Tone.class),
+            any(MapThumbnailRenderer.Palette.class));
   }
 
   // ------------------------------------------------------------------ tests

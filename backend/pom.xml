@@ -175,11 +175,6 @@
             <groupId>io.github.glandais</groupId>
             <artifactId>vcyclist-engine-jvm</artifactId>
         </dependency>
-        <!-- Map rendering: pure JVM (no -jvm suffix) and not a dependency of :engine -->
-        <dependency>
-            <groupId>io.github.glandais</groupId>
-            <artifactId>vcyclist-map</artifactId>
-        </dependency>
 
         <!-- FIT decoding of attached files (TrackAttachmentSanitizer, FitClockBackfill): runtime-only
              through vcyclist-fit, declared to compile against it. Its version comes from vcyclist-bom,
@@ -426,7 +421,6 @@
                     <systemPropertyVariables>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                         <maven.home>${maven.home}</maven.home>
-                        <pedalons.data.cache>/tmp/pedalons-data-cache-test-${surefire.forkNumber}</pedalons.data.cache>
                         <quarkus.http.body.uploads-directory>/tmp/pedalons-uploads-test-${surefire.forkNumber}</quarkus.http.body.uploads-directory>
                         <quarkus.hibernate-orm.scripts.generation.create-target>target/fresh-${surefire.forkNumber}.sql</quarkus.hibernate-orm.scripts.generation.create-target>
                     </systemPropertyVariables>

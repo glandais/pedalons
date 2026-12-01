@@ -44,7 +44,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Redraws the map thumbnails of routes, rides and trips from the geometry already in the database,
- * for when the tileserver produced wrong ones (e.g. without their map background). A trip stage
+ * for when thumbnails were drawn wrong (e.g. by the tileserver before VERSION 3, without their map
+ * background) or must be redrawn after a restyle. A trip stage
  * has no thumbnail of its own: it shows its route's, so it is covered by redrawing that route.
  *
  * <p>Each entity is redrawn in its own transaction, so one failure neither rolls back nor blocks

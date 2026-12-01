@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
@@ -69,14 +68,23 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
                 return null;
               })
           .when(renderer)
-          .render(any(File.class), anyList(), anyString(), anyList());
+          .render(
+              any(File.class),
+              anyList(),
+              any(MapThumbnailRenderer.Tone.class),
+              any(MapThumbnailRenderer.Palette.class));
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }
   }
 
   private void verifyDraws(int count) throws Exception {
-    verify(renderer, times(count)).render(any(File.class), anyList(), anyString(), anyList());
+    verify(renderer, times(count))
+        .render(
+            any(File.class),
+            anyList(),
+            any(MapThumbnailRenderer.Tone.class),
+            any(MapThumbnailRenderer.Palette.class));
   }
 
   private RideRequest ride(String name, @Nullable String routeSlug) {
@@ -152,7 +160,12 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         .put("/api/teams/" + team1Slug + "/rides/" + created.getSlug())
         .then()
         .statusCode(200);
-    verify(renderer, never()).render(any(File.class), anyList(), anyString(), anyList());
+    verify(renderer, never())
+        .render(
+            any(File.class),
+            anyList(),
+            any(MapThumbnailRenderer.Tone.class),
+            any(MapThumbnailRenderer.Palette.class));
 
     // Another route: drawn again.
     given()
@@ -196,7 +209,12 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         .put("/api/teams/" + team1Slug + "/trips/" + slug)
         .then()
         .statusCode(200);
-    verify(renderer, never()).render(any(File.class), anyList(), anyString(), anyList());
+    verify(renderer, never())
+        .render(
+            any(File.class),
+            anyList(),
+            any(MapThumbnailRenderer.Tone.class),
+            any(MapThumbnailRenderer.Palette.class));
 
     given()
         .auth()

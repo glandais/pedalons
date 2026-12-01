@@ -191,7 +191,7 @@ class ConfigMapSettingsTest extends AbstractResourceTest {
 
   @Test
   void getConfig_shouldNotLeakTheInternalRenderer() {
-    // tileserver.url is the private renderer the thumbnail service talks to (localhost:18080 in
+    // static-map.url is the private renderer the thumbnail service talks to (localhost:18004 in
     // test). Handing it to a client would be useless at best and an SSRF hint at worst.
     given()
         .when()

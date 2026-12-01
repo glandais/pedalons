@@ -2,7 +2,6 @@ package fr.pedalons.service.elevation;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
 import fr.pedalons.api.AbstractResourceTest;
@@ -79,7 +78,11 @@ abstract class NetworkEdgesTestSupport extends AbstractResourceTest {
                 return null;
               })
           .when(renderer)
-          .render(any(File.class), anyList(), anyString(), anyList());
+          .render(
+              any(File.class),
+              anyList(),
+              any(MapThumbnailRenderer.Tone.class),
+              any(MapThumbnailRenderer.Palette.class));
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }

@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * ThumbnailBackfill}, the catch-up that redraws the ones drawn before the current {@code
  * MapThumbnailRenderer.VERSION}. Neither domain nor query context: a system job across the
  * domains, by id. The version is inlined in the SQL, like the predicate of the partial index {@code
- * team_entities_thumbnail_behind} (V94) it must match.
+ * team_entities_thumbnail_behind} (V94, recreated by V101) it must match.
  *
  * <p>The three columns are written <b>only</b> here, by native updates: the entity does not map
  * them as updatable, so a user editing a ride while it is stamped gets no optimistic-lock failure.

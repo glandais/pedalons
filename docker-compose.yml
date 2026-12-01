@@ -242,6 +242,41 @@ services:
           memory: 512M
       labels: *frontend-labels
 
+  # The thumbnail renderer (docs/plans/2026-12-01-vignettes-versatiles.md, docs/LEDGER_*.md OPS-72):
+  # the backend POSTs it the geometry of a route and gets the basemap with the trace as a PNG
+  # (static-map/CLAUDE.md, « HTTP contract »). One per environment, built by build.sh like the
+  # backend and the frontend, and NOT in the shared stack: the style and the palette travel with the
+  # commit, so changing the basemap is a deployment. On `pedalons` only: the bare name `static-map`
+  # would be ambiguous on `shared`, where every environment sits. No Traefik label and no port:
+  # only the backend calls it, and the healthcheck reaches no external server.
+  static-map:
+    image: pedalons-static-map:${ENV_NAME}${STATIC_MAP_IMAGE_SUFFIX:-}
+    container_name: ${ENV_NAME}-static-map
+    restart: unless-stopped
+    networks:
+      - pedalons
+    environment:
+      # Also set in the image; restated so a change of image cannot drop it.
+      MALLOC_ARENA_MAX: "2"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    # Above server.ts's SIGTERM drain (30 s at most).
+    stop_grace_period: 40s
+    deploy:
+      replicas: 1
+      update_config: *rolling-update
+      rollback_config:
+        order: start-first
+      # About 360 MB resident, two renders at a time, the renderer recreated every 250 renders;
+      # docs/OPERATIONS.md, « Memory ».
+      resources:
+        limits:
+          memory: 1G
+
   postgres:
     # imresamu/postgis, not postgis/postgis: same builds (by a docker-postgis maintainer), but
     # published for arm64 too — the official image is amd64-only, which Docker VMM on Apple

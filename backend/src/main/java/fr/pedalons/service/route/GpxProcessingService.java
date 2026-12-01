@@ -58,7 +58,6 @@ import io.hypersistence.tsid.TSID;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import java.awt.Color;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -723,7 +722,7 @@ public class GpxProcessingService {
           team,
           thumbnailPaths,
           routeId,
-          MapThumbnailRenderer.LIGHT_STYLE,
+          MapThumbnailRenderer.Tone.LIGHT,
           AssetType.ROUTE_THUMBNAIL_LIGHT,
           "thumbnail-light.png",
           uploadedAssets);
@@ -731,7 +730,7 @@ public class GpxProcessingService {
           team,
           thumbnailPaths,
           routeId,
-          MapThumbnailRenderer.DARK_STYLE,
+          MapThumbnailRenderer.Tone.DARK,
           AssetType.ROUTE_THUMBNAIL_DARK,
           "thumbnail-dark.png",
           uploadedAssets);
@@ -1271,7 +1270,7 @@ public class GpxProcessingService {
       Team team,
       List<Path> paths,
       Long routeId,
-      String style,
+      MapThumbnailRenderer.Tone tone,
       AssetType assetType,
       String fileName,
       List<PreparedAsset> uploadedAssets) {
@@ -1284,13 +1283,15 @@ public class GpxProcessingService {
               team,
               assetType,
               fileName,
-              tmp -> mapThumbnailRenderer.render(tmp, paths, style, List.of(Color.RED)));
+              tmp ->
+                  mapThumbnailRenderer.render(
+                      tmp, paths, tone, MapThumbnailRenderer.Palette.TRACK));
       uploadedAssets.add(pa);
-      LOG.infov("Generated and saved {0} thumbnail to S3", style);
+      LOG.infov("Generated and saved {0} thumbnail to S3", tone);
     } catch (Exception e) {
       LOG.warnv(
           "Thumbnail generation ({0}) failed for route {1}, left without one: {2}",
-          style, routeId, e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
+          tone, routeId, e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
     }
   }
 

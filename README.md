@@ -9,6 +9,7 @@ Multi-tenant web platform for cycling teams to organize rides, trips, manage GPX
 | `mobile/` | Flutter, Dart, Riverpod 3 | [mobile/README.md](mobile/README.md) |
 | `karoo/` | Kotlin, Jetpack Compose, ktor-client-karoo | [karoo/README.md](karoo/README.md) |
 | `garmin-app/` | Monkey C, Connect IQ SDK | [garmin-app/README.md](garmin-app/README.md) |
+| `static-map/` | Node 24, TypeScript (type stripping), @versatiles/png-renderer: the thumbnail renderer | [static-map/CLAUDE.md](static-map/CLAUDE.md) |
 
 The API is OpenAPI 3.1, contract-first: the backend build writes `contracts/openapi.yaml` and
 `openapi.json`, and the clients are generated from them. External applications read the same
@@ -47,7 +48,7 @@ Everything else has a working default.
 ### 2. Start the backing services
 
 ```bash
-docker compose up -d   # postgres, MinIO, imgproxy, varnish, tileserver, osm-route-details, mailpit
+docker compose up -d   # postgres, MinIO, imgproxy, varnish, tileserver, osm-route-details, static-map, mailpit
 ```
 
 Everything is up in seconds. Mail, whatever its recipient, lands in mailpit:
@@ -111,7 +112,7 @@ A workstation and a deployment differ in six keys, and only those:
   biketeam migration the local database holds thousands of real member addresses, and one OTP or
   team invitation is enough to reach them.
 - **`COMPOSE_FILE` adds the workstation overlay**, `docker-compose.local.yml`: mailpit, the
-  tileserver and osm-route-details a host gets from its shared stack, the loopback ports dev mode talks to, and an
+  tileserver and osm-route-details a host gets from its shared stack, static-map (the thumbnail renderer, built from `static-map/`, on 127.0.0.1:18004), the loopback ports dev mode talks to, and an
   `app` profile on `backend`/`frontend`/`traefik` so that a plain `docker compose up -d` starts the
   backing services alone. A deployed `.env` has no `COMPOSE_FILE`, which is why the overlay is a
   separate file rather than a profile. Its header comment lists what it changes.
@@ -176,7 +177,7 @@ A known host answers `curl -s -H 'Host: 192.168.50.20' http://localhost:8080/api
 
 | Task | Command |
 |---|---|
-| Format every module (or one: `backend`, `frontend`, `mobile`, `karoo`, `garmin-app`) | `./format.sh [module]` |
+| Format every module (or one: `backend`, `frontend`, `mobile`, `karoo`, `garmin-app`, `static-map`) | `./format.sh [module]` |
 | Full local gate, mirroring CI (backend tests only with `--backend-tests`) | `./check.sh` |
 | Regenerate the API contract, then the clients | `mvn package -DskipTests` in `backend/`, `pnpm generate-api` in `frontend/` |
 | Regenerate UI route paths, AASA, Android deeplinks from `contracts/routes.yaml` ([docs/APP_LINKS.md](docs/APP_LINKS.md)) | `pnpm generate-routes` in `frontend/` |
@@ -190,7 +191,7 @@ in its own README.
 
 ```
 tribly/
-├── backend/  frontend/  mobile/  karoo/  garmin-app/   # see the table above
+├── backend/  frontend/  mobile/  karoo/  garmin-app/  static-map/   # see the table above
 ├── contracts/        # OpenAPI specification, UI routes (routes.yaml), brand colours
 ├── services/         # Docker service configs (Varnish, monitoring)
 ├── scripts/          # dev-env, deploy, backup/restore, e2e, code generation

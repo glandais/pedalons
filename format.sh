@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-ALL_MODULES=(backend frontend mobile karoo garmin-app scripts)
+ALL_MODULES=(backend frontend mobile karoo garmin-app static-map scripts)
 
 usage() {
   local joined
@@ -88,6 +88,15 @@ format_garmin_app() (
     prettier --plugin="$plugin/$entry" --write "source/**/*.mc"'
 )
 
+format_static_map() (
+  banner static-map
+  need pnpm static-map
+  cd "$ROOT/static-map"
+  [ -d node_modules ] ||
+    { echo "format.sh: static-map/node_modules is missing — run 'pnpm install' first" >&2; exit 1; }
+  pnpm --config.verify-deps-before-run=false run format
+)
+
 format_scripts() (
   banner scripts
   need pnpm scripts
@@ -112,6 +121,7 @@ format_module() {
     mobile) format_mobile ;;
     karoo) format_karoo ;;
     garmin-app) format_garmin_app ;;
+    static-map) format_static_map ;;
     scripts) format_scripts ;;
     *) echo "format.sh: unknown module '$1'" >&2; usage ;;
   esac

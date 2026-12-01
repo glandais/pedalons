@@ -111,7 +111,11 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
                 return null;
               })
           .when(renderer)
-          .render(any(File.class), anyList(), anyString(), anyList());
+          .render(
+              any(File.class),
+              anyList(),
+              any(MapThumbnailRenderer.Tone.class),
+              any(MapThumbnailRenderer.Palette.class));
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }
@@ -121,7 +125,11 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
     try {
       doThrow(new IllegalStateException("tiles down"))
           .when(renderer)
-          .render(any(File.class), anyList(), anyString(), anyList());
+          .render(
+              any(File.class),
+              anyList(),
+              any(MapThumbnailRenderer.Tone.class),
+              any(MapThumbnailRenderer.Palette.class));
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }

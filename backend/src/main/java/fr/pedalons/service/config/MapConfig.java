@@ -23,7 +23,7 @@ public interface MapConfig {
   /**
    * The public base URL of the tile host, for a client that builds its own style or sprite URLs.
    *
-   * <p>Not to be confused with {@code tileserver.url}, which is the <em>internal</em> renderer the
+   * <p>Not to be confused with {@code static-map.url}, which is the <em>internal</em> renderer the
    * thumbnail service talks to and which must never be handed to a client.
    */
   @WithDefault("https://tiles.versatiles.org")

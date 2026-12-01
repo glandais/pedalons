@@ -95,6 +95,9 @@ scripts/deploy.sh --rev HEAD~1                    # or any earlier commit still 
 `deploy.sh` keeps the last five builds per image (and whatever a service runs or would roll back
 to), and drops the older ones; `--rev` of a dropped commit means `git checkout` + `./build.sh`.
 
+static-map is the exception for `--rev`: a commit older than the service has no image of it, so `deploy.sh`
+keeps the static-map build now running (else HEAD's) and logs it, and waits for that one in its rollout check.
+
 **For about a minute, two backends run against the same database.** What that asks of the code:
 
 - **Flyway migrations stay backward compatible** — the previous release must run on the new
@@ -122,6 +125,7 @@ limit is killed by the kernel (`OOMKilled` in `docker inspect`, `task: non-zero 
 | postgres | 1G | `shared_buffers` 128 MB, 20 pooled connections, autovacuum |
 | minio | 1G | |
 | frontend | 512M | Node sizes its heap from the limit |
+| static-map | 1G | ≈ 360 Mo résidents, 2 rendus à la fois, renderer recréé tous les 250 rendus, `MALLOC_ARENA_MAX=2` |
 | traefik | 256M | |
 | goatcounter | 128M | production only; 36 to 40 MiB at rest, the rest for CSV exports and the dashboard |
 | tileserver (shared) | 3G | ~1.8 GB resident |
@@ -224,7 +228,9 @@ password alone has no business on a public interface. Reach it through `docker e
 
 ### Services that stay per-environment
 
-Two services stay per-environment on purpose, even though they look shareable:
+Three services stay per-environment on purpose, even though they look shareable:
+
+- **static-map** (ledger `OPS-72`) — the thumbnail renderer is built by `build.sh` from the commit and carries the basemap style and the trace palette, so changing the basemap is a deployment, not an operation on a shared service; it sits on the environment's own network only, where its bare name is unambiguous, and `deploy.sh` waits for it like for the backend and the frontend.
 
 - **imgproxy/varnish** — imgproxy only takes a single global `IMGPROXY_S3_ENDPOINT`, so one instance
   cannot serve two MinIO backends. They become shareable if and when MinIO is shared.

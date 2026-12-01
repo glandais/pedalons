@@ -2,7 +2,7 @@ package fr.pedalons;
 
 import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.util.MinioTestResource;
-import fr.pedalons.util.TileserverTestResource;
+import fr.pedalons.util.StaticMapTestResource;
 import io.quarkus.test.common.TestResourceScope;
 import io.quarkus.test.common.WithTestResource;
 import org.junit.jupiter.api.AfterEach;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 // ~15s) between classes with different resource sets — Surefire's dynamic fork dispatch
 // interleaves them constantly. GLOBAL starts the resources once per JVM, no restarts.
 @WithTestResource(value = MinioTestResource.class, scope = TestResourceScope.GLOBAL)
-@WithTestResource(value = TileserverTestResource.class, scope = TestResourceScope.GLOBAL)
+@WithTestResource(value = StaticMapTestResource.class, scope = TestResourceScope.GLOBAL)
 public abstract class AbstractBaseTest {
 
   /**

@@ -25,6 +25,10 @@
 #      rather than .e2e/cache (the image runs as 65532 and owns its VOLUME; a directory e2e.sh created
 #      would not be writable by it), emptied by `e2e.sh reset`. .env.e2e keeps the HD catch-up out of
 #      a run, so the suite only ever asks for `fast` and never reads the IGN.
+#   7. static-map, the thumbnail renderer: the base file's service is enough (network `pedalons`,
+#      no published port, STATIC_MAP_URL in .env.e2e). Like osm-route-details it is the stack's own, never
+#      borrowed. Only the tileserver of the workstation stack is still borrowed, for a backend of
+#      before API-238 that draws its thumbnails with it.
 services:
   backend:
     env_file: !override

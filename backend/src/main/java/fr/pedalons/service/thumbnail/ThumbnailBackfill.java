@@ -29,10 +29,10 @@ import org.jboss.logging.Logger;
  * deploy, when two run, the rate may double. Nothing is held between passes: a restart, a deploy
  * or switching it off and on resumes where it stopped.
  *
- * <p>A restyle is no reason to lose a good thumbnail: a failure (a render, the tileserver, the
+ * <p>A restyle is no reason to lose a good thumbnail: a failure (a render, static-map, the
  * upload) <b>keeps</b> the existing ones ({@link ThumbnailService#redrawKeepingOnFailure}), counts
  * an attempt, delays the next one (15 minutes, doubled each time, 24 hours at most) and ends the
- * pass: the tileserver may be down, it is not hammered. After {@link #MAX_ATTEMPTS} the entity
+ * pass: static-map may be down, it is not hammered. After {@link #MAX_ATTEMPTS} the entity
  * keeps its old thumbnail and is out of the catch-up (the log reports those); the admin
  * regeneration, which stamps on success, is the way back. Only an entity that has both its light and
  * dark thumbnails is looked at: the catch-up replaces files, it creates no row.
