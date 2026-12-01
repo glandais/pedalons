@@ -53,7 +53,11 @@ vi.mock('./RouteGeneratorMap', () => ({
   },
 }))
 
-import { RouteGeneratorPanel, type RouteGeneratorPanelParams } from './RouteGeneratorPanel'
+import {
+  RouteGeneratorPanel,
+  type RouteGeneratorPanelParams,
+  type UnplacedPlaces,
+} from './RouteGeneratorPanel'
 import { generatorParamPatch } from '@/hooks/filters/routeGeneratorFilters'
 
 const TEAM = (over: Record<string, unknown> = {}) =>
@@ -99,9 +103,11 @@ const DEFAULTS: RouteGeneratorPanelParams = {
 function Harness({
   team,
   initial,
+  unplaced,
 }: {
   team: TeamDetailDto
   initial?: Partial<RouteGeneratorPanelParams>
+  unplaced?: UnplacedPlaces
 }) {
   const [params, setParams] = useState<RouteGeneratorPanelParams>({ ...DEFAULTS, ...initial })
   const more = () => setParams((p) => ({ ...p, seed: p.seed + 1, selected: 0, go: true }))
@@ -117,16 +123,21 @@ function Harness({
       onMoreProposals={more}
       onSelect={(selected) => setParams((p) => ({ ...p, selected }))}
       onOpen={onOpen}
+      unplaced={unplaced}
     />
   )
 }
 const onOpen = vi.fn()
 
-function renderPanel(team = TEAM(), initial?: Partial<RouteGeneratorPanelParams>) {
+function renderPanel(
+  team = TEAM(),
+  initial?: Partial<RouteGeneratorPanelParams>,
+  unplaced?: UnplacedPlaces
+) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MantineProvider>
-        <Harness team={team} initial={initial} />
+        <Harness team={team} initial={initial} unplaced={unplaced} />
       </MantineProvider>
     </QueryClientProvider>
   )
@@ -165,6 +176,28 @@ describe('RouteGeneratorPanel (WEB-179)', () => {
     expect(screen.getByText("Choisissez l'arrivée sur la carte.")).toBeTruthy()
     fireEvent.click(screen.getByText('pick near end'))
     expect(generate().disabled).toBe(false)
+  })
+
+  it('opens on « Ailleurs » for a ride end without position, and waits for the end', () => {
+    renderPanel(TEAM({ geometry: undefined }), { start: '45.00000,5.00000' }, { end: 'Col' })
+    expect(
+      screen.getByText(/« Col », le lieu d'arrivée de la sortie, n'a pas de position/)
+    ).toBeTruthy()
+    expect(generate().disabled).toBe(true)
+    fireEvent.click(screen.getAllByText('Choisir sur la carte').at(-1)!)
+    expect(screen.getByTestId('map').getAttribute('data-click-mode')).toBe('end')
+    fireEvent.click(screen.getByText('pick near end'))
+    expect(generate().disabled).toBe(false)
+    expect(screen.queryByText(/« Col »/)).toBeNull()
+  })
+
+  it('says a ride start has no position until a start is chosen', () => {
+    renderPanel(TEAM(), {}, { start: 'Gare' })
+    expect(
+      screen.getByText(/« Gare », le lieu de départ de la sortie, n'a pas de position/)
+    ).toBeTruthy()
+    fireEvent.click(screen.getByText('pick start'))
+    expect(screen.queryByText(/« Gare »/)).toBeNull()
   })
 
   it('offers the start places of a team without location, and sends the one picked', async () => {

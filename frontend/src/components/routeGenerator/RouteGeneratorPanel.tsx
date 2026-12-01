@@ -50,6 +50,12 @@ export interface RouteGeneratorPanelParams extends GeneratorParams {
   selected: number
 }
 
+/** The names of a ride's start and end places that have no position. */
+export interface UnplacedPlaces {
+  start?: string
+  end?: string
+}
+
 interface RouteGeneratorPanelProps {
   team: TeamDetailDto
   params: RouteGeneratorPanelParams
@@ -61,6 +67,11 @@ interface RouteGeneratorPanelProps {
   onOpen: (candidate: GeneratedRouteDto, type: RouteGeneratorType) => void
   /** `page`: the map is 70 % of the viewport; `modal`: the panel fills the dialog under its header. */
   layout: 'page' | 'modal'
+  /**
+   * The host's places without a position (the ride form's). An unplaced end opens on « Ailleurs »
+   * with no point, so nothing is generated before an end is chosen: a loop is not what was asked.
+   */
+  unplaced?: UnplacedPlaces
 }
 
 const TYPE_LABEL_KEYS: Record<RouteGeneratorType, TranslationKey> = {
@@ -130,6 +141,7 @@ export function RouteGeneratorPanel({
   onSelect,
   onOpen,
   layout,
+  unplaced,
 }: RouteGeneratorPanelProps) {
   const { t, i18n } = useTranslation()
   const { formatDate } = useFormattedDate()
@@ -147,7 +159,7 @@ export function RouteGeneratorPanel({
   const [clickMode, setClickMode] = useState<GeneratorClickMode>(null)
   const [hovered, setHovered] = useState<number | null>(null)
   // « Ailleurs » without a point yet is a state of its own: nothing is written until the click
-  const [endElsewhere, setEndElsewhere] = useState(params.end !== undefined)
+  const [endElsewhere, setEndElsewhere] = useState(params.end !== undefined || !!unplaced?.end)
   useEffect(() => {
     if (params.end !== undefined) setEndElsewhere(true)
   }, [params.end])
@@ -227,6 +239,11 @@ export function RouteGeneratorPanel({
         <Text size="sm" fw={500}>
           {t('routeGenerator.start.label')}
         </Text>
+        {unplaced?.start && !params.start && (
+          <Alert color="yellow" variant="light" icon={<IconAlertTriangle />}>
+            {t('routeGenerator.start.unplaced', { name: unplaced.start })}
+          </Alert>
+        )}
         {hasStartList ? (
           <Select
             size="sm"
@@ -278,6 +295,11 @@ export function RouteGeneratorPanel({
           ]}
           aria-label={t('routeGenerator.end.label')}
         />
+        {unplaced?.end && endElsewhere && !params.end && (
+          <Alert color="yellow" variant="light" icon={<IconAlertTriangle />}>
+            {t('routeGenerator.end.unplaced', { name: unplaced.end })}
+          </Alert>
+        )}
         {endElsewhere && hasEndList && (
           <>
             <Select
@@ -297,6 +319,14 @@ export function RouteGeneratorPanel({
               </Button>
             </Group>
           </>
+        )}
+        {/* An end opened on « Ailleurs » (an unplaced ride end) has had no click armed */}
+        {endElsewhere && !params.end && !hasEndList && clickMode !== 'end' && (
+          <Group gap="xs">
+            <Button variant="subtle" size="compact-sm" onClick={() => setClickMode('end')}>
+              {t('routeGenerator.start.pick')}
+            </Button>
+          </Group>
         )}
         {params.end && !hasEndList && (
           <Group gap="xs">

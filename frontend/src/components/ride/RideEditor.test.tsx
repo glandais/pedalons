@@ -384,6 +384,19 @@ describe('RideEditor, route menu and practice', () => {
     })
   })
 
+  it('tells the generator which ride places have no position', () => {
+    state.places = {
+      p1: { name: 'Gare', geometry: point(4.8, 45.7) },
+      p2: { name: 'Col' },
+    }
+    renderEditor(baseValues({ startPlaceId: 'p1', endPlaceId: 'p2' }))
+    fireEvent.click(screen.getByText('group-route-menu-0-generate'))
+    expect(state.generator).toMatchObject({
+      initialParams: { start: { lat: 45.7, lng: 4.8 }, unplaced: { end: 'Col' } },
+    })
+    expect((state.generator!.initialParams as { end?: unknown }).end).toBeUndefined()
+  })
+
   it('tells the picker the practice, the subject and the wind of the target group', () => {
     renderEditor(baseValues({ startPlaceId: 'p1' }))
     fireEvent.click(screen.getByText('group-route-menu-0-select'))

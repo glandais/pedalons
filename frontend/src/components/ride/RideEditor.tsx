@@ -197,6 +197,11 @@ export function RideEditor({
   const endPlace = useGetPlace(teamSlug, endPlaceId ?? '', { query: { enabled: !!endPlaceId } })
   const startPoint = geoPointOf(startPlace.data?.geometry)
   const endPoint = geoPointOf(endPlace.data?.geometry)
+  // A place may have no position: the generator is told, rather than silently starting from the
+  // route's start or the team, or making a loop of a ride that ends elsewhere
+  const unplacedStart = startPlace.data && !startPoint ? startPlace.data.name : undefined
+  const unplacedEnd =
+    endPlace.data && !endPoint && endPlaceId !== startPlaceId ? endPlace.data.name : undefined
   const rideCandidate = chainCandidate([
     zoneSource(startPlaceId && `place:${startPlaceId}`, {
       loaded: !!startPlace.data,
@@ -963,6 +968,7 @@ export function RideEditor({
               start: weatherPoint,
               end: endPoint,
               type: generatorPractice ? practiceGeneratorType(generatorPractice) : undefined,
+              unplaced: { start: unplacedStart, end: unplacedEnd },
             }}
             onUse={(candidate: GeneratedRouteDto, type: RouteGeneratorType) => {
               setGeneratorOpen(false)

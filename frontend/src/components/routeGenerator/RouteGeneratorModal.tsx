@@ -13,6 +13,7 @@ import {
   RouteGeneratorPanel,
   type GeneratorParamPatch,
   type RouteGeneratorPanelParams,
+  type UnplacedPlaces,
 } from './RouteGeneratorPanel'
 
 type Action =
@@ -49,6 +50,11 @@ export interface RouteGeneratorInitialParams {
   end?: GeoPoint
   /** Absent: the team's dominant type, as today. */
   type?: RouteGeneratorType
+  /**
+   * The names of the host's places that have no position: their point could not be passed, so the
+   * panel says so instead of falling back silently (an unplaced end would have been a loop).
+   */
+  unplaced?: UnplacedPlaces
 }
 
 function initialState(p?: RouteGeneratorInitialParams): RouteGeneratorPanelParams {
@@ -120,6 +126,7 @@ export function RouteGeneratorModal({
               onMoreProposals={() => dispatch({ kind: 'more' })}
               onSelect={(index) => dispatch({ kind: 'select', index })}
               onOpen={onUse}
+              unplaced={initialParams?.unplaced}
             />
           </Box>
         </MapFullscreenShell>
