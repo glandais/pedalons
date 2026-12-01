@@ -27,7 +27,7 @@ function renderSection(
     preview?: GpxPreviewDto
     weather?: RideWeatherDto
     isLoading?: boolean
-    polling?: boolean
+    pending?: boolean
     onRetry?: () => void
   } = {}
 ) {
@@ -38,7 +38,7 @@ function renderSection(
         weather={'weather' in props ? props.weather : routeWeather}
         isLoading={props.isLoading ?? false}
         isFetching={false}
-        polling={props.polling ?? false}
+        pending={props.pending ?? false}
         onRetry={props.onRetry ?? (() => {})}
       />
     </MantineProvider>
@@ -88,10 +88,12 @@ describe('GpxPreviewWeatherSection', () => {
     expect(screen.getByText(/La météo sera disponible à partir du/)).toBeTruthy()
   })
 
-  it('says the forecast is on its way while the cache is filled', () => {
-    renderSection({ weather: withStatus(WeatherStatus.UNAVAILABLE), polling: true })
+  it('says the forecast is on its way, with a retry in case the signal is lost', () => {
+    const onRetry = vi.fn()
+    renderSection({ weather: withStatus(WeatherStatus.UNAVAILABLE), pending: true, onRetry })
     expect(screen.getByText(/Récupération des prévisions en cours/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Réessayer/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Réessayer/ }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
   })
 
   it('offers a retry once it stopped waiting, and for a read that failed', () => {

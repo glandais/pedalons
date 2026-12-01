@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import type { QueryClient } from '@tanstack/react-query'
 import type { GpxPreviewDto, RideWeatherDto } from '@/api/dto'
 import { WeatherStatus } from '@/api/dto'
@@ -10,7 +9,6 @@ import {
   useGetPreviewWeather,
 } from '@/api/endpoints/gpx-previews/gpx-previews'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
-import { useElevationRefetchInterval } from '@/hooks/useElevationRefetchInterval'
 import { hasWindForecast } from '@/lib/weatherOnRoute'
 import { useAuthStore } from '@/store/authStore'
 
@@ -37,50 +35,32 @@ import { useAuthStore } from '@/store/authStore'
  * a divergence.
  */
 export function useGpxPreviewData(previewId?: string) {
-  const refetchInterval = useElevationRefetchInterval()
-  // Re-read while the HD elevation is still being computed (WEB-102).
-  return useGetPreview(previewId!, { query: { enabled: !!previewId, refetchInterval } })
+  // The HD elevation arriving is pushed by the change stream (ledger `WEB-248`).
+  return useGetPreview(previewId!, { query: { enabled: !!previewId } })
 }
 
-const POLL_MS = 15_000
-const GIVE_UP_MS = 3 * 60_000
 const WEATHER_REQUEST = { skipErrorToast: true } as const
-
-/** A forecast on its way: the cache is empty, or a long track is arriving in rounds of the worker. */
-const arriving = (status: string | undefined) =>
-  status === WeatherStatus.UNAVAILABLE || status === WeatherStatus.STALE
 
 /**
  * The weather of a preview that has a departure date: read from the server's cache only, which the
- * planner fills in the background. While nothing is there yet (`UNAVAILABLE`) or the track is only
- * partly there (`STALE`) it asks again every 15 s, for 3 minutes at most — the worker runs every
- * minute — then leaves the retry to the person (`retry` reopens the window). `polling` is true only
- * while waiting on an empty cache: a `STALE` forecast already has something to show.
+ * planner fills in the background. Nothing re-reads it on a timer any more: the change stream
+ * (`PREVIEW` + `WEATHER`, ledger `WEB-248`) invalidates it when the worker stores cells, and `retry`
+ * is the person's own way to ask again. `pending` is true while the cache is empty (`UNAVAILABLE`):
+ * a `STALE` forecast already has something to show.
  */
 export function useGpxPreviewWeather(preview: GpxPreviewDto | undefined) {
-  // The waiting window, reopened by `retry`
-  const [waiting, setWaiting] = useState(true)
-  useEffect(() => {
-    if (!waiting) return
-    const id = setTimeout(() => setWaiting(false), GIVE_UP_MS)
-    return () => clearTimeout(id)
-  }, [waiting])
   const weather = useGetPreviewWeather(preview?.id ?? '', {
-    query: {
-      enabled: !!preview?.departureTime,
-      refetchInterval: (query) => (waiting && arriving(query.state.data?.status) ? POLL_MS : false),
-    },
+    query: { enabled: !!preview?.departureTime },
     request: WEATHER_REQUEST,
   })
   // A date cleared on save leaves the old forecast in the query cache (the query is only disabled):
-  // without a date there is no forecast to show, to colour the map by or to poll for.
+  // without a date there is no forecast to show or to colour the map by.
   const dated = !!preview?.departureTime
   const shown = dated ? weather : { ...weather, data: undefined }
   return {
     weather: shown,
-    polling: waiting && dated && weather.data?.status === WeatherStatus.UNAVAILABLE,
+    pending: dated && weather.data?.status === WeatherStatus.UNAVAILABLE,
     retry: () => {
-      setWaiting(true)
       void weather.refetch()
     },
   }

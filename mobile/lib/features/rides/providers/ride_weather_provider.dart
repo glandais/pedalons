@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../api/generated/export.dart';
 import '../data/ride_repository.dart';
 import 'ride_detail_provider.dart';
-import 'weather_rearrival.dart';
 
 /// La météo d'une sortie (`GET …/rides/{rideSlug}/weather`).
 ///
@@ -20,31 +19,11 @@ import 'weather_rearrival.dart';
 /// Les calculs (passages, vent relatif, exposition, alerte pluie) sont tous
 /// faits par le serveur : l'app n'en refait aucun, elle traduit et convertit
 /// les unités.
-/// La clé de la fenêtre de relecture de la météo d'une sortie
-/// ([weatherRereadWindowProvider]).
-String rideWeatherWindowKey(RideKey key) =>
-    'ride:${key.teamSlug}/${key.rideSlug}';
-
 final rideWeatherProvider = FutureProvider.autoDispose
-    .family<RideWeatherDto, RideKey>((Ref ref, RideKey key) async {
-      // Relue seule tant que le cache est vide (ledger MOB-208).
-      final WeatherRereadWindow window = watchRereadWindow(
-        ref,
-        rideWeatherWindowKey(key),
-      );
-      final RideWeatherDto weather = await ref
+    .family<RideWeatherDto, RideKey>((Ref ref, RideKey key) {
+      // Relue quand le canal de changements annonce `WEATHER`, un nouveau
+      // tracé ou une reconnexion (ledger `MOB-210`) : plus de minuterie.
+      return ref
           .watch(rideRepositoryProvider)
           .getRideWeather(key.teamSlug, key.rideSlug);
-      rereadWhileArriving(
-        ref,
-        window,
-        arriving: weatherStillArriving(weather.status, <String>[
-          weather.departure.status,
-          for (final WeatherLegDto l in weather.legs) ...<String>[
-            l.status,
-            if (l.departure != null) l.departure!.status,
-          ],
-        ]),
-      );
-      return weather;
     });

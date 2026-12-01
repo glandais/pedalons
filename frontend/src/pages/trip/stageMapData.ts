@@ -1,5 +1,4 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { useWeatherRefetchInterval } from '@/hooks/useWeatherRefetchInterval'
 import { prefetchEntityTeam, useEntityTeam } from '@/lib/entityTeam'
 import {
   useGetTrip,
@@ -45,10 +44,8 @@ export function useStageMapData(teamSlug?: string, tripSlug?: string, stageSlug?
   })
 
   // The trip's weather, of which the map shows this stage's leg in the Météo mode (WEB-118).
-  const weatherRefetchInterval = useWeatherRefetchInterval()
-
   const weather = useGetTripWeather(teamSlug!, tripSlug!, {
-    query: { enabled: !!teamSlug && !!tripSlug, refetchInterval: weatherRefetchInterval },
+    query: { enabled: !!teamSlug && !!tripSlug },
     request: TRIP_WEATHER_REQUEST,
   })
 

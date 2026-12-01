@@ -19,6 +19,7 @@ import { installConsoleCapture } from './lib/feedback/clientLog'
 import { installErrorCapture } from './lib/feedback/errorReporter'
 import { installStaleChunkReload } from './lib/staleChunk'
 import { captureInstallPrompt } from './lib/install/installStore'
+import { startChangeStream } from './lib/changeStream'
 import './index.css'
 
 declare global {
@@ -101,6 +102,10 @@ async function bootstrap() {
   } else {
     createRoot(root).render(app)
   }
+
+  // Outside React, so the tree stays the server's (see AppProviders): pushed changes of what the
+  // server computes — weather, HD elevation, thumbnails — for a signed-in person (ledger `WEB-248`).
+  startChangeStream(queryClient)
 
   registerServiceWorker()
 }

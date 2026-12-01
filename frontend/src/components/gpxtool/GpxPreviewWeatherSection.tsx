@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
 import type { GpxPreviewDto, RideWeatherDto } from '@/api/dto'
 import { WeatherStatus } from '@/api/dto'
 import { DepartureWeather } from '@/components/weather/DepartureWeather'
@@ -16,7 +16,7 @@ interface GpxPreviewWeatherSectionProps {
   isLoading: boolean
   isFetching: boolean
   /** The cache is empty and the page is asking again: say that the forecast is on its way. */
-  polling: boolean
+  pending: boolean
   onRetry: () => void
 }
 
@@ -31,7 +31,7 @@ export function GpxPreviewWeatherSection({
   weather,
   isLoading,
   isFetching,
-  polling,
+  pending,
   onRetry,
 }: GpxPreviewWeatherSectionProps) {
   const { t } = useTranslation()
@@ -71,12 +71,17 @@ export function GpxPreviewWeatherSection({
           )}
         </Group>
 
-        {polling ? (
-          <Group gap="xs" wrap="nowrap">
+        {pending ? (
+          // No timer ends the wait any more (ledger `WEB-248`): the signal may be lost, so the
+          // retry stays within reach.
+          <Group gap="xs" wrap="wrap">
             <Loader size="xs" />
             <Text size="sm" c="dimmed">
               {t('gpxTools.weather.pending')}
             </Text>
+            <Button variant="subtle" size="xs" loading={isFetching} onClick={onRetry}>
+              {t('rides.weather.retry')}
+            </Button>
           </Group>
         ) : (
           <WeatherStatusNotice

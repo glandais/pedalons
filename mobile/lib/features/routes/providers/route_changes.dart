@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/generated/export.dart';
+import '../../../core/utils/invalidate.dart';
 import '../../rides/providers/ride_editor_providers.dart';
 import '../../tags/providers/team_tags_provider.dart';
 import '../../teams/providers/team_dashboard_provider.dart';
@@ -34,18 +35,30 @@ void notifyRouteChanged(
   WidgetRef ref, {
   required String teamSlug,
   RouteKey? routeKey,
+}) => invalidateRouteChanged(
+  ref.invalidate,
+  teamSlug: teamSlug,
+  routeKey: routeKey,
+);
+
+/// [notifyRouteChanged] pour qui n'a pas de `WidgetRef` (le canal de
+/// changements, ledger `MOB-210`).
+void invalidateRouteChanged(
+  Invalidate invalidate, {
+  required String teamSlug,
+  RouteKey? routeKey,
 }) {
   if (routeKey != null) {
-    ref.invalidate(routeDetailProvider(routeKey));
-    ref.invalidate(routeUsagesProvider(routeKey));
-    ref.invalidate(routeRetouchOfferProvider(routeKey));
+    invalidate(routeDetailProvider(routeKey));
+    invalidate(routeUsagesProvider(routeKey));
+    invalidate(routeRetouchOfferProvider(routeKey));
   }
-  ref.invalidate(routeListProvider);
-  ref.invalidate(routePreviewProvider);
-  ref.invalidate(routeCountProvider);
-  ref.invalidate(routeBoundsProvider);
-  ref.invalidate(teamDashboardProvider);
-  ref.invalidate(teamTagsProvider((teamSlug: teamSlug, type: TagTarget.route)));
-  ref.invalidate(editorRouteProvider);
-  ref.invalidate(editorGroupRoutesProvider);
+  invalidate(routeListProvider);
+  invalidate(routePreviewProvider);
+  invalidate(routeCountProvider);
+  invalidate(routeBoundsProvider);
+  invalidate(teamDashboardProvider);
+  invalidate(teamTagsProvider((teamSlug: teamSlug, type: TagTarget.route)));
+  invalidate(editorRouteProvider);
+  invalidate(editorGroupRoutesProvider);
 }

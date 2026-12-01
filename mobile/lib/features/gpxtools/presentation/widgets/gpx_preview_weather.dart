@@ -16,9 +16,10 @@ import '../../../rides/presentation/widgets/weather_section.dart';
 /// `WeatherSection` des fiches, sur l'unique leg du tracé, avec les trois cas
 /// propres aux outils GPX du site (`GpxPreviewWeatherSection`) :
 ///
-/// * la météo **arrive** (cache vide, la fenêtre de relecture est ouverte,
-///   [waiting]) : « Récupération des prévisions en cours », pas
-///   « indisponible » ;
+/// * la météo **arrive** (cache vide, `UNAVAILABLE`) : « Récupération des
+///   prévisions en cours », pas « indisponible » — le canal de changements
+///   la pousse dès qu'elle est là (ledger `MOB-210`), « Réessayer » reste
+///   sous le message ;
 /// * le départ est **passé** (`OUT_OF_RANGE`) : une phrase qui le dit, pour
 ///   ne pas le prendre pour une panne ;
 /// * un échec de lecture se lit comme `UNAVAILABLE`, avec « Réessayer ».
@@ -29,7 +30,6 @@ class GpxPreviewWeather extends StatelessWidget {
     super.key,
     required this.preview,
     required this.weather,
-    required this.waiting,
     required this.onRetry,
     this.collapsed = true,
   });
@@ -37,8 +37,6 @@ class GpxPreviewWeather extends StatelessWidget {
   final GpxPreviewDto preview;
   final AsyncValue<RideWeatherDto> weather;
 
-  /// La fenêtre de relecture est ouverte (`WeatherArrivalPoller.waiting`).
-  final bool waiting;
   final VoidCallback onRetry;
 
   /// La frise repliée : du contenu suit (les points du parcours).
@@ -73,8 +71,8 @@ class GpxPreviewWeather extends StatelessWidget {
               emptyMessage: 'gpxTools.weather.departed'.tr(),
             );
           }
-          if (status == WeatherStatus.unavailable && waiting) {
-            return const _Pending();
+          if (status == WeatherStatus.unavailable) {
+            return _Pending(onRetry: onRetry);
           }
           return WeatherSection(
             view: rideWeatherViewOf(dto.status, canSeeNoLocation: false),
@@ -102,7 +100,9 @@ class GpxPreviewWeather extends StatelessWidget {
 
 /// « Météo », puis « Récupération des prévisions en cours… ».
 class _Pending extends StatelessWidget {
-  const _Pending();
+  const _Pending({required this.onRetry});
+
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +123,12 @@ class _Pending extends StatelessWidget {
               'gpxTools.weather.pending'.tr(),
               style: t.sub.copyWith(color: c.textDimmed),
             ),
+          ),
+          PdlButton(
+            label: 'common.retry'.tr(),
+            variant: PdlButtonVariant.text,
+            size: PdlButtonSize.sm,
+            onPressed: onRetry,
           ),
         ],
       ),

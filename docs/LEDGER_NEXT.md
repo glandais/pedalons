@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 89 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (31) et par surface de [recette](#recettes-à-faire) (96) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (31) et par surface de [recette](#recettes-à-faire) (98) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -80,7 +80,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Événements de changement : plan du 2026-12-01
 
-- [ ] **P2** [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements (M)
+- [ ] **P2** [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements (M) · *tests*
 
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 
@@ -140,7 +140,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Événements de changement : plan du 2026-12-01
 
-- [ ] **P2** [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements (M)
+- [ ] **P2** [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements (M) · *tests*
 
 ### Formulaire de sortie : météo, choix du parcours, pratique
 
@@ -520,7 +520,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré
-- **P2** [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements
 - **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
@@ -543,6 +542,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
 
+- **P2** [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements
 - **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
@@ -575,6 +575,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Navigateur de bureau (`browser`)
 
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours
+- **P2** [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements
 - **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble
 - **P2** [`WEB-242`](ledger/WEB/WEB-242.md) Formulaire de sortie : rayon à 300 m, « Dérivé de » au curseur, écart à 100 m et « Recaler l'arrivée »
 - **P2** [`WEB-238`](ledger/WEB/WEB-238.md) Formulaire de sortie : voir le parcours choisi dans un nouvel onglet, le modifier dans une modale
@@ -605,6 +606,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P1** [`WEB-96`](ledger/WEB/WEB-96.md) La carte s'initialise au chargement et bloque le fil principal
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré
+- **P2** [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements
 - **P2** [`WEB-242`](ledger/WEB/WEB-242.md) Formulaire de sortie : rayon à 300 m, « Dérivé de » au curseur, écart à 100 m et « Recaler l'arrivée »
 - **P2** [`WEB-238`](ledger/WEB/WEB-238.md) Formulaire de sortie : voir le parcours choisi dans un nouvel onglet, le modifier dans une modale
 - **P2** [`WEB-237`](ledger/WEB/WEB-237.md) Formulaire de sortie : « Importer un GPX » crée le parcours sans repasser par la modale
@@ -624,6 +626,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Application Android (`android`)
 
 - **P1** [`MOB-181`](ledger/MOB/MOB-181.md) Passer à maplibre 0.4 (moteur natif unique)
+- **P2** [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements
 - **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175
 - **P2** [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ
 - **P2** [`MOB-200`](ledger/MOB/MOB-200.md) L'invite de recherche des parcours coupée à côté de « Créer »
@@ -655,6 +658,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P1** [`MOB-181`](ledger/MOB/MOB-181.md) Passer à maplibre 0.4 (moteur natif unique)
 - **P1** [`MOB-157`](ledger/MOB/MOB-157.md) Éditeur de publication : recette sur appareil et test Patrol
+- **P2** [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements
 - **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175
 - **P2** [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français

@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **695 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
+Index des **695 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements — en partie, le reste est ouvert
 - [x] [`MOB-209`](ledger/MOB/MOB-209.md) Le compteur de relectures de la météo se remet à zéro — 2026-12-01
 - [x] [`MOB-208`](ledger/MOB/MOB-208.md) Relire la météo d'une sortie ou d'un voyage tant qu'elle est indisponible — 2026-12-01
 - [x] [`MOB-207`](ledger/MOB/MOB-207.md) Chevrons et points de parcours au rendu vérifié, plein écran Android — 2026-12-01
@@ -177,6 +178,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements — en partie, le reste est ouvert
 - [x] [`WEB-246`](ledger/WEB/WEB-246.md) Le générateur du formulaire de sortie signale un lieu sans position — 2026-12-01
 - [x] [`WEB-245`](ledger/WEB/WEB-245.md) La trace colorée selon l'alignement continu avec le vent — 2026-12-01
 - [x] [`WEB-244`](ledger/WEB/WEB-244.md) Le revêtement sous le pointeur dans l'info-bulle du profil — 2026-12-01

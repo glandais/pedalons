@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/features/changes/change_invalidation.dart';
+import 'package:pedalons/features/changes/change_signals.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
@@ -314,5 +316,60 @@ void main() {
         <String>['c'],
       );
     });
+  });
+
+  test('un parcours passé en HD relit les géométries sur place : elles '
+      'restent à l\'écran pendant la relecture (ledger MOB-210)', () async {
+    final RideDto ride = fixtureRide(
+      groups: <RideGroupDto>[fixtureGroup(id: 'g0', routeSlug: 'a')],
+    );
+    final (ProviderContainer container, _CountingRouteRepository repo) =
+        await boot(ride);
+    expect(repo.bulkCalls.length, 1);
+
+    repo.gate = Completer<void>();
+    invalidateForChange(
+      container.invalidate,
+      const ChangeEventDto(
+        type: ChangeEventDtoTypeType.route,
+        id: 'r1',
+        team: 'n-peloton',
+        slug: 'a',
+        natures: <String>['ELEVATION_HD'],
+      ),
+      reloadGeometries: (String? slug) {
+        final RouteRevision current = container.read(routeRevisionProvider);
+        container.read(routeRevisionProvider.notifier).state = (
+          n: current.n + 1,
+          slug: slug,
+        );
+      },
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(repo.bulkCalls.length, 2);
+    expect(repo.bulkCalls.last, <String>['a']);
+    expect(
+      container.read(rideRouteGeometriesProvider(key)).geometries.keys,
+      <String>['a'],
+      reason: 'la carte ne se vide pas le temps de la relecture',
+    );
+    repo.gate!.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(
+      container.read(rideRouteGeometriesProvider(key)).geometries.keys,
+      <String>['a'],
+    );
+  });
+
+  test('un autre parcours que ceux de la sortie n\'est pas relu', () async {
+    final RideDto ride = fixtureRide(
+      groups: <RideGroupDto>[fixtureGroup(id: 'g0', routeSlug: 'a')],
+    );
+    final (ProviderContainer container, _CountingRouteRepository repo) =
+        await boot(ride);
+    container.read(routeRevisionProvider.notifier).state = (n: 1, slug: 'zzz');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(repo.bulkCalls.length, 1);
   });
 }

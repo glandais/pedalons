@@ -29,8 +29,6 @@ import '../../../comments/presentation/widgets/comment_thread.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
 import '../../domain/route_retouch.dart' show retouchEntryOf;
 import '../../../tags/presentation/content_tags.dart';
-import '../../domain/elevation_refresh.dart';
-import '../../domain/track_surfaces.dart';
 import '../../providers/route_detail_provider.dart';
 import '../../providers/route_retouch_provider.dart';
 import '../widgets/route_climbs_section.dart';
@@ -88,32 +86,11 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
   RouteKey get _key =>
       RouteKey(teamSlug: widget.teamSlug, routeSlug: widget.routeSlug);
 
-  /// Redemande le parcours tant que son profil est l'altitude rapide
-  /// (`elevationState` `PENDING`, ledger `MOB-76`) ou que son revêtement se
-  /// calcule : la fiche passe d'elle-même au profil HD.
-  late final ElevationRefreshPoller _elevationPoller = ElevationRefreshPoller(
-    refresh: () => ref.invalidate(routeDetailProvider(_key)),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    // Un rechargement garde la valeur précédente : le minuteur ne s'arrête
-    // pas pendant l'aller-retour.
-    ref.listenManual<AsyncValue<RouteDetailDto>>(
-      routeDetailProvider(_key),
-      (AsyncValue<RouteDetailDto>? _, AsyncValue<RouteDetailDto> next) =>
-          _elevationPoller.updatePending(
-            isElevationPending(next.value?.elevationState) ||
-                trackSurfacesPending(next.value?.tracks ?? const <TrackDto>[]),
-          ),
-      fireImmediately: true,
-    );
-  }
+  // Le profil HD et le revêtement arrivent par le canal de changements
+  // (`ELEVATION_HD`, ledger `MOB-210`) : plus de minuterie sur la fiche.
 
   @override
   void dispose() {
-    _elevationPoller.dispose();
     _cursor?.dispose();
     _selection.dispose();
     super.dispose();

@@ -1,0 +1,193 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/features/changes/change_invalidation.dart';
+import 'package:pedalons/features/gpxtools/providers/gpx_preview_provider.dart';
+import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
+import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
+import 'package:pedalons/features/routes/providers/route_detail_provider.dart';
+import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
+import 'package:pedalons/features/trips/providers/trip_weather_provider.dart';
+import 'package:pedalons/features/feed/providers/publication_feed_provider.dart';
+import 'package:pedalons/features/routes/providers/route_list_provider.dart';
+
+/// La table de traduction du canal de changements (ledger `MOB-210`) : un
+/// événement invalide les bons providers, pas les autres. Les invalidations
+/// passent par un vrai `ProviderContainer` (ce que `Ref.invalidate` reçoit en
+/// production) et sont aussi relevées pour être comparées.
+void main() {
+  const RideKey ride = RideKey(teamSlug: 'n-peloton', rideSlug: 'np-1');
+  const TripKey trip = TripKey(teamSlug: 'n-peloton', tripSlug: 'alpes');
+  const RouteKey route = RouteKey(teamSlug: 'n-peloton', routeSlug: 'col');
+
+  late ProviderContainer container;
+  late List<ProviderOrFamily> seen;
+  late List<String?> reloaded;
+
+  setUp(() {
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    seen = <ProviderOrFamily>[];
+    reloaded = <String?>[];
+  });
+
+  void send(
+    ChangeEventDtoTypeType type,
+    List<String> natures, {
+    String? team = 'n-peloton',
+    String? slug,
+    String id = 'x1',
+  }) {
+    invalidateForChange(
+      (ProviderOrFamily p) {
+        seen.add(p);
+        container.invalidate(p);
+      },
+      ChangeEventDto(
+        type: type,
+        id: id,
+        natures: natures,
+        team: team,
+        slug: slug,
+      ),
+      reloadGeometries: reloaded.add,
+    );
+  }
+
+  test('WEATHER d\'une sortie : sa météo, rien d\'autre', () {
+    send(ChangeEventDtoTypeType.ride, <String>['WEATHER'], slug: 'np-1');
+    expect(seen, <ProviderOrFamily>[rideWeatherProvider(ride)]);
+  });
+
+  test('WEATHER d\'un voyage : sa météo, rien d\'autre', () {
+    send(ChangeEventDtoTypeType.trip, <String>['WEATHER'], slug: 'alpes');
+    expect(seen, <ProviderOrFamily>[tripWeatherProvider(trip)]);
+  });
+
+  test('WEATHER d\'un aperçu : sa météo, pas sa fiche', () {
+    send(
+      ChangeEventDtoTypeType.preview,
+      <String>['WEATHER'],
+      team: null,
+      id: 'p-uuid',
+    );
+    expect(seen, <ProviderOrFamily>[gpxPreviewWeatherProvider('p-uuid')]);
+  });
+
+  test('une sortie modifiée : détail, météo et fils', () {
+    send(ChangeEventDtoTypeType.ride, <String>[
+      'EDITED',
+      'TRACK',
+    ], slug: 'np-1');
+    expect(seen, contains(rideDetailProvider(ride)));
+    expect(seen, contains(rideWeatherProvider(ride)));
+    expect(seen, contains(publicationFeedProvider));
+    expect(seen, isNot(contains(tripDetailProvider(trip))));
+    expect(seen, isNot(contains(routeDetailProvider(route))));
+  });
+
+  test('WEATHER avec une autre nature relit tout, pas seulement la météo', () {
+    send(ChangeEventDtoTypeType.ride, <String>[
+      'WEATHER',
+      'STATUS',
+    ], slug: 'np-1');
+    expect(seen, contains(rideDetailProvider(ride)));
+  });
+
+  test('un voyage modifié : détail et météo du voyage', () {
+    send(ChangeEventDtoTypeType.trip, <String>['STATUS'], slug: 'alpes');
+    expect(seen, contains(tripDetailProvider(trip)));
+    expect(seen, contains(tripWeatherProvider(trip)));
+    expect(seen, isNot(contains(rideDetailProvider(ride))));
+  });
+
+  test('TRACK d\'un parcours : le parcours et les géométries des sorties', () {
+    send(ChangeEventDtoTypeType.route, <String>['TRACK'], slug: 'col');
+    expect(seen, contains(routeDetailProvider(route)));
+    expect(seen, contains(routeListProvider));
+    expect(reloaded, <String?>['col']);
+    expect(seen, contains(rideDetailProvider));
+    expect(seen, contains(tripDetailProvider));
+    expect(seen, contains(rideWeatherProvider));
+    expect(seen, contains(tripWeatherProvider));
+  });
+
+  test(
+    'ELEVATION_HD, DELETED, RESTORED d\'un parcours : les sorties aussi',
+    () {
+      for (final String nature in <String>[
+        'ELEVATION_HD',
+        'DELETED',
+        'RESTORED',
+      ]) {
+        seen.clear();
+        reloaded.clear();
+        send(ChangeEventDtoTypeType.route, <String>[nature], slug: 'col');
+        expect(reloaded, <String?>['col'], reason: nature);
+        expect(seen, contains(rideDetailProvider), reason: nature);
+      }
+    },
+  );
+
+  test(
+    'THUMBNAIL ou EDITED d\'un parcours : ni les géométries ni les sorties',
+    () {
+      for (final String nature in <String>['THUMBNAIL', 'EDITED']) {
+        send(ChangeEventDtoTypeType.route, <String>[nature], slug: 'col');
+        expect(seen, contains(routeDetailProvider(route)), reason: nature);
+        expect(seen, isNot(contains(rideDetailProvider)), reason: nature);
+        expect(reloaded, isEmpty, reason: nature);
+      }
+    },
+  );
+
+  test('un aperçu modifié : sa fiche, sa météo et « Mes fichiers »', () {
+    send(
+      ChangeEventDtoTypeType.preview,
+      <String>['TRACK'],
+      team: null,
+      id: 'p-uuid',
+    );
+    expect(seen, contains(gpxPreviewProvider('p-uuid')));
+    expect(seen, contains(gpxPreviewWeatherProvider('p-uuid')));
+    expect(seen, contains(myGpxPreviewsProvider));
+  });
+
+  test('une nature inconnue ou un type inconnu ne change rien', () {
+    send(ChangeEventDtoTypeType.ride, <String>['FUTURE'], slug: 'np-1');
+    send(ChangeEventDtoTypeType.$unknown, <String>['EDITED'], slug: 'np-1');
+    expect(seen, isEmpty);
+  });
+
+  test('la nature inconnue à côté d\'une connue est ignorée', () {
+    send(ChangeEventDtoTypeType.ride, <String>[
+      'FUTURE',
+      'WEATHER',
+    ], slug: 'np-1');
+    expect(seen, <ProviderOrFamily>[rideWeatherProvider(ride)]);
+  });
+
+  test('un resync relit toutes les familles calculées', () {
+    invalidateAllComputed((ProviderOrFamily p) {
+      seen.add(p);
+      container.invalidate(p);
+    }, reloadGeometries: reloaded.add);
+    expect(reloaded, <String?>[null]);
+    expect(
+      seen,
+      containsAll(<ProviderOrFamily>[
+        rideDetailProvider,
+        rideWeatherProvider,
+        tripDetailProvider,
+        tripWeatherProvider,
+        routeDetailProvider,
+        gpxPreviewProvider,
+        gpxPreviewWeatherProvider,
+        publicationFeedProvider,
+        routeListProvider,
+        myGpxPreviewsProvider,
+      ]),
+    );
+  });
+}

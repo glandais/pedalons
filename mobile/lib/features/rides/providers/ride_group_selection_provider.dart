@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../../core/theme/map_colors.generated.dart';
 import '../../../api/generated/export.dart';
 import '../../../core/pdl/elevation/elevation_samples.dart';
+import '../../changes/change_signals.dart';
 import '../../routes/data/route_repository.dart';
 import '../../routes/domain/route_elevation_builder.dart';
 import '../../routes/domain/track_slope_colors.dart';
@@ -202,6 +203,12 @@ final rideRouteGeometriesProvider = StateNotifierProvider.autoDispose
         final RideDto? ride = next.value;
         if (ride != null) controller.loadFor(ride);
       }, fireImmediately: true);
+      // Un parcours dont le tracé change (HD, nouveau GPX) se relit sur place,
+      // sans vider la carte (ledger `MOB-210`).
+      ref.listen<RouteRevision>(
+        routeRevisionProvider,
+        (_, RouteRevision next) => controller.reload(next.slug),
+      );
       return controller;
     });
 
@@ -305,6 +312,22 @@ class RideRouteGeometriesController
     unawaited(_load(todo, full: todo.length == slugs.length));
   }
 
+  /// Relit en place les géométries détenues ([slug], ou toutes si null) : le
+  /// canal de changements (ledger `MOB-210`) signale un tracé ou une altitude
+  /// HD qui change. Les géométries et l'emprise restent à l'écran le temps de
+  /// la relecture ; un parcours que la carte ne détient pas n'est pas lu.
+  void reload([String? slug]) {
+    final Set<String> held = <String>{
+      ...state.geometries.keys,
+      ...state.failed,
+    };
+    final List<String> slugs = slug == null
+        ? held.toList()
+        : (held.contains(slug) ? <String>[slug] : <String>[]);
+    if (slugs.isEmpty) return;
+    unawaited(_load(slugs, full: false));
+  }
+
   /// Charge [slugs] en un appel groupé et fusionne le résultat dans l'état
   /// existant, sans jamais le remplacer — c'est ce qui garde à l'écran les
   /// tracés déjà connus pendant que ceux-ci se chargent.
@@ -322,7 +345,10 @@ class RideRouteGeometriesController
           .toSet();
       state = state.copyWith(
         geometries: <String, RouteDetailDto>{...state.geometries, ...loaded},
-        failed: <String>{...state.failed, ...missing},
+        failed: <String>{
+          ...state.failed.where((String s) => !loaded.containsKey(s)),
+          ...missing,
+        },
         extent: full ? response.extent : state.extent,
       );
     } catch (_) {

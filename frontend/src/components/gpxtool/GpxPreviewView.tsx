@@ -69,7 +69,7 @@ export function GpxPreviewView({ preview }: GpxPreviewViewProps) {
   const [deleteOpened, setDeleteOpened] = useState(false)
   const [duplicateOpened, setDuplicateOpened] = useState(false)
   // The forecast of the departure date, if the preview has one (read from the server's cache)
-  const { weather, polling, retry } = useGpxPreviewWeather(preview)
+  const { weather, pending, retry } = useGpxPreviewWeather(preview)
   // What colours the line: the grade, the surface, or the wind of the forecast. In the URL, like a
   // route sheet's (`?color=`): the fullscreen map opens in it, and comes back in its own.
   const mode = useWindColorMode({
@@ -283,7 +283,7 @@ export function GpxPreviewView({ preview }: GpxPreviewViewProps) {
         weather={weather.data}
         isLoading={weather.isLoading}
         isFetching={weather.isFetching}
-        polling={polling}
+        pending={pending}
         onRetry={retry}
       />
 

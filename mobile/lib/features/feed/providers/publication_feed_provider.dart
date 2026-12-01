@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../api/pedalons_api_client.dart';
 import '../../../core/pagination/pagination.dart';
+import '../../changes/change_signals.dart';
 import '../../teams/presentation/widgets/team_sections.dart';
 import '../data/publication_feed_repository.dart';
 
@@ -101,10 +104,16 @@ final publicationFeedProvider = StateNotifierProvider.autoDispose
       PagedListState<PublicationDto>,
       PublicationFeedKey
     >((ref, key) {
-      return PublicationFeedNotifier(
+      final PublicationFeedNotifier notifier = PublicationFeedNotifier(
         ref.watch(publicationsClientProvider),
         key,
       );
+      // Le canal de changements relit sur place (ledger `MOB-210`).
+      ref.listen<int>(
+        changesEpochProvider,
+        (_, _) => unawaited(notifier.loadFirstPage(refreshing: true)),
+      );
+      return notifier;
     });
 
 /// Combien de publications répondent à ces filtres.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,6 +8,7 @@ import '../../../api/generated/export.dart';
 import '../../../core/pagination/pagination.dart';
 import '../../../core/pdl/map/pdl_map_controller.dart';
 import '../../../core/preferences/user_preferences_provider.dart';
+import '../../changes/change_signals.dart';
 import '../../teams/providers/team_providers.dart';
 import '../data/route_repository.dart';
 import '../domain/route_filters.dart';
@@ -47,7 +50,16 @@ final routeListProvider = StateNotifierProvider.autoDispose
       ref,
       filters,
     ) {
-      return RouteListNotifier(ref.watch(routeRepositoryProvider), filters);
+      final RouteListNotifier notifier = RouteListNotifier(
+        ref.watch(routeRepositoryProvider),
+        filters,
+      );
+      // Le canal de changements relit sur place (ledger `MOB-210`).
+      ref.listen<int>(
+        changesEpochProvider,
+        (_, _) => unawaited(notifier.loadFirstPage(refreshing: true)),
+      );
+      return notifier;
     });
 
 class RouteListNotifier extends PagedListNotifier<RouteDto> {

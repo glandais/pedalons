@@ -10,6 +10,7 @@ import 'core/theme/theme.dart';
 import 'core/utils/formatters.dart';
 import 'core/utils/rebuild_all.dart';
 import 'features/auth/providers/auth_provider.dart';
+import 'features/changes/change_stream_provider.dart';
 
 class PedalonsApp extends ConsumerStatefulWidget {
   const PedalonsApp({super.key});
@@ -29,6 +30,10 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
       // de version) est demandée dès le démarrage : la première carte ouverte
       // ne doit pas attendre un aller-retour pour connaître son style.
       ref.read(appConfigProvider);
+      // Le canal de changements : ouvert pour une personne connectée, au
+      // premier plan (ledger `MOB-210`) ; il ne change le comportement d'aucun
+      // écran, il invalide ce qui est affiché.
+      ref.read(changeStreamProvider);
     });
   }
 

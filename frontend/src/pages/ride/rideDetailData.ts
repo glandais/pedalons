@@ -1,5 +1,4 @@
 import { LIST_REQUEST } from '@/lib/listQuery'
-import { useWeatherRefetchInterval } from '@/hooks/useWeatherRefetchInterval'
 import { useMemo } from 'react'
 import type { QueryClient } from '@tanstack/react-query'
 import { prefetchEntityTeam, useEntityTeam } from '@/lib/entityTeam'
@@ -108,10 +107,8 @@ export function useRideDetailData(teamSlug?: string, rideSlug?: string) {
   // Independent of the ride: same slugs, so it starts with it (and is prefetched in phase 1).
   // Fetched even for a ride that turns out finished or cancelled — the server answers
   // OUT_OF_RANGE without reading anything, and gating on the ride would split the waterfall.
-  const weatherRefetchInterval = useWeatherRefetchInterval()
-
   const weather = useGetRideWeather(teamSlug!, rideSlug!, {
-    query: { enabled: !!teamSlug && !!rideSlug, refetchInterval: weatherRefetchInterval },
+    query: { enabled: !!teamSlug && !!rideSlug },
     request: WEATHER_REQUEST,
   })
 

@@ -25,7 +25,6 @@ vi.mock('@/api/endpoints/gpx-previews/gpx-previews', () => ({
 vi.mock('@/api/endpoints/gps-services/gps-services', () => ({
   prefetchGetAvailableServicesQuery: vi.fn(),
 }))
-vi.mock('@/hooks/useElevationRefetchInterval', () => ({ useElevationRefetchInterval: () => false }))
 
 import { prefetchGpxPreview, previewWindLeg, useGpxPreviewWeather } from './gpxPreviewData'
 import { weatherLeg } from '@/test/weatherFixtures'
@@ -33,23 +32,14 @@ import { weatherLeg } from '@/test/weatherFixtures'
 const dated = { id: 'p1', departureTime: '2026-11-08T08:30:00Z' } as GpxPreviewDto
 const undated = { id: 'p2' } as GpxPreviewDto
 
-type Options = {
-  query: {
-    enabled: boolean
-    refetchInterval: (q: { state: { data?: Partial<RideWeatherDto> } }) => number | false
-  }
-}
+type Options = { query: { enabled: boolean; refetchInterval?: unknown } }
 const options = () => api.useGetPreviewWeather.mock.calls.at(-1)?.[1] as Options
-const interval = (status?: WeatherStatus) =>
-  options().query.refetchInterval({ state: { data: status ? { status } : undefined } })
 
 beforeEach(() => {
-  vi.useFakeTimers()
   api.data = undefined
 })
 afterEach(() => {
   cleanup()
-  vi.useRealTimers()
   vi.clearAllMocks()
 })
 
@@ -61,28 +51,18 @@ describe('useGpxPreviewWeather', () => {
     expect(options().query.enabled).toBe(true)
   })
 
-  it('asks again every 15 s while the cache is empty or the track partly there, and stops at OK', () => {
+  it('has no timer of its own: the change stream does the re-reading', () => {
     renderHook(() => useGpxPreviewWeather(dated))
-    expect(interval(WeatherStatus.UNAVAILABLE)).toBe(15_000)
-    expect(interval(WeatherStatus.STALE)).toBe(15_000)
-    expect(interval(WeatherStatus.OK)).toBe(false)
-    expect(interval(WeatherStatus.NOT_YET_AVAILABLE)).toBe(false)
-    expect(interval()).toBe(false)
+    expect(options().query.refetchInterval).toBeUndefined()
   })
 
-  it('gives up after 3 minutes, and a retry reopens the window', () => {
+  it('is pending while the cache is empty, with no time window, and a retry reads again', () => {
     api.data = { status: WeatherStatus.UNAVAILABLE }
     const { result } = renderHook(() => useGpxPreviewWeather(dated))
-    expect(result.current.polling).toBe(true)
-    act(() => {
-      vi.advanceTimersByTime(3 * 60_000)
-    })
-    expect(interval(WeatherStatus.UNAVAILABLE)).toBe(false)
-    expect(result.current.polling).toBe(false)
+    expect(result.current.pending).toBe(true)
     act(() => result.current.retry())
     expect(api.refetch).toHaveBeenCalledTimes(1)
-    expect(interval(WeatherStatus.UNAVAILABLE)).toBe(15_000)
-    expect(result.current.polling).toBe(true)
+    expect(result.current.pending).toBe(true)
   })
 
   it('shows no forecast once the date is gone, even if the cache still holds one', () => {
@@ -90,15 +70,15 @@ describe('useGpxPreviewWeather', () => {
     const { result } = renderHook(() => useGpxPreviewWeather(undated))
     expect(result.current.weather.data).toBeUndefined()
     expect(previewWindLeg(result.current.weather.data)).toBeUndefined()
-    expect(result.current.polling).toBe(false)
+    expect(result.current.pending).toBe(false)
     const withDate = renderHook(() => useGpxPreviewWeather(dated))
     expect(withDate.result.current.weather.data).toBeDefined()
   })
 
-  it('does not call a stale forecast "polling": it already has something to show', () => {
+  it('does not call a stale forecast "pending": it already has something to show', () => {
     api.data = { status: WeatherStatus.STALE }
     const { result } = renderHook(() => useGpxPreviewWeather(dated))
-    expect(result.current.polling).toBe(false)
+    expect(result.current.pending).toBe(false)
   })
 })
 

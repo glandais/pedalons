@@ -1,5 +1,4 @@
 import { LIST_REQUEST } from '@/lib/listQuery'
-import { useWeatherRefetchInterval } from '@/hooks/useWeatherRefetchInterval'
 import type { QueryClient } from '@tanstack/react-query'
 import { prefetchEntityTeam, useEntityTeam } from '@/lib/entityTeam'
 import {
@@ -92,9 +91,8 @@ export function useTripDetailData(teamSlug?: string, tripSlug?: string) {
   // Behind the trip, only when it says the team answers the reader (docs/LEDGER_*.md WEB-166).
   const team = useEntityTeam(teamSlug, trip.data?.team, !!trip.error)
   // Each stage card's weather line (docs/LEDGER_*.md API-76).
-  const weatherRefetchInterval = useWeatherRefetchInterval()
   const weather = useGetTripWeather(teamSlug!, tripSlug!, {
-    query: { enabled: !!teamSlug && !!tripSlug, refetchInterval: weatherRefetchInterval },
+    query: { enabled: !!teamSlug && !!tripSlug },
     request: TRIP_WEATHER_REQUEST,
   })
 

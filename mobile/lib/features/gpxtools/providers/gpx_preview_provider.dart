@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../api/pedalons_api_client.dart';
 import '../../../core/pagination/pagination.dart';
+import '../../../core/utils/invalidate.dart';
+import '../../changes/change_signals.dart';
 import '../data/gpx_preview_repository.dart';
 
 /// Un aperçu des outils GPX, pour sa fiche (docs/LEDGER_*.md MOB-178).
@@ -34,10 +38,17 @@ final myGpxPreviewsProvider =
     StateNotifierProvider.autoDispose<
       MyGpxPreviewsNotifier,
       PagedListState<GpxPreviewSummaryDto>
-    >(
-      (Ref ref) =>
-          MyGpxPreviewsNotifier(ref.watch(gpxPreviewRepositoryProvider)),
-    );
+    >((Ref ref) {
+      final MyGpxPreviewsNotifier notifier = MyGpxPreviewsNotifier(
+        ref.watch(gpxPreviewRepositoryProvider),
+      );
+      // Le canal de changements relit sur place (ledger `MOB-210`).
+      ref.listen<int>(
+        changesEpochProvider,
+        (_, _) => unawaited(notifier.loadFirstPage(refreshing: true)),
+      );
+      return notifier;
+    });
 
 class MyGpxPreviewsNotifier extends PagedListNotifier<GpxPreviewSummaryDto> {
   MyGpxPreviewsNotifier(this._repository);
@@ -56,10 +67,15 @@ class MyGpxPreviewsNotifier extends PagedListNotifier<GpxPreviewSummaryDto> {
 /// dupliqué, modifié ou supprimé : « Mes fichiers » se relit, et la fiche de
 /// [previewId] et sa météo si elle est nommée. Le pendant de
 /// `notifyRouteChanged`.
-void notifyGpxPreviewChanged(WidgetRef ref, {String? previewId}) {
-  ref.invalidate(myGpxPreviewsProvider);
+void notifyGpxPreviewChanged(WidgetRef ref, {String? previewId}) =>
+    invalidateGpxPreviewChanged(ref.invalidate, previewId: previewId);
+
+/// [notifyGpxPreviewChanged] pour qui n'a pas de `WidgetRef` (le canal de
+/// changements, ledger `MOB-210`).
+void invalidateGpxPreviewChanged(Invalidate invalidate, {String? previewId}) {
+  invalidate(myGpxPreviewsProvider);
   if (previewId != null) {
-    ref.invalidate(gpxPreviewProvider(previewId));
-    ref.invalidate(gpxPreviewWeatherProvider(previewId));
+    invalidate(gpxPreviewProvider(previewId));
+    invalidate(gpxPreviewWeatherProvider(previewId));
   }
 }

@@ -12,7 +12,6 @@ import {
 } from '@/api/endpoints/route-comments/route-comments'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
 import { prefetchMemberComments } from '@/config/prefetchHelpers'
-import { useElevationRefetchInterval } from '@/hooks/useElevationRefetchInterval'
 import { useAuthStore } from '@/store/authStore'
 import type { RouteDetailDto } from '@/api/dto'
 
@@ -33,10 +32,9 @@ import type { RouteDetailDto } from '@/api/dto'
  * and `RouteFullscreenMapPage` (which needs nothing else).
  */
 export function useRouteTeamAndRoute(teamSlug?: string, routeSlug?: string) {
-  const refetchInterval = useElevationRefetchInterval()
   const route = useGetRoute(teamSlug!, routeSlug!, {
-    // Re-read while the HD elevation is still being computed (WEB-102).
-    query: { enabled: !!teamSlug && !!routeSlug, refetchInterval },
+    // The HD elevation arriving is pushed by the change stream (ledger `WEB-248`).
+    query: { enabled: !!teamSlug && !!routeSlug },
   })
   // Behind the route, and only when it says the team answers the reader (docs/LEDGER_*.md
   // WEB-166): the pages render from its embedded summary.

@@ -19,7 +19,6 @@ import '../../../../core/widgets/detail_stat_tiles.dart';
 import '../../../../keys.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
-import '../../../routes/domain/elevation_refresh.dart';
 import '../../../routes/domain/track_key.dart';
 import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/providers/route_changes.dart';
@@ -32,7 +31,6 @@ import '../../../routes/presentation/widgets/route_section.dart';
 import '../../../routes/presentation/widgets/route_waypoints_section.dart';
 import '../../../routes/presentation/widgets/waypoint_selection.dart';
 import '../../data/gpx_preview_repository.dart';
-import '../../domain/weather_arrival.dart';
 import '../../providers/gpx_preview_provider.dart';
 import '../widgets/gpx_preview_departure.dart';
 import '../widgets/gpx_preview_duplicate_sheet.dart';
@@ -87,38 +85,11 @@ class _GpxPreviewPageState extends ConsumerState<GpxPreviewPage>
 
   GpxPreviewKey get _key => GpxPreviewKey(widget.previewId);
 
-  /// Redemande l'aperçu tant que son profil est l'altitude rapide ou que son
-  /// revêtement se calcule, comme la fiche d'un parcours (ledger `MOB-76`).
-  late final ElevationRefreshPoller _elevationPoller = ElevationRefreshPoller(
-    refresh: () => ref.invalidate(gpxPreviewProvider(widget.previewId)),
-  );
-
-  /// Redemande la météo tant qu'elle arrive, 3 minutes au plus.
-  late final WeatherArrivalPoller _weatherPoller = WeatherArrivalPoller(
-    refresh: () => ref.invalidate(gpxPreviewWeatherProvider(widget.previewId)),
-    onGaveUp: () {
-      if (mounted) setState(() {});
-    },
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    ref.listenManual<AsyncValue<GpxPreviewDto>>(
-      gpxPreviewProvider(widget.previewId),
-      (AsyncValue<GpxPreviewDto>? _, AsyncValue<GpxPreviewDto> next) =>
-          _elevationPoller.updatePending(
-            isElevationPending(next.value?.elevationState) ||
-                trackSurfacesPending(next.value?.tracks ?? const <TrackDto>[]),
-          ),
-      fireImmediately: true,
-    );
-  }
+  // L'altitude HD et la météo arrivent par le canal de changements
+  // (ledger `MOB-210`) : plus de minuterie sur la fiche.
 
   @override
   void dispose() {
-    _elevationPoller.dispose();
-    _weatherPoller.dispose();
     _cursor?.dispose();
     _selection.dispose();
     super.dispose();
@@ -152,7 +123,6 @@ class _GpxPreviewPageState extends ConsumerState<GpxPreviewPage>
     final AsyncValue<RideWeatherDto>? weather = dated
         ? ref.watch(gpxPreviewWeatherProvider(preview.id))
         : null;
-    if (weather != null) _weatherPoller.update(weather.value?.status);
     final mode = watchGpxPreviewColorMode(ref, preview);
     final WeatherLegDto? offeredWind = watchGpxPreviewWindLeg(ref, preview);
     final bool hasWaypoints =
@@ -298,8 +268,8 @@ class _GpxPreviewPageState extends ConsumerState<GpxPreviewPage>
             child: GpxPreviewWeather(
               preview: preview,
               weather: weather,
-              waiting: _weatherPoller.waiting,
-              onRetry: _weatherPoller.retry,
+              onRetry: () =>
+                  ref.invalidate(gpxPreviewWeatherProvider(preview.id)),
               collapsed: hasWaypoints,
             ),
           ),

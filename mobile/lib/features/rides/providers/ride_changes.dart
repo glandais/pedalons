@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/invalidate.dart';
 import '../../calendar/providers/calendar_month_provider.dart';
 import '../../feed/providers/publication_feed_provider.dart';
 import '../../home/providers/next_ride_provider.dart';
@@ -8,7 +9,6 @@ import '../../teams/providers/team_dashboard_provider.dart';
 import 'ride_detail_provider.dart';
 import 'ride_template_providers.dart';
 import 'ride_weather_provider.dart';
-import 'weather_rearrival.dart';
 
 /// **Le** point où l'app dit « un organisateur vient de changer une sortie »
 /// — créée, réécrite, publiée, annulée, supprimée ou restaurée (ledger
@@ -25,18 +25,21 @@ import 'weather_rearrival.dart';
 ///
 /// Les fils paginés repartent du début : contrairement à une inscription, la
 /// liste elle-même change (une sortie y entre, en sort, change de date).
-void notifyRideChanged(WidgetRef ref, {RideKey? rideKey}) {
+void notifyRideChanged(WidgetRef ref, {RideKey? rideKey}) =>
+    invalidateRideChanged(ref.invalidate, rideKey: rideKey);
+
+/// [notifyRideChanged] pour qui n'a pas de `WidgetRef` : le canal de
+/// changements (`MOB-210`) l'appelle avec l'`invalidate` d'une `Ref`.
+void invalidateRideChanged(Invalidate invalidate, {RideKey? rideKey}) {
   if (rideKey != null) {
-    ref.invalidate(rideDetailProvider(rideKey));
-    ref.invalidate(rideWeatherProvider(rideKey));
-    // La fenêtre de relecture repart pour les nouveaux tracés (ledger MOB-209).
-    ref.invalidate(weatherRereadWindowProvider(rideWeatherWindowKey(rideKey)));
+    invalidate(rideDetailProvider(rideKey));
+    invalidate(rideWeatherProvider(rideKey));
   }
-  ref.invalidate(publicationFeedProvider);
-  ref.invalidate(teamDashboardProvider);
-  ref.invalidate(nextRideProvider);
-  ref.invalidate(weekEventsProvider);
-  ref.invalidate(calendarMonthProvider);
-  ref.invalidate(rideTemplateListProvider);
-  ref.invalidate(rideTemplateDetailProvider);
+  invalidate(publicationFeedProvider);
+  invalidate(teamDashboardProvider);
+  invalidate(nextRideProvider);
+  invalidate(weekEventsProvider);
+  invalidate(calendarMonthProvider);
+  invalidate(rideTemplateListProvider);
+  invalidate(rideTemplateDetailProvider);
 }

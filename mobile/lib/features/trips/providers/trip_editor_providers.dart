@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/generated/export.dart';
+import '../../../core/utils/invalidate.dart';
 import '../../calendar/providers/calendar_month_provider.dart';
 import '../../feed/providers/publication_feed_provider.dart';
 import '../../home/providers/week_events_provider.dart';
@@ -9,7 +10,6 @@ import '../../tags/providers/team_tags_provider.dart';
 import '../../teams/providers/team_dashboard_provider.dart';
 import '../domain/trip_form.dart';
 import 'trip_detail_provider.dart';
-import '../../rides/providers/weather_rearrival.dart';
 import 'trip_weather_provider.dart';
 
 /// L'utilisateur peut-il créer un voyage dans [teamSlug] ? `null` tant que
@@ -34,16 +34,23 @@ void notifyTripChanged(
   WidgetRef ref, {
   required String teamSlug,
   TripKey? tripKey,
+}) =>
+    invalidateTripChanged(ref.invalidate, teamSlug: teamSlug, tripKey: tripKey);
+
+/// [notifyTripChanged] pour qui n'a pas de `WidgetRef` (le canal de
+/// changements, ledger `MOB-210`).
+void invalidateTripChanged(
+  Invalidate invalidate, {
+  required String teamSlug,
+  TripKey? tripKey,
 }) {
   if (tripKey != null) {
-    ref.invalidate(tripDetailProvider(tripKey));
-    ref.invalidate(tripWeatherProvider(tripKey));
-    // La fenêtre de relecture repart pour les nouveaux tracés (ledger MOB-209).
-    ref.invalidate(weatherRereadWindowProvider(tripWeatherWindowKey(tripKey)));
+    invalidate(tripDetailProvider(tripKey));
+    invalidate(tripWeatherProvider(tripKey));
   }
-  ref.invalidate(publicationFeedProvider);
-  ref.invalidate(teamDashboardProvider);
-  ref.invalidate(weekEventsProvider);
-  ref.invalidate(calendarMonthProvider);
-  ref.invalidate(teamTagsProvider((teamSlug: teamSlug, type: TagTarget.trip)));
+  invalidate(publicationFeedProvider);
+  invalidate(teamDashboardProvider);
+  invalidate(weekEventsProvider);
+  invalidate(calendarMonthProvider);
+  invalidate(teamTagsProvider((teamSlug: teamSlug, type: TagTarget.trip)));
 }

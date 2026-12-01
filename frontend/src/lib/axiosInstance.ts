@@ -129,39 +129,61 @@ AXIOS_INSTANCE.interceptors.response.use(
     isRefreshing = true
 
     try {
-      const response = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        credentials: 'include',
-      })
-
-      if (response.ok) {
-        const data = await response.json()
-        useAuthStore.getState().setAccessToken(data.accessToken)
-        useAuthStore.getState().setUser(data.user)
-
+      const refreshed = await refreshAccessToken()
+      const token = refreshed.status === 'ok' ? refreshed.token : null
+      if (token) {
         // Retry original request with new token
-        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`
-        processQueue(null, data.accessToken)
+        originalRequest.headers.Authorization = `Bearer ${token}`
+        processQueue(null, token)
         return AXIOS_INSTANCE(originalRequest)
-      } else {
-        // Refresh failed, clear auth state and redirect to login
-        processQueue(error)
-        useAuthStore.getState().setUser(null)
-        useAuthStore.getState().setAccessToken(null)
-        window.location.href = loginAndBack()
-        return Promise.reject(error)
       }
-    } catch (refreshError) {
-      processQueue(refreshError)
+      // Refresh failed, clear auth state and redirect to login
+      processQueue(error)
       useAuthStore.getState().setUser(null)
       useAuthStore.getState().setAccessToken(null)
       window.location.href = loginAndBack()
-      return Promise.reject(refreshError)
+      return Promise.reject(error)
     } finally {
       isRefreshing = false
     }
   }
 )
+
+/** How a refresh ended: renewed, refused by the server (session over), or not answered (network). */
+export type RefreshResult =
+  { status: 'ok'; token: string } | { status: 'refused' } | { status: 'failed' }
+
+let inflightRefresh: Promise<RefreshResult> | null = null
+
+/**
+ * Renews the access token from the refresh cookie and stores it, with the user. One call at a time:
+ * whoever asks while a refresh is under way gets the same answer, so a 401 on a request and a 401
+ * on the change stream (ledger `WEB-248`) never spend the single-use refresh cookie twice. Resolves
+ * to a {@link RefreshResult} — `refused` when the server turned the session down, `failed` when it
+ * could not be asked (network down, a laptop waking up) — it neither throws nor signs the person
+ * out or redirects: that is the interceptor's call, on its next request.
+ */
+export function refreshAccessToken(): Promise<RefreshResult> {
+  inflightRefresh ??= requestNewToken().finally(() => {
+    inflightRefresh = null
+  })
+  return inflightRefresh
+}
+
+async function requestNewToken(): Promise<RefreshResult> {
+  try {
+    const response = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
+    // A 5xx is the server unable to answer, not a session turned down.
+    if (response.status >= 500) return { status: 'failed' }
+    if (!response.ok) return { status: 'refused' }
+    const data = await response.json()
+    useAuthStore.getState().setAccessToken(data.accessToken)
+    useAuthStore.getState().setUser(data.user)
+    return { status: 'ok', token: data.accessToken as string }
+  } catch {
+    return { status: 'failed' }
+  }
+}
 
 /** The sign-in page, bringing the visitor back to where the session ended once signed in again. */
 function loginAndBack(): string {

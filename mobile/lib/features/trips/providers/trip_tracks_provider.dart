@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../api/generated/export.dart';
+import '../../changes/change_signals.dart';
 import '../../routes/data/route_repository.dart';
 import 'trip_detail_provider.dart';
 
@@ -107,6 +108,12 @@ final tripTracksProvider = StateNotifierProvider.autoDispose
         final TripDto? trip = next.value;
         if (trip != null) controller.loadFor(trip);
       }, fireImmediately: true);
+      // Un parcours dont le tracé change se relit sur place (ledger
+      // `MOB-210`).
+      ref.listen<RouteRevision>(
+        routeRevisionProvider,
+        (_, RouteRevision next) => controller.reload(next.slug),
+      );
       return controller;
     });
 
@@ -139,6 +146,21 @@ class TripTracksController extends StateNotifier<TripTracksState> {
     unawaited(_load(todo));
   }
 
+  /// Relit en place les géométries détenues ([slug], ou toutes si null) : le
+  /// canal de changements (ledger `MOB-210`). Les anciennes géométries restent
+  /// à l'écran le temps de la relecture.
+  void reload([String? slug]) {
+    final Set<String> held = <String>{
+      ...state.geometries.keys,
+      ...state.failed,
+    };
+    final List<String> slugs = slug == null
+        ? held.toList()
+        : (held.contains(slug) ? <String>[slug] : <String>[]);
+    if (slugs.isEmpty) return;
+    unawaited(_load(slugs));
+  }
+
   /// Charge [slugs] en **un seul appel groupé**, au lieu d'un `getRouteDetail`
   /// par étape.
   ///
@@ -160,7 +182,10 @@ class TripTracksController extends StateNotifier<TripTracksState> {
           .toSet();
       state = state.copyWith(
         geometries: <String, RouteDetailDto>{...state.geometries, ...loaded},
-        failed: <String>{...state.failed, ...missing},
+        failed: <String>{
+          ...state.failed.where((String s) => !loaded.containsKey(s)),
+          ...missing,
+        },
         extent: unionExtents(state.extent, response.extent),
       );
     } catch (_) {
