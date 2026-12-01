@@ -14,6 +14,8 @@ import { newRoute, windingTrack } from './support/routes'
  */
 
 test.setTimeout(120_000)
+// The stream is held in every other spec (support/fixtures.ts): this one is about it.
+test.use({ changeStream: true, changeStreamDefault: true })
 
 const main = (page: Page) => page.getByRole('main')
 
@@ -71,12 +73,17 @@ test.describe('change stream', () => {
     })
   })
 
-  test('a route renamed by someone else updates the route shown on the open ride page', async ({
+  // The ride's page does not show its route's name: the route's own page does, and reads it from
+  // the single-route query a ROUTE signal invalidates.
+  test('a route renamed by someone else updates its open page, with no reload', async ({
     page,
   }) => {
-    const { team, organizer, member, route, routeName, ride } = await setup('parcours')
-    await openRide(page, member, team.slug, ride)
-    await expect(main(page).getByText(routeName, { exact: true }).first()).toBeVisible()
+    const { team, organizer, member, route, routeName } = await setup('parcours')
+    await signIn(page.context(), member)
+    const stream = page.waitForResponse((r) => r.url().endsWith('/api/me/changes'))
+    await page.goto(`/equipes/${team.slug}/parcours/${route.slug}`)
+    await expect(main(page).getByRole('heading', { name: routeName, level: 1 })).toBeVisible()
+    expect((await stream).status(), 'the page opened its change stream').toBe(200)
 
     const renamed = unique('Boucle rebaptisée')
     const request: RouteRequest = {
@@ -99,9 +106,8 @@ test.describe('change stream', () => {
       )
     )
 
-    await expect(main(page).getByText(renamed, { exact: true }).first()).toBeVisible({
+    await expect(main(page).getByRole('heading', { name: renamed, level: 1 })).toBeVisible({
       timeout: 15_000,
     })
-    await expect(main(page).getByText(routeName, { exact: true })).toHaveCount(0)
   })
 })

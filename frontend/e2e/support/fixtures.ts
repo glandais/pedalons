@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { test as base } from '@playwright/test'
+import { test as base, type BrowserContext } from '@playwright/test'
 import { storageStateOf } from './api'
 import { loginAs } from './data'
 import { seedPath, type Role } from './stack'
@@ -11,13 +11,54 @@ export interface Seed {
   team: { slug: string; name: string }
 }
 
-export const test = base.extend<{ seed: Seed }>({
+/**
+ * The change stream (`GET /api/me/changes`, ledger `WEB-248`) is a request that never ends: with it
+ * open, a signed-in page never reaches Playwright's « networkidle », which `pageHydrated` and other
+ * waits rely on. Off by default: the server's answer is replaced by « full, come back in an hour »
+ * (503 + Retry-After), so the client waits instead of retrying, in the default context as in every
+ * context a test opens itself. `test.use({ changeStream: true })` lets it through, for the specs
+ * about the stream itself (change-stream.e2e.ts).
+ */
+async function holdChangeStream(context: BrowserContext) {
+  await context.route('**/api/me/changes', (route) =>
+    route.fulfill({ status: 503, headers: { 'Retry-After': '3600' }, body: '' })
+  )
+}
+
+export const test = base.extend<
+  { seed: Seed; changeStream: boolean },
+  { changeStreamDefault: boolean }
+>({
   // Playwright requires the destructuring; `provide` rather than its usual `use`, which the React
   // hooks lint rule takes for React's use().
   // oxlint-disable-next-line no-empty-pattern
   seed: async ({}, provide) => {
     await provide(JSON.parse(readFileSync(seedPath, 'utf8')) as Seed)
   },
+  changeStream: [false, { option: true }],
+  // Worker-scoped twin of the option, so the browser below (a worker fixture) can read it.
+  changeStreamDefault: [false, { option: true, scope: 'worker' }],
+  context: async ({ context, changeStream }, provide) => {
+    if (!changeStream) await holdChangeStream(context)
+    await provide(context)
+  },
+  browser: [
+    async ({ browser, changeStreamDefault }, provide) => {
+      if (changeStreamDefault) {
+        await provide(browser)
+        return
+      }
+      // The contexts a test opens itself (a visitor, a second member) hold the stream too.
+      const newContext = browser.newContext.bind(browser)
+      browser.newContext = async (options) => {
+        const context = await newContext(options)
+        await holdChangeStream(context)
+        return context
+      }
+      await provide(browser)
+    },
+    { scope: 'worker' },
+  ],
 })
 
 export { expect } from '@playwright/test'
