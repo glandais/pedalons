@@ -1,13 +1,11 @@
 ---
 id: NOTIF-15
 title: "Une notification datée reste non lue après le rendez-vous"
-status: open
+status: done
 size: "M"
 group: "Notifications datées : expiration"
-kind: tests
-priority: P2
-e2e: web:todo
-verified: 2026-12-01
+e2e: web:green
+done: 2026-12-01
 ---
 
 ## Livré
@@ -35,15 +33,17 @@ Backend livré le 2026-12-01, contrat `16.21.0` :
   tranches de 500. L'événement reste jusqu'à la purge des 90 jours (il porte la clé de
   dédoublonnage).
 - Tests : `NotificationExpiryTest`,
-  `NotificationResourceTest#expiredNotification_isNoLongerUnread_butKeepsItsReadAtNull`.
+  `NotificationResourceTest#expiredNotification_isNoLongerUnread_butKeepsItsReadAtNull` (verts sur
+  optiplex le 2026-12-01 avec toute la famille `Notification*Test`, 106 tests), et l'e2e web
+  `flow-notifications.e2e.ts` « a ride announcement stops being unread once the ride has started,
+  opened or not » (vert en desktop et mobile le 2026-12-01) : une sortie publiée pour partir
+  100 s plus tard, son annonce comptée puis, le départ passé, absente du compteur, de « Non lues »
+  et rendue `read: true, expired: true` sans que personne l'ait ouverte. Le backend n'offre aucun
+  moyen d'antidater une notification ni n'annonce une sortie déjà partie : le test attend un vrai
+  départ, d'où son budget de 240 s.
 
 Décisions à ne pas défaire : l'échéance est figée à la diffusion, comme `subjectDateTime`. Une
 sortie repoussée fait expirer trop tôt son ancienne `RIDE_PUBLISHED`, ce qui est acceptable puisque
 `RIDE_UPDATED` porte la nouvelle date ; relire la date vivante de la sortie coûterait une jointure
 par page. Les lignes à `expires_at` null (antérieures à V102 ou écrites par la version précédente
 pendant un déploiement) n'expirent jamais.
-
-## Reste à faire
-
-Un test e2e web : une notification datée dont le rendez-vous est passé n'est plus comptée dans la
-cloche ni listée sous « non lues ».
