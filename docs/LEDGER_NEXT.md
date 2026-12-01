@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **190 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
+Index des **189 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-93 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+92 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (28) et par surface de [recette](#recettes-à-faire) (99) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (28) et par surface de [recette](#recettes-à-faire) (98) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -167,7 +167,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
-- [ ] **P2** [`API-240`](ledger/API/API-240.md) Météo dès la publication pour l'offre Illimitée (M) · *recette*
 - [ ] **P2** [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique (S) · *recette*
 - [ ] **P2** [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3 (M) · *recette*
 - [ ] **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine (M) · *tests*
@@ -458,7 +457,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur
 - **P1** [`API-186`](ledger/API/API-186.md) Karoo : une synchro qui échoue ou réussit à tort
 - **P1** [`API-126`](ledger/API/API-126.md) L'envoi manuel vers un service GPS traite 401, 412 et 429 comme la synchronisation
-- **P2** [`API-240`](ledger/API/API-240.md) Météo dès la publication pour l'offre Illimitée
 - **P2** [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique
 - **P2** [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3
 - **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée
@@ -721,7 +719,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### En production (`prod`)
 
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
-- **P2** [`API-240`](ledger/API/API-240.md) Météo dès la publication pour l'offre Illimitée
 - **P2** [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique
 - **P2** [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3
 - **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée
