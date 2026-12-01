@@ -1,6 +1,7 @@
 # Un événement de changement unique, poussé aux clients
 
-Plan du 2026-12-01, décidé le même jour (§4), rien de codé. Point de départ : la lecture du code du même jour sur la
+Plan du 2026-12-01, décidé le même jour (§4). Lots 0 (`MOB-209`) et 1 (`API-242`) livrés le même jour, avec les
+écarts notés au §2.1 ; lots 2 à 4 à faire. Point de départ : la lecture du code du même jour sur la
 façon dont le site et l'app apprennent qu'un calcul asynchrone (météo, altitude HD) est fini, et sur
 ce qui se passe quand le parcours d'une sortie ou d'un voyage change. Ledger `API-242`, `API-243`,
 `WEB-248`, `MOB-209`, `MOB-210`.
@@ -78,9 +79,23 @@ record ContentChange(
                                                   // WEATHER, THUMBNAIL, DELETED
 ```
 
-Il est émis par `ContentChanges.emit(...)`, qui le remet aux observateurs CDI
-(`@Observes(during = TransactionPhase.AFTER_SUCCESS)`) et le pousse en `pg_notify` (§2.2). Rien ne
-part si la transaction est annulée.
+Il est émis par `ContentChanges.emit(...)`, qui le remet aux observateurs CDI et le poussera en
+`pg_notify` au lot 2 (§2.2). Rien ne part si la transaction est annulée.
+
+**Livré (`API-242`), écarts à ce qui précède :**
+- les observateurs sont des `@Observes` **ordinaires**, exécutés dans la transaction de l'émetteur, et
+  non `AFTER_SUCCESS`. `WeatherDemandWake` enregistre lui-même son travail pour après la validation et
+  ne fait rien hors d'une transaction active, et la remise en rattrapage des vignettes est une
+  écriture qui appartient à la transaction ;
+- le lot 1 porte `type`, `id` et `natures` seulement ; domaine, équipe et slug viendront avec le lot 2 ;
+- les natures livrées sont `CREATED`, `EDITED`, `STATUS`, `TRACK`, `ELEVATION_HD`, `DELETED`,
+  `RESTORED` ; `WEATHER` et `THUMBNAIL` viendront avec le lot 2 ;
+- l'écriture HD n'émet que `ELEVATION_HD` : elle ne change pas la trace 2D (`API-149`), donc les
+  vignettes ne sont remises en rattrapage qu'une fois, par le `TRACK` de l'enregistrement du parcours ;
+- `UserThumbnailsObserver` ne réagit qu'à `TRACK` : le dessin ignore le drapeau `deleted` du parcours,
+  donc `DELETED` et `RESTORED` coûteraient un redessin identique de toutes les sorties passées ;
+- `GpxPreviewService` n'émet rien encore (lot 2) ; la suppression d'un parcours par la migration
+  biketeam et celle d'une sortie, d'un voyage ou d'un parcours par la modération émettent `DELETED`.
 
 **Émetteurs** (un appel à la place des appels dispersés d'aujourd'hui) :
 

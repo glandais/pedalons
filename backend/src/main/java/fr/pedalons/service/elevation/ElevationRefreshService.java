@@ -25,11 +25,13 @@ import fr.pedalons.repository.route.ElevationRefreshRepository.PreviewClaim;
 import fr.pedalons.repository.route.GpxTrackRepository;
 import fr.pedalons.repository.route.GpxTrackRepository.NetworkEdgesHead;
 import fr.pedalons.service.asset.AssetService;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.gpx.PreviewWaypoints;
 import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.publication.PublicationEndCalculator;
-import fr.pedalons.service.publication.PublicationEndCalculator.RouteUsers;
 import fr.pedalons.service.route.GpxPipeline;
 import fr.pedalons.service.route.GpxProcessingService;
 import fr.pedalons.service.route.GpxProcessingService.ComputedGpx;
@@ -41,7 +43,6 @@ import fr.pedalons.service.route.waypoint.WaypointDraft;
 import fr.pedalons.service.route.waypoint.WaypointDrafts;
 import fr.pedalons.service.route.waypoint.WaypointPlan;
 import fr.pedalons.service.route.waypoint.WaypointRows;
-import fr.pedalons.service.weather.WeatherDemandWake;
 import io.github.glandais.engine.gpx.GpxDocument;
 import io.github.glandais.engine.gpx.GpxModelJvm;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -179,7 +180,7 @@ public class ElevationRefreshService {
   @Inject NetworkEdgesMetrics edgesMetrics;
   @Inject PlanLimits planLimits;
 
-  @Inject WeatherDemandWake weatherDemandWake;
+  @Inject ContentChanges contentChanges;
   @Inject ElevationRefreshWake wake;
 
   public boolean isAsyncHdEnabled() {
@@ -598,36 +599,12 @@ public class ElevationRefreshService {
         publicationEndCalculator.refreshUsersOf(route);
       }
       refreshRepository.deleteIfRevision(claim.id(), claim.sourceRevision());
-      planWeatherOfUsers(route);
+      // HD changes the profile and the weather's altitude bands. The 2D track the thumbnails draw
+      // is untouched (applyRecompute, API-149), so no TRACK: the thumbnails were already put
+      // behind by the route save (docs/LEDGER_*.md API-242).
+      contentChanges.emit(ChangeType.ROUTE, route.getId(), ChangeNature.ELEVATION_HD);
       return Outcome.REFRESHED;
     });
-  }
-
-  /**
-   * The HD profile moves forecast points between altitude bands: the rides and trips that use the
-   * route ask for their cells again once this transaction commits, for the Illimitée plan, whose
-   * weather is planned at the save (docs/LEDGER_*.md API-240); the planner's next pass does it for
-   * the others.
-   */
-  private void planWeatherOfUsers(Route route) {
-    if (!planLimits.immediateWeather(route.getTeam())) {
-      return;
-    }
-    RouteUsers users = publicationEndCalculator.usersIdsOf(route);
-    weatherDemandWake.ridesAndTripsAfterCommit(users.rideIds(), users.tripIds());
-  }
-
-  /**
-   * As {@link #planWeatherOfUsers}, for a dated GPX preview: its forecast is asked for again once
-   * the HD write commits, when its creator organizes or administers an Illimitée team of its domain
-   * (docs/LEDGER_*.md API-240). Otherwise the planner's next pass does it.
-   */
-  private void planWeatherOf(GpxPreview preview) {
-    if (preview.getDepartureAt() != null
-        && planLimits.immediateWeather(
-            preview.getCreatedBy().getId(), preview.getDomain().getId())) {
-      weatherDemandWake.previewAfterCommit(preview.getId());
-    }
   }
 
   /** Deletes the uploaded files whatever this transaction's outcome. */
@@ -1004,7 +981,7 @@ public class ElevationRefreshService {
       preview.setElevationPipeline(gpxProcessingService.hdPipeline());
       gpxPreviewService.deleteTrackFilesAfterCommit(publicId, current);
       refreshRepository.deleteIfRevision(claim.id(), claim.sourceRevision());
-      planWeatherOf(preview);
+      contentChanges.emit(ChangeType.PREVIEW, preview.getId(), ChangeNature.ELEVATION_HD);
       return Outcome.REFRESHED;
     });
   }

@@ -59,6 +59,9 @@ import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.asset.response.AssetWithFile;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.common.RouteVisibilityCompatibility;
 import fr.pedalons.service.common.SlugService;
 import fr.pedalons.service.migration.BiketeamMigrationProgress.Codes;
@@ -214,6 +217,7 @@ public class BiketeamMigrationService {
   @Inject AssetService assetService;
   @Inject TagService tagService;
   @Inject PublicationEndCalculator publicationEndCalculator;
+  @Inject ContentChanges contentChanges;
   @Inject RouteVisibilityCompatibility routeVisibilityCompatibility;
 
   /**
@@ -851,6 +855,7 @@ public class BiketeamMigrationService {
         gone.setDeleted(true);
         // The rides and stages on it lose its length (docs/LEDGER_*.md API-87).
         publicationEndCalculator.refreshUsersOf(gone);
+        contentChanges.emit(ChangeType.ROUTE, gone.getId(), ChangeNature.DELETED);
       }
       return Outcome.SKIPPED;
     }

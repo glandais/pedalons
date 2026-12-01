@@ -2,8 +2,13 @@ package fr.pedalons.service.publication;
 
 import fr.pedalons.domain.common.Publication;
 import fr.pedalons.domain.post.Post;
+import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.enums.Status;
 import fr.pedalons.repository.common.AllPublicationRepository;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.notification.NotificationPublisher;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,6 +32,8 @@ public class PublicationPublishScheduler {
   @Inject NotificationPublisher notificationPublisher;
 
   @Inject PublicationEndCalculator publicationEndCalculator;
+
+  @Inject ContentChanges contentChanges;
 
   /**
    * Runs every minute to check for publications that should be auto-published. A publication is
@@ -62,6 +69,13 @@ public class PublicationPublishScheduler {
       // API-85). Writes only when the value changes.
       publicationEndCalculator.refresh(publication);
       published++;
+      // A ride or a trip published at its scheduled time plans its weather at once on the Illimitée
+      // plan, like one published by hand (docs/LEDGER_*.md API-242); posts have none.
+      if (publication instanceof Ride) {
+        contentChanges.emit(ChangeType.RIDE, publication.getId(), ChangeNature.STATUS);
+      } else if (publication instanceof Trip) {
+        contentChanges.emit(ChangeType.TRIP, publication.getId(), ChangeNature.STATUS);
+      }
       // Nobody pressed "publish": the author is the closest thing to an actor, and is spared
       // being told about their own publication.
       notificationPublisher.publicationStatusChanged(

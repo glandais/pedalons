@@ -27,6 +27,9 @@ import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.comment.CommentService;
 import fr.pedalons.service.comment.CommentThreads;
 import fr.pedalons.service.publication.PublicationEndCalculator;
@@ -76,6 +79,8 @@ public class ModerationService {
   @Inject UserTeamRepository userTeamRepository;
   @Inject CommentService commentService;
   @Inject PublicationEndCalculator publicationEndCalculator;
+
+  @Inject ContentChanges contentChanges;
 
   // ------------------------------------------------------------------ team queue
 
@@ -225,6 +230,11 @@ public class ModerationService {
                 if (entity instanceof Route route) {
                   // Its rides and stages lose its length (docs/LEDGER_*.md API-87).
                   publicationEndCalculator.refreshUsersOf(route);
+                  contentChanges.emit(ChangeType.ROUTE, route.getId(), ChangeNature.DELETED);
+                } else if (entity instanceof Ride ride) {
+                  contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.DELETED);
+                } else if (entity instanceof Trip trip) {
+                  contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.DELETED);
                 }
                 // Decided: the reports no longer hide it. Should a platform admin undelete it,
                 // no open report is left to dismiss — it must not stay hidden for good.

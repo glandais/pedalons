@@ -54,6 +54,9 @@ import fr.pedalons.repository.route.GpxTrackRepository;
 import fr.pedalons.repository.route.RouteQuery;
 import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.repository.trip.TripRepository;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.comment.CommentCountLookup;
 import fr.pedalons.service.common.CallerRoles;
 import fr.pedalons.service.common.ContentPermissions;
@@ -151,6 +154,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
   @Inject GpsSyncLookup gpsSyncLookup;
 
   @Inject PublicationEndCalculator publicationEndCalculator;
+
+  @Inject ContentChanges contentChanges;
 
   @Inject RouteVisibilityCompatibility routeVisibilityCompatibility;
 
@@ -498,6 +503,7 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
 
       updateMedia(route, request.media());
       routeRepository.persist(route);
+      contentChanges.emit(ChangeType.ROUTE, route.getId(), ChangeNature.CREATED);
       if (counted) {
         // Last, so the lock of the quota is held only until the commit that follows.
         plannerQuota.recordTeamSave(team, route.getId());
@@ -750,6 +756,10 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
 
     updateMedia(route, request.media());
     routeRepository.persist(route);
+    // A new track also replans the weather and redraws the thumbnails of the rides and trips that
+    // use the route (docs/LEDGER_*.md API-242), without waiting for the HD write.
+    contentChanges.emit(
+        ChangeType.ROUTE, route.getId(), gpx != null ? ChangeNature.TRACK : ChangeNature.EDITED);
     // Not reported: a new GPX is only planned again by the next sync pass, so the rows read now
     // would still describe the old one (docs/LEDGER_*.md API-120). The detail tells.
     return RouteDto.from(
@@ -1137,6 +1147,7 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
 
     route.setDeleted(true);
     routeRepository.persist(route);
+    contentChanges.emit(ChangeType.ROUTE, route.getId(), ChangeNature.DELETED);
     // A deleted route no longer gives its length: every ride, group and stage on it falls back to
     // the default duration (docs/LEDGER_*.md API-87).
     publicationEndCalculator.refreshUsersOf(route);
@@ -1150,6 +1161,7 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
     requireNotRemovedByModeration(route);
     route.setDeleted(false);
     routeRepository.persist(route);
+    contentChanges.emit(ChangeType.ROUTE, route.getId(), ChangeNature.RESTORED);
     // And a restored one gives it back (docs/LEDGER_*.md API-87).
     publicationEndCalculator.refreshUsersOf(route);
     return toDto(route);

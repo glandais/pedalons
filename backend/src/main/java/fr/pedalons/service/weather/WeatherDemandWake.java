@@ -16,7 +16,9 @@ import org.jboss.logging.Logger;
  * Plans the weather of rides, trips and GPX previews once the transaction that saved them has committed, then
  * drains the fetch (docs/LEDGER_*.md API-240): the Illimitée plan's fast lane, so a ride published
  * now shows its forecast in seconds instead of after the planner's next pass and the fetch's next
- * tick. The caller checks the plan ({@code PlanLimits#immediateWeather}); this bean does not.
+ * tick. Its only caller is {@code WeatherReplanObserver}, which observes the {@code ContentChange} events and
+ * checks the plan ({@code PlanLimits#immediateWeather}); this bean does not (docs/LEDGER_*.md
+ * API-242).
  *
  * <p>The planner opens its own transactions ({@code requiringNew}), so it is never run inside the
  * synchronization callback itself: the callback only starts a virtual thread, which plans, then

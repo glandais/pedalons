@@ -188,9 +188,9 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   est la seule porte (`API-236`).
 - **RG-46 — Météo dès la publication.** Une sortie ou un voyage publié attend sa première prévision jusqu'à
   environ 6 min (passage du planificateur toutes les 5 min, puis récupération toutes les minutes). Illimitée : la
-  météo est planifiée et récupérée dès que l'enregistrement est validé (création, modification, passage à publié),
-  puis de nouveau après l'écriture HD d'un parcours utilisé (RG-45), qui peut déplacer des points d'une bande
-  d'altitude. De même pour un aperçu daté des outils GPX dont la personne organise ou administre une équipe
+  météo est planifiée et récupérée dès que l'enregistrement est validé (création, modification, passage à publié,
+  publication programmée, restauration), dès qu'un parcours utilisé change de tracé, est supprimé ou restauré,
+  puis de nouveau après son écriture HD (RG-45), qui peut déplacer des points d'une bande d'altitude (`API-242`). De même pour un aperçu daté des outils GPX dont la personne organise ou administre une équipe
   Illimitée du domaine (pas pour un simple membre, comme RG-24) : récupération dès l'enregistrement, puis nouvelle
   planification après l'écriture HD de sa trace ; la planification d'un aperçu à l'enregistrement reste pour tout
   le monde. Le point de départ du formulaire d'une sortie est récupéré tout de

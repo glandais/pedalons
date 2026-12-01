@@ -7,6 +7,7 @@ import jakarta.persistence.EntityManager;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -81,6 +82,32 @@ public class ThumbnailBackfillRepository {
             """)
         .setParameter("version", (short) MapThumbnailRenderer.VERSION)
         .setParameter("id", ownerId)
+        .executeUpdate();
+  }
+
+  /**
+   * Puts these entities back behind the current drawing, so that {@code ThumbnailBackfill} redraws
+   * them: the version is cleared along with the failures of the previous drawing. The catch-up
+   * redraws the most recent first, after the QUIET delay that follows their {@code updated_at},
+   * under its hourly ceiling; nothing is drawn in the caller's transaction (docs/LEDGER_*.md
+   * API-242). Only the entities that have both their thumbnails are taken up again (the {@code
+   * BEHIND} criterion). Rows already behind with no failure are not written again: no needless
+   * write, nor a wait behind a catch-up that holds the row while it draws. Runs in the caller's
+   * transaction.
+   */
+  public void markBehind(Collection<Long> ids) {
+    if (ids.isEmpty()) {
+      return;
+    }
+    entityManager
+        .createNativeQuery(
+            """
+            update team_entities
+               set thumbnail_version = null, thumbnail_attempts = 0, thumbnail_retry_at = null
+             where id in (:ids)
+               and (thumbnail_version is not null or thumbnail_attempts > 0)
+            """)
+        .setParameter("ids", ids)
         .executeUpdate();
   }
 

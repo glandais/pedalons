@@ -37,6 +37,9 @@ import fr.pedalons.repository.place.PlaceRepository;
 import fr.pedalons.repository.trip.TripParticipationRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.repository.trip.TripStageRepository;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.comment.CommentCountLookup;
 import fr.pedalons.service.common.CallerRoles;
 import fr.pedalons.service.common.ContentPermissions;
@@ -46,7 +49,6 @@ import fr.pedalons.service.common.ParticipationLookup;
 import fr.pedalons.service.common.RouteVisibilityCompatibility;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.gps.sync.GpsSyncLookup;
-import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.notification.NotificationPublisher;
 import fr.pedalons.service.publication.PublicationEndCalculator;
 import fr.pedalons.service.route.RouteService;
@@ -56,7 +58,6 @@ import fr.pedalons.service.tag.TagService;
 import fr.pedalons.service.thumbnail.ThumbnailService;
 import fr.pedalons.service.timezone.EventTimezoneResolver;
 import fr.pedalons.service.weather.TripWeatherService;
-import fr.pedalons.service.weather.WeatherDemandWake;
 import fr.pedalons.service.weather.WeatherEtag;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -112,9 +113,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
 
   @Inject PublicationEndCalculator publicationEndCalculator;
 
-  @Inject PlanLimits planLimits;
-
-  @Inject WeatherDemandWake weatherDemandWake;
+  @Inject ContentChanges contentChanges;
 
   @Inject RouteVisibilityCompatibility routeVisibilityCompatibility;
 
@@ -285,7 +284,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
 
     thumbnailService.generateTripThumbnails(trip);
     notificationPublisher.publicationStatusChanged(trip, null, creator);
-    planWeatherNow(team, trip);
+    contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.CREATED);
 
     return toDto(trip);
   }
@@ -491,7 +490,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
 
     thumbnailService.refreshTripThumbnails(trip, previousThumbnailInput);
     notificationPublisher.publicationStatusChanged(trip, previousStatus, user);
-    planWeatherNow(team, trip);
+    contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.EDITED);
 
     return toDto(trip);
   }
@@ -515,19 +514,8 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     }
     tripRepository.persist(trip);
     notificationPublisher.publicationStatusChanged(trip, previousStatus, pedalonsContext.getUser());
-    planWeatherNow(team, trip);
+    contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.STATUS);
     return toDto(trip);
-  }
-
-  /**
-   * The fast lane of the Illimitée plan (docs/LEDGER_*.md API-240): a published trip of an {@code
-   * UNLOCKED} team has its weather planned and fetched as soon as this transaction commits, not at
-   * the next planner pass. Registers the work only; nothing runs on a rollback.
-   */
-  private void planWeatherNow(Team team, Trip trip) {
-    if (trip.getStatus() == Status.PUBLISHED && planLimits.immediateWeather(team)) {
-      weatherDemandWake.tripAfterCommit(trip.getId());
-    }
   }
 
   @Transactional
@@ -545,6 +533,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
 
     trip.setDeleted(true);
     tripRepository.persist(trip);
+    contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.DELETED);
   }
 
   @CheckAccess(entityType = EntityType.TRIP, action = ActionType.DELETE)
@@ -558,6 +547,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     routeVisibilityCompatibility.fitRoutes(team, trip.getVisibility(), routesOf(trip), false);
     trip.setDeleted(false);
     tripRepository.persist(trip);
+    contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.RESTORED);
     return toDto(trip);
   }
 
