@@ -120,6 +120,34 @@ describe('ElevationChart', () => {
     expect(segmentColor()).not.toBe('#aa0000')
   })
 
+  it('names the surface under the pointer in the tooltip, in the surface mode only', async () => {
+    type Callbacks = { afterLabel: (item: { dataIndex: number }) => string[] }
+    const afterLabel = () =>
+      (lastOptions.value as unknown as { plugins: { tooltip: { callbacks: Callbacks } } }).plugins
+        .tooltip.callbacks.afterLabel
+    const chart = (colorBy?: 'surface') => (
+      <MantineProvider>
+        <ElevationChart
+          route={route}
+          hoveredPointIndex={-1}
+          onHoverPoint={() => {}}
+          colorBy={colorBy}
+          surfaceAt={() => '#aa0000'}
+          surfaceLabelAt={(i) => (i === 0 ? 'Terre' : 'Asphalte')}
+        />
+      </MantineProvider>
+    )
+    lastOptions.value = null
+    render(chart('surface'))
+    await waitFor(() => expect(lastOptions.value).not.toBeNull())
+    expect(afterLabel()({ dataIndex: 0 })).toEqual(['map.tooltip.surface'])
+    cleanup()
+    lastOptions.value = null
+    render(chart())
+    await waitFor(() => expect(lastOptions.value).not.toBeNull())
+    expect(afterLabel()({ dataIndex: 0 })).toEqual([])
+  })
+
   it('puts only the waypoints on the track on the profile', async () => {
     const wp = (name: string, distance?: number) =>
       ({

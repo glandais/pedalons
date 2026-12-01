@@ -94,6 +94,11 @@ export interface ElevationChartProps {
   /** The colour of the segment starting at this data index, when `colorBy` is `surface`. */
   surfaceAt?: (p0Index: number) => string
   /**
+   * The name of the surface of the segment starting at this data index, said in the tooltip when
+   * the profile is coloured by surface: the legend of the colours under the pointer, as the wind's.
+   */
+  surfaceLabelAt?: (p0Index: number) => string
+  /**
    * The Météo mode (ledger WEB-129): a band under the profile, tail / cross / head in the map's
    * colours, and the point's wind in the tooltip. The profile itself keeps `colorBy`.
    */
@@ -122,6 +127,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
       dashedSegment,
       colorBy = 'grade',
       surfaceAt,
+      surfaceLabelAt,
       wind,
       selectedWaypoint = null,
       onSelectWaypoint,
@@ -389,6 +395,10 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
                 const source = sources[item.dataIndex]
                 const dist = xs[source]
                 const lines: string[] = []
+                // The surface in words, never by the profile's colour alone: « Revêtement : Terre »
+                if (bySurface && surfaceLabelAt) {
+                  lines.push(t('map.tooltip.surface', { surface: surfaceLabelAt(source) }))
+                }
                 // In words, never by the band's colour alone: « Vent de face »
                 const kind = wind?.winds[source]
                 // In the Météo mode only; a wind no stretch covers, or one this build does not know,
@@ -574,6 +584,8 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
         wind,
         windRuns,
         relativeWindLabel,
+        bySurface,
+        surfaceLabelAt,
       ]
     )
 

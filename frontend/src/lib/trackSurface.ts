@@ -23,6 +23,17 @@ export const TRACK_SURFACES: TrackSurface[] = [
   TrackSurface.OFF_NETWORK,
 ]
 
+/** The name of each class, in the legend of the route sheet and the profile's tooltip. */
+export const TRACK_SURFACE_LABEL_KEYS = {
+  PAVED: 'routes.surface.class.PAVED',
+  PAVED_ROUGH: 'routes.surface.class.PAVED_ROUGH',
+  GRAVEL: 'routes.surface.class.GRAVEL',
+  DIRT: 'routes.surface.class.DIRT',
+  PATH: 'routes.surface.class.PATH',
+  UNKNOWN: 'routes.surface.class.UNKNOWN',
+  OFF_NETWORK: 'routes.surface.class.OFF_NETWORK',
+} as const satisfies Record<TrackSurface, string>
+
 /**
  * The class at `m` metres (binary search: the spans are contiguous and sorted), UNKNOWN outside the
  * spans or without any. A boundary belongs to the span that starts there.

@@ -119,7 +119,7 @@ export function RouteMapView({
 
   const trackPoints = route.tracks.flatMap((track) => track.line.coordinates)
 
-  const { surfaceAt, lineColorAt } = useRouteSurfaceColors(route.tracks, colorBy)
+  const { surfaceAt, surfaceLabelAt, lineColorAt } = useRouteSurfaceColors(route.tracks, colorBy)
 
   if (trackPoints.length === 0) {
     return (
@@ -147,6 +147,7 @@ export function RouteMapView({
       }}
       colorBy={surfaceAt ? 'surface' : 'grade'}
       surfaceAt={surfaceAt}
+      surfaceLabelAt={surfaceLabelAt}
       wind={profileWind}
       selectedWaypoint={selection?.waypoint ?? null}
       onSelectWaypoint={(waypoint) => setSelection({ waypoint, from: 'profile' })}

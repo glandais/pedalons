@@ -4,20 +4,15 @@ import { Anchor, Box, Group, Progress, Stack, Text, Tooltip } from '@mantine/cor
 import { TrackSurface, type TrackDto } from '@/api/dto'
 import { useThemePalette } from '@/lib/mapPalette'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
-import { hasSurfaces, surfaceShares, surfacesPending } from '@/lib/trackSurface'
+import {
+  TRACK_SURFACE_LABEL_KEYS as CLASS_LABEL_KEYS,
+  hasSurfaces,
+  surfaceShares,
+  surfacesPending,
+} from '@/lib/trackSurface'
 import { ColorByControl } from './ColorByControl'
 
 const SURFACE_OPTIONS: readonly PlannerColorBy[] = ['grade', 'surface']
-
-const CLASS_LABEL_KEYS = {
-  PAVED: 'routes.surface.class.PAVED',
-  PAVED_ROUGH: 'routes.surface.class.PAVED_ROUGH',
-  GRAVEL: 'routes.surface.class.GRAVEL',
-  DIRT: 'routes.surface.class.DIRT',
-  PATH: 'routes.surface.class.PATH',
-  UNKNOWN: 'routes.surface.class.UNKNOWN',
-  OFF_NETWORK: 'routes.surface.class.OFF_NETWORK',
-} as const satisfies Record<TrackSurface, string>
 
 interface RouteSurfaceSummaryProps {
   tracks: TrackDto[]

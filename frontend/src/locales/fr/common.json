@@ -1371,6 +1371,7 @@
   "map.tooltip.climb": "Montée ({{index}}/{{total}}) : {{gain}} / {{distance}} ({{gradient}})",
   "map.tooltip.climbNamed": "{{name}} ({{index}}/{{total}}) : {{gain}} / {{distance}} ({{gradient}})",
   "map.tooltip.part": "Partie ({{index}}/{{total}}) : {{distance}} ({{gradient}})",
+  "map.tooltip.surface": "Revêtement : {{surface}}",
   "map.traces.title": "Traces",
   "map.zoomIn": "Zoomer",
   "map.zoomOut": "Dézoomer",

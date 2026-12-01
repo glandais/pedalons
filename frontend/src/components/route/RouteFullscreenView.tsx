@@ -113,7 +113,11 @@ export function RouteFullscreenView({
   const wind = colorBy === 'wind' && windLeg ? windLeg : undefined
   const planner: PlannerColorBy = colorBy === 'surface' ? 'surface' : 'grade'
   const [waypointSelection, setWaypointSelection] = useState<WaypointSelection | null>(null)
-  const { surfaceAt, lineColorAt: surfaceColorAt } = useRouteSurfaceColors(route.tracks, planner)
+  const {
+    surfaceAt,
+    surfaceLabelAt,
+    lineColorAt: surfaceColorAt,
+  } = useRouteSurfaceColors(route.tracks, planner)
   const { lineColorAt: windColorAt, profileWind } = useRouteWindColors(route.tracks, wind)
   const lineColorAt = windColorAt ?? surfaceColorAt
 
@@ -234,6 +238,7 @@ export function RouteFullscreenView({
               filled
               colorBy={surfaceAt ? 'surface' : 'grade'}
               surfaceAt={surfaceAt}
+              surfaceLabelAt={surfaceLabelAt}
               wind={profileWind}
               selectedWaypoint={waypointSelection?.waypoint ?? null}
               onSelectWaypoint={(waypoint) => setWaypointSelection({ waypoint, from: 'profile' })}

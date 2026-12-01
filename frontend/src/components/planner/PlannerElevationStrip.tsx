@@ -54,6 +54,10 @@ export function PlannerElevationStrip({
     () => (i: number) => colors[mappable?.surface[i] ?? 'unknown'],
     [mappable, colors]
   )
+  const surfaceLabelAt = useMemo(
+    () => (i: number) => t(CLASS_LABEL_KEYS[mappable?.surface[i] ?? 'unknown']),
+    [mappable, t]
+  )
   // The segment starting at entry i is dashed when it is (part of) a straight line
   const dashedSegment = useMemo(() => (i: number) => !!mappable?.dashed[i], [mappable])
 
@@ -101,6 +105,7 @@ export function PlannerElevationStrip({
             dashedSegment={dashedSegment}
             colorBy={colorBy}
             surfaceAt={surfaceAt}
+            surfaceLabelAt={surfaceLabelAt}
             selectedWaypoint={selectedWaypoint}
             onSelectWaypoint={onSelectWaypoint}
           />
