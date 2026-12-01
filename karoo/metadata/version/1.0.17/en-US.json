@@ -1,0 +1,3 @@
+{
+  "whatsNew": "• Sending a route to Hammerhead refreshes your session when needed and no longer reports a false success.\n• If the Hammerhead link needs redoing, the app takes you there.\n• You can send another route while one is still being sent.\n• Signing in with a code survives a brief network drop: the code stays on screen until it expires."
+}

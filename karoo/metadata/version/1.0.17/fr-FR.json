@@ -1,0 +1,3 @@
+{
+  "whatsNew": "• L'envoi d'un parcours vers Hammerhead rafraîchit votre session si besoin et ne signale plus un faux succès.\n• Si la liaison Hammerhead est à refaire, l'application vous y renvoie.\n• Vous pouvez envoyer un autre parcours pendant qu'un envoi est en cours.\n• La connexion par code résiste à une coupure de réseau passagère : le code reste affiché jusqu'à son expiration."
+}
