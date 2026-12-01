@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **184 entrées ouvertes** et des 79 entrées écartées. Chaque entrée a son fichier
+Index des **191 entrées ouvertes** et des 80 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 86 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (29) et par surface de [recette](#recettes-à-faire) (95) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (34) et par surface de [recette](#recettes-à-faire) (95) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -23,9 +23,11 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 - **P1** [`WEB-96`](ledger/WEB/WEB-96.md) La carte s'initialise au chargement et bloque le fil principal (S)
 - **P1** [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord) · *decision*
 - **P1** [`NOTIF-17`](ledger/NOTIF/NOTIF-17.md) Les clients ne distinguent pas une notification expirée (S)
+- **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page (M)
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré (M)
 - **P1** [`API-214`](ledger/API/API-214.md) Typologie des tuiles de route-details : 12,6 % des tronçons gravel sans classe de revêtement (M)
 - **P1** [`NOTIF-15`](ledger/NOTIF/NOTIF-15.md) Une notification datée reste non lue après le rendez-vous (M)
+- **P1** [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours (L)
 - **P1** [`OPS-58`](ledger/OPS/OPS-58.md) osm-route-details dans la pile partagée : à régler
 - **P1** [`OPS-4`](ledger/OPS/OPS-4.md) Les quatre gabarits d'invitation en production : les recevoir · *recette*
 - **P1** [`MIG-1`](ledger/MIG/MIG-1.md) Passage réel · *externe*
@@ -138,6 +140,15 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P2** [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements (M) · *recette*
 
+### Feuille de sortie : plan du 2026-12-01
+
+- [ ] **P1** [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours (L)
+- [ ] **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page (M)
+- [ ] **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir (L)
+- [ ] **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge (M)
+- [ ] **P2** [`WEB-251`](ledger/WEB/WEB-251.md) Feuille de sortie : l'arrivée de la sortie, le constat par parcours, le recalage sur proposition (M)
+- [ ] **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier » (L)
+
 ### Formulaire de sortie : météo, choix du parcours, pratique
 
 - [ ] **P2** [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe (L)
@@ -206,6 +217,10 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-189`](ledger/API/API-189.md) Karoo : l'étape Hammerhead ne rend jamais la main (S)
 - [ ] **P2** [`API-187`](ledger/API/API-187.md) Karoo : les touches agissent sous l'écran affiché (S)
 - [ ] **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo) · *recette*
+
+### Feuille de sortie : plan du 2026-12-01
+
+- [ ] **P2** [`API-244`](ledger/API/API-244.md) Une sortie mémorise le modèle dont elle vient (S)
 
 ### Garmin
 
@@ -501,8 +516,13 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
+- **P1** [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours
+- **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré
+- **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
+- **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge
+- **P2** [`WEB-251`](ledger/WEB/WEB-251.md) Feuille de sortie : l'arrivée de la sortie, le constat par parcours, le recalage sur proposition
 - **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
@@ -735,6 +755,7 @@ identifiant.
 - [`MOB-24`](ledger/MOB/MOB-24.md) Édition et création de contenu au mobile — hors sorties, modèles de sortie, parcours et publications
 - [`MOB-23`](ledger/MOB/MOB-23.md) Écran de profil public d'un membre
 - [`MOB-22`](ledger/MOB/MOB-22.md) Jeu d'icônes Tabler côté mobile
+- [`WEB-255`](ledger/WEB/WEB-255.md) Feuille de sortie : « Qui prépare quoi » et « confié à »
 - [`WEB-191`](ledger/WEB/WEB-191.md) Aperçu GPX : la molette zoome la carte pleine largeur au lieu de faire défiler la page
 - [`WEB-171`](ledger/WEB/WEB-171.md) Mention de fuseau en ligne sur le site, comme dans l'app
 - [`WEB-159`](ledger/WEB/WEB-159.md) Interrupteur Pente · Revêtement · Météo dans l'en-tête du profil en surimpression (web)
