@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
     },
     indexes = {
       @Index(name = "idx_notifications_recipient_created", columnList = "recipient_id, created_at"),
-      @Index(name = "idx_notifications_recipient_read", columnList = "recipient_id, read_at")
+      @Index(name = "idx_notifications_recipient_read", columnList = "recipient_id, read_at"),
+      @Index(name = "idx_notifications_recipient_expires", columnList = "recipient_id, expires_at")
     })
 @NoArgsConstructor
 public class Notification {
@@ -71,6 +72,15 @@ public class Notification {
   @Column(name = "subject_date_time")
   private @Nullable Instant subjectDateTime;
 
+  /**
+   * When it stops counting as unread: {@link NotificationType#expiresAt} of its type and of {@link
+   * #effectiveSubjectDateTime()}, frozen at the fan-out like the date itself (docs/LEDGER_*.md
+   * NOTIF-15). Null when it never expires, and on every row fanned out before the column existed.
+   * {@link #readAt} keeps its meaning — seen by the recipient — and is never set on expiry.
+   */
+  @Column(name = "expires_at")
+  private @Nullable Instant expiresAt;
+
   public Notification(NotificationEventEntry event, User recipient, Instant createdAt) {
     this.event = event;
     this.recipient = recipient;
@@ -82,5 +92,10 @@ public class Notification {
   /** The date this notification gives its recipient: their own, else the event's. */
   public @Nullable Instant effectiveSubjectDateTime() {
     return subjectDateTime != null ? subjectDateTime : event.getSubjectDateTime();
+  }
+
+  /** Past its {@link #expiresAt}: no longer counted, nor shown, as unread. */
+  public boolean isExpired(Instant now) {
+    return expiresAt != null && !expiresAt.isAfter(now);
   }
 }

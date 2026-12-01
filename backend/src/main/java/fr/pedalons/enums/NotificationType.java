@@ -129,8 +129,9 @@ public enum NotificationType {
    * subjectDateTime} is the recipient's own start (their group's, docs/LEDGER_*.md NOTIF-13).
    *
    * <p>The push channel bounds how long a provider keeps the message for an offline device, and
-   * drops a delivery due after it (docs/LEDGER_*.md NOTIF-16); the inbox is to follow the same rule
-   * (docs/LEDGER_*.md NOTIF-15).
+   * drops a delivery due after it (docs/LEDGER_*.md NOTIF-16); every channel drops a delivery due
+   * after it, and the inbox freezes it in {@code notifications.expires_at} at the fan-out and stops
+   * counting the row as unread from then (docs/LEDGER_*.md NOTIF-15).
    */
   public @Nullable Instant expiresAt(@Nullable Instant subjectDateTime) {
     return switch (this) {

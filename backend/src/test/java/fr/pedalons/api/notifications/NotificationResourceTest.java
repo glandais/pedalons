@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
@@ -16,6 +17,8 @@ import fr.pedalons.enums.NotificationType;
 import fr.pedalons.util.NotificationTestData;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,7 +54,58 @@ class NotificationResourceTest extends AbstractResourceTest {
         .body("items[0].type", equalTo("RIDE_PUBLISHED"))
         .body("items[0].subjectType", equalTo("RIDE"))
         .body("items[0].teamSlug", equalTo(team1Slug))
-        .body("items[0].read", equalTo(false));
+        .body("items[0].read", equalTo(false))
+        .body("items[0].expired", equalTo(false));
+  }
+
+  /**
+   * docs/LEDGER_*.md NOTIF-15: past its rendezvous, an unopened notification stops counting as
+   * unread — in the badge, the filter and the row — without being marked read.
+   */
+  @Test
+  void expiredNotification_isNoLongerUnread_butKeepsItsReadAtNull() {
+    Notification past = inbox.get(0);
+    Notification upcoming = inbox.get(1);
+    notifications.expire(past, Instant.now().minus(1, ChronoUnit.HOURS));
+    notifications.expire(upcoming, Instant.now().plus(1, ChronoUnit.HOURS));
+    String pastId = TsidUtils.toString(past.getId());
+    String upcomingId = TsidUtils.toString(upcoming.getId());
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get("/api/notifications")
+        .then()
+        .statusCode(200)
+        .body("items", hasSize(3))
+        .body("total", equalTo(3))
+        .body("unreadCount", equalTo(2))
+        .body("items.find { it.id == '" + pastId + "' }.read", equalTo(true))
+        .body("items.find { it.id == '" + pastId + "' }.expired", equalTo(true))
+        .body("items.find { it.id == '" + upcomingId + "' }.read", equalTo(false))
+        .body("items.find { it.id == '" + upcomingId + "' }.expired", equalTo(false));
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get("/api/notifications?unreadOnly=true")
+        .then()
+        .statusCode(200)
+        .body("items", hasSize(2))
+        .body("total", equalTo(2))
+        .body("items.id", not(hasItem(pastId)));
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get("/api/notifications/unread-count")
+        .then()
+        .statusCode(200)
+        .body("count", equalTo(2));
+
+    Notification stored = notifications.reload(past);
+    assertNull(stored.getReadAt(), "expiry is not a read: nothing writes readAt");
   }
 
   @Test

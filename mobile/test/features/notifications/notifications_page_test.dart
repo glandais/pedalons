@@ -104,6 +104,7 @@ NotificationDto _notification({
     id: id,
     type: type.toJson(),
     read: read,
+    expired: false,
     createdAt: DateTime.now()
         .subtract(const Duration(minutes: 5))
         .toUtc()

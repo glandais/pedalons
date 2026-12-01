@@ -1,8 +1,10 @@
 package fr.pedalons.repository.notification;
 
 import fr.pedalons.domain.notification.Notification;
+import fr.pedalons.enums.NotificationType;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.TypedQuery;
 import java.time.Instant;
 import java.util.List;
 
@@ -12,7 +14,13 @@ public class NotificationRepository implements PanacheRepository<Notification> {
   private static final String WHERE_INBOX =
       " where n.recipient.id = :recipientId and n.domainId = :domainId";
 
-  private static final String AND_UNREAD = " and n.readAt is null";
+  /**
+   * Unread: not opened, and not past its rendezvous (docs/LEDGER_*.md NOTIF-15). An expired row
+   * keeps a null {@code readAt} — it was never seen — but stops counting. A null {@code expiresAt}
+   * never expires: the types with no rendezvous, and every row from before the column.
+   */
+  private static final String AND_UNREAD =
+      " and n.readAt is null and (n.expiresAt is null or n.expiresAt > :now)";
 
   /**
    * A page of the inbox, newest first. The event is join-fetched: it holds everything a row
@@ -20,29 +28,37 @@ public class NotificationRepository implements PanacheRepository<Notification> {
    * notification of one fan-out shares it — are broken by id, so paging is stable.
    */
   public List<Notification> page(
-      Long recipientId, Long domainId, boolean unreadOnly, int page, int size) {
-    return getEntityManager()
-        .createQuery(
-            "select n from Notification n join fetch n.event"
-                + WHERE_INBOX
-                + (unreadOnly ? AND_UNREAD : "")
-                + " order by n.createdAt desc, n.id desc",
-            Notification.class)
-        .setParameter("recipientId", recipientId)
-        .setParameter("domainId", domainId)
-        .setFirstResult(page * size)
-        .setMaxResults(size)
-        .getResultList();
+      Long recipientId, Long domainId, boolean unreadOnly, Instant now, int page, int size) {
+    TypedQuery<Notification> query =
+        getEntityManager()
+            .createQuery(
+                "select n from Notification n join fetch n.event"
+                    + WHERE_INBOX
+                    + (unreadOnly ? AND_UNREAD : "")
+                    + " order by n.createdAt desc, n.id desc",
+                Notification.class)
+            .setParameter("recipientId", recipientId)
+            .setParameter("domainId", domainId);
+    if (unreadOnly) {
+      query.setParameter("now", now);
+    }
+    return query.setFirstResult(page * size).setMaxResults(size).getResultList();
   }
 
-  public long count(Long recipientId, Long domainId, boolean unreadOnly) {
-    return getEntityManager()
-        .createQuery(
-            "select count(n) from Notification n" + WHERE_INBOX + (unreadOnly ? AND_UNREAD : ""),
-            Long.class)
-        .setParameter("recipientId", recipientId)
-        .setParameter("domainId", domainId)
-        .getSingleResult();
+  public long count(Long recipientId, Long domainId, boolean unreadOnly, Instant now) {
+    TypedQuery<Long> query =
+        getEntityManager()
+            .createQuery(
+                "select count(n) from Notification n"
+                    + WHERE_INBOX
+                    + (unreadOnly ? AND_UNREAD : ""),
+                Long.class)
+            .setParameter("recipientId", recipientId)
+            .setParameter("domainId", domainId);
+    if (unreadOnly) {
+      query.setParameter("now", now);
+    }
+    return query.getSingleResult();
   }
 
   /**
@@ -66,6 +82,26 @@ public class NotificationRepository implements PanacheRepository<Notification> {
         now,
         recipientId,
         domainId);
+  }
+
+  /**
+   * Ids of up to {@code limit} inbox rows of {@code type} that expired before {@code cutoff}, oldest
+   * first — a slice of the purge of rows with no value as history (docs/LEDGER_*.md NOTIF-15).
+   */
+  public List<Long> findIdsExpiredBefore(NotificationType type, Instant cutoff, int limit) {
+    return getEntityManager()
+        .createQuery(
+            "select n.id from Notification n where n.type = :type and n.expiresAt < :cutoff"
+                + " order by n.expiresAt",
+            Long.class)
+        .setParameter("type", type)
+        .setParameter("cutoff", cutoff)
+        .setMaxResults(limit)
+        .getResultList();
+  }
+
+  public long deleteByIds(List<Long> ids) {
+    return delete("id in ?1", ids);
   }
 
   public long deleteByEventIds(List<Long> eventIds) {

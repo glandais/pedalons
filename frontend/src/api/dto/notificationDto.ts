@@ -11,8 +11,10 @@ export interface NotificationDto {
   id: string
   /** What happened */
   type: NotificationType
-  /** Whether the user has read it */
+  /** Whether it counts as read: opened by the user, or expired (see expired). False exactly for the rows unreadCount counts and unreadOnly lists */
   read: boolean
+  /** Whether its rendezvous has passed — the start of the ride or trip it is about, for a reminder, an announcement, a change or a cancellation; never for a post, a comment, an invitation or a report. An expired notification is no longer counted as unread, whether or not it was opened: show it as read and toned down. Computed by the server at the time of the response */
+  expired: boolean
   /** When it was created */
   createdAt: Instant
   /** Display name of whoever caused it, when someone did (a scheduled publication has no actor) */

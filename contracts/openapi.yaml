@@ -4442,6 +4442,7 @@ components:
       - id
       - type
       - read
+      - expired
       - createdAt
       - teamSlug
       - teamName
@@ -4459,7 +4460,17 @@ components:
           $ref: "#/components/schemas/NotificationType"
         read:
           type: boolean
-          description: Whether the user has read it
+          description: "Whether it counts as read: opened by the user, or expired\
+            \ (see expired). False exactly for the rows unreadCount counts and unreadOnly\
+            \ lists"
+        expired:
+          type: boolean
+          description: "Whether its rendezvous has passed — the start of the ride\
+            \ or trip it is about, for a reminder, an announcement, a change or a\
+            \ cancellation; never for a post, a comment, an invitation or a report.\
+            \ An expired notification is no longer counted as unread, whether or not\
+            \ it was opened: show it as read and toned down. Computed by the server\
+            \ at the time of the response"
         createdAt:
           description: When it was created
           type: string

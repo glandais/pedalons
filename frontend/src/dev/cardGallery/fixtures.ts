@@ -978,6 +978,7 @@ function notification(overrides: Partial<NotificationDto>): NotificationDto {
     id: 'n',
     type: 'RIDE_PUBLISHED',
     read: false,
+    expired: false,
     createdAt: hoursFromNow(-2),
     actorName: LEA.displayName,
     teamSlug: VCM_SLUG,

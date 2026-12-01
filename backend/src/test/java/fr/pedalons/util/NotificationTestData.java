@@ -26,6 +26,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.ObjectMapper;
 
 /** Reads and seeds the notification tables for tests, each call in its own transaction. */
@@ -86,12 +88,18 @@ public class NotificationTestData {
    */
   @Transactional
   public List<Notification> seedInbox(User recipient, Team team, int count) {
+    return seedInbox(recipient, team, count, NotificationType.RIDE_PUBLISHED);
+  }
+
+  /** As {@link #seedInbox(User, Team, int)}, of another type. None expires until {@link #expire}. */
+  @Transactional
+  public List<Notification> seedInbox(User recipient, Team team, int count, NotificationType type) {
     Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
     List<Notification> seeded = new ArrayList<>();
     for (int i = 0; i < count; i++) {
       NotificationEventEntry event = new NotificationEventEntry();
       event.setDomainId(team.getDomain().getId());
-      event.setType(NotificationType.RIDE_PUBLISHED);
+      event.setType(type);
       event.setStatus(NotificationEventStatus.DONE);
       event.setDedupKey("seed:" + recipient.getId() + ":" + i + ":" + System.nanoTime());
       event.setPayload(objectMapper.valueToTree(new RidePublished(i)));
@@ -116,6 +124,33 @@ public class NotificationTestData {
       seeded.add(notification);
     }
     return seeded;
+  }
+
+  /** Sets when a seeded notification expires (docs/LEDGER_*.md NOTIF-15). */
+  @Transactional
+  public void expire(Notification notification, @Nullable Instant expiresAt) {
+    notificationRepository.update("expiresAt = ?1 where id = ?2", expiresAt, notification.getId());
+  }
+
+  /** The notification as stored now, detached, or null once deleted. */
+  @Transactional
+  public @Nullable Notification reload(Notification notification) {
+    return notificationRepository.findById(notification.getId());
+  }
+
+  /** When each of a user's notifications expires, in creation order. */
+  @Transactional
+  public List<Optional<Instant>> expiresAtFor(User user) {
+    return notificationRepository
+        .list("recipient.id = ?1 order by createdAt, id", user.getId())
+        .stream()
+        .map(n -> Optional.ofNullable(n.getExpiresAt()))
+        .toList();
+  }
+
+  @Transactional
+  public long deliveryCount() {
+    return deliveryRepository.count();
   }
 
   /** Queues one delivery of an already seeded notification, as the fan-out would. */
@@ -161,13 +196,17 @@ public class NotificationTestData {
         Instant.now());
   }
 
-  /** As if every rendezvous had already left: the events' and the inbox rows' starts, an hour ago. */
+  /**
+   * As if every rendezvous had already left: the events' and the inbox rows' starts, and the
+   * expiries frozen from them, an hour ago.
+   */
   @Transactional
   public void pastEveryRendezvous() {
     Instant anHourAgo = Instant.now().minus(1, ChronoUnit.HOURS);
     eventRepository.update("subjectDateTime = ?1 where subjectDateTime is not null", anHourAgo);
     notificationRepository.update(
         "subjectDateTime = ?1 where subjectDateTime is not null", anHourAgo);
+    notificationRepository.update("expiresAt = ?1 where expiresAt is not null", anHourAgo);
   }
 
   /** Skips the backoff: every pending event becomes due now. */

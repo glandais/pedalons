@@ -196,6 +196,8 @@ public class NotificationDispatchService {
       if (own != null && !own.equals(entry.getSubjectDateTime())) {
         notification.setSubjectDateTime(own);
       }
+      // Frozen with the date (docs/LEDGER_*.md NOTIF-15): the inbox stops counting it from then.
+      notification.setExpiresAt(entry.getType().expiresAt(notification.effectiveSubjectDateTime()));
       notificationRepository.persist(notification);
       notifications.add(notification);
     }

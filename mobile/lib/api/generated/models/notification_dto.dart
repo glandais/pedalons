@@ -22,8 +22,11 @@ abstract class NotificationDto with _$NotificationDto {
     /// What happened
     required String type,
 
-    /// Whether the user has read it
+    /// Whether it counts as read: opened by the user, or expired (see expired). False exactly for the rows unreadCount counts and unreadOnly lists
     required bool read,
+
+    /// Whether its rendezvous has passed — the start of the ride or trip it is about, for a reminder, an announcement, a change or a cancellation; never for a post, a comment, an invitation or a report. An expired notification is no longer counted as unread, whether or not it was opened: show it as read and toned down. Computed by the server at the time of the response
+    required bool expired,
 
     /// When it was created
     required String createdAt,

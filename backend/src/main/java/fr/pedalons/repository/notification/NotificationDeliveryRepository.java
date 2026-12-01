@@ -124,6 +124,10 @@ public class NotificationDeliveryRepository implements PanacheRepository<Notific
         lastAttemptBefore);
   }
 
+  public long deleteByNotificationIds(List<Long> notificationIds) {
+    return delete("notification.id in ?1", notificationIds);
+  }
+
   public long deleteByEventIds(List<Long> eventIds) {
     return delete(
         "notification.id in (select n.id from Notification n where n.event.id in ?1)", eventIds);

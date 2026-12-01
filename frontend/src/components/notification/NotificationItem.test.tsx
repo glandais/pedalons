@@ -30,6 +30,7 @@ function notification(overrides: Partial<NotificationDto>): NotificationDto {
     id: 'n1',
     type: NotificationType.RIDE_REMINDER,
     read: false,
+    expired: false,
     createdAt: '2026-10-07T10:00:00Z',
     teamSlug: 'np',
     teamName: 'Nantes Pédale',

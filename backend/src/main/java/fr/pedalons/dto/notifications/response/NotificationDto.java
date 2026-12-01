@@ -26,7 +26,21 @@ import org.jspecify.annotations.Nullable;
 public record NotificationDto(
     @Schema(description = "Notification identifier", required = true) String id,
     @Schema(description = "What happened", required = true) NotificationType type,
-    @Schema(description = "Whether the user has read it", required = true) boolean read,
+    @Schema(
+            description =
+                "Whether it counts as read: opened by the user, or expired (see expired). False"
+                    + " exactly for the rows unreadCount counts and unreadOnly lists",
+            required = true)
+        boolean read,
+    @Schema(
+            description =
+                "Whether its rendezvous has passed — the start of the ride or trip it is about,"
+                    + " for a reminder, an announcement, a change or a cancellation; never for a"
+                    + " post, a comment, an invitation or a report. An expired notification is no"
+                    + " longer counted as unread, whether or not it was opened: show it as read"
+                    + " and toned down. Computed by the server at the time of the response",
+            required = true)
+        boolean expired,
     @Schema(description = "When it was created", required = true) Instant createdAt,
     @Schema(
             description =
@@ -68,13 +82,18 @@ public record NotificationDto(
     @Schema(description = "What changed, for RIDE_UPDATED; empty otherwise", required = true)
         List<NotificationChange> changes) {
 
-  /** Expects the event join-fetched, and fanned out — only then is its snapshot set. */
-  public static NotificationDto from(Notification notification) {
+  /**
+   * Expects the event join-fetched, and fanned out — only then is its snapshot set. {@code now} is
+   * the instant the page's unread count was taken at, so {@code read} agrees with it row for row.
+   */
+  public static NotificationDto from(Notification notification, Instant now) {
     NotificationEventEntry event = notification.getEvent();
+    boolean expired = notification.isExpired(now);
     return new NotificationDto(
         TsidUtils.toString(notification.getId()),
         notification.getType(),
-        notification.getReadAt() != null,
+        notification.getReadAt() != null || expired,
+        expired,
         notification.getCreatedAt(),
         event.getActorName(),
         Objects.requireNonNull(event.getTeamSlug()),

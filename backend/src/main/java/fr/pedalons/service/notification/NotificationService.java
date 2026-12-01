@@ -71,12 +71,16 @@ public class NotificationService {
     int pageSize =
         size <= 0 ? BaseRepository.DEFAULT_PAGE_SIZE : Math.min(size, BaseRepository.MAX_PAGE_SIZE);
     int pageNumber = Math.max(page, 0);
+    // One instant for the page and its counts: a row cannot expire between the two.
+    Instant now = Instant.now();
     List<NotificationDto> items =
-        notificationRepository.page(userId, domainId, unreadOnly, pageNumber, pageSize).stream()
-            .map(NotificationDto::from)
+        notificationRepository
+            .page(userId, domainId, unreadOnly, now, pageNumber, pageSize)
+            .stream()
+            .map(notification -> NotificationDto.from(notification, now))
             .toList();
-    long unread = notificationRepository.count(userId, domainId, true);
-    long total = unreadOnly ? unread : notificationRepository.count(userId, domainId, false);
+    long unread = notificationRepository.count(userId, domainId, true, now);
+    long total = unreadOnly ? unread : notificationRepository.count(userId, domainId, false, now);
     return new NotificationListResponse(items, total, unread, pageNumber, pageSize);
   }
 
@@ -85,7 +89,7 @@ public class NotificationService {
   public UnreadCountDto unreadCount() {
     return new UnreadCountDto(
         notificationRepository.count(
-            pedalonsContext.getUserId(), pedalonsContext.getDomainId(), true));
+            pedalonsContext.getUserId(), pedalonsContext.getDomainId(), true, Instant.now()));
   }
 
   @Logged

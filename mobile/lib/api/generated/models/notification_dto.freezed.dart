@@ -18,8 +18,9 @@ mixin _$NotificationDto {
 
 /// Notification identifier
  String get id;/// What happened
- String get type;/// Whether the user has read it
- bool get read;/// When it was created
+ String get type;/// Whether it counts as read: opened by the user, or expired (see expired). False exactly for the rows unreadCount counts and unreadOnly lists
+ bool get read;/// Whether its rendezvous has passed — the start of the ride or trip it is about, for a reminder, an announcement, a change or a cancellation; never for a post, a comment, an invitation or a report. An expired notification is no longer counted as unread, whether or not it was opened: show it as read and toned down. Computed by the server at the time of the response
+ bool get expired;/// When it was created
  String get createdAt;/// Slug of the team it happened in
  String get teamSlug;/// Name of the team it happened in
  String get teamName;/// Kind of page the notification opens
@@ -44,20 +45,20 @@ $NotificationDtoCopyWith<NotificationDto> get copyWith => _$NotificationDtoCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as NotificationDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.read, _this.read) || other.read == _this.read)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.teamSlug, _this.teamSlug) || other.teamSlug == _this.teamSlug)&&(identical(other.teamName, _this.teamName) || other.teamName == _this.teamName)&&(identical(other.subjectType, _this.subjectType) || other.subjectType == _this.subjectType)&&(identical(other.subjectSlug, _this.subjectSlug) || other.subjectSlug == _this.subjectSlug)&&(identical(other.subjectName, _this.subjectName) || other.subjectName == _this.subjectName)&&const DeepCollectionEquality().equals(other.changes, _this.changes)&&(identical(other.actorName, _this.actorName) || other.actorName == _this.actorName)&&(identical(other.subjectDateTime, _this.subjectDateTime) || other.subjectDateTime == _this.subjectDateTime)&&(identical(other.subjectTimezone, _this.subjectTimezone) || other.subjectTimezone == _this.subjectTimezone)&&(identical(other.excerpt, _this.excerpt) || other.excerpt == _this.excerpt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.read, _this.read) || other.read == _this.read)&&(identical(other.expired, _this.expired) || other.expired == _this.expired)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.teamSlug, _this.teamSlug) || other.teamSlug == _this.teamSlug)&&(identical(other.teamName, _this.teamName) || other.teamName == _this.teamName)&&(identical(other.subjectType, _this.subjectType) || other.subjectType == _this.subjectType)&&(identical(other.subjectSlug, _this.subjectSlug) || other.subjectSlug == _this.subjectSlug)&&(identical(other.subjectName, _this.subjectName) || other.subjectName == _this.subjectName)&&const DeepCollectionEquality().equals(other.changes, _this.changes)&&(identical(other.actorName, _this.actorName) || other.actorName == _this.actorName)&&(identical(other.subjectDateTime, _this.subjectDateTime) || other.subjectDateTime == _this.subjectDateTime)&&(identical(other.subjectTimezone, _this.subjectTimezone) || other.subjectTimezone == _this.subjectTimezone)&&(identical(other.excerpt, _this.excerpt) || other.excerpt == _this.excerpt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as NotificationDto;
-  return Object.hash(runtimeType,_this.id,_this.type,_this.read,_this.createdAt,_this.teamSlug,_this.teamName,_this.subjectType,_this.subjectSlug,_this.subjectName,const DeepCollectionEquality().hash(_this.changes),_this.actorName,_this.subjectDateTime,_this.subjectTimezone,_this.excerpt);
+  return Object.hash(runtimeType,_this.id,_this.type,_this.read,_this.expired,_this.createdAt,_this.teamSlug,_this.teamName,_this.subjectType,_this.subjectSlug,_this.subjectName,const DeepCollectionEquality().hash(_this.changes),_this.actorName,_this.subjectDateTime,_this.subjectTimezone,_this.excerpt);
 }
 
 @override
 String toString() {
   final _this = this as NotificationDto;
-  return 'NotificationDto(id: ${_this.id}, type: ${_this.type}, read: ${_this.read}, createdAt: ${_this.createdAt}, teamSlug: ${_this.teamSlug}, teamName: ${_this.teamName}, subjectType: ${_this.subjectType}, subjectSlug: ${_this.subjectSlug}, subjectName: ${_this.subjectName}, changes: ${_this.changes}, actorName: ${_this.actorName}, subjectDateTime: ${_this.subjectDateTime}, subjectTimezone: ${_this.subjectTimezone}, excerpt: ${_this.excerpt})';
+  return 'NotificationDto(id: ${_this.id}, type: ${_this.type}, read: ${_this.read}, expired: ${_this.expired}, createdAt: ${_this.createdAt}, teamSlug: ${_this.teamSlug}, teamName: ${_this.teamName}, subjectType: ${_this.subjectType}, subjectSlug: ${_this.subjectSlug}, subjectName: ${_this.subjectName}, changes: ${_this.changes}, actorName: ${_this.actorName}, subjectDateTime: ${_this.subjectDateTime}, subjectTimezone: ${_this.subjectTimezone}, excerpt: ${_this.excerpt})';
 }
 
 
@@ -68,7 +69,7 @@ abstract mixin class $NotificationDtoCopyWith<$Res>  {
   factory $NotificationDtoCopyWith(NotificationDto value, $Res Function(NotificationDto) _then) = _$NotificationDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String type, bool read, String createdAt, String teamSlug, String teamName, String subjectType, String subjectSlug, String subjectName, List<NotificationChange> changes, String? actorName, String? subjectDateTime, String? subjectTimezone, String? excerpt
+ String id, String type, bool read, bool expired, String createdAt, String teamSlug, String teamName, String subjectType, String subjectSlug, String subjectName, List<NotificationChange> changes, String? actorName, String? subjectDateTime, String? subjectTimezone, String? excerpt
 });
 
 
@@ -85,11 +86,12 @@ class _$NotificationDtoCopyWithImpl<$Res>
 
 /// Create a copy of NotificationDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? read = null,Object? createdAt = null,Object? teamSlug = null,Object? teamName = null,Object? subjectType = null,Object? subjectSlug = null,Object? subjectName = null,Object? changes = null,Object? actorName = freezed,Object? subjectDateTime = freezed,Object? subjectTimezone = freezed,Object? excerpt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? read = null,Object? expired = null,Object? createdAt = null,Object? teamSlug = null,Object? teamName = null,Object? subjectType = null,Object? subjectSlug = null,Object? subjectName = null,Object? changes = null,Object? actorName = freezed,Object? subjectDateTime = freezed,Object? subjectTimezone = freezed,Object? excerpt = freezed,}) {
   return _then(NotificationDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,read: null == read ? _self.read : read // ignore: cast_nullable_to_non_nullable
+as bool,expired: null == expired ? _self.expired : expired // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String,teamSlug: null == teamSlug ? _self.teamSlug : teamSlug // ignore: cast_nullable_to_non_nullable
 as String,teamName: null == teamName ? _self.teamName : teamName // ignore: cast_nullable_to_non_nullable
@@ -186,10 +188,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String type,  bool read,  String createdAt,  String teamSlug,  String teamName,  String subjectType,  String subjectSlug,  String subjectName,  List<NotificationChange> changes,  String? actorName,  String? subjectDateTime,  String? subjectTimezone,  String? excerpt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String type,  bool read,  bool expired,  String createdAt,  String teamSlug,  String teamName,  String subjectType,  String subjectSlug,  String subjectName,  List<NotificationChange> changes,  String? actorName,  String? subjectDateTime,  String? subjectTimezone,  String? excerpt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationDto() when $default != null:
-return $default(_that.id,_that.type,_that.read,_that.createdAt,_that.teamSlug,_that.teamName,_that.subjectType,_that.subjectSlug,_that.subjectName,_that.changes,_that.actorName,_that.subjectDateTime,_that.subjectTimezone,_that.excerpt);case _:
+return $default(_that.id,_that.type,_that.read,_that.expired,_that.createdAt,_that.teamSlug,_that.teamName,_that.subjectType,_that.subjectSlug,_that.subjectName,_that.changes,_that.actorName,_that.subjectDateTime,_that.subjectTimezone,_that.excerpt);case _:
   return orElse();
 
 }
@@ -207,10 +209,10 @@ return $default(_that.id,_that.type,_that.read,_that.createdAt,_that.teamSlug,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String type,  bool read,  String createdAt,  String teamSlug,  String teamName,  String subjectType,  String subjectSlug,  String subjectName,  List<NotificationChange> changes,  String? actorName,  String? subjectDateTime,  String? subjectTimezone,  String? excerpt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String type,  bool read,  bool expired,  String createdAt,  String teamSlug,  String teamName,  String subjectType,  String subjectSlug,  String subjectName,  List<NotificationChange> changes,  String? actorName,  String? subjectDateTime,  String? subjectTimezone,  String? excerpt)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationDto():
-return $default(_that.id,_that.type,_that.read,_that.createdAt,_that.teamSlug,_that.teamName,_that.subjectType,_that.subjectSlug,_that.subjectName,_that.changes,_that.actorName,_that.subjectDateTime,_that.subjectTimezone,_that.excerpt);case _:
+return $default(_that.id,_that.type,_that.read,_that.expired,_that.createdAt,_that.teamSlug,_that.teamName,_that.subjectType,_that.subjectSlug,_that.subjectName,_that.changes,_that.actorName,_that.subjectDateTime,_that.subjectTimezone,_that.excerpt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -227,10 +229,10 @@ return $default(_that.id,_that.type,_that.read,_that.createdAt,_that.teamSlug,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String type,  bool read,  String createdAt,  String teamSlug,  String teamName,  String subjectType,  String subjectSlug,  String subjectName,  List<NotificationChange> changes,  String? actorName,  String? subjectDateTime,  String? subjectTimezone,  String? excerpt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String type,  bool read,  bool expired,  String createdAt,  String teamSlug,  String teamName,  String subjectType,  String subjectSlug,  String subjectName,  List<NotificationChange> changes,  String? actorName,  String? subjectDateTime,  String? subjectTimezone,  String? excerpt)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationDto() when $default != null:
-return $default(_that.id,_that.type,_that.read,_that.createdAt,_that.teamSlug,_that.teamName,_that.subjectType,_that.subjectSlug,_that.subjectName,_that.changes,_that.actorName,_that.subjectDateTime,_that.subjectTimezone,_that.excerpt);case _:
+return $default(_that.id,_that.type,_that.read,_that.expired,_that.createdAt,_that.teamSlug,_that.teamName,_that.subjectType,_that.subjectSlug,_that.subjectName,_that.changes,_that.actorName,_that.subjectDateTime,_that.subjectTimezone,_that.excerpt);case _:
   return null;
 
 }
@@ -242,15 +244,17 @@ return $default(_that.id,_that.type,_that.read,_that.createdAt,_that.teamSlug,_t
 @JsonSerializable()
 
 class _NotificationDto implements NotificationDto {
-  const _NotificationDto({required this.id, required this.type, required this.read, required this.createdAt, required this.teamSlug, required this.teamName, required this.subjectType, required this.subjectSlug, required this.subjectName, required  List<NotificationChange> changes, this.actorName, this.subjectDateTime, this.subjectTimezone, this.excerpt}): _changes = changes;
+  const _NotificationDto({required this.id, required this.type, required this.read, required this.expired, required this.createdAt, required this.teamSlug, required this.teamName, required this.subjectType, required this.subjectSlug, required this.subjectName, required  List<NotificationChange> changes, this.actorName, this.subjectDateTime, this.subjectTimezone, this.excerpt}): _changes = changes;
   factory _NotificationDto.fromJson(Map<String, dynamic> json) => _$NotificationDtoFromJson(json);
 
 /// Notification identifier
 @override final  String id;
 /// What happened
 @override final  String type;
-/// Whether the user has read it
+/// Whether it counts as read: opened by the user, or expired (see expired). False exactly for the rows unreadCount counts and unreadOnly lists
 @override final  bool read;
+/// Whether its rendezvous has passed — the start of the ride or trip it is about, for a reminder, an announcement, a change or a cancellation; never for a post, a comment, an invitation or a report. An expired notification is no longer counted as unread, whether or not it was opened: show it as read and toned down. Computed by the server at the time of the response
+@override final  bool expired;
 /// When it was created
 @override final  String createdAt;
 /// Slug of the team it happened in
@@ -294,18 +298,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationDto&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.read, read) || other.read == read)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.teamSlug, teamSlug) || other.teamSlug == teamSlug)&&(identical(other.teamName, teamName) || other.teamName == teamName)&&(identical(other.subjectType, subjectType) || other.subjectType == subjectType)&&(identical(other.subjectSlug, subjectSlug) || other.subjectSlug == subjectSlug)&&(identical(other.subjectName, subjectName) || other.subjectName == subjectName)&&const DeepCollectionEquality().equals(other.changes, _changes)&&(identical(other.actorName, actorName) || other.actorName == actorName)&&(identical(other.subjectDateTime, subjectDateTime) || other.subjectDateTime == subjectDateTime)&&(identical(other.subjectTimezone, subjectTimezone) || other.subjectTimezone == subjectTimezone)&&(identical(other.excerpt, excerpt) || other.excerpt == excerpt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationDto&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.read, read) || other.read == read)&&(identical(other.expired, expired) || other.expired == expired)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.teamSlug, teamSlug) || other.teamSlug == teamSlug)&&(identical(other.teamName, teamName) || other.teamName == teamName)&&(identical(other.subjectType, subjectType) || other.subjectType == subjectType)&&(identical(other.subjectSlug, subjectSlug) || other.subjectSlug == subjectSlug)&&(identical(other.subjectName, subjectName) || other.subjectName == subjectName)&&const DeepCollectionEquality().equals(other.changes, _changes)&&(identical(other.actorName, actorName) || other.actorName == actorName)&&(identical(other.subjectDateTime, subjectDateTime) || other.subjectDateTime == subjectDateTime)&&(identical(other.subjectTimezone, subjectTimezone) || other.subjectTimezone == subjectTimezone)&&(identical(other.excerpt, excerpt) || other.excerpt == excerpt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,type,read,createdAt,teamSlug,teamName,subjectType,subjectSlug,subjectName,const DeepCollectionEquality().hash(_changes),actorName,subjectDateTime,subjectTimezone,excerpt);
+    return Object.hash(runtimeType,id,type,read,expired,createdAt,teamSlug,teamName,subjectType,subjectSlug,subjectName,const DeepCollectionEquality().hash(_changes),actorName,subjectDateTime,subjectTimezone,excerpt);
 }
 
 @override
 String toString() {
-    return 'NotificationDto(id: $id, type: $type, read: $read, createdAt: $createdAt, teamSlug: $teamSlug, teamName: $teamName, subjectType: $subjectType, subjectSlug: $subjectSlug, subjectName: $subjectName, changes: $changes, actorName: $actorName, subjectDateTime: $subjectDateTime, subjectTimezone: $subjectTimezone, excerpt: $excerpt)';
+    return 'NotificationDto(id: $id, type: $type, read: $read, expired: $expired, createdAt: $createdAt, teamSlug: $teamSlug, teamName: $teamName, subjectType: $subjectType, subjectSlug: $subjectSlug, subjectName: $subjectName, changes: $changes, actorName: $actorName, subjectDateTime: $subjectDateTime, subjectTimezone: $subjectTimezone, excerpt: $excerpt)';
 }
 
 
@@ -316,7 +320,7 @@ abstract mixin class _$NotificationDtoCopyWith<$Res> implements $NotificationDto
   factory _$NotificationDtoCopyWith(_NotificationDto value, $Res Function(_NotificationDto) _then) = __$NotificationDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String type, bool read, String createdAt, String teamSlug, String teamName, String subjectType, String subjectSlug, String subjectName, List<NotificationChange> changes, String? actorName, String? subjectDateTime, String? subjectTimezone, String? excerpt
+ String id, String type, bool read, bool expired, String createdAt, String teamSlug, String teamName, String subjectType, String subjectSlug, String subjectName, List<NotificationChange> changes, String? actorName, String? subjectDateTime, String? subjectTimezone, String? excerpt
 });
 
 
@@ -333,11 +337,12 @@ class __$NotificationDtoCopyWithImpl<$Res>
 
 /// Create a copy of NotificationDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? read = null,Object? createdAt = null,Object? teamSlug = null,Object? teamName = null,Object? subjectType = null,Object? subjectSlug = null,Object? subjectName = null,Object? changes = null,Object? actorName = freezed,Object? subjectDateTime = freezed,Object? subjectTimezone = freezed,Object? excerpt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? read = null,Object? expired = null,Object? createdAt = null,Object? teamSlug = null,Object? teamName = null,Object? subjectType = null,Object? subjectSlug = null,Object? subjectName = null,Object? changes = null,Object? actorName = freezed,Object? subjectDateTime = freezed,Object? subjectTimezone = freezed,Object? excerpt = freezed,}) {
   return _then(_NotificationDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,read: null == read ? _self.read : read // ignore: cast_nullable_to_non_nullable
+as bool,expired: null == expired ? _self.expired : expired // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String,teamSlug: null == teamSlug ? _self.teamSlug : teamSlug // ignore: cast_nullable_to_non_nullable
 as String,teamName: null == teamName ? _self.teamName : teamName // ignore: cast_nullable_to_non_nullable

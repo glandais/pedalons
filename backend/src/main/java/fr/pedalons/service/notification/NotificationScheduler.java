@@ -105,7 +105,10 @@ public class NotificationScheduler {
   void housekeeping() {
     try {
       int purged = retentionService.purgeExpired();
-      LOG.infof("Notification housekeeping: %d expired event(s) purged", purged);
+      int reminders = retentionService.purgeExpiredReminders();
+      LOG.infof(
+          "Notification housekeeping: %d expired event(s), %d past reminder(s) purged",
+          purged, reminders);
     } catch (Exception e) {
       LOG.error("Notification housekeeping failed", e);
     }

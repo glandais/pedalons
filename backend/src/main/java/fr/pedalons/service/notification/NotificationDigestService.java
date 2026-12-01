@@ -71,7 +71,7 @@ public class NotificationDigestService {
     if (ids.isEmpty()) {
       return false; // another worker took them
     }
-    Digest digest = QuarkusTransaction.requiringNew().call(() -> load(ids));
+    Digest digest = QuarkusTransaction.requiringNew().call(() -> load(ids, now));
     digest
         .skipped()
         .forEach(id -> deliveryService.mark(id, NotificationDeliveryStatus.SKIPPED, null));
@@ -92,12 +92,14 @@ public class NotificationDigestService {
     }
   }
 
-  private Digest load(List<Long> ids) {
+  private Digest load(List<Long> ids, Instant now) {
     List<NotificationMessage> messages = new ArrayList<>();
     List<Long> skipped = new ArrayList<>();
     for (NotificationDelivery delivery : deliveryRepository.findWithContent(ids)) {
       NotificationMessage message = NotificationDeliveryService.toMessage(delivery);
-      if (message == null) {
+      // A ride announced at night that leaves before the morning digest: past its rendezvous, the
+      // item would only tell of a ride already gone (docs/LEDGER_*.md NOTIF-15).
+      if (message == null || message.isExpired(now)) {
         skipped.add(delivery.getId());
       } else {
         messages.add(message);

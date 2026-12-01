@@ -100,12 +100,12 @@ public class NotificationDeliveryService {
     List<Long> skipped = new ArrayList<>();
     for (NotificationDelivery delivery : deliveryRepository.findWithContent(ids)) {
       NotificationMessage message = toMessage(delivery);
-      // A push due after its rendezvous — retried past the departure, or queued while the sender
-      // was
-      // down — would buzz a phone about a ride already gone (docs/LEDGER_*.md NOTIF-16). E-mail
-      // keeps sending for now: the inbox and its other channels follow in NOTIF-15.
-      if (message == null
-          || (message.channel() == NotificationChannel.PUSH && message.isExpired(now))) {
+      // A delivery due after its rendezvous — retried past the departure, or queued while the
+      // sender was down — would tell of a ride already gone: a push buzzing a phone
+      // (docs/LEDGER_*.md NOTIF-16), an e-mail read after the start (NOTIF-15). Dropped, on every
+      // channel. Read from the type and the date rather than from notifications.expires_at, so a
+      // row the previous release fanned out without the column is dropped too.
+      if (message == null || message.isExpired(now)) {
         skipped.add(delivery.getId());
       } else {
         messages.add(message);
