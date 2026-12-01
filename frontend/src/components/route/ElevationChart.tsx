@@ -31,7 +31,7 @@ import { useUnits } from '../../hooks/useUnits'
 import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { slopeColor, useThemePalette } from '@/lib/mapPalette'
-import { relativeWindOfAlignment } from '@/lib/weatherOnRoute'
+import { windSectorOf } from '@/lib/weatherOnRoute'
 import type { MappableRoute } from './RouteMapView'
 import { breaksGradient, colorBreaks, sampleProfile, sampledIndexOf } from './profileSampling'
 import {
@@ -41,7 +41,6 @@ import {
   windBandRuns,
   type ProfileWind,
 } from './windBand'
-import { useWeatherLabels } from '../weather/useWeatherLabels'
 
 // Register the shared Chart.js building blocks (line chart with fill + tooltip).
 // chartjs-plugin-zoom is registered PER-INSTANCE (via the <Line plugins> prop) only when a
@@ -149,8 +148,8 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
       formatDistance,
       formatElevation,
       grade,
+      speed: speedFormat,
     } = useUnits()
-    const { relativeWind: relativeWindLabel } = useWeatherLabels()
     const chartRef = useRef<ChartJS<'line'>>(null)
 
     // Callbacks are read through refs inside chart event handlers so their (often per-render)
@@ -400,15 +399,22 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
                 if (bySurface && surfaceLabelAt) {
                   lines.push(t('map.tooltip.surface', { surface: surfaceLabelAt(source) }))
                 }
-                // In words, never by the band's colour alone: « Vent de face »
-                // By the angle alone, as the API names it: a light head wind is still « de face »
+                // In words, never by the band's colour alone: « Vent de 3/4 face, 18 km/h » — the
+                // sector by the angle alone, the strength the band's shade follows beside it. In the
+                // Météo mode only; a point without a known wind says so rather than leave the band's
+                // neutral blue unexplained.
                 const point = wind?.winds[source]
-                const kind = point ? relativeWindOfAlignment(point.alignment) : undefined
-                // In the Météo mode only; a point without a known wind says so rather than leave the
-                // band's neutral blue unexplained.
                 if (wind) {
-                  const label = kind ? relativeWindLabel(kind) : ''
-                  lines.push(label || t('rides.weather.relativeWindUnknown'))
+                  lines.push(
+                    point
+                      ? t('map.tooltip.wind', {
+                          wind: t(
+                            `rides.weather.windSector.${windSectorOf(point.alignment) satisfies 'TAIL' | 'QUARTER_TAIL' | 'CROSS' | 'QUARTER_HEAD' | 'HEAD'}`
+                          ),
+                          speed: speedFormat(point.speed),
+                        })
+                      : t('rides.weather.relativeWindUnknown')
+                  )
                 }
 
                 for (let ci = 0; ci < climbs.length; ci++) {
@@ -586,7 +592,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
         selectedWaypoint,
         wind,
         windRuns,
-        relativeWindLabel,
+        speedFormat,
         bySurface,
         surfaceLabelAt,
       ]

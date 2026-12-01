@@ -8,7 +8,12 @@ import type { MappableRoute } from './RouteMapView'
 const FLAT = '#neutral'
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }),
+  useTranslation: () => ({
+    // The wind's line shows what it was built from: « map.tooltip.wind|<sector>|<speed> »
+    t: (key: string, options?: { wind?: string; speed?: string }) =>
+      options?.wind ? `${key}|${options.wind}|${options.speed}` : key,
+    i18n: { language: 'fr' },
+  }),
 }))
 vi.mock('chartjs-plugin-zoom', () => ({ default: { id: 'zoom' } }))
 
@@ -253,17 +258,28 @@ describe('ElevationChart', () => {
       expect(options().scales.x.grid.drawTicks).toBe(false)
     })
 
-    it("says the point's wind in the tooltip, and « Vent inconnu » where none is known", async () => {
+    it("says the point's wind sector and speed in the tooltip, « Vent inconnu » where none is known", async () => {
+      const quarter = Math.cos(Math.PI / 4)
       renderWind({
-        winds: [HEAD_FULL, undefined, undefined, TAIL_FULL, TAIL_FULL],
+        winds: [HEAD_FULL, undefined, { alignment: -quarter, speed: 12 }, TAIL_FULL, TAIL_FULL],
         colors,
         neutral: FLAT,
       })
       await waitFor(() => expect(lastOptions.value).not.toBeNull())
       const afterLabel = options().plugins.tooltip.callbacks.afterLabel
-      expect(afterLabel({ dataIndex: 0 })).toEqual(['rides.weather.relativeWind.HEAD'])
+      expect(afterLabel({ dataIndex: 0 })).toEqual([
+        expect.stringMatching(/^map\.tooltip\.wind\|rides\.weather\.windSector\.HEAD\|30\D/),
+      ])
       expect(afterLabel({ dataIndex: 1 })).toEqual(['rides.weather.relativeWindUnknown'])
-      expect(afterLabel({ dataIndex: 3 })).toEqual(['rides.weather.relativeWind.TAIL'])
+      // A light wind keeps its sector: the strength is said beside it
+      expect(afterLabel({ dataIndex: 2 })).toEqual([
+        expect.stringMatching(
+          /^map\.tooltip\.wind\|rides\.weather\.windSector\.QUARTER_HEAD\|12\D/
+        ),
+      ])
+      expect(afterLabel({ dataIndex: 3 })).toEqual([
+        expect.stringMatching(/windSector\.TAIL\|30\D/),
+      ])
     })
 
     it('draws no band and says no wind outside the Météo mode', async () => {

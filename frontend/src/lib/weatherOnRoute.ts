@@ -43,14 +43,24 @@ export function chainedDistances(tracks: Tracks): number[][] {
 /** Half the length the direction of travel is read over around a segment: GPS points a few metres apart turn every way. */
 const HEADING_HALF_WINDOW = 50
 
-/** The wind's alignment above which it pushes, below minus which it is in the face — the API's own threshold. */
-const HEAD_TAIL_THRESHOLD = 0.5
+/** Where the wind comes from against the direction of travel, in five sectors of 45°. */
+export type WindSector = 'TAIL' | 'QUARTER_TAIL' | 'CROSS' | 'QUARTER_HEAD' | 'HEAD'
 
-/** The relative wind an alignment reads as, by the API's threshold (`RideWeatherCalculator.classify`). */
-export function relativeWindOfAlignment(alignment: number): RelativeWind {
-  if (alignment < -HEAD_TAIL_THRESHOLD) return RelativeWind.HEAD
-  if (alignment > HEAD_TAIL_THRESHOLD) return RelativeWind.TAIL
-  return RelativeWind.CROSS
+/** cos 22.5° and cos 67.5°: the edges of the sectors, each centred on its own angle. */
+const SECTOR_AXIS = Math.cos(Math.PI / 8)
+const SECTOR_QUARTER = Math.cos((3 * Math.PI) / 8)
+
+/**
+ * The sector of an alignment, by the angle alone: within 22.5° of the axis, behind or in the face;
+ * then three-quarter; across within 22.5° of the perpendicular. A light wind keeps its sector — its
+ * strength is said beside it.
+ */
+export function windSectorOf(alignment: number): WindSector {
+  if (alignment >= SECTOR_AXIS) return 'TAIL'
+  if (alignment >= SECTOR_QUARTER) return 'QUARTER_TAIL'
+  if (alignment > -SECTOR_QUARTER) return 'CROSS'
+  if (alignment > -SECTOR_AXIS) return 'QUARTER_HEAD'
+  return 'HEAD'
 }
 
 /** A forecast point as the line reads it: the wind vector (east, north, km/h, the way it blows towards), when forecast. */

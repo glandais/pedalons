@@ -14,7 +14,7 @@ import {
   pointRelativeWinds,
   windIntensity,
   type PointWind,
-  relativeWindOfAlignment,
+  windSectorOf,
   windShares,
 } from './weatherOnRoute'
 
@@ -139,11 +139,21 @@ describe('windIntensity', () => {
   })
 })
 
-describe('relativeWindOfAlignment', () => {
-  it('splits at half the wind, as the API does', () => {
-    expect(relativeWindOfAlignment(-0.6)).toBe(RelativeWind.HEAD)
-    expect(relativeWindOfAlignment(0.4)).toBe(RelativeWind.CROSS)
-    expect(relativeWindOfAlignment(0.6)).toBe(RelativeWind.TAIL)
+describe('windSectorOf', () => {
+  const at = (degrees: number) => windSectorOf(Math.cos((degrees * Math.PI) / 180))
+
+  it('cuts the half-turn in five sectors of 45°, each centred on its own angle', () => {
+    expect(at(0)).toBe('TAIL')
+    expect(at(22)).toBe('TAIL')
+    expect(at(23)).toBe('QUARTER_TAIL')
+    expect(at(45)).toBe('QUARTER_TAIL')
+    expect(at(68)).toBe('CROSS')
+    expect(at(90)).toBe('CROSS')
+    expect(at(112)).toBe('CROSS')
+    expect(at(113)).toBe('QUARTER_HEAD')
+    expect(at(135)).toBe('QUARTER_HEAD')
+    expect(at(158)).toBe('HEAD')
+    expect(at(180)).toBe('HEAD')
   })
 })
 
