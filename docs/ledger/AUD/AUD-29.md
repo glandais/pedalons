@@ -1,24 +1,16 @@
 ---
 id: AUD-29
 title: "Le polling du device flow s'arrête à la **première erreur réseau** : toute erreur qui n'est ni « en attente »…"
-status: open
-kind: recette
-priority: P1
+status: done
 e2e: none
-recette: karoo:todo garmin:todo
-verified: 2026-11-30
+recette: karoo:done garmin:done
+done: 2026-12-01
 ---
-
-## Reste à faire
-
-| ID | Thème | Audit | Gravité | Constat |
-|---|---|---|---|---|
-| `AUD-29` | Appareils | §9.2 | — | Code livré (voir « Livré ») ; reste à le voir sur un vrai Karoo et un vrai Edge : afficher le code, couper le réseau (ou le Bluetooth du téléphone pour l'Edge) une minute, le rétablir, puis approuver l'appairage — la connexion doit aboutir sans nouveau code |
 
 ## Livré
 
 Le polling du device flow ne s'arrête plus à la première erreur passagère, ni sur Karoo ni sur
-Garmin. Une absence de réponse (réseau, Bluetooth du téléphone, délai dépassé, réponse
+Garmin (publié dans `karoo.1.0.17` et `garmin.1.0.4`). Une absence de réponse (réseau, Bluetooth du téléphone, délai dépassé, réponse
 illisible), un 5xx, un 429 ou un 408 laissent le code affiché, et le polling reprend au tick
 suivant jusqu'à l'expiration du code. `TOKEN_INVALID` est lu comme `TOKEN_EXPIRED` : le backend
 supprime le code dès qu'il délivre les jetons, donc une réponse perdue suivie d'un nouvel essai

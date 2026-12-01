@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **691 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
+Index des **692 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -724,7 +724,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`AUD-34`](ledger/AUD/AUD-34.md) Un seul rafraîchissement du jeton — 2026-11-13
 - [x] [`AUD-32`](ledger/AUD/AUD-32.md) `navigation-compose` retiré — 2026-09-30
 - [x] [`AUD-31`](ledger/AUD/AUD-31.md) Le Makefile Garmin ne nomme plus de version du SDK — 2026-09-30
-- [x] [`AUD-29`](ledger/AUD/AUD-29.md) Le polling du device flow s'arrête à la **première erreur réseau** : toute erreur qui n'est ni « en attente »… — en partie, le reste est ouvert
+- [x] [`AUD-29`](ledger/AUD/AUD-29.md) Le polling du device flow s'arrête à la **première erreur réseau** : toute erreur qui n'est ni « en attente »… — 2026-12-01
 - [x] [`AUD-28`](ledger/AUD/AUD-28.md) Code mort retiré de l'app Garmin — 2026-09-30
 - [x] [`AUD-23`](ledger/AUD/AUD-23.md) Un filet de tests et un `ViewModel` — 2026-11-13
 - [x] [`AUD-22`](ledger/AUD/AUD-22.md) `MainActivity.kt` découpé — 2026-11-13
