@@ -175,9 +175,9 @@ describe('ElevationChart', () => {
 
   describe('the wind band (WEB-129)', () => {
     const colors = {
-      [RelativeWind.TAIL]: '#tail',
-      [RelativeWind.CROSS]: '#cross',
-      [RelativeWind.HEAD]: '#head',
+      [RelativeWind.TAIL]: '#00ff00',
+      [RelativeWind.CROSS]: '#808080',
+      [RelativeWind.HEAD]: '#ff0000',
     }
     // Two tracks whose own distance restarts at 0 (ledger WEB-81): 0 → 1 km, then 0 → 1 km
     const twoTracks = {
@@ -235,16 +235,16 @@ describe('ElevationChart', () => {
     it('lays the band on the points of each track, never across two, the unknown in the neutral blue', async () => {
       renderWind({
         // Flat, as the profile indexes them: head, then unknown, on the first track; tail on the second
-        winds: [RelativeWind.HEAD, undefined, undefined, RelativeWind.TAIL, RelativeWind.TAIL],
+        alignments: [-1, undefined, undefined, 1, 1],
         colors,
         neutral: FLAT,
       })
       await waitFor(() => expect(lastOptions.value).not.toBeNull())
       expect(options().plugins.windBand.runs).toEqual([
-        { from: 0, to: 500, color: '#head' },
+        { from: 0, to: 500, color: '#ff0000' },
         { from: 500, to: 1000, color: FLAT },
         // The second track at its own points, where the profile draws them
-        { from: 0, to: 1000, color: '#tail' },
+        { from: 0, to: 1000, color: '#00ff00' },
       ])
       // Room for it between the plot and the axis labels
       expect(options().scales.x.ticks.padding).toBeGreaterThan(0)
@@ -253,7 +253,7 @@ describe('ElevationChart', () => {
 
     it("says the point's wind in the tooltip, and « Vent inconnu » where none is known", async () => {
       renderWind({
-        winds: [RelativeWind.HEAD, undefined, undefined, RelativeWind.TAIL, RelativeWind.TAIL],
+        alignments: [-1, undefined, undefined, 1, 1],
         colors,
         neutral: FLAT,
       })

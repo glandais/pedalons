@@ -1,15 +1,16 @@
 import type { Chart as ChartJS, ChartType, Plugin } from 'chart.js'
 import type { RelativeWind } from '@/api/dto'
+import { windAlignmentColor } from '@/lib/mapPalette'
 import type { ChartWithCrosshair } from './chartCrosshair'
 
 /**
- * The wind under a route's profile, in the Météo mode (ledger WEB-129): the relative wind of the
+ * The wind under a route's profile, in the Météo mode (ledger WEB-129): how the wind meets the
  * segment each point starts, indexed as the profile indexes its points — the tracks' points laid one
- * after the other —, undefined where no known stretch covers it; and the colours the map's line
- * draws them in.
+ * after the other —, undefined where no wind is known; and the colours the map's line draws them in.
  */
 export interface ProfileWind {
-  winds: readonly (RelativeWind | undefined)[]
+  /** How the wind meets every point of the profile, -1 in the face to 1 behind (`pointWindAlignments`). */
+  alignments: readonly (number | undefined)[]
   colors: Record<RelativeWind, string>
   /** The band's colour where no wind is known (the palette's `slope.neutral`). */
   neutral: string
@@ -42,9 +43,8 @@ export const WIND_BAND_LABEL_PADDING = WIND_BAND_GAP + WIND_BAND_HEIGHT + 4
 /** The band's colour of every point: its wind's, the neutral colour where no wind is known. */
 export function windBandColors(wind: ProfileWind, count: number): string[] {
   return Array.from({ length: count }, (_, i) => {
-    const kind = wind.winds[i]
-    // A wind this build does not know yet reads as unknown, never as its neighbour's colour
-    return (kind && wind.colors[kind]) || wind.neutral
+    const alignment = wind.alignments[i]
+    return alignment === undefined ? wind.neutral : windAlignmentColor(wind.colors, alignment)
   })
 }
 

@@ -31,6 +31,7 @@ import { useUnits } from '../../hooks/useUnits'
 import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { slopeColor, useThemePalette } from '@/lib/mapPalette'
+import { relativeWindOfAlignment } from '@/lib/weatherOnRoute'
 import type { MappableRoute } from './RouteMapView'
 import { breaksGradient, colorBreaks, sampleProfile, sampledIndexOf } from './profileSampling'
 import {
@@ -400,9 +401,11 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
                   lines.push(t('map.tooltip.surface', { surface: surfaceLabelAt(source) }))
                 }
                 // In words, never by the band's colour alone: « Vent de face »
-                const kind = wind?.winds[source]
-                // In the Météo mode only; a wind no stretch covers, or one this build does not know,
-                // says so rather than leave the band's neutral blue unexplained.
+                const alignment = wind?.alignments[source]
+                const kind =
+                  alignment === undefined ? undefined : relativeWindOfAlignment(alignment)
+                // In the Météo mode only; a point without a known wind says so rather than leave the
+                // band's neutral blue unexplained.
                 if (wind) {
                   const label = kind ? relativeWindLabel(kind) : ''
                   lines.push(label || t('rides.weather.relativeWindUnknown'))

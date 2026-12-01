@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { RelativeWind, WeatherStatus, type TrackDto, type WindSegmentDto } from '@/api/dto'
-import { windPhases } from '@/components/weather/windPhases'
-import { routeLeg, weatherLeg } from '@/test/weatherFixtures'
+import { RelativeWind, WeatherStatus, type TrackDto } from '@/api/dto'
+import { routeLeg, weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 import {
   attributionHtml,
   chainedDistances,
@@ -12,7 +11,8 @@ import {
   layoutBadges,
   spreadBadges,
   mapWindRotation,
-  pointWinds,
+  pointWindAlignments,
+  relativeWindOfAlignment,
   windShares,
 } from './weatherOnRoute'
 
@@ -31,17 +31,6 @@ function track(km: number, step: number, fromLat: number, startDist = 0): TrackD
     },
     climbs: [],
   } as unknown as TrackDto
-}
-
-function segment(from: number, to: number, relativeWind: string): WindSegmentDto {
-  return { fromDistance: from, toDistance: to, relativeWind, headwind: 0 } as WindSegmentDto
-}
-
-/** Phases from bare segments, with a checkpoint at every boundary (what the API sends). */
-function phasesOf(segments: WindSegmentDto[]) {
-  const bounds = [...new Set(segments.flatMap((s) => [s.fromDistance, s.toDistance]))]
-  const checkpoints = bounds.map((distance, index) => ({ index, distance }))
-  return windPhases(segments, checkpoints as Parameters<typeof windPhases>[1])
 }
 
 describe('chainedDistances', () => {
@@ -70,58 +59,63 @@ describe('chainedDistances', () => {
   })
 })
 
-describe('pointWinds', () => {
+const forecastAt = (distance: number, direction: number, speed = 15) =>
+  windCheckpoints([[distance, direction]], speed)[0]
+
+describe('pointWindAlignments', () => {
+  it('is 1 with the wind behind, -1 in the face, 0 across', () => {
+    const northbound = [track(2, 500, 45)]
+    expect(pointWindAlignments(northbound, [forecastAt(0, 180)])[0][0]).toBeCloseTo(1)
+    expect(pointWindAlignments(northbound, [forecastAt(0, 0)])[0][0]).toBeCloseTo(-1)
+    expect(pointWindAlignments(northbound, [forecastAt(0, 90)])[0][0]).toBeCloseTo(0)
+  })
+
+  it('interpolates the wind linearly, as a vector, between two forecast points', () => {
+    // From the south (behind) at 0 km, from the west (across) at 20 km: at 10 km the vector is the
+    // mean of the two, 45° off the direction of travel
+    const alignments = pointWindAlignments(
+      [track(20, 5_000, 45)],
+      [forecastAt(0, 180), forecastAt(20_000, 270)]
+    )[0]
+    // Turning from behind to across: each segment less pushed than the one before
+    expect(alignments[0]).toBeGreaterThan(alignments[1]!)
+    expect(alignments[1]).toBeGreaterThan(alignments[2]!)
+    expect(alignments[2]).toBeGreaterThan(alignments[3]!)
+    expect(alignments[4]).toBeCloseTo(alignments[3]!)
+    const atTen = pointWindAlignments(
+      [track(20, 10_000, 45)],
+      [forecastAt(0, 180), forecastAt(20_000, 270)]
+    )[0]
+    // Midpoint of the first segment at 5 km: (3/4 south + 1/4 west), normalised
+    expect(atTen[0]).toBeCloseTo(3 / Math.hypot(3, 1))
+  })
+
   it('reads the second track on the chained measure, not on its own', () => {
-    // Head on the first 20 km, tail on the next 20: the second track is all tail, though its own
-    // distances (0 → 20 km) fall in the head stretch.
-    const phases = phasesOf([
-      segment(0, 20_000, RelativeWind.HEAD),
-      segment(20_000, 40_000, RelativeWind.TAIL),
-    ])
-    const winds = pointWinds([track(20, 5_000, 45), track(20, 5_000, 45.5)], phases)
-    expect(winds[0]).toEqual(Array(5).fill(RelativeWind.HEAD))
-    expect(winds[1]).toEqual(Array(5).fill(RelativeWind.TAIL))
+    // Behind up to 20 km, in the face from 20 km: the second track, whose own distances restart
+    // at 0, is all in the face
+    const alignments = pointWindAlignments(
+      [track(20, 5_000, 45), track(20, 5_000, 45.5)],
+      [forecastAt(0, 180), forecastAt(19_999, 180), forecastAt(20_000, 0), forecastAt(40_000, 0)]
+    )
+    alignments[0].forEach((a) => expect(a).toBeCloseTo(1))
+    alignments[1].forEach((a) => expect(a).toBeCloseTo(-1))
   })
 
-  it('colours each segment by its midpoint, the last point repeating the one before', () => {
-    // Stretches change at 15 km, inside the segment 10 → 20 km whose midpoint (15 km) is the
-    // boundary: it belongs to the stretch that starts there.
-    const phases = phasesOf([
-      segment(0, 15_000, RelativeWind.CROSS),
-      segment(15_000, 30_000, RelativeWind.HEAD),
+  it('is undefined without a forecast, or in a calm', () => {
+    expect(pointWindAlignments([track(1, 500, 45)], [])).toEqual([
+      [undefined, undefined, undefined],
     ])
-    const winds = pointWinds([track(30, 10_000, 45)], phases)
-    expect(winds[0]).toEqual([
-      RelativeWind.CROSS,
-      RelativeWind.HEAD,
-      RelativeWind.HEAD,
-      RelativeWind.HEAD,
+    expect(pointWindAlignments([track(1, 500, 45)], [forecastAt(0, 0, 0)])).toEqual([
+      [undefined, undefined, undefined],
     ])
   })
+})
 
-  it('leaves a point no known stretch covers without a wind — never the grey of a cross wind', () => {
-    const phases = phasesOf([
-      segment(0, 10_000, RelativeWind.TAIL),
-      segment(10_000, 20_000, 'SWIRL'),
-      segment(20_000, 30_000, RelativeWind.HEAD),
-    ])
-    const winds = pointWinds([track(40, 5_000, 45)], phases)
-    expect(winds[0]).toEqual([
-      RelativeWind.TAIL,
-      RelativeWind.TAIL,
-      undefined,
-      undefined,
-      RelativeWind.HEAD,
-      RelativeWind.HEAD,
-      // Beyond the last stretch (the route is longer than the forecast)
-      undefined,
-      undefined,
-      undefined,
-    ])
-  })
-
-  it('is all undefined without phases', () => {
-    expect(pointWinds([track(1, 500, 45)], [])).toEqual([[undefined, undefined, undefined]])
+describe('relativeWindOfAlignment', () => {
+  it('splits at half the wind, as the API does', () => {
+    expect(relativeWindOfAlignment(-0.6)).toBe(RelativeWind.HEAD)
+    expect(relativeWindOfAlignment(0.4)).toBe(RelativeWind.CROSS)
+    expect(relativeWindOfAlignment(0.6)).toBe(RelativeWind.TAIL)
   })
 })
 

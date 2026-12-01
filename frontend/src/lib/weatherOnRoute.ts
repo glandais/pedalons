@@ -16,7 +16,6 @@ import type {
   WeatherLegDto,
 } from '@/api/dto'
 import { hasForecast } from '@/components/weather/weatherDisplay'
-import { phaseAt, type WindPhase } from '@/components/weather/windPhases'
 
 type Tracks = Pick<TrackDto, 'line'>[]
 
@@ -41,24 +40,93 @@ export function chainedDistances(tracks: Tracks): number[][] {
   })
 }
 
+/** Half the length the direction of travel is read over around a segment: GPS points a few metres apart turn every way. */
+const HEADING_HALF_WINDOW = 50
+
+/** The wind's alignment above which it pushes, below minus which it is in the face — the API's own threshold. */
+const HEAD_TAIL_THRESHOLD = 0.5
+
+/** The relative wind an alignment reads as, by the API's threshold (`RideWeatherCalculator.classify`). */
+export function relativeWindOfAlignment(alignment: number): RelativeWind {
+  if (alignment < -HEAD_TAIL_THRESHOLD) return RelativeWind.HEAD
+  if (alignment > HEAD_TAIL_THRESHOLD) return RelativeWind.TAIL
+  return RelativeWind.CROSS
+}
+
+/** A forecast point as the line reads it: the wind vector (east, north, km/h, the way it blows towards), when forecast. */
+interface WindPoint {
+  distance: number
+  wind?: [number, number]
+}
+
 /**
- * The relative wind of every point (one array per track, same indexes as the geometry): that of
- * the segment the point starts, read at its midpoint on the chained measure; the last point of a
- * track repeats the previous one. Undefined where no known stretch covers the point — the caller
- * then keeps the track's default colour, never the grey, which says « across ».
+ * The wind vector at a distance of the chained measure: linearly interpolated between the two
+ * forecast points around it, the first or the last one's past them. Undefined on a stretch one of
+ * whose ends has no forecast — never a wind made up across a gap.
  */
-export function pointWinds(tracks: Tracks, phases: WindPhase[]): (RelativeWind | undefined)[][] {
-  const windAt = (distance: number) => {
-    const phase = phaseAt(phases, distance)
-    return phase === undefined ? undefined : phases[phase].relativeWind
+function windVectorAt(points: WindPoint[], distance: number): [number, number] | undefined {
+  if (points.length === 0) return undefined
+  if (distance <= points[0].distance) return points[0].wind
+  for (let k = 1; k < points.length; k++) {
+    const b = points[k]
+    if (distance > b.distance) continue
+    const a = points[k - 1]
+    if (!a.wind || !b.wind) return undefined
+    const t = b.distance > a.distance ? (distance - a.distance) / (b.distance - a.distance) : 1
+    return [a.wind[0] + (b.wind[0] - a.wind[0]) * t, a.wind[1] + (b.wind[1] - a.wind[1]) * t]
   }
-  return chainedDistances(tracks).map((distances) =>
-    distances.map((distance, i) => {
-      if (i < distances.length - 1) return windAt((distance + distances[i + 1]) / 2)
-      // The last point opens no segment: it takes the colour of the one it ends.
-      return i > 0 ? windAt((distances[i - 1] + distance) / 2) : windAt(distance)
+  return points[points.length - 1].wind
+}
+
+/**
+ * How the wind meets the rider at every point (one array per track, same indexes as the geometry):
+ * the dot product of the direction of travel and the direction the wind blows towards, both unit
+ * vectors — 1 pushing, 0 across, -1 in the face. The wind is interpolated linearly, as a vector,
+ * between the forecast points (by their distance on the chained measure); the direction of travel
+ * of the segment a point starts is read over ±50 m around its midpoint. The last point of a track
+ * repeats the previous one. Undefined without a forecast at both ends of the stretch, in a calm,
+ * or on a segment of no length.
+ */
+export function pointWindAlignments(
+  tracks: Tracks,
+  checkpoints: readonly WeatherCheckpointDto[]
+): (number | undefined)[][] {
+  const forecast: WindPoint[] = checkpoints
+    .map((c): WindPoint => {
+      if (!c.weather) return { distance: c.distance }
+      const from = (c.weather.wind.direction * Math.PI) / 180
+      const speed = c.weather.wind.speed
+      // Blowing FROM `direction`, so towards its opposite
+      return { distance: c.distance, wind: [-Math.sin(from) * speed, -Math.cos(from) * speed] }
     })
-  )
+    .sort((a, b) => a.distance - b.distance)
+  const chained = chainedDistances(tracks)
+  return tracks.map((track, t) => {
+    const points = track.line.coordinates
+    const distances = chained[t]
+    const n = points.length
+    const alignments: (number | undefined)[] = []
+    for (let i = 0; i < n - 1; i++) {
+      const middle = (distances[i] + distances[i + 1]) / 2
+      let a = i
+      while (a > 0 && middle - distances[a] < HEADING_HALF_WINDOW) a--
+      let b = i + 1
+      while (b < n - 1 && distances[b] - middle < HEADING_HALF_WINDOW) b++
+      const latitude = ((points[a][1] + points[b][1]) / 2) * (Math.PI / 180)
+      const east = (points[b][0] - points[a][0]) * Math.cos(latitude)
+      const north = points[b][1] - points[a][1]
+      const heading = Math.hypot(east, north)
+      const wind = windVectorAt(forecast, middle)
+      const speed = wind ? Math.hypot(wind[0], wind[1]) : 0
+      alignments.push(
+        wind && heading > 0 && speed > 0
+          ? (east * wind[0] + north * wind[1]) / (heading * speed)
+          : undefined
+      )
+    }
+    if (n > 0) alignments.push(n > 1 ? alignments[n - 2] : undefined)
+    return alignments
+  })
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { RideDto, RideWeatherDto, WeatherLegDto } from '@/api/dto'
+import type { RideDto, RideWeatherDto, WeatherCheckpointDto, WeatherLegDto } from '@/api/dto'
 import { Status, WeatherStatus } from '@/api/dto'
 
 /** Test data of a ride's weather, shared by the weather components' and the group page's tests. */
@@ -32,6 +32,24 @@ export const conditions = {
   wind: { speed: 15, direction: 225, compass: 'SW' as const },
 }
 
+/**
+ * Forecast points with only a wind, at `[distance, direction it blows from]` pairs — what the line's
+ * colouring reads (`pointWindAlignments`). A northbound rider meets a wind from 0 in the face, from
+ * 180 behind, from 90 or 270 across.
+ */
+export const windCheckpoints = (points: [number, number][], speed = 15): WeatherCheckpointDto[] =>
+  points.map(
+    ([distance, direction], index) =>
+      ({
+        index,
+        distance,
+        weather: { ...conditions, wind: { speed, direction, compass: 'N' as const } },
+      }) as unknown as WeatherCheckpointDto
+  )
+
+/** The leg's forecast: the departure's, the wind from the north — in the face of the tests' northbound tracks, as `segments` says. */
+const legConditions = { ...conditions, wind: { speed: 15, direction: 0, compass: 'N' as const } }
+
 export const weatherLeg = (
   groupId: string | undefined,
   overrides: Partial<WeatherLegDto> = {}
@@ -49,7 +67,7 @@ export const weatherLeg = (
       kind: 'START',
       distance: 0,
       time: '2026-10-08T07:00:00Z',
-      weather: conditions,
+      weather: legConditions,
       relativeWind: 'HEAD',
       headwind: 12,
       relativeWindAngle: 180,
@@ -59,7 +77,7 @@ export const weatherLeg = (
       kind: 'FINISH',
       distance: 50_000,
       time: '2026-10-08T09:00:00Z',
-      weather: conditions,
+      weather: legConditions,
       relativeWind: 'TAIL',
       headwind: -10,
       relativeWindAngle: 0,

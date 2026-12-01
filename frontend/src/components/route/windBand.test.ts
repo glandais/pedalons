@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { RelativeWind, type TrackDto } from '@/api/dto'
 import { routeWind } from '@/hooks/useRouteWindColors'
-import { weatherLeg } from '@/test/weatherFixtures'
+import { weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 import type { Chart } from 'chart.js'
 import {
   WIND_BAND_GAP,
@@ -12,9 +12,9 @@ import {
 } from './windBand'
 
 const colors = {
-  [RelativeWind.TAIL]: '#tail',
-  [RelativeWind.CROSS]: '#cross',
-  [RelativeWind.HEAD]: '#head',
+  [RelativeWind.TAIL]: '#00ff00',
+  [RelativeWind.CROSS]: '#808080',
+  [RelativeWind.HEAD]: '#ff0000',
 }
 
 /** A northbound track of `km` km, a point every 5 km, its own distance restarting at 0. */
@@ -56,24 +56,22 @@ const FLAT = '#neutral'
 
 describe('windBandColors', () => {
   it('gives an unknown wind the neutral blue, never the grey of a cross wind', () => {
-    const band = windBandColors(
-      { winds: [RelativeWind.CROSS, undefined], colors, neutral: FLAT },
-      3
-    )
-    expect(band).toEqual(['#cross', FLAT, FLAT])
+    const band = windBandColors({ alignments: [0, undefined], colors, neutral: FLAT }, 3)
+    expect(band).toEqual(['#808080', FLAT, FLAT])
   })
 })
 
 describe('the band of a route of several tracks', () => {
-  // Two 20 km tracks, the second 50 km further north; its own distance restarts at 0. Head wind
-  // on the first 20 km of the chained measure, tail on the next 20 — the second track is all tail.
+  // Two 20 km northbound tracks, the second 50 km further north; its own distance restarts at 0.
   const tracks = [track(20, 45), track(20, 45.5)]
+  // The wind from the north (in the face of a northbound rider) up to 20 km, then from the south
   const leg = weatherLeg('g1', {
-    checkpoints: [0, 20_000, 40_000].map((distance, index) => ({ index, distance })) as never,
-    segments: [
-      { fromDistance: 0, toDistance: 20_000, relativeWind: RelativeWind.HEAD, headwind: 10 },
-      { fromDistance: 20_000, toDistance: 40_000, relativeWind: RelativeWind.TAIL, headwind: -10 },
-    ],
+    checkpoints: windCheckpoints([
+      [0, 0],
+      [19_999, 0],
+      [20_000, 180],
+      [40_000, 180],
+    ]),
   })
   const { lineColorAt, profileWind } = routeWind(tracks, leg, colors, FLAT)
   // The profile's axis: the points laid one after the other, their own distance as is
@@ -88,8 +86,8 @@ describe('the band of a route of several tracks', () => {
 
   it("lays the second track's tail wind on that track's own points of the profile", () => {
     expect(windBandRuns(xs, windBandColors(profileWind, xs.length), sizes)).toEqual([
-      { from: 0, to: 20_000, color: '#head' },
-      { from: 0, to: 20_000, color: '#tail' },
+      { from: 0, to: 20_000, color: '#ff0000' },
+      { from: 0, to: 20_000, color: '#00ff00' },
     ])
   })
 })
@@ -127,16 +125,16 @@ describe('windBandPlugin', () => {
   it('draws each stretch under the plot at its distances, what lies out of the window skipped', () => {
     const { fills, ctx } = chart(
       [
-        { from: 0, to: 500, color: '#head' },
-        { from: 500, to: 1000, color: '#tail' },
-        { from: 2000, to: 3000, color: '#cross' },
+        { from: 0, to: 500, color: '#ff0000' },
+        { from: 500, to: 1000, color: '#00ff00' },
+        { from: 2000, to: 3000, color: '#808080' },
       ],
       { x: 30 }
     )
     const top = 80 + WIND_BAND_GAP
     expect(fills).toEqual([
-      { color: '#head', x: -0.5, y: top, w: 51, h: WIND_BAND_HEIGHT },
-      { color: '#tail', x: 49.5, y: top, w: 51, h: WIND_BAND_HEIGHT },
+      { color: '#ff0000', x: -0.5, y: top, w: 51, h: WIND_BAND_HEIGHT },
+      { color: '#00ff00', x: 49.5, y: top, w: 51, h: WIND_BAND_HEIGHT },
     ])
     expect(ctx.rect).toHaveBeenCalledWith(0, top, 100, WIND_BAND_HEIGHT)
     // The cursor carried across the band
@@ -151,7 +149,7 @@ describe('windBandPlugin', () => {
 describe('windBandColors neutral', () => {
   it("takes the profile's own neutral colour where no wind is known", () => {
     const wind = {
-      winds: [undefined],
+      alignments: [undefined],
       colors: { HEAD: '#h', CROSS: '#c', TAIL: '#t' },
       neutral: '#n',
     }

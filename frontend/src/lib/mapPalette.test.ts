@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MAP_PALETTE, MAP_STROKE, MAP_STROKE_MASS } from './mapColors.generated'
-import { multiTrackStroke, slopeColor, toneOf } from './mapPalette'
+import { multiTrackStroke, slopeColor, toneOf, windAlignmentColor } from './mapPalette'
 
 const light = MAP_PALETTE.light
 const dark = MAP_PALETTE.dark
@@ -88,5 +88,24 @@ describe('generated palette', () => {
     expect(MAP_STROKE.trackMini).toMatchObject({ width: 3, casing: 1 })
     expect(MAP_STROKE.trackMuted.dash).toEqual([2, 1.5])
     expect(MAP_STROKE_MASS.stops[0]).toEqual([6, 1])
+  })
+})
+
+describe('windAlignmentColor', () => {
+  const colors = { HEAD: '#ff0000', CROSS: '#808080', TAIL: '#00ff00' }
+
+  it('reads the wind set as a ramp: in the face at -1, across at 0, behind at 1', () => {
+    expect(windAlignmentColor(colors, -1)).toBe('#ff0000')
+    expect(windAlignmentColor(colors, 0)).toBe('#808080')
+    expect(windAlignmentColor(colors, 1)).toBe('#00ff00')
+    expect(windAlignmentColor(colors, 3)).toBe('#00ff00')
+  })
+
+  it('mixes in OKLab, by tenths, so a stretch of one tenth stays one colour', () => {
+    // Red and grey halfway in OKLab: not the dull sRGB mean #c04040
+    const half = windAlignmentColor(colors, -0.5)
+    expect(half).not.toBe('#c04040')
+    expect(windAlignmentColor(colors, -0.52)).toBe(half)
+    expect(windAlignmentColor(colors, -0.6)).not.toBe(half)
   })
 })

@@ -12,7 +12,7 @@ import {
 } from '@/api/dto'
 import { MAP_PALETTE } from '@/lib/mapColors.generated'
 import { slopeColor } from '@/lib/mapPalette'
-import { okWeather, plain, weatherLeg } from '@/test/weatherFixtures'
+import { okWeather, plain, weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 
 vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
 
@@ -44,7 +44,7 @@ vi.mock('@/components/route/RouteMapView', async () => {
       colorBy?: string
       lineColorAt?: (track: number, point: number) => string | undefined
       lineAttribution?: string
-      profileWind?: { winds: readonly (string | undefined)[]; colors: Record<string, string> }
+      profileWind?: { alignments: readonly (number | undefined)[]; colors: Record<string, string> }
       overlays?: React.ReactNode
       kmMarkers?: boolean
       fullscreenPath?: string
@@ -68,7 +68,11 @@ vi.mock('@/components/route/RouteMapView', async () => {
         )}
         {lineAttribution && <span data-testid="map-credit">{lineAttribution}</span>}
         {profileWind && (
-          <span data-testid="profile-wind">{profileWind.winds.map((w) => w ?? '-').join(' ')}</span>
+          <span data-testid="profile-wind">
+            {profileWind.alignments
+              .map((a) => (a === undefined ? '-' : a < -0.5 ? 'HEAD' : a > 0.5 ? 'TAIL' : 'CROSS'))
+              .join(' ')}
+          </span>
         )}
       </div>
     ),
@@ -240,8 +244,13 @@ describe('RouteMapPanel', () => {
           climbs: [{ startDistance: 0, endDistance: 20_000, averageGradient: 7 }],
         } as unknown as Partial<TrackDto>),
         weatherLeg('g1', {
-          segments: [
-            { fromDistance: 20_000, toDistance: 50_000, relativeWind: 'TAIL', headwind: 0 },
+          // No forecast at the start: nothing is known up to the next point, at 20 km
+          checkpoints: [
+            { ...windCheckpoints([[0, 180]])[0], weather: undefined },
+            ...windCheckpoints([
+              [20_000, 180],
+              [50_000, 180],
+            ]),
           ],
         })
       )

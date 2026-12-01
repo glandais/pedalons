@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { RelativeWind, TrackDto } from '@/api/dto'
-import { weatherLeg } from '@/test/weatherFixtures'
+import { weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 import { windTraceLines } from './routesMapWind'
 
-const COLORS: Record<RelativeWind, string> = { HEAD: 'head', CROSS: 'cross', TAIL: 'tail' }
-const NEUTRAL = 'neutral'
+const COLORS: Record<RelativeWind, string> = { HEAD: '#ff0000', CROSS: '#808080', TAIL: '#00ff00' }
+const NEUTRAL = '#0000ff'
 
 /** A straight track of `n + 1` points, 1 km apart, its 4th coordinate from `from` metres. */
 const track = (lon: number, n: number, from = 0): TrackDto =>
@@ -28,26 +28,32 @@ describe('windTraceLines: a trip stage by its own wind (WEB-118)', () => {
   // Two stages of 20 km each, both measured from their own start: each leg's distances restart at 0
   const first = [track(5, 20)]
   const second = [track(6, 20)]
+  // Northbound tracks: a wind from the north in the face, from the south behind, from the east across
   const headAll = weatherLeg(undefined, {
-    segments: [{ fromDistance: 0, toDistance: 20_000, relativeWind: 'HEAD', headwind: 10 }],
+    checkpoints: windCheckpoints([
+      [0, 0],
+      [20_000, 0],
+    ]),
   })
   const tailThenCross = weatherLeg(undefined, {
-    segments: [
-      { fromDistance: 0, toDistance: 10_000, relativeWind: 'TAIL', headwind: -8 },
-      { fromDistance: 10_000, toDistance: 20_000, relativeWind: 'CROSS', headwind: 0 },
-    ],
+    checkpoints: windCheckpoints([
+      [0, 180],
+      [9_999, 180],
+      [10_000, 90],
+      [20_000, 90],
+    ]),
   })
 
   it("colours each stage by its own leg, the second from its own start, not the trip's", () => {
     expect(
       colorsOf(windTraceLines(first, { leg: headAll, timezone: 'UTC' }, COLORS, NEUTRAL))
-    ).toEqual([['head', 21]])
-    // Chained from the trip's start (20 km on), the second stage would read no wind at all
+    ).toEqual([[COLORS.HEAD, 21]])
+    // Chained from the trip's start (20 km on), the second stage would read the cross wind only
     expect(
       colorsOf(windTraceLines(second, { leg: tailThenCross, timezone: 'UTC' }, COLORS, NEUTRAL))
     ).toEqual([
-      ['tail', 11],
-      ['cross', 11],
+      [COLORS.TAIL, 11],
+      [COLORS.CROSS, 11],
     ])
   })
 
@@ -57,8 +63,8 @@ describe('windTraceLines: a trip stage by its own wind (WEB-118)', () => {
     expect(
       colorsOf(windTraceLines(twoTracks, { leg: tailThenCross, timezone: 'UTC' }, COLORS, NEUTRAL))
     ).toEqual([
-      ['tail', 11],
-      ['cross', 11],
+      [COLORS.TAIL, 11],
+      [COLORS.CROSS, 11],
     ])
   })
 

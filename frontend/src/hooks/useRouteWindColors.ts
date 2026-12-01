@@ -1,25 +1,26 @@
 import { useMemo } from 'react'
 import type { RelativeWind, TrackDto, WeatherLegDto } from '@/api/dto'
 import type { ProfileWind } from '@/components/route/windBand'
-import { windPhases } from '@/components/weather/windPhases'
-import { pointWinds } from '@/lib/weatherOnRoute'
-import { useMapPalette, useThemePalette } from '@/lib/mapPalette'
+import { pointWindAlignments } from '@/lib/weatherOnRoute'
+import { useMapPalette, useThemePalette, windAlignmentColor } from '@/lib/mapPalette'
 
-type Winds = (RelativeWind | undefined)[][]
+type Alignments = (number | undefined)[][]
 
-function colorOf(winds: Winds, colors: Record<RelativeWind, string>, neutral: string) {
+function colorOf(alignments: Alignments, colors: Record<RelativeWind, string>, neutral: string) {
   return (trackIndex: number, pointIndex: number) => {
-    const wind = winds[trackIndex]?.[pointIndex]
-    return wind ? colors[wind] : neutral
+    const alignment = alignments[trackIndex]?.[pointIndex]
+    return alignment === undefined ? neutral : windAlignmentColor(colors, alignment)
   }
 }
 
 /**
- * The colour of the segment starting at a point (track index, point index in the track), from the
- * leg's wind stretches laid on `tracks` (their own chained measure, plan §3). A point no known
- * stretch covers gets the line's default colour (`neutral`, the palette's `slope.neutral`): never
- * the grey of a cross wind, and never the grade's own colour either — in a climb that runs from
- * yellow to red through an orange a reader would take for a head wind.
+ * The colour of the segment starting at a point (track index, point index in the track), from how
+ * the wind meets it (`pointWindAlignments`: the dot product of the direction of travel and the
+ * wind, interpolated linearly between the leg's forecast points on `tracks`' own chained measure,
+ * plan §3), read on the `wind` set as a ramp — face, across, behind. A point without a known wind
+ * gets the line's default colour (`neutral`, the palette's `slope.neutral`): never the grey of a
+ * cross wind, and never the grade's own colour either — in a climb that runs from yellow to red
+ * through an orange a reader would take for a head wind.
  *
  * Pure, for a map drawing several legs at once (a trip's stages, ledger WEB-118), each on its own
  * route; a single route reads it through {@link useRouteWindColors}.
@@ -30,7 +31,7 @@ export function windLineColorAt(
   colors: Record<RelativeWind, string>,
   neutral: string
 ): (trackIndex: number, pointIndex: number) => string {
-  return colorOf(pointWinds(tracks, windPhases(leg.segments, leg.checkpoints)), colors, neutral)
+  return colorOf(pointWindAlignments(tracks, leg.checkpoints), colors, neutral)
 }
 
 /**
@@ -47,10 +48,14 @@ export function routeWind(
   neutral: string,
   profile: { colors: Record<RelativeWind, string>; neutral: string } = { colors, neutral }
 ): { lineColorAt: (trackIndex: number, pointIndex: number) => string; profileWind: ProfileWind } {
-  const winds = pointWinds(tracks, windPhases(leg.segments, leg.checkpoints))
+  const alignments = pointWindAlignments(tracks, leg.checkpoints)
   return {
-    lineColorAt: colorOf(winds, colors, neutral),
-    profileWind: { winds: winds.flat(), colors: profile.colors, neutral: profile.neutral },
+    lineColorAt: colorOf(alignments, colors, neutral),
+    profileWind: {
+      alignments: alignments.flat(),
+      colors: profile.colors,
+      neutral: profile.neutral,
+    },
   }
 }
 

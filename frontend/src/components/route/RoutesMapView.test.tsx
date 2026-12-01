@@ -5,7 +5,7 @@ import type { RouteDetailDto, WeatherLegDto } from '@/api/dto'
 import { MAP_PALETTE, MAP_STROKE } from '@/lib/mapColors.generated'
 import { multiTrackStroke } from '@/lib/mapPalette'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
-import { weatherLeg } from '@/test/weatherFixtures'
+import { weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 
 const state = vi.hoisted(() => ({
   sources: [] as Record<string, unknown>[],
@@ -107,11 +107,18 @@ const ITEMS = [
   { id: 's3', name: 'Fin', routeSlug: 'fin' },
 ]
 
+// Northbound traces: the wind from the north in the face, from the south behind
 const headAll = weatherLeg(undefined, {
-  segments: [{ fromDistance: 0, toDistance: 20_000, relativeWind: 'HEAD', headwind: 10 }],
+  checkpoints: windCheckpoints([
+    [0, 0],
+    [20_000, 0],
+  ]),
 })
 const tailAll = weatherLeg(undefined, {
-  segments: [{ fromDistance: 0, toDistance: 20_000, relativeWind: 'TAIL', headwind: -10 }],
+  checkpoints: windCheckpoints([
+    [0, 180],
+    [20_000, 180],
+  ]),
 })
 
 const WINDS = new Map<string, MapItemWind>([
