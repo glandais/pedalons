@@ -481,6 +481,48 @@ Un ordre qui livre de la valeur à chaque pas **[proposé]** :
 
 Hors de cette refonte : le programme sur plusieurs dates.
 
+## 12. Faire cohabiter les deux formulaires pendant le développement
+
+**Même adresse, bascule au niveau de la page, activée par navigateur.** Les deux éditeurs écrivent
+la même sortie par la même API : ils cohabitent sans rien migrer.
+
+Le mécanisme :
+
+- **Pas de nouvelle route.** `rideNew` et `rideEdit` restent seules dans `contracts/routes.yaml` ;
+  une route de plus générerait des liens profonds pour l'application, pour un écran temporaire.
+- **La bascule dans `CreateRidePage` et `EditRidePage`**, qui montent aujourd'hui `RideEditor`
+  **(lu)**. Elles choisissent entre l'ancien éditeur et la feuille ; le chargement, les mutations et
+  l'alignement de visibilité autour ne changent pas.
+- **Un drapeau du navigateur**, une clé de `localStorage`. « Essayer la nouvelle feuille » l'active
+  depuis l'ancien formulaire, « Revenir à l'ancien formulaire » le retire depuis le nouveau. Le site
+  n'a aucun système de drapeaux aujourd'hui **(lu)** ; celui-ci tient en quelques lignes et part avec
+  l'ancien formulaire.
+- **Pas de réglage d'équipe côté API** : un interrupteur temporaire coûterait un changement de
+  contrat à l'aller et un autre au retour.
+
+Ce qui rend la cohabitation sûre, étape par étape :
+
+| Étape | Cohabitation |
+|---|---|
+| 1 à 3 (`WEB-249` à `WEB-251`) | Pur site, même `RideRequest` : une sortie créée par l'un s'ouvre dans l'autre |
+| 4 (`WEB-252`) | L'écran « Sur quelle base » précède l'éditeur et lui passe ses `initialValues`, comme la modale de modèles aujourd'hui **(lu)** : il peut sortir pour tout le monde, quel que soit l'éditeur ouvert ensuite |
+| `API-244` | Un champ ajouté, ignoré par l'ancien formulaire |
+| 5 (`WEB-253`) | Le seul point délicat : l'enregistrement continu et le bouton « Enregistrer » ne peuvent pas tenir le même brouillon sans s'écraser. **Le défaut bascule vers la feuille avant cette étape**, qui n'existe que dans le nouvel éditeur |
+
+Les règles pendant la période :
+
+- **L'ancien éditeur est gelé** : corrections de bugs seulement.
+- **On partage, on ne duplique pas** : la conversion formulaire ↔ API (`rideFormData.ts`), la
+  validation et les mutations servent aux deux.
+- **Tests e2e** : les specs actuelles tournent sur le défaut ; les nouvelles posent le drapeau avant
+  d'ouvrir la page. `ride-route-menu.e2e.ts`, `flow-rides.e2e.ts` et `p2-rides.e2e.ts` passent par
+  l'ancien formulaire **(lu)** : le premier part avec lui, les deux autres sont portés sur la feuille.
+- **Une fin datée** (`WEB-256`) : bascule du défaut après l'étape 3, une version avec « Revenir à
+  l'ancien formulaire », puis suppression de `RideEditor`, de `RideRouteMenu`, des modales et de
+  leurs tests en un seul commit.
+
+L'application mobile a son propre éditeur de sortie et n'est pas concernée.
+
 Ledger : `WEB-249` (étape 1), `WEB-250` (étape 2), `WEB-251` (étape 3), `WEB-252` et `API-244`
 (étape 4), `WEB-253` (étape 5), `WEB-254` (le programme, après la feuille), `WEB-255` (« Qui prépare
-quoi », écarté).
+quoi », écarté), `WEB-256` (la cohabitation, la bascule et la suppression de l'ancien formulaire, §12).
