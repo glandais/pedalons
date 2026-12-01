@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -21,9 +22,13 @@ import fr.pedalons.dto.rides.request.RideRequest;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.mockito.InjectSpy;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import java.awt.image.BufferedImage;
@@ -52,6 +57,7 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
 
   @InjectMock MapThumbnailRenderer renderer;
 
+  @InjectSpy ContentChanges contentChanges;
   @Inject ThumbnailBackfill backfill;
   @Inject EntityManager entityManager;
 
@@ -180,6 +186,20 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
     clearInvocations(renderer);
     assertEquals(0, backfill.pass(Instant.now()));
     verifyRenders(0);
+  }
+
+  @Test
+  void aRedrawnRoute_announcesAThumbnailChange_aFailedOneDoesNot() throws Exception {
+    Long id = oldRoute().getId();
+    failing.set(true);
+    backfill.pass(Instant.now());
+    verify(contentChanges, never()).emit(ChangeType.ROUTE, id, ChangeNature.THUMBNAIL);
+
+    failing.set(false);
+    sql("update team_entities set thumbnail_retry_at = null where id = ?1", id);
+    assertEquals(1, backfill.pass(Instant.now()));
+
+    verify(contentChanges, times(1)).emit(ChangeType.ROUTE, id, ChangeNature.THUMBNAIL);
   }
 
   @Test

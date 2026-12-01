@@ -38,8 +38,17 @@ public class WeatherReplanObserver {
     }
   }
 
+  /**
+   * Only the natures that can move a forecast point replan: a WEATHER or THUMBNAIL signal (the
+   * result of the replanning itself) would otherwise loop weather, wake-up, fetch, WEATHER.
+   */
+  private static boolean replans(ContentChange change) {
+    return change.hasAny(
+        ChangeNature.CREATED, ChangeNature.EDITED, ChangeNature.STATUS, ChangeNature.RESTORED);
+  }
+
   private void onRide(ContentChange change) {
-    if (change.has(ChangeNature.DELETED)) {
+    if (!replans(change)) {
       return;
     }
     Ride ride = entityManager.find(Ride.class, change.id());
@@ -52,7 +61,7 @@ public class WeatherReplanObserver {
   }
 
   private void onTrip(ContentChange change) {
-    if (change.has(ChangeNature.DELETED)) {
+    if (!replans(change)) {
       return;
     }
     Trip trip = entityManager.find(Trip.class, change.id());

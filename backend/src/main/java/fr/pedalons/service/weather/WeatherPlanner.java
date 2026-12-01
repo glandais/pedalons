@@ -1,6 +1,8 @@
 package fr.pedalons.service.weather;
 
 import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.weather.WeatherCell;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
 import fr.pedalons.repository.gpx.PreviewWeatherRow;
@@ -8,9 +10,11 @@ import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.repository.trip.TripStageRepository;
 import fr.pedalons.repository.weather.WeatherCellRepository;
+import fr.pedalons.service.change.ChangeType;
 import fr.pedalons.service.weather.RideWeatherCalculator.LegInput;
 import fr.pedalons.service.weather.RideWeatherPlans.RidePlan;
 import fr.pedalons.service.weather.TripWeatherPlans.StagePlan;
+import fr.pedalons.service.weather.WeatherObjectIndex.ObjectRef;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -58,6 +62,7 @@ public class WeatherPlanner {
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherFetchWorker fetchWorker;
   @Inject WeatherFetchWake fetchWake;
+  @Inject WeatherObjectIndex objectIndex;
 
   @Scheduled(every = "5m", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
   void tick() {
@@ -84,13 +89,15 @@ public class WeatherPlanner {
    * pass cut short loses nothing the next tick does not write again (docs/LEDGER_*.md API-100).
    */
   public int plan(Instant now) {
+    Map<CellKey, Set<ObjectRef>> index = WeatherObjectIndex.newBuilder();
     Map<CellKey, Instant> demand =
-        new HashMap<>(QuarkusTransaction.requiringNew().call(() -> demand(now)));
+        new HashMap<>(QuarkusTransaction.requiringNew().call(() -> demand(now, index)));
     // One upsert for both: written one after the other, the previews' passage replaced the rides'
     // on a cell they share, and a ride leaving tomorrow was refreshed at the pace of a preview
     // dated the day after — every 6 h, while its reader flags it STALE after 2 (docs/LEDGER_*.md
     // API-211).
-    previewsDemand(now).forEach((cell, need) -> demand.merge(cell, need, nearest(now)));
+    previewsDemand(now, index).forEach((cell, need) -> demand.merge(cell, need, nearest(now)));
+    objectIndex.replaceWith(index);
     upsert(demand, now);
     return demand.size();
   }
@@ -99,9 +106,9 @@ public class WeatherPlanner {
    * The dated previews, read apart from the rides: their number is the people's, not the teams',
    * and a failure or a slow read here must not cost the rides their pass. Never throws.
    */
-  private Map<CellKey, Instant> previewsDemand(Instant now) {
+  private Map<CellKey, Instant> previewsDemand(Instant now, Map<CellKey, Set<ObjectRef>> index) {
     try {
-      return QuarkusTransaction.requiringNew().call(() -> readPreviewsDemand(now));
+      return QuarkusTransaction.requiringNew().call(() -> readPreviewsDemand(now, index));
     } catch (Exception e) {
       LOG.error("Weather planning of the GPX previews failed", e);
       return Map.of();
@@ -124,11 +131,14 @@ public class WeatherPlanner {
     };
   }
 
-  private Map<CellKey, Instant> readPreviewsDemand(Instant now) {
+  private Map<CellKey, Instant> readPreviewsDemand(
+      Instant now, Map<CellKey, Set<ObjectRef>> index) {
     Instant until = now.plus(RideWeatherCalculator.HORIZON);
     List<PreviewWeatherRow> previews =
         gpxPreviewRepository.findForWeather(now, until, MAX_PREVIEWS_PER_PASS);
-    return demand(plans.previewPlans(previews), List.of(), now);
+    List<RidePlan> previewPlans = plans.previewPlans(previews);
+    indexRides(index, ChangeType.PREVIEW, previewPlans);
+    return demand(previewPlans, List.of(), now);
   }
 
   private void upsert(Map<CellKey, Instant> demand, Instant now) {
@@ -184,6 +194,7 @@ public class WeatherPlanner {
   public int planPreview(long previewId, Instant now) {
     Map<CellKey, Instant> demand =
         QuarkusTransaction.requiringNew().call(() -> previewDemand(previewId, now));
+    objectIndex.add(new ObjectRef(ChangeType.PREVIEW, previewId), demand.keySet());
     upsert(demand, now, true);
     return demand.size();
   }
@@ -212,6 +223,7 @@ public class WeatherPlanner {
   public int planRide(long rideId, Instant now) {
     Map<CellKey, Instant> demand =
         QuarkusTransaction.requiringNew().call(() -> rideDemand(rideId, now));
+    objectIndex.add(new ObjectRef(ChangeType.RIDE, rideId), demand.keySet());
     upsert(demand, now, true);
     return demand.size();
   }
@@ -223,6 +235,7 @@ public class WeatherPlanner {
   public int planTrip(long tripId, Instant now) {
     Map<CellKey, Instant> demand =
         QuarkusTransaction.requiringNew().call(() -> tripDemand(tripId, now));
+    objectIndex.add(new ObjectRef(ChangeType.TRIP, tripId), demand.keySet());
     upsert(demand, now, true);
     return demand.size();
   }
@@ -266,11 +279,59 @@ public class WeatherPlanner {
 
   private Map<CellKey, Instant> tripDemand(long tripId, Instant now) {
     Instant until = now.plus(RideWeatherCalculator.HORIZON);
-    List<StagePlan> stages =
-        new ArrayList<>(
-            tripPlans.stagePlans(tripStageRepository.findForWeather(tripId, now, until)));
-    stages.addAll(tripPlans.tripPlans(tripRepository.findStagelessForWeather(tripId, now, until)));
-    return demand(List.of(), stages, now);
+    TripLegs legs =
+        tripLegs(
+            tripStageRepository.findForWeather(tripId, now, until),
+            tripRepository.findStagelessForWeather(tripId, now, until));
+    return demand(List.of(), legs.plans(), now);
+  }
+
+  /** The legs of trips, with the trip each one belongs to (same index). */
+  private record TripLegs(List<StagePlan> plans, List<Long> tripIds) {}
+
+  private TripLegs tripLegs(List<TripStage> stages, List<Trip> stageless) {
+    List<StagePlan> legs = new ArrayList<>(tripPlans.stagePlans(stages));
+    List<Long> tripIds = new ArrayList<>();
+    for (TripStage stage : stages) {
+      tripIds.add(stage.getTrip().getId());
+    }
+    legs.addAll(tripPlans.tripPlans(stageless));
+    for (Trip trip : stageless) {
+      tripIds.add(trip.getId());
+    }
+    return new TripLegs(legs, tripIds);
+  }
+
+  /** One entry per plan: the plan's id is the ride's, or the preview's for a preview. */
+  private static void indexRides(
+      Map<CellKey, Set<ObjectRef>> index, ChangeType type, List<RidePlan> plans) {
+    for (RidePlan plan : plans) {
+      Set<CellKey> keys = new HashSet<>();
+      if (plan.departure() != null) {
+        keys.add(plan.departure().cell());
+      }
+      for (LegInput leg : plan.legs()) {
+        legCells(keys, leg);
+      }
+      WeatherObjectIndex.add(index, new ObjectRef(type, plan.rideId()), keys);
+    }
+  }
+
+  private static void indexTrips(Map<CellKey, Set<ObjectRef>> index, TripLegs legs) {
+    for (int i = 0; i < legs.plans().size(); i++) {
+      Set<CellKey> keys = new HashSet<>();
+      legCells(keys, legs.plans().get(i).leg());
+      WeatherObjectIndex.add(index, new ObjectRef(ChangeType.TRIP, legs.tripIds().get(i)), keys);
+    }
+  }
+
+  private static void legCells(Set<CellKey> keys, LegInput leg) {
+    if (leg.samples() == null) {
+      return;
+    }
+    for (RouteSamples.Sample sample : leg.samples().samples()) {
+      keys.add(sample.cell());
+    }
   }
 
   /**
@@ -308,13 +369,18 @@ public class WeatherPlanner {
         .orElse(Map.of());
   }
 
-  private Map<CellKey, Instant> demand(Instant now) {
+  private Map<CellKey, Instant> demand(Instant now, Map<CellKey, Set<ObjectRef>> index) {
     Instant until = now.plus(RideWeatherCalculator.HORIZON);
     List<Ride> rides = rideRepository.findForWeather(now, until);
-    List<StagePlan> stages =
-        new ArrayList<>(tripPlans.stagePlans(tripStageRepository.findForWeather(now, until)));
-    stages.addAll(tripPlans.tripPlans(tripRepository.findStagelessForWeather(now, until)));
-    return demand(plans.plans(rides), stages, now);
+    TripLegs legs =
+        tripLegs(
+            tripStageRepository.findForWeather(now, until),
+            tripRepository.findStagelessForWeather(now, until));
+    List<RidePlan> ridePlans = plans.plans(rides);
+    // Beside the demand, which stays merged per cell: the same cells, by object
+    indexRides(index, ChangeType.RIDE, ridePlans);
+    indexTrips(index, legs);
+    return demand(ridePlans, legs.plans(), now);
   }
 
   /**

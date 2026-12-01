@@ -27,13 +27,18 @@ import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway.Location;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.repository.weather.WeatherDailyRepository;
 import fr.pedalons.repository.weather.WeatherHourlyRepository;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.weather.WeatherFetchWorker.Claimed;
+import fr.pedalons.service.weather.WeatherObjectIndex.ObjectRef;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.mockito.InjectSpy;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
@@ -70,6 +75,8 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
   @InjectMock OpenMeteoGateway gateway;
   @InjectMock OpenMeteoCircuitBreaker breaker;
 
+  @InjectSpy ContentChanges contentChanges;
+  @Inject WeatherObjectIndex objectIndex;
   @Inject WeatherFetchWorker worker;
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherHourlyRepository hourlyRepository;
@@ -147,6 +154,37 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
     assertTrue(
         Duration.between(expected, actual).abs().compareTo(CLOCK) <= 0,
         "expected about " + expected + ", was " + actual);
+  }
+
+  // --- change signal ----------------------------------------------------------------------------
+
+  @Test
+  void fetchDue_shouldAnnounceWeatherOnce_perObjectWaitingOnTheStoredCells() {
+    CellKey a = seedDue(45.76, 4.83, null, Duration.ofHours(2));
+    CellKey b = seedDue(45.86, 4.83, 450.0, Duration.ofHours(3));
+    // One ride over both cells, one trip over one of them, one over a cell not fetched here
+    objectIndex.add(new ObjectRef(ChangeType.RIDE, 4242L), Set.of(a, b));
+    objectIndex.add(new ObjectRef(ChangeType.TRIP, 4343L), Set.of(b));
+    objectIndex.add(new ObjectRef(ChangeType.RIDE, 4444L), Set.of(CellKey.of(10.0, 10.0)));
+
+    assertEquals(2, worker.fetchDue());
+
+    verify(contentChanges, times(1)).emit(ChangeType.RIDE, 4242L, ChangeNature.WEATHER);
+    verify(contentChanges, times(1)).emit(ChangeType.TRIP, 4343L, ChangeNature.WEATHER);
+    verify(contentChanges, never()).emit(ChangeType.RIDE, 4444L, ChangeNature.WEATHER);
+  }
+
+  @Test
+  void fetchDue_whenTheAnnouncementFails_shouldStillStoreTheCells() {
+    CellKey a = seedDue(45.76, 4.83, null, Duration.ofHours(2));
+    objectIndex.add(new ObjectRef(ChangeType.RIDE, 4545L), Set.of(a));
+    doThrow(new IllegalStateException("boom"))
+        .when(contentChanges)
+        .emit(ChangeType.RIDE, 4545L, ChangeNature.WEATHER);
+
+    assertEquals(1, worker.fetchDue());
+
+    assertNotNull(cell(a).getFetchedAt());
   }
 
   // --- claim ------------------------------------------------------------------------------------

@@ -25,6 +25,7 @@ import 'clients/geocode_client.dart';
 import 'clients/gps_services_client.dart';
 import 'clients/gpx_previews_client.dart';
 import 'clients/invitations_client.dart';
+import 'clients/changes_client.dart';
 import 'clients/notifications_client.dart';
 import 'clients/o_auth_client.dart';
 import 'clients/publications_client.dart';
@@ -55,7 +56,7 @@ import 'clients/team_webhook_client.dart';
 import 'clients/tiles_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v16.19.0`.
+/// Pedalons API `v16.20.0`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -68,7 +69,7 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '16.19.0';
+  static String get version => '16.20.0';
 
   AdminDomainsClient? _adminDomains;
   AdminElevationClient? _adminElevation;
@@ -91,6 +92,7 @@ class PedalonsApiClient {
   GpsServicesClient? _gpsServices;
   GpxPreviewsClient? _gpxPreviews;
   InvitationsClient? _invitations;
+  ChangesClient? _changes;
   NotificationsClient? _notifications;
   OAuthClient? _oAuth;
   PublicationsClient? _publications;
@@ -182,6 +184,9 @@ class PedalonsApiClient {
 
   InvitationsClient get invitations =>
       _invitations ??= InvitationsClient(_dio, baseUrl: _baseUrl);
+
+  ChangesClient get changes =>
+      _changes ??= ChangesClient(_dio, baseUrl: _baseUrl);
 
   NotificationsClient get notifications =>
       _notifications ??= NotificationsClient(_dio, baseUrl: _baseUrl);

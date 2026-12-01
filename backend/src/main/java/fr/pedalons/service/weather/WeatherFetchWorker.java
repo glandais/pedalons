@@ -11,6 +11,9 @@ import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway.Location;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.repository.weather.WeatherDailyRepository;
 import fr.pedalons.repository.weather.WeatherHourlyRepository;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ContentChanges;
+import fr.pedalons.service.weather.WeatherObjectIndex.ObjectRef;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -19,7 +22,9 @@ import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
@@ -74,6 +79,8 @@ public class WeatherFetchWorker {
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherHourlyRepository hourlyRepository;
   @Inject WeatherDailyRepository dailyRepository;
+  @Inject WeatherObjectIndex objectIndex;
+  @Inject ContentChanges contentChanges;
 
   /** A claimed cell, detached from the claiming transaction. */
   record Claimed(
@@ -81,7 +88,13 @@ public class WeatherFetchWorker {
       double latitude,
       double longitude,
       @Nullable Integer eleBand,
-      @Nullable Instant need) {}
+      @Nullable Instant need) {
+
+    /** The cell's key, from its centre (the grid's own rounding gives the same indexes back). */
+    CellKey key() {
+      return new CellKey(CellKey.index(latitude), CellKey.index(longitude), eleBand);
+    }
+  }
 
   public boolean isEnabled() {
     return gateway.isEnabled();
@@ -137,6 +150,8 @@ public class WeatherFetchWorker {
    */
   public int fetchDue() {
     int stored = 0;
+    // The cells stored over every round: one WEATHER signal per object for the whole drain
+    Set<CellKey> storedKeys = new LinkedHashSet<>();
     for (int round = 0; round < MAX_ROUNDS; round++) {
       Instant now = Instant.now();
       if (!breaker.isClosed(now)) {
@@ -160,13 +175,38 @@ public class WeatherFetchWorker {
       for (Claimed cell : claimed) {
         (cell.eleBand() != null ? withElevation : withoutElevation).add(cell);
       }
-      stored += fetchAndStore(withoutElevation);
-      stored += fetchAndStore(withElevation);
+      stored += fetchAndStore(withoutElevation, storedKeys);
+      stored += fetchAndStore(withElevation, storedKeys);
       if (claimed.size() < BATCH || !breaker.isClosed(Instant.now())) {
         break;
       }
     }
+    announceWeather(storedKeys);
     return stored;
+  }
+
+  /**
+   * Tells the clients (docs/LEDGER_*.md API-243) that the weather of the rides, trips and previews
+   * served by the stored cells arrived: once per object, whatever the number of its cells, each in
+   * a transaction of its own, after the storage committed. The index is this JVM's own and
+   * approximate ({@link WeatherObjectIndex}); a failure here never fails a fetch.
+   */
+  private void announceWeather(Set<CellKey> storedKeys) {
+    if (storedKeys.isEmpty()) {
+      return;
+    }
+    Set<ObjectRef> objects = new LinkedHashSet<>();
+    for (CellKey key : storedKeys) {
+      objects.addAll(objectIndex.objectsAt(key));
+    }
+    for (ObjectRef ref : objects) {
+      try {
+        QuarkusTransaction.requiringNew()
+            .run(() -> contentChanges.emit(ref.type(), ref.id(), ChangeNature.WEATHER));
+      } catch (RuntimeException e) {
+        LOG.warnf(e, "Weather: announcing %s %d failed", ref.type(), ref.id());
+      }
+    }
   }
 
   List<Claimed> claim(int limit, Instant now) {
@@ -194,6 +234,11 @@ public class WeatherFetchWorker {
 
   /** One request for {@code cells}, then their storage. Returns how many were stored. */
   int fetchAndStore(List<Claimed> cells) {
+    return fetchAndStore(cells, new LinkedHashSet<>());
+  }
+
+  /** As above; the keys of the cells stored are added to {@code storedKeys}. */
+  int fetchAndStore(List<Claimed> cells, Set<CellKey> storedKeys) {
     if (cells.isEmpty()) {
       return 0;
     }
@@ -234,6 +279,9 @@ public class WeatherFetchWorker {
               store(cells.get(i), forecasts.get(i), fetchedAt);
             }
           });
+      for (Claimed cell : cells) {
+        storedKeys.add(cell.key());
+      }
       return cells.size();
     } catch (RuntimeException e) {
       // The provider answered; the database did not take it. Backed off like any failure, but the

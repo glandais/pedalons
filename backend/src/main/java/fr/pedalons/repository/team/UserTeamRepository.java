@@ -306,6 +306,37 @@ public class UserTeamRepository implements BaseRepository<UserTeam> {
   }
 
   /**
+   * Every live team of each of these users, with their role, on the user's own domain, in one query for all of them
+   * (docs/LEDGER_*.md API-243: the change streams reload their teams together). Same rules as
+   * {@link #findMemberTeamIds}: a membership row, neither side soft-deleted. A user without a team
+   * is absent from the map.
+   */
+  public Map<Long, Map<Long, TeamRole>> findMemberRolesByUsers(Collection<Long> userIds) {
+    Map<Long, Map<Long, TeamRole>> byUser = new java.util.HashMap<>();
+    if (userIds.isEmpty()) {
+      return byUser;
+    }
+    for (Object[] row :
+        getEntityManager()
+            .createQuery(
+                "SELECT u.id, t.id, ut.role FROM UserTeam ut "
+                    + "JOIN ut.team t "
+                    + "JOIN ut.user u "
+                    + "WHERE u.id IN (:userIds) "
+                    + "AND t.domain.id = u.domain.id "
+                    + "AND t.deleted = false "
+                    + "AND u.deleted = false",
+                Object[].class)
+            .setParameter("userIds", userIds)
+            .getResultList()) {
+      byUser
+          .computeIfAbsent((Long) row[0], k -> new java.util.HashMap<>())
+          .put((Long) row[1], (TeamRole) row[2]);
+    }
+    return byUser;
+  }
+
+  /**
    * Which of these teams the user administers — one query for a whole page, same live-only rules as
    * {@link #findMemberTeamIds}. docs/LEDGER_*.md API-6: an administrator sees who wrote a post
    * signed by the team.

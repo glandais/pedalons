@@ -1605,6 +1605,39 @@
           }
         }
       },
+      "ChangeEventDto" : {
+        "description" : "A change signal: what kind of object changed and how; read it again to see it",
+        "type" : "object",
+        "required" : [ "type", "id", "natures" ],
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "Kind of object that changed",
+            "enum" : [ "ROUTE", "RIDE", "TRIP", "PREVIEW" ]
+          },
+          "team" : {
+            "type" : "string",
+            "description" : "Slug of the owning team; null for a GPX preview (no team)",
+            "examples" : [ "les-cadets" ]
+          },
+          "slug" : {
+            "type" : "string",
+            "description" : "Slug of the object; null for a GPX preview (see id)",
+            "examples" : [ "sortie-du-dimanche" ]
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "API identifier of the object: the TSID for a route, ride or trip, the public UUID for a GPX preview"
+          },
+          "natures" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored."
+          }
+        }
+      },
       "ClientContextDto" : {
         "description" : "Where a feedback or an error report comes from: client, device, screen",
         "type" : "object",
@@ -10301,6 +10334,9 @@
     "name" : "Calendar",
     "description" : "Team calendar operations"
   }, {
+    "name" : "Changes",
+    "description" : "Change signals pushed to the signed-in client"
+  }, {
     "name" : "Configuration",
     "description" : "Application configuration endpoints"
   }, {
@@ -15897,6 +15933,42 @@
             "description" : "No generated style with this id"
           }
         }
+      }
+    },
+    "/api/me/changes" : {
+      "get" : {
+        "summary" : "Stream change signals",
+        "description" : "Server-sent events. `event: change` carries a ChangeEventDto (a signal: read the object again, nothing else travels); `event: resync` (data `{}`) says signals may have been lost and everything computed must be read again. A `: ping` comment is sent every 25 s. Team signals go to the team's members and platform administrators, a GPX preview's to its owner. The stream ends when the access token expires: reconnect with a fresh one. Event ids grow per backend and are not resumable.",
+        "operationId" : "stream",
+        "tags" : [ "Changes" ],
+        "responses" : {
+          "200" : {
+            "description" : "The event stream",
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChangeEventDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
       }
     },
     "/api/notifications" : {
@@ -28642,7 +28714,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "16.19.0",
+    "version" : "16.20.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

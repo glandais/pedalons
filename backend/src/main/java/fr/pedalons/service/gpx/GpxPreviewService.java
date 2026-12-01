@@ -46,6 +46,9 @@ import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
 import fr.pedalons.repository.gpx.PreviewWeatherRow;
 import fr.pedalons.service.asset.AssetService;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.elevation.ElevationRefreshService;
 import fr.pedalons.service.gps.GpsService;
 import fr.pedalons.service.limits.PlanLimits;
@@ -183,6 +186,8 @@ public class GpxPreviewService {
   @Inject WeatherFetchWake weatherFetchWake;
 
   @Inject PlanLimits planLimits;
+
+  @Inject ContentChanges contentChanges;
 
   @Inject RideWeatherService rideWeatherService;
 
@@ -341,6 +346,8 @@ public class GpxPreviewService {
       QuarkusTransaction.requiringNew()
           .run(() -> {
             gpxPreviewRepository.persist(preview);
+            // Client signal only: WeatherReplanObserver ignores a preview but its HD write
+            contentChanges.emit(ChangeType.PREVIEW, preview.getId(), ChangeNature.CREATED);
             if (countedSave) {
               plannerQuota.recordPersonalSave(preview.getId());
             }
@@ -633,6 +640,7 @@ public class GpxPreviewService {
                 GpxPreview managed = getByPublicId(publicId);
                 managed.setName(truncateName(name));
                 previewDepartures.apply(managed, edit);
+                contentChanges.emit(ChangeType.PREVIEW, previewId, ChangeNature.EDITED);
                 return toDto(managed, surfaceRefreshService.readPreview(managed));
               }));
     }
@@ -718,6 +726,7 @@ public class GpxPreviewService {
                 elevationRefreshService.requestPreview(managed, revision);
               }
               deleteTrackFilesAfterCommit(pid, previous);
+              contentChanges.emit(ChangeType.PREVIEW, previewId, ChangeNature.EDITED);
               return toDto(
                   managed,
                   surfaceRefreshService.savedReadouts(
@@ -816,6 +825,7 @@ public class GpxPreviewService {
                 new PreviewWaypointsDocument(
                     Objects.requireNonNullElse(managed.getFilesRevision(), 0L), placed));
           }
+          contentChanges.emit(ChangeType.PREVIEW, previewId, ChangeNature.EDITED);
           return toDto(managed, surfaceRefreshService.readPreview(managed));
         });
   }

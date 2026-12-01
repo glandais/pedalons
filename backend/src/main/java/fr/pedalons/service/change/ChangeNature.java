@@ -18,5 +18,9 @@ public enum ChangeNature {
   /** Soft-deleted, by its team or by the moderation. */
   DELETED,
   /** Soft-deleted before, live again. */
-  RESTORED
+  RESTORED,
+  /** Weather cells for the content arrived (client signal only, docs/LEDGER_*.md API-243). */
+  WEATHER,
+  /** The thumbnail was drawn (client signal only, docs/LEDGER_*.md API-243). */
+  THUMBNAIL
 }

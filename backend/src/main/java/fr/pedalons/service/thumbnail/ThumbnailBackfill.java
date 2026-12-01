@@ -1,8 +1,14 @@
 package fr.pedalons.service.thumbnail;
 
 import fr.pedalons.domain.common.TeamEntity;
+import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.route.Route;
+import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.repository.thumbnail.ThumbnailBackfillRepository;
 import fr.pedalons.repository.thumbnail.ThumbnailBackfillRepository.Remaining;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -12,6 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicReference;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.hibernate.Hibernate;
 import org.jboss.logging.Logger;
 
 /**
@@ -60,6 +67,7 @@ public class ThumbnailBackfill {
   @Inject ThumbnailBackfillRepository repository;
   @Inject ThumbnailService thumbnailService;
   @Inject EntityManager entityManager;
+  @Inject ContentChanges contentChanges;
 
   /**
    * An entity edited this recently is left for a later pass: its save may be redrawing the same
@@ -147,6 +155,24 @@ public class ThumbnailBackfill {
     return redrawn;
   }
 
+  /**
+   * Tells the clients the thumbnail changed (docs/LEDGER_*.md API-243), in the redraw's own
+   * transaction. The synchronous drawing at a save announces nothing: the saving client already
+   * invalidates, and the save emits EDITED.
+   */
+  private void announce(TeamEntity entity) {
+    ChangeType type =
+        switch (Hibernate.unproxy(entity)) {
+          case Route r -> ChangeType.ROUTE;
+          case Ride r -> ChangeType.RIDE;
+          case Trip t -> ChangeType.TRIP;
+          default -> null;
+        };
+    if (type != null) {
+      contentChanges.emit(type, entity.getId(), ChangeNature.THUMBNAIL);
+    }
+  }
+
   private Step step(Instant now) {
     AtomicReference<Long> claimed = new AtomicReference<>();
     try {
@@ -159,7 +185,9 @@ public class ThumbnailBackfill {
             }
             claimed.set(id);
             // Redrawn and stamped in this transaction; on a failure nothing was touched
-            if (thumbnailService.redrawKeepingOnFailure(entityManager.find(TeamEntity.class, id))) {
+            TeamEntity entity = entityManager.find(TeamEntity.class, id);
+            if (thumbnailService.redrawKeepingOnFailure(entity)) {
+              announce(entity);
               return Step.REDRAWN;
             }
             repository.recordFailure(id, now);
