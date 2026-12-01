@@ -6,9 +6,9 @@ Index des **186 entrées ouvertes** et des 78 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-88 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+87 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (30) et par surface de [recette](#recettes-à-faire) (97) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (30) et par surface de [recette](#recettes-à-faire) (96) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -18,7 +18,6 @@ Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, puis par taille
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
-- **P1** [`MOB-157`](ledger/MOB/MOB-157.md) Éditeur de publication : recette sur appareil et test Patrol (S) · *recette*
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours (S)
 - **P1** [`WEB-96`](ledger/WEB/WEB-96.md) La carte s'initialise au chargement et bloque le fil principal (S)
@@ -68,7 +67,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Éditeurs dans l'app : recette, tests Patrol et restes
 
-- [ ] **P1** [`MOB-157`](ledger/MOB/MOB-157.md) Éditeur de publication : recette sur appareil et test Patrol (S) · *recette*
+- [ ] **P2** [`MOB-212`](ledger/MOB/MOB-212.md) Éditeurs dans l'app : défauts vus à la recette de l'éditeur de publication (S)
 - [ ] **P2** [`MOB-163`](ledger/MOB/MOB-163.md) Éditeur de voyage : recette sur appareil, test Patrol et restes (S) · *recette*
 - [ ] **P2** [`MOB-77`](ledger/MOB/MOB-77.md) Éditeur de sortie, modèles et parcours : recette sur appareil (S) · *recette*
 - [ ] **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes (S)
@@ -411,7 +410,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 ### À constater à la main (`recette`)
 
 - **P1** [`MOB-181`](ledger/MOB/MOB-181.md) Passer à maplibre 0.4 (moteur natif unique)
-- **P1** [`MOB-157`](ledger/MOB/MOB-157.md) Éditeur de publication : recette sur appareil et test Patrol
 - **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
@@ -650,7 +648,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Application iOS (`ios`)
 
 - **P1** [`MOB-181`](ledger/MOB/MOB-181.md) Passer à maplibre 0.4 (moteur natif unique)
-- **P1** [`MOB-157`](ledger/MOB/MOB-157.md) Éditeur de publication : recette sur appareil et test Patrol
 - **P2** [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site
 - **P2** [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements
 - **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175

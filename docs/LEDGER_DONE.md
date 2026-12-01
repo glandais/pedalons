@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **697 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **698 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -49,6 +49,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-160`](ledger/MOB/MOB-160.md) Éditeur riche : test de widget du pont et test Patrol de l'écran plein — 2026-11-29
 - [x] [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol — en partie, le reste est ouvert
 - [x] [`MOB-158`](ledger/MOB/MOB-158.md) Publier, modifier et gérer une annonce dans l'app — 2026-11-14
+- [x] [`MOB-157`](ledger/MOB/MOB-157.md) Éditeur de publication : recette sur appareil et test Patrol — 2026-12-01
 - [x] [`MOB-156`](ledger/MOB/MOB-156.md) La forte pluie et les averses n'ont plus de parapluie pour icône — 2026-11-15
 - [x] [`MOB-155`](ledger/MOB/MOB-155.md) Sur l'accueil, changer un filtre du fil ne remonte plus au-dessus du fil — 2026-11-14
 - [x] [`MOB-154`](ledger/MOB/MOB-154.md) Générer un parcours depuis l'app — en partie, le reste est ouvert
