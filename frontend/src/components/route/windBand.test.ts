@@ -56,7 +56,10 @@ const FLAT = '#neutral'
 
 describe('windBandColors', () => {
   it('gives an unknown wind the neutral blue, never the grey of a cross wind', () => {
-    const band = windBandColors({ alignments: [0, undefined], colors, neutral: FLAT }, 3)
+    const band = windBandColors(
+      { winds: [{ alignment: 0, speed: 30 }, undefined], colors, neutral: FLAT },
+      3
+    )
     expect(band).toEqual(['#808080', FLAT, FLAT])
   })
 })
@@ -149,7 +152,7 @@ describe('windBandPlugin', () => {
 describe('windBandColors neutral', () => {
   it("takes the profile's own neutral colour where no wind is known", () => {
     const wind = {
-      alignments: [undefined],
+      winds: [undefined],
       colors: { HEAD: '#h', CROSS: '#c', TAIL: '#t' },
       neutral: '#n',
     }

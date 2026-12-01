@@ -276,9 +276,12 @@ describe('RouteFullscreenView Météo mode (WEB-117)', () => {
     expect(seen.map.lineAttribution).toContain('Open-Meteo.com')
     expect(seen.chart.colorBy).toBe('grade')
     // The wind as a band under the profile (WEB-129), in the line's colours
-    const wind = seen.chart.wind as { alignments: number[]; colors: Record<string, string> }
-    expect(wind.alignments).toHaveLength(6)
-    wind.alignments.forEach((a) => expect(a).toBeCloseTo(-1))
+    const wind = seen.chart.wind as {
+      winds: { alignment: number }[]
+      colors: Record<string, string>
+    }
+    expect(wind.winds).toHaveLength(6)
+    wind.winds.forEach((w) => expect(w.alignment).toBeCloseTo(-1))
     expect(wind.colors.HEAD).toBe(MAP_PALETTE.light.wind.HEAD)
     const legend = plain(screen.getByTestId('wind-map-legend').textContent)
     expect(legend).toMatch(/Face 50[.,]0 km/)

@@ -63,6 +63,10 @@ export function WindMapLegend({ leg, subject = 'group', attribution }: WindMapLe
         ))}
         {leg.status === WeatherStatus.STALE && <WeatherStaleBadge />}
       </Group>
+      {/* The line's shade follows the wind's strength along the route (`windIntensity`) */}
+      <Text size="xs" c="dimmed">
+        {t('rides.weather.map.intensity')}
+      </Text>
       {leg.speedIsDefault && (
         <Text size="xs" c="dimmed">
           {t(SPEED_DEFAULT_KEYS[subject], { speed: speed(leg.averageSpeed) })}

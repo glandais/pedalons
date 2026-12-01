@@ -56,15 +56,18 @@ export function relativeWindOfAlignment(alignment: number): RelativeWind {
 /** A forecast point as the line reads it: the wind vector (east, north, km/h, the way it blows towards), when forecast. */
 interface WindPoint {
   distance: number
-  wind?: [number, number]
+  /** The wind vector (east, north, km/h, the way it blows towards) and its speed, when forecast. */
+  wind?: { vector: [number, number]; speed: number }
 }
 
 /**
- * The wind vector at a distance of the chained measure: linearly interpolated between the two
- * forecast points around it, the first or the last one's past them. Undefined on a stretch one of
- * whose ends has no forecast — never a wind made up across a gap.
+ * The wind at a distance of the chained measure, linearly interpolated between the two forecast
+ * points around it, the first or the last one's past them: its direction from the interpolated
+ * vector, its speed interpolated on its own — a wind turning between two points does not drop
+ * to a calm halfway. Undefined on a stretch one of whose ends has no forecast — never a wind made
+ * up across a gap.
  */
-function windVectorAt(points: WindPoint[], distance: number): [number, number] | undefined {
+function windAt(points: WindPoint[], distance: number): WindPoint['wind'] {
   if (points.length === 0) return undefined
   if (distance <= points[0].distance) return points[0].wind
   for (let k = 1; k < points.length; k++) {
@@ -73,31 +76,48 @@ function windVectorAt(points: WindPoint[], distance: number): [number, number] |
     const a = points[k - 1]
     if (!a.wind || !b.wind) return undefined
     const t = b.distance > a.distance ? (distance - a.distance) / (b.distance - a.distance) : 1
-    return [a.wind[0] + (b.wind[0] - a.wind[0]) * t, a.wind[1] + (b.wind[1] - a.wind[1]) * t]
+    const [ae, an] = a.wind.vector
+    const [be, bn] = b.wind.vector
+    return {
+      vector: [ae + (be - ae) * t, an + (bn - an) * t],
+      speed: a.wind.speed + (b.wind.speed - a.wind.speed) * t,
+    }
   }
   return points[points.length - 1].wind
 }
 
+/** Below this length, km/h, an interpolated wind vector says nothing of its direction. */
+const NO_DIRECTION = 1e-6
+
+/** How the wind meets the rider on a segment. */
+export interface PointWind {
+  /** The dot product of the direction of travel and of the wind, unit vectors: 1 pushing, 0 across, -1 in the face. */
+  alignment: number
+  /** The wind's speed, km/h. */
+  speed: number
+}
+
 /**
- * How the wind meets the rider at every point (one array per track, same indexes as the geometry):
- * the dot product of the direction of travel and the direction the wind blows towards, both unit
- * vectors — 1 pushing, 0 across, -1 in the face. The wind is interpolated linearly, as a vector,
- * between the forecast points (by their distance on the chained measure); the direction of travel
- * of the segment a point starts is read over ±50 m around its midpoint. The last point of a track
- * repeats the previous one. Undefined without a forecast at both ends of the stretch, in a calm,
- * or on a segment of no length.
+ * How the wind meets the rider at every point (one array per track, same indexes as the geometry).
+ * The wind is interpolated linearly between the forecast points (by their distance on the chained
+ * measure, `windAt`); the direction of travel of the segment a point starts is read over ±50 m
+ * around its midpoint. The last point of a track repeats the previous one. Undefined without a
+ * forecast at both ends of the stretch, in a calm, or on a segment of no length.
  */
-export function pointWindAlignments(
+export function pointRelativeWinds(
   tracks: Tracks,
   checkpoints: readonly WeatherCheckpointDto[]
-): (number | undefined)[][] {
+): (PointWind | undefined)[][] {
   const forecast: WindPoint[] = checkpoints
     .map((c): WindPoint => {
       if (!c.weather) return { distance: c.distance }
       const from = (c.weather.wind.direction * Math.PI) / 180
       const speed = c.weather.wind.speed
       // Blowing FROM `direction`, so towards its opposite
-      return { distance: c.distance, wind: [-Math.sin(from) * speed, -Math.cos(from) * speed] }
+      return {
+        distance: c.distance,
+        wind: { vector: [-Math.sin(from) * speed, -Math.cos(from) * speed], speed },
+      }
     })
     .sort((a, b) => a.distance - b.distance)
   const chained = chainedDistances(tracks)
@@ -105,7 +125,7 @@ export function pointWindAlignments(
     const points = track.line.coordinates
     const distances = chained[t]
     const n = points.length
-    const alignments: (number | undefined)[] = []
+    const winds: (PointWind | undefined)[] = []
     for (let i = 0; i < n - 1; i++) {
       const middle = (distances[i] + distances[i + 1]) / 2
       let a = i
@@ -116,17 +136,43 @@ export function pointWindAlignments(
       const east = (points[b][0] - points[a][0]) * Math.cos(latitude)
       const north = points[b][1] - points[a][1]
       const heading = Math.hypot(east, north)
-      const wind = windVectorAt(forecast, middle)
-      const speed = wind ? Math.hypot(wind[0], wind[1]) : 0
-      alignments.push(
-        wind && heading > 0 && speed > 0
-          ? (east * wind[0] + north * wind[1]) / (heading * speed)
+      const wind = windAt(forecast, middle)
+      const norm = wind ? Math.hypot(wind.vector[0], wind.vector[1]) : 0
+      winds.push(
+        // A vector all but vanished (two opposite winds averaged) has no direction left
+        wind && heading > 0 && norm > NO_DIRECTION && wind.speed > 0
+          ? {
+              alignment: (east * wind.vector[0] + north * wind.vector[1]) / (heading * norm),
+              speed: wind.speed,
+            }
           : undefined
       )
     }
-    if (n > 0) alignments.push(n > 1 ? alignments[n - 2] : undefined)
-    return alignments
+    if (n > 0) winds.push(n > 1 ? winds[n - 2] : undefined)
+    return winds
   })
+}
+
+/** Below this component of the wind along the route, km/h, a rider does not feel it: the line stays grey. */
+export const WIND_FELT_FROM = 5
+/** From this component on, km/h, the wind is plainly hard (Beaufort 5–6): the line's colour is full. */
+export const WIND_FULL_AT = 30
+/** Below 1, stretches the common winds (10–20 km/h), which would otherwise stay pale. */
+export const WIND_INTENSITY_GAMMA = 0.7
+
+/**
+ * The value the line's colour reads, -1 to 1: the wind's component along the route
+ * (`speed · alignment`, km/h, the one the rider feels), nothing below `WIND_FELT_FROM`, full from
+ * `WIND_FULL_AT`, eased by `WIND_INTENSITY_GAMMA` between them. Grey is thus « across » or
+ * « too light to matter ».
+ */
+export function windIntensity({ alignment, speed }: PointWind): number {
+  const along = speed * alignment
+  const felt = Math.min(
+    1,
+    Math.max(0, Math.abs(along) - WIND_FELT_FROM) / (WIND_FULL_AT - WIND_FELT_FROM)
+  )
+  return felt === 0 ? 0 : Math.sign(along) * felt ** WIND_INTENSITY_GAMMA
 }
 
 /**

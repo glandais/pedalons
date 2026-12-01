@@ -1,23 +1,24 @@
 import { useMemo } from 'react'
 import type { RelativeWind, TrackDto, WeatherLegDto } from '@/api/dto'
 import type { ProfileWind } from '@/components/route/windBand'
-import { pointWindAlignments } from '@/lib/weatherOnRoute'
+import { pointRelativeWinds, windIntensity, type PointWind } from '@/lib/weatherOnRoute'
 import { useMapPalette, useThemePalette, windAlignmentColor } from '@/lib/mapPalette'
 
-type Alignments = (number | undefined)[][]
+type Winds = (PointWind | undefined)[][]
 
-function colorOf(alignments: Alignments, colors: Record<RelativeWind, string>, neutral: string) {
+function colorOf(winds: Winds, colors: Record<RelativeWind, string>, neutral: string) {
   return (trackIndex: number, pointIndex: number) => {
-    const alignment = alignments[trackIndex]?.[pointIndex]
-    return alignment === undefined ? neutral : windAlignmentColor(colors, alignment)
+    const wind = winds[trackIndex]?.[pointIndex]
+    return wind ? windAlignmentColor(colors, windIntensity(wind)) : neutral
   }
 }
 
 /**
  * The colour of the segment starting at a point (track index, point index in the track), from how
- * the wind meets it (`pointWindAlignments`: the dot product of the direction of travel and the
- * wind, interpolated linearly between the leg's forecast points on `tracks`' own chained measure,
- * plan §3), read on the `wind` set as a ramp — face, across, behind. A point without a known wind
+ * the wind meets it (`pointRelativeWinds`: its direction against the direction of travel and its
+ * speed, interpolated linearly between the leg's forecast points on `tracks`' own chained measure,
+ * plan §3), its component along the route (`windIntensity`) read on the `wind` set as a ramp —
+ * face, across or light, behind. A point without a known wind
  * gets the line's default colour (`neutral`, the palette's `slope.neutral`): never the grey of a
  * cross wind, and never the grade's own colour either — in a climb that runs from yellow to red
  * through an orange a reader would take for a head wind.
@@ -31,7 +32,7 @@ export function windLineColorAt(
   colors: Record<RelativeWind, string>,
   neutral: string
 ): (trackIndex: number, pointIndex: number) => string {
-  return colorOf(pointWindAlignments(tracks, leg.checkpoints), colors, neutral)
+  return colorOf(pointRelativeWinds(tracks, leg.checkpoints), colors, neutral)
 }
 
 /**
@@ -48,11 +49,11 @@ export function routeWind(
   neutral: string,
   profile: { colors: Record<RelativeWind, string>; neutral: string } = { colors, neutral }
 ): { lineColorAt: (trackIndex: number, pointIndex: number) => string; profileWind: ProfileWind } {
-  const alignments = pointWindAlignments(tracks, leg.checkpoints)
+  const winds = pointRelativeWinds(tracks, leg.checkpoints)
   return {
-    lineColorAt: colorOf(alignments, colors, neutral),
+    lineColorAt: colorOf(winds, colors, neutral),
     profileWind: {
-      alignments: alignments.flat(),
+      winds: winds.flat(),
       colors: profile.colors,
       neutral: profile.neutral,
     },

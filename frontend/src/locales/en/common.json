@@ -2088,6 +2088,7 @@
   "rides.weather.leg.unavailable": "The forecast along the route is not available yet.",
   "rides.weather.map.checkpointTitle": "{{place}} · {{time}}",
   "rides.weather.map.inContext": "{{name}}, {{day}} — {{text}}",
+  "rides.weather.map.intensity": "The stronger the colour, the stronger the wind; grey means across or too light to matter.",
   "rides.weather.map.legend": "Wind along the track:",
   "rides.weather.map.precipitationAmount": "Rain {{amount}}",
   "rides.weather.map.windDetail": "{{wind}} · {{relativeWind}}",

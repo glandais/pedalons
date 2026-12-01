@@ -11,7 +11,9 @@ import {
   layoutBadges,
   spreadBadges,
   mapWindRotation,
-  pointWindAlignments,
+  pointRelativeWinds,
+  windIntensity,
+  type PointWind,
   relativeWindOfAlignment,
   windShares,
 } from './weatherOnRoute'
@@ -62,52 +64,78 @@ describe('chainedDistances', () => {
 const forecastAt = (distance: number, direction: number, speed = 15) =>
   windCheckpoints([[distance, direction]], speed)[0]
 
-describe('pointWindAlignments', () => {
+const alignmentsOf = (winds: (PointWind | undefined)[]) => winds.map((w) => w?.alignment)
+
+describe('pointRelativeWinds', () => {
   it('is 1 with the wind behind, -1 in the face, 0 across', () => {
     const northbound = [track(2, 500, 45)]
-    expect(pointWindAlignments(northbound, [forecastAt(0, 180)])[0][0]).toBeCloseTo(1)
-    expect(pointWindAlignments(northbound, [forecastAt(0, 0)])[0][0]).toBeCloseTo(-1)
-    expect(pointWindAlignments(northbound, [forecastAt(0, 90)])[0][0]).toBeCloseTo(0)
+    expect(pointRelativeWinds(northbound, [forecastAt(0, 180)])[0][0]?.alignment).toBeCloseTo(1)
+    expect(pointRelativeWinds(northbound, [forecastAt(0, 0)])[0][0]?.alignment).toBeCloseTo(-1)
+    expect(pointRelativeWinds(northbound, [forecastAt(0, 90)])[0][0]?.alignment).toBeCloseTo(0)
   })
 
-  it('interpolates the wind linearly, as a vector, between two forecast points', () => {
-    // From the south (behind) at 0 km, from the west (across) at 20 km: at 10 km the vector is the
-    // mean of the two, 45° off the direction of travel
-    const alignments = pointWindAlignments(
-      [track(20, 5_000, 45)],
-      [forecastAt(0, 180), forecastAt(20_000, 270)]
-    )[0]
+  it('interpolates the direction as a vector, the speed on its own, between two forecast points', () => {
+    // From the south (behind) at 0 km, from the west (across) at 20 km
+    const alignments = alignmentsOf(
+      pointRelativeWinds([track(20, 5_000, 45)], [forecastAt(0, 180), forecastAt(20_000, 270)])[0]
+    )
     // Turning from behind to across: each segment less pushed than the one before
     expect(alignments[0]).toBeGreaterThan(alignments[1]!)
     expect(alignments[1]).toBeGreaterThan(alignments[2]!)
     expect(alignments[2]).toBeGreaterThan(alignments[3]!)
     expect(alignments[4]).toBeCloseTo(alignments[3]!)
-    const atTen = pointWindAlignments(
+    const [atFive] = pointRelativeWinds(
       [track(20, 10_000, 45)],
-      [forecastAt(0, 180), forecastAt(20_000, 270)]
+      [forecastAt(0, 180, 10), forecastAt(20_000, 270, 30)]
     )[0]
-    // Midpoint of the first segment at 5 km: (3/4 south + 1/4 west), normalised
-    expect(atTen[0]).toBeCloseTo(3 / Math.hypot(3, 1))
+    // Midpoint of the first segment at 5 km: the vector 3/4 · (0, 10) + 1/4 · (30, 0), normalised
+    expect(atFive?.alignment).toBeCloseTo(7.5 / Math.hypot(7.5, 7.5))
+    // and the speed 3/4 · 10 + 1/4 · 30, not the vector's length
+    expect(atFive?.speed).toBeCloseTo(15)
+  })
+
+  it('keeps the speed of a wind turning round, never a calm halfway', () => {
+    const [middle] = pointRelativeWinds(
+      [track(20, 20_000, 45)],
+      [forecastAt(0, 90), forecastAt(20_000, 270)]
+    )[0]
+    // The vector vanishes at 10 km: no direction, so unknown — not a calm
+    expect(middle).toBeUndefined()
+    const [quarter] = pointRelativeWinds(
+      [track(20, 10_000, 45)],
+      [forecastAt(0, 0), forecastAt(20_000, 180)]
+    )[0]
+    expect(quarter?.alignment).toBeCloseTo(-1)
+    expect(quarter?.speed).toBeCloseTo(15)
   })
 
   it('reads the second track on the chained measure, not on its own', () => {
     // Behind up to 20 km, in the face from 20 km: the second track, whose own distances restart
     // at 0, is all in the face
-    const alignments = pointWindAlignments(
+    const winds = pointRelativeWinds(
       [track(20, 5_000, 45), track(20, 5_000, 45.5)],
       [forecastAt(0, 180), forecastAt(19_999, 180), forecastAt(20_000, 0), forecastAt(40_000, 0)]
     )
-    alignments[0].forEach((a) => expect(a).toBeCloseTo(1))
-    alignments[1].forEach((a) => expect(a).toBeCloseTo(-1))
+    alignmentsOf(winds[0]).forEach((a) => expect(a).toBeCloseTo(1))
+    alignmentsOf(winds[1]).forEach((a) => expect(a).toBeCloseTo(-1))
   })
 
   it('is undefined without a forecast, or in a calm', () => {
-    expect(pointWindAlignments([track(1, 500, 45)], [])).toEqual([
+    expect(pointRelativeWinds([track(1, 500, 45)], [])).toEqual([[undefined, undefined, undefined]])
+    expect(pointRelativeWinds([track(1, 500, 45)], [forecastAt(0, 0, 0)])).toEqual([
       [undefined, undefined, undefined],
     ])
-    expect(pointWindAlignments([track(1, 500, 45)], [forecastAt(0, 0, 0)])).toEqual([
-      [undefined, undefined, undefined],
-    ])
+  })
+})
+
+describe('windIntensity', () => {
+  it('is the component along the route, nothing below 5 km/h, full from 30', () => {
+    expect(windIntensity({ alignment: -1, speed: 4 })).toBe(0)
+    expect(windIntensity({ alignment: 1, speed: 30 })).toBe(1)
+    expect(windIntensity({ alignment: -1, speed: 60 })).toBe(-1)
+    // 40 km/h at 60°: 20 km/h along the route, (15 / 25) ^ 0.7
+    expect(windIntensity({ alignment: 0.5, speed: 40 })).toBeCloseTo(0.6 ** 0.7)
+    expect(windIntensity({ alignment: 0, speed: 50 })).toBe(0)
   })
 })
 

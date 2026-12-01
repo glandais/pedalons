@@ -34,10 +34,10 @@ export const conditions = {
 
 /**
  * Forecast points with only a wind, at `[distance, direction it blows from]` pairs — what the line's
- * colouring reads (`pointWindAlignments`). A northbound rider meets a wind from 0 in the face, from
+ * colouring reads (`pointRelativeWinds`), 30 km/h by default: the colour at its full (`WIND_FULL_AT`). A northbound rider meets a wind from 0 in the face, from
  * 180 behind, from 90 or 270 across.
  */
-export const windCheckpoints = (points: [number, number][], speed = 15): WeatherCheckpointDto[] =>
+export const windCheckpoints = (points: [number, number][], speed = 30): WeatherCheckpointDto[] =>
   points.map(
     ([distance, direction], index) =>
       ({
@@ -48,7 +48,7 @@ export const windCheckpoints = (points: [number, number][], speed = 15): Weather
   )
 
 /** The leg's forecast: the departure's, the wind from the north — in the face of the tests' northbound tracks, as `segments` says. */
-const legConditions = { ...conditions, wind: { speed: 15, direction: 0, compass: 'N' as const } }
+const legConditions = { ...conditions, wind: { speed: 30, direction: 0, compass: 'N' as const } }
 
 export const weatherLeg = (
   groupId: string | undefined,

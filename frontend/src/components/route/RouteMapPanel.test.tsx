@@ -44,7 +44,10 @@ vi.mock('@/components/route/RouteMapView', async () => {
       colorBy?: string
       lineColorAt?: (track: number, point: number) => string | undefined
       lineAttribution?: string
-      profileWind?: { alignments: readonly (number | undefined)[]; colors: Record<string, string> }
+      profileWind?: {
+        winds: readonly ({ alignment: number } | undefined)[]
+        colors: Record<string, string>
+      }
       overlays?: React.ReactNode
       kmMarkers?: boolean
       fullscreenPath?: string
@@ -69,8 +72,10 @@ vi.mock('@/components/route/RouteMapView', async () => {
         {lineAttribution && <span data-testid="map-credit">{lineAttribution}</span>}
         {profileWind && (
           <span data-testid="profile-wind">
-            {profileWind.alignments
-              .map((a) => (a === undefined ? '-' : a < -0.5 ? 'HEAD' : a > 0.5 ? 'TAIL' : 'CROSS'))
+            {profileWind.winds
+              .map((w) =>
+                !w ? '-' : w.alignment < -0.5 ? 'HEAD' : w.alignment > 0.5 ? 'TAIL' : 'CROSS'
+              )
               .join(' ')}
           </span>
         )}

@@ -174,6 +174,8 @@ describe('ElevationChart', () => {
   })
 
   describe('the wind band (WEB-129)', () => {
+    const HEAD_FULL = { alignment: -1, speed: 30 }
+    const TAIL_FULL = { alignment: 1, speed: 30 }
     const colors = {
       [RelativeWind.TAIL]: '#00ff00',
       [RelativeWind.CROSS]: '#808080',
@@ -235,7 +237,7 @@ describe('ElevationChart', () => {
     it('lays the band on the points of each track, never across two, the unknown in the neutral blue', async () => {
       renderWind({
         // Flat, as the profile indexes them: head, then unknown, on the first track; tail on the second
-        alignments: [-1, undefined, undefined, 1, 1],
+        winds: [HEAD_FULL, undefined, undefined, TAIL_FULL, TAIL_FULL],
         colors,
         neutral: FLAT,
       })
@@ -253,7 +255,7 @@ describe('ElevationChart', () => {
 
     it("says the point's wind in the tooltip, and « Vent inconnu » where none is known", async () => {
       renderWind({
-        alignments: [-1, undefined, undefined, 1, 1],
+        winds: [HEAD_FULL, undefined, undefined, TAIL_FULL, TAIL_FULL],
         colors,
         neutral: FLAT,
       })

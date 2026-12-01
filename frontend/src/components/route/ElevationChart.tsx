@@ -401,9 +401,9 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
                   lines.push(t('map.tooltip.surface', { surface: surfaceLabelAt(source) }))
                 }
                 // In words, never by the band's colour alone: « Vent de face »
-                const alignment = wind?.alignments[source]
-                const kind =
-                  alignment === undefined ? undefined : relativeWindOfAlignment(alignment)
+                // By the angle alone, as the API names it: a light head wind is still « de face »
+                const point = wind?.winds[source]
+                const kind = point ? relativeWindOfAlignment(point.alignment) : undefined
                 // In the Météo mode only; a point without a known wind says so rather than leave the
                 // band's neutral blue unexplained.
                 if (wind) {
