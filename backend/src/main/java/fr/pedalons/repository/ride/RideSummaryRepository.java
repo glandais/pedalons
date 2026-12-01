@@ -68,7 +68,9 @@ public class RideSummaryRepository {
     for (Object[] row : loadGroupRows(rideIds)) {
       Long rideId = (Long) row[0];
       Long groupId = (Long) row[1];
-      Integer maxParticipants = (Integer) row[2];
+      // Masked by the team's switch (docs/LEDGER_*.md API-237): null = uncapped, so full, the
+      // capacity and the per-group figures all follow.
+      Integer maxParticipants = Boolean.TRUE.equals(row[16]) ? (Integer) row[2] : null;
       int participants = ((Number) row[3]).intValue();
       String routeSlug = (String) row[8];
 
@@ -148,7 +150,8 @@ public class RideSummaryRepository {
   /**
    * One row per group, in {@code (ride, sortOrder)} order: {@code (rideId, groupId,
    * maxParticipants, participantCount, name, startAt, averageSpeed, sortOrder, routeSlug, distance,
-   * elevationGain, surfaceType, rideZone, rideDateTime, routeId, routeDeleted)} — the route columns
+   * elevationGain, surfaceType, rideZone, rideDateTime, routeId, routeDeleted,
+   * teamEnablesGroupCapacity)} — the route columns
    * null when the group has none.
    *
    * <p>One row per group rather than per ride is what makes {@code full} and {@code
@@ -168,7 +171,9 @@ public class RideSummaryRepository {
                 // docs/LEDGER_*.md API-60: what reads the group's own time back from its start —
                 // an implicit join of this same statement, still one per page.
                 + " g.ride.timezone, g.ride.dateTime,"
-                + " r.id, r.deleted"
+                + " r.id, r.deleted,"
+                // Whether the team lets group sizes show (docs/LEDGER_*.md API-237).
+                + " g.ride.team.enableGroupCapacity"
                 + " from RideGroup g left join g.route r"
                 + " where g.ride.id in (:rideIds)"
                 + " order by g.ride.id, g.sortOrder, g.id",

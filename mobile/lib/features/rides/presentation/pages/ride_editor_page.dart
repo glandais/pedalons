@@ -1225,7 +1225,10 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
                           isLast: i == _form.groups.length - 1,
                           onChanged: (RideGroupForm g) => _setGroup(i, g),
                           onPickTime: () => _editGroupTime(i),
-                          onPickLeader: () => _editGroupLeader(i),
+                          showMax: widget.team.enableGroupCapacity,
+                          onPickLeader: widget.team.enableGroupLeader
+                              ? () => _editGroupLeader(i)
+                              : null,
                           onPickRoute: () => _editGroupRoute(i),
                           onMoveUp: () => _moveGroup(i, -1),
                           onMoveDown: () => _moveGroup(i, 1),

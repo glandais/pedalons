@@ -24,6 +24,8 @@ _TeamRequest _$TeamRequestFromJson(Map<String, dynamic> json) => _TeamRequest(
   joinable: json['joinable'] as bool?,
   defaultStartPlaceId: json['defaultStartPlaceId'] as String?,
   defaultEndPlaceId: json['defaultEndPlaceId'] as String?,
+  enableGroupCapacity: json['enableGroupCapacity'] as bool?,
+  enableGroupLeader: json['enableGroupLeader'] as bool?,
 );
 
 Map<String, dynamic> _$TeamRequestToJson(_TeamRequest instance) =>
@@ -43,4 +45,6 @@ Map<String, dynamic> _$TeamRequestToJson(_TeamRequest instance) =>
       'joinable': instance.joinable,
       'defaultStartPlaceId': instance.defaultStartPlaceId,
       'defaultEndPlaceId': instance.defaultEndPlaceId,
+      'enableGroupCapacity': instance.enableGroupCapacity,
+      'enableGroupLeader': instance.enableGroupLeader,
     };

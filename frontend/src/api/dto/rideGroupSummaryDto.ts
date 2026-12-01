@@ -17,9 +17,9 @@ export interface RideGroupSummaryDto {
   averageSpeed?: number
   /** Current number of participants */
   countParticipants: number
-  /** Maximum participants, null when the group is uncapped */
+  /** Maximum participants, null when the group is uncapped or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity) */
   maxParticipants?: number
-  /** Whether the group has reached maxParticipants. False when maxParticipants is not set. */
+  /** Whether the group has reached maxParticipants. False when maxParticipants is not set or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity). */
   full: boolean
   /** Slug of the group route, if it has one */
   routeSlug?: string

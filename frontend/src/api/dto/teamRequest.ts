@@ -44,4 +44,8 @@ export interface TeamRequest {
   defaultStartPlaceId?: string
   /** Default end place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation. */
   defaultEndPlaceId?: string
+  /** Whether ride groups carry a maximum size (GroupRequest.maxParticipants). Off: the size is hidden from every DTO, ignored on write (the stored values are kept) and never enforced. Omitted: true on a creation, left as it is on an update. */
+  enableGroupCapacity?: boolean
+  /** Whether a ride group may have a capitaine (GroupRequest.leaderId, RideGroupDto.leader). Off: hidden, ignored on write (the stored values are kept), the capitaine is not notified. Omitted: true on a creation, left as it is on an update. */
+  enableGroupLeader?: boolean
 }

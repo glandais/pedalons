@@ -31,7 +31,9 @@ mixin _$TeamRequest {
  String? get timezone;/// Whether anyone of the domain may join the team freely. Only meaningful for a public or unlisted team. Omitted: true on a creation, left as it is on an update.
  bool? get joinable;/// Default start place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation.
  String? get defaultStartPlaceId;/// Default end place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation.
- String? get defaultEndPlaceId;
+ String? get defaultEndPlaceId;/// Whether ride groups carry a maximum size (GroupRequest.maxParticipants). Off: the size is hidden from every DTO, ignored on write (the stored values are kept) and never enforced. Omitted: true on a creation, left as it is on an update.
+ bool? get enableGroupCapacity;/// Whether a ride group may have a capitaine (GroupRequest.leaderId, RideGroupDto.leader). Off: hidden, ignored on write (the stored values are kept), the capitaine is not notified. Omitted: true on a creation, left as it is on an update.
+ bool? get enableGroupLeader;
 /// Create a copy of TeamRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -45,20 +47,20 @@ $TeamRequestCopyWith<TeamRequest> get copyWith => _$TeamRequestCopyWithImpl<Team
 @override
 bool operator ==(Object other) {
   final _this = this as TeamRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TeamRequest&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.media, _this.media) || other.media == _this.media)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.enableTrips, _this.enableTrips) || other.enableTrips == _this.enableTrips)&&(identical(other.enableAds, _this.enableAds) || other.enableAds == _this.enableAds)&&(identical(other.enablePosts, _this.enablePosts) || other.enablePosts == _this.enablePosts)&&(identical(other.enableRides, _this.enableRides) || other.enableRides == _this.enableRides)&&(identical(other.enableRoutes, _this.enableRoutes) || other.enableRoutes == _this.enableRoutes)&&(identical(other.enableMemberDirectory, _this.enableMemberDirectory) || other.enableMemberDirectory == _this.enableMemberDirectory)&&(identical(other.postsAsTeamByDefault, _this.postsAsTeamByDefault) || other.postsAsTeamByDefault == _this.postsAsTeamByDefault)&&(identical(other.geometry, _this.geometry) || other.geometry == _this.geometry)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.joinable, _this.joinable) || other.joinable == _this.joinable)&&(identical(other.defaultStartPlaceId, _this.defaultStartPlaceId) || other.defaultStartPlaceId == _this.defaultStartPlaceId)&&(identical(other.defaultEndPlaceId, _this.defaultEndPlaceId) || other.defaultEndPlaceId == _this.defaultEndPlaceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TeamRequest&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.media, _this.media) || other.media == _this.media)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.enableTrips, _this.enableTrips) || other.enableTrips == _this.enableTrips)&&(identical(other.enableAds, _this.enableAds) || other.enableAds == _this.enableAds)&&(identical(other.enablePosts, _this.enablePosts) || other.enablePosts == _this.enablePosts)&&(identical(other.enableRides, _this.enableRides) || other.enableRides == _this.enableRides)&&(identical(other.enableRoutes, _this.enableRoutes) || other.enableRoutes == _this.enableRoutes)&&(identical(other.enableMemberDirectory, _this.enableMemberDirectory) || other.enableMemberDirectory == _this.enableMemberDirectory)&&(identical(other.postsAsTeamByDefault, _this.postsAsTeamByDefault) || other.postsAsTeamByDefault == _this.postsAsTeamByDefault)&&(identical(other.geometry, _this.geometry) || other.geometry == _this.geometry)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.joinable, _this.joinable) || other.joinable == _this.joinable)&&(identical(other.defaultStartPlaceId, _this.defaultStartPlaceId) || other.defaultStartPlaceId == _this.defaultStartPlaceId)&&(identical(other.defaultEndPlaceId, _this.defaultEndPlaceId) || other.defaultEndPlaceId == _this.defaultEndPlaceId)&&(identical(other.enableGroupCapacity, _this.enableGroupCapacity) || other.enableGroupCapacity == _this.enableGroupCapacity)&&(identical(other.enableGroupLeader, _this.enableGroupLeader) || other.enableGroupLeader == _this.enableGroupLeader));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TeamRequest;
-  return Object.hash(runtimeType,_this.name,_this.media,_this.visibility,_this.enableTrips,_this.enableAds,_this.enablePosts,_this.enableRides,_this.enableRoutes,_this.enableMemberDirectory,_this.postsAsTeamByDefault,_this.geometry,_this.timezone,_this.joinable,_this.defaultStartPlaceId,_this.defaultEndPlaceId);
+  return Object.hash(runtimeType,_this.name,_this.media,_this.visibility,_this.enableTrips,_this.enableAds,_this.enablePosts,_this.enableRides,_this.enableRoutes,_this.enableMemberDirectory,_this.postsAsTeamByDefault,_this.geometry,_this.timezone,_this.joinable,_this.defaultStartPlaceId,_this.defaultEndPlaceId,_this.enableGroupCapacity,_this.enableGroupLeader);
 }
 
 @override
 String toString() {
   final _this = this as TeamRequest;
-  return 'TeamRequest(name: ${_this.name}, media: ${_this.media}, visibility: ${_this.visibility}, enableTrips: ${_this.enableTrips}, enableAds: ${_this.enableAds}, enablePosts: ${_this.enablePosts}, enableRides: ${_this.enableRides}, enableRoutes: ${_this.enableRoutes}, enableMemberDirectory: ${_this.enableMemberDirectory}, postsAsTeamByDefault: ${_this.postsAsTeamByDefault}, geometry: ${_this.geometry}, timezone: ${_this.timezone}, joinable: ${_this.joinable}, defaultStartPlaceId: ${_this.defaultStartPlaceId}, defaultEndPlaceId: ${_this.defaultEndPlaceId})';
+  return 'TeamRequest(name: ${_this.name}, media: ${_this.media}, visibility: ${_this.visibility}, enableTrips: ${_this.enableTrips}, enableAds: ${_this.enableAds}, enablePosts: ${_this.enablePosts}, enableRides: ${_this.enableRides}, enableRoutes: ${_this.enableRoutes}, enableMemberDirectory: ${_this.enableMemberDirectory}, postsAsTeamByDefault: ${_this.postsAsTeamByDefault}, geometry: ${_this.geometry}, timezone: ${_this.timezone}, joinable: ${_this.joinable}, defaultStartPlaceId: ${_this.defaultStartPlaceId}, defaultEndPlaceId: ${_this.defaultEndPlaceId}, enableGroupCapacity: ${_this.enableGroupCapacity}, enableGroupLeader: ${_this.enableGroupLeader})';
 }
 
 
@@ -69,7 +71,7 @@ abstract mixin class $TeamRequestCopyWith<$Res>  {
   factory $TeamRequestCopyWith(TeamRequest value, $Res Function(TeamRequest) _then) = _$TeamRequestCopyWithImpl;
 @useResult
 $Res call({
- String name, MediaDto media, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, bool enableRoutes, bool enableMemberDirectory, bool? postsAsTeamByDefault, TeamRequestGeometry? geometry, String? timezone, bool? joinable, String? defaultStartPlaceId, String? defaultEndPlaceId
+ String name, MediaDto media, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, bool enableRoutes, bool enableMemberDirectory, bool? postsAsTeamByDefault, TeamRequestGeometry? geometry, String? timezone, bool? joinable, String? defaultStartPlaceId, String? defaultEndPlaceId, bool? enableGroupCapacity, bool? enableGroupLeader
 });
 
 
@@ -86,7 +88,7 @@ class _$TeamRequestCopyWithImpl<$Res>
 
 /// Create a copy of TeamRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? media = null,Object? visibility = null,Object? enableTrips = null,Object? enableAds = null,Object? enablePosts = null,Object? enableRides = null,Object? enableRoutes = null,Object? enableMemberDirectory = null,Object? postsAsTeamByDefault = freezed,Object? geometry = freezed,Object? timezone = freezed,Object? joinable = freezed,Object? defaultStartPlaceId = freezed,Object? defaultEndPlaceId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? media = null,Object? visibility = null,Object? enableTrips = null,Object? enableAds = null,Object? enablePosts = null,Object? enableRides = null,Object? enableRoutes = null,Object? enableMemberDirectory = null,Object? postsAsTeamByDefault = freezed,Object? geometry = freezed,Object? timezone = freezed,Object? joinable = freezed,Object? defaultStartPlaceId = freezed,Object? defaultEndPlaceId = freezed,Object? enableGroupCapacity = freezed,Object? enableGroupLeader = freezed,}) {
   return _then(TeamRequest(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
@@ -103,7 +105,9 @@ as TeamRequestGeometry?,timezone: freezed == timezone ? _self.timezone : timezon
 as String?,joinable: freezed == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
 as bool?,defaultStartPlaceId: freezed == defaultStartPlaceId ? _self.defaultStartPlaceId : defaultStartPlaceId // ignore: cast_nullable_to_non_nullable
 as String?,defaultEndPlaceId: freezed == defaultEndPlaceId ? _self.defaultEndPlaceId : defaultEndPlaceId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,enableGroupCapacity: freezed == enableGroupCapacity ? _self.enableGroupCapacity : enableGroupCapacity // ignore: cast_nullable_to_non_nullable
+as bool?,enableGroupLeader: freezed == enableGroupLeader ? _self.enableGroupLeader : enableGroupLeader // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 /// Create a copy of TeamRequest
@@ -209,10 +213,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  MediaDto media,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  bool? postsAsTeamByDefault,  TeamRequestGeometry? geometry,  String? timezone,  bool? joinable,  String? defaultStartPlaceId,  String? defaultEndPlaceId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  MediaDto media,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  bool? postsAsTeamByDefault,  TeamRequestGeometry? geometry,  String? timezone,  bool? joinable,  String? defaultStartPlaceId,  String? defaultEndPlaceId,  bool? enableGroupCapacity,  bool? enableGroupLeader)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TeamRequest() when $default != null:
-return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.geometry,_that.timezone,_that.joinable,_that.defaultStartPlaceId,_that.defaultEndPlaceId);case _:
+return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.geometry,_that.timezone,_that.joinable,_that.defaultStartPlaceId,_that.defaultEndPlaceId,_that.enableGroupCapacity,_that.enableGroupLeader);case _:
   return orElse();
 
 }
@@ -230,10 +234,10 @@ return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  MediaDto media,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  bool? postsAsTeamByDefault,  TeamRequestGeometry? geometry,  String? timezone,  bool? joinable,  String? defaultStartPlaceId,  String? defaultEndPlaceId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  MediaDto media,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  bool? postsAsTeamByDefault,  TeamRequestGeometry? geometry,  String? timezone,  bool? joinable,  String? defaultStartPlaceId,  String? defaultEndPlaceId,  bool? enableGroupCapacity,  bool? enableGroupLeader)  $default,) {final _that = this;
 switch (_that) {
 case _TeamRequest():
-return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.geometry,_that.timezone,_that.joinable,_that.defaultStartPlaceId,_that.defaultEndPlaceId);case _:
+return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.geometry,_that.timezone,_that.joinable,_that.defaultStartPlaceId,_that.defaultEndPlaceId,_that.enableGroupCapacity,_that.enableGroupLeader);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -250,10 +254,10 @@ return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  MediaDto media,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  bool? postsAsTeamByDefault,  TeamRequestGeometry? geometry,  String? timezone,  bool? joinable,  String? defaultStartPlaceId,  String? defaultEndPlaceId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  MediaDto media,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  bool? postsAsTeamByDefault,  TeamRequestGeometry? geometry,  String? timezone,  bool? joinable,  String? defaultStartPlaceId,  String? defaultEndPlaceId,  bool? enableGroupCapacity,  bool? enableGroupLeader)?  $default,) {final _that = this;
 switch (_that) {
 case _TeamRequest() when $default != null:
-return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.geometry,_that.timezone,_that.joinable,_that.defaultStartPlaceId,_that.defaultEndPlaceId);case _:
+return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.postsAsTeamByDefault,_that.geometry,_that.timezone,_that.joinable,_that.defaultStartPlaceId,_that.defaultEndPlaceId,_that.enableGroupCapacity,_that.enableGroupLeader);case _:
   return null;
 
 }
@@ -265,7 +269,7 @@ return $default(_that.name,_that.media,_that.visibility,_that.enableTrips,_that.
 @JsonSerializable()
 
 class _TeamRequest implements TeamRequest {
-  const _TeamRequest({required this.name, required this.media, required this.visibility, required this.enableTrips, required this.enableAds, required this.enablePosts, required this.enableRides, required this.enableRoutes, required this.enableMemberDirectory, this.postsAsTeamByDefault, this.geometry, this.timezone, this.joinable, this.defaultStartPlaceId, this.defaultEndPlaceId});
+  const _TeamRequest({required this.name, required this.media, required this.visibility, required this.enableTrips, required this.enableAds, required this.enablePosts, required this.enableRides, required this.enableRoutes, required this.enableMemberDirectory, this.postsAsTeamByDefault, this.geometry, this.timezone, this.joinable, this.defaultStartPlaceId, this.defaultEndPlaceId, this.enableGroupCapacity, this.enableGroupLeader});
   factory _TeamRequest.fromJson(Map<String, dynamic> json) => _$TeamRequestFromJson(json);
 
 /// Team name
@@ -298,6 +302,10 @@ class _TeamRequest implements TeamRequest {
 @override final  String? defaultStartPlaceId;
 /// Default end place ID (TSID), a place of this team, else 404. Prefilled on a new ride. Null: none (on an update, clears it). Ignored on a creation.
 @override final  String? defaultEndPlaceId;
+/// Whether ride groups carry a maximum size (GroupRequest.maxParticipants). Off: the size is hidden from every DTO, ignored on write (the stored values are kept) and never enforced. Omitted: true on a creation, left as it is on an update.
+@override final  bool? enableGroupCapacity;
+/// Whether a ride group may have a capitaine (GroupRequest.leaderId, RideGroupDto.leader). Off: hidden, ignored on write (the stored values are kept), the capitaine is not notified. Omitted: true on a creation, left as it is on an update.
+@override final  bool? enableGroupLeader;
 
 /// Create a copy of TeamRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -312,18 +320,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TeamRequest&&(identical(other.name, name) || other.name == name)&&(identical(other.media, media) || other.media == media)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.enableTrips, enableTrips) || other.enableTrips == enableTrips)&&(identical(other.enableAds, enableAds) || other.enableAds == enableAds)&&(identical(other.enablePosts, enablePosts) || other.enablePosts == enablePosts)&&(identical(other.enableRides, enableRides) || other.enableRides == enableRides)&&(identical(other.enableRoutes, enableRoutes) || other.enableRoutes == enableRoutes)&&(identical(other.enableMemberDirectory, enableMemberDirectory) || other.enableMemberDirectory == enableMemberDirectory)&&(identical(other.postsAsTeamByDefault, postsAsTeamByDefault) || other.postsAsTeamByDefault == postsAsTeamByDefault)&&(identical(other.geometry, geometry) || other.geometry == geometry)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.joinable, joinable) || other.joinable == joinable)&&(identical(other.defaultStartPlaceId, defaultStartPlaceId) || other.defaultStartPlaceId == defaultStartPlaceId)&&(identical(other.defaultEndPlaceId, defaultEndPlaceId) || other.defaultEndPlaceId == defaultEndPlaceId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TeamRequest&&(identical(other.name, name) || other.name == name)&&(identical(other.media, media) || other.media == media)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.enableTrips, enableTrips) || other.enableTrips == enableTrips)&&(identical(other.enableAds, enableAds) || other.enableAds == enableAds)&&(identical(other.enablePosts, enablePosts) || other.enablePosts == enablePosts)&&(identical(other.enableRides, enableRides) || other.enableRides == enableRides)&&(identical(other.enableRoutes, enableRoutes) || other.enableRoutes == enableRoutes)&&(identical(other.enableMemberDirectory, enableMemberDirectory) || other.enableMemberDirectory == enableMemberDirectory)&&(identical(other.postsAsTeamByDefault, postsAsTeamByDefault) || other.postsAsTeamByDefault == postsAsTeamByDefault)&&(identical(other.geometry, geometry) || other.geometry == geometry)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.joinable, joinable) || other.joinable == joinable)&&(identical(other.defaultStartPlaceId, defaultStartPlaceId) || other.defaultStartPlaceId == defaultStartPlaceId)&&(identical(other.defaultEndPlaceId, defaultEndPlaceId) || other.defaultEndPlaceId == defaultEndPlaceId)&&(identical(other.enableGroupCapacity, enableGroupCapacity) || other.enableGroupCapacity == enableGroupCapacity)&&(identical(other.enableGroupLeader, enableGroupLeader) || other.enableGroupLeader == enableGroupLeader));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,media,visibility,enableTrips,enableAds,enablePosts,enableRides,enableRoutes,enableMemberDirectory,postsAsTeamByDefault,geometry,timezone,joinable,defaultStartPlaceId,defaultEndPlaceId);
+    return Object.hash(runtimeType,name,media,visibility,enableTrips,enableAds,enablePosts,enableRides,enableRoutes,enableMemberDirectory,postsAsTeamByDefault,geometry,timezone,joinable,defaultStartPlaceId,defaultEndPlaceId,enableGroupCapacity,enableGroupLeader);
 }
 
 @override
 String toString() {
-    return 'TeamRequest(name: $name, media: $media, visibility: $visibility, enableTrips: $enableTrips, enableAds: $enableAds, enablePosts: $enablePosts, enableRides: $enableRides, enableRoutes: $enableRoutes, enableMemberDirectory: $enableMemberDirectory, postsAsTeamByDefault: $postsAsTeamByDefault, geometry: $geometry, timezone: $timezone, joinable: $joinable, defaultStartPlaceId: $defaultStartPlaceId, defaultEndPlaceId: $defaultEndPlaceId)';
+    return 'TeamRequest(name: $name, media: $media, visibility: $visibility, enableTrips: $enableTrips, enableAds: $enableAds, enablePosts: $enablePosts, enableRides: $enableRides, enableRoutes: $enableRoutes, enableMemberDirectory: $enableMemberDirectory, postsAsTeamByDefault: $postsAsTeamByDefault, geometry: $geometry, timezone: $timezone, joinable: $joinable, defaultStartPlaceId: $defaultStartPlaceId, defaultEndPlaceId: $defaultEndPlaceId, enableGroupCapacity: $enableGroupCapacity, enableGroupLeader: $enableGroupLeader)';
 }
 
 
@@ -334,7 +342,7 @@ abstract mixin class _$TeamRequestCopyWith<$Res> implements $TeamRequestCopyWith
   factory _$TeamRequestCopyWith(_TeamRequest value, $Res Function(_TeamRequest) _then) = __$TeamRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String name, MediaDto media, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, bool enableRoutes, bool enableMemberDirectory, bool? postsAsTeamByDefault, TeamRequestGeometry? geometry, String? timezone, bool? joinable, String? defaultStartPlaceId, String? defaultEndPlaceId
+ String name, MediaDto media, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, bool enableRoutes, bool enableMemberDirectory, bool? postsAsTeamByDefault, TeamRequestGeometry? geometry, String? timezone, bool? joinable, String? defaultStartPlaceId, String? defaultEndPlaceId, bool? enableGroupCapacity, bool? enableGroupLeader
 });
 
 
@@ -351,7 +359,7 @@ class __$TeamRequestCopyWithImpl<$Res>
 
 /// Create a copy of TeamRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? media = null,Object? visibility = null,Object? enableTrips = null,Object? enableAds = null,Object? enablePosts = null,Object? enableRides = null,Object? enableRoutes = null,Object? enableMemberDirectory = null,Object? postsAsTeamByDefault = freezed,Object? geometry = freezed,Object? timezone = freezed,Object? joinable = freezed,Object? defaultStartPlaceId = freezed,Object? defaultEndPlaceId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? media = null,Object? visibility = null,Object? enableTrips = null,Object? enableAds = null,Object? enablePosts = null,Object? enableRides = null,Object? enableRoutes = null,Object? enableMemberDirectory = null,Object? postsAsTeamByDefault = freezed,Object? geometry = freezed,Object? timezone = freezed,Object? joinable = freezed,Object? defaultStartPlaceId = freezed,Object? defaultEndPlaceId = freezed,Object? enableGroupCapacity = freezed,Object? enableGroupLeader = freezed,}) {
   return _then(_TeamRequest(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
@@ -368,7 +376,9 @@ as TeamRequestGeometry?,timezone: freezed == timezone ? _self.timezone : timezon
 as String?,joinable: freezed == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
 as bool?,defaultStartPlaceId: freezed == defaultStartPlaceId ? _self.defaultStartPlaceId : defaultStartPlaceId // ignore: cast_nullable_to_non_nullable
 as String?,defaultEndPlaceId: freezed == defaultEndPlaceId ? _self.defaultEndPlaceId : defaultEndPlaceId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,enableGroupCapacity: freezed == enableGroupCapacity ? _self.enableGroupCapacity : enableGroupCapacity // ignore: cast_nullable_to_non_nullable
+as bool?,enableGroupLeader: freezed == enableGroupLeader ? _self.enableGroupLeader : enableGroupLeader // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

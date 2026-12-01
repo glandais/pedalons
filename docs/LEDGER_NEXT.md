@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **184 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
+Index des **185 entrées ouvertes** et des 78 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 90 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (27) et par surface de [recette](#recettes-à-faire) (95) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (28) et par surface de [recette](#recettes-à-faire) (96) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -167,6 +167,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
+- [ ] **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine (M) · *tests*
 - [ ] **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée (S) · *recette*
 - [ ] **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe (M) · *tests*
 - [ ] **P3** [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie (S) · *tests*
@@ -513,6 +514,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
 - **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52`
 - **P2** [`API-24`](ledger/API/API-24.md) URLs d'images signées
 - **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)
@@ -538,6 +540,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
+- **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
 - **P2** [`API-24`](ledger/API/API-24.md) URLs d'images signées
 - **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)
 - **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe
@@ -583,6 +586,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu
 - **P3** [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur
 - **P1** [`API-126`](ledger/API/API-126.md) L'envoi manuel vers un service GPS traite 401, 412 et 429 comme la synchronisation
+- **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
 - **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 - **P1** [`BILL-11`](ledger/BILL/BILL-11.md) Recette des limites de l'offre gratuite
@@ -631,6 +635,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
 - **P1** [`API-126`](ledger/API/API-126.md) L'envoi manuel vers un service GPS traite 401, 412 et 429 comme la synchronisation
+- **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
 - **P2** [`API-235`](ledger/API/API-235.md) L'envoi d'un aperçu GPX vers un service GPS répond 200 quand il échoue
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste

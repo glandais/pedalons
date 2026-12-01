@@ -108,7 +108,24 @@ public class RideGroup extends BaseEntity {
     return participations.size();
   }
 
+  /**
+   * The capacity the team lets apply: null when it switched group sizes off. The stored value
+   * stays, so switching back on restores it. docs/LEDGER_*.md API-237.
+   */
+  public @Nullable Integer effectiveMaxParticipants() {
+    return ride.getTeam().isEnableGroupCapacity() ? maxParticipants : null;
+  }
+
+  /**
+   * The capitaine the team lets show: null when it switched capitaines off. Never {@code
+   * createdBy}. docs/LEDGER_*.md API-237.
+   */
+  public @Nullable User effectiveLeader() {
+    return ride.getTeam().isEnableGroupLeader() ? leader : null;
+  }
+
   public boolean hasCapacity() {
-    return maxParticipants == null || getCurrentParticipants() < maxParticipants;
+    Integer max = effectiveMaxParticipants();
+    return max == null || getCurrentParticipants() < max;
   }
 }

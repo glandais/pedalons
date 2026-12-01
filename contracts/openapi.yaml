@@ -3712,7 +3712,9 @@ components:
         maxParticipants:
           type: integer
           format: int32
-          description: Maximum participants
+          description: "Maximum participants. Ignored when the team does not manage\
+            \ group sizes (TeamDetailDto.enableGroupCapacity): the stored value is\
+            \ kept."
           examples:
           - 10
           exclusiveMinimum: 0
@@ -3721,10 +3723,11 @@ components:
           description: Route slug for this group
         leaderId:
           type: string
-          description: ID (TSID) of the member who leads this group. Must belong to
-            the team owning the ride. Omit or send null for no designated leader —
-            clients then show no leader at all rather than falling back on the ride's
-            creator.
+          description: "ID (TSID) of the member who leads this group. Must belong\
+            \ to the team owning the ride. Omit or send null for no designated leader\
+            \ — clients then show no leader at all rather than falling back on the\
+            \ ride's creator. Ignored when the team has no capitaines (TeamDetailDto.enableGroupLeader):\
+            \ the stored one is kept."
           examples:
           - 0h4a8xzk8jv80
         practice:
@@ -6175,7 +6178,8 @@ components:
         maxParticipants:
           type: integer
           format: int32
-          description: Maximum participants
+          description: Maximum participants. Null when the team does not manage group
+            sizes (TeamDetailDto.enableGroupCapacity).
         countParticipants:
           type: integer
           format: int32
@@ -6199,8 +6203,8 @@ components:
             if anonymous.
         full:
           type: boolean
-          description: Whether the group has reached maxParticipants. False when maxParticipants
-            is not set.
+          description: "Whether the group has reached maxParticipants. False when\
+            \ maxParticipants is not set, or when the team does not manage group sizes."
         distance:
           type: number
           format: float
@@ -6215,7 +6219,8 @@ components:
             \ means no leader was designated — render nothing rather than falling\
             \ back on the ride's creator, who is the same person on every group of\
             \ the ride. Also null for a caller who is not a member of the team: member\
-            \ names are never sent to anyone else."
+            \ names are never sent to anyone else. Null as well when the team has\
+            \ no capitaines (TeamDetailDto.enableGroupLeader)."
           type: object
           $ref: "#/components/schemas/PublicUserDto"
         thumbnailLightUrl:
@@ -6296,11 +6301,12 @@ components:
         maxParticipants:
           type: integer
           format: int32
-          description: "Maximum participants, null when the group is uncapped"
+          description: "Maximum participants, null when the group is uncapped or when\
+            \ the team does not manage group sizes (TeamDetailDto.enableGroupCapacity)"
         full:
           type: boolean
           description: Whether the group has reached maxParticipants. False when maxParticipants
-            is not set.
+            is not set or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
         routeSlug:
           type: string
           description: "Slug of the group route, if it has one"
@@ -6537,7 +6543,8 @@ components:
         maxParticipants:
           type: integer
           format: int32
-          description: Maximum participants
+          description: Maximum participants. Null when the team does not manage group
+            sizes (TeamDetailDto.enableGroupCapacity).
         sortOrder:
           type: integer
           format: int32
@@ -6570,7 +6577,9 @@ components:
         maxParticipants:
           type: integer
           format: int32
-          description: Maximum participants
+          description: "Maximum participants. Ignored when the team does not manage\
+            \ group sizes (TeamDetailDto.enableGroupCapacity): the stored value is\
+            \ kept."
           examples:
           - 15
         practice:
@@ -8153,7 +8162,7 @@ components:
         ridesWithFullGroup:
           description: "Published rides starting from now with at least one group\
             \ at capacity, soonest first. Same rows as GET …/publications?type=RIDE&withFullGroup=true.\
-            \ Null when rides are disabled."
+            \ Null when rides are disabled or the team does not manage group sizes."
           type: object
           $ref: "#/components/schemas/PublicationListResponse"
         reports:
@@ -8208,6 +8217,8 @@ components:
       - enableRides
       - enableRoutes
       - enableMemberDirectory
+      - enableGroupCapacity
+      - enableGroupLeader
       - postsAsTeamByDefault
       - visibilityEditable
       - joinable
@@ -8283,6 +8294,16 @@ components:
             \ the directory at all: an entry that always leads to a 403 is worse than\
             \ no entry. Organisers see the directory whatever its value, but only\
             \ get each member's role and join date when it is true."
+        enableGroupCapacity:
+          type: boolean
+          description: "Whether ride groups carry a maximum size. Clients hide the\
+            \ size field when false; the ride DTOs then carry null maxParticipants\
+            \ and false full. Only the team's administrators change it (PUT /teams/{slug})."
+        enableGroupLeader:
+          type: boolean
+          description: "Whether a ride group may have a capitaine. Clients hide the\
+            \ capitaine picker when false; RideGroupDto.leader is then null. Only\
+            \ the team's administrators change it (PUT /teams/{slug})."
         postsAsTeamByDefault:
           type: boolean
           description: Whether a new post starts signed by the team rather than by
@@ -8811,6 +8832,22 @@ components:
           description: "Default end place ID (TSID), a place of this team, else 404.\
             \ Prefilled on a new ride. Null: none (on an update, clears it). Ignored\
             \ on a creation."
+        enableGroupCapacity:
+          type: boolean
+          description: "Whether ride groups carry a maximum size (GroupRequest.maxParticipants).\
+            \ Off: the size is hidden from every DTO, ignored on write (the stored\
+            \ values are kept) and never enforced. Omitted: true on a creation, left\
+            \ as it is on an update."
+          examples:
+          - true
+        enableGroupLeader:
+          type: boolean
+          description: "Whether a ride group may have a capitaine (GroupRequest.leaderId,\
+            \ RideGroupDto.leader). Off: hidden, ignored on write (the stored values\
+            \ are kept), the capitaine is not notified. Omitted: true on a creation,\
+            \ left as it is on an update."
+          examples:
+          - true
     TeamRole:
       type: string
       enum:
@@ -18879,8 +18916,9 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/PublicationWhen"
-      - description: Only the rides with at least one group at capacity (maxParticipants
-          reached). Every other type of publication is left out.
+      - description: "Only the rides with at least one group at capacity (maxParticipants\
+          \ reached), never a ride of a team that does not manage group sizes. Every\
+          \ other type of publication is left out."
         name: withFullGroup
         in: query
         schema:
@@ -18997,8 +19035,9 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/PublicationWhen"
-      - description: Only the rides with at least one group at capacity (maxParticipants
-          reached). Every other type of publication is left out.
+      - description: "Only the rides with at least one group at capacity (maxParticipants\
+          \ reached), never a ride of a team that does not manage group sizes. Every\
+          \ other type of publication is left out."
         name: withFullGroup
         in: query
         schema:
@@ -23987,7 +24026,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.18.0
+  version: 16.19.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

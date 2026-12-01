@@ -518,15 +518,15 @@ public class RideDto implements PublicationDto {
         !groups.isEmpty()
             && groups.stream()
                 .allMatch(g ->
-                    g.getMaxParticipants() != null
-                        && preview.apply(g).count() >= g.getMaxParticipants());
+                    g.effectiveMaxParticipants() != null
+                        && preview.apply(g).count() >= g.effectiveMaxParticipants());
     int participantCount = groups.stream().mapToInt(g -> preview.apply(g).count()).sum();
     // Same rule as RideSummaryRepository on the list path: the sum of the capacities, null as soon
     // as one group is uncapped (or there is no group).
     Integer maxParticipants =
-        groups.isEmpty() || groups.stream().anyMatch(g -> g.getMaxParticipants() == null)
+        groups.isEmpty() || groups.stream().anyMatch(g -> g.effectiveMaxParticipants() == null)
             ? null
-            : groups.stream().mapToInt(RideGroup::getMaxParticipants).sum();
+            : groups.stream().mapToInt(g -> g.effectiveMaxParticipants()).sum();
 
     RideGroupDto registeredGroup =
         groupDtos.stream().filter(RideGroupDto::registered).findFirst().orElse(null);

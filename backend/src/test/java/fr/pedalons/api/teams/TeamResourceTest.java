@@ -382,6 +382,127 @@ class TeamResourceTest extends AbstractResourceTest {
         .body("joinable", equalTo(true));
   }
 
+  /** Both group toggles are on for a team born without naming them (docs/LEDGER_*.md API-237). */
+  @Test
+  void createTeam_withoutGroupToggles_turnsBothOn() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER5))
+        .contentType("application/json")
+        .body(
+            """
+            {
+              "name": "Toggles Team",
+              "media": {"markdown": "", "assets": {"images": [], "attachments": []}},
+              "visibility": "TEAM",
+              "enableTrips": true,
+              "enableAds": true,
+              "enablePosts": true,
+              "enableRides": true,
+              "enableRoutes": true,
+              "enableMemberDirectory": false
+            }
+            """)
+        .when()
+        .post("/api/teams")
+        .then()
+        .statusCode(201)
+        .body("enableGroupCapacity", equalTo(true))
+        .body("enableGroupLeader", equalTo(true));
+  }
+
+  @Test
+  void updateTeam_canSwitchGroupCapacityAndCapitaineOff_andOmittedTogglesAreLeftAsTheyAre() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(
+            teamPutBody("PUBLIC", ", \"enableGroupCapacity\": false, \"enableGroupLeader\": false"))
+        .when()
+        .put("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("enableGroupCapacity", equalTo(false))
+        .body("enableGroupLeader", equalTo(false));
+
+    // Omitted: left as they are, so an older client cannot switch them back on by accident.
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(teamPutBody("PUBLIC", ""))
+        .when()
+        .put("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("enableGroupCapacity", equalTo(false))
+        .body("enableGroupLeader", equalTo(false));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(teamPutBody("PUBLIC", ", \"enableGroupCapacity\": true"))
+        .when()
+        .put("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("enableGroupCapacity", equalTo(true))
+        .body("enableGroupLeader", equalTo(false));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("enableGroupCapacity", equalTo(true))
+        .body("enableGroupLeader", equalTo(false));
+  }
+
+  /** Only a team's administrators (or the platform's) change the toggles: an organiser cannot. */
+  @Test
+  void updateTeam_asOrganizer_cannotChangeGroupToggles() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .contentType("application/json")
+        .body(
+            teamPutBody("PUBLIC", ", \"enableGroupCapacity\": false, \"enableGroupLeader\": false"))
+        .when()
+        .put("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(403);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("enableGroupCapacity", equalTo(true))
+        .body("enableGroupLeader", equalTo(true));
+  }
+
+  @Test
+  void updateTeam_asPlatformAdmin_canChangeGroupToggles() {
+    var admin = dataService.createPlatformAdminUser("toggles-admin@example.com", "Platform Admin");
+    given()
+        .auth()
+        .oauth2(jwtService.generateAccessToken(admin))
+        .contentType("application/json")
+        .body(teamPutBody("PUBLIC", ", \"enableGroupCapacity\": false"))
+        .when()
+        .put("/api/teams/" + team1.getSlug())
+        .then()
+        .statusCode(200)
+        .body("enableGroupCapacity", equalTo(false))
+        .body("enableGroupLeader", equalTo(true));
+  }
+
   /**
    * A team born public is joined in one click: the joinable flag set at birth is no longer
    * neutralised by a TEAM visibility only the platform admin could change (docs/LEDGER_*.md

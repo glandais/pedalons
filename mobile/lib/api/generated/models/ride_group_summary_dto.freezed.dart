@@ -20,11 +20,11 @@ mixin _$RideGroupSummaryDto {
  String get id;/// Group name
  String get name;/// When the group leaves, as RideGroupDto.startAt. Replaces time, kept for the clients that still read it.
  String get startAt;/// Current number of participants
- int get countParticipants;/// Whether the group has reached maxParticipants. False when maxParticipants is not set.
+ int get countParticipants;/// Whether the group has reached maxParticipants. False when maxParticipants is not set or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
  bool get full;/// Sort order
  int get sortOrder;/// Start time of the group, when it differs from the ride's
  String? get time;/// Average speed in km/h
- double? get averageSpeed;/// Maximum participants, null when the group is uncapped
+ double? get averageSpeed;/// Maximum participants, null when the group is uncapped or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity)
  int? get maxParticipants;/// Slug of the group route, if it has one
  String? get routeSlug;/// Distance in meters of the group route, if it has one
  double? get distance;/// Total elevation gain in meters of the group route, if it has one
@@ -249,7 +249,7 @@ class _RideGroupSummaryDto implements RideGroupSummaryDto {
 @override final  String startAt;
 /// Current number of participants
 @override final  int countParticipants;
-/// Whether the group has reached maxParticipants. False when maxParticipants is not set.
+/// Whether the group has reached maxParticipants. False when maxParticipants is not set or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
 @override final  bool full;
 /// Sort order
 @override final  int sortOrder;
@@ -257,7 +257,7 @@ class _RideGroupSummaryDto implements RideGroupSummaryDto {
 @override final  String? time;
 /// Average speed in km/h
 @override final  double? averageSpeed;
-/// Maximum participants, null when the group is uncapped
+/// Maximum participants, null when the group is uncapped or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity)
 @override final  int? maxParticipants;
 /// Slug of the group route, if it has one
 @override final  String? routeSlug;

@@ -258,17 +258,19 @@ export function RideTemplateEditor({
                       form.setFieldValue(`groups.${index}.averageSpeed`, speedFromDisplay(val))
                     }
                   />
-                  <NumberInput
-                    placeholder={t('rides.create.form.groups.maxParticipants.placeholder')}
-                    min={1}
-                    value={form.values.groups[index]?.maxParticipants ?? ''}
-                    onChange={(val) =>
-                      form.setFieldValue(
-                        `groups.${index}.maxParticipants`,
-                        val === '' ? undefined : Number(val)
-                      )
-                    }
-                  />
+                  {team.enableGroupCapacity && (
+                    <NumberInput
+                      placeholder={t('rides.create.form.groups.maxParticipants.placeholder')}
+                      min={1}
+                      value={form.values.groups[index]?.maxParticipants ?? ''}
+                      onChange={(val) =>
+                        form.setFieldValue(
+                          `groups.${index}.maxParticipants`,
+                          val === '' ? undefined : Number(val)
+                        )
+                      }
+                    />
+                  )}
                 </SimpleGrid>
                 <Box mt="sm" maw={{ sm: 260 }}>
                   <PracticeSelect

@@ -20,7 +20,7 @@ mixin _$RideTemplateGroupDto {
  String get id;/// Group name
  String get name;/// Sort order
  int get sortOrder; LocalTime? get time;/// Average speed in km/h
- double? get averageSpeed;/// Maximum participants
+ double? get averageSpeed;/// Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
  int? get maxParticipants;/// What the group rides, when the organiser said so; absent otherwise.
  String? get practice;
 /// Create a copy of RideTemplateGroupDto
@@ -239,7 +239,7 @@ class _RideTemplateGroupDto implements RideTemplateGroupDto {
 @override final  LocalTime? time;
 /// Average speed in km/h
 @override final  double? averageSpeed;
-/// Maximum participants
+/// Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
 @override final  int? maxParticipants;
 /// What the group rides, when the organiser said so; absent otherwise.
 @override final  String? practice;

@@ -567,6 +567,7 @@ class _RideTemplateEditorFormState
                         RideGroupEditor(
                           key: ValueKey<int>(_groupUids[i]),
                           fieldKeys: keys.rideTemplateEditor,
+                          showMax: widget.team.enableGroupCapacity,
                           index: i,
                           group: _form.groups[i],
                           isFirst: i == 0,

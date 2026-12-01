@@ -46,8 +46,9 @@ public class TeamPublicationResource {
           + " other type of publication is left out.";
 
   static final String WITH_FULL_GROUP_PARAM_DESCRIPTION =
-      "Only the rides with at least one group at capacity (maxParticipants reached). Every other"
-          + " type of publication is left out.";
+      "Only the rides with at least one group at capacity (maxParticipants reached), never a"
+          + " ride of a team that does not manage group sizes. Every other type of publication is"
+          + " left out.";
 
   @GET
   @PermitAll

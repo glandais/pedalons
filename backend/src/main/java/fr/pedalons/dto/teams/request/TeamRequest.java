@@ -87,7 +87,62 @@ public record TeamRequest(
             description =
                 "Default end place ID (TSID), a place of this team, else 404. Prefilled on a new"
                     + " ride. Null: none (on an update, clears it). Ignored on a creation.")
-        String defaultEndPlaceId) {
+        String defaultEndPlaceId,
+    @Nullable
+        @Schema(
+            description =
+                "Whether ride groups carry a maximum size (GroupRequest.maxParticipants). Off: the"
+                    + " size is hidden from every DTO, ignored on write (the stored values are"
+                    + " kept) and never enforced. Omitted: true on a creation, left as it is on an"
+                    + " update.",
+            examples = "true")
+        Boolean enableGroupCapacity,
+    @Nullable
+        @Schema(
+            description =
+                "Whether a ride group may have a capitaine (GroupRequest.leaderId,"
+                    + " RideGroupDto.leader). Off: hidden, ignored on write (the stored values are"
+                    + " kept), the capitaine is not notified. Omitted: true on a creation, left as"
+                    + " it is on an update.",
+            examples = "true")
+        Boolean enableGroupLeader) {
+
+  /** Without the group toggles: the shape this record had before them. */
+  public TeamRequest(
+      String name,
+      MediaDto media,
+      Visibility visibility,
+      boolean enableTrips,
+      boolean enableAds,
+      boolean enablePosts,
+      boolean enableRides,
+      boolean enableRoutes,
+      boolean enableMemberDirectory,
+      @Nullable Boolean postsAsTeamByDefault,
+      @Nullable Point<G2D> geometry,
+      @Nullable String timezone,
+      @Nullable Boolean joinable,
+      @Nullable String defaultStartPlaceId,
+      @Nullable String defaultEndPlaceId) {
+    this(
+        name,
+        media,
+        visibility,
+        enableTrips,
+        enableAds,
+        enablePosts,
+        enableRides,
+        enableRoutes,
+        enableMemberDirectory,
+        postsAsTeamByDefault,
+        geometry,
+        timezone,
+        joinable,
+        defaultStartPlaceId,
+        defaultEndPlaceId,
+        null,
+        null);
+  }
 
   /** Without default places: the shape this record had before them. */
   public TeamRequest(
@@ -119,6 +174,8 @@ public record TeamRequest(
         timezone,
         joinable,
         null,
+        null,
+        null,
         null);
   }
 
@@ -149,6 +206,8 @@ public record TeamRequest(
         postsAsTeamByDefault,
         geometry,
         timezone,
+        null,
+        null,
         null,
         null,
         null);

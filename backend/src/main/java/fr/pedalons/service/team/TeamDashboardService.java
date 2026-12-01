@@ -152,7 +152,7 @@ public class TeamDashboardService {
     return new TeamDashboardOrganizerDto(
         drafts,
         rides ? upcomingRides(team, now, true, false) : null,
-        rides ? upcomingRides(team, now, false, true) : null,
+        rides && team.isEnableGroupCapacity() ? upcomingRides(team, now, false, true) : null,
         moderationService.teamOpenSummary(team),
         templates);
   }

@@ -130,7 +130,10 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
                     // Who is sent which route (docs/LEDGER_*.md API-164): what the automatic sync
                     // reads to choose between them, again columns of this one statement.
                     + " r.status, r.moderationHiddenAt, rr.id, rr.status, rr.moderationHiddenAt,"
-                    + " g.practice"
+                    + " g.practice,"
+                    // What the team lets show (docs/LEDGER_*.md API-237): size and capitaine are
+                    // masked here, once, for the whole page — implicit join of this one statement.
+                    + " rd.team.enableGroupCapacity, rd.team.enableGroupLeader"
                     + " from RideGroup g join g.ride rd left join g.route r left join g.leader l"
                     + " left join rd.route rr"
                     + " where g.id in (:ids)",
@@ -138,28 +141,31 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
             .setParameter("ids", groupIds)
             .getResultList();
     return rows.stream()
-        .map(row ->
-            new GroupRow(
-                (Long) row[0],
-                (Long) row[1],
-                (String) row[2],
-                EventTimezoneResolver.ownTime(
-                    (Instant) row[14], (Instant) row[3], ZoneId.of((String) row[15])),
-                (Float) row[4],
-                (Integer) row[5],
-                (Integer) row[6],
-                (Long) row[7],
-                (String) row[8],
-                (Float) row[9],
-                (Float) row[10],
-                (Long) row[11],
-                (String) row[12],
-                (String) row[13],
-                (Instant) row[3],
-                riddenDistance(row),
-                syncedRouteId(row, false),
-                syncedRouteId(row, true),
-                (Practice) row[24]))
+        .map(row -> {
+          boolean capacityOn = Boolean.TRUE.equals(row[25]);
+          boolean leaderOn = Boolean.TRUE.equals(row[26]);
+          return new GroupRow(
+              (Long) row[0],
+              (Long) row[1],
+              (String) row[2],
+              EventTimezoneResolver.ownTime(
+                  (Instant) row[14], (Instant) row[3], ZoneId.of((String) row[15])),
+              (Float) row[4],
+              capacityOn ? (Integer) row[5] : null,
+              (Integer) row[6],
+              (Long) row[7],
+              (String) row[8],
+              (Float) row[9],
+              (Float) row[10],
+              leaderOn ? (Long) row[11] : null,
+              leaderOn ? (String) row[12] : null,
+              leaderOn ? (String) row[13] : null,
+              (Instant) row[3],
+              riddenDistance(row),
+              syncedRouteId(row, false),
+              syncedRouteId(row, true),
+              (Practice) row[24]);
+        })
         .toList();
   }
 
@@ -190,7 +196,8 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
   }
 
   /**
-   * One group as {@link #findGroupRows} projects it; the route and leader parts may be null. {@code
+   * One group as {@link #findGroupRows} projects it; the route and leader parts may be null. The
+   * size and the leader are already masked by the team's switches (docs/LEDGER_*.md API-237). {@code
    * time} is the group's own wall time, read back from {@code startAt}. {@code riddenDistance} is
    * the length of the route the group rides — its own, else the ride's, deleted ones skipped — for
    * its estimated arrival; {@code distance} stays its own route's, as on the detail. The two synced

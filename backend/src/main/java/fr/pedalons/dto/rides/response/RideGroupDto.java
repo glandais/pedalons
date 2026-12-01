@@ -3,6 +3,7 @@ package fr.pedalons.dto.rides.response;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.route.Route;
+import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatusDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.users.response.PublicUserDto;
@@ -42,7 +43,12 @@ public record RideGroupDto(
         Instant startAt,
     @Nullable @Schema(description = "Route slug") String routeSlug,
     @Nullable @Schema(description = "Average speed in km/h") Float averageSpeed,
-    @Nullable @Schema(description = "Maximum participants") Integer maxParticipants,
+    @Nullable
+        @Schema(
+            description =
+                "Maximum participants. Null when the team does not manage group sizes"
+                    + " (TeamDetailDto.enableGroupCapacity).")
+        Integer maxParticipants,
     @Schema(description = "Current number of participants", required = true) int countParticipants,
     @Schema(
             description =
@@ -62,7 +68,7 @@ public record RideGroupDto(
     @Schema(
             description =
                 "Whether the group has reached maxParticipants. False when maxParticipants is not"
-                    + " set.",
+                    + " set, or when the team does not manage group sizes.",
             required = true)
         boolean full,
     @Nullable @Schema(description = "Distance in meters of the group route, if it has one")
@@ -77,7 +83,8 @@ public record RideGroupDto(
                     + " designated — render nothing rather than falling back on the ride's"
                     + " creator, who is the same person on every group of the ride. Also null for a"
                     + " caller who is not a member of the team: member names are never sent to"
-                    + " anyone else.")
+                    + " anyone else. Null as well when the team has no capitaines"
+                    + " (TeamDetailDto.enableGroupLeader).")
         PublicUserDto leader,
     @Nullable
         @Schema(
@@ -154,6 +161,10 @@ public record RideGroupDto(
     // routeSlug read just below: the metrics cost no extra query.
     Route route = group.getRoute();
     LegEstimate estimate = PublicationEndCalculator.estimate(group);
+    // What the team lets show: null when it switched sizes / capitaines off (docs/LEDGER_*.md
+    // API-237).
+    Integer maxParticipants = group.effectiveMaxParticipants();
+    User leader = group.effectiveLeader();
     return new RideGroupDto(
         TsidUtils.toString(group.getId()),
         group.getName(),
@@ -161,15 +172,15 @@ public record RideGroupDto(
         group.getStartAt(),
         route != null ? route.getSlug() : null,
         group.getAverageSpeed(),
-        group.getMaxParticipants(),
+        maxParticipants,
         participants.count(),
         participants.users(),
         group.getSortOrder(),
         registeredGroupId != null && registeredGroupId.equals(group.getId()),
-        group.getMaxParticipants() != null && participants.count() >= group.getMaxParticipants(),
+        maxParticipants != null && participants.count() >= maxParticipants,
         route != null ? route.getDistance() : null,
         route != null ? route.getElevationGain() : null,
-        withNames && group.getLeader() != null ? PublicUserDto.from(group.getLeader()) : null,
+        withNames && leader != null ? PublicUserDto.from(leader) : null,
         routeThumbnail != null ? routeThumbnail.light() : null,
         routeThumbnail != null ? routeThumbnail.dark() : null,
         routeThumbnail != null ? routeThumbnail.collapsed() : null,

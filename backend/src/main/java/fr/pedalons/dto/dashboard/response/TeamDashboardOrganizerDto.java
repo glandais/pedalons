@@ -31,7 +31,7 @@ public record TeamDashboardOrganizerDto(
             description =
                 "Published rides starting from now with at least one group at capacity, soonest"
                     + " first. Same rows as GET …/publications?type=RIDE&withFullGroup=true. Null"
-                    + " when rides are disabled.")
+                    + " when rides are disabled or the team does not manage group sizes.")
         PublicationListResponse ridesWithFullGroup,
     @Schema(description = "The open reports of the team's moderation queue", required = true)
         TeamDashboardReportsDto reports,

@@ -67,6 +67,20 @@ public record TeamDetailDto(
         boolean enableMemberDirectory,
     @Schema(
             description =
+                "Whether ride groups carry a maximum size. Clients hide the size field when false;"
+                    + " the ride DTOs then carry null maxParticipants and false full. Only the"
+                    + " team's administrators change it (PUT /teams/{slug}).",
+            required = true)
+        boolean enableGroupCapacity,
+    @Schema(
+            description =
+                "Whether a ride group may have a capitaine. Clients hide the capitaine picker when"
+                    + " false; RideGroupDto.leader is then null. Only the team's administrators"
+                    + " change it (PUT /teams/{slug}).",
+            required = true)
+        boolean enableGroupLeader,
+    @Schema(
+            description =
                 "Whether a new post starts signed by the team rather than by its author — the"
                     + " initial value of the editor's « on behalf of the team » box.",
             required = true)
@@ -294,6 +308,8 @@ public record TeamDetailDto(
         team.isEnableRides(),
         team.isEnableRoutes(),
         team.isEnableMemberDirectory(),
+        team.isEnableGroupCapacity(),
+        team.isEnableGroupLeader(),
         team.isPostsAsTeamByDefault(),
         true,
         team.isJoinable(),

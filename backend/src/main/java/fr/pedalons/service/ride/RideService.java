@@ -330,11 +330,18 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     EventTimezoneResolver.setStart(group, ride.getDateTime(), groupRequest.time(), zone, dayOffset);
     Route groupRoute = routeOf(routes, groupRequest.routeSlug());
     group.setAverageSpeed(groupRequest.averageSpeed());
-    group.setMaxParticipants(groupRequest.maxParticipants());
+    // Off: what the client sends is ignored and the stored value kept — clients get masked nulls
+    // and
+    // send the whole ride back, writing them would wipe the values (docs/LEDGER_*.md API-237).
+    if (ride.getTeam().isEnableGroupCapacity()) {
+      group.setMaxParticipants(groupRequest.maxParticipants());
+    }
     group.setPractice(groupRequest.practice());
     group.setSortOrder(sortOrder);
     group.setRoute(groupRoute);
-    group.setLeader(resolveLeader(ride, group.getLeader(), groupRequest.leaderId()));
+    if (ride.getTeam().isEnableGroupLeader()) {
+      group.setLeader(resolveLeader(ride, group.getLeader(), groupRequest.leaderId()));
+    }
   }
 
   /**

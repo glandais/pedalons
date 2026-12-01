@@ -24,8 +24,7 @@ part 'team_detail_dto.g.dart';
 abstract class TeamDetailDto with _$TeamDetailDto {
   const factory TeamDetailDto({
     /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
-    @Deprecated('This is marked as deprecated')
-    required bool enableRoutePlanner,
+    @Deprecated('This is marked as deprecated') required bool addMemberAllowed,
 
     /// Team name
     required String name,
@@ -36,8 +35,15 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// About page content
     required MediaDto about,
 
-    /// Routes enabled
-    required bool enableRoutes,
+    /// The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps.
+    required String tier,
+
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated')
+    required bool publicContentAllowed,
+
+    /// Whether the member directory is readable by every member and not just by administrators. Clients use it to decide whether to offer the directory at all: an entry that always leads to a 403 is worse than no entry. Organisers see the directory whatever its value, but only get each member's role and join date when it is true.
+    required bool enableMemberDirectory,
 
     /// Whether the team is public
     required String visibility,
@@ -54,11 +60,17 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Rides enabled
     required bool enableRides,
 
+    /// Routes enabled
+    required bool enableRoutes,
+
     /// Team ID (TSID)
     required String id,
 
-    /// Whether the member directory is readable by every member and not just by administrators. Clients use it to decide whether to offer the directory at all: an entry that always leads to a 403 is worse than no entry. Organisers see the directory whatever its value, but only get each member's role and join date when it is true.
-    required bool enableMemberDirectory,
+    /// Whether ride groups carry a maximum size. Clients hide the size field when false; the ride DTOs then carry null maxParticipants and false full. Only the team's administrators change it (PUT /teams/{slug}).
+    required bool enableGroupCapacity,
+
+    /// Whether a ride group may have a capitaine. Clients hide the capitaine picker when false; RideGroupDto.leader is then null. Only the team's administrators change it (PUT /teams/{slug}).
+    required bool enableGroupLeader,
 
     /// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
     required bool postsAsTeamByDefault,
@@ -70,11 +82,12 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
     required bool joinable,
 
-    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
-    @Deprecated('This is marked as deprecated') required bool addMemberAllowed,
+    /// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
+    required int recentPostCount,
 
-    /// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
-    required String defaultContentVisibility,
+    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+    @Deprecated('This is marked as deprecated')
+    required bool enableRoutePlanner,
 
     /// Number of team members
     required int memberCount,
@@ -88,36 +101,29 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
     required int upcomingTripCount,
 
-    /// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
-    required int recentPostCount,
-
-    /// Team creation timestamp
-    required String createdAt,
-
-    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
-    @Deprecated('This is marked as deprecated')
-    required bool publicContentAllowed,
-
     /// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
     required ContentVisibilitiesDto allowedContentVisibilities,
 
     /// The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone.
     required String timezone,
 
-    /// The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps.
-    required String tier,
+    /// Team creation timestamp
+    required String createdAt,
+
+    /// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
+    required String defaultContentVisibility,
 
     /// Team location coordinates [longitude, latitude]
     TeamDetailDtoGeometry? geometry,
 
-    /// Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field.
-    String? role,
+    /// Members per role. Only for the team's administrators (platform admins included): null for everyone else, and in the team listings.
+    MemberCountByRoleDto? memberCountByRole,
 
     /// Default end place of a new ride. Same visibility rule as defaultStartPlace.
     PlaceDetailDto? defaultEndPlace,
 
-    /// Members per role. Only for the team's administrators (platform admins included): null for everyone else, and in the team listings.
-    MemberCountByRoleDto? memberCountByRole,
+    /// Additional team pages
+    List<TeamPageSummaryDto>? pages,
 
     /// URL template of the team's logo, when it has one. Same picture as about.assets.logo, hoisted so a card does not have to walk the asset inventory to find it. Opaque URL: may carry a query string; substitute {size} only.
     String? logoUrl,
@@ -134,8 +140,8 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.
     PlaceDetailDto? defaultStartPlace,
 
-    /// Additional team pages
-    List<TeamPageSummaryDto>? pages,
+    /// Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field.
+    String? role,
   }) = _TeamDetailDto;
 
   factory TeamDetailDto.fromJson(Map<String, Object?> json) =>

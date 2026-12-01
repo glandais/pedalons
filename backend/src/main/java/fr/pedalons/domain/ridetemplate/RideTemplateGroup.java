@@ -49,6 +49,11 @@ public class RideTemplateGroup extends BaseEntity {
   @Column(name = "sort_order", nullable = false)
   private int sortOrder = 0;
 
+  /** The size the team lets show: null when it switched group sizes off. docs/LEDGER_*.md API-237. */
+  public @Nullable Integer effectiveMaxParticipants() {
+    return template.getTeam().isEnableGroupCapacity() ? maxParticipants : null;
+  }
+
   public RideTemplateGroup(User creator, RideTemplate template, String name) {
     super(creator);
     this.template = template;

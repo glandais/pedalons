@@ -18,7 +18,12 @@ public record RideTemplateGroupRequest(
         String name,
     @Nullable LocalTime time,
     @Nullable @Schema(description = "Average speed in km/h", examples = "25") Float averageSpeed,
-    @Nullable @Schema(description = "Maximum participants", examples = "15")
+    @Nullable
+        @Schema(
+            description =
+                "Maximum participants. Ignored when the team does not manage group sizes"
+                    + " (TeamDetailDto.enableGroupCapacity): the stored value is kept.",
+            examples = "15")
         Integer maxParticipants,
     @Nullable
         @Schema(

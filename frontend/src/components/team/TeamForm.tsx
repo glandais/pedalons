@@ -451,6 +451,24 @@ export function TeamForm({
           {...form.getInputProps('enableMemberDirectory', { type: 'checkbox' })}
         />
 
+        {/* Group sizes and capitaines: on by default (and for every existing team); off hides and
+            ignores them everywhere, the stored values are kept (docs/LEDGER_*.md API-237). */}
+        <Checkbox
+          label={t('teams.create.form.enableGroupCapacity.label')}
+          description={t('teams.create.form.enableGroupCapacity.hint')}
+          {...form.getInputProps('enableGroupCapacity', { type: 'checkbox' })}
+          disabled={!form.values.enableRides}
+          data-testid="team-enable-group-capacity"
+        />
+
+        <Checkbox
+          label={t('teams.create.form.enableGroupLeader.label')}
+          description={t('teams.create.form.enableGroupLeader.hint')}
+          {...form.getInputProps('enableGroupLeader', { type: 'checkbox' })}
+          disabled={!form.values.enableRides}
+          data-testid="team-enable-group-leader"
+        />
+
         {/* Where a new post's « on behalf of the team » box starts; each post keeps its own value
             (docs/LEDGER_*.md API-6). On unless the team chooses to show its authors. */}
         <Checkbox

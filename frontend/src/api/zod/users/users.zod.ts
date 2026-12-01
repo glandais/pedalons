@@ -1027,7 +1027,12 @@ export const ListMyParticipationsResponse = zod
                           ),
                         routeSlug: zod.string().optional().describe('Route slug'),
                         averageSpeed: zod.number().optional().describe('Average speed in km/h'),
-                        maxParticipants: zod.int().optional().describe('Maximum participants'),
+                        maxParticipants: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).'
+                          ),
                         countParticipants: zod.int().describe('Current number of participants'),
                         participants: zod
                           .array(
@@ -1051,7 +1056,7 @@ export const ListMyParticipationsResponse = zod
                         full: zod
                           .boolean()
                           .describe(
-                            'Whether the group has reached maxParticipants. False when maxParticipants is not set.'
+                            'Whether the group has reached maxParticipants. False when maxParticipants is not set, or when the team does not manage group sizes.'
                           ),
                         distance: zod
                           .number()
@@ -1071,7 +1076,7 @@ export const ListMyParticipationsResponse = zod
                           })
                           .optional()
                           .describe(
-                            "The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else."
+                            "The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else. Null as well when the team has no capitaines (TeamDetailDto.enableGroupLeader)."
                           ),
                         thumbnailLightUrl: zod
                           .string()
@@ -1166,11 +1171,13 @@ export const ListMyParticipationsResponse = zod
                         maxParticipants: zod
                           .int()
                           .optional()
-                          .describe('Maximum participants, null when the group is uncapped'),
+                          .describe(
+                            'Maximum participants, null when the group is uncapped or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity)'
+                          ),
                         full: zod
                           .boolean()
                           .describe(
-                            'Whether the group has reached maxParticipants. False when maxParticipants is not set.'
+                            'Whether the group has reached maxParticipants. False when maxParticipants is not set or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).'
                           ),
                         routeSlug: zod
                           .string()
@@ -1325,7 +1332,12 @@ export const ListMyParticipationsResponse = zod
                       ),
                     routeSlug: zod.string().optional().describe('Route slug'),
                     averageSpeed: zod.number().optional().describe('Average speed in km/h'),
-                    maxParticipants: zod.int().optional().describe('Maximum participants'),
+                    maxParticipants: zod
+                      .int()
+                      .optional()
+                      .describe(
+                        'Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).'
+                      ),
                     countParticipants: zod.int().describe('Current number of participants'),
                     participants: zod
                       .array(
@@ -1349,7 +1361,7 @@ export const ListMyParticipationsResponse = zod
                     full: zod
                       .boolean()
                       .describe(
-                        'Whether the group has reached maxParticipants. False when maxParticipants is not set.'
+                        'Whether the group has reached maxParticipants. False when maxParticipants is not set, or when the team does not manage group sizes.'
                       ),
                     distance: zod
                       .number()
@@ -1367,7 +1379,7 @@ export const ListMyParticipationsResponse = zod
                       })
                       .optional()
                       .describe(
-                        "The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else."
+                        "The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else. Null as well when the team has no capitaines (TeamDetailDto.enableGroupLeader)."
                       ),
                     thumbnailLightUrl: zod
                       .string()

@@ -244,6 +244,8 @@ TeamDetailDto _team({bool planner = true, bool quotaSpent = false}) =>
       joinable: true,
       addMemberAllowed: true,
       enableMemberDirectory: false,
+      enableGroupCapacity: true,
+      enableGroupLeader: true,
       postsAsTeamByDefault: true,
       enableRoutePlanner: planner,
       memberCount: 40,

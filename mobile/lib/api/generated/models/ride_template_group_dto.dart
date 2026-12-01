@@ -27,7 +27,7 @@ abstract class RideTemplateGroupDto with _$RideTemplateGroupDto {
     /// Average speed in km/h
     double? averageSpeed,
 
-    /// Maximum participants
+    /// Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
     int? maxParticipants,
 
     /// What the group rides, when the organiser said so; absent otherwise.

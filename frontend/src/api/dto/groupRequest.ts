@@ -21,13 +21,13 @@ export interface GroupRequest {
    */
   averageSpeed?: number
   /**
-   * Maximum participants
+   * Maximum participants. Ignored when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity): the stored value is kept.
    * @exclusiveMinimum 0
    */
   maxParticipants?: number
   /** Route slug for this group */
   routeSlug?: string
-  /** ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator. */
+  /** ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator. Ignored when the team has no capitaines (TeamDetailDto.enableGroupLeader): the stored one is kept. */
   leaderId?: string
   /** What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it, like averageSpeed. */
   practice?: Practice

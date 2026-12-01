@@ -41,6 +41,8 @@ export function CreateTeamPage() {
     enableMemberDirectory: false,
     // Posts start signed by the team, as the column's DEFAULT TRUE (docs/LEDGER_*.md API-6)
     postsAsTeamByDefault: true,
+    enableGroupCapacity: true,
+    enableGroupLeader: true,
   }
 
   return (

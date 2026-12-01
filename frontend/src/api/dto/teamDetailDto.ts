@@ -42,6 +42,10 @@ export interface TeamDetailDto {
   enableRoutes: boolean
   /** Whether the member directory is readable by every member and not just by administrators. Clients use it to decide whether to offer the directory at all: an entry that always leads to a 403 is worse than no entry. Organisers see the directory whatever its value, but only get each member's role and join date when it is true. */
   enableMemberDirectory: boolean
+  /** Whether ride groups carry a maximum size. Clients hide the size field when false; the ride DTOs then carry null maxParticipants and false full. Only the team's administrators change it (PUT /teams/{slug}). */
+  enableGroupCapacity: boolean
+  /** Whether a ride group may have a capitaine. Clients hide the capitaine picker when false; RideGroupDto.leader is then null. Only the team's administrators change it (PUT /teams/{slug}). */
+  enableGroupLeader: boolean
   /** Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box. */
   postsAsTeamByDefault: boolean
   /**

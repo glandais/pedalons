@@ -369,8 +369,11 @@ public class NotificationRecipientResolver {
         .map(ride -> {
           List<User> organisers = new ArrayList<>();
           organisers.add(ride.getCreatedBy());
-          if (group.getLeader() != null) {
-            organisers.add(group.getLeader());
+          // The capitaine, when the team has them: someone nobody sees as capitaine is not told
+          // as one (docs/LEDGER_*.md API-237).
+          User leader = group.effectiveLeader();
+          if (leader != null) {
+            organisers.add(leader);
           }
           // Who organises that group hears when it leaves (docs/LEDGER_*.md NOTIF-13).
           return Resolution.of(

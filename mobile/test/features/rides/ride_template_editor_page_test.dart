@@ -59,14 +59,19 @@ class _StubTemplates implements RideTemplateRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Le réglage d'équipe de la taille des groupes (ledger `API-237`).
+bool _groupCapacity = true;
+
 class _StubTeams implements TeamRepository {
   _StubTeams(this.role, this.visibility);
 
   final String? role;
   final String visibility;
 
-  TeamDetailDto get _team =>
-      fixtureTemplateTeamDetail(role: role, visibility: visibility);
+  TeamDetailDto get _team => fixtureTemplateTeamDetail(
+    role: role,
+    visibility: visibility,
+  ).copyWith(enableGroupCapacity: _groupCapacity);
 
   @override
   Future<TeamDetailDto> getTeam(String slug) async => _team;
@@ -85,6 +90,7 @@ void main() {
 
   late SharedPreferences prefs;
   setUp(() async {
+    _groupCapacity = true;
     setCurrentLocale('fr');
     SharedPreferences.setMockInitialValues(<String, Object>{});
     prefs = await SharedPreferences.getInstance();
@@ -259,6 +265,20 @@ void main() {
     ]);
     expect(request.groups.first.maxParticipants, 12);
     expect(templates.created, isEmpty);
+  });
+
+  testWidgets('taille éteinte : le champ n\'est pas rendu', (
+    WidgetTester tester,
+  ) async {
+    _groupCapacity = false;
+    await open(
+      tester,
+      templates: _StubTemplates(fixtureTemplate()),
+      templateSlug: 'dimanche',
+    );
+
+    expect(find.byKey(keys.rideTemplateEditor.nameField), findsOneWidget);
+    expect(find.byKey(keys.rideTemplateEditor.groupMax(0)), findsNothing);
   });
 
   testWidgets('un modèle n\'a ni meneur, ni parcours, ni image', (

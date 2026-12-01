@@ -31,12 +31,17 @@ public record RideGroupSummaryDto(
         Instant startAt,
     @Nullable @Schema(description = "Average speed in km/h") Float averageSpeed,
     @Schema(description = "Current number of participants", required = true) int countParticipants,
-    @Nullable @Schema(description = "Maximum participants, null when the group is uncapped")
+    @Nullable
+        @Schema(
+            description =
+                "Maximum participants, null when the group is uncapped or when the team does not"
+                    + " manage group sizes (TeamDetailDto.enableGroupCapacity)")
         Integer maxParticipants,
     @Schema(
             description =
                 "Whether the group has reached maxParticipants. False when maxParticipants is not"
-                    + " set.",
+                    + " set or when the team does not manage group sizes"
+                    + " (TeamDetailDto.enableGroupCapacity).",
             required = true)
         boolean full,
     @Nullable @Schema(description = "Slug of the group route, if it has one") String routeSlug,

@@ -121,7 +121,22 @@ void main() {
       expect(request.enablePosts, isTrue);
       expect(request.enableAds, isTrue);
       expect(request.enableMemberDirectory, isFalse);
+      expect(request.enableGroupCapacity, isTrue);
+      expect(request.enableGroupLeader, isTrue);
       expect(request.postsAsTeamByDefault, isTrue);
+    });
+
+    test('taille des groupes et capitaine se coupent et partent', () {
+      final TeamRequest request = initial()
+          .copyWith(
+            name: 'Club',
+            enableGroupCapacity: false,
+            enableGroupLeader: false,
+          )
+          .toRequest();
+
+      expect(request.enableGroupCapacity, isFalse);
+      expect(request.enableGroupLeader, isFalse);
     });
 
     test('la position part en point GeoJSON [longitude, latitude]', () {
@@ -189,6 +204,8 @@ void main() {
           timezone: 'Europe/Brussels',
           enableTrips: false,
           enableMemberDirectory: true,
+          enableGroupCapacity: true,
+          enableGroupLeader: true,
           postsAsTeamByDefault: false,
         );
 

@@ -81,6 +81,11 @@ class _StubEditor implements RideEditorRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Les deux réglages d'équipe de la taille des groupes et du capitaine
+/// (ledger `API-237`) ; remis à vrai avant chaque test.
+bool _groupCapacity = true;
+bool _groupLeader = true;
+
 TeamDetailDto _team({String? role}) => TeamDetailDto(
   allowedContentVisibilities: kAllContentVisibilities,
   defaultContentVisibility: 'PUBLIC',
@@ -105,6 +110,8 @@ TeamDetailDto _team({String? role}) => TeamDetailDto(
   joinable: true,
   addMemberAllowed: true,
   enableMemberDirectory: false,
+  enableGroupCapacity: _groupCapacity,
+  enableGroupLeader: _groupLeader,
   postsAsTeamByDefault: true,
   enableRoutePlanner: false,
   memberCount: 40,
@@ -137,6 +144,8 @@ void main() {
 
   late SharedPreferences prefs;
   setUp(() async {
+    _groupCapacity = true;
+    _groupLeader = true;
     setCurrentLocale('fr');
     SharedPreferences.setMockInitialValues(<String, Object>{});
     prefs = await SharedPreferences.getInstance();
@@ -293,6 +302,27 @@ void main() {
     expect(request.groups.first.leaderId, 'u9');
     expect(request.startPlaceId, 'p1');
     expect(request.dateTime, '2026-07-29T21:30:00');
+  });
+
+  testWidgets('taille et capitaine éteints : ni champ ni ligne', (
+    WidgetTester tester,
+  ) async {
+    _groupCapacity = false;
+    _groupLeader = false;
+    await open(tester, rides: _StubRides(fixtureRide()), rideSlug: 'sortie');
+
+    expect(find.byKey(keys.rideEditor.nameField), findsOneWidget);
+    expect(find.byKey(keys.rideEditor.groupMax(0)), findsNothing);
+    expect(find.byKey(keys.rideEditor.groupLeader(0)), findsNothing);
+  });
+
+  testWidgets('taille et capitaine allumés : champ et ligne', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, rides: _StubRides(fixtureRide()), rideSlug: 'sortie');
+
+    expect(find.byKey(keys.rideEditor.groupMax(0)), findsOneWidget);
+    expect(find.byKey(keys.rideEditor.groupLeader(0)), findsOneWidget);
   });
 
   testWidgets('la feuille « Charger un modèle » mène à la gestion des modèles '

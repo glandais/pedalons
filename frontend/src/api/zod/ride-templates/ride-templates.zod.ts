@@ -63,7 +63,12 @@ export const ListTemplatesResponse = zod
                     name: zod.string().describe('Group name'),
                     time: zod.string().optional(),
                     averageSpeed: zod.number().optional().describe('Average speed in km/h'),
-                    maxParticipants: zod.int().optional().describe('Maximum participants'),
+                    maxParticipants: zod
+                      .int()
+                      .optional()
+                      .describe(
+                        'Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).'
+                      ),
                     sortOrder: zod.int().describe('Sort order'),
                     practice: zod
                       .enum(['ROAD', 'GRAVEL', 'MTB'])
@@ -205,7 +210,12 @@ export const CreateTemplateBody = zod
               .describe('Group name'),
             time: zod.string().optional(),
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
-            maxParticipants: zod.int().optional().describe('Maximum participants'),
+            maxParticipants: zod
+              .int()
+              .optional()
+              .describe(
+                'Maximum participants. Ignored when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity): the stored value is kept.'
+              ),
             practice: zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
@@ -284,7 +294,12 @@ export const CreateTemplateResponse = zod
             name: zod.string().describe('Group name'),
             time: zod.string().optional(),
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
-            maxParticipants: zod.int().optional().describe('Maximum participants'),
+            maxParticipants: zod
+              .int()
+              .optional()
+              .describe(
+                'Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).'
+              ),
             sortOrder: zod.int().describe('Sort order'),
             practice: zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
@@ -404,7 +419,12 @@ export const UpdateTemplateBody = zod
               .describe('Group name'),
             time: zod.string().optional(),
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
-            maxParticipants: zod.int().optional().describe('Maximum participants'),
+            maxParticipants: zod
+              .int()
+              .optional()
+              .describe(
+                'Maximum participants. Ignored when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity): the stored value is kept.'
+              ),
             practice: zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
@@ -483,7 +503,12 @@ export const UpdateTemplateResponse = zod
             name: zod.string().describe('Group name'),
             time: zod.string().optional(),
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
-            maxParticipants: zod.int().optional().describe('Maximum participants'),
+            maxParticipants: zod
+              .int()
+              .optional()
+              .describe(
+                'Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).'
+              ),
             sortOrder: zod.int().describe('Sort order'),
             practice: zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
@@ -602,7 +627,12 @@ export const GetTemplateResponse = zod
             name: zod.string().describe('Group name'),
             time: zod.string().optional(),
             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
-            maxParticipants: zod.int().optional().describe('Maximum participants'),
+            maxParticipants: zod
+              .int()
+              .optional()
+              .describe(
+                'Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).'
+              ),
             sortOrder: zod.int().describe('Sort order'),
             practice: zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])

@@ -82,9 +82,13 @@ public class AllPublicationRepository
           + " and not exists (select 1 from RideGroup g where g.ride.id = te.id"
           + " and g.route is not null))";
 
-  /** A ride with at least one capped group whose registrations have reached the cap. */
+  /**
+   * A ride with at least one capped group whose registrations have reached the cap — never a ride
+   * of a team that does not manage group sizes (docs/LEDGER_*.md API-237).
+   */
   private static final String WITH_FULL_GROUP_CLAUSE =
       "(TYPE(te) = Ride and exists (select 1 from RideGroup g where g.ride.id = te.id"
+          + " and g.ride.team.enableGroupCapacity = true"
           + " and g.maxParticipants is not null"
           + " and g.maxParticipants <= (select count(p.id) from RideParticipation p"
           + " where p.rideGroup.id = g.id)))";

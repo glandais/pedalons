@@ -24,7 +24,7 @@ abstract class RideTemplateGroupRequest with _$RideTemplateGroupRequest {
     /// Average speed in km/h
     double? averageSpeed,
 
-    /// Maximum participants
+    /// Maximum participants. Ignored when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity): the stored value is kept.
     int? maxParticipants,
 
     /// What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it.

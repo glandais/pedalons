@@ -540,6 +540,19 @@ public class TestDataService {
   }
 
   /**
+   * Switches a team's group sizes and capitaines on or off, as its administrators do (docs/LEDGER_*.md
+   * API-237), on the managed instance.
+   */
+  @Transactional
+  public void setTeamGroupToggles(Team team, boolean capacity, boolean leader) {
+    Team managed = teamRepository.findById(team.getId());
+    managed.setEnableGroupCapacity(capacity);
+    managed.setEnableGroupLeader(leader);
+    team.setEnableGroupCapacity(capacity);
+    team.setEnableGroupLeader(leader);
+  }
+
+  /**
    * Gives a group its own start, on the managed instance (same reason as {@link
    * #setRideGroupLeader}): a group that leaves at another time than its ride.
    */

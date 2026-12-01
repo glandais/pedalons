@@ -400,6 +400,8 @@ class TeamEditorKeys {
   final enablePosts = const _TeamEditorKey('enablePosts');
   final enableAds = const _TeamEditorKey('enableAds');
   final enableMemberDirectory = const _TeamEditorKey('enableMemberDirectory');
+  final enableGroupCapacity = const _TeamEditorKey('enableGroupCapacity');
+  final enableGroupLeader = const _TeamEditorKey('enableGroupLeader');
   final postsAsTeamByDefault = const _TeamEditorKey('postsAsTeamByDefault');
   final saveButton = const _TeamEditorKey('saveButton');
 

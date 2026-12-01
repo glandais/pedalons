@@ -15,7 +15,12 @@ public record RideTemplateGroupDto(
     @Schema(description = "Group name", required = true) String name,
     @Nullable LocalTime time,
     @Nullable @Schema(description = "Average speed in km/h") Float averageSpeed,
-    @Nullable @Schema(description = "Maximum participants") Integer maxParticipants,
+    @Nullable
+        @Schema(
+            description =
+                "Maximum participants. Null when the team does not manage group sizes"
+                    + " (TeamDetailDto.enableGroupCapacity).")
+        Integer maxParticipants,
     @Schema(description = "Sort order", required = true) int sortOrder,
     @Nullable
         @Schema(description = "What the group rides, when the organiser said so; absent otherwise.")
@@ -27,7 +32,7 @@ public record RideTemplateGroupDto(
         group.getName(),
         group.getTime(),
         group.getAverageSpeed(),
-        group.getMaxParticipants(),
+        group.effectiveMaxParticipants(),
         group.getSortOrder(),
         group.getPractice());
   }

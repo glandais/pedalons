@@ -1007,6 +1007,24 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                             _update(_form.copyWith(enableMemberDirectory: v)),
                       ),
                       _switchRow(
+                        key: keys.teamEditor.enableGroupCapacity,
+                        label: 'teams.editor.enableGroupCapacity'.tr(),
+                        hint: 'teams.editor.enableGroupCapacityHint'.tr(),
+                        value: _form.enableGroupCapacity,
+                        available: _form.enableRides,
+                        onChanged: (bool v) =>
+                            _update(_form.copyWith(enableGroupCapacity: v)),
+                      ),
+                      _switchRow(
+                        key: keys.teamEditor.enableGroupLeader,
+                        label: 'teams.editor.enableGroupLeader'.tr(),
+                        hint: 'teams.editor.enableGroupLeaderHint'.tr(),
+                        value: _form.enableGroupLeader,
+                        available: _form.enableRides,
+                        onChanged: (bool v) =>
+                            _update(_form.copyWith(enableGroupLeader: v)),
+                      ),
+                      _switchRow(
                         key: keys.teamEditor.postsAsTeamByDefault,
                         label: 'teams.editor.postsAsTeamByDefault'.tr(),
                         hint: 'teams.editor.postsAsTeamByDefaultHint'.tr(),

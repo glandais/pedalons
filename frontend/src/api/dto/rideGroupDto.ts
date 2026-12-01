@@ -20,7 +20,7 @@ export interface RideGroupDto {
   routeSlug?: string
   /** Average speed in km/h */
   averageSpeed?: number
-  /** Maximum participants */
+  /** Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity). */
   maxParticipants?: number
   /** Current number of participants */
   countParticipants: number
@@ -30,13 +30,13 @@ export interface RideGroupDto {
   sortOrder: number
   /** Whether the current user is registered in THIS group. False if anonymous. */
   registered: boolean
-  /** Whether the group has reached maxParticipants. False when maxParticipants is not set. */
+  /** Whether the group has reached maxParticipants. False when maxParticipants is not set, or when the team does not manage group sizes. */
   full: boolean
   /** Distance in meters of the group route, if it has one */
   distance?: number
   /** Total elevation gain in meters of the group route, if it has one */
   elevationGain?: number
-  /** The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else. */
+  /** The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else. Null as well when the team has no capitaines (TeamDetailDto.enableGroupLeader). */
   leader?: PublicUserDto
   /** Thumbnail URL (light) of the group route, if it has one. Opaque URL: may carry a query string; substitute {size} only. */
   thumbnailLightUrl?: string

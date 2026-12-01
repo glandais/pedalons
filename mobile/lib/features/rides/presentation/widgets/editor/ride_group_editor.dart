@@ -67,6 +67,7 @@ class RideGroupEditor extends ConsumerStatefulWidget {
     required this.onPickTime,
     this.onPickLeader,
     this.onPickRoute,
+    this.showMax = true,
     required this.onMoveUp,
     required this.onMoveDown,
     required this.onRemove,
@@ -86,6 +87,11 @@ class RideGroupEditor extends ConsumerStatefulWidget {
   final VoidCallback onPickTime;
   final VoidCallback? onPickLeader;
   final VoidCallback? onPickRoute;
+
+  /// Faux quand l'équipe ne gère pas la taille des groupes
+  /// (`TeamDetailDto.enableGroupCapacity`, ledger `API-237`) : le champ n'est
+  /// pas rendu.
+  final bool showMax;
   final VoidCallback onMoveUp;
   final VoidCallback onMoveDown;
   final VoidCallback onRemove;
@@ -240,27 +246,31 @@ class _RideGroupEditorState extends ConsumerState<RideGroupEditor> {
                   },
                 ),
               ),
-              const SizedBox(width: PdlSpacing.chipGap),
-              Expanded(
-                child: TextField(
-                  key: k.groupMax(i),
-                  controller: _max,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
-                  decoration: InputDecoration(
-                    labelText: 'rides.editor.groupMax'.tr(),
-                    errorText: maxError ? 'rides.editor.positive'.tr() : null,
+              if (widget.showMax) ...<Widget>[
+                const SizedBox(width: PdlSpacing.chipGap),
+                Expanded(
+                  child: TextField(
+                    key: k.groupMax(i),
+                    controller: _max,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: <TextInputFormatter>[
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
+                    decoration: InputDecoration(
+                      labelText: 'rides.editor.groupMax'.tr(),
+                      errorText: maxError ? 'rides.editor.positive'.tr() : null,
+                    ),
+                    onChanged: (String v) {
+                      setState(() {});
+                      widget.onChanged(
+                        g.copyWith(
+                          maxParticipants: () => int.tryParse(v.trim()),
+                        ),
+                      );
+                    },
                   ),
-                  onChanged: (String v) {
-                    setState(() {});
-                    widget.onChanged(
-                      g.copyWith(maxParticipants: () => int.tryParse(v.trim())),
-                    );
-                  },
                 ),
-              ),
+              ],
             ],
           ),
           const SizedBox(height: PdlSpacing.chipGap),

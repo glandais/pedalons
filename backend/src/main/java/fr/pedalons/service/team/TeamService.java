@@ -453,6 +453,13 @@ public class TeamService {
     team.setEnableRides(request.enableRides());
     team.setEnableRoutes(request.enableRoutes());
     team.setEnableMemberDirectory(request.enableMemberDirectory());
+    // Null: left as it is (true on a creation, by the entity default). docs/LEDGER_*.md API-237.
+    if (request.enableGroupCapacity() != null) {
+      team.setEnableGroupCapacity(request.enableGroupCapacity());
+    }
+    if (request.enableGroupLeader() != null) {
+      team.setEnableGroupLeader(request.enableGroupLeader());
+    }
     if (request.postsAsTeamByDefault() != null) {
       team.setPostsAsTeamByDefault(request.postsAsTeamByDefault());
     }

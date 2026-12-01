@@ -244,6 +244,8 @@ class GalleryData {
       enableRides: true,
       enableRoutes: true,
       enableMemberDirectory: false,
+      enableGroupCapacity: true,
+      enableGroupLeader: true,
       postsAsTeamByDefault: true,
       visibilityEditable: true,
       joinable: !clubDesMonts,

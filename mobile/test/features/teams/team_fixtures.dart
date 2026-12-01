@@ -48,6 +48,8 @@ TeamDetailDto fixtureTeam({
   joinable: joinable,
   addMemberAllowed: true,
   enableMemberDirectory: false,
+  enableGroupCapacity: true,
+  enableGroupLeader: true,
   postsAsTeamByDefault: true,
   enableRoutePlanner: false,
   memberCount: memberCount,

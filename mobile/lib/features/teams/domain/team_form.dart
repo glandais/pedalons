@@ -36,6 +36,8 @@ class TeamForm {
     required this.enablePosts,
     required this.enableAds,
     required this.enableMemberDirectory,
+    this.enableGroupCapacity = true,
+    this.enableGroupLeader = true,
     required this.postsAsTeamByDefault,
     this.joinable = true,
     this.location,
@@ -59,6 +61,8 @@ class TeamForm {
     enablePosts: true,
     enableAds: true,
     enableMemberDirectory: false,
+    enableGroupCapacity: true,
+    enableGroupLeader: true,
     postsAsTeamByDefault: true,
   );
 
@@ -74,6 +78,8 @@ class TeamForm {
     enablePosts: team.enablePosts,
     enableAds: team.enableAds,
     enableMemberDirectory: team.enableMemberDirectory,
+    enableGroupCapacity: team.enableGroupCapacity,
+    enableGroupLeader: team.enableGroupLeader,
     postsAsTeamByDefault: team.postsAsTeamByDefault,
     joinable: team.joinable,
     location: team.geometry?.coordinates,
@@ -98,6 +104,12 @@ class TeamForm {
   final bool enablePosts;
   final bool enableAds;
   final bool enableMemberDirectory;
+
+  /// Taille maximale des groupes d'une sortie, et capitaine de groupe : deux
+  /// réglages de l'équipe, réservés à son administration (ledger `API-237`).
+  /// Éteints, ni l'affichage ni la saisie n'existent.
+  final bool enableGroupCapacity;
+  final bool enableGroupLeader;
 
   /// Où démarre la case « au nom de l'équipe » d'une nouvelle publication
   /// (ledger `API-6`). Sans effet tant que les publications sont coupées ;
@@ -129,6 +141,8 @@ class TeamForm {
     bool? enablePosts,
     bool? enableAds,
     bool? enableMemberDirectory,
+    bool? enableGroupCapacity,
+    bool? enableGroupLeader,
     bool? postsAsTeamByDefault,
     bool? joinable,
     List<double>? Function()? location,
@@ -146,6 +160,8 @@ class TeamForm {
     enablePosts: enablePosts ?? this.enablePosts,
     enableAds: enableAds ?? this.enableAds,
     enableMemberDirectory: enableMemberDirectory ?? this.enableMemberDirectory,
+    enableGroupCapacity: enableGroupCapacity ?? this.enableGroupCapacity,
+    enableGroupLeader: enableGroupLeader ?? this.enableGroupLeader,
     postsAsTeamByDefault: postsAsTeamByDefault ?? this.postsAsTeamByDefault,
     joinable: joinable ?? this.joinable,
     location: location == null ? this.location : location(),
@@ -171,6 +187,8 @@ class TeamForm {
     enablePosts: enablePosts,
     enableAds: enableAds,
     enableMemberDirectory: enableMemberDirectory,
+    enableGroupCapacity: enableGroupCapacity,
+    enableGroupLeader: enableGroupLeader,
     postsAsTeamByDefault: postsAsTeamByDefault,
     joinable: joinable,
     location: location,
@@ -191,6 +209,8 @@ class TeamForm {
       enableRides: enableRides,
       enableRoutes: enableRoutes,
       enableMemberDirectory: enableMemberDirectory,
+      enableGroupCapacity: enableGroupCapacity,
+      enableGroupLeader: enableGroupLeader,
       postsAsTeamByDefault: postsAsTeamByDefault,
       joinable: joinable,
       geometry: point == null

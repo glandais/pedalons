@@ -23,14 +23,14 @@ mixin _$RideGroupDto {
  int get countParticipants;/// The first participants of the group (at most 8), earliest registrations first — enough to draw avatars. countParticipants is the total; the whole list is paginated and searched by GET …/rides/{rideSlug}/participants?groupId=. Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
  List<PublicUserDto> get participants;/// Sort order
  int get sortOrder;/// Whether the current user is registered in THIS group. False if anonymous.
- bool get registered;/// Whether the group has reached maxParticipants. False when maxParticipants is not set.
+ bool get registered;/// Whether the group has reached maxParticipants. False when maxParticipants is not set, or when the team does not manage group sizes.
  bool get full;/// Deprecated in favour of startAt, for display: the group's start as a wall time of the ride's zone, null when it leaves with the ride. What an editor sends back as GroupRequest.time.
  String? get time;/// Route slug
  String? get routeSlug;/// Average speed in km/h
- double? get averageSpeed;/// Maximum participants
+ double? get averageSpeed;/// Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
  int? get maxParticipants;/// Distance in meters of the group route, if it has one
  double? get distance;/// Total elevation gain in meters of the group route, if it has one
- double? get elevationGain;/// The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else.
+ double? get elevationGain;/// The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else. Null as well when the team has no capitaines (TeamDetailDto.enableGroupLeader).
  PublicUserDto? get leader;/// Thumbnail URL (light) of the group route, if it has one. Opaque URL: may carry a query string; substitute {size} only.
  String? get thumbnailLightUrl;/// Thumbnail URL (dark) of the group route, if it has one. Opaque URL: may carry a query string; substitute {size} only.
  String? get thumbnailDarkUrl;/// The one thumbnail of the group route to show when the client does not theme its cards: the light variant if there is one, else the dark one. Null when the group has no route or its route has no thumbnail — the ride's own thumbnail is then the one to fall back on. Opaque URL: may carry a query string; substitute {size} only.
@@ -294,7 +294,7 @@ class _RideGroupDto implements RideGroupDto {
 @override final  int sortOrder;
 /// Whether the current user is registered in THIS group. False if anonymous.
 @override final  bool registered;
-/// Whether the group has reached maxParticipants. False when maxParticipants is not set.
+/// Whether the group has reached maxParticipants. False when maxParticipants is not set, or when the team does not manage group sizes.
 @override final  bool full;
 /// Deprecated in favour of startAt, for display: the group's start as a wall time of the ride's zone, null when it leaves with the ride. What an editor sends back as GroupRequest.time.
 @override final  String? time;
@@ -302,13 +302,13 @@ class _RideGroupDto implements RideGroupDto {
 @override final  String? routeSlug;
 /// Average speed in km/h
 @override final  double? averageSpeed;
-/// Maximum participants
+/// Maximum participants. Null when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
 @override final  int? maxParticipants;
 /// Distance in meters of the group route, if it has one
 @override final  double? distance;
 /// Total elevation gain in meters of the group route, if it has one
 @override final  double? elevationGain;
-/// The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else.
+/// The member who leads this group, when one is designated. Null means no leader was designated — render nothing rather than falling back on the ride's creator, who is the same person on every group of the ride. Also null for a caller who is not a member of the team: member names are never sent to anyone else. Null as well when the team has no capitaines (TeamDetailDto.enableGroupLeader).
 @override final  PublicUserDto? leader;
 /// Thumbnail URL (light) of the group route, if it has one. Opaque URL: may carry a query string; substitute {size} only.
 @override final  String? thumbnailLightUrl;

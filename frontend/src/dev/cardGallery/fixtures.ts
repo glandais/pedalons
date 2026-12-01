@@ -152,6 +152,8 @@ function team(ref: TeamPublicationDto, overrides: Partial<TeamDetailDto>): TeamD
     enableRides: true,
     enableRoutes: true,
     enableMemberDirectory: true,
+    enableGroupCapacity: true,
+    enableGroupLeader: true,
     postsAsTeamByDefault: false,
     visibilityEditable: true,
     joinable: false,

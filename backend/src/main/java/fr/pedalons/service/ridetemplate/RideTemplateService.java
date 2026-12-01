@@ -121,7 +121,10 @@ public class RideTemplateService {
     RideTemplateGroup group = new RideTemplateGroup(user, template, groupRequest.name());
     group.setTime(groupRequest.time());
     group.setAverageSpeed(groupRequest.averageSpeed());
-    group.setMaxParticipants(groupRequest.maxParticipants());
+    // Ignored, stored value kept, when the team switched sizes off (docs/LEDGER_*.md API-237).
+    if (template.getTeam().isEnableGroupCapacity()) {
+      group.setMaxParticipants(groupRequest.maxParticipants());
+    }
     group.setPractice(groupRequest.practice());
     group.setSortOrder(sortOrder);
     template.addGroup(group);
@@ -167,7 +170,9 @@ public class RideTemplateService {
           existingGroup.setName(groupRequest.name());
           existingGroup.setTime(groupRequest.time());
           existingGroup.setAverageSpeed(groupRequest.averageSpeed());
-          existingGroup.setMaxParticipants(groupRequest.maxParticipants());
+          if (template.getTeam().isEnableGroupCapacity()) {
+            existingGroup.setMaxParticipants(groupRequest.maxParticipants());
+          }
           existingGroup.setPractice(groupRequest.practice());
           existingGroup.setSortOrder(sortOrder);
           template.getGroups().add(existingGroup);

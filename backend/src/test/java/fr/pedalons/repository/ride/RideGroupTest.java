@@ -2,8 +2,10 @@ package fr.pedalons.repository.ride;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.ride.RideParticipation;
+import fr.pedalons.domain.team.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -16,10 +18,16 @@ import org.junit.jupiter.api.Test;
 class RideGroupTest {
 
   private RideGroup group;
+  private Team team;
 
   @BeforeEach
   void setUp() {
+    // hasCapacity reads the team's switch for group sizes (docs/LEDGER_*.md API-237).
+    team = new Team();
+    Ride ride = new Ride();
+    ride.setTeam(team);
     group = new RideGroup();
+    group.setRide(ride);
     group.setName("Test Group");
   }
 
@@ -125,6 +133,18 @@ class RideGroupTest {
       group.addParticipation(new RideParticipation());
 
       assertFalse(group.hasCapacity());
+    }
+
+    @Test
+    @DisplayName("Should ignore the cap when the team does not manage group sizes")
+    void hasCapacity_atCapacityWithSizesOff_shouldReturnTrue() {
+      team.setEnableGroupCapacity(false);
+      group.setMaxParticipants(2);
+      group.addParticipation(new RideParticipation());
+      group.addParticipation(new RideParticipation());
+
+      assertTrue(group.hasCapacity());
+      assertNull(group.effectiveMaxParticipants());
     }
 
     @Test

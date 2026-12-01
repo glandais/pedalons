@@ -349,6 +349,24 @@ void main() {
     expect(sent.enableTrips, isFalse);
   });
 
+  testWidgets('taille des groupes et capitaine : allumés au départ, éteints '
+      'à la demande', (WidgetTester tester) async {
+    await open(tester);
+
+    expect(switchOf(tester, keys.teamEditor.enableGroupCapacity).value, isTrue);
+    expect(switchOf(tester, keys.teamEditor.enableGroupLeader).value, isTrue);
+
+    await tester.tap(find.byKey(keys.teamEditor.enableGroupCapacity));
+    await tester.tap(find.byKey(keys.teamEditor.enableGroupLeader));
+    await tester.pump();
+    await tester.enterText(find.byKey(keys.teamEditor.nameField), 'Club');
+    await save(tester);
+
+    final TeamRequest sent = teams.created.single;
+    expect(sent.enableGroupCapacity, isFalse);
+    expect(sent.enableGroupLeader, isFalse);
+  });
+
   testWidgets('sans publications, la signature par défaut est grisée, et '
       'les autres interrupteurs partent', (WidgetTester tester) async {
     await open(tester);

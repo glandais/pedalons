@@ -128,6 +128,8 @@ function renderForm(
               enableRoutes: true,
               enableMemberDirectory: false,
               postsAsTeamByDefault: true,
+              enableGroupCapacity: true,
+              enableGroupLeader: true,
               timezone: 'Europe/Paris',
               tier,
               joinable,
@@ -208,6 +210,17 @@ describe('TeamForm — change of zone', () => {
 })
 
 describe('TeamForm — place being resolved (docs/LEDGER_*.md API-129)', () => {
+  it('sends the group toggles once switched off (API-237)', () => {
+    renderForm()
+    fireEvent.click(screen.getByTestId('team-enable-group-capacity'))
+    fireEvent.click(screen.getByTestId('team-enable-group-leader'))
+    fireEvent.click(screen.getByText('actions.save'))
+    expect(state.mutate.mock.calls[0][0].data).toMatchObject({
+      enableGroupCapacity: false,
+      enableGroupLeader: false,
+    })
+  })
+
   it('keeps Save disabled while a picked place has no position yet', () => {
     renderForm()
     const save = () => screen.getByText('actions.save').closest('button')

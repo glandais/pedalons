@@ -22,7 +22,13 @@ public record GroupRequest(
     @Nullable LocalTime time,
     @Nullable @Schema(description = "Average speed in km/h", examples = "25") @Positive
         Float averageSpeed,
-    @Nullable @Schema(description = "Maximum participants", examples = "10") @Positive
+    @Nullable
+        @Schema(
+            description =
+                "Maximum participants. Ignored when the team does not manage group sizes"
+                    + " (TeamDetailDto.enableGroupCapacity): the stored value is kept.",
+            examples = "10")
+        @Positive
         Integer maxParticipants,
     @Nullable @Schema(description = "Route slug for this group") String routeSlug,
     @Nullable
@@ -30,7 +36,9 @@ public record GroupRequest(
             description =
                 "ID (TSID) of the member who leads this group. Must belong to the team owning the"
                     + " ride. Omit or send null for no designated leader — clients then show no"
-                    + " leader at all rather than falling back on the ride's creator.",
+                    + " leader at all rather than falling back on the ride's creator. Ignored when"
+                    + " the team has no capitaines (TeamDetailDto.enableGroupLeader): the stored"
+                    + " one is kept.",
             examples = "0h4a8xzk8jv80")
         String leaderId,
     @Nullable

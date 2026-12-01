@@ -253,6 +253,8 @@ TeamDetailDto _team({
       timezone: 'Europe/Paris',
       enableTrips: false,
       enableMemberDirectory: true,
+      enableGroupCapacity: true,
+      enableGroupLeader: true,
       postsAsTeamByDefault: false,
     );
 
@@ -477,6 +479,8 @@ void main() {
         'enableAds': true,
         'enablePosts': true,
         'enableRides': true,
+        'enableGroupCapacity': true,
+        'enableGroupLeader': true,
         'enableRoutes': true,
         'enableMemberDirectory': true,
         'postsAsTeamByDefault': false,

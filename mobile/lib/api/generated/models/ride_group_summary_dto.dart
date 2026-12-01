@@ -26,7 +26,7 @@ abstract class RideGroupSummaryDto with _$RideGroupSummaryDto {
     /// Current number of participants
     required int countParticipants,
 
-    /// Whether the group has reached maxParticipants. False when maxParticipants is not set.
+    /// Whether the group has reached maxParticipants. False when maxParticipants is not set or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity).
     required bool full,
 
     /// Sort order
@@ -38,7 +38,7 @@ abstract class RideGroupSummaryDto with _$RideGroupSummaryDto {
     /// Average speed in km/h
     double? averageSpeed,
 
-    /// Maximum participants, null when the group is uncapped
+    /// Maximum participants, null when the group is uncapped or when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity)
     int? maxParticipants,
 
     /// Slug of the group route, if it has one

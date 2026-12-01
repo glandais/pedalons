@@ -348,6 +348,34 @@ class NotificationPhase5Test extends AbstractResourceTest {
     assertEquals("Les rapides", notifications.eventEntries().getFirst().getExcerpt());
   }
 
+  /** The capitaine hears of a join only when the team has capitaines (docs/LEDGER_*.md API-237). */
+  @Test
+  void join_notifiesTheCapitaine_onlyWhenTheTeamHasCapitaines() {
+    Ride ride = dataService.createRide(team1, user1, "Sortie", "sortie", nextWeek);
+    RideGroup group = dataService.createRideGroup(user1, ride, "Les rapides");
+    dataService.setRideGroupLeader(group, user2);
+    dataService.setTeamGroupToggles(team1, true, false);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .contentType("application/json")
+        .when()
+        .post(
+            "/api/teams/"
+                + team1Slug
+                + "/rides/sortie/groups/"
+                + TsidUtils.toString(group.getId())
+                + "/join")
+        .then()
+        .statusCode(201);
+    drain();
+
+    assertEquals(List.of(NotificationType.RIDE_JOINED), notifications.notificationTypesFor(user1));
+    assertTrue(
+        notifications.notificationTypesFor(user2).isEmpty(), "the capitaine nobody sees as one");
+  }
+
   // ------------------------------------------------------------------ the rider's own start
 
   /** 08:00 a week from now, in the zone of a team that has none — on a whole second. */

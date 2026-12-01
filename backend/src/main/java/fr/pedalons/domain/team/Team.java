@@ -153,6 +153,22 @@ public class Team extends BaseEntity {
   private boolean enableMemberDirectory = false;
 
   /**
+   * Whether ride groups (and template groups) carry a maximum size. Off: the size is hidden from
+   * every DTO, ignored on write (the stored value is kept, so switching back on restores it) and
+   * never enforced. On for every existing team. docs/LEDGER_*.md API-237.
+   */
+  @Column(name = "enable_group_capacity", nullable = false)
+  private boolean enableGroupCapacity = true;
+
+  /**
+   * Whether a ride group may have a capitaine ({@code RideGroup.leader}). Off: hidden, ignored on
+   * write (kept) and the capitaine is not notified of joins. On for every existing team. docs/LEDGER_*.md
+   * API-237.
+   */
+  @Column(name = "enable_group_leader", nullable = false)
+  private boolean enableGroupLeader = true;
+
+  /**
    * Whether a new post is signed by the team rather than by its author — the value the editor's
    * « Au nom de l'équipe » box starts from; each post then keeps its own {@link
    * fr.pedalons.domain.post.Post#isSignedAsTeam()}. On by default: posts were never signed before,
