@@ -31,6 +31,7 @@ import org.jspecify.annotations.Nullable;
           name = "uk_notifications_event_recipient",
           columnNames = {"event_id", "recipient_id"})
     },
+    // Plus idx_notifications_type_expires (V103), partial, which @Index cannot express.
     indexes = {
       @Index(name = "idx_notifications_recipient_created", columnList = "recipient_id, created_at"),
       @Index(name = "idx_notifications_recipient_read", columnList = "recipient_id, read_at"),

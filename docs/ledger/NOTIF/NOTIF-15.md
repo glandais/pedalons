@@ -4,43 +4,46 @@ title: "Une notification datée reste non lue après le rendez-vous"
 status: open
 size: "M"
 group: "Notifications datées : expiration"
-kind: code
-priority: P1
+kind: tests
+priority: P2
 e2e: web:todo
-verified: 2026-11-29
+verified: 2026-12-01
 ---
+
+## Livré
+
+Backend livré le 2026-12-01, contrat `16.21.0` :
+
+- Colonne `notifications.expires_at` (V102, nullable, sans défaut ni rattrapage), remplie à la
+  diffusion par `NotificationDispatchService.fanOut` avec `NotificationType.expiresAt` appliquée à
+  `effectiveSubjectDateTime()` (le départ du groupe de la personne). Index
+  `(recipient_id, expires_at)` pour le compteur, et `(type, expires_at) where expires_at is not
+  null` (V103) pour la purge des rappels.
+- « Non lu » vaut `readAt is null and (expiresAt is null or expiresAt > now)` dans
+  `NotificationRepository.page(unreadOnly)`, `count` et le compteur, avec un seul `now` par page.
+  Rien n'écrit `readAt`, qui garde son sens « vue par la personne ».
+- `NotificationDto.expired`, booléen requis calculé par le serveur, et `read` vaut vrai pour une
+  notification expirée : les versions de l'app déjà publiées cessent d'afficher la pastille dès que
+  le compteur cesse de la compter. `NOTIF-17` lit `expired` pour atténuer l'élément, sans recalculer
+  l'échéance avec l'horloge du client.
+- `NotificationDeliveryService.load` abandonne (`SKIPPED`) toute livraison passée son rendez-vous,
+  quel que soit le canal, et le digest saute ses éléments expirés (rien n'est envoyé s'ils le sont
+  tous). Le test se calcule du type et de la date, pas de la colonne : il couvre aussi les lignes
+  antérieures à V102.
+- `NotificationRetentionService.purgeExpiredReminders`, appelée par le ménage de 04:15, supprime
+  les `RIDE_REMINDER` dont le rendez-vous est passé depuis plus de 24 h, avec leurs livraisons, en
+  tranches de 500. L'événement reste jusqu'à la purge des 90 jours (il porte la clé de
+  dédoublonnage).
+- Tests : `NotificationExpiryTest`,
+  `NotificationResourceTest#expiredNotification_isNoLongerUnread_butKeepsItsReadAtNull`.
+
+Décisions à ne pas défaire : l'échéance est figée à la diffusion, comme `subjectDateTime`. Une
+sortie repoussée fait expirer trop tôt son ancienne `RIDE_PUBLISHED`, ce qui est acceptable puisque
+`RIDE_UPDATED` porte la nouvelle date ; relire la date vivante de la sortie coûterait une jointure
+par page. Les lignes à `expires_at` null (antérieures à V102 ou écrites par la version précédente
+pendant un déploiement) n'expirent jamais.
 
 ## Reste à faire
 
-`NOTIF-15` **Une notification datée reste non lue après le rendez-vous** — le rappel d'une sortie
-partie samedi, son annonce ou son changement d'horaire restent comptés dans la cloche
-(`NotificationRepository.count`, `NotificationService.unreadCount`) jusqu'à ce que la personne les
-ouvre ou que la rétention globale de 90 jours les supprime (`NotificationRetentionService`). Le
-filtre `live()` de `NotificationRecipientResolver` n'agit qu'à la diffusion : rien ne revient sur
-une notification déjà créée.
-
-À faire :
-
-- Une colonne `notifications.expires_at`, nullable et indexée avec `recipient_id`, remplie à la
-  diffusion (`NotificationDispatchService`) à partir du type et de `effectiveSubjectDateTime()` :
-  le départ pour `RIDE_REMINDER`, `RIDE_PUBLISHED`, `RIDE_UPDATED`, `RIDE_CANCELLED`,
-  `RIDE_GROUP_REMOVED`, `RIDE_JOINED`, `TRIP_PUBLISHED`, `TRIP_CANCELLED` ; null pour les posts et
-  les commentaires. La règle vit sur `NotificationType`, avec un `switch` exhaustif comme
-  `isRendezvous`. Migration rétrocompatible : les anciennes lignes à null n'expirent pas
-  (déploiement progressif).
-- « Non lu » devient `readAt is null and (expiresAt is null or expiresAt > now)` dans `count`,
-  `page(unreadOnly)` et le compteur. `readAt` garde son sens, « vue par la personne » : pas de job
-  qui le pose, pas d'écriture de masse.
-- `NotificationDto` expose `expired` (ou `expiresAt`) pour `NOTIF-17` ; bump du contrat.
-- `RIDE_REMINDER` expiré est **supprimé**, sans valeur comme historique : une règle par type dans
-  `NotificationRetentionService` (par exemple 24 h après l'échéance), en tranches comme la purge
-  existante. Les autres types restent dans l'historique jusqu'aux 90 jours.
-- `NotificationDeliveryService` et le digest abandonnent une livraison **e-mail** en attente
-  (relance, digest du matin) dont la notification a expiré, au lieu de l'envoyer — le push le fait
-  déjà (`NOTIF-16`, dans `NotificationDeliveryService.load`). Réutiliser
-  `NotificationType.expiresAt`, posée par `NOTIF-16`, pour remplir la colonne.
-
-Décision à écrire au moment de livrer : l'échéance est figée à la diffusion, comme
-`subjectDateTime`. Une sortie repoussée fait expirer trop tôt son ancienne `RIDE_PUBLISHED`, ce qui
-est acceptable puisque `RIDE_UPDATED` porte la nouvelle date ; relire la date vivante de la sortie
-coûterait une jointure par page.
+Un test e2e web : une notification datée dont le rendez-vous est passé n'est plus comptée dans la
+cloche ni listée sous « non lues ».
