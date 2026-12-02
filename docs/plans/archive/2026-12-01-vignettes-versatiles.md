@@ -75,7 +75,13 @@ Vérifié ensuite au lot 0, le 1er décembre 2026 (scripts `lot0.mjs` et `mem.mj
   790 Mo (683 Mo avec `MALLOC_ARENA_MAX=2`). Le rattrapage du parc (≈ 8 800 rendus) dépasserait le
   gigaoctet. **Recréer le renderer tous les 250 rendus** suffit : tas stable à 20 Mo, RSS entre 475
   et 525 Mo sur 1 500 rendus. La mémoire est retenue par l'instance (ses caches), pas par le module.
-  Le service applique donc ce recyclage (§4.5). À signaler en amont, avec le script `mem.mjs`.
+  Le service applique donc ce recyclage (§4.5).
+  Signalé en amont (versatiles-svg-renderer#70, le cache des contours de glyphes tracés à zoom
+  fractionnaire) et corrigé en 2.10.0 : même mesure sans recyclage, `tileCacheSize` à 64 Mio, le
+  tas reste entre 38 et 42 Mo sur 1 500 rendus (39 → 73 Mo en 2.9.1), et le rendu est identique à
+  l'octet près sur 12 vues claires et sombres. Le recyclage reste, par prudence. La 2.10.0 rapporte
+  aussi les tuiles et sprites manquants par `onWarning` et offre une option `strict` (#71) ;
+  `guardedFetch` reste, car il refuse aussi les 404/204 que `strict` tolère.
 
 ## 3. Où vit le service
 
