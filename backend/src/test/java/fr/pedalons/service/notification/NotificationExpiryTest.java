@@ -78,7 +78,6 @@ class NotificationExpiryTest extends AbstractResourceTest {
         null,
         null,
         null,
-        null,
         List.of(new GroupRequest(groupId, "G1", null, null, null, null)),
         null);
   }

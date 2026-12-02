@@ -10,13 +10,13 @@ done: 2026-12-01
 
 ## Livré
 
-Backend livré le 2026-12-01, contrat `16.21.0` :
+Backend livré le 2026-12-01, contrat `16.22.0` :
 
-- Colonne `notifications.expires_at` (V102, nullable, sans défaut ni rattrapage), remplie à la
+- Colonne `notifications.expires_at` (V104, nullable, sans défaut ni rattrapage), remplie à la
   diffusion par `NotificationDispatchService.fanOut` avec `NotificationType.expiresAt` appliquée à
   `effectiveSubjectDateTime()` (le départ du groupe de la personne). Index
   `(recipient_id, expires_at)` pour le compteur, et `(type, expires_at) where expires_at is not
-  null` (V103) pour la purge des rappels.
+  null` (V105) pour la purge des rappels.
 - « Non lu » vaut `readAt is null and (expiresAt is null or expiresAt > now)` dans
   `NotificationRepository.page(unreadOnly)`, `count` et le compteur, avec un seul `now` par page.
   Rien n'écrit `readAt`, qui garde son sens « vue par la personne ».
@@ -27,7 +27,7 @@ Backend livré le 2026-12-01, contrat `16.21.0` :
 - `NotificationDeliveryService.load` abandonne (`SKIPPED`) toute livraison passée son rendez-vous,
   quel que soit le canal, et le digest saute ses éléments expirés (rien n'est envoyé s'ils le sont
   tous). Le test se calcule du type et de la date, pas de la colonne : il couvre aussi les lignes
-  antérieures à V102.
+  antérieures à V104.
 - `NotificationRetentionService.purgeExpiredReminders`, appelée par le ménage de 04:15, supprime
   les `RIDE_REMINDER` dont le rendez-vous est passé depuis plus de 24 h, avec leurs livraisons, en
   tranches de 500. L'événement reste jusqu'à la purge des 90 jours (il porte la clé de
@@ -45,5 +45,5 @@ Backend livré le 2026-12-01, contrat `16.21.0` :
 Décisions à ne pas défaire : l'échéance est figée à la diffusion, comme `subjectDateTime`. Une
 sortie repoussée fait expirer trop tôt son ancienne `RIDE_PUBLISHED`, ce qui est acceptable puisque
 `RIDE_UPDATED` porte la nouvelle date ; relire la date vivante de la sortie coûterait une jointure
-par page. Les lignes à `expires_at` null (antérieures à V102 ou écrites par la version précédente
+par page. Les lignes à `expires_at` null (antérieures à V104 ou écrites par la version précédente
 pendant un déploiement) n'expirent jamais.

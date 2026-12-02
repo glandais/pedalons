@@ -12,7 +12,7 @@ verified: 2026-12-01
 
 ## Livré
 
-Web et mobile livrés le 2026-12-01, sur le contrat `16.21.0` de `NOTIF-15` (inchangé) :
+Web et mobile livrés le 2026-12-01, sur le contrat `16.22.0` de `NOTIF-15` (inchangé) :
 
 - Les deux clients lisent `NotificationDto.expired`, calculé par le serveur, et ne recalculent
   jamais l'échéance avec leur horloge. « Non lue » vaut `!read && !expired` : web `isUnread` dans

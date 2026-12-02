@@ -28716,7 +28716,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "16.21.0",
+    "version" : "16.22.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {
