@@ -44,6 +44,10 @@ pourquoi il ne suffisait pas, et le §8 pose les règles de parcours dont la feu
 
 ### 2.1 Ce que fait le formulaire aujourd'hui
 
+Relevé du 1er décembre 2026. Depuis, `API-245` (2 décembre 2026, contrat `16.21.0`) a retiré le
+parcours propre à la sortie : le formulaire n'a plus de section « Parcours de la sortie », ni de choix
+« La sortie » dans « Même parcours que ». Le reste du relevé tient.
+
 `frontend/src/components/ride/RideEditor.tsx` (1 065 lignes) **(lu)** enchaîne dans une seule colonne :
 titre, description, lieu de départ et d'arrivée, date, météo au départ, tags, visibilité, statut,
 publication programmée, le parcours de la sortie, puis la liste des groupes. Chaque groupe porte un
@@ -63,7 +67,9 @@ Quatre causes, par ordre de poids.
 1. **Deux niveaux de parcours.** Une sortie a un parcours, et chaque groupe peut avoir le sien ; un
    groupe sans parcours roule celui de la sortie. Ce repli est une règle de stockage, pas une idée
    que la personne qui organise a en tête. Elle doit pourtant le comprendre pour savoir ce que roule
-   un groupe dont la case est vide.
+   un groupe dont la case est vide. **Réglé le 2 décembre 2026 par `API-245`** : `Ride.route` est
+   retiré, un groupe sans parcours n'en a aucun, et il ne reste qu'un niveau. Les trois causes
+   suivantes sont entières.
 2. **Une relation saisie cellule par cellule.** « Le groupe B roule le même parcours que le A » et
    « le C roule une version courte du parcours du A » sont deux entrées de menu, à retrouver pour
    chaque groupe. La relation n'est jamais affichée d'un bloc : elle se reconstitue en lisant chaque
@@ -135,7 +141,7 @@ parmi trois, dans cet ordre :
    parcours.
 2. **Une sortie récente à refaire.** C'est une copie : elle reprend tout ce que reprend un modèle,
    et en plus les parcours et l'arrivée de ce jour-là.
-3. **Une sortie vierge** : un parcours, tout le monde ensemble.
+3. **Une sortie vierge** : un seul groupe, tout le monde ensemble, et son parcours.
 
 Pourquoi : c'est le geste que les trois typologies font déjà de tête. Il retire la plus grande partie
 de la saisie, et il retire surtout les décisions qui n'en sont pas.
@@ -185,9 +191,15 @@ contenus sont les deux moitiés d'une même phrase (« tel groupe roule tel parc
 Pourquoi les groupes à gauche : c'est la colonne stable, celle qui vient de l'habitude. La colonne de
 droite est le blanc à remplir cette fois. L'ordre de lecture rejoint l'ordre du travail.
 
-Conséquence : **le « parcours de la sortie » disparaît de l'interface**. Une sortie sans groupe
-montre un seul bloc, « tout le monde ensemble », avec son parcours. Le modèle (`Ride.route`,
-`RideGroup.route`) peut rester tel quel : le parcours de la sortie se déduit de ceux des groupes (§8).
+**Il n'y a pas de « parcours de la sortie »**, ni dans l'interface ni dans le modèle : depuis
+`API-245`, `Ride.route` est retiré et un parcours n'existe que sur un groupe (`RideGroup.route`)
+**(lu)**. Un groupe sans parcours n'en a aucun : il ne roule plus celui d'un autre par repli, ce qui
+rend « Parcours à venir » (§4.6) sûr jusque sur les compteurs.
+
+**« Tout le monde ensemble » est une sortie à un groupe**, pas une sortie sans groupe : la feuille
+montre alors un seul bloc. Une sortie sans groupe ne peut porter ni parcours ni inscription
+(`RideParticipation` exige un groupe) **(lu)**, et la production n'en compte qu'une sur 1 004 sorties
+actives, créée pour un essai (mesure du 2 décembre 2026). La feuille n'en crée pas.
 
 ### 4.3 Un groupe sans parcours propose trois réponses
 
@@ -393,8 +405,14 @@ elle a besoin **[proposé]** ; aucune n'est une entrée de ledger aujourd'hui.
 - **Le coût en quota s'affiche avant le geste**, y compris pour une variante ou un recalage.
 - **Un tracé ne se modifie sur place** que si le parcours a été créé pour cette sortie et ne sert
   nulle part ailleurs. Sinon la feuille en fait une copie.
-- **Le « parcours de la sortie » se déduit** : celui du premier groupe qui en a un. `Ride.route` et
-  `RideGroup.route` ne changent pas.
+- **Une sortie n'a pas de parcours à elle** (`API-245`, livré) : chaque groupe porte le sien, ou
+  aucun. Ce que la sortie affiche d'un parcours hors de la feuille (distance, dénivelé et revêtement
+  de sa carte) vient du premier groupe qui en a un, calculé par le backend. La feuille n'écrit que
+  `RideGroup.route`.
+- **Une sortie a toujours au moins un groupe** (arbitré le 2 décembre 2026, §10) : la sortie vierge
+  en crée un, et la feuille n'offre pas le retrait du dernier. La règle est celle de la feuille
+  seule : le backend accepte toujours une liste vide, donc l'ancien formulaire et l'application
+  peuvent encore créer une sortie sans groupe.
 - **La pratique d'un parcours créé** se déduit de celle du groupe, modifiable dans le panneau.
 - **Un parcours créé depuis la feuille est un parcours ordinaire**, visible dans la banque de
   l'équipe dès sa création, même si la sortie est en brouillon (arbitré, §10). Aucun état brouillon
@@ -458,6 +476,7 @@ elle a besoin **[proposé]** ; aucune n'est une entrée de ledger aujourd'hui.
 | Parcours créé pour la sortie puis retiré, ou brouillon de sortie supprimé | La feuille demande : « Garder ce parcours dans la banque » ou « Le supprimer », seulement s'il ne sert nulle part ailleurs |
 | Retrouver le modèle d'une sortie refaite | La sortie garde son modèle : nouveau champ côté API, repris par la copie ; ne vaut que pour les sorties créées après ce changement |
 | « Qui prépare quoi » | Écarté pour le moment (§9) |
+| Retirer le dernier groupe d'une sortie (arbitré le 2 décembre 2026, après `API-245`) | Interdit dans la feuille : une sortie a toujours au moins un groupe. Côté site seulement, sans validation ajoutée au backend (§8) |
 | L'axe en onglets et ses entrées prévues | Remplacé en entier ; sa branche de travail est abandonnée, rien n'en est repris par référence |
 
 Plus aucune question n'est ouverte dans cette note. Restent **[proposé]**, sans arbitrage explicite,
@@ -523,6 +542,6 @@ Les règles pendant la période :
 
 L'application mobile a son propre éditeur de sortie et n'est pas concernée.
 
-Ledger : `WEB-249` (étape 1), `WEB-250` (étape 2), `WEB-251` (étape 3), `WEB-252` et `API-244`
+Ledger : `API-245` (une sortie n'a plus de parcours propre, livré avant la feuille), `WEB-249` (étape 1), `WEB-250` (étape 2), `WEB-251` (étape 3), `WEB-252` et `API-244`
 (étape 4), `WEB-253` (étape 5), `WEB-254` (le programme, après la feuille), `WEB-255` (« Qui prépare
 quoi », écarté), `WEB-256` (la cohabitation, la bascule et la suppression de l'ancien formulaire, §12).
