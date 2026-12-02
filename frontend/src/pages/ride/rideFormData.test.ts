@@ -1,6 +1,72 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { createElement, type ReactNode } from 'react'
+import { renderHook } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { RideDto } from '@/api/dto'
-import { rideStatusRequest, rideToRequest } from './rideFormData'
+import {
+  BASE_TEMPLATES_PARAMS,
+  prefetchCreateRideForm,
+  recentRidesParams,
+  rideStatusRequest,
+  useRideBaseData,
+  rideToRequest,
+} from './rideFormData'
+
+const calls = vi.hoisted(() => ({
+  names: [] as Array<[string, ...unknown[]]>,
+  ride: undefined as unknown,
+}))
+
+const SEED = vi.hoisted(() => ({
+  templates: { templates: [{ id: 't1' }], total: 1 },
+  publications: { publications: [{ id: 'r1' }], total: 1 },
+}))
+
+vi.mock('@/api/endpoints/ride-templates/ride-templates', async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import('@/api/endpoints/ride-templates/ride-templates')>()
+  return {
+    ...original,
+    // Seeds what the real prefetch would, under the key it builds from the same params.
+    prefetchListTemplatesQuery: async (qc: QueryClient, team: string, params: never) => {
+      calls.names.push(['templates', team, params])
+      qc.setQueryData(original.getListTemplatesQueryKey(team, params), SEED.templates)
+    },
+    prefetchGetTemplateQuery: async (_qc: unknown, team: string, slug: string) => {
+      calls.names.push(['template', team, slug])
+    },
+  }
+})
+vi.mock('@/api/endpoints/publications/publications', async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import('@/api/endpoints/publications/publications')>()
+  return {
+    ...original,
+    prefetchListPublicationsQuery: async (qc: QueryClient, team: string, params: never) => {
+      calls.names.push(['publications', team, params])
+      qc.setQueryData(original.getListPublicationsQueryKey(team, params), SEED.publications)
+    },
+  }
+})
+vi.mock('@/api/endpoints/rides/rides', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/api/endpoints/rides/rides')>()
+  return {
+    ...original,
+    prefetchGetRideQuery: async (qc: QueryClient, team: string, slug: string) => {
+      calls.names.push(['ride', team, slug])
+      qc.setQueryData(original.getGetRideQueryKey(team, slug), calls.ride)
+    },
+  }
+})
+vi.mock('@/api/endpoints/places/places', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  prefetchListPlacesQuery: async () => {},
+  prefetchGetPlaceQuery: async () => {},
+}))
+vi.mock('@/config/prefetchHelpers', () => ({
+  prefetchTeamTags: async () => {},
+  prefetchRoutesBulkChunked: async () => {},
+}))
 
 // docs/LEDGER_*.md API-60, plan §6: an edit form loads its dates as wall times of the ride's own zone,
 // not of the browser's (Vitest runs in Europe/Paris). Read in Paris, the next save would move a
@@ -60,5 +126,58 @@ describe('rideStatusRequest', () => {
     expect(request.dateTime).toBe('2026-10-11T08:00:00')
     expect(request.publishAt).toBe('2026-10-04T10:30:00')
     expect(request.tagIds).toBeUndefined()
+  })
+})
+
+describe('prefetchCreateRideForm', () => {
+  const run = (search: string) =>
+    prefetchCreateRideForm(new QueryClient(), 'velo', new URL(`https://x.test/rides/new${search}`))
+  const names = () => calls.names.map((c) => c[0])
+
+  beforeEach(() => {
+    calls.names = []
+    calls.ride = undefined
+  })
+
+  it('reads the two lists of the base screen on a bare address, with the hooks’ params', async () => {
+    await run('')
+    expect(calls.names).toContainEqual(['templates', 'velo', BASE_TEMPLATES_PARAMS])
+    expect(calls.names).toContainEqual(['publications', 'velo', recentRidesParams(0)])
+    expect(names()).not.toContain('ride')
+  })
+
+  it('reads only the template named by ?template=', async () => {
+    await run('?template=social')
+    expect(calls.names).toContainEqual(['template', 'velo', 'social'])
+    expect(names()).not.toContain('templates')
+    expect(names()).not.toContain('publications')
+  })
+
+  it('reads the ride of ?from=, and the templates only when it has one', async () => {
+    calls.ride = { ...RIDE, templateId: undefined }
+    await run('?from=sortie')
+    expect(calls.names).toContainEqual(['ride', 'velo', 'sortie'])
+    expect(names()).not.toContain('templates')
+
+    calls.names = []
+    calls.ride = { ...RIDE, templateId: 't1' }
+    await run('?from=sortie')
+    expect(calls.names).toContainEqual(['templates', 'velo', BASE_TEMPLATES_PARAMS])
+  })
+
+  it('seeds the very entries the screen’s hooks read', async () => {
+    const qc = new QueryClient()
+    await prefetchCreateRideForm(qc, 'velo', new URL('https://x.test/rides/new'))
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: qc }, children)
+    const { result } = renderHook(() => useRideBaseData('velo', 0, true), { wrapper })
+    // Served from what the prefetch left, before any request answers.
+    expect(result.current.templates.data).toEqual(SEED.templates)
+    expect(result.current.recent.data).toEqual(SEED.publications)
+  })
+
+  it('reads nothing of the base for ?blank=1', async () => {
+    await run('?blank=1')
+    expect(names()).toEqual([])
   })
 })

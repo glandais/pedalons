@@ -18,7 +18,6 @@ const INVITES: Record<string, string> = {
   'teams.detail.members.search.placeholder': 'Rechercher par nom ou e-mail…',
   'participants.searchPlaceholder': 'Rechercher une personne…',
   'rideTemplates.list.search.placeholder': 'Rechercher un modèle…',
-  'rideTemplates.picker.search': 'Rechercher un modèle…',
   'routes.picker.search': 'Rechercher un parcours…',
   'places.search.placeholder': 'Rechercher un lieu…',
   'admin.users.searchPlaceholder': 'Rechercher par nom ou e-mail…',

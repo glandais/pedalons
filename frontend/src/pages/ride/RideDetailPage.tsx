@@ -2,11 +2,11 @@ import { Fragment, useState, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
-import { IconUsersGroup } from '@tabler/icons-react'
-import { Container, Stack, Title, Box, Divider } from '@mantine/core'
+import { IconTemplate, IconUsersGroup } from '@tabler/icons-react'
+import { Container, Stack, Title, Box, Divider, Menu } from '@mantine/core'
 import { rideRouteSlugs, useRideDetailData } from './rideDetailData'
 import { canSwitchTo, groupAction, groupsRegisteredFirst, groupWindLeg } from './rideGroupData'
-import { ReportTargetType } from '@/api/dto'
+import { ReportTargetType, Status } from '@/api/dto'
 import { useAuth } from '../../hooks/useAuth'
 import { EmptyState } from '../../components/common/EmptyState'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
@@ -44,6 +44,7 @@ import { AccessAlerts } from '@/components/publication/AccessAlerts'
 import { InstructionsBlock } from '@/components/publication/InstructionsBlock'
 import { FactsStrip } from '@/components/publication/FactsStrip'
 import { PlacesLine } from '@/components/publication/PlacesLine'
+import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateModal'
 import { PublicationHeader } from '@/components/publication/PublicationHeader'
 import { rideFacts } from '@/components/publication/publicationFacts'
 import { usePublicationStatusActions } from '@/components/publication/usePublicationStatusActions'
@@ -68,6 +69,7 @@ export function RideDetailPage() {
   const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null)
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
   const litItemId = highlightedItemId ?? selectedItemId
+  const [saveAsTemplate, setSaveAsTemplate] = useState(false)
   // A choice drops a hover the map may have left behind (it re-asserts its clicked trace on leave).
   const chooseItem = (itemId: string) => {
     setSelectedItemId(itemId)
@@ -202,6 +204,17 @@ export function RideDetailPage() {
         reportTargetType={ReportTargetType.RIDE}
         statusActions={canEdit ? statusActions : null}
         editPath={paths.rideEdit(teamSlug!, rideSlug!)}
+        editMenuItems={
+          ride.status !== Status.DRAFT &&
+          !ride.deleted && (
+            <Menu.Item
+              leftSection={<IconTemplate size={16} />}
+              onClick={() => setSaveAsTemplate(true)}
+            >
+              {t('rides.saveAsTemplate.action')}
+            </Menu.Item>
+          )
+        }
         gps={
           myGroup &&
           myRouteSlug && (
@@ -238,6 +251,15 @@ export function RideDetailPage() {
           <FactsStrip kind="ride" facts={rideFacts(ride)} />
         </Stack>
       </PublicationHeader>
+
+      {saveAsTemplate && (
+        <SaveAsTemplateModal
+          opened
+          teamSlug={teamSlug!}
+          rideSlug={ride.slug}
+          onClose={() => setSaveAsTemplate(false)}
+        />
+      )}
 
       {/* Variant A (docs/LEDGER_*.md WEB-134): the map in a column of its own, sticky on md+, so the
           organiser's free text, however long, never pushes it down. Stacked below md, map first. */}

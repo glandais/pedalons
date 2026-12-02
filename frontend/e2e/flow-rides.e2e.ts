@@ -335,7 +335,7 @@ test.describe('ride journey', () => {
     const group = unique('Groupe du matin')
 
     await signIn(page.context(), organizer)
-    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
@@ -394,7 +394,7 @@ test.describe('publication states', () => {
     const publishOn = parisDaysAhead(1, 7, 15)
 
     await signIn(page.context(), organizer)
-    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
@@ -681,12 +681,15 @@ test.describe('ride templates', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
-    const load = main(page).getByRole('button', { name: 'Charger un modèle' })
-    await hydrated(load)
-    await load.click()
-    const picker = page.getByRole('dialog', { name: 'Choisir un modèle' })
-    await picker.getByRole('button').filter({ hasText: templateName }).click()
-    await expect(picker).toBeHidden()
+    // « Sur quelle base »: the template's card, then « Continuer » opens the editor filled from it.
+    const card = main(page).getByRole('radio').filter({ hasText: templateName })
+    await hydrated(card)
+    await card.click()
+    await expect(card).toBeChecked()
+    await main(page).getByRole('button', { name: 'Continuer' }).click()
+    await expect(page).toHaveURL(
+      new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?template=${template.slug}`)
+    )
 
     const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
     await expect(title).toHaveValue(templateName)
@@ -759,7 +762,7 @@ test.describe('group leader in the editor', () => {
 
     // --- Create: the member leads the first group, the second has no leader.
     await signIn(page.context(), organizer)
-    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
@@ -951,18 +954,15 @@ test.describe('ride templates, edited and deleted', () => {
     )
     expect(template, 'the API no longer lists it').toBeUndefined()
 
-    // --- « Charger un modèle » on a new ride offers the other one only.
+    // --- The « Sur quelle base » screen of a new ride offers the other one only.
     await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
-    const load = main(page).getByRole('button', { name: 'Charger un modèle' })
-    await hydrated(load)
-    await load.click()
-    const picker = page.getByRole('dialog', { name: 'Choisir un modèle' })
-    await expect(picker.getByRole('button').filter({ hasText: keptName })).toBeVisible()
-    await expect(picker.getByRole('button').filter({ hasText: templateName })).toHaveCount(0)
-    await expect(picker.getByText(renamed)).toHaveCount(0)
+    const templates = main(page).getByTestId('ride-base-templates')
+    await expect(templates.getByRole('radio').filter({ hasText: keptName })).toBeVisible()
+    await expect(templates.getByRole('radio').filter({ hasText: templateName })).toHaveCount(0)
+    await expect(templates.getByText(renamed)).toHaveCount(0)
   })
 
   test('cancelling the deletion keeps the template', async ({ page }) => {
@@ -1057,7 +1057,7 @@ test.describe('a route from the ride editor', () => {
     })
 
     await signIn(page.context(), organizer)
-    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
@@ -1099,7 +1099,7 @@ test.describe('a route from the ride editor', () => {
 
     // Back on the ride editor, the modal closed, the new route chosen for the group.
     await expect(modal).toBeHidden()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle$`))
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?blank=1$`))
     await expect(title).toHaveValue(rideName)
     // The group's preview, by its exact name: the forecast's source names it too, in a sentence
     await expect(main(page).getByText(routeName, { exact: true })).toBeVisible()
@@ -1132,7 +1132,7 @@ test.describe('a route from the ride editor', () => {
     const group = unique('Groupe ouvert')
 
     await signIn(page.context(), organizer)
-    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
@@ -1172,7 +1172,7 @@ test.describe('a route from the ride editor', () => {
     // Cancelling keeps the form as typed, and creates nothing.
     await dialog.getByRole('button', { name: 'Annuler' }).click()
     await expect(dialog).toBeHidden()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle$`))
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?blank=1$`))
     await expect(title).toHaveValue(rideName)
     await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' })).toHaveValue(group)
     // The group's preview, by its exact name: the forecast's source names it too, in a sentence

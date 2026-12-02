@@ -13,8 +13,8 @@ interface TemplatesPanelProps {
 
 /**
  * « Créer depuis un modèle »: each template opens the ride form already filled from it — the
- * template travels as router state (`CreateRidePage` reads `location.state.template`), the same
- * values its own « Utiliser un modèle » picker applies. The mobile dashboard, which opens the site
+ * template travels as router state (`CreateRidePage` reads `location.state.template`) and skips the
+ * « Sur quelle base » screen. The mobile dashboard, which opens the site
  * in a browser, names it in the URL instead (`?template=<slug>`).
  */
 export function TemplatesPanel({ teamSlug, templates }: TemplatesPanelProps) {

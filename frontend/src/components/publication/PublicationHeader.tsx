@@ -39,6 +39,8 @@ interface PublicationHeaderProps {
   gps?: ReactNode
   /** Why the last join or leave failed, under the title. */
   error?: string | null
+  /** Actions of the kind's own, in the organiser's menu above its « Supprimer » (a ride's « Enregistrer comme modèle »). */
+  editMenuItems?: ReactNode
   /** Under the title: the departure, the places, the facts. */
   children?: ReactNode
 }
@@ -58,6 +60,7 @@ export function PublicationHeader({
   primary,
   gps,
   error,
+  editMenuItems,
   children,
 }: PublicationHeaderProps) {
   const { t } = useTranslation()
@@ -119,6 +122,7 @@ export function PublicationHeader({
                 {t('actions.restore')}
               </Menu.Item>
             )}
+            {editMenuItems}
             <Menu.Divider />
             <Menu.Item onClick={() => statusActions.confirm('delete')} color="danger">
               {t('actions.delete')}

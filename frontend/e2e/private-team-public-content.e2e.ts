@@ -140,7 +140,7 @@ test.describe('a private team publishes by link', () => {
     try {
       // The editor offers the three, starts from « Équipe » (`defaultContentVisibility`), and says
       // what « Public » means in a private team.
-      await organizerPage.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+      await organizerPage.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
       await hydrated(main(organizerPage).getByRole('textbox', { name: 'Titre de la sortie' }))
       await expect(
         main(organizerPage).getByRole('radio', { name: 'Équipe uniquement' })

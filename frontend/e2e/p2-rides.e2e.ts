@@ -73,7 +73,7 @@ test.describe('a scheduled publication in the past', () => {
     const rideName = unique('Sortie programmée trop tôt')
 
     await signIn(page.context(), organizer)
-    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
@@ -103,7 +103,7 @@ test.describe('a scheduled publication in the past', () => {
       main(page).getByText('La date de publication doit être dans le futur', { exact: true })
     ).toBeVisible()
     await expect(create).toBeDisabled()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle$`))
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?blank=1$`))
   })
 })
 
@@ -166,18 +166,5 @@ test.describe('ride templates, searched', () => {
     await main(page).getByRole('button', { name: 'Effacer les filtres' }).click()
     for (const name of [wanted, ...others])
       await expect(main(page).getByText(name, { exact: true })).toBeVisible()
-
-    // The picker of the ride form searches the same way.
-    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
-    const load = main(page).getByRole('button', { name: 'Charger un modèle' })
-    await hydrated(load)
-    await load.click()
-    const picker = page.getByRole('dialog', { name: 'Choisir un modèle' })
-    await expect(picker.getByRole('button').filter({ hasText: others[0] })).toBeVisible()
-    await picker.getByPlaceholder('Rechercher un modèle…').fill(word)
-    await expect(picker.getByRole('button').filter({ hasText: wanted })).toBeVisible()
-    await expect(picker.getByRole('button').filter({ hasText: others[0] })).toHaveCount(0)
-    await picker.getByPlaceholder('Rechercher un modèle…').fill(`${word}-introuvable`)
-    await expect(picker.getByText('Aucun modèle trouvé')).toBeVisible()
   })
 })

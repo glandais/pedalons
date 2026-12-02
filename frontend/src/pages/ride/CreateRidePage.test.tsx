@@ -3,7 +3,7 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { RideTemplateDto } from '@/api/dto'
+import type { RideDto, RideTemplateDto } from '@/api/dto'
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -15,10 +15,44 @@ const state = vi.hoisted(() => ({
   templateLoading: false,
   templateSlugs: [] as Array<{ slug: string; enabled: boolean }>,
   mutate: vi.fn(),
+  baseTemplates: [] as RideTemplateDto[],
+  baseRides: [] as RideDto[],
+  copyRide: undefined as RideDto | undefined,
+  copyRideLoading: false,
+  copyTemplates: [] as RideTemplateDto[],
+  copyTemplatesLoading: false,
   defaults: {} as { defaultStartPlace?: { id: string }; defaultEndPlace?: { id: string } },
 }))
 
 vi.mock('@/pages/ride/rideFormData', () => ({
+  RECENT_RIDES_PAGE_SIZE: 5,
+  useRideBaseData: (_team: string, _page: number, enabled: boolean) => ({
+    templates: {
+      isLoading: false,
+      data: enabled
+        ? { templates: state.baseTemplates, total: state.baseTemplates.length }
+        : undefined,
+    },
+    recent: {
+      isLoading: false,
+      data: enabled
+        ? {
+            publications: state.baseRides.map((r) => ({ ...r, type: 'RIDE' })),
+            total: state.baseRides.length,
+          }
+        : undefined,
+    },
+  }),
+  useRideCopySource: (_team: string, slug?: string) => ({
+    ride: {
+      data: slug ? state.copyRide : undefined,
+      isLoading: !!slug && state.copyRideLoading,
+    },
+    templates: {
+      data: { templates: state.copyTemplates },
+      isLoading: state.copyTemplatesLoading,
+    },
+  }),
   useCreateRideFormData: () => ({
     team: {
       data: {
@@ -39,6 +73,7 @@ vi.mock('../../api/endpoints/rides/rides', () => ({
   useCreateRide: () => ({ mutate: state.mutate, isPending: false }),
 }))
 vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
+  getGetTemplateQueryKey: (team: string, slug: string) => ['template', team, slug],
   useGetTemplate: (_team: string, slug: string, options: { query: { enabled: boolean } }) => {
     state.templateSlugs.push({ slug, enabled: options.query.enabled })
     return options.query.enabled
@@ -53,12 +88,23 @@ vi.mock('../../components/ride/RideEditor', () => ({
   RideEditor: ({
     initialValues,
     onSubmit,
+    timezone,
   }: {
-    initialValues: { name: string; startPlaceId?: string; endPlaceId?: string }
+    initialValues: {
+      name: string
+      dateTime: string
+      groups: Array<{ name: string }>
+      startPlaceId?: string
+      endPlaceId?: string
+    }
     onSubmit: (data: unknown) => void
+    timezone?: string
   }) => (
     <div>
       <div data-testid="editor">{initialValues.name || '(vide)'}</div>
+      <div data-testid="date">{initialValues.dateTime}</div>
+      <div data-testid="groups">{initialValues.groups.map((g) => g.name).join(',')}</div>
+      <div data-testid="zone">{timezone ?? '-'}</div>
       <div data-testid="places">
         {initialValues.startPlaceId ?? '-'}|{initialValues.endPlaceId ?? '-'}
       </div>
@@ -66,8 +112,25 @@ vi.mock('../../components/ride/RideEditor', () => ({
     </div>
   ),
 }))
-vi.mock('../../components/ridetemplate/RideTemplatePickerModal', () => ({
-  RideTemplatePickerModal: () => null,
+vi.mock('../../components/ride/base/RideBaseScreen', () => ({
+  RideBaseScreen: ({ onContinue }: { onContinue: (choice: unknown, dateTime: string) => void }) => (
+    <div data-testid="base-screen">
+      <button
+        onClick={() =>
+          onContinue({ kind: 'template', template: state.baseTemplates[0] }, '2026-12-12T09:30:00')
+        }
+      >
+        pick-template
+      </button>
+      <button
+        onClick={() =>
+          onContinue({ kind: 'ride', ride: state.baseRides[0] }, '2026-12-12T09:30:00')
+        }
+      >
+        pick-ride
+      </button>
+    </div>
+  ),
 }))
 
 import { CreateRidePage } from './CreateRidePage'
@@ -83,10 +146,10 @@ const TEMPLATE = {
   groups: [{ name: 'Groupe A', routeSlug: 'monts-d-or' }],
 } as unknown as RideTemplateDto
 
-function renderAt(url: string, routerState?: unknown) {
+function renderAt(url: string, routerState?: unknown, client = new QueryClient()) {
   return render(
     <MantineProvider>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <MemoryRouter
           initialEntries={[
             {
@@ -111,6 +174,8 @@ describe('CreateRidePage — « Créer depuis un modèle »', () => {
     state.templateLoading = false
     state.templateSlugs = []
     state.mutate = vi.fn()
+    state.baseTemplates = []
+    state.baseRides = []
   })
   afterEach(cleanup)
 
@@ -183,6 +248,8 @@ describe('CreateRidePage — the team default places', () => {
     state.template = TEMPLATE
     state.templateLoading = false
     state.templateSlugs = []
+    state.baseTemplates = []
+    state.baseRides = []
     state.defaults = { defaultStartPlace: { id: 'ts' }, defaultEndPlace: { id: 'te' } }
   })
   afterEach(() => {
@@ -191,13 +258,13 @@ describe('CreateRidePage — the team default places', () => {
   })
 
   it('prefills a new ride with the default start and end', () => {
-    renderAt('/teams/velo-club/rides/new')
+    renderAt('/teams/velo-club/rides/new?blank=1')
     expect(screen.getByTestId('places').textContent).toBe('ts|te')
   })
 
   it('leaves them empty when the team has none', () => {
     state.defaults = {}
-    renderAt('/teams/velo-club/rides/new')
+    renderAt('/teams/velo-club/rides/new?blank=1')
     expect(screen.getByTestId('places').textContent).toBe('-|-')
   })
 
@@ -210,5 +277,177 @@ describe('CreateRidePage — the team default places', () => {
     state.template = { ...TEMPLATE, startPlace: { id: 'tpl-s' } } as unknown as RideTemplateDto
     renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche')
     expect(screen.getByTestId('places').textContent).toBe('tpl-s|-')
+  })
+})
+
+const RECENT = {
+  id: 'r1',
+  slug: 'sortie-passee',
+  name: 'Social ride #47',
+  // Saturday in Paris
+  dateTime: '2026-11-28T08:30:00Z',
+  timezone: 'Asia/Tokyo',
+  visibility: 'PUBLIC',
+  status: 'PUBLISHED',
+  templateId: 't1',
+  media: { markdown: 'Texte', assets: {} },
+  tags: [],
+  groups: [
+    { id: 'g1', name: 'Groupe A', sortOrder: 0, routeSlug: 'monts', leader: { id: 'u1' } },
+    { id: 'g2', name: 'Groupe B', sortOrder: 1 },
+  ],
+} as unknown as RideDto
+
+describe('CreateRidePage — « Sur quelle base »', () => {
+  beforeEach(() => {
+    state.template = TEMPLATE
+    state.templateLoading = false
+    state.templateSlugs = []
+    state.mutate = vi.fn()
+    state.baseTemplates = [TEMPLATE]
+    state.baseRides = [RECENT]
+    state.copyRide = RECENT
+    state.copyRideLoading = false
+    state.copyTemplates = []
+    state.copyTemplatesLoading = false
+  })
+  afterEach(cleanup)
+
+  it('shows the screen, not the editor, on a bare address', () => {
+    renderAt('/teams/velo-club/rides/new')
+    expect(screen.getByTestId('base-screen')).toBeTruthy()
+    expect(screen.queryByTestId('editor')).toBeNull()
+  })
+
+  it('opens the blank editor straight away when there is nothing to start from', () => {
+    state.baseTemplates = []
+    state.baseRides = []
+    renderAt('/teams/velo-club/rides/new')
+    expect(screen.queryByTestId('base-screen')).toBeNull()
+    expect(screen.getByTestId('editor').textContent).toBe('(vide)')
+  })
+
+  it('skips the screen when a template is named', () => {
+    renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche')
+    expect(screen.queryByTestId('base-screen')).toBeNull()
+    renderAt('/teams/velo-club/rides/new', { template: TEMPLATE })
+    expect(screen.getAllByTestId('editor')).toHaveLength(2)
+  })
+
+  it('hides « Changer de base » when there was nothing to start from', () => {
+    state.baseTemplates = []
+    state.baseRides = []
+    renderAt('/teams/velo-club/rides/new')
+    expect(screen.queryByText('rides.create.changeBase')).toBeNull()
+    cleanup()
+    renderAt('/teams/velo-club/rides/new?blank=1')
+    expect(screen.getByText('rides.create.changeBase')).toBeTruthy()
+  })
+
+  it('opens a blank form on ?blank=1 at ?date=', () => {
+    renderAt('/teams/velo-club/rides/new?blank=1&date=2026-12-12T09:30')
+    expect(screen.getByTestId('editor').textContent).toBe('(vide)')
+    expect(screen.getByTestId('date').textContent).toBe('2026-12-12T09:30:00')
+  })
+
+  it('copies the ride of ?from=, keeping its zone and sending its template id', () => {
+    renderAt('/teams/velo-club/rides/new?from=sortie-passee&date=2026-12-12T09:30')
+    expect(screen.getByTestId('editor').textContent).toBe('Social ride #47')
+    expect(screen.getByTestId('groups').textContent).toBe('Groupe A,Groupe B')
+    expect(screen.getByTestId('zone').textContent).toBe('Asia/Tokyo')
+    expect(screen.getByTestId('date').textContent).toBe('2026-12-12T09:30:00')
+
+    fireEvent.click(screen.getByText('submit'))
+    const data = state.mutate.mock.calls[0][0].data
+    expect(data.templateId).toBe('t1')
+    expect(data.status).toBe('DRAFT')
+    expect(data.groups[0].leaderId).toBe('u1')
+  })
+
+  it('keeps the original name but still sends the template id when the template is not found', () => {
+    state.copyTemplates = [{ ...TEMPLATE, id: 'autre', nextNumber: 9 }]
+    renderAt('/teams/velo-club/rides/new?from=sortie-passee')
+    expect(screen.getByTestId('editor').textContent).toBe('Social ride #47')
+    fireEvent.click(screen.getByText('submit'))
+    expect(state.mutate.mock.calls[0][0].data.templateId).toBe('t1')
+  })
+
+  it('numbers the copy from its template when it is found', () => {
+    state.copyTemplates = [{ ...TEMPLATE, id: 't1', name: 'Social ride', nextNumber: 48 }]
+    renderAt('/teams/velo-club/rides/new?from=sortie-passee')
+    expect(screen.getByTestId('editor').textContent).toBe('Social ride #48')
+  })
+
+  it('waits for the templates of the copied ride before showing the editor', () => {
+    state.copyTemplatesLoading = true
+    renderAt('/teams/velo-club/rides/new?from=sortie-passee')
+    expect(screen.queryByTestId('editor')).toBeNull()
+  })
+
+  it('falls back to the blank form when the ride cannot be read', () => {
+    state.copyRide = undefined
+    renderAt('/teams/velo-club/rides/new?from=disparue')
+    expect(screen.getByTestId('editor').textContent).toBe('(vide)')
+  })
+
+  it('remounts the editor on the template picked on the screen', () => {
+    renderAt('/teams/velo-club/rides/new')
+    fireEvent.click(screen.getByText('pick-template'))
+
+    expect(screen.queryByTestId('base-screen')).toBeNull()
+    expect(screen.getByTestId('editor').textContent).toBe('Sortie du dimanche')
+    expect(screen.getByTestId('date').textContent).toBe('2026-12-12T09:30:00')
+  })
+
+  it('hands the template picked to the editor through the cache, not the router state', () => {
+    const client = new QueryClient()
+    renderAt('/teams/velo-club/rides/new', undefined, client)
+    fireEvent.click(screen.getByText('pick-template'))
+    expect(client.getQueryData(['template', 'velo-club', TEMPLATE.slug])).toEqual(TEMPLATE)
+  })
+
+  it('refreshes the templates once a ride made from one is created (the number moved)', () => {
+    const client = new QueryClient()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    state.mutate = vi.fn((_vars, options: { onSuccess: (r: { slug: string }) => void }) =>
+      options.onSuccess({ slug: 'neuve' })
+    )
+    renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche', undefined, client)
+    fireEvent.click(screen.getByText('submit'))
+
+    const predicates = invalidate.mock.calls
+      .map(
+        ([filters]) =>
+          (filters as { predicate?: (q: { queryKey: unknown[] }) => boolean }).predicate
+      )
+      .filter((p): p is NonNullable<typeof p> => !!p)
+    const hits = (key: unknown[]) => predicates.some((p) => p({ queryKey: key }))
+    expect(hits(['/api/teams/velo-club/ride-templates', { page: 0, size: 50 }])).toBe(true)
+    expect(hits(['/api/teams/velo-club/ride-templates/sortie-du-dimanche'])).toBe(true)
+    expect(hits(['/api/teams/autre/ride-templates'])).toBe(false)
+  })
+
+  it('leaves the templates alone when the ride has none', () => {
+    const client = new QueryClient()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    state.mutate = vi.fn((_vars, options: { onSuccess: (r: { slug: string }) => void }) =>
+      options.onSuccess({ slug: 'neuve' })
+    )
+    renderAt('/teams/velo-club/rides/new?blank=1', undefined, client)
+    fireEvent.click(screen.getByText('submit'))
+    const templateHits = invalidate.mock.calls.filter(([filters]) =>
+      (filters as { predicate?: (q: { queryKey: unknown[] }) => boolean }).predicate?.({
+        queryKey: ['/api/teams/velo-club/ride-templates'],
+      })
+    )
+    expect(templateHits).toHaveLength(0)
+  })
+
+  it('opens the ride picked on the screen as a copy', () => {
+    renderAt('/teams/velo-club/rides/new')
+    fireEvent.click(screen.getByText('pick-ride'))
+
+    expect(screen.getByTestId('editor').textContent).toBe('Social ride #47')
+    expect(screen.getByTestId('zone').textContent).toBe('Asia/Tokyo')
   })
 })

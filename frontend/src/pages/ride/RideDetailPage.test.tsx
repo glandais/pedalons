@@ -82,6 +82,11 @@ vi.mock('@/components/comment', () => ({
   CommentSection: () => <div data-testid="comment-section" />,
 }))
 vi.mock('@/components/moderation/ContentActionsMenu', () => ({ ContentActionsMenu: () => null }))
+vi.mock('@/components/ridetemplate/SaveAsTemplateModal', () => ({
+  SaveAsTemplateModal: ({ rideSlug }: { rideSlug: string }) => (
+    <div data-testid="save-as-template">{rideSlug}</div>
+  ),
+}))
 vi.mock('@/components/team/TeamContextBanner', () => ({ TeamContextBanner: () => null }))
 vi.mock('@/components/common/MediaDisplay', () => ({
   MediaDisplay: () => <div data-testid="media-display" />,
@@ -605,5 +610,46 @@ describe('RideDetailPage — « Changer pour » on the other groups', () => {
     renderPage()
     expect(screen.queryByRole('button', { name: /Changer pour/ })).toBeNull()
     expect(screen.getByRole('button', { name: 'Quitter le groupe' })).toBeTruthy()
+  })
+})
+
+describe('RideDetailPage — « Enregistrer comme modèle » (WEB-252)', () => {
+  const organizer = { ...MEMBER_RIGHTS, canEdit: true, canDelete: true }
+  const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Options de gestion' }))
+
+  beforeEach(() => {
+    state.team = { ...member, role: 'ORGANIZER' }
+    state.weather = okWeather
+  })
+  afterEach(cleanup)
+
+  it('is in the organisers’ menu of a published ride and opens the modal on that ride', async () => {
+    state.ride = ride({ permissions: organizer })
+    renderPage()
+    openMenu()
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Enregistrer comme modèle' }))
+    expect(screen.getByTestId('save-as-template').textContent).toBe('sortie')
+  })
+
+  it('is not offered on a draft', async () => {
+    state.ride = ride({ permissions: organizer, status: Status.DRAFT })
+    renderPage()
+    openMenu()
+    expect(await screen.findByRole('menuitem', { name: 'Supprimer' })).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: 'Enregistrer comme modèle' })).toBeNull()
+  })
+
+  it('is not offered on a deleted ride', async () => {
+    state.ride = ride({ permissions: organizer, deleted: true })
+    renderPage()
+    openMenu()
+    await screen.findAllByRole('menuitem')
+    expect(screen.queryByRole('menuitem', { name: 'Enregistrer comme modèle' })).toBeNull()
+  })
+
+  it('is not offered to a member who cannot edit', () => {
+    state.ride = ride()
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'Options de gestion' })).toBeNull()
   })
 })

@@ -775,7 +775,7 @@ export const routesConfig: RoutesConfig = [
     auth: 'authenticated',
     parentId: 'team-detail',
     breadcrumb: { type: 'static', i18nKey: tRegister('rides.create.title') },
-    prefetch: teamScopedPrefetch((qc, p) => prefetchCreateRideForm(qc, p.teamSlug!)),
+    prefetch: teamScopedPrefetch((qc, p, url) => prefetchCreateRideForm(qc, p.teamSlug!, url)),
     showBackLink: true,
   },
   {

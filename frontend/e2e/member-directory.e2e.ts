@@ -142,7 +142,7 @@ test.describe('member directory — web', () => {
     try {
       await signIn(context, t.organizer)
       const page = await context.newPage()
-      await page.goto(`/equipes/${t.team.slug}/sorties/nouvelle`)
+      await page.goto(`/equipes/${t.team.slug}/sorties/nouvelle?blank=1`)
 
       const picker = page.getByPlaceholder("Rechercher un membre de l'équipe...").first()
       await expect(picker).toBeVisible()

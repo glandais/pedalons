@@ -4,7 +4,27 @@ import { useGetRide, prefetchGetRideQuery, getGetRideQueryKey } from '@/api/endp
 import { prefetchListPlacesQuery, prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
 import { placeSelectParams } from '@/components/common/placeSelectParams'
 import { prefetchRoutesBulkChunked, prefetchTeamTags } from '@/config/prefetchHelpers'
-import type { RideDto, RideRequest, Status } from '@/api/dto'
+import {
+  ListViewMode,
+  PublicationType,
+  PublicationWhen,
+  type ListPublicationsParams,
+  type ListTemplatesParams,
+  type RideDto,
+  type RideRequest,
+  type Status,
+} from '@/api/dto'
+import {
+  prefetchGetTemplateQuery,
+  prefetchListTemplatesQuery,
+  useListTemplates,
+} from '@/api/endpoints/ride-templates/ride-templates'
+import {
+  prefetchListPublicationsQuery,
+  useListPublications,
+} from '@/api/endpoints/publications/publications'
+import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { readCreateRideBase } from './rideBase'
 import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
 
 /**
@@ -75,16 +95,90 @@ export function useCreateRideFormData(teamSlug?: string) {
   return { team }
 }
 
+/** The templates the « Sur quelle base » screen lists, and the page the copy looks its template up in. */
+export const BASE_TEMPLATES_PARAMS = { page: 0, size: 50 } as const satisfies ListTemplatesParams
+
+export const RECENT_RIDES_PAGE_SIZE = 5
+
+/** The recent rides to redo: past rides, most recent end first, as list rows. */
+export function recentRidesParams(page: number): ListPublicationsParams {
+  return {
+    type: PublicationType.RIDE,
+    when: PublicationWhen.PAST,
+    view: ListViewMode.COMPACT,
+    page,
+    size: RECENT_RIDES_PAGE_SIZE,
+  }
+}
+
+/**
+ * The two lists of the « Sur quelle base » screen; `enabled` is false once a base is named. A
+ * template list that fails (a platform admin who is no member gets a 403) says nothing: the
+ * section is just hidden.
+ */
+export function useRideBaseData(teamSlug: string | undefined, page: number, enabled: boolean) {
+  const templates = useListTemplates(teamSlug!, BASE_TEMPLATES_PARAMS, {
+    query: { enabled: enabled && !!teamSlug },
+    request: LIST_REQUEST,
+  })
+  const recent = useListPublications(teamSlug!, recentRidesParams(page), {
+    query: { ...LIST_QUERY, enabled: enabled && !!teamSlug },
+    request: LIST_REQUEST,
+  })
+  return { templates, recent }
+}
+
+/** The ride to redo, in full, and the templates page its own template is looked up in. */
+export function useRideCopySource(teamSlug: string | undefined, rideSlug: string | undefined) {
+  const ride = useGetRide(teamSlug!, rideSlug!, {
+    query: { enabled: !!teamSlug && !!rideSlug, retry: false },
+  })
+  const templates = useListTemplates(teamSlug!, BASE_TEMPLATES_PARAMS, {
+    query: { enabled: !!teamSlug && !!ride.data?.templateId },
+    request: LIST_REQUEST,
+  })
+  return { ride, templates }
+}
+
+async function prefetchRideCopySource(queryClient: QueryClient, teamSlug: string, slug: string) {
+  await prefetchGetRideQuery(queryClient, teamSlug, slug)
+  const ride = queryClient.getQueryData<RideDto>(getGetRideQueryKey(teamSlug, slug))
+  await Promise.all([
+    ride?.templateId &&
+      prefetchListTemplatesQuery(queryClient, teamSlug, BASE_TEMPLATES_PARAMS, {
+        request: LIST_REQUEST,
+      }),
+    ...rideFormPlaceIds(ride).map((placeId) =>
+      prefetchGetPlaceQuery(queryClient, teamSlug, placeId)
+    ),
+    prefetchRoutesBulkChunked(queryClient, teamSlug, rideFormGroupRouteSlugs(ride), {
+      geometry: false,
+    }),
+  ])
+}
+
 /**
  * Server-side counterpart of {@link useCreateRideFormData}'s ride-form-specific data (the team
  * itself comes from the `teamScopedPrefetch` wrapper). Covers more than the hook: the two
- * `PlaceSelect` fields and the `TagPicker` are queried by `RideEditor`'s children, not by
- * `CreateRidePage` itself.
+ * `PlaceSelect` fields and the `TagPicker` are queried by `RideEditor`'s children, and what the
+ * address names is read by the page: nothing named, the two lists of the base screen; `?template`,
+ * that template; `?from`, that ride and what its copy shows.
  */
-export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug: string) {
+export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug: string, url: URL) {
+  const base = readCreateRideBase(null, url.searchParams)
   await Promise.all([
     prefetchRideFormPlaces(queryClient, teamSlug),
     prefetchTeamTags(queryClient, teamSlug, 'RIDE'),
+    base === null &&
+      prefetchListTemplatesQuery(queryClient, teamSlug, BASE_TEMPLATES_PARAMS, {
+        request: LIST_REQUEST,
+      }),
+    base === null &&
+      prefetchListPublicationsQuery(queryClient, teamSlug, recentRidesParams(0), {
+        request: LIST_REQUEST,
+      }),
+    base?.kind === 'template' && prefetchGetTemplateQuery(queryClient, teamSlug, base.slug),
+    base?.kind === 'ride' && prefetchRideCopySource(queryClient, teamSlug, base.slug),
   ])
 }
 

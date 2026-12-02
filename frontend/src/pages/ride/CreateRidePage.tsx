@@ -1,73 +1,80 @@
 import { useVisibilityAlignment } from '@/components/visibility/useVisibilityAlignment'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
-import type { IncompatibleRouteDto } from '@/api/dto'
+import type { IncompatibleRouteDto, RideDto, RideTemplateDto, TeamDetailDto } from '@/api/dto'
 import { useState } from 'react'
-import { useParams, Navigate, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
+import {
+  useParams,
+  Navigate,
+  Link,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from 'react-router-dom'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
-import { IconCopy } from '@tabler/icons-react'
+import { IconArrowBackUp } from '@tabler/icons-react'
 import { Container, Stack, Group, Title, Text, Button } from '@mantine/core'
-import { useCreateRideFormData } from '@/pages/ride/rideFormData'
+import {
+  RECENT_RIDES_PAGE_SIZE,
+  useCreateRideFormData,
+  useRideBaseData,
+  useRideCopySource,
+} from '@/pages/ride/rideFormData'
 import { useCreateRide } from '../../api/endpoints/rides/rides'
-import { useGetTemplate } from '../../api/endpoints/ride-templates/ride-templates'
+import {
+  getGetTemplateQueryKey,
+  useGetTemplate,
+} from '../../api/endpoints/ride-templates/ride-templates'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
-import { Status } from '@/api/dto'
-import type { RideRequest, RideTemplateDto } from '@/api/dto'
+import type { RideRequest } from '@/api/dto'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { RideEditor } from '../../components/ride/RideEditor'
-import { RideTemplatePickerModal } from '../../components/ridetemplate/RideTemplatePickerModal'
-import { defaultMedia } from '@/lib/apiUtils'
+import { RideBaseScreen } from '../../components/ride/base/RideBaseScreen'
 import { paths } from '@/config/paths'
-import { nextWeekdayWallTime } from '@/utils/wallTime'
+import { nextWeekdayWallTime, instantToWallTime } from '@/utils/wallTime'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { PublicationType } from '@/api/dto'
+import {
+  blankRideValues,
+  createRideSearch,
+  nextSameWeekday,
+  readCreateRideBase,
+  readDateParam,
+  rideCopyLeaders,
+  rideCopyValues,
+  templateForNewRide,
+  templateRideValues,
+  type CreateRideBase,
+} from '@/pages/ride/rideBase'
 
+/**
+ * « Créer une sortie »: with no base named in the address, the « Sur quelle base / Quel jour »
+ * screen (ledger WEB-252); then the editor, opened on a template (router state or `?template=`,
+ * which skip the screen), on a ride to redo (`?from=`) or blank (`?blank=1`), at `?date=`.
+ */
 export function CreateRidePage() {
   const { t } = useTranslation()
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const { teamSlug } = useParams<{ teamSlug: string }>()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
   const { team: teamQuery } = useCreateRideFormData(teamSlug)
   const { data: team, isLoading: isLoadingTeam } = teamQuery
 
-  const createMutation = useCreateRide()
-  // A public ride on « Équipe » routes: confirm, then replay raising them (decision D5).
-  const alignment = useVisibilityAlignment('ride', createMutation.isPending)
-
-  const [showTemplateModal, setShowTemplateModal] = useState(false)
-  const [editorKey, setEditorKey] = useState(0)
-  // « Créer depuis un modèle » on the team dashboard hands the template over as router state; a link
-  // cannot carry router state, so it names the template in the URL instead (`?template=<slug>`, the
-  // address the mobile app's own editor reads too, `rideNewLocation`, docs/LEDGER_*.md MOB-80), and
-  // it is loaded.
-  const location = useLocation()
-  const stateTemplate = (location.state as { template?: RideTemplateDto } | null)?.template
-  const [searchParams] = useSearchParams()
-  const urlTemplateSlug = stateTemplate ? null : searchParams.get('template')
-  const urlTemplate = useGetTemplate(teamSlug!, urlTemplateSlug ?? '', {
-    query: { enabled: !!teamSlug && !!urlTemplateSlug, retry: false },
-  })
-  const [templateValues, setTemplateValues] = useState<RideTemplateDto | null>(() =>
-    stateTemplate ? templateForNewRide(stateTemplate) : null
-  )
-  // The URL's template is applied once, when it arrives; a template picked afterwards wins.
-  const [urlTemplateApplied, setUrlTemplateApplied] = useState(false)
-  if (urlTemplate.data && !urlTemplateApplied) {
-    setUrlTemplateApplied(true)
-    if (!templateValues) {
-      setTemplateValues(templateForNewRide(urlTemplate.data))
-    }
-  }
+  const base = readCreateRideBase(location.state, searchParams)
+  const [recentPage, setRecentPage] = useState(0)
+  const baseData = useRideBaseData(teamSlug, recentPage, base === null)
 
   useCanonicalPath(team ? paths.rideNew(team.slug) : undefined)
 
-  // An empty form the template then fills would race the first keystrokes: wait for it. A template
-  // that cannot be read (deleted, renamed) leaves the plain form.
-  if (isLoadingTeam || (!!urlTemplateSlug && urlTemplate.isLoading)) {
+  const listsPending = base === null && (baseData.templates.isLoading || baseData.recent.isLoading)
+  if (isLoadingTeam || listsPending) {
     return <LoadingPage message={t('loading')} />
   }
 
@@ -79,86 +86,170 @@ export function CreateRidePage() {
     return <Navigate to={paths.team(teamSlug!)} replace />
   }
 
-  const canCreate = teamAccess(team, isPlatformAdmin).isOrganizer
-
-  if (!canCreate) {
+  if (!teamAccess(team, isPlatformAdmin).isOrganizer) {
     return <Navigate to={paths.team(teamSlug!)} replace />
+  }
+
+  if (base === null) {
+    // A failed or refused list counts as empty.
+    const templates = baseData.templates.data?.templates ?? []
+    const recentRides = (baseData.recent.data?.publications ?? []).filter(
+      (p): p is RideDto => p.type === PublicationType.RIDE
+    )
+    // Nothing to start from: no question to ask.
+    if (templates.length === 0 && recentRides.length === 0) {
+      return (
+        <CreateRideEditor
+          team={team}
+          teamSlug={teamSlug!}
+          base={{ kind: 'blank' }}
+          canChangeBase={false}
+        />
+      )
+    }
+    const recentTotal = baseData.recent.data?.total ?? 0
+    return (
+      <RideBaseScreen
+        team={team}
+        teamSlug={teamSlug!}
+        templates={templates}
+        recentRides={recentRides}
+        recentPage={recentPage}
+        recentTotalPages={Math.ceil(recentTotal / RECENT_RIDES_PAGE_SIZE)}
+        onRecentPageChange={setRecentPage}
+        onContinue={(choice, dateTime) => {
+          if (choice.kind === 'template') {
+            // The list just read it: the editor finds it in the cache instead of asking again, and
+            // a return to this history entry reads the template anew (its number moves).
+            queryClient.setQueryData(
+              getGetTemplateQueryKey(teamSlug!, choice.template.slug),
+              choice.template
+            )
+          }
+          navigate(`${paths.rideNew(teamSlug!)}?${createRideSearch(choice, dateTime)}`)
+        }}
+        onCancel={() => navigate(paths.team(teamSlug!))}
+      />
+    )
+  }
+
+  // Keyed by the navigation: a base chosen after the first render must remount the form, whose
+  // initial values are read once.
+  return (
+    <CreateRideEditor
+      key={location.key}
+      team={team}
+      teamSlug={teamSlug!}
+      base={base}
+      date={readDateParam(searchParams)}
+    />
+  )
+}
+
+interface CreateRideEditorProps {
+  team: TeamDetailDto
+  teamSlug: string
+  base: CreateRideBase
+  date?: string
+  /** False when the screen was skipped for want of anything to start from. */
+  canChangeBase?: boolean
+}
+
+function CreateRideEditor({
+  team,
+  teamSlug,
+  base,
+  date,
+  canChangeBase = true,
+}: CreateRideEditorProps) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
+  const createMutation = useCreateRide()
+  // A public ride on « Équipe » routes: confirm, then replay raising them (decision D5).
+  const alignment = useVisibilityAlignment('ride', createMutation.isPending)
+
+  // `?template=<slug>` is also the address the mobile app's own editor reads
+  // (`rideNewLocation`, docs/LEDGER_*.md MOB-80).
+  const urlTemplateSlug = base.kind === 'template' ? base.slug : null
+  const urlTemplate = useGetTemplate(teamSlug, urlTemplateSlug ?? '', {
+    query: { enabled: !!urlTemplateSlug, retry: false },
+  })
+  const copy = useRideCopySource(teamSlug, base.kind === 'ride' ? base.slug : undefined)
+
+  // An empty form the base then fills would race the first keystrokes: wait for it. A template or
+  // a ride that cannot be read (deleted, renamed) leaves the plain form.
+  if (
+    (!!urlTemplateSlug && urlTemplate.isLoading) ||
+    (base.kind === 'ride' &&
+      (copy.ride.isLoading || (!!copy.ride.data?.templateId && copy.templates.isLoading)))
+  ) {
+    return <LoadingPage message={t('loading')} />
   }
 
   // Next Sunday at 08:00, a wall time of the team's zone: the SSR server and the browser compute the
   // same string, so the form hydrates without remounting (docs/LEDGER_*.md API-60).
-  const getNextSunday = () => nextWeekdayWallTime(7, 8, team.timezone)
+  const sunday = nextWeekdayWallTime(7, 8, team.timezone)
 
-  // Prepare initial values - use template values if available
-  const initialValues = templateValues
-    ? {
-        ...templateValues,
-        media: {
-          markdown: templateValues.markdown,
-          assets: defaultMedia().assets,
-        },
-        dateTime: getNextSunday(),
-        publishAt: undefined,
-        routeSlug: undefined,
-        // The template's tags are copied onto the ride, then editable like any other (plan D14).
-        tagIds: templateValues.tags.map((tag) => tag.id),
-        // The template's places prefill the ride's, editable before saving.
-        // Only the template's: the team's default places are for a ride created without one.
-        startPlaceId: templateValues.startPlace?.id,
-        endPlaceId: templateValues.endPlace?.id,
-      }
-    : {
-        name: '',
-        media: defaultMedia(),
-        dateTime: getNextSunday(),
-        visibility: team.defaultContentVisibility,
-        status: Status.DRAFT,
-        publishAt: undefined,
-        routeSlug: undefined,
-        // The team's default places, for a ride created without a template (only organizers read
-        // them, and only organizers get here).
-        startPlaceId: team.defaultStartPlace?.id,
-        endPlaceId: team.defaultEndPlace?.id,
-        groups: [
-          {
-            name: t('rides.create.form.groups.defaultName', { number: 1 }),
-            time: undefined,
-            averageSpeed: undefined,
-            maxParticipants: undefined,
-            routeSlug: undefined,
-            isNew: true,
-          },
-        ],
-      }
+  const template: RideTemplateDto | undefined =
+    base.kind === 'stateTemplate' ? base.template : urlTemplate.data
+  const ride = base.kind === 'ride' ? copy.ride.data : undefined
 
-  const handleSubmit = (data: RideRequest) => save(data)
-
-  const handleTemplateSelect = (template: RideTemplateDto) => {
-    setTemplateValues(templateForNewRide(template))
-    setEditorKey((prev) => prev + 1)
-    setShowTemplateModal(false)
+  let initialValues: RideRequest
+  let templateId: string | undefined
+  let timezone: string | undefined
+  let initialLeaders: ReturnType<typeof rideCopyLeaders> | undefined
+  if (template && (base.kind === 'stateTemplate' || base.kind === 'template')) {
+    initialValues = templateRideValues(templateForNewRide(template), date ?? sunday)
+    templateId = template.id
+  } else if (ride) {
+    const source = copy.templates.data?.templates.find((x) => x.id === ride.templateId)
+    initialValues = rideCopyValues(
+      ride,
+      source,
+      date ?? nextSameWeekday(instantToWallTime(ride.dateTime, ride.timezone), ride.timezone)
+    )
+    // Even when the template is no longer found, the backend counts the ride for it.
+    templateId = ride.templateId
+    timezone = ride.timezone
+    initialLeaders = rideCopyLeaders(ride)
+  } else {
+    initialValues = blankRideValues(
+      team,
+      date ?? sunday,
+      t('rides.create.form.groups.defaultName', { number: 1 })
+    )
   }
 
   const save = (data: RideRequest, aligned?: IncompatibleRouteDto[]) => {
     const filteredGroups = data.groups.filter((g) => g.name.trim())
     createMutation.mutate(
       {
-        teamSlug: teamSlug!,
+        teamSlug,
         data: {
           ...data,
           groups: filteredGroups,
           // Raises the template's number, if it has one, for the next ride (ledger API-108).
-          templateId: templateValues?.id,
+          templateId,
           alignVisibility: aligned ? true : undefined,
         },
       },
       {
         onError: (error) => alignment.offer(error, (routes) => save(data, routes)),
-        onSuccess: (ride) => {
-          invalidateTeamPublications(queryClient, teamSlug!)
-          aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
+        onSuccess: (created) => {
+          invalidateTeamPublications(queryClient, teamSlug)
+          if (templateId) {
+            // The backend raised the template's number: the screen and the next copy read it anew.
+            const templatesKey = `/api/teams/${teamSlug}/ride-templates`
+            void queryClient.invalidateQueries({
+              predicate: ({ queryKey }) =>
+                typeof queryKey[0] === 'string' && queryKey[0].startsWith(templatesKey),
+            })
+          }
+          aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug, route.slug))
           notifications.show({ message: i18next.t('rides.notifications.created'), color: 'green' })
-          navigate(paths.ride(teamSlug!, ride.slug))
+          navigate(paths.ride(teamSlug, created.slug))
         },
       }
     )
@@ -169,51 +260,32 @@ export function CreateRidePage() {
       <Stack>
         <Group justify="space-between" align="center">
           <Title order={1}>{t('rides.create.title')}</Title>
-          <Button
-            variant="light"
-            leftSection={<IconCopy size={16} />}
-            onClick={() => setShowTemplateModal(true)}
-          >
-            {t('rides.create.loadTemplate')}
-          </Button>
+          {canChangeBase && (
+            <Button
+              variant="light"
+              component={Link}
+              to={paths.rideNew(teamSlug)}
+              leftSection={<IconArrowBackUp size={16} />}
+            >
+              {t('rides.create.changeBase')}
+            </Button>
+          )}
         </Group>
         <Text c="dimmed">{t('rides.create.subtitle', { teamName: team.name })}</Text>
       </Stack>
 
       <RideEditor
-        key={editorKey}
         team={team}
-        teamSlug={teamSlug!}
+        teamSlug={teamSlug}
         initialValues={initialValues}
-        onSubmit={handleSubmit}
-        onCancel={() => navigate(paths.team(teamSlug!))}
+        timezone={timezone}
+        initialLeaders={initialLeaders}
+        onSubmit={(data) => save(data)}
+        onCancel={() => navigate(paths.team(teamSlug))}
         isPending={createMutation.isPending}
         submitButtonText={t('rides.create.button')}
-      />
-
-      <RideTemplatePickerModal
-        isOpen={showTemplateModal}
-        onClose={() => setShowTemplateModal(false)}
-        onSelect={handleTemplateSelect}
-        teamSlug={teamSlug!}
       />
       {alignment.dialog}
     </Container>
   )
-}
-
-/**
- * A template's values as a new ride starts from them: numbered « name #n » when the template counts
- * its rides (ledger API-108), with new groups routed nowhere.
- */
-function templateForNewRide(template: RideTemplateDto): RideTemplateDto {
-  return {
-    ...template,
-    name: template.nextNumber != null ? `${template.name} #${template.nextNumber}` : template.name,
-    groups: template.groups.map((g) => ({
-      ...g,
-      routeSlug: undefined,
-      isNew: true,
-    })),
-  }
 }
