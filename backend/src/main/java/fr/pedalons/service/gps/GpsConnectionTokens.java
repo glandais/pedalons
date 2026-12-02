@@ -67,7 +67,7 @@ public class GpsConnectionTokens {
 
   /**
    * The authorization for the connection's next call, its OAuth 2.0 token refreshed first when it
-   * expires within five minutes and can be.
+   * expires within ten minutes and can be.
    */
   public GpsAuth auth(GpsServiceConnection connection, DomainGpsCredential credential) {
     if (connection.oauthVersion() == GpsOAuthVersion.OAUTH1) {
@@ -128,10 +128,28 @@ public class GpsConnectionTokens {
     if (tokens.expiresIn() != null) {
       connection.setTokenExpiresAt(Instant.now().plusSeconds(tokens.expiresIn()));
     }
+    fillGarminUserId(connection, tokens.accessToken());
     connectionRepository.persist(connection);
     LOG.infof(
         "Refreshed access token for user %d on %s",
         connection.getUser().getId(), connection.getServiceType());
+  }
+
+  /**
+   * Garmin: the member's user id, when the connection has none yet (its fetch failed at connection
+   * time). Best effort, docs/LEDGER_*.md API-61.
+   */
+  private void fillGarminUserId(GpsServiceConnection connection, String accessToken) {
+    if (connection.getServiceType() != GpsServiceType.GARMIN
+        || connection.getExternalUserId() != null) {
+      return;
+    }
+    try {
+      connection.setExternalUserId(
+          garminClient.fetchExternalUserId(new GpsAuth.Bearer(accessToken)));
+    } catch (RuntimeException e) {
+      LOG.warnf("Garmin user id not filled: %s", e.getClass().getSimpleName());
+    }
   }
 
   private GpsAuth bearer(GpsServiceConnection connection) {

@@ -41,6 +41,8 @@ public class GarminOAuth1Client {
   private static final String REQUEST_TOKEN_URL =
       "https://connectapi.garmin.com/oauth-service/oauth/request_token";
   private static final String AUTHORIZE_URL = "https://connect.garmin.com/oauthConfirm";
+  private static final String TOKEN_EXCHANGE_URL =
+      "https://apis.garmin.com/partner-gateway/rest/user/token-exchange";
   private static final String ACCESS_TOKEN_URL =
       "https://connectapi.garmin.com/oauth-service/oauth/access_token";
 
@@ -69,6 +71,62 @@ public class GarminOAuth1Client {
   public Token accessToken(String requestToken, String requestTokenSecret, String verifier) {
     return postForToken(
         ACCESS_TOKEN_URL, requestToken, requestTokenSecret, Map.of("oauth_verifier", verifier));
+  }
+
+  /**
+   * Converts a member's OAuth 1.0a access token into OAuth 2.0 tokens (docs/LEDGER_*.md API-61):
+   * an empty POST signed with the OAuth 1.0a consumer credentials and the member's access token.
+   * The credentials are passed explicitly — the consumer secret is the legacy one of the domain's
+   * credential, not the OAuth 2.0 client secret — and the call needs no request domain. The OAuth
+   * 1.0a token stays valid at Garmin for 30 days after the exchange.
+   *
+   * @throws GpsTokenRefusedException on 401 or 403: the token is no longer valid, or the consumer
+   *     credentials are wrong
+   * @throws GpsRateLimitedException on 429
+   * @throws InternalException any other failure, which a later attempt may get past
+   */
+  public TokenResponse exchangeToken(
+      String consumerKey, String consumerSecret, String accessToken, String accessTokenSecret) {
+    String authorization =
+        OAuth1Signer.authorizationHeader(
+            "POST",
+            TOKEN_EXCHANGE_URL,
+            consumerKey,
+            consumerSecret,
+            accessToken,
+            accessTokenSecret,
+            Map.of());
+    try {
+      HttpRequest request =
+          HttpRequest.newBuilder()
+              .uri(URI.create(TOKEN_EXCHANGE_URL))
+              .header("Authorization", authorization)
+              .timeout(CALL_TIMEOUT)
+              .POST(HttpRequest.BodyPublishers.noBody())
+              .build();
+      HttpResponse<String> response =
+          httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+      int status = response.statusCode();
+      if (status == 200) {
+        return garminClient.parseTokenResponse(response.body());
+      }
+      // The body may echo credentials: only the status is logged.
+      LOG.errorf("Garmin token exchange failed: %d", status);
+      if (status == 401 || status == 403) {
+        throw new GpsTokenRefusedException("Garmin", status);
+      }
+      if (status == 429) {
+        throw new GpsRateLimitedException("Garmin");
+      }
+      throw new InternalException(
+          ErrorCode.GPS_TOKEN_EXCHANGE_FAILED,
+          new IOException("Garmin token exchange failed: " + status));
+    } catch (IOException e) {
+      throw new InternalException(ErrorCode.GPS_TOKEN_EXCHANGE_FAILED, e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new InternalException(ErrorCode.GPS_TOKEN_EXCHANGE_FAILED, e);
+    }
   }
 
   /** Creates a course on Garmin Connect, signed with the user's access token. */

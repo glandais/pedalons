@@ -6,7 +6,7 @@ Index des **193 entrées ouvertes** et des 80 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-86 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+85 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (36) et par surface de [recette](#recettes-à-faire) (95) : ce qui reste à faire.
 
@@ -28,6 +28,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 - **P1** [`API-214`](ledger/API/API-214.md) Typologie des tuiles de route-details : 12,6 % des tronçons gravel sans classe de revêtement (M)
 - **P1** [`NOTIF-15`](ledger/NOTIF/NOTIF-15.md) Une notification datée reste non lue après le rendez-vous (M)
 - **P1** [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours (L)
+- **P1** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité
 - **P1** [`OPS-58`](ledger/OPS/OPS-58.md) osm-route-details dans la pile partagée : à régler
 - **P1** [`OPS-4`](ledger/OPS/OPS-4.md) Les quatre gabarits d'invitation en production : les recevoir · *recette*
 - **P1** [`MIG-1`](ledger/MIG/MIG-1.md) Passage réel · *externe*
@@ -226,8 +227,8 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Garmin
 
+- [ ] **P1** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité
 - [ ] **P2** [`API-119`](ledger/API/API-119.md) « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge (S) · *recette*
-- [ ] **P2** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité · *externe*
 - [ ] **P3** [`API-111`](ledger/API/API-111.md) App Garmin sur les montres qui suivent un parcours
 - [ ] **P3** [`API-110`](ledger/API/API-110.md) App Garmin : rendre les Edge plus anciens éligibles
 
@@ -479,7 +480,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play
 - **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native
 - **P3** [`MOB-149`](ledger/MOB/MOB-149.md) Basculer l'app sur `material_ui` / `cupertino_ui` quand les dépendances y seront
-- **P2** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité
 - **P3** [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié
 - **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55`
 - **P2** [`OPS-35`](ledger/OPS/OPS-35.md) Publier l'app Garmin sur le Connect IQ Store
@@ -710,10 +710,10 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Garmin (`garmin`)
 
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P1** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité
 - **P2** [`API-196`](ledger/API/API-196.md) Garmin : fuseau de la sortie, lieu, équipe, état — ce que `details=true` donnerait
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-119`](ledger/API/API-119.md) « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
-- **P2** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité
 - **P3** [`API-111`](ledger/API/API-111.md) App Garmin sur les montres qui suivent un parcours
 - **P3** [`API-110`](ledger/API/API-110.md) App Garmin : rendre les Edge plus anciens éligibles
 - **P3** [`API-77`](ledger/API/API-77.md) Météo sur Karoo et Garmin
@@ -725,11 +725,11 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### En production (`prod`)
 
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
+- **P1** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité
 - **P2** [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique
 - **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée
 - **P2** [`API-221`](ledger/API/API-221.md) Le backend vient de passer à Quarkus 4.0.0
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : nom envoyé, envoi manuel d'une route suivie, étape 0
-- **P2** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité
 - **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web
 - **P1** [`OPS-58`](ledger/OPS/OPS-58.md) osm-route-details dans la pile partagée : à régler
 - **P1** [`OPS-4`](ledger/OPS/OPS-4.md) Les quatre gabarits d'invitation en production : les recevoir

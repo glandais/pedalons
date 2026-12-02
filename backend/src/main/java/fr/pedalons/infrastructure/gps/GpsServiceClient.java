@@ -107,4 +107,18 @@ public interface GpsServiceClient {
 
   /** Deletes the route {@code externalId}. A route already gone gives {@link GpsCallResult.NotFound}. */
   GpsCallResult deleteRoute(GpsAuth auth, String externalId);
+
+  /**
+   * The member's identifier at the service, for the services where the access token is not one
+   * (Garmin, docs/LEDGER_*.md API-61). Best effort: null when the service has none or cannot say.
+   */
+  default @org.jspecify.annotations.Nullable String fetchExternalUserId(GpsAuth auth) {
+    return null;
+  }
+
+  /**
+   * Tells the service the member no longer uses it, so that it forgets the registration (Garmin,
+   * docs/LEDGER_*.md API-61). A no-op elsewhere. Best effort: never throws, failures are logged.
+   */
+  default void deregisterUser(GpsAuth auth) {}
 }

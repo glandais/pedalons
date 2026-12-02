@@ -54,6 +54,15 @@ public class DomainGpsCredential {
   @Column(name = "oauth_version", nullable = false, length = 10)
   private GpsOAuthVersion oauthVersion = GpsOAuthVersion.OAUTH2;
 
+  /**
+   * Garmin only, while {@link #oauthVersion} is OAuth 2.0: the OAuth 1.0a consumer secret the
+   * credential held before it switched. The token exchange that converts a member's OAuth 1.0a
+   * connection is signed with it (docs/LEDGER_*.md API-61). Null when there is nothing left to
+   * convert, or the credential never was OAuth 1.0a.
+   */
+  @Column(name = "legacy_oauth1_secret_encrypted", columnDefinition = "bytea")
+  private byte @Nullable [] legacyOauth1SecretEncrypted;
+
   @Column(name = "active", nullable = false)
   private boolean active = true;
 

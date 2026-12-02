@@ -2,6 +2,7 @@ package fr.pedalons.service.gps;
 
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.common.exception.ConflictException;
+import fr.pedalons.common.exception.ServiceUnavailableException;
 import fr.pedalons.domain.gps.DomainGpsCredential;
 import fr.pedalons.domain.gps.GpsOAuthState;
 import fr.pedalons.domain.gps.GpsServiceConnection;
@@ -16,7 +17,9 @@ import fr.pedalons.enums.GpsOAuthVersion;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.infrastructure.gps.GarminClient;
 import fr.pedalons.infrastructure.gps.GarminOAuth1Client;
+import fr.pedalons.infrastructure.gps.GpsAuth;
 import fr.pedalons.infrastructure.gps.GpsServiceClient;
+import fr.pedalons.infrastructure.gps.GpsTokenRefusedException;
 import fr.pedalons.infrastructure.gps.HammerheadClient;
 import fr.pedalons.infrastructure.gps.PkceUtils;
 import fr.pedalons.infrastructure.gps.RouteMeta;
@@ -42,6 +45,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
@@ -85,6 +89,8 @@ public class GpsService {
   @Inject DomainGpsCredentialService credentialService;
 
   @Inject DomainResolver domainResolver;
+
+  @Inject GarminTokenMigration tokenMigration;
 
   /**
    * Get the appropriate client for a service type.
@@ -137,9 +143,16 @@ public class GpsService {
     // domain switched its credential: the new one replaces it (handleCallback reuses the row). So
     // is one whose tokens the service refuses (docs/LEDGER_*.md API-120): authorizing it again is
     // the reconnection both clients offer, and it keeps the opt-in and the tracking rows.
+    // An OAuth 1.0a Garmin connection the domain can convert (docs/LEDGER_*.md API-61) is a
+    // connected one: it becomes OAuth 2.0 at its next use, or in the background.
+    Optional<DomainGpsCredential> domainCredential = credentialService.getCredentials(serviceType);
     connectionRepository
         .findByUserAndService(userId, serviceType)
-        .filter(existing -> existing.oauthVersion() == oauthVersion)
+        .filter(existing ->
+            existing.oauthVersion() == oauthVersion
+                || domainCredential
+                    .filter(c -> GarminTokenMigration.isConvertible(existing, c))
+                    .isPresent())
         .filter(existing -> existing.getSyncReconnectRequiredAt() == null)
         .ifPresent(existing -> {
           throw new BusinessException(ErrorCode.GPS_SERVICE_ALREADY_CONNECTED);
@@ -274,7 +287,19 @@ public class GpsService {
     if (tokens.expiresIn() != null) {
       connection.setTokenExpiresAt(Instant.now().plusSeconds(tokens.expiresIn()));
     }
-    connection.setExternalUserId(tokens.userId());
+    String externalUserId = tokens.userId();
+    if (serviceType == GpsServiceType.GARMIN) {
+      // The access token is no user identifier at Garmin; a failure leaves it to a later refresh.
+      try {
+        String garminUserId = client.fetchExternalUserId(new GpsAuth.Bearer(tokens.accessToken()));
+        if (garminUserId != null) {
+          externalUserId = garminUserId;
+        }
+      } catch (RuntimeException e) {
+        LOG.warnf("Garmin user id not fetched: %s", e.getClass().getSimpleName());
+      }
+    }
+    connection.setExternalUserId(externalUserId);
     connection.setConnectedAt(Instant.now());
     clearSyncBlocks(connection);
 
@@ -402,6 +427,7 @@ public class GpsService {
             });
 
     routeSyncService.removeAutoSyncedRoutes(domainId, connectionId);
+    routeSyncService.deregisterUser(domainId, connectionId);
 
     QuarkusTransaction.requiringNew()
         .run(() -> {
@@ -466,6 +492,8 @@ public class GpsService {
       GpsServiceType serviceType, String teamSlug, String routeSlug) {
     Long userId = pedalonsContext.getUserId();
     Long domainId = pedalonsContext.getDomainId();
+    // Before the transaction that reads the connection, and in a transaction of its own.
+    convertIfStale(userId, domainId, serviceType, true);
     record Resolved(Long routeId, @Nullable Long connectionId) {}
     Resolved resolved =
         QuarkusTransaction.requiringNew()
@@ -490,10 +518,60 @@ public class GpsService {
   }
 
   /**
-   * The domain switched its credential to the other protocol since this connection was made: its
-   * tokens are worthless now. Dropped rather than kept — the user is asked to reconnect, and the
-   * failure is returned, not thrown, so that the deletion commits. Its tracking rows go with it
-   * (the foreign key cascades).
+   * A Garmin connection made over OAuth 1.0a on a domain now on OAuth 2.0, whose credential kept
+   * its consumer secret, is converted by Garmin's token exchange and kept (docs/LEDGER_*.md
+   * API-61) — in a transaction of its own ({@link GarminTokenMigration#convertNow}), called before
+   * the caller's transaction reads the connection, so that the tokens Garmin issued are never lost
+   * to a rollback of the upload.
+   *
+   * <p>A failure of the exchange that may pass (5xx, I/O, 429) is thrown and drops nothing. So is
+   * a refusal while no exchange has succeeded in the domain: it may be the credential Garmin does
+   * not accept rather than a revoked token. Only a refusal after a success leaves the connection to
+   * {@link #dropIfStale}.
+   */
+  private void convertIfStale(
+      Long userId, Long domainId, GpsServiceType serviceType, boolean fetchUserId) {
+    if (serviceType != GpsServiceType.GARMIN) {
+      return;
+    }
+    Long connectionId =
+        QuarkusTransaction.requiringNew()
+            .call(() ->
+                connectionRepository
+                    .findByUserAndService(userId, serviceType)
+                    .filter(c ->
+                        credentialService
+                            .getCredentials(serviceType)
+                            .filter(credential -> GarminTokenMigration.isConvertible(c, credential))
+                            .isPresent())
+                    .map(GpsServiceConnection::getId)
+                    .orElse(null));
+    if (connectionId == null) {
+      return;
+    }
+    try {
+      tokenMigration.convertNow(connectionId, fetchUserId);
+    } catch (RuntimeException e) {
+      if (!GpsTokenRefusedException.isCausedBy(e)) {
+        throw e;
+      }
+      if (!tokenMigration.isExchangeProven(domainId)) {
+        LOG.errorf(
+            "Garmin refused the token exchange of user %d's connection and none has succeeded in"
+                + " domain %d yet; the connection is kept",
+            userId, domainId);
+        throw new ServiceUnavailableException(ErrorCode.GPS_UPLOAD_FAILED);
+      }
+      LOG.infof("Garmin refused the token exchange of user %d's connection", userId);
+    }
+  }
+
+  /**
+   * The domain switched its credential to the other protocol since this connection was made, and
+   * {@link #convertIfStale} did not convert it (OAuth 2.0 → 1.0a, no consumer secret kept, or a
+   * token Garmin refused): its tokens are worthless. Dropped rather than kept — the user is asked
+   * to reconnect, and the failure is returned, not thrown, so that the deletion commits. Its
+   * tracking rows go with it (the foreign key cascades).
    *
    * @return true when the connection was dropped
    */
@@ -528,6 +606,9 @@ public class GpsService {
   public RouteUploadResponse uploadGpx(
       GpsServiceType serviceType, byte[] gpxContent, RouteMeta meta) {
     Long userId = pedalonsContext.getUserId();
+    // This method's transaction is open and its timeout runs: no second remote call for the user
+    // id, the next token refresh fills it.
+    convertIfStale(userId, pedalonsContext.getDomainId(), serviceType, false);
 
     // Get connection
     GpsServiceConnection connection =

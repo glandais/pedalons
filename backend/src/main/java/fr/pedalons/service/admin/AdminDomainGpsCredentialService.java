@@ -78,14 +78,17 @@ public class AdminDomainGpsCredentialService {
 
     DomainGpsCredential credential = findCredential(domId, credId);
 
+    GpsOAuthVersion before = credential.getOauthVersion();
     credential.setClientId(request.clientId());
     credential.setActive(request.active());
     if (request.oauthVersion() != null) {
       credential.setOauthVersion(request.oauthVersion());
     }
+    boolean newSecret = request.clientSecret() != null && !request.clientSecret().isBlank();
+    keepLegacySecret(credential, before, newSecret);
 
     // Only update secret if provided (non-null and non-empty)
-    if (request.clientSecret() != null && !request.clientSecret().isBlank()) {
+    if (newSecret) {
       credential.setClientSecretEncrypted(tokenEncryptionService.encrypt(request.clientSecret()));
     }
     checkOAuthVersion(credential);
@@ -102,6 +105,40 @@ public class AdminDomainGpsCredentialService {
 
     DomainGpsCredential credential = findCredential(domId, credId);
     credentialRepository.delete(credential);
+  }
+
+  /**
+   * The protocol switch and the OAuth 1.0a consumer secret (docs/LEDGER_*.md API-61). The token
+   * exchange that converts a member's OAuth 1.0a connection to OAuth 2.0 is signed with that
+   * secret, so it must outlive the switch:
+   *
+   * <ul>
+   *   <li>OAuth 1.0a → 2.0: the current secret moves to the legacy column. A new secret is then
+   *       <b>required</b> — the OAuth 2.0 application has its own, and storing the consumer secret
+   *       as the OAuth 2.0 client secret would make every OAuth 2.0 call fail.
+   *   <li>OAuth 2.0 → 1.0a: back to the old protocol, nothing is left to convert. The legacy secret
+   *       is cleared, and when no secret is given it is the one restored as the consumer secret.
+   *   <li>No protocol change: the legacy secret is left as it is.
+   * </ul>
+   */
+  private static void keepLegacySecret(
+      DomainGpsCredential credential, GpsOAuthVersion before, boolean newSecret) {
+    GpsOAuthVersion after = credential.getOauthVersion();
+    if (credential.getServiceType() != GpsServiceType.GARMIN || before == after) {
+      return;
+    }
+    if (before == GpsOAuthVersion.OAUTH1) {
+      if (!newSecret) {
+        throw new BusinessException(ErrorCode.GPS_CLIENT_SECRET_REQUIRED);
+      }
+      credential.setLegacyOauth1SecretEncrypted(credential.getClientSecretEncrypted());
+    } else {
+      byte[] legacy = credential.getLegacyOauth1SecretEncrypted();
+      if (!newSecret && legacy != null) {
+        credential.setClientSecretEncrypted(legacy);
+      }
+      credential.setLegacyOauth1SecretEncrypted(null);
+    }
   }
 
   /**

@@ -101,8 +101,8 @@ public class GpsServiceConnection {
     if (tokenExpiresAt == null) {
       return false;
     }
-    // Consider expired if less than 5 minutes remaining
-    return Instant.now().plusSeconds(300).isAfter(tokenExpiresAt);
+    // Consider expired if less than 10 minutes remaining (Garmin recommends at least 600 s)
+    return Instant.now().plusSeconds(600).isAfter(tokenExpiresAt);
   }
 
   /** The protocol this connection's tokens were obtained with. */

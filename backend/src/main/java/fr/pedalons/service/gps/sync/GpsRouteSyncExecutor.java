@@ -4,6 +4,7 @@ import fr.pedalons.domain.asset.Asset;
 import fr.pedalons.domain.gps.DomainGpsCredential;
 import fr.pedalons.domain.gps.GpsServiceConnection;
 import fr.pedalons.domain.route.Route;
+import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.enums.GpsSyncError;
 import fr.pedalons.infrastructure.gps.GpsAuth;
 import fr.pedalons.infrastructure.gps.GpsCallResult;
@@ -15,6 +16,7 @@ import fr.pedalons.repository.gps.GpsRouteSyncRepository.Claim;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.service.gps.DomainGpsCredentialService;
+import fr.pedalons.service.gps.GarminTokenMigration;
 import fr.pedalons.service.gps.GpsConnectionTokens;
 import fr.pedalons.service.gps.GpsRouteGpx;
 import fr.pedalons.service.route.waypoint.AnchoredWaypoint;
@@ -79,6 +81,7 @@ public class GpsRouteSyncExecutor {
   @Inject RouteRepository routeRepository;
   @Inject DomainGpsCredentialService credentialService;
   @Inject GpsConnectionTokens tokens;
+  @Inject GarminTokenMigration migration;
   @Inject GpsRouteGpx routeGpx;
 
   /**
@@ -136,6 +139,10 @@ public class GpsRouteSyncExecutor {
 
   /** One step on a row the caller leased ({@code claim.lease()}). */
   public Outcome process(Claim claim) {
+    Outcome converted = convertBeforePrepare(claim);
+    if (converted != null) {
+      return converted;
+    }
     Prepared prepared;
     try {
       prepared = tx(() -> prepare(claim));
@@ -152,6 +159,52 @@ public class GpsRouteSyncExecutor {
       case Reconnect r -> reconnect(claim, r.error(), 0);
       case Ready ready -> authorizeAndExecute(claim, ready);
     };
+  }
+
+  /**
+   * An OAuth 1.0a Garmin connection on a domain now OAuth 2.0 is converted before the step
+   * (docs/LEDGER_*.md API-61), in a transaction of its own: the tokens Garmin issues are stored at
+   * once, never lost to a rollback of the GPX read or of the writes of {@link #prepare}. Null when
+   * the step can go on (nothing to convert, or converted). A refused token is a reconnection — but
+   * only once an exchange succeeded in the domain: before that, a refusal may be the credential
+   * Garmin does not accept, and marking the connection would cost the member a reconnection for
+   * nothing. Any other failure fails the step, which is retried later; nothing is destroyed.
+   */
+  private @Nullable Outcome convertBeforePrepare(Claim claim) {
+    if (claim.serviceType() != GpsServiceType.GARMIN) {
+      return null;
+    }
+    try {
+      boolean convertible =
+          tx(() -> {
+            GpsServiceConnection connection = connectionRepository.findById(claim.connectionId());
+            if (connection == null) {
+              return false;
+            }
+            Optional<DomainGpsCredential> credential =
+                credentialService.getCredentials(claim.domainId(), claim.serviceType());
+            return credential.isPresent()
+                && GarminTokenMigration.isConvertible(connection, credential.get());
+          });
+      if (convertible) {
+        migration.convertNow(claim.connectionId());
+      }
+      return null;
+    } catch (RuntimeException e) {
+      if (!GpsTokenRefusedException.isCausedBy(e)) {
+        LOG.warnf(e, "Route sync %d: could not convert the Garmin connection", claim.id());
+        return fail(claim, GpsSyncError.SERVICE_ERROR, 0);
+      }
+      if (!migration.isExchangeProven(claim.domainId())) {
+        LOG.errorf(
+            "Route sync %d: Garmin refused the token exchange and none has succeeded in domain %d"
+                + " yet; the connection is left as it is",
+            claim.id(), claim.domainId());
+        return fail(claim, GpsSyncError.SERVICE_ERROR, 0);
+      }
+      LOG.infof("Route sync %d: Garmin refused the token exchange", claim.id());
+      return reconnect(claim, GpsSyncError.UNAUTHORIZED, 0);
+    }
   }
 
   private Outcome authorizeAndExecute(Claim claim, Ready ready) {

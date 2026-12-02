@@ -150,6 +150,8 @@ public class AccountErasureService {
             "Synced routes of connection %d not removed before erasure: %s",
             target.connectionId(), e.getMessage());
       }
+      // Garmin only; best effort, never throws (docs/LEDGER_*.md API-61).
+      gpsRouteSyncService.deregisterUser(target.domainId(), target.connectionId(), deadline);
     }
   }
 

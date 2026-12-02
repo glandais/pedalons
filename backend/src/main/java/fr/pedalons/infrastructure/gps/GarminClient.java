@@ -38,6 +38,9 @@ public class GarminClient implements GpsServiceClient {
   private static final String AUTH_URL = "https://connect.garmin.com/oauth2Confirm";
   private static final String TOKEN_URL = "https://diauth.garmin.com/di-oauth2-service/oauth/token";
   static final String COURSE_UPLOAD_URL = "https://apis.garmin.com/training-api/courses/v1/course";
+  static final String USER_ID_URL = "https://apis.garmin.com/wellness-api/rest/user/id";
+  static final String USER_REGISTRATION_URL =
+      "https://apis.garmin.com/wellness-api/rest/user/registration";
   private static final Duration CALL_TIMEOUT = Duration.ofSeconds(30);
 
   @Inject DomainGpsCredentialService credentialService;
@@ -188,7 +191,8 @@ public class GarminClient implements GpsServiceClient {
     }
   }
 
-  private TokenResponse parseTokenResponse(String json) {
+  /** The standard token response of the token endpoint, shared with the OAuth 1.0a exchange. */
+  TokenResponse parseTokenResponse(String json) {
     try {
       JsonNode root = objectMapper.readTree(json);
       String accessToken = GpsJson.string(root, "access_token");
@@ -247,6 +251,56 @@ public class GarminClient implements GpsServiceClient {
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       return new GpsCallResult.Failed(0, "Interrupted");
+    }
+  }
+
+  /** {@code GET …/user/id} → {@code {"userId":"…"}}; null on any failure (logged). */
+  @Override
+  public @Nullable String fetchExternalUserId(GpsAuth auth) {
+    try {
+      HttpRequest request =
+          HttpRequest.newBuilder()
+              .uri(URI.create(USER_ID_URL))
+              .timeout(CALL_TIMEOUT)
+              .header("Authorization", auth.authorizationHeader("GET", USER_ID_URL))
+              .GET()
+              .build();
+      HttpResponse<String> response =
+          httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+      if (response.statusCode() != 200) {
+        LOG.warnf("Garmin user id request failed: %d", response.statusCode());
+        return null;
+      }
+      return GpsJson.string(objectMapper.readTree(response.body()), "userId");
+    } catch (IOException | JacksonException e) {
+      LOG.warnf("Garmin user id request failed: %s", e.getClass().getSimpleName());
+      return null;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return null;
+    }
+  }
+
+  /** {@code DELETE …/user/registration}: the member's registration is removed at Garmin. */
+  @Override
+  public void deregisterUser(GpsAuth auth) {
+    try {
+      HttpRequest request =
+          HttpRequest.newBuilder()
+              .uri(URI.create(USER_REGISTRATION_URL))
+              .timeout(CALL_TIMEOUT)
+              .header("Authorization", auth.authorizationHeader("DELETE", USER_REGISTRATION_URL))
+              .DELETE()
+              .build();
+      HttpResponse<String> response =
+          httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+      if (!GpsCallResult.isSuccess(response)) {
+        LOG.warnf("Garmin user deregistration failed: %d", response.statusCode());
+      }
+    } catch (IOException | RuntimeException e) {
+      LOG.warnf("Garmin user deregistration failed: %s", e.getClass().getSimpleName());
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
     }
   }
 
