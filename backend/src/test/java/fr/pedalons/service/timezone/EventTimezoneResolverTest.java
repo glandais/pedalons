@@ -122,15 +122,36 @@ class EventTimezoneResolverTest {
     assertTrue(resolver.locateRide(null, null).isEmpty());
   }
 
-  /** Unlike the weather's departure, a ride is not located by its first group's route. */
+  /**
+   * A ride has no route of its own (API-245): the first group in sort order that has a route
+   * locates it, a group without one is skipped.
+   */
   @Test
-  void ride_aGroupRoute_doesNotLocateTheRide() {
+  void ride_theFirstRoutedGroup_locatesTheRide() {
     Ride ride = new Ride();
     ride.setTeam(team(MONTREAL));
+    RideGroup bare = new RideGroup();
+    bare.setSortOrder(0);
+    RideGroup tokyo = new RideGroup();
+    tokyo.setSortOrder(1);
+    tokyo.setRoute(route(35.68, 139.76));
+    RideGroup newYork = new RideGroup();
+    newYork.setSortOrder(2);
+    newYork.setRoute(route(40.71, -74.01));
+    ride.getGroups().addAll(List.of(newYork, bare, tokyo));
+    assertEquals(TOKYO, resolver.ride(ride));
+  }
+
+  /** The start place still comes before any group's route. */
+  @Test
+  void ride_theStartPlace_beatsAGroupRoute() {
+    Ride ride = new Ride();
+    ride.setTeam(team(MONTREAL));
+    ride.setStart(place(48.853, 2.349));
     RideGroup group = new RideGroup();
     group.setRoute(route(35.68, 139.76));
     ride.getGroups().add(group);
-    assertEquals(MONTREAL, resolver.ride(ride));
+    assertEquals(PARIS, resolver.ride(ride));
   }
 
   // ─── Stages: start → route → previous stage → trip route → team ───────────

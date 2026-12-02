@@ -8,6 +8,7 @@ import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.service.security.DomainResolver;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -18,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -32,6 +34,14 @@ class RideRouteToGroupsMigrationTest extends AbstractResourceTest {
   private static final String MIGRATION = "/db/migration/V102__ride_route_to_groups.sql";
 
   @Inject EntityManager em;
+  @Inject DomainResolver domainResolver;
+
+  @Override
+  @BeforeEach
+  public void setUp() {
+    super.setUp();
+    domainResolver.setDomainForTest(domain);
+  }
 
   private void sql(String statement, Object... params) {
     QuarkusTransaction.requiringNew()

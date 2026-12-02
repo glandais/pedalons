@@ -369,7 +369,10 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void withDetails_aGroupCarriesItsTeamItsStatusAndItsEstimatedArrival() {
     Ride ride = ride("Sortie du samedi", inTwoDays);
-    RideGroup group = group(ride, "A", rideRoute, null);
+    // One merge only: the copy group(…) returns is stale once merged, a second merge of it trips
+    // the version check.
+    RideGroup group = dataService.createRideGroup(user1, ride, "A");
+    group.setRoute(rideRoute);
     group.setAverageSpeed(20f);
     dataService.updateRideGroup(group);
     dataService.createParticipation(group, user3);

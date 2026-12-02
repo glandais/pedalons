@@ -26,6 +26,7 @@ import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.enums.WindDirection;
 import fr.pedalons.service.publication.PublicationEndBackfill;
+import fr.pedalons.service.publication.PublicationEndCalculator;
 import fr.pedalons.service.weather.RideWeatherCalculator;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.path.json.JsonPath;
@@ -521,8 +522,9 @@ class PublicationEndStoredTest extends AbstractResourceTest {
 
   /**
    * One departure for every reader (docs/LEDGER_*.md API-60, plan §4): a group whose own route
-   * starts in Tokyo, on a ride that has no place, leaves at its stored {@code start_at} — its time
-   * in the ride's zone, the team's — and the end follows it, not the zone of the route's start.
+   * starts in Tokyo, on a ride that starts from a place in Paris, leaves at its stored {@code
+   * start_at} — its time in the ride's zone, the place's — and the end follows it, not the zone of
+   * the route's start (the place comes before the first group's route, API-245).
    */
   @Test
   void aTimedGroupRoutedElsewhere_endsFromItsStartAt_inTheRidesZone() {
@@ -540,11 +542,12 @@ class PublicationEndStoredTest extends AbstractResourceTest {
             139.76,
             35.7,
             139.8);
+    Place paris = dataService.createPlaceAt(team1, user1, "Notre-Dame", 48.853, 2.349);
     JsonPath ride =
         postRide(
             wallRideRequest(
                 "2030-06-02T09:00:00",
-                null,
+                paris,
                 List.of(
                     new GroupRequest(
                         null, "G", java.time.LocalTime.of(10, 0), 25f, null, tokyo.getSlug()))));
@@ -558,29 +561,28 @@ class PublicationEndStoredTest extends AbstractResourceTest {
 
   /**
    * Plan §9 with a timed group: the team's new zone rewrites the group's start_at at constant wall
-   * time, and the end follows that start — the group's route, located in France, says nothing.
+   * time, and the end follows that start. The group has no route — a routed group would locate the
+   * ride (API-245) and the team's zone would no longer apply — so it lasts the default duration.
    */
   @Test
   void changingTheTeamsZone_movesTheEndOfATimedGroup_withItsStartAt() {
-    Route route = route("Boucle 100", 100_000);
     JsonPath ride =
         postRide(
             wallRideRequest(
                 "2030-06-02T09:30:00",
                 null,
                 List.of(
-                    new GroupRequest(
-                        null, "G", java.time.LocalTime.of(10, 0), 20f, null, route.getSlug()))));
-    // 10:00 Paris is 08:00 UTC, plus 100 km at 20 km/h.
+                    new GroupRequest(null, "G", java.time.LocalTime.of(10, 0), 20f, null, null))));
+    // 10:00 Paris is 08:00 UTC.
     assertEquals(
-        Instant.parse("2030-06-02T08:00:00Z").plus(Duration.ofHours(5)),
+        Instant.parse("2030-06-02T08:00:00Z").plus(PublicationEndCalculator.DEFAULT_DURATION),
         storedEnd(ride.getString("id")));
 
     putTeamZone("America/Montreal");
 
     // 10:00 in Montreal (UTC-4 in June).
     assertEquals(
-        Instant.parse("2030-06-02T14:00:00Z").plus(Duration.ofHours(5)),
+        Instant.parse("2030-06-02T14:00:00Z").plus(PublicationEndCalculator.DEFAULT_DURATION),
         storedEnd(ride.getString("id")));
   }
 
