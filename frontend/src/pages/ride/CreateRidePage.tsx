@@ -31,7 +31,8 @@ import {
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import type { RideRequest } from '@/api/dto'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
-import { RideEditor } from '../../components/ride/RideEditor'
+import { RideFormChooser } from '../../components/ride/RideFormChooser'
+import { useRideSheetFlag } from '@/hooks/useRideSheetFlag'
 import { RideBaseScreen } from '../../components/ride/base/RideBaseScreen'
 import { paths } from '@/config/paths'
 import { nextWeekdayWallTime, instantToWallTime } from '@/utils/wallTime'
@@ -163,6 +164,7 @@ function CreateRideEditor({
   canChangeBase = true,
 }: CreateRideEditorProps) {
   const { t } = useTranslation()
+  const [sheet, setSheet] = useRideSheetFlag()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -256,7 +258,7 @@ function CreateRideEditor({
   }
 
   return (
-    <Container size="sm" py="xl">
+    <Container size={sheet ? 'md' : 'sm'} py="xl">
       <Stack>
         <Group justify="space-between" align="center">
           <Title order={1}>{t('rides.create.title')}</Title>
@@ -274,7 +276,9 @@ function CreateRideEditor({
         <Text c="dimmed">{t('rides.create.subtitle', { teamName: team.name })}</Text>
       </Stack>
 
-      <RideEditor
+      <RideFormChooser
+        sheet={sheet}
+        onSwitch={setSheet}
         team={team}
         teamSlug={teamSlug}
         initialValues={initialValues}

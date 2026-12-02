@@ -8,6 +8,9 @@ export interface ReorderControlsProps {
   onMove: (direction: 'up' | 'down') => void
   showIndex?: boolean
   disabled?: boolean
+  /** One direction alone has nowhere to go (on top of the first/last rule). */
+  disableUp?: boolean
+  disableDown?: boolean
 }
 
 export function ReorderControls({
@@ -16,6 +19,8 @@ export function ReorderControls({
   onMove,
   showIndex = true,
   disabled = false,
+  disableUp = false,
+  disableDown = false,
 }: ReorderControlsProps) {
   const { t } = useTranslation()
   const isFirst = index === 0
@@ -33,7 +38,7 @@ export function ReorderControls({
         color="gray"
         size="sm"
         onClick={() => onMove('up')}
-        disabled={disabled || isFirst}
+        disabled={disabled || isFirst || disableUp}
         aria-label={t('aria.moveUp')}
       >
         <IconChevronUp size={16} />
@@ -43,7 +48,7 @@ export function ReorderControls({
         color="gray"
         size="sm"
         onClick={() => onMove('down')}
-        disabled={disabled || isLast}
+        disabled={disabled || isLast || disableDown}
         aria-label={t('aria.moveDown')}
       >
         <IconChevronDown size={16} />

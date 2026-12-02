@@ -73,6 +73,18 @@ describe('RideRouteMenu', () => {
     expect(screen.getByText('Changer de parcours')).toBeTruthy()
   })
 
+  it('replaces the main label, and names its subject for screen readers', () => {
+    renderMenu({ selectLabel: 'Changer pour les 2 groupes', subject: 'Groupe A et Groupe B' })
+    const main = screen.getByTestId('rm')
+    expect(main.textContent).toBe('Changer pour les 2 groupes')
+    expect(main.getAttribute('aria-label')).toBe(
+      'Changer pour les 2 groupes : Groupe A et Groupe B'
+    )
+    expect(screen.getByTestId('rm-more').getAttribute('aria-label')).toBe(
+      'Autres façons de choisir un parcours : Groupe A et Groupe B'
+    )
+  })
+
   it('waits while a file of this menu is being imported (WEB-237)', () => {
     renderMenu({ importing: true })
     expect(screen.getByTestId('rm').hasAttribute('data-loading')).toBe(true)

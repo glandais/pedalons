@@ -17,13 +17,15 @@ import { useEditRideFormData, rideToRequest } from '@/pages/ride/rideFormData'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { invalidateRideWeather } from '@/pages/ride/rideDetailData'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
-import { RideEditor } from '../../components/ride/RideEditor'
+import { RideFormChooser } from '../../components/ride/RideFormChooser'
+import { useRideSheetFlag } from '@/hooks/useRideSheetFlag'
 import { paths } from '@/config/paths'
 import { RideRequest } from '@/api/dto'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 
 export function EditRidePage() {
   const { t } = useTranslation()
+  const [sheet, setSheet] = useRideSheetFlag()
   const { teamSlug, rideSlug } = useParams<{ teamSlug: string; rideSlug: string }>()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -110,13 +112,15 @@ export function EditRidePage() {
   )
 
   return (
-    <Container size="sm" py="xl">
+    <Container size={sheet ? 'md' : 'sm'} py="xl">
       <Stack gap="xs">
         <Title order={1}>{t('rides.edit.title')}</Title>
         <Text c="dimmed">{t('rides.edit.subtitle', { teamName: team.name })}</Text>
       </Stack>
 
-      <RideEditor
+      <RideFormChooser
+        sheet={sheet}
+        onSwitch={setSheet}
         team={team}
         allowedVisibilities={allowedVisibilitiesFor(team, 'ride', ride.permissions)}
         teamSlug={teamSlug!}

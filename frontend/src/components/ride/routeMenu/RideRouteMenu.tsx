@@ -37,6 +37,10 @@ export interface RideRouteMenuProps {
   onSameAs?: (source: RouteMenuSource) => void
   deriveFrom?: RouteMenuSource[]
   onDerive?: (source: RouteMenuSource, offer: RouteRetouchOfferDto) => void
+  /** The main button's label, instead of « Choisir / Changer de parcours » (the ride sheet's blocks). */
+  selectLabel?: string
+  /** Whom the buttons are for (group names), for screen readers when several menus share a page. */
+  subject?: string
 }
 
 function ItemText({ label, hint }: { label: string; hint?: string }) {
@@ -74,6 +78,8 @@ export function RideRouteMenu({
   onSameAs,
   deriveFrom = [],
   onDerive,
+  selectLabel,
+  subject,
 }: RideRouteMenuProps) {
   const { t } = useTranslation()
   const units = useUnits()
@@ -99,12 +105,25 @@ export function RideRouteMenu({
     if (offer.available) return [{ source, offer, blocked: t('rides.routeMenu.derivedNoResize') }]
     return []
   })
+  const mainLabel =
+    selectLabel ?? (hasRoute ? t('routes.form.changeRoute') : t('rides.create.form.route.select'))
   const showDerive = deriveFrom.length > 0 && (isPending || derivable.length > 0)
 
   return (
     <Button.Group>
-      <Button variant="light" size="xs" data-testid={testId} loading={importing} onClick={onSelect}>
-        {hasRoute ? t('routes.form.changeRoute') : t('rides.create.form.route.select')}
+      <Button
+        variant="light"
+        size="xs"
+        data-testid={testId}
+        loading={importing}
+        aria-label={
+          subject
+            ? t('rides.routeMenu.forSubject', { action: mainLabel, name: subject })
+            : undefined
+        }
+        onClick={onSelect}
+      >
+        {mainLabel}
       </Button>
       <Menu
         position="bottom-end"
@@ -118,7 +137,9 @@ export function RideRouteMenu({
             variant="light"
             size="xs"
             px="xs"
-            aria-label={t('rides.routeMenu.more')}
+            aria-label={
+              subject ? t('rides.routeMenu.moreFor', { name: subject }) : t('rides.routeMenu.more')
+            }
             data-testid={`${testId}-more`}
             disabled={importing}
           >
