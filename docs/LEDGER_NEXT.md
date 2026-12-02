@@ -572,7 +572,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Navigateur de bureau (`browser`)
 
-- **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours
 - **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge
 - **P2** [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements
