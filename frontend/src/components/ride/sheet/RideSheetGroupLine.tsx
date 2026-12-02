@@ -44,7 +44,7 @@ export function RideSheetGroupLine({
   rememberLeader,
 }: RideSheetGroupLineProps) {
   const { t } = useTranslation()
-  const { formatSpeed } = useUnits()
+  const { speed } = useUnits()
   const group = form.values.groups[index]
   if (!group) return null
   // The import is asynchronous and aims at indices: they must not move meanwhile.
@@ -52,6 +52,11 @@ export function RideSheetGroupLine({
   const hasError = Object.keys(form.errors).some((key) => key.startsWith(`groups.${index}.`))
   const leaderId = team.enableGroupLeader ? group.leaderId : undefined
   const name = label(index)
+  // A group without a time of its own leaves at the ride's start (the backend stores it so).
+  // The API gives 08:30:00 and the ride 2026-12-12T08:30:00: never the raw value.
+  const departure = group.time
+    ? group.time.slice(0, 5)
+    : form.values.dateTime?.slice(11, 16) || undefined
   const panelId = `sheet-group-${index}-fields`
   // The sheet shows the groups block after block: an arrow is offered only when the move changes
   // what is seen (swapping with a neighbour of another block can leave the sheet as it was).
@@ -75,14 +80,13 @@ export function RideSheetGroupLine({
       </Group>
 
       <Group gap="md" c="dimmed">
-        {group.time && (
+        {departure && (
           <Group gap={4} wrap="nowrap">
             <IconClock size={14} />
-            {/* The API gives 08:30:00, the time field 08:30: never the raw value */}
-            <Text size="sm">{group.time.slice(0, 5)}</Text>
+            <Text size="sm">{departure}</Text>
           </Group>
         )}
-        {group.averageSpeed != null && <Text size="sm">{formatSpeed(group.averageSpeed)}</Text>}
+        {group.averageSpeed != null && <Text size="sm">{speed(group.averageSpeed)}</Text>}
         {team.enableGroupCapacity && group.maxParticipants != null && (
           <Group gap={4} wrap="nowrap">
             <IconUsers size={14} />
