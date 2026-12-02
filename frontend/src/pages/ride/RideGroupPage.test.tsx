@@ -128,6 +128,7 @@ const group = (overrides: Partial<RideGroupDto> = {}): RideGroupDto =>
   ({
     id: 'g1',
     name: 'Rapide',
+    routeSlug: 'boucle',
     startAt: '2026-10-08T06:40:00Z',
     averageSpeed: 28,
     distance: 82_000,
@@ -174,7 +175,6 @@ const ride = (overrides: Partial<RideDto> = {}): RideDto =>
     registered: false,
     dateTime: '2026-10-08T06:40:00Z',
     timezone: 'UTC',
-    routeSlug: 'boucle',
     groups: [group(), cool()],
     team: { slug: 'np', name: 'N Peloton', visibility: 'PUBLIC', accessible: true },
     permissions: memberRights(overrides),
@@ -397,21 +397,8 @@ describe('RideGroupPage (WEB-77)', () => {
     expect(state.switchTo).toHaveBeenCalledWith('g1')
   })
 
-  it('gives a group without a route of its own the ride route’s figures (WEB-188)', () => {
+  it('shows only the figures of the group’s own route, never the ride’s (another group’s)', () => {
     state.ride = ride({
-      distance: 64_000,
-      elevationGain: 700,
-      groups: [group({ distance: undefined, elevationGain: undefined }), cool()],
-    })
-    renderPage()
-    const stats = plain(screen.getByTestId('group-stats').textContent)
-    expect(stats).toContain('64')
-    expect(stats).toContain('700')
-  })
-
-  it('keeps them off when the ride has no route of its own: its figures may be another group’s', () => {
-    state.ride = ride({
-      routeSlug: undefined,
       distance: 64_000,
       elevationGain: 700,
       groups: [group({ distance: undefined, elevationGain: undefined }), cool()],

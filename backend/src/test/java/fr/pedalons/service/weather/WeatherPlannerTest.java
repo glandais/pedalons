@@ -97,8 +97,8 @@ class WeatherPlannerTest extends AbstractResourceTest {
         .run(() -> rideRepository.findById(ride.getId()).setEndDateTime(end));
   }
 
-  /** Puts the ride's meeting point at ({@code lat}, {@code lon}), and its route if given. */
-  private void locate(Ride ride, double lat, double lon, @Nullable Route route) {
+  /** Puts the ride's meeting point at ({@code lat}, {@code lon}). */
+  private void locate(Ride ride, double lat, double lon) {
     QuarkusTransaction.requiringNew()
         .run(() -> {
           Ride managed = rideRepository.findById(ride.getId());
@@ -106,9 +106,6 @@ class WeatherPlannerTest extends AbstractResourceTest {
           place.setGeometry(point(WGS84, g(lon, lat)));
           placeRepository.persist(place);
           managed.setStart(place);
-          if (route != null) {
-            managed.setRoute(rideRepository.getEntityManager().find(Route.class, route.getId()));
-          }
         });
   }
 
@@ -143,8 +140,8 @@ class WeatherPlannerTest extends AbstractResourceTest {
     Ride there =
         ride(otherTeam, otherUser, "there", nine.plus(Duration.ofHours(1)), Status.PUBLISHED);
     // Bellecour for one club, 300 m away for the other: the same 0.05° cell.
-    locate(here, 45.7578, 4.8320, null);
-    locate(there, 45.7600, 4.8350, null);
+    locate(here, 45.7578, 4.8320);
+    locate(there, 45.7600, 4.8350);
 
     Instant now = Instant.now();
     int planned = planner.plan(now);
@@ -168,8 +165,8 @@ class WeatherPlannerTest extends AbstractResourceTest {
   @Test
   void plan_twoDomainsInDifferentPlaces_shouldPlanBoth() {
     Instant nine = tomorrowAt(LocalTime.of(9, 0));
-    locate(ride(team1, user1, "lyon", nine, Status.PUBLISHED), 45.7578, 4.8320, null);
-    locate(ride(otherTeam, otherUser, "grenoble", nine, Status.PUBLISHED), 45.1885, 5.7245, null);
+    locate(ride(team1, user1, "lyon", nine, Status.PUBLISHED), 45.7578, 4.8320);
+    locate(ride(otherTeam, otherUser, "grenoble", nine, Status.PUBLISHED), 45.1885, 5.7245);
 
     assertEquals(2, planner.plan(Instant.now()));
 
@@ -201,7 +198,7 @@ class WeatherPlannerTest extends AbstractResourceTest {
     List<Ride> rides =
         List.of(published, underway, draft, cancelled, deleted, tooFar, tooOld, deletedTeam, over);
     for (int i = 0; i < rides.size(); i++) {
-      locate(rides.get(i), 44.0 + i * 0.1, 4.0, null);
+      locate(rides.get(i), 44.0 + i * 0.1, 4.0);
     }
     dataService.deleteRide(deleted);
     dataService.softDeleteTeam(otherTeam);
@@ -292,7 +289,8 @@ class WeatherPlannerTest extends AbstractResourceTest {
                 WeatherTestFixtures.northbound(
                     WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON, 30, 170)));
     Ride ride = ride(team1, user1, "replay", tomorrowAt(LocalTime.of(9, 0)), Status.PUBLISHED);
-    locate(ride, WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON, route);
+    locate(ride, WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Groupe", 0), route);
 
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
     int first = planner.plan(now);
@@ -323,12 +321,13 @@ class WeatherPlannerTest extends AbstractResourceTest {
         dataService.createRouteWithTracks(team1, user1, "Nord", Visibility.PUBLIC, List.of(points));
     Instant nine = tomorrowAt(LocalTime.of(9, 0));
     Ride ride = ride(team1, user1, "groups", nine, Status.PUBLISHED);
-    locate(ride, WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON, route);
+    locate(ride, WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON);
     // Fast: leaves at 10:00 local, 30 km/h → at 30 km at 11:00.
     RideGroup fast = dataService.createRideGroup(user1, ride, "Rapides", 0);
+    dataService.setRideGroupRoute(fast, route);
     setGroup(fast, LocalTime.of(10, 0), 30f);
     // No time, no speed: leaves with the ride at 09:00, 25 km/h → at 30 km at 10:12.
-    dataService.createRideGroup(user1, ride, "Balade", 1);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Balade", 1), route);
 
     planner.plan(Instant.now());
 
@@ -350,8 +349,9 @@ class WeatherPlannerTest extends AbstractResourceTest {
         dataService.createRouteWithTracks(team1, user1, "Nord", Visibility.PUBLIC, List.of(points));
     Instant nine = tomorrowAt(LocalTime.of(9, 0));
     Ride ride = ride(team1, user1, "one-group", nine, Status.PUBLISHED);
-    locate(ride, WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON, route);
+    locate(ride, WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON);
     RideGroup group = dataService.createRideGroup(user1, ride, "Rapides", 0);
+    dataService.setRideGroupRoute(group, route);
     setGroup(group, LocalTime.of(10, 0), 30f);
 
     planner.plan(Instant.now());
@@ -464,7 +464,7 @@ class WeatherPlannerTest extends AbstractResourceTest {
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
     Instant rideTime = now.plus(Duration.ofHours(20));
     Ride ride = ride(team1, user1, "tomorrow", rideTime, Status.PUBLISHED);
-    locate(ride, 44.0, 4.0, null);
+    locate(ride, 44.0, 4.0);
     datedPreview(domain, user1, 44.0, now.plus(Duration.ofDays(2)), null);
 
     planner.plan(now);
@@ -479,7 +479,7 @@ class WeatherPlannerTest extends AbstractResourceTest {
   void planPreview_shouldNotPushBackTheNearerPassageOfARide() {
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
     Instant rideTime = now.plus(Duration.ofHours(20));
-    locate(ride(team1, user1, "tomorrow", rideTime, Status.PUBLISHED), 44.0, 4.0, null);
+    locate(ride(team1, user1, "tomorrow", rideTime, Status.PUBLISHED), 44.0, 4.0);
     planner.plan(now);
     Instant previewTime = now.plus(Duration.ofDays(2));
     GpxPreview preview = datedPreview(domain, user1, 44.0, previewTime, null);
@@ -514,7 +514,7 @@ class WeatherPlannerTest extends AbstractResourceTest {
   void planPoint_keepsANearerRecentNeed() {
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
     Instant rideTime = now.plus(Duration.ofHours(20));
-    locate(ride(team1, user1, "tomorrow", rideTime, Status.PUBLISHED), 44.0, 4.0, null);
+    locate(ride(team1, user1, "tomorrow", rideTime, Status.PUBLISHED), 44.0, 4.0);
     planner.plan(now);
 
     planner.planPoint(CellKey.of(44.0, 4.0), now.plus(Duration.ofDays(2)), now.plusSeconds(60));
@@ -570,10 +570,10 @@ class WeatherPlannerTest extends AbstractResourceTest {
     Ride other = ride(team1, user1, "other", now.plus(Duration.ofDays(1)), Status.PUBLISHED);
     Ride draft = ride(team1, user1, "draft", now.plus(Duration.ofDays(1)), Status.DRAFT);
     Ride far = ride(team1, user1, "far", now.plus(Duration.ofDays(9)), Status.PUBLISHED);
-    locate(mine, 44.0, 4.0, null);
-    locate(other, 45.0, 4.0, null);
-    locate(draft, 46.0, 4.0, null);
-    locate(far, 47.0, 4.0, null);
+    locate(mine, 44.0, 4.0);
+    locate(other, 45.0, 4.0);
+    locate(draft, 46.0, 4.0);
+    locate(far, 47.0, 4.0);
 
     assertTrue(planner.planRide(mine.getId(), now) > 0);
 

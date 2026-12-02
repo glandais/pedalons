@@ -173,7 +173,6 @@ describe('prefetchRideMap (WEB-118)', () => {
   it("reads the ride page's keys — ride, weather, then the team and the routes — and nothing else", async () => {
     requests.responses['/api/teams/np/rides/sortie'] = {
       slug: 'sortie',
-      routeSlug: 'boucle',
       groups: [{ id: 'g1', routeSlug: 'col' }],
       team: OPEN_TEAM,
       permissions: MEMBER,

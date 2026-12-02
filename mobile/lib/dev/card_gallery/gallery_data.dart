@@ -546,7 +546,6 @@ class GalleryData {
       // 980 m) ; sinon rien, les trois groupes roulant trois parcours.
       displayDistance: routed ? mine?.distance : null,
       displayElevationGain: routed ? mine?.elevationGain : null,
-      routeSlug: routed ? kRouteSlug : null,
       thumbnailLightUrl: routed ? _img(GalleryImageUrls.mapLight) : null,
       thumbnailDarkUrl: routed ? _img(GalleryImageUrls.mapDark) : null,
       thumbnailUrl: routed ? _img(GalleryImageUrls.mapLight) : null,
@@ -606,7 +605,6 @@ class GalleryData {
       elevationGain: 1240,
       displayDistance: mine?.distance,
       displayElevationGain: mine?.elevationGain,
-      routeSlug: kRouteSlug,
       thumbnailLightUrl: _img(GalleryImageUrls.mapLight),
       thumbnailDarkUrl: _img(GalleryImageUrls.mapDark),
       thumbnailUrl: _img(GalleryImageUrls.mapLight),

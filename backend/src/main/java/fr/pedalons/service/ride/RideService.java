@@ -155,12 +155,9 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     // The same answer gives the permissions block (docs/LEDGER_*.md API-176).
     CallerRoles caller = memberNamesVisibility.callerRoles(entity.getTeam().getId());
     boolean withNames = caller.seesMembers(entity.getTeam().getId());
-    // The ride's route and its groups', for where they stand at the caller's synced services: at
-    // most two queries for all of them, none for a visitor (docs/LEDGER_*.md API-120).
-    List<Long> syncedRouteIds = new ArrayList<>(groupRouteIds);
-    if (entity.getRoute() != null) {
-      syncedRouteIds.add(entity.getRoute().getId());
-    }
+    // The groups' routes, for where they stand at the caller's synced services: at most two
+    // queries for all of them, none for a visitor (docs/LEDGER_*.md API-120).
+    List<Long> syncedRouteIds = groupRouteIds;
     return RideDto.from(
         entity,
         assetService,
@@ -255,12 +252,11 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     String slug = slugService.generateSlug(request.name(), team.getId(), rideRepository);
 
     Map<String, Route> routes = routesOf(teamSlug, team, request);
-    Route route = routeOf(routes, request.routeSlug());
     Place startPlace = getPlace(request.startPlaceId(), team);
     Place endPlace = getPlace(request.endPlaceId(), team);
 
     // The zone first: the request's wall times are read in it (docs/LEDGER_*.md API-60).
-    ZoneId zone = eventTimezoneResolver.ride(team, startPlace, route);
+    ZoneId zone = eventTimezoneResolver.ride(team, startPlace, firstGroupRoute(routes, request));
     Ride ride =
         new Ride(
             creator,
@@ -270,7 +266,6 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
             slug,
             request.visibility());
     ride.setTimezone(zone.getId());
-    ride.setRoute(route);
     ride.setStart(startPlace);
     ride.setEnd(endPlace);
     ride.setStatus(request.status());
@@ -381,7 +376,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   }
 
   /**
-   * Every route the request names — the ride's and its groups' — looked up once each, before
+   * Every route the request names — its groups' — looked up once each, before
    * anything is written, then made to fit the ride's visibility: refused with the list of the
    * {@code TEAM} ones under a ride that is not {@code TEAM}, or raised with {@code
    * alignVisibility} (docs/LEDGER_*.md API-176, decision D5). Routes are looked up in {@code
@@ -389,10 +384,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
    */
   private Map<String, Route> routesOf(String teamSlug, Team team, RideRequest request) {
     Map<String, Route> routes = new LinkedHashMap<>();
-    List<@Nullable String> slugs = new ArrayList<>();
-    slugs.add(request.routeSlug());
-    request.groups().forEach(group -> slugs.add(group.routeSlug()));
-    for (String slug : slugs) {
+    for (GroupRequest group : request.groups()) {
+      String slug = group.routeSlug();
       if (slug != null && !routes.containsKey(slug)) {
         routes.put(slug, routeService.get(teamSlug, slug));
       }
@@ -406,10 +399,22 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     return routeSlug == null ? null : routes.get(routeSlug);
   }
 
-  /** The routes a ride uses: its own and its groups'. */
+  /**
+   * The route of the first group of the request that names one: what locates a ride its start
+   * place does not (a ride has no route of its own).
+   */
+  private static @Nullable Route firstGroupRoute(Map<String, Route> routes, RideRequest request) {
+    return request.groups().stream()
+        .map(GroupRequest::routeSlug)
+        .filter(Objects::nonNull)
+        .findFirst()
+        .map(routes::get)
+        .orElse(null);
+  }
+
+  /** The routes a ride uses: its groups'. */
   private static List<@Nullable Route> routesOf(Ride ride) {
     List<@Nullable Route> routes = new ArrayList<>();
-    routes.add(ride.getRoute());
     ride.getGroups().forEach(group -> routes.add(group.getRoute()));
     return routes;
   }
@@ -446,15 +451,14 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
 
     ride.setName(request.name());
     ride.setStatus(request.status());
-    Route route = routeOf(routes, request.routeSlug());
-    ride.setRoute(route);
     Place startPlace = getPlace(request.startPlaceId(), team);
     Place endPlace = getPlace(request.endPlaceId(), team);
     ride.setStart(startPlace);
     ride.setEnd(endPlace);
-    // Once the place and the route are known: a new start place keeps the wall time and moves the
-    // instant (plan §2.5), which RideUpdated below then reports (docs/LEDGER_*.md API-60).
-    ZoneId zone = eventTimezoneResolver.ride(team, startPlace, route);
+    // Once the place and the groups' routes are known: a new start place keeps the wall time and
+    // moves the instant (plan §2.5), which RideUpdated below then reports (docs/LEDGER_*.md
+    // API-60).
+    ZoneId zone = eventTimezoneResolver.ride(team, startPlace, firstGroupRoute(routes, request));
     ride.setTimezone(zone.getId());
     ride.setDateTime(request.dateTime().toInstant(zone));
     if (request.status() == Status.DRAFT) {

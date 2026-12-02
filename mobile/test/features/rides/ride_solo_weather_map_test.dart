@@ -27,9 +27,9 @@ import 'ride_fixtures.dart';
 /// unique. Le vent colore le parcours de ce groupe, et lui seul ; les
 /// pastilles n'apparaissent qu'en plein écran ; une sortie à plusieurs
 /// groupes n'a de mode sur sa carte que pour le groupe où la personne est
-/// inscrite (ledger `MOB-152`). Avec deux parcours (celui de la
-/// sortie, celui du groupe), la carte garde la couleur de ses couches hors
-/// Météo, comme au site (ledger `MOB-105`).
+/// inscrite (ledger `MOB-152`). Avec deux parcours (deux groupes), la carte
+/// garde la couleur de ses couches hors Météo, comme au site (ledger
+/// `MOB-105`).
 void main() {
   setUpAll(loadTestTranslations);
   setUp(() => RideGroupsMap.debugSkipNativeMap = true);
@@ -149,6 +149,17 @@ void main() {
     groups: <RideGroupDto>[fixtureGroup(routeSlug: 'court')],
   );
 
+  // Deux groupes sur deux parcours, la personne inscrite dans le second : une
+  // couche par parcours, le vent sur celui de son groupe.
+  final RideDto duo = fixtureRide(
+    registered: true,
+    registeredGroupId: 'g2',
+    groups: <RideGroupDto>[
+      fixtureGroup(id: 'g1', routeSlug: 'court'),
+      fixtureGroup(id: 'g2', routeSlug: 'long', sortOrder: 1, registered: true),
+    ],
+  );
+
   testWidgets('sortie solo, mode « Météo » : le parcours du groupe coloré, '
       'la légende et son crédit, les pastilles encastrées', (
     WidgetTester tester,
@@ -180,8 +191,8 @@ void main() {
       'groupe sur la carte encastrée', (WidgetTester tester) async {
     await pump(
       tester,
-      ride: solo.copyWith(routeSlug: 'principal'),
-      leg: fixtureLeg(),
+      ride: duo,
+      leg: fixtureLeg(groupId: 'g2'),
     );
 
     expect(map(tester).markers.map((PdlMapMarker m) => m.id), <String>[
@@ -231,20 +242,6 @@ void main() {
     expect(map(tester).markers, isEmpty);
   });
 
-  testWidgets('le parcours principal que le groupe ne roule pas garde la '
-      'couleur de sa couche', (WidgetTester tester) async {
-    await pump(
-      tester,
-      ride: solo.copyWith(routeSlug: 'principal'),
-      leg: fixtureLeg(),
-    );
-
-    expect(track(tester, 'principal').segmentColors, isNull);
-    expect(track(tester, 'court').segmentColors, isNotNull);
-    // Le parcours coloré garde le trait d'un tracé sélectionné, même quand
-    // la sélection est sur le principal : délavé, il trahirait sa légende.
-  });
-
   for (final RouteColorBy mode in <RouteColorBy>[
     RouteColorBy.grade,
     RouteColorBy.surface,
@@ -253,11 +250,11 @@ void main() {
         'couleur, comme au site', (WidgetTester tester) async {
       await pump(
         tester,
-        ride: solo.copyWith(routeSlug: 'principal'),
-        leg: fixtureLeg(),
+        ride: duo,
+        leg: fixtureLeg(groupId: 'g2'),
         mode: mode,
       );
-      expect(track(tester, 'principal').segmentColors, isNull);
+      expect(track(tester, 'long').segmentColors, isNull);
       expect(track(tester, 'court').segmentColors, isNull);
     });
   }
@@ -268,8 +265,8 @@ void main() {
   ) async {
     final ProviderContainer container = await pump(
       tester,
-      ride: solo.copyWith(routeSlug: 'principal'),
-      leg: fixtureLeg(),
+      ride: duo,
+      leg: fixtureLeg(groupId: 'g2'),
     );
     await tester.tap(find.byIcon(PdlIcons.fullscreen));
     await tester.pumpAndSettle();
@@ -318,19 +315,17 @@ void main() {
   ) async {
     final ProviderContainer container = await pump(
       tester,
-      ride: solo.copyWith(routeSlug: 'principal'),
-      leg: fixtureLeg(),
+      ride: duo,
+      leg: fixtureLeg(groupId: 'g2'),
     );
     expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
 
     container.read(hiddenRideRoutesProvider(key).notifier).state = <String>{
-      'court',
+      'long',
     };
     await tester.pump();
 
-    expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>[
-      'principal',
-    ]);
+    expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>['court']);
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     expect(find.byKey(keys.rideGroup.windMapCredit), findsNothing);
   });

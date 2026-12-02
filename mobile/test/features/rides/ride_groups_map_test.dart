@@ -29,34 +29,27 @@ void main() {
     ]);
   });
 
-  test('un groupe sans parcours reprend celui de la sortie', () {
-    final RideDto ride = fixtureRide(
-      groups: <RideGroupDto>[fixtureGroup(id: 'g1')],
-    ).copyWith(routeSlug: 'parcours-de-la-sortie');
-
-    expect(distinctRouteSlugs(ride), <String>['parcours-de-la-sortie']);
-  });
-
   test('une sortie sans aucun parcours ne demande rien', () {
     expect(distinctRouteSlugs(fixtureRide()), isEmpty);
   });
 
-  test('le parcours de la sortie est demandé même si aucun groupe ne le roule', () {
-    final RideDto ride = fixtureRide(
-      groups: <RideGroupDto>[fixtureGroup(id: 'g1', routeSlug: 'court')],
-    ).copyWith(routeSlug: 'principal');
-
-    // D'abord celui de la sortie, comme le web : l'ordre numérote les couleurs.
-    expect(distinctRouteSlugs(ride), <String>['principal', 'court']);
-  });
-
   group('une couche par parcours', () {
-    // Chill et G1 sans parcours propre roulent celui de la sortie ; Sportif a
-    // le sien, que G3 partage.
+    // Chill et G1 roulent le même parcours ; Sportif a le sien, que G3
+    // partage.
     final RideDto ride = fixtureRide(
       groups: <RideGroupDto>[
-        fixtureGroup(id: 'chill', name: 'Chill', sortOrder: 0),
-        fixtureGroup(id: 'g1', name: 'G1', sortOrder: 1),
+        fixtureGroup(
+          id: 'chill',
+          name: 'Chill',
+          sortOrder: 0,
+          routeSlug: 'principal',
+        ),
+        fixtureGroup(
+          id: 'g1',
+          name: 'G1',
+          sortOrder: 1,
+          routeSlug: 'principal',
+        ),
         fixtureGroup(
           id: 'sportif',
           name: 'Sportif',
@@ -65,7 +58,7 @@ void main() {
         ),
         fixtureGroup(id: 'g3', name: 'G3', sortOrder: 3, routeSlug: 'long'),
       ],
-    ).copyWith(routeSlug: 'principal');
+    );
 
     test('les groupes qui partagent un parcours partagent une couche', () {
       final List<RideRouteLayer> layers = rideRouteLayers(ride);
@@ -73,8 +66,8 @@ void main() {
         'principal',
         'long',
       ]);
-      expect(layers[0].label('Parcours principal'), 'Chill · G1');
-      expect(layers[1].label('Parcours principal'), 'Sportif · G3');
+      expect(layers[0].label, 'Chill · G1');
+      expect(layers[1].label, 'Sportif · G3');
       expect(layers.map((RideRouteLayer l) => l.colorIndex), <int>[0, 1]);
     });
 
@@ -86,15 +79,6 @@ void main() {
       expect(colors, <String, int>{'chill': 0, 'g1': 0, 'sportif': 1, 'g3': 1});
     });
 
-    test('le parcours principal sans groupe garde son libellé', () {
-      final RideDto other = fixtureRide(
-        groups: <RideGroupDto>[fixtureGroup(id: 'a', routeSlug: 'court')],
-      ).copyWith(routeSlug: 'principal');
-      final List<RideRouteLayer> layers = rideRouteLayers(other);
-      expect(layers.first.label('Parcours principal'), 'Parcours principal');
-      expect(groupForRoute(other, 'principal'), isNull);
-    });
-
     test(
       'toucher un parcours garde le groupe qui le roule, sinon le premier',
       () {
@@ -103,6 +87,20 @@ void main() {
         expect(groupForRoute(ride, 'principal', current: 'g3'), 'chill');
       },
     );
+  });
+
+  test('un groupe sans parcours n\'a pas de couche et garde son sortOrder', () {
+    final RideDto ride = fixtureRide(
+      groups: <RideGroupDto>[
+        fixtureGroup(id: 'a', sortOrder: 0),
+        fixtureGroup(id: 'b', sortOrder: 1, routeSlug: 'court'),
+      ],
+    );
+
+    expect(distinctRouteSlugs(ride), <String>['court']);
+    expect(rideRouteLayers(ride).single.groupIds, <String>['b']);
+    expect(groupTrackColorIndex(ride, ride.groups.first), 0);
+    expect(groupTrackColorIndex(ride, ride.groups.last), 0);
   });
 
   test('la hauteur de carte est bornée, jamais figée à 300', () {

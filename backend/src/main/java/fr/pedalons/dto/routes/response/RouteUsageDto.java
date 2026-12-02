@@ -41,7 +41,8 @@ public record RouteUsageDto(
         String teamSlug,
     @Schema(
             description =
-                "Whether the publication references the route directly (not only via a child)",
+                "Whether the publication references the route directly (not only via a child):"
+                    + " always false for a ride, which only uses routes through its groups",
             required = true)
         boolean referencedDirectly,
     @Schema(
@@ -64,7 +65,7 @@ public record RouteUsageDto(
         ride.zone().getId(),
         null,
         ride.getTeam().getSlug(),
-        referencesRoute(ride.getRoute(), routeId),
+        false,
         viaGroups);
   }
 

@@ -89,8 +89,9 @@ public class RideDto implements PublicationDto {
 
   @Schema(
       description =
-          "IANA zone the ride's times were entered in and read in: its start place's, else its"
-              + " route's, else the team's. dateTime, publishAt, endDateTime and the groups'"
+          "IANA zone the ride's times were entered in and read in: its start place's, else the"
+              + " start of the route of its first group (in sort order) that has one, else the"
+              + " team's. dateTime, publishAt, endDateTime and the groups'"
               + " startAt are rendezvous in this zone.",
       examples = "Europe/Paris",
       required = true)
@@ -99,9 +100,9 @@ public class RideDto implements PublicationDto {
   @Schema(
       description =
           "When the ride is over, computed by the server: the latest of its groups, each one its"
-              + " departure plus its route's length at its average speed — or plus 3 hours when the"
-              + " group has no speed or no route, and for a ride with no group. What the upcoming"
-              + " and past lists (when=UPCOMING|PAST) and the calendar read.",
+              + " departure plus its own route's length at its average speed — or plus 3 hours when"
+              + " the group has no speed or no route, and for a ride with no group. What the"
+              + " upcoming and past lists (when=UPCOMING|PAST) and the calendar read.",
       required = true)
   final Instant endDateTime;
 
@@ -127,9 +128,18 @@ public class RideDto implements PublicationDto {
   @Schema(description = "Creation timestamp")
   final Instant createdAt;
 
+  /**
+   * Retired: a ride no longer has a route of its own, only its groups do. Kept, always null, so the
+   * contract stays compatible with the mobile builds already installed.
+   */
+  @Deprecated
   @Nullable
-  @Schema(description = "Route slug")
-  final String routeSlug;
+  @Schema(
+      deprecated = true,
+      description =
+          "Retired: always null. A ride has no route of its own any more — read each group's"
+              + " routeSlug.")
+  final String routeSlug = null;
 
   @Schema(description = "Number of participants", required = true)
   final int participantCount;
@@ -152,34 +162,33 @@ public class RideDto implements PublicationDto {
   @Nullable
   @Schema(
       description =
-          "Distance in meters of the ride's route — or, when the ride itself has none, of the"
-              + " route of its first group (in sort order) that has one. Null when no route is set"
-              + " anywhere.")
+          "Distance in meters of the route of the first group of the ride (in sort order) that"
+              + " has one. Null when no group has a route.")
   final Float distance;
 
   @Nullable
   @Schema(
       description =
-          "Total elevation gain in meters, from the same route as distance. Null when no route is"
-              + " set anywhere.")
+          "Total elevation gain in meters, from the same route as distance. Null when no group has"
+              + " a route.")
   final Float elevationGain;
 
   @Nullable
   @Schema(
       description =
-          "Surface type, from the same route as distance. Null when no route is set anywhere.")
+          "Surface type, from the same route as distance. Null when no group has a route.")
   final SurfaceType surfaceType;
 
   @Nullable
   @Schema(
       description =
-          "The distance in meters a card shows to the caller, computed by the server: the route"
-              + " of the group they joined when they are registered (its own, else the ride's);"
-              + " otherwise the route every group of the ride rides (the ride's own when it has no"
-              + " group); otherwise null — groups on different routes and caller not registered,"
-              + " or no route at all. Anonymous and non-member callers get the not-registered"
-              + " answer. Same value on list rows and on the detail; clients show it as is instead"
-              + " of choosing between distance, registeredGroup.distance and the groups'.")
+          "The distance in meters a card shows to the caller, computed by the server: the route of"
+              + " the group they joined when they are registered; otherwise the route every group"
+              + " of the ride rides; otherwise null — groups on different routes and caller not"
+              + " registered, a group without a route, or no group at all. Anonymous and non-member"
+              + " callers get the not-registered answer. Same value on list rows and on the detail;"
+              + " clients show it as is instead of choosing between distance,"
+              + " registeredGroup.distance and the groups'.")
   final Float displayDistance;
 
   @Nullable
@@ -287,14 +296,18 @@ public class RideDto implements PublicationDto {
               + " with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.")
   final RideWeatherSummaryDto weather;
 
+  /**
+   * Retired with {@link #routeSlug}: the GPS sync state of a ride's routes is on each group. Kept,
+   * always null, for the mobile builds already installed.
+   */
+  @Deprecated
   @Nullable
   @Schema(
+      deprecated = true,
       description =
-          "Where the ride's own route (the one of routeSlug) stands at each of the caller's GPS"
-              + " services whose automatic sync is on and which hold it, sorted by service — each"
-              + " group's route is on the group. Only ever about the caller's own connections."
-              + " Absent when there is none: anonymous caller, no such service, no route.")
-  final List<RouteGpsSyncStatusDto> gpsSyncStatuses;
+          "Retired: always null. The GPS sync state of a ride's routes is on each group"
+              + " (RideGroupDto.gpsSyncStatuses).")
+  final List<RouteGpsSyncStatusDto> gpsSyncStatuses = null;
 
   @Schema(
       description =
@@ -317,7 +330,6 @@ public class RideDto implements PublicationDto {
       Visibility visibility,
       @Nullable Instant publishAt,
       @Nullable Instant createdAt,
-      @Nullable String routeSlug,
       int participantCount,
       int groupCount,
       List<RideGroupDto> groups,
@@ -342,7 +354,6 @@ public class RideDto implements PublicationDto {
       @Nullable Integer commentCount,
       List<TagDto> tags,
       @Nullable RideWeatherSummaryDto weather,
-      @Nullable List<RouteGpsSyncStatusDto> gpsSyncStatuses,
       ContentPermissionsDto permissions) {
     super();
     this.team = team;
@@ -360,7 +371,6 @@ public class RideDto implements PublicationDto {
     this.visibility = visibility;
     this.publishAt = publishAt;
     this.createdAt = createdAt;
-    this.routeSlug = routeSlug;
     this.participantCount = participantCount;
     this.groupCount = groupCount;
     this.groups = groups;
@@ -385,7 +395,6 @@ public class RideDto implements PublicationDto {
     this.commentCount = commentCount;
     this.tags = tags;
     this.weather = weather;
-    this.gpsSyncStatuses = gpsSyncStatuses;
     this.permissions = permissions;
   }
 
@@ -404,11 +413,9 @@ public class RideDto implements PublicationDto {
    * @param tags the tags of this whole page, resolved in one query by {@code TagLookup}
    * @param weather the weather lines of this whole page, resolved in at most one query by {@code
    *     RideWeatherLookup}
-   * @param thumbnails ride id → thumbnail, the ride's own else its route's, for this whole page,
-   *     resolved in one query by {@code ThumbnailLookup.forRides} — never {@code
-   *     ride.getRoute().getAssets()} per row (docs/LEDGER_*.md API-80)
-   * @param gpsSync the caller's sync statuses of the page's ride routes, resolved with the joined
-   *     groups' by {@code ParticipationLookup.forListPage} in one {@code GpsSyncLookup} call
+   * @param thumbnails ride id → the ride's own thumbnail, for this whole page, resolved in one
+   *     query by {@code ThumbnailLookup.forRides} — never {@code ride.getAssets()} per row
+   *     (docs/LEDGER_*.md API-80)
    * @param view {@link ListViewMode#COMPACT} leaves the markdown body and the asset inventory out of the
    *     row; {@code excerpt} and {@code thumbnailUrl} carry what it renders instead
    * @param permissions the caller's rights on the page, from one {@code CallerRoles} resolved for
@@ -423,7 +430,6 @@ public class RideDto implements PublicationDto {
       ContentTags tags,
       RideWeatherSummaries weather,
       Map<Long, ThemedThumbnail> thumbnails,
-      RouteGpsSyncStatuses gpsSync,
       ContentPermissions permissions,
       @Nullable ListViewMode view) {
     return build(
@@ -444,7 +450,6 @@ public class RideDto implements PublicationDto {
         tags.forContent(ride.getId()),
         weather,
         thumbnails.get(ride.getId()),
-        gpsSync,
         permissions,
         view);
   }
@@ -460,8 +465,8 @@ public class RideDto implements PublicationDto {
    * @param weather the ride's weather line, from {@code RideWeatherLookup}
    * @param withNames {@code false} for a caller who is not a member of the team: no leader, no
    *     {@code topParticipants} — the counts stay (docs/LEDGER_*.md API-144)
-   * @param gpsSync the caller's sync statuses of the ride's route and of its groups', resolved at
-   *     once by {@code GpsSyncLookup}
+   * @param gpsSync the caller's sync statuses of the groups' routes, resolved at once by {@code
+   *     GpsSyncLookup}
    * @param permissions the caller's rights, resolved with the member names (docs/LEDGER_*.md
    *     API-176)
    */
@@ -565,8 +570,7 @@ public class RideDto implements PublicationDto {
         commentCounts.forEntity(ride.getId()),
         tags,
         weather,
-        ownOrRouteThumbnail(ride, assetService),
-        gpsSync,
+        ownThumbnail(ride, assetService),
         permissions,
         ListViewMode.FULL);
   }
@@ -574,10 +578,9 @@ public class RideDto implements PublicationDto {
   /**
    * The detail path's thumbnail: one ride, so walking its assets (which {@code MediaDto} reads
    * anyway) is fine. Same rule as {@code ThumbnailLookup.forRides} on the list path — the ride's
-   * own variants, else its route's.
+   * own variants.
    */
-  private static @Nullable ThemedThumbnail ownOrRouteThumbnail(
-      Ride ride, AssetService assetService) {
+  private static @Nullable ThemedThumbnail ownThumbnail(Ride ride, AssetService assetService) {
     String light = null;
     String dark = null;
     for (var asset : ride.getAssets()) {
@@ -585,15 +588,6 @@ public class RideDto implements PublicationDto {
         case RIDE_THUMBNAIL_LIGHT -> light = assetService.getImageUrl(asset);
         case RIDE_THUMBNAIL_DARK -> dark = assetService.getImageUrl(asset);
         default -> {}
-      }
-    }
-    if (light == null && dark == null && ride.getRoute() != null) {
-      for (var asset : ride.getRoute().getAssets()) {
-        switch (asset.getType()) {
-          case ROUTE_THUMBNAIL_LIGHT -> light = assetService.getImageUrl(asset);
-          case ROUTE_THUMBNAIL_DARK -> dark = assetService.getImageUrl(asset);
-          default -> {}
-        }
       }
     }
     return light == null && dark == null ? null : new ThemedThumbnail(light, dark);
@@ -622,19 +616,15 @@ public class RideDto implements PublicationDto {
       List<TagDto> tags,
       RideWeatherSummaries weather,
       @Nullable ThemedThumbnail thumbnail,
-      RouteGpsSyncStatuses gpsSync,
       ContentPermissions permissions,
       @Nullable ListViewMode view) {
     Place startPlace = ride.getStart();
     Place endPlace = ride.getEnd();
-    // Ride.route is an eager to-one, already loaded with the ride: the metrics cost no query.
-    RideListSummary.RouteMetrics metrics =
-        ride.getRoute() != null ? metricsOf(ride.getRoute()) : firstGroupRoute;
+    // The route of the first group (in sort order) that has one: a ride has no route of its own.
+    RideListSummary.RouteMetrics metrics = firstGroupRoute;
     // The one rule of what the reader sees, from figures already in hand (docs/LEDGER_*.md
     // API-178): no query here, on either path.
-    RideDisplayFigures.Figures display =
-        RideDisplayFigures.resolve(
-            RideDisplayFigures.live(ride.getRoute()), groupRoutes, registeredGroupId);
+    RideDisplayFigures.Figures display = RideDisplayFigures.resolve(groupRoutes, registeredGroupId);
 
     return new RideDto(
         TeamPublicationDto.from(ride.getTeam(), permissions.teamAccessible(ride.getTeam())),
@@ -650,7 +640,6 @@ public class RideDto implements PublicationDto {
         ride.getVisibility(),
         ride.getPublishAt(),
         ride.getCreatedAt(),
-        ride.getRoute() != null ? ride.getRoute().getSlug() : null,
         participantCount,
         groupCount,
         groupDtos,
@@ -675,7 +664,6 @@ public class RideDto implements PublicationDto {
         commentCount,
         tags,
         RideWeatherSummaryDto.fromNullable(weather.forRide(ride.getId())),
-        gpsSync.fieldFor(ride.getRoute() != null ? ride.getRoute().getId() : null),
         permissions.of(ride));
   }
 }

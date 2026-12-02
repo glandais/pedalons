@@ -88,7 +88,6 @@ class TeamTimezoneChangeTest extends AbstractResourceTest {
                 EventDateTime.local(LocalDateTime.parse(wallTime)),
                 Status.PUBLISHED,
                 Visibility.PUBLIC,
-                null,
                 start == null ? null : TsidUtils.toString(start.getId()),
                 null,
                 null,

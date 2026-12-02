@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The weather along one ridden route: a group of a ride, or a stage of a trip.
  *
- * @param groupId null for a ride without groups (its own route)
+ * @param groupId null for a ride without groups — the leg has no route — and for a trip stage
  * @param status {@code NO_LOCATION} when the leg has no route to sample
  * @param availableFrom for {@code NOT_YET_AVAILABLE}: seven days before the leg leaves
  * @param averageSpeed km/h used for the passages

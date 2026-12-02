@@ -116,11 +116,15 @@ class DeviceRoutesResourceTest extends AbstractResourceTest {
             wall(rideStart),
             Status.PUBLISHED,
             Visibility.TEAM,
-            routeSlug,
             null,
             null,
             null,
-            List.of(GroupRequest.builder().name("Groupe tardif").time(LocalTime.of(9, 0)).build()),
+            List.of(
+                GroupRequest.builder()
+                    .name("Groupe tardif")
+                    .time(LocalTime.of(9, 0))
+                    .routeSlug(routeSlug)
+                    .build()),
             null);
     String rideSlug =
         given()
@@ -155,7 +159,8 @@ class DeviceRoutesResourceTest extends AbstractResourceTest {
    * at 7:30 Paris, a group without a time leaves with it, a group at 9:00 leaves at 9:00 Paris on the
    * ride's local date — expressed in UTC, so one or two hours earlier depending on the date's offset
    * (the DST edges themselves are covered by {@code EventTimezoneResolverTest}). The ride's own
-   * startDateTime stays the ride's instant, and its zone goes along with it.
+   * startDateTime stays the ride's instant, and its zone goes along with it; a ride has no entry of
+   * its own, only its groups do.
    */
   @Test
   void getRoutes_entryStart_isTheGroupsStoredStartAt() {
@@ -170,7 +175,6 @@ class DeviceRoutesResourceTest extends AbstractResourceTest {
             wall(rideStart),
             Status.PUBLISHED,
             Visibility.TEAM,
-            routeSlug,
             null,
             null,
             null,
@@ -209,10 +213,6 @@ class DeviceRoutesResourceTest extends AbstractResourceTest {
 
     assertEquals(rideStart, Instant.parse(json.getString(ride + ".startDateTime")));
     assertEquals("Europe/Paris", json.getString(ride + ".timezone"));
-    assertEquals(
-        rideStart,
-        Instant.parse(
-            json.getString(ride + ".entries.find { it.groupName == null }.startDateTime")));
     assertEquals(
         rideStart,
         Instant.parse(

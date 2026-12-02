@@ -43,7 +43,6 @@ import fr.pedalons.service.weather.TripWeatherLookup;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -374,8 +373,7 @@ public class PublicationService {
   /**
    * @param sortDir order of {@code dateTime}, as on {@link #listAll}: {@code null} or {@link
    *     SortDirection#DESC} is newest first, {@link SortDirection#ASC} soonest first
-   * @param withoutRoute only the rides routed nowhere — neither the ride nor any of its groups has a
-   *     route
+   * @param withoutRoute only the rides routed nowhere — none of its groups has a route
    * @param withFullGroup only the rides with at least one group at capacity
    */
   @CheckAccess(entityType = EntityType.PUBLICATION, action = ActionType.LIST)
@@ -844,9 +842,6 @@ public class PublicationService {
                     tripWeather,
                     rideThumbnails,
                     tripThumbnails,
-                    // Resolved with the participations: the joined groups' routes are only known
-                    // there, and the page makes one sync lookup (docs/LEDGER_*.md API-120).
-                    participations.gpsSync(),
                     permissions,
                     view))
             .toList();
@@ -865,23 +860,13 @@ public class PublicationService {
   /**
    * Resolves the "me" fields ({@code registered}, {@code registeredGroupId}, {@code
    * registeredGroup}) for the whole page at once — a fixed number of queries, whatever the page
-   * size, and with them the rows' {@code gpsSyncStatuses}. Anonymous callers cost nothing.
+   * size, and with them the joined groups' {@code gpsSyncStatuses}. Anonymous callers cost
+   * nothing.
    */
   private UserParticipations loadParticipations(
       List<Publication> items, Set<Long> namedRideIds, Set<Long> moderatedRideIds) {
-    // Ride.route is an eager to-one, loaded with the page: its id costs nothing.
-    Map<Long, Long> routeIdByRideId = new HashMap<>();
-    for (Ride ride : itemsOfType(items, Ride.class)) {
-      if (ride.getRoute() != null) {
-        routeIdByRideId.put(ride.getId(), ride.getRoute().getId());
-      }
-    }
     return participationLookup.forListPage(
-        idsOfType(items, Ride.class),
-        idsOfType(items, Trip.class),
-        namedRideIds,
-        moderatedRideIds,
-        routeIdByRideId);
+        idsOfType(items, Ride.class), idsOfType(items, Trip.class), namedRideIds, moderatedRideIds);
   }
 
   /**

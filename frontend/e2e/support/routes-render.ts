@@ -144,7 +144,6 @@ export async function buildDataset(
   const [ride, soloRide, trip, publication, ad, page, template, preview] = await Promise.all([
     newRide(organizer, slug, `Sortie ${label}`, {
       visibility: 'PUBLIC',
-      routeSlug: route.slug,
       startPlaceId: place.id,
       endPlaceId: place.id,
       tagIds: [tags.RIDE.id],
@@ -157,13 +156,13 @@ export async function buildDataset(
           routeSlug: otherRoute.slug,
           leaderId: organizer.user.id,
         },
-        { name: 'Groupe B' },
+        { name: 'Groupe B', routeSlug: route.slug },
       ],
     }),
-    // Its one default group rides the ride's route
+    // Its one group rides a route of its own
     newRide(organizer, slug, `Sortie solo ${label}`, {
       visibility: 'PUBLIC',
-      routeSlug: route.slug,
+      groups: [{ name: 'Groupe A', routeSlug: route.slug }],
     }),
     newTrip(
       organizer,

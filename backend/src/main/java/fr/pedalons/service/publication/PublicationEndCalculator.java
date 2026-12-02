@@ -26,8 +26,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <ul>
  *   <li><b>Ride</b>: the latest of its groups, each one its departure (its stored {@code
- *       start_at}) plus the distance of its route (the
- *       group's, else the ride's) at its {@code averageSpeed}. A group with no speed or no route, and
+ *       start_at}) plus the distance of its route at its {@code averageSpeed}. A group with no speed or no route, and
  *       a ride with no group, take the departure plus {@link #DEFAULT_DURATION}.
  *   <li><b>Trip</b>: the same rule applied to its live stages — each stage's own end is stored too
  *       — the latest of them; a trip with no stage takes its departure plus {@link
@@ -88,8 +87,8 @@ public class PublicationEndCalculator {
   }
 
   /**
-   * Refreshes every ride and trip whose end depends on {@code route}: rides that point at it
-   * directly or through a group, trips that have a stage on it. Called when the route's track (so
+   * Refreshes every ride and trip whose end depends on {@code route}: rides that have a group on it,
+   * trips that have a stage on it. Called when the route's track (so
    * its distance) is replaced, and when the route is deleted or restored — a deleted route counts
    * as none (docs/LEDGER_*.md API-87). Deleted rides and trips too: an undelete brings them back as
    * they were.
@@ -98,8 +97,8 @@ public class PublicationEndCalculator {
     List<Ride> rides =
         entityManager
             .createQuery(
-                "select distinct r from Ride r where r.route.id = :routeId or exists (select 1"
-                    + " from RideGroup g where g.ride.id = r.id and g.route.id = :routeId)",
+                "select distinct r from Ride r where exists (select 1 from RideGroup g where"
+                    + " g.ride.id = r.id and g.route.id = :routeId)",
                 Ride.class)
             .setParameter("routeId", route.getId())
             .getResultList();
@@ -126,9 +125,8 @@ public class PublicationEndCalculator {
     List<Long> rideIds =
         entityManager
             .createQuery(
-                "select r.id from Ride r where r.deleted = false and (r.route.id = :routeId or"
-                    + " exists (select 1 from RideGroup g where g.ride.id = r.id and g.route.id ="
-                    + " :routeId))",
+                "select r.id from Ride r where r.deleted = false and exists (select 1 from"
+                    + " RideGroup g where g.ride.id = r.id and g.route.id = :routeId)",
                 Long.class)
             .setParameter("routeId", route.getId())
             .getResultList();
@@ -179,11 +177,7 @@ public class PublicationEndCalculator {
     Instant end = departure;
     for (RideGroup group : groups) {
       Instant start = group.getStartAt();
-      Route route = live(group.getRoute());
-      if (route == null) {
-        route = live(ride.getRoute());
-      }
-      Instant groupEnd = legEnd(start, route, group.getAverageSpeed());
+      Instant groupEnd = legEnd(start, live(group.getRoute()), group.getAverageSpeed());
       if (groupEnd.isAfter(end)) {
         end = groupEnd;
       }
@@ -260,16 +254,11 @@ public class PublicationEndCalculator {
   }
 
   /**
-   * A group's {@link LegEstimate}: from its stored {@code start_at}, along its route, else the
-   * ride's — the leg {@link #rideEnd} times. Reads only the group, its ride and their routes, all
-   * to-ones already in hand where a ride is mapped.
+   * A group's {@link LegEstimate}: from its stored {@code start_at}, along its route — the leg
+   * {@link #rideEnd} times. Reads only the group and its route, a to-one already in hand.
    */
   public static @Nullable LegEstimate estimate(RideGroup group) {
-    Route route = live(group.getRoute());
-    if (route == null) {
-      route = live(group.getRide().getRoute());
-    }
-    return estimate(group.getStartAt(), route, group.getAverageSpeed());
+    return estimate(group.getStartAt(), group.getRoute(), group.getAverageSpeed());
   }
 
   /** A stage's {@link LegEstimate}: from its {@code dateTime}, along its route. */

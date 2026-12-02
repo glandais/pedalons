@@ -2,7 +2,6 @@ package fr.pedalons.domain.ride;
 
 import fr.pedalons.domain.common.Publication;
 import fr.pedalons.domain.place.Place;
-import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.EntityType;
@@ -22,11 +21,6 @@ import org.jspecify.annotations.Nullable;
 @DiscriminatorValue("1")
 @NoArgsConstructor
 public class Ride extends Publication {
-
-  @ManyToOne(fetch = FetchType.EAGER)
-  @JoinColumn(name = "route_id")
-  @Nullable
-  private Route route;
 
   @OneToMany(mappedBy = "ride", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<RideGroup> groups = new ArrayList<>();

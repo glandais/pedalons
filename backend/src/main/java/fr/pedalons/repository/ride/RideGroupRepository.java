@@ -124,26 +124,25 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
                     // API-60): an implicit join of this one statement.
                     + " rd.dateTime, rd.timezone,"
                     // The route the group rides, for its estimated arrival (docs/LEDGER_*.md
-                    // API-172): its own unless deleted, else the ride's — two more columns of this
-                    // one statement, no query of their own.
-                    + " r.deleted, rr.distance, rr.deleted,"
+                    // API-172): its own unless deleted — one more column of this one statement, no
+                    // query of its own.
+                    + " r.deleted,"
                     // Who is sent which route (docs/LEDGER_*.md API-164): what the automatic sync
-                    // reads to choose between them, again columns of this one statement.
-                    + " r.status, r.moderationHiddenAt, rr.id, rr.status, rr.moderationHiddenAt,"
+                    // reads to decide, again columns of this one statement.
+                    + " r.status, r.moderationHiddenAt,"
                     + " g.practice,"
                     // What the team lets show (docs/LEDGER_*.md API-237): size and capitaine are
                     // masked here, once, for the whole page — implicit join of this one statement.
                     + " rd.team.enableGroupCapacity, rd.team.enableGroupLeader"
                     + " from RideGroup g join g.ride rd left join g.route r left join g.leader l"
-                    + " left join rd.route rr"
                     + " where g.id in (:ids)",
                 Object[].class)
             .setParameter("ids", groupIds)
             .getResultList();
     return rows.stream()
         .map(row -> {
-          boolean capacityOn = Boolean.TRUE.equals(row[25]);
-          boolean leaderOn = Boolean.TRUE.equals(row[26]);
+          boolean capacityOn = Boolean.TRUE.equals(row[20]);
+          boolean leaderOn = Boolean.TRUE.equals(row[21]);
           return new GroupRow(
               (Long) row[0],
               (Long) row[1],
@@ -164,43 +163,35 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
               riddenDistance(row),
               syncedRouteId(row, false),
               syncedRouteId(row, true),
-              (Practice) row[24]);
+              (Practice) row[19]);
         })
         .toList();
   }
 
   /**
    * The route the automatic sync sends a member of the group's team, a moderator or not: its own
-   * when visible to them, else its ride's — {@link MemberRouteVisibility#routeVisible}, in Java.
+   * when visible to them — {@link MemberRouteVisibility#visible}, in Java.
    */
   private static @Nullable Long syncedRouteId(Object[] row, boolean moderator) {
     if (row[7] != null
         && MemberRouteVisibility.visible(
-            Boolean.TRUE.equals(row[16]), (Status) row[19], (Instant) row[20], moderator)) {
+            Boolean.TRUE.equals(row[16]), (Status) row[17], (Instant) row[18], moderator)) {
       return (Long) row[7];
-    }
-    if (row[21] != null
-        && MemberRouteVisibility.visible(
-            Boolean.TRUE.equals(row[18]), (Status) row[22], (Instant) row[23], moderator)) {
-      return (Long) row[21];
     }
     return null;
   }
 
-  /** The length of the route a group rides: its own when live, else its ride's when live. */
+  /** The length of the route a group rides: its own when live. */
   private static @Nullable Float riddenDistance(Object[] row) {
-    if (row[7] != null && !Boolean.TRUE.equals(row[16])) {
-      return (Float) row[9];
-    }
-    return Boolean.FALSE.equals(row[18]) ? (Float) row[17] : null;
+    return row[7] != null && !Boolean.TRUE.equals(row[16]) ? (Float) row[9] : null;
   }
 
   /**
    * One group as {@link #findGroupRows} projects it; the route and leader parts may be null. The
    * size and the leader are already masked by the team's switches (docs/LEDGER_*.md API-237). {@code
    * time} is the group's own wall time, read back from {@code startAt}. {@code riddenDistance} is
-   * the length of the route the group rides — its own, else the ride's, deleted ones skipped — for
-   * its estimated arrival; {@code distance} stays its own route's, as on the detail. The two synced
+   * the length of the route the group rides — its own, a deleted one skipped — for its estimated
+   * arrival; {@code distance} stays its own route's, as on the detail. The two synced
    * route ids are the one the automatic sync sends a plain member and a moderator ({@link
    * #syncedRouteId}).
    */

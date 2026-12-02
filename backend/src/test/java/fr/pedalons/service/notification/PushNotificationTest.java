@@ -87,7 +87,6 @@ class PushNotificationTest extends AbstractResourceTest {
                 null,
                 null,
                 null,
-                null,
                 List.of(new GroupRequest(null, "G1", null, null, null, null)),
                 null))
         .when()

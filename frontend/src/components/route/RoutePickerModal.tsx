@@ -188,11 +188,9 @@ export function RoutePickerModal({
       size="xl"
     >
       <Box data-testid="route-picker">
-        {context && (
+        {context?.subject && (
           <Text size="sm" c="dimmed" mb="xs">
-            {context.subject.kind === 'group'
-              ? t('routes.picker.forGroup', { name: context.subject.name })
-              : t('routes.picker.forRide')}
+            {t('routes.picker.forGroup', { name: context.subject.name })}
           </Text>
         )}
         <Group mb="md" align="flex-end" wrap="wrap">

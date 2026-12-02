@@ -870,7 +870,7 @@ void main() {
       final RideDto ride = fixtureRide(
         dateTime: '2099-07-29T19:30:00Z',
         groups: <RideGroupDto>[fixtureGroup(id: 'g1')],
-      ).copyWith(routeSlug: null);
+      );
       await pump(
         tester,
         NextRideCard(
@@ -884,7 +884,7 @@ void main() {
     testWidgets('« Vos prochaines sorties » : « GPS » ouvre la même feuille', (
       WidgetTester tester,
     ) async {
-      const PublicationDtoRide row = PublicationDtoRide(
+      final PublicationDtoRide row = PublicationDtoRide(
         permissions: kNoPermissions,
         timezone: 'Europe/Paris',
         tags: <TagDto>[],
@@ -899,7 +899,7 @@ void main() {
         id: 'r1',
         slug: 'np-665',
         name: 'N-Peloton #665',
-        routeSlug: 'court',
+        registeredGroup: fixtureGroup(routeSlug: 'court', registered: true),
         media: fixtureEmptyMedia,
         dateTime: '2099-07-29T19:30:00Z',
         endDateTime: '2099-07-29T22:30:00Z',
@@ -917,7 +917,7 @@ void main() {
       await pump(
         tester,
         DashboardMyUpcoming(
-          list: const PublicationListResponse(
+          list: PublicationListResponse(
             publications: <PublicationDto>[row],
             total: 1,
             page: 0,
@@ -939,7 +939,7 @@ void main() {
     testWidgets(
       '« Vos prochaines sorties » : pas de « GPS » sur une sortie annulée',
       (WidgetTester tester) async {
-        const PublicationDtoRide row = PublicationDtoRide(
+        final PublicationDtoRide row = PublicationDtoRide(
           permissions: kNoPermissions,
           timezone: 'Europe/Paris',
           tags: <TagDto>[],
@@ -954,7 +954,7 @@ void main() {
           id: 'r1',
           slug: 'np-665',
           name: 'N-Peloton #665',
-          routeSlug: 'court',
+          registeredGroup: fixtureGroup(routeSlug: 'court', registered: true),
           media: fixtureEmptyMedia,
           dateTime: '2099-07-29T19:30:00Z',
           endDateTime: '2099-07-29T22:30:00Z',
@@ -972,7 +972,7 @@ void main() {
         await pump(
           tester,
           DashboardMyUpcoming(
-            list: const PublicationListResponse(
+            list: PublicationListResponse(
               publications: <PublicationDto>[row],
               total: 1,
               page: 0,

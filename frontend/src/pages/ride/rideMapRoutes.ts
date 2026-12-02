@@ -6,15 +6,15 @@ import { soloGroup } from '@/utils/soloGroup'
 import { groupWindLeg } from './rideGroupData'
 
 /**
- * The ride page's map: **one layer per distinct route**, never one per group. A group with no route
- * of its own rides the ride's (`group.routeSlug || ride.routeSlug`), and several groups on the same
- * route share one trace, one checkbox, one colour (its index) — the bar on each of their cards.
+ * The ride page's map: **one layer per distinct route**, never one per group. A ride has no route
+ * of its own, only its groups do; several groups on the same route share one trace, one checkbox,
+ * one colour (its index) — the bar on each of their cards.
  *
  * Built here rather than in `RoutesMapView`, which stays one layer per item for the trip page (one
  * per stage).
  */
 export interface RideMapRoutes {
-  /** One item per distinct route: the ride's first when it has one, then in the groups' order. */
+  /** One item per distinct route, in the groups' order. */
   items: MapRouteItem[]
   /** The item (route) each group rides; a group without any route has none. */
   itemIdByGroupId: Map<string, string>
@@ -25,27 +25,21 @@ export interface RideMapRoutes {
 /** A route's item id: its slug, so two groups on the same route land on the same item. */
 export const routeItemId = (routeSlug: string) => `route-${routeSlug}`
 
-/**
- * @param mainRouteLabel the name of the ride's own route when no group rides it
- *   (`rides.detail.mainRoute`); otherwise a layer is named after its groups, joined by « · ».
- */
-export function rideMapRoutes(ride: RideDto | undefined, mainRouteLabel: string): RideMapRoutes {
+/** A layer is named after the groups that ride its route, joined by « · ». */
+export function rideMapRoutes(ride: RideDto | undefined): RideMapRoutes {
   const itemIdByGroupId = new Map<string, string>()
   const groupNamesBySlug = new Map<string, string[]>()
-  // Insertion order is the order of appearance, which numbers the colours.
-  const slugs = new Set<string>()
-  if (ride?.routeSlug) slugs.add(ride.routeSlug)
   for (const group of ride?.groups ?? []) {
-    const slug = group.routeSlug || ride?.routeSlug
+    const slug = group.routeSlug
     if (!slug) continue
-    slugs.add(slug)
     itemIdByGroupId.set(group.id, routeItemId(slug))
     groupNamesBySlug.set(slug, [...(groupNamesBySlug.get(slug) ?? []), group.name])
   }
 
-  const items: MapRouteItem[] = Array.from(slugs, (slug) => ({
+  // Insertion order is the order of appearance, which numbers the colours.
+  const items: MapRouteItem[] = Array.from(groupNamesBySlug, ([slug, names]) => ({
     id: routeItemId(slug),
-    name: groupNamesBySlug.get(slug)?.join(' · ') ?? mainRouteLabel,
+    name: names.join(' · '),
     routeSlug: slug,
   }))
 

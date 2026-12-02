@@ -87,6 +87,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
             any(MapThumbnailRenderer.Palette.class));
   }
 
+  /** A ride has no route of its own: {@code routeSlug} is the one of its group. */
   private RideRequest ride(String name, @Nullable String routeSlug) {
     return new RideRequest(
         name,
@@ -94,11 +95,10 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         wall(nextWeek),
         Status.PUBLISHED,
         Visibility.PUBLIC,
-        routeSlug,
         null,
         null,
         null,
-        List.of(new GroupRequest(null, "G1", null, null, null, null)),
+        List.of(new GroupRequest(null, "G1", null, null, null, routeSlug)),
         null);
   }
 
@@ -143,13 +143,12 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
             wall(nextWeek),
             Status.PUBLISHED,
             Visibility.PUBLIC,
-            first.getSlug(),
             null,
             null,
             null,
             List.of(
                 new GroupRequest(
-                    created.getGroups().getFirst().id(), "G1", null, null, null, null)),
+                    created.getGroups().getFirst().id(), "G1", null, null, null, first.getSlug())),
             null);
     given()
         .auth()

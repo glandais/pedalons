@@ -190,7 +190,6 @@ class RideGroupTogglesTest extends AbstractResourceTest {
         null,
         null,
         null,
-        null,
         List.of(
             GroupRequest.builder()
                 .id(groupId)

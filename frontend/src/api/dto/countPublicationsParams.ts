@@ -23,6 +23,6 @@ export type CountPublicationsParams = {
   when?: PublicationWhen
   /** Only the rides with at least one group at capacity (maxParticipants reached), never a ride of a team that does not manage group sizes. Every other type of publication is left out. */
   withFullGroup?: boolean
-  /** Only the rides routed nowhere: neither the ride nor any of its groups has a route. Every other type of publication is left out. */
+  /** Only the rides routed nowhere: none of its groups has a route. Every other type of publication is left out. */
   withoutRoute?: boolean
 }

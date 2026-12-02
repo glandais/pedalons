@@ -77,7 +77,6 @@ class TeamZoneChangePastRideResaveTest extends AbstractResourceTest {
         null,
         null,
         null,
-        null,
         groups,
         null);
   }

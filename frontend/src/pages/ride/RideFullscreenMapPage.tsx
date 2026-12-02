@@ -36,7 +36,7 @@ export function RideFullscreenMapPage() {
 
   // The ride's embedded team: never `GET team`, closed to a link reader (docs/LEDGER_*.md WEB-166).
   const team = ride?.team
-  const routeSlug = solo ? (solo.routeSlug ?? ride?.routeSlug) : undefined
+  const routeSlug = solo?.routeSlug
   const route = routeSlug ? routesBySlug.get(routeSlug) : undefined
 
   useCanonicalPath(team && ride && solo ? paths.rideMap(team.slug, ride.slug) : undefined)

@@ -979,12 +979,12 @@ export const ListMyParticipationsResponse = zod
                 timezone: zod
                   .string()
                   .describe(
-                    "IANA zone the ride's times were entered in and read in: its start place's, else its route's, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone."
+                    "IANA zone the ride's times were entered in and read in: its start place's, else the start of the route of its first group (in sort order) that has one, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone."
                   ),
                 endDateTime: zod.iso
                   .datetime({ offset: true })
                   .describe(
-                    "When the ride is over, computed by the server: the latest of its groups, each one its departure plus its route's length at its average speed — or plus 3 hours when the group has no speed or no route, and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read."
+                    "When the ride is over, computed by the server: the latest of its groups, each one its departure plus its own route's length at its average speed — or plus 3 hours when the group has no speed or no route, and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read."
                   ),
                 status: zod
                   .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
@@ -1005,7 +1005,12 @@ export const ListMyParticipationsResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe('Creation timestamp'),
-                routeSlug: zod.string().optional().describe('Route slug'),
+                routeSlug: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    "Retired: always null. A ride has no route of its own any more — read each group's routeSlug."
+                  ),
                 participantCount: zod.int().describe('Number of participants'),
                 groupCount: zod.int().describe('Number of groups'),
                 groups: zod
@@ -1127,13 +1132,13 @@ export const ListMyParticipationsResponse = zod
                           )
                           .optional()
                           .describe(
-                            "Where the group's route — its own, else the ride's — stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route."
+                            "Where the group's route stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route."
                           ),
                         estimatedArrival: zod.iso
                           .datetime({ offset: true })
                           .optional()
                           .describe(
-                            "When the group is expected back: startAt plus the length of the route it rides (its own, else the ride's) at its averageSpeed. Absent when it has no route or no averageSpeed — no default speed here. Known whatever the forecast window, unlike WeatherLegDto.arrivalTime."
+                            'When the group is expected back: startAt plus the length of its route at its averageSpeed. Absent when it has no route or no averageSpeed — no default speed here. Known whatever the forecast window, unlike WeatherLegDto.arrivalTime.'
                           ),
                         estimatedDurationMinutes: zod
                           .int()
@@ -1206,25 +1211,25 @@ export const ListMyParticipationsResponse = zod
                   .number()
                   .optional()
                   .describe(
-                    "Distance in meters of the ride's route — or, when the ride itself has none, of the route of its first group (in sort order) that has one. Null when no route is set anywhere."
+                    'Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.'
                   ),
                 elevationGain: zod
                   .number()
                   .optional()
                   .describe(
-                    'Total elevation gain in meters, from the same route as distance. Null when no route is set anywhere.'
+                    'Total elevation gain in meters, from the same route as distance. Null when no group has a route.'
                   ),
                 surfaceType: zod
                   .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
                   .optional()
                   .describe(
-                    'Surface type, from the same route as distance. Null when no route is set anywhere.'
+                    'Surface type, from the same route as distance. Null when no group has a route.'
                   ),
                 displayDistance: zod
                   .number()
                   .optional()
                   .describe(
-                    "The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered (its own, else the ride's); otherwise the route every group of the ride rides (the ride's own when it has no group); otherwise null — groups on different routes and caller not registered, or no route at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'."
+                    "The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered; otherwise the route every group of the ride rides; otherwise null — groups on different routes and caller not registered, a group without a route, or no group at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'."
                   ),
                 displayElevationGain: zod
                   .number()
@@ -1430,13 +1435,13 @@ export const ListMyParticipationsResponse = zod
                       )
                       .optional()
                       .describe(
-                        "Where the group's route — its own, else the ride's — stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route."
+                        "Where the group's route stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route."
                       ),
                     estimatedArrival: zod.iso
                       .datetime({ offset: true })
                       .optional()
                       .describe(
-                        "When the group is expected back: startAt plus the length of the route it rides (its own, else the ride's) at its averageSpeed. Absent when it has no route or no averageSpeed — no default speed here. Known whatever the forecast window, unlike WeatherLegDto.arrivalTime."
+                        'When the group is expected back: startAt plus the length of its route at its averageSpeed. Absent when it has no route or no averageSpeed — no default speed here. Known whatever the forecast window, unlike WeatherLegDto.arrivalTime.'
                       ),
                     estimatedDurationMinutes: zod
                       .int()
@@ -1650,7 +1655,7 @@ export const ListMyParticipationsResponse = zod
                   )
                   .optional()
                   .describe(
-                    "Where the ride's own route (the one of routeSlug) stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service — each group's route is on the group. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route."
+                    "Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses)."
                   ),
                 permissions: zod
                   .object({
@@ -2964,7 +2969,7 @@ export const ListMyParticipationsResponse = zod
                               .datetime({ offset: true })
                               .optional()
                               .describe(
-                                "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                                "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                               ),
                           })
                           .optional()

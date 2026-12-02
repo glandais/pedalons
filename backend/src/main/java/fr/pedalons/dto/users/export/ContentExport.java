@@ -102,11 +102,7 @@ public final class ContentExport {
 
     public static PublicationEntry from(Publication p) {
       return switch (p) {
-        case Ride ride ->
-            new PublicationEntry(
-                "RIDE",
-                TeamEntityEntry.from(ride),
-                ride.getRoute() == null ? null : ride.getRoute().getSlug());
+        case Ride ride -> new PublicationEntry("RIDE", TeamEntityEntry.from(ride), null);
         case Trip trip ->
             new PublicationEntry(
                 "TRIP",

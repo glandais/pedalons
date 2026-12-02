@@ -70,8 +70,7 @@ const ride = (overrides: Partial<RideDto> = {}): RideDto =>
     status: Status.PUBLISHED,
     finished: false,
     timezone: 'America/Montreal',
-    routeSlug: 'boucle',
-    groups: [group('g1', 'Seul')],
+    groups: [group('g1', 'Seul', 'boucle')],
     ...overrides,
   }) as RideDto
 

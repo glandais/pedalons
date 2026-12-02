@@ -586,8 +586,9 @@ test.describe('the ride form route menu', () => {
     const place = await startPlaceOf(admin, team.slug)
     const routes = await pickerRoutes(organizer, team.slug)
     const { ride, second } = await menuRide(organizer, team.slug, {
+      ride: { startPlaceId: place.id },
       // The route starts about 1.1 km from the place: beyond the 100 m of the notice
-      ride: { startPlaceId: place.id, routeSlug: routes.offset.slug },
+      first: { routeSlug: routes.offset.slug },
     })
     const asks = await stubDepartureWeather(page, 'OK')
     await openForm(page, context, organizer, team.slug, ride)
@@ -603,7 +604,7 @@ test.describe('the ride form route menu', () => {
     expect(asks[0].lon).toBeCloseTo(START_LON, 3)
     expect(new Date(asks[0].at).toISOString()).toBe(new Date(ride.dateTime).toISOString())
 
-    // The gap, on the ride's route (non blocking: « Vous pouvez enregistrer quand même »)
+    // The gap, on the first group's route (non blocking: « Vous pouvez enregistrer quand même »)
     const gap = page.getByTestId('route-gap-notice').first()
     await expect(gap).toBeVisible()
     await expect(gap).toContainText('du lieu de départ de la sortie')

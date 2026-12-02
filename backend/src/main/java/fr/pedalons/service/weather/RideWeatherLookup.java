@@ -27,8 +27,8 @@ import java.util.Map;
  * ({@code WeatherHourlyRepository#findRideWindowHours}). Reads the cache only, like the detail.
  *
  * <p>A ride further than seven days ahead gets {@code NOT_YET_AVAILABLE} without a query when its
- * meeting point or its route locates it; one located only through a group's route gets nothing until
- * it comes within range — telling would cost its groups.
+ * meeting point locates it; one located only through a group's route gets nothing until it comes
+ * within range — telling would cost its groups.
  *
  * <p>Takes rides the caller may already read; the result is about those rides only.
  */

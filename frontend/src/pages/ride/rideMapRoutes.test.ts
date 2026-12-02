@@ -6,14 +6,12 @@ import { rideMapRoutes, rideMapWinds, routeItemId } from './rideMapRoutes'
 
 const g = (id: string, name: string, routeSlug?: string) =>
   ({ id, name, routeSlug }) as RideGroupDto
-const ride = (routeSlug: string | undefined, groups: RideGroupDto[]) =>
-  ({ routeSlug, groups }) as unknown as RideDto
+const ride = (groups: RideGroupDto[]) => ({ groups }) as unknown as RideDto
 
 describe('rideMapRoutes', () => {
   it('puts the groups that share a route on one item, named after them in order', () => {
     const { items, itemIdByGroupId } = rideMapRoutes(
-      ride('boucle', [g('g1', 'Chill'), g('g2', 'Rapide', 'col'), g('g3', 'G1', 'boucle')]),
-      'Parcours principal'
+      ride([g('g1', 'Chill', 'boucle'), g('g2', 'Rapide', 'col'), g('g3', 'G1', 'boucle')])
     )
     expect(items).toEqual([
       { id: routeItemId('boucle'), name: 'Chill · G1', routeSlug: 'boucle' },
@@ -24,18 +22,9 @@ describe('rideMapRoutes', () => {
     expect(itemIdByGroupId.get('g2')).toBe(routeItemId('col'))
   })
 
-  it("keeps the main-route label on the ride's route when no group rides it", () => {
-    const { items } = rideMapRoutes(
-      ride('boucle', [g('g1', 'Rapide', 'col'), g('g2', 'Cool', 'plat')]),
-      'Parcours principal'
-    )
-    expect(items.map((i) => i.name)).toEqual(['Parcours principal', 'Rapide', 'Cool'])
-  })
-
   it('gives an index per route, the same to every group on it', () => {
     const { indexByGroupId } = rideMapRoutes(
-      ride('boucle', [g('g1', 'A'), g('g2', 'B', 'col'), g('g3', 'C')]),
-      'main'
+      ride([g('g1', 'A', 'boucle'), g('g2', 'B', 'col'), g('g3', 'C', 'boucle')])
     )
     expect(indexByGroupId.get('g1')).toBe(0)
     expect(indexByGroupId.get('g3')).toBe(0)
@@ -44,8 +33,7 @@ describe('rideMapRoutes', () => {
 
   it('leaves out a group without any route', () => {
     const { items, itemIdByGroupId, indexByGroupId } = rideMapRoutes(
-      ride(undefined, [g('g1', 'A'), g('g2', 'B', 'col')]),
-      'main'
+      ride([g('g1', 'A'), g('g2', 'B', 'col')])
     )
     expect(items).toEqual([{ id: routeItemId('col'), name: 'B', routeSlug: 'col' }])
     expect(itemIdByGroupId.has('g1')).toBe(false)
@@ -53,8 +41,8 @@ describe('rideMapRoutes', () => {
   })
 
   it('has no item for a ride without routes, nor for no ride', () => {
-    expect(rideMapRoutes(ride(undefined, [g('g1', 'A')]), 'main').items).toEqual([])
-    expect(rideMapRoutes(undefined, 'main').items).toEqual([])
+    expect(rideMapRoutes(ride([g('g1', 'A')])).items).toEqual([])
+    expect(rideMapRoutes(undefined).items).toEqual([])
   })
 })
 
@@ -69,7 +57,7 @@ describe('rideMapWinds (WEB-178)', () => {
     }) as unknown as RideDto
   const weather = { legs: [weatherLeg('g1'), weatherLeg('g2')] } as RideWeatherDto
   const winds = (r: RideDto, w: RideWeatherDto | null = weather) =>
-    rideMapWinds(r, w ?? undefined, rideMapRoutes(r, 'Parcours principal').itemIdByGroupId)
+    rideMapWinds(r, w ?? undefined, rideMapRoutes(r).itemIdByGroupId)
 
   it("lays the registered group's leg on the route it rides, in the ride's zone", () => {
     expect([...winds(published({ registeredGroupId: 'g2' }))]).toEqual([
@@ -82,7 +70,7 @@ describe('rideMapWinds (WEB-178)', () => {
   })
 
   it("takes a solo ride's only group, registered or not", () => {
-    const solo = published({ routeSlug: 'principal', groups: [groups[0]] })
+    const solo = published({ groups: [groups[0]] })
     expect([...winds(solo).keys()]).toEqual([routeItemId('court')])
   })
 

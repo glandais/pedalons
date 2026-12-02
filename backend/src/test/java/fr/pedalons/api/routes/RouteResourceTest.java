@@ -971,6 +971,11 @@ class RouteResourceTest extends AbstractResourceTest {
     return "/api/teams/" + team1Slug + "/routes/" + route.getSlug() + "/usages";
   }
 
+  /** A ride has no route of its own: a group of its own rides {@code route}. */
+  private void routeRide(Ride ride, Route route) {
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Groupe"), route);
+  }
+
   @Test
   void getRouteUsages_withNoUsages_shouldReturnEmptyList() {
     Route route = dataService.createRoute(team1, user1, "Unused Route", Visibility.PUBLIC);
@@ -978,11 +983,13 @@ class RouteResourceTest extends AbstractResourceTest {
     given().when().get(usagesUrl(route)).then().statusCode(200).body("usages", hasSize(0));
   }
 
+  /** A ride has no route of its own: it uses one through its groups, listed once whatever their number. */
   @Test
-  void getRouteUsages_referencedDirectlyByRide_shouldListRideOnce() {
+  void getRouteUsages_rideWithTwoGroupsOnTheRoute_shouldListRideOnce() {
     Route route = dataService.createRoute(team1, user1, "Ride Route", Visibility.PUBLIC);
     Ride ride = dataService.createRide(team1, user1, "Sunday Ride", "sunday-ride", USAGE_TIME);
-    dataService.setRideRoute(ride, route);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Fast", 0), route);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Slow", 1), route);
 
     given()
         .when()
@@ -994,8 +1001,8 @@ class RouteResourceTest extends AbstractResourceTest {
         .body("usages[0].slug", equalTo(ride.getSlug()))
         .body("usages[0].name", equalTo("Sunday Ride"))
         .body("usages[0].teamSlug", equalTo(team1Slug))
-        .body("usages[0].referencedDirectly", equalTo(true))
-        .body("usages[0].viaChildNames", hasSize(0));
+        .body("usages[0].referencedDirectly", equalTo(false))
+        .body("usages[0].viaChildNames", containsInAnyOrder("Fast", "Slow"));
   }
 
   @Test
@@ -1056,7 +1063,7 @@ class RouteResourceTest extends AbstractResourceTest {
     Trip bare = dataService.createTrip(team1, user1, "Bare Trip", USAGE_TIME.minusSeconds(60));
     dataService.setTripRoute(bare, route);
     Ride ride = dataService.createRide(team1, user1, "Range Ride", "range-ride", USAGE_TIME);
-    dataService.setRideRoute(ride, route);
+    routeRide(ride, route);
 
     given()
         .when()
@@ -1075,7 +1082,7 @@ class RouteResourceTest extends AbstractResourceTest {
   void getRouteUsages_softDeletedRide_shouldBeExcluded() {
     Route route = dataService.createRoute(team1, user1, "Deleted Ride Route", Visibility.PUBLIC);
     Ride ride = dataService.createRide(team1, user1, "Doomed Ride", "doomed-ride", USAGE_TIME);
-    dataService.setRideRoute(ride, route);
+    routeRide(ride, route);
     dataService.deleteRide(ride);
 
     given().when().get(usagesUrl(route)).then().statusCode(200).body("usages", hasSize(0));
@@ -1097,7 +1104,7 @@ class RouteResourceTest extends AbstractResourceTest {
     Route route = dataService.createRoute(team1, user1, "Draft Ride Route", Visibility.PUBLIC);
     Ride ride =
         dataService.createRide(team1, user1, "Draft Ride", "draft-ride", USAGE_TIME, Status.DRAFT);
-    dataService.setRideRoute(ride, route);
+    routeRide(ride, route);
 
     // Anonymous: a draft usage is not visible
     given().when().get(usagesUrl(route)).then().statusCode(200).body("usages", hasSize(0));
@@ -1119,7 +1126,7 @@ class RouteResourceTest extends AbstractResourceTest {
     Route route = dataService.createRoute(team1, user1, "Team Ride Route", Visibility.PUBLIC);
     Ride ride =
         dataService.createRide(team1, user1, "Team Ride", "team-ride", USAGE_TIME, Visibility.TEAM);
-    dataService.setRideRoute(ride, route);
+    routeRide(ride, route);
 
     // Non-member: a TEAM-visibility usage is hidden
     given()
@@ -1214,7 +1221,7 @@ class RouteResourceTest extends AbstractResourceTest {
             USAGE_TIME,
             Visibility.PUBLIC,
             Status.DRAFT);
-    dataService.setRideRoute(draft, route);
+    routeRide(draft, route);
 
     given()
         .auth()

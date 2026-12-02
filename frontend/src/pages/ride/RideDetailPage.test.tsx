@@ -93,6 +93,7 @@ const group = (overrides: Partial<RideGroupDto> = {}): RideGroupDto =>
   ({
     id: 'g1',
     name: 'Rapide',
+    routeSlug: 'boucle',
     startAt: '2026-10-08T06:40:00Z',
     averageSpeed: 28,
     distance: 82_000,
@@ -124,7 +125,6 @@ const ride = (overrides: Partial<RideDto> = {}): RideDto =>
     registered: false,
     dateTime: '2026-10-08T06:40:00Z',
     timezone: 'UTC',
-    routeSlug: 'boucle',
     participantCount: 11,
     media: { markdown: '', assets: { images: [], attachments: [] } },
     team: { slug: 'np', name: 'N Peloton', visibility: 'PUBLIC', accessible: true },
@@ -301,7 +301,7 @@ describe('RideDetailPage — one trace per route, shared by the groups that ride
   beforeEach(() => {
     state.team = member
     state.weather = okWeather
-    // Rapide and Cool ride the ride's route, Col its own.
+    // Rapide and Cool ride the same route, Col its own.
     state.ride = ride({
       groups: [
         group(),
@@ -408,8 +408,10 @@ describe('RideDetailPage — layout A: instructions beside a sticky map (WEB-134
 
   it('gives the column the full width when there is no map', () => {
     state.ride = ride({
-      routeSlug: undefined,
-      groups: [group(), group({ id: 'g2', name: 'Cool' })],
+      groups: [
+        group({ routeSlug: undefined }),
+        group({ id: 'g2', name: 'Cool', routeSlug: undefined }),
+      ],
     })
     const { container } = renderPage()
     expect(container.querySelector('.detail-layout--no-map')).toBeTruthy()

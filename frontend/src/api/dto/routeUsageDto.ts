@@ -19,7 +19,7 @@ export interface RouteUsageDto {
   endDate?: Instant
   /** Slug of the team owning the publication */
   teamSlug: string
-  /** Whether the publication references the route directly (not only via a child) */
+  /** Whether the publication references the route directly (not only via a child): always false for a ride, which only uses routes through its groups */
   referencedDirectly: boolean
   /** Names of the ride groups or trip stages that reference the route, if any */
   viaChildNames: string[]

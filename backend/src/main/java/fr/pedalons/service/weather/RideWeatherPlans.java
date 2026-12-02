@@ -132,13 +132,10 @@ public class RideWeatherPlans {
               null,
               ride.getDateTime(),
               RideWeatherCalculator.speed(null),
-              samples(live(ride.getRoute()), trackIds)));
+              samples(null, trackIds)));
     } else {
       for (RideGroup group : groups) {
         Route route = live(group.getRoute());
-        if (route == null) {
-          route = live(ride.getRoute());
-        }
         legs.add(
             new LegInput(
                 group.getId(),
@@ -151,19 +148,13 @@ public class RideWeatherPlans {
   }
 
   /**
-   * The meeting point, else the start of the ride's route, else the start of the first group's
-   * route — deleted routes skipped. Kept in step with the SQL of {@code
+   * The meeting point, else the start of the first group's route — deleted routes skipped. Kept in step with the SQL of {@code
    * WeatherHourlyRepository#findRideWindowHours}. It only locates the weather cell: no zone is read
    * from it, a group leaves at its stored {@code start_at} (docs/LEDGER_*.md API-60).
    */
   static @Nullable Departure departure(Ride ride) {
     Place start = ride.getStart();
     Departure point = start == null ? null : point(start.getGeometry());
-    if (point != null) {
-      return point;
-    }
-    Route route = live(ride.getRoute());
-    point = route == null ? null : point(route.getStart());
     if (point != null) {
       return point;
     }
@@ -177,17 +168,12 @@ public class RideWeatherPlans {
   }
 
   /**
-   * The departure the list can tell without loading the groups: the meeting point or the ride's
-   * route. A ride located only through a group's route returns null here.
+   * The departure the list can tell without loading the groups: the meeting point. A ride located
+   * only through a group's route returns null here.
    */
   static @Nullable Departure departureWithoutGroups(Ride ride) {
     Place start = ride.getStart();
-    Departure point = start == null ? null : point(start.getGeometry());
-    if (point != null) {
-      return point;
-    }
-    Route route = live(ride.getRoute());
-    return route == null ? null : point(route.getStart());
+    return start == null ? null : point(start.getGeometry());
   }
 
   private static List<RideGroup> sortedGroups(Ride ride) {
@@ -200,10 +186,6 @@ public class RideWeatherPlans {
 
   private static List<Route> routes(Ride ride) {
     List<Route> routes = new ArrayList<>();
-    Route rideRoute = live(ride.getRoute());
-    if (rideRoute != null) {
-      routes.add(rideRoute);
-    }
     for (RideGroup group : ride.getGroups()) {
       Route route = live(group.getRoute());
       if (route != null) {

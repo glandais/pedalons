@@ -387,7 +387,6 @@ class RideEditorKeys implements GroupEditorKeys {
   final visibility = const _RideEditorKey('visibility');
   final status = const _RideEditorKey('status');
   final publishAtRow = const _RideEditorKey('publishAtRow');
-  final routeRow = const _RideEditorKey('routeRow');
   final addGroupButton = const _RideEditorKey('addGroupButton');
   final pickerSearch = const _RideEditorKey('pickerSearch');
 

@@ -139,9 +139,7 @@ class RideGroupsMap extends ConsumerWidget {
     );
 
     final RideGroupDto? only = onlyGroup;
-    final String? onlySlug = only == null
-        ? null
-        : effectiveRouteSlug(ride, only);
+    final String? onlySlug = only?.routeSlug;
     final List<RideRouteLayer> allLayers = rideRouteLayers(ride);
     // Sur la page d'un groupe, la seule couche de son parcours — qui garde la
     // couleur qu'elle a sur la carte de la sortie.
@@ -179,7 +177,6 @@ class RideGroupsMap extends ConsumerWidget {
       if (route != null) geometries[layer.routeSlug] = route;
     }
 
-    final String mainRouteLabel = 'rides.mainRoute'.tr();
     final bool multi = layers.length > 1;
     final String? selectedSlug = only == null
         ? resolvedRideRouteSlug(ref, rideKey, ride)
@@ -193,9 +190,7 @@ class RideGroupsMap extends ConsumerWidget {
     // et le mode choisi. Sinon le trait habituel, même si le mode reste
     // allumé.
     final RideGroupDto? weatherGroup = rideMapWeatherGroup(ride, only);
-    final String? weatherSlug = weatherGroup == null
-        ? null
-        : effectiveRouteSlug(ride, weatherGroup);
+    final String? weatherSlug = weatherGroup?.routeSlug;
     // Un parcours masqué dans la feuille des couches ne porte plus le vent :
     // ni légende, ni crédit, ni bascule pour un tracé qui n'est pas dessiné.
     final WeatherLegDto? windLeg =
@@ -239,7 +234,6 @@ class RideGroupsMap extends ConsumerWidget {
       geometries,
       selectedSlug,
       hidden,
-      mainRouteLabel,
       groupColorBy,
       windMode ? windLeg : null,
       weatherSlug,
@@ -286,7 +280,7 @@ class RideGroupsMap extends ConsumerWidget {
       // `overlays` de la carte : en plein écran, le hero l'écarte de
       // « Fermer », en haut à gauche.
       pill: multi && selectedLayer != null
-          ? _pill(selectedLayer, mainRouteLabel, palette)
+          ? _pill(selectedLayer, palette)
           : null,
       fullscreenBuilder: fullscreen
           ? null
@@ -336,7 +330,7 @@ class RideGroupsMap extends ConsumerWidget {
               for (final RideRouteLayer l in layers)
                 PdlMapTrackToggle(
                   id: l.routeSlug,
-                  label: l.label(mainRouteLabel),
+                  label: l.label,
                   color: palette.multiTrackStroke(l.colorIndex).color,
                   dashed: palette.multiTrackStroke(l.colorIndex).dashed,
                   casing: palette.casing,
@@ -525,17 +519,13 @@ class RideGroupsMap extends ConsumerWidget {
   Widget _native(PdlMap map) =>
       debugSkipNativeMap ? RideGroupsMapProbe(map: map) : map;
 
-  Widget _pill(
-    RideRouteLayer layer,
-    String mainRouteLabel,
-    MapPalette palette,
-  ) {
+  Widget _pill(RideRouteLayer layer, MapPalette palette) {
     final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
       layer.colorIndex,
     );
     return PdlMapPill(
       key: keys.ride.groupsMapPill,
-      label: layer.label(mainRouteLabel),
+      label: layer.label,
       leading: PdlColorTrack(
         color: stroke.color,
         dashed: stroke.dashed,
@@ -552,7 +542,6 @@ class RideGroupsMap extends ConsumerWidget {
     Map<String, RouteDetailDto> geometries,
     String? selectedSlug,
     Set<String> hidden,
-    String mainRouteLabel,
     RouteColorBy? colorBy,
     WeatherLegDto? windLeg,
     String? weatherSlug,
@@ -576,11 +565,9 @@ class RideGroupsMap extends ConsumerWidget {
           ],
           color: stroke.color,
           dashed: stroke.dashed && !(isColored && colorBy == RouteColorBy.wind),
-          label: layer.label(mainRouteLabel),
-          // Seul le parcours du groupe se colore : sur le détail d'une sortie
-          // solo à deux parcours, le parcours principal que personne ne roule
-          // garde son trait, et une sortie à plusieurs groupes une couleur par
-          // couche.
+          label: layer.label,
+          // Seul le parcours du groupe se colore : une sortie à plusieurs
+          // groupes garde une couleur par couche.
           segmentColors: !isColored
               ? null
               : _segmentColors(route, colorBy, windLeg, c, palette),
@@ -693,9 +680,8 @@ class RideGroupsMapProbe extends StatelessWidget {
 
 /// Vrai quand la carte colore le parcours du groupe **comme un parcours**
 /// (ledger `MOB-105`) : la page d'un groupe ([onlyGroup]), ou une sortie solo
-/// dont la sortie et le groupe roulent le même parcours — la règle du site
-/// (`soloRouteSlug` de `RideDetailPage.tsx`). Une sortie solo à deux
-/// parcours, comme une sortie à plusieurs groupes, garde une couleur par
+/// dont le groupe roule un parcours — la règle du site (`soloRouteSlug` de
+/// `RideDetailPage.tsx`). Une sortie à plusieurs groupes garde une couleur par
 /// couche.
 bool rideMapColorsLikeRoute(RideDto ride, RideGroupDto? onlyGroup) =>
     onlyGroup != null ||
@@ -720,11 +706,10 @@ bool rideMapShowsKmMarkers(RideDto ride, RideGroupDto? onlyGroup) =>
 ///
 /// Carte colorée comme un parcours ([rideMapColorsLikeRoute]) : la pente
 /// toujours ; le revêtement quand le parcours du groupe l'a ; Météo quand
-/// [weatherLeg] a une prévision à montrer. Sortie solo à deux parcours : la
+/// [weatherLeg] a une prévision à montrer. Sortie à plusieurs groupes : la
 /// pente — c'est-à-dire la couleur des couches — et Météo, quand le parcours
 /// du groupe a une prévision et est dessiné (pas décoché dans la feuille des
-/// couches) ; pas de revêtement, la carte ne le montre pas. Sortie à
-/// plusieurs groupes : de même, pour le parcours du groupe où la personne est
+/// couches) ; pas de revêtement, la carte ne le montre pas. De même, pour le parcours du groupe où la personne est
 /// inscrite ([rideMapWeatherGroup]) ; inscrite nulle part, la pente seule.
 List<RouteColorBy> rideMapColorModes(
   WidgetRef ref, {
@@ -734,7 +719,7 @@ List<RouteColorBy> rideMapColorModes(
   WeatherLegDto? weatherLeg,
 }) {
   final RideGroupDto? group = rideMapWeatherGroup(ride, onlyGroup);
-  final String? slug = group == null ? null : effectiveRouteSlug(ride, group);
+  final String? slug = group?.routeSlug;
   if (slug == null) return const <RouteColorBy>[RouteColorBy.grade];
   final RouteDetailDto? route = ref
       .watch(

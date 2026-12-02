@@ -9,7 +9,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import type { MemberDto, RideDto, RideGroupSummaryDto, TripDto } from '@/api/dto'
+import type { MemberDto, RideDto, RideGroupDto, RideGroupSummaryDto, TripDto } from '@/api/dto'
 import fr from '@/locales/fr/common.json'
 import en from '@/locales/en/common.json'
 
@@ -217,7 +217,12 @@ describe('R7: a ride in « Vos prochaines sorties »', () => {
   const mine = (overrides: Partial<RideDto> = {}) =>
     ride({
       registered: true,
-      routeSlug: 'boucle',
+      registeredGroup: {
+        id: 'g-a',
+        name: 'A',
+        routeSlug: 'boucle',
+        startAt: START,
+      } as RideGroupDto,
       dateTime: '2099-11-16T08:00:00Z',
       endDateTime: '2099-11-16T12:00:00Z',
       ...overrides,

@@ -52,7 +52,7 @@ class CalendarQueryCountTest extends AbstractQueryCountTest {
     base = Instant.now();
   }
 
-  /** One ride per day, each with a route, a start place, a thumbnail and a joined group. */
+  /** One ride per day, its group on a route, a start place, a thumbnail and a joined group. */
   private void seedRides(int count) {
     Place start = dataService.createPlace(team1, user1, "Depart");
     for (int i = 0; i < count; i++) {
@@ -65,10 +65,10 @@ class CalendarQueryCountTest extends AbstractQueryCountTest {
               base.plus(i, ChronoUnit.DAYS).plusSeconds(3600));
       Route route = dataService.createRoute(team1, user1, "Route " + i);
       dataService.setRouteMetrics(route, 40000f, 600f);
-      dataService.setRideRoute(ride, route);
       dataService.setRidePlaces(ride, start, null);
       dataService.attachAsset(ride, user1, AssetType.RIDE_THUMBNAIL_LIGHT, "ride-" + i + ".png");
       RideGroup group = dataService.createRideGroup(user1, ride, "Groupe " + i, 0);
+      dataService.setRideGroupRoute(group, route);
       dataService.createParticipation(group, user1);
     }
   }

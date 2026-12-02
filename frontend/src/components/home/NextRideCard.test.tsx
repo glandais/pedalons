@@ -147,7 +147,12 @@ describe('NextRideCard', () => {
 
   // KIT §9 (2026-11-12): no control at all on a cancelled ride's card, « GPS » included.
   it('offers no « GPS » on a cancelled ride', () => {
-    renderCard(ride({ routeSlug: 'boucle', status: 'CANCELLED' }))
+    renderCard(
+      ride({
+        status: 'CANCELLED',
+        registeredGroup: { ...ride().registeredGroup!, routeSlug: 'boucle' },
+      })
+    )
     expect(screen.queryByTestId('gps-button')).toBeNull()
     expect(screen.queryByText('Quitter le groupe')).toBeNull()
   })
@@ -156,7 +161,6 @@ describe('NextRideCard', () => {
   it('offers « GPS » for the group’s route, not after the end', () => {
     renderCard(
       ride({
-        routeSlug: 'boucle',
         registeredGroup: { ...ride().registeredGroup!, routeSlug: 'boucle-a' },
       })
     )
@@ -164,7 +168,7 @@ describe('NextRideCard', () => {
     expect(screen.queryByText('Envoyer vers l’appareil')).toBeNull()
     cleanup()
     vi.setSystemTime(new Date('2026-04-11T12:00:00Z'))
-    renderCard(ride({ routeSlug: 'boucle' }))
+    renderCard(ride({ registeredGroup: { ...ride().registeredGroup!, routeSlug: 'boucle-a' } }))
     expect(screen.queryByTestId('gps-button')).toBeNull()
   })
 

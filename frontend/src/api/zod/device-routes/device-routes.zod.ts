@@ -48,10 +48,7 @@ export const DeviceListRoutesResponse = zod
                   .object({
                     routeSlug: zod.string().describe('Route slug'),
                     routeName: zod.string().describe('Route name'),
-                    groupName: zod
-                      .string()
-                      .optional()
-                      .describe('Group name (null for ride-level route)'),
+                    groupName: zod.string().optional().describe('Group name'),
                     distance: zod.number().describe('Distance in meters'),
                     elevationGain: zod.number().describe('Elevation gain in meters'),
                     startLat: zod.number().optional().describe('Start latitude'),
@@ -59,7 +56,7 @@ export const DeviceListRoutesResponse = zod
                     startDateTime: zod.iso
                       .datetime({ offset: true })
                       .describe(
-                        "When this entry leaves, as an absolute instant (UTC): the group's startAt (its time on the ride's local date, in the ride's zone); the ride's own startDateTime for the ride-level route and for a group without a time. Devices render it in their own zone."
+                        "When this entry leaves, as an absolute instant (UTC): the group's startAt (its time on the ride's local date, in the ride's zone), the ride's own startDateTime for a group without a time. Devices render it in their own zone."
                       ),
                   })
                   .describe('Route entry within a ride for device applications')
@@ -92,11 +89,7 @@ export const DeviceListRoutesResponse = zod
             rideSlug: zod.string().describe('Ride slug'),
             rideName: zod.string().describe('Ride name'),
             groupName: zod.string().describe('Name of the group the user is registered in'),
-            routeSlug: zod
-              .string()
-              .describe(
-                "Slug of the route to load: the group's own route, or the ride's when the group has none"
-              ),
+            routeSlug: zod.string().describe("Slug of the route to load: the group's route"),
             routeName: zod.string().describe('Route name'),
             distance: zod.number().describe('Distance in meters'),
             elevationGain: zod.number().describe('Elevation gain in meters'),

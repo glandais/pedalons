@@ -32,11 +32,11 @@ import org.junit.jupiter.api.Test;
 
 /**
  * {@code gpsSyncStatuses} in the responses (docs/LEDGER_*.md API-120): on a route's detail, on the
- * groups and the ride of a ride's detail, on {@code stages[].route} of a trip's detail and on the
+ * groups of a ride's detail (a ride has no route of its own, so none at its level), on {@code stages[].route} of a trip's detail and on the
  * joined group of a list row — where the route stands at the <b>caller's</b> services in automatic
  * sync. Another member, and a visitor, are told nothing: the field is absent.
  *
- * <p>user3 (member of team1) joined group A of a ride, which rides the ride's route, and a trip
+ * <p>user3 (member of team1) joined group A of a ride, which rides the route {@code rideRoute}, and a trip
  * whose stage has a route of its own; group B has its own route, which nobody's sync holds. user3's
  * Hammerhead connection is in automatic sync, and the planner has run: every held route is PENDING.
  */
@@ -67,8 +67,8 @@ class RouteGpsSyncStatusesResourceTest extends AbstractResourceTest {
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
     ride = dataService.createRide(team1, user1, "Sortie", "sortie", now.plus(2, ChronoUnit.DAYS));
     rideRoute = sync.routeWithGpx(ride, user1, "Boucle des étangs");
-    dataService.setRideRoute(ride, rideRoute);
     RideGroup groupA = dataService.createRideGroup(user1, ride, "Groupe A", 0);
+    sync.setGroupRoute(groupA, rideRoute);
     groupB = dataService.createRideGroup(user1, ride, "Groupe B", 1);
     groupBRoute = sync.routeWithGpx(ride, user1, "Grande boucle");
     sync.setGroupRoute(groupB, groupBRoute);
@@ -142,10 +142,10 @@ class RouteGpsSyncStatusesResourceTest extends AbstractResourceTest {
   // ------------------------------------------------------------------ ride detail
 
   @Test
-  void rideDetail_groupOnTheRidesRoute_andTheRide_carryTheState() {
+  void rideDetail_groupOnARoute_carriesTheState_andTheRideHasNoField() {
     get(USER3, ridePath())
-        .body("gpsSyncStatuses", hasSize(1))
-        .body("gpsSyncStatuses[0].state", equalTo("PENDING"))
+        // A ride has no route of its own, so no state of its own: only its groups carry one.
+        .body("$", not(hasKey(FIELD)))
         .body("groups.find { it.name == 'Groupe A' }.gpsSyncStatuses", hasSize(1))
         .body(
             "groups.find { it.name == 'Groupe A' }.gpsSyncStatuses[0].serviceType",
@@ -158,30 +158,28 @@ class RouteGpsSyncStatusesResourceTest extends AbstractResourceTest {
 
   /**
    * docs/LEDGER_*.md API-164: user3 rides group B, whose own route is then hidden by moderation —
-   * the sync sends them the ride's route instead, and group B now reports where that one stands,
-   * on the detail as on the list row, rather than nothing.
+   * the sync sends them nothing (a ride has no route to fall back on), and group B reports
+   * nothing, on the detail as on the list row.
    */
   @Test
-  void groupWhoseRouteIsHidden_reportsTheRideRouteTheSyncSends() {
+  void groupWhoseRouteIsHidden_reportsNothing_asTheSyncSendsNothing() {
     sync.moveParticipation(participation, groupB);
     sync.hideByModeration(groupBRoute);
     planner.plan(Instant.now());
 
     get(USER3, ridePath())
-        .body("groups.find { it.name == 'Groupe B' }.gpsSyncStatuses", hasSize(1))
-        .body("groups.find { it.name == 'Groupe B' }.gpsSyncStatuses[0].state", equalTo("PENDING"))
-        .body("registeredGroup.gpsSyncStatuses", hasSize(1));
+        .body("groups.find { it.name == 'Groupe B' }.gpsSyncStatuses", nullValue())
+        .body("registeredGroup.gpsSyncStatuses", nullValue());
     get(USER3, "/api/users/me/participations")
         .body(
             "publications.find { it.slug == 'sortie' }.registeredGroup.gpsSyncStatuses",
-            hasSize(1));
+            nullValue());
   }
 
   @Test
   void rideDetail_anotherMemberAndAVisitor_getNothing() {
     for (String user : new String[] {USER2, null}) {
       get(user, ridePath())
-          .body("gpsSyncStatuses", nullValue())
           .body("groups.find { it.name == 'Groupe A' }.gpsSyncStatuses", nullValue())
           .body("groups.find { it.name == 'Groupe B' }.gpsSyncStatuses", nullValue());
     }
@@ -206,9 +204,9 @@ class RouteGpsSyncStatusesResourceTest extends AbstractResourceTest {
   // ------------------------------------------------------------------ list row
 
   @Test
-  void participationsList_joinedGroup_andRide_carryTheState() {
+  void participationsList_joinedGroup_carriesTheState_andTheRowHasNoField() {
     get(USER3, "/api/users/me/participations")
-        .body("publications.find { it.slug == 'sortie' }.gpsSyncStatuses", hasSize(1))
+        .body("publications.find { it.slug == 'sortie' }", not(hasKey(FIELD)))
         .body(
             "publications.find { it.slug == 'sortie' }.registeredGroup.gpsSyncStatuses[0].state",
             equalTo("PENDING"));
@@ -217,6 +215,6 @@ class RouteGpsSyncStatusesResourceTest extends AbstractResourceTest {
   @Test
   void publicationsList_anotherMember_getsNothing() {
     get(USER2, "/api/teams/" + team1Slug + "/publications?type=RIDE")
-        .body("publications.find { it.slug == 'sortie' }.gpsSyncStatuses", nullValue());
+        .body("publications.find { it.slug == 'sortie' }", not(hasKey(FIELD)));
   }
 }

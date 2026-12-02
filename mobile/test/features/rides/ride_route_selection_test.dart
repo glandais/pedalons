@@ -35,7 +35,7 @@ void main() {
         fixtureGroup(id: 'g2', routeSlug: 'court'),
         fixtureGroup(id: 'g3', routeSlug: 'long'),
       ],
-    ).copyWith(routeSlug: 'principal');
+    );
   });
 
   Future<void> pump(WidgetTester tester) async {
@@ -44,7 +44,7 @@ void main() {
     );
   }
 
-  testWidgets('toucher le parcours principal, que personne ne roule, '
+  testWidgets('toucher un parcours que plus aucun groupe ne roule '
       'le sélectionne seul, puis un groupe l\'efface', (
     WidgetTester tester,
   ) async {

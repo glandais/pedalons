@@ -112,7 +112,6 @@ RideDto rideFromListRow(PublicationDtoRide p) => RideDto(
   excerpt: p.excerpt,
   publishAt: p.publishAt,
   createdAt: p.createdAt,
-  routeSlug: p.routeSlug,
   startPlace: p.startPlace,
   endPlace: p.endPlace,
   thumbnailLightUrl: p.thumbnailLightUrl,

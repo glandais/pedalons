@@ -12,7 +12,7 @@ import type { WindSegmentDto } from './windSegmentDto.ts'
  * The weather along one ridden route: a group of a ride, or a stage of a trip. Passages are estimated from startTime at averageSpeed.
  */
 export interface WeatherLegDto {
-  /** The ride group (TSID). Absent for a ride without groups — the leg rides the ride's own route — and for a trip's legs, which TripStageWeatherDto.stageId names. */
+  /** The ride group (TSID). Absent for a ride without groups — the leg has no route — and for a trip's legs, which TripStageWeatherDto.stageId names. */
   groupId?: string
   /** State of this leg's forecast. NO_LOCATION when the leg has no route to sample: then no checkpoint, no segment. NOT_YET_AVAILABLE when it leaves beyond the seven-day horizon: checkpoints and times without weather, and availableFrom. OUT_OF_RANGE for a trip stage already over (its estimated end passed): nothing to show. */
   status: WeatherStatus

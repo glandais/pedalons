@@ -153,15 +153,14 @@ public class WeatherHourlyRepository
    * list never loads a ride's groups:
    *
    * <ul>
-   *   <li>the departure point: the meeting point, else the ride's route start, else the start of the
-   *       first group's route (by {@code sort_order}) — deleted routes skipped;
+   *   <li>the departure point: the meeting point, else the start of the first group's route (by
+   *       {@code sort_order}) — deleted routes skipped;
    *   <li>its cell, by {@code cellLatIdxSql} / {@code cellLonIdxSql} ({@code CellKey.SQL_*_IDX}),
    *       without elevation band;
    *   <li>each group's start: its stored {@code start_at}, which the detail reads too
    *       (docs/LEDGER_*.md API-60). The cell's zone only dates its daily rows;
-   *   <li>its arrival: the start plus the distance of its route (else the ride's) at its average
-   *       speed (else {@code defaultSpeed}); a ride without groups rides its own route at the
-   *       default speed.
+   *   <li>its arrival: the start plus the distance of its route at its average speed (else {@code
+   *       defaultSpeed}); a ride without groups has no route, its window is its departure alone.
    * </ul>
    *
    * <p>A ride without a departure point, or whose cell was never fetched, returns no row.
@@ -183,19 +182,18 @@ public class WeatherHourlyRepository
     String sql =
         """
         with r as (
-          select te.id as ride_id, te.date_time as departure, rr.distance as ride_distance,
-                 coalesce(p.geometry, rr."start",
+          select te.id as ride_id, te.date_time as departure,
+                 coalesce(p.geometry,
                    (select gr."start" from ride_groups g
                       join team_entities gr on gr.id = g.route_id and gr.deleted = false
                      where g.ride_id = te.id and gr."start" is not null
                      order by g.sort_order, g.id limit 1)) as geom
           from team_entities te
           left join places p on p.id = te.place_start_id
-          left join team_entities rr on rr.id = te.route_id and rr.deleted = false
           where te.id in (:rideIds)
         ),
         rc as (
-          select r.ride_id, r.departure, r.ride_distance, c.id as cell_id, c.fetched_at
+          select r.ride_id, r.departure, c.id as cell_id, c.fetched_at
           from r join weather_cells c
             on c.lat_idx = %1$s and c.lon_idx = %2$s and c.ele_band is null
           where r.geom is not null
@@ -204,12 +202,12 @@ public class WeatherHourlyRepository
           select rc.*, greatest(rc.departure, coalesce(
             (select max(
                 g.start_at
-                + make_interval(secs => coalesce(gr.distance, rc.ride_distance, 0) * 3.6
+                + make_interval(secs => coalesce(gr.distance, 0) * 3.6
                     / case when g.average_speed > 0 then g.average_speed else :defaultSpeed end))
                from ride_groups g
                left join team_entities gr on gr.id = g.route_id and gr.deleted = false
               where g.ride_id = rc.ride_id),
-            rc.departure + make_interval(secs => coalesce(rc.ride_distance, 0) * 3.6 / :defaultSpeed)
+            rc.departure
           )) as last_arrival
           from rc
         )

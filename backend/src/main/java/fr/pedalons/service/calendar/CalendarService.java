@@ -247,9 +247,9 @@ public class CalendarService {
    * <p>The default window is 210 days wide and has no pagination, so anything resolved per event is
    * resolved a few hundred times. The four per-user, per-asset or per-group pieces the agenda needs
    * (registrations, joined group names, thumbnails, the groups' routes) are therefore loaded once
-   * for the entire window, before any DTO is built: four statements, whatever the window returns. Route metrics and start
-   * places cost nothing extra — {@code Ride.route}, {@code Ride.start} and the stage equivalents are
-   * eager to-ones already loaded with the publication.
+   * for the entire window, before any DTO is built: four statements, whatever the window returns. A
+   * stage's route metrics and the start places cost nothing extra — {@code Ride.start} and the
+   * stage equivalents are eager to-ones already loaded with the publication.
    */
   private CalendarEventsResponse buildEvents(
       Set<Long> teamIds, User user, Instant from, Instant to, boolean platformAdmin) {
@@ -311,16 +311,14 @@ public class CalendarService {
   }
 
   /**
-   * Every id that may carry the picture of an event: the ride or stage itself, and the route it
-   * points at, which is where the thumbnail lives when the outing has none of its own.
+   * Every id that may carry the picture of an event: the ride or stage itself, and for a stage the
+   * route it points at, which is where the thumbnail lives when it has none of its own. A ride has
+   * no route to fall back on.
    */
   private static List<Long> thumbnailIds(List<Ride> rides, List<TripStage> stages) {
     List<Long> ids = new ArrayList<>();
     for (Ride ride : rides) {
       ids.add(ride.getId());
-      if (ride.getRoute() != null) {
-        ids.add(ride.getRoute().getId());
-      }
     }
     for (TripStage stage : stages) {
       ids.add(stage.getId());
@@ -393,14 +391,19 @@ public class CalendarService {
       Map<Long, ThemedThumbnail> thumbnails,
       List<RideDisplayFigures.GroupRoute> groupRoutes) {
     Team team = ride.getTeam();
-    Route route = ride.getRoute();
     Place start = ride.getStart();
     Long registeredGroupId = participations.registeredGroupId(ride.getId());
     NameAndStart joined = registeredGroupId != null ? joinedGroups.get(registeredGroupId) : null;
     Instant startAt = joined != null ? joined.startAt() : ride.getDateTime();
-    ThemedThumbnail rideThumbnails = thumbnails(thumbnails, ride.getId(), route);
-    RideDisplayFigures.Figures display =
-        RideDisplayFigures.resolve(RideDisplayFigures.live(route), groupRoutes, registeredGroupId);
+    ThemedThumbnail rideThumbnails = thumbnails(thumbnails, ride.getId(), null);
+    // The route of the first group (in sort order) that has a live one: a ride has none of its own.
+    RideDisplayFigures.RouteFigures route =
+        groupRoutes.stream()
+            .map(RideDisplayFigures.GroupRoute::ownRoute)
+            .filter(Objects::nonNull)
+            .findFirst()
+            .orElse(null);
+    RideDisplayFigures.Figures display = RideDisplayFigures.resolve(groupRoutes, registeredGroupId);
     return new CalendarEventDto(
         TsidUtils.toString(ride.getId()),
         ride.getName(),
@@ -413,8 +416,8 @@ public class CalendarService {
         ride.getSlug(),
         null,
         start != null ? start.getName() : null,
-        route != null ? route.getDistance() : null,
-        route != null ? route.getElevationGain() : null,
+        route != null ? route.distance() : null,
+        route != null ? route.elevationGain() : null,
         rideThumbnails.collapsed(),
         rideThumbnails.light(),
         rideThumbnails.dark(),
@@ -435,7 +438,7 @@ public class CalendarService {
     ThemedThumbnail stageThumbnails = thumbnails(thumbnails, stage.getId(), route);
     // A stage has no groups: its own live route is the one every reader rides.
     RideDisplayFigures.Figures display =
-        RideDisplayFigures.resolve(RideDisplayFigures.live(route), List.of(), null);
+        RideDisplayFigures.Figures.of(RideDisplayFigures.live(route));
     return new CalendarEventDto(
         TsidUtils.toString(stage.getId()),
         stage.getName(),

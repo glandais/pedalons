@@ -22,7 +22,7 @@ mixin _$RouteUsageDto {
  String get name;/// Publication date/time
  String get dateTime;/// IANA zone of the publication, as RideDto.timezone / TripDto.timezone: dateTime and endDate are rendezvous in it.
  String get timezone;/// Slug of the team owning the publication
- String get teamSlug;/// Whether the publication references the route directly (not only via a child)
+ String get teamSlug;/// Whether the publication references the route directly (not only via a child): always false for a ride, which only uses routes through its groups
  bool get referencedDirectly;/// Names of the ride groups or trip stages that reference the route, if any
  List<String> get viaChildNames;/// For a trip, the date of its last stage — the same value as TripDto.endDate. Null for a ride, and for a trip with no stage, which lasts a day.
  String? get endDate;
@@ -247,7 +247,7 @@ class _RouteUsageDto implements RouteUsageDto {
 @override final  String timezone;
 /// Slug of the team owning the publication
 @override final  String teamSlug;
-/// Whether the publication references the route directly (not only via a child)
+/// Whether the publication references the route directly (not only via a child): always false for a ride, which only uses routes through its groups
 @override final  bool referencedDirectly;
 /// Names of the ride groups or trip stages that reference the route, if any
  final  List<String> _viaChildNames;

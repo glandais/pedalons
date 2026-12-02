@@ -968,7 +968,6 @@ PublicationDto _ride({
   List<RideGroupSummaryDto> groups = const <RideGroupSummaryDto>[],
   bool registered = false,
   RideGroupDto? registeredGroup,
-  String? routeSlug,
   String status = 'PUBLISHED',
   double? distance,
   double? displayDistance,
@@ -996,7 +995,6 @@ PublicationDto _ride({
   registered: registered,
   registeredGroup: registeredGroup,
   registeredGroupId: registeredGroup?.id,
-  routeSlug: routeSlug,
   distance: distance,
   elevationGain: distance == null ? null : 980,
   displayDistance: displayDistance,
@@ -1025,7 +1023,6 @@ TeamDashboardDto _dashboard({required String role}) {
   final PublicationDto saturday = _ride(
     slug: 'sortie-du-samedi',
     name: 'Sortie du samedi',
-    routeSlug: 'monts-d-or',
     distance: 72000,
     // Le parcours du groupe B, que le serveur donne à la personne inscrite
     // (règle R3, docs/LEDGER_*.md API-178).
@@ -1043,7 +1040,14 @@ TeamDashboardDto _dashboard({required String role}) {
       averageSpeed: 26,
     ),
     groups: <RideGroupSummaryDto>[
-      _group(id: 'g-a', name: 'Groupe A', count: 14, max: 14, speed: 30),
+      _group(
+        id: 'g-a',
+        name: 'Groupe A',
+        count: 14,
+        max: 14,
+        speed: 30,
+        routeSlug: 'monts-d-or',
+      ),
       _group(
         id: 'g-b',
         name: 'Groupe B',
@@ -1051,6 +1055,7 @@ TeamDashboardDto _dashboard({required String role}) {
         max: 16,
         speed: 26,
         sortOrder: 1,
+        routeSlug: 'monts-d-or',
       ),
     ],
   );

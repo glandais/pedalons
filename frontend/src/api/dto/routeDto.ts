@@ -59,6 +59,6 @@ export interface RouteDto {
   end?: RouteDtoEnd
   /** Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points) */
   windDirection?: WindDirection
-  /** When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses. */
+  /** When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses. */
   lastUsedAt?: Instant
 }

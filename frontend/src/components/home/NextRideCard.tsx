@@ -66,15 +66,15 @@ export function NextRideCard({ ride, headingId }: NextRideCardProps) {
   // The departure that concerns the reader is their group's (docs/LEDGER_*.md WEB-136): the day
   // box, the « Demain » pill and the departure line all read it (WEB-138).
   const start = startFor(ride, group)
-  // The server's distance for the reader — their group's route, else the ride's (docs/LEDGER_*.md
-  // API-178, R3): the card shows it as is, and nothing when it is absent.
+  // The server's distance for the reader — their group's route (docs/LEDGER_*.md API-178, R3): the
+  // card shows it as is, and nothing when it is absent.
   const rideDistance = ride.displayDistance
   const rideElevation = ride.displayElevationGain
-  const routeSlug = group?.routeSlug ?? ride.routeSlug
+  const routeSlug = group?.routeSlug
   const ridePath = paths.ride(ride.team.slug, ride.slug)
 
   // The banner, as the feed's card (docs/LEDGER_*.md WEB-167, R10): the ride's photo, else the
-  // map of the reader's group's route — the ride's when it has none —, themed; else the gradient.
+  // map of the reader's group's route, themed; else the gradient.
   const banner = cardBanner(
     {
       media: ride.media,
@@ -213,13 +213,13 @@ export function NextRideCard({ ride, headingId }: NextRideCardProps) {
               </Button>
               {/* « GPS »: the device, GPX and FIT, read from the route when the menu opens — the
                   row carries only its slug (R7). */}
-              {routeSlug && stillRiding && (
+              {group && routeSlug && stillRiding && (
                 <GpsMenuButton
                   teamSlug={ride.team.slug}
                   routeSlug={routeSlug}
-                  statuses={group ? group.gpsSyncStatuses : ride.gpsSyncStatuses}
+                  statuses={group.gpsSyncStatuses}
                   size="sm"
-                  subtitle={group ? `${groupTitle(group.name, t)} · ${ride.name}` : ride.name}
+                  subtitle={`${groupTitle(group.name, t)} · ${ride.name}`}
                 />
               )}
             </Group>

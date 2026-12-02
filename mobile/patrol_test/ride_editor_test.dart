@@ -32,11 +32,11 @@ void main() {
       await openLink($, Paths.rideNew(teamSlug));
       await modules.rideEditor.waitUntilShown();
 
-      // Création : un brouillon d'un groupe, sur le parcours choisi.
+      // Création : un brouillon d'un groupe, sur le parcours choisi pour ce groupe.
       final name = unique('Sortie editee');
       await modules.rideEditor.enterName(name);
-      await modules.rideEditor.pickRoute(routeSlug);
-      expect(modules.rideEditor.routeRowShows(routeName), isTrue);
+      await modules.rideEditor.pickGroupRoute(0, routeSlug);
+      expect(modules.rideEditor.groupRouteShows(0, routeName), isTrue);
       await modules.rideEditor.tapGroupPractice(0, Practice.gravel);
       await modules.rideEditor.save();
       await modules.rideEditor.waitUntilRideTitleIs(name);
@@ -49,9 +49,9 @@ void main() {
       );
       final created = await backend.ride(organizer, teamSlug, rideSlug!);
       expect(created['status'], 'DRAFT');
-      expect(created['routeSlug'], routeSlug);
       final groups = (created['groups'] as List).cast<Json>();
       expect(groups.length, 1);
+      expect(groups.single['routeSlug'], routeSlug);
       final groupId = groups.single['id'] as String;
       expect(groups.single['practice'], 'GRAVEL');
 
@@ -67,9 +67,9 @@ void main() {
 
       final edited = await backend.ride(organizer, teamSlug, rideSlug);
       expect(edited['name'], renamed);
-      expect(edited['routeSlug'], routeSlug);
       final editedGroups = (edited['groups'] as List).cast<Json>();
       expect(editedGroups.map((g) => g['id']), [groupId]);
+      expect(editedGroups.single['routeSlug'], routeSlug);
       expect(editedGroups.single['practice'], isNull);
 
       // Publier depuis « Gérer la sortie ».

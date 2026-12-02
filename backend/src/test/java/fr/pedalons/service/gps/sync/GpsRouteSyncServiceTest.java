@@ -95,8 +95,8 @@ class GpsRouteSyncServiceTest extends AbstractResourceTest {
         dataService.createRide(
             team1, user1, "Sortie", "sortie", Instant.now().plus(2, ChronoUnit.DAYS));
     route = sync.routeWithGpx(ride, user1, "Boucle");
-    dataService.setRideRoute(ride, route);
     group = dataService.createRideGroup(user1, ride, "Groupe A", 0);
+    dataService.setRideGroupRoute(group, route);
     connection = sync.connect(user1, GpsServiceType.HAMMERHEAD, false);
     pedalonsContext.setUserForTest(user1);
 

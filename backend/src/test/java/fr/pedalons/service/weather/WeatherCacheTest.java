@@ -71,6 +71,10 @@ class WeatherCacheTest extends AbstractResourceTest {
   @Inject PlaceRepository placeRepository;
 
   private Ride ride;
+  private Route route;
+
+  /** The ride's one group, which rides {@code route}: a ride has no route of its own. */
+  private RideGroup group;
 
   @Override
   @BeforeEach
@@ -86,7 +90,7 @@ class WeatherCacheTest extends AbstractResourceTest {
 
     // Tomorrow, 30 km due north from Lyon, meeting point at the start.
     Instant tomorrow = Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.HOURS);
-    Route route =
+    route =
         dataService.createRouteWithTracks(
             team1, user1, "Vers le nord", Visibility.PUBLIC, List.of(northbound(30)));
     ride = dataService.createRide(team1, user1, "Sortie", "sortie", tomorrow);
@@ -97,8 +101,9 @@ class WeatherCacheTest extends AbstractResourceTest {
           placeRepository.persist(place);
           Ride managed = rideRepository.findById(ride.getId());
           managed.setStart(place);
-          managed.setRoute(rideRepository.getEntityManager().find(Route.class, route.getId()));
         });
+    group = dataService.createRideGroup(user1, ride, "Groupe", 0);
+    dataService.setRideGroupRoute(group, route);
   }
 
   private static List<TrackPoint> northbound(double km) {
@@ -174,7 +179,7 @@ class WeatherCacheTest extends AbstractResourceTest {
     assertNotNull(weather.departure().conditions());
     assertEquals(1, weather.legs().size());
     WeatherLeg leg = weather.legs().getFirst();
-    assertNull(leg.groupId());
+    assertEquals(group.getId(), leg.groupId());
     assertTrue(leg.speedIsDefault());
     assertEquals(3, leg.checkpoints().size()); // 0, 15, 30 km
     assertTrue(leg.checkpoints().stream().allMatch(c -> c.weather() != null));
@@ -217,13 +222,12 @@ class WeatherCacheTest extends AbstractResourceTest {
   void forRides_aTimedGroup_startsWhereTheDetailStartsIt() {
     ZoneId tokyo = ZoneId.of("Asia/Tokyo");
     Instant departure = ride.getDateTime();
-    RideGroup group = dataService.createRideGroup(user1, ride, "Groupe");
     QuarkusTransaction.requiringNew()
         .run(() -> {
           Ride managed = rideRepository.findById(ride.getId());
           managed.setTimezone(tokyo.getId());
           // The list reads the route's stored length; the detail, its samples (30 km).
-          managed.getRoute().setDistance(30_000f);
+          rideRepository.getEntityManager().find(Route.class, route.getId()).setDistance(30_000f);
           RideGroup g = rideRepository.getEntityManager().find(RideGroup.class, group.getId());
           // It leaves with the ride.
           g.setAverageSpeed(30f);

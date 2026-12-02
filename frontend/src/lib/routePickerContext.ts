@@ -14,7 +14,8 @@ export interface RoutePickerContext {
   wind?: WindDirection
   /** The target group's practice. */
   practice?: Practice
-  subject: { kind: 'ride' } | { kind: 'group'; name: string }
+  /** The group the route is chosen for: its name heads the picker. */
+  subject?: { name: string }
   /** Team organisation or administration, or platform admin: the « last used » sort is theirs. */
   canSortByLastUsed: boolean
 }

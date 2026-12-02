@@ -26,12 +26,11 @@ public record RideRequest(
     @Schema(
             description =
                 "Ride date/time: a wall time without offset, read in the ride's zone (start place,"
-                    + " else route, else team).",
+                    + " else the first route of its groups, else team).",
             required = true)
         EventDateTime dateTime,
     @Schema(description = "Ride status", required = true) Status status,
     @Schema(description = "Visibility level", required = true) Visibility visibility,
-    @Nullable @Schema(description = "Route slug") String routeSlug,
     @Nullable @Schema(description = "Start place ID (TSID)") String startPlaceId,
     @Nullable @Schema(description = "End place ID (TSID)") String endPlaceId,
     @Nullable
@@ -60,7 +59,7 @@ public record RideRequest(
     @Nullable
         @Schema(
             description =
-                "When the ride is not TEAM and uses TEAM routes (its own, its groups'), the save is"
+                "When the ride is not TEAM and uses TEAM routes (its groups'), the save is"
                     + " refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it"
                     + " raises those routes to PUBLIC_UNLISTED in the same transaction, then saves."
                     + " Omitted or false: refused as before.")
@@ -74,7 +73,6 @@ public record RideRequest(
       EventDateTime dateTime,
       Status status,
       Visibility visibility,
-      @Nullable String routeSlug,
       @Nullable String startPlaceId,
       @Nullable String endPlaceId,
       @Nullable EventDateTime publishAt,
@@ -87,7 +85,6 @@ public record RideRequest(
         dateTime,
         status,
         visibility,
-        routeSlug,
         startPlaceId,
         endPlaceId,
         publishAt,
@@ -109,7 +106,6 @@ public record RideRequest(
       EventDateTime dateTime,
       Status status,
       Visibility visibility,
-      @Nullable String routeSlug,
       @Nullable String startPlaceId,
       @Nullable String endPlaceId,
       @Nullable EventDateTime publishAt,
@@ -121,7 +117,6 @@ public record RideRequest(
         dateTime,
         status,
         visibility,
-        routeSlug,
         startPlaceId,
         endPlaceId,
         publishAt,

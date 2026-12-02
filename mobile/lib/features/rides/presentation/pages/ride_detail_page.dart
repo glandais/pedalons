@@ -890,9 +890,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           (RideGroupDto g) => rideGroupCardOffersGps(ride, g, now: widget.now),
         )
         .firstOrNull;
-    final String? routeSlug = mine == null
-        ? null
-        : mine.routeSlug ?? ride.routeSlug;
+    final String? routeSlug = mine?.routeSlug;
     if (mine == null || routeSlug == null) return null;
     // Les parcours sont déjà chargés en lot pour la carte : leurs fichiers
     // GPX/FIT viennent de là, sans appel de plus.

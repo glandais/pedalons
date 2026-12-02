@@ -59,9 +59,6 @@ class RouteQueryCountTest extends AbstractQueryCountTest {
     java.time.Instant base = java.time.Instant.now().plus(java.time.Duration.ofDays(1));
     for (int i = 0; i < LARGE_PAGE; i++) {
       Route route = dataService.createRoute(team1, user1, "Used Route " + i, Visibility.PUBLIC);
-      var own =
-          dataService.createRide(team1, user1, "Own " + i, "own-" + i, base.plusSeconds(i * 3600L));
-      dataService.setRideRoute(own, route);
       var other =
           dataService.createRide(
               team1, user1, "Other " + i, "other-" + i, base.plusSeconds(i * 3600L + 60));

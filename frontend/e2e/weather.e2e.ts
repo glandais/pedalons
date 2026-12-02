@@ -404,10 +404,9 @@ async function rideWithTwoGroups() {
   const easy = unique('Tranquilles')
   const ride = await newRide(user, team.slug, unique('Sortie météo'), {
     dateTime: wallTime(nine),
-    routeSlug: route.slug,
     groups: [
-      { name: fast, averageSpeed: 30 },
-      { name: easy, time: '11:00:00', averageSpeed: 20 },
+      { name: fast, averageSpeed: 30, routeSlug: route.slug },
+      { name: easy, time: '11:00:00', averageSpeed: 20, routeSlug: route.slug },
     ],
   })
   return { user, team, route, ride, fast, easy }
@@ -479,8 +478,10 @@ test('a ride whose cells nobody has fetched yet offers to try again', async ({ p
   seedUnfetchedCells(routeCells(team.slug, route.slug))
   const ride = await newRide(user, team.slug, unique('Sortie en attente'), {
     dateTime: wallTime(parisDaysAhead(2, 9, 0)),
-    routeSlug: route.slug,
-    groups: [{ name: unique('Un') }, { name: unique('Deux') }],
+    groups: [
+      { name: unique('Un'), routeSlug: route.slug },
+      { name: unique('Deux'), routeSlug: route.slug },
+    ],
   })
 
   await signIn(context, user)

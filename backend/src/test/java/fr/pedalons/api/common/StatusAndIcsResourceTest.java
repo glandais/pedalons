@@ -321,7 +321,6 @@ class StatusAndIcsResourceTest extends AbstractResourceTest {
                 visibility,
                 null,
                 null,
-                null,
                 wall(publishAt),
                 List.of(
                     new GroupRequest(null, "G1", null, null, null, null),

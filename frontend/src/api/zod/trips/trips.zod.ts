@@ -1447,7 +1447,7 @@ export const CreateTripResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe(
-                    "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                   ),
               })
               .optional()
@@ -3500,7 +3500,7 @@ export const UpdateTripResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe(
-                    "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                   ),
               })
               .optional()
@@ -4937,7 +4937,7 @@ export const GetTripResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe(
-                    "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                   ),
               })
               .optional()
@@ -6479,7 +6479,7 @@ export const ChangeTripSlugResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe(
-                    "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                   ),
               })
               .optional()
@@ -7922,7 +7922,7 @@ export const ChangeTripStatusResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe(
-                    "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                   ),
               })
               .optional()
@@ -9359,7 +9359,7 @@ export const UndeleteTripResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe(
-                    "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                   ),
               })
               .optional()
@@ -10132,7 +10132,7 @@ export const GetTripWeatherResponse = zod
                   .string()
                   .optional()
                   .describe(
-                    "The ride group (TSID). Absent for a ride without groups — the leg rides the ride's own route — and for a trip's legs, which TripStageWeatherDto.stageId names."
+                    "The ride group (TSID). Absent for a ride without groups — the leg has no route — and for a trip's legs, which TripStageWeatherDto.stageId names."
                   ),
                 status: zod
                   .enum([

@@ -41,7 +41,6 @@ class RideGroupPracticeTest extends AbstractResourceTest {
         null,
         null,
         null,
-        null,
         List.of(
             GroupRequest.builder()
                 .name("Groupe")
@@ -143,7 +142,6 @@ class RideGroupPracticeTest extends AbstractResourceTest {
         wall(Instant.now().plus(java.time.Duration.ofDays(30))),
         Status.PUBLISHED,
         Visibility.TEAM,
-        null,
         null,
         null,
         null,

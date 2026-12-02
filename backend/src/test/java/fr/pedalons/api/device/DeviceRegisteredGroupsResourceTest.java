@@ -84,19 +84,13 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
     return route(team, name, 10000, 100);
   }
 
-  private Ride ride(Team team, String name, Instant start, Status status, @Nullable Route route) {
-    Ride ride =
-        dataService.createRide(
-            team, user1, name, "sortie-" + (++slugCounter), start, Visibility.TEAM, status);
-    // Before any group: merging the detached ride later would wipe its groups (orphanRemoval).
-    if (route != null) {
-      dataService.setRideRoute(ride, route);
-    }
-    return ride;
+  private Ride ride(Team team, String name, Instant start, Status status) {
+    return dataService.createRide(
+        team, user1, name, "sortie-" + (++slugCounter), start, Visibility.TEAM, status);
   }
 
-  private Ride ride(String name, Instant start, @Nullable Route route) {
-    return ride(team1, name, start, Status.PUBLISHED, route);
+  private Ride ride(String name, Instant start) {
+    return ride(team1, name, start, Status.PUBLISHED);
   }
 
   private RideGroup group(Ride ride, String name, @Nullable Route route, @Nullable Instant start) {
@@ -129,7 +123,7 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
 
   @Test
   void registeredGroup_isListedWithItsRoute() {
-    Ride ride = ride("Sortie du samedi", inTwoDays, rideRoute);
+    Ride ride = ride("Sortie du samedi", inTwoDays);
     Instant groupStart = inTwoDays.plus(30, ChronoUnit.MINUTES);
     RideGroup group = group(ride, "Groupe A", groupRoute, groupStart);
     dataService.createParticipation(group, user3);
@@ -152,7 +146,7 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
 
   @Test
   void groupTheUserIsNotRegisteredIn_isAbsent() {
-    Ride ride = ride("Sortie", inTwoDays, null);
+    Ride ride = ride("Sortie", inTwoDays);
     RideGroup mine = group(ride, "Le mien", groupRoute, null);
     RideGroup other = group(ride, "Un autre", groupRoute, null);
     dataService.createParticipation(mine, user3);
@@ -167,11 +161,11 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   void groupOutsideTheWindow_isAbsent() {
     Instant now = Instant.now();
     RideGroup tooLate =
-        group(ride("Trop loin", now.plus(8, ChronoUnit.DAYS), null), "Loin", groupRoute, null);
+        group(ride("Trop loin", now.plus(8, ChronoUnit.DAYS)), "Loin", groupRoute, null);
     RideGroup tooEarly =
-        group(ride("Passée", now.minus(13, ChronoUnit.HOURS), null), "Passé", groupRoute, null);
+        group(ride("Passée", now.minus(13, ChronoUnit.HOURS)), "Passé", groupRoute, null);
     RideGroup underWay =
-        group(ride("En cours", now.minus(6, ChronoUnit.HOURS), null), "En route", groupRoute, null);
+        group(ride("En cours", now.minus(6, ChronoUnit.HOURS)), "En route", groupRoute, null);
     dataService.createParticipation(tooLate, user3);
     dataService.createParticipation(tooEarly, user3);
     dataService.createParticipation(underWay, user3);
@@ -181,9 +175,9 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
 
   @Test
   void groupOfAnUnpublishedOrDeletedRide_isAbsent() {
-    Ride draft = ride(team1, "Brouillon", inTwoDays, Status.DRAFT, null);
-    Ride cancelled = ride(team1, "Annulée", inTwoDays, Status.CANCELLED, null);
-    Ride deleted = ride("Supprimée", inTwoDays, null);
+    Ride draft = ride(team1, "Brouillon", inTwoDays, Status.DRAFT);
+    Ride cancelled = ride(team1, "Annulée", inTwoDays, Status.CANCELLED);
+    Ride deleted = ride("Supprimée", inTwoDays);
     dataService.createParticipation(group(draft, "Brouillon", groupRoute, null), user3);
     dataService.createParticipation(group(cancelled, "Annulé", groupRoute, null), user3);
     dataService.createParticipation(group(deleted, "Supprimé", groupRoute, null), user3);
@@ -193,59 +187,58 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void groupWithoutRoute_fallsBackOnTheRidesRoute() {
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
+  void groupWithoutRoute_isAbsent() {
+    // A ride has no route of its own to fall back on: a group without one has nothing to load.
+    Ride ride = ride("Sortie", inTwoDays);
     dataService.createParticipation(group(ride, "Sans trace", null, null), user3);
+    dataService.createParticipation(group(ride, "Avec trace", rideRoute, null), user2);
 
-    JsonPath json = fetch(USER3);
-
+    assertEquals(List.of(), groupNames(USER3));
+    // The start of a group that has one is the ride's, when it has no time of its own.
+    JsonPath json = fetch(USER2);
     assertEquals(rideRoute.getSlug(), json.getString("registeredGroups[0].routeSlug"));
     assertEquals("Boucle de la sortie", json.getString("registeredGroups[0].routeName"));
     assertEquals(inTwoDays, Instant.parse(json.getString("registeredGroups[0].startDateTime")));
   }
 
   @Test
-  void groupWhoseRouteIsDeleted_fallsBackOnTheRidesRoute() {
+  void groupWhoseRouteIsDeleted_isAbsent() {
     Route doomed = route(team1, "Boucle supprimee");
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
+    Ride ride = ride("Sortie", inTwoDays);
     dataService.createParticipation(group(ride, "Trace supprimée", doomed, null), user3);
     dataService.deleteRoute(doomed);
 
-    assertEquals(rideRoute.getSlug(), fetch(USER3).getString("registeredGroups[0].routeSlug"));
+    assertEquals(List.of(), groupNames(USER3));
   }
 
   @Test
-  void groupWhoseRouteADeviceCannotLoad_fallsBackOnTheRidesRoute() {
+  void groupWhoseRouteADeviceCannotLoad_isAbsentForAMember() {
     // A DRAFT route, and one hidden by moderation: a plain member's download would 404 on both.
     Route draft = route(team1, "Boucle brouillon");
     dataService.setTeamEntityStatus(draft, Status.DRAFT);
     Route hidden = route(team1, "Boucle masquee");
     dataService.hideForModeration(hidden);
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
+    Ride ride = ride("Sortie", inTwoDays);
     dataService.createParticipation(group(ride, "Brouillon", draft, null), user3);
-    Ride other = ride("Autre sortie", inTwoDays.plusSeconds(60), rideRoute);
+    Ride other = ride("Autre sortie", inTwoDays.plusSeconds(60));
     RideGroup hiddenGroup = group(other, "Masqué", hidden, null);
     dataService.createParticipation(hiddenGroup, user3);
     dataService.createParticipation(group(other, "Masqué orga", hidden, null), user2);
 
-    assertEquals(
-        List.of(rideRoute.getSlug(), rideRoute.getSlug()),
-        fetch(USER3).getList("registeredGroups.routeSlug", String.class));
+    // A member could download neither route, and a ride has no route to fall back on: nothing to
+    // load, the groups go.
+    assertEquals(List.of(), groupNames(USER3));
     // An organizer can load both, so the group's own route stays.
     assertEquals(
         List.of(hidden.getSlug()),
         fetch(USER2).getList("registeredGroups.routeSlug", String.class));
-    // Neither route for a member, and no ride route either: nothing to load, the group goes.
-    Ride bare = ride("Sans repli", inTwoDays.plusSeconds(120), null);
-    dataService.createParticipation(group(bare, "Sans repli", draft, null), user3);
-    assertEquals(List.of("Brouillon", "Masqué"), groupNames(USER3));
   }
 
   @Test
   void groupOfARideHiddenByModeration_isListedOnlyForModerators() {
-    Ride ride = ride("Signalée", inTwoDays, rideRoute);
-    dataService.createParticipation(group(ride, "Membre", null, null), user3);
-    dataService.createParticipation(group(ride, "Organisateur", null, null), user2);
+    Ride ride = ride("Signalée", inTwoDays);
+    dataService.createParticipation(group(ride, "Membre", rideRoute, null), user3);
+    dataService.createParticipation(group(ride, "Organisateur", rideRoute, null), user2);
     dataService.hideForModeration(ride);
 
     assertEquals(List.of(), groupNames(USER3));
@@ -256,11 +249,11 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   void groupOfAnotherTeam_isAbsentOnAPinnedAlias() {
     dataService.createDomainAlias(
         "np.localhost", domain, team1, "N-Peloton", "http://np.localhost");
-    Ride pinned = ride("Équipe épinglée", inTwoDays, rideRoute);
-    dataService.createParticipation(group(pinned, "Épinglé", null, null), user3);
+    Ride pinned = ride("Équipe épinglée", inTwoDays);
+    dataService.createParticipation(group(pinned, "Épinglé", rideRoute, null), user3);
     Route team2Route = route(team2, "Boucle equipe 2");
-    Ride other = ride(team2, "Équipe 2", inTwoDays, Status.PUBLISHED, team2Route);
-    dataService.createParticipation(group(other, "Ailleurs", null, null), user3);
+    Ride other = ride(team2, "Équipe 2", inTwoDays, Status.PUBLISHED);
+    dataService.createParticipation(group(other, "Ailleurs", team2Route, null), user3);
 
     // On the parent domain, user3 — a member of both teams — gets both.
     assertEquals(2, groupNames(USER3).size());
@@ -282,10 +275,10 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void groupWithNoRouteAtAll_isExcluded() {
     Route doomed = route(team1, "Boucle supprimee");
-    Ride bare = ride("Sans trace", inTwoDays, null);
+    Ride bare = ride("Sans trace", inTwoDays);
     dataService.createParticipation(group(bare, "Nu", null, null), user3);
-    Ride deletedRoute = ride("Trace supprimée", inTwoDays, doomed);
-    dataService.createParticipation(group(deletedRoute, "Orphelin", null, null), user3);
+    Ride deletedRoute = ride("Trace supprimée", inTwoDays);
+    dataService.createParticipation(group(deletedRoute, "Orphelin", doomed, null), user3);
     dataService.deleteRoute(doomed);
 
     assertEquals(List.of(), groupNames(USER3));
@@ -294,8 +287,8 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void groupOfATeamTheUserLeft_isAbsent() {
     Route team2Route = route(team2, "Boucle equipe 2");
-    Ride ride = ride(team2, "Sortie équipe 2", inTwoDays, Status.PUBLISHED, team2Route);
-    dataService.createParticipation(group(ride, "Groupe équipe 2", null, null), user3);
+    Ride ride = ride(team2, "Sortie équipe 2", inTwoDays, Status.PUBLISHED);
+    dataService.createParticipation(group(ride, "Groupe équipe 2", team2Route, null), user3);
     assertEquals(List.of("Groupe équipe 2"), groupNames(USER3));
 
     dataService.removeMember(user3, team2);
@@ -310,8 +303,8 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
         dataService.createTeam(other, user1, "Autre equipe", "autre-equipe", Visibility.PUBLIC);
     dataService.addUserToTeam(user3, otherTeam, TeamRole.MEMBER);
     Route otherRoute = route(otherTeam, "Boucle ailleurs");
-    Ride ride = ride(otherTeam, "Ailleurs", inTwoDays, Status.PUBLISHED, otherRoute);
-    dataService.createParticipation(group(ride, "Groupe ailleurs", null, null), user3);
+    Ride ride = ride(otherTeam, "Ailleurs", inTwoDays, Status.PUBLISHED);
+    dataService.createParticipation(group(ride, "Groupe ailleurs", otherRoute, null), user3);
 
     assertEquals(List.of(), groupNames(USER3));
   }
@@ -319,16 +312,16 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void groups_areSortedByDeparture() {
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-    Ride later = ride("Plus tard", now.plus(5, ChronoUnit.DAYS), null);
-    Ride sooner = ride("Bientôt", now.plus(1, ChronoUnit.DAYS), null);
-    Ride same = ride("Même sortie", now.plus(3, ChronoUnit.DAYS), null);
+    Ride later = ride("Plus tard", now.plus(5, ChronoUnit.DAYS));
+    Ride sooner = ride("Bientôt", now.plus(1, ChronoUnit.DAYS));
+    Ride same = ride("Même sortie", now.plus(3, ChronoUnit.DAYS));
     dataService.createParticipation(group(later, "J+5", groupRoute, null), user3);
     dataService.createParticipation(group(sooner, "J+1", groupRoute, null), user3);
     // The group's own departure decides, not the ride's.
     dataService.createParticipation(
         group(same, "J+3 décalé", groupRoute, now.plus(Duration.ofDays(3)).plusSeconds(7200)),
         user3);
-    Ride early = ride("Matin", now.plus(3, ChronoUnit.DAYS).plusSeconds(3600), null);
+    Ride early = ride("Matin", now.plus(3, ChronoUnit.DAYS).plusSeconds(3600));
     dataService.createParticipation(group(early, "J+3 tôt", groupRoute, null), user3);
 
     assertEquals(List.of("J+1", "J+3 tôt", "J+3 décalé", "J+5"), groupNames(USER3));
@@ -351,9 +344,9 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void withoutDetails_theFourFieldsAreAbsent_andACancelledRideIsNotListed() {
     dataService.createParticipation(
-        group(ride("Maintenue", inTwoDays, rideRoute), "A", null, null), user3);
-    Ride cancelled = ride(team1, "Annulée", inTwoDays, Status.CANCELLED, rideRoute);
-    dataService.createParticipation(group(cancelled, "B", null, null), user3);
+        group(ride("Maintenue", inTwoDays), "A", rideRoute, null), user3);
+    Ride cancelled = ride(team1, "Annulée", inTwoDays, Status.CANCELLED);
+    dataService.createParticipation(group(cancelled, "B", rideRoute, null), user3);
 
     String body =
         given()
@@ -375,8 +368,8 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
 
   @Test
   void withDetails_aGroupCarriesItsTeamItsStatusAndItsEstimatedArrival() {
-    Ride ride = ride("Sortie du samedi", inTwoDays, rideRoute);
-    RideGroup group = group(ride, "A", null, null);
+    Ride ride = ride("Sortie du samedi", inTwoDays);
+    RideGroup group = group(ride, "A", rideRoute, null);
     group.setAverageSpeed(20f);
     dataService.updateRideGroup(group);
     dataService.createParticipation(group, user3);
@@ -394,7 +387,7 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void withDetails_aGroupWithoutSpeedEndsThreeHoursAfterItsDeparture() {
     dataService.createParticipation(
-        group(ride("Sans vitesse", inTwoDays, rideRoute), "A", null, null), user3);
+        group(ride("Sans vitesse", inTwoDays), "A", rideRoute, null), user3);
 
     assertEquals(
         inTwoDays.plus(3, ChronoUnit.HOURS),
@@ -403,8 +396,8 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
 
   @Test
   void withDetails_theGroupOfACancelledRideIsListedAsCancelled() {
-    Ride cancelled = ride(team1, "Annulée", inTwoDays, Status.CANCELLED, rideRoute);
-    dataService.createParticipation(group(cancelled, "B", null, null), user3);
+    Ride cancelled = ride(team1, "Annulée", inTwoDays, Status.CANCELLED);
+    dataService.createParticipation(group(cancelled, "B", rideRoute, null), user3);
 
     JsonPath json = fetchDetails(USER3);
 
@@ -415,7 +408,7 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void registeredGroups_areCapped() {
     for (int i = 0; i < 25; i++) {
-      Ride ride = ride("Sortie " + i, inTwoDays.plus(i, ChronoUnit.HOURS), null);
+      Ride ride = ride("Sortie " + i, inTwoDays.plus(i, ChronoUnit.HOURS));
       dataService.createParticipation(group(ride, "Groupe " + i, groupRoute, null), user3);
     }
 
@@ -444,8 +437,8 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void syncStatuses_routeSentToTheService_isSent() {
     sync.attachGpx(rideRoute, user1);
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
-    dataService.createParticipation(group(ride, "Groupe", null, null), user3);
+    Ride ride = ride("Sortie", inTwoDays);
+    dataService.createParticipation(group(ride, "Groupe", rideRoute, null), user3);
     GpsServiceConnection hammerhead = sync.connect(user3, GpsServiceType.HAMMERHEAD, true);
     planner.plan(Instant.now());
     sync.markSynced(autoRow(hammerhead, ride).getId(), "ext-1");
@@ -456,7 +449,7 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void syncStatuses_routeNotSentYet_isPending_andAReconnectionIsReported() {
     sync.attachGpx(groupRoute, user1);
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
+    Ride ride = ride("Sortie", inTwoDays);
     dataService.createParticipation(group(ride, "Groupe", groupRoute, null), user3);
     sync.connect(user3, GpsServiceType.HAMMERHEAD, true);
     GpsServiceConnection garmin = sync.connect(user3, GpsServiceType.GARMIN, true);
@@ -473,8 +466,8 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
 
   @Test
   void syncStatuses_routeUploadedByHand_isSent() {
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
-    dataService.createParticipation(group(ride, "Groupe", null, null), user3);
+    Ride ride = ride("Sortie", inTwoDays);
+    dataService.createParticipation(group(ride, "Groupe", rideRoute, null), user3);
     GpsServiceConnection hammerhead = sync.connect(user3, GpsServiceType.HAMMERHEAD, false);
     QuarkusTransaction.requiringNew()
         .run(() ->
@@ -494,8 +487,8 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void syncStatuses_manualUploadThenGpxReplaced_isOutdated() {
     Asset sent = sync.attachGpx(rideRoute, user1);
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
-    dataService.createParticipation(group(ride, "Groupe", null, null), user3);
+    Ride ride = ride("Sortie", inTwoDays);
+    dataService.createParticipation(group(ride, "Groupe", rideRoute, null), user3);
     GpsServiceConnection hammerhead = sync.connect(user3, GpsServiceType.HAMMERHEAD, false);
     String name = "Boucle de la sortie";
     QuarkusTransaction.requiringNew()
@@ -520,8 +513,8 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void syncStatuses_routeNotFollowed_isEmpty() {
     sync.attachGpx(rideRoute, user1);
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
-    dataService.createParticipation(group(ride, "Sans service", null, null), user3);
+    Ride ride = ride("Sortie", inTwoDays);
+    dataService.createParticipation(group(ride, "Sans service", rideRoute, null), user3);
     // A connection without the automatic sync: nothing sent, nothing to report.
     sync.connect(user3, GpsServiceType.HAMMERHEAD, false);
     planner.plan(Instant.now());
@@ -532,9 +525,9 @@ class DeviceRegisteredGroupsResourceTest extends AbstractResourceTest {
   @Test
   void syncStatuses_areThoseOfTheUserOnly() {
     sync.attachGpx(rideRoute, user1);
-    Ride ride = ride("Sortie", inTwoDays, rideRoute);
-    dataService.createParticipation(group(ride, "Groupe de user3", null, null), user3);
-    dataService.createParticipation(group(ride, "Groupe de user2", null, null), user2);
+    Ride ride = ride("Sortie", inTwoDays);
+    dataService.createParticipation(group(ride, "Groupe de user3", rideRoute, null), user3);
+    dataService.createParticipation(group(ride, "Groupe de user2", rideRoute, null), user2);
     GpsServiceConnection hammerhead = sync.connect(user3, GpsServiceType.HAMMERHEAD, true);
     sync.connect(user2, GpsServiceType.HAMMERHEAD, false);
     planner.plan(Instant.now());

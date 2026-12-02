@@ -38,7 +38,7 @@ mixin _$RouteDto {
  List<RouteGpsSyncStatusDto>? get gpsSyncStatuses;/// First point of the route
  RouteDtoStart? get start;/// Last point of the route
  RouteDtoEnd? get end;/// Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)
- String? get windDirection;/// When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses.
+ String? get windDirection;/// When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses.
  String? get lastUsedAt;
 /// Create a copy of RouteDto
 /// with the given fields replaced by the non-null parameter values.
@@ -374,7 +374,7 @@ class _RouteDto implements RouteDto {
 @override final  RouteDtoEnd? end;
 /// Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)
 @override final  String? windDirection;
-/// When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses.
+/// When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses.
 @override final  String? lastUsedAt;
 
 /// Create a copy of RouteDto

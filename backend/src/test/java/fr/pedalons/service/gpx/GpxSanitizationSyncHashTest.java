@@ -68,8 +68,8 @@ class GpxSanitizationSyncHashTest extends AbstractResourceTest {
         dataService.createRide(
             team1, user1, "Sortie du jeudi", "jeudi", now.plus(2, ChronoUnit.DAYS));
     route = sync.routeWithGpx(ride, user1, "Boucle des étangs");
-    dataService.setRideRoute(ride, route);
     var group = dataService.createRideGroup(user1, ride, "Groupe A", 0);
+    dataService.setRideGroupRoute(group, route);
     dataService.createParticipation(group, user3);
     connection = sync.connect(user3, GpsServiceType.HAMMERHEAD, true);
     storageService.delete(GpxSanitizationBackfill.MARKER_KEY);

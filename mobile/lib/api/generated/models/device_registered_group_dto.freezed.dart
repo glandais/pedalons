@@ -20,7 +20,7 @@ mixin _$DeviceRegisteredGroupDto {
  String get teamSlug;/// Ride slug
  String get rideSlug;/// Ride name
  String get rideName;/// Name of the group the user is registered in
- String get groupName;/// Slug of the route to load: the group's own route, or the ride's when the group has none
+ String get groupName;/// Slug of the route to load: the group's route
  String get routeSlug;/// Route name
  String get routeName;/// Distance in meters
  double get distance;/// Elevation gain in meters
@@ -255,7 +255,7 @@ class _DeviceRegisteredGroupDto implements DeviceRegisteredGroupDto {
 @override final  String rideName;
 /// Name of the group the user is registered in
 @override final  String groupName;
-/// Slug of the route to load: the group's own route, or the ride's when the group has none
+/// Slug of the route to load: the group's route
 @override final  String routeSlug;
 /// Route name
 @override final  String routeName;

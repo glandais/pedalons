@@ -1493,20 +1493,22 @@ components:
         distance:
           type: number
           format: float
-          description: "Distance in meters of the attached route, null when there\
-            \ is no route"
+          description: "Distance in meters of the attached route — for a ride, that\
+            \ of its first group (in sort order) that has one; for a stage, its own.\
+            \ Null when there is none"
         elevationGain:
           type: number
           format: float
-          description: "Total elevation gain in meters of the attached route, null\
-            \ when there is no route"
+          description: "Total elevation gain in meters of the same route as distance,\
+            \ null when there is none"
         thumbnailUrl:
           type: string
           description: "Thumbnail image URL template (contains a {size} placeholder),\
             \ light variant preferred. Falls back to the route's thumbnail when the\
-            \ ride or stage has none of its own. For a client that renders one picture\
-            \ and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl\
-            \ otherwise. Opaque URL: may carry a query string; substitute {size} only."
+            \ stage has none of its own; a ride has no such fallback. For a client\
+            \ that renders one picture and does not follow a colour scheme; prefer\
+            \ thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry\
+            \ a query string; substitute {size} only."
         thumbnailLightUrl:
           type: string
           description: "Light-scheme thumbnail image URL template (contains a {size}\
@@ -1543,7 +1545,7 @@ components:
             \ as RideDto.displayDistance: for a ride, the route of the group they\
             \ joined when registered, else the route every group rides, else null\
             \ (groups on different routes, or no route); for a trip stage, the stage's\
-            \ route. Unlike distance, which is only the ride's own route."
+            \ route. Unlike distance, which is the first group's route whoever reads."
         displayElevationGain:
           type: number
           format: float
@@ -2339,8 +2341,7 @@ components:
           description: Name of the group the user is registered in
         routeSlug:
           type: string
-          description: "Slug of the route to load: the group's own route, or the ride's\
-            \ when the group has none"
+          description: "Slug of the route to load: the group's route"
         routeName:
           type: string
           description: Route name
@@ -2523,7 +2524,7 @@ components:
           description: Route name
         groupName:
           type: string
-          description: Group name (null for ride-level route)
+          description: Group name
         distance:
           type: number
           format: float
@@ -2542,9 +2543,9 @@ components:
           description: Start longitude
         startDateTime:
           description: "When this entry leaves, as an absolute instant (UTC): the\
-            \ group's startAt (its time on the ride's local date, in the ride's zone);\
-            \ the ride's own startDateTime for the ride-level route and for a group\
-            \ without a time. Devices render it in their own zone."
+            \ group's startAt (its time on the ride's local date, in the ride's zone),\
+            \ the ride's own startDateTime for a group without a time. Devices render\
+            \ it in their own zone."
           type: string
           $ref: "#/components/schemas/Instant"
     DeviceRouteDto:
@@ -5990,16 +5991,17 @@ components:
         timezone:
           type: string
           description: "IANA zone the ride's times were entered in and read in: its\
-            \ start place's, else its route's, else the team's. dateTime, publishAt,\
-            \ endDateTime and the groups' startAt are rendezvous in this zone."
+            \ start place's, else the start of the route of its first group (in sort\
+            \ order) that has one, else the team's. dateTime, publishAt, endDateTime\
+            \ and the groups' startAt are rendezvous in this zone."
           examples:
           - Europe/Paris
         endDateTime:
           description: "When the ride is over, computed by the server: the latest\
-            \ of its groups, each one its departure plus its route's length at its\
-            \ average speed — or plus 3 hours when the group has no speed or no route,\
-            \ and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST)\
-            \ and the calendar read."
+            \ of its groups, each one its departure plus its own route's length at\
+            \ its average speed — or plus 3 hours when the group has no speed or no\
+            \ route, and for a ride with no group. What the upcoming and past lists\
+            \ (when=UPCOMING|PAST) and the calendar read."
           type: string
           $ref: "#/components/schemas/Instant"
         status:
@@ -6025,7 +6027,9 @@ components:
           $ref: "#/components/schemas/Instant"
         routeSlug:
           type: string
-          description: Route slug
+          description: "Retired: always null. A ride has no route of its own any more\
+            \ — read each group's routeSlug."
+          deprecated: true
         participantCount:
           type: integer
           format: int32
@@ -6051,30 +6055,29 @@ components:
         distance:
           type: number
           format: float
-          description: "Distance in meters of the ride's route — or, when the ride\
-            \ itself has none, of the route of its first group (in sort order) that\
-            \ has one. Null when no route is set anywhere."
+          description: Distance in meters of the route of the first group of the ride
+            (in sort order) that has one. Null when no group has a route.
         elevationGain:
           type: number
           format: float
           description: "Total elevation gain in meters, from the same route as distance.\
-            \ Null when no route is set anywhere."
+            \ Null when no group has a route."
         surfaceType:
           description: "Surface type, from the same route as distance. Null when no\
-            \ route is set anywhere."
+            \ group has a route."
           type: string
           $ref: "#/components/schemas/SurfaceType"
         displayDistance:
           type: number
           format: float
           description: "The distance in meters a card shows to the caller, computed\
-            \ by the server: the route of the group they joined when they are registered\
-            \ (its own, else the ride's); otherwise the route every group of the ride\
-            \ rides (the ride's own when it has no group); otherwise null — groups\
-            \ on different routes and caller not registered, or no route at all. Anonymous\
-            \ and non-member callers get the not-registered answer. Same value on\
-            \ list rows and on the detail; clients show it as is instead of choosing\
-            \ between distance, registeredGroup.distance and the groups'."
+            \ by the server: the route of the group they joined when they are registered;\
+            \ otherwise the route every group of the ride rides; otherwise null —\
+            \ groups on different routes and caller not registered, a group without\
+            \ a route, or no group at all. Anonymous and non-member callers get the\
+            \ not-registered answer. Same value on list rows and on the detail; clients\
+            \ show it as is instead of choosing between distance, registeredGroup.distance\
+            \ and the groups'."
         displayElevationGain:
           type: number
           format: float
@@ -6165,11 +6168,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RouteGpsSyncStatusDto"
-          description: "Where the ride's own route (the one of routeSlug) stands at\
-            \ each of the caller's GPS services whose automatic sync is on and which\
-            \ hold it, sorted by service — each group's route is on the group. Only\
-            \ ever about the caller's own connections. Absent when there is none:\
-            \ anonymous caller, no such service, no route."
+          description: "Retired: always null. The GPS sync state of a ride's routes\
+            \ is on each group (RideGroupDto.gpsSyncStatuses)."
+          deprecated: true
         permissions:
           description: "What the caller may do with the ride: edit, delete, register,\
             \ comment, see who rides. allowedVisibilities is only on the detail."
@@ -6279,15 +6280,15 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RouteGpsSyncStatusDto"
-          description: "Where the group's route — its own, else the ride's — stands\
-            \ at each of the caller's GPS services whose automatic sync is on and\
-            \ which hold it, sorted by service. Only ever about the caller's own connections.\
-            \ Absent when there is none: anonymous caller, no such service, no route."
+          description: "Where the group's route stands at each of the caller's GPS\
+            \ services whose automatic sync is on and which hold it, sorted by service.\
+            \ Only ever about the caller's own connections. Absent when there is none:\
+            \ anonymous caller, no such service, no route."
         estimatedArrival:
           description: "When the group is expected back: startAt plus the length of\
-            \ the route it rides (its own, else the ride's) at its averageSpeed. Absent\
-            \ when it has no route or no averageSpeed — no default speed here. Known\
-            \ whatever the forecast window, unlike WeatherLegDto.arrivalTime."
+            \ its route at its averageSpeed. Absent when it has no route or no averageSpeed\
+            \ — no default speed here. Known whatever the forecast window, unlike\
+            \ WeatherLegDto.arrivalTime."
           type: string
           $ref: "#/components/schemas/Instant"
         estimatedDurationMinutes:
@@ -6428,7 +6429,7 @@ components:
           $ref: "#/components/schemas/MediaDto"
         dateTime:
           description: "Ride date/time: a wall time without offset, read in the ride's\
-            \ zone (start place, else route, else team)."
+            \ zone (start place, else the first route of its groups, else team)."
           $ref: "#/components/schemas/EventDateTime"
           type: string
         status:
@@ -6439,9 +6440,6 @@ components:
           description: Visibility level
           type: string
           $ref: "#/components/schemas/Visibility"
-        routeSlug:
-          type: string
-          description: Route slug
         startPlaceId:
           type: string
           description: Start place ID (TSID)
@@ -6473,10 +6471,10 @@ components:
             \ ignored on an update, and when the template no longer exists."
         alignVisibility:
           type: boolean
-          description: "When the ride is not TEAM and uses TEAM routes (its own, its\
-            \ groups'), the save is refused with INCOMPATIBLE_VISIBILITY, listing\
-            \ them. Replayed with true, it raises those routes to PUBLIC_UNLISTED\
-            \ in the same transaction, then saves. Omitted or false: refused as before."
+          description: "When the ride is not TEAM and uses TEAM routes (its groups'),\
+            \ the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed\
+            \ with true, it raises those routes to PUBLIC_UNLISTED in the same transaction,\
+            \ then saves. Omitted or false: refused as before."
     RideTemplateDto:
       type: object
       description: Ride template response
@@ -7122,11 +7120,11 @@ components:
           type: string
           $ref: "#/components/schemas/WindDirection"
         lastUsedAt:
-          description: "When the latest ride using this route leaves — its own route\
-            \ or one of its groups', drafts and cancelled ones included, deleted ones\
-            \ and trip stages not; may be ahead of now. Only sent to the organisers\
-            \ and administrators of the route's team and to platform admins: absent\
-            \ for anyone else, and absent for a route no ride uses."
+          description: "When the latest ride using this route in one of its groups\
+            \ leaves — drafts and cancelled ones included, deleted ones and trip stages\
+            \ not; may be ahead of now. Only sent to the organisers and administrators\
+            \ of the route's team and to platform admins: absent for anyone else,\
+            \ and absent for a route no ride uses."
           type: string
           $ref: "#/components/schemas/Instant"
     RouteDuplicateRequest:
@@ -7640,8 +7638,9 @@ components:
           description: Slug of the team owning the publication
         referencedDirectly:
           type: boolean
-          description: Whether the publication references the route directly (not
-            only via a child)
+          description: "Whether the publication references the route directly (not\
+            \ only via a child): always false for a ride, which only uses routes through\
+            \ its groups"
         viaChildNames:
           type: array
           items:
@@ -8190,10 +8189,9 @@ components:
           type: object
           $ref: "#/components/schemas/PublicationListResponse"
         ridesWithoutRoute:
-          description: Published rides starting from now routed nowhere — neither
-            the ride nor any of its groups has a route — soonest first. Same rows
-            as GET …/publications?type=RIDE&withoutRoute=true. Null when rides are
-            disabled.
+          description: Published rides starting from now routed nowhere — none of
+            its groups has a route — soonest first. Same rows as GET …/publications?type=RIDE&withoutRoute=true.
+            Null when rides are disabled.
           type: object
           $ref: "#/components/schemas/PublicationListResponse"
         ridesWithFullGroup:
@@ -10424,7 +10422,7 @@ components:
         groupId:
           type: string
           description: "The ride group (TSID). Absent for a ride without groups —\
-            \ the leg rides the ride's own route — and for a trip's legs, which TripStageWeatherDto.stageId\
+            \ the leg has no route — and for a trip's legs, which TripStageWeatherDto.stageId\
             \ names."
         status:
           description: "State of this leg's forecast. NO_LOCATION when the leg has\
@@ -18994,8 +18992,8 @@ paths:
         schema:
           type: boolean
           default: false
-      - description: "Only the rides routed nowhere: neither the ride nor any of its\
-          \ groups has a route. Every other type of publication is left out."
+      - description: "Only the rides routed nowhere: none of its groups has a route.\
+          \ Every other type of publication is left out."
         name: withoutRoute
         in: query
         schema:
@@ -19113,8 +19111,8 @@ paths:
         schema:
           type: boolean
           default: false
-      - description: "Only the rides routed nowhere: neither the ride nor any of its\
-          \ groups has a route. Every other type of publication is left out."
+      - description: "Only the rides routed nowhere: none of its groups has a route.\
+          \ Every other type of publication is left out."
         name: withoutRoute
         in: query
         schema:
@@ -24096,7 +24094,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.20.0
+  version: 16.21.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

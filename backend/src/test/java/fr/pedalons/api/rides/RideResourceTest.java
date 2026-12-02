@@ -56,7 +56,6 @@ class RideResourceTest extends AbstractResourceTest {
                 null,
                 null,
                 null,
-                null,
                 List.of(new GroupRequest(null, "G1", null, null, null, null)),
                 null))
         .when()
@@ -67,6 +66,56 @@ class RideResourceTest extends AbstractResourceTest {
         .body("dateTime", equalTo("2025-01-20T00:00:00Z"))
         .body("status", equalTo("DRAFT"))
         .body("groupCount", equalTo(1));
+  }
+
+  /**
+   * A ride has no route of its own any more (contract 17.0.0). A client of the previous release,
+   * still on its way to the update during a rolling deployment, sends {@code routeSlug} on the ride:
+   * it is ignored, not refused, and the response carries none.
+   */
+  @Test
+  void saveRide_withTheRetiredRideRouteSlug_isAcceptedAndIgnored() {
+    Route route = dataService.createRoute(team1, user1, "Ancien parcours de sortie");
+    String body =
+        """
+        {
+          "name": "Ancien client",
+          "media": {},
+          "dateTime": "2030-06-02T08:00:00",
+          "status": "PUBLISHED",
+          "visibility": "PUBLIC",
+          "routeSlug": "%s",
+          "groups": [{"name": "G1"}]
+        }
+        """
+            .formatted(route.getSlug());
+
+    String slug =
+        given()
+            .auth()
+            .oauth2(getAccessToken(USER1))
+            .contentType("application/json")
+            .body(body)
+            .when()
+            .post("/api/teams/" + team1Slug + "/rides")
+            .then()
+            .statusCode(201)
+            .body("$", not(hasKey("routeSlug")))
+            .body("groups[0]", not(hasKey("routeSlug")))
+            .body("$", not(hasKey("gpsSyncStatuses")))
+            .extract()
+            .path("slug");
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(body)
+        .when()
+        .put("/api/teams/" + team1Slug + "/rides/" + slug)
+        .then()
+        .statusCode(200)
+        .body("groups[0]", not(hasKey("routeSlug")));
   }
 
   @Test
@@ -82,7 +131,6 @@ class RideResourceTest extends AbstractResourceTest {
                 wall(LocalDate.parse("2025-01-20").atTime(0, 0).toInstant(ZoneOffset.UTC)),
                 Status.DRAFT,
                 Visibility.PUBLIC,
-                null,
                 null,
                 null,
                 null,
@@ -108,7 +156,6 @@ class RideResourceTest extends AbstractResourceTest {
                 null,
                 null,
                 null,
-                null,
                 List.of(new GroupRequest(null, "G1", null, null, null, null)),
                 null))
         .when()
@@ -126,7 +173,6 @@ class RideResourceTest extends AbstractResourceTest {
             wall(LocalDate.parse("2025-01-20").atTime(0, 0).toInstant(ZoneOffset.UTC)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             null,
             null,
@@ -219,7 +265,6 @@ class RideResourceTest extends AbstractResourceTest {
                     null,
                     null,
                     null,
-                    null,
                     List.of(new GroupRequest(null, "G1", null, null, null, null)),
                     null))
             .when()
@@ -260,7 +305,6 @@ class RideResourceTest extends AbstractResourceTest {
                     wall(LocalDate.parse("2025-01-22").atTime(0, 0).toInstant(ZoneOffset.UTC)),
                     Status.DRAFT,
                     Visibility.PUBLIC,
-                    null,
                     null,
                     null,
                     null,
@@ -330,7 +374,6 @@ class RideResourceTest extends AbstractResourceTest {
                     null,
                     null,
                     null,
-                    null,
                     List.of(new GroupRequest(null, "G1", null, null, null, null)),
                     null))
             .when()
@@ -357,7 +400,6 @@ class RideResourceTest extends AbstractResourceTest {
                     wall(LocalDate.parse("2025-01-20").atTime(0, 0).toInstant(ZoneOffset.UTC)),
                     Status.DRAFT,
                     Visibility.PUBLIC,
-                    null,
                     null,
                     null,
                     null,
@@ -388,7 +430,6 @@ class RideResourceTest extends AbstractResourceTest {
                 null,
                 null,
                 null,
-                null,
                 List.of(
                     new GroupRequest(groupId, "G1 modified", null, null, null, null),
                     new GroupRequest(null, "G2", null, null, null, null)),
@@ -415,7 +456,6 @@ class RideResourceTest extends AbstractResourceTest {
                     wall(LocalDate.parse("2025-01-20").atTime(0, 0).toInstant(ZoneOffset.UTC)),
                     Status.DRAFT,
                     Visibility.PUBLIC,
-                    null,
                     null,
                     null,
                     null,
@@ -454,7 +494,6 @@ class RideResourceTest extends AbstractResourceTest {
                     wall(LocalDate.parse("2025-01-20").atTime(0, 0).toInstant(ZoneOffset.UTC)),
                     Status.PUBLISHED,
                     Visibility.PUBLIC,
-                    null,
                     null,
                     null,
                     null,
@@ -502,7 +541,6 @@ class RideResourceTest extends AbstractResourceTest {
                     null,
                     null,
                     null,
-                    null,
                     List.of(new GroupRequest(null, "G1", null, null, null, null)),
                     null))
             .when()
@@ -530,7 +568,6 @@ class RideResourceTest extends AbstractResourceTest {
                     wall(LocalDate.now().plusDays(7).atTime(0, 0).toInstant(ZoneOffset.UTC)),
                     Status.PUBLISHED,
                     Visibility.PUBLIC,
-                    null,
                     null,
                     null,
                     null,
@@ -574,7 +611,6 @@ class RideResourceTest extends AbstractResourceTest {
                     null,
                     null,
                     null,
-                    null,
                     List.of(new GroupRequest(null, "G1", null, null, null, null)),
                     null))
             .when()
@@ -612,7 +648,6 @@ class RideResourceTest extends AbstractResourceTest {
                     wall(LocalDate.now().plusDays(7).atTime(0, 0).toInstant(ZoneOffset.UTC)),
                     Status.PUBLISHED,
                     Visibility.PUBLIC,
-                    null,
                     null,
                     null,
                     null,
@@ -666,7 +701,6 @@ class RideResourceTest extends AbstractResourceTest {
                     null,
                     null,
                     null,
-                    null,
                     List.of(new GroupRequest(null, "G1", null, null, null, null)),
                     null))
             .when()
@@ -702,7 +736,6 @@ class RideResourceTest extends AbstractResourceTest {
                     wall(LocalDate.parse("2025-01-20").atTime(0, 0).toInstant(ZoneOffset.UTC)),
                     Status.DRAFT,
                     Visibility.PUBLIC,
-                    null,
                     null,
                     null,
                     null,
@@ -744,7 +777,6 @@ class RideResourceTest extends AbstractResourceTest {
                     null,
                     null,
                     null,
-                    null,
                     List.of(new GroupRequest(null, "G1", null, null, null, null)),
                     null))
             .when()
@@ -780,7 +812,6 @@ class RideResourceTest extends AbstractResourceTest {
                     wall(LocalDate.parse("2025-01-20").atTime(0, 0).toInstant(ZoneOffset.UTC)),
                     Status.DRAFT,
                     Visibility.PUBLIC,
-                    null,
                     null,
                     null,
                     null,
@@ -821,7 +852,6 @@ class RideResourceTest extends AbstractResourceTest {
                     null,
                     null,
                     null,
-                    null,
                     List.of(new GroupRequest(null, "G1", null, null, null, null)),
                     null))
             .when()
@@ -856,7 +886,6 @@ class RideResourceTest extends AbstractResourceTest {
             Instant.now().plusSeconds(3600));
     Route longRoute = dataService.createRoute(team1, user1, "Grande boucle");
     Route shortRoute = dataService.createRoute(team1, user1, "Petite boucle");
-    dataService.setRideRoute(ride, longRoute);
     var longLight =
         dataService.attachAsset(longRoute, user1, AssetType.ROUTE_THUMBNAIL_LIGHT, "long-l.png");
     var longDark =
@@ -883,7 +912,8 @@ class RideResourceTest extends AbstractResourceTest {
         .body("groups[1].thumbnailUrl", containsString(TsidUtils.toString(shortDark.getId())))
         // No route, no thumbnail — never the ride's, which the client already holds.
         .body("groups[2]", not(hasKey("thumbnailUrl")))
-        .body("thumbnailUrl", containsString(TsidUtils.toString(longLight.getId())));
+        // A ride has no route to borrow a picture from: only its own thumbnail, here none.
+        .body("$", not(hasKey("thumbnailUrl")));
   }
 
   // --- switch (docs/LEDGER_*.md API-171)
@@ -1009,8 +1039,8 @@ class RideResourceTest extends AbstractResourceTest {
     Ride ride = dataService.createRide(team1, user1, "Estimée", "estimee", departure);
     Route route = dataService.createRoute(team1, user1, "Boucle 50");
     dataService.setRouteMetrics(route, 50_000f, 300f);
-    dataService.setRideRoute(ride, route);
     RideGroup timed = dataService.createRideGroup(user1, ride, "Allure", 0);
+    dataService.setRideGroupRoute(timed, route);
     dataService.createRideGroup(user1, ride, "Sans allure", 1);
     QuarkusTransaction.requiringNew()
         .run(() -> rideGroupRepository.findById(timed.getId()).setAverageSpeed(25f));
@@ -1022,7 +1052,7 @@ class RideResourceTest extends AbstractResourceTest {
         .get("/api/teams/" + team1Slug + "/rides/estimee")
         .then()
         .statusCode(200)
-        // No route of its own: it rides the ride's 50 km, at 25 km/h — two hours.
+        // Its route is 50 km, ridden at 25 km/h — two hours.
         .body("groups[0].estimatedArrival", equalTo(departure.plus(2, ChronoUnit.HOURS).toString()))
         .body("groups[0].estimatedDurationMinutes", equalTo(120))
         // No speed: nothing, no 25 km/h default.

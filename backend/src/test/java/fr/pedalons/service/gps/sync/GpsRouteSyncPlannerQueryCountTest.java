@@ -56,8 +56,8 @@ class GpsRouteSyncPlannerQueryCountTest extends AbstractQueryCountTest {
               "sortie-" + i,
               now.plus(1, ChronoUnit.DAYS).plusSeconds(i));
       Route route = sync.routeWithGpx(ride, user1, "Route " + i);
-      dataService.setRideRoute(ride, route);
       RideGroup group = dataService.createRideGroup(user1, ride, "Groupe", 0);
+      dataService.setRideGroupRoute(group, route);
       dataService.createParticipation(group, user3);
       routeIds.add(route.getId());
     }

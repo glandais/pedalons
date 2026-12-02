@@ -60,13 +60,13 @@ abstract class CalendarEventDto with _$CalendarEventDto {
     /// Name of the meeting place, null when the ride or stage has no start place. The LOCATION of the iCalendar feeds.
     String? startPlaceName,
 
-    /// Distance in meters of the attached route, null when there is no route
+    /// Distance in meters of the attached route — for a ride, that of its first group (in sort order) that has one; for a stage, its own. Null when there is none
     double? distance,
 
-    /// Total elevation gain in meters of the attached route, null when there is no route
+    /// Total elevation gain in meters of the same route as distance, null when there is none
     double? elevationGain,
 
-    /// Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the ride or stage has none of its own. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only.
+    /// Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the stage has none of its own; a ride has no such fallback. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailUrl,
 
     /// Light-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a dark variant. Opaque URL: may carry a query string; substitute {size} only.
@@ -78,7 +78,7 @@ abstract class CalendarEventDto with _$CalendarEventDto {
     /// Name of the ride group the current user joined. Null when not registered, and always null for trip stages, which have no groups.
     String? groupName,
 
-    /// The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is only the ride's own route.
+    /// The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is the first group's route whoever reads.
     double? displayDistance,
 
     /// The elevation gain in meters an agenda card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is.

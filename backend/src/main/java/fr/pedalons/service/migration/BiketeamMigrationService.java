@@ -1201,7 +1201,6 @@ public class BiketeamMigrationService {
             dateTime,
             mapStatus(bt.publishedStatus()),
             contentVisibility(team.getVisibility(), bt.listedInFeed()),
-            null,
             placeIdString(placeIds, bt.startPlaceId()),
             placeIdString(placeIds, bt.endPlaceId()),
             null,

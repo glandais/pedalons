@@ -57,8 +57,8 @@ class GpsSyncLookupTest extends AbstractResourceTest {
     // Within the planner's 7-day horizon.
     ride = dataService.createRide(team1, user1, "Sortie", "sortie", now.plus(2, ChronoUnit.DAYS));
     route = sync.routeWithGpx(ride, user1, "Boucle");
-    dataService.setRideRoute(ride, route);
     group = dataService.createRideGroup(user1, ride, "Groupe A", 0);
+    dataService.setRideGroupRoute(group, route);
     pedalonsContext.setUserForTest(user3);
   }
 

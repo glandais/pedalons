@@ -81,7 +81,6 @@ describe('prefetchRideGroupMap (WEB-117)', () => {
   it("reads the group page's keys — ride, weather, then the team and the routes — and nothing else", async () => {
     requests.responses['/api/teams/np/rides/sortie'] = {
       slug: 'sortie',
-      routeSlug: 'boucle',
       groups: [{ id: 'g1', routeSlug: 'col' }, { id: 'g2' }],
       team: { slug: 'np', accessible: true },
       permissions: { canSeeParticipants: true },

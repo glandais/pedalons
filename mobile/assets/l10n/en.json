@@ -796,7 +796,6 @@
       "one": "{} group",
       "other": "{} groups"
     },
-    "mainRoute": "Main route",
     "selectedGroupProfile": "Selected group profile",
     "routeSection": {
       "title": "Route",
@@ -1032,7 +1031,6 @@
       "publishAtNone": "Publish manually",
       "publishAtHint": "The draft will be published automatically at this time.",
       "publishAtPast": "The publication date must be in the future",
-      "route": "Ride route",
       "routeNone": "No route",
       "routePick": "Choose a route",
       "routeSearch": "Search routes…",

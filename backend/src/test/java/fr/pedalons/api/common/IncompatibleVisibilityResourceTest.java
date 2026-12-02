@@ -54,7 +54,6 @@ class IncompatibleVisibilityResourceTest extends AbstractResourceTest {
         null,
         null,
         null,
-        null,
         List.of(GroupRequest.builder().name("Fast").routeSlug(routeSlug).build()),
         null,
         null,
@@ -194,7 +193,7 @@ class IncompatibleVisibilityResourceTest extends AbstractResourceTest {
             "sunday",
             Instant.now().plus(7, ChronoUnit.DAYS),
             Visibility.PUBLIC_UNLISTED);
-    dataService.setRideRoute(ride, route);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Fast"), route);
 
     given()
         .auth()

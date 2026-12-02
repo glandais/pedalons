@@ -537,7 +537,7 @@ export const ListAllRoutesResponse = zod
               .datetime({ offset: true })
               .optional()
               .describe(
-                "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
               ),
           })
           .describe('Route summary data')
@@ -1268,7 +1268,7 @@ export const ListRoutesResponse = zod
               .datetime({ offset: true })
               .optional()
               .describe(
-                "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
               ),
           })
           .describe('Route summary data')
@@ -2291,7 +2291,7 @@ export const CreateRouteResponse = zod
       .datetime({ offset: true })
       .optional()
       .describe(
-        "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+        "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
       ),
   })
   .describe('Route summary data')
@@ -4133,7 +4133,7 @@ export const UpdateRouteResponse = zod
       .datetime({ offset: true })
       .optional()
       .describe(
-        "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+        "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
       ),
   })
   .describe('Route summary data')
@@ -5196,7 +5196,7 @@ export const DuplicateRouteResponse = zod
       .datetime({ offset: true })
       .optional()
       .describe(
-        "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+        "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
       ),
   })
   .describe('Route summary data')
@@ -6761,7 +6761,7 @@ export const GetRouteUsagesResponse = zod
             referencedDirectly: zod
               .boolean()
               .describe(
-                'Whether the publication references the route directly (not only via a child)'
+                'Whether the publication references the route directly (not only via a child): always false for a ride, which only uses routes through its groups'
               ),
             viaChildNames: zod
               .array(zod.string())

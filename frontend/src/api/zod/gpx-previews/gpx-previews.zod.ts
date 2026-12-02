@@ -3030,7 +3030,7 @@ export const CreateRouteFromPreviewResponse = zod
       .datetime({ offset: true })
       .optional()
       .describe(
-        "When the latest ride using this route leaves — its own route or one of its groups', drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+        "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
       ),
   })
   .describe('Route summary data')
@@ -3168,7 +3168,7 @@ export const GetPreviewWeatherResponse = zod
               .string()
               .optional()
               .describe(
-                "The ride group (TSID). Absent for a ride without groups — the leg rides the ride's own route — and for a trip's legs, which TripStageWeatherDto.stageId names."
+                "The ride group (TSID). Absent for a ride without groups — the leg has no route — and for a trip's legs, which TripStageWeatherDto.stageId names."
               ),
             status: zod
               .enum([

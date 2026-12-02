@@ -173,12 +173,12 @@ void main() {
       testWidgets('une sortie passée sans parcours à elle montre sa vignette, '
           'pas le dégradé — $mode (MOB-175)', (WidgetTester tester) async {
         // Le parcours porté par les groupes, ou l'image de tracé de la sortie
-        // elle-même : `routeSlug` est nul, mais l'API sert la vignette.
+        // elle-même : la sortie n'a pas de parcours à elle, mais l'API sert la
+        // vignette.
         await pump(
           tester,
           PublicationCard(
             publication: ride(finished: true).copyWith(
-              routeSlug: null,
               thumbnailLightUrl: 'ride-light',
               thumbnailDarkUrl: 'ride-dark',
             ),

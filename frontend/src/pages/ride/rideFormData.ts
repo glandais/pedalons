@@ -2,7 +2,6 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useGetTeam } from '@/api/endpoints/teams/teams'
 import { useGetRide, prefetchGetRideQuery, getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import { prefetchListPlacesQuery, prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
-import { prefetchGetRouteQuery } from '@/api/endpoints/routes/routes'
 import { placeSelectParams } from '@/components/common/placeSelectParams'
 import { prefetchRoutesBulkChunked, prefetchTeamTags } from '@/config/prefetchHelpers'
 import type { RideDto, RideRequest, Status } from '@/api/dto'
@@ -58,23 +57,13 @@ export function rideFormPlaceIds(ride: RideDto | undefined): string[] {
  * The routes the edit form summarises, one row per group — `RideEditor`'s own `useRoutesBulk`,
  * deduped and **sorted** because the array goes into the query key.
  *
- * Deliberately not `rideRouteSlugs` from `rideDetailData.ts`: the editor lists each group's own
- * route with no fallback to the ride's, and asks for `geometry: false` (only the name, distance and
- * elevation gain are shown). Both differences change the key — the same slugs with geometry would
- * prime an entry this screen never reads.
+ * Deliberately not `rideRouteSlugs` from `rideDetailData.ts`: the editor asks for `geometry: false`
+ * (only the name, distance, elevation gain and ends are shown), which changes the key — the same
+ * slugs with geometry would prime an entry this screen never reads.
  */
 export function rideFormGroupRouteSlugs(ride: RideDto | undefined): string[] {
   const slugs = (ride?.groups ?? []).map((g) => g.routeSlug).filter((s): s is string => !!s)
   return Array.from(new Set(slugs)).sort()
-}
-
-/**
- * The ride's own route, which the edit form previews (`RoutePreview`, a single `getRoute`) as soon
- * as it is set — read off {@link rideToRequest}, the very projection `EditRidePage` seeds the form
- * with, so the prefetched slug is the one the form holds.
- */
-export function rideFormRouteSlug(ride: RideDto | undefined): string | undefined {
-  return ride ? rideToRequest(ride).routeSlug : undefined
 }
 
 /**
@@ -135,12 +124,10 @@ export async function prefetchEditRideForm(
   ])
 
   const ride = queryClient.getQueryData<RideDto>(getGetRideQueryKey(teamSlug, rideSlug))
-  const routeSlug = rideFormRouteSlug(ride)
   await Promise.all([
     ...rideFormPlaceIds(ride).map((placeId) =>
       prefetchGetPlaceQuery(queryClient, teamSlug, placeId)
     ),
-    routeSlug ? prefetchGetRouteQuery(queryClient, teamSlug, routeSlug) : Promise.resolve(),
     prefetchRoutesBulkChunked(queryClient, teamSlug, rideFormGroupRouteSlugs(ride), {
       geometry: false,
     }),
@@ -165,7 +152,6 @@ export function rideToRequest(ride: RideDto): RideRequest {
     dateTime: instantToWallTime(ride.dateTime, ride.timezone),
     status: ride.status,
     visibility: ride.visibility,
-    routeSlug: ride.routeSlug,
     startPlaceId: ride.startPlace?.id,
     endPlaceId: ride.endPlace?.id,
     publishAt: optionalWallTime(ride.publishAt, ride.timezone),

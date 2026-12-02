@@ -71,10 +71,10 @@ abstract class RideGroupDto with _$RideGroupDto {
     /// The one thumbnail of the group route to show when the client does not theme its cards: the light variant if there is one, else the dark one. Null when the group has no route or its route has no thumbnail — the ride's own thumbnail is then the one to fall back on. Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailUrl,
 
-    /// Where the group's route — its own, else the ride's — stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route.
+    /// Where the group's route stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route.
     List<RouteGpsSyncStatusDto>? gpsSyncStatuses,
 
-    /// When the group is expected back: startAt plus the length of the route it rides (its own, else the ride's) at its averageSpeed. Absent when it has no route or no averageSpeed — no default speed here. Known whatever the forecast window, unlike WeatherLegDto.arrivalTime.
+    /// When the group is expected back: startAt plus the length of its route at its averageSpeed. Absent when it has no route or no averageSpeed — no default speed here. Known whatever the forecast window, unlike WeatherLegDto.arrivalTime.
     String? estimatedArrival,
 
     /// Minutes from startAt to estimatedArrival, rounded. Absent when estimatedArrival is.

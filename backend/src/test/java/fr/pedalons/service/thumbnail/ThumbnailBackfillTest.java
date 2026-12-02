@@ -332,11 +332,10 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
             wall(nextWeek),
             Status.PUBLISHED,
             Visibility.PUBLIC,
-            route.getSlug(),
             null,
             null,
             null,
-            List.of(new GroupRequest(null, "G1", null, null, null, null)),
+            List.of(new GroupRequest(null, "G1", null, null, null, route.getSlug())),
             null);
 
     String slug =

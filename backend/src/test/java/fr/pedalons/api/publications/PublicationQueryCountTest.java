@@ -278,10 +278,10 @@ class PublicationQueryCountTest extends AbstractQueryCountTest {
   }
 
   /**
-   * docs/LEDGER_*.md API-80: every ride sits on a route of its own carrying both themed thumbnails,
-   * and one ride in three has its own light thumbnail too. The row's picture is the ride's own, else
-   * its route's — resolved for the whole page by {@code ThumbnailLookup.forRides}, never by walking
-   * {@code ride.getRoute().getAssets()} per row.
+   * docs/LEDGER_*.md API-80: every ride has a group on a route carrying both themed thumbnails, and
+   * one ride in three has its own light thumbnail. The row's picture is the ride's own — a ride has
+   * no route to borrow one from — resolved for the whole page by {@code ThumbnailLookup.forRides},
+   * never by walking {@code ride.getAssets()} per row.
    *
    * <p>Only statements are budgeted here, not hydrated entities: {@code MediaDto} still reads each
    * ride's own asset inventory, and since rides and routes share the {@code TeamEntity.assets}
@@ -304,18 +304,16 @@ class PublicationQueryCountTest extends AbstractQueryCountTest {
               Visibility.PUBLIC,
               Status.PUBLISHED);
       Route route = dataService.createRoute(team1, user1, "Routed route " + i);
-      Asset routeLight =
-          dataService.attachAsset(route, user1, AssetType.ROUTE_THUMBNAIL_LIGHT, "light.png");
+      dataService.attachAsset(route, user1, AssetType.ROUTE_THUMBNAIL_LIGHT, "light.png");
       dataService.attachAsset(route, user1, AssetType.ROUTE_THUMBNAIL_DARK, "dark.png");
-      dataService.setRideRoute(ride, route);
-      Asset expected = routeLight;
+      dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Group", 0), route);
       if (i % 3 == 0) {
-        expected = dataService.attachAsset(ride, user1, AssetType.RIDE_THUMBNAIL_LIGHT, "own.png");
+        Asset own = dataService.attachAsset(ride, user1, AssetType.RIDE_THUMBNAIL_LIGHT, "own.png");
+        expectedThumbnailBySlug.put(slug, TsidUtils.toString(own.getId()));
       }
-      expectedThumbnailBySlug.put(slug, TsidUtils.toString(expected.getId()));
     }
 
-    // Not vacuous: every row carries a picture, the ride's own when it has one, else its route's.
+    // Not vacuous: a row carries the ride's own picture when it has one, none otherwise.
     List<Map<String, Object>> rows =
         asUser1()
             .get()
@@ -330,7 +328,9 @@ class PublicationQueryCountTest extends AbstractQueryCountTest {
       String thumbnailUrl = (String) row.get("thumbnailUrl");
       String expectedAssetId = expectedThumbnailBySlug.get((String) row.get("slug"));
       assertTrue(
-          thumbnailUrl != null && thumbnailUrl.contains("/" + expectedAssetId + "/"),
+          expectedAssetId == null
+              ? thumbnailUrl == null
+              : thumbnailUrl != null && thumbnailUrl.contains("/" + expectedAssetId + "/"),
           () -> row.get("slug") + " expected asset " + expectedAssetId + ", got " + thumbnailUrl);
     }
 
@@ -603,10 +603,9 @@ class PublicationQueryCountTest extends AbstractQueryCountTest {
   }
 
   /**
-   * docs/LEDGER_*.md API-120: every ride of the page on a route of its own, user1 registered in its
-   * first group — which rides the ride's route on even rows, a route of its own on odd ones — and
-   * synced at two services in automatic sync. Each row then carries the ride's {@code
-   * gpsSyncStatuses} and its joined group's, resolved in one lookup for the page.
+   * docs/LEDGER_*.md API-120: every ride of the page with a group on a route of its own, user1
+   * registered in it, and synced at two services in automatic sync. Each row then carries its joined
+   * group's {@code gpsSyncStatuses}, resolved in one lookup for the page.
    */
   @Test
   void listTeamRides_gpsSyncStatuses_costAPageNotARow() {
@@ -621,11 +620,8 @@ class PublicationQueryCountTest extends AbstractQueryCountTest {
               base.plusSeconds(i),
               Visibility.PUBLIC,
               Status.PUBLISHED);
-      dataService.setRideRoute(ride, sync.routeWithGpx(ride, user1, "Synced ride route " + i));
       RideGroup group = dataService.createRideGroup(user1, ride, "Group 0", 0);
-      if (i % 2 == 1) {
-        sync.setGroupRoute(group, sync.routeWithGpx(ride, user1, "Synced group route " + i));
-      }
+      sync.setGroupRoute(group, sync.routeWithGpx(ride, user1, "Synced group route " + i));
       dataService.createParticipation(group, user1);
     }
     List<GpsServiceConnection> connections =
@@ -662,8 +658,8 @@ class PublicationQueryCountTest extends AbstractQueryCountTest {
 
   /**
    * docs/LEDGER_*.md API-120: every group of the detail carries where its route stands at user1's
-   * synced services. Resolved with the ride's route in one lookup: six groups on six tracked
-   * routes cost what one does.
+   * synced services. Resolved in one lookup: six groups on six tracked routes cost what one
+   * does.
    */
   @Test
   void rideDetail_gpsSyncStatuses_costDoesNotScaleWithGroupCount() {

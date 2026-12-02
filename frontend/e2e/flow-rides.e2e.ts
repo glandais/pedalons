@@ -126,7 +126,6 @@ const rideAsRequest = (ride: RideDto, changes: Partial<RideRequest>): RideReques
   dateTime: wallTimeOf(ride.dateTime, ride.timezone),
   status: ride.status,
   visibility: ride.visibility,
-  routeSlug: ride.routeSlug,
   publishAt: ride.publishAt && wallTimeOf(ride.publishAt, ride.timezone),
   groups: ride.groups.map((g) => ({
     id: g.id,
@@ -169,8 +168,7 @@ test.describe('ride journey', () => {
     await richText(main(page)).fill(description)
     await pickDateTime(page, main(page).getByRole('button', { name: 'Départ' }), day)
 
-    // The ride's route, among the team's routes (the first « Sélectionner un parcours » is the
-    // ride's; the others belong to the groups).
+    // The first group's route, among the team's routes: a ride has none of its own, only its groups.
     await main(page).getByRole('button', { name: 'Sélectionner un parcours' }).first().click()
     const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours' })
     await picker
@@ -179,12 +177,6 @@ test.describe('ride journey', () => {
       .getByRole('button', { name: 'Choisir' })
       .click()
     await expect(picker).toBeHidden()
-    // The group has none of its own: it rides the ride's (« Pas de parcours propre … »)
-    await expect(
-      main(page).getByText(
-        `Pas de parcours propre : ce groupe roule celui de la sortie, ${routeName}`
-      )
-    ).toHaveCount(1)
     await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(0)
 
     // Two groups, each with a capacity.
@@ -209,7 +201,7 @@ test.describe('ride journey', () => {
     expect(saved.name).toBe(rideName)
     expect(saved.media.markdown.trim()).toBe(description)
     expect(parisWallClock(saved.dateTime)).toEqual(day)
-    expect(saved.routeSlug).toBe(route.slug)
+    expect(saved.groups[0].routeSlug).toBe(route.slug)
     expect(saved.status).toBe('DRAFT')
     expect(saved.groups.map((g) => [g.name, g.maxParticipants])).toEqual([
       [fast, 8],
@@ -262,7 +254,7 @@ test.describe('ride journey', () => {
       ])
       // Editing kept what it did not touch.
       expect(saved.status).toBe('PUBLISHED')
-      expect(saved.routeSlug).toBe(route.slug)
+      expect(saved.groups[0].routeSlug).toBe(route.slug)
       expect(parisWallClock(saved.dateTime)).toEqual(day)
 
       // --- The member opens it from the calendar, joins a group and comments.
@@ -1074,7 +1066,7 @@ test.describe('a route from the ride editor', () => {
     await title.fill(rideName)
     await main(page).getByRole('textbox', { name: 'Nom du groupe' }).fill(unique('Groupe'))
 
-    // The ride's route picker (the first; the others are the groups').
+    // The route picker of the group (a ride has none of its own).
     await main(page).getByRole('button', { name: 'Sélectionner un parcours' }).first().click()
     const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours' })
     const createNew = picker.getByRole('button', { name: 'Créer un parcours' })
@@ -1105,25 +1097,19 @@ test.describe('a route from the ride editor', () => {
     // Creating the route creates nothing else: a ride's submit would have left before it.
     expect(ridePosts, 'no ride is created with the route').toEqual([])
 
-    // Back on the ride editor, the modal closed, the new route chosen for the ride.
+    // Back on the ride editor, the modal closed, the new route chosen for the group.
     await expect(modal).toBeHidden()
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle$`))
     await expect(title).toHaveValue(rideName)
-    // The ride's preview, by its exact name: the group's line and the forecast's source name it too
+    // The group's preview, by its exact name: the forecast's source names it too, in a sentence
     await expect(main(page).getByText(routeName, { exact: true })).toBeVisible()
-    // Only the group is still without a route of its own: it rides the ride's.
-    await expect(
-      main(page).getByText(
-        `Pas de parcours propre : ce groupe roule celui de la sortie, ${routeName}`
-      )
-    ).toHaveCount(1)
     await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(0)
 
     await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
     await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
     const rideSlug = new URL(page.url()).pathname.split('/').pop()!
     const saved = await readRide(organizer, team.slug, rideSlug)
-    expect(saved.routeSlug).toBe(route.slug)
+    expect(saved.groups[0].routeSlug).toBe(route.slug)
     const stored = await getRoute(organizer, team.slug, route.slug)
     expect(stored.name).toBe(routeName)
     // 79 steps of 50 m eastward, on a 300 m sine northward (windingTrack): ~5 250 m along the track.
@@ -1189,7 +1175,7 @@ test.describe('a route from the ride editor', () => {
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle$`))
     await expect(title).toHaveValue(rideName)
     await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' })).toHaveValue(group)
-    // The ride's preview, by its exact name: the group's line and the forecast's source name it too
+    // The group's preview, by its exact name: the forecast's source names it too, in a sentence
     await expect(main(page).getByText(routeName, { exact: true })).toBeVisible()
     await expect(main(page).getByRole('radio', { name: 'Public', exact: true })).toBeChecked()
     const count = await apiGet<CountResponse>(
@@ -1214,7 +1200,7 @@ test.describe('a route from the ride editor', () => {
     const rideSlug = new URL(page.url()).pathname.split('/').pop()!
     const saved = await readRide(organizer, team.slug, rideSlug)
     expect(saved.visibility).toBe('PUBLIC')
-    expect(saved.routeSlug).toBe(route.slug)
+    expect(saved.groups[0].routeSlug).toBe(route.slug)
     expect((await getRoute(organizer, team.slug, route.slug)).visibility).toBe('PUBLIC_UNLISTED')
   })
 
@@ -1237,7 +1223,7 @@ test.describe('a route from the ride editor', () => {
     // The public ride that holds the route out of « Équipe » (plan §4.4).
     await newRide(organizer, team.slug, unique('Sortie publique'), {
       visibility: 'PUBLIC',
-      routeSlug: route.slug,
+      groups: [{ name: 'Groupe A', routeSlug: route.slug }],
     })
 
     await signIn(page.context(), organizer)
@@ -1256,16 +1242,13 @@ test.describe('restoring a ride', () => {
     page,
   }) => {
     const { team, organizer, member: leader } = await ridingTeam('restaurée')
-    const rideRouteName = unique('Boucle principale')
     const groupRouteName = unique('Boucle du groupe')
-    const rideRoute = await newRoute(organizer, team.slug, rideRouteName, windingTrack(60))
     const groupRoute = await newRoute(organizer, team.slug, groupRouteName, windingTrack(40))
     const led = unique('Groupe mené')
     const description = `Rendez-vous au local, ${unique('texte')}.`
     const ride = await newRide(organizer, team.slug, unique('Sortie à restaurer'), {
       status: 'CANCELLED',
       media: markdownMedia(description),
-      routeSlug: rideRoute.slug,
       groups: [{ name: led, leaderId: leader.user.id, routeSlug: groupRoute.slug }],
     })
 
@@ -1296,7 +1279,6 @@ test.describe('restoring a ride', () => {
     const restored = await readRide(organizer, team.slug, ride.slug)
     expect(restored.status).toBe('DRAFT')
     expect(restored.media.markdown.trim()).toBe(description)
-    expect(restored.routeSlug).toBe(rideRoute.slug)
     expect(restored.groups.map((g) => [g.name, g.leader?.id, g.routeSlug])).toEqual([
       [led, leader.user.id, groupRoute.slug],
     ])
@@ -1312,8 +1294,7 @@ test.describe('restoring a ride', () => {
     const route = await newRoute(organizer, team.slug, unique('Boucle gardée'), windingTrack(40))
     const led = unique('Groupe mené')
     const ride = await newRide(organizer, team.slug, unique('Sortie supprimée'), {
-      routeSlug: route.slug,
-      groups: [{ name: led, leaderId: leader.user.id }],
+      groups: [{ name: led, leaderId: leader.user.id, routeSlug: route.slug }],
     })
     await apiDelete(organizer, `/api/teams/${team.slug}/rides/${ride.slug}`)
     expect(
@@ -1333,8 +1314,9 @@ test.describe('restoring a ride', () => {
 
     const restored = await readRide(leader, team.slug, ride.slug)
     expect(restored.status).toBe('PUBLISHED')
-    expect(restored.routeSlug).toBe(route.slug)
-    expect(restored.groups.map((g) => [g.name, g.leader?.id])).toEqual([[led, leader.user.id]])
+    expect(restored.groups.map((g) => [g.name, g.leader?.id, g.routeSlug])).toEqual([
+      [led, leader.user.id, route.slug],
+    ])
     const reopened = await openActionsMenu(page)
     await expect(reopened.getByRole('menuitem', { name: 'Restaurer', exact: true })).toHaveCount(0)
   })

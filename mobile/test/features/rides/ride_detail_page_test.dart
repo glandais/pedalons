@@ -672,48 +672,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('sortie-sans-groupe-mobile-cible', (WidgetTester tester) async {
-      final RideDto ride = fixtureRide(groups: <RideGroupDto>[]).copyWith(
-        routeSlug: 'court',
-        distance: 92400,
-        elevationGain: 1240,
-        media: described,
-        commentCount: 2,
-      );
-      await open(
-        tester,
-        ride,
-        height: 6000,
-        repository: _StubRideRepository(
-          ride,
-          weather: fixtureWeather(
-            status: 'OK',
-            departure: fixtureConditions(),
-            fetchedAt: '2099-07-29T17:00:00Z',
-            legs: <WeatherLegDto>[
-              fixtureLeg(groupId: null, speedIsDefault: true),
-            ],
-          ),
-        ),
-      );
-
-      expectOrder(tester, <Key>[
-        keys.ride.title,
-        keys.ride.departureBlock,
-        keys.ride.statTiles,
-        keys.ride.routeSection,
-        keys.ride.descriptionSection,
-        keys.ride.weatherBlock,
-        keys.ride.commentsSection,
-      ]);
-      expect(find.byKey(keys.ride.participantsSection), findsNothing);
-      expect(find.text('Groupes'), findsNothing);
-      // La vitesse par défaut n'est le fait d'aucun groupe.
-      expect(find.textContaining(', vitesse par défaut'), findsOneWidget);
-      expect(find.textContaining('le groupe n\'en indique pas'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('sans parcours : pas de section Parcours', (
       WidgetTester tester,
     ) async {
@@ -2283,46 +2241,6 @@ void main() {
       );
     });
 
-    testWidgets('deux parcours : la puce « Météo », que le parcours du groupe '
-        'masqué dans les couches retire', (WidgetTester tester) async {
-      tall(tester);
-      final RideDto twoLayers = solo.copyWith(routeSlug: 'principal');
-      await open(
-        tester,
-        twoLayers,
-        repository: _StubRideRepository(twoLayers, weather: served()),
-      );
-      // La carte garde ses couleurs de couche, comme au site : pas
-      // d'interrupteur Pente | Revêtement | Météo sous elle.
-      expect(find.byKey(keys.ride.mapColorBy), findsNothing);
-      expect(windSegment(), findsNothing);
-      final Finder chip = find.byKey(keys.ride.windMapChip);
-      expect(chip, findsOneWidget);
-
-      await tester.ensureVisible(chip);
-      await tester.pump();
-      await tester.tap(chip);
-      await tester.pump();
-      expect(
-        containerOf(tester).read(rideMapColorModeProvider(key)),
-        RouteColorBy.wind,
-      );
-      await tester.tap(chip);
-      await tester.pump();
-      expect(
-        containerOf(tester).read(rideMapColorModeProvider(key)),
-        RouteColorBy.grade,
-      );
-
-      containerOf(tester)
-          .read(hiddenRideRoutesProvider(key).notifier)
-          .state = <String>{
-        'court',
-      };
-      await tester.pump();
-      expect(find.byKey(keys.ride.windMapChip), findsNothing);
-    });
-
     for (final String status in <String>[
       'NOT_YET_AVAILABLE',
       'UNAVAILABLE',
@@ -2479,13 +2397,6 @@ void main() {
           ],
         );
 
-    RideWeatherDto served() => fixtureWeather(
-      status: 'OK',
-      departure: fixtureConditions(),
-      fetchedAt: '2099-07-29T17:00:00Z',
-      legs: <WeatherLegDto>[fixtureLeg()],
-    );
-
     ProviderContainer containerOf(WidgetTester tester) =>
         ProviderScope.containerOf(tester.element(find.byType(RideDetailPage)));
 
@@ -2546,51 +2457,6 @@ void main() {
         RouteColorBy.grade,
       );
     });
-
-    testWidgets(
-      'sortie solo à deux parcours : la carte aux couleurs de ses '
-      'couches, Pente | Revêtement avec le profil, la puce « Météo » à part',
-      (WidgetTester tester) async {
-        tall(tester);
-        final RideDto twoLayers = fixtureRide(
-          groups: <RideGroupDto>[fixtureGroup(routeSlug: 'court')],
-        ).copyWith(routeSlug: 'principal');
-        await open(
-          tester,
-          twoLayers,
-          repository: _StubRideRepository(twoLayers, weather: served()),
-          routes: <RouteDetailDto>[surfaced('principal'), surfaced('court')],
-        );
-
-        expect(find.byKey(keys.ride.mapColorBy), findsNothing);
-        expect(find.byKey(keys.ride.windMapChip), findsOneWidget);
-        expect(find.byKey(keys.ride.profileColorBy), findsOneWidget);
-
-        await chooseSurface(tester);
-        expect(
-          containerOf(tester).read(rideMapColorModeProvider(key)),
-          RouteColorBy.grade,
-        );
-
-        // Le vent sur la carte ne touche pas au profil.
-        await tester.ensureVisible(find.byKey(keys.ride.windMapChip));
-        await tester.pump();
-        await tester.tap(find.byKey(keys.ride.windMapChip));
-        await tester.pump();
-        expect(
-          containerOf(tester).read(rideMapColorModeProvider(key)),
-          RouteColorBy.wind,
-        );
-        expect(
-          tester
-              .widget<RouteColorModeSwitch>(
-                find.byKey(keys.ride.profileColorBy),
-              )
-              .value,
-          RouteColorBy.surface,
-        );
-      },
-    );
 
     testWidgets(
       'sortie solo à un seul parcours : un seul interrupteur, sous la '

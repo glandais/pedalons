@@ -49,10 +49,10 @@ abstract class RideDto with _$RideDto {
     /// When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one.
     required String dateTime,
 
-    /// IANA zone the ride's times were entered in and read in: its start place's, else its route's, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone.
+    /// IANA zone the ride's times were entered in and read in: its start place's, else the start of the route of its first group (in sort order) that has one, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone.
     required String timezone,
 
-    /// When the ride is over, computed by the server: the latest of its groups, each one its departure plus its route's length at its average speed — or plus 3 hours when the group has no speed or no route, and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read.
+    /// When the ride is over, computed by the server: the latest of its groups, each one its departure plus its own route's length at its average speed — or plus 3 hours when the group has no speed or no route, and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read.
     required String endDateTime,
 
     /// Publication status
@@ -94,10 +94,10 @@ abstract class RideDto with _$RideDto {
     /// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
     required ContentPermissionsDto permissions,
 
-    /// Surface type, from the same route as distance. Null when no route is set anywhere.
+    /// Surface type, from the same route as distance. Null when no group has a route.
     String? surfaceType,
 
-    /// The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered (its own, else the ride's); otherwise the route every group of the ride rides (the ride's own when it has no group); otherwise null — groups on different routes and caller not registered, or no route at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'.
+    /// The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered; otherwise the route every group of the ride rides; otherwise null — groups on different routes and caller not registered, a group without a route, or no group at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'.
     double? displayDistance,
 
     /// The elevation gain in meters a card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is.
@@ -109,7 +109,7 @@ abstract class RideDto with _$RideDto {
     /// End place
     PlaceDetailDto? endPlace,
 
-    /// Total elevation gain in meters, from the same route as distance. Null when no route is set anywhere.
+    /// Total elevation gain in meters, from the same route as distance. Null when no group has a route.
     double? elevationGain,
 
     /// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
@@ -124,8 +124,8 @@ abstract class RideDto with _$RideDto {
     /// Publication timestamp
     String? publishAt,
 
-    /// Route slug
-    String? routeSlug,
+    /// Retired: always null. A ride has no route of its own any more — read each group's routeSlug.
+    @Deprecated('This is marked as deprecated') String? routeSlug,
 
     /// ID (TSID) of the group the current user joined, null if not registered
     String? registeredGroupId,
@@ -148,10 +148,11 @@ abstract class RideDto with _$RideDto {
     /// The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.
     RideWeatherSummaryDto? weather,
 
-    /// Where the ride's own route (the one of routeSlug) stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service — each group's route is on the group. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route.
+    /// Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
+    @Deprecated('This is marked as deprecated')
     List<RouteGpsSyncStatusDto>? gpsSyncStatuses,
 
-    /// Distance in meters of the ride's route — or, when the ride itself has none, of the route of its first group (in sort order) that has one. Null when no route is set anywhere.
+    /// Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.
     double? distance,
   }) = _RideDto;
 

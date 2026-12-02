@@ -49,7 +49,7 @@ function RideRow({ ride }: { ride: RideDto }) {
   // Rendezvous in the ride's zone, the day box included (docs/LEDGER_*.md API-60). The departure
   // is the registered group's, which may not be the ride's (WEB-136).
   const group = ride.registeredGroup
-  const routeSlug = group?.routeSlug ?? ride.routeSlug
+  const routeSlug = group?.routeSlug
   const startAt = startFor(ride, group)
 
   return (
@@ -82,12 +82,12 @@ function RideRow({ ride }: { ride: RideDto }) {
         </Stack>
         <Group gap="xs">
           {/* « GPS »: the device, GPX and FIT, until the ride is over (docs/LEDGER_*.md WEB-167 R7). */}
-          {routeSlug && ride.status !== Status.CANCELLED && !isOver(ride) && (
+          {group && routeSlug && ride.status !== Status.CANCELLED && !isOver(ride) && (
             <GpsMenuButton
               teamSlug={ride.team.slug}
               routeSlug={routeSlug}
-              statuses={group ? group.gpsSyncStatuses : ride.gpsSyncStatuses}
-              subtitle={group ? `${groupTitle(group.name, t)} · ${ride.name}` : ride.name}
+              statuses={group.gpsSyncStatuses}
+              subtitle={`${groupTitle(group.name, t)} · ${ride.name}`}
             />
           )}
           <Button component={PrefetchLink} to={publicationPath(ride)} variant="light" size="xs">

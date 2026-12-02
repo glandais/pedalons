@@ -493,7 +493,7 @@ public class TestDataService {
 
   @Transactional
   public void deleteRide(Ride ride) {
-    // findById instead of merge: the caller's instance may be stale (e.g. after setRideRoute)
+    // findById instead of merge: the caller's instance may be stale (e.g. after setRideGroupRoute)
     Ride managed = rideRepository.findById(ride.getId());
     managed.setDeleted(true);
   }
@@ -513,20 +513,17 @@ public class TestDataService {
     participationRepository.delete(participation);
   }
 
+  /**
+   * Gives a group a route (or none), on the managed instance: the caller's copy may be stale after
+   * an earlier merge (version check). A ride has no route of its own, only its groups do.
+   */
   @Transactional
-  public void setRideRoute(Ride ride, Route route) {
-    // The managed instance: the caller's copy may be stale after an earlier merge (version check)
-    Ride managed = rideRepository.getEntityManager().find(Ride.class, ride.getId());
+  public void setRideGroupRoute(RideGroup group, @Nullable Route route) {
+    RideGroup managed = rideGroupRepository.getEntityManager().find(RideGroup.class, group.getId());
     managed.setRoute(
         route == null
             ? null
-            : rideRepository.getEntityManager().getReference(Route.class, route.getId()));
-  }
-
-  @Transactional
-  public void setRideGroupRoute(RideGroup group, Route route) {
-    group.setRoute(route);
-    rideGroupRepository.getEntityManager().merge(group);
+            : rideGroupRepository.getEntityManager().getReference(Route.class, route.getId()));
   }
 
   /**

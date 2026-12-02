@@ -31,10 +31,6 @@ vi.mock('@/api/endpoints/places/places', () => ({
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
   useCreateRoute: () => ({ mutateAsync: vi.fn() }),
-  useGetRoute: (_team: string, slug: string, o?: { query?: { enabled?: boolean } }) => ({
-    data: o?.query?.enabled === false ? undefined : state.routes[slug],
-    isError: false,
-  }),
 }))
 vi.mock('@/hooks/useRoutesBulk', () => ({
   useRoutesBulk: () => ({
@@ -69,9 +65,6 @@ vi.mock('@/components/tag', () => ({ TagPicker: () => null }))
 vi.mock('@/components/visibility/VisibilitySelector', () => ({ VisibilitySelector: () => null }))
 vi.mock('@/components/common/WallDateTimePicker', () => ({ WallDateTimePicker: () => null }))
 vi.mock('../route/RoutePreview', () => ({
-  RoutePreview: ({ actions }: { actions?: React.ReactNode }) => (
-    <div data-testid="preview">{actions}</div>
-  ),
   RoutePreviewCard: ({
     route,
     actions,
@@ -193,7 +186,6 @@ function renderEditor(values: RideRequest, onSubmit = vi.fn()) {
 
 beforeEach(() => {
   state.places = { p1: { geometry: point(4.8, 45.7) } }
-  state.routes = {}
   state.bulk = []
   state.weatherCalls = []
   state.picker = state.create = state.generator = state.derive = state.edit = undefined
@@ -203,30 +195,22 @@ afterEach(cleanup)
 describe('RideEditor, actions on a chosen route (WEB-238)', () => {
   const canEdit = { canEdit: true, canDelete: true }
 
-  it('opens the ride route in a new tab and edits it in a dialog', () => {
-    state.routes = { 'r-ride': { slug: 'r-ride', permissions: canEdit } }
-    renderEditor(baseValues({ routeSlug: 'r-ride' }))
-    const view = screen.getByTestId('ride-route-view')
-    expect(view.getAttribute('href')).toContain('/r-ride')
+  it('opens a group route in a new tab and edits it in a dialog', () => {
+    state.bulk = [{ slug: 'r-b', name: 'B', permissions: canEdit }]
+    renderEditor(baseValues())
+    const view = screen.getByTestId('group-route-1-view')
+    expect(view.getAttribute('href')).toContain('/r-b')
     expect(view.getAttribute('target')).toBe('_blank')
+    expect(screen.queryByTestId('group-route-0-view')).toBeNull()
     expect(state.edit?.routeSlug).toBeNull()
-    fireEvent.click(screen.getByTestId('ride-route-edit'))
-    expect(state.edit?.routeSlug).toBe('r-ride')
+    fireEvent.click(screen.getByTestId('group-route-1-edit'))
+    expect(state.edit?.routeSlug).toBe('r-b')
     const close = state.edit!.onClose as () => void
     act(() => close())
     expect(state.edit?.routeSlug).toBeNull()
   })
 
-  it('edits a group route', () => {
-    state.bulk = [{ slug: 'r-b', name: 'B', permissions: canEdit }]
-    renderEditor(baseValues())
-    expect(screen.getByTestId('group-route-1-view')).toBeTruthy()
-    expect(screen.queryByTestId('group-route-0-view')).toBeNull()
-    fireEvent.click(screen.getByTestId('group-route-1-edit'))
-    expect(state.edit?.routeSlug).toBe('r-b')
-  })
-
-  it('shows a group route with the same card as the ride’s, from the bulk read (WEB-239)', () => {
+  it('shows a group route as a card, from the bulk read (WEB-239)', () => {
     state.bulk = [{ slug: 'r-b', name: 'Boucle B', permissions: canEdit }]
     renderEditor(baseValues())
     const cards = screen.getAllByTestId('group-preview')
@@ -235,24 +219,21 @@ describe('RideEditor, actions on a chosen route (WEB-238)', () => {
   })
 
   it('carries open, edit and remove inside the card; removing takes the route off (WEB-240)', async () => {
-    state.routes = { 'r-ride': { slug: 'r-ride', permissions: canEdit } }
     state.bulk = [{ slug: 'r-b', name: 'Boucle B', permissions: canEdit }]
-    const { onSubmit } = renderEditor(baseValues({ routeSlug: 'r-ride' }))
-    const rideCard = screen.getByTestId('preview')
-    for (const action of ['view', 'edit', 'remove']) {
-      expect(rideCard.querySelector(`[data-testid="ride-route-${action}"]`)).toBeTruthy()
-    }
+    const { onSubmit } = renderEditor(baseValues())
     const groupCard = screen.getByTestId('group-preview')
-    // The ride has a route: removing the group's own rides the ride's
-    const groupRemove = groupCard.querySelector('[data-testid="group-route-1-remove"]')!
-    expect(groupRemove.getAttribute('aria-label')).toBe('Rouler celui de la sortie')
-    fireEvent.click(groupRemove)
-    fireEvent.click(screen.getByTestId('ride-route-remove'))
-    expect(screen.queryByTestId('preview')).toBeNull()
+    for (const action of ['view', 'edit', 'remove']) {
+      expect(groupCard.querySelector(`[data-testid="group-route-1-${action}"]`)).toBeTruthy()
+    }
+    // A ride has no route of its own to fall back on: the group simply has none
+    const remove = groupCard.querySelector('[data-testid="group-route-1-remove"]')!
+    expect(remove.getAttribute('aria-label')).toBe('Retirer le parcours')
+    fireEvent.click(remove)
+    expect(screen.queryByTestId('group-preview')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalled())
-    expect(onSubmit.mock.calls[0][0].routeSlug).toBeUndefined()
     expect(onSubmit.mock.calls[0][0].groups[1].routeSlug).toBeUndefined()
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('routeSlug')
   })
 
   it('offers no edit on a route the backend does not let the caller edit', () => {
@@ -269,19 +250,20 @@ describe('RideEditor, « Recaler l’arrivée » (WEB-242)', () => {
   it('offers it under a route ending away from the ride’s finish, and opens the retouch on it', () => {
     state.places = { p1: { geometry: point(4.8, 45.7) }, p2: { geometry: point(4.9, 45.7) } }
     // Starts on the place, ends ~200 m from the finish: over the 100 m threshold
-    state.routes = {
-      'r-ride': {
-        slug: 'r-ride',
+    state.bulk = [
+      {
+        slug: 'r-b',
+        name: 'B',
         permissions: canEdit,
         start: point(4.8, 45.7),
         end: point(4.9026, 45.7),
       },
-    }
-    renderEditor(baseValues({ routeSlug: 'r-ride', startPlaceId: 'p1', endPlaceId: 'p2' }))
+    ]
+    renderEditor(baseValues({ startPlaceId: 'p1', endPlaceId: 'p2' }))
     expect(screen.getByTestId('route-gap-notice')).toBeTruthy()
-    fireEvent.click(screen.getByTestId('ride-route-realign'))
+    fireEvent.click(screen.getByTestId('group-route-1-realign'))
     expect(state.derive).toMatchObject({
-      routeSlug: 'r-ride',
+      routeSlug: 'r-b',
       variant: 'realign',
       endPlaceId: 'p2',
     })
@@ -339,10 +321,9 @@ describe('RideEditor, route menu and practice', () => {
     expect(onSubmit.mock.calls[0][0].groups[0].routeSlug).toBe('r-b')
   })
 
-  it('names the ride and the groups riding the same route on one line (WEB-241)', () => {
+  it('names the groups riding the same route on one line (WEB-241)', () => {
     renderEditor(
       baseValues({
-        routeSlug: 'r-b',
         groups: [
           { name: 'Groupe A' },
           { name: 'Groupe B', routeSlug: 'r-b' },
@@ -355,7 +336,7 @@ describe('RideEditor, route menu and practice', () => {
       .getAllByText(/^group-route-menu-0-same-/)
       .map((el) => [el.textContent, el.getAttribute('title')])
     expect(lines).toEqual([
-      ['group-route-menu-0-same-ride', 'La sortie, Groupe B et Groupe C'],
+      ['group-route-menu-0-same-1', 'Groupe B et Groupe C'],
       ['group-route-menu-0-same-3', 'Groupe D'],
     ])
     // A group riding one of them is not offered its own route
@@ -404,7 +385,7 @@ describe('RideEditor, route menu and practice', () => {
       isOpen: true,
       context: {
         practice: 'GRAVEL',
-        subject: { kind: 'group', name: 'Groupe A' },
+        subject: { name: 'Groupe A' },
         wind: 'WEST',
         canSortByLastUsed: true,
         start: { lat: 45.7, lng: 4.8 },
@@ -418,10 +399,16 @@ describe('RideEditor, route menu and practice', () => {
     expect(screen.getByTestId('route-gap-notice')).toBeTruthy()
   })
 
-  it('shows no forecast without a place or a route', () => {
+  it('shows no forecast without a place or a group route', () => {
     renderEditor(baseValues())
     expect(screen.queryByTestId('weather')).toBeNull()
     expect(state.weatherCalls.every((c) => c.point === undefined)).toBe(true)
+  })
+
+  it('shows the forecast at the start of the first group route, without a start place', () => {
+    state.bulk = [{ slug: 'r-b', name: 'B', start: point(4.8, 45.7) }]
+    renderEditor(baseValues())
+    expect(screen.getByTestId('weather').textContent).toBe('routeStart')
   })
 
   it('shows the forecast of the start place', () => {

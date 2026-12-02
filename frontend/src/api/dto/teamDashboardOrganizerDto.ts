@@ -8,7 +8,7 @@ import type { TeamDashboardReportsDto } from './teamDashboardReportsDto.ts'
 export interface TeamDashboardOrganizerDto {
   /** The team's drafts (rides, posts, trips), newest first. total is the number of drafts, the rows their names. */
   drafts: PublicationListResponse
-  /** Published rides starting from now routed nowhere — neither the ride nor any of its groups has a route — soonest first. Same rows as GET …/publications?type=RIDE&withoutRoute=true. Null when rides are disabled. */
+  /** Published rides starting from now routed nowhere — none of its groups has a route — soonest first. Same rows as GET …/publications?type=RIDE&withoutRoute=true. Null when rides are disabled. */
   ridesWithoutRoute?: PublicationListResponse
   /** Published rides starting from now with at least one group at capacity, soonest first. Same rows as GET …/publications?type=RIDE&withFullGroup=true. Null when rides are disabled or the team does not manage group sizes. */
   ridesWithFullGroup?: PublicationListResponse

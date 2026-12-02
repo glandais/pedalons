@@ -70,11 +70,10 @@ class PublicationEndCalculatorTest {
   }
 
   @Test
-  void aGroupWithoutRoute_fallsBackOnTheRidesRoute() {
+  void aGroupWithoutRoute_hasNoRideRouteToFallBackOn_andTakesTheDefaultDuration() {
     Ride ride = ride();
-    ride.setRoute(route(100_000));
     group(ride, null, null, 20f);
-    assertEquals(START.plus(Duration.ofHours(5)), calculator.rideEnd(ride));
+    assertEquals(START.plus(Duration.ofHours(3)), calculator.rideEnd(ride));
   }
 
   @Test
@@ -173,15 +172,11 @@ class PublicationEndCalculatorTest {
   }
 
   @Test
-  void estimate_ofAGroupWithoutRoute_ridesTheRidesRoute() {
+  void estimate_ofAGroupWithoutRoute_isAbsent_aRideHavingNoRouteOfItsOwn() {
     Ride ride = ride();
-    ride.setRoute(route(100_000));
     RideGroup group = group(ride, null, null, 20f);
 
-    PublicationEndCalculator.LegEstimate estimate = PublicationEndCalculator.estimate(group);
-
-    assertEquals(START.plus(Duration.ofHours(5)), estimate.arrival());
-    assertEquals(300, estimate.durationMinutes());
+    assertNull(PublicationEndCalculator.estimate(group));
   }
 
   /** No default speed or duration here, unlike the end: a screen shows nothing rather than a guess. */

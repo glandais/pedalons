@@ -78,8 +78,7 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
   }
 
   /**
-   * Find the rides that reference a route, either directly ({@code ride.route}) or through one of
-   * their groups ({@code group.route}). The {@code query} carries the domain/visibility filters, so
+   * Find the rides that reference a route through one of their groups ({@code group.route}). The {@code query} carries the domain/visibility filters, so
    * only rides the caller may see are returned. Each ride yields at most one row, so the result is
    * already deduplicated.
    */
@@ -87,8 +86,7 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
     QueryShape shape = new QueryShape("te", getEntityType().getTypeName() + " te", true);
     PedalonsQuery pedalonsQuery = getPedalonsQuery(query, true, shape);
     pedalonsQuery.and(
-        "(te.route.id = :routeId OR EXISTS "
-            + "(select 1 from RideGroup g where g.ride = te and g.route.id = :routeId))",
+        "EXISTS (select 1 from RideGroup g where g.ride = te and g.route.id = :routeId)",
         Map.of("routeId", routeId));
     return findAll(pedalonsQuery);
   }

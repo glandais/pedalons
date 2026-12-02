@@ -53,20 +53,16 @@ export { soloGroup, leavesGroupPage, ownLeg } from '@/utils/soloGroup'
  */
 
 /**
- * The ride's own route plus every group's, deduped and **sorted** — the order is canonical because
- * the slug array goes into `useRoutesBulk`'s query key.
+ * Every group's route, deduped and **sorted** — the order is canonical because the slug array goes
+ * into `useRoutesBulk`'s query key. A ride has no route of its own.
  *
  * One set for three call sites: the page (group asset links), `RoutesMapView` (which derives this
- * exact set from its `mapItems`, sort included) and the prefetch. The page used to derive
- * `group.routeSlug || ride.routeSlug` instead, which differs from the map's set as soon as a ride
- * with its own route has groups that name theirs — two keys, two `/routes/bulk` requests, and a
- * prefetch that could only ever cover one of them.
+ * exact set from its `mapItems`, sort included) and the prefetch: one key, one `/routes/bulk`
+ * request.
  */
 export function rideRouteSlugs(ride: RideDto | undefined): string[] {
   if (!ride) return []
-  const slugs = [ride.routeSlug, ...(ride.groups ?? []).map((g) => g.routeSlug)].filter(
-    (s): s is string => !!s
-  )
+  const slugs = (ride.groups ?? []).map((g) => g.routeSlug).filter((s): s is string => !!s)
   return Array.from(new Set(slugs)).sort()
 }
 

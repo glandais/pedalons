@@ -31,7 +31,7 @@ import { RoutePickerModal } from '../route/RoutePickerModal'
 import { CreateRouteModal } from '../route/CreateRouteModal'
 import { EditRouteModal } from '../route/EditRouteModal'
 import { RouteQuickActions } from '../route/RouteQuickActions'
-import { RoutePreview, RoutePreviewCard } from '../route/RoutePreview'
+import { RoutePreviewCard } from '../route/RoutePreview'
 import { MediaEditor } from '../common/MediaEditor'
 import { PlaceSelect } from '../common/PlaceSelect'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
@@ -42,7 +42,6 @@ import { Status } from '@/api/dto'
 import { CreateRideBody } from '@/api/zod/rides/rides.zod'
 import { TagPicker } from '@/components/tag'
 import { useGetPlace } from '@/api/endpoints/places/places'
-import { useGetRoute } from '@/api/endpoints/routes/routes'
 import { chainCandidate, useLastKnown, useZoneResolver, zoneSource } from '@/hooks/useEventTimezone'
 import { wallTimeToInstant } from '@/utils/wallTime'
 import type {
@@ -70,7 +69,7 @@ import { RouteGeneratorModal } from '../routeGenerator/RouteGeneratorModal'
 import { RouteDeriveModal } from '../routeRetouch/RouteDeriveModal'
 import { useGpxRouteImport } from './routeMenu/useGpxRouteImport'
 
-type Target = { type: 'group'; index: number } | { type: 'ride' }
+type Target = { type: 'group'; index: number }
 
 /** What the route creation dialog starts with, by the way the organiser came to it. */
 interface CreationState {
@@ -131,7 +130,7 @@ export function RideEditor({
   timezone,
 }: RideEditorProps) {
   const { t, i18n } = useTranslation()
-  const { config, decimalSeparator, speedToDisplay, speedFromDisplay, distance } = useUnits()
+  const { config, decimalSeparator, speedToDisplay, speedFromDisplay } = useUnits()
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const [showRoutePickerModal, setShowRoutePickerModal] = useState(false)
   const [creation, setCreation] = useState<CreationState | null>(null)
@@ -183,66 +182,7 @@ export function RideEditor({
   const [leaderNames, setLeaderNames] = useState<Record<string, PublicUserDto>>(
     () => initialLeaders ?? {}
   )
-  const routeSlug = form.values.routeSlug
   const startPlaceId = form.values.startPlaceId
-
-  // The ride's zone, for the « heure de … » mention of its date fields (docs/LEDGER_*.md API-60,
-  // plan §4): its start place, else its route's start, else the team. Group routes play no part.
-  // Both lookups share their cache with PlaceSelect and RoutePreview.
-  const startPlace = useGetPlace(teamSlug, startPlaceId ?? '', {
-    query: { enabled: !!startPlaceId },
-  })
-  const rideRoute = useGetRoute(teamSlug, routeSlug ?? '', { query: { enabled: !!routeSlug } })
-  const endPlaceId = form.values.endPlaceId
-  const endPlace = useGetPlace(teamSlug, endPlaceId ?? '', { query: { enabled: !!endPlaceId } })
-  const startPoint = geoPointOf(startPlace.data?.geometry)
-  const endPoint = geoPointOf(endPlace.data?.geometry)
-  // A place may have no position: the generator is told, rather than silently starting from the
-  // route's start or the team, or making a loop of a ride that ends elsewhere
-  const unplacedStart = startPlace.data && !startPoint ? startPlace.data.name : undefined
-  const unplacedEnd =
-    endPlace.data && !endPoint && endPlaceId !== startPlaceId ? endPlace.data.name : undefined
-  const rideCandidate = chainCandidate([
-    zoneSource(startPlaceId && `place:${startPlaceId}`, {
-      loaded: !!startPlace.data,
-      point: startPlace.data?.geometry,
-      failed: startPlace.isError,
-    }),
-    zoneSource(routeSlug && `route:${routeSlug}`, {
-      loaded: !!rideRoute.data,
-      point: rideRoute.data?.start,
-      failed: rideRoute.isError,
-    }),
-  ])
-  // An edited ride already has its zone: the source that located it is seeded with it, so nothing
-  // is asked until the organiser picks another place or route.
-  const [zoneSeeds] = useState<Record<string, string>>(() => {
-    const key = initialValues.startPlaceId
-      ? `place:${initialValues.startPlaceId}`
-      : initialValues.routeSlug && `route:${initialValues.routeSlug}`
-    return timezone && key ? { [key]: timezone } : {}
-  })
-  const resolveZone = useZoneResolver(teamSlug, [rideCandidate], zoneSeeds)
-  const resolvedZone = resolveZone(rideCandidate)
-  const rideZone = useLastKnown(
-    resolvedZone === null ? team.timezone : resolvedZone,
-    timezone ?? team.timezone
-  )
-  rideZoneRef.current = rideZone
-  const groupTimesMention = useZoneMention(rideZone, form.values.dateTime)
-
-  // The forecast at departure: the start place, else the ride route's start. Nothing is asked
-  // without a point and a valid date (the hook guarantees it).
-  const weatherPoint = startPoint ?? geoPointOf(rideRoute.data?.start)
-  const weatherSource = startPoint ? 'startPlace' : 'routeStart'
-  const weatherAt = useMemo(() => {
-    const d = wallTimeToInstant(form.values.dateTime, rideZone)
-    return isNaN(d.getTime()) ? undefined : d
-  }, [form.values.dateTime, rideZone])
-  const weather = useDepartureWeather(teamSlug, weatherPoint, weatherAt)
-  const wind = departureWind(weather)
-  const canSortByLastUsed = teamAccess(team, isPlatformAdmin).isOrganizer
-  const quotaReason = routeMenuQuotaReason(t, i18n.language, team.plannerQuota, isPlatformAdmin)
 
   // One bulk request for every group's route preview, instead of one `getRoute` per group —
   // groups frequently share the same route. The key string is memoized on the slugs' own
@@ -275,6 +215,77 @@ export function RideEditor({
     }
     return map
   }, [groupRoutesBulk])
+
+  // The ride's zone, for the « heure de … » mention of its date fields (docs/LEDGER_*.md API-60,
+  // plan §4): its start place, else the start of the route of its first group that has one, else
+  // the team. Both lookups share their cache with PlaceSelect and RoutePreview.
+  const startPlace = useGetPlace(teamSlug, startPlaceId ?? '', {
+    query: { enabled: !!startPlaceId },
+  })
+  const endPlaceId = form.values.endPlaceId
+  const endPlace = useGetPlace(teamSlug, endPlaceId ?? '', { query: { enabled: !!endPlaceId } })
+  const startPoint = geoPointOf(startPlace.data?.geometry)
+  const endPoint = geoPointOf(endPlace.data?.geometry)
+  // A place may have no position: the generator is told, rather than silently starting from the
+  // route's start or the team, or making a loop of a ride that ends elsewhere
+  const unplacedStart = startPlace.data && !startPoint ? startPlace.data.name : undefined
+  const unplacedEnd =
+    endPlace.data && !endPoint && endPlaceId !== startPlaceId ? endPlace.data.name : undefined
+  const rideCandidate = chainCandidate([
+    zoneSource(startPlaceId && `place:${startPlaceId}`, {
+      loaded: !!startPlace.data,
+      point: startPlace.data?.geometry,
+      failed: startPlace.isError,
+    }),
+    // The first group with a route decides, as on the backend; a route that did not load, or that
+    // the bulk did not return (deleted), is skipped like it is there.
+    ...groups.map((g) => {
+      const route = g.routeSlug ? groupRoutesBySlug.get(g.routeSlug) : undefined
+      return zoneSource(g.routeSlug && `route:${g.routeSlug}`, {
+        loaded: !!route,
+        point: route?.start,
+        failed:
+          !!g.routeSlug &&
+          (failedGroupRouteSlugs.has(g.routeSlug) ||
+            (!route && !isLoadingGroupRoutes && !isFetchingGroupRoutes)),
+      })
+    }),
+  ])
+  // An edited ride already has its zone: the source that located it is seeded with it, so nothing
+  // is asked until the organiser picks another place or route.
+  const [zoneSeeds] = useState<Record<string, string>>(() => {
+    const firstGroupRoute = initialValues.groups.find((g) => g.routeSlug)?.routeSlug
+    const key = initialValues.startPlaceId
+      ? `place:${initialValues.startPlaceId}`
+      : firstGroupRoute && `route:${firstGroupRoute}`
+    return timezone && key ? { [key]: timezone } : {}
+  })
+  const resolveZone = useZoneResolver(teamSlug, [rideCandidate], zoneSeeds)
+  const resolvedZone = resolveZone(rideCandidate)
+  const rideZone = useLastKnown(
+    resolvedZone === null ? team.timezone : resolvedZone,
+    timezone ?? team.timezone
+  )
+  rideZoneRef.current = rideZone
+  const groupTimesMention = useZoneMention(rideZone, form.values.dateTime)
+
+  // The forecast at departure: the start place, else the start of the first group's route.
+  // Nothing is asked without a point and a valid date (the hook guarantees it).
+  const firstRoutedGroup = groups.find((g) => g.routeSlug)
+  const firstGroupRoute = firstRoutedGroup?.routeSlug
+    ? groupRoutesBySlug.get(firstRoutedGroup.routeSlug)
+    : undefined
+  const weatherPoint = startPoint ?? geoPointOf(firstGroupRoute?.start)
+  const weatherSource = startPoint ? 'startPlace' : 'routeStart'
+  const weatherAt = useMemo(() => {
+    const d = wallTimeToInstant(form.values.dateTime, rideZone)
+    return isNaN(d.getTime()) ? undefined : d
+  }, [form.values.dateTime, rideZone])
+  const weather = useDepartureWeather(teamSlug, weatherPoint, weatherAt)
+  const wind = departureWind(weather)
+  const canSortByLastUsed = teamAccess(team, isPlatformAdmin).isOrganizer
+  const quotaReason = routeMenuQuotaReason(t, i18n.language, team.plannerQuota, isPlatformAdmin)
+
   // `useRoutesBulk` keeps previous data while the slug set changes, so `isLoadingGroupRoutes`
   // alone would only be true on first mount — picking a new route for one group must still show
   // a spinner for THAT row rather than briefly rendering nothing (no match in `groupRoutesBySlug`
@@ -291,16 +302,13 @@ export function RideEditor({
   const groupName = (index: number) =>
     groups[index]?.name || t('rides.create.form.groups.defaultName', { number: index + 1 })
   const targetPractice = (target: Target | null) =>
-    target?.type === 'group' ? groups[target.index]?.practice : undefined
+    target ? groups[target.index]?.practice : undefined
   const pickerContext: RoutePickerContext = {
     start: startPoint,
     end: endPoint,
     wind,
     practice: targetPractice(pickerTarget),
-    subject:
-      pickerTarget?.type === 'group'
-        ? { kind: 'group', name: groupName(pickerTarget.index) }
-        : { kind: 'ride' },
+    subject: pickerTarget ? { name: groupName(pickerTarget.index) } : undefined,
     canSortByLastUsed,
   }
   const generateHintFor = (practice: RideRequest['groups'][number]['practice']) =>
@@ -326,18 +334,9 @@ export function RideEditor({
     )
   const sameAsSources = (index: number): RouteMenuSource[] => {
     const own = groups[index]?.routeSlug
-    const sources: RouteMenuSource[] = []
-    if (routeSlug) {
-      sources.push({
-        key: 'ride',
-        label: t('rides.routeMenu.sameAsRide'),
-        routeSlug,
-        distanceM: rideRoute.data?.distance,
-      })
-    }
-    sources.push(...ownRouteSources(index))
-    // One line per route: the ride and the groups riding the same one are named together
-    // (« La sortie et Groupe B »), under the first one's key (docs/LEDGER_*.md WEB-241).
+    const sources = ownRouteSources(index)
+    // One line per route: the groups riding the same one are named together
+    // (« Groupe B et Groupe C »), under the first one's key (docs/LEDGER_*.md WEB-241).
     const byRoute = new Map<string, { first: RouteMenuSource; labels: string[] }>()
     for (const source of sources) {
       if (source.routeSlug === own) continue
@@ -361,8 +360,7 @@ export function RideEditor({
   }
 
   const setTargetRoute = (target: Target, slug: string | undefined) => {
-    if (target.type === 'ride') form.setFieldValue('routeSlug', slug)
-    else form.setFieldValue(`groups.${target.index}.routeSlug`, slug)
+    form.setFieldValue(`groups.${target.index}.routeSlug`, slug)
   }
 
   const openPicker = (target: Target) => {
@@ -387,8 +385,7 @@ export function RideEditor({
   const openImport = (target: Target) => gpxImport.open(target, practiceSurfaceOf(target))
   const importingFor = (target: Target) => {
     const busy = gpxImport.importing
-    if (!busy || busy.type !== target.type) return false
-    return busy.type === 'ride' || (target.type === 'group' && busy.index === target.index)
+    return !!busy && busy.index === target.index
   }
   const openDraw = (target: Target) => {
     setPickerTarget(target)
@@ -399,7 +396,7 @@ export function RideEditor({
       initialSurfaceType: practiceSurfaceOf(target),
     })
   }
-  function practiceSurfaceOf(target: Target) {
+  function practiceSurfaceOf(target: Target | null) {
     const practice = targetPractice(target)
     return practice ? practiceSurfaceType(practice) : undefined
   }
@@ -419,17 +416,10 @@ export function RideEditor({
   // « Recaler l'arrivée »: the retouch's finish moved onto the ride's place (WEB-242). Its result
   // replaces the route's track when the organiser may edit it, or becomes a new route of the target.
   const openRealign = (target: Target, slug: string, offer: RouteRetouchOfferDto) => {
-    const canEdit =
-      target.type === 'ride'
-        ? !!rideRoute.data?.permissions?.canEdit
-        : !!groupRoutesBySlug.get(slug)?.permissions?.canEdit
+    const canEdit = !!groupRoutesBySlug.get(slug)?.permissions?.canEdit
     setPickerTarget(target)
     setDerive({ routeSlug: slug, offer, realign: { canEdit } })
   }
-  const rideGap = routeGap(
-    { start: startPoint, end: endPoint },
-    { start: geoPointOf(rideRoute.data?.start), end: geoPointOf(rideRoute.data?.end) }
-  )
 
   useEffect(() => {
     form.validateField('publishAt')
@@ -555,7 +545,7 @@ export function RideEditor({
           <RideFormWeather
             state={weather}
             source={weatherSource}
-            routeName={rideRoute.data?.name}
+            routeName={firstGroupRoute?.name}
             at={weatherAt.toISOString()}
             zone={rideZone}
           />
@@ -597,68 +587,6 @@ export function RideEditor({
             clearable
           />
         )}
-
-        {/* Route Selection */}
-        <Stack gap="xs">
-          <Group justify="space-between">
-            <Text size="sm" fw={500}>
-              {t('rides.routeMenu.rideSection.label')}
-            </Text>
-            <Group gap="xs">
-              <RideRouteMenu
-                testId="ride-route-menu"
-                teamSlug={teamSlug}
-                hasRoute={!!routeSlug}
-                onSelect={() => openPicker({ type: 'ride' })}
-                onGenerate={() => openGenerator({ type: 'ride' })}
-                generateHint={generateHintFor(undefined)}
-                onImport={() => openImport({ type: 'ride' })}
-                importing={importingFor({ type: 'ride' })}
-                onDraw={() => openDraw({ type: 'ride' })}
-                quotaReason={quotaReason}
-              />
-            </Group>
-          </Group>
-          {routeSlug ? (
-            <>
-              <RoutePreview
-                routeSlug={routeSlug}
-                teamSlug={teamSlug}
-                actions={
-                  <RouteQuickActions
-                    teamSlug={teamSlug}
-                    routeSlug={routeSlug}
-                    canEdit={!!rideRoute.data?.permissions?.canEdit}
-                    onEdit={() => setEditingRoute(routeSlug)}
-                    onRemove={() => form.setFieldValue('routeSlug', undefined)}
-                    removeLabel={t('rides.routeActions.remove')}
-                    testId="ride-route"
-                  />
-                }
-              />
-              <RouteGapNotice
-                gap={rideGap}
-                action={
-                  rideGap?.end !== undefined && (
-                    <RealignEndButton
-                      teamSlug={teamSlug}
-                      routeSlug={routeSlug}
-                      onRealign={(offer) => openRealign({ type: 'ride' }, routeSlug, offer)}
-                      testId="ride-route-realign"
-                    />
-                  )
-                }
-              />
-            </>
-          ) : (
-            <Text size="sm" c="dimmed" fs="italic">
-              {t('noRouteSelected')}
-            </Text>
-          )}
-          <Text size="xs" c="dimmed">
-            {t('rides.routeMenu.rideSection.hint')}
-          </Text>
-        </Stack>
 
         {/* Groups */}
         <Stack gap="xs">
@@ -858,12 +786,7 @@ export function RideEditor({
                             onRemove={() =>
                               form.setFieldValue(`groups.${index}.routeSlug`, undefined)
                             }
-                            // Removed, the group rides the ride's route when it has one
-                            removeLabel={
-                              routeSlug
-                                ? t('rides.routeMenu.useRideRoute')
-                                : t('rides.routeActions.remove')
-                            }
+                            removeLabel={t('rides.routeActions.remove')}
                             testId={`group-route-${index}`}
                           />
                         }
@@ -884,13 +807,6 @@ export function RideEditor({
                         }
                       />
                     </Stack>
-                  ) : rideRoute.data ? (
-                    <Text size="xs" c="dimmed" fs="italic">
-                      {t('rides.routeMenu.groupFallback', {
-                        name: rideRoute.data.name,
-                        distance: distance(rideRoute.data.distance),
-                      })}
-                    </Text>
                   ) : (
                     <Text size="xs" c="dimmed" fs="italic">
                       {t('noRouteSelected')}
@@ -931,20 +847,8 @@ export function RideEditor({
             setPickerTarget(null)
           }}
           teamSlug={teamSlug}
-          selectedRouteSlug={
-            pickerTarget?.type === 'ride'
-              ? routeSlug
-              : pickerTarget?.type === 'group'
-                ? groups[pickerTarget.index]?.routeSlug
-                : null
-          }
-          title={
-            pickerContext
-              ? undefined
-              : pickerTarget?.type === 'ride'
-                ? t('rides.create.form.route.selectForRide')
-                : t('rides.create.form.route.selectForGroup')
-          }
+          selectedRouteSlug={pickerTarget ? groups[pickerTarget.index]?.routeSlug : null}
+          title={pickerContext ? undefined : t('rides.create.form.route.selectForGroup')}
           context={pickerContext}
           onGenerate={() => {
             setShowRoutePickerModal(false)
@@ -952,7 +856,7 @@ export function RideEditor({
           }}
           onCreateNew={() => {
             setShowRoutePickerModal(false)
-            setCreation({ initialSurfaceType: practiceSurfaceOf(pickerTarget ?? { type: 'ride' }) })
+            setCreation({ initialSurfaceType: practiceSurfaceOf(pickerTarget) })
           }}
         />
 

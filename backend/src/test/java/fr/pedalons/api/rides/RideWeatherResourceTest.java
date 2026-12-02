@@ -98,7 +98,10 @@ class RideWeatherResourceTest extends AbstractResourceTest {
         });
   }
 
-  /** A ride tomorrow from Bellecour along 30 km due north, its cache filled as the jobs would. */
+  /**
+   * A ride tomorrow from Bellecour, its one group along 30 km due north (a ride has no route of its
+   * own), its cache filled as the jobs would.
+   */
   private Ride forecastRide(String slug, Visibility visibility) {
     Ride ride = rideAt(slug, Instant.now().plus(1, ChronoUnit.DAYS), visibility, true);
     Route route =
@@ -110,11 +113,7 @@ class RideWeatherResourceTest extends AbstractResourceTest {
             List.of(
                 WeatherTestFixtures.northbound(
                     WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON, 30, 170)));
-    QuarkusTransaction.requiringNew()
-        .run(() ->
-            rideRepository
-                .findById(ride.getId())
-                .setRoute(rideRepository.getEntityManager().find(Route.class, route.getId())));
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Groupe A", 0), route);
     planner.plan(Instant.now());
     worker.fetchDue();
     return ride;
@@ -408,13 +407,10 @@ class RideWeatherResourceTest extends AbstractResourceTest {
                 WeatherTestFixtures.northbound(
                     WeatherTestFixtures.LYON_LAT, WeatherTestFixtures.LYON_LON, 30, 170)));
     QuarkusTransaction.requiringNew()
-        .run(() -> {
-          Ride managed = rideRepository.findById(ride.getId());
-          managed.setRoute(rideRepository.getEntityManager().find(Route.class, route.getId()));
-          managed.setEndDateTime(end);
-        });
+        .run(() -> rideRepository.findById(ride.getId()).setEndDateTime(end));
     for (int i = 0; i < groupStarts.length; i++) {
       RideGroup group = dataService.createRideGroup(user1, ride, "G" + i, i);
+      dataService.setRideGroupRoute(group, route);
       dataService.setRideGroupStart(group, groupStarts[i]);
     }
     planner.plan(Instant.now());

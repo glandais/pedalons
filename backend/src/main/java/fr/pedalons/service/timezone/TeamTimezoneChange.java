@@ -69,7 +69,9 @@ public class TeamTimezoneChange {
       switch (entity) {
         case Ride ride -> {
           if (ride.zone().equals(from)
-              && resolver.locateRide(ride.getStart(), ride.getRoute()).isEmpty()) {
+              && resolver
+                  .locateRide(ride.getStart(), EventTimezoneResolver.firstGroupRoute(ride))
+                  .isEmpty()) {
             plan.add(ride);
           }
         }

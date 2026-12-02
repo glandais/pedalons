@@ -30,7 +30,12 @@ void main() {
   const RideKey key = RideKey(teamSlug: 'n-peloton', rideSlug: 'np-665');
   final RideDto ride = fixtureRide(
     groups: <RideGroupDto>[
-      fixtureGroup(id: 'chill', name: 'Chill', sortOrder: 0),
+      fixtureGroup(
+        id: 'chill',
+        name: 'Chill',
+        sortOrder: 0,
+        routeSlug: 'principal',
+      ),
       fixtureGroup(
         id: 'sportif',
         name: 'Sportif',
@@ -38,7 +43,7 @@ void main() {
         routeSlug: 'long',
       ),
     ],
-  ).copyWith(routeSlug: 'principal');
+  );
 
   RouteDetailDto route(String slug) => RouteDetailDto(
     permissions: kNoPermissions,

@@ -205,7 +205,8 @@ class RideGroupForm {
 ///
 /// Les dates sont des **heures murales du fuseau de la sortie**, dans la
 /// forme du contrat (`EventDateTime`) ; le fuseau lui-même est tenu par
-/// l'écran, qui le résout du lieu de départ, sinon du parcours, sinon de
+/// l'écran, qui le résout du lieu de départ, sinon du parcours du premier
+/// groupe qui en a un, sinon de
 /// l'équipe (ledger `API-60`).
 @immutable
 class RideForm {
@@ -216,7 +217,6 @@ class RideForm {
     required this.status,
     required this.visibility,
     required this.groups,
-    this.routeSlug,
     this.startPlaceId,
     this.endPlaceId,
     this.publishAt,
@@ -262,7 +262,6 @@ class RideForm {
     dateTime: instantToWallTime(ride.dateTime, ride.timezone) ?? ride.dateTime,
     status: Status.fromJson(ride.status),
     visibility: Visibility.fromJson(ride.visibility),
-    routeSlug: ride.routeSlug,
     startPlaceId: ride.startPlace?.id,
     endPlaceId: ride.endPlace?.id,
     publishAt: instantToWallTime(ride.publishAt, ride.timezone),
@@ -281,7 +280,6 @@ class RideForm {
   final Status status;
   final Visibility visibility;
   final List<RideGroupForm> groups;
-  final String? routeSlug;
   final String? startPlaceId;
   final String? endPlaceId;
 
@@ -299,7 +297,6 @@ class RideForm {
     Status? status,
     Visibility? visibility,
     List<RideGroupForm>? groups,
-    String? Function()? routeSlug,
     String? Function()? startPlaceId,
     String? Function()? endPlaceId,
     String? Function()? publishAt,
@@ -312,7 +309,6 @@ class RideForm {
     status: status ?? this.status,
     visibility: visibility ?? this.visibility,
     groups: groups ?? this.groups,
-    routeSlug: routeSlug == null ? this.routeSlug : routeSlug(),
     startPlaceId: startPlaceId == null ? this.startPlaceId : startPlaceId(),
     endPlaceId: endPlaceId == null ? this.endPlaceId : endPlaceId(),
     publishAt: publishAt == null ? this.publishAt : publishAt(),
@@ -361,7 +357,6 @@ class RideForm {
     dateTime: dateTime,
     status: status.toJson(),
     visibility: visibility.toJson(),
-    routeSlug: routeSlug,
     startPlaceId: startPlaceId,
     endPlaceId: endPlaceId,
     publishAt: status == Status.draft ? publishAt : null,

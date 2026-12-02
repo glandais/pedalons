@@ -68,13 +68,13 @@ class TeamDashboardQueryCountTest extends AbstractQueryCountTest {
       Ride ride =
           dataService.createRide(
               team1, user1, "Budget Ride " + i, "budget-ride-" + i, base.plus(i, ChronoUnit.HOURS));
-      if (i % 2 == 1) {
-        dataService.setRideRoute(ride, route);
-      }
       // One full group (on the « À traiter » tile) and one open group per ride.
       RideGroup full = dataService.createRideGroupWithMaxParticipants(user1, ride, "Full", 1);
       dataService.createParticipation(full, user2);
       RideGroup open = dataService.createRideGroup(user1, ride, "Open", 1);
+      if (i % 2 == 1) {
+        dataService.setRideGroupRoute(open, route);
+      }
       dataService.createParticipation(open, user1);
       // The member is registered too, so their « Vos prochaines sorties » is a full page.
       dataService.createParticipation(open, user3);

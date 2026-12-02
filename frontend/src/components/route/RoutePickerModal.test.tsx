@@ -31,7 +31,6 @@ import { RoutePickerModal } from './RoutePickerModal'
 const lastCall = () => calls[calls.length - 1]
 
 const context = (over: Partial<RoutePickerContext> = {}): RoutePickerContext => ({
-  subject: { kind: 'ride' },
   canSortByLastUsed: true,
   start: { lat: 45, lng: 5 },
   practice: Practice.GRAVEL,

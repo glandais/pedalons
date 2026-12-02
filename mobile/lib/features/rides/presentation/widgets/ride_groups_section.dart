@@ -206,7 +206,7 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
     required bool showDeparture,
     required WeatherLegDto? weatherLeg,
   }) {
-    final String? routeSlug = group.routeSlug ?? ride.routeSlug;
+    final String? routeSlug = group.routeSlug;
     // Jusqu'à la fin de la sortie — son arrivée estimée, pas son départ —,
     // « Quitter le groupe » reste sur la carte de son groupe (règle R6,
     // KIT §9) ; une fois la sortie terminée, plus rien. Le badge « J'y vais »

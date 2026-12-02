@@ -74,7 +74,7 @@ export function tripFormStagePlaceIds(trip: TripDto | undefined): string[] {
 /**
  * The trip's own route, which the edit form's details tab previews (`RoutePreview`, a single
  * `getRoute`) as soon as it is set — read off {@link tripToRequest}, the projection `EditTripPage`
- * seeds the form with. Same as the ride form's `rideFormRouteSlug`.
+ * seeds the form with.
  */
 export function tripFormRouteSlug(trip: TripDto | undefined): string | undefined {
   return trip ? tripToRequest(trip).routeSlug : undefined

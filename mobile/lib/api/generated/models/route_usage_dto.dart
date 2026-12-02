@@ -32,7 +32,7 @@ abstract class RouteUsageDto with _$RouteUsageDto {
     /// Slug of the team owning the publication
     required String teamSlug,
 
-    /// Whether the publication references the route directly (not only via a child)
+    /// Whether the publication references the route directly (not only via a child): always false for a ride, which only uses routes through its groups
     required bool referencedDirectly,
 
     /// Names of the ride groups or trip stages that reference the route, if any

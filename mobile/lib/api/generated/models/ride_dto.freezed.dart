@@ -23,8 +23,8 @@ mixin _$RideDto {
  String get slug;/// Publication name
  String get name;/// Publication media
  MediaDto get media;/// When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one.
- String get dateTime;/// IANA zone the ride's times were entered in and read in: its start place's, else its route's, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone.
- String get timezone;/// When the ride is over, computed by the server: the latest of its groups, each one its departure plus its route's length at its average speed — or plus 3 hours when the group has no speed or no route, and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read.
+ String get dateTime;/// IANA zone the ride's times were entered in and read in: its start place's, else the start of the route of its first group (in sort order) that has one, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone.
+ String get timezone;/// When the ride is over, computed by the server: the latest of its groups, each one its departure plus its own route's length at its average speed — or plus 3 hours when the group has no speed or no route, and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read.
  String get endDateTime;/// Publication status
  String get status;/// Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.
  bool get finished;/// Visibility level
@@ -38,26 +38,26 @@ mixin _$RideDto {
  bool get registered;/// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
  List<TagDto> get tags;/// Whether the ride is soft-deleted
  bool get deleted;/// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
- ContentPermissionsDto get permissions;/// Surface type, from the same route as distance. Null when no route is set anywhere.
- String? get surfaceType;/// The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered (its own, else the ride's); otherwise the route every group of the ride rides (the ride's own when it has no group); otherwise null — groups on different routes and caller not registered, or no route at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'.
+ ContentPermissionsDto get permissions;/// Surface type, from the same route as distance. Null when no group has a route.
+ String? get surfaceType;/// The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered; otherwise the route every group of the ride rides; otherwise null — groups on different routes and caller not registered, a group without a route, or no group at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'.
  double? get displayDistance;/// The elevation gain in meters a card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is.
  double? get displayElevationGain;/// Start place
  PlaceDetailDto? get startPlace;/// End place
- PlaceDetailDto? get endPlace;/// Total elevation gain in meters, from the same route as distance. Null when no route is set anywhere.
+ PlaceDetailDto? get endPlace;/// Total elevation gain in meters, from the same route as distance. Null when no group has a route.
  double? get elevationGain;/// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
  String? get thumbnailLightUrl;/// Thumbnail URL (dark). Opaque URL: may carry a query string; substitute {size} only.
  String? get thumbnailDarkUrl;/// The one thumbnail to show when the client does not theme its cards: the light variant if there is one, else the dark one. Saves a compact row from carrying media.assets just to find a picture. Opaque URL: may carry a query string; substitute {size} only.
  String? get thumbnailUrl;/// Publication timestamp
- String? get publishAt;/// Route slug
- String? get routeSlug;/// ID (TSID) of the group the current user joined, null if not registered
+ String? get publishAt;/// Retired: always null. A ride has no route of its own any more — read each group's routeSlug.
+@Deprecated('This is marked as deprecated') String? get routeSlug;/// ID (TSID) of the group the current user joined, null if not registered
  String? get registeredGroupId;/// The group the current user joined, in full — the same object as the matching entry of groups. Null if not registered or anonymous. Set on list rows too, where groups is empty: a client rendering "my next ride" needs no second request for its group. Its leader is the group's own, null when none was designated.
  RideGroupDto? get registeredGroup;/// Creation timestamp
  String? get createdAt;/// Capacity of the whole ride: the sum of its groups' maxParticipants, to render participantCount against it ("12/40"). Null when the ride has no group, or when at least one group has no maxParticipants — the ride then has no overall limit, and is never full. Set on list rows too, where groups is empty.
  int? get maxParticipants;/// Number of comments, replies included. Absent when the caller may not read the comments of this ride — comments are members-only, so an outsider is told nothing, not even zero.
  int? get commentCount;/// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
  String? get excerpt;/// The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.
- RideWeatherSummaryDto? get weather;/// Where the ride's own route (the one of routeSlug) stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service — each group's route is on the group. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route.
- List<RouteGpsSyncStatusDto>? get gpsSyncStatuses;/// Distance in meters of the ride's route — or, when the ride itself has none, of the route of its first group (in sort order) that has one. Null when no route is set anywhere.
+ RideWeatherSummaryDto? get weather;/// Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
+@Deprecated('This is marked as deprecated') List<RouteGpsSyncStatusDto>? get gpsSyncStatuses;/// Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.
  double? get distance;
 /// Create a copy of RideDto
 /// with the given fields replaced by the non-null parameter values.
@@ -96,7 +96,7 @@ abstract mixin class $RideDtoCopyWith<$Res>  {
   factory $RideDtoCopyWith(RideDto value, $Res Function(RideDto) _then) = _$RideDtoCopyWithImpl;
 @useResult
 $Res call({
- List<PublicUserDto> topParticipants, TeamPublicationDto team, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String endDateTime, String status, bool finished, String visibility, String type, int participantCount, int groupCount, List<RideGroupDto> groups, List<RideGroupSummaryDto> groupSummaries, bool full, bool registered, List<TagDto> tags, bool deleted, ContentPermissionsDto permissions, String? surfaceType, double? displayDistance, double? displayElevationGain, PlaceDetailDto? startPlace, PlaceDetailDto? endPlace, double? elevationGain, String? thumbnailLightUrl, String? thumbnailDarkUrl, String? thumbnailUrl, String? publishAt, String? routeSlug, String? registeredGroupId, RideGroupDto? registeredGroup, String? createdAt, int? maxParticipants, int? commentCount, String? excerpt, RideWeatherSummaryDto? weather, List<RouteGpsSyncStatusDto>? gpsSyncStatuses, double? distance
+ List<PublicUserDto> topParticipants, TeamPublicationDto team, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String endDateTime, String status, bool finished, String visibility, String type, int participantCount, int groupCount, List<RideGroupDto> groups, List<RideGroupSummaryDto> groupSummaries, bool full, bool registered, List<TagDto> tags, bool deleted, ContentPermissionsDto permissions, String? surfaceType, double? displayDistance, double? displayElevationGain, PlaceDetailDto? startPlace, PlaceDetailDto? endPlace, double? elevationGain, String? thumbnailLightUrl, String? thumbnailDarkUrl, String? thumbnailUrl, String? publishAt,@Deprecated('This is marked as deprecated') String? routeSlug, String? registeredGroupId, RideGroupDto? registeredGroup, String? createdAt, int? maxParticipants, int? commentCount, String? excerpt, RideWeatherSummaryDto? weather,@Deprecated('This is marked as deprecated') List<RouteGpsSyncStatusDto>? gpsSyncStatuses, double? distance
 });
 
 
@@ -317,7 +317,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PublicUserDto> topParticipants,  TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  String type,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  bool full,  bool registered,  List<TagDto> tags,  bool deleted,  ContentPermissionsDto permissions,  String? surfaceType,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  double? elevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  String? publishAt,  String? routeSlug,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather,  List<RouteGpsSyncStatusDto>? gpsSyncStatuses,  double? distance)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PublicUserDto> topParticipants,  TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  String type,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  bool full,  bool registered,  List<TagDto> tags,  bool deleted,  ContentPermissionsDto permissions,  String? surfaceType,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  double? elevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  String? publishAt, @Deprecated('This is marked as deprecated')  String? routeSlug,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather, @Deprecated('This is marked as deprecated')  List<RouteGpsSyncStatusDto>? gpsSyncStatuses,  double? distance)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RideDto() when $default != null:
 return $default(_that.topParticipants,_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.type,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.full,_that.registered,_that.tags,_that.deleted,_that.permissions,_that.surfaceType,_that.displayDistance,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.elevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.publishAt,_that.routeSlug,_that.registeredGroupId,_that.registeredGroup,_that.createdAt,_that.maxParticipants,_that.commentCount,_that.excerpt,_that.weather,_that.gpsSyncStatuses,_that.distance);case _:
@@ -338,7 +338,7 @@ return $default(_that.topParticipants,_that.team,_that.id,_that.slug,_that.name,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PublicUserDto> topParticipants,  TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  String type,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  bool full,  bool registered,  List<TagDto> tags,  bool deleted,  ContentPermissionsDto permissions,  String? surfaceType,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  double? elevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  String? publishAt,  String? routeSlug,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather,  List<RouteGpsSyncStatusDto>? gpsSyncStatuses,  double? distance)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PublicUserDto> topParticipants,  TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  String type,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  bool full,  bool registered,  List<TagDto> tags,  bool deleted,  ContentPermissionsDto permissions,  String? surfaceType,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  double? elevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  String? publishAt, @Deprecated('This is marked as deprecated')  String? routeSlug,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather, @Deprecated('This is marked as deprecated')  List<RouteGpsSyncStatusDto>? gpsSyncStatuses,  double? distance)  $default,) {final _that = this;
 switch (_that) {
 case _RideDto():
 return $default(_that.topParticipants,_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.type,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.full,_that.registered,_that.tags,_that.deleted,_that.permissions,_that.surfaceType,_that.displayDistance,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.elevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.publishAt,_that.routeSlug,_that.registeredGroupId,_that.registeredGroup,_that.createdAt,_that.maxParticipants,_that.commentCount,_that.excerpt,_that.weather,_that.gpsSyncStatuses,_that.distance);case _:
@@ -358,7 +358,7 @@ return $default(_that.topParticipants,_that.team,_that.id,_that.slug,_that.name,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PublicUserDto> topParticipants,  TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  String type,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  bool full,  bool registered,  List<TagDto> tags,  bool deleted,  ContentPermissionsDto permissions,  String? surfaceType,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  double? elevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  String? publishAt,  String? routeSlug,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather,  List<RouteGpsSyncStatusDto>? gpsSyncStatuses,  double? distance)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PublicUserDto> topParticipants,  TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  String type,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  bool full,  bool registered,  List<TagDto> tags,  bool deleted,  ContentPermissionsDto permissions,  String? surfaceType,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  double? elevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  String? publishAt, @Deprecated('This is marked as deprecated')  String? routeSlug,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather, @Deprecated('This is marked as deprecated')  List<RouteGpsSyncStatusDto>? gpsSyncStatuses,  double? distance)?  $default,) {final _that = this;
 switch (_that) {
 case _RideDto() when $default != null:
 return $default(_that.topParticipants,_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.type,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.full,_that.registered,_that.tags,_that.deleted,_that.permissions,_that.surfaceType,_that.displayDistance,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.elevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.publishAt,_that.routeSlug,_that.registeredGroupId,_that.registeredGroup,_that.createdAt,_that.maxParticipants,_that.commentCount,_that.excerpt,_that.weather,_that.gpsSyncStatuses,_that.distance);case _:
@@ -373,7 +373,7 @@ return $default(_that.topParticipants,_that.team,_that.id,_that.slug,_that.name,
 @JsonSerializable()
 
 class _RideDto implements RideDto {
-  const _RideDto({required  List<PublicUserDto> topParticipants, required this.team, required this.id, required this.slug, required this.name, required this.media, required this.dateTime, required this.timezone, required this.endDateTime, required this.status, required this.finished, required this.visibility, required this.type, required this.participantCount, required this.groupCount, required  List<RideGroupDto> groups, required  List<RideGroupSummaryDto> groupSummaries, required this.full, required this.registered, required  List<TagDto> tags, required this.deleted, required this.permissions, this.surfaceType, this.displayDistance, this.displayElevationGain, this.startPlace, this.endPlace, this.elevationGain, this.thumbnailLightUrl, this.thumbnailDarkUrl, this.thumbnailUrl, this.publishAt, this.routeSlug, this.registeredGroupId, this.registeredGroup, this.createdAt, this.maxParticipants, this.commentCount, this.excerpt, this.weather,  List<RouteGpsSyncStatusDto>? gpsSyncStatuses, this.distance}): _topParticipants = topParticipants,_groups = groups,_groupSummaries = groupSummaries,_tags = tags,_gpsSyncStatuses = gpsSyncStatuses;
+  const _RideDto({required  List<PublicUserDto> topParticipants, required this.team, required this.id, required this.slug, required this.name, required this.media, required this.dateTime, required this.timezone, required this.endDateTime, required this.status, required this.finished, required this.visibility, required this.type, required this.participantCount, required this.groupCount, required  List<RideGroupDto> groups, required  List<RideGroupSummaryDto> groupSummaries, required this.full, required this.registered, required  List<TagDto> tags, required this.deleted, required this.permissions, this.surfaceType, this.displayDistance, this.displayElevationGain, this.startPlace, this.endPlace, this.elevationGain, this.thumbnailLightUrl, this.thumbnailDarkUrl, this.thumbnailUrl, this.publishAt, @Deprecated('This is marked as deprecated') this.routeSlug, this.registeredGroupId, this.registeredGroup, this.createdAt, this.maxParticipants, this.commentCount, this.excerpt, this.weather, @Deprecated('This is marked as deprecated')  List<RouteGpsSyncStatusDto>? gpsSyncStatuses, this.distance}): _topParticipants = topParticipants,_groups = groups,_groupSummaries = groupSummaries,_tags = tags,_gpsSyncStatuses = gpsSyncStatuses;
   factory _RideDto.fromJson(Map<String, dynamic> json) => _$RideDtoFromJson(json);
 
 /// Preview of first participants (max 5). Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
@@ -397,9 +397,9 @@ class _RideDto implements RideDto {
 @override final  MediaDto media;
 /// When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one.
 @override final  String dateTime;
-/// IANA zone the ride's times were entered in and read in: its start place's, else its route's, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone.
+/// IANA zone the ride's times were entered in and read in: its start place's, else the start of the route of its first group (in sort order) that has one, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone.
 @override final  String timezone;
-/// When the ride is over, computed by the server: the latest of its groups, each one its departure plus its route's length at its average speed — or plus 3 hours when the group has no speed or no route, and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read.
+/// When the ride is over, computed by the server: the latest of its groups, each one its departure plus its own route's length at its average speed — or plus 3 hours when the group has no speed or no route, and for a ride with no group. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read.
 @override final  String endDateTime;
 /// Publication status
 @override final  String status;
@@ -448,9 +448,9 @@ class _RideDto implements RideDto {
 @override final  bool deleted;
 /// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
 @override final  ContentPermissionsDto permissions;
-/// Surface type, from the same route as distance. Null when no route is set anywhere.
+/// Surface type, from the same route as distance. Null when no group has a route.
 @override final  String? surfaceType;
-/// The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered (its own, else the ride's); otherwise the route every group of the ride rides (the ride's own when it has no group); otherwise null — groups on different routes and caller not registered, or no route at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'.
+/// The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered; otherwise the route every group of the ride rides; otherwise null — groups on different routes and caller not registered, a group without a route, or no group at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'.
 @override final  double? displayDistance;
 /// The elevation gain in meters a card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is.
 @override final  double? displayElevationGain;
@@ -458,7 +458,7 @@ class _RideDto implements RideDto {
 @override final  PlaceDetailDto? startPlace;
 /// End place
 @override final  PlaceDetailDto? endPlace;
-/// Total elevation gain in meters, from the same route as distance. Null when no route is set anywhere.
+/// Total elevation gain in meters, from the same route as distance. Null when no group has a route.
 @override final  double? elevationGain;
 /// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
 @override final  String? thumbnailLightUrl;
@@ -468,8 +468,8 @@ class _RideDto implements RideDto {
 @override final  String? thumbnailUrl;
 /// Publication timestamp
 @override final  String? publishAt;
-/// Route slug
-@override final  String? routeSlug;
+/// Retired: always null. A ride has no route of its own any more — read each group's routeSlug.
+@override@Deprecated('This is marked as deprecated') final  String? routeSlug;
 /// ID (TSID) of the group the current user joined, null if not registered
 @override final  String? registeredGroupId;
 /// The group the current user joined, in full — the same object as the matching entry of groups. Null if not registered or anonymous. Set on list rows too, where groups is empty: a client rendering "my next ride" needs no second request for its group. Its leader is the group's own, null when none was designated.
@@ -484,10 +484,10 @@ class _RideDto implements RideDto {
 @override final  String? excerpt;
 /// The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.
 @override final  RideWeatherSummaryDto? weather;
-/// Where the ride's own route (the one of routeSlug) stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service — each group's route is on the group. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route.
+/// Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
  final  List<RouteGpsSyncStatusDto>? _gpsSyncStatuses;
-/// Where the ride's own route (the one of routeSlug) stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service — each group's route is on the group. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route.
-@override List<RouteGpsSyncStatusDto>? get gpsSyncStatuses {
+/// Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
+@override@Deprecated('This is marked as deprecated') List<RouteGpsSyncStatusDto>? get gpsSyncStatuses {
   final value = _gpsSyncStatuses;
   if (value == null) return null;
   if (_gpsSyncStatuses is EqualUnmodifiableListView) return _gpsSyncStatuses;
@@ -495,7 +495,7 @@ class _RideDto implements RideDto {
   return EqualUnmodifiableListView(value);
 }
 
-/// Distance in meters of the ride's route — or, when the ride itself has none, of the route of its first group (in sort order) that has one. Null when no route is set anywhere.
+/// Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.
 @override final  double? distance;
 
 /// Create a copy of RideDto
@@ -533,7 +533,7 @@ abstract mixin class _$RideDtoCopyWith<$Res> implements $RideDtoCopyWith<$Res> {
   factory _$RideDtoCopyWith(_RideDto value, $Res Function(_RideDto) _then) = __$RideDtoCopyWithImpl;
 @override @useResult
 $Res call({
- List<PublicUserDto> topParticipants, TeamPublicationDto team, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String endDateTime, String status, bool finished, String visibility, String type, int participantCount, int groupCount, List<RideGroupDto> groups, List<RideGroupSummaryDto> groupSummaries, bool full, bool registered, List<TagDto> tags, bool deleted, ContentPermissionsDto permissions, String? surfaceType, double? displayDistance, double? displayElevationGain, PlaceDetailDto? startPlace, PlaceDetailDto? endPlace, double? elevationGain, String? thumbnailLightUrl, String? thumbnailDarkUrl, String? thumbnailUrl, String? publishAt, String? routeSlug, String? registeredGroupId, RideGroupDto? registeredGroup, String? createdAt, int? maxParticipants, int? commentCount, String? excerpt, RideWeatherSummaryDto? weather, List<RouteGpsSyncStatusDto>? gpsSyncStatuses, double? distance
+ List<PublicUserDto> topParticipants, TeamPublicationDto team, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String endDateTime, String status, bool finished, String visibility, String type, int participantCount, int groupCount, List<RideGroupDto> groups, List<RideGroupSummaryDto> groupSummaries, bool full, bool registered, List<TagDto> tags, bool deleted, ContentPermissionsDto permissions, String? surfaceType, double? displayDistance, double? displayElevationGain, PlaceDetailDto? startPlace, PlaceDetailDto? endPlace, double? elevationGain, String? thumbnailLightUrl, String? thumbnailDarkUrl, String? thumbnailUrl, String? publishAt,@Deprecated('This is marked as deprecated') String? routeSlug, String? registeredGroupId, RideGroupDto? registeredGroup, String? createdAt, int? maxParticipants, int? commentCount, String? excerpt, RideWeatherSummaryDto? weather,@Deprecated('This is marked as deprecated') List<RouteGpsSyncStatusDto>? gpsSyncStatuses, double? distance
 });
 
 

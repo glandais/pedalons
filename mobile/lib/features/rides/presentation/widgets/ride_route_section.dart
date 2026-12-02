@@ -134,7 +134,7 @@ class RideRouteSection extends ConsumerStatefulWidget {
     RideGroupDto? group, {
     bool groupOnly = true,
   }) {
-    if (groupOnly && group != null) return effectiveRouteSlug(ride, group);
+    if (groupOnly && group != null) return group.routeSlug;
     return resolvedRideRouteSlug(ref, rideKey, ride);
   }
 
@@ -145,9 +145,9 @@ class RideRouteSection extends ConsumerStatefulWidget {
     bool groupOnly = true,
   }) {
     if (groupOnly && group != null) {
-      return effectiveRouteSlug(ride, group) != null;
+      return group.routeSlug != null;
     }
-    return rideRouteLayers(ride).isNotEmpty || ride.routeSlug != null;
+    return rideRouteLayers(ride).isNotEmpty;
   }
 
   @override
@@ -278,8 +278,7 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
                             (layersWind &&
                                 !solo &&
                                 weatherGroup != null &&
-                                routeSlug ==
-                                    effectiveRouteSlug(ride, weatherGroup)))
+                                routeSlug == weatherGroup.routeSlug))
                     ? widget.weatherLeg
                     : null,
                 detailLayout: true,

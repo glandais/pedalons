@@ -61,7 +61,7 @@ public class GpsRouteSyncPlanner {
   @ConfigProperty(name = "pedalons.gps-sync.enabled", defaultValue = "false")
   boolean enabled;
 
-  /** How far ahead a ride's route is sent (D5). */
+  /** How far ahead a ride group's route is sent (D5). */
   @ConfigProperty(name = "pedalons.gps-sync.horizon", defaultValue = "P7D")
   Duration horizon;
 
@@ -136,7 +136,7 @@ public class GpsRouteSyncPlanner {
     // One lookup for the routes of both lists.
     Set<Long> routeIds = new HashSet<>();
     for (GpsSyncTargetRow target : targets) {
-      Long routeId = target.effectiveRouteId();
+      Long routeId = target.groupRouteId();
       if (routeId != null) {
         routeIds.add(routeId);
       }
@@ -148,12 +148,11 @@ public class GpsRouteSyncPlanner {
 
     Map<Key, Desired> desired = new LinkedHashMap<>();
     for (GpsSyncTargetRow target : targets) {
-      Long routeId = target.effectiveRouteId();
-      String routeName = target.effectiveRouteName();
+      Long routeId = target.groupRouteId();
+      String routeName = target.groupRouteName();
       Long contentKey = routeId != null ? contentKeys.get(routeId) : null;
       if (routeId == null || routeName == null || contentKey == null) {
-        // The group's route has no GPX: nothing to send. Not its ride's route instead — the
-        // organiser chose this one for the group (D2).
+        // The group's route has no GPX: nothing to send.
         continue;
       }
       String name =

@@ -7,7 +7,6 @@ import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.dto.comments.response.CommentCounts;
-import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.posts.response.PostAuthors;
 import fr.pedalons.dto.posts.response.PostDto;
 import fr.pedalons.dto.rides.response.RideDto;
@@ -75,12 +74,10 @@ public interface PublicationDto {
    *     {@code RideWeatherLookup}
    * @param tripWeather the weather line of every trip of the page, that of its next leg, loaded
    *     in at most one query by {@code TripWeatherLookup}
-   * @param rideThumbnails the thumbnail of every ride of the page, its own else its route's,
-   *     loaded in one query by {@code ThumbnailLookup.forRides}
+   * @param rideThumbnails the thumbnail of every ride of the page, its own, loaded in one query by
+   *     {@code ThumbnailLookup.forRides}
    * @param tripThumbnails the thumbnail of every trip of the page, its own else its route's,
    *     loaded in one query by {@code ThumbnailLookup.forTrips}
-   * @param gpsSync where the page's ride routes stand at the caller's synced GPS services, loaded
-   *     with the participations by {@code ParticipationLookup.forListPage}
    * @param permissions the caller's rights on the page, from the {@code CallerRoles} the member
    *     names were resolved with (docs/LEDGER_*.md API-176)
    */
@@ -96,7 +93,6 @@ public interface PublicationDto {
       RideWeatherSummaries tripWeather,
       Map<Long, ThemedThumbnail> rideThumbnails,
       Map<Long, ThemedThumbnail> tripThumbnails,
-      RouteGpsSyncStatuses gpsSync,
       ContentPermissions permissions,
       @Nullable ListViewMode view) {
     return switch (publication) {
@@ -112,7 +108,6 @@ public interface PublicationDto {
               tags,
               rideWeather,
               rideThumbnails,
-              gpsSync,
               permissions,
               view);
       case Trip trip ->

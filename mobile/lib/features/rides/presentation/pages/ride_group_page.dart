@@ -547,11 +547,11 @@ class _RideGroupPageState extends ConsumerState<RideGroupPage>
       rideGroupStatTiles(group, ref.watch(unitSystemProvider));
 
   /// La cible du « GPS » de la barre (docs/LEDGER_*.md MOB-184) : le parcours
-  /// du groupe, à défaut celui de la sortie, inscription ou pas — la règle du
+  /// du groupe, inscription ou pas — la règle du
   /// site (`WEB-203`). Les fichiers viennent du lot de la carte. La feuille
   /// nomme le groupe et sa distance, déjà sur la page : pas de ligne de plus.
   GpsExportTarget? _gpsTarget(RideDto ride, RideGroupDto group) {
-    final String? routeSlug = group.routeSlug ?? ride.routeSlug;
+    final String? routeSlug = group.routeSlug;
     if (routeSlug == null) return null;
     final RouteDetailDto? route = ref
         .watch(

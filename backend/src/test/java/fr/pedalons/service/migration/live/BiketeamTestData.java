@@ -454,7 +454,10 @@ public class BiketeamTestData {
         .orElse(null);
   }
 
-  /** A published ride made on Pédalons, not from biketeam, using {@code routeId}; its id. */
+  /**
+   * A published ride made on Pédalons, not from biketeam, whose one group rides {@code routeId}
+   * (a ride has no route of its own); its id.
+   */
   @Transactional
   public long createNativeRideOn(long teamId, long routeId, User author, Visibility visibility) {
     Ride ride =
@@ -466,8 +469,10 @@ public class BiketeamTestData {
             "native-ride",
             visibility);
     ride.setStatus(Status.PUBLISHED);
-    ride.setRoute(em.getReference(Route.class, routeId));
     em.persist(ride);
+    RideGroup group = new RideGroup(author, ride, "Groupe A");
+    group.setRoute(em.getReference(Route.class, routeId));
+    em.persist(group);
     return ride.getId();
   }
 

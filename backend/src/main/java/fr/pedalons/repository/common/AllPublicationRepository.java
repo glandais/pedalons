@@ -72,13 +72,10 @@ public class AllPublicationRepository
           + "where tp.trip.id = te.id and tp.user.id = :participatingUserId))";
 
   /**
-   * A ride routed nowhere: neither the ride nor any of its groups points at a route. Subqueries on
-   * {@code Ride} rather than a path through {@code te}, whose static type is the {@code Publication}
-   * root and carries no {@code route}.
+   * A ride routed nowhere: none of its groups points at a route (a ride has no route of its own).
    */
   private static final String WITHOUT_ROUTE_CLAUSE =
       "(TYPE(te) = Ride"
-          + " and not exists (select 1 from Ride r where r.id = te.id and r.route is not null)"
           + " and not exists (select 1 from RideGroup g where g.ride.id = te.id"
           + " and g.route is not null))";
 

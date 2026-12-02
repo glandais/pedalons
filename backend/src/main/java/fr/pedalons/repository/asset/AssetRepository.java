@@ -255,8 +255,8 @@ public class AssetRepository implements PanacheRepository<Asset> {
             .createQuery(
                 "select e.id from Ride e where e.deleted = false and e.team.deleted = false"
                     + " and e.team.domain.id = :domainId"
-                    + " and (e.route is not null or exists"
-                    + " (select g from RideGroup g where g.ride = e and g.route is not null)) and "
+                    + " and exists"
+                    + " (select g from RideGroup g where g.ride = e and g.route is not null) and "
                     + twoThumbnails,
                 Long.class)
             .setParameter("domainId", domainId)

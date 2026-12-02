@@ -25,7 +25,6 @@ extension RideDetailSeed on BackendClient {
       ),
       'status': 'CANCELLED',
       'visibility': current['visibility'],
-      'routeSlug': current['routeSlug'],
       'groups': [
         for (final group in (current['groups'] as List).cast<Json>())
           {

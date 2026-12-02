@@ -796,7 +796,6 @@
       "one": "{} groupe",
       "other": "{} groupes"
     },
-    "mainRoute": "Parcours principal",
     "selectedGroupProfile": "Profil du groupe sélectionné",
     "routeSection": {
       "title": "Parcours",
@@ -1032,7 +1031,6 @@
       "publishAtNone": "Publier à la main",
       "publishAtHint": "Le brouillon sera publié automatiquement à cette date.",
       "publishAtPast": "La date de publication doit être dans le futur",
-      "route": "Parcours de la sortie",
       "routeNone": "Aucun parcours",
       "routePick": "Choisir un parcours",
       "routeSearch": "Rechercher un parcours…",

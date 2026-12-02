@@ -456,9 +456,8 @@ class _NextRideActionsState extends ConsumerState<_NextRideActions>
   Widget build(BuildContext context) {
     final RideDto ride = widget.ride;
     final RideGroupDto? joined = widget.group;
-    // Le parcours du groupe, sinon celui de la sortie : le même repli que les
-    // cartes de groupe du détail.
-    final String? routeSlug = joined?.routeSlug ?? ride.routeSlug;
+    // Le parcours du groupe de la personne : une sortie n'en a pas d'autre.
+    final String? routeSlug = joined?.routeSlug;
     // Jusqu'à la fin de la sortie — son arrivée estimée, pas son départ
     // (`finished` d'une ligne de liste ne dit que « partie ») —, et jamais
     // sur une sortie annulée : se désinscrire et exporter (règles R6 et R7,
@@ -541,9 +540,7 @@ class _NextRideActionsState extends ConsumerState<_NextRideActions>
         routeSlug: routeSlug,
         gpx: route?.media.assets.gpx,
         fit: route?.media.assets.fit,
-        syncStatuses: joined == null
-            ? ride.gpsSyncStatuses
-            : joined.gpsSyncStatuses,
+        syncStatuses: joined?.gpsSyncStatuses,
       ),
       button,
     );

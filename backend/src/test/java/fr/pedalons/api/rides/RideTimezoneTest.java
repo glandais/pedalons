@@ -52,7 +52,6 @@ class RideTimezoneTest extends AbstractResourceTest {
   private static RideRequest request(
       String wallTime,
       @Nullable Place start,
-      @Nullable String routeSlug,
       Status status,
       @Nullable String publishAt,
       List<GroupRequest> groups) {
@@ -62,7 +61,6 @@ class RideTimezoneTest extends AbstractResourceTest {
         EventDateTime.local(LocalDateTime.parse(wallTime)),
         status,
         Visibility.PUBLIC,
-        routeSlug,
         start == null ? null : TsidUtils.toString(start.getId()),
         null,
         publishAt == null ? null : EventDateTime.local(LocalDateTime.parse(publishAt)),
@@ -72,7 +70,7 @@ class RideTimezoneTest extends AbstractResourceTest {
 
   private static RideRequest request(
       String wallTime, @Nullable Place start, List<GroupRequest> groups) {
-    return request(wallTime, start, null, Status.PUBLISHED, null, groups);
+    return request(wallTime, start, Status.PUBLISHED, null, groups);
   }
 
   private JsonPath create(Object body) {
@@ -162,15 +160,36 @@ class RideTimezoneTest extends AbstractResourceTest {
   }
 
   @Test
-  void create_withoutStartPlace_theRoutesZone() {
+  void create_withoutStartPlace_theZoneOfTheFirstGroupRoute() {
+    Route newYork = routeAt("Central Park", 40.78, -73.97);
+    Route tokyoLoop = routeAt("Tokyo", 35.68, 139.76);
+    // A ride has no route of its own: the first group (in sort order) that has one decides, the
+    // groups before it without a route and the ones after it do not.
+    JsonPath ride =
+        create(
+            request(
+                "2030-06-02T08:00:00",
+                null,
+                List.of(
+                    new GroupRequest(null, "Sans parcours", null, null, null, null),
+                    new GroupRequest(null, "New York", null, null, null, newYork.getSlug()),
+                    new GroupRequest(null, "Tokyo", null, null, null, tokyoLoop.getSlug()))));
+
+    assertEquals("America/New_York", ride.getString("timezone"));
+    assertEquals("2030-06-02T12:00:00Z", ride.getString("dateTime"));
+  }
+
+  @Test
+  void create_theStartPlaceWinsOverTheGroupRoutes() {
     Route newYork = routeAt("Central Park", 40.78, -73.97);
     JsonPath ride =
         create(
             request(
-                "2030-06-02T08:00:00", null, newYork.getSlug(), Status.PUBLISHED, null, List.of()));
+                "2030-06-02T08:00:00",
+                tokyo,
+                List.of(new GroupRequest(null, "New York", null, null, null, newYork.getSlug()))));
 
-    assertEquals("America/New_York", ride.getString("timezone"));
-    assertEquals("2030-06-02T12:00:00Z", ride.getString("dateTime"));
+    assertEquals("Asia/Tokyo", ride.getString("timezone"));
   }
 
   @Test
@@ -185,13 +204,7 @@ class RideTimezoneTest extends AbstractResourceTest {
   void create_aScheduledPublication_isReadInTheRidesZone_too() {
     JsonPath ride =
         create(
-            request(
-                "2030-06-02T08:00:00",
-                tokyo,
-                null,
-                Status.DRAFT,
-                "2030-06-01T18:00:00",
-                List.of()));
+            request("2030-06-02T08:00:00", tokyo, Status.DRAFT, "2030-06-01T18:00:00", List.of()));
 
     assertEquals(
         Instant.parse("2030-06-01T09:00:00Z"),
@@ -356,7 +369,7 @@ class RideTimezoneTest extends AbstractResourceTest {
     Instant soon = Instant.now().plus(3, java.time.temporal.ChronoUnit.DAYS);
     Ride ride = dataService.createRide(team1, user1, "Au Japon", "au-japon", soon);
     Route route = routeAt("Tokyo", 35.68, 139.76);
-    dataService.setRideRoute(ride, route);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Groupe"), route);
     dataService.setTimezone(ride.getId(), "Asia/Tokyo");
 
     given()

@@ -34,18 +34,19 @@ final class RideEditor extends Module {
     }
   }
 
-  /// Opens the ride's route picker and picks the route [routeSlug].
-  Future<void> pickRoute(String routeSlug) async {
-    await (await scrolledTo(keys.rideEditor.routeRow)).tap();
+  /// Opens the route picker of group [index] and picks the route [routeSlug] — a ride has no
+  /// route of its own, only its groups do.
+  Future<void> pickGroupRoute(int index, String routeSlug) async {
+    await (await scrolledTo(keys.rideEditor.groupRoute(index))).tap();
     await $(keys.rideEditor.pickerOption(routeSlug)).waitUntilVisible();
     await $(keys.rideEditor.pickerOption(routeSlug)).tap();
     await waitUntilGone(keys.rideEditor.pickerOption(routeSlug));
   }
 
-  /// Whether the ride's route row names [routeName] — at once: the name picked in the sheet
-  /// shows before the route's detail is loaded.
-  bool routeRowShows(String routeName) =>
-      shows(keys.rideEditor.routeRow, routeName);
+  /// Whether the route row of group [index] names [routeName] — at once: the name picked in the
+  /// sheet shows before the route's detail is loaded.
+  bool groupRouteShows(int index, String routeName) =>
+      shows(keys.rideEditor.groupRoute(index), routeName);
 
   /// « Créer la sortie » or « Enregistrer », then waits for the editor to leave.
   /// Taps the [practice] chip of group [index] (ledger `MOB-199`) — tapping the chosen one

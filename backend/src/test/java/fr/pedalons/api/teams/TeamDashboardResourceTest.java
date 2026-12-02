@@ -71,15 +71,15 @@ class TeamDashboardResourceTest extends AbstractResourceTest {
 
     // Three upcoming rides, soonest first: routed, without route, with a full group.
     routedRide = dataService.createRide(team1, user1, "Routed", "routed", soon);
-    dataService.setRideRoute(routedRide, route);
     RideGroup routedGroup = dataService.createRideGroup(user1, routedRide, "Groupe B", 0);
+    dataService.setRideGroupRoute(routedGroup, route);
     dataService.createParticipation(routedGroup, user3);
 
     bareRide = dataService.createRide(team1, user1, "Bare", "bare", soon.plus(1, ChronoUnit.DAYS));
 
     fullRide = dataService.createRide(team1, user1, "Full", "full", soon.plus(2, ChronoUnit.DAYS));
-    dataService.setRideRoute(fullRide, route);
     RideGroup fullGroup = dataService.createRideGroupWithMaxParticipants(user1, fullRide, "A", 1);
+    dataService.setRideGroupRoute(fullGroup, route);
     dataService.createParticipation(fullGroup, user2);
 
     // A past ride and a draft: in neither upcoming list; the draft is an organizer's « À traiter ».

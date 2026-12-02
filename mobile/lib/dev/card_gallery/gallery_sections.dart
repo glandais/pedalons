@@ -401,7 +401,7 @@ Widget _groupsSection(GalleryData d, RideDto ride) {
     RideGroupsSection(
       rideKey: key,
       ride: ride,
-      selectedRouteSlug: selected.routeSlug ?? ride.routeSlug,
+      selectedRouteSlug: selected.routeSlug,
       onSelect: (String _) {},
       weather: d.rideWeather(ride),
       onOpenGroup: (RideGroupDto _) {},

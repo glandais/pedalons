@@ -87,12 +87,13 @@ RideDto _ride({
     registered: true,
     registeredGroupId: g.id,
     groups: <RideGroupDto>[g],
-  ).copyWith(routeSlug: 'court');
+  );
 }
 
 RideGroupDto _group({int count = 11, int? max = 12, bool full = false}) =>
     fixtureGroup(
       registered: true,
+      routeSlug: 'court',
       countParticipants: count,
       maxParticipants: max,
       full: full,

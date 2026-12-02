@@ -122,8 +122,9 @@ class DeviceRoutesQueryCountTest extends AbstractQueryCountTest {
       Ride ride =
           dataService.createRide(
               team1, user1, "Sortie " + i, "sortie-sync-" + i, start.plusSeconds(60L * i));
-      dataService.setRideRoute(ride, route);
-      groups.add(dataService.createRideGroup(user1, ride, "Groupe " + i, 0));
+      RideGroup group = dataService.createRideGroup(user1, ride, "Groupe " + i, 0);
+      dataService.setRideGroupRoute(group, route);
+      groups.add(group);
     }
     for (int i = 0; i < MANY; i++) {
       dataService.createParticipation(groups.get(i), user3);

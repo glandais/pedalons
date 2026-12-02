@@ -42,7 +42,6 @@ class RideGroupLeaderTest extends AbstractResourceTest {
         null,
         null,
         null,
-        null,
         List.of(
             GroupRequest.builder()
                 .name("Groupe rapide")
@@ -165,7 +164,6 @@ class RideGroupLeaderTest extends AbstractResourceTest {
             wall(Instant.parse("2026-09-06T07:30:00Z")),
             Status.CANCELLED,
             Visibility.TEAM,
-            null,
             null,
             null,
             null,

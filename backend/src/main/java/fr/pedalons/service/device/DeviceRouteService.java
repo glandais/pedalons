@@ -253,26 +253,24 @@ public class DeviceRouteService {
             details);
     Set<Long> routeIds =
         rows.stream()
-            .map(RegisteredGroupRow::effectiveRouteId)
+            .map(RegisteredGroupRow::groupRouteId)
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
     Map<Long, List<RouteSyncStatus>> statuses =
         gpsRouteSyncService.findRouteStatuses(domainId, userId, routeIds);
     return rows.stream()
         .map(row ->
-            toRegisteredGroup(
-                row, statuses.getOrDefault(row.effectiveRouteId(), List.of()), details))
+            toRegisteredGroup(row, statuses.getOrDefault(row.groupRouteId(), List.of()), details))
         .toList();
   }
 
   private static DeviceRegisteredGroupDto toRegisteredGroup(
       RegisteredGroupRow row, List<RouteSyncStatus> statuses, boolean details) {
-    // The query only returns rows where one of the two routes is live: the group's wins.
-    boolean ownRoute = row.ownRoute();
-    String routeSlug = ownRoute ? row.groupRouteSlug() : row.rideRouteSlug();
-    String routeName = ownRoute ? row.groupRouteName() : row.rideRouteName();
-    Float distance = ownRoute ? row.groupRouteDistance() : row.rideRouteDistance();
-    Float elevationGain = ownRoute ? row.groupRouteElevationGain() : row.rideRouteElevationGain();
+    // The query only returns the rows whose group has a live route.
+    String routeSlug = row.groupRouteSlug();
+    String routeName = row.groupRouteName();
+    Float distance = row.groupRouteDistance();
+    Float elevationGain = row.groupRouteElevationGain();
     return DeviceRegisteredGroupDto.builder()
         .teamSlug(row.teamSlug())
         .rideSlug(row.rideSlug())
@@ -351,11 +349,6 @@ public class DeviceRouteService {
     for (Ride ride : publishedRides) {
       List<DeviceRideEntryDto> entries = new ArrayList<>();
 
-      // Ride-level route (groupName = null)
-      if (ride.getRoute() != null && !ride.getRoute().isDeleted()) {
-        entries.add(toRideEntry(ride.getRoute(), null, ride.getDateTime()));
-      }
-
       // Group-level routes, each from the group's stored start_at — the instant the weather and
       // the stored end read too (docs/LEDGER_*.md API-60).
       for (RideGroup group : ride.getGroups()) {
@@ -389,8 +382,7 @@ public class DeviceRouteService {
     return result;
   }
 
-  private DeviceRideEntryDto toRideEntry(
-      Route route, @Nullable String groupName, Instant startDateTime) {
+  private DeviceRideEntryDto toRideEntry(Route route, String groupName, Instant startDateTime) {
     Point<G2D> start = route.getStart();
     G2D position = start.getPosition();
 

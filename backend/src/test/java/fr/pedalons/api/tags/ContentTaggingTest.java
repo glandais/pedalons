@@ -240,7 +240,6 @@ class ContentTaggingTest extends AbstractResourceTest {
                     null,
                     null,
                     null,
-                    null,
                     List.of(new GroupRequest(null, "A", null, null, null, null)),
                     templateTagIds))
             .when()

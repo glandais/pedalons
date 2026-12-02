@@ -90,14 +90,14 @@ public class ThumbnailLookup {
   }
 
   /**
-   * The thumbnail each ride shows on a list row, in one query for the whole page: the ride's own,
-   * else its route's — the same fallback {@code RideDto} applies on the detail path. The ride and
-   * route asset collections are never walked (docs/LEDGER_*.md API-80).
+   * The thumbnail each ride shows on a list row, in one query for the whole page: the ride's own —
+   * a ride has no route to fall back on, the same rule {@code RideDto} applies on the detail path.
+   * The ride asset collections are never walked (docs/LEDGER_*.md API-80).
    *
-   * @return ride id → its thumbnail; a ride with none, neither its own nor its route's, is absent
+   * @return ride id → its thumbnail; a ride with none is absent
    */
   public Map<Long, ThemedThumbnail> forRides(List<Ride> rides) {
-    return ownElseRoute(rides, Ride::getRoute);
+    return forTeamEntities(rides.stream().map(Ride::getId).toList());
   }
 
   /**
@@ -114,7 +114,7 @@ public class ThumbnailLookup {
   /**
    * One query for the publications and their routes, then each publication's own thumbnail, else
    * its route's. {@code route} must be an eager to-one, already loaded with the publication, so that
-   * reading its id costs nothing — {@code Ride.route} and {@code Trip.route} are.
+   * reading its id costs nothing — {@code Trip.route} is.
    */
   private <P extends Publication> Map<Long, ThemedThumbnail> ownElseRoute(
       List<P> publications, Function<P, @Nullable Route> route) {

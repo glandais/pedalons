@@ -23,7 +23,7 @@ abstract class RideRequest with _$RideRequest {
     /// Ride media
     required MediaDto media,
 
-    /// Ride date/time: a wall time without offset, read in the ride's zone (start place, else route, else team).
+    /// Ride date/time: a wall time without offset, read in the ride's zone (start place, else the first route of its groups, else team).
     required String dateTime,
 
     /// Ride status
@@ -34,9 +34,6 @@ abstract class RideRequest with _$RideRequest {
 
     /// Ride groups to create
     required List<GroupRequest> groups,
-
-    /// Route slug
-    String? routeSlug,
 
     /// Start place ID (TSID)
     String? startPlaceId,
@@ -53,7 +50,7 @@ abstract class RideRequest with _$RideRequest {
     /// ID (TSID) of the team's template the ride is created from. On a creation, raises the template's nextNumber by one when it has one; ignored on an update, and when the template no longer exists.
     String? templateId,
 
-    /// When the ride is not TEAM and uses TEAM routes (its own, its groups'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before.
+    /// When the ride is not TEAM and uses TEAM routes (its groups'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before.
     bool? alignVisibility,
   }) = _RideRequest;
 

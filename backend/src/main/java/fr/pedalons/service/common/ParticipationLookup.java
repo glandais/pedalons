@@ -14,7 +14,6 @@ import fr.pedalons.service.gps.sync.GpsSyncLookup;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -66,10 +65,10 @@ public class ParticipationLookup {
    * (no entity hydrated), the participant previews in two, the route thumbnails in one — and
    * nothing at all when the caller joined none of the page's rides.
    *
-   * <p>It also resolves where the page's routes stand at the caller's synced GPS services
-   * (docs/LEDGER_*.md API-120) — the rides' own and the joined groups', whose ids are only known
-   * once the group rows are read: one {@code GpsSyncLookup} call for the page, at most two
-   * queries, none for a visitor.
+   * <p>It also resolves where the joined groups' routes stand at the caller's synced GPS services
+   * (docs/LEDGER_*.md API-120), whose ids are only known once the group rows are read: one {@code
+   * GpsSyncLookup} call for the page, at most two queries, none for a visitor and none when the
+   * caller joined no group.
    *
    * @param namedRideIds the rides of the page whose team's member names the caller may see
    *     (docs/LEDGER_*.md API-144): the joined group of any other ride carries neither leader nor
@@ -77,23 +76,16 @@ public class ParticipationLookup {
    * @param moderatedRideIds the rides of the page whose team the caller organises or administers:
    *     the joined group's {@code gpsSyncStatuses} follow the route the sync sends them, a draft or
    *     hidden one included (docs/LEDGER_*.md API-164)
-   * @param routeIdByRideId the page's rides that have a route of their own → that route's id
    */
   public UserParticipations forListPage(
       Collection<Long> rideIds,
       Collection<Long> tripIds,
       Set<Long> namedRideIds,
-      Set<Long> moderatedRideIds,
-      Map<Long, Long> routeIdByRideId) {
+      Set<Long> moderatedRideIds) {
     UserParticipations participations = forPublications(rideIds, tripIds);
     Map<Long, Long> groupIdByRide = participations.registeredGroupIdByRideId();
     if (groupIdByRide.isEmpty()) {
-      // Still the rides' own routes; nothing at all for a visitor.
-      return new UserParticipations(
-          groupIdByRide,
-          participations.registeredTripIds(),
-          Map.of(),
-          gpsSyncLookup.forRoutes(routeIdByRideId.values()));
+      return participations;
     }
     List<GroupRow> rows = rideGroupRepository.findGroupRows(groupIdByRide.values());
     // The counts for every group, the participants only for those of rides the caller may name.
@@ -107,13 +99,13 @@ public class ParticipationLookup {
     Map<Long, ThemedThumbnail> thumbnails =
         thumbnailLookup.forTeamEntities(
             rows.stream().map(GroupRow::routeId).filter(Objects::nonNull).distinct().toList());
-    List<Long> syncedRouteIds = new ArrayList<>(routeIdByRideId.values());
-    // The route the sync sends for each joined group — its own, else its ride's, as visible to the
-    // caller (docs/LEDGER_*.md API-164).
-    rows.stream()
-        .map(r -> r.syncedRouteId(moderatedRideIds.contains(r.rideId())))
-        .filter(Objects::nonNull)
-        .forEach(syncedRouteIds::add);
+    // The route the sync sends for each joined group — its own, as visible to the caller
+    // (docs/LEDGER_*.md API-164).
+    List<Long> syncedRouteIds =
+        rows.stream()
+            .map(r -> r.syncedRouteId(moderatedRideIds.contains(r.rideId())))
+            .filter(Objects::nonNull)
+            .toList();
     RouteGpsSyncStatuses gpsSync = gpsSyncLookup.forRoutes(syncedRouteIds);
     Map<Long, RideGroupDto> groupByRide = new HashMap<>();
     for (GroupRow row : rows) {
@@ -128,7 +120,7 @@ public class ParticipationLookup {
               gpsSync));
     }
     return new UserParticipations(
-        groupIdByRide, participations.registeredTripIds(), Map.copyOf(groupByRide), gpsSync);
+        groupIdByRide, participations.registeredTripIds(), Map.copyOf(groupByRide));
   }
 
   /** Participations of the current user among these rides and trips. Two queries at most. */

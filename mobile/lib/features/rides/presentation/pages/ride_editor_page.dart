@@ -278,15 +278,26 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
 
   // ── Fuseau de la sortie ────────────────────────────────────────────────
   //
-  // Lieu de départ, sinon départ du parcours, sinon équipe (ledger
-  // `API-60`). Une sortie modifiée dont ni le lieu ni le parcours n'ont
-  // bougé garde le fuseau que le serveur lui a donné, sans appel.
+  // Lieu de départ, sinon départ du parcours du premier groupe qui en a un,
+  // sinon équipe (ledger `API-60`). Une sortie modifiée dont ni le lieu ni ce
+  // parcours n'ont bougé garde le fuseau que le serveur lui a donné, sans
+  // appel.
+
+  /// Le parcours du premier groupe qui en a un : la sortie n'a pas de parcours
+  /// propre, son fuseau se lit sur celui-ci.
+  static String? _firstRouteSlug(RideForm form) {
+    for (final RideGroupForm g in form.groups) {
+      final String? slug = g.routeSlug;
+      if (slug != null) return slug;
+    }
+    return null;
+  }
 
   String _zone() {
     final RideDto? ride = _ride;
     if (ride != null &&
         _form.startPlaceId == _initial.startPlaceId &&
-        _form.routeSlug == _initial.routeSlug) {
+        _firstRouteSlug(_form) == _firstRouteSlug(_initial)) {
       return _lastZone = ride.timezone;
     }
     bool pending = false;
@@ -309,7 +320,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
       final String? zone = fromPoint(place.value?.geometry);
       if (zone != null) return _lastZone = zone;
     }
-    final String? routeSlug = _form.routeSlug;
+    final String? routeSlug = _firstRouteSlug(_form);
     if (!pending && routeSlug != null) {
       final AsyncValue<RouteDetailDto> route = ref.watch(
         editorRouteProvider((teamSlug: _teamSlug, id: routeSlug)),
@@ -816,7 +827,6 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
-    final UnitSystem units = ref.watch(unitSystemProvider);
     final String zone = _zone();
     final DateTime wall = _wall;
     final DateTime instant = AppFormatters.zoneWallClockToUtc(wall, zone);
@@ -844,7 +854,6 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
 
     final String? startPlaceId = _form.startPlaceId;
     final String? endPlaceId = _form.endPlaceId;
-    final String? routeSlug = _form.routeSlug;
     final PlaceDetailDto? startPlace = startPlaceId == null
         ? null
         : ref
@@ -857,12 +866,6 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
         : ref
               .watch(editorPlaceProvider((teamSlug: _teamSlug, id: endPlaceId)))
               .value;
-    final RouteDetailDto? route = routeSlug == null
-        ? null
-        : ref
-              .watch(editorRouteProvider((teamSlug: _teamSlug, id: routeSlug)))
-              .value;
-
     final bool busy = _saving || _uploading;
 
     return PopScope(
@@ -1166,41 +1169,6 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
                         ),
                       ],
                     ],
-                  ),
-                ),
-
-                // ── Parcours ──
-                EditorSection(
-                  title: 'rides.editor.route'.tr(),
-                  child: PdlSettingRow(
-                    key: keys.rideEditor.routeRow,
-                    padding: EdgeInsets.zero,
-                    icon: PdlIcons.route,
-                    title: routeSlug == null
-                        ? 'rides.editor.routeNone'.tr()
-                        : (route?.name ?? _pickedNames[routeSlug] ?? routeSlug),
-                    subtitle: route == null
-                        ? null
-                        : _routeStats(
-                            route.distance,
-                            route.elevationGain,
-                            units,
-                          ),
-                    trailing: routeSlug == null
-                        ? null
-                        : EditorClearButton(
-                            onTap: () =>
-                                _update(_form.copyWith(routeSlug: () => null)),
-                          ),
-                    onTap: busy
-                        ? null
-                        : () async {
-                            final RouteDto? r = await _chooseRoute();
-                            if (r != null) {
-                              _pickedNames[r.slug] = r.name;
-                              _update(_form.copyWith(routeSlug: () => r.slug));
-                            }
-                          },
                   ),
                 ),
 

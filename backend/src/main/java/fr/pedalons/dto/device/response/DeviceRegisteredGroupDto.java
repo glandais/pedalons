@@ -24,11 +24,7 @@ public record DeviceRegisteredGroupDto(
     @Schema(description = "Ride name", required = true) String rideName,
     @Schema(description = "Name of the group the user is registered in", required = true)
         String groupName,
-    @Schema(
-            description =
-                "Slug of the route to load: the group's own route, or the ride's when the group"
-                    + " has none",
-            required = true)
+    @Schema(description = "Slug of the route to load: the group's route", required = true)
         String routeSlug,
     @Schema(description = "Route name", required = true) String routeName,
     @Schema(description = "Distance in meters", required = true) float distance,

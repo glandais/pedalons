@@ -15,6 +15,7 @@ import static org.mockito.Mockito.verify;
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.routes.request.RouteRequest;
 import fr.pedalons.dto.routes.response.RouteDto;
@@ -125,8 +126,9 @@ class ContentChangeTest extends AbstractResourceTest {
     Ride ride =
         dataService.createRide(
             team1, user1, slug, slug, tomorrow(), Visibility.PUBLIC, Status.PUBLISHED, null);
-    dataService.setRideRoute(
-        ride, em.find(fr.pedalons.domain.route.Route.class, TsidUtils.toLong(route.id())));
+    RideGroup group = dataService.createRideGroup(user1, ride, "Groupe A", 0);
+    dataService.setRideGroupRoute(
+        group, em.find(fr.pedalons.domain.route.Route.class, TsidUtils.toLong(route.id())));
     return ride;
   }
 

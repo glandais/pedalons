@@ -69,11 +69,11 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
    *
    * <p>Only on the given domain, on live teams the user is still a member of (leaving a team does
    * not remove a registration), on published, non-deleted rides — hidden by moderation only for
-   * the team's moderators — and only groups that have something to load: their own route or,
-   * failing that, their ride's, as long as the user can download it. A route the device download
+   * the team's moderators — and only groups that have something to load: their own route, as
+   * long as the user can download it. A route the device download
    * ({@code DeviceRouteService.findRouteBySlug}) would refuse — deleted, DRAFT for a plain member,
    * hidden by moderation for a plain member — comes back as null (see {@link MemberRouteVisibility#routeVisible}), so
-   * the caller only has to pick the first non-null one and never lists a slug that 404s.
+   * the group is left out and the caller never lists a slug that 404s.
    *
    * @param pinnedTeamId the team a pinned domain is restricted to; null for none
    * @param includeCancelled also the groups of a cancelled ride, for a device that says so on the
@@ -92,7 +92,6 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
         "select new fr.pedalons.repository.ride.RegisteredGroupRow("
             + " t.slug, r.slug, r.name, g.name, g.startAt, r.dateTime, r.timezone,"
             + " gr.id, gr.slug, gr.name, gr.distance, gr.elevationGain,"
-            + " rr.id, rr.slug, rr.name, rr.distance, rr.elevationGain,"
             + " t.name, rsp.name, r.status, g.averageSpeed)"
             + " from RideParticipation p"
             + " join p.rideGroup g"
@@ -101,15 +100,13 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
             + " join UserTeam ut on ut.team = t and ut.user.id = :userId"
             + " left join g.route gr on "
             + routeVisible("gr")
-            + " left join r.route rr on "
-            + routeVisible("rr")
             + " left join r.start rsp"
             + " where p.user.id = :userId"
             + " and t.domain.id = :domainId and t.deleted = false"
             + " and r.deleted = false and r.status in (:rideStatuses)"
             + " and (r.moderationHiddenAt is null or ut.role in (:moderators))"
             + " and g.startAt >= :from and g.startAt < :to"
-            + " and (gr is not null or rr is not null)"
+            + " and gr is not null"
             + (pinnedTeamId != null ? " and t.id = :pinnedTeamId" : "")
             + " order by g.startAt asc, g.sortOrder asc, g.id asc";
     TypedQuery<RegisteredGroupRow> query =
@@ -147,11 +144,10 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
    * groups a device loads), only across all the users of the domain and as ids rather than slugs:
    * live teams the user is still a member of (leaving a team does not remove a registration),
    * published, non-deleted rides — hidden by moderation only for the team's moderators — and groups
-   * that have a route the user can download of their own or, failing that, on their ride. Both
-   * share {@link MemberRouteVisibility#routeVisible}: a route deleted, DRAFT or hidden by moderation for a plain member
-   * comes back as null, so it is never sent to that member's service — and one that becomes so is
-   * removed from it. The caller takes the first non-null one ({@link
-   * GpsSyncTargetRow#effectiveRouteId}). A change to either selection goes to both — and to the
+   * that have a route of their own the user can download. Both share {@link
+   * MemberRouteVisibility#routeVisible}: a route deleted, DRAFT or hidden by moderation for a plain
+   * member comes back as null, so the group is left out and the route is never sent to that
+   * member's service — and one that becomes so is removed from it. A change to either selection goes to both — and to the
    * trip stages' counterpart, {@code TripParticipationRepository.findGpsSyncStageTargets}, which
    * the planner reads beside this one.
    *
@@ -162,7 +158,7 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
         .createQuery(
             "select new fr.pedalons.repository.ride.GpsSyncTargetRow("
                 + " c.id, c.serviceType, p.user.id, r.id, g.id, g.name, g.startAt, r.timezone,"
-                + " gr.id, gr.name, rr.id, rr.name)"
+                + " gr.id, gr.name)"
                 + " from RideParticipation p"
                 + " join p.rideGroup g"
                 + " join g.ride r"
@@ -172,13 +168,11 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
                 + "   and c.autoSync = true and c.syncReconnectRequiredAt is null"
                 + " left join g.route gr on "
                 + routeVisible("gr")
-                + " left join r.route rr on "
-                + routeVisible("rr")
                 + " where t.domain.id = :domainId and t.deleted = false"
                 + " and r.deleted = false and r.status = :published"
                 + " and (r.moderationHiddenAt is null or ut.role in (:moderators))"
                 + " and g.startAt >= :from and g.startAt < :to"
-                + " and (gr is not null or rr is not null)"
+                + " and gr is not null"
                 + " order by c.id, g.startAt, r.id",
             GpsSyncTargetRow.class)
         .setParameter("domainId", domainId)

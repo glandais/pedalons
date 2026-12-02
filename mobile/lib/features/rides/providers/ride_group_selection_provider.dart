@@ -106,15 +106,15 @@ String? resolvedRideGroupId(
 
 /// Le parcours sélectionné de l'écran d'une sortie : celui touché sur la
 /// carte quand aucun groupe ne le roule, sinon celui du groupe sélectionné,
-/// sinon celui de la sortie.
+/// sinon celui du premier groupe qui en a un.
 String? resolvedRideRouteSlug(WidgetRef ref, RideKey key, RideDto ride) {
   final String? override = ref.watch(selectedRideRouteOverrideProvider(key));
   if (override != null) return override;
   final String? groupId = resolvedRideGroupId(ref, key, ride);
   for (final RideGroupDto g in ride.groups) {
-    if (g.id == groupId) return effectiveRouteSlug(ride, g);
+    if (g.id == groupId) return g.routeSlug;
   }
-  return ride.routeSlug;
+  return rideRouteLayers(ride).firstOrNull?.routeSlug;
 }
 
 /// Sélectionne un groupe — donc son parcours, dont la trace s'allume avec
@@ -126,8 +126,9 @@ void selectRideGroup(WidgetRef ref, RideKey key, String groupId) {
 
 /// Sélectionne un parcours touché sur la carte. Le groupe sélectionné reste
 /// s'il le roule ; sinon le premier groupe qui le roule le devient — la carte
-/// de groupe allumée et les chiffres du profil suivent ainsi la trace. Le
-/// parcours principal, que personne ne roule, se sélectionne seul.
+/// de groupe allumée et les chiffres du profil suivent ainsi la trace. Un
+/// parcours que plus aucun groupe ne roule (la sortie a changé depuis) se
+/// sélectionne seul.
 void selectRideRoute(WidgetRef ref, RideKey key, RideDto ride, String slug) {
   final String? group = groupForRoute(
     ride,
@@ -462,14 +463,8 @@ class RouteRef {
   String toString() => 'RouteRef($teamSlug/$rideSlug/$routeSlug)';
 }
 
-/// Les `routeSlug` distincts d'une sortie : celui de la sortie d'abord, puis
-/// ceux des groupes dans leur ordre — l'ordre des couches de la carte
-/// ([rideRouteLayers]).
-///
-/// Le parcours de la sortie elle-même sert de repli aux groupes qui n'en
-/// portent pas : c'est la même règle que le bouton « Voir le parcours ». Il
-/// est demandé même quand tous les groupes ont le leur : la carte lui garde
-/// sa couche (« Parcours principal »).
+/// Les `routeSlug` distincts d'une sortie, ceux des groupes dans leur ordre —
+/// l'ordre des couches de la carte ([rideRouteLayers]).
 List<String> distinctRouteSlugs(RideDto ride) => <String>[
   for (final RideRouteLayer layer in rideRouteLayers(ride)) layer.routeSlug,
 ];

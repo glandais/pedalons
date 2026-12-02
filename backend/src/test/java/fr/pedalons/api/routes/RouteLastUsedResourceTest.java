@@ -69,15 +69,15 @@ class RouteLastUsedResourceTest extends AbstractResourceTest {
     routeC = dataService.createRoute(team1, user1, "Route C", Visibility.PUBLIC);
     routeD = dataService.createRoute(team1, user1, "Route D", Visibility.PUBLIC);
 
-    // A: its own route of a ride at J-10, a group's route of a ride at J-3 — and a deleted ride
-    // at J+2 that must not count.
+    // A: a group's route of a ride at J-10 and of another at J-3 — and a deleted ride at J+2 that
+    // must not count.
     Ride old = dataService.createRide(team1, user1, "Old", "old-ride", days(-10));
-    dataService.setRideRoute(old, routeA);
+    var oldGroup = dataService.createRideGroup(user1, old, "Groupe ancien");
+    dataService.setRideGroupRoute(oldGroup, routeA);
     Ride recent = dataService.createRide(team1, user1, "Recent", "recent-ride", days(-3));
     var group = dataService.createRideGroup(user1, recent, "Groupe");
     dataService.setRideGroupRoute(group, routeA);
     Ride deleted = dataService.createRide(team1, user1, "Deleted", "deleted-ride", days(2));
-    dataService.setRideRoute(deleted, routeA);
     var deletedGroup = dataService.createRideGroup(user1, deleted, "Groupe supprimé");
     dataService.setRideGroupRoute(deletedGroup, routeA);
     dataService.deleteRide(deleted);
@@ -85,7 +85,8 @@ class RouteLastUsedResourceTest extends AbstractResourceTest {
     // C: a draft at J-1 counts.
     Ride draft =
         dataService.createRide(team1, user1, "Draft", "draft-ride", days(-1), Status.DRAFT);
-    dataService.setRideRoute(draft, routeC);
+    var draftGroup = dataService.createRideGroup(user1, draft, "Groupe brouillon");
+    dataService.setRideGroupRoute(draftGroup, routeC);
 
     // D: only a trip stage, which does not count.
     Trip trip = dataService.createTrip(team1, user1, "Trip", days(-2));

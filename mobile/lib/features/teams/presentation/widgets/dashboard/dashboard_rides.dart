@@ -117,7 +117,7 @@ class _MyUpcomingRowState extends ConsumerState<_MyUpcomingRow>
         Paths.ride(ride.team.slug, ride.slug),
         'home.viewRide'.tr(),
         _rideStats(ride, units),
-        ride.registeredGroup?.routeSlug ?? ride.routeSlug,
+        ride.registeredGroup?.routeSlug,
       ),
       PublicationDtoTrip trip => (
         Paths.trip(trip.team.slug, trip.slug),
@@ -246,13 +246,11 @@ class _MyUpcomingRowState extends ConsumerState<_MyUpcomingRow>
                       subtitle: p.name,
                       teamSlug: p.team.slug,
                       routeSlug: routeSlug,
-                      // Ceux du groupe de la personne, sinon de la sortie
-                      // (docs/LEDGER_*.md MOB-133).
+                      // Ceux du groupe de la personne (docs/LEDGER_*.md
+                      // MOB-133).
                       syncStatuses: switch (p) {
                         PublicationDtoRide ride =>
-                          ride.registeredGroup == null
-                              ? ride.gpsSyncStatuses
-                              : ride.registeredGroup!.gpsSyncStatuses,
+                          ride.registeredGroup?.gpsSyncStatuses,
                         _ => null,
                       },
                     ),
@@ -464,9 +462,9 @@ class DashboardRideCard extends ConsumerWidget {
           (RideGroupSummaryDto a, RideGroupSummaryDto b) =>
               a.sortOrder.compareTo(b.sortOrder),
         );
-    final bool routed =
-        ride.routeSlug != null ||
-        groups.any((RideGroupSummaryDto g) => g.routeSlug != null);
+    final bool routed = groups.any(
+      (RideGroupSummaryDto g) => g.routeSlug != null,
+    );
     final String path = Paths.ride(ride.team.slug, ride.slug);
     final bool allFull =
         groups.isNotEmpty && groups.every((RideGroupSummaryDto g) => g.full);

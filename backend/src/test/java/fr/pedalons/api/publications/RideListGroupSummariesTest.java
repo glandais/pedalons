@@ -80,22 +80,9 @@ class RideListGroupSummariesTest extends AbstractResourceTest {
     listRides().body("publications[0].groupSummaries", empty());
   }
 
+  /** A ride has no route of its own: a row shows the first routed group's, in sort order. */
   @Test
-  void listRow_routeMetrics_shouldComeFromTheRideRoute() {
-    Route route = dataService.createRoute(team1, user1, "Ride route");
-    dataService.setRouteMetrics(route, 72000f, 980f);
-    Ride ride = dataService.createRide(team1, user1, "Routed", "routed", soon);
-    dataService.setRideRoute(ride, route);
-
-    listRides()
-        .body("publications[0].distance", equalTo(72000f))
-        .body("publications[0].elevationGain", equalTo(980f))
-        .body("publications[0].surfaceType", equalTo("ROAD"));
-  }
-
-  /** A ride without its own route shows the first routed group's, in sort order. */
-  @Test
-  void listRow_routeMetrics_shouldFallBackOnTheFirstRoutedGroup() {
+  void listRow_routeMetrics_shouldComeFromTheFirstRoutedGroup() {
     Route first = dataService.createRoute(team1, user1, "First");
     dataService.setRouteMetrics(first, 58000f, 320f);
     Route second = dataService.createRoute(team1, user1, "Second");
@@ -111,6 +98,7 @@ class RideListGroupSummariesTest extends AbstractResourceTest {
     listRides()
         .body("publications[0].distance", equalTo(58000f))
         .body("publications[0].elevationGain", equalTo(320f))
+        .body("publications[0].surfaceType", equalTo("ROAD"))
         .body("publications[0].groupSummaries[0].routeSlug", nullValue())
         .body("publications[0].groupSummaries[1].routeSlug", not(nullValue()))
         .body("publications[0].groupSummaries[1].distance", equalTo(58000f))

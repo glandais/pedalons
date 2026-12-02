@@ -143,7 +143,7 @@ class ImmediateWeatherTest extends AbstractResourceTest {
   }
 
   @Test
-  void usersIdsOf_aRoute_listsItsLiveRidesAndTrips_andNoOthers() {
+  void usersIdsOf_aRoute_listsTheLiveRidesOfItsGroupsAndItsTrips_andNoOthers() {
     Route route =
         dataService.createRouteWithTracks(
             team1,
@@ -151,8 +151,6 @@ class ImmediateWeatherTest extends AbstractResourceTest {
             "Route",
             Visibility.PUBLIC,
             List.of(WeatherTestFixtures.northbound(44.0, 4.0, 10, 100)));
-    Ride direct = dataService.createRide(team1, user1, "Direct", "direct", tomorrow());
-    dataService.setRideRoute(direct, route);
     Ride viaGroup = dataService.createRide(team1, user1, "Groupe", "groupe", tomorrow());
     var group = dataService.createRideGroup(user1, viaGroup, "G1");
     QuarkusTransaction.requiringNew()
@@ -161,7 +159,7 @@ class ImmediateWeatherTest extends AbstractResourceTest {
                 .setRoute(em.find(Route.class, route.getId())));
     Ride unrelated = dataService.createRide(team1, user1, "Autre", "autre", tomorrow());
     Ride deleted = dataService.createRide(team1, user1, "Supprimee", "supprimee", tomorrow());
-    dataService.setRideRoute(deleted, route);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, deleted, "G2"), route);
     dataService.deleteRide(deleted);
     Trip trip =
         dataService.createTrip(
@@ -176,8 +174,7 @@ class ImmediateWeatherTest extends AbstractResourceTest {
         QuarkusTransaction.requiringNew()
             .call(() -> publicationEndCalculator.usersIdsOf(em.find(Route.class, route.getId())));
 
-    assertEquals(
-        java.util.Set.of(direct.getId(), viaGroup.getId()), java.util.Set.copyOf(users.rideIds()));
+    assertEquals(List.of(viaGroup.getId()), users.rideIds());
     assertFalse(users.rideIds().contains(unrelated.getId()));
     assertEquals(List.of(trip.getId()), users.tripIds());
     assertFalse(users.tripIds().contains(otherTrip.getId()));

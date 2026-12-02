@@ -61,7 +61,10 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
   private Ride ride;
   private RideGroup groupA;
   private RideGroup groupB;
+
+  /** The route both groups ride: a ride has no route of its own. */
   private Route rideRoute;
+
   private RideParticipation registration;
   private GpsServiceConnection connection;
 
@@ -76,9 +79,10 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
         dataService.createRide(
             team1, user1, "Sortie du jeudi", "jeudi", now.plus(2, ChronoUnit.DAYS));
     rideRoute = sync.routeWithGpx(ride, user1, "Boucle des étangs");
-    dataService.setRideRoute(ride, rideRoute);
     groupA = dataService.createRideGroup(user1, ride, "Groupe A", 0);
     groupB = dataService.createRideGroup(user1, ride, "Groupe B", 1);
+    sync.setGroupRoute(groupA, rideRoute);
+    sync.setGroupRoute(groupB, rideRoute);
     registration = dataService.createParticipation(groupA, user3);
     connection = sync.connect(user3, GpsServiceType.HAMMERHEAD, true);
   }
@@ -88,7 +92,7 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
   }
 
   @Test
-  void registration_givesOneRowWithTheRideRoute() {
+  void registration_givesOneRowWithTheGroupRoute() {
     planner.plan(now);
 
     GpsRouteSync row = row();
@@ -268,9 +272,9 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
   }
 
   @Test
-  void deletedGroupRoute_fallsBackOnTheRideRoute() {
+  void deletedGroupRoute_givesNothing() {
     // The same selection as the device's findUpcomingRegisteredGroups: a deleted group route is
-    // as good as none.
+    // as good as none, and a ride has no route to fall back on.
     Route groupRoute = sync.routeWithGpx(ride, user1, "Variante");
     sync.setGroupRoute(groupA, groupRoute);
     planner.plan(now);
@@ -279,12 +283,12 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
     dataService.deleteRoute(groupRoute);
     planner.plan(now);
 
-    assertEquals(rideRoute.getId(), row().getDesiredRouteId());
+    assertTrue(sync.row(connection.getId(), ride.getId()).isEmpty());
   }
 
   @Test
-  void groupWithoutRoute_usesTheRideRoute_andNoRouteAtAll_givesNothing() {
-    dataService.deleteRoute(rideRoute);
+  void groupWithoutRoute_givesNothing() {
+    sync.setGroupRoute(groupA, null);
 
     planner.plan(now);
 
@@ -369,14 +373,14 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
   }
 
   @Test
-  void draftGroupRoute_fallsBackToTheRideRoute() {
+  void draftGroupRoute_givesNothingToAPlainMember() {
     Route groupRoute = sync.routeWithGpx(ride, user1, "Variante");
     sync.setRouteStatus(groupRoute, Status.DRAFT);
     sync.setGroupRoute(groupA, groupRoute);
 
     planner.plan(now);
 
-    assertEquals(rideRoute.getId(), row().getDesiredRouteId());
+    assertTrue(sync.row(connection.getId(), ride.getId()).isEmpty());
   }
 
   @Test
@@ -431,8 +435,8 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
     Ride otherRide =
         dataService.createRide(team, rider, "Autre sortie", "autre", now.plus(1, ChronoUnit.DAYS));
     Route otherRoute = sync.routeWithGpx(otherRide, rider, "Autre route");
-    dataService.setRideRoute(otherRide, otherRoute);
     RideGroup otherGroup = dataService.createRideGroup(rider, otherRide, "G", 0);
+    sync.setGroupRoute(otherGroup, otherRoute);
     dataService.createParticipation(otherGroup, rider);
     GpsServiceConnection otherConnection = sync.connect(rider, GpsServiceType.HAMMERHEAD, true);
 

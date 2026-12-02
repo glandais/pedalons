@@ -25,7 +25,7 @@ mixin _$WeatherLegDto {
  String get arrivalTime;/// Forecast points, start to finish
  List<WeatherCheckpointDto> get checkpoints;/// The wind stretch by stretch, from one checkpoint to the next
  List<WindSegmentDto> get segments;/// Distance ridden against, across and with the wind
- WindExposureDto get windExposure;/// The ride group (TSID). Absent for a ride without groups — the leg rides the ride's own route — and for a trip's legs, which TripStageWeatherDto.stageId names.
+ WindExposureDto get windExposure;/// The ride group (TSID). Absent for a ride without groups — the leg has no route — and for a trip's legs, which TripStageWeatherDto.stageId names.
  String? get groupId;/// For NOT_YET_AVAILABLE: when this leg's forecast opens, seven days before it leaves
  String? get availableFrom;/// The oldest fetch among the forecasts this leg reads
  String? get fetchedAt;/// The leg's dominant wind: circular mean of the directions, mean speed, highest gust
@@ -338,7 +338,7 @@ class _WeatherLegDto implements WeatherLegDto {
 
 /// Distance ridden against, across and with the wind
 @override final  WindExposureDto windExposure;
-/// The ride group (TSID). Absent for a ride without groups — the leg rides the ride's own route — and for a trip's legs, which TripStageWeatherDto.stageId names.
+/// The ride group (TSID). Absent for a ride without groups — the leg has no route — and for a trip's legs, which TripStageWeatherDto.stageId names.
 @override final  String? groupId;
 /// For NOT_YET_AVAILABLE: when this leg's forecast opens, seven days before it leaves
 @override final  String? availableFrom;

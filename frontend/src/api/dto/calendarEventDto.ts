@@ -28,11 +28,11 @@ export interface CalendarEventDto {
   tripSlug?: string
   /** Name of the meeting place, null when the ride or stage has no start place. The LOCATION of the iCalendar feeds. */
   startPlaceName?: string
-  /** Distance in meters of the attached route, null when there is no route */
+  /** Distance in meters of the attached route — for a ride, that of its first group (in sort order) that has one; for a stage, its own. Null when there is none */
   distance?: number
-  /** Total elevation gain in meters of the attached route, null when there is no route */
+  /** Total elevation gain in meters of the same route as distance, null when there is none */
   elevationGain?: number
-  /** Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the ride or stage has none of its own. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only. */
+  /** Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the stage has none of its own; a ride has no such fallback. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only. */
   thumbnailUrl?: string
   /** Light-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a dark variant. Opaque URL: may carry a query string; substitute {size} only. */
   thumbnailLightUrl?: string
@@ -46,7 +46,7 @@ export interface CalendarEventDto {
   status: Status
   /** IANA zone of the ride or stage, as RideDto.timezone / TripStageDto.timezone: start and end are rendezvous in it. The calendar grid itself stays in the reader's zone. */
   timezone: string
-  /** The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is only the ride's own route. */
+  /** The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is the first group's route whoever reads. */
   displayDistance?: number
   /** The elevation gain in meters an agenda card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is. */
   displayElevationGain?: number

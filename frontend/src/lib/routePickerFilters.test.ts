@@ -12,7 +12,6 @@ import {
 } from './routePickerFilters'
 
 const ctx = (over: Partial<RoutePickerContext> = {}): RoutePickerContext => ({
-  subject: { kind: 'ride' },
   canSortByLastUsed: false,
   ...over,
 })

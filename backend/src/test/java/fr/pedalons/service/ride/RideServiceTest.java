@@ -116,7 +116,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(),
             null);
 
@@ -139,7 +138,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             null,
             null,
@@ -167,7 +165,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(group1, group2),
             null);
 
@@ -188,7 +185,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             null,
             null,
@@ -218,7 +214,6 @@ class RideServiceTest extends AbstractBaseTest {
               null,
               null,
               null,
-              null,
               List.of(),
               null);
       RideDto result = rideService.createRide(privateTeam.getSlug(), request);
@@ -239,7 +234,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.TEAM,
-            null,
             null,
             null,
             null,
@@ -265,19 +259,18 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            route.getSlug(),
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, route.getSlug())),
             null);
 
     userService.setUserForTest(organizer);
     RideDto result = rideService.createRide(team.getSlug(), request);
 
     assertNotNull(result);
-    assertNotNull(result.getRouteSlug());
-    assertEquals(route.getSlug(), result.getRouteSlug());
+    // A ride has no route of its own: the one of its group.
+    assertEquals(route.getSlug(), result.getGroups().getFirst().routeSlug());
   }
 
   @Test
@@ -289,11 +282,10 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            "nonexistent-route",
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, "nonexistent-route")),
             null);
 
     userService.setUserForTest(organizer);
@@ -313,11 +305,10 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            foreignRoute.getSlug(),
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, foreignRoute.getSlug())),
             null);
 
     userService.setUserForTest(organizer);
@@ -335,11 +326,10 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            privateRoute.getSlug(),
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, privateRoute.getSlug())),
             null);
 
     userService.setUserForTest(organizer);
@@ -373,18 +363,17 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.TEAM,
-            teamRoute.getSlug(),
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, teamRoute.getSlug())),
             null);
 
     userService.setUserForTest(organizer);
     RideDto result = rideService.createRide(team.getSlug(), request);
 
     assertNotNull(result);
-    assertEquals(teamRoute.getSlug(), result.getRouteSlug());
+    assertEquals(teamRoute.getSlug(), result.getGroups().getFirst().routeSlug());
   }
 
   @Test
@@ -401,7 +390,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             startPlaceId,
             endPlaceId,
             null,
@@ -427,7 +415,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             TsidUtils.toString(9999L),
             null,
             null,
@@ -447,7 +434,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             TsidUtils.toString(9999L),
             null,
@@ -471,7 +457,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             foreignPlaceId,
             null,
             null,
@@ -497,7 +482,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(),
             null);
 
@@ -520,7 +504,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.PUBLISHED,
             Visibility.PUBLIC,
-            null,
             null,
             null,
             null,
@@ -554,7 +537,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(),
             null);
 
@@ -575,7 +557,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             null,
             null,
@@ -611,7 +592,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(),
             null);
 
@@ -634,7 +614,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             null,
             null,
@@ -666,7 +645,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(updatedGroup),
             null);
 
@@ -692,7 +670,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             null,
             null,
@@ -726,7 +703,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(reorderedGroup1, reorderedGroup2),
             null);
 
@@ -757,7 +733,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(keepExisting, addNew),
             null);
 
@@ -782,7 +757,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             null,
             null,
@@ -813,7 +787,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             startPlaceId,
             endPlaceId,
             null,
@@ -840,7 +813,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             TsidUtils.toString(9999L),
             null,
             null,
@@ -864,7 +836,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             null,
             TsidUtils.toString(9999L),
             null,
@@ -891,7 +862,6 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            null,
             foreignPlaceId,
             null,
             null,
@@ -922,7 +892,6 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
             List.of(),
             null);
 
@@ -945,18 +914,16 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            route.getSlug(),
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, route.getSlug())),
             null);
 
     userService.setUserForTest(organizer);
     RideDto result = rideService.updateRide(team.getSlug(), "test-ride", request);
 
-    assertNotNull(result.getRouteSlug());
-    assertEquals(route.getSlug(), result.getRouteSlug());
+    assertEquals(route.getSlug(), result.getGroups().getFirst().routeSlug());
   }
 
   @Test
@@ -970,11 +937,10 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            "nonexistent-route",
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, "nonexistent-route")),
             null);
 
     userService.setUserForTest(organizer);
@@ -997,11 +963,10 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            foreignRoute.getSlug(),
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, foreignRoute.getSlug())),
             null);
 
     userService.setUserForTest(organizer);
@@ -1022,11 +987,10 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.PUBLIC,
-            privateRoute.getSlug(),
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, privateRoute.getSlug())),
             null);
 
     userService.setUserForTest(organizer);
@@ -1064,25 +1028,25 @@ class RideServiceTest extends AbstractBaseTest {
             wall(Instant.now().plusSeconds(24 * 3600)),
             Status.DRAFT,
             Visibility.TEAM,
-            teamRoute.getSlug(),
             null,
             null,
             null,
-            List.of(),
+            List.of(new GroupRequest(null, "Groupe A", null, null, null, teamRoute.getSlug())),
             null);
 
     userService.setUserForTest(organizer);
     RideDto result = rideService.updateRide(team.getSlug(), "team-ride", request);
 
     assertNotNull(result);
-    assertEquals(teamRoute.getSlug(), result.getRouteSlug());
+    assertEquals(teamRoute.getSlug(), result.getGroups().getFirst().routeSlug());
   }
 
   @Test
-  void updateRide_shouldClearRoute() {
+  void updateRide_shouldClearTheRouteOfAGroup() {
     var route = dataService.createRoute(team, admin, "Test Route", Visibility.PUBLIC);
     Ride ride = dataService.createRide(team, admin, "Test Ride", "test-ride", Instant.now());
-    ride.setRoute(route);
+    RideGroup group = dataService.createRideGroup(admin, ride, "Groupe A", 0);
+    dataService.setRideGroupRoute(group, route);
 
     RideRequest request =
         new RideRequest(
@@ -1094,14 +1058,16 @@ class RideServiceTest extends AbstractBaseTest {
             null,
             null,
             null,
-            null,
-            List.of(),
+            List.of(
+                new GroupRequest(
+                    TsidUtils.toString(group.getId()), "Groupe A", null, null, null, null)),
             null);
 
     userService.setUserForTest(organizer);
     RideDto result = rideService.updateRide(team.getSlug(), "test-ride", request);
 
-    assertNull(result.getRouteSlug());
+    assertEquals(1, result.getGroups().size());
+    assertNull(result.getGroups().getFirst().routeSlug());
   }
 
   // ==================== Delete Ride ====================

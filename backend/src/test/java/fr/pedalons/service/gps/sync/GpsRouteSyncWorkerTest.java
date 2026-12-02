@@ -106,8 +106,8 @@ class GpsRouteSyncWorkerTest extends AbstractResourceTest {
         encryptionService.encrypt("hammerhead-secret"));
     ride = dataService.createRide(team1, user1, "Sortie", "sortie", now.plus(2, ChronoUnit.DAYS));
     route = sync.routeWithGpx(ride, user1, "Boucle");
-    dataService.setRideRoute(ride, route);
     group = dataService.createRideGroup(user1, ride, "Groupe A", 0);
+    dataService.setRideGroupRoute(group, route);
     registration = dataService.createParticipation(group, user3);
     connection = sync.connect(user3, GpsServiceType.HAMMERHEAD, true);
 
@@ -188,7 +188,7 @@ class GpsRouteSyncWorkerTest extends AbstractResourceTest {
     Route entity =
         QuarkusTransaction.requiringNew()
             .call(() -> routeRepository.findById(TsidUtils.toLong(created.id())));
-    dataService.setRideRoute(ride, entity);
+    dataService.setRideGroupRoute(group, entity);
     return created;
   }
 

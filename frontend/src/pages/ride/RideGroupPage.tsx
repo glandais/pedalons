@@ -149,7 +149,7 @@ export function RideGroupPage() {
     ride.registeredGroupId && ride.registeredGroupId !== group.id
       ? groups.find((g) => g.id === ride.registeredGroupId)
       : undefined
-  const routeSlug = group.routeSlug ?? ride.routeSlug
+  const routeSlug = group.routeSlug
   const route = routeSlug ? routesBySlug.get(routeSlug) : undefined
   // The wind on the map (WEB-115): a leg with a forecast, on a ride neither finished nor cancelled.
   const windLeg = groupWindLeg(ride, leg)

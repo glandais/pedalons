@@ -27,12 +27,13 @@ import org.junit.jupiter.api.Test;
  * <p>Four rides of team1, one per case:
  *
  * <ul>
- *   <li>{@code split} — no route of its own, group A on 50 km, group B on 90 km; user3 rides in B.
- *   <li>{@code shared-ride} — its own route (70 km), two groups without one; user3 rides in A.
- *   <li>{@code shared-groups} — no route of its own, both groups on the same 40 km route; nobody
- *       registered.
+ *   <li>{@code split} — group A on 50 km, group B on 90 km; user3 rides in B.
+ *   <li>{@code shared-ride} — both groups on the same 70 km route; user3 rides in A.
+ *   <li>{@code shared-groups} — both groups on the same 40 km route; nobody registered.
  *   <li>{@code bare} — no route anywhere; user3 rides in its only group.
  * </ul>
+ *
+ * <p>A ride has no route of its own: only its groups do.
  *
  * <p>user3 is the registered reader, user2 a member who joined nothing, user4 someone outside the
  * team, and the anonymous caller — the last three get the not-registered answer.
@@ -65,9 +66,10 @@ class RideDisplayFiguresResourceTest extends AbstractResourceTest {
     Ride sharedRide =
         dataService.createRide(
             team1, user1, "Shared ride", SHARED_RIDE, soon.plus(1, ChronoUnit.DAYS));
-    dataService.setRideRoute(sharedRide, seventy);
     RideGroup sharedA = dataService.createRideGroup(user1, sharedRide, "A", 0);
-    dataService.createRideGroup(user1, sharedRide, "B", 1);
+    dataService.setRideGroupRoute(sharedA, seventy);
+    RideGroup sharedB = dataService.createRideGroup(user1, sharedRide, "B", 1);
+    dataService.setRideGroupRoute(sharedB, seventy);
     dataService.createParticipation(sharedA, user3);
 
     Route forty = route("Quarante", 40000f, 300f);
@@ -162,7 +164,7 @@ class RideDisplayFiguresResourceTest extends AbstractResourceTest {
     assertUnregisteredReader(get(USER4, teamRides()), "publications", "slug");
   }
 
-  /** The existing figures are left as they were: the ride's route, else the first routed group. */
+  /** The existing figures are left as they were: the first routed group's route. */
   @Test
   void teamList_keepsTheExistingDistance() {
     ValidatableResponse response = get(USER3, teamRides());
@@ -261,7 +263,7 @@ class RideDisplayFiguresResourceTest extends AbstractResourceTest {
     Ride ride =
         dataService.createRide(
             team1, user1, "Gone", "gone", Instant.now().plus(9, ChronoUnit.DAYS));
-    dataService.setRideRoute(ride, gone);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "A", 0), gone);
     dataService.deleteManagedRoute(gone);
     assertDetail(USER2, "gone", null, null);
   }
@@ -285,11 +287,11 @@ class RideDisplayFiguresResourceTest extends AbstractResourceTest {
     assertUnregisteredReader(get(USER2, path), "events", "entitySlug");
   }
 
-  /** The existing calendar distance stays the ride's own route — null on split. */
+  /** The calendar distance is the first routed group's route, whoever reads — 50 km on split. */
   @Test
   void calendar_keepsTheExistingDistance() {
     get(USER3, "/api/calendar/events")
-        .body(row("events", "entitySlug", SPLIT) + ".distance", nullValue())
+        .body(row("events", "entitySlug", SPLIT) + ".distance", equalTo(50000f))
         .body(row("events", "entitySlug", SHARED_RIDE) + ".distance", equalTo(70000f));
   }
 

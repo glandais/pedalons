@@ -205,11 +205,6 @@ public class ThumbnailService {
     LinkedHashSet<Long> seenIds = new LinkedHashSet<>();
     List<Route> routes = new ArrayList<>();
 
-    if (ride.getRoute() != null) {
-      seenIds.add(ride.getRoute().getId());
-      routes.add(ride.getRoute());
-    }
-
     ride.getGroups().stream()
         .sorted(Comparator.comparing(RideGroup::getSortOrder))
         .map(RideGroup::getRoute)

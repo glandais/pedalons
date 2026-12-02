@@ -39,11 +39,11 @@ export function publicationEditPath(publication: PublicationDto): string {
 }
 
 /**
- * Whether a ride is routed nowhere: neither the ride nor any of its groups has a route. The
+ * Whether a ride is routed nowhere: none of its groups has a route. The
  * dashboard's « Sorties à venir » card says so instead of showing an empty distance.
  */
 export function rideHasNoRoute(ride: RideDto): boolean {
-  return !ride.routeSlug && ride.groupSummaries.every((g) => !g.routeSlug)
+  return ride.groupSummaries.every((g) => !g.routeSlug)
 }
 
 /** Router state that opens the invitation dialog of the members page on arrival. */

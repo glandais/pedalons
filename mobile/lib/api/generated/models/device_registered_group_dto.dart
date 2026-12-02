@@ -27,7 +27,7 @@ abstract class DeviceRegisteredGroupDto with _$DeviceRegisteredGroupDto {
     /// Name of the group the user is registered in
     required String groupName,
 
-    /// Slug of the route to load: the group's own route, or the ride's when the group has none
+    /// Slug of the route to load: the group's route
     required String routeSlug,
 
     /// Route name

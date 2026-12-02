@@ -70,8 +70,8 @@ class GpsRouteSyncWorkerDoubleUploadRaceTest extends AbstractResourceTest {
         dataService.createRide(
             team1, user1, "Sortie", "sortie", Instant.now().plus(1, ChronoUnit.DAYS));
     Route route = sync.routeWithGpx(ride, user1, "Boucle");
-    dataService.setRideRoute(ride, route);
     RideGroup group = dataService.createRideGroup(user1, ride, "Groupe", 0);
+    dataService.setRideGroupRoute(group, route);
     dataService.createParticipation(group, user3);
     connection = sync.connect(user3, GpsServiceType.HAMMERHEAD, true);
 

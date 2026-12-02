@@ -30,7 +30,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <table>
  *   <tr><th>Entity</th><th>Chain</th></tr>
- *   <tr><td>Ride</td><td>start place → first point of its route → team</td></tr>
+ *   <tr><td>Ride</td><td>start place → first point of the route of its first group that has one
+ *       → team</td></tr>
  *   <tr><td>Stage</td><td>start place → first point of its route → the previous stage's zone →
  *       first point of the trip's route → team</td></tr>
  *   <tr><td>Trip</td><td>its first stage's zone → first point of its route → team</td></tr>
@@ -78,16 +79,36 @@ public class EventTimezoneResolver {
 
   // ─── Rides ────────────────────────────────────────────────────────────────
 
-  public Optional<ZoneId> locateRide(@Nullable Place start, @Nullable Route route) {
-    return locatePlaceOrRoute(start, route);
+  /**
+   * The zone of a ride's start place, else of {@code firstGroupRoute} — the route of its first
+   * group (in sort order) that has one, a ride having no route of its own ({@link
+   * #firstGroupRoute}).
+   */
+  public Optional<ZoneId> locateRide(@Nullable Place start, @Nullable Route firstGroupRoute) {
+    return locatePlaceOrRoute(start, firstGroupRoute);
   }
 
-  public ZoneId ride(Team team, @Nullable Place start, @Nullable Route route) {
-    return locateRide(start, route).orElseGet(() -> teamZone(team));
+  public ZoneId ride(Team team, @Nullable Place start, @Nullable Route firstGroupRoute) {
+    return locateRide(start, firstGroupRoute).orElseGet(() -> teamZone(team));
   }
 
   public ZoneId ride(Ride ride) {
-    return ride(ride.getTeam(), ride.getStart(), ride.getRoute());
+    return ride(ride.getTeam(), ride.getStart(), firstGroupRoute(ride));
+  }
+
+  /**
+   * The route of the first group of {@code ride} (by {@code sortOrder}) that has a live one: what
+   * locates a ride its start place does not. Null when no group has one.
+   */
+  public static @Nullable Route firstGroupRoute(Ride ride) {
+    return ride.getGroups().stream()
+        .sorted(
+            Comparator.comparingInt(RideGroup::getSortOrder)
+                .thenComparing(RideGroup::getId, Comparator.nullsLast(Comparator.naturalOrder())))
+        .map(RideGroup::getRoute)
+        .filter(route -> route != null && !route.isDeleted())
+        .findFirst()
+        .orElse(null);
   }
 
   // ─── Trips and stages ─────────────────────────────────────────────────────

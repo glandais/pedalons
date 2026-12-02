@@ -19,7 +19,7 @@ import java.util.List;
  * route's transaction.
  *
  * <p>What the drawing reads ({@code ThumbnailService.draw}): a ride's thumbnail is drawn from its
- * <em>current</em> routes ({@code collectRideRoutes}: the ride's route, then its groups'), a trip's
+ * <em>current</em> routes ({@code collectRideRoutes}: its groups'), a trip's
  * from its route and its live stages', each with its tracks read at that moment. It does not look
  * at the route's {@code deleted} flag, so a deleted route is still drawn while a ride or trip
  * references it: DELETED and RESTORED are left out, each would cost one identical redraw of every

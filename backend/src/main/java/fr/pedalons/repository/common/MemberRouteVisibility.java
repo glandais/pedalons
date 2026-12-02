@@ -58,14 +58,10 @@ public final class MemberRouteVisibility {
   }
 
   /**
-   * The route the automatic sync sends for a ride group: its own when visible to the caller, else
-   * its ride's when visible — the rule of {@code RideParticipationRepository#findGpsSyncTargets}.
+   * The route the automatic sync sends for a ride group: its own when visible to the caller, none
+   * otherwise — the rule of {@code RideParticipationRepository#findGpsSyncTargets}.
    */
-  public static @Nullable Long syncedRouteId(
-      @Nullable Route groupRoute, @Nullable Route rideRoute, boolean moderator) {
-    if (visible(groupRoute, moderator)) {
-      return groupRoute.getId();
-    }
-    return visible(rideRoute, moderator) ? rideRoute.getId() : null;
+  public static @Nullable Long syncedRouteId(@Nullable Route groupRoute, boolean moderator) {
+    return visible(groupRoute, moderator) ? groupRoute.getId() : null;
   }
 }

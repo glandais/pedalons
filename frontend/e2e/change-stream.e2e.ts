@@ -29,7 +29,7 @@ async function setup(label: string) {
   const routeName = unique('Boucle du flux')
   const route = await newRoute(organizer, team.slug, routeName, windingTrack(120))
   const ride = await newRide(organizer, team.slug, unique('Sortie du flux'), {
-    routeSlug: route.slug,
+    groups: [{ name: 'Groupe A', routeSlug: route.slug }],
   })
   return { team, organizer, member, route, routeName, ride }
 }
@@ -49,8 +49,7 @@ const rideRequest = (ride: RideDto, changes: Partial<RideRequest>): RideRequest 
   dateTime: wallTimeOf(ride.dateTime, ride.timezone),
   status: ride.status,
   visibility: ride.visibility,
-  routeSlug: ride.routeSlug,
-  groups: ride.groups.map((g) => ({ id: g.id, name: g.name })),
+  groups: ride.groups.map((g) => ({ id: g.id, name: g.name, routeSlug: g.routeSlug })),
   ...changes,
 })
 

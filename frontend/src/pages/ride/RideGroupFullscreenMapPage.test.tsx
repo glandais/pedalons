@@ -57,7 +57,8 @@ vi.mock('@/components/route/RouteFullscreenView', () => ({
 
 import { RideGroupFullscreenMapPage } from './RideGroupFullscreenMapPage'
 
-const group = (id: string, name: string): RideGroupDto => ({ id, name }) as RideGroupDto
+const group = (id: string, name: string): RideGroupDto =>
+  ({ id, name, routeSlug: 'boucle' }) as RideGroupDto
 
 const ride = (overrides: Partial<RideDto> = {}): RideDto =>
   ({
@@ -67,7 +68,6 @@ const ride = (overrides: Partial<RideDto> = {}): RideDto =>
     status: Status.PUBLISHED,
     finished: false,
     timezone: 'Europe/Paris',
-    routeSlug: 'boucle',
     groups: [group('g1', 'Rapide'), group('g2', 'Cool')],
     ...overrides,
   }) as RideDto

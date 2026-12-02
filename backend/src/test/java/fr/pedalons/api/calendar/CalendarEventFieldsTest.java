@@ -53,7 +53,12 @@ class CalendarEventFieldsTest extends AbstractResourceTest {
     ride = dataService.createRide(team1, user1, "Sortie du dimanche", "sortie-dimanche", soon);
     route = dataService.createRoute(team1, user1, "Boucle des collines");
     dataService.setRouteMetrics(route, 42000f, 850f);
-    dataService.setRideRoute(ride, route);
+  }
+
+  /** A ride has no route of its own: its group rides {@code route}. */
+  private void routeTheRide() {
+    RideGroup group = dataService.createRideGroup(user1, ride, "Groupe A", 0);
+    dataService.setRideGroupRoute(group, route);
   }
 
   private String rideEvent(String field) {
@@ -141,6 +146,7 @@ class CalendarEventFieldsTest extends AbstractResourceTest {
 
   @Test
   void getEvents_shouldExposeStartPlaceDistanceElevationAndStatus() {
+    routeTheRide();
     Place start = dataService.createPlace(team1, user1, "Place de la Mairie");
     dataService.setRidePlaces(ride, start, null);
 
@@ -155,6 +161,26 @@ class CalendarEventFieldsTest extends AbstractResourceTest {
         .body(rideEvent("distance"), equalTo(42000f))
         .body(rideEvent("elevationGain"), equalTo(850f))
         .body(rideEvent("status"), equalTo(Status.PUBLISHED.name()));
+  }
+
+  /** A ride has no route of its own: the agenda reads the first group (in sort order) that has one. */
+  @Test
+  void getEvents_distance_isTheFirstRoutedGroups() {
+    Route first = dataService.createRoute(team1, user1, "Première");
+    dataService.setRouteMetrics(first, 10000f, 100f);
+    dataService.createRideGroup(user1, ride, "Sans parcours", 0);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Groupe 1", 1), first);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Groupe 2", 2), route);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get(EVENTS)
+        .then()
+        .statusCode(200)
+        .body(rideEvent("distance"), equalTo(10000f))
+        .body(rideEvent("elevationGain"), equalTo(100f));
   }
 
   @Test
@@ -192,7 +218,8 @@ class CalendarEventFieldsTest extends AbstractResourceTest {
   }
 
   @Test
-  void getEvents_withoutOwnThumbnail_shouldFallBackToTheRouteThumbnail() {
+  void getEvents_withoutOwnThumbnail_shouldNotFallBackToAGroupRouteThumbnail() {
+    routeTheRide();
     dataService.attachAsset(route, user1, AssetType.ROUTE_THUMBNAIL_LIGHT, "route-light.png");
 
     given()
@@ -202,11 +229,12 @@ class CalendarEventFieldsTest extends AbstractResourceTest {
         .get(EVENTS)
         .then()
         .statusCode(200)
-        .body(rideEvent("thumbnailUrl"), containsString("/images/" + team1Slug + "/"));
+        .body("events.find { it.entitySlug == 'sortie-dimanche' }", not(hasKey("thumbnailUrl")));
   }
 
   @Test
   void getEvents_shouldPreferTheRidesThumbnailOverTheRoutes() {
+    routeTheRide();
     var routeThumb =
         dataService.attachAsset(route, user1, AssetType.ROUTE_THUMBNAIL_LIGHT, "route-light.png");
     dataService.attachAsset(ride, user1, AssetType.RIDE_THUMBNAIL_LIGHT, "ride-light.png");
@@ -258,6 +286,7 @@ class CalendarEventFieldsTest extends AbstractResourceTest {
    */
   @Test
   void getEvents_withOwnLightThumbnail_shouldNotBorrowTheRoutesDarkVariant() {
+    routeTheRide();
     dataService.attachAsset(route, user1, AssetType.ROUTE_THUMBNAIL_DARK, "route-dark.png");
     dataService.attachAsset(ride, user1, AssetType.RIDE_THUMBNAIL_LIGHT, "ride-light.png");
 

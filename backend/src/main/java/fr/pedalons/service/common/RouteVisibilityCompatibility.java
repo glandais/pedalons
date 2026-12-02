@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The one rule tying the visibility of a ride or a trip to the visibility of its routes
  * (docs/LEDGER_*.md API-176, plan §4.4): <b>a container that is not {@code TEAM} only uses routes
- * that are not {@code TEAM}.</b> The containers and their routes are {@code Ride.route}, {@code
- * RideGroup.route}, {@code Trip.route} and {@code TripStage.route}; a stage has its trip's
+ * that are not {@code TEAM}.</b> The containers and their routes are {@code RideGroup.route}, {@code
+ * Trip.route} and {@code TripStage.route}; a stage has its trip's
  * visibility, a ride template has no route, a place no visibility.
  *
  * <p>Held here, in both directions, and nowhere else:
@@ -94,7 +94,7 @@ public class RouteVisibilityCompatibility {
    * interleave: without it a ride raised without alignment, which only reads its routes, and a route
    * lowered at the same time would both pass and commit a public ride on a {@code TEAM} route.
    *
-   * @param routes the container's own route and those of its live groups or stages, nulls allowed
+   * @param routes the routes of the container's live groups or stages (a trip's own too), nulls allowed
    * @throws BusinessException {@link ErrorCode#INCOMPATIBLE_VISIBILITY}, or {@link
    *     ErrorCode#INVALID_VISIBILITY} when the team would not accept the aligned visibility
    */
@@ -222,8 +222,7 @@ public class RouteVisibilityCompatibility {
   }
 
   /**
-   * Every ride and trip, not {@code TEAM} and not deleted, using one of {@code routeIds}: by its own
-   * route, a group's, its trip route or a live stage's. One entry per route and container, sorted by
+   * Every ride and trip, not {@code TEAM} and not deleted, using one of {@code routeIds}: by a group's route, its trip route or a live stage's. One entry per route and container, sorted by
    * type then name. Not filtered by team or domain: a route is its team's, and whichever container
    * uses it is what the invariant is about.
    */
@@ -232,12 +231,6 @@ public class RouteVisibilityCompatibility {
       return List.of();
     }
     Map<String, RouteUse> uses = new LinkedHashMap<>();
-    collect(
-        uses,
-        PublicationType.RIDE,
-        "select r.route.id, r.slug, r.name, r.visibility from Ride r"
-            + " where r.route.id in :routeIds and r.deleted = false and r.visibility <> :team",
-        routeIds);
     collect(
         uses,
         PublicationType.RIDE,

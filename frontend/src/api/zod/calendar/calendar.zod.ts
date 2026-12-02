@@ -43,18 +43,20 @@ export const GetEventsResponse = zod
             distance: zod
               .number()
               .optional()
-              .describe('Distance in meters of the attached route, null when there is no route'),
+              .describe(
+                'Distance in meters of the attached route — for a ride, that of its first group (in sort order) that has one; for a stage, its own. Null when there is none'
+              ),
             elevationGain: zod
               .number()
               .optional()
               .describe(
-                'Total elevation gain in meters of the attached route, null when there is no route'
+                'Total elevation gain in meters of the same route as distance, null when there is none'
               ),
             thumbnailUrl: zod
               .string()
               .optional()
               .describe(
-                "Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the ride or stage has none of its own. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only."
+                "Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the stage has none of its own; a ride has no such fallback. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only."
               ),
             thumbnailLightUrl: zod
               .string()
@@ -91,7 +93,7 @@ export const GetEventsResponse = zod
               .number()
               .optional()
               .describe(
-                "The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is only the ride's own route."
+                "The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is the first group's route whoever reads."
               ),
             displayElevationGain: zod
               .number()
@@ -192,18 +194,20 @@ export const GetTeamEventsResponse = zod
             distance: zod
               .number()
               .optional()
-              .describe('Distance in meters of the attached route, null when there is no route'),
+              .describe(
+                'Distance in meters of the attached route — for a ride, that of its first group (in sort order) that has one; for a stage, its own. Null when there is none'
+              ),
             elevationGain: zod
               .number()
               .optional()
               .describe(
-                'Total elevation gain in meters of the attached route, null when there is no route'
+                'Total elevation gain in meters of the same route as distance, null when there is none'
               ),
             thumbnailUrl: zod
               .string()
               .optional()
               .describe(
-                "Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the ride or stage has none of its own. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only."
+                "Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the stage has none of its own; a ride has no such fallback. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only."
               ),
             thumbnailLightUrl: zod
               .string()
@@ -240,7 +244,7 @@ export const GetTeamEventsResponse = zod
               .number()
               .optional()
               .describe(
-                "The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is only the ride's own route."
+                "The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is the first group's route whoever reads."
               ),
             displayElevationGain: zod
               .number()

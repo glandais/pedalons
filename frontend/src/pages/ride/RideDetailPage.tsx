@@ -96,12 +96,11 @@ export function RideDetailPage() {
 
   // One layer per distinct route, not per group: groups on the same route share its trace and its
   // colour, the bar in front of their names. Must be before early returns to maintain hook order.
-  const mainRouteLabel = t('rides.detail.mainRoute')
   const {
     items: mapItems,
     itemIdByGroupId,
     indexByGroupId: trackIndexes,
-  } = useMemo(() => rideMapRoutes(ride, mainRouteLabel), [ride, mainRouteLabel])
+  } = useMemo(() => rideMapRoutes(ride), [ride])
   const palette = useMapPalette()
   const trackStrokeOf = (groupId: string) => {
     const index = trackIndexes.get(groupId)
@@ -168,8 +167,7 @@ export function RideDetailPage() {
   // The member's own group heads the list, set apart from the others.
   const isRegisteredInGroup = !!ride.groups?.some((g) => g.id === ride.registeredGroupId)
 
-  // A solo ride whose ride and group share one route: the group page's single-route map (WEB-79).
-  // Two different routes (the ride's and its group's) keep the multi-route map.
+  // A solo ride whose only group has a route: the group page's single-route map (WEB-79).
   const routeSlugs = rideRouteSlugs(ride)
   const soloRouteSlug = solo && routeSlugs.length === 1 ? routeSlugs[0] : undefined
   // Its group's Météo mode on that map, on the group page's own terms (WEB-118)
@@ -185,9 +183,9 @@ export function RideDetailPage() {
       : null
 
   // « GPS » in the header, for the reader's own group (R7, docs/LEDGER_*.md WEB-203): the group
-  // they ride in, the ride neither cancelled nor over; its route, else the ride's.
+  // they ride in, the ride neither cancelled nor over; its route.
   const myGroup = ride.groups?.find((g) => groupAction(ride, g) === 'leave')
-  const myRouteSlug = myGroup ? myGroup.routeSlug || ride.routeSlug : undefined
+  const myRouteSlug = myGroup?.routeSlug
   const myGroupTitle = myGroup ? groupTitle(myGroup.name, t) : undefined
 
   const handleJoinGroup = membership.join

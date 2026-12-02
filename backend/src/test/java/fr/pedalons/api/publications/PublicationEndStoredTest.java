@@ -90,7 +90,6 @@ class PublicationEndStoredTest extends AbstractResourceTest {
         null,
         null,
         null,
-        null,
         groups,
         null);
   }
@@ -464,11 +463,10 @@ class PublicationEndStoredTest extends AbstractResourceTest {
                 EventDateTime.local(LocalDateTime.parse("2030-06-02T08:00:00")),
                 Status.PUBLISHED,
                 Visibility.PUBLIC,
-                tokyo.getSlug(),
                 null,
                 null,
                 null,
-                List.of(new GroupRequest(null, "G", null, 25f, null, null)),
+                List.of(new GroupRequest(null, "G", null, 25f, null, tokyo.getSlug())),
                 null));
     Long id = TsidUtils.toLong(ride.getString("id"));
     Instant start = Instant.parse("2030-06-01T23:00:00Z");
@@ -514,7 +512,6 @@ class PublicationEndStoredTest extends AbstractResourceTest {
         EventDateTime.local(LocalDateTime.parse(wallTime)),
         Status.PUBLISHED,
         Visibility.PUBLIC,
-        null,
         start == null ? null : TsidUtils.toString(start.getId()),
         null,
         null,

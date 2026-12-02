@@ -104,7 +104,8 @@ class TeamPublicationFiltersResourceTest extends AbstractResourceTest {
 
     Route route = dataService.createRoute(team1, user1, "A route");
     Ride routed = dataService.createRide(team1, user1, "Routed", "routed", soon);
-    dataService.setRideRoute(routed, route);
+    RideGroup onlyGroup = dataService.createRideGroup(user1, routed, "Only", 0);
+    dataService.setRideGroupRoute(onlyGroup, route);
 
     Ride groupRouted = dataService.createRide(team1, user1, "Group routed", "group-routed", soon);
     dataService.createRideGroup(user1, groupRouted, "Unrouted", 0);

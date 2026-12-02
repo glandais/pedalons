@@ -103,18 +103,13 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
   // ==================== Requests ====================
 
   private static RideRequest rideRequest(
-      String name,
-      Visibility visibility,
-      @Nullable String routeSlug,
-      List<GroupRequest> groups,
-      @Nullable Boolean align) {
+      String name, Visibility visibility, List<GroupRequest> groups, @Nullable Boolean align) {
     return new RideRequest(
         name,
         MediaDto.builder().build(),
         wall(Instant.now().plus(7, ChronoUnit.DAYS)),
         Status.PUBLISHED,
         visibility,
-        routeSlug,
         null,
         null,
         null,
@@ -122,6 +117,11 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
         null,
         null,
         align);
+  }
+
+  /** A ride has no route of its own: one of its groups rides {@code route}. */
+  private void routeRide(Ride ride, Route route) {
+    dataService.setRideGroupRoute(dataService.createRideGroup(admin, ride, "Groupe"), route);
   }
 
   private static GroupRequest group(String name, @Nullable String routeSlug) {
@@ -188,7 +188,8 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       RideDto created =
           rideService.createRide(
               team.getSlug(),
-              rideRequest("Team Ride", Visibility.TEAM, route.getSlug(), List.of(), null));
+              rideRequest(
+                  "Team Ride", Visibility.TEAM, List.of(group("Group", route.getSlug())), null));
 
       PedalonsException refused =
           assertThrows(
@@ -198,7 +199,10 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
                       team.getSlug(),
                       created.getSlug(),
                       rideRequest(
-                          "Team Ride", Visibility.PUBLIC, route.getSlug(), List.of(), null)));
+                          "Team Ride",
+                          Visibility.PUBLIC,
+                          List.of(group("Group", route.getSlug())),
+                          null)));
       IncompatibleVisibilityDetails details = details(refused);
       assertEquals(List.of(misfit(route)), details.getRoutes());
       assertTrue(details.getUsages().isEmpty());
@@ -211,7 +215,8 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
           rideService.updateRide(
               team.getSlug(),
               created.getSlug(),
-              rideRequest("Team Ride", Visibility.PUBLIC, route.getSlug(), List.of(), true));
+              rideRequest(
+                  "Team Ride", Visibility.PUBLIC, List.of(group("Group", route.getSlug())), true));
       assertEquals(Visibility.PUBLIC, aligned.getVisibility());
       // PUBLIC_UNLISTED under a PUBLIC ride: a route never becomes PUBLIC without a decision.
       assertEquals(Visibility.PUBLIC_UNLISTED, dataService.routeVisibility(route));
@@ -222,7 +227,10 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       Route own = dataService.createRoute(team, admin, "Open Loop", Visibility.PUBLIC);
       Route members = dataService.createRoute(team, admin, "Group Loop", Visibility.TEAM);
       List<GroupRequest> groups =
-          List.of(group("Fast", members.getSlug()), group("Slow", members.getSlug()));
+          List.of(
+              group("Fast", members.getSlug()),
+              group("Slow", members.getSlug()),
+              group("Open", own.getSlug()));
       queryContext.setUserForTest(organizer);
 
       PedalonsException refused =
@@ -230,16 +238,14 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
               PedalonsException.class,
               () ->
                   rideService.createRide(
-                      team.getSlug(),
-                      rideRequest("Public Ride", Visibility.PUBLIC, own.getSlug(), groups, null)));
+                      team.getSlug(), rideRequest("Public Ride", Visibility.PUBLIC, groups, null)));
       // Once, though two groups ride it; the PUBLIC route is not at fault.
       assertEquals(List.of(misfit(members)), details(refused).getRoutes());
       assertEquals(Visibility.TEAM, dataService.routeVisibility(members));
 
       RideDto created =
           rideService.createRide(
-              team.getSlug(),
-              rideRequest("Public Ride", Visibility.PUBLIC, own.getSlug(), groups, true));
+              team.getSlug(), rideRequest("Public Ride", Visibility.PUBLIC, groups, true));
       assertEquals(Visibility.PUBLIC, created.getVisibility());
       assertEquals(Visibility.PUBLIC_UNLISTED, dataService.routeVisibility(members));
       assertEquals(Visibility.PUBLIC, dataService.routeVisibility(own));
@@ -258,8 +264,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
                       rideRequest(
                           "Unlisted",
                           Visibility.PUBLIC_UNLISTED,
-                          route.getSlug(),
-                          List.of(),
+                          List.of(group("Group", route.getSlug())),
                           false)));
       assertEquals(List.of(misfit(route)), details(refused).getRoutes());
     }
@@ -283,7 +288,6 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
                       rideRequest(
                           "Public Ride",
                           Visibility.PUBLIC,
-                          null,
                           List.of(group("New group", route.getSlug())),
                           null)));
       assertEquals(List.of(misfit(route)), details(refused).getRoutes());
@@ -375,7 +379,8 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       queryContext.setUserForTest(organizer);
       rideService.createRide(
           team.getSlug(),
-          rideRequest("Team Ride", Visibility.TEAM, route.getSlug(), List.of(), true));
+          rideRequest(
+              "Team Ride", Visibility.TEAM, List.of(group("Group", route.getSlug())), true));
       assertEquals(Visibility.TEAM, dataService.routeVisibility(route));
     }
 
@@ -389,7 +394,8 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
 
       rideService.createRide(
           team.getSlug(),
-          rideRequest("Public Ride", Visibility.PUBLIC, own.getSlug(), List.of(), true));
+          rideRequest(
+              "Public Ride", Visibility.PUBLIC, List.of(group("Group", own.getSlug())), true));
 
       assertEquals(Visibility.PUBLIC_UNLISTED, dataService.routeVisibility(own));
       assertEquals(Visibility.TEAM, dataService.routeVisibility(foreign));
@@ -452,7 +458,8 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       RideDto created =
           rideService.createRide(
               closed.getSlug(),
-              rideRequest("By Link", Visibility.PUBLIC, route.getSlug(), List.of(), true));
+              rideRequest(
+                  "By Link", Visibility.PUBLIC, List.of(group("Group", route.getSlug())), true));
       assertEquals(Visibility.PUBLIC, created.getVisibility());
       assertEquals(Visibility.PUBLIC_UNLISTED, dataService.routeVisibility(route));
     }
@@ -482,7 +489,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     void usedByAPublicRide_isRefusedWithTheRide() {
       Route route = dataService.createRoute(team, admin, "Loop", Visibility.PUBLIC);
       Ride ride = dataService.createRide(team, admin, "Sunday", "sunday", soon, Visibility.PUBLIC);
-      dataService.setRideRoute(ride, route);
+      routeRide(ride, route);
 
       assertEquals(
           List.of(usage(PublicationType.RIDE, "sunday", "Sunday", Visibility.PUBLIC)),
@@ -495,7 +502,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       Ride ride =
           dataService.createRide(
               team, admin, "Draft", "draft", soon, Visibility.PUBLIC_UNLISTED, Status.DRAFT);
-      dataService.setRideRoute(ride, route);
+      routeRide(ride, route);
 
       assertEquals(
           List.of(usage(PublicationType.RIDE, "draft", "Draft", Visibility.PUBLIC_UNLISTED)),
@@ -509,8 +516,6 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       dataService.setRideGroupRoute(dataService.createRideGroup(admin, ride, "Fast"), route);
       RideGroup second = dataService.createRideGroup(admin, ride, "Slow", 1);
       dataService.setRideGroupRoute(second, route);
-      // The ride's own route too: still one usage.
-      dataService.setRideRoute(ride, route);
 
       assertEquals(
           List.of(usage(PublicationType.RIDE, "sunday", "Sunday", Visibility.PUBLIC)),
@@ -550,8 +555,8 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       Ride b = dataService.createRide(team, admin, "B ride", "b-ride", soon, Visibility.PUBLIC);
       Ride a = dataService.createRide(team, admin, "A ride", "a-ride", soon, Visibility.PUBLIC);
       Trip trip = dataService.createTrip(team, admin, "Tour", soon, Visibility.PUBLIC_UNLISTED);
-      dataService.setRideRoute(b, route);
-      dataService.setRideRoute(a, route);
+      routeRide(b, route);
+      routeRide(a, route);
       dataService.setTripRoute(trip, route);
 
       assertEquals(
@@ -566,7 +571,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     void usedByADeletedRide_isAccepted() {
       Route route = dataService.createRoute(team, admin, "Loop", Visibility.PUBLIC);
       Ride ride = dataService.createRide(team, admin, "Gone", "gone", soon, Visibility.PUBLIC);
-      dataService.setRideRoute(ride, route);
+      routeRide(ride, route);
       dataService.deleteRide(ride);
 
       queryContext.setUserForTest(organizer);
@@ -590,7 +595,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     void usedByATeamRide_isAccepted() {
       Route route = dataService.createRoute(team, admin, "Loop", Visibility.PUBLIC);
       Ride ride = dataService.createRide(team, admin, "Members", "members", soon, Visibility.TEAM);
-      dataService.setRideRoute(ride, route);
+      routeRide(ride, route);
 
       queryContext.setUserForTest(organizer);
       lower(route);
@@ -602,7 +607,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     void aTeamRouteAlreadyUnderAPublicRide_cannotBeSavedAsTeam() {
       Route route = dataService.createRoute(team, admin, "Loop", Visibility.PUBLIC);
       Ride ride = dataService.createRide(team, admin, "Sunday", "sunday", soon, Visibility.PUBLIC);
-      dataService.setRideRoute(ride, route);
+      routeRide(ride, route);
       dataService.setRouteVisibility(route, Visibility.TEAM);
 
       queryContext.setUserForTest(organizer);
@@ -689,7 +694,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     void aTeamRide_isRestoredWhateverItsRoutes() {
       Route route = dataService.createRoute(team, admin, "Loop", Visibility.TEAM);
       Ride ride = dataService.createRide(team, admin, "Members", "members", soon, Visibility.TEAM);
-      dataService.setRideRoute(ride, route);
+      routeRide(ride, route);
       dataService.deleteRide(ride);
 
       queryContext.setUserForTest(admin);
@@ -708,10 +713,10 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       Route teamUse = dataService.createRoute(team, admin, "Team Use", Visibility.PUBLIC);
       Route unused = dataService.createRoute(team, admin, "Unused", Visibility.PUBLIC);
       Ride ride = dataService.createRide(team, admin, "Sunday", "sunday", soon, Visibility.PUBLIC);
-      dataService.setRideRoute(ride, used);
+      routeRide(ride, used);
       Ride members =
           dataService.createRide(team, admin, "Members", "members", soon, Visibility.TEAM);
-      dataService.setRideRoute(members, teamUse);
+      routeRide(members, teamUse);
 
       queryContext.setUserForTest(organizer);
       assertEquals(
@@ -749,7 +754,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     void aDeletedRide_givesTeamBack() {
       Route route = dataService.createRoute(team, admin, "Loop", Visibility.PUBLIC);
       Ride ride = dataService.createRide(team, admin, "Gone", "gone", soon, Visibility.PUBLIC);
-      dataService.setRideRoute(ride, route);
+      routeRide(ride, route);
       dataService.deleteRide(ride);
 
       queryContext.setUserForTest(organizer);
@@ -762,7 +767,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     void listRows_carryNoVisibilities() {
       Route route = dataService.createRoute(team, admin, "Loop", Visibility.PUBLIC);
       Ride ride = dataService.createRide(team, admin, "Sunday", "sunday", soon, Visibility.PUBLIC);
-      dataService.setRideRoute(ride, route);
+      routeRide(ride, route);
 
       queryContext.setUserForTest(organizer);
       routeService
@@ -783,7 +788,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
       Ride draft =
           dataService.createRide(
               team, admin, "Draft", "draft", soon, Visibility.PUBLIC, Status.DRAFT);
-      dataService.setRideRoute(draft, route);
+      routeRide(draft, route);
 
       queryContext.setUserForTest(member);
       assertEquals(
@@ -807,7 +812,7 @@ class RouteVisibilityCompatibilityTest extends AbstractBaseTest {
     Route route = dataService.createRoute(team, admin, "Loop", Visibility.PUBLIC);
     Route stageRoute = dataService.createRoute(team, admin, "Day One", Visibility.PUBLIC);
     Ride ride = dataService.createRide(team, admin, "Sunday", "sunday", soon, Visibility.PUBLIC);
-    dataService.setRideRoute(ride, route);
+    routeRide(ride, route);
     Trip trip = dataService.createTrip(team, admin, "Summer Tour", soon, Visibility.PUBLIC);
     dataService.setTripStageRoute(dataService.createTripStage(admin, trip, "Day 1", 0), stageRoute);
 

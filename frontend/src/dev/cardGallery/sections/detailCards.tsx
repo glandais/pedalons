@@ -34,10 +34,7 @@ function GroupCards({
   fullOn?: string
 }) {
   const { t } = useTranslation()
-  const { indexByGroupId } = useMemo(
-    () => rideMapRoutes(theRide, t('rides.detail.mainRoute')),
-    [theRide, t]
-  )
+  const { indexByGroupId } = useMemo(() => rideMapRoutes(theRide), [theRide])
   const groups = only
     ? theRide.groups.filter((g) => g.name === only.name).map(only.reshape ?? ((g) => g))
     : groupsRegisteredFirst(theRide.groups, theRide.registeredGroupId)
@@ -134,7 +131,7 @@ export const groupsSection: GallerySection = {
       layout: 'side',
       render: () => (
         <GroupCards
-          ride={ride({ sameTime: true }, { routeSlug: undefined })}
+          ride={ride({ sameTime: true })}
           withWeather={false}
           only={{
             name: 'B',

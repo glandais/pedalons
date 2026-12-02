@@ -49,7 +49,7 @@ export function RideGroupFullscreenMapPage() {
   const team = ride?.team
   const leaveTo = ride && teamSlug ? rideGroupMapLeavesTo(ride, teamSlug, search) : undefined
   const leave = !!leaveTo
-  const routeSlug = group ? (group.routeSlug ?? ride?.routeSlug) : undefined
+  const routeSlug = group?.routeSlug
   const route = routeSlug ? routesBySlug.get(routeSlug) : undefined
 
   useCanonicalPath(

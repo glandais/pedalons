@@ -48,7 +48,7 @@ abstract class WeatherLegDto with _$WeatherLegDto {
     /// Distance ridden against, across and with the wind
     required WindExposureDto windExposure,
 
-    /// The ride group (TSID). Absent for a ride without groups — the leg rides the ride's own route — and for a trip's legs, which TripStageWeatherDto.stageId names.
+    /// The ride group (TSID). Absent for a ride without groups — the leg has no route — and for a trip's legs, which TripStageWeatherDto.stageId names.
     String? groupId,
 
     /// For NOT_YET_AVAILABLE: when this leg's forecast opens, seven days before it leaves
