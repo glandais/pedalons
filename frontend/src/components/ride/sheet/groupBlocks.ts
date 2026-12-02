@@ -45,3 +45,8 @@ export function blockOrder(groups: ReadonlyArray<Pick<GroupRequest, 'routeSlug'>
 export function inBlockOrder<T extends Pick<GroupRequest, 'routeSlug'>>(groups: T[]): T[] {
   return blockOrder(groups).map((i) => groups[i])
 }
+
+/** The id of a group's panel, for the « Modifier le groupe » button's aria-controls. */
+export function groupPanelId(index: number) {
+  return `sheet-group-${index}-fields`
+}

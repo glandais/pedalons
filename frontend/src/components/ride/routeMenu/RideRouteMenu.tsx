@@ -1,7 +1,13 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Menu, Text } from '@mantine/core'
-import { IconChevronDown, IconFileUpload, IconMap, IconSparkles } from '@tabler/icons-react'
+import { ActionIcon, Button, Menu, Text } from '@mantine/core'
+import {
+  IconChevronDown,
+  IconDots,
+  IconFileUpload,
+  IconMap,
+  IconSparkles,
+} from '@tabler/icons-react'
 import {
   RouteRetouchOperation,
   RouteRetouchUnavailable,
@@ -41,6 +47,11 @@ export interface RideRouteMenuProps {
   selectLabel?: string
   /** Whom the buttons are for (group names), for screen readers when several menus share a page. */
   subject?: string
+  /**
+   * Only a « … » button, the whole menu behind it, headed by this label (the ride sheet's « Donner un
+   * autre parcours à ce groupe », secondary beside its block's route).
+   */
+  compactLabel?: string
 }
 
 function ItemText({ label, hint }: { label: string; hint?: string }) {
@@ -80,6 +91,7 @@ export function RideRouteMenu({
   onDerive,
   selectLabel,
   subject,
+  compactLabel,
 }: RideRouteMenuProps) {
   const { t } = useTranslation()
   const units = useUnits()
@@ -109,6 +121,122 @@ export function RideRouteMenu({
     selectLabel ?? (hasRoute ? t('routes.form.changeRoute') : t('rides.create.form.route.select'))
   const showDerive = deriveFrom.length > 0 && (isPending || derivable.length > 0)
 
+  const menu = (menuTarget: ReactNode) => (
+    <Menu
+      position="bottom-end"
+      width={300}
+      withinPortal
+      onOpen={() => setOpened(true)}
+      onClose={() => setOpened(false)}
+    >
+      {menuTarget}
+      <Menu.Dropdown>
+        {compactLabel && <Menu.Label>{compactLabel}</Menu.Label>}
+        <Menu.Item data-testid={`${testId}-item-select`} onClick={onSelect}>
+          <ItemText label={t('rides.create.form.route.select')} />
+        </Menu.Item>
+        <Menu.Label>{t('rides.routeMenu.newSection')}</Menu.Label>
+        {onGenerate && (
+          <Menu.Item
+            data-testid={`${testId}-item-generate`}
+            leftSection={<IconSparkles size={16} />}
+            disabled={!!quotaReason}
+            onClick={onGenerate}
+          >
+            <ItemText label={t('rides.routeMenu.generate')} hint={quotaReason ?? generateHint} />
+          </Menu.Item>
+        )}
+        <Menu.Item
+          data-testid={`${testId}-item-import`}
+          leftSection={<IconFileUpload size={16} />}
+          onClick={onImport}
+        >
+          <ItemText label={t('rides.routeMenu.import')} />
+        </Menu.Item>
+        <Menu.Item
+          data-testid={`${testId}-item-draw`}
+          leftSection={<IconMap size={16} />}
+          disabled={!!quotaReason}
+          onClick={onDraw}
+        >
+          <ItemText
+            label={t('rides.routeMenu.draw')}
+            hint={quotaReason ? t('rides.routeMenu.quotaSameLimit') : undefined}
+          />
+        </Menu.Item>
+        {sameAs.length > 0 && (
+          <>
+            <Menu.Divider />
+            <Menu.Label>{t('rides.routeMenu.sameAs')}</Menu.Label>
+            {sameAs.map((source) => (
+              <Menu.Item
+                key={source.key}
+                data-testid={`${testId}-item-same-${source.key}`}
+                onClick={() => onSameAs?.(source)}
+              >
+                <ItemText
+                  label={source.label}
+                  hint={source.distanceM != null ? units.distance(source.distanceM) : undefined}
+                />
+              </Menu.Item>
+            ))}
+          </>
+        )}
+        {showDerive && (
+          <>
+            <Menu.Divider />
+            <Menu.Label>{t('rides.routeMenu.derivedFrom')}</Menu.Label>
+            {isPending ? (
+              <Menu.Item disabled data-testid={`${testId}-item-derive-loading`}>
+                <ItemText label={t('rides.routeMenu.derivedLoading')} />
+              </Menu.Item>
+            ) : (
+              derivable.map(({ source, offer, blocked }) => (
+                <Fragment key={source.key}>
+                  <Menu.Item
+                    data-testid={`${testId}-item-derive-${source.key}`}
+                    disabled={!!quotaReason || !!blocked}
+                    onClick={() => onDerive?.(source, offer)}
+                  >
+                    <ItemText
+                      label={t('rides.routeMenu.derivedItem', { name: source.label })}
+                      hint={
+                        blocked ??
+                        (quotaReason
+                          ? t('rides.routeMenu.quotaSameLimit')
+                          : t('rides.routeMenu.derivedHint', { name: source.label }))
+                      }
+                    />
+                  </Menu.Item>
+                </Fragment>
+              ))
+            )}
+          </>
+        )}
+      </Menu.Dropdown>
+    </Menu>
+  )
+
+  if (compactLabel) {
+    return menu(
+      <Menu.Target>
+        <ActionIcon
+          variant="subtle"
+          aria-label={
+            subject
+              ? t('rides.routeMenu.forSubject', { action: compactLabel, name: subject })
+              : compactLabel
+          }
+          data-testid={`${testId}-more`}
+          loading={importing}
+          disabled={importing}
+        >
+          <IconDots size={16} />
+        </ActionIcon>
+      </Menu.Target>
+    )
+  }
+
   return (
     <Button.Group>
       <Button
@@ -125,13 +253,7 @@ export function RideRouteMenu({
       >
         {mainLabel}
       </Button>
-      <Menu
-        position="bottom-end"
-        width={300}
-        withinPortal
-        onOpen={() => setOpened(true)}
-        onClose={() => setOpened(false)}
-      >
+      {menu(
         <Menu.Target>
           <Button
             variant="light"
@@ -146,90 +268,7 @@ export function RideRouteMenu({
             <IconChevronDown size={16} />
           </Button>
         </Menu.Target>
-        <Menu.Dropdown>
-          <Menu.Item data-testid={`${testId}-item-select`} onClick={onSelect}>
-            <ItemText label={t('rides.create.form.route.select')} />
-          </Menu.Item>
-          <Menu.Label>{t('rides.routeMenu.newSection')}</Menu.Label>
-          {onGenerate && (
-            <Menu.Item
-              data-testid={`${testId}-item-generate`}
-              leftSection={<IconSparkles size={16} />}
-              disabled={!!quotaReason}
-              onClick={onGenerate}
-            >
-              <ItemText label={t('rides.routeMenu.generate')} hint={quotaReason ?? generateHint} />
-            </Menu.Item>
-          )}
-          <Menu.Item
-            data-testid={`${testId}-item-import`}
-            leftSection={<IconFileUpload size={16} />}
-            onClick={onImport}
-          >
-            <ItemText label={t('rides.routeMenu.import')} />
-          </Menu.Item>
-          <Menu.Item
-            data-testid={`${testId}-item-draw`}
-            leftSection={<IconMap size={16} />}
-            disabled={!!quotaReason}
-            onClick={onDraw}
-          >
-            <ItemText
-              label={t('rides.routeMenu.draw')}
-              hint={quotaReason ? t('rides.routeMenu.quotaSameLimit') : undefined}
-            />
-          </Menu.Item>
-          {sameAs.length > 0 && (
-            <>
-              <Menu.Divider />
-              <Menu.Label>{t('rides.routeMenu.sameAs')}</Menu.Label>
-              {sameAs.map((source) => (
-                <Menu.Item
-                  key={source.key}
-                  data-testid={`${testId}-item-same-${source.key}`}
-                  onClick={() => onSameAs?.(source)}
-                >
-                  <ItemText
-                    label={source.label}
-                    hint={source.distanceM != null ? units.distance(source.distanceM) : undefined}
-                  />
-                </Menu.Item>
-              ))}
-            </>
-          )}
-          {showDerive && (
-            <>
-              <Menu.Divider />
-              <Menu.Label>{t('rides.routeMenu.derivedFrom')}</Menu.Label>
-              {isPending ? (
-                <Menu.Item disabled data-testid={`${testId}-item-derive-loading`}>
-                  <ItemText label={t('rides.routeMenu.derivedLoading')} />
-                </Menu.Item>
-              ) : (
-                derivable.map(({ source, offer, blocked }) => (
-                  <Fragment key={source.key}>
-                    <Menu.Item
-                      data-testid={`${testId}-item-derive-${source.key}`}
-                      disabled={!!quotaReason || !!blocked}
-                      onClick={() => onDerive?.(source, offer)}
-                    >
-                      <ItemText
-                        label={t('rides.routeMenu.derivedItem', { name: source.label })}
-                        hint={
-                          blocked ??
-                          (quotaReason
-                            ? t('rides.routeMenu.quotaSameLimit')
-                            : t('rides.routeMenu.derivedHint', { name: source.label }))
-                        }
-                      />
-                    </Menu.Item>
-                  </Fragment>
-                ))
-              )}
-            </>
-          )}
-        </Menu.Dropdown>
-      </Menu>
+      )}
     </Button.Group>
   )
 }

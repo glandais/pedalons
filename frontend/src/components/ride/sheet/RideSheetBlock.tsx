@@ -1,6 +1,6 @@
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
-import { Divider, Flex, Paper, Stack, Text } from '@mantine/core'
+import { Box, Divider, Flex, Paper, Stack, Text } from '@mantine/core'
 import type { PublicUserDto, RideRequest, TeamDetailDto } from '@/api/dto'
 import { RouteQuickActions } from '../../route/RouteQuickActions'
 import { RoutePreviewCard } from '../../route/RoutePreview'
@@ -11,7 +11,7 @@ import type { RideFormDerived } from '../form/useRideFormDerived'
 import type { RideGroupList } from '../form/useRideGroupList'
 import type { RideRouteActions } from '../form/useRideRouteActions'
 import type { GroupBlock } from './groupBlocks'
-import { RideSheetGroupLine } from './RideSheetGroupLine'
+import { RideSheetGroupLine, RideSheetGroupPanel } from './RideSheetGroupLine'
 
 interface RideSheetBlockProps {
   block: GroupBlock
@@ -71,15 +71,12 @@ export function RideSheetBlock({
                 index={index}
                 inBlockOf={n}
                 team={team}
-                teamSlug={teamSlug}
                 form={form}
                 routes={routes}
-                groupList={groupList}
                 label={label}
                 open={openGroup === index}
                 onOpen={onOpenGroup}
                 leaderNames={leaderNames}
-                rememberLeader={rememberLeader}
               />
             </Stack>
           ))}
@@ -93,6 +90,7 @@ export function RideSheetBlock({
           {slug ? (
             <>
               <RoutePreviewCard
+                large
                 route={route}
                 isLoading={derived.isGroupRouteLoading(slug)}
                 actions={
@@ -137,6 +135,22 @@ export function RideSheetBlock({
           </div>
         </Stack>
       </Flex>
+      {openGroup !== null && block.indices.includes(openGroup) && (
+        <Box p="md" style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}>
+          <RideSheetGroupPanel
+            index={openGroup}
+            team={team}
+            teamSlug={teamSlug}
+            form={form}
+            routes={routes}
+            groupList={groupList}
+            label={label}
+            onOpen={onOpenGroup}
+            leaderNames={leaderNames}
+            rememberLeader={rememberLeader}
+          />
+        </Box>
+      )}
     </Paper>
   )
 }

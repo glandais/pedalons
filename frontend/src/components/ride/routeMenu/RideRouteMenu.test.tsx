@@ -85,6 +85,17 @@ describe('RideRouteMenu', () => {
     )
   })
 
+  it('compact: only a « … » button, the whole menu behind it under its label', async () => {
+    renderMenu({ compactLabel: 'Donner un autre parcours à ce groupe', subject: 'Groupe B' })
+    expect(screen.queryByTestId('rm')).toBeNull()
+    expect(screen.getByTestId('rm-more').getAttribute('aria-label')).toBe(
+      'Donner un autre parcours à ce groupe : Groupe B'
+    )
+    open()
+    await item('select')
+    expect(screen.getByText('Donner un autre parcours à ce groupe')).toBeTruthy()
+  })
+
   it('waits while a file of this menu is being imported (WEB-237)', () => {
     renderMenu({ importing: true })
     expect(screen.getByTestId('rm').hasAttribute('data-loading')).toBe(true)

@@ -218,6 +218,7 @@ export function RideGroupFields({
   teamSlug,
   leaderNames,
   onLeaderPicked,
+  labelled = false,
 }: {
   form: RideForm
   index: number
@@ -225,6 +226,11 @@ export function RideGroupFields({
   teamSlug: string
   leaderNames: Record<string, PublicUserDto>
   onLeaderPicked: (user: PublicUserDto) => void
+  /**
+   * Each field with its label, two columns at most (the ride sheet, which opens a group across its
+   * block); the previous form packs four unlabelled fields on a line.
+   */
+  labelled?: boolean
 }) {
   const { t } = useTranslation()
   const { config, decimalSeparator, speedToDisplay, speedFromDisplay } = useUnits()
@@ -232,19 +238,37 @@ export function RideGroupFields({
   if (!group) return null
   return (
     <>
-      <SimpleGrid cols={{ base: 1, xs: 2, sm: 4 }} spacing={{ base: 'xs', sm: 'xs' }}>
+      <SimpleGrid
+        cols={labelled ? { base: 1, xs: 2 } : { base: 1, xs: 2, sm: 4 }}
+        spacing={{ base: 'xs', sm: 'xs' }}
+      >
         <TextInput
+          label={labelled ? t('rides.sheet.field.name') : undefined}
           placeholder={t('rides.create.form.groups.name.placeholder')}
           {...form.getInputProps(`groups.${index}.name`)}
         />
         <Box pos="relative">
           <TimeInput
+            label={labelled ? t('rides.sheet.field.time') : undefined}
+            description={labelled && !group.time ? t('rides.sheet.field.timeOfRide') : undefined}
             value={form.values.groups[index]?.time || ''}
             onChange={(e) =>
               form.setFieldValue(`groups.${index}.time`, e.currentTarget.value || undefined)
             }
+            rightSection={
+              labelled && group.time ? (
+                <ActionIcon
+                  variant="subtle"
+                  size="sm"
+                  aria-label={t('rides.sheet.field.clearTime')}
+                  onClick={() => form.setFieldValue(`groups.${index}.time`, undefined)}
+                >
+                  <IconX size={14} />
+                </ActionIcon>
+              ) : undefined
+            }
           />
-          {group.time && (
+          {!labelled && group.time && (
             <ActionIcon
               variant="subtle"
               size="sm"
@@ -259,6 +283,7 @@ export function RideGroupFields({
           )}
         </Box>
         <NumberInput
+          label={labelled ? t('rides.sheet.field.speed') : undefined}
           placeholder={t('rides.create.form.groups.speed.placeholder', {
             unit: config.speedUnit,
           })}
@@ -272,6 +297,7 @@ export function RideGroupFields({
         />
         {team.enableGroupCapacity && (
           <NumberInput
+            label={labelled ? t('rides.sheet.field.capacity') : undefined}
             placeholder={t('rides.create.form.groups.maxParticipants.placeholder')}
             min={1}
             value={form.values.groups[index]?.maxParticipants ?? ''}

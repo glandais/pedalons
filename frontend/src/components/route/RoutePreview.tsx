@@ -32,10 +32,17 @@ interface RoutePreviewCardProps {
    * removable (docs/LEDGER_*.md WEB-240).
    */
   actions?: ReactNode
+  /** The thumbnail across the whole card, above the figures (the ride sheet's blocks). */
+  large?: boolean
 }
 
 /** A route's card: its thumbnail, name, distance and elevation gain, and its actions. */
-export function RoutePreviewCard({ route, isLoading, actions }: RoutePreviewCardProps) {
+export function RoutePreviewCard({
+  route,
+  isLoading,
+  actions,
+  large = false,
+}: RoutePreviewCardProps) {
   const { t } = useTranslation()
   const { distance, elevation } = useUnits()
   const colorScheme = useResolvedColorScheme()
@@ -53,11 +60,27 @@ export function RoutePreviewCard({ route, isLoading, actions }: RoutePreviewCard
       {t('routes.preview.notFound')}
     </Text>
   )
+  const thumbnail = (size: number, height: number | string, width: number | string = height) =>
+    route && (
+      <Image
+        src={(colorScheme === 'dark'
+          ? route.media.assets.thumbnailDark
+          : route.media.assets.thumbnailLight
+        )?.imageUrl?.replace('{size}', String(size))}
+        alt={route.name}
+        w={width}
+        h={height}
+        fit="cover"
+        radius="sm"
+      />
+    )
+
   // Without actions, a loading or missing route is a line of text, as it always was
   if (!actions && (isLoading || !route)) return isLoading ? loading : notFound
 
   return (
     <Paper withBorder p="sm" bg="var(--mantine-color-body)">
+      {large && route && !isLoading && <Box mb="sm">{thumbnail(512, 200, '100%')}</Box>}
       <Group wrap="nowrap">
         {isLoading ? (
           <Box style={{ flex: 1 }}>{loading}</Box>
@@ -65,17 +88,7 @@ export function RoutePreviewCard({ route, isLoading, actions }: RoutePreviewCard
           <Box style={{ flex: 1 }}>{notFound}</Box>
         ) : (
           <>
-            <Image
-              src={(colorScheme === 'dark'
-                ? route.media.assets.thumbnailDark
-                : route.media.assets.thumbnailLight
-              )?.imageUrl?.replace('{size}', '128')}
-              alt={route.name}
-              w={64}
-              h={64}
-              fit="cover"
-              radius="sm"
-            />
+            {!large && thumbnail(128, 64)}
             <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
               <Text size="sm" fw={500} truncate>
                 {route.name}

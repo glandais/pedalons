@@ -126,11 +126,13 @@ vi.mock('../routeMenu/RideRouteMenu', () => ({
     onGenerate?: () => void
     onDraw: () => void
     selectLabel?: string
+    compactLabel?: string
     sameAs?: Array<{ key: string; routeSlug: string; label: string }>
     onSameAs?: (s: { key: string; routeSlug: string; label: string }) => void
   }) => (
     <div data-testid={props.testId}>
-      <span data-testid={`${props.testId}-label`}>{props.selectLabel}</span>
+      <span data-testid={`${props.testId}-label`}>{props.selectLabel ?? props.compactLabel}</span>
+      {props.compactLabel && <span data-testid={`${props.testId}-compact`} />}
       <button type="button" onClick={props.onSelect}>
         {props.testId}-select
       </button>
@@ -436,6 +438,37 @@ describe('RideSheet, a group', () => {
     expect(line.textContent).not.toContain('Capitaine')
     expect(line.querySelector('input')).toBeNull()
     fireEvent.click(screen.getByTestId('sheet-group-0-edit'))
-    expect(screen.getByTestId('sheet-group-0').querySelector('input[type="text"]')).toBeTruthy()
+    // Opened across the block, below the groups and the route, each field with its label
+    const panel = document.getElementById('sheet-group-0-fields')!
+    expect(panel).toBeTruthy()
+    expect(line.contains(panel)).toBe(false)
+    expect(screen.getByTestId('sheet-block-0').contains(panel)).toBe(true)
+    expect(screen.getByLabelText('Nom du groupe')).toBeTruthy()
+    expect(screen.getByLabelText('Heure de départ')).toBeTruthy()
+  })
+
+  it('shows the pace with its unit, and the ride time for a group without one of its own', () => {
+    renderSheet(
+      baseValues({
+        dateTime: '2026-12-12T08:30:00',
+        groups: [{ name: 'Groupe A', averageSpeed: 30 }],
+      } as Partial<RideRequest>)
+    )
+    const line = screen.getByTestId('sheet-group-0')
+    expect(line.textContent).toContain('08:30')
+    expect(line.textContent).toMatch(/30\s?km\/h/)
+  })
+
+  it('puts « Donner un autre parcours à ce groupe » behind a « … » button', () => {
+    renderSheet(
+      baseValues({
+        groups: [
+          { name: 'A', routeSlug: 'r1' },
+          { name: 'B', routeSlug: 'r1' },
+        ],
+      } as Partial<RideRequest>)
+    )
+    expect(screen.getByTestId('sheet-group-0-route-menu-compact')).toBeTruthy()
+    expect(screen.queryByTestId('sheet-route-menu-0-compact')).toBeNull()
   })
 })
