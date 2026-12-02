@@ -269,6 +269,13 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     ride.setStart(startPlace);
     ride.setEnd(endPlace);
     ride.setStatus(request.status());
+    // Remembered only if it is a template of this team (hence of this domain): an unknown one or
+    // another team's is ignored, as it always was (docs/LEDGER_*.md API-244).
+    if (request.templateId() != null) {
+      rideTemplateRepository
+          .findByTeamAndId(team.getId(), TsidUtils.toLong(request.templateId()))
+          .ifPresent(ride::setTemplate);
+    }
     if (request.status() == Status.DRAFT) {
       ride.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
     } else {

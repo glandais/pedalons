@@ -29,17 +29,17 @@ PublicationDtoRide _$PublicationDtoRideFromJson(
   groupSummaries: (json['groupSummaries'] as List<dynamic>)
       .map((e) => RideGroupSummaryDto.fromJson(e as Map<String, dynamic>))
       .toList(),
-  topParticipants: (json['topParticipants'] as List<dynamic>)
-      .map((e) => PublicUserDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
   tags: (json['tags'] as List<dynamic>)
       .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
       .toList(),
+  deleted: json['deleted'] as bool,
   registered: json['registered'] as bool,
   permissions: ContentPermissionsDto.fromJson(
     json['permissions'] as Map<String, dynamic>,
   ),
-  deleted: json['deleted'] as bool,
+  topParticipants: (json['topParticipants'] as List<dynamic>)
+      .map((e) => PublicUserDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
   surfaceType: json['surfaceType'] as String?,
   displayDistance: (json['displayDistance'] as num?)?.toDouble(),
   displayElevationGain: (json['displayElevationGain'] as num?)?.toDouble(),
@@ -49,23 +49,24 @@ PublicationDtoRide _$PublicationDtoRideFromJson(
   endPlace: json['endPlace'] == null
       ? null
       : PlaceDetailDto.fromJson(json['endPlace'] as Map<String, dynamic>),
+  createdAt: json['createdAt'] as String?,
   distance: (json['distance'] as num?)?.toDouble(),
-  thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
   thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
   thumbnailUrl: json['thumbnailUrl'] as String?,
-  createdAt: json['createdAt'] as String?,
+  routeSlug: json['routeSlug'] as String?,
   publishAt: json['publishAt'] as String?,
   registeredGroupId: json['registeredGroupId'] as String?,
   registeredGroup: json['registeredGroup'] == null
       ? null
       : RideGroupDto.fromJson(json['registeredGroup'] as Map<String, dynamic>),
-  routeSlug: json['routeSlug'] as String?,
+  thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
   maxParticipants: (json['maxParticipants'] as num?)?.toInt(),
   commentCount: (json['commentCount'] as num?)?.toInt(),
   excerpt: json['excerpt'] as String?,
   weather: json['weather'] == null
       ? null
       : RideWeatherSummaryDto.fromJson(json['weather'] as Map<String, dynamic>),
+  templateId: json['templateId'] as String?,
   gpsSyncStatuses: (json['gpsSyncStatuses'] as List<dynamic>?)
       ?.map((e) => RouteGpsSyncStatusDto.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -92,29 +93,30 @@ Map<String, dynamic> _$PublicationDtoRideToJson(
   'groupCount': instance.groupCount,
   'groups': instance.groups.map((e) => e.toJson()).toList(),
   'groupSummaries': instance.groupSummaries.map((e) => e.toJson()).toList(),
-  'topParticipants': instance.topParticipants.map((e) => e.toJson()).toList(),
   'tags': instance.tags.map((e) => e.toJson()).toList(),
+  'deleted': instance.deleted,
   'registered': instance.registered,
   'permissions': instance.permissions.toJson(),
-  'deleted': instance.deleted,
+  'topParticipants': instance.topParticipants.map((e) => e.toJson()).toList(),
   'surfaceType': instance.surfaceType,
   'displayDistance': instance.displayDistance,
   'displayElevationGain': instance.displayElevationGain,
   'startPlace': instance.startPlace?.toJson(),
   'endPlace': instance.endPlace?.toJson(),
+  'createdAt': instance.createdAt,
   'distance': instance.distance,
-  'thumbnailLightUrl': instance.thumbnailLightUrl,
   'thumbnailDarkUrl': instance.thumbnailDarkUrl,
   'thumbnailUrl': instance.thumbnailUrl,
-  'createdAt': instance.createdAt,
+  'routeSlug': instance.routeSlug,
   'publishAt': instance.publishAt,
   'registeredGroupId': instance.registeredGroupId,
   'registeredGroup': instance.registeredGroup?.toJson(),
-  'routeSlug': instance.routeSlug,
+  'thumbnailLightUrl': instance.thumbnailLightUrl,
   'maxParticipants': instance.maxParticipants,
   'commentCount': instance.commentCount,
   'excerpt': instance.excerpt,
   'weather': instance.weather?.toJson(),
+  'templateId': instance.templateId,
   'gpsSyncStatuses': instance.gpsSyncStatuses?.map((e) => e.toJson()).toList(),
   'elevationGain': instance.elevationGain,
   'type': instance.$type,

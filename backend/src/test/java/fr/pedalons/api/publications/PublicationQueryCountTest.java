@@ -15,6 +15,7 @@ import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
+import fr.pedalons.domain.ridetemplate.RideTemplate;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
@@ -183,6 +184,26 @@ class PublicationQueryCountTest extends AbstractQueryCountTest {
     seedRides(LARGE_PAGE);
     assertFlatQueryCount(
         "GET /api/teams/{teamSlug}/publications?type=RIDE",
+        asUser1(),
+        "/api/teams/" + team1Slug + "/publications?type=RIDE");
+  }
+
+  /**
+   * Ledger API-244: {@code RideDto.templateId} is read through the lazy reference, so rides that
+   * each remember a different template cost the same queries as rides with none.
+   */
+  @Test
+  void listTeamRides_rememberedTemplates_costDoesNotScaleWithRowCount() {
+    List<Ride> rides = seedRides(LARGE_PAGE, Instant.now().plus(7, ChronoUnit.DAYS));
+    for (int i = 0; i < rides.size(); i++) {
+      RideTemplate template =
+          dataService.createRideTemplate(team1, user1, "Model " + i, "budget-model-" + i);
+      final int index = i;
+      QuarkusTransaction.requiringNew()
+          .run(() -> rideRepository.findById(rides.get(index).getId()).setTemplate(template));
+    }
+    assertFlatQueryCount(
+        "GET /api/teams/{teamSlug}/publications?type=RIDE (rides from templates)",
         asUser1(),
         "/api/teams/" + team1Slug + "/publications?type=RIDE");
   }

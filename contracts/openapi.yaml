@@ -6175,6 +6175,12 @@ components:
             \ The full forecast is getRideWeather."
           type: object
           $ref: "#/components/schemas/RideWeatherSummaryDto"
+        templateId:
+          type: string
+          description: "The ride template this ride was created from (RideRequest.templateId\
+            \ at creation), so that a ride made again from it carries on the template's\
+            \ numbering. Null for a ride created without one or before this was kept,\
+            \ and once the template is deleted. Never changed by an update."
         gpsSyncStatuses:
           type: array
           items:
@@ -24105,7 +24111,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.22.0
+  version: 16.23.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

@@ -296,6 +296,15 @@ public class RideDto implements PublicationDto {
               + " with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.")
   final RideWeatherSummaryDto weather;
 
+  @Nullable
+  @Schema(
+      description =
+          "The ride template this ride was created from (RideRequest.templateId at creation), so"
+              + " that a ride made again from it carries on the template's numbering. Null for a"
+              + " ride created without one or before this was kept, and once the template is"
+              + " deleted. Never changed by an update.")
+  final String templateId;
+
   /**
    * Retired with {@link #routeSlug}: the GPS sync state of a ride's routes is on each group. Kept,
    * always null, for the mobile builds already installed.
@@ -354,6 +363,7 @@ public class RideDto implements PublicationDto {
       @Nullable Integer commentCount,
       List<TagDto> tags,
       @Nullable RideWeatherSummaryDto weather,
+      @Nullable String templateId,
       ContentPermissionsDto permissions) {
     super();
     this.team = team;
@@ -395,6 +405,7 @@ public class RideDto implements PublicationDto {
     this.commentCount = commentCount;
     this.tags = tags;
     this.weather = weather;
+    this.templateId = templateId;
     this.permissions = permissions;
   }
 
@@ -664,6 +675,8 @@ public class RideDto implements PublicationDto {
         commentCount,
         tags,
         RideWeatherSummaryDto.fromNullable(weather.forRide(ride.getId())),
+        // The id of the lazy reference: no query, on the list rows either (API-244).
+        ride.getTemplate() != null ? TsidUtils.toString(ride.getTemplate().getId()) : null,
         permissions.of(ride));
   }
 }

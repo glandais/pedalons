@@ -100,6 +100,8 @@ export interface RideDto {
   tags: TagDto[]
   /** The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather. */
   weather?: RideWeatherSummaryDto
+  /** The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update. */
+  templateId?: string
   /**
    * Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
    * @deprecated

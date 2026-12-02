@@ -80,11 +80,11 @@ sealed class PublicationDto with _$PublicationDto {
     /// Every group of the ride in sort order, as a card shows it: name, pace, start time and fill (countParticipants against maxParticipants). Filled on list rows too, where groups is empty — a card draws its per-group fill bars without opening the ride. Carries no leader nor participants: those are on groups, in the detail.
     required List<RideGroupSummaryDto> groupSummaries,
 
-    /// Preview of first participants (max 5). Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
-    required List<PublicUserDto> topParticipants,
-
     /// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
     required List<TagDto> tags,
+
+    /// Whether the ride is soft-deleted
+    required bool deleted,
 
     /// Whether the current user is registered in one of this ride's groups. False if anonymous.
     required bool registered,
@@ -92,8 +92,8 @@ sealed class PublicationDto with _$PublicationDto {
     /// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
     required ContentPermissionsDto permissions,
 
-    /// Whether the ride is soft-deleted
-    required bool deleted,
+    /// Preview of first participants (max 5). Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
+    required List<PublicUserDto> topParticipants,
 
     /// Surface type, from the same route as distance. Null when no group has a route.
     String? surfaceType,
@@ -110,11 +110,11 @@ sealed class PublicationDto with _$PublicationDto {
     /// End place
     PlaceDetailDto? endPlace,
 
+    /// Creation timestamp
+    String? createdAt,
+
     /// Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.
     double? distance,
-
-    /// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
-    String? thumbnailLightUrl,
 
     /// Thumbnail URL (dark). Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailDarkUrl,
@@ -122,8 +122,8 @@ sealed class PublicationDto with _$PublicationDto {
     /// The one thumbnail to show when the client does not theme its cards: the light variant if there is one, else the dark one. Saves a compact row from carrying media.assets just to find a picture. Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailUrl,
 
-    /// Creation timestamp
-    String? createdAt,
+    /// Retired: always null. A ride has no route of its own any more — read each group's routeSlug.
+    @Deprecated('This is marked as deprecated') String? routeSlug,
 
     /// Publication timestamp
     String? publishAt,
@@ -134,8 +134,8 @@ sealed class PublicationDto with _$PublicationDto {
     /// The group the current user joined, in full — the same object as the matching entry of groups. Null if not registered or anonymous. Set on list rows too, where groups is empty: a client rendering "my next ride" needs no second request for its group. Its leader is the group's own, null when none was designated.
     RideGroupDto? registeredGroup,
 
-    /// Retired: always null. A ride has no route of its own any more — read each group's routeSlug.
-    @Deprecated('This is marked as deprecated') String? routeSlug,
+    /// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
+    String? thumbnailLightUrl,
 
     /// Capacity of the whole ride: the sum of its groups' maxParticipants, to render participantCount against it ("12/40"). Null when the ride has no group, or when at least one group has no maxParticipants — the ride then has no overall limit, and is never full. Set on list rows too, where groups is empty.
     int? maxParticipants,
@@ -148,6 +148,9 @@ sealed class PublicationDto with _$PublicationDto {
 
     /// The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.
     RideWeatherSummaryDto? weather,
+
+    /// The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update.
+    String? templateId,
 
     /// Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
     @Deprecated('This is marked as deprecated')

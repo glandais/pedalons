@@ -170,14 +170,18 @@ class RideTemplateResourceTest extends AbstractResourceTest {
         .path("slug");
   }
 
-  private void createRideFrom(String teamSlug, @Nullable String templateId) {
-    given()
+  private String createRideFrom(String teamSlug, @Nullable String templateId) {
+    return createRideFrom(teamSlug, "Sortie numérotée", templateId);
+  }
+
+  private String createRideFrom(String teamSlug, String name, @Nullable String templateId) {
+    return given()
         .auth()
         .oauth2(getAccessToken(USER1))
         .contentType("application/json")
         .body(
             new RideRequest(
-                "Sortie numérotée",
+                name,
                 MediaDto.builder().build(),
                 wall(Instant.now().plus(3, ChronoUnit.DAYS)),
                 Status.PUBLISHED,
@@ -191,7 +195,43 @@ class RideTemplateResourceTest extends AbstractResourceTest {
         .when()
         .post("/api/teams/" + teamSlug + "/rides")
         .then()
-        .statusCode(201);
+        .statusCode(201)
+        .extract()
+        .path("slug");
+  }
+
+  private ValidatableResponse getRideResponse(String teamSlug, String rideSlug) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + teamSlug + "/rides/" + rideSlug)
+        .then()
+        .statusCode(200);
+  }
+
+  private void updateRideWith(String rideSlug, @Nullable String templateId) {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(
+            new RideRequest(
+                "Sortie renommée",
+                MediaDto.builder().build(),
+                wall(Instant.now().plus(3, ChronoUnit.DAYS)),
+                Status.PUBLISHED,
+                Visibility.TEAM,
+                null,
+                null,
+                null,
+                List.of(new GroupRequest(null, "A", null, null, null, null)),
+                null,
+                templateId))
+        .when()
+        .put("/api/teams/" + team1Slug + "/rides/" + rideSlug)
+        .then()
+        .statusCode(200);
   }
 
   private ValidatableResponse getTemplateResponse(String slug) {
@@ -236,6 +276,79 @@ class RideTemplateResourceTest extends AbstractResourceTest {
     createRideFrom(team2Slug, id);
 
     getTemplateResponse(slug).body("nextNumber", equalTo(7));
+  }
+
+  // ==================== The ride remembers its template (docs/LEDGER_*.md API-244)
+  // ====================
+
+  @Test
+  void ride_createdFromATemplate_rendersItsTemplateId() {
+    String slug = createNumberedTemplate("Mardi", 5);
+    String id = getTemplateResponse(slug).extract().path("id");
+
+    String rideSlug = createRideFrom(team1Slug, id);
+
+    getRideResponse(team1Slug, rideSlug).body("templateId", equalTo(id));
+    getTemplateResponse(slug).body("nextNumber", equalTo(6));
+  }
+
+  @Test
+  void ride_createdWithoutATemplate_hasNoTemplateId() {
+    String rideSlug = createRideFrom(team1Slug, null);
+
+    getRideResponse(team1Slug, rideSlug).body("templateId", nullValue());
+  }
+
+  @Test
+  void ride_createdFromATemplateOfAnotherTeam_forgetsItAndLeavesTheNumber() {
+    String slug = createNumberedTemplate("Mercredi", 9);
+    String id = getTemplateResponse(slug).extract().path("id");
+
+    String rideSlug = createRideFrom(team2Slug, id);
+
+    getRideResponse(team2Slug, rideSlug).body("templateId", nullValue());
+    getTemplateResponse(slug).body("nextNumber", equalTo(9));
+  }
+
+  @Test
+  void ride_createdFromAnUnknownTemplate_isCreatedWithoutIt() {
+    String rideSlug = createRideFrom(team1Slug, TsidUtils.toString(123456789L));
+
+    getRideResponse(team1Slug, rideSlug).body("templateId", nullValue());
+  }
+
+  @Test
+  void ride_update_ignoresTemplateIdAndKeepsTheRememberedOne() {
+    String slug = createNumberedTemplate("Jeudi soir", 1);
+    String id = getTemplateResponse(slug).extract().path("id");
+    String otherSlug = createNumberedTemplate("Vendredi soir", 1);
+    String otherId = getTemplateResponse(otherSlug).extract().path("id");
+    String rideSlug = createRideFrom(team1Slug, id);
+
+    updateRideWith(rideSlug, otherId);
+    getRideResponse(team1Slug, rideSlug).body("templateId", equalTo(id));
+
+    updateRideWith(rideSlug, null);
+    getRideResponse(team1Slug, rideSlug).body("templateId", equalTo(id));
+    // Neither update touched the numbers.
+    getTemplateResponse(otherSlug).body("nextNumber", equalTo(1));
+  }
+
+  @Test
+  void ride_whoseTemplateIsDeleted_staysReadableWithoutTemplateId() {
+    String slug = createNumberedTemplate("Éphémère", 3);
+    String id = getTemplateResponse(slug).extract().path("id");
+    String rideSlug = createRideFrom(team1Slug, id);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .delete("/api/teams/" + team1Slug + "/ride-templates/" + slug)
+        .then()
+        .statusCode(204);
+
+    getRideResponse(team1Slug, rideSlug).body("templateId", nullValue());
   }
 
   @Test

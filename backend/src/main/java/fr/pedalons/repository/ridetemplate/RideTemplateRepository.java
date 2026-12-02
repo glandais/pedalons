@@ -18,6 +18,10 @@ public class RideTemplateRepository implements BaseRepository<RideTemplate> {
     return find("team.id = ?1 AND slug = ?2", teamId, slug).firstResultOptional();
   }
 
+  public Optional<RideTemplate> findByTeamAndId(Long teamId, Long templateId) {
+    return find("team.id = ?1 AND id = ?2", teamId, templateId).firstResultOptional();
+  }
+
   public boolean existsByTeamAndSlug(Long teamId, String slug) {
     return count("team.id = ?1 AND slug = ?2", teamId, slug) > 0;
   }

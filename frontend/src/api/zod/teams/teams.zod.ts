@@ -4368,6 +4368,12 @@ export const GetTeamDashboardResponse = zod
                       .describe(
                         'The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.'
                       ),
+                    templateId: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+                      ),
                     gpsSyncStatuses: zod
                       .array(
                         zod
@@ -7368,6 +7374,12 @@ export const GetTeamDashboardResponse = zod
                       .describe(
                         'The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.'
                       ),
+                    templateId: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+                      ),
                     gpsSyncStatuses: zod
                       .array(
                         zod
@@ -10367,6 +10379,12 @@ export const GetTeamDashboardResponse = zod
                       .optional()
                       .describe(
                         'The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.'
+                      ),
+                    templateId: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
                       ),
                     gpsSyncStatuses: zod
                       .array(
@@ -14297,6 +14315,12 @@ export const GetTeamDashboardResponse = zod
                           .describe(
                             'The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.'
                           ),
+                        templateId: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+                          ),
                         gpsSyncStatuses: zod
                           .array(
                             zod
@@ -17321,6 +17345,12 @@ export const GetTeamDashboardResponse = zod
                           .optional()
                           .describe(
                             'The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.'
+                          ),
+                        templateId: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
                           ),
                         gpsSyncStatuses: zod
                           .array(
@@ -20347,6 +20377,12 @@ export const GetTeamDashboardResponse = zod
                           .optional()
                           .describe(
                             'The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.'
+                          ),
+                        templateId: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
                           ),
                         gpsSyncStatuses: zod
                           .array(

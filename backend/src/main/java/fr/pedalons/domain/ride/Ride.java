@@ -2,6 +2,7 @@ package fr.pedalons.domain.ride;
 
 import fr.pedalons.domain.common.Publication;
 import fr.pedalons.domain.place.Place;
+import fr.pedalons.domain.ridetemplate.RideTemplate;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.EntityType;
@@ -13,6 +14,8 @@ import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.jspecify.annotations.Nullable;
 
 @Setter
@@ -34,6 +37,18 @@ public class Ride extends Publication {
   @JoinColumn(name = "place_end_id")
   @Nullable
   private Place end;
+
+  /**
+   * The template the ride was created from, null for any other ride, for one created before this
+   * was kept, or once the template is deleted (docs/LEDGER_*.md API-244). Set on creation only.
+   * Read its id through the reference, never its fields: a list row must not load the template.
+   */
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "template_id")
+  // As in V106: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
+  @Nullable
+  private RideTemplate template;
 
   public Ride(
       User createdBy,
