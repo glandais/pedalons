@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **195 entrées ouvertes** et des 80 entrées écartées. Chaque entrée a son fichier
+Index des **219 entrées ouvertes** et des 80 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-91 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+95 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (32) et par surface de [recette](#recettes-à-faire) (101) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (46) et par surface de [recette](#recettes-à-faire) (105) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -19,10 +19,13 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
+- **P1** [`WEB-263`](ledger/WEB/WEB-263.md) Feuille de sortie : une sortie créée depuis un modèle garde les identifiants des groupes du modèle (S)
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours (S)
 - **P1** [`WEB-96`](ledger/WEB/WEB-96.md) La carte s'initialise au chargement et bloque le fil principal (S)
 - **P1** [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord) · *decision*
 - **P1** [`NOTIF-17`](ledger/NOTIF/NOTIF-17.md) Les clients ne distinguent pas une notification expirée (S) · *tests*
+- **P1** [`WEB-264`](ledger/WEB/WEB-264.md) Feuille de sortie : « Le supprimer » efface un parcours que la sortie utilise encore (M)
+- **P1** [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille (M)
 - **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page (M) · *recette*
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré (M)
 - **P1** [`API-214`](ledger/API/API-214.md) Typologie des tuiles de route-details : 12,6 % des tronçons gravel sans classe de revêtement (M)
@@ -38,8 +41,11 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
+- [ ] **P2** [`MOB-217`](ledger/MOB/MOB-217.md) Le bundle du planificateur embarqué est périmé, et maplibre 0.4.1 n'est imposé que par le fichier de verrou (S)
 - [ ] **P2** [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site (S)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
+- [ ] **P3** [`MOB-218`](ledger/MOB/MOB-218.md) Le build 120 lit `expired` comme obligatoire : la boîte de réception casse face à un backend antérieur au contrat 16.22.0 (S) · *recette*
+- [ ] **P3** [`MOB-216`](ledger/MOB/MOB-216.md) La tuile du tableau de bord dit « sans parcours » pour une sortie dont un seul groupe en manque (S)
 
 ### Cartes : maplibre 0.4, contrôles, météo et points de parcours
 
@@ -142,13 +148,30 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Feuille de sortie : plan du 2026-12-01
 
+- [ ] **P1** [`WEB-264`](ledger/WEB/WEB-264.md) Feuille de sortie : « Le supprimer » efface un parcours que la sortie utilise encore (M)
+- [ ] **P1** [`WEB-263`](ledger/WEB/WEB-263.md) Feuille de sortie : une sortie créée depuis un modèle garde les identifiants des groupes du modèle (S)
+- [ ] **P1** [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille (M)
 - [ ] **P1** [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours (L) · *recette*
 - [ ] **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page (M) · *recette*
+- [ ] **P2** [`WEB-273`](ledger/WEB/WEB-273.md) Feuille de sortie : la clé d'un bloc sans parcours suit sa position, et l'état d'une variante passe à un autre groupe (S)
+- [ ] **P2** [`WEB-271`](ledger/WEB/WEB-271.md) Créer une sortie : « Refaire une sortie » échoue sur un parcours supprimé ou une personne capitaine partie, et peut copier une sortie sans groupe (S)
+- [ ] **P2** [`WEB-270`](ledger/WEB/WEB-270.md) Créer une sortie : le jour proposé pour un modèle dépend de la page affichée des sorties récentes (S)
+- [ ] **P2** [`WEB-269`](ledger/WEB/WEB-269.md) Créer une sortie : « Enregistrer comme modèle » ne rattache pas la sortie, perd l'heure de départ et crée des homonymes (M)
+- [ ] **P2** [`WEB-268`](ledger/WEB/WEB-268.md) Feuille de sortie : le pied de page ment ou se tait sur ce qui n'est pas enregistré (conflit, saisie invalide, réseau) (M)
+- [ ] **P2** [`WEB-267`](ledger/WEB/WEB-267.md) Feuille de sortie : l'adresse de la sortie se fige sur un nom à moitié tapé (S)
+- [ ] **P2** [`WEB-266`](ledger/WEB/WEB-266.md) Feuille de sortie : la feuille est remontée à la création du brouillon, au changement d'adresse et à la bascule entre formulaires, et perd ce qui est en cours (M)
+- [ ] **P2** [`WEB-265`](ledger/WEB/WEB-265.md) Feuille de sortie : un groupe ou un bloc ne peut pas remonter au-dessus d'un bloc de deux groupes ou plus (S)
 - [ ] **P2** [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation (M) · *recette*
 - [ ] **P2** [`WEB-256`](ledger/WEB/WEB-256.md) Feuille de sortie : bascule du défaut, puis suppression de l'ancien formulaire de sortie (M)
 - [ ] **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir (L) · *recette*
 - [ ] **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge (M) · *recette*
 - [ ] **P2** [`WEB-251`](ledger/WEB/WEB-251.md) Feuille de sortie : l'arrivée de la sortie, le constat par parcours, le recalage sur proposition (M) · *recette*
+- [ ] **P3** [`WEB-278`](ledger/WEB/WEB-278.md) Feuille de sortie : le panneau ne dit plus que sa liste se limite aux parcours qui partent du départ, et le plan non plus (S)
+- [ ] **P3** [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal (M) · *tests*
+- [ ] **P3** [`WEB-276`](ledger/WEB/WEB-276.md) « Parcours à venir » ne s'affiche pas pour qui lit par lien une sortie publique d'une équipe privée (S)
+- [ ] **P3** [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent (M)
+- [ ] **P3** [`WEB-274`](ledger/WEB/WEB-274.md) Feuille de sortie : deux créations de parcours peuvent partir en même temps depuis la variante (S)
+- [ ] **P3** [`WEB-272`](ledger/WEB/WEB-272.md) Feuille de sortie : la file de recalage de l'arrivée se dérègle quand un parcours quitte la sortie ou que la limite est atteinte (M)
 - [ ] **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation) (M)
 - [ ] **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier » (L)
 
@@ -187,6 +210,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique (S) · *recette*
 - [ ] **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine (M) · *tests*
 - [ ] **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée (S) · *recette*
+- [ ] **P3** [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie (S) · *recette*
 - [ ] **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe (M) · *tests*
 - [ ] **P3** [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie (S) · *tests*
 
@@ -226,6 +250,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-247`](ledger/API/API-247.md) Notifications : activer l'arrivée d'un parcours (ROUTE) dans la version qui suit la lecture tolérante (S)
 - [ ] **P2** [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API (M)
+- [ ] **P3** [`API-248`](ledger/API/API-248.md) Le numéro d'un modèle est consommé dès le brouillon, et la création d'une sortie n'est pas idempotente (S) · *decision*
 
 ### Garmin
 
@@ -278,6 +303,8 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
+- [ ] **P3** [`OPS-75`](ledger/OPS/OPS-75.md) Après le rebase de NOTIF-15 : une base qui a appliqué l'ancienne V102 refuse de démarrer ; le banc static-map est resté en 2.9.1 (S) · *recette*
+
 ### Catalogues des compteurs : Garmin et Karoo
 
 - [ ] **P2** [`OPS-35`](ledger/OPS/OPS-35.md) Publier l'app Garmin sur le Connect IQ Store · *externe*
@@ -311,6 +338,7 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 
+- [ ] **P2** [`NOTIF-20`](ledger/NOTIF/NOTIF-20.md) La notification d'arrivée d'un parcours dit « votre groupe » à des personnes dont le groupe n'a rien reçu (S)
 - [ ] **P2** [`NOTIF-12`](ledger/NOTIF/NOTIF-12.md) Le mobile enregistre ses push par une API dépréciée
 - [ ] **P2** [`NOTIF-3`](ledger/NOTIF/NOTIF-3.md) Webhook d'équipe : le *DNS rebinding* n'est pas couvert
 - [ ] **P3** [`NOTIF-11`](ledger/NOTIF/NOTIF-11.md) Rejouer `CoalesceRace` sur le correctif exact de `NOTIF-10`
@@ -441,6 +469,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`MOB-15`](ledger/MOB/MOB-15.md) Profil (33)
 - **P2** [`MOB-13`](ledger/MOB/MOB-13.md) Trombinoscope (34)
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
+- **P3** [`MOB-218`](ledger/MOB/MOB-218.md) Le build 120 lit `expired` comme obligatoire : la boîte de réception casse face à un backend antérieur au contrat 16.22.0
 - **P3** [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
@@ -474,9 +503,11 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-119`](ledger/API/API-119.md) « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
+- **P3** [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie
 - **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web
 - **P1** [`OPS-4`](ledger/OPS/OPS-4.md) Les quatre gabarits d'invitation en production : les recevoir
 - **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste
+- **P3** [`OPS-75`](ledger/OPS/OPS-75.md) Après le rebase de NOTIF-15 : une base qui a appliqué l'ancienne V102 refuse de démarrer ; le banc static-map est resté en 2.9.1
 - **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
 - **P3** [`OPS-3`](ledger/OPS/OPS-3.md) Le relais de contact en production : regarder un message reçu
 - **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe
@@ -511,6 +542,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P1** [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord)
 - **P2** [`API-160`](ledger/API/API-160.md) iCal : une étape n'a pas d'heure de départ (à trancher)
 - **P2** [`API-140`](ledger/API/API-140.md) `/api/admin/teams` sans domaine forcé : décision produit à prendre
+- **P3** [`API-248`](ledger/API/API-248.md) Le numéro d'un modèle est consommé dès le brouillon, et la création d'une sortie n'est pas idempotente
 - **P3** [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
 - **P3** [`API-23`](ledger/API/API-23.md) `updatedAt` en liste + `?updatedSince=`
 - **P3** [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours
@@ -525,11 +557,25 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
+- **P1** [`WEB-264`](ledger/WEB/WEB-264.md) Feuille de sortie : « Le supprimer » efface un parcours que la sortie utilise encore
+- **P1** [`WEB-263`](ledger/WEB/WEB-263.md) Feuille de sortie : une sortie créée depuis un modèle garde les identifiants des groupes du modèle
+- **P1** [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré
+- **P2** [`WEB-273`](ledger/WEB/WEB-273.md) Feuille de sortie : la clé d'un bloc sans parcours suit sa position, et l'état d'une variante passe à un autre groupe
+- **P2** [`WEB-271`](ledger/WEB/WEB-271.md) Créer une sortie : « Refaire une sortie » échoue sur un parcours supprimé ou une personne capitaine partie, et peut copier une sortie sans groupe
+- **P2** [`WEB-270`](ledger/WEB/WEB-270.md) Créer une sortie : le jour proposé pour un modèle dépend de la page affichée des sorties récentes
+- **P2** [`WEB-269`](ledger/WEB/WEB-269.md) Créer une sortie : « Enregistrer comme modèle » ne rattache pas la sortie, perd l'heure de départ et crée des homonymes
+- **P2** [`WEB-268`](ledger/WEB/WEB-268.md) Feuille de sortie : le pied de page ment ou se tait sur ce qui n'est pas enregistré (conflit, saisie invalide, réseau)
+- **P2** [`WEB-267`](ledger/WEB/WEB-267.md) Feuille de sortie : l'adresse de la sortie se fige sur un nom à moitié tapé
+- **P2** [`WEB-266`](ledger/WEB/WEB-266.md) Feuille de sortie : la feuille est remontée à la création du brouillon, au changement d'adresse et à la bascule entre formulaires, et perd ce qui est en cours
+- **P2** [`WEB-265`](ledger/WEB/WEB-265.md) Feuille de sortie : un groupe ou un bloc ne peut pas remonter au-dessus d'un bloc de deux groupes ou plus
 - **P2** [`WEB-256`](ledger/WEB/WEB-256.md) Feuille de sortie : bascule du défaut, puis suppression de l'ancien formulaire de sortie
 - **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P3** [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal
+- **P3** [`WEB-276`](ledger/WEB/WEB-276.md) « Parcours à venir » ne s'affiche pas pour qui lit par lien une sortie publique d'une équipe privée
+- **P3** [`WEB-272`](ledger/WEB/WEB-272.md) Feuille de sortie : la file de recalage de l'arrivée se dérègle quand un parcours quitte la sortie ou que la limite est atteinte
 - **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation)
 - **P2** [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
@@ -597,6 +643,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe
 - **P2** [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P3** [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent
 - **P3** [`WEB-241`](ledger/WEB/WEB-241.md) Menu de parcours d'une sortie : « Dérivé de » grisé avec sa raison, « Même parcours que » une ligne par parcours
 - **P3** [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours
 - **P3** [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie
@@ -632,6 +679,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe
 - **P2** [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P3** [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent
 - **P3** [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours
 - **P3** [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie
 - **P3** [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail
@@ -738,16 +786,19 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### En production (`prod`)
 
+- **P3** [`MOB-218`](ledger/MOB/MOB-218.md) Le build 120 lit `expired` comme obligatoire : la boîte de réception casse face à un backend antérieur au contrat 16.22.0
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
 - **P1** [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité
 - **P2** [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique
 - **P2** [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée
 - **P2** [`API-221`](ledger/API/API-221.md) Le backend vient de passer à Quarkus 4.0.0
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : nom envoyé, envoi manuel d'une route suivie, étape 0
+- **P3** [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie
 - **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web
 - **P1** [`OPS-58`](ledger/OPS/OPS-58.md) osm-route-details dans la pile partagée : à régler
 - **P1** [`OPS-4`](ledger/OPS/OPS-4.md) Les quatre gabarits d'invitation en production : les recevoir
 - **P2** [`OPS-70`](ledger/OPS/OPS-70.md) Accélérer le match d'une retouche dans osm-route-details (P90 ≈ 2,1 s pour 200 ms visés)
+- **P3** [`OPS-75`](ledger/OPS/OPS-75.md) Après le rebase de NOTIF-15 : une base qui a appliqué l'ancienne V102 refuse de démarrer ; le banc static-map est resté en 2.9.1
 - **P3** [`OPS-47`](ledger/OPS/OPS-47.md) Un `robots.txt` pour `auth.pedalons.fr`
 - **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
 - **P3** [`OPS-3`](ledger/OPS/OPS-3.md) Le relais de contact en production : regarder un message reçu
