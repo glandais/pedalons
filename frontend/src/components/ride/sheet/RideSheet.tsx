@@ -20,6 +20,8 @@ import { useRideFormDerived } from '../form/useRideFormDerived'
 import { useRideGroupList } from '../form/useRideGroupList'
 import { blockOrder, groupBlocks, inBlockOrder } from './groupBlocks'
 import { RideSheetBlock } from './RideSheetBlock'
+import { SheetFinishField } from './SheetFinishField'
+import { useRecentFinishes } from './useRecentFinishes'
 import { useSheetRouteActions } from './useSheetRouteActions'
 
 /** A ride always has a group: one without any gets « Groupe 1 ». */
@@ -71,7 +73,16 @@ export function RideSheet({
   })
   const groups = form.values.groups
   const label = (i: number) => groupTitle(rideGroupName(groups, i, t), t)
-  const routes = useSheetRouteActions({ form, team, teamSlug, derived, label, currentSlug })
+  const finishes = useRecentFinishes(teamSlug, form.values.startPlaceId)
+  const routes = useSheetRouteActions({
+    form,
+    team,
+    teamSlug,
+    derived,
+    label,
+    currentSlug,
+    knownPlaces: finishes.known,
+  })
   const groupList = useRideGroupList({ form, participantCounts, keepOne: true })
   const [openGroup, setOpenGroup] = useState<number | null>(null)
   const blocks = groupBlocks(groups)
@@ -109,7 +120,12 @@ export function RideSheet({
             {t('rides.sheet.whenWhere.title')}
           </Title>
           <Stack>
-            <RideWhenWhereFields form={form} teamSlug={teamSlug} derived={derived} />
+            <RideWhenWhereFields
+              form={form}
+              teamSlug={teamSlug}
+              derived={derived}
+              endExtra={<SheetFinishField form={form} recent={finishes.recent} routes={routes} />}
+            />
           </Stack>
         </Box>
 

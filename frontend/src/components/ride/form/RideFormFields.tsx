@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
 import {
@@ -85,10 +86,13 @@ export function RideWhenWhereFields({
   form,
   teamSlug,
   derived,
+  endExtra,
 }: {
   form: RideForm
   teamSlug: string
   derived: RideFormDerived
+  /** Under the finish place: the ride sheet's shortcuts and realignment (docs/LEDGER_*.md WEB-251). */
+  endExtra?: ReactNode
 }) {
   const { t } = useTranslation()
   const { rideZone, weatherAt } = derived
@@ -135,6 +139,7 @@ export function RideWhenWhereFields({
             filterEnd={true}
             placeholder={t('rides.create.form.endPlace.placeholder')}
           />
+          {endExtra}
         </Stack>
       </SimpleGrid>
 

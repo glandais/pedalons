@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { RideRequest, TeamDetailDto } from '@/api/dto'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { makeQueryClient } from '@/lib/queryClient'
+import { ApiClientError } from '@/lib/apiError'
+import { ErrorCode, type RideRequest, type TeamDetailDto } from '@/api/dto'
 
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
@@ -16,6 +18,7 @@ const point = (lng: number, lat: number) => ({ type: 'Point', coordinates: [lng,
 
 const state = vi.hoisted(() => ({
   places: {} as Record<string, unknown>,
+  recent: [] as Array<Record<string, unknown>>,
   routes: {} as Record<string, unknown>,
   bulk: [] as Array<Record<string, unknown>>,
   weatherCalls: [] as Array<{ point: unknown; at: unknown }>,
@@ -30,6 +33,10 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@/api/endpoints/places/places', () => ({
   useGetPlace: (_team: string, id: string) => ({ data: state.places[id], isError: false }),
+  useListPlaces: () => ({ data: { places: Object.values(state.places), total: 0 } }),
+}))
+vi.mock('@/api/endpoints/publications/publications', () => ({
+  useListPublications: () => ({ data: { publications: state.recent } }),
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
   useCreateRoute: () => ({ mutateAsync: (arg: unknown) => state.createRoute!(arg) }),
@@ -129,17 +136,6 @@ vi.mock('../../routeRetouch/RouteDeriveModal', () => ({
     return null
   },
 }))
-vi.mock('../RealignEndButton', () => ({
-  RealignEndButton: (props: { testId: string; onRealign: (offer: unknown) => void }) => (
-    <button
-      type="button"
-      data-testid={props.testId}
-      onClick={() => props.onRealign({ available: true })}
-    >
-      realign
-    </button>
-  ),
-}))
 import { defaultMedia } from '@/lib/apiUtils'
 import { encode2 } from '@/lib/polyline'
 import { RideSheet } from './RideSheet'
@@ -181,7 +177,7 @@ function renderSheet(
 ) {
   render(
     <MantineProvider>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={makeQueryClient()}>
         <RideSheet
           team={team}
           teamSlug="velo-club"
@@ -217,7 +213,8 @@ async function openOtherRoute(index: number) {
 }
 
 beforeEach(() => {
-  state.places = { p1: { geometry: point(4.8, 45.7) } }
+  state.places = { p1: { id: 'p1', name: 'Place', geometry: point(4.8, 45.7) } }
+  state.recent = []
   state.bulk = []
   state.weatherCalls = []
   state.panel = state.generator = state.derive = state.edit = undefined
@@ -229,6 +226,16 @@ beforeEach(() => {
   })
 })
 afterEach(cleanup)
+
+const OFFER = {
+  available: true,
+  operations: ['RESIZE'],
+  originalDistanceM: 84_000,
+  minDistanceKm: 58.8,
+  maxDistanceKm: 109.2,
+  minChangeKm: 1,
+  maxChangeShare: 0.3,
+}
 
 describe('RideSheet, blocks', () => {
   it('joins the groups on one route and gives the others a block each', () => {
@@ -404,8 +411,11 @@ describe('RideSheet, routes of a block', () => {
     expect(sent.groups.map((g) => g.routeSlug)).toEqual([undefined, undefined, undefined])
   })
 
-  it('realigns the finish of a block on a new route for all its groups', async () => {
-    state.places = { p1: { geometry: point(4.8, 45.7) }, p2: { geometry: point(4.9, 45.7) } }
+  it('realigns the finish of a block on a new route for all its groups, the original untouched', async () => {
+    state.places = {
+      p1: { id: 'p1', name: 'Départ', geometry: point(4.8, 45.7) },
+      p2: { id: 'p2', name: 'Café du Port', geometry: point(4.9, 45.7) },
+    }
     state.bulk = [
       {
         slug: 'r-b',
@@ -415,20 +425,36 @@ describe('RideSheet, routes of a block', () => {
         end: point(4.9026, 45.7),
       },
     ]
+    state.offers = { 'r-b': { available: true, operations: ['MOVE_END'] } }
+    const candidate = { distanceM: 63000, keptShare: 0.9, variant: 'BEST', polyline: 'x' }
+    const answer = { originalDistanceM: 61000, candidates: [candidate] }
+    const retouch = vi.fn(async () => answer)
+    state.retouch = retouch
     const created = vi.fn(state.createRoute!)
     state.createRoute = created
     const { onSubmit } = renderSheet(baseValues({ startPlaceId: 'p1', endPlaceId: 'p2' }))
-    fireEvent.click(screen.getByTestId('sheet-route-0-realign'))
+    // Nothing is asked on its own, the verdict is read off the route
+    expect(retouch).not.toHaveBeenCalled()
+    expect(screen.getByTestId('sheet-route-0-finish').textContent).toMatch(
+      /Finit à 0,2\skm de l'arrivée, Café du Port/
+    )
+    fireEvent.click(await screen.findByTestId('sheet-route-0-realign'))
+    const accept = await screen.findByTestId('sheet-route-0-finish-accept')
+    expect(retouch).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('sheet-route-0-finish-proposal').textContent).toContain('Proposition')
+    fireEvent.click(accept)
     expect(state.derive!.routeSlug).toBe('r-b')
-    await act(async () =>
-      (state.derive!.onOpen as (h: unknown) => void)({
+    expect(state.derive!.onEdit).toBeUndefined()
+    await act(async () => {
+      ;(state.derive!.onChoose as (c: unknown, a: unknown) => void)(candidate, answer)
+      ;(state.derive!.onOpen as (h: unknown) => void)({
         polyline: encode2([
           [4.8, 45.7],
           [4.9, 45.7],
         ]),
         type: 'ROAD',
       })
-    )
+    })
     // Created at once, from points, with no route form and no GPX made here
     expect(created).toHaveBeenCalledTimes(1)
     const body = (created.mock.calls[0][0] as { data: { route: object; gpxFile?: File } }).data
@@ -448,6 +474,129 @@ describe('RideSheet, routes of a block', () => {
     )
     const sent = await save(onSubmit)
     expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-new', 'r-new', undefined])
+  })
+
+  it('opens a later proposal on its own seed, without asking the engine again', async () => {
+    state.places = {
+      p1: { id: 'p1', name: 'Départ', geometry: point(4.8, 45.7) },
+      p2: { id: 'p2', name: 'Café du Port', geometry: point(4.9, 45.7) },
+    }
+    state.bulk = [
+      {
+        slug: 'r-b',
+        name: 'B',
+        permissions: { canEdit: true, canDelete: true },
+        start: point(4.8, 45.7),
+        end: point(4.9026, 45.7),
+      },
+    ]
+    state.offers = { 'r-b': { available: true, operations: ['MOVE_END'] } }
+    const candidate = { distanceM: 63000, keptShare: 0.9, variant: 'BEST', polyline: 'x' }
+    const seeds: number[] = []
+    state.retouch = async (...args: unknown[]) => {
+      const seed = (args[2] as { seed: number }).seed
+      seeds.push(seed)
+      if (seed === 0) {
+        throw new ApiClientError(422, {
+          code: ErrorCode.ROUTE_RETOUCH_NO_PROPOSAL,
+        } as ConstructorParameters<typeof ApiClientError>[1])
+      }
+      return { originalDistanceM: 61000, candidates: [candidate] }
+    }
+    renderSheet(baseValues({ startPlaceId: 'p1', endPlaceId: 'p2' }))
+    fireEvent.click(await screen.findByTestId('sheet-route-0-realign'))
+    fireEvent.click(await screen.findByTestId('sheet-route-0-finish-more'))
+    fireEvent.click(await screen.findByTestId('sheet-route-0-finish-accept'))
+    expect(state.derive!.initialSeed).toBe(1)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(seeds).toEqual([0, 1])
+  })
+
+  it('says how much a realigned variant still shares with its parent', async () => {
+    state.places = {
+      p1: { id: 'p1', name: 'Départ', geometry: point(4.8, 45.7) },
+      p2: { id: 'p2', name: 'Café du Port', geometry: point(4.9, 45.7) },
+    }
+    state.bulk = [
+      { slug: 'r-b', name: 'Route B', surfaceType: 'ROAD', updatedAt: 'u', distance: 84_000 },
+      {
+        slug: 'r-new',
+        name: 'Nouveau',
+        surfaceType: 'ROAD',
+        updatedAt: 'u',
+        distance: 63_000,
+        permissions: { canEdit: true, canDelete: true },
+        start: point(4.8, 45.7),
+        end: point(5.1, 45.7),
+      },
+    ]
+    state.offers = { 'r-b': OFFER, 'r-new': { available: true, operations: ['MOVE_END'] } }
+    const line = encode2([
+      [4.8, 45.7],
+      [4.9, 45.7],
+    ])
+    state.retouch = async (...args: unknown[]) =>
+      (args[2] as { operation?: string; end?: unknown }).end
+        ? {
+            operation: 'MOVE_END',
+            originalDistanceM: 61_000,
+            candidates: [{ polyline: line, distanceM: 62_000, keptShare: 0.5 }],
+          }
+        : {
+            operation: 'RESIZE',
+            originalDistanceM: 84_000,
+            candidates: [{ polyline: line, distanceM: 63_000, keptShare: 0.75 }],
+          }
+    const created = vi.fn(state.createRoute!)
+    state.createRoute = created
+    renderSheet(baseValues({ startPlaceId: 'p1', endPlaceId: 'p2' }))
+    fireEvent.click(await screen.findByTestId('sheet-answer-2-variant-0-60'))
+    fireEvent.click(await screen.findByTestId('sheet-answer-2-variant-use'))
+    await waitFor(() => expect(created).toHaveBeenCalledTimes(1))
+    fireEvent.click(await screen.findByTestId('sheet-route-2-realign'))
+    fireEvent.click(await screen.findByTestId('sheet-route-2-finish-accept'))
+    state.createRoute = async () => ({
+      slug: 'r-new2',
+      name: 'Nouveau 2',
+      permissions: { canDelete: true },
+    })
+    await act(async () => {
+      ;(state.derive!.onChoose as (c: unknown, a: unknown) => void)(
+        { polyline: line, distanceM: 62_000, keptShare: 0.5 },
+        { originalDistanceM: 61_000 }
+      )
+      ;(state.derive!.onOpen as (h: unknown) => void)({ polyline: line, type: 'ROAD' })
+    })
+    const lineage = await screen.findByTestId('sheet-route-2-lineage')
+    // min(63 km shared with the parent, 0.5 x 61 km kept by the realignment)
+    expect(lineage.textContent?.replace(/[\u00a0\u202f]/g, ' ')).toContain('30,5 km en commun')
+  })
+
+  it('changes the finish without touching any route nor asking the engine', async () => {
+    state.places = {
+      p1: { id: 'p1', name: 'Départ', geometry: point(4.8, 45.7) },
+      p2: { id: 'p2', name: 'Café du Port', geometry: point(4.9, 45.7) },
+      p3: { id: 'p3', name: 'Café de la Cale', geometry: point(5.1, 45.7) },
+    }
+    state.recent = [
+      { type: 'RIDE', slug: 'x', startPlace: state.places.p1, endPlace: state.places.p3 },
+    ]
+    state.bulk = [{ slug: 'r-b', name: 'B', start: point(4.8, 45.7), end: point(4.9, 45.7) }]
+    state.offers = { 'r-b': { available: true, operations: ['MOVE_END'] } }
+    const retouch = vi.fn(async () => undefined)
+    state.retouch = retouch
+    const { onSubmit } = renderSheet(baseValues({ startPlaceId: 'p1', endPlaceId: 'p2' }))
+    expect(screen.getByTestId('sheet-route-0-finish').textContent).toContain("Finit à l'arrivée")
+    fireEvent.click(screen.getByTestId('sheet-finish-recent-p3'))
+    await screen.findByTestId('sheet-route-0-realign')
+    fireEvent.click(screen.getByTestId('sheet-finish-back'))
+    await waitFor(() =>
+      expect(screen.getByTestId('sheet-route-0-finish').textContent).toContain('du départ')
+    )
+    expect(retouch).not.toHaveBeenCalled()
+    const sent = await save(onSubmit)
+    expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-b', 'r-b', undefined])
+    expect(sent.endPlaceId).toBeUndefined()
   })
 
   it('sends the route on the groups only', async () => {
@@ -511,16 +660,6 @@ describe('RideSheet, a group', () => {
 })
 
 describe('RideSheet, a group without a route (WEB-250)', () => {
-  const OFFER = {
-    available: true,
-    operations: ['RESIZE'],
-    originalDistanceM: 84_000,
-    minDistanceKm: 58.8,
-    maxDistanceKm: 109.2,
-    minChangeKm: 1,
-    maxChangeShare: 0.3,
-  }
-
   it('answers in place with the same route, and merges the block', () => {
     renderSheet(baseValues())
     expect(screen.getByTestId('sheet-answer-2-same-0').textContent).toContain(

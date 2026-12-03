@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { RouteRetouchRequest } from '@/api/dto'
 import { retouchRoute } from '@/api/endpoints/route-generator/route-generator'
 import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
@@ -16,6 +16,30 @@ function sameButSeed(a: unknown, b: RouteRetouchRequest): boolean {
 }
 
 /**
+ * The query of one retouch: its key (team, route, request, track mark), the call, and the cache
+ * rules. Shared by the dialog's hook and by the ride sheet's queue of realignments, which ask one
+ * route after the other and read the same cache the dialog then opens on.
+ */
+export function routeRetouchQueryOptions(
+  teamSlug: string,
+  routeSlug: string,
+  request: RouteRetouchRequest,
+  /** A mark of the saved track (its last change): a cached answer never outlives an edit of it. */
+  trackMark = ''
+) {
+  return queryOptions({
+    queryKey: ['routeRetouch', teamSlug, routeSlug, request, trackMark] as const,
+    queryFn: ({ signal }) =>
+      retouchRoute(teamSlug, routeSlug, request, { skipErrorToast: true }, signal),
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+    meta: { [CLIENT_ONLY_QUERY]: true },
+  })
+}
+
+/**
  * The proposals of one retouch (ledger `API-212`). A `useQuery` over a POST on purpose, like the
  * generator's: the answer is a pure function of the request for a given track and map, so caching
  * it makes a return to an earlier seed free under a rate limit of 30 requests per 15 minutes.
@@ -29,19 +53,12 @@ export function useRouteRetouch(
   trackMark = ''
 ) {
   const query = useQuery({
-    queryKey: ['routeRetouch', teamSlug, routeSlug, request, trackMark] as const,
-    queryFn: ({ signal }) =>
-      retouchRoute(teamSlug, routeSlug, request!, { skipErrorToast: true }, signal),
+    ...routeRetouchQueryOptions(teamSlug, routeSlug, request as RouteRetouchRequest, trackMark),
     enabled: request !== undefined,
-    staleTime: Infinity,
-    gcTime: 30 * 60_000,
-    retry: false,
-    refetchOnWindowFocus: false,
     placeholderData: (previous, previousQuery) =>
       request && previousQuery && sameButSeed(previousQuery.queryKey[3], request)
         ? previous
         : undefined,
-    meta: { [CLIENT_ONLY_QUERY]: true },
   })
 
   const active = request !== undefined

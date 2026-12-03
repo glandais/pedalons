@@ -139,6 +139,24 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     expect(api.lineage.has('new')).toBe(false)
   })
 
+  it('moves the variants of a realigned route to its copy, keeping the smaller share (WEB-251)', async () => {
+    renderHarness()
+    await act(async () => {
+      await api.fromPolyline({ indices: [0] }, polyline, 'GRAVEL', {
+        parentSlug: 'old',
+        parentName: 'Route 1',
+        sharedM: 61_000,
+      })
+    })
+    act(() => api.relink('old', 'copy', 'Copie', 50_000))
+    await waitFor(() => expect(api.lineage.get('new')?.parentSlug).toBe('copy'))
+    expect(api.lineage.get('new')).toEqual({
+      parentSlug: 'copy',
+      parentName: 'Copie',
+      sharedM: 50_000,
+    })
+  })
+
   it('does not overwrite a group whose route changed meanwhile', async () => {
     let release: (r: RouteDto) => void = () => {}
     mutateAsync.mockReturnValue(new Promise<RouteDto>((resolve) => (release = resolve)))

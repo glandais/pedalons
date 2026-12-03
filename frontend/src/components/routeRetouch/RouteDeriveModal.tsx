@@ -26,7 +26,7 @@ export interface RouteDeriveModalProps {
   onEdit?: (handoff: GeneratedHandoff) => void
   /** `derive` only: a distance already asked, km (see RouteRetouchModal). */
   initialTargetKm?: number
-  /** `derive` only: the other proposal already looked at (see RouteRetouchModal). */
+  /** The other proposal already looked at (see RouteRetouchModal). */
   initialSeed?: number
   /** The hand-off button's label and the sentence under it (the ride sheet creates the route at once). */
   openLabel?: string
@@ -75,7 +75,12 @@ export function RouteDeriveModal({
         openHelp={openHelp}
         onChoose={onChoose}
         {...(variant === 'realign'
-          ? { initialMode: 'moveEnd', modes: ['moveEnd'], initialEndPlaceId: endPlaceId }
+          ? {
+              initialMode: 'moveEnd',
+              modes: ['moveEnd'],
+              initialEndPlaceId: endPlaceId,
+              initialSeed,
+            }
           : {
               initialMode: 'resize',
               modes: ['resize'],

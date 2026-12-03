@@ -86,7 +86,7 @@ interface RouteRetouchModalProps {
    * The request is the one `useRouteRetouch` caches, so an answer already had in place is taken again.
    */
   initialTargetKm?: number
-  /** With `initialTargetKm`: the other proposal the person was looking at (0 is the first). */
+  /** With `initialTargetKm` or `initialEndPlaceId`: the other proposal the person was looking at (0 is the first). */
   initialSeed?: number
   /**
    * The proposal about to be handed over, with the answer it comes from, told just before `onOpen`
@@ -147,7 +147,7 @@ export function RouteRetouchModal({
   const [placeId, setPlaceId] = useState<string | undefined>(initialEndPlaceId)
   const [submitted, setSubmitted] = useState<Submitted | undefined>(() =>
     initialEndPlaceId
-      ? { target: { mode: 'moveEnd', placeId: initialEndPlaceId }, seed: 0 }
+      ? { target: { mode: 'moveEnd', placeId: initialEndPlaceId }, seed: initialSeed }
       : initialMode === 'resize' && initialTargetKm !== undefined
         ? { target: { mode: 'resize', targetKm: initialTargetKm }, seed: initialSeed }
         : undefined

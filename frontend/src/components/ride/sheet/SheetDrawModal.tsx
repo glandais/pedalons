@@ -1,7 +1,9 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { Box, Button, Center, Group, Loader, Modal, Stack, Text } from '@mantine/core'
 import type { GeoPoint, RouterProfile, TeamDetailDto } from '@/api/dto'
+import { useGetRoute, useGetRoutePlannerState } from '@/api/endpoints/routes/routes'
+import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
 import { plannerPayload, type PlannerTrackPayload } from '@/lib/plannerSubmit'
 import { ConfirmDialog } from '../../common/ConfirmDialog'
 import { RoutePlannerField, type RoutePlannerHandle } from '../../planner/RoutePlannerField'
@@ -14,6 +16,11 @@ interface SheetDrawModalProps {
   start?: GeoPoint
   profile?: RouterProfile
   title: string
+  /**
+   * A route whose track the planner opens on, to be finished by hand (docs/LEDGER_*.md WEB-251): what
+   * is used is a new route, the seed is never changed.
+   */
+  seedRouteSlug?: string
   /** « Utiliser ce tracé »: what a form sends of the planner (state, points or the file imported in it). */
   onDone: (payload: PlannerTrackPayload) => void
 }
@@ -30,6 +37,7 @@ export function SheetDrawModal({
   start,
   profile,
   title,
+  seedRouteSlug,
   onDone,
 }: SheetDrawModalProps) {
   const { t } = useTranslation()
@@ -46,6 +54,22 @@ export function SheetDrawModal({
     else onClose()
   }
 
+  const planner = (seed: Partial<ComponentProps<typeof RoutePlannerField>> = {}) => (
+    <RoutePlannerField
+      plannerRef={plannerRef}
+      onPointsChange={(points) => setPointCount(points.length)}
+      onBusyChange={setBusy}
+      onFullscreenChange={setPlannerFullscreen}
+      initialProfile={profile}
+      teamSlug={team.slug}
+      teamLocation={
+        start ? [start.lng, start.lat] : (team.geometry?.coordinates as [number, number])
+      }
+      title={title}
+      {...seed}
+    />
+  )
+
   return (
     <Modal
       opened={opened}
@@ -57,18 +81,13 @@ export function SheetDrawModal({
     >
       <Stack gap="md">
         <Box>
-          <RoutePlannerField
-            plannerRef={plannerRef}
-            onPointsChange={(points) => setPointCount(points.length)}
-            onBusyChange={setBusy}
-            onFullscreenChange={setPlannerFullscreen}
-            initialProfile={profile}
-            teamSlug={team.slug}
-            teamLocation={
-              start ? [start.lng, start.lat] : (team.geometry?.coordinates as [number, number])
-            }
-            title={title}
-          />
+          {seedRouteSlug ? (
+            <SeededPlanner teamSlug={team.slug} routeSlug={seedRouteSlug}>
+              {(seed) => planner(seed)}
+            </SeededPlanner>
+          ) : (
+            planner()
+          )}
         </Box>
         <Group justify="space-between">
           <Text size="sm" c="dimmed">
@@ -103,4 +122,45 @@ export function SheetDrawModal({
       />
     </Modal>
   )
+}
+
+/**
+ * Reads the route the planner starts from: its track, its waypoints and the editing state saved
+ * with it (only a member who can edit gets that one; the others open on the track). The planner
+ * takes its initial state once, so it waits for them.
+ */
+function SeededPlanner({
+  teamSlug,
+  routeSlug,
+  children,
+}: {
+  teamSlug: string
+  routeSlug: string
+  children: (seed: Partial<ComponentProps<typeof RoutePlannerField>>) => ReactNode
+}) {
+  const route = useGetRoute(teamSlug, routeSlug)
+  const plannerState = useGetRoutePlannerState(teamSlug, routeSlug, {
+    query: {
+      enabled: !!route.data?.permissions.canEdit && route.data.tracks.length === 1,
+      staleTime: 0,
+      gcTime: 0,
+      retry: false,
+      refetchOnWindowFocus: false,
+      meta: { [CLIENT_ONLY_QUERY]: true },
+    },
+    request: { skipErrorToast: true },
+  })
+  if (route.isLoading || plannerState.isLoading) {
+    return (
+      <Center py="xl">
+        <Loader />
+      </Center>
+    )
+  }
+  const data = route.data
+  return children({
+    initialTrack: data?.tracks.length === 1 ? data.tracks[0].line.coordinates : undefined,
+    initialWaypoints: data?.waypoints,
+    initialState: plannerState.data?.state,
+  })
 }

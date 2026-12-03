@@ -22,6 +22,7 @@ import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
 import { usePlannerQuotaRefusal } from '../../planner/usePlannerQuotaRefusal'
 import type { RouteTarget } from '../form/rideFormTypes'
 import { useGpxRouteImport } from '../routeMenu/useGpxRouteImport'
+import { relinkChildren } from './sheetFinish'
 import {
   plannerSaveCost,
   sheetRouteName,
@@ -67,6 +68,8 @@ export interface SheetRouteCreation {
   createdHere: ReadonlyMap<string, CreatedHere>
   lineage: ReadonlyMap<string, Lineage>
   forget(slug: string): void
+  /** The variants of `fromSlug` become variants of `toSlug`, its realigned copy (docs/LEDGER_*.md WEB-251). */
+  relink(fromSlug: string, toSlug: string, toName: string, keptM: number): void
   cost: SaveCost
   /** The file input and the quota dialog, to render once. */
   overlays: ReactNode
@@ -250,6 +253,8 @@ export function useSheetRouteCreation({
         return next
       })
     },
+    relink: (fromSlug, toSlug, toName, keptM) =>
+      setLineage((map) => relinkChildren(map, fromSlug, toSlug, toName, keptM)),
     cost: plannerSaveCost(team.plannerQuota, isPlatformAdmin),
     overlays: (
       <>

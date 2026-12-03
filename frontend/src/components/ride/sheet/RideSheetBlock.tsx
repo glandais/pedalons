@@ -5,13 +5,12 @@ import { IconArrowsSplit } from '@tabler/icons-react'
 import type { PublicUserDto, RideRequest, TeamDetailDto } from '@/api/dto'
 import { RouteQuickActions } from '../../route/RouteQuickActions'
 import { RoutePreviewCard } from '../../route/RoutePreview'
-import { RealignEndButton } from '../RealignEndButton'
-import { RouteGapNotice } from '../RouteGapNotice'
 import type { RideFormDerived } from '../form/useRideFormDerived'
 import type { RideGroupList } from '../form/useRideGroupList'
 import type { GroupBlock } from './groupBlocks'
 import { RideSheetGroupLine, RideSheetGroupPanel } from './RideSheetGroupLine'
 import { SheetRouteAnswers } from './SheetRouteAnswers'
+import { SheetRouteFinish } from './SheetRouteFinish'
 import type { SheetRouteActions } from './useSheetRouteActions'
 
 interface RideSheetBlockProps {
@@ -129,18 +128,12 @@ export function RideSheetBlock({
                   </Text>
                 </Group>
               )}
-              <RouteGapNotice
+              <SheetRouteFinish
+                slug={slug}
+                target={target}
+                first={first}
+                routes={routes}
                 gap={gap}
-                action={
-                  gap?.end !== undefined && (
-                    <RealignEndButton
-                      teamSlug={teamSlug}
-                      routeSlug={slug}
-                      onRealign={(offer) => routes.openRealign(target, slug, offer)}
-                      testId={`sheet-route-${first}-realign`}
-                    />
-                  )
-                }
               />
               <div>
                 <Button

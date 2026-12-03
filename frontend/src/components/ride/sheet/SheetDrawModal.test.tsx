@@ -10,10 +10,23 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
   }
 })
+const seen = vi.hoisted(() => ({ props: undefined as Record<string, unknown> | undefined }))
+const seed = vi.hoisted(() => ({
+  route: {
+    permissions: { canEdit: true },
+    tracks: [{ line: { coordinates: [[4.8, 45.7]] } }],
+    waypoints: [{ id: 'w' }],
+  } as unknown,
+}))
 vi.mock('../../planner/RoutePlannerField', () => ({
-  RoutePlannerField: (props: { onPointsChange: (points: unknown[]) => void }) => (
-    <button onClick={() => props.onPointsChange([{}, {}])}>draw two points</button>
-  ),
+  RoutePlannerField: (props: { onPointsChange: (points: unknown[]) => void }) => {
+    seen.props = props as unknown as Record<string, unknown>
+    return <button onClick={() => props.onPointsChange([{}, {}])}>draw two points</button>
+  },
+}))
+vi.mock('@/api/endpoints/routes/routes', () => ({
+  useGetRoute: () => ({ data: seed.route, isLoading: false }),
+  useGetRoutePlannerState: () => ({ data: { state: { saved: true } }, isLoading: false }),
 }))
 
 import { SheetDrawModal } from './SheetDrawModal'
@@ -32,6 +45,32 @@ function renderModal(onClose = vi.fn()) {
 afterEach(cleanup)
 
 describe('SheetDrawModal (WEB-250)', () => {
+  it('opens the planner on the track of a seed route to finish it by hand (WEB-251)', () => {
+    render(
+      <MantineProvider>
+        <SheetDrawModal
+          opened
+          onClose={vi.fn()}
+          team={team}
+          title="Finir"
+          seedRouteSlug="r1"
+          onDone={vi.fn()}
+        />
+      </MantineProvider>
+    )
+    expect(seen.props).toMatchObject({
+      initialTrack: [[4.8, 45.7]],
+      initialWaypoints: [{ id: 'w' }],
+      initialState: { saved: true },
+    })
+  })
+
+  it('opens an empty planner without a seed route', () => {
+    renderModal()
+    expect(seen.props?.initialTrack).toBeUndefined()
+    expect(seen.props?.initialState).toBeUndefined()
+  })
+
   it('closes at once when nothing is drawn', () => {
     const onClose = renderModal()
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))

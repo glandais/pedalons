@@ -1,10 +1,13 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
 import {
   SurfaceType as SurfaceTypes,
   type CompassPoint,
   type GeoPoint,
+  type PlaceDetailDto,
+  type RetouchedRouteDto,
+  type RouteRetouchResponse,
   type Practice,
   type RideRequest,
   type RouteRetouchOfferDto,
@@ -15,7 +18,7 @@ import {
 import { useUnits } from '@/hooks/useUnits'
 import { teamAccess } from '@/lib/teamAccess'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
-import type { GeneratedHandoff } from '@/lib/routeGenerator'
+import { geoPointOf } from '@/lib/rideRouteGap'
 import { practiceGeneratorType, practiceRouterProfile } from '@/lib/practice'
 import { formatDayMonth } from '@/utils/dateFormat'
 import { EditRouteModal } from '../../route/EditRouteModal'
@@ -28,6 +31,8 @@ import type { GroupBlock } from './groupBlocks'
 import { RouteChoicePanel } from './RouteChoicePanel'
 import { SheetDrawModal } from './SheetDrawModal'
 import { targetPractice, variantSources } from './sheetRoutes'
+import { finishVerdict, type FinishVerdict } from './sheetFinish'
+import { useSheetRealign, type SheetRealign } from './useSheetRealign'
 import { useSheetRouteCreation, type SheetRouteCreation } from './useSheetRouteCreation'
 import { useSheetRouteRelease } from './useSheetRouteRelease'
 
@@ -57,6 +62,8 @@ export interface SheetRouteContext {
   unplaced: { start?: string; end?: string }
   /** The longest route of the ride, km: the generator's first distance. */
   longestKm?: number
+  /** The ride's finish place, its start for a loop: where a realignment aims. */
+  endPlaceId?: string
 }
 
 export interface SheetTargetInfo {
@@ -77,6 +84,12 @@ export interface SheetRouteCore {
   /** « Remplacer le tracé »: the route's own edit form, unchanged. */
   openEdit(slug: string): void
   openRealign(target: RouteTarget, slug: string, offer: RouteRetouchOfferDto): void
+  /** « Finir le tracé à la main »: the planner opened on the route's track, to draw its way to the finish. */
+  openFinishByHand(target: RouteTarget, slug: string): void
+  /** Where the route ends against the ride's finish; undefined when nothing can be said. */
+  finishVerdictOf(slug: string): FinishVerdict | undefined
+  /** The realignment of the routes ending away from the finish (docs/LEDGER_*.md WEB-251). */
+  realign: SheetRealign
   sameAsFor(target: RouteTarget): RouteMenuSource[]
   variantSourcesFor(target: RouteTarget): RouteMenuSource[]
   targetInfo(target: RouteTarget): SheetTargetInfo
@@ -109,6 +122,7 @@ export function useSheetRouteActions({
   derived,
   label,
   currentSlug,
+  knownPlaces = [],
 }: {
   form: UseFormReturnType<RideRequest>
   team: TeamDetailDto
@@ -117,6 +131,8 @@ export function useSheetRouteActions({
   label: (index: number) => string
   /** The ride being edited: its own usages are not « elsewhere ». */
   currentSlug?: string
+  /** The finish places the team knows, to name where a route ends (`useRecentFinishes`). */
+  knownPlaces?: PlaceDetailDto[]
 }): SheetRouteActions {
   const { i18n, t } = useTranslation()
   const units = useUnits()
@@ -144,12 +160,51 @@ export function useSheetRouteActions({
   } | null>(null)
   const [draw, setDraw] = useState<RouteTarget | null>(null)
   const [editingRoute, setEditingRoute] = useState<string | null>(null)
-  const [editingGenerated, setEditingGenerated] = useState<GeneratedHandoff | undefined>()
-  const [realign, setRealign] = useState<{
+  const [realignOpen, setRealign] = useState<{
     target: RouteTarget
     routeSlug: string
     offer: RouteRetouchOfferDto
+    seed: number
   } | null>(null)
+  const [finishByHand, setFinishByHand] = useState<{
+    target: RouteTarget
+    routeSlug: string
+  } | null>(null)
+  // The proposal opened on the map and its answer, told by the dialog just before it hands it over
+  const chosen = useRef<{ candidate: RetouchedRouteDto; answer: RouteRetouchResponse } | undefined>(
+    undefined
+  )
+
+  const startPlaceId = form.values.startPlaceId
+  const finishPlaceId = form.values.endPlaceId ?? startPlaceId
+  const isLoop = !form.values.endPlaceId || form.values.endPlaceId === startPlaceId
+  const verdictOf = (slug: string) =>
+    finishVerdict(
+      {
+        rideStart: startPoint,
+        rideEnd: isLoop ? undefined : endPoint,
+        endLoading: !isLoop && !endPoint && !derived.unplacedEnd,
+        unplacedEnd: derived.unplacedEnd,
+      },
+      geoPointOf(routesBySlug.get(slug)?.end),
+      knownPlaces
+    )
+  const slugsAway = [
+    ...new Set(
+      groups
+        .map((g) => g.routeSlug)
+        .filter((slug): slug is string => !!slug && verdictOf(slug)?.kind === 'away')
+    ),
+  ]
+  const realign = useSheetRealign({
+    teamSlug,
+    placeId: finishPlaceId,
+    slugsAway,
+    mark: (slug) => `${routesBySlug.get(slug)?.updatedAt}`,
+    spent: creation.cost.kind === 'spent',
+    creation,
+    surfaceOf: (slug) => routesBySlug.get(slug)?.surfaceType,
+  })
 
   const names = new Intl.ListFormat(language, { type: 'conjunction' })
   const subjectOf = (target: RouteTarget) => names.format(target.indices.map(label))
@@ -179,6 +234,7 @@ export function useSheetRouteActions({
     weatherPoint: derived.weatherPoint,
     unplaced: { start: derived.unplacedStart, end: derived.unplacedEnd },
     longestKm: longestM > 0 ? longestM / 1000 : undefined,
+    endPlaceId: finishPlaceId,
   }
 
   const setTargetRoute = (target: RouteTarget, slug: string | undefined) => {
@@ -205,7 +261,11 @@ export function useSheetRouteActions({
     openGenerator: (target, preset) => setGenerator({ target, ...preset }),
     openDraw: (target) => setDraw(target),
     openEdit: (slug) => setEditingRoute(slug),
-    openRealign: (target, routeSlug, offer) => setRealign({ target, routeSlug, offer }),
+    openRealign: (target, routeSlug, offer) =>
+      setRealign({ target, routeSlug, offer, seed: realign.seedOf(routeSlug) }),
+    openFinishByHand: (target, routeSlug) => setFinishByHand({ target, routeSlug }),
+    finishVerdictOf: verdictOf,
+    realign,
     sameAsFor: (target) => sameAsSources(groups, target, routesBySlug, label, language),
     variantSourcesFor: (target) =>
       variantSources(groups, target, routesBySlug, label, targetPractice(groups, target)),
@@ -288,48 +348,58 @@ export function useSheetRouteActions({
         />
       )}
 
-      {realign && (
-        <RouteDeriveModal
+      {finishByHand && (
+        <SheetDrawModal
           opened
-          onClose={() => setRealign(null)}
+          onClose={() => setFinishByHand(null)}
           team={team}
-          routeSlug={realign.routeSlug}
-          offer={realign.offer}
-          variant="realign"
-          endPlaceId={form.values.endPlaceId ?? form.values.startPlaceId}
-          openLabel={t('rides.sheet.answer.useProposal')}
-          openHelp={actions.proposalHelp}
-          onEdit={
-            routesBySlug.get(realign.routeSlug)?.permissions?.canEdit
-              ? (handoff) => {
-                  // The route itself gets the new finish: the ride keeps it by its slug
-                  setEditingGenerated(handoff)
-                  setEditingRoute(realign.routeSlug)
-                  setRealign(null)
-                }
+          start={startPoint}
+          profile={
+            targetPractice(groups, finishByHand.target)
+              ? practiceRouterProfile(targetPractice(groups, finishByHand.target)!)
               : undefined
           }
-          onOpen={(handoff) => {
-            const target = realign.target
-            setRealign(null)
-            void creation.fromPolyline(
+          seedRouteSlug={finishByHand.routeSlug}
+          title={t('rides.sheet.finish.drawTitle', {
+            route: routesBySlug.get(finishByHand.routeSlug)?.name ?? '',
+            place: derived.endPlaceName ?? derived.startPlaceName ?? '',
+          })}
+          onDone={(payload) => {
+            const { target, routeSlug } = finishByHand
+            setFinishByHand(null)
+            void creation.fromPlanner(
               target,
-              handoff.polyline,
-              creation.surfaceFor(target, SurfaceTypes[handoff.type])
+              payload,
+              creation.surfaceFor(target, routesBySlug.get(routeSlug)?.surfaceType)
             )
           }}
         />
       )}
 
-      <EditRouteModal
-        team={team}
-        routeSlug={editingRoute}
-        initialGenerated={editingGenerated}
-        onClose={() => {
-          setEditingRoute(null)
-          setEditingGenerated(undefined)
-        }}
-      />
+      {realignOpen && (
+        <RouteDeriveModal
+          opened
+          onClose={() => setRealign(null)}
+          team={team}
+          routeSlug={realignOpen.routeSlug}
+          offer={realignOpen.offer}
+          variant="realign"
+          endPlaceId={finishPlaceId}
+          initialSeed={realignOpen.seed}
+          openLabel={t('rides.sheet.answer.useProposal')}
+          openHelp={actions.proposalHelp}
+          onChoose={(candidate, answer) => {
+            chosen.current = { candidate, answer }
+          }}
+          onOpen={(handoff) => {
+            const { target, routeSlug } = realignOpen
+            setRealign(null)
+            void realign.accept(target, routeSlug, handoff, chosen.current)
+          }}
+        />
+      )}
+
+      <EditRouteModal team={team} routeSlug={editingRoute} onClose={() => setEditingRoute(null)} />
       {creation.overlays}
       {release.dialog}
     </>
