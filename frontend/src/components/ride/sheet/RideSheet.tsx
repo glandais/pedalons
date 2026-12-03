@@ -18,9 +18,9 @@ import { rideGroupName } from '../form/rideRouteSources'
 import { useRideForm } from '../form/useRideForm'
 import { useRideFormDerived } from '../form/useRideFormDerived'
 import { useRideGroupList } from '../form/useRideGroupList'
-import { useRideRouteActions } from '../form/useRideRouteActions'
 import { blockOrder, groupBlocks, inBlockOrder } from './groupBlocks'
 import { RideSheetBlock } from './RideSheetBlock'
+import { useSheetRouteActions } from './useSheetRouteActions'
 
 /** A ride always has a group: one without any gets « Groupe 1 ». */
 function withAtLeastOneGroup(values: RideRequest, t: TFunction) {
@@ -71,7 +71,7 @@ export function RideSheet({
   })
   const groups = form.values.groups
   const label = (i: number) => groupTitle(rideGroupName(groups, i, t), t)
-  const routes = useRideRouteActions({ form, team, teamSlug, derived, label })
+  const routes = useSheetRouteActions({ form, team, teamSlug, derived, label, currentSlug })
   const groupList = useRideGroupList({ form, participantCounts, keepOne: true })
   const [openGroup, setOpenGroup] = useState<number | null>(null)
   const blocks = groupBlocks(groups)
@@ -80,7 +80,7 @@ export function RideSheet({
   // an import, which aims at indices.
   const order = blockOrder(groups)
   const inOrder = order.every((from, to) => from === to)
-  const importing = routes.importing !== null
+  const importing = routes.busy
   useEffect(() => {
     if (inOrder || importing) return
     form.setFieldValue('groups', inBlockOrder(form.values.groups))
@@ -137,6 +137,7 @@ export function RideSheet({
                 form={form}
                 derived={derived}
                 routes={routes}
+                blocks={blocks}
                 groupList={groupList}
                 label={label}
                 openGroup={openGroup}
@@ -190,7 +191,7 @@ export function RideSheet({
           </Button>
         </Group>
 
-        {routes.modals}
+        {routes.overlays}
         {groupList.confirmDialog}
       </Stack>
     </form>

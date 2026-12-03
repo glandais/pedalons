@@ -1,17 +1,18 @@
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
-import { Box, Divider, Flex, Paper, Stack, Text } from '@mantine/core'
+import { Box, Button, Divider, Flex, Group, Paper, Stack, Text } from '@mantine/core'
+import { IconArrowsSplit } from '@tabler/icons-react'
 import type { PublicUserDto, RideRequest, TeamDetailDto } from '@/api/dto'
 import { RouteQuickActions } from '../../route/RouteQuickActions'
 import { RoutePreviewCard } from '../../route/RoutePreview'
 import { RealignEndButton } from '../RealignEndButton'
 import { RouteGapNotice } from '../RouteGapNotice'
-import { RideRouteMenu } from '../routeMenu/RideRouteMenu'
 import type { RideFormDerived } from '../form/useRideFormDerived'
 import type { RideGroupList } from '../form/useRideGroupList'
-import type { RideRouteActions } from '../form/useRideRouteActions'
 import type { GroupBlock } from './groupBlocks'
 import { RideSheetGroupLine, RideSheetGroupPanel } from './RideSheetGroupLine'
+import { SheetRouteAnswers } from './SheetRouteAnswers'
+import type { SheetRouteActions } from './useSheetRouteActions'
 
 interface RideSheetBlockProps {
   block: GroupBlock
@@ -19,7 +20,9 @@ interface RideSheetBlockProps {
   teamSlug: string
   form: UseFormReturnType<RideRequest>
   derived: RideFormDerived
-  routes: RideRouteActions
+  routes: SheetRouteActions
+  /** Every block of the sheet, to name the parent of a variant by its groups. */
+  blocks: GroupBlock[]
   groupList: RideGroupList
   label: (index: number) => string
   openGroup: number | null
@@ -36,6 +39,7 @@ export function RideSheetBlock({
   form,
   derived,
   routes,
+  blocks,
   groupList,
   label,
   openGroup,
@@ -52,7 +56,10 @@ export function RideSheetBlock({
   const subject = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
     block.indices.map(label)
   )
+  const changeLabel =
+    n > 1 ? t('rides.sheet.block.changeForAll', { number: n }) : t('rides.sheet.block.change')
   const gap = slug ? derived.groupGap(slug) : undefined
+  const lineage = slug ? routes.lineageLabel(slug, blocks) : undefined
 
   return (
     <Paper
@@ -109,6 +116,19 @@ export function RideSheetBlock({
                   />
                 }
               />
+              {lineage && (
+                <Group
+                  gap={4}
+                  wrap="nowrap"
+                  c="dimmed"
+                  data-testid={`sheet-route-${first}-lineage`}
+                >
+                  <IconArrowsSplit size={14} />
+                  <Text size="xs" c="dimmed">
+                    {lineage}
+                  </Text>
+                </Group>
+              )}
               <RouteGapNotice
                 gap={gap}
                 action={
@@ -122,17 +142,28 @@ export function RideSheetBlock({
                   )
                 }
               />
+              <div>
+                <Button
+                  variant="light"
+                  size="xs"
+                  data-testid={`sheet-route-${first}-change`}
+                  aria-label={t('rides.routeMenu.forSubject', {
+                    action: changeLabel,
+                    name: subject,
+                  })}
+                  loading={routes.busy}
+                  onClick={() => routes.openPanel(target, 'changeBlock')}
+                >
+                  {changeLabel}
+                </Button>
+              </div>
             </>
           ) : (
-            <Text fw={700}>{t('rides.sheet.noRoute')}</Text>
+            <>
+              <Text fw={700}>{t('rides.sheet.noRoute')}</Text>
+              <SheetRouteAnswers index={first} routes={routes} />
+            </>
           )}
-          <div>
-            <RideRouteMenu
-              {...routes.routeMenuProps(target, `sheet-route-menu-${first}`)}
-              selectLabel={n > 1 ? t('rides.sheet.block.changeForAll', { number: n }) : undefined}
-              subject={subject}
-            />
-          </div>
         </Stack>
       </Flex>
       {openGroup !== null && block.indices.includes(openGroup) && (

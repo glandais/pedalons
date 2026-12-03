@@ -24,6 +24,15 @@ export interface RouteDeriveModalProps {
   endPlaceId?: string
   /** « Remplacer le tracé » of the route itself; absent: only a new route. */
   onEdit?: (handoff: GeneratedHandoff) => void
+  /** `derive` only: a distance already asked, km (see RouteRetouchModal). */
+  initialTargetKm?: number
+  /** `derive` only: the other proposal already looked at (see RouteRetouchModal). */
+  initialSeed?: number
+  /** The hand-off button's label and the sentence under it (the ride sheet creates the route at once). */
+  openLabel?: string
+  openHelp?: string
+  /** See RouteRetouchModal: the proposal and its answer, told just before `onOpen`. */
+  onChoose?: React.ComponentProps<typeof RouteRetouchModal>['onChoose']
 }
 
 /**
@@ -42,6 +51,11 @@ export function RouteDeriveModal({
   variant = 'derive',
   endPlaceId,
   onEdit,
+  initialTargetKm,
+  initialSeed,
+  openLabel,
+  openHelp,
+  onChoose,
 }: RouteDeriveModalProps) {
   const { t } = useTranslation()
   const { data, isError } = useGetRoute(team.slug, routeSlug, { query: { enabled: opened } })
@@ -57,9 +71,18 @@ export function RouteDeriveModal({
         plannerQuota={team.plannerQuota}
         onOpen={onOpen}
         onEdit={onEdit}
+        openLabel={openLabel}
+        openHelp={openHelp}
+        onChoose={onChoose}
         {...(variant === 'realign'
           ? { initialMode: 'moveEnd', modes: ['moveEnd'], initialEndPlaceId: endPlaceId }
-          : { initialMode: 'resize', modes: ['resize'], distanceInput: 'slider' })}
+          : {
+              initialMode: 'resize',
+              modes: ['resize'],
+              distanceInput: 'slider',
+              initialTargetKm,
+              initialSeed,
+            })}
       />
     )
   }

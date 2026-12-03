@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { GroupRequest } from '@/api/dto'
-import type { RouteMenuSource } from '../routeMenu/RideRouteMenu'
-import type { RouteTarget } from './rideFormTypes'
+import type { RouteMenuSource, RouteTarget } from './rideFormTypes'
 
 type GroupRoutes = ReadonlyArray<Pick<GroupRequest, 'routeSlug'>>
 

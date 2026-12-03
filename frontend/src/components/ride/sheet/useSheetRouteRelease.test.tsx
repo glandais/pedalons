@@ -1,0 +1,156 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MantineProvider } from '@mantine/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { RouteUsageDto } from '@/api/dto'
+
+const getRouteUsages = vi.hoisted(() => vi.fn())
+const deleteMutate = vi.hoisted(() => vi.fn())
+const deleting = vi.hoisted(() => ({ pending: false }))
+vi.mock('react-i18next', async (importOriginal) => {
+  const { frenchT } = await import('@/test/frenchT')
+  return {
+    ...(await importOriginal<typeof import('react-i18next')>()),
+    useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
+  }
+})
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
+vi.mock('@/lib/routeCacheInvalidation', () => ({ invalidateRouteQueries: vi.fn() }))
+vi.mock('@/api/endpoints/routes/routes', () => ({
+  getGetRouteUsagesQueryOptions: (team: string, slug: string) => ({
+    queryKey: ['usages', team, slug],
+    queryFn: () => getRouteUsages(team, slug),
+  }),
+  useDeleteRoute: () => ({ mutateAsync: deleteMutate, isPending: deleting.pending }),
+}))
+
+import { useSheetRouteRelease } from './useSheetRouteRelease'
+import type { SheetRouteCreation } from './useSheetRouteCreation'
+
+const usage = (type: 'RIDE' | 'TRIP', slug: string) => ({ type, slug }) as RouteUsageDto
+
+function makeCreation(created: Record<string, boolean> = { mine: true }) {
+  return {
+    createdHere: new Map(
+      Object.entries(created).map(([slug, canDelete]) => [
+        slug,
+        { name: `Parcours ${slug}`, canDelete },
+      ])
+    ),
+    forget: vi.fn(),
+  } as unknown as SheetRouteCreation & { forget: ReturnType<typeof vi.fn> }
+}
+
+function Harness({
+  slugs,
+  creation,
+}: {
+  slugs: (string | undefined)[]
+  creation: SheetRouteCreation
+}) {
+  const { dialog } = useSheetRouteRelease({
+    teamSlug: 'club',
+    groupSlugs: slugs,
+    currentRideSlug: 'cette-sortie',
+    creation,
+  })
+  return <>{dialog}</>
+}
+
+function renderWith(initial: (string | undefined)[], creation: SheetRouteCreation) {
+  const client = new QueryClient()
+  const tree = (slugs: (string | undefined)[]) => (
+    <MantineProvider>
+      <QueryClientProvider client={client}>
+        <Harness slugs={slugs} creation={creation} />
+      </QueryClientProvider>
+    </MantineProvider>
+  )
+  const view = render(tree(initial))
+  return { change: (slugs: (string | undefined)[]) => view.rerender(tree(slugs)) }
+}
+
+beforeEach(() => {
+  getRouteUsages.mockReset()
+  deleteMutate.mockReset()
+  deleting.pending = false
+  deleteMutate.mockResolvedValue(undefined)
+})
+afterEach(cleanup)
+
+describe('useSheetRouteRelease (WEB-250)', () => {
+  it('asks when a route made here and used nowhere else leaves, and deletes on request', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [usage('RIDE', 'cette-sortie')] })
+    const creation = makeCreation()
+    const { change } = renderWith(['mine', 'mine'], creation)
+    act(() => change([undefined, undefined]))
+    expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
+    expect(getRouteUsages).toHaveBeenCalledTimes(1)
+    expect(getRouteUsages).toHaveBeenCalledWith('club', 'mine')
+    act(() => screen.getByRole('button', { name: 'Le supprimer' }).click())
+    await waitFor(() =>
+      expect(deleteMutate).toHaveBeenCalledWith({ teamSlug: 'club', routeSlug: 'mine' })
+    )
+    await waitFor(() => expect(creation.forget).toHaveBeenCalledWith('mine'))
+  })
+
+  it('keeps the route in the library without deleting or asking again', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [] })
+    const creation = makeCreation()
+    const { change } = renderWith(['mine'], creation)
+    act(() => change(['other']))
+    await screen.findByText('Garder ce parcours ?')
+    act(() => screen.getByRole('button', { name: 'Garder ce parcours dans la banque' }).click())
+    await waitFor(() => expect(creation.forget).toHaveBeenCalledWith('mine'))
+    expect(deleteMutate).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.queryByText('Garder ce parcours ?')).toBeNull())
+  })
+
+  it('ignores Escape and the backdrop while the deletion runs, and keeps the next question', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [] })
+    const creation = makeCreation({ a: true, b: true })
+    const { change } = renderWith(['a', 'b'], creation)
+    act(() => change([undefined, undefined]))
+    await screen.findByText('Garder ce parcours ?')
+    deleting.pending = true
+    act(() => change([undefined, undefined, undefined]))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(screen.getByText('Garder ce parcours ?')).toBeTruthy()
+    expect(creation.forget).not.toHaveBeenCalled()
+  })
+
+  it('asks nothing when another ride or a stage uses the route', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [usage('RIDE', 'autre-sortie')] })
+    const { change } = renderWith(['mine'], makeCreation())
+    act(() => change([undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalled())
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
+  })
+
+  it('does not even look at a route of the library', async () => {
+    const { change } = renderWith(['bank'], makeCreation())
+    act(() => change([undefined]))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(getRouteUsages).not.toHaveBeenCalled()
+    expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
+  })
+
+  it('asks nothing when the route came back into the form meanwhile', async () => {
+    let answer: (v: unknown) => void = () => {}
+    getRouteUsages.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const { change } = renderWith(['mine'], makeCreation())
+    act(() => change([undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalled())
+    act(() => change(['mine']))
+    await act(async () => answer({ usages: [] }))
+    expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
+  })
+
+  it('asks nothing for a route its creator could not delete', async () => {
+    const { change } = renderWith(['mine'], makeCreation({ mine: false }))
+    act(() => change([undefined]))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(getRouteUsages).not.toHaveBeenCalled()
+  })
+})

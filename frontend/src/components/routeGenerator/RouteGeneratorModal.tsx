@@ -2,11 +2,19 @@ import { useReducer } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionIcon, Box, Modal } from '@mantine/core'
 import { IconArrowLeft } from '@tabler/icons-react'
-import type { GeneratedRouteDto, GeoPoint, RouteGeneratorType, TeamDetailDto } from '@/api/dto'
+import type {
+  CompassPoint,
+  GeneratedRouteDto,
+  GeoPoint,
+  RouteGeneratorType,
+  TeamDetailDto,
+} from '@/api/dto'
 import { pointToParam } from '@/lib/routeGenerator'
 import {
   GENERATOR_DEFAULT_DISCOVERY,
   GENERATOR_DEFAULT_KM,
+  GENERATOR_MAX_KM,
+  GENERATOR_MIN_KM,
 } from '@/hooks/filters/routeGeneratorFilters'
 import { MapFullscreenShell } from '../map/MapFullscreenShell'
 import {
@@ -50,6 +58,10 @@ export interface RouteGeneratorInitialParams {
   end?: GeoPoint
   /** Absent: the team's dominant type, as today. */
   type?: RouteGeneratorType
+  /** The distance to start from, km; brought into the generator's bounds. Absent: the generator's default. */
+  distanceKm?: number
+  /** The wished direction. The engine ignores it when the end is far (a loop or a close end only). */
+  bearing?: CompassPoint
   /**
    * The names of the host's places that have no position: their point could not be passed, so the
    * panel says so instead of falling back silently (an unplaced end would have been a loop).
@@ -63,6 +75,14 @@ function initialState(p?: RouteGeneratorInitialParams): RouteGeneratorPanelParam
     ...(p?.start && { start: pointToParam(p.start) }),
     ...(p?.end && { end: pointToParam(p.end) }),
     ...(p?.type && { type: p.type }),
+    ...(p?.distanceKm !== undefined &&
+      Number.isFinite(p.distanceKm) && {
+        distanceKm: Math.min(
+          GENERATOR_MAX_KM,
+          Math.max(GENERATOR_MIN_KM, Math.round(p.distanceKm))
+        ),
+      }),
+    ...(p?.bearing && { bearing: p.bearing }),
   }
 }
 

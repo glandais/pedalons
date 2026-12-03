@@ -16,6 +16,9 @@ export interface RideFormDerived {
   endPoint: ReturnType<typeof geoPointOf>
   unplacedStart?: string
   unplacedEnd?: string
+  /** The places' names, once loaded (the sheet's route panel says « {départ} vers {arrivée} »). */
+  startPlaceName?: string
+  endPlaceName?: string
   rideZone: string
   groupTimesMention: ReturnType<typeof useZoneMention>
   weather: ReturnType<typeof useDepartureWeather>
@@ -183,6 +186,8 @@ export function useRideFormDerived({
     endPoint,
     unplacedStart,
     unplacedEnd,
+    startPlaceName: startPlace.data?.name,
+    endPlaceName: endPlace.data?.name,
     rideZone,
     groupTimesMention,
     weather,

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
-import type { RouteDto, SurfaceType, TeamDetailDto } from '@/api/dto'
+import type { RouteDto, SurfaceType, TeamDetailDto, Visibility } from '@/api/dto'
 import { SurfaceType as SurfaceTypes } from '@/api/dto'
 import { useCreateRoute } from '@/api/endpoints/routes/routes'
 import {
@@ -19,7 +19,13 @@ interface GpxRouteImportOptions<T> {
   /** The route is created: the host gives it to what asked for it. */
   onImported: (target: T, route: RouteDto) => void
   /** A file the form must look at first (a name too short to be one): the host opens the creation. */
-  onNeedsForm: (target: T, file: File) => void
+  onNeedsForm?: (target: T, file: File) => void
+  /**
+   * The host names the route itself (the ride sheet, WEB-250): its name, visibility and surface, and
+   * no creation form ever — `onNeedsForm` is not called, the file's own name is not read, and the
+   * host (not this hook) announces the route created.
+   */
+  fields?: (target: T) => { name: string; visibility: Visibility; surfaceType: SurfaceType }
 }
 
 /**
@@ -27,7 +33,12 @@ interface GpxRouteImportOptions<T> {
  * becomes a route of the team, named after its track, with the target's practice as its surface —
  * no creation form in between (docs/LEDGER_*.md WEB-237). A dialog dismissed does nothing.
  */
-export function useGpxRouteImport<T>({ team, onImported, onNeedsForm }: GpxRouteImportOptions<T>) {
+export function useGpxRouteImport<T>({
+  team,
+  onImported,
+  onNeedsForm,
+  fields,
+}: GpxRouteImportOptions<T>) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const createRoute = useCreateRoute()
@@ -42,11 +53,12 @@ export function useGpxRouteImport<T>({ team, onImported, onNeedsForm }: GpxRoute
     }
     setImporting(target)
     try {
-      const name = defaultGpxName(await readGpxNames(file))
+      const given = fields?.(target)
+      const name = (given?.name ?? defaultGpxName(await readGpxNames(file)))
         .trim()
         .slice(0, createRouteBodyRouteNameMax)
-      if (name.length < createRouteBodyRouteNameMin) {
-        onNeedsForm(target, file)
+      if (!given && name.length < createRouteBodyRouteNameMin) {
+        onNeedsForm?.(target, file)
         return
       }
       const route = await createRoute.mutateAsync({
@@ -55,18 +67,20 @@ export function useGpxRouteImport<T>({ team, onImported, onNeedsForm }: GpxRoute
           route: {
             name,
             media: defaultMedia(),
-            surfaceType: surfaceType ?? SurfaceTypes.ROAD,
-            visibility: team.defaultContentVisibility,
+            surfaceType: given?.surfaceType ?? surfaceType ?? SurfaceTypes.ROAD,
+            visibility: given?.visibility ?? team.defaultContentVisibility,
             excludedFromGenerator: false,
           },
           gpxFile: file,
         },
       })
       invalidateRouteQueries(queryClient, team.slug)
-      notifications.show({
-        message: t('rides.routeMenu.imported', { name: route.name }),
-        color: 'green',
-      })
+      if (!given) {
+        notifications.show({
+          message: t('rides.routeMenu.imported', { name: route.name }),
+          color: 'green',
+        })
+      }
       onImported(target, route)
     } catch {
       // The API client already said what went wrong; the ride's form is as it was

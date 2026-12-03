@@ -14,6 +14,8 @@ interface ConfirmDialogProps {
   isLoading?: boolean
   /** Keeps the confirmation from being given — while it is still being worked out, or refused. */
   confirmDisabled?: boolean
+  /** Above a modal that sits higher than Mantine's default (a full-screen planner). */
+  zIndex?: number
 }
 
 const variantColors: Record<'danger' | 'warning' | 'info', string> = {
@@ -33,11 +35,12 @@ export function ConfirmDialog({
   variant = 'warning',
   isLoading = false,
   confirmDisabled = false,
+  zIndex,
 }: ConfirmDialogProps) {
   const { t } = useTranslation()
 
   return (
-    <Modal opened={isOpen} onClose={onClose} title={title} centered>
+    <Modal opened={isOpen} onClose={onClose} title={title} centered zIndex={zIndex}>
       <Stack>
         {/* A div, not a <p>: a rich message may hold blocks (a list, an alert). */}
         <Text c="dimmed" component="div">

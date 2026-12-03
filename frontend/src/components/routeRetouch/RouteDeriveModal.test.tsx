@@ -108,4 +108,19 @@ describe('RouteDeriveModal, « Recaler l’arrivée » (WEB-242)', () => {
     expect(p.initialEndPlaceId).toBe('finish')
     expect(p.onEdit).toBe(onEdit)
   })
+
+  it('passes the distance already chosen and the labels on, for « Dérivé de » only (WEB-250)', () => {
+    getRoute.mockReturnValue({ data: { slug: 'r1' }, isError: false })
+    renderModal(true, vi.fn(), {
+      initialTargetKm: 60,
+      initialSeed: 1,
+      openLabel: 'Utiliser',
+      openHelp: 'Aide',
+    })
+    const p = retouchProps.current!
+    expect(p.initialTargetKm).toBe(60)
+    expect(p.initialSeed).toBe(1)
+    expect(p.openLabel).toBe('Utiliser')
+    expect(p.openHelp).toBe('Aide')
+  })
 })

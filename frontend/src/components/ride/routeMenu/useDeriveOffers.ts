@@ -13,7 +13,9 @@ import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
 export function useDeriveOffers(
   teamSlug: string,
   routeSlugs: string[],
-  enabled: boolean
+  enabled: boolean,
+  /** Asks again every minute for a route still being analysed (the ride sheet shows its waiting sentence). */
+  pollNotReady = false
 ): { offers: Map<string, RouteRetouchOfferDto>; isPending: boolean } {
   const slugs = useMemo(() => [...new Set(routeSlugs)], [routeSlugs])
   const results = useQueries({
@@ -26,6 +28,11 @@ export function useDeriveOffers(
             query.state.data?.unavailableReason === RouteRetouchUnavailable.NOT_READY
               ? 0
               : 5 * 60_000,
+          refetchInterval: (query) =>
+            pollNotReady &&
+            query.state.data?.unavailableReason === RouteRetouchUnavailable.NOT_READY
+              ? 60_000
+              : false,
           retry: false,
           refetchOnWindowFocus: false,
           meta: { [CLIENT_ONLY_QUERY]: true },

@@ -444,4 +444,58 @@ describe('RouteRetouchModal in the ride form (WEB-242)', () => {
     await waitFor(() => expect(retouchMock).toHaveBeenCalled())
     expect(retouchMock.mock.calls[0][2]).toMatchObject({ end: { placeId: 'finish' }, seed: 0 })
   })
+
+  it('asks at once for a distance already chosen, with the slider on it and the labels asked (WEB-250)', async () => {
+    renderModal('resize', {
+      props: {
+        modes: ['resize'],
+        distanceInput: 'slider',
+        initialTargetKm: 70,
+        openLabel: 'Utiliser cette proposition',
+        openHelp: 'Créé dans la banque.',
+      },
+    })
+    await waitFor(() => expect(retouchMock).toHaveBeenCalled())
+    expect(retouchMock.mock.calls[0][2]).toMatchObject({ targetDistanceKm: 70, seed: 0 })
+    expect(screen.getByTestId('retouch-distance-value').textContent).toBe('70,0\u00a0km')
+    fireEvent.click(await screen.findByRole('button', { name: 'Utiliser cette proposition' }))
+    expect(onOpen).toHaveBeenCalled()
+    expect(screen.getByText('Créé dans la banque.')).toBeTruthy()
+  })
+
+  it('says the host sentence, not « Rien n’est enregistré », even when « Remplacer le tracé » is offered (WEB-250)', async () => {
+    renderModal('resize', {
+      editable: true,
+      props: {
+        modes: ['resize'],
+        distanceInput: 'slider',
+        initialTargetKm: 70,
+        openHelp: 'Créé dans la banque. Compte 1 des 20 enregistrements.',
+      },
+    })
+    expect(
+      await screen.findByText('Créé dans la banque. Compte 1 des 20 enregistrements.')
+    ).toBeTruthy()
+    expect(screen.queryByText(/Rien n.est enregistré/)).toBeNull()
+  })
+
+  it('asks at once for the other proposal already looked at (WEB-250)', async () => {
+    renderModal('resize', {
+      props: {
+        modes: ['resize'],
+        distanceInput: 'slider',
+        initialTargetKm: 70,
+        initialSeed: 2,
+      },
+    })
+    await waitFor(() => expect(retouchMock).toHaveBeenCalled())
+    expect(retouchMock.mock.calls[0][2]).toMatchObject({ targetDistanceKm: 70, seed: 2 })
+  })
+
+  it('keeps the editor hand-off label by default', async () => {
+    renderModal('resize', { props: { modes: ['resize'], distanceInput: 'slider' } })
+    fireEvent.click(screen.getByTestId('retouch-distance-step-5'))
+    fireEvent.click(submit())
+    expect(await screen.findByRole('button', { name: "Ouvrir dans l'éditeur" })).toBeTruthy()
+  })
 })

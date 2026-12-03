@@ -19,8 +19,10 @@ const state = vi.hoisted(() => ({
   routes: {} as Record<string, unknown>,
   bulk: [] as Array<Record<string, unknown>>,
   weatherCalls: [] as Array<{ point: unknown; at: unknown }>,
-  picker: undefined as Record<string, unknown> | undefined,
-  create: undefined as Record<string, unknown> | undefined,
+  panel: undefined as Record<string, unknown> | undefined,
+  offers: {} as Record<string, unknown>,
+  retouch: (async () => undefined) as (...args: unknown[]) => Promise<unknown>,
+  createRoute: undefined as ((arg: unknown) => Promise<unknown>) | undefined,
   generator: undefined as Record<string, unknown> | undefined,
   derive: undefined as Record<string, unknown> | undefined,
   edit: undefined as Record<string, unknown> | undefined,
@@ -30,7 +32,21 @@ vi.mock('@/api/endpoints/places/places', () => ({
   useGetPlace: (_team: string, id: string) => ({ data: state.places[id], isError: false }),
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
-  useCreateRoute: () => ({ mutateAsync: vi.fn() }),
+  useCreateRoute: () => ({ mutateAsync: (arg: unknown) => state.createRoute!(arg) }),
+  useListRoutes: () => ({ data: undefined, isPending: false, isFetching: false }),
+  useDeleteRoute: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  getGetRouteUsagesQueryOptions: () => ({
+    queryKey: ['usages'],
+    queryFn: async () => ({ usages: [] }),
+  }),
+}))
+vi.mock('@/lib/routeCacheInvalidation', () => ({ invalidateRouteQueries: vi.fn() }))
+vi.mock('@/api/endpoints/route-generator/route-generator', () => ({
+  getGetRouteRetouchOfferQueryOptions: (team: string, slug: string) => ({
+    queryKey: ['offer', team, slug],
+    queryFn: async () => state.offers[slug] ?? { available: false, operations: [] },
+  }),
+  retouchRoute: (...args: unknown[]) => state.retouch(...args),
 }))
 vi.mock('@/hooks/useRoutesBulk', () => ({
   useRoutesBulk: () => ({
@@ -78,18 +94,23 @@ vi.mock('../../route/RoutePreview', () => ({
     </div>
   ),
 }))
-vi.mock('../../route/RoutePickerModal', () => ({
-  RoutePickerModal: (props: Record<string, unknown>) => {
-    state.picker = props
-    return null
+// The sheet no longer goes through the previous form's menu and modals (WEB-250): importing one is a bug
+vi.mock('../../route/RoutePickerModal', () => {
+  throw new Error('the sheet must not import RoutePickerModal')
+})
+vi.mock('../../route/CreateRouteModal', () => {
+  throw new Error('the sheet must not import CreateRouteModal')
+})
+vi.mock('../routeMenu/RideRouteMenu', () => {
+  throw new Error('the sheet must not import RideRouteMenu')
+})
+vi.mock('./RouteChoicePanel', () => ({
+  RouteChoicePanel: (props: Record<string, unknown>) => {
+    state.panel = props
+    return <div data-testid="panel" />
   },
 }))
-vi.mock('../../route/CreateRouteModal', () => ({
-  CreateRouteModal: (props: Record<string, unknown>) => {
-    state.create = props
-    return null
-  },
-}))
+vi.mock('./SheetDrawModal', () => ({ SheetDrawModal: () => null }))
 vi.mock('../../route/EditRouteModal', () => ({
   EditRouteModal: (props: Record<string, unknown>) => {
     state.edit = props
@@ -119,39 +140,8 @@ vi.mock('../RealignEndButton', () => ({
     </button>
   ),
 }))
-vi.mock('../routeMenu/RideRouteMenu', () => ({
-  RideRouteMenu: (props: {
-    testId: string
-    onSelect: () => void
-    onGenerate?: () => void
-    onDraw: () => void
-    selectLabel?: string
-    compactLabel?: string
-    sameAs?: Array<{ key: string; routeSlug: string; label: string }>
-    onSameAs?: (s: { key: string; routeSlug: string; label: string }) => void
-  }) => (
-    <div data-testid={props.testId}>
-      <span data-testid={`${props.testId}-label`}>{props.selectLabel ?? props.compactLabel}</span>
-      {props.compactLabel && <span data-testid={`${props.testId}-compact`} />}
-      <button type="button" onClick={props.onSelect}>
-        {props.testId}-select
-      </button>
-      <button type="button" onClick={props.onGenerate}>
-        {props.testId}-generate
-      </button>
-      <button type="button" onClick={props.onDraw}>
-        {props.testId}-draw
-      </button>
-      {props.sameAs?.map((s) => (
-        <button type="button" key={s.key} title={s.label} onClick={() => props.onSameAs?.(s)}>
-          {props.testId}-same-{s.key}
-        </button>
-      ))}
-    </div>
-  ),
-}))
-
 import { defaultMedia } from '@/lib/apiUtils'
+import { encode2 } from '@/lib/polyline'
 import { RideSheet } from './RideSheet'
 
 const team = {
@@ -164,6 +154,8 @@ const team = {
   enableGroupLeader: true,
   visibility: 'PUBLIC',
   timezone: 'Europe/Paris',
+  defaultContentVisibility: 'TEAM',
+  allowedContentVisibilities: { route: ['TEAM', 'PUBLIC_UNLISTED'] },
 } as unknown as TeamDetailDto
 
 const baseValues = (over: Partial<RideRequest> = {}): RideRequest =>
@@ -212,11 +204,29 @@ const save = async (onSubmit: ReturnType<typeof vi.fn>) => {
   return onSubmit.mock.calls[0][0] as RideRequest
 }
 
+const panelRequest = () => state.panel!.request as { target: { indices: number[] }; intent: string }
+const setPanelRoute = (slug: string) =>
+  (
+    state.panel!.routes as {
+      setTargetRoute: (target: unknown, slug: string | undefined) => void
+    }
+  ).setTargetRoute(panelRequest().target, slug)
+async function openOtherRoute(index: number) {
+  fireEvent.click(screen.getByTestId(`sheet-group-${index}-more`))
+  fireEvent.click(await screen.findByTestId(`sheet-group-${index}-other-route`))
+}
+
 beforeEach(() => {
   state.places = { p1: { geometry: point(4.8, 45.7) } }
   state.bulk = []
   state.weatherCalls = []
-  state.picker = state.create = state.generator = state.derive = state.edit = undefined
+  state.panel = state.generator = state.derive = state.edit = undefined
+  state.offers = {}
+  state.createRoute = async () => ({
+    slug: 'r-new',
+    name: 'Nouveau',
+    permissions: { canDelete: true },
+  })
 })
 afterEach(cleanup)
 
@@ -227,16 +237,16 @@ describe('RideSheet, blocks', () => {
     expect(block0.querySelector('[data-testid="sheet-group-0"]')).toBeTruthy()
     expect(block0.querySelector('[data-testid="sheet-group-1"]')).toBeTruthy()
     expect(screen.getByTestId('sheet-block-2')).toBeTruthy()
-    expect(screen.getByTestId('sheet-route-menu-0')).toBeTruthy()
-    expect(screen.getByTestId('sheet-route-menu-2')).toBeTruthy()
-    expect(screen.queryByTestId('sheet-route-menu-1')).toBeNull()
-    // « Donner un autre parcours » only inside a block of several groups
-    expect(screen.getByTestId('sheet-group-0-route-menu')).toBeTruthy()
-    expect(screen.getByTestId('sheet-group-1-route-menu')).toBeTruthy()
-    expect(screen.queryByTestId('sheet-group-2-route-menu')).toBeNull()
-    expect(screen.getByTestId('sheet-route-menu-0-label').textContent).toBe(
+    // A block with a route is changed in the panel; one without is answered in place
+    expect(screen.getByTestId('sheet-route-0-change').textContent).toBe(
       'Changer pour les 2 groupes'
     )
+    expect(screen.queryByTestId('sheet-route-2-change')).toBeNull()
+    expect(screen.getByTestId('sheet-answer-2-other')).toBeTruthy()
+    // « Donner un autre parcours » only inside a block of several groups
+    expect(screen.getByTestId('sheet-group-0-more')).toBeTruthy()
+    expect(screen.getByTestId('sheet-group-1-more')).toBeTruthy()
+    expect(screen.queryByTestId('sheet-group-2-more')).toBeNull()
   })
 
   it('shows one block for a ride with one group, which cannot lose it', () => {
@@ -336,8 +346,8 @@ describe('RideSheet, order', () => {
       } as Partial<RideRequest>)
     )
     // B leaves the block and C stays with A: the sheet shows A, C, then B
-    fireEvent.click(screen.getByText('sheet-group-1-route-menu-select'))
-    act(() => (state.picker!.onSelect as (r: unknown) => void)({ slug: 'r2' }))
+    await openOtherRoute(1)
+    act(() => setPanelRoute('r2'))
     const sent = await save(onSubmit)
     expect(sent.groups.map((g) => g.name)).toEqual(['A', 'C', 'B'])
   })
@@ -358,19 +368,18 @@ describe('RideSheet, order', () => {
 describe('RideSheet, routes of a block', () => {
   it('changes the route of every group of the block', async () => {
     const { onSubmit } = renderSheet(baseValues())
-    fireEvent.click(screen.getByText('sheet-route-menu-0-select'))
-    expect((state.picker!.context as { subject: { name: string } }).subject.name).toBe(
-      'Groupe A et Groupe B'
-    )
-    act(() => (state.picker!.onSelect as (r: unknown) => void)({ slug: 'r-x' }))
+    fireEvent.click(screen.getByTestId('sheet-route-0-change'))
+    expect(panelRequest()).toEqual({ target: { indices: [0, 1] }, intent: 'changeBlock' })
+    act(() => setPanelRoute('r-x'))
     const sent = await save(onSubmit)
     expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-x', 'r-x', undefined])
   })
 
   it('takes one group out of its block with « Donner un autre parcours »', async () => {
     const { onSubmit } = renderSheet(baseValues())
-    fireEvent.click(screen.getByText('sheet-group-1-route-menu-select'))
-    act(() => (state.picker!.onSelect as (r: unknown) => void)({ slug: 'r-y' }))
+    await openOtherRoute(1)
+    expect(panelRequest()).toEqual({ target: { indices: [1] }, intent: 'splitGroup' })
+    act(() => setPanelRoute('r-y'))
     expect(screen.getByTestId('sheet-block-1')).toBeTruthy()
     const sent = await save(onSubmit)
     expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-b', 'r-y', undefined])
@@ -378,9 +387,9 @@ describe('RideSheet, routes of a block', () => {
 
   it('merges the block of a group in another with « Même parcours que »', () => {
     renderSheet(baseValues())
-    fireEvent.click(screen.getByText('sheet-route-menu-2-same-0'))
+    fireEvent.click(screen.getByTestId('sheet-answer-2-same-0'))
     expect(screen.getAllByTestId(/^sheet-block-/)).toHaveLength(1)
-    expect(screen.getByTestId('sheet-route-menu-0-label').textContent).toBe(
+    expect(screen.getByTestId('sheet-route-0-change').textContent).toBe(
       'Changer pour les 3 groupes'
     )
   })
@@ -406,11 +415,37 @@ describe('RideSheet, routes of a block', () => {
         end: point(4.9026, 45.7),
       },
     ]
+    const created = vi.fn(state.createRoute!)
+    state.createRoute = created
     const { onSubmit } = renderSheet(baseValues({ startPlaceId: 'p1', endPlaceId: 'p2' }))
     fireEvent.click(screen.getByTestId('sheet-route-0-realign'))
     expect(state.derive!.routeSlug).toBe('r-b')
-    act(() => (state.derive!.onOpen as (h: unknown) => void)({ polyline: 'x' }))
-    act(() => (state.create!.onRouteCreated as (r: unknown) => void)({ slug: 'r-new' }))
+    await act(async () =>
+      (state.derive!.onOpen as (h: unknown) => void)({
+        polyline: encode2([
+          [4.8, 45.7],
+          [4.9, 45.7],
+        ]),
+        type: 'ROAD',
+      })
+    )
+    // Created at once, from points, with no route form and no GPX made here
+    expect(created).toHaveBeenCalledTimes(1)
+    const body = (created.mock.calls[0][0] as { data: { route: object; gpxFile?: File } }).data
+    expect(body.gpxFile).toBeUndefined()
+    expect(body.route).toMatchObject({
+      name: 'Sortie du dimanche – Groupe A et Groupe B',
+      visibility: 'PUBLIC_UNLISTED',
+      points: [
+        { lat: 45.7, lng: 4.8 },
+        { lat: 45.7, lng: 4.9 },
+      ],
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('sheet-route-0-change').textContent).toBe(
+        'Changer pour les 2 groupes'
+      )
+    )
     const sent = await save(onSubmit)
     expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-new', 'r-new', undefined])
   })
@@ -468,7 +503,93 @@ describe('RideSheet, a group', () => {
         ],
       } as Partial<RideRequest>)
     )
-    expect(screen.getByTestId('sheet-group-0-route-menu-compact')).toBeTruthy()
-    expect(screen.queryByTestId('sheet-route-menu-0-compact')).toBeNull()
+    const more = screen.getByTestId('sheet-group-0-more')
+    expect(more.getAttribute('aria-label')).toContain('Donner un autre parcours à ce groupe')
+    expect(screen.queryByTestId('sheet-group-0-other-route')).toBeNull()
+    expect(screen.queryByTestId('sheet-route-0-more')).toBeNull()
+  })
+})
+
+describe('RideSheet, a group without a route (WEB-250)', () => {
+  const OFFER = {
+    available: true,
+    operations: ['RESIZE'],
+    originalDistanceM: 84_000,
+    minDistanceKm: 58.8,
+    maxDistanceKm: 109.2,
+    minChangeKm: 1,
+    maxChangeShare: 0.3,
+  }
+
+  it('answers in place with the same route, and merges the block', () => {
+    renderSheet(baseValues())
+    expect(screen.getByTestId('sheet-answer-2-same-0').textContent).toContain(
+      'Le même que Groupe A et Groupe B'
+    )
+  })
+
+  it('opens the panel on « Un autre parcours » for that group alone', () => {
+    renderSheet(baseValues())
+    fireEvent.click(screen.getByTestId('sheet-answer-2-other'))
+    expect(panelRequest()).toEqual({ target: { indices: [2] }, intent: 'add' })
+  })
+
+  it('makes a shorter variant, gives it to the group and says where it comes from', async () => {
+    state.bulk = [
+      { slug: 'r-b', name: 'Route B', surfaceType: 'ROAD', updatedAt: 'u', distance: 84_000 },
+    ]
+    state.offers = { 'r-b': OFFER }
+    state.retouch = async () => ({
+      operation: 'RESIZE',
+      originalDistanceM: 84_000,
+      candidates: [
+        {
+          polyline: encode2([
+            [4.8, 45.7],
+            [4.9, 45.7],
+          ]),
+          distanceM: 61_000,
+          keptShare: 0.75,
+        },
+      ],
+    })
+    const created = vi.fn(state.createRoute!)
+    state.createRoute = created
+    const { onSubmit } = renderSheet(baseValues())
+    fireEvent.click(await screen.findByTestId('sheet-answer-2-variant-0-60'))
+    fireEvent.click(await screen.findByTestId('sheet-answer-2-variant-use'))
+    await waitFor(() => expect(created).toHaveBeenCalledTimes(1))
+    const lineage = await screen.findByTestId('sheet-route-2-lineage')
+    expect(lineage.textContent?.replace(/[\u00a0\u202f]/g, ' ')).toBe(
+      'Variante du parcours de Groupe A et Groupe B, 63,0 km en commun'
+    )
+    const sent = await save(onSubmit)
+    expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-b', 'r-b', 'r-new'])
+  })
+
+  it('opens the generator of the panel on the distance, the wind and the practice', async () => {
+    renderSheet(baseValues({ groups: [{ name: 'A', practice: 'GRAVEL' }] } as Partial<RideRequest>))
+    fireEvent.click(screen.getByTestId('sheet-answer-0-other'))
+    act(() =>
+      (
+        state.panel!.routes as {
+          openGenerator: (t: unknown, p: unknown) => void
+        }
+      ).openGenerator({ indices: [0] }, { distanceKm: 60, bearing: 'W' })
+    )
+    const params = state.generator!.initialParams as Record<string, unknown>
+    expect(params).toMatchObject({ distanceKm: 60, bearing: 'W', type: 'GRAVEL' })
+    await act(async () =>
+      (state.generator!.onUse as (c: unknown, t: string) => void)(
+        {
+          polyline: encode2([
+            [4.8, 45.7],
+            [4.9, 45.7],
+          ]),
+        },
+        'GRAVEL'
+      )
+    )
+    await waitFor(() => expect(screen.getByTestId('sheet-block-0')).toBeTruthy())
   })
 })

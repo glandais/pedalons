@@ -15,7 +15,14 @@ import {
   Text,
 } from '@mantine/core'
 import { IconAlertTriangle, IconInfoCircle, IconRefresh } from '@tabler/icons-react'
-import type { GeoPoint, PlannerQuotaDto, RouteDetailDto, RouteRetouchOfferDto } from '@/api/dto'
+import type {
+  GeoPoint,
+  PlannerQuotaDto,
+  RetouchedRouteDto,
+  RouteDetailDto,
+  RouteRetouchOfferDto,
+  RouteRetouchResponse,
+} from '@/api/dto'
 import { useGetPlace } from '@/api/endpoints/places/places'
 import { paths } from '@/config/paths'
 import { useMediaMatch } from '@/hooks/useResponsive'
@@ -74,6 +81,22 @@ interface RouteRetouchModalProps {
   distanceInput?: 'field' | 'slider'
   /** A finish already chosen (the ride's place): the dialog opens asking for it. */
   initialEndPlaceId?: string
+  /**
+   * A distance already asked for (`resize`, in km): the dialog opens asking for it, the slider on it.
+   * The request is the one `useRouteRetouch` caches, so an answer already had in place is taken again.
+   */
+  initialTargetKm?: number
+  /** With `initialTargetKm`: the other proposal the person was looking at (0 is the first). */
+  initialSeed?: number
+  /**
+   * The proposal about to be handed over, with the answer it comes from, told just before `onOpen`
+   * (the ride sheet reads the share kept from it). Absent: nothing more.
+   */
+  onChoose?: (candidate: RetouchedRouteDto, answer: RouteRetouchResponse) => void
+  /** The hand-off button's label, instead of « Ouvrir dans l'éditeur » (the ride sheet's « Utiliser cette proposition »). */
+  openLabel?: string
+  /** The sentence under the hand-off button, instead of the editor's. */
+  openHelp?: string
 }
 
 interface Submitted {
@@ -103,6 +126,11 @@ export function RouteRetouchModal({
   modes,
   distanceInput = 'field',
   initialEndPlaceId,
+  initialTargetKm,
+  initialSeed = 0,
+  openLabel,
+  openHelp,
+  onChoose,
 }: RouteRetouchModalProps) {
   const { t } = useTranslation()
   const { distance, distanceToDisplay, distanceFromDisplay, unitSystem, percent } = useUnits()
@@ -114,13 +142,15 @@ export function RouteRetouchModal({
   const [mode, setMode] = useState<RetouchMode>(initialMode)
   const [value, setValue] = useState<string | number>('')
   // The slider's target, in kilometres; undefined until moved (the route's own length)
-  const [sliderKm, setSliderKm] = useState<number | undefined>()
+  const [sliderKm, setSliderKm] = useState<number | undefined>(initialTargetKm)
   const [endPoint, setEndPoint] = useState<GeoPoint | undefined>()
   const [placeId, setPlaceId] = useState<string | undefined>(initialEndPlaceId)
   const [submitted, setSubmitted] = useState<Submitted | undefined>(() =>
     initialEndPlaceId
       ? { target: { mode: 'moveEnd', placeId: initialEndPlaceId }, seed: 0 }
-      : undefined
+      : initialMode === 'resize' && initialTargetKm !== undefined
+        ? { target: { mode: 'resize', targetKm: initialTargetKm }, seed: initialSeed }
+        : undefined
   )
   const [selected, setSelected] = useState(0)
   const [hovered, setHovered] = useState<number | null>(null)
@@ -202,6 +232,7 @@ export function RouteRetouchModal({
 
   const open = () => {
     if (!chosen) return
+    if (answer) onChoose?.(chosen, answer)
     onOpen(
       retouchHandoff(chosen, offer.rideType, t('routeRetouch.retouchedName', { name: route.name }))
     )
@@ -395,7 +426,7 @@ export function RouteRetouchModal({
                 </Button>
               )}
               <Button onClick={open} disabled={quotaSpent || retouch.isPlaceholder}>
-                {t('routeRetouch.open')}
+                {openLabel ?? t('routeRetouch.open')}
               </Button>
             </Group>
           </Group>
@@ -410,7 +441,7 @@ export function RouteRetouchModal({
             />
           ) : (
             <Text size="xs" c="dimmed">
-              {onEdit ? t('routeRetouch.editHelp') : t('routeRetouch.openHelp')}
+              {openHelp ?? (onEdit ? t('routeRetouch.editHelp') : t('routeRetouch.openHelp'))}
             </Text>
           )}
         </>

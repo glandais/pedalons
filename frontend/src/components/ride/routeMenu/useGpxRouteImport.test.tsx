@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { RouteDto, TeamDetailDto } from '@/api/dto'
+import type { RouteDto, SurfaceType, TeamDetailDto, Visibility } from '@/api/dto'
 
 const mutateAsync = vi.hoisted(() => vi.fn())
 const notify = vi.hoisted(() => vi.fn())
@@ -26,6 +26,7 @@ const gpx = (name: string, fileName = 'trace.gpx') =>
 function Harness(props: {
   onImported: (target: string, route: RouteDto) => void
   onNeedsForm: (target: string, file: File) => void
+  fields?: (target: string) => { name: string; visibility: Visibility; surfaceType: SurfaceType }
 }) {
   const gpxImport = useGpxRouteImport<string>({ team: TEAM, ...props })
   return (
@@ -37,12 +38,12 @@ function Harness(props: {
   )
 }
 
-function renderHarness() {
+function renderHarness(fields?: Parameters<typeof Harness>[0]['fields']) {
   const onImported = vi.fn()
   const onNeedsForm = vi.fn()
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <Harness onImported={onImported} onNeedsForm={onNeedsForm} />
+      <Harness onImported={onImported} onNeedsForm={onNeedsForm} fields={fields} />
     </QueryClientProvider>
   )
   return { onImported, onNeedsForm }
@@ -123,5 +124,33 @@ describe('useGpxRouteImport (WEB-237)', () => {
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled())
     await waitFor(() => expect(screen.getByTestId('busy').textContent).toBe(''))
     expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it('names the route itself, never asks the form and keeps quiet, with `fields` (WEB-250)', async () => {
+    const route = { slug: 'sheet', name: 'Sortie – Groupe A' } as RouteDto
+    mutateAsync.mockResolvedValue(route)
+    const { onImported, onNeedsForm } = renderHarness(() => ({
+      name: 'Sortie – Groupe A',
+      visibility: 'PUBLIC_UNLISTED',
+      surfaceType: 'MTB',
+    }))
+    fireEvent.click(screen.getByText('import'))
+    // A file no name could be read from: still imported, under the sheet's name
+    const file = new File(['not a gpx'], 'A.gpx')
+    choose(file)
+    await waitFor(() => expect(onImported).toHaveBeenCalledWith('groupe-1', route))
+    expect(mutateAsync).toHaveBeenCalledWith({
+      teamSlug: 'club',
+      data: {
+        route: expect.objectContaining({
+          name: 'Sortie – Groupe A',
+          surfaceType: 'MTB',
+          visibility: 'PUBLIC_UNLISTED',
+        }),
+        gpxFile: file,
+      },
+    })
+    expect(onNeedsForm).not.toHaveBeenCalled()
+    expect(notify).not.toHaveBeenCalled()
   })
 })

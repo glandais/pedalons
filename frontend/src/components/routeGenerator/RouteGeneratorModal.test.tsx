@@ -29,6 +29,8 @@ import { RouteGeneratorModal, type RouteGeneratorInitialParams } from './RouteGe
 import {
   GENERATOR_DEFAULT_DISCOVERY,
   GENERATOR_DEFAULT_KM,
+  GENERATOR_MAX_KM,
+  GENERATOR_MIN_KM,
 } from '@/hooks/filters/routeGeneratorFilters'
 
 const team = { slug: 'team' } as unknown as TeamDetailDto
@@ -77,5 +79,13 @@ describe('RouteGeneratorModal initialParams', () => {
     const params = renderModal({ start: { lat: 1, lng: 2 } })
     expect(params.start).toBe(pointToParam({ lat: 1, lng: 2 }))
     expect('end' in params).toBe(false)
+  })
+
+  it("presets the distance, within the generator's bounds, and the wished direction (WEB-250)", () => {
+    const params = renderModal({ distanceKm: 73.4, bearing: 'W' })
+    expect(params.distanceKm).toBe(73)
+    expect(params.bearing).toBe('W')
+    expect(renderModal({ distanceKm: 100_000 }).distanceKm).toBe(GENERATOR_MAX_KM)
+    expect(renderModal({ distanceKm: 1 }).distanceKm).toBe(GENERATOR_MIN_KM)
   })
 })

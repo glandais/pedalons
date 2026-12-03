@@ -1,16 +1,15 @@
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, Group, Stack, Text, Title } from '@mantine/core'
-import { IconClock, IconPencil, IconUsers } from '@tabler/icons-react'
+import { ActionIcon, Box, Button, Group, Menu, Stack, Text, Title } from '@mantine/core'
+import { IconClock, IconDots, IconPencil, IconUsers } from '@tabler/icons-react'
 import type { PublicUserDto, RideRequest, TeamDetailDto } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
 import { ReorderControls } from '../../common/ReorderControls'
 import { PracticeBadge } from '../PracticeBadge'
-import { RideRouteMenu } from '../routeMenu/RideRouteMenu'
 import { groupPanelId, inBlockOrder } from './groupBlocks'
 import { RideGroupFields } from '../form/RideFormFields'
 import type { RideGroupList } from '../form/useRideGroupList'
-import type { RideRouteActions } from '../form/useRideRouteActions'
+import type { SheetRouteActions } from './useSheetRouteActions'
 
 interface RideSheetGroupLineProps {
   index: number
@@ -18,7 +17,7 @@ interface RideSheetGroupLineProps {
   inBlockOf: number
   team: TeamDetailDto
   form: UseFormReturnType<RideRequest>
-  routes: RideRouteActions
+  routes: SheetRouteActions
   label: (index: number) => string
   open: boolean
   onOpen: (index: number | null) => void
@@ -62,11 +61,29 @@ export function RideSheetGroupLine({
           <PracticeBadge practice={group.practice} />
         </Group>
         {inBlockOf > 1 && (
-          <RideRouteMenu
-            {...routes.routeMenuProps({ indices: [index] }, `sheet-group-${index}-route-menu`)}
-            compactLabel={t('rides.sheet.group.otherRoute')}
-            subject={name}
-          />
+          <Menu position="bottom-end" width={300} withinPortal>
+            <Menu.Target>
+              <ActionIcon
+                variant="subtle"
+                aria-label={t('rides.routeMenu.forSubject', {
+                  action: t('rides.sheet.group.otherRoute'),
+                  name,
+                })}
+                data-testid={`sheet-group-${index}-more`}
+                loading={routes.busy}
+              >
+                <IconDots size={16} />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item
+                data-testid={`sheet-group-${index}-other-route`}
+                onClick={() => routes.openPanel({ indices: [index] }, 'splitGroup')}
+              >
+                {t('rides.sheet.group.otherRoute')}
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
         )}
       </Group>
 
@@ -143,7 +160,7 @@ interface RideSheetGroupPanelProps {
   team: TeamDetailDto
   teamSlug: string
   form: UseFormReturnType<RideRequest>
-  routes: RideRouteActions
+  routes: SheetRouteActions
   groupList: RideGroupList
   label: (index: number) => string
   onOpen: (index: number | null) => void
@@ -168,7 +185,7 @@ export function RideSheetGroupPanel({
   const group = form.values.groups[index]
   if (!group) return null
   // The import is asynchronous and aims at indices: they must not move meanwhile.
-  const importing = routes.importing !== null
+  const importing = routes.busy
   const name = label(index)
   const groups = form.values.groups
   const panelId = groupPanelId(index)

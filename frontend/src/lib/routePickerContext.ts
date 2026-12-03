@@ -35,3 +35,12 @@ const WIND_DIRECTIONS = {
 export function compassToWindDirection(compass: CompassPoint): WindDirection {
   return WIND_DIRECTIONS[compass]
 }
+
+const COMPASS_OF_WIND = Object.fromEntries(
+  Object.entries(WIND_DIRECTIONS).map(([compass, wind]) => [wind, compass])
+) as Record<WindDirection, CompassPoint>
+
+/** The routes filter's `WindDirection` as the generator's `CompassPoint`: the inverse of `compassToWindDirection`. */
+export function windDirectionToCompass(wind: WindDirection): CompassPoint {
+  return COMPASS_OF_WIND[wind]
+}

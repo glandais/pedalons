@@ -14,17 +14,10 @@ import {
   type RouteRetouchOfferDto,
 } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
+import type { RouteMenuSource } from '../form/rideFormTypes'
 import { useDeriveOffers } from './useDeriveOffers'
 
-export interface RouteMenuSource {
-  /** 'ride' or the group's index as a string: React key and data-testid suffix. */
-  key: string
-  /** « La sortie » or the group's name. */
-  label: string
-  routeSlug: string
-  /** Metres, for the item's second line. */
-  distanceM?: number
-}
+export type { RouteMenuSource }
 
 export interface RideRouteMenuProps {
   testId: string

@@ -36,3 +36,14 @@ export interface RideFormProps {
 export interface RouteTarget {
   indices: readonly number[]
 }
+
+/** A group (or the ride) whose route another group can take or derive from: one line of the route menu. */
+export interface RouteMenuSource {
+  /** 'ride' or the group's index as a string: React key and data-testid suffix. */
+  key: string
+  /** « La sortie » or the group's name. */
+  label: string
+  routeSlug: string
+  /** Metres, for the item's second line. */
+  distanceM?: number
+}
