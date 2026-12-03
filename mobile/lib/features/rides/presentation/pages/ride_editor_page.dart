@@ -215,6 +215,12 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   String? _error;
 
   RideDto? get _ride => widget.ride;
+
+  /// La version lue à l'ouverture du formulaire, et non celle de `widget.ride` :
+  /// le canal de changements recharge la fiche quand quelqu'un d'autre
+  /// enregistre, et envoyer sa version ferait passer l'écrasement sans 409
+  /// (docs/LEDGER_*.md WEB-262).
+  int? _loadedVersion;
   String get _teamSlug => widget.team.slug;
   RideEditorRepository get _repo => ref.read(rideEditorRepositoryProvider);
 
@@ -222,6 +228,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   void initState() {
     super.initState();
     final RideDto? ride = _ride;
+    _loadedVersion = ride?.version;
     _initial = ride == null
         ? RideForm.initial(widget.team, firstGroupName: _defaultGroupName(1))
         : RideForm.fromRide(ride);
@@ -724,6 +731,32 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
     confirmLabel: 'rides.editor.discardConfirm'.tr(),
   );
 
+  /// Quelqu'un a modifié la sortie pendant la saisie : rien n'est écrasé. On
+  /// propose de recharger la sortie (les saisies d'ici sont alors perdues) ou
+  /// de rester sur le formulaire.
+  Future<void> _offerReloadAfterConflict() async {
+    setState(() => _saving = false);
+    final bool reload = await confirmDestructive(
+      context,
+      title: 'rides.editor.conflictTitle'.tr(),
+      message: 'rides.editor.conflictMessage'.tr(),
+      confirmLabel: 'rides.editor.conflictReload'.tr(),
+    );
+    if (!reload || !mounted) return;
+    final RideDto ride = _ride!;
+    notifyRideChanged(
+      ref,
+      rideKey: RideKey(teamSlug: _teamSlug, rideSlug: ride.slug),
+    );
+    _saved = true;
+    final GoRouter router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go(Paths.ride(_teamSlug, ride.slug));
+    }
+  }
+
   Future<void> _save(String zone) async {
     if (_saving || _uploading) return;
     FocusScope.of(context).unfocus();
@@ -753,9 +786,16 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
     final RideRepository rides = ref.read(rideRepositoryProvider);
     final RideDto? ride = _ride;
     try {
+      // La version lue à l'ouverture : si quelqu'un a modifié la sortie
+      // depuis, le serveur refuse (409 `RIDE_VERSION_CONFLICT`) plutôt que
+      // d'écraser (docs/LEDGER_*.md WEB-262).
       final RideDto saved = ride == null
           ? await rides.createRide(_teamSlug, request)
-          : await rides.updateRide(_teamSlug, ride.slug, request);
+          : await rides.updateRide(
+              _teamSlug,
+              ride.slug,
+              request.copyWith(expectedVersion: _loadedVersion),
+            );
       if (!mounted) return;
       final RideKey key = RideKey(teamSlug: _teamSlug, rideSlug: saved.slug);
       notifyRideChanged(ref, rideKey: key);
@@ -791,6 +831,10 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
       }
     } catch (error, stackTrace) {
       if (!mounted) return;
+      if (isRideVersionConflict(error)) {
+        await _offerReloadAfterConflict();
+        return;
+      }
       final IncompatibleVisibility? refusal = incompatibleVisibilityOf(error);
       // Le refus liste les parcours : c'est la feuille qui le dit, pas le
       // message générique. Déjà rejouée, ou sans liste, la requête finit en

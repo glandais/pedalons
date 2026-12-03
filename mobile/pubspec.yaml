@@ -52,7 +52,7 @@ dependencies:
   cached_network_image: ^4.0.7
 
   # Maps
-  maplibre: ^0.4.0
+  maplibre: ^0.4.1
 
   # Full-screen image viewer
   photo_view: ^0.15.0
@@ -111,7 +111,7 @@ dev_dependencies:
   # `StyleBackend`, which `maplibre` doesn't export: the map tests run the real
   # `StyleLayers`/`StyleSources` collections over a fake of it. Same version as
   # `maplibre`.
-  maplibre_platform_interface: ^0.4.0
+  maplibre_platform_interface: ^0.4.1
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.0
 

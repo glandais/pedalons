@@ -1,10 +1,12 @@
 package fr.pedalons.domain.notification;
 
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationType;
 import fr.pedalons.infrastructure.hibernate.Tsid;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -82,6 +84,15 @@ public class Notification {
   @Column(name = "expires_at")
   private @Nullable Instant expiresAt;
 
+  /**
+   * What changed for this recipient, when it is not what the event says: {@link
+   * NotificationChange} names, comma-separated. A ride update tells each rider what concerns them
+   * alone (docs/LEDGER_*.md NOTIF-20). Null for everyone else, and on every row fanned out before
+   * it existed — they read the event's. Read through {@link #changeList()}.
+   */
+  @Column(name = "changes", length = 100)
+  private @Nullable String changes;
+
   public Notification(NotificationEventEntry event, User recipient, Instant createdAt) {
     this.event = event;
     this.recipient = recipient;
@@ -93,6 +104,15 @@ public class Notification {
   /** The date this notification gives its recipient: their own, else the event's. */
   public @Nullable Instant effectiveSubjectDateTime() {
     return subjectDateTime != null ? subjectDateTime : event.getSubjectDateTime();
+  }
+
+  /** What changed for this recipient: their own list, else the event's. */
+  public List<NotificationChange> changeList() {
+    return changes != null ? NotificationEventEntry.parseChanges(changes) : event.changeList();
+  }
+
+  public void setChangeList(List<NotificationChange> list) {
+    this.changes = NotificationEventEntry.joinChanges(list);
   }
 
   /** Past its {@link #expiresAt}: no longer counted, nor shown, as unread. */

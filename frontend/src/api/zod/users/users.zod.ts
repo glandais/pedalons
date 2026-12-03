@@ -455,6 +455,11 @@ export const GetMyDeletionImpactResponse = zod
               .describe(
                 'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
               ),
+            enableRoutes: zod
+              .boolean()
+              .describe(
+                'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
+              ),
           })
           .describe('Team information')
       )
@@ -482,6 +487,11 @@ export const GetMyDeletionImpactResponse = zod
               .describe(
                 'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
               ),
+            enableRoutes: zod
+              .boolean()
+              .describe(
+                'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
+              ),
           })
           .describe('Team information')
       )
@@ -508,6 +518,11 @@ export const GetMyDeletionImpactResponse = zod
               .boolean()
               .describe(
                 'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+              ),
+            enableRoutes: zod
+              .boolean()
+              .describe(
+                'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
               ),
           })
           .describe('Team information')
@@ -689,6 +704,11 @@ export const ListMyParticipationsResponse = zod
                       .boolean()
                       .describe(
                         'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+                      ),
+                    enableRoutes: zod
+                      .boolean()
+                      .describe(
+                        'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
                       ),
                   })
                   .describe('Team'),
@@ -1639,7 +1659,7 @@ export const ListMyParticipationsResponse = zod
                   .string()
                   .optional()
                   .describe(
-                    "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+                    "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
                   ),
                 gpsSyncStatuses: zod
                   .array(
@@ -1736,6 +1756,11 @@ export const ListMyParticipationsResponse = zod
                       .boolean()
                       .describe(
                         'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+                      ),
+                    enableRoutes: zod
+                      .boolean()
+                      .describe(
+                        'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
                       ),
                   })
                   .describe('Team'),
@@ -2160,6 +2185,11 @@ export const ListMyParticipationsResponse = zod
                       .describe(
                         'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
                       ),
+                    enableRoutes: zod
+                      .boolean()
+                      .describe(
+                        'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
+                      ),
                   })
                   .describe('Team'),
                 id: zod.string().describe('Publication ID (TSID)'),
@@ -2528,6 +2558,11 @@ export const ListMyParticipationsResponse = zod
                                   .boolean()
                                   .describe(
                                     'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+                                  ),
+                                enableRoutes: zod
+                                  .boolean()
+                                  .describe(
+                                    'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
                                   ),
                               })
                               .describe('Team'),

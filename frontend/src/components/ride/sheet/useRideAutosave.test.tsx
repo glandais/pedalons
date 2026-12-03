@@ -45,13 +45,54 @@ function setup(over: Partial<RideAutosaveOptions> = {}, initial: RideRequest = r
 }
 
 const tick = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+/** The name field is left: the first save of a draft that does not exist yet. */
+const leaveField = async (result: { current: { flush: () => void } }) => {
+  act(() => result.current.flush())
+  await tick(0)
+}
+const EXISTING = { slug: 'sortie', version: 2 }
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
 describe('useRideAutosave', () => {
-  it('sends nothing while the form is as it opened, and nothing before the pause', async () => {
+  it('does not create the ride by the pause: a half-typed name would fix its address (WEB-267)', async () => {
     const { result, rerender, save } = setup()
+    rerender({ values: request('Sor') })
+    await tick(20_000)
+    expect(save).not.toHaveBeenCalled()
+    expect(result.current.state.kind).toBe('idle')
+    expect(result.current.dirty).toBe(true)
+    rerender({ values: request('Sortie du dimanche') })
+    await leaveField(result)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save.mock.calls[0][0].name).toBe('Sortie du dimanche')
+    expect(save.mock.calls[0][1]).toMatchObject({ slug: undefined })
+  })
+
+  it('names the refusal when the name is left on something the form refuses, and creates the draft once it is fixed (WEB-268)', async () => {
+    const { result, rerender, save } = setup({ valid: false })
+    rerender({ values: request('Sortie du lundi'), valid: false })
+    await leaveField(result)
+    expect(save).not.toHaveBeenCalled()
+    expect(result.current.state.kind).toBe('invalid')
+    rerender({ values: request('Sortie du lundi'), valid: true })
+    await tick(0)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save.mock.calls[0][1]).toMatchObject({ slug: undefined })
+  })
+
+  it('creates nothing on its own when the name was never left, whatever else is fixed', async () => {
+    const { result, rerender, save } = setup({ valid: false })
+    rerender({ values: request('Sortie du lundi'), valid: false })
+    rerender({ values: request('Sortie du lundi'), valid: true })
+    await tick(20_000)
+    expect(save).not.toHaveBeenCalled()
+    expect(result.current.state.kind).toBe('idle')
+  })
+
+  it('sends nothing while the form is as it opened, and nothing before the pause', async () => {
+    const { result, rerender, save } = setup({ ride: EXISTING })
     await tick(5000)
     expect(save).not.toHaveBeenCalled()
     expect(result.current.state.kind).toBe('idle')
@@ -65,9 +106,9 @@ describe('useRideAutosave', () => {
   })
 
   it('creates the ride at the first save, then updates it with the version it got', async () => {
-    const { rerender, save } = setup()
+    const { result, rerender, save } = setup()
     rerender({ values: request('Sortie 2') })
-    await tick(2100)
+    await leaveField(result)
     expect(save.mock.calls[0][1]).toMatchObject({ slug: undefined, silent: true })
     expect(save.mock.calls[0][0].expectedVersion).toBeUndefined()
     rerender({ values: request('Sortie 3') })
@@ -79,9 +120,9 @@ describe('useRideAutosave', () => {
 
   it('announces the creation once, when nothing else waits, and never twice', async () => {
     const onCreated = vi.fn()
-    const { rerender } = setup({ onCreated })
+    const { result, rerender } = setup({ onCreated })
     rerender({ values: request('Sortie 2') })
-    await tick(2100)
+    await leaveField(result)
     expect(onCreated).toHaveBeenCalledTimes(1)
     rerender({ values: request('Sortie 3') })
     await tick(2100)
@@ -95,9 +136,9 @@ describe('useRideAutosave', () => {
       .mockReturnValueOnce(first.promise)
       .mockResolvedValue(ride(3))
     const onCreated = vi.fn()
-    const { rerender } = setup({ save, onCreated })
+    const { result, rerender } = setup({ save, onCreated })
     rerender({ values: request('A1') })
-    await tick(2100)
+    await leaveField(result)
     expect(save).toHaveBeenCalledTimes(1)
     // Typing goes on while the first save is under way, past several pauses
     rerender({ values: request('A2') })
@@ -118,9 +159,9 @@ describe('useRideAutosave', () => {
 
   it('hands every save to onSaved with what was sent, for the ids of the groups', async () => {
     const onSaved = vi.fn()
-    const { rerender } = setup({ onSaved })
+    const { result, rerender } = setup({ onSaved })
     rerender({ values: request('Sortie 2', { groups: [{ name: 'A' }, { name: ' ' }] }) })
-    await tick(2100)
+    await leaveField(result)
     const [saved, sent] = onSaved.mock.calls[0]
     expect(saved.version).toBe(2)
     // The empty name did not go
@@ -128,7 +169,7 @@ describe('useRideAutosave', () => {
   })
 
   it('does not send what the form refuses, and sends it when it accepts', async () => {
-    const { result, rerender, save } = setup({ valid: false })
+    const { result, rerender, save } = setup({ valid: false, ride: EXISTING })
     rerender({ values: request('S'), valid: false })
     await tick(5000)
     expect(save).not.toHaveBeenCalled()
@@ -157,7 +198,11 @@ describe('useRideAutosave', () => {
     const { result, rerender } = setup({ save, ride: { slug: 'sortie', version: 2 } })
     rerender({ values: request('Sortie 2') })
     await tick(2100)
-    expect(result.current.state).toEqual({ kind: 'error', code: ErrorCode.TAG_INVALID })
+    expect(result.current.state).toEqual({
+      kind: 'error',
+      code: ErrorCode.TAG_INVALID,
+      network: false,
+    })
     // No loop: nothing more goes while the form is as refused
     await tick(20_000)
     expect(save).toHaveBeenCalledTimes(1)
@@ -249,10 +294,10 @@ describe('useRideAutosave', () => {
 describe('useRideAutosave, requests that overlap a change', () => {
   it('reads the form when the request goes out, not at the last render', async () => {
     let live = request('A1')
-    const { rerender, save } = setup({ getValues: () => live })
+    const { result, rerender, save } = setup({ getValues: () => live })
     live = request('A2')
     rerender({ values: request('A1b') })
-    await tick(2100)
+    await leaveField(result)
     expect(save.mock.calls[0][0].name).toBe('A2')
   })
 
@@ -263,9 +308,9 @@ describe('useRideAutosave, requests that overlap a change', () => {
       .mockReturnValueOnce(first.promise)
       .mockResolvedValue(ride(3))
     const onCreated = vi.fn()
-    const { rerender } = setup({ save, onCreated })
+    const { result, rerender } = setup({ save, onCreated })
     rerender({ values: request('A1') })
-    await tick(2100)
+    await leaveField(result)
     rerender({ values: request('A2') })
     await act(async () => first.resolve(ride(2)))
     await tick(0)
@@ -398,5 +443,84 @@ describe('useRideAutosave, requests that overlap a change', () => {
     rerender({ values: request('Sortie 3') })
     await tick(10_000)
     expect(save).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('useRideAutosave, what the foot must not hide (WEB-268)', () => {
+  it('keeps what is typed unsaved after a conflict, so leaving still asks', async () => {
+    const save = vi.fn().mockRejectedValue(conflict())
+    const { result, rerender } = setup({ save, ride: EXISTING })
+    rerender({ values: request('Sortie 2') })
+    await tick(2100)
+    expect(result.current.state.kind).toBe('conflict')
+    expect(result.current.dirty).toBe(true)
+    expect(result.current.unsaved()).toBe(true)
+  })
+
+  it('does not say « Enregistré » when what was typed meanwhile is refused', async () => {
+    const first = deferred<RideDto>()
+    const save = vi.fn().mockReturnValueOnce(first.promise)
+    const { result, rerender } = setup({ save, ride: EXISTING })
+    rerender({ values: request('Sortie 2') })
+    await tick(2100)
+    rerender({ values: request('S'), valid: false })
+    await act(async () => first.resolve(ride(3)))
+    await tick(0)
+    expect(result.current.state.kind).toBe('invalid')
+  })
+
+  it('tells a lost connection from a refusal, and sends the same state again on « Réessayer »', async () => {
+    const save = vi
+      .fn<(r: RideRequest, c: unknown) => Promise<RideDto>>()
+      .mockRejectedValueOnce(Object.assign(new Error('Network Error'), { isAxiosError: true }))
+      .mockResolvedValue(ride(3))
+    const { result, rerender } = setup({ save, ride: EXISTING })
+    rerender({ values: request('Sortie 2') })
+    await tick(2100)
+    expect(result.current.state.kind).toBe('error')
+    await tick(20_000)
+    expect(save).toHaveBeenCalledTimes(1)
+    act(() => result.current.retry())
+    await tick(0)
+    expect(save).toHaveBeenCalledTimes(2)
+    expect(save.mock.calls[1][0].name).toBe('Sortie 2')
+    expect(result.current.state.kind).toBe('saved')
+  })
+
+  it('sends a valid change still waiting for its pause when the sheet is left', async () => {
+    const { rerender, unmount, save } = setup({ ride: EXISTING })
+    rerender({ values: request('Sortie 2') })
+    await tick(500)
+    expect(save).not.toHaveBeenCalled()
+    unmount()
+    await tick(0)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save.mock.calls[0][0].name).toBe('Sortie 2')
+  })
+
+  it('creates nothing when the sheet is left, and sends nothing once halted', async () => {
+    const created = setup()
+    created.rerender({ values: request('Sor') })
+    created.unmount()
+    await tick(0)
+    expect(created.save).not.toHaveBeenCalled()
+
+    const halted = setup({ ride: EXISTING })
+    halted.rerender({ values: request('Sortie 2') })
+    act(() => halted.result.current.halt())
+    halted.unmount()
+    await tick(5000)
+    expect(halted.save).not.toHaveBeenCalled()
+  })
+
+  it('follows the ride to its new address, with the version the rename answered', async () => {
+    const { result, rerender, save } = setup({ ride: EXISTING })
+    rerender({ values: request('Sortie'), ride: { slug: 'nouveau', version: 5 } })
+    // Not a conflict: the page read what the rename itself made
+    expect(result.current.state.kind).toBe('idle')
+    rerender({ values: request('Sortie 2'), ride: { slug: 'nouveau', version: 5 } })
+    await tick(2100)
+    expect(save.mock.calls[0][1]).toMatchObject({ slug: 'nouveau' })
+    expect(save.mock.calls[0][0].expectedVersion).toBe(5)
   })
 })

@@ -603,9 +603,9 @@
         },
         "draftsAction": "Reprendre",
         "withoutRoute": {
-          "zero": "Sortie sans parcours",
-          "one": "Sortie sans parcours",
-          "other": "Sorties sans parcours"
+          "zero": "Parcours à venir",
+          "one": "Parcours à venir",
+          "other": "Parcours à venir"
         },
         "withoutRouteAction": "Ajouter un parcours",
         "fullGroup": {
@@ -966,6 +966,9 @@
       "invalid": "Vérifiez les champs signalés avant d'enregistrer.",
       "discardTitle": "Abandonner les modifications ?",
       "discardMessage": "Ce que vous avez saisi sera perdu.",
+      "conflictTitle": "La sortie a changé",
+      "conflictMessage": "Quelqu'un d'autre a modifié cette sortie pendant votre saisie. Rien n'a été écrasé. Rechargez la sortie pour repartir de sa version à jour : ce que vous avez saisi sera perdu.",
+      "conflictReload": "Recharger la sortie",
       "discardConfirm": "Abandonner",
       "loadTemplate": "Charger un modèle",
       "templateTitle": "Choisir un modèle",

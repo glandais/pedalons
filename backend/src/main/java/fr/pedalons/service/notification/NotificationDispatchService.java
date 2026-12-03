@@ -9,6 +9,7 @@ import fr.pedalons.domain.notification.TeamWebhookDelivery;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationChannel;
 import fr.pedalons.enums.NotificationEventStatus;
 import fr.pedalons.enums.NotificationType;
@@ -195,6 +196,12 @@ public class NotificationDispatchService {
       Instant own = resolution.get().recipientDateTimes().get(recipient.getId());
       if (own != null && !own.equals(entry.getSubjectDateTime())) {
         notification.setSubjectDateTime(own);
+      }
+      // What changed for them alone, when it is not the event's list (docs/LEDGER_*.md NOTIF-20).
+      List<NotificationChange> ownChanges =
+          resolution.get().recipientChanges().get(recipient.getId());
+      if (ownChanges != null && !ownChanges.equals(entry.changeList())) {
+        notification.setChangeList(ownChanges);
       }
       // Frozen with the date (docs/LEDGER_*.md NOTIF-15): the inbox stops counting it from then.
       notification.setExpiresAt(entry.getType().expiresAt(notification.effectiveSubjectDateTime()));

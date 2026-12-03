@@ -53,8 +53,10 @@ public record RideRequest(
         @Schema(
             description =
                 "ID (TSID) of the team's template the ride is created from. On a creation, raises"
-                    + " the template's nextNumber by one when it has one; ignored on an update, and"
-                    + " when the template no longer exists.")
+                    + " the template's nextNumber by one when it has one. On an update, attaches"
+                    + " the ride to that template when it is not already (same nextNumber raise);"
+                    + " omitted, it never detaches. Ignored when the template no longer exists or"
+                    + " is another team's.")
         String templateId,
     @Nullable
         @Schema(

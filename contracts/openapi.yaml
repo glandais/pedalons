@@ -6188,9 +6188,10 @@ components:
         templateId:
           type: string
           description: "The ride template this ride was created from (RideRequest.templateId\
-            \ at creation), so that a ride made again from it carries on the template's\
+            \ at creation), or was attached to since (RideRequest.templateId on an\
+            \ update), so that a ride made again from it carries on the template's\
             \ numbering. Null for a ride created without one or before this was kept,\
-            \ and once the template is deleted. Never changed by an update."
+            \ and once the template is deleted. An update never detaches it."
         gpsSyncStatuses:
           type: array
           items:
@@ -6494,8 +6495,10 @@ components:
         templateId:
           type: string
           description: "ID (TSID) of the team's template the ride is created from.\
-            \ On a creation, raises the template's nextNumber by one when it has one;\
-            \ ignored on an update, and when the template no longer exists."
+            \ On a creation, raises the template's nextNumber by one when it has one.\
+            \ On an update, attaches the ride to that template when it is not already\
+            \ (same nextNumber raise); omitted, it never detaches. Ignored when the\
+            \ template no longer exists or is another team's."
         alignVisibility:
           type: boolean
           description: "When the ride is not TEAM and uses TEAM routes (its groups'),\
@@ -8753,6 +8756,7 @@ components:
       - slug
       - visibility
       - accessible
+      - enableRoutes
       properties:
         id:
           type: string
@@ -8784,6 +8788,12 @@ components:
             \ the team, links to it or shows its header only when true; otherwise\
             \ it renders this summary. The public content of a private team is read\
             \ by link with this false."
+        enableRoutes:
+          type: boolean
+          description: "Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes),\
+            \ carried here so a reader by link of a public ride of a private team,\
+            \ who cannot load the team, knows whether a group without a route is still\
+            \ waiting for one."
     TeamRequest:
       description: Team creation request
       type: object
@@ -24136,7 +24146,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.24.0
+  version: 16.25.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

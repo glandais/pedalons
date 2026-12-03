@@ -42,7 +42,6 @@ import '../widgets/ride_registration_control.dart';
 import '../../domain/ride_group_action.dart';
 import '../widgets/ride_route_section.dart';
 import '../../domain/ride_route_pending.dart';
-import '../../../teams/providers/team_providers.dart';
 import '../widgets/ride_weather_widgets.dart';
 import '../widgets/weather_section.dart';
 
@@ -511,16 +510,7 @@ class _RideGroupPageState extends ConsumerState<RideGroupPage>
               ),
             ),
           ),
-        if (groupRoutePending(
-          ride,
-          group,
-          teamEnableRoutes:
-              ref
-                  .watch(teamDetailProvider(ride.team.slug))
-                  .value
-                  ?.enableRoutes ??
-              false,
-        ))
+        if (groupRoutePending(ride, group))
           SliverToBoxAdapter(
             child: Padding(
               padding: block(),

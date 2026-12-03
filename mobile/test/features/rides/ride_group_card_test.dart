@@ -124,9 +124,10 @@ void main() {
   group('groupRoutePending', () {
     bool pending(RideDto ride, {bool routes = true, RideGroupDto? group}) =>
         groupRoutePending(
-          ride,
+          routes
+              ? ride
+              : ride.copyWith(team: ride.team.copyWith(enableRoutes: false)),
           group ?? ride.groups.first,
-          teamEnableRoutes: routes,
         );
 
     test('publiée, à venir, équipe avec parcours, groupe sans parcours', () {

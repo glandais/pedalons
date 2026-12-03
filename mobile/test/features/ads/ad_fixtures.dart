@@ -12,6 +12,7 @@ const MediaDto kEmptyMedia = MediaDto(
 );
 
 const TeamPublicationDto kAdTeam = TeamPublicationDto(
+  enableRoutes: true,
   accessible: true,
   id: 't1',
   slug: 'n-peloton',

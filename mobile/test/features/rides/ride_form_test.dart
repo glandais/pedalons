@@ -182,6 +182,7 @@ void main() {
     RideTemplateDto template({PlaceDetailDto? s, PlaceDetailDto? e}) =>
         RideTemplateDto(
           team: const TeamPublicationDto(
+            enableRoutes: true,
             accessible: true,
             id: 't1',
             slug: 'n-peloton',
@@ -263,6 +264,7 @@ void main() {
       ).copyWith(startPlaceId: () => 'p1');
       const RideTemplateDto template = RideTemplateDto(
         team: TeamPublicationDto(
+          enableRoutes: true,
           accessible: true,
           id: 't1',
           slug: 'n-peloton',
@@ -318,6 +320,7 @@ void main() {
       ).copyWith(startPlaceId: () => 'p0');
       final RideTemplateDto template = RideTemplateDto(
         team: const TeamPublicationDto(
+          enableRoutes: true,
           accessible: true,
           id: 't1',
           slug: 'n-peloton',
@@ -497,6 +500,7 @@ void main() {
       );
       const RideTemplateDto template = RideTemplateDto(
         team: TeamPublicationDto(
+          enableRoutes: true,
           accessible: true,
           id: 't1',
           slug: 'n-peloton',

@@ -36,6 +36,7 @@ const TEAM_REF = {
   slug: 'vcm',
   visibility: 'TEAM' as const,
   accessible: true,
+  enableRoutes: true,
 }
 const MEDIA = { markdown: '', assets: { images: [], attachments: [] } }
 const START = '2026-11-16T08:00:00Z'

@@ -72,6 +72,16 @@ public class NotificationTestData {
         .toList();
   }
 
+  /** What each of the user's notifications says changed, oldest first (NOTIF-20). */
+  @Transactional
+  public List<List<fr.pedalons.enums.NotificationChange>> changesFor(User user) {
+    return notificationRepository
+        .list("recipient.id = ?1 order by createdAt, id", user.getId())
+        .stream()
+        .map(Notification::changeList)
+        .toList();
+  }
+
   @Transactional
   public long notificationCount() {
     return notificationRepository.count();

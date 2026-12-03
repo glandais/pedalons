@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import {
+  Alert,
   Button,
   Center,
   Group,
@@ -14,12 +15,16 @@ import {
   TextInput,
 } from '@mantine/core'
 import type { RideDto } from '@/api/dto'
-import { useGetRide } from '@/api/endpoints/rides/rides'
+import { getGetRideQueryKey, useGetRide, useUpdateRide } from '@/api/endpoints/rides/rides'
 import {
   getListTemplatesQueryKey,
   useCreateTemplate,
+  useListTemplates,
+  useUpdateTemplate,
 } from '@/api/endpoints/ride-templates/ride-templates'
-import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
+import { invalidateTeamDashboard, invalidateTeamPublications } from '@/lib/teamDashboardCache'
+import { LIST_REQUEST } from '@/lib/listQuery'
+import { BASE_TEMPLATES_PARAMS, rideToRequest } from '@/pages/ride/rideFormData'
 import { rideToTemplateRequest, suggestTemplateName } from '@/pages/ride/rideBase'
 
 interface SaveAsTemplateModalProps {
@@ -32,7 +37,8 @@ interface SaveAsTemplateModalProps {
 /**
  * « Enregistrer comme modèle »: the ride's groups, places, text, tags and visibility become a
  * template (ledger WEB-252). No route nor captain: a template carries neither. The ride is read in
- * full, a list row has neither the text nor the practices.
+ * full, a list row has neither the text nor the practices. The ride is then attached to the template
+ * (WEB-269): the next ride made from it carries on the numbering instead of repeating the ride's own.
  */
 export function SaveAsTemplateModal({
   teamSlug,
@@ -82,30 +88,72 @@ function SaveAsTemplateForm({
   const [name, setName] = useState(suggestion.name)
   const [nextNumber, setNextNumber] = useState<number | string>(suggestion.nextNumber ?? '')
   const create = useCreateTemplate()
+  const attach = useUpdateRide()
+  const restore = useUpdateTemplate()
+  const existing = useListTemplates(teamSlug, BASE_TEMPLATES_PARAMS, { request: LIST_REQUEST })
 
   const trimmed = name.trim()
   const nameInvalid = trimmed.length === 0 || trimmed.length > 200
+  const homonym = (existing.data?.templates ?? []).some(
+    (x) => x.name.trim().toLowerCase() === trimmed.toLowerCase()
+  )
+
+  const done = (attached: boolean, restored = false) => {
+    void queryClient.invalidateQueries({ queryKey: getListTemplatesQueryKey(teamSlug) })
+    void queryClient.invalidateQueries({ queryKey: getGetRideQueryKey(teamSlug, ride.slug) })
+    invalidateTeamPublications(queryClient, teamSlug)
+    invalidateTeamDashboard(queryClient, teamSlug)
+    notifications.show({
+      message: attached
+        ? t('rides.saveAsTemplate.saved', { name: trimmed })
+        : t(
+            restored
+              ? 'rides.saveAsTemplate.attachFailedRestored'
+              : 'rides.saveAsTemplate.attachFailed',
+            { name: trimmed }
+          ),
+      color: attached ? 'green' : 'yellow',
+    })
+    onClose()
+  }
 
   const submit = () => {
     if (nameInvalid) return
+    // The field is the number of the NEXT ride. Attaching the ride raises the template's counter by
+    // one, like a creation from it does: the template starts at the ride's own number.
+    const typed = nextNumber === '' ? undefined : Number(nextNumber)
+    const next = typed === undefined ? undefined : Math.max(0, typed - 1)
     create.mutate(
+      { teamSlug, data: rideToTemplateRequest(ride, trimmed, next) },
       {
-        teamSlug,
-        data: rideToTemplateRequest(
-          ride,
-          trimmed,
-          nextNumber === '' ? undefined : Number(nextNumber)
-        ),
-      },
-      {
-        onSuccess: () => {
-          void queryClient.invalidateQueries({ queryKey: getListTemplatesQueryKey(teamSlug) })
-          invalidateTeamDashboard(queryClient, teamSlug)
-          notifications.show({
-            message: t('rides.saveAsTemplate.saved', { name: trimmed }),
-            color: 'green',
-          })
-          onClose()
+        onSuccess: (template) => {
+          attach.mutate(
+            {
+              teamSlug,
+              rideSlug: ride.slug,
+              // No tagIds: « unchanged » (a tag deleted since would be refused)
+              data: {
+                ...rideToRequest(ride),
+                tagIds: undefined,
+                templateId: template.id,
+                expectedVersion: ride.version,
+              },
+            },
+            {
+              onSuccess: () => done(true),
+              // The attach raises the counter: without it the template would hand the ride's own
+              // number out again, so the counter goes back to what the field said
+              onError: () =>
+                restore.mutate(
+                  {
+                    teamSlug,
+                    templateSlug: template.slug,
+                    data: rideToTemplateRequest(ride, trimmed, typed),
+                  },
+                  { onSuccess: () => done(false, true), onError: () => done(false) }
+                ),
+            }
+          )
         },
       }
     )
@@ -136,6 +184,11 @@ function SaveAsTemplateForm({
           value={nextNumber}
           onChange={setNextNumber}
         />
+        {homonym && (
+          <Alert color="yellow" data-testid="save-as-template-homonym">
+            {t('rides.saveAsTemplate.homonym', { name: trimmed })}
+          </Alert>
+        )}
         <Text size="sm" c="dimmed">
           {t('rides.saveAsTemplate.hint')}
         </Text>
@@ -143,7 +196,11 @@ function SaveAsTemplateForm({
           <Button variant="default" onClick={onClose}>
             {t('actions.cancelAction')}
           </Button>
-          <Button type="submit" loading={create.isPending} disabled={nameInvalid}>
+          <Button
+            type="submit"
+            loading={create.isPending || attach.isPending || restore.isPending}
+            disabled={nameInvalid}
+          >
             {t('rides.saveAsTemplate.submit')}
           </Button>
         </Group>

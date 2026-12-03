@@ -101,7 +101,8 @@ export function variantDistancesKm(
   return kept.map((v) => Math.round(v * perUnitKm * 10) / 10)
 }
 
-export type WindVerdict = 'suited' | 'cross' | 'unsuited'
+import type { RouteWindVerdict as WindVerdict } from '@/lib/badgeColors.generated'
+export type { WindVerdict }
 
 const SECTORS: readonly WindDirection[] = [
   'NORTH',

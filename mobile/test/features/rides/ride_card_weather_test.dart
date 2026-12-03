@@ -37,6 +37,7 @@ void main() {
     tags: const <TagDto>[],
     groupSummaries: const [],
     team: const TeamPublicationDto(
+      enableRoutes: true,
       accessible: true,
       id: 't1',
       slug: 'n-peloton',
@@ -73,6 +74,7 @@ void main() {
     timezone: 'Europe/Paris',
     tags: const <TagDto>[],
     team: const TeamPublicationDto(
+      enableRoutes: true,
       accessible: true,
       id: 't1',
       slug: 'n-peloton',

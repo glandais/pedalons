@@ -148,6 +148,8 @@ describe('useSheetRouteCreation (WEB-250)', () => {
         sharedM: 61_000,
       })
     })
+    // the realigned copy is given to the group first, as `accept` does
+    act(() => formApi.setFieldValue('groups.0.routeSlug', 'copy'))
     act(() => api.relink('old', 'copy', 'Copie', 50_000))
     await waitFor(() => expect(api.lineage.get('new')?.parentSlug).toBe('copy'))
     expect(api.lineage.get('new')).toEqual({
@@ -155,6 +157,42 @@ describe('useSheetRouteCreation (WEB-250)', () => {
       parentName: 'Copie',
       sharedM: 50_000,
     })
+  })
+
+  it('does not move the variants to a copy that no group has (WEB-272)', async () => {
+    renderHarness()
+    await act(async () => {
+      await api.fromPolyline({ indices: [0] }, polyline, 'GRAVEL', {
+        parentSlug: 'old',
+        parentName: 'Route 1',
+        sharedM: 61_000,
+      })
+    })
+    act(() => api.relink('old', 'copy', 'Copie', 50_000))
+    expect(api.lineage.get('new')?.parentSlug).toBe('old')
+  })
+
+  it('creates one route at a time (WEB-274)', async () => {
+    renderHarness()
+    let release: (r: RouteDto) => void = () => {}
+    mutateAsync.mockReturnValueOnce(new Promise<RouteDto>((resolve) => (release = resolve)))
+    let first: Promise<RouteDto | undefined> = Promise.resolve(undefined)
+    let second: RouteDto | undefined = created
+    await act(async () => {
+      first = api.fromPolyline({ indices: [0] }, polyline, 'GRAVEL')
+      second = await api.fromPolyline({ indices: [1] }, polyline, 'GRAVEL')
+    })
+    expect(second).toBeUndefined()
+    expect(mutateAsync).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      release(created)
+      await first
+    })
+    // once the first is over, a creation goes again
+    await act(async () => {
+      await api.fromPolyline({ indices: [1] }, polyline, 'GRAVEL')
+    })
+    expect(mutateAsync).toHaveBeenCalledTimes(2)
   })
 
   it('does not overwrite a group whose route changed meanwhile', async () => {

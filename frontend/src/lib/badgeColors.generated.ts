@@ -65,6 +65,14 @@ export const RELATIVE_WIND_COLORS = {
   TAIL: 'teal',
 } as const satisfies Record<RelativeWind, BadgeFamily>
 
+export type RouteWindVerdict = 'suited' | 'cross' | 'unsuited'
+
+export const ROUTE_WIND_VERDICT_COLORS = {
+  suited: 'teal',
+  cross: 'gray',
+  unsuited: 'orange',
+} as const satisfies Record<RouteWindVerdict, BadgeFamily>
+
 export const CLIMB_CATEGORY_COLORS = {
   HC: 'grape',
   CAT1: 'red',
@@ -99,6 +107,7 @@ export const BADGE_VARIANTS = {
   TrackSurface: 'light',
   Visibility: 'light',
   RelativeWind: 'light',
+  RouteWindVerdict: 'light',
   ClimbCategory: 'filled',
   WaypointType: 'filled',
 } as const

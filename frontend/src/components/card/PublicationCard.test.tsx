@@ -240,7 +240,10 @@ describe('PublicationCard: state badges (R1)', () => {
     expect(badges()).toEqual(['Sortie', 'Équipe uniquement'])
     cleanup()
     renderCard(
-      ride({ team: { ...TEAM_REF, visibility: 'TEAM', accessible: true }, visibility: 'PUBLIC' })
+      ride({
+        team: { ...TEAM_REF, visibility: 'TEAM', accessible: true, enableRoutes: true },
+        visibility: 'PUBLIC',
+      })
     )
     expect(badges()).toEqual(['Sortie', 'Public'])
   })

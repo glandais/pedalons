@@ -26,11 +26,12 @@ function setup(
     verdict?: ReturnType<SheetRouteActions['finishVerdictOf']>
     cost?: unknown
     gap?: { start?: number; endIsLoop: boolean }
+    unplaced?: { start?: string; end?: string }
   } = {}
 ) {
   const routes = {
     busy: false,
-    context: { startName: 'Départ', endName: 'Café du Port' },
+    context: { startName: 'Départ', endName: 'Café du Port', unplaced: opts.unplaced ?? {} },
     creation: { cost: opts.cost ?? { kind: 'free' } },
     finishVerdictOf: () =>
       'verdict' in opts ? opts.verdict : { kind: 'away', loop: false, distanceM: 2400 },
@@ -94,6 +95,16 @@ describe('SheetRouteFinish, the verdict (WEB-251)', () => {
     cleanup()
     setup({ kind: 'unoffered' }, { verdict: undefined })
     expect(screen.queryByTestId('sheet-route-0-finish')).toBeNull()
+  })
+
+  it('says the start place has no position when nothing can be said (WEB-272)', () => {
+    setup({ kind: 'unoffered' }, { verdict: undefined, unplaced: { start: 'Parking' } })
+    expect(text('sheet-route-0-finish-unplaced')).toContain("« Parking » n'a pas de position")
+  })
+
+  it('says why the realignment is no longer offered when the quota is spent (WEB-272)', () => {
+    setup({ kind: 'unoffered' }, { cost: { kind: 'spent' } })
+    expect(text('sheet-route-0-finish-spent')).toContain('épuisés')
   })
 
   it('keeps the start gap on a line of its own', () => {
@@ -213,5 +224,23 @@ describe('SheetRouteFinish, the realignment (WEB-251)', () => {
     setup({ kind: 'kept' })
     expect(screen.getByTestId('sheet-route-0-finish')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
+  })
+})
+
+describe('SheetRouteFinish, a limit is information (WEB-272)', () => {
+  it('shows the rate-limit answer in blue and the hand finish with its cost', () => {
+    setup(
+      {
+        kind: 'refused',
+        error: new ApiClientError(429, {
+          code: ErrorCode.ROUTE_GENERATOR_RATE_LIMITED,
+        } as ConstructorParameters<typeof ApiClientError>[1]),
+        notAsked: false,
+      },
+      { cost: { kind: 'counted', limit: 20, remaining: 12 } }
+    )
+    const alert = screen.getByTestId('sheet-route-0-finish-refusal')
+    expect(alert.getAttribute('style') ?? '').toContain('blue')
+    expect(text('sheet-route-0-finish-byhand-cost')).toContain('1 des 20')
   })
 })

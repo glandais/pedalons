@@ -10,6 +10,8 @@ export interface RideGroupList {
   remove: (index: number) => void
   move: (index: number, direction: 'up' | 'down') => void
   canRemove: boolean
+  /** How many people are registered in the group at this index (0 for a group not saved yet). */
+  ridersOf: (index: number) => number
   /** The confirmation shown before removing a group with riders; render it once in the form. */
   confirmDialog: ReactNode
 }
@@ -76,5 +78,10 @@ export function useRideGroupList({
     />
   )
 
-  return { add, remove, move, canRemove: !keepOne || groups.length > 1, confirmDialog }
+  const ridersOf = (index: number) => {
+    const groupId = groups[index]?.id
+    return (groupId && participantCounts?.[groupId]) || 0
+  }
+
+  return { add, remove, move, canRemove: !keepOne || groups.length > 1, ridersOf, confirmDialog }
 }

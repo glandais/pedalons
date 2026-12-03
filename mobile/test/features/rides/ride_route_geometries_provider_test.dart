@@ -47,6 +47,7 @@ class _CountingRouteRepository implements RouteRepository {
             id: 'r-$slug',
             slug: slug,
             team: const TeamPublicationDto(
+              enableRoutes: true,
               accessible: true,
               id: 't1',
               slug: 'n-peloton',

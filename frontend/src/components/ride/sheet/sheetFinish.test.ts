@@ -23,6 +23,11 @@ describe('recentFinishes (WEB-251)', () => {
     endPlace: end ? place(end) : undefined,
   })
 
+  it('does not rule a place out for good because a loop ended there (WEB-272)', () => {
+    const rides = [ride('p', 'p'), ride('s', 'p')]
+    expect(recentFinishes(rides, {}).map((p) => p.id)).toEqual(['p'])
+  })
+
   it('keeps distinct finishes in the order of the rides, three at most', () => {
     const rides = [ride('s', 'a'), ride('s', 'b'), ride('s', 'a'), ride('s', 'c'), ride('s', 'd')]
     expect(recentFinishes(rides, {}).map((p) => p.id)).toEqual(['a', 'b', 'c'])

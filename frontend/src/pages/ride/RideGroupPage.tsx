@@ -40,6 +40,7 @@ import {
   groupAction,
   groupWindLeg,
   routeToCome,
+  teamUsesRoutes,
   useRideGroupData,
 } from './rideGroupData'
 
@@ -302,7 +303,11 @@ export function RideGroupPage() {
             group={group}
             arrival={leg && hasForecast(leg.status) ? leg.arrivalTime : undefined}
             showDeparture={false}
-            routeToCome={routeToCome(ride, group, teamQuery?.data?.enableRoutes)}
+            routeToCome={routeToCome(
+              ride,
+              group,
+              teamUsesRoutes(ride, teamQuery?.data?.enableRoutes)
+            )}
           />
 
           {/* The leader — only when one is designated, never the ride's creator */}

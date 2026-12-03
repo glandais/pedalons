@@ -1,6 +1,10 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { Status } from '@/api/dto'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { useFormattedDate } from '@/utils/dateFormat'
+import type { InvalidField } from './rideAutosave'
 import type { AutosaveState } from './useRideAutosave'
 
 export interface RideSheetFooterProps {
@@ -13,6 +17,8 @@ export interface RideSheetFooterProps {
   dirty: boolean
   /** The form accepts what it holds. */
   valid: boolean
+  /** What the form refuses, to name it when the ride cannot be saved. */
+  missing?: InvalidField[]
   /** The ride exists on the server: only then can a draft be deleted. */
   exists: boolean
   /** Groups the ride gives no route yet, when the team has routes: they will read « Parcours à venir ». */
@@ -25,11 +31,9 @@ export interface RideSheetFooterProps {
   onDiscard: () => void
   onDeleteDraft: () => void
   onReload: () => void
+  /** « Réessayer » after a refusal or a lost connection. */
+  onRetry?: () => void
   onClose: () => void
-}
-
-function timeOf(at: Date, language: string): string {
-  return new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }).format(at)
 }
 
 /**
@@ -40,19 +44,43 @@ function timeOf(at: Date, language: string): string {
  */
 export function RideSheetFooter(props: RideSheetFooterProps) {
   const { t, i18n } = useTranslation()
+  const { formatTime } = useFormattedDate()
+  const [confirmingReload, setConfirmingReload] = useState(false)
   const { mode, status, state, dirty, valid, exists, busy, groupsWithoutRoute } = props
+  // What the form lacks, in words (« le lieu de départ »): empty when only the generic can be said
+  const fieldNames: Record<Exclude<InvalidField, 'other'>, string> = {
+    name: t('rides.sheet.footer.field.name'),
+    dateTime: t('rides.sheet.footer.field.dateTime'),
+    startPlaceId: t('rides.sheet.footer.field.startPlaceId'),
+    groups: t('rides.sheet.footer.field.groups'),
+  }
+  const named = (props.missing ?? []).filter(
+    (field): field is Exclude<InvalidField, 'other'> => field !== 'other'
+  )
+  const lacking = named.length
+    ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
+        named.map((field) => fieldNames[field])
+      )
+    : undefined
 
   let message: string
   let tone: 'dimmed' | 'red' = 'dimmed'
   if (mode === 'edit') {
-    message = dirty ? t('rides.sheet.footer.unpublished') : t('rides.sheet.footer.noChange')
+    if (!valid && dirty) {
+      message = lacking
+        ? t('rides.sheet.footer.missingToPublish', { fields: lacking })
+        : t('rides.sheet.footer.invalid')
+      tone = 'red'
+    } else {
+      message = dirty ? t('rides.sheet.footer.unpublished') : t('rides.sheet.footer.noChange')
+    }
   } else {
     switch (state.kind) {
       case 'saving':
         message = t('rides.sheet.footer.saving')
         break
       case 'saved':
-        message = t('rides.sheet.footer.saved', { time: timeOf(state.at, i18n.language) })
+        message = t('rides.sheet.footer.saved', { time: formatTime(state.at) })
         break
       case 'pending':
         message = t('rides.sheet.footer.pending')
@@ -61,12 +89,18 @@ export function RideSheetFooter(props: RideSheetFooterProps) {
         message = t('rides.sheet.footer.paused')
         break
       case 'invalid':
-        message = t('rides.sheet.footer.invalid')
+        message = lacking
+          ? t('rides.sheet.footer.missing', { fields: lacking })
+          : t('rides.sheet.footer.invalid')
         tone = 'red'
         break
       case 'error':
         message = t('rides.sheet.footer.error', {
-          reason: state.code ? t(`errors.api.${state.code}`) : t('rides.sheet.footer.errorUnknown'),
+          reason: state.code
+            ? t(`errors.api.${state.code}`)
+            : state.network
+              ? t('rides.sheet.footer.errorNetwork')
+              : t('rides.sheet.footer.errorUnknown'),
         })
         tone = 'red'
         break
@@ -89,7 +123,12 @@ export function RideSheetFooter(props: RideSheetFooterProps) {
         <Alert color="orange" data-testid="sheet-footer-conflict">
           <Group justify="space-between" wrap="nowrap" gap="sm">
             <Text size="sm">{t('rides.sheet.footer.conflict')}</Text>
-            <Button size="xs" variant="default" onClick={props.onReload}>
+            <Button
+              size="xs"
+              variant="default"
+              data-testid="sheet-footer-reload"
+              onClick={() => (dirty ? setConfirmingReload(true) : props.onReload())}
+            >
               {t('rides.sheet.footer.reload')}
             </Button>
           </Group>
@@ -97,9 +136,27 @@ export function RideSheetFooter(props: RideSheetFooterProps) {
       )}
       <Group justify="space-between" align="center" wrap="wrap" gap="sm">
         <Stack gap={2}>
-          <Text size="sm" c={tone} data-testid="sheet-footer-state">
-            {message}
-          </Text>
+          <Group gap="xs" align="center">
+            <Text
+              size="sm"
+              c={tone}
+              role="status"
+              aria-live="polite"
+              data-testid="sheet-footer-state"
+            >
+              {message}
+            </Text>
+            {state.kind === 'error' && props.onRetry && (
+              <Button
+                size="compact-xs"
+                variant="default"
+                data-testid="sheet-footer-retry"
+                onClick={props.onRetry}
+              >
+                {t('rides.sheet.footer.retry')}
+              </Button>
+            )}
+          </Group>
           {groupsWithoutRoute > 0 && (
             <Text size="xs" c="dimmed" data-testid="sheet-footer-upcoming">
               {t('rides.sheet.footer.upcoming', { count: groupsWithoutRoute })}
@@ -141,6 +198,18 @@ export function RideSheetFooter(props: RideSheetFooterProps) {
           </Button>
         </Group>
       </Group>
+      <ConfirmDialog
+        isOpen={confirmingReload}
+        onClose={() => setConfirmingReload(false)}
+        onConfirm={() => {
+          setConfirmingReload(false)
+          props.onReload()
+        }}
+        title={t('rides.sheet.footer.reload')}
+        message={t('rides.sheet.footer.reloadConfirm')}
+        confirmText={t('rides.sheet.footer.reload')}
+        variant="warning"
+      />
     </Stack>
   )
 }

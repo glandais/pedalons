@@ -166,12 +166,15 @@ export function useRideFormDerived({
     !failedGroupRouteSlugs.has(slug) &&
     (isLoadingGroupRoutes || isFetchingGroupRoutes)
 
+  // While the finish place loads the ride looks like a loop: the route's end is not compared
+  // to the start meanwhile
+  const endLoading = !!endPlaceId && endPlaceId !== startPlaceId && !endPoint && !unplacedEnd
   const groupGap = (slug: string) =>
     routeGap(
       { start: startPoint, end: endPoint },
       {
         start: geoPointOf(routesBySlug.get(slug)?.start),
-        end: geoPointOf(routesBySlug.get(slug)?.end),
+        end: endLoading ? undefined : geoPointOf(routesBySlug.get(slug)?.end),
       }
     )
 

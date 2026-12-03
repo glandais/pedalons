@@ -56,6 +56,7 @@ RideDto fixtureRide({
     tags: const [],
     type: 'RIDE',
     team: const TeamPublicationDto(
+      enableRoutes: true,
       accessible: true,
       id: 't1',
       slug: 'n-peloton',

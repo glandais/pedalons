@@ -603,9 +603,9 @@
         },
         "draftsAction": "Resume",
         "withoutRoute": {
-          "zero": "Rides without a route",
-          "one": "Ride without a route",
-          "other": "Rides without a route"
+          "zero": "Routes to come",
+          "one": "Routes to come",
+          "other": "Routes to come"
         },
         "withoutRouteAction": "Add a route",
         "fullGroup": {
@@ -966,6 +966,9 @@
       "invalid": "Check the highlighted fields before saving.",
       "discardTitle": "Discard your changes?",
       "discardMessage": "What you entered will be lost.",
+      "conflictTitle": "The ride has changed",
+      "conflictMessage": "Someone else changed this ride while you were editing. Nothing was overwritten. Reload the ride to start from its current version: what you entered will be lost.",
+      "conflictReload": "Reload the ride",
       "discardConfirm": "Discard",
       "loadTemplate": "Load a template",
       "templateTitle": "Choose a template",

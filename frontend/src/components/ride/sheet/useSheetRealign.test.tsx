@@ -266,4 +266,51 @@ describe('useSheetRealign (WEB-251)', () => {
     await act(async () => release(answer('a')))
     await waitFor(() => expect(calls).toEqual(['a', 'b']))
   })
+
+  it('keeps the request of a route in flight when its track mark is no longer known (WEB-272)', async () => {
+    const calls: string[] = []
+    let release: (v: unknown) => void = () => {}
+    state.retouch = (slug) => {
+      calls.push(slug)
+      return new Promise((resolve) => (release = resolve))
+    }
+    const { result, rerender } = setup({ mark: () => '2026-01-01' })
+    await waitFor(() => expect(result.current.eligible).toEqual(['a', 'b']))
+    act(() => result.current.ask(['a']))
+    await waitFor(() => expect(calls).toEqual(['a']))
+    // the route left the groups: the lookup that gave the mark answers « undefined »
+    rerender({ mark: () => 'undefined' })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(calls).toEqual(['a'])
+    expect(result.current.stateOf('a').kind).toBe('asking')
+    await act(async () => release(answer('a')))
+    await waitFor(() => expect(result.current.stateOf('a').kind).toBe('proposal'))
+    expect(calls).toEqual(['a'])
+  })
+
+  it('asks again once the wait of a rate-limit answer has passed (WEB-272)', async () => {
+    const calls: string[] = []
+    state.retouch = async (slug) => {
+      calls.push(slug)
+      if (calls.length === 1) throw limited()
+      return answer(slug)
+    }
+    const { result } = setup()
+    await waitFor(() => expect(result.current.stateOf('a').kind).toBe('offered'))
+    act(() => result.current.ask(['a']))
+    await waitFor(() => expect(result.current.stateOf('a').kind).toBe('refused'))
+    // too early: the click changes nothing
+    act(() => result.current.ask(['a']))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(calls).toEqual(['a'])
+    const now = Date.now()
+    const spy = vi.spyOn(Date, 'now').mockReturnValue(now + 121_000)
+    try {
+      act(() => result.current.ask(['a']))
+      await waitFor(() => expect(result.current.stateOf('a').kind).toBe('proposal'))
+      expect(calls).toEqual(['a', 'a'])
+    } finally {
+      spy.mockRestore()
+    }
+  })
 })

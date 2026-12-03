@@ -151,7 +151,7 @@ public class NotificationDeliveryService {
         event.getExcerpt(),
         event.getBaseUrl(),
         event.getSiteName(),
-        event.changeList());
+        notification.changeList());
   }
 
   /**

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { ErrorCode, Status } from '@/api/dto'
+import { useAuthStore } from '@/store/authStore'
 import { RideSheetFooter, type RideSheetFooterProps } from './RideSheetFooter'
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -95,6 +96,54 @@ describe('RideSheetFooter', () => {
       )
     })
 
+    it("tells the hour in the person's zone, as every other time of the site (WEB-268)", () => {
+      useAuthStore.setState({ user: { timezone: 'Asia/Tokyo' } as never })
+      try {
+        renderFooter({ state: { kind: 'saved', at: new Date(Date.UTC(2030, 0, 1, 10, 0)) } })
+        expect(screen.getByTestId('sheet-footer-state').textContent).toBe('Enregistré à 19:00')
+      } finally {
+        useAuthStore.setState({ user: null })
+      }
+    })
+
+    it('is announced politely to the screen reader', () => {
+      renderFooter({ state: { kind: 'saving' } })
+      const status = screen.getByTestId('sheet-footer-state')
+      expect(status.getAttribute('role')).toBe('status')
+      expect(status.getAttribute('aria-live')).toBe('polite')
+    })
+
+    it('names what the form lacks instead of « corrigez les champs en erreur »', () => {
+      renderFooter({
+        state: { kind: 'invalid' },
+        valid: false,
+        missing: ['startPlaceId', 'dateTime'],
+      })
+      expect(screen.getByTestId('sheet-footer-state').textContent).toBe(
+        "Non enregistré : il manque le lieu de départ et la date et l'heure"
+      )
+    })
+
+    it('offers « Réessayer » after an error, and says when there was no connection', () => {
+      const onRetry = vi.fn()
+      renderFooter({ state: { kind: 'error', network: true }, onRetry })
+      expect(screen.getByTestId('sheet-footer-state').textContent).toBe(
+        'Non enregistré : pas de connexion'
+      )
+      fireEvent.click(screen.getByTestId('sheet-footer-retry'))
+      expect(onRetry).toHaveBeenCalled()
+    })
+
+    it('asks before reloading what has not been saved', async () => {
+      const p = renderFooter({ state: { kind: 'conflict' }, dirty: true })
+      fireEvent.click(screen.getByTestId('sheet-footer-reload'))
+      expect(p.onReload).not.toHaveBeenCalled()
+      fireEvent.click(
+        within(await screen.findByRole('dialog')).getByRole('button', { name: 'Recharger' })
+      )
+      expect(p.onReload).toHaveBeenCalled()
+    })
+
     it('offers to reload after a conflict', () => {
       const p = renderFooter({ state: { kind: 'conflict' } })
       fireEvent.click(screen.getByRole('button', { name: 'Recharger' }))
@@ -121,6 +170,21 @@ describe('RideSheetFooter', () => {
       fireEvent.click(screen.getByTestId('sheet-discard'))
       expect(p.onPublish).toHaveBeenCalled()
       expect(p.onDiscard).toHaveBeenCalled()
+    })
+  })
+
+  describe('a published ride the form refuses', () => {
+    it('says why the button is grey', () => {
+      renderFooter({
+        mode: 'edit',
+        status: Status.PUBLISHED,
+        dirty: true,
+        valid: false,
+        missing: ['startPlaceId'],
+      })
+      expect(screen.getByTestId('sheet-footer-state').textContent).toBe(
+        'Il manque le lieu de départ pour enregistrer'
+      )
     })
   })
 

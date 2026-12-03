@@ -122,8 +122,9 @@ export const pages = {
     'RideFullscreenMapPage',
     () => import('../pages/ride/RideFullscreenMapPage')
   ),
-  CreateRidePage: lazyPage('CreateRidePage', () => import('../pages/ride/CreateRidePage')),
-  EditRidePage: lazyPage('EditRidePage', () => import('../pages/ride/EditRidePage')),
+  // « Créer une sortie » and « Modifier la sortie » are one component, so the sheet that creates its
+  // draft is not remounted when the address becomes the draft's own (docs/LEDGER_*.md WEB-266)
+  RideFormPage: lazyPage('RideFormPage', () => import('../pages/ride/RideFormPage')),
   RideTemplateListPage: lazyPage(
     'RideTemplateListPage',
     () => import('../pages/ridetemplate/RideTemplateListPage')

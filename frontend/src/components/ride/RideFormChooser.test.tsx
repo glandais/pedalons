@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { MantineProvider } from '@mantine/core'
 import type { RideRequest, TeamDetailDto } from '@/api/dto'
+import type { RideFormProps } from './form/rideFormTypes'
 
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
@@ -11,7 +12,13 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
   }
 })
-vi.mock('./RideEditor', () => ({ RideEditor: () => <div data-testid="editor" /> }))
+vi.mock('./RideEditor', () => ({
+  RideEditor: ({ reportDirty }: RideFormProps) => (
+    <button data-testid="editor" onClick={() => reportDirty?.(true)}>
+      editor
+    </button>
+  ),
+}))
 vi.mock('./sheet/RideSheet', () => ({ RideSheet: () => <div data-testid="sheet" /> }))
 
 // The setup file replaces localStorage by inert mocks: a real in-memory one for this test.
@@ -76,5 +83,60 @@ describe('RideFormChooser', () => {
     )
     expect(html).toContain('data-testid="editor"')
     expect(html).not.toContain('data-testid="sheet"')
+  })
+})
+
+describe('RideFormChooser, leaving what is unsaved (WEB-266)', () => {
+  function Switch({ sheet, isDirty }: { sheet: boolean; isDirty?: () => boolean }) {
+    const onSwitch = vi.fn()
+    switched = onSwitch
+    return (
+      <RideFormChooser
+        sheet={sheet}
+        onSwitch={onSwitch}
+        isDirty={isDirty}
+        team={{ slug: 't' } as unknown as TeamDetailDto}
+        teamSlug="t"
+        initialValues={{} as RideRequest}
+        onSubmit={vi.fn()}
+        onCancel={vi.fn()}
+        isPending={false}
+      />
+    )
+  }
+  let switched = vi.fn()
+  const renderSwitch = (sheet: boolean, isDirty?: () => boolean) =>
+    render(
+      <MantineProvider>
+        <Switch sheet={sheet} isDirty={isDirty} />
+      </MantineProvider>
+    )
+
+  it('switches at once when nothing is unsaved', async () => {
+    renderSwitch(true, () => false)
+    await screen.findByTestId('sheet')
+    fireEvent.click(screen.getByTestId('ride-sheet-leave'))
+    expect(switched).toHaveBeenCalledWith(false)
+  })
+
+  it('asks before leaving a sheet that holds something unsaved, and switches on confirmation', async () => {
+    renderSwitch(true, () => true)
+    await screen.findByTestId('sheet')
+    fireEvent.click(screen.getByTestId('ride-sheet-leave'))
+    expect(switched).not.toHaveBeenCalled()
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Changer de formulaire' }))
+    expect(switched).toHaveBeenCalledWith(false)
+  })
+
+  it('asks before leaving the previous form once its fields differ from what it opened with', async () => {
+    renderSwitch(false)
+    fireEvent.click(screen.getByTestId('ride-sheet-try'))
+    expect(switched).toHaveBeenCalledWith(true)
+    switched.mockClear()
+    fireEvent.click(screen.getByTestId('editor'))
+    fireEvent.click(screen.getByTestId('ride-sheet-try'))
+    expect(switched).not.toHaveBeenCalled()
+    expect(await screen.findByRole('dialog')).toBeTruthy()
   })
 })

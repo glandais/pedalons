@@ -123,7 +123,13 @@ public class NotificationRecipientResolver {
        * Whether the team's webhook hears of it, for a type relayed there at all. False for a
        * change of a group's own time alone: the ride the team channel announced has not moved.
        */
-      boolean relayedToTeam) {
+      boolean relayedToTeam,
+      /**
+       * Recipient id → what changed for them, where it is not the event's {@code changes} (the
+       * union, read by the team's webhook): a ride update tells each rider what concerns their
+       * group (docs/LEDGER_*.md NOTIF-20). Stored on their inbox row.
+       */
+      Map<Long, List<NotificationChange>> recipientChanges) {
 
     Resolution(
         Team team,
@@ -146,7 +152,8 @@ public class NotificationRecipientResolver {
           changes,
           recipients,
           Map.of(),
-          true);
+          true,
+          Map.of());
     }
 
     /** The same, about another start: the one every recipient shares, a group's. */
@@ -162,7 +169,8 @@ public class NotificationRecipientResolver {
           changes,
           recipients,
           recipientDateTimes,
-          relayedToTeam);
+          relayedToTeam,
+          recipientChanges);
     }
 
     /** The start each recipient reads: their own if they have one, else the subject's. */
@@ -267,7 +275,8 @@ public class NotificationRecipientResolver {
         base.changes(),
         base.recipients(),
         ownStarts(ride, registered),
-        true);
+        true,
+        Map.of());
   }
 
   /** Rider id → their group's start, for those whose group does not leave with the ride. */
@@ -294,9 +303,11 @@ public class NotificationRecipientResolver {
    * <p>A route that arrived for a group that had none (WEB-253) is told to the riders of that group
    * alone, in the same notification as a time or place change when both happened.
    *
-   * <p>The change list is the event's, shared by its recipients: when the meeting point and one
-   * group's time both moved, the riders of the other groups read both. The team's webhook hears of
-   * a change of the ride itself only — its date or its meeting point.
+   * <p>The event's change list is the union; each recipient is told only what concerns them (the
+   * meeting point for everyone, the time for the riders of a group retimed, the route for the
+   * riders of a group that received one) — recipients with different sets get different
+   * notifications (NOTIF-20). The team's webhook hears of a change of the ride itself only — its
+   * date or its meeting point.
    */
   private Optional<Resolution> resolveUpdate(Ride ride, RideUpdated event) {
     boolean rideMoved = !ride.getDateTime().equals(event.previousDateTime());
@@ -351,6 +362,27 @@ public class NotificationRecipientResolver {
       routed.forEach(rider -> toldUsers.add(rider.user().getId()));
       told = registered.stream().filter(rider -> toldUsers.contains(rider.user().getId())).toList();
     }
+    // What each rider is told is what concerns them alone: the event's list is the union, kept
+    // for the team's webhook (NOTIF-20).
+    Set<Long> retimedUsers = new HashSet<>();
+    retimed.forEach(rider -> retimedUsers.add(rider.user().getId()));
+    Set<Long> routedUsers = new HashSet<>();
+    routed.forEach(rider -> routedUsers.add(rider.user().getId()));
+    Map<Long, List<NotificationChange>> recipientChanges = new HashMap<>();
+    for (RegisteredStart rider : told) {
+      Long userId = rider.user().getId();
+      List<NotificationChange> own = new ArrayList<>();
+      if (retimedUsers.contains(userId)) {
+        own.add(NotificationChange.DATE_TIME);
+      }
+      if (placeMoved) {
+        own.add(NotificationChange.START_PLACE);
+      }
+      if (routedUsers.contains(userId)) {
+        own.add(NotificationChange.ROUTE);
+      }
+      recipientChanges.put(userId, List.copyOf(own));
+    }
     Resolution base = toRegistered(ride, told);
     return Optional.of(
         new Resolution(
@@ -364,7 +396,8 @@ public class NotificationRecipientResolver {
             List.copyOf(changes),
             base.recipients(),
             base.recipientDateTimes(),
-            rideMoved || placeMoved));
+            rideMoved || placeMoved,
+            recipientChanges));
   }
 
   /**

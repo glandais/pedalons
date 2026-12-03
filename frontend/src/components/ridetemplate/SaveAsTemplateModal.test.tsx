@@ -9,12 +9,22 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'fr' } }),
 }))
 
-const state = vi.hoisted(() => ({ mutate: vi.fn(), ride: undefined as unknown }))
+const state = vi.hoisted(() => ({
+  mutate: vi.fn(),
+  attach: vi.fn(),
+  restore: vi.fn(),
+  ride: undefined as unknown,
+  templates: [] as Array<{ name: string }>,
+}))
 vi.mock('@/api/endpoints/rides/rides', () => ({
   useGetRide: () => ({ data: state.ride, isError: false }),
+  useUpdateRide: () => ({ mutate: state.attach, isPending: false }),
+  getGetRideQueryKey: (team: string, slug: string) => ['ride', team, slug],
 }))
 vi.mock('@/api/endpoints/ride-templates/ride-templates', () => ({
   useCreateTemplate: () => ({ mutate: state.mutate, isPending: false }),
+  useListTemplates: () => ({ data: { templates: state.templates } }),
+  useUpdateTemplate: () => ({ mutate: state.restore, isPending: false }),
   getListTemplatesQueryKey: (slug: string) => ['templates', slug],
 }))
 
@@ -25,6 +35,10 @@ const RIDE = {
   slug: 'social-47',
   name: 'Social ride #47',
   visibility: 'PUBLIC',
+  version: 7,
+  dateTime: '2026-11-28T08:30:00Z',
+  timezone: 'Europe/Paris',
+  status: 'PUBLISHED',
   media: { markdown: 'Texte', assets: {} },
   startPlace: { id: 'p1' },
   endPlace: { id: 'p2' },
@@ -48,6 +62,9 @@ describe('SaveAsTemplateModal', () => {
   beforeEach(() => {
     state.ride = RIDE
     state.mutate = vi.fn()
+    state.attach = vi.fn()
+    state.restore = vi.fn()
+    state.templates = []
   })
   afterEach(cleanup)
 
@@ -82,10 +99,47 @@ describe('SaveAsTemplateModal', () => {
         },
       ],
       tagIds: ['tag1'],
-      nextNumber: 48,
+      // The ride's own number: attaching it raises the counter to 48
+      nextNumber: 47,
       startPlaceId: 'p1',
       endPlaceId: 'p2',
     })
+  })
+
+  it('attaches the ride to the created template, with the version it read (WEB-269)', () => {
+    setup()
+    fireEvent.click(screen.getByText('rides.saveAsTemplate.submit'))
+    state.mutate.mock.calls[0][1].onSuccess({ id: 'tpl9' })
+    expect(state.attach).toHaveBeenCalledTimes(1)
+    const { rideSlug, data } = state.attach.mock.calls[0][0]
+    expect(rideSlug).toBe('social-47')
+    expect(data).toMatchObject({ templateId: 'tpl9', expectedVersion: 7, tagIds: undefined })
+  })
+
+  it('puts the template counter back to the typed number when the ride cannot be attached (WEB-269)', () => {
+    setup()
+    fireEvent.click(screen.getByText('rides.saveAsTemplate.submit'))
+    state.mutate.mock.calls[0][1].onSuccess({ id: 'tpl9', slug: 'social-ride' })
+    state.attach.mock.calls[0][1].onError()
+    expect(state.restore).toHaveBeenCalledTimes(1)
+    const { templateSlug, data } = state.restore.mock.calls[0][0]
+    expect(templateSlug).toBe('social-ride')
+    expect(data.nextNumber).toBe(48)
+  })
+
+  it('writes the ride time into a group that has none of its own (WEB-269)', () => {
+    state.ride = { ...RIDE, groups: [{ id: 'g1', name: 'A', sortOrder: 0 }] }
+    setup()
+    fireEvent.click(screen.getByText('rides.saveAsTemplate.submit'))
+    expect(state.mutate.mock.calls[0][0].data.groups[0].time).toBe('09:30')
+  })
+
+  it('warns of a template with the same name, without forbidding it (WEB-269)', () => {
+    state.templates = [{ name: 'social RIDE' }]
+    setup()
+    expect(screen.getByTestId('save-as-template-homonym')).toBeTruthy()
+    fireEvent.click(screen.getByText('rides.saveAsTemplate.submit'))
+    expect(state.mutate).toHaveBeenCalledTimes(1)
   })
 
   it('does not number when the number is cleared', () => {

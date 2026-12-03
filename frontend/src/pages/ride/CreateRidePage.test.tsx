@@ -26,6 +26,8 @@ const state = vi.hoisted(() => ({
   copyRideLoading: false,
   copyTemplates: [] as RideTemplateDto[],
   copyTemplatesLoading: false,
+  copyKeep: undefined as unknown,
+  copyLosses: undefined as { routes: number; leaders: number } | undefined,
   defaults: {} as { defaultStartPlace?: { id: string }; defaultEndPlace?: { id: string } },
 }))
 
@@ -47,6 +49,11 @@ vi.mock('@/pages/ride/rideFormData', () => ({
           }
         : undefined,
     },
+  }),
+  useRideCopyKeep: () => ({
+    keep: state.copyKeep,
+    loading: false,
+    losses: state.copyLosses,
   }),
   useRideCopySource: (_team: string, slug?: string) => ({
     ride: {
@@ -76,6 +83,10 @@ vi.mock('@/pages/ride/rideFormData', () => ({
 }))
 vi.mock('../../api/endpoints/rides/rides', () => ({
   useCreateRide: () => ({ mutate: state.mutate, isPending: false }),
+  useChangeRideSlug: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteRide: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useGetRide: () => ({ data: undefined, isLoading: false }),
+  getGetRideQueryKey: (team: string, slug: string) => ['ride', team, slug],
 }))
 vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
   getGetTemplateQueryKey: (team: string, slug: string) => ['template', team, slug],
@@ -118,8 +129,18 @@ vi.mock('../../components/ride/RideEditor', () => ({
   ),
 }))
 vi.mock('../../components/ride/base/RideBaseScreen', () => ({
-  RideBaseScreen: ({ onContinue }: { onContinue: (choice: unknown, dateTime: string) => void }) => (
+  RideBaseScreen: ({
+    onContinue,
+    recentPage,
+    onRecentPageChange,
+  }: {
+    onContinue: (choice: unknown, dateTime: string) => void
+    recentPage: number
+    onRecentPageChange: (page: number) => void
+  }) => (
     <div data-testid="base-screen">
+      <div data-testid="recent-page">{recentPage}</div>
+      <button onClick={() => onRecentPageChange(2)}>next-page</button>
       <button
         onClick={() =>
           onContinue({ kind: 'template', template: state.baseTemplates[0] }, '2026-12-12T09:30:00')
@@ -356,8 +377,9 @@ describe('CreateRidePage — « Sur quelle base »', () => {
   })
 
   it('copies the ride of ?from=, keeping its zone and sending its template id', () => {
+    state.copyTemplates = [{ ...TEMPLATE, id: 't1', name: 'Social ride', nextNumber: 48 }]
     renderAt('/teams/velo-club/rides/new?from=sortie-passee&date=2026-12-12T09:30')
-    expect(screen.getByTestId('editor').textContent).toBe('Social ride #47')
+    expect(screen.getByTestId('editor').textContent).toBe('Social ride #48')
     expect(screen.getByTestId('groups').textContent).toBe('Groupe A,Groupe B')
     expect(screen.getByTestId('zone').textContent).toBe('Asia/Tokyo')
     expect(screen.getByTestId('date').textContent).toBe('2026-12-12T09:30:00')
@@ -369,12 +391,40 @@ describe('CreateRidePage — « Sur quelle base »', () => {
     expect(data.groups[0].leaderId).toBe('u1')
   })
 
-  it('keeps the original name but still sends the template id when the template is not found', () => {
+  it('keeps the original name and does not attach the copy when the template is not found (WEB-269)', () => {
     state.copyTemplates = [{ ...TEMPLATE, id: 'autre', nextNumber: 9 }]
     renderAt('/teams/velo-club/rides/new?from=sortie-passee')
     expect(screen.getByTestId('editor').textContent).toBe('Social ride #47')
     fireEvent.click(screen.getByText('submit'))
-    expect(state.mutate.mock.calls[0][0].data.templateId).toBe('t1')
+    expect(state.mutate.mock.calls[0][0].data.templateId).toBeUndefined()
+  })
+
+  it('clears the routes and captains that are gone, and says so (WEB-271)', () => {
+    state.copyKeep = { routeSlugs: new Set<string>(), leaderIds: new Set<string>() }
+    state.copyLosses = { routes: 1, leaders: 1 }
+    renderAt('/teams/velo-club/rides/new?from=sortie-passee')
+    expect(screen.getByTestId('ride-copy-losses').textContent).toContain(
+      'rides.create.copyLosses.routes'
+    )
+    fireEvent.click(screen.getByText('submit'))
+    const group = state.mutate.mock.calls[0][0].data.groups[0]
+    expect(group.routeSlug).toBeUndefined()
+    expect(group.leaderId).toBeUndefined()
+    state.copyKeep = undefined
+    state.copyLosses = undefined
+  })
+
+  it('gives a ride copied from a ride with no group one group (WEB-271)', () => {
+    state.copyRide = { ...RECENT, groups: [] } as unknown as RideDto
+    renderAt('/teams/velo-club/rides/new?from=sortie-passee')
+    expect(screen.getByTestId('groups').textContent).toBe('rides.create.form.groups.defaultName')
+  })
+
+  it('keeps the page of the recent rides in the address (WEB-270)', () => {
+    renderAt('/teams/velo-club/rides/new?p=1')
+    expect(screen.getByTestId('recent-page').textContent).toBe('1')
+    fireEvent.click(screen.getByText('next-page'))
+    expect(screen.getByTestId('recent-page').textContent).toBe('2')
   })
 
   it('numbers the copy from its template when it is found', () => {

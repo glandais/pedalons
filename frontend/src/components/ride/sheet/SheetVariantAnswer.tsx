@@ -112,6 +112,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
         <Button
           variant="subtle"
           size="compact-sm"
+          disabled={routes.busy}
           style={{ alignSelf: 'flex-start' }}
           data-testid={`sheet-answer-${index}-variant-${source.key}-other`}
           onClick={() => setDeriveOpen(true)}
@@ -212,6 +213,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
               <Button
                 size="xs"
                 variant="default"
+                disabled={routes.busy}
                 data-testid={`sheet-answer-${index}-variant-map`}
                 onClick={() => setDeriveOpen(true)}
               >

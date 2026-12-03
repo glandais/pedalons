@@ -15,9 +15,12 @@ import {
   Title,
 } from '@mantine/core'
 import { IconArrowRight } from '@tabler/icons-react'
-import { Status } from '@/api/dto'
+import { PublicationType, Status } from '@/api/dto'
 import type { RideDto, RideTemplateDto, TeamDetailDto } from '@/api/dto'
 import { getGetRideQueryOptions } from '@/api/endpoints/rides/rides'
+import { useListPublications } from '@/api/endpoints/publications/publications'
+import { templateLastRideParams } from '@/pages/ride/rideFormData'
+import { LIST_REQUEST } from '@/lib/listQuery'
 import { paths } from '@/config/paths'
 import { formatDepartureDay } from '@/utils/dateFormat'
 import { wallTimeToInstant, type WallTime } from '@/utils/wallTime'
@@ -96,7 +99,19 @@ export function RideBaseScreen({
     return { kind: 'blank' }
   })()
 
-  const proposed = defaultDayFor(choice, recentRides, team)
+  // The template's latest ride by a request of its own: the page of recent rides shown says
+  // nothing of it (WEB-270)
+  const templateRides = useListPublications(
+    teamSlug,
+    templateLastRideParams(choice.kind === 'template' ? choice.template.name : ''),
+    { query: { enabled: choice.kind === 'template' }, request: LIST_REQUEST }
+  )
+  const templateRideRows = (templateRides.data?.publications ?? []).filter(
+    (p): p is RideDto => p.type === PublicationType.RIDE
+  )
+  // Wait for it: « Continuer » would otherwise send the default day while the habitual one loads
+  const dayLoading = choice.kind === 'template' && templateRides.isLoading
+  const proposed = defaultDayFor(choice, [...templateRideRows, ...recentRides], team)
   const days = dayChoices(proposed.dateTime)
   const dateTime =
     dayPick === OTHER_DAY ? (otherDay ?? proposed.dateTime) : (days[Number(dayPick)] ?? days[0])
@@ -291,6 +306,7 @@ export function RideBaseScreen({
         <Group>
           <Button
             rightSection={<IconArrowRight size={16} />}
+            disabled={dayLoading}
             onClick={() => onContinue(choice, dateTime)}
           >
             {t('rides.base.continue')}

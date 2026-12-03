@@ -57,7 +57,7 @@ mixin _$RideDto {
  int? get maxParticipants;/// Number of comments, replies included. Absent when the caller may not read the comments of this ride — comments are members-only, so an outsider is told nothing, not even zero.
  int? get commentCount;/// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
  String? get excerpt;/// The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.
- RideWeatherSummaryDto? get weather;/// The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update.
+ RideWeatherSummaryDto? get weather;/// The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it.
  String? get templateId;/// Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
 @Deprecated('This is marked as deprecated') List<RouteGpsSyncStatusDto>? get gpsSyncStatuses;/// Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.
  double? get distance;
@@ -490,7 +490,7 @@ class _RideDto implements RideDto {
 @override final  String? excerpt;
 /// The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.
 @override final  RideWeatherSummaryDto? weather;
-/// The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update.
+/// The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it.
 @override final  String? templateId;
 /// Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
  final  List<RouteGpsSyncStatusDto>? _gpsSyncStatuses;

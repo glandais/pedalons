@@ -55,7 +55,10 @@ function load() {
     if (!STYLES.includes(spec.style)) {
       throw new Error(`enums.${name}: style must be one of ${STYLES.join(', ')}`)
     }
-    const apiValues = schemas[name]?.enum
+    // `local: true`: a series that is not in the API (a verdict computed by the clients); the
+    // yaml then owns its values and each client gets a type of its own.
+    const local = spec.local === true
+    const apiValues = local ? Object.keys(spec.values ?? {}) : schemas[name]?.enum
     if (!apiValues) throw new Error(`enums.${name}: no such enum in contracts/openapi.json`)
     const values = Object.entries(spec.values ?? {})
     for (const [value, family] of values) {
@@ -68,7 +71,13 @@ function load() {
     if (missing.length) throw new Error(`enums.${name}: no family for ${missing.join(', ')}`)
     // Contract order, so a regenerated file only moves when the contract does.
     const ordered = apiValues.map((v) => [v, spec.values[v]])
-    return { name, style: spec.style, values: ordered, dartIds: dartEnumIdentifiers(name) }
+    return {
+      name,
+      style: spec.style,
+      values: ordered,
+      local,
+      dartIds: local ? new Map() : dartEnumIdentifiers(name),
+    }
   })
 
   const gradients = Object.entries(raw.gradients ?? {}).map(([key, stops]) => {
@@ -87,12 +96,19 @@ function generateTs({ families, enums, gradients }) {
     '// The family of each enum value (docs/BRANDING.md §3.6). How it renders is up to the component:',
     "// badges use Mantine's `light` variant, except where the series' variant says `filled`.",
     '',
-    `import type { ${enums.map((e) => e.name).join(', ')} } from '@/api/dto'`,
+    `import type { ${enums
+      .filter((e) => !e.local)
+      .map((e) => e.name)
+      .join(', ')} } from '@/api/dto'`,
     '',
     `export type BadgeFamily = ${families.map((f) => `'${f}'`).join(' | ')}`,
     '',
   ]
   for (const e of enums) {
+    if (e.local) {
+      lines.push(`export type ${e.name} = ${e.values.map(([v]) => `'${v}'`).join(' | ')}`)
+      lines.push('')
+    }
     lines.push(`export const ${constCase(e.name)}_COLORS = {`)
     for (const [value, family] of e.values) lines.push(`  ${value}: '${family}',`)
     lines.push(`} as const satisfies Record<${e.name}, BadgeFamily>`)
@@ -123,7 +139,9 @@ function generateDart({ families, enums, gradients }) {
     "// c'est l'enum qui compte.",
     "import 'package:flutter/painting.dart';",
     '',
-    ...enums.map((e) => `import '../../api/generated/models/${snake(e.name)}.dart';`),
+    ...enums
+      .filter((e) => !e.local)
+      .map((e) => `import '../../api/generated/models/${snake(e.name)}.dart';`),
     "import 'enum_colors.dart';",
     "import 'pdl_colors.dart';",
     '',
@@ -133,15 +151,19 @@ function generateDart({ families, enums, gradients }) {
     '',
   ]
   for (const e of enums) {
+    if (e.local) {
+      lines.push(`enum ${e.name} { ${e.values.map(([v]) => v).join(', ')} }`)
+      lines.push('')
+    }
     lines.push(`extension ${e.name}Tone on ${e.name} {`)
     lines.push('  PdlFamily get family => switch (this) {')
     for (const [value, family] of e.values) {
-      const id = e.dartIds.get(value)
+      const id = e.local ? value : e.dartIds.get(value)
       if (!id)
         throw new Error(`${e.name}.${value}: not in the generated Dart enum — run build_runner`)
       lines.push(`    ${e.name}.${id} => PdlFamily.${family},`)
     }
-    lines.push(`    ${e.name}.$unknown => PdlFamily.${UNKNOWN_FAMILY},`)
+    if (!e.local) lines.push(`    ${e.name}.$unknown => PdlFamily.${UNKNOWN_FAMILY},`)
     lines.push('  };')
     lines.push('')
     lines.push(`  PdlTone tone(PdlColors c) => family.${e.style}(c);`)

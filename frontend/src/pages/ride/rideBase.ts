@@ -77,12 +77,30 @@ export function templateForNewRide(template: RideTemplateDto): RideTemplateDto {
   return {
     ...template,
     name: numberedName(template),
+    // The template's group ids belong to the template: a ride's own groups are created by the first
+    // save, and one sent back with a foreign id is a 404 (docs/LEDGER_*.md WEB-263).
     groups: template.groups.map((g) => ({
       ...g,
+      // the form's group is a request: no id until the server gives one
+      id: undefined as unknown as string,
       routeSlug: undefined,
       isNew: true,
     })),
   }
+}
+
+/** A ride always has a group (plan 2026-12-01 §8, §10): a base with none gets the default one. */
+export function ensureGroup(values: RideRequest, groupName: string): RideRequest {
+  if (values.groups.length > 0) return values
+  const group = {
+    name: groupName,
+    time: undefined,
+    averageSpeed: undefined,
+    maxParticipants: undefined,
+    routeSlug: undefined,
+    isNew: true,
+  }
+  return { ...values, groups: [group] }
 }
 
 /** The initial values of a ride created from a template (already through `templateForNewRide`). */
@@ -134,17 +152,40 @@ export function blankRideValues(
   return values
 }
 
+/**
+ * What of a ride to redo still exists: the slugs of its routes the bulk read gave back (a deleted
+ * route is left out of the answer) and the ids of its captains still in the team's directory.
+ */
+export interface RideCopyKeep {
+  routeSlugs: ReadonlySet<string>
+  leaderIds: ReadonlySet<string>
+}
+
+/** What the copy of `ride` drops for want of `keep`: groups' deleted routes, departed captains. */
+export function rideCopyLosses(
+  ride: RideDto,
+  keep: RideCopyKeep
+): { routes: number; leaders: number } {
+  return {
+    routes: ride.groups.filter((g) => g.routeSlug && !keep.routeSlugs.has(g.routeSlug)).length,
+    leaders: ride.groups.filter((g) => g.leader && !keep.leaderIds.has(g.leader.id)).length,
+  }
+}
+
 const bySortOrder = <T extends { sortOrder: number }>(a: T, b: T) => a.sortOrder - b.sortOrder
 
 /**
  * A ride redone: groups (name, time, pace, capacity, practice, captain, route), places, text, tags
  * and visibility; a draft, no `publishAt`, nothing of the registrations. Numbered « {template} #n »
  * when its template still exists and counts its rides. `ride` is the full `GET ride`, never a row.
+ * With `keep`, a route deleted since and a captain who left the team are not copied (the creation
+ * would be refused, docs/LEDGER_*.md WEB-271); the logo, images and attachments are never copied.
  */
 export function rideCopyValues(
   ride: RideDto,
   template: RideTemplateDto | undefined,
-  dateTime: WallTime
+  dateTime: WallTime,
+  keep?: RideCopyKeep
 ): RideRequest {
   return {
     name: template?.nextNumber != null ? numberedName(template) : ride.name,
@@ -160,8 +201,9 @@ export function rideCopyValues(
       time: g.time,
       averageSpeed: g.averageSpeed,
       maxParticipants: g.maxParticipants,
-      routeSlug: g.routeSlug,
-      leaderId: g.leader?.id,
+      routeSlug:
+        !keep || (g.routeSlug && keep.routeSlugs.has(g.routeSlug)) ? g.routeSlug : undefined,
+      leaderId: !keep || (g.leader && keep.leaderIds.has(g.leader.id)) ? g.leader?.id : undefined,
       practice: g.practice,
     })),
     tagIds: ride.tags.map((t) => t.id),
@@ -169,11 +211,16 @@ export function rideCopyValues(
 }
 
 /** The display names of the captains a copied ride already designates, by user id. */
-export function rideCopyLeaders(ride: RideDto): Record<string, PublicUserDto> {
+export function rideCopyLeaders(
+  ride: RideDto,
+  keep?: Pick<RideCopyKeep, 'leaderIds'>
+): Record<string, PublicUserDto> {
   return Object.fromEntries(
     ride.groups
       .map((g) => g.leader)
-      .filter((leader): leader is PublicUserDto => !!leader)
+      .filter(
+        (leader): leader is PublicUserDto => !!leader && (!keep || keep.leaderIds.has(leader.id))
+      )
       .map((leader) => [leader.id, leader])
   )
 }
@@ -185,7 +232,11 @@ export function suggestTemplateName(name: string): { name: string; nextNumber?: 
   return { name: match[1], nextNumber: Number(match[2]) + 1 }
 }
 
-/** The template a published ride becomes: no route nor captain (a template carries neither). */
+/**
+ * The template a published ride becomes: no route nor captain (a template carries neither). A group
+ * that leaves at the ride's own time has no `time` of its own: it is written out, a template has no
+ * date to take it from (docs/LEDGER_*.md WEB-269).
+ */
 export function rideToTemplateRequest(
   ride: RideDto,
   name: string,
@@ -198,7 +249,7 @@ export function rideToTemplateRequest(
     status: Status.PUBLISHED,
     groups: [...ride.groups].sort(bySortOrder).map((g) => ({
       name: g.name,
-      time: g.time,
+      time: g.time ?? instantToWallTime(ride.dateTime, ride.timezone).slice(11, 16),
       averageSpeed: g.averageSpeed,
       maxParticipants: g.maxParticipants,
       practice: g.practice,
@@ -227,6 +278,12 @@ export function nextSameWeekday(
   return addDaysToWallTime(today, days)
 }
 
+const latestOf = (rides: RideDto[]): RideDto | undefined =>
+  rides.reduce<RideDto | undefined>(
+    (best, r) => (!best || Date.parse(r.dateTime) > Date.parse(best.dateTime) ? r : best),
+    undefined
+  )
+
 /**
  * The day proposed for a base, with the zone it is read in: the same weekday and hour as the ride
  * redone (or as the latest recent ride made from the template), else next Sunday 08:00 in the team's
@@ -242,7 +299,7 @@ export function defaultDayFor(
     choice.kind === 'ride'
       ? choice.ride
       : choice.kind === 'template'
-        ? recent.find((r) => r.templateId === choice.template.id)
+        ? latestOf(recent.filter((r) => r.templateId === choice.template.id))
         : undefined
   if (source) {
     return {

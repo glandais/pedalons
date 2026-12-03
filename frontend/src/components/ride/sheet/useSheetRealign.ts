@@ -73,10 +73,22 @@ export interface SheetRealign {
 interface Entry {
   slug: string
   placeId: string
+  /** The route's track mark when it was asked: the cache key must not follow the groups' routes. */
+  mark: string
 }
+
+/** The wait told by a rate-limit answer that gives none (the limit is 30 requests per 15 minutes). */
+const DEFAULT_LIMIT_WAIT_S = 15 * 60
 
 const isRateLimited = (error: unknown) =>
   apiErrorCode(error) === ErrorCode.ROUTE_GENERATOR_RATE_LIMITED
+
+/** A rate-limit answer is over once the wait it told (or the default one) has passed. */
+function limitExpired(error: unknown, at: number): boolean {
+  if (!isRateLimited(error)) return false
+  const wait = error instanceof ApiClientError ? error.retryAfterSeconds : undefined
+  return Date.now() - at >= (wait ?? DEFAULT_LIMIT_WAIT_S) * 1000
+}
 
 /**
  * The realignment of the routes that end away from the ride's finish, for the whole sheet (docs/LEDGER_*.md
@@ -131,7 +143,7 @@ export function useSheetRealign({
         { mode: 'moveEnd', placeId: e.placeId },
         seeds[`${e.slug}@${e.placeId}`] ?? 0
       ),
-      mark(e.slug)
+      e.mark
     )
   )
   const shown = (e: Entry) => e.placeId === placeId && slugsAway.includes(e.slug)
@@ -143,6 +155,7 @@ export function useSheetRealign({
   // is no longer shown (its group changed route) holds the queue too.
   let priorSettled = !queue.some((e, i) => !shown(e) && fetching(i))
   let limited: unknown
+  let limitedAt: number | undefined
   const plan = queue.map((e, i) => {
     if (!shown(e)) return { enabled: false, notAsked: false }
     const cached = queryClient.getQueryState(options[i].queryKey)
@@ -151,8 +164,14 @@ export function useSheetRealign({
     // A settled entry never leaves again by itself: enabling a failed query again would ask it anew
     const enabled = priorSettled && !notAsked && !settled
     if (!settled && !notAsked) priorSettled = false
-    if (limited === undefined && cached?.status === 'error' && isRateLimited(cached.error)) {
+    if (
+      limited === undefined &&
+      cached?.status === 'error' &&
+      isRateLimited(cached.error) &&
+      !limitExpired(cached.error, cached.errorUpdatedAt)
+    ) {
       limited = cached.error
+      limitedAt = cached.errorUpdatedAt
     }
     return { enabled, notAsked }
   })
@@ -183,7 +202,12 @@ export function useSheetRealign({
         return { kind: 'refused', error: result.error, notAsked: false }
       }
       if (plan[index].notAsked) {
-        const seconds = limited instanceof ApiClientError ? limited.retryAfterSeconds : undefined
+        const told = limited instanceof ApiClientError ? limited.retryAfterSeconds : undefined
+        // The wait told by the answer, less what has gone by since
+        const seconds =
+          told !== undefined && limitedAt !== undefined
+            ? Math.max(0, Math.ceil(told - (Date.now() - limitedAt) / 1000))
+            : told
         return { kind: 'refused', error: limited, notAsked: true, retryAfterSeconds: seconds }
       }
       return { kind: result.fetchStatus === 'fetching' ? 'asking' : 'queued' }
@@ -215,10 +239,34 @@ export function useSheetRealign({
     stateOf,
     ask: (slugs) => {
       if (!placeId) return
+      // A rate-limit answer is final only for its wait: a click after it is asked anew
+      const expired = new Set(
+        queue
+          .filter((e, i) => {
+            if (!slugs.includes(e.slug) || e.placeId !== placeId) return false
+            const state = queryClient.getQueryState(options[i].queryKey)
+            return state?.status === 'error' && limitExpired(state.error, state.errorUpdatedAt)
+          })
+          .map((e) => e.slug)
+      )
+      if (expired.size > 0) {
+        for (const e of queue) {
+          if (expired.has(e.slug) && e.placeId === placeId) {
+            queryClient.removeQueries({
+              queryKey: options[queue.indexOf(e)].queryKey,
+              exact: true,
+            })
+          }
+        }
+        setForced((set) => new Set([...set].filter((k) => !expired.has(k.split('@')[0]))))
+      }
       setQueue((current) => {
-        const known = new Set(current.filter((e) => e.placeId === placeId).map((e) => e.slug))
-        const added = slugs.filter((s) => !known.has(s)).map((slug) => ({ slug, placeId }))
-        return added.length > 0 ? [...current, ...added] : current
+        const live = current.filter((e) => !(e.placeId === placeId && expired.has(e.slug)))
+        const known = new Set(live.filter((e) => e.placeId === placeId).map((e) => e.slug))
+        const added = slugs
+          .filter((s) => !known.has(s))
+          .map((slug) => ({ slug, placeId, mark: mark(slug) }))
+        return added.length > 0 || live.length !== current.length ? [...live, ...added] : current
       })
     },
     keep: (slug) => setKept((set) => new Set(set).add(keyOf(slug))),

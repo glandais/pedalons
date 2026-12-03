@@ -31,6 +31,7 @@ import {
   prefetchRideGroupMap,
   rideGroupDataRedirect,
   routeToCome,
+  teamUsesRoutes,
 } from './rideGroupData'
 
 const g = (id: string) => ({ id, name: id }) as RideGroupDto
@@ -253,5 +254,17 @@ describe('routeToCome (WEB-253)', () => {
   it('is not, in a team without routes or one the reader cannot read', () => {
     expect(routeToCome(ride(), noRoute, false, now)).toBe(false)
     expect(routeToCome(ride(), noRoute, undefined, now)).toBe(false)
+  })
+})
+
+describe('teamUsesRoutes (WEB-276)', () => {
+  it('reads the ride itself, which a reader by link of a private team gets too', () => {
+    expect(teamUsesRoutes({ team: { enableRoutes: true } }, undefined)).toBe(true)
+    expect(teamUsesRoutes({ team: { enableRoutes: false } }, true)).toBe(false)
+  })
+
+  it('falls back on the team record of a cache older than the field', () => {
+    expect(teamUsesRoutes({ team: {} }, true)).toBe(true)
+    expect(teamUsesRoutes({ team: {} }, undefined)).toBeUndefined()
   })
 })

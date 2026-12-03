@@ -258,7 +258,9 @@ class ContentPermissionsResourceTest extends AbstractResourceTest {
           .get("/api/teams/" + team2Slug + "/rides/ride")
           .then()
           .statusCode(200)
-          .body("team.accessible", equalTo(false));
+          .body("team.accessible", equalTo(false))
+          // WEB-276: the reader by link cannot load the team, so the summary carries it.
+          .body("team.enableRoutes", equalTo(true));
       // And GET team agrees.
       as(caller)
           .when()

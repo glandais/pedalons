@@ -322,6 +322,10 @@ Ce que la table ne dit pas d'elle-même :
   lisibles **sur les fonds de carte** : dégradé indigo, terre rouge, hors réseau teal (vérifié par
   `scripts/check-map-colors.mjs`, ledger `BRAND-12`). Le badge d'une fiche et le trait de sa carte
   gardent la même famille ; l'échantillon d'une fiche prend le ton du fond rendu.
+- **Le verdict du vent d'un parcours** (`RouteWindVerdict`, panneau de choix de la feuille de sortie) :
+  `suited` teal, `cross` gray, `unsuited` orange, en doux, les familles du vent relatif. Ce n'est pas
+  une énumération de l'API (`local: true` dans `brand-colors.yaml` : le générateur écrit le type
+  TypeScript et l'énumération Dart), et il informe sans juger : ni vert ni rouge.
 - **Le vent relatif** (`RelativeWind`, météo des sorties) : `TAIL` teal, `CROSS` gray, `HEAD`
   orange, en doux. La couleur n'y porte **jamais seule** : barre d'exposition et points de passage
   la doublent toujours du libellé (« Vent de face », « de travers », « dans le dos ») et d'une

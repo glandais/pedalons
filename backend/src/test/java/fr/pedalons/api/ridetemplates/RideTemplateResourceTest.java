@@ -317,21 +317,68 @@ class RideTemplateResourceTest extends AbstractResourceTest {
     getRideResponse(team1Slug, rideSlug).body("templateId", nullValue());
   }
 
+  /** WEB-269: "Enregistrer comme modèle" attaches the origin ride; the next one follows it. */
   @Test
-  void ride_update_ignoresTemplateIdAndKeepsTheRememberedOne() {
+  void ride_update_attachesARideWithoutTemplate_andRaisesTheNumberOnce() {
+    String slug = createNumberedTemplate("Social ride", 47);
+    String id = getTemplateResponse(slug).extract().path("id");
+    String rideSlug = createRideFrom(team1Slug, null);
+
+    updateRideWith(rideSlug, id);
+    getRideResponse(team1Slug, rideSlug).body("templateId", equalTo(id));
+    getTemplateResponse(slug).body("nextNumber", equalTo(48));
+
+    // Saved again with the same template: already attached, the number is not raised twice.
+    updateRideWith(rideSlug, id);
+    getTemplateResponse(slug).body("nextNumber", equalTo(48));
+  }
+
+  @Test
+  void ride_update_withoutTemplateId_neverDetaches() {
     String slug = createNumberedTemplate("Jeudi soir", 1);
     String id = getTemplateResponse(slug).extract().path("id");
-    String otherSlug = createNumberedTemplate("Vendredi soir", 1);
-    String otherId = getTemplateResponse(otherSlug).extract().path("id");
     String rideSlug = createRideFrom(team1Slug, id);
 
-    updateRideWith(rideSlug, otherId);
-    getRideResponse(team1Slug, rideSlug).body("templateId", equalTo(id));
-
     updateRideWith(rideSlug, null);
+
     getRideResponse(team1Slug, rideSlug).body("templateId", equalTo(id));
-    // Neither update touched the numbers.
-    getTemplateResponse(otherSlug).body("nextNumber", equalTo(1));
+    getTemplateResponse(slug).body("nextNumber", equalTo(2));
+  }
+
+  @Test
+  void ride_update_withAnotherTeamsOrUnknownTemplate_leavesEverythingAlone() {
+    String slug = createNumberedTemplate("Vendredi soir", 5);
+    String id = getTemplateResponse(slug).extract().path("id");
+    String rideSlug = createRideFrom(team2Slug, null);
+
+    // team1's template, ride of team2: refused silently, like on a creation.
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(
+            new RideRequest(
+                "Sortie",
+                MediaDto.builder().build(),
+                wall(Instant.now().plus(3, ChronoUnit.DAYS)),
+                Status.PUBLISHED,
+                Visibility.TEAM,
+                null,
+                null,
+                null,
+                List.of(new GroupRequest(null, "A", null, null, null, null)),
+                null,
+                id))
+        .when()
+        .put("/api/teams/" + team2Slug + "/rides/" + rideSlug)
+        .then()
+        .statusCode(200);
+    getRideResponse(team2Slug, rideSlug).body("templateId", nullValue());
+    getTemplateResponse(slug).body("nextNumber", equalTo(5));
+
+    String own = createRideFrom(team1Slug, null);
+    updateRideWith(own, TsidUtils.toString(123456789L));
+    getRideResponse(team1Slug, own).body("templateId", nullValue());
   }
 
   @Test

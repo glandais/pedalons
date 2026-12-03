@@ -124,6 +124,7 @@ export const VCM_REF: TeamPublicationDto = {
   slug: VCM_SLUG,
   visibility: 'TEAM',
   accessible: true,
+  enableRoutes: true,
 }
 
 export const GRAVEL_REF: TeamPublicationDto = {
@@ -132,6 +133,7 @@ export const GRAVEL_REF: TeamPublicationDto = {
   slug: GRAVEL_SLUG,
   visibility: 'PUBLIC',
   accessible: true,
+  enableRoutes: true,
 }
 
 export function media(overrides: Partial<MediaDto['assets']> = {}): MediaDto {

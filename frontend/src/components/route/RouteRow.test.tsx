@@ -28,6 +28,7 @@ function route(deleted: boolean): RouteDto {
       slug: 'velo',
       visibility: Visibility.PUBLIC,
       accessible: true,
+      enableRoutes: true,
     },
     name: 'Boucle des étangs',
     media: defaultMedia(),

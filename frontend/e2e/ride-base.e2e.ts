@@ -1,10 +1,12 @@
-import type { Page } from '@playwright/test'
+import type { BrowserContext, Page } from '@playwright/test'
 import type { RideTemplateDto, RideTemplateRequest } from '../src/api/dto'
 import { apiPost } from './support/api'
 import { wallTimeOf } from './support/dates'
 import { addMember, newTeam, newUser, roleSession, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import { groupCard, newRide, openRide, readRide, readTemplates } from './support/rides'
+import { stubBasemap } from './support/routes'
+import { stubDepartureWeather } from './support/rideRouteMenu'
 import { hydrated, openActionsMenu, toasts } from './support/ui'
 
 /**
@@ -183,5 +185,143 @@ test.describe('« Enregistrer comme modèle »', () => {
 
     await page.goto(`/equipes/${team.slug}/admin/modeles-sortie`)
     await expect(main(page).getByText(base, { exact: true })).toBeVisible()
+  })
+})
+
+/**
+ * The same screen, with the ride sheet behind its flag (docs/LEDGER_*.md WEB-277): the sheet
+ * saves a draft as it goes, so the template's counter and the groups' ids are met in another order.
+ */
+const FLAG = 'pedalons-ride-sheet'
+const withSheet = (context: BrowserContext) =>
+  context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
+
+test.describe('with the ride sheet', () => {
+  test('a ride made from a template takes the next number; an edit made while the draft is being created is saved too (WEB-263)', async ({
+    context,
+    page,
+  }) => {
+    const { team, organizer } = await ridingTeam('feuille depuis modèle')
+    const templateName = unique('Sortie du samedi')
+    const first = unique('Groupe un')
+    const second = unique('Groupe deux')
+    const template = await apiPost<RideTemplateDto>(
+      organizer,
+      `/api/teams/${team.slug}/ride-templates`,
+      {
+        name: templateName,
+        markdown: '',
+        visibility: 'TEAM',
+        status: 'PUBLISHED',
+        nextNumber: 12,
+        groups: [{ name: first }, { name: second }],
+      } satisfies RideTemplateRequest
+    )
+    await withSheet(context)
+    await signIn(context, organizer)
+    await stubBasemap(page)
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+    // The creation answers late, so that an edit is made while it is in flight
+    let postSeen = false
+    await page.route(
+      (url) => url.pathname === `/api/teams/${team.slug}/rides`,
+      async (route) => {
+        if (route.request().method() !== 'POST') return route.continue()
+        postSeen = true
+        await new Promise((resolve) => setTimeout(resolve, 1_500))
+        await route.continue()
+      }
+    )
+
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+    const card = main(page).getByRole('radio').filter({ hasText: 'Ce sera la sortie #12' })
+    await expect(card).toContainText(templateName)
+    await hydrated(card)
+    await expect(card).toBeChecked()
+    await main(page).getByRole('button', { name: 'Continuer' }).click()
+
+    const add = page.getByTestId('sheet-add-group')
+    await expect(add).toBeVisible()
+    await hydrated(add)
+    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
+    await expect(title).toHaveValue(`${templateName} #12`)
+    await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' })).toHaveCount(0)
+
+    // Leaving a changed name creates the draft (an untouched one waits for « Publier »); the next
+    // edit is made while the POST is held back
+    const renamed = `${templateName} #12 bis`
+    const edited = `${templateName} #12 ter`
+    await title.fill(renamed)
+    await title.blur()
+    await expect.poll(() => postSeen).toBe(true)
+    await title.fill(edited)
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/[^/]+/modifier$`))
+    await expect(page.getByTestId('sheet-footer-state')).toContainText(/^Enregistré à \d{2}:\d{2}$/)
+    const slug = new URL(page.url()).pathname.split('/').at(-2) as string
+    await expect.poll(async () => (await readRide(organizer, team.slug, slug)).name).toBe(edited)
+    const draft = await readRide(organizer, team.slug, slug)
+    expect(draft.status).toBe('DRAFT')
+    expect(draft.templateId).toBe(template.id)
+    expect(draft.groups.map((g) => g.name)).toEqual([first, second])
+
+    await page.getByTestId('sheet-publish').click()
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/${slug}$`))
+    expect((await readRide(organizer, team.slug, slug)).status).toBe('PUBLISHED')
+    // The template's counter moved on once, whatever the number of saves
+    expect(
+      (await readTemplates(organizer, team.slug)).templates.find((t) => t.id === template.id)
+        ?.nextNumber
+    ).toBe(13)
+  })
+
+  test('redoing a ride through the sheet names the copy with the template’s next number', async ({
+    context,
+    page,
+  }) => {
+    const { team, organizer } = await ridingTeam('feuille refaire')
+    const templateName = unique('Sortie du dimanche')
+    const groupName = unique('Groupe rapide')
+    const template = await apiPost<RideTemplateDto>(
+      organizer,
+      `/api/teams/${team.slug}/ride-templates`,
+      {
+        name: templateName,
+        markdown: '',
+        visibility: 'TEAM',
+        status: 'PUBLISHED',
+        nextNumber: 47,
+        groups: [{ name: groupName }],
+      } satisfies RideTemplateRequest
+    )
+    const original = await newRide(organizer, team.slug, `${templateName} #47`, {
+      dateTime: wallTimeOf(Date.now() - DAY),
+      templateId: template.id,
+      groups: [{ name: groupName, maxParticipants: 9 }],
+    })
+    await withSheet(context)
+    await signIn(context, organizer)
+    await stubBasemap(page)
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
+    const recent = main(page).getByRole('radio', { name: `${original.name} ·` })
+    await hydrated(recent)
+    await recent.click()
+    await main(page).getByRole('button', { name: 'Continuer' }).click()
+    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
+    await expect(title).toHaveValue(`${templateName} #48`)
+    await hydrated(page.getByTestId('sheet-add-group'))
+
+    await page.getByTestId('sheet-publish').click()
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/(?!nouvelle)[^/]+$`))
+    const slug = new URL(page.url()).pathname.split('/').at(-1) as string
+    const copy = await readRide(organizer, team.slug, slug)
+    expect(copy.name).toBe(`${templateName} #48`)
+    expect(copy.templateId).toBe(template.id)
+    expect(copy.groups.map((g) => [g.name, g.maxParticipants])).toEqual([[groupName, 9]])
+    expect(
+      (await readTemplates(organizer, team.slug)).templates.find((t) => t.id === template.id)
+        ?.nextNumber
+    ).toBe(49)
   })
 })

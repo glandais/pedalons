@@ -19,6 +19,7 @@ const team = (overrides: Partial<TeamPublicationDto> = {}): TeamPublicationDto =
   name: 'N Peloton',
   visibility: 'TEAM',
   accessible: true,
+  enableRoutes: true,
   ...overrides,
 })
 

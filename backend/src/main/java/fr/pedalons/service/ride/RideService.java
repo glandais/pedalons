@@ -11,6 +11,7 @@ import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.ride.RideParticipation;
+import fr.pedalons.domain.ridetemplate.RideTemplate;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.team.UserTeam;
@@ -319,6 +320,30 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     return toDto(ride);
   }
 
+  /**
+   * Attaches an existing ride to one of the team's templates ("Enregistrer comme modèle", WEB-269).
+   * Omitted, unknown, another team's, or already the ride's own: nothing changes (an omitted
+   * templateId never detaches). A newly attached ride counts as made from the template, like one
+   * created from it: the template's nextNumber is raised by one, so the next ride takes the
+   * following number.
+   */
+  private void attachToTemplate(Team team, Ride ride, @Nullable String templateId) {
+    if (templateId == null) {
+      return;
+    }
+    Long id = TsidUtils.toLong(templateId);
+    RideTemplate current = ride.getTemplate();
+    if (current != null && id.equals(current.getId())) {
+      return;
+    }
+    rideTemplateRepository
+        .findByTeamAndId(team.getId(), id)
+        .ifPresent(template -> {
+          ride.setTemplate(template);
+          rideTemplateRepository.raiseNextNumber(team.getId(), id);
+        });
+  }
+
   private void createRideGroup(
       Map<String, Route> routes,
       User user,
@@ -476,6 +501,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     // Every route looked up, and fitted to the visibility, before anything changes (API-176).
     Map<String, Route> routes = routesOf(teamSlug, team, request);
     ride.setVisibility(request.visibility());
+    attachToTemplate(team, ride, request.templateId());
 
     ride.setName(request.name());
     ride.setStatus(request.status());

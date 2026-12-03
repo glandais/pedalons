@@ -23,6 +23,7 @@ import '../../support/localization.dart';
 /// publication signée par l'équipe le tait aux lecteurs), et aucun bloc de
 /// navigation en ouverture froide.
 const TeamPublicationDto _team = TeamPublicationDto(
+  enableRoutes: true,
   accessible: true,
   id: 't1',
   slug: 'n-peloton',
@@ -237,6 +238,7 @@ void main() {
       tester,
       _post(
         team: const TeamPublicationDto(
+          enableRoutes: true,
           accessible: true,
           id: 't1',
           slug: 'n-peloton',

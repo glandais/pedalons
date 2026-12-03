@@ -127,6 +127,18 @@ extension RelativeWindTone on RelativeWind {
   PdlTone tone(PdlColors c) => family.soft(c);
 }
 
+enum RouteWindVerdict { suited, cross, unsuited }
+
+extension RouteWindVerdictTone on RouteWindVerdict {
+  PdlFamily get family => switch (this) {
+    RouteWindVerdict.suited => PdlFamily.teal,
+    RouteWindVerdict.cross => PdlFamily.gray,
+    RouteWindVerdict.unsuited => PdlFamily.orange,
+  };
+
+  PdlTone tone(PdlColors c) => family.soft(c);
+}
+
 extension ClimbCategoryTone on ClimbCategory {
   PdlFamily get family => switch (this) {
     ClimbCategory.hc => PdlFamily.grape,

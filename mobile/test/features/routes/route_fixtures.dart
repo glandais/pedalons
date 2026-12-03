@@ -64,6 +64,7 @@ RouteDetailDto fixtureRouteDetail({
   slug: slug,
   elevationState: 'HD',
   team: const TeamPublicationDto(
+    enableRoutes: true,
     accessible: true,
     id: 't1',
     slug: 'n-peloton',

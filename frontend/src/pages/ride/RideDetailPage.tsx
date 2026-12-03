@@ -11,6 +11,7 @@ import {
   groupsRegisteredFirst,
   groupWindLeg,
   routeToCome,
+  teamUsesRoutes,
 } from './rideGroupData'
 import { ReportTargetType, Status } from '@/api/dto'
 import { useAuth } from '../../hooks/useAuth'
@@ -294,7 +295,11 @@ export function RideDetailPage() {
                   ride={ride}
                   group={solo}
                   arrival={soloLeg && hasForecast(soloLeg.status) ? soloLeg.arrivalTime : undefined}
-                  routeToCome={routeToCome(ride, solo, teamQuery?.data?.enableRoutes)}
+                  routeToCome={routeToCome(
+                    ride,
+                    solo,
+                    teamUsesRoutes(ride, teamQuery?.data?.enableRoutes)
+                  )}
                 />
                 <GroupParticipantsSection
                   teamSlug={teamSlug!}
@@ -339,7 +344,11 @@ export function RideDetailPage() {
                               action={groupAction(ride, group)}
                               canSwitch={canSwitchTo(ride, group)}
                               canSeeParticipants={canSeeParticipants}
-                              routeToCome={routeToCome(ride, group, teamQuery?.data?.enableRoutes)}
+                              routeToCome={routeToCome(
+                                ride,
+                                group,
+                                teamUsesRoutes(ride, teamQuery?.data?.enableRoutes)
+                              )}
                               onJoin={() => handleJoinGroup(group.id)}
                               onLeave={() => handleLeaveGroup(group.id)}
                               onSwitch={() => membership.switchTo(group.id)}

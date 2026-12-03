@@ -935,6 +935,7 @@ void main() {
 // ─────────────────────────────────────────────────────────────── jeux de données
 
 const TeamPublicationDto _team = TeamPublicationDto(
+  enableRoutes: true,
   accessible: true,
   id: 't1',
   slug: 'n-peloton',

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
 import {
@@ -27,7 +27,7 @@ import { RouteDeriveModal } from '../../routeRetouch/RouteDeriveModal'
 import type { RideFormDerived } from '../form/useRideFormDerived'
 import type { RouteMenuSource, RouteTarget } from '../form/rideFormTypes'
 import { sameAsSources } from '../form/rideRouteSources'
-import type { GroupBlock } from './groupBlocks'
+import { groupEditId, type GroupBlock } from './groupBlocks'
 import { RouteChoicePanel } from './RouteChoicePanel'
 import { SheetDrawModal } from './SheetDrawModal'
 import { targetPractice, variantSources } from './sheetRoutes'
@@ -107,6 +107,13 @@ export interface SheetRouteCore {
 export interface SheetRouteActions extends SheetRouteCore {
   /** The deletion of a draft: « Garder ce parcours ? » for each route made for it, answered before it goes. */
   askAboutRoutes: (slugs: (string | undefined)[]) => Promise<void>
+  /**
+   * The server holds a ride whose groups name these routes: the routes removed meanwhile are asked
+   * about now (« Garder ce parcours ? »), not before the removal is saved (docs/LEDGER_*.md WEB-264).
+   */
+  confirmSaved: (saved: readonly (string | undefined)[]) => Promise<void>
+  /** Resolves once every question asked is answered. */
+  whenAnswered: () => Promise<void>
   /** Panel, generator, planner, retouch and edit dialogs, the file input and the questions: render once. */
   overlays: ReactNode
 }
@@ -158,6 +165,28 @@ export function useSheetRouteActions({
   })
 
   const [panel, setPanel] = useState<PanelRequest | null>(null)
+  // The button that opened the panel: the focus goes back to it when the panel closes, or, when
+  // the route it gave moved the block (the button is gone), to the first group's « Modifier »
+  const opener = useRef<{ element: Element | null; fallback: string } | null>(null)
+  const panelWasOpen = useRef(false)
+  useEffect(() => {
+    if (panel) {
+      panelWasOpen.current = true
+      return
+    }
+    if (!panelWasOpen.current) return
+    panelWasOpen.current = false
+    const from = opener.current
+    opener.current = null
+    // Mantine returns the focus itself a moment after the unmount: only act if it is lost
+    const timer = setTimeout(() => {
+      const active = document.activeElement
+      if (active && active !== document.body) return
+      if (from?.element instanceof HTMLElement && from.element.isConnected) from.element.focus()
+      else document.getElementById(from?.fallback ?? '')?.focus()
+    }, 50)
+    return () => clearTimeout(timer)
+  }, [panel])
   const [generator, setGenerator] = useState<{
     target: RouteTarget
     distanceKm?: number
@@ -205,7 +234,7 @@ export function useSheetRouteActions({
     teamSlug,
     placeId: finishPlaceId,
     slugsAway,
-    mark: (slug) => `${routesBySlug.get(slug)?.updatedAt}`,
+    mark: (slug) => `${routesBySlug.get(slug)?.updatedAt}`, // frozen in the queue entry when asked
     spent: creation.cost.kind === 'spent',
     creation,
     surfaceOf: (slug) => routesBySlug.get(slug)?.surfaceType,
@@ -262,7 +291,13 @@ export function useSheetRouteActions({
   const actions: SheetRouteCore = {
     team,
     setTargetRoute,
-    openPanel: (target, intent) => setPanel({ target, intent }),
+    openPanel: (target, intent) => {
+      opener.current = {
+        element: document.activeElement,
+        fallback: groupEditId(target.indices[0]),
+      }
+      setPanel({ target, intent })
+    },
     openGenerator: (target, preset) => setGenerator({ target, ...preset }),
     openDraw: (target) => setDraw(target),
     openEdit: (slug) => setEditingRoute(slug),
@@ -410,5 +445,11 @@ export function useSheetRouteActions({
     </>
   )
 
-  return { ...actions, askAboutRoutes: release.askAbout, overlays }
+  return {
+    ...actions,
+    askAboutRoutes: release.askAbout,
+    confirmSaved: release.confirmSaved,
+    whenAnswered: release.whenAnswered,
+    overlays,
+  }
 }

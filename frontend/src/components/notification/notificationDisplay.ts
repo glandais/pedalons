@@ -103,7 +103,7 @@ export function notificationPath(notification: NotificationDto): string {
 
 /**
  * Whether it still waits for the reader: neither opened nor past its rendezvous. The server already
- * sends `read: true` for an expired notification (contract 16.21.0, docs/LEDGER_*.md NOTIF-15); the
+ * sends `read: true` for an expired notification (contract 16.22.0, docs/LEDGER_*.md NOTIF-15); the
  * client reads `expired` too rather than trust that alone, and never recomputes the expiry from its
  * own clock (docs/LEDGER_*.md NOTIF-17).
  */

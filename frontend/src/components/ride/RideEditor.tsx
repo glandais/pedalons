@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RideRequest } from '@/api/dto'
 import { Stack, Group, Button, Text, Paper, Box } from '@mantine/core'
@@ -46,6 +47,7 @@ export function RideEditor({
   initialLeaders,
   participantCounts,
   timezone,
+  reportDirty,
 }: RideFormProps) {
   const { t } = useTranslation()
   const { form, zoneRef, leaderNames, rememberLeader } = useRideForm(
@@ -54,6 +56,8 @@ export function RideEditor({
     initialLeaders
   )
   const derived = useRideFormDerived({ form, team, teamSlug, timezone, initialValues, zoneRef })
+  const dirty = form.isDirty()
+  useEffect(() => reportDirty?.(dirty), [dirty, reportDirty])
   const groups = form.values.groups
   const groupName = (index: number) => rideGroupName(groups, index, t)
   const routes = useRideRouteActions({ form, team, teamSlug, derived, label: groupName })

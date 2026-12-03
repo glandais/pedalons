@@ -33,7 +33,15 @@ public record TeamPublicationDto(
                     + " shows its header only when true; otherwise it renders this summary. The"
                     + " public content of a private team is read by link with this false.",
             required = true)
-        boolean accessible) {
+        boolean accessible,
+    @Schema(
+            description =
+                "Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes),"
+                    + " carried here so a reader by link of a public ride of a private team, who"
+                    + " cannot load the team, knows whether a group without a route is still"
+                    + " waiting for one.",
+            required = true)
+        boolean enableRoutes) {
 
   /**
    * @param accessible whether {@code GET team} answers the caller — {@code
@@ -50,7 +58,8 @@ public record TeamPublicationDto(
         // link (ContentVisibilityRules.privateTeamLogoIsPublic): otherwise no URL, never a broken
         // image (docs/LEDGER_*.md API-176).
         accessible || ContentVisibilityRules.privateTeamLogoIsPublic(team) ? logoUrl(team) : null,
-        accessible);
+        accessible,
+        team.isEnableRoutes());
   }
 
   /**

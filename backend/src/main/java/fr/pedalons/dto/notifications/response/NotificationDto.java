@@ -104,6 +104,6 @@ public record NotificationDto(
         notification.effectiveSubjectDateTime(),
         event.getSubjectTimezone(),
         event.getExcerpt(),
-        event.changeList());
+        notification.changeList());
   }
 }

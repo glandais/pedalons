@@ -11,6 +11,7 @@ const closedTeam: TeamPublicationDto = {
   name: 'N Peloton',
   visibility: 'TEAM',
   accessible: false,
+  enableRoutes: true,
 }
 const notFound = new ApiClientError(404, { code: 'TEAM_NOT_FOUND' } as never)
 

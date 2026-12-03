@@ -771,7 +771,7 @@ export const routesConfig: RoutesConfig = [
   {
     id: 'ride-new',
     paths: pathVariants.rideNew(':teamSlug'),
-    component: pages.CreateRidePage,
+    component: pages.RideFormPage,
     auth: 'authenticated',
     parentId: 'team-detail',
     breadcrumb: { type: 'static', i18nKey: tRegister('rides.create.title') },
@@ -841,7 +841,7 @@ export const routesConfig: RoutesConfig = [
   {
     id: 'ride-edit',
     paths: pathVariants.rideEdit(':teamSlug', ':rideSlug'),
-    component: pages.EditRidePage,
+    component: pages.RideFormPage,
     auth: 'authenticated',
     parentId: 'ride-detail',
     breadcrumb: { type: 'static', i18nKey: tRegister('rides.edit.title') },

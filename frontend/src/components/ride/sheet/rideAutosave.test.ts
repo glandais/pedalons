@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GroupRequest, RideRequest } from '@/api/dto'
-import { autosaveSignature, carryGroupIds, namedGroups } from './rideAutosave'
+import { defaultMedia } from '@/lib/apiUtils'
+import { autosaveSignature, carryGroupIds, invalidFields, namedGroups } from './rideAutosave'
 
 const g = (name: string, id?: string): GroupRequest => ({ name, id })
 
@@ -79,5 +80,41 @@ describe('carryGroupIds', () => {
       [g('Groupe'), g('Groupe')]
     )
     expect([...ids.values()].sort()).toEqual(['x', 'y'])
+  })
+})
+
+describe('invalidFields (WEB-268)', () => {
+  it('names the fields the form refuses, in the order of the sheet', () => {
+    const fields = invalidFields({ name: '', groups: [] } as unknown as RideRequest)
+    expect(fields).toContain('name')
+    expect(fields.indexOf('name')).toBeLessThan(fields.indexOf('dateTime'))
+  })
+
+  it('does not say a name is missing when it is too long', () => {
+    const fields = invalidFields({
+      name: 'x'.repeat(300),
+      dateTime: '2030-01-06T08:00:00',
+      startPlaceId: 'p1',
+      media: defaultMedia(),
+      status: 'DRAFT',
+      visibility: 'TEAM',
+      groups: [{ name: 'Groupe 1' }],
+    } as unknown as RideRequest)
+    expect(fields).not.toContain('name')
+    expect(fields).toContain('other')
+  })
+
+  it('is empty for a ride the form accepts', () => {
+    expect(
+      invalidFields({
+        name: 'Sortie du dimanche',
+        dateTime: '2030-01-06T08:00:00',
+        startPlaceId: 'p1',
+        media: defaultMedia(),
+        status: 'DRAFT',
+        visibility: 'TEAM',
+        groups: [{ name: 'Groupe 1' }],
+      } as unknown as RideRequest)
+    ).toEqual([])
   })
 })

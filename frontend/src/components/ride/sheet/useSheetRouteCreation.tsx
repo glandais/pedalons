@@ -112,6 +112,8 @@ export function useSheetRouteCreation({
   }, [rideId, createdHere])
   const [lineage, setLineage] = useState<ReadonlyMap<string, Lineage>>(new Map())
   const importBaseline = useRef<Array<string | undefined>>([])
+  // `creating` is state, seen one render late: two clicks in a row must not both create
+  const creatingNow = useRef(false)
 
   const groupsOf = (target: RouteTarget) => target.indices.map(label)
   const surfaceFor = (target: RouteTarget, fallback?: SurfaceType): SurfaceType => {
@@ -180,6 +182,8 @@ export function useSheetRouteCreation({
     counted: boolean,
     lineageOf?: Lineage
   ): Promise<RouteDto | undefined> => {
+    if (creatingNow.current || gpxImport.importing) return undefined
+    creatingNow.current = true
     const baseline = target.indices.map((i) => form.getValues().groups[i]?.routeSlug)
     setCreating(target)
     try {
@@ -206,6 +210,7 @@ export function useSheetRouteCreation({
       refusal.offer(error)
       return undefined
     } finally {
+      creatingNow.current = false
       setCreating(null)
     }
   }
@@ -262,8 +267,11 @@ export function useSheetRouteCreation({
         return next
       })
     },
-    relink: (fromSlug, toSlug, toName, keptM) =>
-      setLineage((map) => relinkChildren(map, fromSlug, toSlug, toName, keptM)),
+    relink: (fromSlug, toSlug, toName, keptM) => {
+      // The copy given to no group (the groups changed meanwhile) takes no variant over
+      if (!form.getValues().groups.some((g) => g.routeSlug === toSlug)) return
+      setLineage((map) => relinkChildren(map, fromSlug, toSlug, toName, keptM))
+    },
     cost: plannerSaveCost(team.plannerQuota, isPlatformAdmin),
     overlays: (
       <>

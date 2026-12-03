@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { makeQueryClient } from '@/lib/queryClient'
@@ -12,6 +12,18 @@ vi.mock('react-i18next', async (importOriginal) => {
   return {
     ...(await importOriginal<typeof import('react-i18next')>()),
     useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
+  }
+})
+
+const memory = vi.hoisted(() => ({ moved: vi.fn() }))
+vi.mock('./sheetMemory', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./sheetMemory')>()
+  return {
+    ...actual,
+    moveCreatedHere: (id: string) => {
+      memory.moved(id)
+      actual.moveCreatedHere(id)
+    },
   }
 })
 
@@ -264,15 +276,59 @@ describe('RideSheet, blocks', () => {
     expect(screen.queryByTestId('sheet-group-0-remove')).toBeNull()
   })
 
-  it('stops offering the removal at the last group', () => {
+  it('stops offering the removal at the last group', async () => {
     renderSheet(
       baseValues({ groups: [{ name: 'Groupe A' }, { name: 'Groupe B' }] } as Partial<RideRequest>)
     )
     fireEvent.click(screen.getByTestId('sheet-group-1-edit'))
     fireEvent.click(screen.getByTestId('sheet-group-1-remove'))
-    expect(screen.queryByTestId('sheet-group-1')).toBeNull()
+    // WEB-275: the removal is asked, and nothing goes before the answer
+    expect(screen.getByTestId('sheet-group-1')).toBeTruthy()
+    const dialog = await screen.findByRole('dialog', { name: /Retirer Groupe B/ })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Retirer le groupe' }))
+    await waitFor(() => expect(screen.queryByTestId('sheet-group-1')).toBeNull())
     fireEvent.click(screen.getByTestId('sheet-group-0-edit'))
     expect(screen.queryByTestId('sheet-group-0-remove')).toBeNull()
+  })
+
+  it('puts the focus back on the arrow that moved the group (WEB-275)', async () => {
+    renderSheet(
+      baseValues({
+        groups: [{ name: 'Groupe A' }, { name: 'Groupe B' }, { name: 'Groupe C' }],
+      } as Partial<RideRequest>)
+    )
+    fireEvent.click(screen.getByTestId('sheet-group-0-edit'))
+    fireEvent.click(document.getElementById('sheet-group-0-move-down')!)
+    // Group A is now second, its panel open: the focus is on its « down » arrow
+    await waitFor(() => expect(document.activeElement?.id).toBe('sheet-group-1-move-down'))
+    fireEvent.click(document.getElementById('sheet-group-1-move-down')!)
+    // At the end, « down » has nowhere to go: the focus takes the other arrow
+    await waitFor(() => expect(document.activeElement?.id).toBe('sheet-group-2-move-up'))
+  })
+
+  it('gives the focus back to « Modifier le groupe » when the fields close (WEB-275)', async () => {
+    renderSheet(
+      baseValues({ groups: [{ name: 'Groupe A' }, { name: 'Groupe B' }] } as Partial<RideRequest>)
+    )
+    fireEvent.click(screen.getByTestId('sheet-group-1-edit'))
+    fireEvent.click(screen.getByTestId('sheet-group-1-done'))
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByTestId('sheet-group-1-edit'))
+    )
+  })
+
+  it('keeps the group when the removal is not confirmed (WEB-275)', async () => {
+    renderSheet(
+      baseValues({ groups: [{ name: 'Groupe A' }, { name: 'Groupe B' }] } as Partial<RideRequest>)
+    )
+    fireEvent.click(screen.getByTestId('sheet-group-1-edit'))
+    fireEvent.click(screen.getByTestId('sheet-group-1-remove'))
+    const dialog = await screen.findByRole('dialog', { name: /Retirer Groupe B/ })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /Retirer Groupe B/ })).toBeNull()
+    )
+    expect(screen.getByTestId('sheet-group-1')).toBeTruthy()
   })
 
   it('asks before removing a group with riders, and keeps one group', async () => {
@@ -310,14 +366,15 @@ describe('RideSheet, blocks', () => {
       baseValues({ groups: [{ name: 'Groupe A' }, { name: 'Groupe B' }] } as Partial<RideRequest>)
     )
     const edit = screen.getByTestId('sheet-group-1-edit')
-    expect(edit.getAttribute('aria-label')).toBe('Modifier Groupe B')
+    // the visible text (« Modifier le groupe ») opens the accessible name
+    expect(edit.getAttribute('aria-label')).toBe('Modifier le groupe : Groupe B')
     expect(edit.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(edit)
-    expect(edit.getAttribute('aria-label')).toBe('Fermer la modification de Groupe B')
+    expect(edit.getAttribute('aria-label')).toBe('Modifier le groupe : Groupe B')
     expect(edit.getAttribute('aria-expanded')).toBe('true')
     expect(document.getElementById(edit.getAttribute('aria-controls')!)).toBeTruthy()
     expect(screen.getByTestId('sheet-group-1-remove').getAttribute('aria-label')).toBe(
-      'Retirer Groupe B'
+      'Retirer le groupe : Groupe B'
     )
   })
 
@@ -360,16 +417,34 @@ describe('RideSheet, order', () => {
     expect(sent.groups.map((g) => g.name)).toEqual(['A', 'C', 'B'])
   })
 
-  it('offers an arrow only when the move changes what is seen', () => {
-    renderSheet(
+  it('moves by block: a group crosses the block next to it (WEB-265)', async () => {
+    const { onSubmit } = renderSheet(
       baseValues({
         groups: [{ name: 'A', routeSlug: 'r1' }, { name: 'B', routeSlug: 'r1' }, { name: 'C' }],
       } as Partial<RideRequest>)
     )
-    // B is the last of its block: moving it below C would leave the sheet as it is
+    // C is alone below the block of A and B: « up » takes it above the block
+    fireEvent.click(screen.getByTestId('sheet-group-2-edit'))
+    expect(
+      (screen.getByLabelText('Déplacer vers le bas : Groupe C') as HTMLButtonElement).disabled
+    ).toBe(true)
+    fireEvent.click(screen.getByLabelText('Déplacer vers le haut : Groupe C'))
+    const sent = await save(onSubmit)
+    expect(sent.groups.map((g) => g.name)).toEqual(['C', 'A', 'B'])
+  })
+
+  it('takes the last group of a block below the next block, and offers no arrow past the ends (WEB-265)', async () => {
+    const { onSubmit } = renderSheet(
+      baseValues({
+        groups: [{ name: 'A', routeSlug: 'r1' }, { name: 'B', routeSlug: 'r1' }, { name: 'C' }],
+      } as Partial<RideRequest>)
+    )
     fireEvent.click(screen.getByTestId('sheet-group-1-edit'))
-    const down = screen.getAllByLabelText('Déplacer vers le bas')[0] as HTMLButtonElement
-    expect(down.disabled).toBe(true)
+    const down = screen.getByLabelText('Déplacer vers le bas : Groupe B') as HTMLButtonElement
+    expect(down.disabled).toBe(false)
+    fireEvent.click(down)
+    const sent = await save(onSubmit)
+    expect(sent.groups.map((g) => g.name)).toEqual(['C', 'A', 'B'])
   })
 })
 
@@ -771,6 +846,13 @@ describe('RideSheet, saving (WEB-253)', () => {
     act(async () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
+  /** Leaving the name field is what creates the draft, a beat later (WEB-267). */
+  const leaveName = () => {
+    fireEvent.blur(screen.getByLabelText(/Titre de la sortie/))
+    return act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+  }
 
   afterEach(() => vi.useRealTimers())
 
@@ -782,7 +864,10 @@ describe('RideSheet, saving (WEB-253)', () => {
       'Le brouillon est enregistré dès que la sortie a un nom.'
     )
     rename('Sortie du lundi')
+    // The pause alone creates nothing: the name may be half typed
     await wait2s()
+    expect(saved).toHaveLength(0)
+    await leaveName()
     expect(saved).toHaveLength(1)
     expect(saved[0].slug).toBeUndefined()
     expect(saved[0].request.status).toBe('DRAFT')
@@ -811,7 +896,7 @@ describe('RideSheet, saving (WEB-253)', () => {
     })
     renderSheet(draft(), vi.fn(), { persistence: p })
     rename('Sortie du lundi')
-    await wait2s()
+    await leaveName()
     expect(saved).toHaveLength(1)
     // Typing while the POST is pending
     rename('Sortie du mardi')
@@ -831,9 +916,12 @@ describe('RideSheet, saving (WEB-253)', () => {
     const { p, saved } = persistence()
     renderSheet(draft(), vi.fn(), { persistence: p })
     rename('')
-    await wait2s()
+    await leaveName()
     expect(saved).toHaveLength(0)
-    expect(screen.getByTestId('sheet-footer-state').textContent).toMatch(/Non enregistré/)
+    // The foot names what is wanted instead of « corrigez les champs en erreur »
+    expect(screen.getByTestId('sheet-footer-state').textContent).toMatch(
+      /Non enregistré : il manque le nom/
+    )
     expect((screen.getByTestId('sheet-publish') as HTMLButtonElement).disabled).toBe(true)
   })
 
@@ -899,6 +987,7 @@ describe('RideSheet, saving (WEB-253)', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const { p } = persistence({
       ride: { id: 'r1', slug: 'sortie', version: 5, status: 'DRAFT' } as never,
+      onDirtyChange: vi.fn(),
       save: vi
         .fn()
         .mockRejectedValue(
@@ -909,11 +998,81 @@ describe('RideSheet, saving (WEB-253)', () => {
     rename('Sortie du lundi')
     await wait2s()
     expect(screen.getByTestId('sheet-footer-conflict')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Recharger' }))
+    // What was typed is still unsaved: the page's guard keeps asking before leaving
+    expect(p.onDirtyChange).toHaveBeenLastCalledWith(true)
+    fireEvent.click(screen.getByTestId('sheet-footer-reload'))
+    // Reloading drops it: asked first
+    expect(p.onReload).not.toHaveBeenCalled()
+    vi.useRealTimers()
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Recharger' })
+    )
     expect(p.onReload).toHaveBeenCalled()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     rename('Sortie du mardi')
     await wait2s()
     expect(p.save).toHaveBeenCalledTimes(1)
+  })
+
+  it('moves what was made for the ride under its id when « Publier » itself creates it (WEB-268)', async () => {
+    memory.moved.mockClear()
+    const { p } = persistence()
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    fireEvent.click(screen.getByTestId('sheet-publish'))
+    await waitFor(() => expect(p.onPublished).toHaveBeenCalled())
+    expect(memory.moved).toHaveBeenCalledTimes(1)
+    expect(memory.moved).toHaveBeenCalledWith('r1')
+  })
+
+  it('holds the fields while « Publier » is under way, so nothing typed is lost with the page (WEB-268)', async () => {
+    let answer!: (ride: RideDto) => void
+    const { p } = persistence({
+      save: vi.fn(() => new Promise<RideDto>((resolve) => (answer = resolve))),
+    })
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    const fields = () => screen.getByLabelText(/Titre de la sortie/).closest('fieldset')!
+    expect(fields().disabled).toBe(false)
+    fireEvent.click(screen.getByTestId('sheet-publish'))
+    await waitFor(() => expect(fields().disabled).toBe(true))
+    await act(async () => answer(created(2)))
+    await waitFor(() => expect(p.onPublished).toHaveBeenCalled())
+  })
+
+  describe('deleting a draft (WEB-264)', () => {
+    const existing = (over: Partial<SheetPersistence>) =>
+      persistence({
+        ride: { id: 'r1', slug: 'sortie', version: 2, status: 'DRAFT' } as never,
+        ...over,
+      }).p
+    const confirmDelete = async () => {
+      fireEvent.click(screen.getByTestId('sheet-delete-draft'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Supprimer' }))
+    }
+
+    it('deletes the ride before anything is asked about its routes, then lets the page leave', async () => {
+      const order: string[] = []
+      const p = existing({
+        onDeleteDraft: vi.fn(async () => void order.push('deleted')),
+        onDeleted: vi.fn(() => void order.push('left')),
+      })
+      render_(draft(), p)
+      await confirmDelete()
+      await waitFor(() => expect(p.onDeleted).toHaveBeenCalled())
+      expect(order).toEqual(['deleted', 'left'])
+    })
+
+    it('leaves the draft and its routes alone when the deletion fails', async () => {
+      const p = existing({
+        onDeleteDraft: vi.fn().mockRejectedValue(new Error('refused')),
+        onDeleted: vi.fn(),
+      })
+      render_(draft(), p)
+      await confirmDelete()
+      await waitFor(() => expect(p.onDeleteDraft).toHaveBeenCalled())
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      expect(p.onDeleted).not.toHaveBeenCalled()
+      expect((screen.getByTestId('sheet-delete-draft') as HTMLButtonElement).disabled).toBe(false)
+    })
   })
 
   it('counts the groups without a route in the foot', () => {

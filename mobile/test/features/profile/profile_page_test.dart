@@ -95,6 +95,7 @@ const AccountDeletionImpactDto _noImpact = AccountDeletionImpactDto(
 );
 
 TeamPublicationDto _team(String name) => TeamPublicationDto(
+  enableRoutes: true,
   accessible: true,
   id: name,
   name: name,

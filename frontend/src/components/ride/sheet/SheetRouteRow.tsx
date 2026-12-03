@@ -7,14 +7,9 @@ import { geoPointOf, routeGap } from '@/lib/rideRouteGap'
 import { useFormattedDate } from '@/utils/dateFormat'
 import { RouteThumbnail } from '../../route/RouteThumbnail'
 import { RouteGapNotice } from '../RouteGapNotice'
-import { lastRidden, windVerdict, type WindVerdict } from './sheetRoutes'
+import { ROUTE_WIND_VERDICT_COLORS } from '@/lib/badgeColors.generated'
+import { lastRidden, windVerdict } from './sheetRoutes'
 import type { SheetRouteContext } from './useSheetRouteActions'
-
-const VERDICT_COLOR: Record<WindVerdict, string> = {
-  suited: 'green',
-  cross: 'gray',
-  unsuited: 'orange',
-}
 
 interface SheetRouteRowProps {
   route: RouteDto
@@ -86,7 +81,7 @@ export function SheetRouteRow({ route, context, current, onUse, disabled }: Shee
               <Badge
                 size="sm"
                 variant="light"
-                color={VERDICT_COLOR[verdict]}
+                color={ROUTE_WIND_VERDICT_COLORS[verdict]}
                 data-testid={`sheet-panel-row-${route.slug}-wind`}
               >
                 {t(`rides.sheet.wind.${verdict}`)}

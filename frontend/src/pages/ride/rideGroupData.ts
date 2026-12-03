@@ -206,6 +206,19 @@ export function groupAction(
 }
 
 /**
+ * Whether the ride's team works with routes: said by the ride itself (`team.enableRoutes`), which a
+ * reader by link of a private team's public ride gets too — the team's own record is read only by
+ * its accessible readers (docs/LEDGER_*.md WEB-276). The record fetched is the fallback of a cache
+ * written before the field existed.
+ */
+export function teamUsesRoutes(
+  ride: { team: { enableRoutes?: boolean } },
+  fetched: boolean | undefined
+): boolean | undefined {
+  return ride.team.enableRoutes ?? fetched
+}
+
+/**
  * « Parcours à venir » (docs/LEDGER_*.md WEB-253): a published ride that is still to come, in a team
  * that works with routes, and a group that has none yet — the organiser has not given it one.
  * Computed by every client from what it reads; a draft, a cancelled or a finished ride says nothing.

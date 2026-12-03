@@ -53,6 +53,7 @@ RouteDto _route({String slug = 'col', bool deleted = false}) => RouteDto(
   slug: slug,
   elevationState: 'HD',
   team: const TeamPublicationDto(
+    enableRoutes: true,
     accessible: true,
     id: 't1',
     slug: 'x',
@@ -78,6 +79,7 @@ RouteDetailDto _detail({String slug = 'col', bool deleted = false}) =>
       slug: slug,
       elevationState: 'HD',
       team: const TeamPublicationDto(
+        enableRoutes: true,
         accessible: true,
         id: 't1',
         slug: 'x',

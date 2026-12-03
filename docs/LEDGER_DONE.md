@@ -2,12 +2,15 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **707 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **725 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-218`](ledger/MOB/MOB-218.md) Le build 120 lit `expired` comme obligatoire : la boîte de réception casse face à un backend antérieur au contrat 16.22.0 — 2026-12-03
+- [x] [`MOB-217`](ledger/MOB/MOB-217.md) Le bundle du planificateur embarqué est périmé, et maplibre 0.4.1 n'est imposé que par le fichier de verrou — 2026-12-03
+- [x] [`MOB-216`](ledger/MOB/MOB-216.md) La tuile du tableau de bord dit « sans parcours » pour une sortie dont un seul groupe en manque — 2026-12-03
 - [x] [`MOB-215`](ledger/MOB/MOB-215.md) maplibre 0.4.1 : retirer une carte pendant le chargement du style ne lève plus d'assertion — 2026-12-03
 - [x] [`MOB-214`](ledger/MOB/MOB-214.md) L'arrêt du flux de changements ne fait plus fuir l'annulation de dio — 2026-12-03
 - [x] [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements — en partie, le reste est ouvert
@@ -181,6 +184,23 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-278`](ledger/WEB/WEB-278.md) Feuille de sortie : le panneau ne dit plus que sa liste se limite aux parcours qui partent du départ, et le plan non plus — 2026-12-03
+- [x] [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal — en partie, le reste est ouvert
+- [x] [`WEB-276`](ledger/WEB/WEB-276.md) « Parcours à venir » ne s'affiche pas pour qui lit par lien une sortie publique d'une équipe privée — 2026-12-03
+- [x] [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent — en partie, le reste est ouvert
+- [x] [`WEB-274`](ledger/WEB/WEB-274.md) Feuille de sortie : deux créations de parcours peuvent partir en même temps depuis la variante — 2026-12-03
+- [x] [`WEB-273`](ledger/WEB/WEB-273.md) Feuille de sortie : la clé d'un bloc sans parcours suit sa position, et l'état d'une variante passe à un autre groupe — 2026-12-03
+- [x] [`WEB-272`](ledger/WEB/WEB-272.md) Feuille de sortie : la file de recalage de l'arrivée se dérègle quand un parcours quitte la sortie ou que la limite est atteinte — 2026-12-03
+- [x] [`WEB-271`](ledger/WEB/WEB-271.md) Créer une sortie : « Refaire une sortie » échoue sur un parcours supprimé ou une personne capitaine partie, et peut copier une sortie sans groupe — 2026-12-03
+- [x] [`WEB-270`](ledger/WEB/WEB-270.md) Créer une sortie : le jour proposé pour un modèle dépend de la page affichée des sorties récentes — en partie, le reste est ouvert
+- [x] [`WEB-269`](ledger/WEB/WEB-269.md) Créer une sortie : « Enregistrer comme modèle » ne rattache pas la sortie, perd l'heure de départ et crée des homonymes — 2026-12-03
+- [x] [`WEB-268`](ledger/WEB/WEB-268.md) Feuille de sortie : le pied de page ment ou se tait sur ce qui n'est pas enregistré (conflit, saisie invalide, réseau) — en partie, le reste est ouvert
+- [x] [`WEB-267`](ledger/WEB/WEB-267.md) Feuille de sortie : l'adresse de la sortie se fige sur un nom à moitié tapé — 2026-12-03
+- [x] [`WEB-266`](ledger/WEB/WEB-266.md) Feuille de sortie : la feuille est remontée à la création du brouillon, au changement d'adresse et à la bascule entre formulaires, et perd ce qui est en cours — 2026-12-03
+- [x] [`WEB-265`](ledger/WEB/WEB-265.md) Feuille de sortie : un groupe ou un bloc ne peut pas remonter au-dessus d'un bloc de deux groupes ou plus — 2026-12-03
+- [x] [`WEB-264`](ledger/WEB/WEB-264.md) Feuille de sortie : « Le supprimer » efface un parcours que la sortie utilise encore — 2026-12-03
+- [x] [`WEB-263`](ledger/WEB/WEB-263.md) Feuille de sortie : une sortie créée depuis un modèle garde les identifiants des groupes du modèle — 2026-12-03
+- [x] [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille — en partie, le reste est ouvert
 - [x] [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation — en partie, le reste est ouvert
 - [x] [`WEB-259`](ledger/WEB/WEB-259.md) Les formulaires de modèle et les réglages d'équipe préchargent leurs lieux — 2026-12-03
 - [x] [`WEB-258`](ledger/WEB/WEB-258.md) Le calendrier vide cherche six mois après la fin du mois, sans déborder en décembre — 2026-12-03
@@ -412,6 +432,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie — 2026-12-03
 - [x] [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes — en partie, le reste est ouvert
 - [x] [`API-244`](ledger/API/API-244.md) Une sortie mémorise le modèle dont elle vient — 2026-12-02
 - [x] [`API-243`](ledger/API/API-243.md) Canal SSE d'invalidation vers les clients — 2026-12-01
@@ -594,6 +615,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-75`](ledger/OPS/OPS-75.md) Après le rebase de NOTIF-15 : une base qui a appliqué l'ancienne V102 refuse de démarrer ; le banc static-map est resté en 2.9.1 — 2026-12-03
 - [x] [`OPS-74`](ledger/OPS/OPS-74.md) Le flux de changements SSE tient derrière Traefik en production — 2026-12-01
 - [x] [`OPS-73`](ledger/OPS/OPS-73.md) Retirer tileserver-gl de la pile partagée après la bascule des vignettes — 2026-12-01
 - [x] [`OPS-72`](ledger/OPS/OPS-72.md) Service static-map (versatiles) à la place de tileserver-gl pour les vignettes — 2026-12-01
@@ -649,6 +671,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## NOTIF — Notifications
 
+- [x] [`NOTIF-20`](ledger/NOTIF/NOTIF-20.md) La notification d'arrivée d'un parcours dit « votre groupe » à des personnes dont le groupe n'a rien reçu — 2026-12-03
 - [x] [`NOTIF-17`](ledger/NOTIF/NOTIF-17.md) Les clients ne distinguent pas une notification expirée — en partie, le reste est ouvert
 - [x] [`NOTIF-16`](ledger/NOTIF/NOTIF-16.md) Un push daté peut arriver après le rendez-vous — 2026-11-17
 - [x] [`NOTIF-15`](ledger/NOTIF/NOTIF-15.md) Une notification datée reste non lue après le rendez-vous — 2026-12-01

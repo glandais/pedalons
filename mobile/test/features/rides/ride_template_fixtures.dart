@@ -7,6 +7,7 @@ import '../../support/content_permissions.dart';
 /// compte une douzaine de champs obligatoires, et trois copies de ce coût
 /// divergent dès qu'un champ s'ajoute au contrat.
 const TeamPublicationDto kFixtureTemplateTeam = TeamPublicationDto(
+  enableRoutes: true,
   accessible: true,
   id: 't1',
   slug: 'n-peloton',

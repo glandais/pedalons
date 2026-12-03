@@ -11,6 +11,10 @@ export interface ReorderControlsProps {
   /** One direction alone has nowhere to go (on top of the first/last rule). */
   disableUp?: boolean
   disableDown?: boolean
+  /** What is moved, said by the arrows' accessible names (« Monter Groupe 2 »). */
+  name?: string
+  /** Ids of the two arrows, for the focus to come back to one after a move: `{up, down}`. */
+  ids?: { up: string; down: string }
 }
 
 export function ReorderControls({
@@ -21,10 +25,14 @@ export function ReorderControls({
   disabled = false,
   disableUp = false,
   disableDown = false,
+  name,
+  ids,
 }: ReorderControlsProps) {
   const { t } = useTranslation()
   const isFirst = index === 0
   const isLast = index >= total - 1
+  // 44 px targets on a phone, the compact size elsewhere
+  const touch = { base: 44, sm: 0 }
 
   return (
     <Group gap={4}>
@@ -37,9 +45,12 @@ export function ReorderControls({
         variant="subtle"
         color="gray"
         size="sm"
+        mih={touch}
+        miw={touch}
+        id={ids?.up}
         onClick={() => onMove('up')}
         disabled={disabled || isFirst || disableUp}
-        aria-label={t('aria.moveUp')}
+        aria-label={name ? t('aria.moveUpNamed', { name }) : t('aria.moveUp')}
       >
         <IconChevronUp size={16} />
       </ActionIcon>
@@ -47,9 +58,12 @@ export function ReorderControls({
         variant="subtle"
         color="gray"
         size="sm"
+        mih={touch}
+        miw={touch}
+        id={ids?.down}
         onClick={() => onMove('down')}
         disabled={disabled || isLast || disableDown}
-        aria-label={t('aria.moveDown')}
+        aria-label={name ? t('aria.moveDownNamed', { name }) : t('aria.moveDown')}
       >
         <IconChevronDown size={16} />
       </ActionIcon>

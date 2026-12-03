@@ -1,4 +1,5 @@
-import type { QueryClient } from '@tanstack/react-query'
+import { useQueries, type QueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { useGetTeam } from '@/api/endpoints/teams/teams'
 import { useGetRide, prefetchGetRideQuery, getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import { prefetchListPlacesQuery, prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
@@ -24,6 +25,11 @@ import {
   useListPublications,
 } from '@/api/endpoints/publications/publications'
 import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { getGetMembersQueryOptions } from '@/api/endpoints/team-members/team-members'
+import { useRoutesBulk } from '@/hooks/useRoutesBulk'
+import { readUrlFilters } from '@/hooks/useUrlFilters'
+import { rideBaseFiltersAlias, rideBaseFiltersSchema } from '@/hooks/filters/rideBaseFilters'
+import { rideCopyLosses, type RideCopyKeep } from './rideBase'
 import { readCreateRideBase } from './rideBase'
 import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
 
@@ -112,6 +118,30 @@ export function recentRidesParams(page: number): ListPublicationsParams {
 }
 
 /**
+ * The past rides carrying a template's name (« {name} #n »), most recent first: where the screen
+ * looks for the ride a template was last used by, whatever page of the recent rides is shown. The
+ * API has no filter on the template, so the rows are told apart by `templateId` afterwards.
+ */
+export function templateLastRideParams(templateName: string): ListPublicationsParams {
+  return {
+    type: PublicationType.RIDE,
+    when: PublicationWhen.PAST,
+    view: ListViewMode.COMPACT,
+    search: templateName,
+    page: 0,
+    size: 20,
+  }
+}
+
+/** The page of the recent rides, in the address (`?p=`), as every list page does. */
+export function readRecentPage(url: URL): number {
+  return readUrlFilters(url.searchParams, {
+    schema: rideBaseFiltersSchema,
+    alias: rideBaseFiltersAlias,
+  }).page
+}
+
+/**
  * The two lists of the « Sur quelle base » screen; `enabled` is false once a base is named. A
  * template list that fails (a platform admin who is no member gets a 403) says nothing: the
  * section is just hidden.
@@ -138,6 +168,52 @@ export function useRideCopySource(teamSlug: string | undefined, rideSlug: string
     request: LIST_REQUEST,
   })
   return { ride, templates }
+}
+
+/**
+ * What of the ride to redo still exists (docs/LEDGER_*.md WEB-271): its routes through the bulk
+ * read (a deleted or unreadable route is left out of the answer) and each captain through the
+ * member directory (searched by display name, matched by id). A read that fails keeps what it could
+ * not check: only a clear answer drops a route or a captain.
+ */
+export function useRideCopyKeep(teamSlug: string, ride: RideDto | undefined) {
+  const routeSlugs = useMemo(() => rideFormGroupRouteSlugs(ride), [ride])
+  const bulk = useRoutesBulk(
+    teamSlug,
+    { slug: routeSlugs, geometry: false },
+    { enabled: routeSlugs.length > 0 }
+  )
+  const leaders = useMemo(() => {
+    const byId = new Map<string, string>()
+    ride?.groups.forEach((g) => g.leader && byId.set(g.leader.id, g.leader.displayName))
+    return [...byId]
+  }, [ride])
+  const members = useQueries({
+    queries: leaders.map(([, displayName]) => ({
+      ...getGetMembersQueryOptions(
+        teamSlug,
+        { search: displayName, size: 20 },
+        {
+          request: LIST_REQUEST,
+        }
+      ),
+      retry: false,
+    })),
+  })
+  const loading = !!ride && (bulk.isLoading || members.some((q) => q.isLoading))
+  const keep = useMemo<RideCopyKeep | undefined>(() => {
+    if (!ride || loading) return undefined
+    const live = new Set(bulk.data?.routes.map((r) => r.slug) ?? [])
+    // A chunk that failed says nothing about its routes
+    bulk.failedSlugs.forEach((slug) => live.add(slug))
+    const leaderIds = new Set<string>()
+    leaders.forEach(([id], i) => {
+      const q = members[i]
+      if (q.isError || !q.data || q.data.members.some((m) => m.user.id === id)) leaderIds.add(id)
+    })
+    return { routeSlugs: live, leaderIds }
+  }, [ride, loading, bulk.data, bulk.failedSlugs, leaders, members])
+  return { keep, loading, losses: ride && keep ? rideCopyLosses(ride, keep) : undefined }
 }
 
 async function prefetchRideCopySource(queryClient: QueryClient, teamSlug: string, slug: string) {
@@ -174,7 +250,7 @@ export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug:
         request: LIST_REQUEST,
       }),
     base === null &&
-      prefetchListPublicationsQuery(queryClient, teamSlug, recentRidesParams(0), {
+      prefetchListPublicationsQuery(queryClient, teamSlug, recentRidesParams(readRecentPage(url)), {
         request: LIST_REQUEST,
       }),
     base?.kind === 'template' && prefetchGetTemplateQuery(queryClient, teamSlug, base.slug),

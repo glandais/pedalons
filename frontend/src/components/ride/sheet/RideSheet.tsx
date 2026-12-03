@@ -21,7 +21,8 @@ import { useRideForm } from '../form/useRideForm'
 import { useRideFormDerived } from '../form/useRideFormDerived'
 import { useRideGroupList } from '../form/useRideGroupList'
 import { blockOrder, groupBlocks, inBlockOrder } from './groupBlocks'
-import { carryGroupIds, namedGroups } from './rideAutosave'
+import { useGroupKeys } from './groupKeys'
+import { carryGroupIds, invalidFields, namedGroups } from './rideAutosave'
 import { RideSheetBlock } from './RideSheetBlock'
 import { RideSheetFooter } from './RideSheetFooter'
 import { SheetFinishField } from './SheetFinishField'
@@ -93,7 +94,8 @@ export function RideSheet({
   })
   const groupList = useRideGroupList({ form, participantCounts, keepOne: true })
   const [openGroup, setOpenGroup] = useState<number | null>(null)
-  const blocks = groupBlocks(groups)
+  const groupKeys = useGroupKeys(groups)
+  const blocks = groupBlocks(groups, groupKeys)
   // A route change can leave a block's groups apart in the form (A r1, B, C r1): the sheet shows
   // them together, so the form takes the sheet's order — what is saved is what is seen. Not during
   // an import, which aims at indices.
@@ -110,6 +112,10 @@ export function RideSheet({
 
   // Saving (WEB-253): a draft as it goes, a ride already out when asked; no `sheet`, the previous
   // form's single « Enregistrer »
+  /** What was made for the ride before it had an id is moved under its id once, at its first save. */
+  const adopted = useRef(!!sheet?.ride)
+  /** The questions about the routes the last save released (« Garder ce parcours ? »). */
+  const asking = useRef<Promise<void>>(Promise.resolve())
   const mounted = useRef(true)
   useEffect(() => {
     mounted.current = true
@@ -129,10 +135,16 @@ export function RideSheet({
       carryGroupIds(sent.groups, ride.groups, form.getValues().groups).forEach((id, index) =>
         form.setFieldValue(`groups.${index}.id`, id)
       )
+      // « Publier » creates the ride too, with no announcement: the memory moves at every first save
+      if (!adopted.current) {
+        adopted.current = true
+        moveCreatedHere(ride.id)
+      }
+      // The removal of a route is saved: only now may « Le supprimer » delete it
+      asking.current = routes.confirmSaved(ride.groups.map((group) => group.routeSlug))
       sheet?.onSaved?.(ride, sent, aligned)
     },
     onCreated: (ride: RideDto) => {
-      moveCreatedHere(ride.id)
       // Left meanwhile (another form, another page): the address is no longer this sheet's to change
       if (mounted.current) sheet?.onCreated?.(ride)
     },
@@ -164,22 +176,47 @@ export function RideSheet({
     const ride = await autosave.saveNow(
       sheet.mode === 'draft' ? { status: Status.PUBLISHED } : undefined
     )
+    // The page leaves with the publication, and would take the questions with it
+    if (ride) {
+      await asking.current
+      await routes.whenAnswered()
+    }
     setPublishing(false)
     if (ride) sheet.onPublished(ride)
   }
   const deleteDraft = async () => {
     if (!sheet?.ride) return
+    const rideId = sheet.ride.id
     // Out of the way of the questions about the routes
     setConfirmingDelete(false)
     setDeleting(true)
     try {
+      // The ride first: a route deleted while the ride still names it would break the ride that
+      // stays if the deletion fails (docs/LEDGER_*.md WEB-264)
+      try {
+        await sheet.onDeleteDraft()
+      } catch {
+        // Refused or failed (announced): the draft and its routes stay as they are
+        return
+      }
+      autosave.halt()
       await routes.askAboutRoutes(groups.map((group) => group.routeSlug))
-      await sheet.onDeleteDraft()
-      forgetCreatedHere(sheet.ride.id)
+      forgetCreatedHere(rideId)
+      sheet.onDeleted?.()
     } finally {
       setDeleting(false)
     }
   }
+  // Renamed while a draft waits to be saved: it goes first, or its version would be stale
+  const changeSlug = onSlugChange
+    ? async (slug: string) => {
+        if (sheet?.mode === 'draft') {
+          autosave.flush()
+          await autosave.whenIdle()
+        }
+        await onSlugChange(slug)
+      }
+    : undefined
   const upcoming = team.enableRoutes
     ? namedGroups(groups).filter((group) => !group.routeSlug).length
     : 0
@@ -191,102 +228,113 @@ export function RideSheet({
       })}
     >
       <Stack gap="xl">
-        <Stack>
-          {/* Leaving the name saves a draft that does not exist yet, without waiting for the pause */}
-          <div onBlurCapture={() => autosave.flushSoon()}>
-            <RideTitleField form={form} />
-          </div>
-          {currentSlug && onSlugChange && (
-            <SlugEditor
-              currentSlug={currentSlug}
-              baseUrl={paths.ride(teamSlug, '')}
-              onSlugChange={onSlugChange}
-              disabled={!canEditSlug}
-            />
-          )}
-        </Stack>
+        {/* What is typed while « Publier » is under way would be lost with the page: the fields wait */}
+        <Box
+          component="fieldset"
+          disabled={publishing}
+          style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+        >
+          <Stack gap="xl">
+            <Stack>
+              {/* Leaving the name saves a draft that does not exist yet, without waiting for the pause */}
+              <div onBlurCapture={() => autosave.flushSoon()}>
+                <RideTitleField form={form} />
+              </div>
+              {currentSlug && changeSlug && (
+                <SlugEditor
+                  currentSlug={currentSlug}
+                  baseUrl={paths.ride(teamSlug, '')}
+                  onSlugChange={changeSlug}
+                  disabled={!canEditSlug}
+                />
+              )}
+            </Stack>
+            <Box component="section">
+              <Title order={2} size="h3" mb="sm">
+                {t('rides.sheet.whenWhere.title')}
+              </Title>
+              <Stack>
+                <RideWhenWhereFields
+                  form={form}
+                  teamSlug={teamSlug}
+                  derived={derived}
+                  endExtra={
+                    <SheetFinishField form={form} recent={finishes.recent} routes={routes} />
+                  }
+                />
+              </Stack>
+            </Box>
 
-        <Box component="section">
-          <Title order={2} size="h3" mb="sm">
-            {t('rides.sheet.whenWhere.title')}
-          </Title>
-          <Stack>
-            <RideWhenWhereFields
-              form={form}
-              teamSlug={teamSlug}
-              derived={derived}
-              endExtra={<SheetFinishField form={form} recent={finishes.recent} routes={routes} />}
-            />
-          </Stack>
-        </Box>
-
-        <Box component="section">
-          <Group gap="xs" align="baseline" mb="xs">
-            <Title order={2} size="h3">
-              {t('rides.sheet.groups.title')}
-            </Title>
-            {derived.groupTimesMention && (
-              <Text size="xs" c="dimmed">
-                {derived.groupTimesMention}
+            <Box component="section">
+              <Group gap="xs" align="baseline" mb="xs">
+                <Title order={2} size="h3">
+                  {t('rides.sheet.groups.title')}
+                </Title>
+                {derived.groupTimesMention && (
+                  <Text size="xs" c="dimmed">
+                    {derived.groupTimesMention}
+                  </Text>
+                )}
+              </Group>
+              <Text size="sm" c="dimmed" mb="sm">
+                {t('rides.sheet.groups.hint')}
               </Text>
-            )}
-          </Group>
-          <Text size="sm" c="dimmed" mb="sm">
-            {t('rides.sheet.groups.hint')}
-          </Text>
-          <Stack gap="md">
-            {blocks.map((block) => (
-              <RideSheetBlock
-                key={block.key}
-                block={block}
-                team={team}
-                teamSlug={teamSlug}
-                form={form}
-                derived={derived}
-                routes={routes}
-                blocks={blocks}
-                groupList={groupList}
-                label={label}
-                openGroup={openGroup}
-                onOpenGroup={setOpenGroup}
-                leaderNames={leaderNames}
-                rememberLeader={rememberLeader}
-              />
-            ))}
-            {groups.length === 1 && (
-              <Text size="xs" c="dimmed">
-                {t('rides.sheet.groups.single')}
-              </Text>
-            )}
-            <div>
-              <Button
-                variant="default"
-                leftSection={<IconPlus size={16} />}
-                data-testid="sheet-add-group"
-                disabled={importing}
-                onClick={() => setOpenGroup(groupList.add())}
-              >
-                {t('groups.add')}
-              </Button>
-            </div>
-          </Stack>
-        </Box>
+              <Stack gap="md">
+                {blocks.map((block) => (
+                  <RideSheetBlock
+                    key={block.key}
+                    block={block}
+                    team={team}
+                    teamSlug={teamSlug}
+                    form={form}
+                    derived={derived}
+                    routes={routes}
+                    blocks={blocks}
+                    groupList={groupList}
+                    label={label}
+                    openGroup={openGroup}
+                    onOpenGroup={setOpenGroup}
+                    leaderNames={leaderNames}
+                    rememberLeader={rememberLeader}
+                  />
+                ))}
+                {groups.length === 1 && (
+                  <Text size="xs" c="dimmed">
+                    {t('rides.sheet.groups.single')}
+                  </Text>
+                )}
+                <div>
+                  <Button
+                    variant="default"
+                    leftSection={<IconPlus size={16} />}
+                    id="sheet-add-group"
+                    data-testid="sheet-add-group"
+                    disabled={importing}
+                    onClick={() => setOpenGroup(groupList.add())}
+                  >
+                    {t('groups.add')}
+                  </Button>
+                </div>
+              </Stack>
+            </Box>
 
-        <Box component="section">
-          <Title order={2} size="h3" mb="sm">
-            {t('rides.sheet.announcement.title')}
-          </Title>
-          <Stack>
-            <RideDescriptionField form={form} teamSlug={teamSlug} isPending={isPending} />
-            <RidePublicationFields
-              form={form}
-              team={team}
-              teamSlug={teamSlug}
-              allowedVisibilities={allowedVisibilities}
-              isPending={isPending}
-              rideZone={derived.rideZone}
-              showStatus={!sheet}
-            />
+            <Box component="section">
+              <Title order={2} size="h3" mb="sm">
+                {t('rides.sheet.announcement.title')}
+              </Title>
+              <Stack>
+                <RideDescriptionField form={form} teamSlug={teamSlug} isPending={isPending} />
+                <RidePublicationFields
+                  form={form}
+                  team={team}
+                  teamSlug={teamSlug}
+                  allowedVisibilities={allowedVisibilities}
+                  isPending={isPending}
+                  rideZone={derived.rideZone}
+                  showStatus={!sheet}
+                />
+              </Stack>
+            </Box>
           </Stack>
         </Box>
 
@@ -297,6 +345,7 @@ export function RideSheet({
             state={autosave.state}
             dirty={autosave.dirty}
             valid={form.isValid()}
+            missing={form.isValid() ? undefined : invalidFields(form.values)}
             exists={!!sheet.ride}
             groupsWithoutRoute={upcoming}
             busy={publishing || deleting}
@@ -309,6 +358,7 @@ export function RideSheet({
             }}
             onDeleteDraft={() => setConfirmingDelete(true)}
             onReload={sheet.onReload}
+            onRetry={autosave.retry}
             onClose={() => void close()}
           />
         ) : (

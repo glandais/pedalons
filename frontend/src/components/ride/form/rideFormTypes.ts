@@ -44,6 +44,11 @@ export interface RideFormProps {
    * `onSubmit` at « Enregistrer ». `RideEditor` ignores it.
    */
   persistence?: SheetPersistence
+  /**
+   * The previous form tells whether its fields differ from what it opened with, so a switch to the
+   * sheet can ask first (docs/LEDGER_*.md WEB-266). The sheet ignores it: it has `persistence`.
+   */
+  reportDirty?: (dirty: boolean) => void
 }
 
 /** What the page tells the ride sheet about its saving: the sheet runs the timing, the page the requests. */
@@ -60,8 +65,14 @@ export interface SheetPersistence {
   onCreated?: (ride: RideDto) => void
   /** « Publier » or « Publier les modifications » went through. */
   onPublished: (ride: RideDto) => void
-  /** « Supprimer le brouillon », once the routes made for it have been asked about. */
+  /**
+   * « Supprimer le brouillon »: deletes the ride, nothing else — rejects when it could not. The
+   * routes made for it are asked about after (`onDeleted`), a route deleted before it would leave
+   * the ride naming nothing if the deletion failed.
+   */
   onDeleteDraft: () => void | Promise<void>
+  /** The draft is deleted and the questions about its routes are answered: the page leaves. */
+  onDeleted?: () => void
   /** « Recharger » after a save by someone else. */
   onReload: () => void
   /** Leaving would lose something: the page's guard reads it. */

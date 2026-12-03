@@ -46,8 +46,10 @@ export function recentFinishes(
   for (const { startPlace, endPlace } of rides) {
     if (finishes.length >= max) break
     if (!endPlace || seen.has(endPlace.id)) continue
+    // A loop says nothing of the place as a finish: a later ride may still end there
+    if (endPlace.id === startPlace?.id) continue
     seen.add(endPlace.id)
-    if (endPlace.id === startPlace?.id || endPlace.id === ride.startPlaceId) continue
+    if (endPlace.id === ride.startPlaceId) continue
     finishes.push(endPlace)
   }
   return finishes

@@ -363,7 +363,7 @@ export const CreateRideBody = zod
       .string()
       .optional()
       .describe(
-        "ID (TSID) of the team's template the ride is created from. On a creation, raises the template's nextNumber by one when it has one; ignored on an update, and when the template no longer exists."
+        "ID (TSID) of the team's template the ride is created from. On a creation, raises the template's nextNumber by one when it has one. On an update, attaches the ride to that template when it is not already (same nextNumber raise); omitted, it never detaches. Ignored when the template no longer exists or is another team's."
       ),
     alignVisibility: zod
       .boolean()
@@ -403,6 +403,11 @@ export const CreateRideResponse = zod
           .boolean()
           .describe(
             'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+          ),
+        enableRoutes: zod
+          .boolean()
+          .describe(
+            'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
           ),
       })
       .describe('Team'),
@@ -1277,7 +1282,7 @@ export const CreateRideResponse = zod
       .string()
       .optional()
       .describe(
-        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+        "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
       ),
     gpsSyncStatuses: zod
       .array(
@@ -1714,7 +1719,7 @@ export const UpdateRideBody = zod
       .string()
       .optional()
       .describe(
-        "ID (TSID) of the team's template the ride is created from. On a creation, raises the template's nextNumber by one when it has one; ignored on an update, and when the template no longer exists."
+        "ID (TSID) of the team's template the ride is created from. On a creation, raises the template's nextNumber by one when it has one. On an update, attaches the ride to that template when it is not already (same nextNumber raise); omitted, it never detaches. Ignored when the template no longer exists or is another team's."
       ),
     alignVisibility: zod
       .boolean()
@@ -1754,6 +1759,11 @@ export const UpdateRideResponse = zod
           .boolean()
           .describe(
             'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+          ),
+        enableRoutes: zod
+          .boolean()
+          .describe(
+            'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
           ),
       })
       .describe('Team'),
@@ -2628,7 +2638,7 @@ export const UpdateRideResponse = zod
       .string()
       .optional()
       .describe(
-        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+        "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
       ),
     gpsSyncStatuses: zod
       .array(
@@ -2733,6 +2743,11 @@ export const GetRideResponse = zod
           .boolean()
           .describe(
             'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+          ),
+        enableRoutes: zod
+          .boolean()
+          .describe(
+            'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
           ),
       })
       .describe('Team'),
@@ -3607,7 +3622,7 @@ export const GetRideResponse = zod
       .string()
       .optional()
       .describe(
-        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+        "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
       ),
     gpsSyncStatuses: zod
       .array(
@@ -3841,6 +3856,11 @@ export const ChangeRideSlugResponse = zod
           .boolean()
           .describe(
             'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+          ),
+        enableRoutes: zod
+          .boolean()
+          .describe(
+            'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
           ),
       })
       .describe('Team'),
@@ -4715,7 +4735,7 @@ export const ChangeRideSlugResponse = zod
       .string()
       .optional()
       .describe(
-        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+        "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
       ),
     gpsSyncStatuses: zod
       .array(
@@ -4826,6 +4846,11 @@ export const ChangeRideStatusResponse = zod
           .boolean()
           .describe(
             'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+          ),
+        enableRoutes: zod
+          .boolean()
+          .describe(
+            'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
           ),
       })
       .describe('Team'),
@@ -5700,7 +5725,7 @@ export const ChangeRideStatusResponse = zod
       .string()
       .optional()
       .describe(
-        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+        "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
       ),
     gpsSyncStatuses: zod
       .array(
@@ -5805,6 +5830,11 @@ export const UndeleteRideResponse = zod
           .boolean()
           .describe(
             'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+          ),
+        enableRoutes: zod
+          .boolean()
+          .describe(
+            'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
           ),
       })
       .describe('Team'),
@@ -6679,7 +6709,7 @@ export const UndeleteRideResponse = zod
       .string()
       .optional()
       .describe(
-        "The ride template this ride was created from (RideRequest.templateId at creation), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. Never changed by an update."
+        "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
       ),
     gpsSyncStatuses: zod
       .array(

@@ -1,21 +1,14 @@
 ---
 id: NOTIF-20
 title: "La notification d'arrivée d'un parcours dit « votre groupe » à des personnes dont le groupe n'a rien reçu"
-status: open
+status: done
 size: "S"
-kind: code
-priority: P2
 e2e: none
-verified: 2026-12-03
+done: 2026-12-03
 ---
 
-## Reste à faire
+## Livré
 
-`NOTIF-20` **La notification d'arrivée d'un parcours dit « votre groupe » à des personnes dont le groupe n'a rien reçu** — à corriger avant d'allumer `API-247` (`pedalons.notifications.route-change.enabled`). Dans `NotificationRecipientResolver.resolveUpdate`, la liste des changements est commune à tous les destinataires : si le groupe B change d'heure pendant que le groupe A reçoit son premier parcours, l'événement porte `[DATE_TIME, ROUTE]` pour A et B, et le courriel comme le push disent à B « le parcours de votre groupe est disponible » (`texts_fr.properties`, `change.ROUTE`, et son pendant anglais). Même chose avec un changement de lieu, qui touche toutes les personnes inscrites.
+`NOTIF-20` **La notification d'arrivée d'un parcours dit « votre groupe » à des personnes dont le groupe n'a rien reçu** — les changements sont calculés par destinataire : `NotificationRecipientResolver.resolveUpdate` donne `DATE_TIME` aux seules personnes d'un groupe qui change d'heure, `START_PLACE` à toutes les personnes prévenues, `ROUTE` aux seules personnes des groupes qui reçoivent leur premier parcours. La liste est stockée sur la notification quand elle diffère de celle de l'événement (colonne `notifications.changes`, migration `V107__notification_changes.sql`, nullable, sans rattrapage : vide veut dire « la liste de l'événement ») ; `Notification.changeList()` sert le DTO, le courriel, le push et la boîte. L'événement garde l'union, que lisent le webhook d'équipe et une version précédente pendant un déploiement progressif. `ROUTE` reste derrière `pedalons.notifications.route-change.enabled` (`API-247`). Aucun champ du contrat n'a changé. Tests : `NotificationPhase5Test.routeArrived_withATimeChange_tellsEachRiderOnlyWhatConcernsTheirGroup` et `routeArrived_withAPlaceChange_carriesTheRouteOnlyToTheGroupThatGotIt`, suite backend complète verte le 3 décembre 2026 (5 416 tests). Décision : par destinataire, pas un texte neutre.
 
-`NotificationPhase5Test.routeArrived_withATimeChange_isOneNotification_withBothChanges` fige ce comportement. `WEB-253` n'acte la clause neutre (« Un parcours est disponible ») que pour le site ; l'application n'affiche « parcours » que si `ROUTE` est seul, donc aux bons destinataires.
-
-À faire : un texte neutre côté backend, ou des changements calculés par destinataire.
-
-
-Source : revue en lecture seule du 3 décembre 2026 (sous-agents, rien d'exécuté). Chemin lu de bout en bout par une relecture ; sans effet tant que l'interrupteur est éteint.
+Source : revue en lecture seule du 3 décembre 2026 ; corrigé le même jour sur la branche `fix/revue-3-decembre`.

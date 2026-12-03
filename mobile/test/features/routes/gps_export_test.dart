@@ -891,6 +891,7 @@ void main() {
         tags: <TagDto>[],
         groupSummaries: <RideGroupSummaryDto>[],
         team: TeamPublicationDto(
+          enableRoutes: true,
           accessible: true,
           id: 't1',
           slug: 'n-peloton',
@@ -947,6 +948,7 @@ void main() {
           tags: <TagDto>[],
           groupSummaries: <RideGroupSummaryDto>[],
           team: TeamPublicationDto(
+            enableRoutes: true,
             accessible: true,
             id: 't1',
             slug: 'n-peloton',

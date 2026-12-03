@@ -648,9 +648,13 @@ class NotificationPhase5Test extends AbstractResourceTest {
         List.of(NotificationChange.ROUTE), notifications.eventEntries().getFirst().changeList());
   }
 
-  /** A time that moved and a route that arrived are one notification, each rider told once. */
+  /**
+   * A time that moved and a route that arrived are one event, each rider told once and only of
+   * what concerns their group: the one whose group got the route is not told of a time change, the
+   * one whose group was retimed is not told a route arrived (NOTIF-20).
+   */
   @Test
-  void routeArrived_withATimeChange_isOneNotification_withBothChanges() {
+  void routeArrived_withATimeChange_tellsEachRiderOnlyWhatConcernsTheirGroup() {
     Instant rideStart = atEight();
     Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
     TwoGroups groups = twoGroups(rideStart, groupB);
@@ -673,6 +677,42 @@ class NotificationPhase5Test extends AbstractResourceTest {
         notifications.eventEntries().getFirst().changeList());
     assertEquals(List.of(NotificationType.RIDE_UPDATED), notifications.notificationTypesFor(user3));
     assertEquals(List.of(NotificationType.RIDE_UPDATED), notifications.notificationTypesFor(user2));
+    // user3 rides in A (the route arrived), user2 in B (retimed).
+    assertEquals(List.of(List.of(NotificationChange.ROUTE)), notifications.changesFor(user3));
+    assertEquals(List.of(List.of(NotificationChange.DATE_TIME)), notifications.changesFor(user2));
+  }
+
+  /**
+   * The meeting point moved and group A got its first route: everyone is told of the place, only
+   * group A's rider of the route (NOTIF-20).
+   */
+  @Test
+  void routeArrived_withAPlaceChange_carriesTheRouteOnlyToTheGroupThatGotIt() {
+    Instant rideStart = atEight();
+    Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
+    TwoGroups groups = twoGroups(rideStart, groupB);
+    dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
+    // The ride had another meeting point before the event; it has none now
+    Long previousPlace = dataService.createPlace(team1, user1, "Ancien parking").getId();
+
+    queueRideUpdated(
+        groups,
+        rideStart,
+        new RideUpdated(
+            groups.ride().getId(),
+            rideStart,
+            previousPlace,
+            Map.of(groups.a().getId(), rideStart, groups.b().getId(), groupB),
+            Set.of(groups.a().getId(), groups.b().getId())));
+
+    assertEquals(1, notifications.events().size());
+    assertEquals(
+        List.of(NotificationChange.START_PLACE, NotificationChange.ROUTE),
+        notifications.eventEntries().getFirst().changeList());
+    assertEquals(
+        List.of(List.of(NotificationChange.START_PLACE, NotificationChange.ROUTE)),
+        notifications.changesFor(user3));
+    assertEquals(List.of(List.of(NotificationChange.START_PLACE)), notifications.changesFor(user2));
   }
 
   /** A route that was already there, or an event queued without the groups' routes, tells nobody. */

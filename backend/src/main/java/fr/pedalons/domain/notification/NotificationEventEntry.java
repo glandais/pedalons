@@ -158,12 +158,16 @@ public class NotificationEventEntry {
   private @Nullable String changes;
 
   public List<NotificationChange> changeList() {
-    if (changes == null || changes.isBlank()) {
+    return parseChanges(changes);
+  }
+
+  static List<NotificationChange> parseChanges(@Nullable String names) {
+    if (names == null || names.isBlank()) {
       return List.of();
     }
     // A name this release does not know — written by a newer one during a rolling deploy — is
     // left out rather than failing the whole dispatch.
-    return Arrays.stream(changes.split(","))
+    return Arrays.stream(names.split(","))
         .map(String::trim)
         .map(NotificationEventEntry::changeOrNull)
         .filter(Objects::nonNull)
@@ -178,11 +182,14 @@ public class NotificationEventEntry {
     }
   }
 
+  static @Nullable String joinChanges(List<NotificationChange> list) {
+    return list.isEmpty()
+        ? null
+        : String.join(",", list.stream().map(NotificationChange::name).toList());
+  }
+
   public void setChangeList(List<NotificationChange> list) {
-    this.changes =
-        list.isEmpty()
-            ? null
-            : String.join(",", list.stream().map(NotificationChange::name).toList());
+    this.changes = joinChanges(list);
   }
 
   @Version private Long version;

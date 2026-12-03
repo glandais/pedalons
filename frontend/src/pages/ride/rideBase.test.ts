@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest'
 import type { RideDto, RideTemplateDto } from '@/api/dto'
 import {
   createRideSearch,
+  ensureGroup,
+  rideCopyLosses,
+  templateForNewRide,
+  templateRideValues,
   dayChoices,
   defaultDayFor,
   nextSameWeekday,
@@ -194,5 +198,77 @@ describe('the address', () => {
       `from=social-ride-47&date=${day}`
     )
     expect(createRideSearch({ kind: 'blank' }, day)).toBe(`blank=1&date=${day}`)
+  })
+})
+
+describe('templateForNewRide (WEB-263)', () => {
+  it("drops the template's group ids: the ride's groups are created by its first save", () => {
+    const template = {
+      id: 't1',
+      name: 'Social',
+      markdown: '',
+      tags: [],
+      groups: [{ id: 'tg1', name: 'A', sortOrder: 0, routeSlug: 'x' }],
+    } as unknown as RideTemplateDto
+    const values = templateRideValues(templateForNewRide(template), '2026-12-05T09:30:00')
+    expect(values.groups.every((g) => g.id === undefined)).toBe(true)
+    expect(values.groups[0].routeSlug).toBeUndefined()
+  })
+})
+
+describe('rideCopyValues with what still exists (WEB-271)', () => {
+  const keep = { routeSlugs: new Set<string>(), leaderIds: new Set<string>() }
+
+  it('clears a deleted route and a captain who left, and counts them', () => {
+    const values = rideCopyValues(RIDE, undefined, '2026-12-05T09:30:00', keep)
+    expect(values.groups[1].routeSlug).toBeUndefined()
+    expect(values.groups[1].leaderId).toBeUndefined()
+    expect(rideCopyLosses(RIDE, keep)).toEqual({ routes: 1, leaders: 1 })
+  })
+
+  it('keeps those that are still there', () => {
+    const still = { routeSlugs: new Set(['monts']), leaderIds: new Set(['u1']) }
+    const values = rideCopyValues(RIDE, undefined, '2026-12-05T09:30:00', still)
+    expect(values.groups[1]).toMatchObject({ routeSlug: 'monts', leaderId: 'u1' })
+    expect(rideCopyLosses(RIDE, still)).toEqual({ routes: 0, leaders: 0 })
+    expect(Object.keys(rideCopyLeaders(RIDE, still))).toEqual(['u1'])
+    expect(Object.keys(rideCopyLeaders(RIDE, keep))).toEqual([])
+  })
+
+  it('adds a group to a base that has none', () => {
+    const empty = { ...RIDE, groups: [] } as unknown as RideDto
+    const values = ensureGroup(rideCopyValues(empty, undefined, '2026-12-05T09:30:00'), 'Groupe 1')
+    expect(values.groups.map((g) => g.name)).toEqual(['Groupe 1'])
+    expect(ensureGroup(values, 'Autre').groups).toHaveLength(1)
+  })
+})
+
+describe('rideToTemplateRequest (WEB-269)', () => {
+  it("writes the ride's own time into a group that has none of its own", () => {
+    const request = rideToTemplateRequest(RIDE, 'Social ride')
+    // A has 09:30 itself; give B none to see the ride's time (Paris, 09:30)
+    const noTime = {
+      ...RIDE,
+      groups: [{ id: 'g', name: 'A', sortOrder: 0 }],
+    } as unknown as RideDto
+    expect(rideToTemplateRequest(noTime, 'x').groups[0].time).toBe('09:30')
+    expect(request.groups.map((g) => g.time)).toEqual(['09:30', '09:45'])
+  })
+})
+
+describe('defaultDayFor with several rides of the template (WEB-270)', () => {
+  it('takes the latest ride made from the template, whatever the order of the rows', () => {
+    const rides = [
+      { ...RIDE, id: 'old', templateId: 't1', dateTime: '2026-10-06T16:30:00Z' },
+      { ...RIDE, id: 'new', templateId: 't1', dateTime: '2026-11-24T17:30:00Z' },
+      { ...RIDE, id: 'other', templateId: 't2', dateTime: '2026-11-29T07:00:00Z' },
+    ] as unknown as RideDto[]
+    const day = defaultDayFor(
+      { kind: 'template', template: { id: 't1' } as unknown as RideTemplateDto },
+      rides,
+      { timezone: 'Europe/Paris' },
+      NOW
+    )
+    expect(day.dateTime.slice(11, 16)).toBe('18:30')
   })
 })

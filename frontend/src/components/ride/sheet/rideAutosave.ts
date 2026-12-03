@@ -1,4 +1,5 @@
 import type { GroupRequest, RideRequest } from '@/api/dto'
+import { CreateRideBody } from '@/api/zod/rides/rides.zod'
 
 /** A group with a name is sent; the others are dropped, as the previous form always did. */
 export function namedGroups(groups: readonly GroupRequest[]): GroupRequest[] {
@@ -54,4 +55,30 @@ export function carryGroupIds(
     if (byName >= 0) result.set(byName, id)
   })
   return result
+}
+
+/** What the foot names when the form refuses the ride: the fields the sheet knows by name. */
+export type InvalidField = 'name' | 'dateTime' | 'startPlaceId' | 'groups' | 'other'
+
+const KNOWN_FIELDS: readonly InvalidField[] = ['name', 'dateTime', 'startPlaceId', 'groups']
+
+/**
+ * The fields of `values` the form refuses, in the order of the sheet (docs/LEDGER_*.md WEB-268):
+ * the foot says « il manque le lieu de départ » where the form would only grey a button. Empty when
+ * the values are accepted.
+ */
+export function invalidFields(values: RideRequest): InvalidField[] {
+  const result = CreateRideBody.safeParse(values)
+  if (result.success) return []
+  const found = new Set<InvalidField>()
+  for (const issue of result.error.issues) {
+    const head = String(issue.path[0] ?? '')
+    // « il manque le nom » says a name is absent: a name that is too long is another refusal
+    if (head === 'name' && issue.code !== 'too_small' && issue.code !== 'invalid_type') {
+      found.add('other')
+      continue
+    }
+    found.add(KNOWN_FIELDS.find((field) => field === head) ?? 'other')
+  }
+  return [...KNOWN_FIELDS, 'other' as const].filter((field) => found.has(field))
 }

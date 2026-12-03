@@ -228,9 +228,12 @@ refusée, et souvent : voir le §4.7.
 connaît déjà le départ, l'arrivée, la date, le vent prévu et la pratique du groupe. Il est rangé par
 intention :
 
-- **les parcours de l'équipe depuis ce départ**, à la distance cherchée, avec « roulé il y a
-  9 semaines » et un verdict de vent pour le jour de la sortie ;
-- **toute la banque**, par une recherche ;
+- **les parcours de l'équipe**, une seule liste (`WEB-261`) filtrée par distance, pratique, vent et
+  nom, et triée, avec « roulé il y a 9 semaines » et un verdict de vent pour le jour de la sortie.
+  La liste est **limitée aux parcours qui partent près du départ de la sortie**, recherche par nom
+  comprise (sans lieu de départ, elle est entière) : le panneau le dit sous la recherche
+  (`WEB-278`). Ce n'est donc pas « toute la banque » : un parcours qui part d'ailleurs ne se trouve
+  pas par son nom, il se prend depuis sa propre page ;
 - **un nouveau parcours** : en proposer trois, tracer, importer un GPX, avec le coût en quota écrit
   sous les trois.
 
@@ -413,7 +416,9 @@ elle a besoin **[proposé]** ; aucune n'est une entrée de ledger aujourd'hui.
   en crée un, et la feuille n'offre pas le retrait du dernier. La règle est celle de la feuille
   seule : le backend accepte toujours une liste vide, donc l'ancien formulaire et l'application
   peuvent encore créer une sortie sans groupe.
-- **La pratique d'un parcours créé** se déduit de celle du groupe, modifiable dans le panneau.
+- **La pratique d'un parcours créé** se déduit de celle du groupe ; le panneau la propose comme
+  filtre de sa liste (`WEB-261`), mais un bloc qui mêle route et gravel ne choisit pas celle du
+  parcours généré (`WEB-278`).
 - **Un parcours créé depuis la feuille est un parcours ordinaire**, visible dans la banque de
   l'équipe dès sa création, même si la sortie est en brouillon (arbitré, §10). Aucun état brouillon
   de parcours : rien à faire respecter dans la banque, la recherche, le générateur ou la

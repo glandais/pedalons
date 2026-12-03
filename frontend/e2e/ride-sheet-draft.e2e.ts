@@ -3,7 +3,7 @@ import type { RideDto, RouteDto } from '../src/api/dto'
 import { apiGetOrNull, apiPut } from './support/api'
 import { signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
-import { findRide, newRide, readRide, rideRequest } from './support/rides'
+import { findRide, groupCard, newRide, readRide, rideRequest } from './support/rides'
 import {
   editRidePath,
   menuRide,
@@ -194,6 +194,8 @@ test.describe('a published ride', () => {
     const place = await startPlaceOf(admin, team.slug)
     const name = unique('Sortie publiée')
     const ride = await newRide(organizer, team.slug, name, { startPlaceId: place.id })
+    // A fake clock, running: the draft's idle timer can be run out at once instead of waited for
+    await page.clock.install()
     await openEdit(page, context, organizer, team.slug, ride)
     const writes = watchWrites(page, team.slug)
 
@@ -204,8 +206,8 @@ test.describe('a published ride', () => {
     await titleField(page).fill(`${name} modifiée`)
     await titleField(page).blur()
     await expect(footerState(page)).toHaveText('Modifications non publiées')
-    // Well beyond the pause of a draft
-    await page.waitForTimeout(4_000)
+    // Well beyond the pause of a draft: its timer would have fired by now
+    await page.clock.fastForward(10_000)
     expect(writes.puts).toBe(0)
     expect(writes.posts).toBe(0)
     expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(name)
@@ -265,9 +267,11 @@ test.describe('two sessions on one ride', () => {
     // The other session's version is still the server's
     expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(elsewhere)
 
+    await page.getByTestId('sheet-footer-reload').click()
+    // Something is unsaved: the reload is asked first
     await page
-      .getByTestId('sheet-footer-conflict')
-      .getByRole('button', { name: 'Recharger' })
+      .getByRole('dialog')
+      .getByRole('button', { name: /Recharger/ })
       .click()
     await expect(page.getByTestId('sheet-add-group')).toBeVisible()
     await expect(titleField(page)).toHaveValue(elsewhere)
@@ -276,7 +280,7 @@ test.describe('two sessions on one ride', () => {
 })
 
 test.describe('« Parcours à venir »', () => {
-  test('a published ride to come says it for a group without a route, not for the one that has one', async ({
+  test('a published ride to come says « Parcours à venir » on the group without a route and not on the one that has a route', async ({
     page,
     context,
   }) => {
@@ -295,9 +299,12 @@ test.describe('« Parcours à venir »', () => {
     await page.goto(`/equipes/${team.slug}/sorties/${ride.slug}`)
     await expect(page.getByTestId('ride-groups')).toBeVisible()
     const toCome = page.getByTestId('group-route-to-come')
-    await expect(toCome).toHaveCount(1)
-    await expect(toCome).toContainText('Parcours à venir')
     await expect(page.getByTestId('ride-groups')).toContainText(withoutRoute)
+    await expect(groupCard(page, withoutRoute).getByTestId('group-route-to-come')).toContainText(
+      'Parcours à venir'
+    )
+    await expect(groupCard(page, withRoute).getByTestId('group-route-to-come')).toHaveCount(0)
+    await expect(toCome).toHaveCount(1)
   })
 })
 

@@ -371,7 +371,11 @@ export function RouteChoicePanel({
               ]}
             />
           </Group>
-          {!context.start && (
+          {context.start ? (
+            <Text size="xs" c="dimmed" data-testid="sheet-panel-near-start">
+              {t('rides.sheet.panel.nearStart')}
+            </Text>
+          ) : (
             <Text size="xs" c="dimmed" data-testid="sheet-panel-no-start">
               {t('rides.sheet.panel.noStart')}
             </Text>

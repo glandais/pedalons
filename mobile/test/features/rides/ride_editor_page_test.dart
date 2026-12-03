@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/data/ride_editor_repository.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
+import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/presentation/pages/ride_editor_page.dart';
 import 'package:pedalons/features/tags/providers/team_tags_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
@@ -26,7 +28,7 @@ import 'ride_fixtures.dart';
 class _StubRides implements RideRepository {
   _StubRides(this.ride);
 
-  final RideDto ride;
+  RideDto ride;
   final List<RideRequest> created = <RideRequest>[];
   final List<RideRequest> updated = <RideRequest>[];
 
@@ -302,7 +304,63 @@ void main() {
     expect(request.groups.first.leaderId, 'u9');
     expect(request.startPlaceId, 'p1');
     expect(request.dateTime, '2026-07-29T21:30:00');
+    // La version lue à l'ouverture part avec l'écriture (WEB-262).
+    expect(request.expectedVersion, ride.version);
   });
+
+  testWidgets('la version envoyée est celle lue à l\'ouverture, même si la fiche est '
+      'rechargée entre-temps (WEB-262)', (WidgetTester tester) async {
+    final RideDto ride = fixtureRide();
+    final _StubRides rides = _StubRides(ride);
+    await open(tester, rides: rides, rideSlug: ride.slug);
+
+    // Quelqu'un d'autre enregistre : le canal de changements recharge la fiche.
+    rides.ride = ride.copyWith(version: ride.version + 3);
+    ProviderScope.containerOf(
+      tester.element(find.byType(RideEditorPage)),
+    ).invalidate(
+      rideDetailProvider(RideKey(teamSlug: 'n-peloton', rideSlug: ride.slug)),
+    );
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    await tester.enterText(find.byKey(keys.rideEditor.nameField), 'Autre nom');
+    await tester.tap(find.byKey(keys.rideEditor.saveButton));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(rides.updated.single.expectedVersion, ride.version);
+  });
+
+  testWidgets(
+    '409 RIDE_VERSION_CONFLICT : message et proposition de recharger',
+    (WidgetTester tester) async {
+      final _StubRides rides = _StubRides(fixtureRide())
+        ..failures.add(
+          DioException(
+            requestOptions: RequestOptions(path: '/rides'),
+            type: DioExceptionType.badResponse,
+            response: Response<dynamic>(
+              requestOptions: RequestOptions(path: '/rides'),
+              statusCode: 409,
+              data: <String, dynamic>{'code': 'RIDE_VERSION_CONFLICT'},
+            ),
+          ),
+        );
+      await open(tester, rides: rides, rideSlug: 'np-665');
+      await tester.enterText(
+        find.byKey(keys.rideEditor.nameField),
+        'Autre nom',
+      );
+      await tester.tap(find.byKey(keys.rideEditor.saveButton));
+      for (int i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text('rides.editor.conflictTitle'.tr()), findsOneWidget);
+      expect(find.text('rides.editor.conflictReload'.tr()), findsOneWidget);
+    },
+  );
 
   testWidgets('taille et capitaine éteints : ni champ ni ligne', (
     WidgetTester tester,

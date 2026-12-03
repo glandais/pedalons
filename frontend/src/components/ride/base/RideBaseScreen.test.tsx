@@ -21,6 +21,14 @@ vi.mock('@/components/ridetemplate/SaveAsTemplateModal', () => ({
   ),
 }))
 
+const lookup = vi.hoisted(() => ({ rows: [] as unknown[], params: [] as unknown[] }))
+vi.mock('@/api/endpoints/publications/publications', () => ({
+  useListPublications: (_team: string, params: unknown) => {
+    lookup.params.push(params)
+    return { data: { publications: lookup.rows }, isLoading: false }
+  },
+}))
+
 import { RideBaseScreen } from './RideBaseScreen'
 
 const TEAM = { slug: 'velo', timezone: 'Europe/Paris' } as unknown as TeamDetailDto
@@ -75,6 +83,8 @@ function setup(over: Partial<React.ComponentProps<typeof RideBaseScreen>> = {}) 
 
 describe('RideBaseScreen', () => {
   beforeEach(() => {
+    lookup.rows = []
+    lookup.params = []
     vi.useFakeTimers({ toFake: ['Date'] })
     // Wednesday
     vi.setSystemTime(new Date('2026-12-02T10:00:00Z'))
@@ -109,6 +119,17 @@ describe('RideBaseScreen', () => {
     expect(onContinue.mock.calls[0][0].template.id).toBe('t1')
     // Sunday 08:00, no recent ride is made from it
     expect(onContinue.mock.calls[0][1]).toBe('2026-12-06T08:00:00')
+  })
+
+  it("proposes the day of the template's latest ride found by a request of its own (WEB-270)", () => {
+    // Not among the recent rides shown (s1, s2): a Tuesday 18:30 ride of template t1
+    lookup.rows = [
+      { ...ride('vieille'), type: 'RIDE', templateId: 't1', dateTime: '2026-11-24T17:30:00Z' },
+    ]
+    const { onContinue } = setup()
+    fireEvent.click(screen.getByText('rides.base.continue'))
+    expect(lookup.params).toContainEqual(expect.objectContaining({ search: 'Modèle t1' }))
+    expect(onContinue.mock.calls[0][1]).toBe('2026-12-08T18:30:00')
   })
 
   it('redoes a recent ride on the same weekday and hour', () => {

@@ -41,6 +41,9 @@ function makeCreation(created: Record<string, boolean> = { mine: true }) {
   } as unknown as SheetRouteCreation & { forget: ReturnType<typeof vi.fn> }
 }
 
+/** What the server holds when « saved » is pressed: the routes the saved ride still names. */
+let savedSlugs: (string | undefined)[] = []
+
 function Harness({
   slugs,
   creation,
@@ -48,13 +51,24 @@ function Harness({
   slugs: (string | undefined)[]
   creation: SheetRouteCreation
 }) {
-  const { dialog } = useSheetRouteRelease({
+  const { dialog, confirmSaved } = useSheetRouteRelease({
     teamSlug: 'club',
     groupSlugs: slugs,
     currentRideSlug: 'cette-sortie',
     creation,
   })
-  return <>{dialog}</>
+  return (
+    <>
+      <button onClick={() => void confirmSaved(savedSlugs)}>saved</button>
+      {dialog}
+    </>
+  )
+}
+
+/** The removal has been saved: the questions it waited for are asked. */
+const saved = (...slugs: (string | undefined)[]) => {
+  savedSlugs = slugs
+  act(() => screen.getByText('saved').click())
 }
 
 function renderWith(initial: (string | undefined)[], creation: SheetRouteCreation) {
@@ -74,6 +88,7 @@ beforeEach(() => {
   getRouteUsages.mockReset()
   deleteMutate.mockReset()
   deleting.pending = false
+  savedSlugs = []
   deleteMutate.mockResolvedValue(undefined)
 })
 afterEach(cleanup)
@@ -84,6 +99,11 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     const creation = makeCreation()
     const { change } = renderWith(['mine', 'mine'], creation)
     act(() => change([undefined, undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalledTimes(1))
+    // The removal is not saved yet: the route is still the ride's, nothing is asked
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
+    saved(undefined)
     expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
     expect(getRouteUsages).toHaveBeenCalledTimes(1)
     expect(getRouteUsages).toHaveBeenCalledWith('club', 'mine')
@@ -99,6 +119,8 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     const creation = makeCreation()
     const { change } = renderWith(['mine'], creation)
     act(() => change(['other']))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalled())
+    saved('other')
     await screen.findByText('Garder ce parcours ?')
     act(() => screen.getByRole('button', { name: 'Garder ce parcours dans la banque' }).click())
     await waitFor(() => expect(creation.forget).toHaveBeenCalledWith('mine'))
@@ -111,6 +133,8 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     const creation = makeCreation({ a: true, b: true })
     const { change } = renderWith(['a', 'b'], creation)
     act(() => change([undefined, undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalledTimes(2))
+    saved(undefined)
     await screen.findByText('Garder ce parcours ?')
     deleting.pending = true
     act(() => change([undefined, undefined, undefined]))
@@ -133,6 +157,31 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     act(() => change([undefined]))
     await new Promise((r) => setTimeout(r, 20))
     expect(getRouteUsages).not.toHaveBeenCalled()
+    expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
+  })
+
+  it('asks nothing when the saved ride still names the route (a save from before the removal)', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [] })
+    const { change } = renderWith(['mine'], makeCreation())
+    act(() => change([undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalled())
+    saved('mine')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
+    // Saved without it afterwards: now it is asked
+    saved(undefined)
+    expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
+  })
+
+  it('asks nothing when the removal is undone (« Annuler les modifications ») before it is saved', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [] })
+    const { change } = renderWith(['mine'], makeCreation())
+    act(() => change([undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalled())
+    await new Promise((r) => setTimeout(r, 20))
+    act(() => change(['mine']))
+    saved('mine')
+    await new Promise((r) => setTimeout(r, 20))
     expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
   })
 
@@ -224,5 +273,42 @@ describe('useSheetRouteRelease.askAbout (WEB-253)', () => {
     fireEvent.click(screen.getByText('ask'))
     await waitFor(() => expect(onAnswered).toHaveBeenCalled())
     expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
+  })
+})
+
+describe('useSheetRouteRelease, a draft deleted with a route already removed (WEB-264)', () => {
+  it('asks about the routes removed and never saved too', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [] })
+    let ask: (slugs: (string | undefined)[]) => Promise<void> = async () => {}
+    const onAnswered = vi.fn()
+    function Probe({ slugs }: { slugs: (string | undefined)[] }) {
+      const { dialog, askAbout } = useSheetRouteRelease({
+        teamSlug: 'club',
+        groupSlugs: slugs,
+        currentRideSlug: 'cette-sortie',
+        creation: makeCreation({ gone: true, kept: true }),
+      })
+      ask = askAbout
+      return <>{dialog}</>
+    }
+    const client = new QueryClient()
+    const tree = (slugs: (string | undefined)[]) => (
+      <MantineProvider>
+        <QueryClientProvider client={client}>
+          <Probe slugs={slugs} />
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    const view = render(tree(['gone', 'kept']))
+    act(() => view.rerender(tree(['kept'])))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalledWith('club', 'gone'))
+    await act(async () => {
+      void ask(['kept']).then(onAnswered)
+    })
+    expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
+    fireEvent.click(screen.getByText('Garder ce parcours dans la banque'))
+    expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
+    fireEvent.click(screen.getByText('Garder ce parcours dans la banque'))
+    await waitFor(() => expect(onAnswered).toHaveBeenCalled())
   })
 })

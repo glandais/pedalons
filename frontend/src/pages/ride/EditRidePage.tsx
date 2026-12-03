@@ -1,7 +1,7 @@
 import { useVisibilityAlignment } from '@/components/visibility/useVisibilityAlignment'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import type { IncompatibleRouteDto } from '@/api/dto'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useParams, Navigate, useNavigate } from 'react-router-dom'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +9,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
 import { Container, Stack, Title, Text } from '@mantine/core'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { apiErrorCode } from '@/lib/apiError'
 import {
   useUpdateRide,
   useChangeRideSlug,
@@ -18,7 +20,6 @@ import {
 import { getGetTeamDashboardQueryKey } from '../../api/endpoints/teams/teams'
 import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import { saveSheetRide } from '@/pages/ride/rideSheetSave'
-import { forgetCreatedHere } from '../../components/ride/sheet/sheetMemory'
 import type { SheetPersistence } from '../../components/ride/form/rideFormTypes'
 import { useEditRideFormData, rideToRequest } from '@/pages/ride/rideFormData'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
@@ -27,7 +28,7 @@ import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { RideFormChooser } from '../../components/ride/RideFormChooser'
 import { useRideSheetFlag } from '@/hooks/useRideSheetFlag'
 import { paths } from '@/config/paths'
-import { RideRequest, Status } from '@/api/dto'
+import { ErrorCode, RideRequest, Status } from '@/api/dto'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 
 export function EditRidePage() {
@@ -50,6 +51,10 @@ export function EditRidePage() {
   // A draft is saved as it goes, any other ride when asked: decided when the sheet opens, a
   // publication by someone else meanwhile is the conflict's to say
   const modeAtOpen = useRef<SheetPersistence['mode']>(undefined)
+  // The previous form saves the ride it loaded: its version goes with the request, and a save made
+  // by someone else meanwhile is told instead of overwritten (docs/LEDGER_*.md WEB-262)
+  const loadedVersion = useRef<number | undefined>(undefined)
+  const [conflict, setConflict] = useState(false)
 
   useCanonicalPath(team && ride ? paths.rideEdit(team.slug, ride.slug) : undefined)
 
@@ -82,12 +87,16 @@ export function EditRidePage() {
         data: {
           ...data,
           groups: filteredGroups,
+          expectedVersion: loadedVersion.current,
           alignVisibility: aligned ? true : undefined,
         },
       },
       {
-        // A ride opened outside the team on « Équipe » routes: confirm, then raise them (D5).
-        onError: (error) => alignment.offer(error, (routes) => save(data, routes)),
+        onError: (error) => {
+          if (apiErrorCode(error) === ErrorCode.RIDE_VERSION_CONFLICT) setConflict(true)
+          // A ride opened outside the team on « Équipe » routes: confirm, then raise them (D5).
+          else alignment.offer(error, (routes) => save(data, routes))
+        },
         onSuccess: () => {
           aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
           queryClient.invalidateQueries({ queryKey: getGetRideQueryKey(teamSlug!, rideSlug!) })
@@ -104,6 +113,7 @@ export function EditRidePage() {
   const handleSubmit = (data: RideRequest) => save(data)
 
   modeAtOpen.current ??= ride.status === Status.DRAFT ? 'draft' : 'edit'
+  loadedVersion.current ??= ride.version
   const leaving =
     (message?: string, release = true) =>
     (to: string) => {
@@ -131,7 +141,8 @@ export function EditRidePage() {
       )(paths.ride(teamSlug!, published.slug)),
     onDeleteDraft: async () => {
       await deleteMutation.mutateAsync({ teamSlug: teamSlug!, rideSlug: rideSlug! })
-      forgetCreatedHere(ride.id)
+    },
+    onDeleted: () => {
       invalidateTeamPublications(queryClient, teamSlug!)
       void queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug!) })
       notifications.show({ message: i18next.t('rides.notifications.deleted'), color: 'green' })
@@ -153,7 +164,11 @@ export function EditRidePage() {
       {
         onSuccess: (updatedRide) => {
           invalidateTeamPublications(queryClient, teamSlug!)
-          queryClient.invalidateQueries({ queryKey: getGetRideQueryKey(teamSlug!, rideSlug!) })
+          // The renamed ride, as the rename answered: the page reads it at its new address with no
+          // loading screen in between, so the form (and whatever is open in it) stays
+          queryClient.setQueryData(getGetRideQueryKey(teamSlug!, updatedRide.slug), updatedRide)
+          // The rename is this form's own save: its next one expects the version it made
+          loadedVersion.current = updatedRide.version
           // The form stays: this is not leaving the page
           guard.release()
           navigate(paths.rideEdit(teamSlug!, updatedRide.slug), { replace: true })
@@ -181,6 +196,7 @@ export function EditRidePage() {
       <RideFormChooser
         sheet={sheet}
         onSwitch={setSheet}
+        isDirty={() => unsaved.current}
         team={team}
         allowedVisibilities={allowedVisibilitiesFor(team, 'ride', ride.permissions)}
         teamSlug={teamSlug!}
@@ -203,6 +219,15 @@ export function EditRidePage() {
       />
       {alignment.dialog}
       {guard.dialog}
+      <ConfirmDialog
+        isOpen={conflict}
+        onClose={() => setConflict(false)}
+        onConfirm={() => window.location.reload()}
+        title={t('rides.edit.conflict.title')}
+        message={t('rides.edit.conflict.message')}
+        confirmText={t('rides.sheet.footer.reload')}
+        cancelText={t('rides.edit.conflict.stay')}
+      />
     </Container>
   )
 }

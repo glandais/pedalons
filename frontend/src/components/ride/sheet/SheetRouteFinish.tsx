@@ -90,6 +90,16 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
           </Text>
         </Group>
       )}
+      {!verdict && context.unplaced.start && (
+        <Text size="xs" c="dimmed" data-testid={`${id}-finish-unplaced`}>
+          {t('rides.sheet.finish.unplacedStart', { place: context.unplaced.start })}
+        </Text>
+      )}
+      {verdict?.kind === 'away' && spent && (
+        <Text size="xs" c="dimmed" data-testid={`${id}-finish-spent`}>
+          {t('rides.sheet.finish.spent')}
+        </Text>
+      )}
       {verdict?.kind === 'away' && (state.kind === 'unoffered' || state.kind === 'kept') && (
         <Text size="xs" c="dimmed">
           {t('rides.sheet.finish.awayHint')}
@@ -180,7 +190,14 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
 
       {state.kind === 'refused' && (
         <Alert
-          color={state.notAsked || retouchErrorTone(state.error) === 'info' ? 'blue' : 'red'}
+          // A limit is information, not a fault of the route that received it
+          color={
+            state.notAsked ||
+            retouchErrorTone(state.error) === 'info' ||
+            apiErrorCode(state.error) === ErrorCode.ROUTE_GENERATOR_RATE_LIMITED
+              ? 'blue'
+              : 'red'
+          }
           variant="light"
           icon={<IconInfoCircle />}
           data-testid={`${id}-finish-refusal`}
@@ -207,6 +224,14 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
                 >
                   {t('rides.sheet.finish.byHand')}
                 </Button>
+              )}
+              {!spent && creation.cost.kind === 'counted' && (
+                <Text size="xs" c="dimmed" data-testid={`${id}-finish-byhand-cost`}>
+                  {t('rides.sheet.answer.cost', {
+                    limit: creation.cost.limit,
+                    remaining: creation.cost.remaining,
+                  })}
+                </Text>
               )}
               <Button
                 size="compact-sm"

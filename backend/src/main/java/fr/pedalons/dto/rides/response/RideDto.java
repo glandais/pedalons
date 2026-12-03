@@ -307,10 +307,11 @@ public class RideDto implements PublicationDto {
   @Nullable
   @Schema(
       description =
-          "The ride template this ride was created from (RideRequest.templateId at creation), so"
-              + " that a ride made again from it carries on the template's numbering. Null for a"
-              + " ride created without one or before this was kept, and once the template is"
-              + " deleted. Never changed by an update.")
+          "The ride template this ride was created from (RideRequest.templateId at creation),"
+              + " or was attached to since (RideRequest.templateId on an update), so that a ride"
+              + " made again from it carries on the template's numbering. Null for a ride created"
+              + " without one or before this was kept, and once the template is deleted. An update"
+              + " never detaches it.")
   final String templateId;
 
   /**

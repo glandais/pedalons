@@ -1,12 +1,15 @@
 import type { UseFormReturnType } from '@mantine/form'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionIcon, Box, Button, Group, Menu, Stack, Text, Title } from '@mantine/core'
 import { IconClock, IconDots, IconPencil, IconUsers } from '@tabler/icons-react'
 import type { PublicUserDto, RideRequest, TeamDetailDto } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
+import { ConfirmDialog } from '../../common/ConfirmDialog'
 import { ReorderControls } from '../../common/ReorderControls'
 import { PracticeBadge } from '../PracticeBadge'
-import { groupPanelId, inBlockOrder } from './groupBlocks'
+import { groupArrowId, groupEditId, groupPanelId, moveGroup } from './groupBlocks'
+import { focusSoon } from './focusSoon'
 import { RideGroupFields } from '../form/RideFormFields'
 import type { RideGroupList } from '../form/useRideGroupList'
 import type { SheetRouteActions } from './useSheetRouteActions'
@@ -65,6 +68,8 @@ export function RideSheetGroupLine({
             <Menu.Target>
               <ActionIcon
                 variant="subtle"
+                mih={{ base: 44, sm: 0 }}
+                miw={{ base: 44, sm: 0 }}
                 aria-label={t('rides.routeMenu.forSubject', {
                   action: t('rides.sheet.group.otherRoute'),
                   name,
@@ -124,12 +129,10 @@ export function RideSheetGroupLine({
           variant="subtle"
           size="xs"
           leftSection={<IconPencil size={14} />}
+          id={groupEditId(index)}
+          mih={{ base: 44, sm: 0 }}
           data-testid={`sheet-group-${index}-edit`}
-          aria-label={
-            open
-              ? t('rides.sheet.group.closeNamed', { name })
-              : t('rides.sheet.group.editNamed', { name })
-          }
+          aria-label={t('rides.sheet.group.editButtonNamed', { name })}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => onOpen(open ? null : index)}
@@ -139,20 +142,6 @@ export function RideSheetGroupLine({
       </div>
     </Stack>
   )
-}
-
-/**
- * The groups once one is moved up or down, or null when the sheet would show them as it does: the
- * sheet lays groups out block after block, so swapping with a neighbour of another block can
- * change nothing that is seen.
- */
-function movedGroups(groups: RideRequest['groups'], index: number, direction: 'up' | 'down') {
-  const other = direction === 'up' ? index - 1 : index + 1
-  if (other < 0 || other >= groups.length) return null
-  const swapped = [...groups]
-  ;[swapped[index], swapped[other]] = [swapped[other], swapped[index]]
-  const ordered = inBlockOrder(swapped)
-  return ordered.some((g, i) => g !== groups[i]) ? ordered : null
 }
 
 interface RideSheetGroupPanelProps {
@@ -182,6 +171,7 @@ export function RideSheetGroupPanel({
   rememberLeader,
 }: RideSheetGroupPanelProps) {
   const { t } = useTranslation()
+  const [confirmingRemoval, setConfirmingRemoval] = useState(false)
   const group = form.values.groups[index]
   if (!group) return null
   // The import is asynchronous and aims at indices: they must not move meanwhile.
@@ -189,6 +179,11 @@ export function RideSheetGroupPanel({
   const name = label(index)
   const groups = form.values.groups
   const panelId = groupPanelId(index)
+  const removeNow = () => {
+    groupList.remove(index)
+    onOpen(null)
+    focusSoon('sheet-add-group')
+  }
 
   return (
     <Box id={panelId}>
@@ -212,13 +207,19 @@ export function RideSheetGroupPanel({
           index={index}
           total={form.values.groups.length}
           disabled={importing}
-          disableUp={!movedGroups(groups, index, 'up')}
-          disableDown={!movedGroups(groups, index, 'down')}
+          name={name}
+          ids={{ up: groupArrowId(index, 'up'), down: groupArrowId(index, 'down') }}
+          disableUp={!moveGroup(groups, index, 'up')}
+          disableDown={!moveGroup(groups, index, 'down')}
           onMove={(dir) => {
-            const ordered = movedGroups(groups, index, dir)
+            const ordered = moveGroup(groups, index, dir)
             if (!ordered) return
             form.setFieldValue('groups', ordered)
-            onOpen(ordered.indexOf(group))
+            const moved = ordered.indexOf(group)
+            onOpen(moved)
+            // Back on the arrow just pressed, or the other when the group reached an end
+            const again = moveGroup(ordered, moved, dir) ? dir : dir === 'up' ? 'down' : 'up'
+            focusSoon(groupArrowId(moved, again))
           }}
         />
         <Group gap="xs">
@@ -227,12 +228,14 @@ export function RideSheetGroupPanel({
               color="danger"
               variant="subtle"
               size="xs"
+              mih={{ base: 44, sm: 0 }}
               disabled={importing}
               aria-label={t('rides.sheet.group.removeNamed', { name })}
               data-testid={`sheet-group-${index}-remove`}
               onClick={() => {
-                groupList.remove(index)
-                onOpen(null)
+                // A group with riders has its own question (useRideGroupList)
+                if (groupList.ridersOf(index) > 0) removeNow()
+                else setConfirmingRemoval(true)
               }}
             >
               {t('rides.sheet.group.remove')}
@@ -241,14 +244,30 @@ export function RideSheetGroupPanel({
           <Button
             variant="light"
             size="xs"
+            mih={{ base: 44, sm: 0 }}
             aria-label={t('rides.sheet.group.doneNamed', { name })}
             data-testid={`sheet-group-${index}-done`}
-            onClick={() => onOpen(null)}
+            onClick={() => {
+              onOpen(null)
+              focusSoon(groupEditId(index))
+            }}
           >
             {t('rides.sheet.group.done')}
           </Button>
         </Group>
       </Group>
+      <ConfirmDialog
+        isOpen={confirmingRemoval}
+        onClose={() => setConfirmingRemoval(false)}
+        onConfirm={() => {
+          setConfirmingRemoval(false)
+          removeNow()
+        }}
+        title={t('rides.sheet.group.removeConfirm.title', { name })}
+        message={t('rides.sheet.group.removeConfirm.message')}
+        confirmText={t('rides.sheet.group.remove')}
+        variant="danger"
+      />
     </Box>
   )
 }

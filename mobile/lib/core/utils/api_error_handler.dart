@@ -139,6 +139,14 @@ bool isGoneOrConflictError(Object error) {
   return status == 404 || status == 409;
 }
 
+/// Le serveur a refusé l'écriture d'une sortie parce que sa version a changé
+/// depuis la lecture (409 `RIDE_VERSION_CONFLICT`, ledger `WEB-262`).
+bool isRideVersionConflict(Object error) =>
+    error is DioException &&
+    error.response?.statusCode == 409 &&
+    error.response?.data is Map &&
+    (error.response!.data as Map)['code'] == 'RIDE_VERSION_CONFLICT';
+
 /// Extracts a user-friendly, localized error message from an exception.
 ///
 /// A screen that renders a code itself reads it **before** falling back to

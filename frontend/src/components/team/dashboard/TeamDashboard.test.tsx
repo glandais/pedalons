@@ -48,6 +48,7 @@ const TEAM_REF = {
   slug: 'vc-craponne',
   visibility: 'PUBLIC',
   accessible: true,
+  enableRoutes: true,
 } as const
 const PERMISSIONS = { canEdit: false, canDelete: false, indexable: false }
 const MEDIA = { markdown: '', assets: { images: [], attachments: [] } }

@@ -209,6 +209,15 @@ describe('RouteChoicePanel (WEB-250)', () => {
     expect(lastCall().params).not.toHaveProperty('nearLat')
     expect(lastCall().params).not.toHaveProperty('nearType')
     expect(screen.getByTestId('sheet-panel-no-start')).toBeTruthy()
+    expect(screen.queryByTestId('sheet-panel-near-start')).toBeNull()
+  })
+
+  it('says the list holds only the routes that start near the ride start (WEB-278)', () => {
+    renderPanel(makeRoutes({}).routes)
+    expect(screen.getByTestId('sheet-panel-near-start').textContent).toContain(
+      'près du départ de la sortie'
+    )
+    expect(screen.queryByTestId('sheet-panel-no-start')).toBeNull()
   })
 
   it('searches by name in the same list, and goes back to the first page on any filter change', () => {

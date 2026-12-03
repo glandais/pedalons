@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -20,6 +20,9 @@ const state = vi.hoisted(() => ({
   updateRide: vi.fn(),
   release: vi.fn(),
   persistence: undefined as SheetPersistence | undefined,
+  chooser: undefined as Record<string, unknown> | undefined,
+  deleteRide: vi.fn(),
+  onAddress: vi.fn(),
 }))
 
 vi.mock('@/pages/ride/rideFormData', () => ({
@@ -28,6 +31,7 @@ vi.mock('@/pages/ride/rideFormData', () => ({
     templates: { isLoading: false, data: undefined },
     recent: { isLoading: false, data: undefined },
   }),
+  useRideCopyKeep: () => ({ keep: undefined, loading: false, losses: undefined }),
   useRideCopySource: () => ({
     ride: { data: undefined, isLoading: false },
     templates: { data: { templates: [] }, isLoading: false },
@@ -49,6 +53,9 @@ vi.mock('@/pages/ride/rideFormData', () => ({
 }))
 vi.mock('../../api/endpoints/rides/rides', () => ({
   useCreateRide: () => ({ mutate: vi.fn(), isPending: false }),
+  useChangeRideSlug: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteRide: () => ({ mutateAsync: state.deleteRide, isPending: false }),
+  useGetRide: () => ({ data: undefined, isLoading: false }),
   createRide: (...args: unknown[]) => state.createRide(...args),
   updateRide: (...args: unknown[]) => state.updateRide(...args),
   getGetRideQueryKey: (team: string, slug: string) => ['ride', team, slug],
@@ -59,8 +66,9 @@ vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
 }))
 // The sheet itself is tested on its own: this page only hands it what it saves with
 vi.mock('../../components/ride/RideFormChooser', () => ({
-  RideFormChooser: ({ persistence }: { persistence?: SheetPersistence }) => {
-    state.persistence = persistence
+  RideFormChooser: (props: { persistence?: SheetPersistence }) => {
+    state.chooser = props as Record<string, unknown>
+    state.persistence = props.persistence
     return <div data-testid="chooser" />
   },
 }))
@@ -80,14 +88,29 @@ function Where() {
   return <div data-testid="where">{location.pathname}</div>
 }
 
-function renderPage(client = new QueryClient()) {
+function renderPage(client = new QueryClient(), ownedSlug?: string, routerState?: unknown) {
   render(
     <MantineProvider>
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={['/teams/velo-club/rides/new?blank=1']}>
+        <MemoryRouter
+          initialEntries={[
+            routerState
+              ? { pathname: '/teams/velo-club/rides/new', state: routerState }
+              : '/teams/velo-club/rides/new?blank=1',
+          ]}
+        >
           <Where />
           <Routes>
-            <Route path="/teams/:teamSlug/rides/new" element={<CreateRidePage />} />
+            <Route
+              path="/teams/:teamSlug/rides/new"
+              element={
+                <CreateRidePage
+                  ownedSlug={ownedSlug}
+                  editorKey="k"
+                  onAddress={(...args) => state.onAddress(...args)}
+                />
+              }
+            />
             <Route path="*" element={<div data-testid="elsewhere" />} />
           </Routes>
         </MemoryRouter>
@@ -102,6 +125,7 @@ beforeEach(() => {
   state.updateRide.mockReset().mockResolvedValue(created)
   state.release.mockReset()
   state.persistence = undefined
+  state.onAddress.mockReset()
 })
 afterEach(cleanup)
 
@@ -134,6 +158,64 @@ describe('CreateRidePage, the sheet (WEB-253)', () => {
     expect(seed).toHaveBeenCalledWith(['ride', 'velo-club', 'sortie'], created)
     expect(state.release).toHaveBeenCalled()
     expect(state.createRide).not.toHaveBeenCalled()
+  })
+
+  it('keeps holding the draft once created: its address, its version, its rename and its deletion (WEB-266)', async () => {
+    renderPage()
+    expect(state.persistence!.ride).toBeUndefined()
+    expect(state.chooser!.currentSlug).toBeUndefined()
+    act(() => state.persistence!.onCreated!(created))
+    await waitFor(() =>
+      expect(state.persistence!.ride).toMatchObject({ slug: 'sortie', version: 1 })
+    )
+    // The host is told, before the address changes, that the draft is this editor's
+    expect(state.onAddress).toHaveBeenCalledWith('sortie', 'k')
+    expect(state.chooser!.currentSlug).toBe('sortie')
+    expect(state.chooser!.canEditSlug).toBe(true)
+    await state.persistence!.onDeleteDraft()
+    expect(state.deleteRide).toHaveBeenCalledWith({ teamSlug: 'velo-club', rideSlug: 'sortie' })
+  })
+
+  it('waits for the first save before leaving for the previous form, so it edits that draft (WEB-266)', async () => {
+    let resolveCreate!: (ride: RideDto) => void
+    state.createRide.mockReset().mockReturnValue(
+      new Promise<RideDto>((resolve) => {
+        resolveCreate = resolve
+      })
+    )
+    renderPage()
+    const saving = state.persistence!.save(request, { silent: true })
+    const switching = (state.chooser!.onSwitch as (on: boolean) => void)(false)
+    await act(async () => switching)
+    // The POST is still in flight: the address has not moved, no second ride is offered yet
+    expect(screen.getByTestId('where').textContent).toBe('/teams/velo-club/rides/new')
+    expect(state.onAddress).not.toHaveBeenCalled()
+    await act(async () => resolveCreate(created))
+    await saving
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe('/teams/velo-club/rides/sortie/edit')
+    )
+    expect(state.onAddress).toHaveBeenCalledWith(undefined, 'k')
+  })
+
+  it('creates from a template as a DRAFT, never as the template’s own « published » (WEB-277)', () => {
+    const template = {
+      id: 't1',
+      slug: 'sortie-du-samedi',
+      name: 'Sortie du samedi',
+      markdown: '',
+      status: 'PUBLISHED',
+      visibility: 'TEAM',
+      tags: [],
+      groups: [{ id: 'tg1', name: 'A' }],
+    }
+    vi.mocked(window.localStorage.getItem).mockReturnValue('1')
+    try {
+      renderPage(new QueryClient(), undefined, { template })
+      expect((state.chooser!.initialValues as RideRequest).status).toBe('DRAFT')
+    } finally {
+      vi.mocked(window.localStorage.getItem).mockReturnValue(null)
+    }
   })
 
   it("goes to the ride's page once published", async () => {

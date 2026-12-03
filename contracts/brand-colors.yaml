@@ -62,6 +62,14 @@ enums:
   RelativeWind:
     style: soft
     values: { TAIL: teal, CROSS: gray, HEAD: orange }
+  # Le verdict du vent d'un parcours face au vent du jour (feuille de sortie, ledger WEB-250) :
+  # calculé par les clients, pas par l'API (`local: true`, les valeurs sont celles d'ici). Il
+  # reprend les familles du vent relatif (queue teal, travers gray, face orange) : une information
+  # sur le parcours, pas un jugement. Toujours doublé du libellé.
+  RouteWindVerdict:
+    style: soft
+    local: true
+    values: { suited: teal, cross: gray, unsuited: orange }
   ClimbCategory:
     style: filled
     values: { HC: grape, CAT1: red, CAT2: orange, CAT3: yellow, CAT4: green }

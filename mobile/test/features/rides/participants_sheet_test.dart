@@ -117,6 +117,7 @@ void main() {
       tester,
       signedInAsU1: true,
       team: const TeamPublicationDto(
+        enableRoutes: true,
         accessible: true,
         id: 't1',
         slug: 'team',

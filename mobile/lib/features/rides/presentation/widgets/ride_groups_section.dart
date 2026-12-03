@@ -18,7 +18,6 @@ import '../../domain/group_start.dart';
 import '../../domain/ride_group_action.dart';
 import '../../domain/ride_route_layers.dart';
 import '../../domain/ride_route_pending.dart';
-import '../../../teams/providers/team_providers.dart';
 import '../../domain/ride_weather_display.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_registration_controller.dart';
@@ -240,13 +239,7 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
       trackDashed: trackStroke.dashed,
       trackCasing: palette.casing,
       units: units,
-      routePending: groupRoutePending(
-        ride,
-        group,
-        teamEnableRoutes:
-            ref.watch(teamDetailProvider(ride.team.slug)).value?.enableRoutes ??
-            false,
-      ),
+      routePending: groupRoutePending(ride, group),
       selected: routeSlug != null && routeSlug == widget.selectedRouteSlug,
       pending: registration.pendingGroupId == group.id,
       currentUserId: currentUserId,

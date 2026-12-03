@@ -162,6 +162,7 @@ class GalleryData {
   // ─────────────────────────────────────────────────────────────── équipes
 
   static const TeamPublicationDto vcm = TeamPublicationDto(
+    enableRoutes: true,
     id: 't-vcm',
     name: 'Vélo Club des Monts',
     slug: 'velo-club-des-monts',
@@ -169,6 +170,7 @@ class GalleryData {
     accessible: true,
   );
   static const TeamPublicationDto gravel = TeamPublicationDto(
+    enableRoutes: true,
     id: 't-gravel',
     name: 'Gravel Bretagne',
     slug: 'gravel-bretagne',

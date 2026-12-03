@@ -47,6 +47,7 @@ void main() {
   tearDown(() => AppFormatters.setDisplayTimezone(null));
 
   const TeamPublicationDto team = TeamPublicationDto(
+    enableRoutes: true,
     accessible: true,
     id: 't1',
     slug: 'n-peloton',

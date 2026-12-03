@@ -87,6 +87,7 @@ class _FakeRepository implements GpxPreviewRepository {
       slug: 'boucle-du-dimanche',
       elevationState: 'HD',
       team: const TeamPublicationDto(
+        enableRoutes: true,
         accessible: true,
         id: 't1',
         slug: 'n-peloton',

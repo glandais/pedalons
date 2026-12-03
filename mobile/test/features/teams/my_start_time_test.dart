@@ -78,6 +78,7 @@ void main() {
       summary('g-b', 'Groupe B', groupAt),
     ],
     team: const TeamPublicationDto(
+      enableRoutes: true,
       accessible: true,
       id: 't1',
       slug: 'n-peloton',
@@ -326,6 +327,7 @@ void main() {
       const PublicationDtoTrip trip = PublicationDtoTrip(
         permissions: kNoPermissions,
         team: TeamPublicationDto(
+          enableRoutes: true,
           accessible: true,
           id: 't1',
           slug: 'n-peloton',
