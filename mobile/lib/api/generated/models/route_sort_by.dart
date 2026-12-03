@@ -14,8 +14,6 @@ enum RouteSortBy {
   hilliness('HILLINESS'),
   @JsonValue('DATE_TIME')
   dateTime('DATE_TIME'),
-  @JsonValue('UPDATED_AT')
-  updatedAt('UPDATED_AT'),
   @JsonValue('LAST_USED')
   lastUsed('LAST_USED'),
 

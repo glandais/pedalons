@@ -1194,16 +1194,6 @@ public class TestDataService {
         .executeUpdate();
   }
 
-  @Transactional
-  public void setRouteUpdatedAt(Route route, java.time.Instant updatedAt) {
-    routeRepository
-        .getEntityManager()
-        .createNativeQuery("UPDATE team_entities SET updated_at = ?1 WHERE id = ?2")
-        .setParameter(1, updatedAt)
-        .setParameter(2, route.getId())
-        .executeUpdate();
-  }
-
   @Inject TripRepository tripRepository;
   @Inject TripStageRepository tripStageRepository;
   @Inject TripParticipationRepository tripParticipationRepository;

@@ -29,9 +29,9 @@ public class RouteListParams extends RouteFilterParams {
 
   @Parameter(
       description =
-          "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, UPDATED_AT, LAST_USED —"
-              + " the last one on a team's list only, for its organisers and administrators and"
-              + " platform admins: 400 otherwise)")
+          "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one"
+              + " on a team's list only, for its organisers and administrators and platform admins:"
+              + " 400 otherwise)")
   @QueryParam("sortBy")
   public @Nullable RouteSortBy sortBy;
 

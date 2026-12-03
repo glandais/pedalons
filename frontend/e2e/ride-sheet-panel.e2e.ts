@@ -1,7 +1,7 @@
 import type { BrowserContext, Page } from '@playwright/test'
 import type { RideDto, RouteDto, WindDirection } from '../src/api/dto'
-import { apiGet } from './support/api'
-import { signIn } from './support/data'
+import { apiGet, expectOk, withApi } from './support/api'
+import { markdownMedia, signIn } from './support/data'
 import { wallTimeOf } from './support/dates'
 import { expect, test, unique } from './support/fixtures'
 import { newRide } from './support/rides'
@@ -179,6 +179,27 @@ test.describe('the route panel: one list', () => {
       dateTime: past(40),
       groups: [{ name: unique('G'), routeSlug: routes.gravel.slug }],
     })
+    // The gravel route, created first, is edited last: « Plus récents » puts it first
+    await withApi(organizer, async (api) =>
+      expectOk<RouteDto>(
+        await api.put(`/api/teams/${team.slug}/routes/${routes.gravel.slug}`, {
+          multipart: {
+            route: {
+              name: 'route.json',
+              mimeType: 'application/json',
+              buffer: Buffer.from(
+                JSON.stringify({
+                  name: `${routes.gravel.name} modifié`,
+                  media: markdownMedia(),
+                  surfaceType: 'GRAVEL',
+                  visibility: 'TEAM',
+                })
+              ),
+            },
+          },
+        })
+      )
+    )
     const { ride } = await menuRide(organizer, team.slug, { ride: { startPlaceId: place.id } })
     await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
     await openPanel(page, context, organizer, team.slug, ride)
@@ -193,12 +214,12 @@ test.describe('the route panel: one list', () => {
     expect(at(routes.road)).toBeLessThan(at(routes.mixed))
     expect(at(routes.offset)).toBe(-1)
 
-    // « Plus récents »: the last created (here the last modified) first
+    // « Plus récents »: the last modified first (gravel, edited after the others), then the last created
     await page.getByTestId('sheet-panel-sort').selectOption('recent')
     await expect(async () => {
       const recent = await listed(page)
+      expect(recent.indexOf(routes.gravel.slug)).toBe(0)
       expect(recent.indexOf(routes.road.slug)).toBeLessThan(recent.indexOf(routes.mixed.slug))
-      expect(recent.indexOf(routes.mixed.slug)).toBeLessThan(recent.indexOf(routes.gravel.slug))
     }).toPass()
   })
 })

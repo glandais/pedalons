@@ -206,7 +206,7 @@ export function sheetRoutesParams(c: {
     params.sortBy = RouteSortBy.LAST_USED
     params.sortDir = SortDirection.ASC
   } else {
-    params.sortBy = RouteSortBy.UPDATED_AT
+    params.sortBy = RouteSortBy.DATE_TIME
     params.sortDir = SortDirection.DESC
   }
   return params

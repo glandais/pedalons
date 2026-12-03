@@ -162,9 +162,9 @@ describe('sheetRoutesParams', () => {
   })
   it('sorts by the latest modified, and falls back to it without the right to sort by last use', () => {
     const recent = sheetRoutesParams({ start, sort: 'recent', canSortByLastUsed: true, page: 0 })
-    expect(recent).toMatchObject({ sortBy: 'UPDATED_AT', sortDir: 'DESC' })
+    expect(recent).toMatchObject({ sortBy: 'DATE_TIME', sortDir: 'DESC' })
     const denied = sheetRoutesParams({ start, sort: 'reuse', canSortByLastUsed: false, page: 0 })
-    expect(denied).toMatchObject({ sortBy: 'UPDATED_AT', sortDir: 'DESC' })
+    expect(denied).toMatchObject({ sortBy: 'DATE_TIME', sortDir: 'DESC' })
   })
   it('adds the union of the practices, the distance window, the wind, the search and the page', () => {
     const p = sheetRoutesParams({

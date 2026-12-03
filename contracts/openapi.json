@@ -7395,7 +7395,7 @@
       },
       "RouteSortBy" : {
         "type" : "string",
-        "enum" : [ "DISTANCE", "ELEVATION_GAIN", "HILLINESS", "DATE_TIME", "UPDATED_AT", "LAST_USED" ]
+        "enum" : [ "DISTANCE", "ELEVATION_GAIN", "HILLINESS", "DATE_TIME", "LAST_USED" ]
       },
       "RouteUploadResponse" : {
         "description" : "Result of uploading a route to a GPS service. A route's upload answers success only: its failures are errors (GPS_RECONNECT_REQUIRED, GPS_RATE_LIMITED, GPS_UPLOAD_FAILED); a GPX preview's still answers success false with a message",
@@ -17151,7 +17151,7 @@
             "default" : 20
           }
         }, {
-          "description" : "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, UPDATED_AT, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)",
+          "description" : "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)",
           "name" : "sortBy",
           "in" : "query",
           "schema" : {
@@ -23869,7 +23869,7 @@
             "default" : 20
           }
         }, {
-          "description" : "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, UPDATED_AT, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)",
+          "description" : "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)",
           "name" : "sortBy",
           "in" : "query",
           "schema" : {
@@ -28740,7 +28740,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "16.25.0",
+    "version" : "16.24.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

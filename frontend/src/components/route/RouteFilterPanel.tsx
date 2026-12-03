@@ -85,7 +85,7 @@ export function RouteFilterPanel({
               allowDeselect={false}
               w={180}
               data={Object.values(RouteSortBy)
-                .filter((sort) => sort !== RouteSortBy.LAST_USED && sort !== RouteSortBy.UPDATED_AT)
+                .filter((sort) => sort !== RouteSortBy.LAST_USED)
                 .map((sort) => ({
                   value: sort,
                   label: t(

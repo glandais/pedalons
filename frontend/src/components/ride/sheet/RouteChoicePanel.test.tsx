@@ -169,7 +169,7 @@ describe('RouteChoicePanel (WEB-250)', () => {
 
   it('sorts by the latest modified, the only choice without the right to sort by last use', () => {
     renderPanel(makeRoutes({ context: { canSortByLastUsed: false } }).routes)
-    expect(lastCall().params).toMatchObject({ sortBy: 'UPDATED_AT', sortDir: 'DESC' })
+    expect(lastCall().params).toMatchObject({ sortBy: 'DATE_TIME', sortDir: 'DESC' })
     const sort = screen.getByTestId('sheet-panel-sort') as HTMLSelectElement
     expect(Array.from(sort.options).map((o) => o.value)).toEqual(['recent'])
     cleanup()
@@ -177,7 +177,7 @@ describe('RouteChoicePanel (WEB-250)', () => {
     const both = screen.getByTestId('sheet-panel-sort') as HTMLSelectElement
     expect(Array.from(both.options).map((o) => o.value)).toEqual(['reuse', 'recent'])
     fireEvent.change(both, { target: { value: 'recent' } })
-    expect(lastCall().params).toMatchObject({ sortBy: 'UPDATED_AT', sortDir: 'DESC' })
+    expect(lastCall().params).toMatchObject({ sortBy: 'DATE_TIME', sortDir: 'DESC' })
   })
 
   it('takes the union of the practices chosen, and none means no filter', () => {

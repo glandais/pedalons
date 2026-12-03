@@ -11,8 +11,6 @@ public enum RouteSortBy {
   ELEVATION_GAIN("te.elevationGain"),
   HILLINESS("te.hilliness"),
   DATE_TIME("te.dateTime"),
-  /** The route's date of modification (the picker's « Plus récents », WEB-261). */
-  UPDATED_AT("te.updatedAt"),
   /** Not a column: RouteRepository orders by RouteLastUse (docs/LEDGER_*.md API-232). */
   LAST_USED(null);
 
