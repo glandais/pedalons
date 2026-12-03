@@ -3,5 +3,5 @@
   "keywords": "bike,club,ride,route,gpx,peloton,cyclist,weather,wind,calendar,road,gravel,pace,climb,bicycle",
   "marketingUrl": "https://www.pedalons.fr/",
   "supportUrl": "https://www.pedalons.fr/support",
-  "whatsNew": "• Rides: a group that has no route yet shows “Route coming soon”.\n• Stability fixes for maps and the server connection."
+  "whatsNew": "• Rides: a group without a route yet now says so, on its card and its page.\n• Stability fixes for maps and the server connection."
 }

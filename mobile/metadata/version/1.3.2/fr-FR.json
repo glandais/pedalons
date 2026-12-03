@@ -3,5 +3,5 @@
   "keywords": "vélo,club,sortie,parcours,gpx,peloton,cycliste,météo,vent,calendrier,route,gravel,allure,col",
   "marketingUrl": "https://www.pedalons.fr/",
   "supportUrl": "https://www.pedalons.fr/support",
-  "whatsNew": "• Sortie : un groupe qui n'a pas encore de parcours affiche « Parcours à venir ».\n• Corrections de stabilité des cartes et de la connexion au serveur."
+  "whatsNew": "• Sortie : un groupe qui n'a pas encore de parcours le signale désormais, sur sa carte et sur sa page.\n• Corrections de stabilité des cartes et de la connexion au serveur."
 }
