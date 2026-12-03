@@ -52,7 +52,10 @@ function spansOf(length: number): SurfaceSpanDto[] {
 function watchConsoleErrors(page: Page) {
   const errors: string[] = []
   page.on('console', (message: ConsoleMessage) => {
-    if (message.type() === 'error') errors.push(message.text())
+    if (message.type() !== 'error') return
+    // The fixtures hold the change stream with a 503 (support/fixtures.ts), which Chromium logs.
+    if (message.location().url.endsWith('/api/me/changes')) return
+    errors.push(message.text())
   })
   page.on('pageerror', (error) => errors.push(error.message))
   return errors

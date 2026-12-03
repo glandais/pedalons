@@ -3,7 +3,7 @@ import { getGetTeamQueryKey, getListTeamsQueryKey } from '@/api/endpoints/teams/
 import { getGetMembersQueryKey, useJoinTeam } from '@/api/endpoints/team-members/team-members'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { invalidateTeamSwitcher } from './teamSwitcherData'
-import { isMemberLimitError } from './teamMemberLimit'
+import { isMemberLimitError } from './memberLimitRules'
 
 /**
  * Joining a team, as the team page's button and the team card's do it (docs/LEDGER_*.md WEB-167,

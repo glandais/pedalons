@@ -158,6 +158,38 @@ void main() {
     expect(changes, isEmpty);
   });
 
+  test('stop pendant la lecture : l\'annulation que dio pousse dans le corps ne fuit pas', () async {
+    // Comme dio : le jeton annulé ajoute son erreur au flux d'octets, que
+    // `parseSse` (un `async*` suspendu dans son `await for`) lit encore. Elle
+    // arrive dans le futur de `cancel()` de l'abonnement, sans pile : non
+    // attrapée, elle faisait échouer chaque test Patrol qui se déconnecte.
+    final StreamController<List<int>> body = StreamController<List<int>>();
+    final ChangeStreamService reading = ChangeStreamService(
+      opener: (CancelToken cancel) async {
+        unawaited(
+          cancel.whenCancel.then((DioException e) {
+            body.addError(e);
+            unawaited(body.close());
+          }),
+        );
+        return parseSse(body.stream);
+      },
+      onConnected: (_) {},
+      onChange: (_) {},
+      onResync: () {},
+      wait: wait,
+      random: Random(1),
+    );
+    reading.start();
+    await settle();
+    body.add(': ping\n\n'.codeUnits);
+    await settle();
+    reading.stop();
+    await settle();
+    await settle();
+    expect(reading.running, isFalse);
+  });
+
   test('stop pendant le délai, puis start : une seule boucle', () async {
     service.start();
     await settle();

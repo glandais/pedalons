@@ -1813,11 +1813,7 @@ export function RoutePlanner({
             {hostControls ? (
               <hostControls.Locate onLocated={proposeStart} />
             ) : (
-              <LocateControl
-                onGeolocate={(e) =>
-                  proposeStart({ lng: e.coords.longitude, lat: e.coords.latitude })
-                }
-              />
+              <LocateControl onLocated={proposeStart} />
             )}
 
             {/* The drawing tools are in the toolbar below (mouse) or the dialog's bottom bar

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEventDto } from '@/api/dto'
-import { firstEventMonth, monthBounds, overlaps } from './calendarMonth'
+import { firstEventMonth, lookaheadEnd, monthBounds, overlaps } from './calendarMonth'
 
 const ev = (start: string, end?: string) => ({ id: start, start, end }) as CalendarEventDto
 
@@ -29,5 +29,17 @@ describe('calendarMonth', () => {
       '2027-01-01'
     )
     expect(firstEventMonth(events, after, new Date('2027-01-01T00:00:00Z'), 'UTC')).toBeNull()
+  })
+
+  it('ends the look-ahead on a first midnight, even from December and across summer time', () => {
+    // December 2026 in Paris: 31 December 23:00Z + 6 months in UTC used to give 1 July 23:00Z.
+    const december = monthBounds('2026-12-01', 'Europe/Paris')
+    expect(lookaheadEnd(december.start, 'Europe/Paris').toISOString()).toBe(
+      '2027-06-30T22:00:00.000Z'
+    )
+    const august = monthBounds('2026-08-01', 'Europe/Paris')
+    expect(lookaheadEnd(august.start, 'Europe/Paris').toISOString()).toBe(
+      '2027-02-28T23:00:00.000Z'
+    )
   })
 })

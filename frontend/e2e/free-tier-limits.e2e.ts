@@ -393,10 +393,14 @@ test.describe('a refused save opens the dialog', () => {
     const dialog = page.getByRole('dialog', { name: 'Enregistrements du mois tous utilisés' })
     await expect(dialog).toBeVisible()
     await expect(
-      dialog.getByText("Vous ne faites partie d'aucune équipe en offre Illimitée", { exact: false })
+      dialog.getByText("Vous n'organisez ni n'administrez aucune équipe en offre Illimitée", {
+        exact: false,
+      })
     ).toBeVisible()
     await expect(
-      dialog.getByText('Rejoindre une équipe en offre Illimitée lève cette limite.')
+      dialog.getByText('Organiser ou administrer une équipe en offre Illimitée lève cette limite', {
+        exact: false,
+      })
     ).toBeVisible()
     await expect(dialog.getByText(/repart le 1er/)).toBeVisible()
     // Someone in no team cannot ask an administrator to lift it: no contact link

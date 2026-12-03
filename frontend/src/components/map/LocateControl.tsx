@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useControl } from 'react-map-gl/maplibre'
 import { GeolocateControl } from 'maplibre-gl'
-import type { GeolocateControlOptions, GeolocatePositionEvent } from 'maplibre-gl'
+import type { GeolocateControlOptions } from 'maplibre-gl'
 import { useMapZones } from './mapZones'
 
 const ACTIVE_CLASS = 'maplibregl-ctrl-geolocate-active'
@@ -16,9 +16,21 @@ const ACTIVE_CLASS = 'maplibregl-ctrl-geolocate-active'
 class ToggleGeolocateControl extends GeolocateControl {
   /** One-shot mode only: the dot is on the map. Tracking mode keeps its own `_watchState`. */
   private located = false
+  /**
+   * The position behind the last `geolocate` event. Since maplibre-gl 6.20 the event copies its
+   * data with `Object.entries`, and a `GeolocationPosition` keeps `coords` on its prototype: the
+   * event arrives without it. The position is caught here, on its way in.
+   */
+  lastPosition: GeolocationPosition | null = null
 
   constructor(options: GeolocateControlOptions) {
     super(options)
+    // `_onSuccess` is an instance field, read when the Geolocation API is called: wrap it.
+    const onSuccess = this._onSuccess
+    this._onSuccess = (position: GeolocationPosition) => {
+      this.lastPosition = position
+      onSuccess(position)
+    }
     this.on('geolocate', () => {
       if (this.options.trackUserLocation) return
       this.located = true
@@ -49,20 +61,20 @@ interface LocateControlProps {
   /** Follow the visitor as they move, instead of locating them once. */
   trackUserLocation?: boolean
   /** Each position found — not called when the toggle switches the position off. */
-  onGeolocate?: (event: GeolocatePositionEvent) => void
+  onLocated?: (place: { lng: number; lat: number }) => void
 }
 
 /**
  * The « Me localiser » button of the maps, as a toggle — see {@link ToggleGeolocateControl}. In the
  * camera column, under the zoom buttons (`mapZones.ts`).
  */
-export function LocateControl({ trackUserLocation = false, onGeolocate }: LocateControlProps) {
+export function LocateControl({ trackUserLocation = false, onLocated }: LocateControlProps) {
   const { camera } = useMapZones()
   // The control reads its options once, when constructed: the callback goes through a ref.
-  const onGeolocateRef = useRef(onGeolocate)
+  const onLocatedRef = useRef(onLocated)
   useEffect(() => {
-    onGeolocateRef.current = onGeolocate
-  }, [onGeolocate])
+    onLocatedRef.current = onLocated
+  }, [onLocated])
 
   useControl(
     () => {
@@ -70,7 +82,10 @@ export function LocateControl({ trackUserLocation = false, onGeolocate }: Locate
         trackUserLocation,
         positionOptions: { enableHighAccuracy: true },
       })
-      control.on('geolocate', (e) => onGeolocateRef.current?.(e))
+      control.on('geolocate', () => {
+        const coords = control.lastPosition?.coords
+        if (coords) onLocatedRef.current?.({ lng: coords.longitude, lat: coords.latitude })
+      })
       return control
     },
     { position: camera }

@@ -395,12 +395,20 @@ const screens: Record<string, Screen> = {
   teamAdmin: {
     roles: [],
     sees: async () => {},
-    // The admin area has no page of its own: TeamAdminPage opens its first tab.
-    otherwise: redirects(ORGANIZERS, {
-      why: 'the admin area opens on its ride templates tab',
-      lands: (d) => `${teamPath(d)}/admin/modeles-sortie`,
-      sees: (main, d, page) => rideTemplates(main, d, page),
-    }),
+    // The admin area has no page of its own: TeamAdminPage opens its first tab — « Paramètres »
+    // for an administrator (API-234), the ride templates for an organizer, who has no settings.
+    otherwise: {
+      ...redirects(['organizer'], {
+        why: 'the admin area opens an organizer on its ride templates tab',
+        lands: (d) => `${teamPath(d)}/admin/modeles-sortie`,
+        sees: (main, d, page) => rideTemplates(main, d, page),
+      }),
+      ...redirects(ADMINS, {
+        why: 'the admin area opens an administrator on its settings tab',
+        lands: (d) => `${teamPath(d)}/admin/parametres`,
+        sees: heading('Paramètres'),
+      }),
+    },
     // TeamAdminPage's effect, not TeamAdminLayout: the area has no tab to render for them.
     denied: denies(BELOW_ORGANIZER, teamHome(NOT_ORGANIZER)),
     guards: teamAdminNav,

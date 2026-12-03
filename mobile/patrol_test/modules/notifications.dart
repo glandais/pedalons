@@ -59,7 +59,7 @@ final class Notifications extends Module {
 
   /// Back to the top of the settings, where the first family's rows are built.
   Future<void> scrollSettingsToTop() async {
-    await scrolledTo(keys.notifications.openInboxRow);
+    await scrolledUpTo(keys.notifications.openInboxRow);
   }
 
   /// Whether « Résumé quotidien par e-mail » is there — read near the teams' section, just under it.

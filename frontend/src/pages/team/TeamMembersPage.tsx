@@ -53,7 +53,7 @@ import { useTeamMembersData } from './teamMembersData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
 import { TeamFullNotice, TeamMemberCounter } from '../../components/team/TeamMemberLimit'
-import { isInvitationBlocked } from '../../components/team/teamMemberLimit'
+import { isInvitationBlocked } from '../../components/team/memberLimitRules'
 
 export function TeamMembersPage() {
   const { t } = useTranslation()

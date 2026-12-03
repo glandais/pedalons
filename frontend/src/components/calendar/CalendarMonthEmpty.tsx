@@ -6,7 +6,7 @@ import type { CalendarEventDto, CalendarEventsResponse } from '@/api/dto'
 import { EmptyState } from '@/components/common/EmptyState'
 import { FilteredEmptyState } from '@/components/common/FilteredEmptyState'
 import { formatMonthYear } from '@/utils/dateFormat'
-import { LOOKAHEAD_MONTHS, firstEventMonth, overlaps } from './calendarMonth'
+import { firstEventMonth, lookaheadEnd, overlaps } from './calendarMonth'
 
 /** What a calendar page tells its grid so the grid can say an empty month (RL10). */
 export interface CalendarMonthEmptyConfig {
@@ -60,8 +60,10 @@ export function CalendarMonthEmpty({
 }: CalendarMonthEmptyProps) {
   const { t } = useTranslation()
 
-  const until = new Date(month.end)
-  until.setUTCMonth(until.getUTCMonth() + LOOKAHEAD_MONTHS)
+  // Counted from the month's first midnight in `tz`: adding months to its end in UTC overflowed
+  // (31 December 23:00Z + 6 → « 31 June » → 1 July 23:00Z) and probed a day the loaded window
+  // already ends before.
+  const until = lookaheadEnd(month.start, tz)
   const kept = allEvents.filter(keep)
   const monthHasEvents = allEvents.some((event) => overlaps(event, month.start, month.end))
   const filtered = activeFilters.length > 0 && monthHasEvents

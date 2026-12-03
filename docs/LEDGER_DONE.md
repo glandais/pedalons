@@ -2,12 +2,14 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **701 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
+Index des **706 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-215`](ledger/MOB/MOB-215.md) maplibre 0.4.1 : retirer une carte pendant le chargement du style ne lève plus d'assertion — 2026-12-03
+- [x] [`MOB-214`](ledger/MOB/MOB-214.md) L'arrêt du flux de changements ne fait plus fuir l'annulation de dio — 2026-12-03
 - [x] [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements — en partie, le reste est ouvert
 - [x] [`MOB-209`](ledger/MOB/MOB-209.md) Le compteur de relectures de la météo se remet à zéro — 2026-12-01
 - [x] [`MOB-208`](ledger/MOB/MOB-208.md) Relire la météo d'une sortie ou d'un voyage tant qu'elle est indisponible — 2026-12-01
@@ -179,6 +181,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-259`](ledger/WEB/WEB-259.md) Les formulaires de modèle et les réglages d'équipe préchargent leurs lieux — 2026-12-03
+- [x] [`WEB-258`](ledger/WEB/WEB-258.md) Le calendrier vide cherche six mois après la fin du mois, sans déborder en décembre — 2026-12-03
+- [x] [`WEB-257`](ledger/WEB/WEB-257.md) « Ma position » centre de nouveau la carte avec maplibre-gl 6.20 — 2026-12-03
 - [x] [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements — en partie, le reste est ouvert
 - [x] [`WEB-246`](ledger/WEB/WEB-246.md) Le générateur du formulaire de sortie signale un lieu sans position — 2026-12-01
 - [x] [`WEB-245`](ledger/WEB/WEB-245.md) La trace colorée selon l'alignement continu avec le vent — 2026-12-01

@@ -35,7 +35,7 @@ vi.mock('./teamSwitcherData', () => ({ invalidateTeamSwitcher: vi.fn() }))
 vi.mock('@/lib/teamDashboardCache', () => ({ invalidateTeamDashboard: vi.fn() }))
 
 import { TeamFullNotice, TeamMemberCounter } from './TeamMemberLimit'
-import { isInvitationBlocked, isTeamFull } from './teamMemberLimit'
+import { isInvitationBlocked, isTeamFull } from './memberLimitRules'
 import { useJoinTeamAction } from './useJoinTeamAction'
 import { useAcceptPendingInvitation } from './useAcceptPendingInvitation'
 

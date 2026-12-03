@@ -69,6 +69,26 @@ class _AsyncBackend implements StyleBackend {
     String url,
     Map<String, Object?> specification,
   ) => _tick();
+
+  @override
+  void setFeatureState(FeatureRef feature, Map<String, Object?> state) {}
+
+  @override
+  void removeFeatureState(
+    String sourceId, {
+    String? sourceLayer,
+    Object? id,
+    String? key,
+  }) {}
+
+  @override
+  void setGlobalStateProperty(String name, Object? value) {}
+
+  @override
+  void setLight(Map<String, Object?> json) {}
+
+  @override
+  void setTransition(StyleTransition transition) {}
 }
 
 /// Un style sur les **vraies** collections de `maplibre` : elles appliquent

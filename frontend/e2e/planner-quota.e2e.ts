@@ -237,10 +237,14 @@ test.describe('personal quota of the GPX tools', () => {
     await hydrated(create)
     await expect(create).toBeDisabled()
     await expect(
-      main.getByText("Vous ne faites partie d'aucune équipe en offre Illimitée", { exact: false })
+      main.getByText("Vous n'organisez ni n'administrez aucune équipe en offre Illimitée", {
+        exact: false,
+      })
     ).toBeVisible()
     await expect(
-      main.getByText('Rejoindre une équipe en offre Illimitée lève cette limite.')
+      main.getByText('Organiser ou administrer une équipe en offre Illimitée lève cette limite', {
+        exact: false,
+      })
     ).toBeVisible()
     // The file cards stay open
     await expect(main.getByRole('button', { name: 'Choisir un fichier' })).toBeEnabled()

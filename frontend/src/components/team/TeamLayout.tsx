@@ -25,7 +25,7 @@ import { paths } from '@/config/paths'
 import { useTeamAccess } from '@/lib/teamAccess'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { TeamFullNotice } from './TeamMemberLimit'
-import { isTeamFull } from './teamMemberLimit'
+import { isTeamFull } from './memberLimitRules'
 
 interface TeamLayoutProps {
   team: TeamDetailDto

@@ -94,7 +94,9 @@ test.describe('members: promotion to administrator and the role filter', () => {
     await expect(main(page).getByText(organizer.user.displayName, { exact: true })).toBeVisible()
     await expect(main(page).getByText(plain.user.displayName, { exact: true })).toHaveCount(0)
 
-    // Plain members, last: the organizer and the administrators are filtered out.
+    // Plain members, last: the organizer and the administrators are filtered out. After the
+    // reload the select only opens once the page has hydrated.
+    await hydrated(main(page).getByRole('combobox', { name: 'Rôle', exact: true }))
     await main(page).getByRole('combobox', { name: 'Rôle', exact: true }).click()
     await page.getByRole('option', { name: 'Membre', exact: true }).click()
     await expectQuery(page, { role: 'MEMBER' })
@@ -130,7 +132,9 @@ test.describe('members: promotion to administrator and the role filter', () => {
       main(page).getByRole('heading', { name: 'Aucun membre pour ces filtres' })
     ).toBeVisible()
     await expect(main(page).getByText('Rien ne correspond à : Organisateur.')).toBeVisible()
-    await main(page).getByRole('button', { name: 'Effacer les filtres' }).click()
+    const clear = main(page).getByRole('button', { name: 'Effacer les filtres' })
+    await hydrated(clear)
+    await clear.click()
     await expectQuery(page, {})
     await expect(main(page).getByText(member.user.displayName, { exact: true })).toBeVisible()
   })

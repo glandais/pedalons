@@ -19,7 +19,7 @@ import { TEAM_ROLE_COLORS } from '@/lib/badgeColors.generated'
 import { paths } from '@/config/paths'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { TeamFullNotice, TeamMemberCounter } from '@/components/team/TeamMemberLimit'
-import { isTeamFull } from '@/components/team/teamMemberLimit'
+import { isTeamFull } from '@/components/team/memberLimitRules'
 import { DashboardSection } from './DashboardSection'
 import { OPEN_INVITE_STATE } from './dashboardHelpers'
 

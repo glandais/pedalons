@@ -2,9 +2,11 @@ import type { QueryClient } from '@tanstack/react-query'
 import { getGetTeamQueryKey, prefetchGetTeamQuery, useGetTeam } from '@/api/endpoints/teams/teams'
 import { prefetchGetTeamWebhookQuery } from '@/api/endpoints/team-webhook/team-webhook'
 import { prefetchAdminGetTeamQuery } from '@/api/endpoints/admin-teams/admin-teams'
+import { prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
 import type { TeamDetailDto } from '@/api/dto'
 import { teamAccess } from '@/lib/teamAccess'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { prefetchRideFormPlaces } from '@/pages/ride/rideFormData'
 
 /**
  * `TeamSettingsPage` reads the team — the form, the slug change and the delete confirmation all
@@ -35,5 +37,11 @@ export async function prefetchTeamSettings(queryClient: QueryClient, teamSlug: s
     prefetchGetTeamWebhookQuery(queryClient, teamSlug),
     // `TeamForm` reads the plan's note there, for the platform admin only (docs/LEDGER_*.md BILL-10).
     isPlatformAdmin ? prefetchAdminGetTeamQuery(queryClient, team.id) : undefined,
+    // `TeamForm`'s default start and end `PlaceSelect` (API-237): their filtered lists, read from
+    // the mount, and the places already chosen, looked up by id for their names.
+    prefetchRideFormPlaces(queryClient, teamSlug),
+    ...[team.defaultStartPlace?.id, team.defaultEndPlace?.id]
+      .filter((id): id is string => !!id)
+      .map((placeId) => prefetchGetPlaceQuery(queryClient, teamSlug, placeId)),
   ])
 }

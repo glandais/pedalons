@@ -9,7 +9,7 @@ import {
 import { getGetTeamQueryKey, getListTeamsQueryKey } from '@/api/endpoints/teams/teams'
 import type { MyInvitationDto } from '@/api/dto'
 import { paths } from '@/config/paths'
-import { isMemberLimitError } from './teamMemberLimit'
+import { isMemberLimitError } from './memberLimitRules'
 
 /**
  * Accepts one of the caller's own invitations and lands on the team it opens, as the e-mail link's

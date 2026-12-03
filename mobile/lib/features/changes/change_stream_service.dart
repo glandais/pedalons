@@ -205,7 +205,11 @@ class _Run {
 
   void cancel() {
     cancelled = true;
-    unawaited(subscription?.cancel());
+    // `parseSse` est un `async*` suspendu dans son `await for` : l'erreur
+    // d'annulation que dio pousse ensuite dans le corps (le jeton ci-dessous)
+    // arrive dans le futur de `cancel()`, sans pile. Elle est attendue : non
+    // ignorée, c'était une erreur non attrapée à chaque déconnexion.
+    subscription?.cancel().ignore();
     if (!token.isCancelled) token.cancel('stopped');
     if (!stopped.isCompleted) stopped.complete();
   }

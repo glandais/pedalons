@@ -1,10 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { useGetTeam } from '@/api/endpoints/teams/teams'
 import {
+  getGetTemplateQueryKey,
   useGetTemplate,
   prefetchGetTemplateQuery,
 } from '@/api/endpoints/ride-templates/ride-templates'
+import { prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
+import type { RideTemplateDto } from '@/api/dto'
 import { prefetchTeamTags } from '@/config/prefetchHelpers'
+import { prefetchRideFormPlaces } from '@/pages/ride/rideFormData'
 
 /**
  * `CreateRideTemplatePage` and `EditRideTemplatePage` read the team (and, for the edit page, the
@@ -40,9 +44,15 @@ export function useEditRideTemplateFormData(
   return { team, template }
 }
 
-/** Server-side counterpart of what `RideTemplateEditor` reads on a new template: its tags. */
+/**
+ * Server-side counterpart of what `RideTemplateEditor` reads on a new template: its tags, and the
+ * two filtered place lists its start and end `PlaceSelect` query from the mount (API-233).
+ */
 export async function prefetchCreateRideTemplateForm(queryClient: QueryClient, teamSlug: string) {
-  await prefetchTeamTags(queryClient, teamSlug, 'RIDE')
+  await Promise.all([
+    prefetchTeamTags(queryClient, teamSlug, 'RIDE'),
+    prefetchRideFormPlaces(queryClient, teamSlug),
+  ])
 }
 
 /**
@@ -55,8 +65,16 @@ export async function prefetchEditRideTemplateForm(
   teamSlug: string,
   templateSlug: string
 ) {
-  await Promise.all([
-    prefetchGetTemplateQuery(queryClient, teamSlug, templateSlug),
+  const [template] = await Promise.all([
+    prefetchGetTemplateQuery(queryClient, teamSlug, templateSlug).then(() =>
+      queryClient.getQueryData<RideTemplateDto>(getGetTemplateQueryKey(teamSlug, templateSlug))
+    ),
     prefetchCreateRideTemplateForm(queryClient, teamSlug),
   ])
+  // Each `PlaceSelect` looks its selected place up by id to show its name.
+  await Promise.all(
+    [template?.startPlace?.id, template?.endPlace?.id]
+      .filter((id): id is string => !!id)
+      .map((placeId) => prefetchGetPlaceQuery(queryClient, teamSlug, placeId))
+  )
 }

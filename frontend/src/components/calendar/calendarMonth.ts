@@ -19,6 +19,19 @@ export function monthBounds(date: string, tz: string): { start: Date; end: Date 
   return { start: start.toDate(), end: start.add(1, 'month').toDate() }
 }
 
+/**
+ * The end of the look-ahead after the month that begins at `monthStart` (its first midnight in
+ * `tz`): the first midnight, in `tz`, of the month `LOOKAHEAD_MONTHS` after the next one.
+ */
+export function lookaheadEnd(monthStart: Date, tz: string): Date {
+  // Through the calendar date: `add` on a zoned dayjs keeps the start's offset across a DST change.
+  const first = dayjs(monthStart)
+    .tz(tz)
+    .add(LOOKAHEAD_MONTHS + 1, 'month')
+    .format('YYYY-MM-01')
+  return dayjs.tz(first, tz).toDate()
+}
+
 /** Whether `event` shows in `[start, end)`: it begins before the end and is not over before the start. */
 export function overlaps(event: CalendarEventDto, start: Date, end: Date): boolean {
   const from = new Date(event.start).getTime()
