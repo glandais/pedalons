@@ -40,10 +40,10 @@ export const ListAllRoutesQueryParams = zod.object({
   search: zod.string().optional().describe('Search by name/markdown'),
   size: zod.int().default(listAllRoutesQuerySizeDefault).describe('Page size'),
   sortBy: zod
-    .enum(['DISTANCE', 'ELEVATION_GAIN', 'HILLINESS', 'DATE_TIME', 'LAST_USED'])
+    .enum(['DISTANCE', 'ELEVATION_GAIN', 'HILLINESS', 'DATE_TIME', 'UPDATED_AT', 'LAST_USED'])
     .optional()
     .describe(
-      "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)"
+      "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, UPDATED_AT, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)"
     ),
   sortDir: zod.enum(['ASC', 'DESC']).optional().describe('Sort direction (ASC, DESC)'),
   surfaceType: zod
@@ -765,10 +765,10 @@ export const ListRoutesQueryParams = zod.object({
   search: zod.string().optional().describe('Search by name/markdown'),
   size: zod.int().default(listRoutesQuerySizeDefault).describe('Page size'),
   sortBy: zod
-    .enum(['DISTANCE', 'ELEVATION_GAIN', 'HILLINESS', 'DATE_TIME', 'LAST_USED'])
+    .enum(['DISTANCE', 'ELEVATION_GAIN', 'HILLINESS', 'DATE_TIME', 'UPDATED_AT', 'LAST_USED'])
     .optional()
     .describe(
-      "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)"
+      "Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, UPDATED_AT, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise)"
     ),
   sortDir: zod.enum(['ASC', 'DESC']).optional().describe('Sort direction (ASC, DESC)'),
   surfaceType: zod

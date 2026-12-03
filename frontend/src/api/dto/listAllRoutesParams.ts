@@ -36,7 +36,7 @@ export type ListAllRoutesParams = {
   search?: string
   /** Page size */
   size?: number
-  /** Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise) */
+  /** Sort by field (DISTANCE, ELEVATION_GAIN, HILLINESS, DATE_TIME, UPDATED_AT, LAST_USED — the last one on a team's list only, for its organisers and administrators and platform admins: 400 otherwise) */
   sortBy?: RouteSortBy
   /** Sort direction (ASC, DESC) */
   sortDir?: SortDirection

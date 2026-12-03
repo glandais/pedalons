@@ -5,5 +5,6 @@ export const RouteSortBy = {
   ELEVATION_GAIN: 'ELEVATION_GAIN',
   HILLINESS: 'HILLINESS',
   DATE_TIME: 'DATE_TIME',
+  UPDATED_AT: 'UPDATED_AT',
   LAST_USED: 'LAST_USED',
 } as const

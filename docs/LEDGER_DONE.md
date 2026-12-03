@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **707 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
+Index des **707 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -181,6 +181,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation — en partie, le reste est ouvert
 - [x] [`WEB-259`](ledger/WEB/WEB-259.md) Les formulaires de modèle et les réglages d'équipe préchargent leurs lieux — 2026-12-03
 - [x] [`WEB-258`](ledger/WEB/WEB-258.md) Le calendrier vide cherche six mois après la fin du mois, sans déborder en décembre — 2026-12-03
 - [x] [`WEB-257`](ledger/WEB/WEB-257.md) « Ma position » centre de nouveau la carte avec maplibre-gl 6.20 — 2026-12-03

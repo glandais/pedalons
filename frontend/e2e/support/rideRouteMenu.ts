@@ -6,6 +6,7 @@ import type {
   PointWeatherDto,
   RideDto,
   RideRequest,
+  WindDto,
   RouteDto,
   RouteGeneratorRequest,
   RouteGeneratorResponse,
@@ -104,7 +105,8 @@ export async function pickerRoutes(organizer: AuthResponse, teamSlug: string) {
 /** The forecast answer of GET …/weather/departure, for the instant the form asked. */
 export function pointWeather(
   status: PointWeatherDto['departure']['status'],
-  at: string
+  at: string,
+  wind: { direction: number; compass: WindDto['compass'] } = { direction: 270, compass: 'W' }
 ): PointWeatherDto {
   const attribution = { name: 'Open-Meteo.com', url: 'https://open-meteo.com/' }
   if (status !== 'OK') return { departure: { status }, attribution }
@@ -123,7 +125,7 @@ export function pointWeather(
         precipitationProbability: 10,
         precipitation: 0,
         // A westerly wind: the picker presets « Retour vent de dos (vent d'ouest) »
-        wind: { speed: 15, gusts: 28, direction: 270, compass: 'W' },
+        wind: { speed: 15, gusts: 28, direction: wind.direction, compass: wind.compass },
       },
     },
   }
@@ -137,7 +139,11 @@ export interface WeatherAsk {
 }
 
 /** Answers GET …/weather/departure with `status` and records each question. */
-export async function stubDepartureWeather(page: Page, status: 'OK' | 'NOT_YET_AVAILABLE' = 'OK') {
+export async function stubDepartureWeather(
+  page: Page,
+  status: 'OK' | 'NOT_YET_AVAILABLE' = 'OK',
+  wind?: { direction: number; compass: WindDto['compass'] }
+) {
   const asks: WeatherAsk[] = []
   await page.route(
     (url) => url.pathname.endsWith('/weather/departure'),
@@ -145,7 +151,7 @@ export async function stubDepartureWeather(page: Page, status: 'OK' | 'NOT_YET_A
       const params = new URL(route.request().url()).searchParams
       const at = params.get('at') ?? new Date().toISOString()
       asks.push({ lat: Number(params.get('lat')), lon: Number(params.get('lon')), at })
-      await route.fulfill({ json: pointWeather(status, at) })
+      await route.fulfill({ json: pointWeather(status, at, wind) })
     }
   )
   return asks

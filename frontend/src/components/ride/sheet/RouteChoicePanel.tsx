@@ -10,6 +10,7 @@ import {
   Drawer,
   Group,
   Loader,
+  NativeSelect,
   NumberInput,
   Stack,
   Switch,
@@ -17,27 +18,26 @@ import {
   Title,
   UnstyledButton,
 } from '@mantine/core'
-import { IconFileUpload, IconMap, IconSparkles } from '@tabler/icons-react'
-import type { RouteDto } from '@/api/dto'
+import { IconFileUpload, IconMap, IconSearchOff, IconSparkles } from '@tabler/icons-react'
+import { Practice, WindDirection, type RouteDto } from '@/api/dto'
 import { useListRoutes } from '@/api/endpoints/routes/routes'
 import { PlannerQuotaMessage } from '@/components/planner/PlannerQuotaModal'
 import { useMediaMatch } from '@/hooks/useResponsive'
 import { useUnits } from '@/hooks/useUnits'
 import { isEndFar } from '@/lib/routeGenerator'
 import { windDirectionToCompass } from '@/lib/routePickerContext'
+import { EmptyState } from '../../common/EmptyState'
 import { Pagination } from '../../common/Pagination'
 import { SearchInput } from '../../common/SearchInput'
 import { SheetRouteRow } from './SheetRouteRow'
-import { bankSearchParams, teamRoutesParams } from './sheetRoutes'
+import { SHEET_LIST_SIZE, sheetRoutesParams, type SheetSort } from './sheetRoutes'
 import type { PanelRequest, SheetRouteCore } from './useSheetRouteActions'
 
 const MILE_M = 1609.344
 const METRIC_CHOICES = [40, 60, 80, 100, 120]
 const IMPERIAL_CHOICES = [25, 35, 50, 60, 75]
-const TEAM_FIRST_PAGE = 5
-const TEAM_MORE = 10
-const TEAM_MAX = 50
-const BANK_PAGE_SIZE = 10
+const PRACTICES = [Practice.ROAD, Practice.GRAVEL, Practice.MTB]
+const WIND_SECTORS = Object.values(WindDirection)
 const DEFAULT_GENERATOR_KM = 50
 
 interface RouteChoicePanelProps {
@@ -106,7 +106,8 @@ function NewRouteButton({
 /**
  * « Choisir un parcours »: the one panel for « Un autre parcours », « Changer pour les N groupes »
  * and « Donner un autre parcours à ce groupe » (docs/LEDGER_*.md WEB-250). Ranked by intention: the
- * team's routes from this start at the distance wanted, the whole library by a search, then making
+ * team's routes, one list filtered by distance, practice, wind and name (docs/LEDGER_*.md WEB-261),
+ * limited to those leaving from the ride's start, then making
  * one (the generator, drawing, a GPX file) with its cost in quota said before. It knows the ride's
  * start, finish, day, forecast wind and the groups' practice; nothing here opens a route form.
  */
@@ -135,30 +136,42 @@ export function RouteChoicePanel({
     targetM = Number(choice) * (imperial ? MILE_M : 1000)
   }
 
-  // --- The team's routes from this start ---
-  const [teamSize, setTeamSize] = useState(TEAM_FIRST_PAGE)
-  const team = useListRoutes(
-    context.teamSlug,
-    teamRoutesParams({
-      start: context.start,
-      practice: info.practice,
-      targetM,
-      canSortByLastUsed: context.canSortByLastUsed,
-      size: teamSize,
-    }),
-    { query: { enabled: !!context.start, placeholderData: keepPreviousData } }
+  // --- The team's routes: one list, filtered; panel-local state (a drawer in a form, not a list page) ---
+  const [practices, setPractices] = useState<Practice[]>(() =>
+    info.practice ? [info.practice] : []
   )
-  const teamRoutes = team.data?.routes ?? []
-  const teamTotal = team.data?.total ?? 0
-
-  // --- The whole library, by a search ---
+  // The forecast arrives after the panel may have opened: it preselects until the person chooses
+  const [windChoice, setWindChoice] = useState<string | undefined>(undefined)
+  const wind = windChoice ?? context.wind ?? ''
+  const setWind = (value: string) => setWindChoice(value)
+  const [sort, setSort] = useState<SheetSort>(context.canSortByLastUsed ? 'reuse' : 'recent')
   const [searchInput, setSearchInput] = useState('')
   const [search] = useDebouncedValue(searchInput.trim(), 300)
-  const [bankPage, setBankPage] = useState(0)
-  const bank = useListRoutes(context.teamSlug, bankSearchParams(search, bankPage), {
-    query: { enabled: search.length > 0, placeholderData: keepPreviousData },
-  })
-  const bankRoutes = search.length > 0 ? (bank.data?.routes ?? []) : []
+  const [page, setPage] = useState(0)
+  const list = useListRoutes(
+    context.teamSlug,
+    sheetRoutesParams({
+      start: context.start,
+      practices,
+      targetM,
+      wind: wind ? (wind as WindDirection) : undefined,
+      sort,
+      canSortByLastUsed: context.canSortByLastUsed,
+      search,
+      page,
+    }),
+    { query: { placeholderData: keepPreviousData } }
+  )
+  const listRoutes = list.data?.routes ?? []
+  const filtered = practices.length > 0 || wind !== '' || targetM !== undefined || search.length > 0
+  const clearFilters = () => {
+    setPractices([])
+    setWind('')
+    setChoice('any')
+    setOtherValue('')
+    setSearchInput('')
+    setPage(0)
+  }
 
   // --- The generator ---
   const generatorKm =
@@ -228,7 +241,14 @@ export function RouteChoicePanel({
           </Text>
         )}
         <Section title={t('rides.sheet.panel.distance')}>
-          <Chip.Group multiple={false} value={choice} onChange={(v) => setChoice(v)}>
+          <Chip.Group
+            multiple={false}
+            value={choice}
+            onChange={(v) => {
+              setChoice(v)
+              setPage(0)
+            }}
+          >
             <Group gap="xs" role="group" aria-label={t('rides.sheet.panel.distance')}>
               <Chip value="any" data-testid="sheet-panel-distance-any">
                 {t('rides.sheet.panel.distanceAny')}
@@ -247,7 +267,10 @@ export function RouteChoicePanel({
             <NumberInput
               aria-label={t('rides.sheet.panel.distance')}
               value={otherValue}
-              onChange={setOtherValue}
+              onChange={(v) => {
+                setOtherValue(v)
+                setPage(0)
+              }}
               min={1}
               decimalScale={1}
               rightSection={<Text size="sm">{imperial ? 'mi' : 'km'}</Text>}
@@ -281,20 +304,114 @@ export function RouteChoicePanel({
           </Section>
         )}
 
-        <Section title={t('rides.sheet.panel.teamTitle')}>
-          {!context.start ? (
-            <Text size="sm" c="dimmed">
-              {t('rides.sheet.panel.teamNoStart')}
+        <Section title={t('rides.sheet.panel.listTitle')}>
+          <SearchInput
+            id="sheet-panel-search"
+            fullWidth
+            value={searchInput}
+            onChange={(value) => {
+              setSearchInput(value)
+              setPage(0)
+            }}
+            placeholder={t('rides.sheet.panel.search')}
+          />
+          <Chip.Group
+            multiple
+            value={practices}
+            onChange={(v) => {
+              setPractices(v as Practice[])
+              setPage(0)
+            }}
+          >
+            <Text size="sm" fw={500} id="sheet-panel-practice-label">
+              {t('rides.sheet.panel.practice')}
             </Text>
-          ) : team.isPending ? (
+            <Group gap="xs" role="group" aria-labelledby="sheet-panel-practice-label">
+              {PRACTICES.map((p) => (
+                <Chip key={p} value={p} data-testid={`sheet-panel-practice-${p}`}>
+                  {t(`practice.${p}`)}
+                </Chip>
+              ))}
+            </Group>
+          </Chip.Group>
+          <Group gap="sm" grow align="flex-end">
+            <NativeSelect
+              label={t('rides.sheet.panel.windLabel')}
+              data-testid="sheet-panel-wind"
+              value={wind}
+              onChange={(event) => {
+                setWind(event.currentTarget.value)
+                setPage(0)
+              }}
+              data={[
+                { value: '', label: t('rides.sheet.panel.windAll') },
+                ...WIND_SECTORS.map((w) => {
+                  const name = t(`routes.list.filters.windDirection.${w}`)
+                  return {
+                    value: w,
+                    label:
+                      w === context.wind ? t('rides.sheet.panel.windForecast', { name }) : name,
+                  }
+                }),
+              ]}
+            />
+            <NativeSelect
+              label={t('rides.sheet.panel.sortLabel')}
+              data-testid="sheet-panel-sort"
+              value={sort}
+              onChange={(event) => {
+                setSort(event.currentTarget.value as SheetSort)
+                setPage(0)
+              }}
+              data={[
+                ...(context.canSortByLastUsed
+                  ? [{ value: 'reuse', label: t('rides.sheet.panel.sortReuse') }]
+                  : []),
+                { value: 'recent', label: t('rides.sheet.panel.sortRecent') },
+              ]}
+            />
+          </Group>
+          {!context.start && (
+            <Text size="xs" c="dimmed" data-testid="sheet-panel-no-start">
+              {t('rides.sheet.panel.noStart')}
+            </Text>
+          )}
+          {list.isPending ? (
             <Loader size="sm" />
-          ) : teamRoutes.length === 0 ? (
-            <Text size="sm" c="dimmed">
-              {t('rides.sheet.panel.teamEmpty')}
-            </Text>
+          ) : listRoutes.length === 0 ? (
+            <div data-testid="sheet-panel-empty">
+              {filtered ? (
+                <EmptyState
+                  variant="filtered"
+                  order={4}
+                  icon={<IconSearchOff size={48} />}
+                  title={t('rides.sheet.panel.empty')}
+                  actions={
+                    <Button
+                      variant="default"
+                      data-testid="sheet-panel-clear"
+                      onClick={clearFilters}
+                    >
+                      {t('common.clearFilters')}
+                    </Button>
+                  }
+                />
+              ) : (
+                <Text size="sm" c="dimmed" data-testid="sheet-panel-empty-unfiltered">
+                  {context.start
+                    ? t('rides.sheet.panel.emptyHere')
+                    : t('rides.sheet.panel.emptyTeam')}
+                </Text>
+              )}
+            </div>
           ) : (
-            <>
-              {teamRoutes.map((route) => (
+            <Stack
+              gap="xs"
+              data-testid="sheet-panel-list"
+              aria-busy={list.isPlaceholderData}
+              style={{ opacity: list.isPlaceholderData ? 0.5 : 1 }}
+            >
+              {listRoutes.map((route) => (
                 <SheetRouteRow
                   key={route.slug}
                   route={route}
@@ -304,59 +421,14 @@ export function RouteChoicePanel({
                   disabled={routes.busy}
                 />
               ))}
-              {teamRoutes.length < teamTotal && teamSize < TEAM_MAX && (
-                <Button
-                  variant="subtle"
-                  size="xs"
-                  loading={team.isFetching}
-                  data-testid="sheet-panel-team-more"
-                  onClick={() => setTeamSize((n) => Math.min(TEAM_MAX, n + TEAM_MORE))}
-                >
-                  {t('rides.sheet.panel.teamMore')}
-                </Button>
-              )}
-            </>
+              <Pagination
+                variant="compact"
+                currentPage={page}
+                totalPages={Math.ceil((list.data?.total ?? 0) / SHEET_LIST_SIZE)}
+                onPageChange={setPage}
+              />
+            </Stack>
           )}
-        </Section>
-
-        <Section title={t('rides.sheet.panel.bankTitle')}>
-          <SearchInput
-            id="sheet-panel-search"
-            fullWidth
-            value={searchInput}
-            onChange={(value) => {
-              setSearchInput(value)
-              setBankPage(0)
-            }}
-            placeholder={t('rides.sheet.panel.bankSearch')}
-          />
-          {search.length > 0 &&
-            (bank.isPending ? (
-              <Loader size="sm" />
-            ) : bankRoutes.length === 0 ? (
-              <Text size="sm" c="dimmed">
-                {t('rides.sheet.panel.bankEmpty')}
-              </Text>
-            ) : (
-              <>
-                {bankRoutes.map((route) => (
-                  <SheetRouteRow
-                    key={route.slug}
-                    route={route}
-                    context={context}
-                    current={route.slug === info.routeSlug}
-                    onUse={useRoute}
-                    disabled={routes.busy}
-                  />
-                ))}
-                <Pagination
-                  variant="compact"
-                  currentPage={bankPage}
-                  totalPages={Math.ceil((bank.data?.total ?? 0) / BANK_PAGE_SIZE)}
-                  onPageChange={setBankPage}
-                />
-              </>
-            ))}
         </Section>
 
         <Divider />

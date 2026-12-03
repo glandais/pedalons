@@ -162,17 +162,30 @@ export function distanceWindowM(targetM: number): { minDistance: number; maxDist
   }
 }
 
-/** The team's routes from the ride's start, at the distance wanted, the longest unridden first. */
-export function teamRoutesParams(c: {
+export const SHEET_LIST_SIZE = 10
+
+/** « Réutiliser »: the least recently ridden first (never ridden last); « Plus récents »: the latest modified first. */
+export type SheetSort = 'reuse' | 'recent'
+
+/**
+ * The one list of the choice panel (docs/LEDGER_*.md WEB-261): the team's routes starting near the
+ * ride's start (the whole library while it has none), by distance window, practice surfaces (the
+ * union of the practices chosen), wind sector and name, one page at a time. « Réutiliser » is only
+ * for those who may sort by last use: for the others it falls back to « Plus récents ».
+ */
+export function sheetRoutesParams(c: {
   start?: GeoPoint
-  practice?: Practice
+  practices?: readonly Practice[]
   targetM?: number
+  wind?: WindDirection
+  sort: SheetSort
   canSortByLastUsed: boolean
-  size: number
+  search?: string
+  page: number
 }): ListRoutesParams {
   const params: ListRoutesParams = {
-    page: 0,
-    size: c.size,
+    page: c.page,
+    size: SHEET_LIST_SIZE,
     excludeDeleted: true,
     view: ListViewMode.COMPACT,
   }
@@ -182,18 +195,21 @@ export function teamRoutesParams(c: {
     params.nearRadius = PICKER_DEFAULT_RADIUS_M
     params.nearType = NearType.START
   }
-  if (c.practice) params.surfaceType = practiceSurfaces(c.practice)
+  if (c.practices && c.practices.length > 0) {
+    params.surfaceType = [...new Set(c.practices.flatMap((p) => practiceSurfaces(p)))]
+  }
   if (c.targetM !== undefined) Object.assign(params, distanceWindowM(c.targetM))
-  if (c.canSortByLastUsed) {
+  if (c.wind) params.windDirection = c.wind
+  const search = c.search?.trim()
+  if (search) params.search = search
+  if (c.sort === 'reuse' && c.canSortByLastUsed) {
     params.sortBy = RouteSortBy.LAST_USED
     params.sortDir = SortDirection.ASC
+  } else {
+    params.sortBy = RouteSortBy.UPDATED_AT
+    params.sortDir = SortDirection.DESC
   }
   return params
-}
-
-/** The whole library, by a search. */
-export function bankSearchParams(search: string, page: number): ListRoutesParams {
-  return { page, size: 10, excludeDeleted: true, view: ListViewMode.COMPACT, search }
 }
 
 export type SaveCost =

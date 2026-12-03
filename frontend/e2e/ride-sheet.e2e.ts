@@ -97,6 +97,11 @@ const chip = (page: Page, testId: string) =>
 
 const panel = (page: Page) => page.getByTestId('sheet-route-panel')
 
+/** The panel preselects the forecast wind (WEB-261): the routes of these tests have no wind sector of their own. */
+const anyWind = async (page: Page) => {
+  await page.getByTestId('sheet-panel-wind').selectOption('')
+}
+
 /** Opens a group's « … » menu again until its item shows: the cards above can still be settling. */
 const openGroupMore = async (page: Page, index: number) => {
   await expect(async () => {
@@ -270,6 +275,7 @@ test.describe('groups and routes in blocks', () => {
     // For both groups: the current route is marked, not offered
     await change.click()
     await expect(panel(page)).toContainText(`Parcours de ${a} et ${c}`)
+    await anyWind(page)
     await expect(page.getByTestId(`sheet-panel-row-${routes.road.slug}`)).toBeVisible()
     await expect(page.getByTestId(`sheet-panel-use-${routes.road.slug}`)).toHaveCount(0)
     await page.getByTestId(`sheet-panel-use-${routes.gravel.slug}`).click()
@@ -283,6 +289,7 @@ test.describe('groups and routes in blocks', () => {
     await page.getByTestId('sheet-group-1-other-route').click()
     await expect(panel(page)).toContainText(`Parcours de ${c}`)
     await expect(panel(page)).not.toContainText(`${a} et ${c}`)
+    await anyWind(page)
     await page.getByTestId(`sheet-panel-use-${routes.mixed.slug}`).click()
     await expect(panel(page)).toBeHidden()
     await expect(page.getByTestId('sheet-block-0')).toContainText(routes.gravel.name)
@@ -440,13 +447,17 @@ test.describe('create through the sheet', () => {
     expect(Number(asked.get('nearLat'))).toBeCloseTo(START_LAT, 3)
     expect(Number(asked.get('nearLon'))).toBeCloseTo(START_LON, 3)
     expect(asked.get('sortBy')).toBe('LAST_USED')
-    expect(asked.get('size')).toBe('5')
+    expect(asked.get('sortDir')).toBe('ASC')
+    expect(asked.get('size')).toBe('10')
 
     await expect(panel(page)).toContainText(`Parcours de ${d}`)
     const context1 = page.getByTestId('sheet-panel-context')
     await expect(context1).toContainText(place.name)
     await expect(context1).toContainText('en boucle')
     await expect(context1).toContainText('vent :')
+    // The forecast wind preselects the filter, whenever the forecast arrives
+    await expect(page.getByTestId('sheet-panel-wind')).not.toHaveValue('')
+    await anyWind(page)
 
     // The team's routes from this start, with when they were last ridden
     const roadRow = page.getByTestId(`sheet-panel-row-${routes.road.slug}`)
@@ -465,23 +476,23 @@ test.describe('create through the sheet', () => {
     const wanted = new URL((await forty).url()).searchParams
     expect(wanted.get('minDistance')).toBe('34000')
     expect(wanted.get('maxDistance')).toBe('46000')
-    await expect(panel(page)).toContainText(
-      "Aucun parcours de l'équipe ne part d'ici à cette distance."
+    await expect(page.getByTestId('sheet-panel-empty')).toContainText(
+      'Aucun parcours ne correspond.'
     )
 
     // « Toutes » again: the list is back
     await chip(page, 'sheet-panel-distance-any').click()
     await expect(page.getByTestId(`sheet-panel-row-${routes.road.slug}`)).toBeVisible()
 
-    // The whole library, by a search
+    // By name, in the same list
     const searched = page.waitForRequest(
       (r) => isRouteList(r, team.slug) && new URL(r.url()).searchParams.has('search')
     )
     await panel(page).getByPlaceholder('Rechercher un parcours…').fill(routes.mixed.name)
     expect(new URL((await searched).url()).searchParams.get('search')).toBe(routes.mixed.name)
-    const bank = panel(page).getByRole('region', { name: "Tous les parcours de l'équipe" })
-    await expect(bank.getByTestId(`sheet-panel-row-${routes.mixed.slug}`)).toBeVisible()
-    await bank.getByTestId(`sheet-panel-use-${routes.mixed.slug}`).click()
+    const list = page.getByTestId('sheet-panel-list')
+    await expect(list.getByTestId(`sheet-panel-row-${routes.mixed.slug}`)).toBeVisible()
+    await list.getByTestId(`sheet-panel-use-${routes.mixed.slug}`).click()
     await expect(panel(page)).toBeHidden()
     await expect(page.getByTestId('sheet-block-3')).toContainText(routes.mixed.name)
 

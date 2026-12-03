@@ -177,6 +177,22 @@ class RouteLastUsedResourceTest extends AbstractResourceTest {
   }
 
   @Test
+  void sortByUpdatedAt_mostRecentlyModifiedFirst() {
+    dataService.setRouteUpdatedAt(routeA, days(-5));
+    dataService.setRouteUpdatedAt(routeB, days(-1));
+    dataService.setRouteUpdatedAt(routeC, days(-3));
+    dataService.setRouteUpdatedAt(routeD, days(-9));
+    as(getAccessToken(USER3), teamList() + "?sortBy=UPDATED_AT&sortDir=DESC")
+        .then()
+        .statusCode(200)
+        .body("routes.name", contains("Route B", "Route C", "Route A", "Route D"));
+    as(getAccessToken(USER3), teamList() + "?sortBy=UPDATED_AT&sortDir=ASC")
+        .then()
+        .statusCode(200)
+        .body("routes.name", contains("Route D", "Route A", "Route C", "Route B"));
+  }
+
+  @Test
   void sortByLastUsed_refused() {
     for (String token : new String[] {getAccessToken(USER3), getAccessToken(USER4)}) {
       as(token, teamList() + "?sortBy=LAST_USED")

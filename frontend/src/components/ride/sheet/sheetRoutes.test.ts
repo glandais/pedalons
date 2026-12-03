@@ -9,7 +9,6 @@ import type {
   WindDirection,
 } from '@/api/dto'
 import {
-  bankSearchParams,
   distanceWindowM,
   lastRidden,
   otherUsages,
@@ -17,8 +16,8 @@ import {
   releasedSlugs,
   sheetRouteName,
   sheetRouteVisibility,
+  sheetRoutesParams,
   targetPractice,
-  teamRoutesParams,
   variantDistancesKm,
   variantSharedM,
   variantSources,
@@ -145,12 +144,12 @@ describe('lastRidden', () => {
   })
 })
 
-describe('teamRoutesParams', () => {
+describe('sheetRoutesParams', () => {
   const start = { lat: 45.7, lng: 4.8 }
-  it('asks for the routes leaving the start, longest unridden first', () => {
-    expect(teamRoutesParams({ start, canSortByLastUsed: true, size: 5 })).toEqual({
+  it('asks for the routes leaving the start, least recently ridden first', () => {
+    expect(sheetRoutesParams({ start, sort: 'reuse', canSortByLastUsed: true, page: 0 })).toEqual({
       page: 0,
-      size: 5,
+      size: 10,
       excludeDeleted: true,
       view: 'COMPACT',
       nearLat: 45.7,
@@ -161,39 +160,51 @@ describe('teamRoutesParams', () => {
       sortDir: 'ASC',
     })
   })
-  it('adds the practice and the distance window, never the wind', () => {
-    const p = teamRoutesParams({
+  it('sorts by the latest modified, and falls back to it without the right to sort by last use', () => {
+    const recent = sheetRoutesParams({ start, sort: 'recent', canSortByLastUsed: true, page: 0 })
+    expect(recent).toMatchObject({ sortBy: 'UPDATED_AT', sortDir: 'DESC' })
+    const denied = sheetRoutesParams({ start, sort: 'reuse', canSortByLastUsed: false, page: 0 })
+    expect(denied).toMatchObject({ sortBy: 'UPDATED_AT', sortDir: 'DESC' })
+  })
+  it('adds the union of the practices, the distance window, the wind, the search and the page', () => {
+    const p = sheetRoutesParams({
       start,
-      practice: 'GRAVEL',
+      practices: ['GRAVEL', 'MTB', 'GRAVEL'],
       targetM: 60_000,
+      wind: 'WEST',
+      search: ' lac ',
+      sort: 'recent',
       canSortByLastUsed: false,
-      size: 5,
+      page: 2,
     })
-    expect(p.surfaceType).toEqual(['GRAVEL', 'MIXED'])
+    expect(p.surfaceType).toEqual(['GRAVEL', 'MIXED', 'MTB'])
     expect(p.minDistance).toBe(51_000)
     expect(p.maxDistance).toBe(69_000)
-    expect(p.sortBy).toBeUndefined()
-    expect(p).not.toHaveProperty('windDirection')
+    expect(p.windDirection).toBe('WEST')
+    expect(p.search).toBe('lac')
+    expect(p.page).toBe(2)
   })
-  it('has no proximity without a start', () => {
-    const p = teamRoutesParams({ canSortByLastUsed: false, size: 5 })
-    expect(p).not.toHaveProperty('nearLat')
-    expect(p).not.toHaveProperty('nearRadius')
+  it('sets no filter when none is chosen', () => {
+    const p = sheetRoutesParams({
+      start,
+      practices: [],
+      search: '  ',
+      sort: 'recent',
+      canSortByLastUsed: false,
+      page: 0,
+    })
+    for (const key of ['surfaceType', 'windDirection', 'search', 'minDistance']) {
+      expect(p).not.toHaveProperty(key)
+    }
+  })
+  it('covers the whole library, without proximity, while the ride has no start', () => {
+    const p = sheetRoutesParams({ sort: 'recent', canSortByLastUsed: false, page: 0 })
+    for (const key of ['nearLat', 'nearLon', 'nearRadius', 'nearType']) {
+      expect(p).not.toHaveProperty(key)
+    }
   })
   it('takes at least 5 km either side', () => {
     expect(distanceWindowM(20_000)).toEqual({ minDistance: 15_000, maxDistance: 25_000 })
-  })
-})
-
-describe('bankSearchParams', () => {
-  it('searches the whole library by pages', () => {
-    expect(bankSearchParams('lac', 2)).toEqual({
-      page: 2,
-      size: 10,
-      excludeDeleted: true,
-      view: 'COMPACT',
-      search: 'lac',
-    })
   })
 })
 

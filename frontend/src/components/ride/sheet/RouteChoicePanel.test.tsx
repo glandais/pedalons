@@ -17,8 +17,8 @@ vi.mock('@mantine/hooks', async (importOriginal) => ({
 
 const lists = vi.hoisted(() => ({
   calls: [] as Array<{ params: ListRoutesParams; enabled: boolean | undefined }>,
-  team: [] as unknown[],
-  bank: [] as unknown[],
+  routes: [] as unknown[],
+  total: undefined as number | undefined,
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
   useListRoutes: (
@@ -27,8 +27,12 @@ vi.mock('@/api/endpoints/routes/routes', () => ({
     options?: { query?: { enabled?: boolean } }
   ) => {
     lists.calls.push({ params, enabled: options?.query?.enabled })
-    const routes = params.search !== undefined ? lists.bank : lists.team
-    return { data: { routes, total: routes.length }, isPending: false, isFetching: false }
+    const routes = lists.routes
+    return {
+      data: { routes, total: lists.total ?? routes.length },
+      isPending: false,
+      isFetching: false,
+    }
   },
 }))
 
@@ -49,7 +53,7 @@ const route = (slug: string, over: Record<string, unknown> = {}) =>
 function makeRoutes(over: {
   context?: Partial<SheetRouteCore['context']>
   cost?: SheetRouteCore['creation']['cost']
-  practice?: 'GRAVEL' | undefined
+  practice?: 'GRAVEL' | 'ROAD' | undefined
   sameAs?: SheetRouteCore['sameAsFor'] extends (...a: never) => infer R ? R : never
   quota?: unknown
 }) {
@@ -99,25 +103,25 @@ function makeRoutes(over: {
 
 function renderPanel(routes: SheetRouteCore, intent: 'add' | 'changeBlock' | 'splitGroup' = 'add') {
   const onClose = vi.fn()
-  render(
+  const ui = (r: SheetRouteCore) => (
     <MantineProvider>
       <RouteChoicePanel
         request={{ target: { indices: [0] }, intent }}
         onClose={onClose}
-        routes={routes}
+        routes={r}
       />
     </MantineProvider>
   )
-  return { onClose }
+  const view = render(ui(routes))
+  return { onClose, rerender: (r: SheetRouteCore) => view.rerender(ui(r)) }
 }
 
-const teamCall = () => lists.calls.filter((c) => c.params.search === undefined).at(-1)!
-const bankCall = () => lists.calls.filter((c) => c.params.search !== undefined).at(-1)
+const lastCall = () => lists.calls.at(-1)!
 
 beforeEach(() => {
   lists.calls = []
-  lists.team = []
-  lists.bank = []
+  lists.routes = []
+  lists.total = undefined
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
 })
@@ -127,66 +131,137 @@ afterEach(() => {
 })
 
 describe('RouteChoicePanel (WEB-250)', () => {
-  it('says what it knows of the ride, and lists the team routes from the start by proximity, practice and last use', () => {
+  it('says what it knows of the ride, and lists the routes from the start with the practice and the wind preselected', () => {
     renderPanel(makeRoutes({ practice: 'GRAVEL' }).routes)
     expect(screen.getByTestId('sheet-panel-context').textContent).toBe(
       'Parc de la Tête d’Or, en boucle · 5 déc. · vent : Ouest, 18 km/h'
     )
-    const { params, enabled } = teamCall()
-    expect(enabled).toBe(true)
+    const { params } = lastCall()
     expect(params).toMatchObject({
       nearLat: 45.7,
       nearLon: 4.8,
       nearRadius: 300,
       nearType: 'START',
       surfaceType: ['GRAVEL', 'MIXED'],
+      windDirection: 'WEST',
       sortBy: 'LAST_USED',
       sortDir: 'ASC',
-      size: 5,
+      page: 0,
+      size: 10,
       view: 'COMPACT',
     })
+    expect(params).not.toHaveProperty('minDistance')
+    expect(params).not.toHaveProperty('search')
+    expect((screen.getByTestId('sheet-panel-practice-GRAVEL') as HTMLInputElement).checked).toBe(
+      true
+    )
+    expect((screen.getByTestId('sheet-panel-wind') as HTMLSelectElement).value).toBe('WEST')
+    expect(screen.getByRole('option', { name: 'Ouest (vent prévu)' })).toBeTruthy()
+  })
+
+  it('preselects nothing when the practice and the wind are unknown', () => {
+    renderPanel(makeRoutes({ context: { wind: undefined, windSpeedText: undefined } }).routes)
+    const { params } = lastCall()
+    expect(params).not.toHaveProperty('surfaceType')
+    expect(params).not.toHaveProperty('windDirection')
+    expect((screen.getByTestId('sheet-panel-wind') as HTMLSelectElement).value).toBe('')
+  })
+
+  it('sorts by the latest modified, the only choice without the right to sort by last use', () => {
+    renderPanel(makeRoutes({ context: { canSortByLastUsed: false } }).routes)
+    expect(lastCall().params).toMatchObject({ sortBy: 'UPDATED_AT', sortDir: 'DESC' })
+    const sort = screen.getByTestId('sheet-panel-sort') as HTMLSelectElement
+    expect(Array.from(sort.options).map((o) => o.value)).toEqual(['recent'])
+    cleanup()
+    renderPanel(makeRoutes({}).routes)
+    const both = screen.getByTestId('sheet-panel-sort') as HTMLSelectElement
+    expect(Array.from(both.options).map((o) => o.value)).toEqual(['reuse', 'recent'])
+    fireEvent.change(both, { target: { value: 'recent' } })
+    expect(lastCall().params).toMatchObject({ sortBy: 'UPDATED_AT', sortDir: 'DESC' })
+  })
+
+  it('takes the union of the practices chosen, and none means no filter', () => {
+    renderPanel(makeRoutes({}).routes)
+    expect(lastCall().params).not.toHaveProperty('surfaceType')
+    fireEvent.click(screen.getByTestId('sheet-panel-practice-ROAD'))
+    expect(lastCall().params.surfaceType).toEqual(['ROAD'])
+    fireEvent.click(screen.getByTestId('sheet-panel-practice-MTB'))
+    expect(lastCall().params.surfaceType).toEqual(['ROAD', 'MTB'])
+    fireEvent.click(screen.getByTestId('sheet-panel-practice-ROAD'))
+    fireEvent.click(screen.getByTestId('sheet-panel-practice-MTB'))
+    expect(lastCall().params).not.toHaveProperty('surfaceType')
+  })
+
+  it('narrows the list to the distance wanted and the wind chosen', () => {
+    renderPanel(makeRoutes({}).routes)
+    fireEvent.click(screen.getByTestId('sheet-panel-distance-60'))
+    expect(lastCall().params).toMatchObject({ minDistance: 51_000, maxDistance: 69_000 })
+    fireEvent.click(screen.getByTestId('sheet-panel-distance-any'))
+    expect(lastCall().params).not.toHaveProperty('minDistance')
+    fireEvent.change(screen.getByTestId('sheet-panel-wind'), { target: { value: 'EAST' } })
+    expect(lastCall().params.windDirection).toBe('EAST')
+    fireEvent.change(screen.getByTestId('sheet-panel-wind'), { target: { value: '' } })
+    expect(lastCall().params).not.toHaveProperty('windDirection')
+  })
+
+  it('covers the whole library, with no proximity, while the ride has no start place', () => {
+    renderPanel(makeRoutes({ context: { start: undefined, startName: undefined } }).routes)
+    expect(lastCall().params).not.toHaveProperty('nearLat')
+    expect(lastCall().params).not.toHaveProperty('nearType')
+    expect(screen.getByTestId('sheet-panel-no-start')).toBeTruthy()
+  })
+
+  it('searches by name in the same list, and goes back to the first page on any filter change', () => {
+    lists.routes = [route('lac')]
+    lists.total = 25
+    renderPanel(makeRoutes({}).routes)
+    fireEvent.click(screen.getByLabelText('Page suivante'))
+    expect(lastCall().params.page).toBe(1)
+    fireEvent.change(screen.getByPlaceholderText('Rechercher un parcours…'), {
+      target: { value: 'lac' },
+    })
+    expect(lastCall().params).toMatchObject({ search: 'lac', page: 0 })
+    fireEvent.click(screen.getByLabelText('Page suivante'))
+    expect(lastCall().params.page).toBe(1)
+    fireEvent.click(screen.getByTestId('sheet-panel-practice-ROAD'))
+    expect(lastCall().params.page).toBe(0)
+    fireEvent.click(screen.getByLabelText('Page suivante'))
+    expect(lastCall().params.page).toBe(1)
+    fireEvent.change(screen.getByTestId('sheet-panel-sort'), { target: { value: 'recent' } })
+    expect(lastCall().params.page).toBe(0)
+    expect(screen.getByTestId('sheet-panel-row-lac')).toBeTruthy()
+  })
+
+  it('says no route matches and clears the filters from there', () => {
+    renderPanel(makeRoutes({ practice: 'ROAD' }).routes)
+    expect(screen.getByTestId('sheet-panel-empty').textContent).toContain(
+      'Aucun parcours ne correspond.'
+    )
+    fireEvent.click(screen.getByTestId('sheet-panel-clear'))
+    const { params } = lastCall()
+    expect(params).not.toHaveProperty('surfaceType')
     expect(params).not.toHaveProperty('windDirection')
     expect(params).not.toHaveProperty('minDistance')
   })
 
-  it('narrows the list to the distance wanted', () => {
-    renderPanel(makeRoutes({}).routes)
-    fireEvent.click(screen.getByTestId('sheet-panel-distance-60'))
-    expect(teamCall().params).toMatchObject({ minDistance: 51_000, maxDistance: 69_000 })
-    fireEvent.click(screen.getByTestId('sheet-panel-distance-any'))
-    expect(teamCall().params).not.toHaveProperty('minDistance')
+  it('says nothing leaves from here when no filter is set and the list is empty', () => {
+    renderPanel(makeRoutes({ context: { wind: undefined, windSpeedText: undefined } }).routes)
+    expect(screen.getByTestId('sheet-panel-empty-unfiltered').textContent).toContain(
+      'ne part de ce lieu'
+    )
   })
 
-  it('asks nothing of the team without a start place, and says so', () => {
-    renderPanel(makeRoutes({ context: { start: undefined, startName: undefined } }).routes)
-    expect(teamCall().enabled).toBe(false)
-    expect(
-      screen.getByText('Choisissez un lieu de départ pour voir les parcours qui en partent.')
-    ).toBeTruthy()
-  })
-
-  it('searches the whole library only once something is typed, with the search alone', () => {
-    lists.bank = [route('banque')]
-    renderPanel(makeRoutes({}).routes)
-    expect(bankCall()?.enabled).toBe(false)
-    expect(screen.queryByTestId('sheet-panel-row-banque')).toBeNull()
-    fireEvent.change(screen.getByPlaceholderText('Rechercher un parcours…'), {
-      target: { value: 'lac' },
-    })
-    const call = bankCall()!
-    expect(call.enabled).toBe(true)
-    expect(call.params).toEqual({
-      page: 0,
-      size: 10,
-      excludeDeleted: true,
-      view: 'COMPACT',
-      search: 'lac',
-    })
-    expect(screen.getByTestId('sheet-panel-row-banque')).toBeTruthy()
+  it('preselects the forecast wind when it arrives after the panel opened, unless chosen', () => {
+    const { routes } = makeRoutes({ context: { wind: undefined, windSpeedText: undefined } })
+    const view = renderPanel(routes)
+    expect(lastCall().params).not.toHaveProperty('windDirection')
+    const late = makeRoutes({}).routes
+    view.rerender(late)
+    expect(lastCall().params.windDirection).toBe('WEST')
   })
 
   it('gives the route chosen to the target and closes; the current route is only marked', () => {
-    lists.team = [route('current'), route('autre')]
+    lists.routes = [route('current'), route('autre')]
     const { routes, setTargetRoute } = makeRoutes({})
     const { onClose } = renderPanel(routes)
     expect(screen.queryByTestId('sheet-panel-use-current')).toBeNull()
@@ -197,7 +272,7 @@ describe('RouteChoicePanel (WEB-250)', () => {
   })
 
   it('tells when a route was last ridden and how it suits the wind', () => {
-    lists.team = [
+    lists.routes = [
       route('a', { lastUsedAt: '2026-09-30T08:00:00Z', windDirection: 'WEST' }),
       route('b', { windDirection: 'EAST' }),
     ]
