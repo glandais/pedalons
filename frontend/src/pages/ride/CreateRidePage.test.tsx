@@ -10,6 +10,11 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }),
 }))
 
+// The leave guard needs a data router; the page is mounted under a plain one here
+vi.mock('@/hooks/useLeaveGuard', () => ({
+  useLeaveGuard: () => ({ dialog: null, release: vi.fn() }),
+}))
+
 const state = vi.hoisted(() => ({
   template: undefined as RideTemplateDto | undefined,
   templateLoading: false,

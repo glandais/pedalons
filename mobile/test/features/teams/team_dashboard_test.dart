@@ -972,6 +972,7 @@ PublicationDto _ride({
   double? distance,
   double? displayDistance,
 }) => PublicationDto.ride(
+  version: 1,
   permissions: kNoPermissions,
   timezone: 'Europe/Paris',
   full: false,

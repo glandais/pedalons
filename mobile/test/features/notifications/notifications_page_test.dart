@@ -369,6 +369,24 @@ void main() {
       );
     });
 
+    test('l\'arrivée du parcours a sa phrase, la date et le lieu priment', () {
+      String title(List<NotificationChange> changes) => _notification(
+        type: NotificationType.rideUpdated,
+        changes: changes,
+      ).title();
+      expect(
+        title(<NotificationChange>[NotificationChange.route]),
+        'Le parcours de votre groupe est disponible',
+      );
+      expect(
+        title(<NotificationChange>[
+          NotificationChange.route,
+          NotificationChange.dateTime,
+        ]),
+        'Une sortie change de date',
+      );
+    });
+
     test('une nouvelle date se dit, un autre changement non', () {
       expect(
         _notification(

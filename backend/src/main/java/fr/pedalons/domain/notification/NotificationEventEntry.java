@@ -10,6 +10,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -160,7 +161,21 @@ public class NotificationEventEntry {
     if (changes == null || changes.isBlank()) {
       return List.of();
     }
-    return Arrays.stream(changes.split(",")).map(NotificationChange::valueOf).toList();
+    // A name this release does not know — written by a newer one during a rolling deploy — is
+    // left out rather than failing the whole dispatch.
+    return Arrays.stream(changes.split(","))
+        .map(String::trim)
+        .map(NotificationEventEntry::changeOrNull)
+        .filter(Objects::nonNull)
+        .toList();
+  }
+
+  private static @Nullable NotificationChange changeOrNull(String name) {
+    try {
+      return NotificationChange.valueOf(name);
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
   }
 
   public void setChangeList(List<NotificationChange> list) {

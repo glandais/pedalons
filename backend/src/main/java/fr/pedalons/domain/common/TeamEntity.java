@@ -57,6 +57,11 @@ public abstract class TeamEntity extends BaseEntity {
    * PublicationEndCalculator.DEFAULT_DURATION} (docs/LEDGER_*.md API-85).
    */
   @Nullable
+  // Derived, and rewritten by background work (HD elevation, a route replaced): never a reason to
+  // move the ride's version, or a sheet being edited gets a false conflict (WEB-253). The ride's
+  // own
+  // saves raise it explicitly (RideService.raiseVersion).
+  @org.hibernate.annotations.OptimisticLock(excluded = true)
   @Column(name = "end_date_time")
   protected Instant endDateTime;
 

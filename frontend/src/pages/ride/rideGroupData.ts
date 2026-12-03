@@ -206,6 +206,22 @@ export function groupAction(
 }
 
 /**
+ * « Parcours à venir » (docs/LEDGER_*.md WEB-253): a published ride that is still to come, in a team
+ * that works with routes, and a group that has none yet — the organiser has not given it one.
+ * Computed by every client from what it reads; a draft, a cancelled or a finished ride says nothing.
+ */
+export function routeToCome(
+  ride: Pick<RideDto, 'status' | 'endDateTime'>,
+  group: Pick<RideGroupDto, 'routeSlug'>,
+  teamUsesRoutes: boolean | undefined,
+  now: number = Date.now()
+): boolean {
+  return (
+    !!teamUsesRoutes && ride.status === Status.PUBLISHED && !isOver(ride, now) && !group.routeSlug
+  )
+}
+
+/**
  * Whether the group's own page offers « Quitter le groupe »: to a reader in it, after the end too —
  * to correct who came —, never on a cancelled ride (decision of 2026-11-12, KIT §9; the app's group
  * page does the same). The cards stop at the end ({@link groupAction}).

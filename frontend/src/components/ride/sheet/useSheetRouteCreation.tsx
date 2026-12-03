@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -23,6 +23,7 @@ import { usePlannerQuotaRefusal } from '../../planner/usePlannerQuotaRefusal'
 import type { RouteTarget } from '../form/rideFormTypes'
 import { useGpxRouteImport } from '../routeMenu/useGpxRouteImport'
 import { relinkChildren } from './sheetFinish'
+import { loadCreatedHere, saveCreatedHere } from './sheetMemory'
 import {
   plannerSaveCost,
   sheetRouteName,
@@ -80,19 +81,22 @@ export interface SheetRouteCreation {
  * route is created at once, named « {sortie} – {groupes} », its visibility aligned on the ride's
  * (never public), its surface from the groups' practice, and given to the groups. The geometry
  * always goes as points or planner state — never a GPX made here, which the quota does not count.
- * What was made during this opening is remembered: it is « created for this ride » until the page
- * is left (the API does not say so, backend gap kept in the ledger).
+ * What was made for the ride is remembered in the tab (`sheetMemory`): it is « created for this ride »
+ * until the tab is closed (the API does not say so, backend gap kept in the ledger).
  */
 export function useSheetRouteCreation({
   form,
   team,
   label,
   dateLabel,
+  rideId,
 }: {
   form: UseFormReturnType<RideRequest>
   team: TeamDetailDto
   label: (index: number) => string
   dateLabel: string
+  /** The ride, once it exists: what was made for it is kept in the tab under its id (`sheetMemory`). */
+  rideId?: string
 }): SheetRouteCreation {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
@@ -100,7 +104,12 @@ export function useSheetRouteCreation({
   const createRoute = useCreateRoute()
   const refusal = usePlannerQuotaRefusal(team.slug, team.role === 'ADMIN' || isPlatformAdmin)
   const [creating, setCreating] = useState<RouteTarget | null>(null)
-  const [createdHere, setCreatedHere] = useState<ReadonlyMap<string, CreatedHere>>(new Map())
+  const [createdHere, setCreatedHere] = useState<ReadonlyMap<string, CreatedHere>>(() =>
+    loadCreatedHere(rideId)
+  )
+  useEffect(() => {
+    saveCreatedHere(rideId, createdHere)
+  }, [rideId, createdHere])
   const [lineage, setLineage] = useState<ReadonlyMap<string, Lineage>>(new Map())
   const importBaseline = useRef<Array<string | undefined>>([])
 

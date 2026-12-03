@@ -48,6 +48,7 @@ PublicationDtoRide _row(String slug, Duration ago) {
     registeredGroupId: 'g1',
   );
   return PublicationDtoRide(
+    version: 1,
     permissions: kNoPermissions,
     timezone: r.timezone,
     tags: r.tags,

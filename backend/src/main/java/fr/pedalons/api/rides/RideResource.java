@@ -220,6 +220,11 @@ public class RideResource {
     @APIResponse(
         responseCode = "404",
         description = "Team or ride not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description =
+            "The ride changed since the version sent in expectedVersion (RIDE_VERSION_CONFLICT)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")

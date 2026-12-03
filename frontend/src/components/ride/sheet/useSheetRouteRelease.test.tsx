@@ -154,3 +154,75 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     expect(getRouteUsages).not.toHaveBeenCalled()
   })
 })
+
+describe('useSheetRouteRelease.askAbout (WEB-253)', () => {
+  function AskHarness({
+    creation,
+    onAnswered,
+  }: {
+    creation: SheetRouteCreation
+    onAnswered: () => void
+  }) {
+    const { dialog, askAbout } = useSheetRouteRelease({
+      teamSlug: 'club',
+      groupSlugs: ['mine', 'shared'],
+      currentRideSlug: 'cette-sortie',
+      creation,
+    })
+    return (
+      <>
+        <button onClick={() => void askAbout(['mine', 'shared', undefined]).then(onAnswered)}>
+          ask
+        </button>
+        {dialog}
+      </>
+    )
+  }
+
+  beforeEach(() => {
+    getRouteUsages.mockReset()
+    deleteMutate.mockReset()
+    deleting.pending = false
+  })
+  afterEach(cleanup)
+
+  function renderAsk(creation: SheetRouteCreation, onAnswered = vi.fn()) {
+    render(
+      <MantineProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <AskHarness creation={creation} onAnswered={onAnswered} />
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    return onAnswered
+  }
+
+  it('asks nothing, and answers at once, when no route was made for the ride', async () => {
+    const onAnswered = renderAsk(makeCreation({}))
+    fireEvent.click(screen.getByText('ask'))
+    await waitFor(() => expect(onAnswered).toHaveBeenCalled())
+    expect(getRouteUsages).not.toHaveBeenCalled()
+  })
+
+  it('asks for a route made for the ride that serves nowhere else, and waits for the answer', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [usage('RIDE', 'cette-sortie')] })
+    const creation = makeCreation({ mine: true, shared: false })
+    const onAnswered = renderAsk(creation)
+    fireEvent.click(screen.getByText('ask'))
+    expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
+    expect(onAnswered).not.toHaveBeenCalled()
+    // Only the route the reader could delete was looked up
+    expect(getRouteUsages).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByText('Garder ce parcours dans la banque'))
+    await waitFor(() => expect(onAnswered).toHaveBeenCalled())
+    expect(creation.forget).toHaveBeenCalledWith('mine')
+  })
+
+  it('asks nothing for a route another ride or trip uses', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [usage('TRIP', 'un-voyage')] })
+    const onAnswered = renderAsk(makeCreation({ mine: true }))
+    fireEvent.click(screen.getByText('ask'))
+    await waitFor(() => expect(onAnswered).toHaveBeenCalled())
+    expect(screen.queryByText('Garder ce parcours ?')).toBeNull()
+  })
+})

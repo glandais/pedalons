@@ -63,7 +63,15 @@ public record RideRequest(
                     + " refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it"
                     + " raises those routes to PUBLIC_UNLISTED in the same transaction, then saves."
                     + " Omitted or false: refused as before.")
-        Boolean alignVisibility)
+        Boolean alignVisibility,
+    @Nullable
+        @Schema(
+            description =
+                "The RideDto.version the caller last read. On an update, when it is no longer the"
+                    + " ride's (someone saved it since, or a scheduled publication ran), the save"
+                    + " is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no"
+                    + " check, the last save wins. Ignored on a creation.")
+        Long expectedVersion)
     implements WithVisibility {
 
   /** Without the alignment: the shape this record had before docs/LEDGER_*.md API-176, lot 3. */
@@ -91,6 +99,37 @@ public record RideRequest(
         groups,
         tagIds,
         templateId,
+        null,
+        null);
+  }
+
+  /** Without the expected version: the shape this record had before WEB-253. */
+  public RideRequest(
+      String name,
+      MediaDto media,
+      EventDateTime dateTime,
+      Status status,
+      Visibility visibility,
+      @Nullable String startPlaceId,
+      @Nullable String endPlaceId,
+      @Nullable EventDateTime publishAt,
+      List<GroupRequest> groups,
+      @Nullable List<String> tagIds,
+      @Nullable String templateId,
+      @Nullable Boolean alignVisibility) {
+    this(
+        name,
+        media,
+        dateTime,
+        status,
+        visibility,
+        startPlaceId,
+        endPlaceId,
+        publishAt,
+        groups,
+        tagIds,
+        templateId,
+        alignVisibility,
         null);
   }
 
@@ -122,6 +161,7 @@ public record RideRequest(
         publishAt,
         groups,
         tagIds,
+        null,
         null,
         null);
   }

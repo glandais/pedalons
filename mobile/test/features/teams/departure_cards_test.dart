@@ -66,6 +66,7 @@ void main() {
     int groupCount = 2,
     String status = 'PUBLISHED',
   }) => PublicationDtoRide(
+    version: 1,
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',
     tags: const <TagDto>[],

@@ -88,7 +88,7 @@ export const ListMyNotificationsResponse = zod
                 'A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED'
               ),
             changes: zod
-              .array(zod.enum(['DATE_TIME', 'START_PLACE']))
+              .array(zod.enum(['DATE_TIME', 'START_PLACE', 'ROUTE']))
               .describe('What changed, for RIDE_UPDATED; empty otherwise'),
           })
           .describe("A notification in the current user's inbox")

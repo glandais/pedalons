@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Box, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { IconPlus } from '@tabler/icons-react'
-import type { RideRequest } from '@/api/dto'
+import { Status } from '@/api/dto'
+import type { RideDto, RideRequest } from '@/api/dto'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { paths } from '@/config/paths'
 import { groupTitle } from '@/utils/groupTitle'
 import { SlugEditor } from '../../common/SlugEditor'
@@ -19,8 +21,12 @@ import { useRideForm } from '../form/useRideForm'
 import { useRideFormDerived } from '../form/useRideFormDerived'
 import { useRideGroupList } from '../form/useRideGroupList'
 import { blockOrder, groupBlocks, inBlockOrder } from './groupBlocks'
+import { carryGroupIds, namedGroups } from './rideAutosave'
 import { RideSheetBlock } from './RideSheetBlock'
+import { RideSheetFooter } from './RideSheetFooter'
 import { SheetFinishField } from './SheetFinishField'
+import { moveCreatedHere, forgetCreatedHere } from './sheetMemory'
+import { useRideAutosave } from './useRideAutosave'
 import { useRecentFinishes } from './useRecentFinishes'
 import { useSheetRouteActions } from './useSheetRouteActions'
 
@@ -55,6 +61,7 @@ export function RideSheet({
   initialLeaders,
   participantCounts,
   timezone,
+  persistence: sheet,
 }: RideFormProps) {
   const { t } = useTranslation()
   const [initial] = useState(() => withAtLeastOneGroup(initialValues, t))
@@ -81,6 +88,7 @@ export function RideSheet({
     derived,
     label,
     currentSlug,
+    rideId: sheet?.ride?.id,
     knownPlaces: finishes.known,
   })
   const groupList = useRideGroupList({ form, participantCounts, keepOne: true })
@@ -100,11 +108,94 @@ export function RideSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `form` changes on every render
   }, [inOrder, importing])
 
+  // Saving (WEB-253): a draft as it goes, a ride already out when asked; no `sheet`, the previous
+  // form's single « Enregistrer »
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+  const autosave = useRideAutosave({
+    values: form.values,
+    getValues: () => form.getValues(),
+    valid: form.isValid(),
+    auto: sheet?.mode === 'draft',
+    ride: sheet?.ride,
+    save: sheet?.save ?? (() => Promise.reject(new Error('no saving'))),
+    onSaved: (ride: RideDto, sent, aligned) => {
+      // The ids of the groups the server created go back in the form, or the next save makes them again
+      carryGroupIds(sent.groups, ride.groups, form.getValues().groups).forEach((id, index) =>
+        form.setFieldValue(`groups.${index}.id`, id)
+      )
+      sheet?.onSaved?.(ride, sent, aligned)
+    },
+    onCreated: (ride: RideDto) => {
+      moveCreatedHere(ride.id)
+      // Left meanwhile (another form, another page): the address is no longer this sheet's to change
+      if (mounted.current) sheet?.onCreated?.(ride)
+    },
+    onRefused: sheet?.onRefused,
+  })
+  const onDirtyChange = sheet?.onDirtyChange
+  useEffect(() => {
+    onDirtyChange?.(autosave.dirty)
+  }, [autosave.dirty, onDirtyChange])
+  // Gone (the previous form took over): nothing of this sheet is left to lose
+  const dirtyListener = useRef(onDirtyChange)
+  dirtyListener.current = onDirtyChange
+  useEffect(() => () => dirtyListener.current?.(false), [])
+  // « Fermer »: a draft saves what waits first, and says what is still not saved to the page's guard
+  const close = async () => {
+    if (sheet?.mode === 'draft') {
+      autosave.flush()
+      await autosave.whenIdle()
+      onDirtyChange?.(autosave.unsaved())
+    }
+    onCancel()
+  }
+  const [publishing, setPublishing] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const publish = async () => {
+    if (!sheet) return
+    setPublishing(true)
+    const ride = await autosave.saveNow(
+      sheet.mode === 'draft' ? { status: Status.PUBLISHED } : undefined
+    )
+    setPublishing(false)
+    if (ride) sheet.onPublished(ride)
+  }
+  const deleteDraft = async () => {
+    if (!sheet?.ride) return
+    // Out of the way of the questions about the routes
+    setConfirmingDelete(false)
+    setDeleting(true)
+    try {
+      await routes.askAboutRoutes(groups.map((group) => group.routeSlug))
+      await sheet.onDeleteDraft()
+      forgetCreatedHere(sheet.ride.id)
+    } finally {
+      setDeleting(false)
+    }
+  }
+  const upcoming = team.enableRoutes
+    ? namedGroups(groups).filter((group) => !group.routeSlug).length
+    : 0
+
   return (
-    <form onSubmit={form.onSubmit((values) => onSubmit(values))}>
+    <form
+      onSubmit={form.onSubmit((values) => {
+        if (!sheet) void onSubmit(values)
+      })}
+    >
       <Stack gap="xl">
         <Stack>
-          <RideTitleField form={form} />
+          {/* Leaving the name saves a draft that does not exist yet, without waiting for the pause */}
+          <div onBlurCapture={() => autosave.flushSoon()}>
+            <RideTitleField form={form} />
+          </div>
           {currentSlug && onSlugChange && (
             <SlugEditor
               currentSlug={currentSlug}
@@ -194,18 +285,52 @@ export function RideSheet({
               allowedVisibilities={allowedVisibilities}
               isPending={isPending}
               rideZone={derived.rideZone}
+              showStatus={!sheet}
             />
           </Stack>
         </Box>
 
-        <Group justify="flex-end" pt="md">
-          <Button variant="default" onClick={onCancel}>
-            {cancelButtonText || t('actions.cancelAction')}
-          </Button>
-          <Button type="submit" disabled={isPending || !form.isValid()} loading={isPending}>
-            {submitButtonText || t('actions.save')}
-          </Button>
-        </Group>
+        {sheet ? (
+          <RideSheetFooter
+            mode={sheet.mode}
+            status={sheet.ride?.status ?? form.values.status}
+            state={autosave.state}
+            dirty={autosave.dirty}
+            valid={form.isValid()}
+            exists={!!sheet.ride}
+            groupsWithoutRoute={upcoming}
+            busy={publishing || deleting}
+            disabled={importing}
+            onPublish={() => void publish()}
+            onDiscard={() => {
+              form.reset()
+              form.clearErrors()
+              setOpenGroup(null)
+            }}
+            onDeleteDraft={() => setConfirmingDelete(true)}
+            onReload={sheet.onReload}
+            onClose={() => void close()}
+          />
+        ) : (
+          <Group justify="flex-end" pt="md">
+            <Button variant="default" onClick={onCancel}>
+              {cancelButtonText || t('actions.cancelAction')}
+            </Button>
+            <Button type="submit" disabled={isPending || !form.isValid()} loading={isPending}>
+              {submitButtonText || t('actions.save')}
+            </Button>
+          </Group>
+        )}
+        <ConfirmDialog
+          isOpen={confirmingDelete}
+          onClose={() => !deleting && setConfirmingDelete(false)}
+          onConfirm={() => void deleteDraft()}
+          title={t('rides.sheet.footer.deleteDraft')}
+          message={t('rides.sheet.footer.deleteConfirm')}
+          confirmText={t('actions.delete')}
+          variant="danger"
+          isLoading={deleting}
+        />
 
         {routes.overlays}
         {groupList.confirmDialog}

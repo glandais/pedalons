@@ -397,6 +397,11 @@ export const ListAllPublicationsResponse = zod
                 status: zod
                   .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                   .describe('Publication status'),
+                version: zod
+                  .int()
+                  .describe(
+                    'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                  ),
                 finished: zod
                   .boolean()
                   .describe(
@@ -3168,7 +3173,7 @@ export const ListPublicationsQueryParams = zod.object({
     .boolean()
     .default(listPublicationsQueryWithoutRouteDefault)
     .describe(
-      'Only the rides routed nowhere: none of its groups has a route. Every other type of publication is left out.'
+      'Only the rides with at least one group still without a route (a route to come). Every other type of publication is left out.'
     ),
 })
 
@@ -3509,6 +3514,11 @@ export const ListPublicationsResponse = zod
                 status: zod
                   .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                   .describe('Publication status'),
+                version: zod
+                  .int()
+                  .describe(
+                    'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                  ),
                 finished: zod
                   .boolean()
                   .describe(
@@ -6214,7 +6224,7 @@ export const CountPublicationsQueryParams = zod.object({
     .boolean()
     .default(countPublicationsQueryWithoutRouteDefault)
     .describe(
-      'Only the rides routed nowhere: none of its groups has a route. Every other type of publication is left out.'
+      'Only the rides with at least one group still without a route (a route to come). Every other type of publication is left out.'
     ),
 })
 

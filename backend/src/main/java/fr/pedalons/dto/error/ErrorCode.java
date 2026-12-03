@@ -30,6 +30,11 @@ public enum ErrorCode {
   USER_NOT_SYNCED,
   GROUP_FULL,
   RIDE_PAST,
+  /**
+   * An update carried an {@code expectedVersion} that is no longer the ride's: someone saved it in
+   * between (or it was published on schedule) — HTTP 409, nothing changed (docs/LEDGER_*.md WEB-253).
+   */
+  RIDE_VERSION_CONFLICT,
   /** Joining a trip whose last stage has left (docs/LEDGER_*.md API-161). */
   TRIP_FINISHED,
   INVALID_VISIBILITY,

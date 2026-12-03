@@ -3,8 +3,11 @@ package fr.pedalons.service.notification;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.pedalons.domain.notification.NotificationEventEntry;
+import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationType;
 import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.service.notification.event.CommentOnPublication;
@@ -24,6 +27,7 @@ import fr.pedalons.service.notification.event.TripPublished;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
@@ -120,6 +124,39 @@ class NotificationEventTest {
         new RideUpdated(42, DATE, null, Map.of(5L, DATE, 6L, DATE.plusSeconds(5400)));
     assertEquals(
         event, objectMapper.treeToValue(objectMapper.valueToTree(event), RideUpdated.class));
+  }
+
+  /** WEB-253: the groups that had no route survive the payload column; absent, they read null. */
+  @Test
+  void updateWithRoutelessGroups_roundTrips_andTheirAbsenceReadsNull() throws Exception {
+    RideUpdated event = new RideUpdated(42, DATE, null, Map.of(5L, DATE), Set.of(5L, 6L));
+    assertEquals(
+        event, objectMapper.treeToValue(objectMapper.valueToTree(event), RideUpdated.class));
+
+    RideUpdated previousRelease =
+        objectMapper.readValue(
+            "{\"rideId\":42,\"previousDateTime\":\"2026-09-27T07:00:00Z\","
+                + "\"previousGroupStarts\":{\"5\":\"2026-09-27T07:00:00Z\"}}",
+            RideUpdated.class);
+    assertNull(previousRelease.previousRoutelessGroups());
+  }
+
+  /**
+   * Rolling deploy: a change a newer release wrote reads as nothing here, instead of failing the
+   * whole dispatch of the event (WEB-253).
+   */
+  @Test
+  void changeList_ignoresAChangeItDoesNotKnow() {
+    NotificationEventEntry entry = new NotificationEventEntry();
+    entry.setChanges("DATE_TIME,SOMETHING_NEWER,ROUTE");
+    assertEquals(
+        List.of(NotificationChange.DATE_TIME, NotificationChange.ROUTE), entry.changeList());
+
+    entry.setChanges("SOMETHING_NEWER");
+    assertTrue(entry.changeList().isEmpty());
+
+    entry.setChanges(null);
+    assertTrue(entry.changeList().isEmpty());
   }
 
   /** Keyed by the target, not the report: a burst of reports on one comment makes one notice. */

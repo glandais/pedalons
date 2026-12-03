@@ -325,4 +325,14 @@ describe('RideGroupCard (WEB-77)', () => {
       expect(plain(screen.getByTestId('departure-line').textContent)).toBe('ven. 9 oct. · 05:30')
     })
   })
+
+  it('says « Parcours à venir » for a group the ride still owes a route', () => {
+    renderCard(undefined, undefined, true, {}, false, { routeToCome: true })
+    expect(screen.getByTestId('group-route-to-come').textContent).toBe('Parcours à venir')
+  })
+
+  it('says nothing of a route to come by default', () => {
+    renderCard()
+    expect(screen.queryByTestId('group-route-to-come')).toBeNull()
+  })
 })

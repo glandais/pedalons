@@ -30,6 +30,7 @@ import {
   prefetchRideGroup,
   prefetchRideGroupMap,
   rideGroupDataRedirect,
+  routeToCome,
 } from './rideGroupData'
 
 const g = (id: string) => ({ id, name: id }) as RideGroupDto
@@ -224,5 +225,33 @@ describe('groupAction and canSwitchTo', () => {
     expect(groupAction(ride({ status: Status.CANCELLED }), group('g1', { registered: true }))).toBe(
       'none'
     )
+  })
+})
+
+describe('routeToCome (WEB-253)', () => {
+  const now = Date.parse('2030-05-05T08:00:00Z')
+  const ride = (over: Partial<RideDto> = {}) =>
+    ({ status: Status.PUBLISHED, endDateTime: '2030-05-05T12:00:00Z', ...over }) as RideDto
+  const noRoute = { routeSlug: undefined }
+
+  it('is the group of a published ride still to come, in a team that uses routes, with no route', () => {
+    expect(routeToCome(ride(), noRoute, true, now)).toBe(true)
+  })
+
+  it('is not, when the group has a route', () => {
+    expect(routeToCome(ride(), { routeSlug: 'r' }, true, now)).toBe(false)
+  })
+
+  it('is not, for a draft, a cancelled ride or one that is over', () => {
+    expect(routeToCome(ride({ status: Status.DRAFT }), noRoute, true, now)).toBe(false)
+    expect(routeToCome(ride({ status: Status.CANCELLED }), noRoute, true, now)).toBe(false)
+    expect(routeToCome(ride({ endDateTime: '2030-05-05T07:00:00Z' }), noRoute, true, now)).toBe(
+      false
+    )
+  })
+
+  it('is not, in a team without routes or one the reader cannot read', () => {
+    expect(routeToCome(ride(), noRoute, false, now)).toBe(false)
+    expect(routeToCome(ride(), noRoute, undefined, now)).toBe(false)
   })
 })

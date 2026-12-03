@@ -74,7 +74,8 @@ async function save(page: Page, teamSlug: string, rideSlug: string) {
       r.request().method() === 'PUT' &&
       new URL(r.url()).pathname === `/api/teams/${teamSlug}/rides/${rideSlug}`
   )
-  await main(page).getByRole('button', { name: 'Enregistrer' }).click()
+  // « Publier les modifications » on a published ride, « Publier » on a draft (WEB-253)
+  await page.getByTestId('sheet-publish').click()
   expect((await saved).ok()).toBe(true)
 }
 
@@ -170,13 +171,63 @@ test.describe('the ride sheet flag', () => {
     await hydrated(add)
     const name = unique('Sortie vierge')
     await main(page).getByRole('textbox', { name: 'Titre de la sortie' }).fill(name)
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
+    await page.getByTestId('sheet-publish').click()
 
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/(?!nouvelle)[^/]+$`))
     const slug = new URL(page.url()).pathname.split('/').at(-1) as string
     const created = await readRide(organizer, team.slug, slug)
     expect(created.name).toBe(name)
     expect(created.groups).toHaveLength(1)
+  })
+})
+
+test.describe('the draft saved as it goes (WEB-253)', () => {
+  test('the first name creates the draft and the address becomes its own; a later change saves it and « Publier » publishes it', async ({
+    context,
+    page,
+  }) => {
+    const { team, organizer } = await menuTeam('brouillon au fil de l’eau')
+    await withSheet(context)
+    await signIn(context, organizer)
+    await stubBasemap(page)
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+
+    await page.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
+    const add = page.getByTestId('sheet-add-group')
+    await expect(add).toBeVisible()
+    await hydrated(add)
+    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
+    const name = unique('Sortie au fil de l’eau')
+    const created = page.waitForResponse(
+      (r) =>
+        r.request().method() === 'POST' &&
+        new URL(r.url()).pathname === `/api/teams/${team.slug}/rides`
+    )
+    await title.fill(name)
+    // Leaving the name field saves without waiting for the pause
+    await title.blur()
+    expect((await created).ok()).toBe(true)
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/[^/]+/modifier$`))
+    const slug = new URL(page.url()).pathname.split('/').at(-2) as string
+    expect((await readRide(organizer, team.slug, slug)).status).toBe('DRAFT')
+
+    // A later change goes by itself, on the ride's own address
+    await expect(add).toBeVisible()
+    await hydrated(add)
+    const updated = page.waitForResponse(
+      (r) =>
+        r.request().method() === 'PUT' &&
+        new URL(r.url()).pathname === `/api/teams/${team.slug}/rides/${slug}`
+    )
+    await title.fill(`${name} bis`)
+    expect((await updated).ok()).toBe(true)
+
+    await page.getByTestId('sheet-publish').click()
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/${slug}$`))
+    const published = await readRide(organizer, team.slug, slug)
+    expect(published.status).toBe('PUBLISHED')
+    expect(published.name).toBe(`${name} bis`)
+    expect(published.groups).toHaveLength(1)
   })
 })
 
@@ -373,7 +424,8 @@ test.describe('create through the sheet', () => {
     await expect(page.getByTestId('sheet-block-2')).toContainText(routes.gravel.name)
 
     const title = unique('Sortie de la feuille')
-    await main(page).getByRole('textbox', { name: 'Titre de la sortie' }).fill(title)
+    // Named last: the draft exists from the first name, and its own groups would show as « Prévu le »
+    // on the routes the panel lists
 
     // A fourth group, another route
     await add.click()
@@ -433,7 +485,8 @@ test.describe('create through the sheet', () => {
     await expect(panel(page)).toBeHidden()
     await expect(page.getByTestId('sheet-block-3')).toContainText(routes.mixed.name)
 
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
+    await main(page).getByRole('textbox', { name: 'Titre de la sortie' }).fill(title)
+    await page.getByTestId('sheet-publish').click()
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/(?!nouvelle)[^/]+$`))
     const slug = new URL(page.url()).pathname.split('/').at(-1) as string
     const created = await readRide(organizer, team.slug, slug)
@@ -620,6 +673,8 @@ test.describe('the route choice panel', () => {
     await expect(page.getByTestId('generated-route-card')).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(panel(page)).toBeHidden()
+    // Back to what it was: a change of the title is the one thing to publish
+    await main(page).getByRole('textbox', { name: 'Titre de la sortie' }).fill(`${ride.name} bis`)
     await save(page, team.slug, ride.slug)
     const saved = await readRide(organizer, team.slug, ride.slug)
     expect(saved.groups.every((g) => g.routeSlug === undefined)).toBe(true)

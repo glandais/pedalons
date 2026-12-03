@@ -2855,6 +2855,7 @@ components:
       - USER_NOT_SYNCED
       - GROUP_FULL
       - RIDE_PAST
+      - RIDE_VERSION_CONFLICT
       - TRIP_FINISHED
       - INVALID_VISIBILITY
       - INCOMPATIBLE_VISIBILITY
@@ -4421,6 +4422,7 @@ components:
       enum:
       - DATE_TIME
       - START_PLACE
+      - ROUTE
     NotificationChannel:
       type: string
       enum:
@@ -5953,6 +5955,7 @@ components:
       - timezone
       - endDateTime
       - status
+      - version
       - finished
       - visibility
       - participantCount
@@ -6019,6 +6022,13 @@ components:
           description: Publication status
           type: string
           $ref: "#/components/schemas/Status"
+        version:
+          type: integer
+          format: int64
+          description: "Revision counter of the ride, raised by every save of the\
+            \ ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion,\
+            \ it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of\
+            \ overwriting."
         finished:
           type: boolean
           description: "Whether the ride is over, computed by the server when the\
@@ -6492,6 +6502,13 @@ components:
             \ the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed\
             \ with true, it raises those routes to PUBLIC_UNLISTED in the same transaction,\
             \ then saves. Omitted or false: refused as before."
+        expectedVersion:
+          type: integer
+          format: int64
+          description: "The RideDto.version the caller last read. On an update, when\
+            \ it is no longer the ride's (someone saved it since, or a scheduled publication\
+            \ ran), the save is refused with 409 RIDE_VERSION_CONFLICT and nothing\
+            \ changes. Omitted: no check, the last save wins. Ignored on a creation."
     RideTemplateDto:
       type: object
       description: Ride template response
@@ -8206,9 +8223,10 @@ components:
           type: object
           $ref: "#/components/schemas/PublicationListResponse"
         ridesWithoutRoute:
-          description: Published rides starting from now routed nowhere — none of
-            its groups has a route — soonest first. Same rows as GET …/publications?type=RIDE&withoutRoute=true.
-            Null when rides are disabled.
+          description: "Published rides starting from now with at least one group\
+            \ still without a route (« Parcours à venir »), soonest first. Same rows\
+            \ as GET …/publications?type=RIDE&withoutRoute=true. Null when rides are\
+            \ disabled."
           type: object
           $ref: "#/components/schemas/PublicationListResponse"
         ridesWithFullGroup:
@@ -19009,8 +19027,8 @@ paths:
         schema:
           type: boolean
           default: false
-      - description: "Only the rides routed nowhere: none of its groups has a route.\
-          \ Every other type of publication is left out."
+      - description: Only the rides with at least one group still without a route
+          (a route to come). Every other type of publication is left out.
         name: withoutRoute
         in: query
         schema:
@@ -19128,8 +19146,8 @@ paths:
         schema:
           type: boolean
           default: false
-      - description: "Only the rides routed nowhere: none of its groups has a route.\
-          \ Every other type of publication is left out."
+      - description: Only the rides with at least one group still without a route
+          (a route to come). Every other type of publication is left out.
         name: withoutRoute
         in: query
         schema:
@@ -19769,6 +19787,13 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Team or ride not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: The ride changed since the version sent in expectedVersion
+            (RIDE_VERSION_CONFLICT)
           content:
             application/json:
               schema:
@@ -24111,7 +24136,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.23.0
+  version: 16.24.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

@@ -310,6 +310,29 @@ class NotificationTextsTest {
     assertEquals("Sortie modifiée : Col", placeOnly.subject());
   }
 
+  /** WEB-253: a route that arrived has a clause of its own, in both languages. */
+  @Test
+  void rideUpdated_withARouteArrived_saysSo() {
+    NotificationTexts.Rendered fr =
+        render(
+            texts,
+            NotificationType.RIDE_UPDATED,
+            "fr",
+            "Europe/Paris",
+            List.of(NotificationChange.ROUTE));
+    assertTrue(fr.body().contains("le parcours de votre groupe est disponible"), fr.body());
+    // No new time: the title stays the plain one.
+    assertEquals("Sortie modifiée : Col", fr.title());
+    NotificationTexts.Rendered en =
+        render(
+            texts,
+            NotificationType.RIDE_UPDATED,
+            "en",
+            "Europe/Paris",
+            List.of(NotificationChange.ROUTE));
+    assertTrue(en.body().contains("the route of your group is now available"), en.body());
+  }
+
   /** A title has no room for the zone mention: the rendezvous' own time; the body names it. */
   @Test
   void title_givesTheRendezvousTime_theBodyItsZone() {

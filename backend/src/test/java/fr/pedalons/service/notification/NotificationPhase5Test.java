@@ -20,6 +20,7 @@ import fr.pedalons.domain.notification.NotificationDelivery;
 import fr.pedalons.domain.notification.NotificationEventEntry;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
+import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.dto.comments.request.CommentRequest;
@@ -39,14 +40,17 @@ import fr.pedalons.enums.NotificationType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.webhook.WebhookHttpClient;
+import fr.pedalons.service.notification.event.RideUpdated;
 import fr.pedalons.util.NotificationTestData;
 import fr.pedalons.util.WallTimes;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.MockMailbox;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.net.URI;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -54,6 +58,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,6 +77,8 @@ class NotificationPhase5Test extends AbstractResourceTest {
   @Inject TeamWebhookDeliveryService webhookDeliveryService;
   @Inject RideReminderScheduler reminderScheduler;
   @Inject NotificationTestData notifications;
+  @Inject NotificationPublisher publisher;
+  @Inject NotificationRecipientResolver recipientResolver;
   @Inject MockMailbox mailbox;
 
   @InjectMock WebhookHttpClient webhookHttp;
@@ -591,6 +598,205 @@ class NotificationPhase5Test extends AbstractResourceTest {
     assertEquals(List.of(NotificationType.RIDE_UPDATED), notifications.notificationTypesFor(user3));
     assertEquals(List.of(newRideStart), notifications.subjectDateTimesFor(user3));
     assertTrue(notifications.notificationTypesFor(user2).isEmpty(), "group B leaves at 10h00");
+  }
+
+  /**
+   * WEB-253: queues the RideUpdated that a save adding a route would queue once {@code
+   * pedalons.notifications.route-change.enabled} is on (it is off in the tests, so the service
+   * itself queues none, see the last test of this group).
+   */
+  private void queueRideUpdated(TwoGroups groups, Instant previousDateTime, RideUpdated event) {
+    // The resolver reads the switch too (a ROUTE never leaves it while off): turned on for the
+    // dispatch, as a later release will have it.
+    NotificationRecipientResolver resolver =
+        (NotificationRecipientResolver)
+            ((io.quarkus.arc.ClientProxy) recipientResolver).arc_contextualInstance();
+    resolver.routeChangeNotifications = true;
+    try {
+      QuarkusTransaction.requiringNew()
+          .run(() -> publisher.publish(event, team1, user1, Duration.ZERO));
+      notifications.makeEventsDue();
+      drain();
+    } finally {
+      resolver.routeChangeNotifications = false;
+    }
+  }
+
+  @Test
+  void routeArrived_notifiesTheRidersOfThatGroupOnly() {
+    Instant rideStart = atEight();
+    TwoGroups groups = twoGroups(rideStart, rideStart.plus(2, ChronoUnit.HOURS));
+    dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
+
+    queueRideUpdated(
+        groups,
+        rideStart,
+        new RideUpdated(
+            groups.ride().getId(),
+            rideStart,
+            null,
+            Map.of(
+                groups.a().getId(),
+                rideStart,
+                groups.b().getId(),
+                rideStart.plus(2, ChronoUnit.HOURS)),
+            Set.of(groups.a().getId(), groups.b().getId())));
+
+    assertEquals(List.of(NotificationType.RIDE_UPDATED), notifications.notificationTypesFor(user3));
+    assertTrue(notifications.notificationTypesFor(user2).isEmpty(), "group B still has none");
+    assertEquals(
+        List.of(NotificationChange.ROUTE), notifications.eventEntries().getFirst().changeList());
+  }
+
+  /** A time that moved and a route that arrived are one notification, each rider told once. */
+  @Test
+  void routeArrived_withATimeChange_isOneNotification_withBothChanges() {
+    Instant rideStart = atEight();
+    Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
+    TwoGroups groups = twoGroups(rideStart, groupB);
+    dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
+
+    // Group B was at 9h00 before: its rider is retimed; group A's rider gets the route.
+    queueRideUpdated(
+        groups,
+        rideStart,
+        new RideUpdated(
+            groups.ride().getId(),
+            rideStart,
+            null,
+            Map.of(groups.a().getId(), rideStart, groups.b().getId(), groupB.minusSeconds(3600)),
+            Set.of(groups.a().getId(), groups.b().getId())));
+
+    assertEquals(1, notifications.events().size());
+    assertEquals(
+        List.of(NotificationChange.DATE_TIME, NotificationChange.ROUTE),
+        notifications.eventEntries().getFirst().changeList());
+    assertEquals(List.of(NotificationType.RIDE_UPDATED), notifications.notificationTypesFor(user3));
+    assertEquals(List.of(NotificationType.RIDE_UPDATED), notifications.notificationTypesFor(user2));
+  }
+
+  /** A route that was already there, or an event queued without the groups' routes, tells nobody. */
+  @Test
+  void routeAlreadyThere_orNotCarriedByTheEvent_notifiesNobody() {
+    Instant rideStart = atEight();
+    TwoGroups groups = twoGroups(rideStart, rideStart.plus(2, ChronoUnit.HOURS));
+    dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
+    Map<Long, Instant> starts =
+        Map.of(
+            groups.a().getId(), rideStart, groups.b().getId(), rideStart.plus(2, ChronoUnit.HOURS));
+
+    // Only B had none before: A's route is not an arrival, and B still has none.
+    queueRideUpdated(
+        groups,
+        rideStart,
+        new RideUpdated(
+            groups.ride().getId(), rideStart, null, starts, Set.of(groups.b().getId())));
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty());
+    assertTrue(notifications.notificationTypesFor(user2).isEmpty());
+
+    // An older release's event carries no routes at all.
+    queueRideUpdated(
+        groups, rideStart, new RideUpdated(groups.ride().getId(), rideStart, null, starts, null));
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty());
+  }
+
+  /** The switch is off by default: giving a group a route queues no RIDE_UPDATED at all. */
+  @Test
+  void routeGivenToAGroup_queuesNothing_whileTheSwitchIsOff() {
+    Instant rideStart = atEight();
+    TwoGroups groups = twoGroups(rideStart, rideStart.plus(2, ChronoUnit.HOURS));
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    String routeSlug = route.getSlug();
+
+    updateRide(
+        groups.ride().getSlug(),
+        new RideRequest(
+            "Sortie",
+            MediaDto.builder().build(),
+            wall(rideStart),
+            Status.PUBLISHED,
+            Visibility.PUBLIC,
+            null,
+            null,
+            null,
+            List.of(
+                new GroupRequest(
+                    TsidUtils.toString(groups.a().getId()),
+                    "A",
+                    null,
+                    null,
+                    null,
+                    routeSlug,
+                    null,
+                    null),
+                new GroupRequest(
+                    TsidUtils.toString(groups.b().getId()),
+                    "B",
+                    timeOf(rideStart.plus(2, ChronoUnit.HOURS)),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null)),
+            null));
+    notifications.makeEventsDue();
+    drain();
+
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty());
+    assertTrue(
+        notifications.events().stream().noneMatch(e -> e.type() == NotificationType.RIDE_UPDATED));
+  }
+
+  /**
+   * The switch off: a save that moves a group's time and gives another a route stores DATE_TIME
+   * alone, so a release that does not know ROUTE reads the entry, and the route's riders hear
+   * nothing.
+   */
+  @Test
+  void timeChangeWithARoute_whileTheSwitchIsOff_storesNoRouteChange() {
+    Instant rideStart = atEight();
+    Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
+    TwoGroups groups = twoGroups(rideStart, groupB);
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+
+    updateRide(
+        groups.ride().getSlug(),
+        new RideRequest(
+            "Sortie",
+            MediaDto.builder().build(),
+            wall(rideStart),
+            Status.PUBLISHED,
+            Visibility.PUBLIC,
+            null,
+            null,
+            null,
+            List.of(
+                new GroupRequest(
+                    TsidUtils.toString(groups.a().getId()),
+                    "A",
+                    null,
+                    null,
+                    null,
+                    route.getSlug(),
+                    null,
+                    null),
+                new GroupRequest(
+                    TsidUtils.toString(groups.b().getId()),
+                    "B",
+                    timeOf(groupB.plus(1, ChronoUnit.HOURS)),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null)),
+            null));
+    notifications.makeEventsDue();
+    drain();
+
+    assertEquals(
+        List.of(NotificationChange.DATE_TIME),
+        notifications.eventEntries().getFirst().changeList());
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty(), "A's rider is not told");
   }
 
   // ------------------------------------------------------------------ COMMENT_ON_MY_PUBLICATION

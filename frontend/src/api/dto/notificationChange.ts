@@ -3,4 +3,5 @@ export type NotificationChange = (typeof NotificationChange)[keyof typeof Notifi
 export const NotificationChange = {
   DATE_TIME: 'DATE_TIME',
   START_PLACE: 'START_PLACE',
+  ROUTE: 'ROUTE',
 } as const

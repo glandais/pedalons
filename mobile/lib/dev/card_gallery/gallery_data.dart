@@ -492,6 +492,7 @@ class GalleryData {
     final bool routed = withGroups && withRoute;
     final String start = dateTime ?? at(4, 9);
     return PublicationDtoRide(
+      version: 1,
       full: gs.isNotEmpty && gs.every((RideGroupDto g) => g.full),
       id: 'r-$slug',
       slug: slug,
@@ -570,6 +571,7 @@ class GalleryData {
         .where((RideGroupDto g) => g.registered)
         .firstOrNull;
     return RideDto(
+      version: 1,
       full: false,
       team: vcm,
       id: 'r-$kRideSlug',

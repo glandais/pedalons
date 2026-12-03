@@ -779,6 +779,7 @@
     "finished": "Finished",
     "groupJoin": "Join",
     "groupFull": "Full",
+    "routeUpcoming": "Route coming soon",
     "joining": "Joining…",
     "leaving": "Leaving...",
     "leaderIs": "Leader: {name}",
@@ -2299,6 +2300,7 @@
       "dateTime": "A ride has a new date",
       "startPlace": "A ride has a new meeting point",
       "both": "A ride has a new date and meeting point",
+      "route": "The route for your group is available",
       "other": "A ride was changed"
     },
     "startsAt": "Starts: {date}",

@@ -39,6 +39,8 @@ export interface RideDto {
   endDateTime: Instant
   /** Publication status */
   status: Status
+  /** Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting. */
+  version: number
   /** Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished. */
   finished: boolean
   /** Visibility level */

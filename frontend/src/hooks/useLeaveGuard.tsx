@@ -75,5 +75,5 @@ export function useLeaveGuard(isDirty: () => boolean) {
     />
   )
 
-  return { dialog, release }
+  return { dialog, release, blocked: blocker.state === 'blocked' }
 }

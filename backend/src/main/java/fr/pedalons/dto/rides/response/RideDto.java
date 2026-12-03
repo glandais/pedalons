@@ -111,6 +111,14 @@ public class RideDto implements PublicationDto {
 
   @Schema(
       description =
+          "Revision counter of the ride, raised by every save of the ride or of its groups and by a"
+              + " scheduled publication. Sent back as RideRequest.expectedVersion, it makes a"
+              + " stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.",
+      required = true)
+  final long version;
+
+  @Schema(
+      description =
           "Whether the ride is over, computed by the server when the response is built: its start"
               + " time has passed. Independent of status — a past cancelled ride is both"
               + " CANCELLED and finished.",
@@ -336,6 +344,7 @@ public class RideDto implements PublicationDto {
       String timezone,
       Instant endDateTime,
       Status status,
+      long version,
       Visibility visibility,
       @Nullable Instant publishAt,
       @Nullable Instant createdAt,
@@ -376,6 +385,7 @@ public class RideDto implements PublicationDto {
     this.timezone = timezone;
     this.endDateTime = endDateTime;
     this.status = status;
+    this.version = version;
     // docs/LEDGER_*.md API-16: the one rule the clients used to derive each on its own.
     this.finished = dateTime.isBefore(Instant.now());
     this.visibility = visibility;
@@ -648,6 +658,7 @@ public class RideDto implements PublicationDto {
         ride.zone().getId(),
         PublicationEndCalculator.effectiveEnd(ride),
         ride.getStatus(),
+        ride.getVersion() != null ? ride.getVersion() : 0L,
         ride.getVisibility(),
         ride.getPublishAt(),
         ride.getCreatedAt(),

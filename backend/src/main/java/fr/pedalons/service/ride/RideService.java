@@ -68,6 +68,8 @@ import fr.pedalons.service.weather.RideWeatherService;
 import fr.pedalons.service.weather.WeatherEtag;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import java.time.Duration;
 import java.time.Instant;
@@ -134,6 +136,10 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   /** How long a ride edit waits before notifying — the window in which further edits fold in. */
   @ConfigProperty(name = "pedalons.notifications.update-delay-seconds", defaultValue = "300")
   int updateDelaySeconds;
+
+  /** Whether the arrival of a route notifies the riders of its group (WEB-253); off by default. */
+  @ConfigProperty(name = "pedalons.notifications.route-change.enabled", defaultValue = "false")
+  boolean routeChangeNotifications;
 
   @Override
   protected RideRepository getRepository() {
@@ -306,6 +312,10 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     notificationPublisher.publicationStatusChanged(ride, null, creator);
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.CREATED);
 
+    // The version the response carries is the stored one: the end date and the media above made
+    // the row dirty, and the UPDATE would otherwise run at commit, after the response was built.
+    rideRepository.getEntityManager().flush();
+
     return toDto(ride);
   }
 
@@ -446,10 +456,21 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     Instant previousDateTime = ride.getDateTime();
     ZoneId previousZone = ride.zone();
     Long previousStartPlaceId = ride.getStart() != null ? ride.getStart().getId() : null;
+    Long versionBeforeSave = ride.getVersion();
     // Each group's start before the save: a rider is told of the time of their own group
     // (docs/LEDGER_*.md NOTIF-13).
     Map<Long, Instant> previousGroupStarts = groupStarts(ride);
+    // The groups that had no route yet: the arrival of one is news to its riders (WEB-253).
+    Set<Long> previousRoutelessGroups = routelessGroups(ride);
     List<List<Long>> previousThumbnailInput = ThumbnailService.rideInput(ride);
+
+    // The caller's copy is stale — someone saved, or the ride was published on schedule, since it
+    // was read. Before anything changes; no expectedVersion, no check (the mobile app, the old
+    // form).
+    Long expectedVersion = request.expectedVersion();
+    if (expectedVersion != null && !expectedVersion.equals(ride.getVersion())) {
+      throw new ConflictException(ErrorCode.RIDE_VERSION_CONFLICT);
+    }
 
     validateVisibility(team, request);
     // Every route looked up, and fitted to the visibility, before anything changes (API-176).
@@ -523,6 +544,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     tagService.replaceTags(ride, request.tagIds());
 
     rideRepository.persist(ride);
+    raiseVersion(ride, versionBeforeSave);
 
     thumbnailService.refreshRideThumbnails(ride, previousThumbnailInput);
     notificationPublisher.publicationStatusChanged(ride, previousStatus, user);
@@ -534,16 +556,59 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
         && ride.getStatus() == Status.PUBLISHED
         && (!previousDateTime.equals(ride.getDateTime())
             || !Objects.equals(previousStartPlaceId, startPlace != null ? startPlace.getId() : null)
-            || groupStartMoved(ride, previousGroupStarts))) {
+            || groupStartMoved(ride, previousGroupStarts)
+            || (routeChangeNotifications && routeArrived(ride, previousRoutelessGroups)))) {
       notificationPublisher.publish(
           new RideUpdated(
-              ride.getId(), previousDateTime, previousStartPlaceId, previousGroupStarts),
+              ride.getId(),
+              previousDateTime,
+              previousStartPlaceId,
+              previousGroupStarts,
+              // Null when the switch is off: no ROUTE reaches the stored event (rolling deploy).
+              routeChangeNotifications ? previousRoutelessGroups : null),
           team,
           user,
           Duration.ofSeconds(updateDelaySeconds));
     }
 
     return toDto(ride);
+  }
+
+  /** Ids of the saved groups with no route. */
+  private static Set<Long> routelessGroups(Ride ride) {
+    Set<Long> ids = new HashSet<>();
+    for (RideGroup group : ride.getGroups()) {
+      if (group.getId() != null && group.getRoute() == null) {
+        ids.add(group.getId());
+      }
+    }
+    return ids;
+  }
+
+  /** Whether a group that had no route now has one. */
+  private static boolean routeArrived(Ride ride, Set<Long> previousRoutelessGroups) {
+    for (RideGroup group : ride.getGroups()) {
+      if (group.getId() != null
+          && group.getRoute() != null
+          && previousRoutelessGroups.contains(group.getId())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Every save of the ride moves its version, even when only a group changed (the groups hang off
+   * the ride without touching its row): flushes, then forces the increment if the flush did not
+   * make it, so the version the response carries is already the new one. A concurrent save of the
+   * ride fails here as an {@code OptimisticLockException}, answered 409.
+   */
+  private void raiseVersion(Ride ride, @Nullable Long versionBeforeSave) {
+    EntityManager em = rideRepository.getEntityManager();
+    em.flush();
+    if (Objects.equals(ride.getVersion(), versionBeforeSave)) {
+      em.lock(ride, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
+    }
   }
 
   /** Group id → start, for the groups the ride has — saved ones only. */

@@ -72,12 +72,14 @@ public class AllPublicationRepository
           + "where tp.trip.id = te.id and tp.user.id = :participatingUserId))";
 
   /**
-   * A ride routed nowhere: none of its groups points at a route (a ride has no route of its own).
+   * A ride with a route still to come: at least one of its groups points at no route (a ride has
+   * no route of its own). Was « routed nowhere » before WEB-253; a ride with no group at all is not
+   * kept, it has none waiting.
    */
   private static final String WITHOUT_ROUTE_CLAUSE =
       "(TYPE(te) = Ride"
-          + " and not exists (select 1 from RideGroup g where g.ride.id = te.id"
-          + " and g.route is not null))";
+          + " and exists (select 1 from RideGroup g where g.ride.id = te.id"
+          + " and g.route is null))";
 
   /**
    * A ride with at least one capped group whose registrations have reached the cap — never a ride

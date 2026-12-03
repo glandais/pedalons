@@ -26,7 +26,7 @@ export function useSheetRouteRelease({
   groupSlugs: (string | undefined)[]
   currentRideSlug?: string
   creation: SheetRouteCreation
-}): { dialog: ReactNode } {
+}): { dialog: ReactNode; askAbout: (slugs: (string | undefined)[]) => Promise<void> } {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const deleteRoute = useDeleteRoute()
@@ -35,6 +35,8 @@ export function useSheetRouteRelease({
   const latest = useRef({ groupSlugs, creation })
   latest.current = { groupSlugs, creation }
   const [queue, setQueue] = useState<string[]>([])
+  // The deletion of a draft waits for the answers to its questions
+  const waiting = useRef<{ slugs: Set<string>; done: () => void } | null>(null)
 
   const key = [...groupSlugs]
     .filter((s): s is string => !!s)
@@ -67,9 +69,47 @@ export function useSheetRouteRelease({
   const current = queue[0]
   const name = current ? (creation.createdHere.get(current)?.name ?? current) : ''
   // By slug, not « the first »: a close during the deletion must not drop the next question
-  const next = (slug: string) => setQueue((q) => q.filter((s) => s !== slug))
+  const next = (slug: string) => {
+    setQueue((q) => q.filter((s) => s !== slug))
+    const wait = waiting.current
+    if (wait?.slugs.delete(slug) && wait.slugs.size === 0) {
+      waiting.current = null
+      wait.done()
+    }
+  }
+
+  /**
+   * The question for every route made for this ride that still serves it and nowhere else, when
+   * the ride is deleted (a draft): resolves once each is answered, at once when none is asked.
+   */
+  const askAbout = async (slugs: (string | undefined)[]): Promise<void> => {
+    const candidates = [...new Set(slugs)].filter(
+      (slug): slug is string => !!slug && !!latest.current.creation.createdHere.get(slug)?.canDelete
+    )
+    const asked = await Promise.all(
+      candidates.map((slug) =>
+        queryClient
+          .fetchQuery(
+            getGetRouteUsagesQueryOptions(teamSlug, slug, {
+              query: { staleTime: 0, meta: { [CLIENT_ONLY_QUERY]: true } },
+              request: { skipErrorToast: true },
+            })
+          )
+          .then((answer) => (otherUsages(answer.usages, currentRideSlug).length > 0 ? null : slug))
+          // Unreadable: nothing is asked, the route stays in the library
+          .catch(() => null)
+      )
+    )
+    const toAsk = asked.filter((slug): slug is string => slug !== null)
+    if (toAsk.length === 0) return
+    await new Promise<void>((resolve) => {
+      waiting.current = { slugs: new Set(toAsk), done: resolve }
+      setQueue((q) => [...q, ...toAsk.filter((slug) => !q.includes(slug))])
+    })
+  }
 
   return {
+    askAbout,
     dialog: (
       <ConfirmDialog
         isOpen={current !== undefined}

@@ -22,8 +22,8 @@ public record TeamDashboardOrganizerDto(
     @Nullable
         @Schema(
             description =
-                "Published rides starting from now routed nowhere — none of"
-                    + " its groups has a route — soonest first. Same rows as GET"
+                "Published rides starting from now with at least one group still without a route («"
+                    + " Parcours à venir »), soonest first. Same rows as GET"
                     + " …/publications?type=RIDE&withoutRoute=true. Null when rides are disabled.")
         PublicationListResponse ridesWithoutRoute,
     @Nullable

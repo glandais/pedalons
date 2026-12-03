@@ -167,6 +167,9 @@ describe('NotificationItem', () => {
         [NotificationChange.START_PLACE, NotificationChange.DATE_TIME],
         'Une sortie change de date et de point de départ',
       ],
+      [[NotificationChange.ROUTE], 'Le parcours de votre groupe est disponible'],
+      // A route that comes with a new date: the title says the date, the line says the route
+      [[NotificationChange.DATE_TIME, NotificationChange.ROUTE], 'Une sortie change de date'],
       [[], 'Une sortie a été modifiée'],
     ])('%j → « %s »', (changes, title) => {
       expect(titleOf(changes)).toBe(title)

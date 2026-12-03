@@ -58,6 +58,7 @@ class RideGroupCard extends StatelessWidget {
     required this.action,
     required this.trackColor,
     this.trackDashed = false,
+    this.routePending = false,
     this.trackCasing,
     required this.units,
     this.selected = false,
@@ -100,6 +101,10 @@ class RideGroupCard extends StatelessWidget {
   /// La couleur reboucle au-delà de la septième : la barre passe en tireté,
   /// comme le tracé sur la carte.
   final bool trackDashed;
+
+  /// Le groupe attend son parcours : « Parcours à venir » prend la place de
+  /// la ligne de chiffres, qui n'a rien à dire (`groupRoutePending`).
+  final bool routePending;
 
   /// Le liseré de la barre (`MapPalette.casing` du fond de la carte).
   final Color? trackCasing;
@@ -149,12 +154,19 @@ class RideGroupCard extends StatelessWidget {
           _titleRow(context, c, t),
           ?_departure(c, t),
           const SizedBox(height: PdlSpacing.cardTight),
-          PublicationStatsLine(
-            distanceMeters: group.distance,
-            elevationGainMeters: group.elevationGain,
-            speedKmh: group.averageSpeed,
-            units: units,
-          ),
+          if (routePending)
+            Text(
+              'rides.routeUpcoming'.tr(),
+              key: keys.ride.groupRoutePending(group.id),
+              style: t.sub.copyWith(color: c.textDimmed),
+            )
+          else
+            PublicationStatsLine(
+              distanceMeters: group.distance,
+              elevationGainMeters: group.elevationGain,
+              speedKmh: group.averageSpeed,
+              units: units,
+            ),
           if (RideGroupWeatherLine.shows(weatherLeg)) ...<Widget>[
             const SizedBox(height: PdlSpacing.badgeGap),
             RideGroupWeatherLine(

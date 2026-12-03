@@ -17,7 +17,12 @@ export interface VisibilityRefusalHandler {
    * Takes a failed call: an `INCOMPATIBLE_VISIBILITY` refusal opens the dialog and returns true,
    * anything else returns false and is the caller's (the generic toast already said it).
    */
-  offer: (error: unknown, replay: (routes: IncompatibleRouteDto[]) => void) => boolean
+  offer: (
+    error: unknown,
+    replay: (routes: IncompatibleRouteDto[]) => void,
+    /** Called when the question ends with no answer: dialog closed, or no list to ask about. */
+    onDismiss?: () => void
+  ) => boolean
   /** The dialog, to render once in the page. */
   dialog: ReactNode
 }
@@ -43,23 +48,32 @@ export function useVisibilityAlignment(
   const [pending, setPending] = useState<{
     routes: IncompatibleRouteDto[]
     replay: (routes: IncompatibleRouteDto[]) => void
+    onDismiss?: () => void
   } | null>(null)
 
-  const offer = (error: unknown, replay: (routes: IncompatibleRouteDto[]) => void) => {
+  const offer = (
+    error: unknown,
+    replay: (routes: IncompatibleRouteDto[]) => void,
+    onDismiss?: () => void
+  ) => {
     const details = incompatibleVisibilityOf(error)
     if (!details) return false
     if (details.routes.length === 0) {
       showBareRefusal(t('errors.api.INCOMPATIBLE_VISIBILITY'))
+      onDismiss?.()
       return true
     }
-    setPending({ routes: details.routes, replay })
+    setPending({ routes: details.routes, replay, onDismiss })
     return true
   }
 
   const dialog = (
     <ConfirmDialog
       isOpen={!!pending}
-      onClose={() => setPending(null)}
+      onClose={() => {
+        pending?.onDismiss?.()
+        setPending(null)
+      }}
       onConfirm={() => {
         if (!pending) return
         setPending(null)

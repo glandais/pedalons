@@ -58,6 +58,9 @@ abstract class RideDto with _$RideDto {
     /// Publication status
     required String status,
 
+    /// Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.
+    required int version,
+
     /// Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.
     required bool finished,
 
@@ -79,20 +82,20 @@ abstract class RideDto with _$RideDto {
     /// Every group of the ride in sort order, as a card shows it: name, pace, start time and fill (countParticipants against maxParticipants). Filled on list rows too, where groups is empty — a card draws its per-group fill bars without opening the ride. Carries no leader nor participants: those are on groups, in the detail.
     required List<RideGroupSummaryDto> groupSummaries,
 
-    /// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
-    required List<TagDto> tags,
+    /// Preview of first participants (max 5). Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
+    required List<PublicUserDto> topParticipants,
 
     /// Whether the ride is soft-deleted
     required bool deleted,
+
+    /// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
+    required List<TagDto> tags,
 
     /// Whether the current user is registered in one of this ride's groups. False if anonymous.
     required bool registered,
 
     /// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
     required ContentPermissionsDto permissions,
-
-    /// Preview of first participants (max 5). Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
-    required List<PublicUserDto> topParticipants,
 
     /// Surface type, from the same route as distance. Null when no group has a route.
     String? surfaceType,
@@ -109,11 +112,11 @@ abstract class RideDto with _$RideDto {
     /// End place
     PlaceDetailDto? endPlace,
 
-    /// Creation timestamp
-    String? createdAt,
+    /// Total elevation gain in meters, from the same route as distance. Null when no group has a route.
+    double? elevationGain,
 
-    /// Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.
-    double? distance,
+    /// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
+    String? thumbnailLightUrl,
 
     /// Thumbnail URL (dark). Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailDarkUrl,
@@ -124,8 +127,8 @@ abstract class RideDto with _$RideDto {
     /// Retired: always null. A ride has no route of its own any more — read each group's routeSlug.
     @Deprecated('This is marked as deprecated') String? routeSlug,
 
-    /// Publication timestamp
-    String? publishAt,
+    /// Creation timestamp
+    String? createdAt,
 
     /// ID (TSID) of the group the current user joined, null if not registered
     String? registeredGroupId,
@@ -133,8 +136,8 @@ abstract class RideDto with _$RideDto {
     /// The group the current user joined, in full — the same object as the matching entry of groups. Null if not registered or anonymous. Set on list rows too, where groups is empty: a client rendering "my next ride" needs no second request for its group. Its leader is the group's own, null when none was designated.
     RideGroupDto? registeredGroup,
 
-    /// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
-    String? thumbnailLightUrl,
+    /// Publication timestamp
+    String? publishAt,
 
     /// Capacity of the whole ride: the sum of its groups' maxParticipants, to render participantCount against it ("12/40"). Null when the ride has no group, or when at least one group has no maxParticipants — the ride then has no overall limit, and is never full. Set on list rows too, where groups is empty.
     int? maxParticipants,
@@ -155,8 +158,8 @@ abstract class RideDto with _$RideDto {
     @Deprecated('This is marked as deprecated')
     List<RouteGpsSyncStatusDto>? gpsSyncStatuses,
 
-    /// Total elevation gain in meters, from the same route as distance. Null when no group has a route.
-    double? elevationGain,
+    /// Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.
+    double? distance,
   }) = _RideDto;
 
   factory RideDto.fromJson(Map<String, Object?> json) =>

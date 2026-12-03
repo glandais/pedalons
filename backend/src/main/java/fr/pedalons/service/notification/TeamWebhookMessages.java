@@ -51,7 +51,7 @@ public class TeamWebhookMessages {
             event.getSubjectDateTime(),
             event.getExcerpt(),
             Objects.requireNonNull(event.getSiteName()),
-            event.changeList());
+            webhookChanges(event));
     String link =
         event.getBaseUrl()
             + NotificationLinks.subjectPath(
@@ -82,7 +82,7 @@ public class TeamWebhookMessages {
         subject.put("url", link);
         root.put("actorName", event.getActorName());
         ArrayNode changes = root.putArray("changes");
-        for (NotificationChange change : event.changeList()) {
+        for (NotificationChange change : webhookChanges(event)) {
           changes.add(change.name());
         }
         root.put("title", rendered.title());
@@ -90,6 +90,14 @@ public class TeamWebhookMessages {
         yield write(root);
       }
     };
+  }
+
+  /**
+   * The team channel hears of a date or a place only: a route arriving for a group is a matter for
+   * its riders (WEB-253).
+   */
+  private static java.util.List<NotificationChange> webhookChanges(NotificationEventEntry event) {
+    return event.changeList().stream().filter(c -> c != NotificationChange.ROUTE).toList();
   }
 
   /** The message "Test" sends, so an administrator can see the channel is wired. */

@@ -989,6 +989,11 @@ export const ListMyParticipationsResponse = zod
                 status: zod
                   .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                   .describe('Publication status'),
+                version: zod
+                  .int()
+                  .describe(
+                    'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                  ),
                 finished: zod
                   .boolean()
                   .describe(

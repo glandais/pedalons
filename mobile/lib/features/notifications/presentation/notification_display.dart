@@ -56,6 +56,10 @@ extension NotificationDisplay on NotificationDto {
   String _rideUpdatedVariant() {
     final bool date = changes.contains(NotificationChange.dateTime);
     final bool place = changes.contains(NotificationChange.startPlace);
+    // Le parcours du groupe arrive : seul, il est la nouvelle ; avec une date
+    // ou un lieu, ceux-ci priment (la phrase dit ce qui change le plus).
+    final bool route = changes.contains(NotificationChange.route);
+    if (route && !date && !place) return 'route';
     if (date && place) return 'both';
     if (date) return 'dateTime';
     if (place) return 'startPlace';

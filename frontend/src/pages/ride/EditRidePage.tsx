@@ -1,6 +1,7 @@
 import { useVisibilityAlignment } from '@/components/visibility/useVisibilityAlignment'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import type { IncompatibleRouteDto } from '@/api/dto'
+import { useRef } from 'react'
 import { useParams, Navigate, useNavigate } from 'react-router-dom'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useTranslation } from 'react-i18next'
@@ -11,8 +12,14 @@ import { Container, Stack, Title, Text } from '@mantine/core'
 import {
   useUpdateRide,
   useChangeRideSlug,
+  useDeleteRide,
   getGetRideQueryKey,
 } from '../../api/endpoints/rides/rides'
+import { getGetTeamDashboardQueryKey } from '../../api/endpoints/teams/teams'
+import { useLeaveGuard } from '@/hooks/useLeaveGuard'
+import { saveSheetRide } from '@/pages/ride/rideSheetSave'
+import { forgetCreatedHere } from '../../components/ride/sheet/sheetMemory'
+import type { SheetPersistence } from '../../components/ride/form/rideFormTypes'
 import { useEditRideFormData, rideToRequest } from '@/pages/ride/rideFormData'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { invalidateRideWeather } from '@/pages/ride/rideDetailData'
@@ -20,7 +27,7 @@ import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { RideFormChooser } from '../../components/ride/RideFormChooser'
 import { useRideSheetFlag } from '@/hooks/useRideSheetFlag'
 import { paths } from '@/config/paths'
-import { RideRequest } from '@/api/dto'
+import { RideRequest, Status } from '@/api/dto'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 
 export function EditRidePage() {
@@ -35,7 +42,14 @@ export function EditRidePage() {
 
   const updateMutation = useUpdateRide()
   const changeSlugMutation = useChangeRideSlug()
+  const deleteMutation = useDeleteRide()
   const alignment = useVisibilityAlignment('ride', updateMutation.isPending)
+  // The sheet asks before leaving with what it has not saved (docs/LEDGER_*.md WEB-253)
+  const unsaved = useRef(false)
+  const guard = useLeaveGuard(() => unsaved.current)
+  // A draft is saved as it goes, any other ride when asked: decided when the sheet opens, a
+  // publication by someone else meanwhile is the conflict's to say
+  const modeAtOpen = useRef<SheetPersistence['mode']>(undefined)
 
   useCanonicalPath(team && ride ? paths.rideEdit(team.slug, ride.slug) : undefined)
 
@@ -89,6 +103,50 @@ export function EditRidePage() {
 
   const handleSubmit = (data: RideRequest) => save(data)
 
+  modeAtOpen.current ??= ride.status === Status.DRAFT ? 'draft' : 'edit'
+  const leaving =
+    (message?: string, release = true) =>
+    (to: string) => {
+      invalidateTeamPublications(queryClient, teamSlug!)
+      void queryClient.invalidateQueries({ queryKey: getGetRideQueryKey(teamSlug!, rideSlug!) })
+      void invalidateRideWeather(queryClient, teamSlug!, rideSlug!)
+      if (message) notifications.show({ message, color: 'green' })
+      // What is still not saved (a name the form refuses, a save in error) is the guard's to ask about
+      if (release) guard.release()
+      navigate(to)
+    }
+  const persistence: SheetPersistence = {
+    mode: modeAtOpen.current,
+    ride: { id: ride.id, slug: rideSlug!, version: ride.version, status: ride.status },
+    save: (request, ctx) => saveSheetRide(teamSlug!, request, ctx),
+    onSaved: (_saved, _sent, aligned) =>
+      aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug)),
+    onPublished: (published) =>
+      leaving(
+        i18next.t(
+          modeAtOpen.current === 'draft'
+            ? 'rides.notifications.published'
+            : 'rides.notifications.updated'
+        )
+      )(paths.ride(teamSlug!, published.slug)),
+    onDeleteDraft: async () => {
+      await deleteMutation.mutateAsync({ teamSlug: teamSlug!, rideSlug: rideSlug! })
+      forgetCreatedHere(ride.id)
+      invalidateTeamPublications(queryClient, teamSlug!)
+      void queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug!) })
+      notifications.show({ message: i18next.t('rides.notifications.deleted'), color: 'green' })
+      guard.release()
+      navigate(paths.teamAgenda(teamSlug!))
+    },
+    onReload: () => window.location.reload(),
+    onDirtyChange: (dirty) => {
+      unsaved.current = dirty
+    },
+    onRefused: (error, replay, dismiss) => alignment.offer(error, replay, dismiss),
+  }
+  // The sheet has saved what waited and said what is left (`onDirtyChange`) before calling this
+  const close = () => leaving(undefined, !unsaved.current)(paths.ride(teamSlug!, rideSlug!))
+
   const handleSlugChange = async (newSlug: string) => {
     await changeSlugMutation.mutateAsync(
       { teamSlug: teamSlug!, rideSlug: rideSlug!, data: { slug: newSlug } },
@@ -96,6 +154,8 @@ export function EditRidePage() {
         onSuccess: (updatedRide) => {
           invalidateTeamPublications(queryClient, teamSlug!)
           queryClient.invalidateQueries({ queryKey: getGetRideQueryKey(teamSlug!, rideSlug!) })
+          // The form stays: this is not leaving the page
+          guard.release()
           navigate(paths.rideEdit(teamSlug!, updatedRide.slug), { replace: true })
         },
       }
@@ -130,8 +190,11 @@ export function EditRidePage() {
         participantCounts={Object.fromEntries(
           ride.groups.map((group) => [group.id, group.countParticipants])
         )}
+        persistence={persistence}
         onSubmit={handleSubmit}
-        onCancel={() => navigate(paths.ride(teamSlug!, rideSlug!))}
+        onCancel={() =>
+          modeAtOpen.current === 'draft' ? close() : navigate(paths.ride(teamSlug!, rideSlug!))
+        }
         isPending={updateMutation.isPending}
         submitButtonText={t('actions.save')}
         currentSlug={rideSlug!}
@@ -139,6 +202,7 @@ export function EditRidePage() {
         canEditSlug={canEdit}
       />
       {alignment.dialog}
+      {guard.dialog}
     </Container>
   )
 }

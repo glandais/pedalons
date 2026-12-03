@@ -95,6 +95,7 @@ RideDto rideFromListRow(PublicationDtoRide p) => RideDto(
   endDateTime: p.endDateTime,
   status: p.status,
   finished: p.finished,
+  version: p.version,
   visibility: p.visibility,
   participantCount: p.participantCount,
   groupCount: p.groupCount,

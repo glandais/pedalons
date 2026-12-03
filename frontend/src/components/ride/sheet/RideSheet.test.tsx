@@ -4,7 +4,8 @@ import { MantineProvider } from '@mantine/core'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { makeQueryClient } from '@/lib/queryClient'
 import { ApiClientError } from '@/lib/apiError'
-import { ErrorCode, type RideRequest, type TeamDetailDto } from '@/api/dto'
+import { ErrorCode, type RideDto, type RideRequest, type TeamDetailDto } from '@/api/dto'
+import type { SheetPersistence } from '../form/rideFormTypes'
 
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
@@ -173,7 +174,7 @@ const baseValues = (over: Partial<RideRequest> = {}): RideRequest =>
 function renderSheet(
   values: RideRequest,
   onSubmit = vi.fn(),
-  extra: { participantCounts?: Record<string, number> } = {}
+  extra: { participantCounts?: Record<string, number>; persistence?: SheetPersistence } = {}
 ) {
   render(
     <MantineProvider>
@@ -732,3 +733,220 @@ describe('RideSheet, a group without a route (WEB-250)', () => {
     await waitFor(() => expect(screen.getByTestId('sheet-block-0')).toBeTruthy())
   })
 })
+
+describe('RideSheet, saving (WEB-253)', () => {
+  const created = (version: number): RideDto =>
+    ({
+      id: 'r1',
+      slug: 'sortie',
+      version,
+      status: 'DRAFT',
+      groups: [{ id: 'g1' }, { id: 'g2' }],
+    }) as unknown as RideDto
+
+  const persistence = (over: Partial<SheetPersistence> = {}) => {
+    let version = 1
+    const saved: Array<{ request: RideRequest; slug?: string }> = []
+    const p: SheetPersistence = {
+      mode: 'draft',
+      save: vi.fn(async (request, ctx) => {
+        saved.push({ request, slug: ctx.slug })
+        return created(++version)
+      }),
+      onPublished: vi.fn(),
+      onDeleteDraft: vi.fn(),
+      onReload: vi.fn(),
+      ...over,
+    }
+    return { p, saved }
+  }
+  const draft = () =>
+    baseValues({
+      status: 'DRAFT',
+      groups: [{ name: 'Groupe A' }, { name: 'Groupe B' }],
+    } as Partial<RideRequest>)
+  const rename = (name: string) =>
+    fireEvent.change(screen.getByLabelText(/Titre de la sortie/), { target: { value: name } })
+  const wait2s = () =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(2100)
+    })
+
+  afterEach(() => vi.useRealTimers())
+
+  it('creates the draft at the first change, then carries the ids of its groups into the next save', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { p, saved } = persistence()
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    expect(screen.getByTestId('sheet-footer-state').textContent).toBe(
+      'Le brouillon est enregistré dès que la sortie a un nom.'
+    )
+    rename('Sortie du lundi')
+    await wait2s()
+    expect(saved).toHaveLength(1)
+    expect(saved[0].slug).toBeUndefined()
+    expect(saved[0].request.status).toBe('DRAFT')
+    expect(saved[0].request.groups.map((g) => g.id)).toEqual([undefined, undefined])
+    expect(screen.getByTestId('sheet-footer-state').textContent).toMatch(/^Enregistré à /)
+    rename('Sortie du mardi')
+    await wait2s()
+    expect(saved).toHaveLength(2)
+    expect(saved[1].slug).toBe('sortie')
+    // Without these ids the server would create both groups a second time
+    expect(saved[1].request.groups.map((g) => g.id)).toEqual(['g1', 'g2'])
+    expect(saved[1].request.expectedVersion).toBe(2)
+  })
+
+  it('sends the ids of the groups with a change typed while the creation is in flight', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    let answer!: (ride: RideDto) => void
+    const saved: Array<{ request: RideRequest; slug?: string }> = []
+    const { p } = persistence({
+      save: vi.fn((request, ctx) => {
+        saved.push({ request, slug: ctx.slug })
+        return saved.length === 1
+          ? new Promise<RideDto>((resolve) => (answer = resolve))
+          : Promise.resolve(created(3))
+      }),
+    })
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    rename('Sortie du lundi')
+    await wait2s()
+    expect(saved).toHaveLength(1)
+    // Typing while the POST is pending
+    rename('Sortie du mardi')
+    await act(async () => {
+      answer(created(2))
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(saved).toHaveLength(2)
+    expect(saved[1].slug).toBe('sortie')
+    expect(saved[1].request.name).toBe('Sortie du mardi')
+    // Not created a second time: the groups go with the ids the POST answered
+    expect(saved[1].request.groups.map((g) => g.id)).toEqual(['g1', 'g2'])
+  })
+
+  it('does not save a draft the form refuses', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { p, saved } = persistence()
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    rename('')
+    await wait2s()
+    expect(saved).toHaveLength(0)
+    expect(screen.getByTestId('sheet-footer-state').textContent).toMatch(/Non enregistré/)
+    expect((screen.getByTestId('sheet-publish') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('publishes a draft in one save that carries the status, and says so', async () => {
+    const { p, saved } = persistence()
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    expect(screen.getByTestId('sheet-publish').textContent).toBe('Publier')
+    expect(screen.queryByTestId('sheet-discard')).toBeNull()
+    fireEvent.click(screen.getByTestId('sheet-publish'))
+    await waitFor(() => expect(p.onPublished).toHaveBeenCalled())
+    expect(saved).toHaveLength(1)
+    expect(saved[0].request.status).toBe('PUBLISHED')
+  })
+
+  it('offers « Supprimer le brouillon » only once the draft exists', async () => {
+    const { p } = persistence()
+    const { unmount } = render_(draft(), p)
+    expect(screen.queryByTestId('sheet-delete-draft')).toBeNull()
+    unmount()
+    cleanup()
+    const existing = persistence({
+      ride: { id: 'r1', slug: 'sortie', version: 2, status: 'DRAFT' } as never,
+    })
+    render_(draft(), existing.p)
+    fireEvent.click(screen.getByTestId('sheet-delete-draft'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Supprimer' }))
+    await waitFor(() => expect(existing.p.onDeleteDraft).toHaveBeenCalled())
+  })
+
+  it('keeps a published ride as it is until « Publier les modifications », and drops the changes on demand', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { p, saved } = persistence({
+      mode: 'edit',
+      ride: { id: 'r1', slug: 'sortie', version: 5, status: 'PUBLISHED' } as never,
+    })
+    renderSheet(baseValues({ status: 'PUBLISHED' } as Partial<RideRequest>), vi.fn(), {
+      persistence: p,
+    })
+    expect(screen.getByTestId('sheet-footer-state').textContent).toBe('Aucune modification')
+    expect((screen.getByTestId('sheet-publish') as HTMLButtonElement).disabled).toBe(true)
+    rename('Autre nom')
+    await wait2s()
+    // Nothing goes by itself
+    expect(saved).toHaveLength(0)
+    expect(screen.getByTestId('sheet-footer-state').textContent).toBe('Modifications non publiées')
+    fireEvent.click(screen.getByTestId('sheet-discard'))
+    expect((screen.getByLabelText(/Titre de la sortie/) as HTMLInputElement).value).toBe(
+      'Sortie du dimanche'
+    )
+    expect(screen.getByTestId('sheet-footer-state').textContent).toBe('Aucune modification')
+    rename('Encore un autre')
+    vi.useRealTimers()
+    expect(screen.getByTestId('sheet-publish').textContent).toBe('Publier les modifications')
+    fireEvent.click(screen.getByTestId('sheet-publish'))
+    await waitFor(() => expect(p.onPublished).toHaveBeenCalled())
+    expect(saved).toHaveLength(1)
+    expect(saved[0].slug).toBe('sortie')
+    expect(saved[0].request.status).toBe('PUBLISHED')
+    expect(saved[0].request.expectedVersion).toBe(5)
+  })
+
+  it('stops on a version conflict and offers to reload', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { p } = persistence({
+      ride: { id: 'r1', slug: 'sortie', version: 5, status: 'DRAFT' } as never,
+      save: vi
+        .fn()
+        .mockRejectedValue(
+          new ApiClientError(409, { code: ErrorCode.RIDE_VERSION_CONFLICT } as never)
+        ),
+    })
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    rename('Sortie du lundi')
+    await wait2s()
+    expect(screen.getByTestId('sheet-footer-conflict')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Recharger' }))
+    expect(p.onReload).toHaveBeenCalled()
+    rename('Sortie du mardi')
+    await wait2s()
+    expect(p.save).toHaveBeenCalledTimes(1)
+  })
+
+  it('counts the groups without a route in the foot', () => {
+    const { p } = persistence()
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    expect(screen.getByTestId('sheet-footer-upcoming').textContent).toBe(
+      '2 groupes sans parcours : ils afficheront « Parcours à venir ».'
+    )
+  })
+
+  it('leaves the status out of the sheet', () => {
+    const { p } = persistence()
+    renderSheet(draft(), vi.fn(), { persistence: p })
+    expect(screen.queryByLabelText('Publiée')).toBeNull()
+    expect(screen.queryByLabelText('Annulée')).toBeNull()
+  })
+})
+
+function render_(values: RideRequest, p: SheetPersistence) {
+  return render(
+    <MantineProvider>
+      <QueryClientProvider client={makeQueryClient()}>
+        <RideSheet
+          team={team}
+          teamSlug="velo-club"
+          allowedVisibilities={['PUBLIC']}
+          initialValues={values}
+          onSubmit={vi.fn()}
+          onCancel={vi.fn()}
+          isPending={false}
+          persistence={p}
+        />
+      </QueryClientProvider>
+    </MantineProvider>
+  )
+}

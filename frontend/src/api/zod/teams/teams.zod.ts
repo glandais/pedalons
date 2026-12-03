@@ -3722,6 +3722,11 @@ export const GetTeamDashboardResponse = zod
                     status: zod
                       .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                       .describe('Publication status'),
+                    version: zod
+                      .int()
+                      .describe(
+                        'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                      ),
                     finished: zod
                       .boolean()
                       .describe(
@@ -6728,6 +6733,11 @@ export const GetTeamDashboardResponse = zod
                     status: zod
                       .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                       .describe('Publication status'),
+                    version: zod
+                      .int()
+                      .describe(
+                        'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                      ),
                     finished: zod
                       .boolean()
                       .describe(
@@ -9734,6 +9744,11 @@ export const GetTeamDashboardResponse = zod
                     status: zod
                       .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                       .describe('Publication status'),
+                    version: zod
+                      .int()
+                      .describe(
+                        'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                      ),
                     finished: zod
                       .boolean()
                       .describe(
@@ -13654,6 +13669,11 @@ export const GetTeamDashboardResponse = zod
                         status: zod
                           .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                           .describe('Publication status'),
+                        version: zod
+                          .int()
+                          .describe(
+                            'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                          ),
                         finished: zod
                           .boolean()
                           .describe(
@@ -16685,6 +16705,11 @@ export const GetTeamDashboardResponse = zod
                         status: zod
                           .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                           .describe('Publication status'),
+                        version: zod
+                          .int()
+                          .describe(
+                            'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                          ),
                         finished: zod
                           .boolean()
                           .describe(
@@ -19386,7 +19411,7 @@ export const GetTeamDashboardResponse = zod
           })
           .optional()
           .describe(
-            'Published rides starting from now routed nowhere — none of its groups has a route — soonest first. Same rows as GET …/publications?type=RIDE&withoutRoute=true. Null when rides are disabled.'
+            'Published rides starting from now with at least one group still without a route (« Parcours à venir »), soonest first. Same rows as GET …/publications?type=RIDE&withoutRoute=true. Null when rides are disabled.'
           ),
         ridesWithFullGroup: zod
           .object({
@@ -19717,6 +19742,11 @@ export const GetTeamDashboardResponse = zod
                         status: zod
                           .enum(['DRAFT', 'PUBLISHED', 'CANCELLED'])
                           .describe('Publication status'),
+                        version: zod
+                          .int()
+                          .describe(
+                            'Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.'
+                          ),
                         finished: zod
                           .boolean()
                           .describe(

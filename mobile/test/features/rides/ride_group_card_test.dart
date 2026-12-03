@@ -13,6 +13,7 @@ import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/core/widgets/zone_mention_line.dart';
 import 'package:pedalons/features/rides/domain/group_start.dart';
 import 'package:pedalons/features/rides/domain/ride_group_action.dart';
+import 'package:pedalons/features/rides/domain/ride_route_pending.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_group_card.dart';
 import 'package:pedalons/keys.dart';
 
@@ -64,6 +65,7 @@ void main() {
     bool? showDeparture,
     VoidCallback? onShowParticipants,
     Widget? failure,
+    bool routePending = false,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -90,6 +92,7 @@ void main() {
                 onLeave: () => left++,
                 onShowParticipants: onShowParticipants,
                 failure: failure,
+                routePending: routePending,
               ),
             ),
           ),
@@ -97,6 +100,53 @@ void main() {
       ),
     );
   }
+
+  testWidgets('un groupe sans parcours dit « Parcours à venir »', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      g: fixtureGroup(),
+      action: RideGroupAction.none,
+      routePending: true,
+    );
+    expect(find.byKey(keys.ride.groupRoutePending('g1')), findsOneWidget);
+    expect(find.text('rides.routeUpcoming'.tr()), findsOneWidget);
+  });
+
+  testWidgets('un groupe qui n\'attend rien n\'affiche pas la mention', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, g: fixtureGroup(), action: RideGroupAction.none);
+    expect(find.byKey(keys.ride.groupRoutePending('g1')), findsNothing);
+  });
+
+  group('groupRoutePending', () {
+    bool pending(RideDto ride, {bool routes = true, RideGroupDto? group}) =>
+        groupRoutePending(
+          ride,
+          group ?? ride.groups.first,
+          teamEnableRoutes: routes,
+        );
+
+    test('publiée, à venir, équipe avec parcours, groupe sans parcours', () {
+      expect(pending(fixtureRide()), isTrue);
+    });
+
+    test('un groupe qui a son parcours n\'attend rien', () {
+      final RideDto ride = fixtureRide(
+        groups: <RideGroupDto>[fixtureGroup(routeSlug: 'boucle')],
+      );
+      expect(pending(ride), isFalse);
+    });
+
+    test('ni brouillon, ni annulée, ni terminée, ni équipe sans parcours', () {
+      expect(pending(fixtureRide(status: 'DRAFT')), isFalse);
+      expect(pending(fixtureRide(status: 'CANCELLED')), isFalse);
+      expect(pending(fixtureRide(dateTime: '2020-01-01T08:00:00Z')), isFalse);
+      expect(pending(fixtureRide(), routes: false), isFalse);
+    });
+  });
 
   // ── La dérivation elle-même, sans widget ────────────────────────────────
 

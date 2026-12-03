@@ -44,6 +44,8 @@ enum ErrorCode {
   groupFull('GROUP_FULL'),
   @JsonValue('RIDE_PAST')
   ridePast('RIDE_PAST'),
+  @JsonValue('RIDE_VERSION_CONFLICT')
+  rideVersionConflict('RIDE_VERSION_CONFLICT'),
   @JsonValue('TRIP_FINISHED')
   tripFinished('TRIP_FINISHED'),
   @JsonValue('INVALID_VISIBILITY')

@@ -496,6 +496,7 @@ export function ride(options: RideOptions = {}, overrides: Partial<RideDto> = {}
     type: 'RIDE',
     team: VCM_REF,
     id: 'r-arree',
+    version: 1,
     slug: RIDE_SLUG,
     name: 'Boucle des Monts d’Arrée',
     media: media(),

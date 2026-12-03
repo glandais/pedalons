@@ -41,6 +41,8 @@ import '../widgets/ride_group_stats.dart';
 import '../widgets/ride_registration_control.dart';
 import '../../domain/ride_group_action.dart';
 import '../widgets/ride_route_section.dart';
+import '../../domain/ride_route_pending.dart';
+import '../../../teams/providers/team_providers.dart';
 import '../widgets/ride_weather_widgets.dart';
 import '../widgets/weather_section.dart';
 
@@ -506,6 +508,28 @@ class _RideGroupPageState extends ConsumerState<RideGroupPage>
                 weatherAttribution: weather?.attribution,
                 cursorDistance: cursorEnabled ? _cursor?.distance : null,
                 mapKey: _mapAnchor,
+              ),
+            ),
+          ),
+        if (groupRoutePending(
+          ride,
+          group,
+          teamEnableRoutes:
+              ref
+                  .watch(teamDetailProvider(ride.team.slug))
+                  .value
+                  ?.enableRoutes ??
+              false,
+        ))
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: block(),
+              child: Text(
+                'rides.routeUpcoming'.tr(),
+                key: keys.rideGroup.routePending,
+                style: context.pdlText.sub.copyWith(
+                  color: context.pdl.textDimmed,
+                ),
               ),
             ),
           ),

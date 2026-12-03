@@ -1,0 +1,139 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MantineProvider } from '@mantine/core'
+import { ErrorCode, Status } from '@/api/dto'
+import { RideSheetFooter, type RideSheetFooterProps } from './RideSheetFooter'
+
+vi.mock('react-i18next', async (importOriginal) => {
+  const { frenchT } = await import('@/test/frenchT')
+  return {
+    ...(await importOriginal<typeof import('react-i18next')>()),
+    useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
+  }
+})
+
+const props = (over: Partial<RideSheetFooterProps> = {}): RideSheetFooterProps => ({
+  mode: 'draft',
+  status: Status.DRAFT,
+  state: { kind: 'idle' },
+  dirty: false,
+  valid: true,
+  exists: true,
+  groupsWithoutRoute: 0,
+  busy: false,
+  onPublish: vi.fn(),
+  onDiscard: vi.fn(),
+  onDeleteDraft: vi.fn(),
+  onReload: vi.fn(),
+  onClose: vi.fn(),
+  ...over,
+})
+
+function renderFooter(over: Partial<RideSheetFooterProps> = {}) {
+  const p = props(over)
+  render(
+    <MantineProvider>
+      <RideSheetFooter {...p} />
+    </MantineProvider>
+  )
+  return p
+}
+
+afterEach(cleanup)
+
+describe('RideSheetFooter', () => {
+  describe('a draft', () => {
+    it('has one full « Publier », a way to delete it, and no discard', () => {
+      const p = renderFooter()
+      expect(screen.getByTestId('sheet-publish').textContent).toBe('Publier')
+      expect(screen.getByTestId('sheet-delete-draft')).toBeTruthy()
+      expect(screen.queryByTestId('sheet-discard')).toBeNull()
+      fireEvent.click(screen.getByTestId('sheet-publish'))
+      expect(p.onPublish).toHaveBeenCalled()
+    })
+
+    it('cannot be deleted before it exists', () => {
+      renderFooter({ exists: false })
+      expect(screen.queryByTestId('sheet-delete-draft')).toBeNull()
+      expect(screen.getByTestId('sheet-footer-state').textContent).toMatch(
+        /dès que la sortie a un nom/
+      )
+    })
+
+    it('says how the saving goes', () => {
+      const states: Array<[RideSheetFooterProps['state'], RegExp]> = [
+        [{ kind: 'saving' }, /^Enregistrement/],
+        [{ kind: 'saved', at: new Date(2030, 0, 1, 18, 42) }, /^Enregistré à 18:42$/],
+        [{ kind: 'pending' }, /en attente/],
+        [{ kind: 'invalid' }, /^Non enregistré : corrigez/],
+        [{ kind: 'paused' }, /votre réponse/],
+        [{ kind: 'error', code: ErrorCode.TAG_INVALID }, /^Non enregistré : /],
+      ]
+      for (const [state, text] of states) {
+        const { unmount } = render(
+          <MantineProvider>
+            <RideSheetFooter {...props({ state })} />
+          </MantineProvider>
+        )
+        expect(screen.getByTestId('sheet-footer-state').textContent).toMatch(text)
+        unmount()
+      }
+    })
+
+    it('cannot be published while the form refuses it, a save is under way or the ride moved', () => {
+      renderFooter({ valid: false })
+      expect((screen.getByTestId('sheet-publish') as HTMLButtonElement).disabled).toBe(true)
+      cleanup()
+      renderFooter({ state: { kind: 'conflict' } })
+      expect((screen.getByTestId('sheet-publish') as HTMLButtonElement).disabled).toBe(true)
+    })
+
+    it('counts the groups that will read « Parcours à venir »', () => {
+      renderFooter({ groupsWithoutRoute: 1 })
+      expect(screen.getByTestId('sheet-footer-upcoming').textContent).toBe(
+        '1 groupe sans parcours : il affichera « Parcours à venir ».'
+      )
+    })
+
+    it('offers to reload after a conflict', () => {
+      const p = renderFooter({ state: { kind: 'conflict' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Recharger' }))
+      expect(p.onReload).toHaveBeenCalled()
+    })
+  })
+
+  describe('a published ride', () => {
+    it('says nothing changed, and offers neither discard nor publication', () => {
+      renderFooter({ mode: 'edit', status: Status.PUBLISHED })
+      expect(screen.getByTestId('sheet-footer-state').textContent).toBe('Aucune modification')
+      expect((screen.getByTestId('sheet-discard') as HTMLButtonElement).disabled).toBe(true)
+      expect((screen.getByTestId('sheet-publish') as HTMLButtonElement).disabled).toBe(true)
+      expect(screen.queryByTestId('sheet-delete-draft')).toBeNull()
+    })
+
+    it('says the changes are not published, and publishes or drops them', () => {
+      const p = renderFooter({ mode: 'edit', status: Status.PUBLISHED, dirty: true })
+      expect(screen.getByTestId('sheet-footer-state').textContent).toBe(
+        'Modifications non publiées'
+      )
+      expect(screen.getByTestId('sheet-publish').textContent).toBe('Publier les modifications')
+      fireEvent.click(screen.getByTestId('sheet-publish'))
+      fireEvent.click(screen.getByTestId('sheet-discard'))
+      expect(p.onPublish).toHaveBeenCalled()
+      expect(p.onDiscard).toHaveBeenCalled()
+    })
+  })
+
+  describe('a cancelled ride', () => {
+    it('saves its changes without publishing anything', () => {
+      renderFooter({ mode: 'edit', status: Status.CANCELLED, dirty: true })
+      expect(screen.getByTestId('sheet-publish').textContent).toBe('Enregistrer les modifications')
+    })
+  })
+
+  it('closes the sheet', () => {
+    const p = renderFooter()
+    fireEvent.click(screen.getByTestId('sheet-close'))
+    expect(p.onClose).toHaveBeenCalled()
+  })
+})

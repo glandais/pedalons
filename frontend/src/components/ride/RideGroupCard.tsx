@@ -57,6 +57,8 @@ interface RideGroupCardProps {
    * offers no list: the participants endpoint refuses them. Defaults to true.
    */
   canSeeParticipants?: boolean
+  /** No route yet on a ride still to come (`routeToCome`): says « Parcours à venir » where the figures would be. */
+  routeToCome?: boolean
   onJoin?: () => void
   onLeave?: () => void
   onSwitch?: () => void
@@ -80,6 +82,7 @@ export function RideGroupCard({
   action,
   canSwitch = false,
   canSeeParticipants = true,
+  routeToCome = false,
   onJoin,
   onLeave,
   onSwitch,
@@ -155,11 +158,18 @@ export function RideGroupCard({
       onHover={(hovering) => onHover?.(hovering ? group.id : null)}
       error={error}
       meta={
-        <ChildFacts
-          averageSpeed={group.averageSpeed}
-          distance={group.distance}
-          elevationGain={group.distance !== undefined ? group.elevationGain : undefined}
-        />
+        <>
+          <ChildFacts
+            averageSpeed={group.averageSpeed}
+            distance={group.distance}
+            elevationGain={group.distance !== undefined ? group.elevationGain : undefined}
+          />
+          {routeToCome && (
+            <Text size="sm" c="dimmed" data-testid="group-route-to-come">
+              {t('rides.detail.groups.routeToCome')}
+            </Text>
+          )}
+        </>
       }
       people={
         <AboveLink>

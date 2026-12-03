@@ -49,6 +49,7 @@ import jakarta.inject.Inject;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -85,6 +86,15 @@ public class NotificationRecipientResolver {
   @Inject UserRepository userRepository;
   @Inject ContentReportRepository contentReportRepository;
   @Inject UserBlockRepository userBlockRepository;
+
+  /**
+   * Whether a route's arrival is told (WEB-253): read here too, so an event queued while it was on
+   * and dispatched by a backend where it is off carries no ROUTE.
+   */
+  @org.eclipse.microprofile.config.inject.ConfigProperty(
+      name = "pedalons.notifications.route-change.enabled",
+      defaultValue = "false")
+  boolean routeChangeNotifications;
 
   /**
    * What the notification points at, and who receives it. The actor is not yet removed.
@@ -281,6 +291,9 @@ public class NotificationRecipientResolver {
    * Each is told the new start of their group. An event queued without the groups' previous starts
    * (an older release) compares the ride's date and tells every registered rider, as it used to.
    *
+   * <p>A route that arrived for a group that had none (WEB-253) is told to the riders of that group
+   * alone, in the same notification as a time or place change when both happened.
+   *
    * <p>The change list is the event's, shared by its recipients: when the meeting point and one
    * group's time both moved, the riders of the other groups read both. The team's webhook hears of
    * a change of the ride itself only — its date or its meeting point.
@@ -302,6 +315,19 @@ public class NotificationRecipientResolver {
                   return previous != null && !previous.equals(rider.startAt());
                 })
                 .toList();
+    // A route arrived for a group that had none: told to the riders of that group alone. An event
+    // without the groups' previous routes (an older release) reads none.
+    Set<Long> previousRoutelessGroups = event.previousRoutelessGroups();
+    Set<Long> routedSince = new HashSet<>();
+    if (routeChangeNotifications && previousRoutelessGroups != null) {
+      for (RideGroup group : ride.getGroups()) {
+        if (group.getRoute() != null && previousRoutelessGroups.contains(group.getId())) {
+          routedSince.add(group.getId());
+        }
+      }
+    }
+    List<RegisteredStart> routed =
+        registered.stream().filter(rider -> routedSince.contains(rider.groupId())).toList();
     List<NotificationChange> changes = new ArrayList<>();
     if (rideMoved || !retimed.isEmpty()) {
       changes.add(NotificationChange.DATE_TIME);
@@ -309,10 +335,23 @@ public class NotificationRecipientResolver {
     if (placeMoved) {
       changes.add(NotificationChange.START_PLACE);
     }
+    if (!routed.isEmpty()) {
+      changes.add(NotificationChange.ROUTE);
+    }
     if (changes.isEmpty()) {
       return Optional.empty();
     }
-    Resolution base = toRegistered(ride, placeMoved ? registered : retimed);
+    List<RegisteredStart> told;
+    if (placeMoved) {
+      told = registered;
+    } else {
+      // retimed and routed, each rider once, in the order of the registrations.
+      Set<Long> toldUsers = new HashSet<>();
+      retimed.forEach(rider -> toldUsers.add(rider.user().getId()));
+      routed.forEach(rider -> toldUsers.add(rider.user().getId()));
+      told = registered.stream().filter(rider -> toldUsers.contains(rider.user().getId())).toList();
+    }
+    Resolution base = toRegistered(ride, told);
     return Optional.of(
         new Resolution(
             base.team(),

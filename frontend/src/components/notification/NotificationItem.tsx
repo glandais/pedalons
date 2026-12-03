@@ -75,6 +75,10 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
       : notification.subjectDateTime && notification.changes.includes(NotificationChange.DATE_TIME)
         ? [t('notifications.change.DATE_TIME', { date })]
         : []
+  // A route that arrives with a new date or place: the title says those, the line says this
+  if (variant && variant !== 'route' && notification.changes.includes(NotificationChange.ROUTE)) {
+    clauses.push(t('notifications.change.ROUTE'))
+  }
   const dated =
     notification.type === NotificationType.RIDE_REMINDER ||
     notification.changes.includes(NotificationChange.DATE_TIME)
@@ -158,11 +162,13 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
  */
 function rideUpdatedVariant(
   changes: NotificationDto['changes']
-): 'both' | 'dateTime' | 'startPlace' | undefined {
+): 'both' | 'dateTime' | 'startPlace' | 'route' | undefined {
   const date = changes.includes(NotificationChange.DATE_TIME)
   const place = changes.includes(NotificationChange.START_PLACE)
   if (date && place) return 'both'
   if (date) return 'dateTime'
   if (place) return 'startPlace'
+  // A route that arrived alone (WEB-253): the one change that is not about when or where
+  if (changes.includes(NotificationChange.ROUTE)) return 'route'
   return undefined
 }

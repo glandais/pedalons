@@ -38,7 +38,6 @@ import { hydrated } from './support/ui'
 
 test.setTimeout(120_000)
 
-const main = (page: Page) => page.getByRole('main')
 const FLAG = 'pedalons-ride-sheet'
 
 type Auth = Parameters<typeof signIn>[1]
@@ -100,7 +99,8 @@ async function save(page: Page, teamSlug: string, rideSlug: string) {
       r.request().method() === 'PUT' &&
       new URL(r.url()).pathname === `/api/teams/${teamSlug}/rides/${rideSlug}`
   )
-  await main(page).getByRole('button', { name: 'Enregistrer' }).click()
+  // « Publier les modifications » on a published ride, « Publier » on a draft (WEB-253)
+  await page.getByTestId('sheet-publish').click()
   expect((await saved).ok()).toBe(true)
 }
 
@@ -220,8 +220,8 @@ async function stubMoveEnd(
 }
 
 const FAR_END = (far: PlaceDetailDto): [number, number] => {
-  const [lon, lat] = (far.geometry as { coordinates: [number, number] }).coordinates
-  return [lon, lat]
+  const [lon, lat] = far.geometry?.coordinates ?? []
+  return [lon!, lat!]
 }
 
 test.describe('the finish of the ride sheet', () => {
@@ -456,6 +456,11 @@ test.describe('the finish of the ride sheet', () => {
     expect(retouch.posts).toHaveLength(1)
 
     // Nothing blocks the save: the routes are kept as they are
+    // A change of the title is the one thing to publish: the routes are kept as they are
+    await page
+      .getByRole('main')
+      .getByRole('textbox', { name: 'Titre de la sortie' })
+      .fill(`${ride.name} bis`)
     await save(page, team.slug, ride.slug)
     const saved = await readRide(organizer, team.slug, ride.slug)
     expect(saved.groups.map((g) => g.routeSlug)).toEqual([

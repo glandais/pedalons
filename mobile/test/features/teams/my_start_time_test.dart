@@ -69,6 +69,7 @@ void main() {
     bool registered = false,
     RideGroupDto? registeredGroup,
   }) => PublicationDtoRide(
+    version: 1,
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',
     tags: const <TagDto>[],

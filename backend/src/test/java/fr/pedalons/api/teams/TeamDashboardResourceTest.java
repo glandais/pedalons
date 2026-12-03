@@ -3,7 +3,6 @@ package fr.pedalons.api.teams;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -263,6 +262,10 @@ class TeamDashboardResourceTest extends AbstractResourceTest {
 
   @Test
   void organizer_shouldGetTheOrganizerBlock_butNoAdminBlock() {
+    // WEB-253: a route to come = a group without one. "full" has a route on its only group, so it
+    // stays out; "bare" gets a group without a route here.
+    dataService.createRideGroup(user1, bareRide, "Sans parcours", 0);
+
     dashboardAs(USER2)
         .body("role", equalTo("ORGANIZER"))
         .body("admin", nullValue())
@@ -315,10 +318,13 @@ class TeamDashboardResourceTest extends AbstractResourceTest {
   /** The team lists show an administrator the deleted content; the dashboard never does. */
   @Test
   void admin_shouldNotSeeDeletedContent() {
+    // A group still waiting for a route puts "bare" in the tile; deleting the ride takes it out.
+    dataService.createRideGroup(user1, bareRide, "Sans parcours", 0);
+    dashboardAs(USER1).body("organizer.ridesWithoutRoute.publications.slug", hasItem("bare"));
     dataService.deleteRide(bareRide);
     dashboardAs(USER1)
         .body("upcomingRides.publications.slug", contains("routed", "full"))
-        .body("organizer.ridesWithoutRoute.publications", empty());
+        .body("organizer.ridesWithoutRoute.publications.slug", not(hasItem("bare")));
   }
 
   /** A moderator is never told about a report on themselves. */

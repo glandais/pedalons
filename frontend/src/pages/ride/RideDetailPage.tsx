@@ -5,7 +5,13 @@ import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
 import { IconTemplate, IconUsersGroup } from '@tabler/icons-react'
 import { Container, Stack, Title, Box, Divider, Menu } from '@mantine/core'
 import { rideRouteSlugs, useRideDetailData } from './rideDetailData'
-import { canSwitchTo, groupAction, groupsRegisteredFirst, groupWindLeg } from './rideGroupData'
+import {
+  canSwitchTo,
+  groupAction,
+  groupsRegisteredFirst,
+  groupWindLeg,
+  routeToCome,
+} from './rideGroupData'
 import { ReportTargetType, Status } from '@/api/dto'
 import { useAuth } from '../../hooks/useAuth'
 import { EmptyState } from '../../components/common/EmptyState'
@@ -79,6 +85,7 @@ export function RideDetailPage() {
   // No `GET team` here: the ride embeds its team's summary, and the reader of a private team's
   // public ride by link does not get the team (docs/LEDGER_*.md WEB-166).
   const {
+    team: teamQuery,
     ride: { data: ride, isLoading: isLoadingRide, error, refetch },
     weather,
     routesBySlug: groupRoutesBySlug,
@@ -287,6 +294,7 @@ export function RideDetailPage() {
                   ride={ride}
                   group={solo}
                   arrival={soloLeg && hasForecast(soloLeg.status) ? soloLeg.arrivalTime : undefined}
+                  routeToCome={routeToCome(ride, solo, teamQuery?.data?.enableRoutes)}
                 />
                 <GroupParticipantsSection
                   teamSlug={teamSlug!}
@@ -331,6 +339,7 @@ export function RideDetailPage() {
                               action={groupAction(ride, group)}
                               canSwitch={canSwitchTo(ride, group)}
                               canSeeParticipants={canSeeParticipants}
+                              routeToCome={routeToCome(ride, group, teamQuery?.data?.enableRoutes)}
                               onJoin={() => handleJoinGroup(group.id)}
                               onLeave={() => handleLeaveGroup(group.id)}
                               onSwitch={() => membership.switchTo(group.id)}

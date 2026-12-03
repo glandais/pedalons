@@ -1,5 +1,6 @@
 package fr.pedalons.infrastructure.exception;
 
+import fr.pedalons.common.exception.ConflictException;
 import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.common.exception.ServiceUnavailableException;
 import fr.pedalons.common.exception.TooManyRequestsException;
@@ -10,6 +11,7 @@ import fr.pedalons.dto.error.FieldError;
 import fr.pedalons.dto.validation.AcceptableText;
 import io.quarkus.hibernate.validator.runtime.jaxrs.ResteasyReactiveViolationException;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ElementKind;
@@ -62,7 +64,38 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
     return Response.fromResponse(map(exception)).type(MediaType.APPLICATION_JSON_TYPE).build();
   }
 
+  /**
+   * An optimistic-lock failure on a ride or one of its groups — read from the exception's entity,
+   * or from the stale-state cause's entity name when Hibernate left the entity out.
+   */
+  private static boolean isRideLockFailure(Throwable exception) {
+    int depth = 0;
+    boolean lock = false;
+    for (Throwable t = exception; t != null && depth < 10; t = t.getCause(), depth++) {
+      if (t instanceof OptimisticLockException ole) {
+        lock = true;
+        Object entity = ole.getEntity();
+        if (entity instanceof fr.pedalons.domain.ride.Ride
+            || entity instanceof fr.pedalons.domain.ride.RideGroup) {
+          return true;
+        }
+      } else if (lock && t instanceof org.hibernate.StaleStateException) {
+        String name =
+            t instanceof org.hibernate.StaleObjectStateException sose ? sose.getEntityName() : null;
+        return name != null && (name.endsWith(".Ride") || name.endsWith(".RideGroup"));
+      }
+    }
+    return false;
+  }
+
   private Response map(Throwable exception) {
+    // A save that lost the race on a versioned ride (flush or commit, possibly wrapped): the same
+    // answer as a stale expectedVersion, the caller reloads (docs/LEDGER_*.md WEB-253). A
+    // PedalonsException goes through its own case first; any other row keeps the generic path.
+    if (!(exception instanceof PedalonsException) && isRideLockFailure(exception)) {
+      warn(exception, "Optimistic lock: {0}", getPath());
+      return pedalonsError(new ConflictException(ErrorCode.RIDE_VERSION_CONFLICT));
+    }
     switch (exception) {
       case NotFoundException e -> {
         warn(e, "Not found: {0}", getPath());

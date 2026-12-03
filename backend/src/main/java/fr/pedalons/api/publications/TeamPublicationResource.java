@@ -42,7 +42,7 @@ public class TeamPublicationResource {
           + " known id filters nothing.";
 
   static final String WITHOUT_ROUTE_PARAM_DESCRIPTION =
-      "Only the rides routed nowhere: none of its groups has a route. Every"
+      "Only the rides with at least one group still without a route (a route to come). Every"
           + " other type of publication is left out.";
 
   static final String WITH_FULL_GROUP_PARAM_DESCRIPTION =

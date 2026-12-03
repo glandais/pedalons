@@ -1,4 +1,13 @@
-import type { PublicUserDto, RideRequest, TeamDetailDto, Visibility } from '@/api/dto'
+import type {
+  IncompatibleRouteDto,
+  PublicUserDto,
+  RideDto,
+  RideRequest,
+  Status,
+  TeamDetailDto,
+  Visibility,
+} from '@/api/dto'
+import type { SaveContext } from '../sheet/useRideAutosave'
 
 /** What the ride form needs, whether it is the previous form (`RideEditor`) or the sheet. */
 export interface RideFormProps {
@@ -30,6 +39,39 @@ export interface RideFormProps {
    * converted in; absent on creation. Labels the date fields until a place or route changes.
    */
   timezone?: string
+  /**
+   * How the ride sheet saves (docs/LEDGER_*.md WEB-253). Absent, the sheet behaves as the previous form:
+   * `onSubmit` at « Enregistrer ». `RideEditor` ignores it.
+   */
+  persistence?: SheetPersistence
+}
+
+/** What the page tells the ride sheet about its saving: the sheet runs the timing, the page the requests. */
+export interface SheetPersistence {
+  /** `draft`: saved as it goes, published at « Publier ». `edit`: a ride already out, saved once. */
+  mode: 'draft' | 'edit'
+  /** The ride when it exists (its version is read live: another save shows up there). */
+  ride?: { id: string; slug: string; version: number; status: Status }
+  /** A POST without `ctx.slug`, a PUT with it, the page's mutation and its invalidations. */
+  save: (request: RideRequest, ctx: SaveContext) => Promise<RideDto>
+  /** After every save, with the routes a visibility replay raised. */
+  onSaved?: (ride: RideDto, sent: RideRequest, aligned?: IncompatibleRouteDto[]) => void
+  /** A draft was just created and is up to date: the address becomes its own. */
+  onCreated?: (ride: RideDto) => void
+  /** « Publier » or « Publier les modifications » went through. */
+  onPublished: (ride: RideDto) => void
+  /** « Supprimer le brouillon », once the routes made for it have been asked about. */
+  onDeleteDraft: () => void | Promise<void>
+  /** « Recharger » after a save by someone else. */
+  onReload: () => void
+  /** Leaving would lose something: the page's guard reads it. */
+  onDirtyChange?: (dirty: boolean) => void
+  /** The refusals a dialog answers (the routes to open to the ride's visibility). */
+  onRefused?: (
+    error: unknown,
+    replay: (routes: IncompatibleRouteDto[]) => void,
+    dismiss: () => void
+  ) => boolean
 }
 
 /** The groups whose route is being changed: one, or every group of a block of the sheet. */

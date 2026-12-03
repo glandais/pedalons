@@ -135,7 +135,7 @@ abstract class PublicationsClient {
   ///
   /// [withFullGroup] - Only the rides with at least one group at capacity (maxParticipants reached), never a ride of a team that does not manage group sizes. Every other type of publication is left out.
   ///
-  /// [withoutRoute] - Only the rides routed nowhere: none of its groups has a route. Every other type of publication is left out.
+  /// [withoutRoute] - Only the rides with at least one group still without a route (a route to come). Every other type of publication is left out.
   @GET('/api/teams/{teamSlug}/publications')
   Future<PublicationListResponse> listPublications({
     @Path('teamSlug') required String teamSlug,
@@ -182,7 +182,7 @@ abstract class PublicationsClient {
   ///
   /// [withFullGroup] - Only the rides with at least one group at capacity (maxParticipants reached), never a ride of a team that does not manage group sizes. Every other type of publication is left out.
   ///
-  /// [withoutRoute] - Only the rides routed nowhere: none of its groups has a route. Every other type of publication is left out.
+  /// [withoutRoute] - Only the rides with at least one group still without a route (a route to come). Every other type of publication is left out.
   @GET('/api/teams/{teamSlug}/publications/count')
   Future<CountResponse> countPublications({
     @Path('teamSlug') required String teamSlug,

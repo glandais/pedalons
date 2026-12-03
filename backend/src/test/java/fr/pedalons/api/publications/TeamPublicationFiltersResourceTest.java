@@ -97,8 +97,10 @@ class TeamPublicationFiltersResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void withoutRoute_shouldKeepOnlyRidesRoutedNowhere() {
-    dataService.createRide(team1, user1, "Bare", "bare", soon);
+  void withoutRoute_shouldKeepRidesWithAtLeastOneGroupStillWithoutRoute() {
+    // WEB-253: no longer « routed nowhere » — a ride with one group routed and another waiting
+    // for its route is a route to come. A ride with no group has none waiting.
+    dataService.createRide(team1, user1, "No group", "no-group", soon);
     Ride bareWithGroup = dataService.createRide(team1, user1, "Bare group", "bare-group", soon);
     dataService.createRideGroup(user1, bareWithGroup, "G", 0);
 
@@ -120,7 +122,7 @@ class TeamPublicationFiltersResourceTest extends AbstractResourceTest {
         .get(list())
         .then()
         .statusCode(200)
-        .body("publications.slug", containsInAnyOrder("bare", "bare-group"))
+        .body("publications.slug", containsInAnyOrder("bare-group", "group-routed"))
         .body("total", equalTo(2));
 
     asMember()

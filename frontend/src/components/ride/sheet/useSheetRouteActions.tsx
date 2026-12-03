@@ -105,6 +105,8 @@ export interface SheetRouteCore {
 }
 
 export interface SheetRouteActions extends SheetRouteCore {
+  /** The deletion of a draft: « Garder ce parcours ? » for each route made for it, answered before it goes. */
+  askAboutRoutes: (slugs: (string | undefined)[]) => Promise<void>
   /** Panel, generator, planner, retouch and edit dialogs, the file input and the questions: render once. */
   overlays: ReactNode
 }
@@ -122,6 +124,7 @@ export function useSheetRouteActions({
   derived,
   label,
   currentSlug,
+  rideId,
   knownPlaces = [],
 }: {
   form: UseFormReturnType<RideRequest>
@@ -131,6 +134,8 @@ export function useSheetRouteActions({
   label: (index: number) => string
   /** The ride being edited: its own usages are not « elsewhere ». */
   currentSlug?: string
+  /** Its id, once it exists: the routes made for it are remembered under it. */
+  rideId?: string
   /** The finish places the team knows, to name where a route ends (`useRecentFinishes`). */
   knownPlaces?: PlaceDetailDto[]
 }): SheetRouteActions {
@@ -144,7 +149,7 @@ export function useSheetRouteActions({
     ? formatDayMonth(derived.weatherAt, language, derived.rideZone)
     : ''
 
-  const creation = useSheetRouteCreation({ form, team, label, dateLabel })
+  const creation = useSheetRouteCreation({ form, team, label, dateLabel, rideId })
   const release = useSheetRouteRelease({
     teamSlug,
     groupSlugs: groups.map((g) => g.routeSlug),
@@ -405,5 +410,5 @@ export function useSheetRouteActions({
     </>
   )
 
-  return { ...actions, overlays }
+  return { ...actions, askAboutRoutes: release.askAbout, overlays }
 }

@@ -373,7 +373,7 @@ public class PublicationService {
   /**
    * @param sortDir order of {@code dateTime}, as on {@link #listAll}: {@code null} or {@link
    *     SortDirection#DESC} is newest first, {@link SortDirection#ASC} soonest first
-   * @param withoutRoute only the rides routed nowhere — none of its groups has a route
+   * @param withoutRoute only the rides with at least one group without a route yet
    * @param withFullGroup only the rides with at least one group at capacity
    */
   @CheckAccess(entityType = EntityType.PUBLICATION, action = ActionType.LIST)

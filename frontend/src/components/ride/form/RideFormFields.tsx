@@ -164,6 +164,7 @@ export function RidePublicationFields({
   allowedVisibilities,
   isPending,
   rideZone,
+  showStatus = true,
 }: {
   form: RideForm
   team: TeamDetailDto
@@ -171,6 +172,8 @@ export function RidePublicationFields({
   allowedVisibilities?: Visibility[]
   isPending: boolean
   rideZone: string
+  /** The sheet carries the status in its foot (« Publier »), not in a field. */
+  showStatus?: boolean
 }) {
   const { t } = useTranslation()
   return (
@@ -192,13 +195,15 @@ export function RidePublicationFields({
         disabled={isPending}
       />
 
-      <Radio.Group label={t('form.status')} {...form.getInputProps('status')}>
-        <Stack gap="xs" mt="xs">
-          <Radio value="DRAFT" label={t('status.DRAFT')} />
-          <Radio value="PUBLISHED" label={t('status.PUBLISHED')} />
-          <Radio value="CANCELLED" label={t('status.CANCELLED')} />
-        </Stack>
-      </Radio.Group>
+      {showStatus && (
+        <Radio.Group label={t('form.status')} {...form.getInputProps('status')}>
+          <Stack gap="xs" mt="xs">
+            <Radio value="DRAFT" label={t('status.DRAFT')} />
+            <Radio value="PUBLISHED" label={t('status.PUBLISHED')} />
+            <Radio value="CANCELLED" label={t('status.CANCELLED')} />
+          </Stack>
+        </Radio.Group>
+      )}
 
       {form.values.status === Status.DRAFT && (
         <WallDateTimePicker

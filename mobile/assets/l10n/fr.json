@@ -779,6 +779,7 @@
     "finished": "Terminée",
     "groupJoin": "Rejoindre",
     "groupFull": "Complet",
+    "routeUpcoming": "Parcours à venir",
     "joining": "Inscription…",
     "leaving": "Désinscription...",
     "leaderIs": "Capitaine : {name}",
@@ -2299,6 +2300,7 @@
       "dateTime": "Une sortie change de date",
       "startPlace": "Une sortie change de point de départ",
       "both": "Une sortie change de date et de point de départ",
+      "route": "Le parcours de votre groupe est disponible",
       "other": "Une sortie a été modifiée"
     },
     "startsAt": "Départ : {date}",

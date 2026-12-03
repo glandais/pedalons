@@ -167,6 +167,10 @@ class RideDetailKeys {
   ValueKey<String> groupWeatherLine(String groupId) =>
       _RideDetailKey('groupWeatherLine_$groupId');
 
+  /// « Parcours à venir » d'un groupe qui n'a pas encore de parcours.
+  ValueKey<String> groupRoutePending(String groupId) =>
+      _RideDetailKey('groupRoutePending_$groupId');
+
   /// La ligne de départ d'un groupe à heure propre, sous son nom (ledger
   /// `BRAND-8`).
   ValueKey<String> groupDeparture(String groupId) =>
@@ -249,6 +253,9 @@ class RideGroupPageKeys {
   /// La pastille de la pratique du groupe (ledger `MOB-199`).
   final practiceBadge = const _RideGroupKey('practiceBadge');
   final routeSection = const _RideGroupKey('routeSection');
+
+  /// « Parcours à venir » de la page d'un groupe sans parcours.
+  final routePending = const _RideGroupKey('routePending');
   final participantsSection = const _RideGroupKey('participantsSection');
   final weatherSection = const _RideGroupKey('weatherSection');
 
