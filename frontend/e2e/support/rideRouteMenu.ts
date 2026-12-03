@@ -257,7 +257,7 @@ export async function stubRetouch(page: Page, offer: RouteRetouchOfferDto = RESI
     posts.push(request.postDataJSON() as RouteRetouchRequest)
     const response: RouteRetouchResponse = {
       operation: 'RESIZE',
-      originalDistanceM: 5_900,
+      originalDistanceM: offer.originalDistanceM ?? 5_900,
       originalAscentM: 60,
       originalDescentM: 60,
       targetDistanceM: 5_000,

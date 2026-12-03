@@ -368,7 +368,7 @@ export function RouteChoicePanel({
             title={
               targetM !== undefined || context.longestKm !== undefined
                 ? t('rides.sheet.panel.generateDistance', {
-                    distance: distance(generatorKm * 1000),
+                    distance: wholeDistanceText(generatorKm * 1000, unitSystem, i18n.language),
                   })
                 : t('rides.sheet.panel.generate')
             }
