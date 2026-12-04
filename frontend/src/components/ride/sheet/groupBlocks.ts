@@ -95,3 +95,8 @@ export function moveGroup<T extends Pick<GroupRequest, 'routeSlug'>>(
   }
   return blocks.flatMap((b) => b.indices).map((i) => groups[i])
 }
+
+/** The id of a group's name field in the sheet, where the focus goes to a group just added. */
+export function groupNameId(index: number) {
+  return `sheet-group-${index}-name`
+}

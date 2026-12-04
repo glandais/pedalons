@@ -160,6 +160,45 @@ describe('SheetRouteFinish, the realignment (WEB-251)', () => {
     expect(routes.realign.keep).toHaveBeenCalledWith('r')
   })
 
+  it('moves the focus from the status to « Voir et accepter » without scrolling (WEB-262)', () => {
+    let state: RealignState = { kind: 'asking' }
+    const routes = {
+      busy: false,
+      context: { startName: 'Départ', endName: 'Café du Port', unplaced: {} },
+      creation: { cost: { kind: 'free' } },
+      finishVerdictOf: () => ({ kind: 'away', loop: false, distanceM: 2400 }),
+      realign: { stateOf: () => state, ask: vi.fn(), keep: vi.fn(), retry: vi.fn(), more: vi.fn() },
+      openRealign: vi.fn(),
+      openPanel: vi.fn(),
+      openFinishByHand: vi.fn(),
+    }
+    const ui = () => (
+      <MantineProvider>
+        <SheetRouteFinish
+          slug="r"
+          target={{ indices: [0] }}
+          first={0}
+          routes={routes as unknown as SheetRouteActions}
+          gap={undefined}
+        />
+      </MantineProvider>
+    )
+    const { rerender } = render(ui())
+    // Focus lost with the button that asked
+    state = {
+      kind: 'proposal',
+      offer,
+      answer: { originalDistanceM: 61000, candidates: [{}] },
+      candidate: { distanceM: 63000, endSnapM: 40 },
+    } as never
+    window.scrollBy = vi.fn() as unknown as typeof window.scrollBy
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    rerender(ui())
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+    expect(document.activeElement).toBe(screen.getByTestId('sheet-route-0-finish-accept'))
+    focus.mockRestore()
+  })
+
   it('says nothing of the snap under 100 m nor of a single proposal', () => {
     setup({
       kind: 'proposal',

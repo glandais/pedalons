@@ -206,7 +206,35 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
                 disabled={retouch.isPlaceholder || routes.busy}
                 loading={routes.busy}
                 data-testid={`sheet-answer-${index}-variant-use`}
-                onClick={() => void makeFromCandidate(answer, candidate)}
+                onClick={() => {
+                  // The route arrives later and the answers of the groups above change with it:
+                  // the block stays where it is on the screen
+                  const line = document.querySelector(`[data-testid="sheet-group-${index}"]`)
+                  const anchorTop = line?.getBoundingClientRect().top
+                  const key = routes.keyOf(index)
+                  // Browser anchoring moves scrollY by itself while the route is made: only the
+                  // person's own wheel, touch or keys count as « scrolled meanwhile »
+                  let moved = false
+                  const events = ['wheel', 'touchmove', 'keydown'] as const
+                  const onMove = () => {
+                    moved = true
+                  }
+                  for (const type of events)
+                    window.addEventListener(type, onMove, { passive: true })
+                  void makeFromCandidate(answer, candidate).then((created) => {
+                    for (const type of events) window.removeEventListener(type, onMove)
+                    // Nothing arrived, or the person scrolled while it was made: leave the page alone
+                    if (created !== undefined && anchorTop !== undefined && !moved) {
+                      routes.reveal.request({
+                        key,
+                        part: 'line',
+                        include: [],
+                        anchorTop,
+                        hold: true,
+                      })
+                    }
+                  })
+                }}
               >
                 {t('rides.sheet.answer.useVariant')}
               </Button>

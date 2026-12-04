@@ -58,7 +58,12 @@ export function SheetRouteAnswers({ index, routes }: SheetRouteAnswersProps) {
           justify="flex-start"
           disabled={routes.busy}
           data-testid={`sheet-answer-${index}-same-${source.key}`}
-          onClick={() => routes.setTargetRoute(target, source.routeSlug)}
+          onClick={() => {
+            // The group joins a block of its own route: its edit button, wherever the block ends up
+            const key = routes.keyOf(index)
+            routes.setTargetRoute(target, source.routeSlug)
+            routes.reveal.request({ key, part: 'edit', focus: true })
+          }}
         >
           {source.distanceM != null
             ? t('rides.sheet.answer.sameAs', {

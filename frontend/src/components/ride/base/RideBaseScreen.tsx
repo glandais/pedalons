@@ -20,6 +20,7 @@ import type { RideDto, RideTemplateDto, TeamDetailDto } from '@/api/dto'
 import { getGetRideQueryOptions } from '@/api/endpoints/rides/rides'
 import { useListPublications } from '@/api/endpoints/publications/publications'
 import { templateLastRideParams } from '@/pages/ride/rideFormData'
+import { useScrollToListTop } from '@/hooks/useScrollToListTop'
 import { LIST_REQUEST } from '@/lib/listQuery'
 import { paths } from '@/config/paths'
 import { formatDepartureDay } from '@/utils/dateFormat'
@@ -74,6 +75,7 @@ export function RideBaseScreen({
   const [selected, setSelected] = useState<string | null>(null)
   // The ride picked, kept whole: its page of the list may no longer be the one shown.
   const [selectedRide, setSelectedRide] = useState<RideDto | null>(null)
+  const { listTopRef, scrollToListTop } = useScrollToListTop()
   const [dayPick, setDayPick] = useState('0')
   const [otherDay, setOtherDay] = useState<WallTime | undefined>(undefined)
   const [saveRideSlug, setSaveRideSlug] = useState<string | null>(null)
@@ -199,7 +201,7 @@ export function RideBaseScreen({
             )}
 
             {recentRides.length > 0 && (
-              <Stack gap="sm" data-testid="ride-base-recent">
+              <Stack gap="sm" data-testid="ride-base-recent" ref={listTopRef}>
                 <Title order={3} size="h4">
                   {t('rides.base.recent.title')}
                 </Title>
@@ -249,7 +251,10 @@ export function RideBaseScreen({
                 <Pagination
                   currentPage={recentPage}
                   totalPages={recentTotalPages}
-                  onPageChange={onRecentPageChange}
+                  onPageChange={(page) => {
+                    onRecentPageChange(page)
+                    scrollToListTop()
+                  }}
                   variant="compact"
                 />
               </Stack>

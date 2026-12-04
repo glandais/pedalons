@@ -29,6 +29,7 @@ import { SheetFinishField } from './SheetFinishField'
 import { moveCreatedHere, forgetCreatedHere } from './sheetMemory'
 import { useRideAutosave } from './useRideAutosave'
 import { useRecentFinishes } from './useRecentFinishes'
+import { useSheetReveal } from './useSheetReveal'
 import { useSheetRouteActions } from './useSheetRouteActions'
 
 /** A ride always has a group: one without any gets « Groupe 1 ». */
@@ -82,6 +83,14 @@ export function RideSheet({
   const groups = form.values.groups
   const label = (i: number) => groupTitle(rideGroupName(groups, i, t), t)
   const finishes = useRecentFinishes(teamSlug, form.values.startPlaceId)
+  const groupKeys = useGroupKeys(groups)
+  // A route change can leave a block's groups apart in the form (A r1, B, C r1): the sheet shows
+  // them together, so the form takes the sheet's order — what is saved is what is seen. Not during
+  // an import, which aims at indices.
+  const order = blockOrder(groups)
+  const inOrder = order.every((from, to) => from === to)
+  // Where the page goes after an action that reorders or remounts blocks (WEB-262…)
+  const reveal = useSheetReveal({ groupKeys, inOrder })
   const routes = useSheetRouteActions({
     form,
     team,
@@ -91,17 +100,14 @@ export function RideSheet({
     currentSlug,
     rideId: sheet?.ride?.id,
     knownPlaces: finishes.known,
+    reveal,
+    groupKeys,
   })
   const groupList = useRideGroupList({ form, participantCounts, keepOne: true })
   const [openGroup, setOpenGroup] = useState<number | null>(null)
-  const groupKeys = useGroupKeys(groups)
   const blocks = groupBlocks(groups, groupKeys)
-  // A route change can leave a block's groups apart in the form (A r1, B, C r1): the sheet shows
-  // them together, so the form takes the sheet's order — what is saved is what is seen. Not during
-  // an import, which aims at indices.
-  const order = blockOrder(groups)
-  const inOrder = order.every((from, to) => from === to)
   const importing = routes.busy
+  reveal.busy.current = importing
   useEffect(() => {
     if (inOrder || importing) return
     form.setFieldValue('groups', inBlockOrder(form.values.groups))
@@ -310,7 +316,16 @@ export function RideSheet({
                     id="sheet-add-group"
                     data-testid="sheet-add-group"
                     disabled={importing}
-                    onClick={() => setOpenGroup(groupList.add())}
+                    onClick={() => {
+                      const index = groupList.add()
+                      setOpenGroup(index)
+                      reveal.request({
+                        index,
+                        part: 'name',
+                        focus: true,
+                        priority: 'last',
+                      })
+                    }}
                   >
                     {t('groups.add')}
                   </Button>

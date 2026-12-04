@@ -76,6 +76,9 @@ afterEach(() => {
 // The window mocks only where there is a window: server.js's modules (server/*.test.js) are tested
 // in the node environment.
 if (typeof window !== 'undefined') {
+  // jsdom does not implement window scrolling (it logs « Not implemented »)
+  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
   // Mock matchMedia
   Object.defineProperty(window, 'matchMedia', {
     writable: true,

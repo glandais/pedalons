@@ -2,7 +2,7 @@ import { useCallback, useRef } from 'react'
 import { useReducedMotion, useScrollIntoView } from '@mantine/hooks'
 
 /** Clears the sticky AppShell header (56–60px) with a little breathing room. */
-const HEADER_OFFSET = 72
+export const HEADER_OFFSET = 72
 
 /** Mantine defaults to 1250ms, which feels like the page is stuck. */
 const DURATION = 300

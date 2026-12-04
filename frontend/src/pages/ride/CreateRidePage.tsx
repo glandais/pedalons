@@ -51,6 +51,7 @@ import { paths } from '@/config/paths'
 import { nextWeekdayWallTime, instantToWallTime } from '@/utils/wallTime'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { withScrollToTop } from '@/lib/reveal'
 import { PublicationType, Status } from '@/api/dto'
 import {
   blankRideValues,
@@ -169,7 +170,9 @@ export function CreateRidePage({ ownedSlug, editorKey, onAddress }: CreateRidePa
               choice.template
             )
           }
-          navigate(`${paths.rideNew(teamSlug!)}?${createRideSearch(choice, dateTime)}`)
+          navigate(`${paths.rideNew(teamSlug!)}?${createRideSearch(choice, dateTime)}`, {
+            state: withScrollToTop(),
+          })
         }}
         onCancel={() => navigate(paths.team(teamSlug!))}
       />
@@ -466,6 +469,7 @@ function CreateRideEditor({
               variant="light"
               component={Link}
               to={paths.rideNew(teamSlug)}
+              state={withScrollToTop()}
               leftSection={<IconArrowBackUp size={16} />}
             >
               {t('rides.create.changeBase')}

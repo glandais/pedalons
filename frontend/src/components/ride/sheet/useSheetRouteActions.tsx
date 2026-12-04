@@ -15,6 +15,7 @@ import {
   type TeamDetailDto,
   type WindDirection,
 } from '@/api/dto'
+import { focusAndReveal } from '@/lib/reveal'
 import { useUnits } from '@/hooks/useUnits'
 import { teamAccess } from '@/lib/teamAccess'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
@@ -27,11 +28,12 @@ import { RouteDeriveModal } from '../../routeRetouch/RouteDeriveModal'
 import type { RideFormDerived } from '../form/useRideFormDerived'
 import type { RouteMenuSource, RouteTarget } from '../form/rideFormTypes'
 import { sameAsSources } from '../form/rideRouteSources'
-import { groupEditId, type GroupBlock } from './groupBlocks'
+import type { GroupBlock } from './groupBlocks'
 import { RouteChoicePanel } from './RouteChoicePanel'
 import { SheetDrawModal } from './SheetDrawModal'
 import { targetPractice, variantSources } from './sheetRoutes'
 import { finishVerdict, type FinishVerdict } from './sheetFinish'
+import type { SheetReveal } from './useSheetReveal'
 import { useSheetRealign, type SheetRealign } from './useSheetRealign'
 import { useSheetRouteCreation, type SheetRouteCreation } from './useSheetRouteCreation'
 import { useSheetRouteRelease } from './useSheetRouteRelease'
@@ -102,6 +104,10 @@ export interface SheetRouteCore {
   proposalHelp: string
   /** « Variante du parcours de Route 1, 61 km en commun », when the route is a variant made here. */
   lineageLabel(slug: string, blocks: GroupBlock[]): string | undefined
+  /** Where the page goes after an action that moves groups, by group key (`useSheetReveal`). */
+  reveal: SheetReveal
+  /** The stable key of the group at this index, which follows the group through moves. */
+  keyOf(index: number): string | undefined
 }
 
 export interface SheetRouteActions extends SheetRouteCore {
@@ -133,6 +139,8 @@ export function useSheetRouteActions({
   currentSlug,
   rideId,
   knownPlaces = [],
+  reveal,
+  groupKeys,
 }: {
   form: UseFormReturnType<RideRequest>
   team: TeamDetailDto
@@ -145,6 +153,8 @@ export function useSheetRouteActions({
   rideId?: string
   /** The finish places the team knows, to name where a route ends (`useRecentFinishes`). */
   knownPlaces?: PlaceDetailDto[]
+  reveal: SheetReveal
+  groupKeys: string[]
 }): SheetRouteActions {
   const { i18n, t } = useTranslation()
   const units = useUnits()
@@ -166,8 +176,11 @@ export function useSheetRouteActions({
 
   const [panel, setPanel] = useState<PanelRequest | null>(null)
   // The button that opened the panel: the focus goes back to it when the panel closes, or, when
-  // the route it gave moved the block (the button is gone), to the first group's « Modifier »
-  const opener = useRef<{ element: Element | null; fallback: string } | null>(null)
+  // the route it gave moved the block (the button is gone), to the « Changer » of the block the first
+  // group is in now (a block with no route: that group's « Modifier »)
+  const opener = useRef<{ element: Element | null; top?: number; fallbackKey?: string } | null>(
+    null
+  )
   const panelWasOpen = useRef(false)
   useEffect(() => {
     if (panel) {
@@ -182,11 +195,24 @@ export function useSheetRouteActions({
     const timer = setTimeout(() => {
       const active = document.activeElement
       if (active && active !== document.body) return
-      if (from?.element instanceof HTMLElement && from.element.isConnected) from.element.focus()
-      else document.getElementById(from?.fallback ?? '')?.focus()
+      if (from?.element instanceof HTMLElement && from.element.isConnected) {
+        focusAndReveal(from.element)
+      } else {
+        reveal.request({
+          key: from?.fallbackKey,
+          part: 'change',
+          include: ['change'],
+          focus: true,
+          onlyIfFocusLost: true,
+          // The block was rebuilt around the route it took: its « Changer » stays where the
+          // button that opened the panel was, while the route card loads
+          anchorTop: from?.top,
+          hold: true,
+        })
+      }
     }, 50)
     return () => clearTimeout(timer)
-  }, [panel])
+  }, [panel, reveal])
   const [generator, setGenerator] = useState<{
     target: RouteTarget
     distanceKm?: number
@@ -294,7 +320,13 @@ export function useSheetRouteActions({
     openPanel: (target, intent) => {
       opener.current = {
         element: document.activeElement,
-        fallback: groupEditId(target.indices[0]),
+        // Only a block's own « Changer » is replaced by the one of the rebuilt block
+        top: /^sheet-route-\d+-change$/.test(
+          document.activeElement?.getAttribute('data-testid') ?? ''
+        )
+          ? document.activeElement?.getBoundingClientRect().top
+          : undefined,
+        fallbackKey: groupKeys[target.indices[0]],
       }
       setPanel({ target, intent })
     },
@@ -329,6 +361,8 @@ export function useSheetRouteActions({
       .filter(Boolean)
       .join(' '),
     lineageLabel,
+    reveal,
+    keyOf: (index) => groupKeys[index],
   }
 
   const drawTarget = draw

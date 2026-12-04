@@ -79,6 +79,8 @@ function makeRoutes(over: { cost?: SheetRouteCore['creation']['cost']; sameAs?: 
     setTargetRoute: fns.setTargetRoute,
     openPanel: fns.openPanel,
     busy: false,
+    keyOf: (index: number) => `g${index}`,
+    reveal: { request: vi.fn(), busy: { current: false } },
   } as unknown as SheetRouteCore
   return { routes, ...fns }
 }

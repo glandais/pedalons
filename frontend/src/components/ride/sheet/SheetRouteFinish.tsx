@@ -1,9 +1,11 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core'
 import { IconFlag, IconInfoCircle } from '@tabler/icons-react'
 import { ErrorCode } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
 import { apiErrorCode } from '@/lib/apiError'
+import { captureAnchor, focusAndReveal } from '@/lib/reveal'
 import {
   isOtherSeedUseful,
   isRetryableRetouchError,
@@ -41,6 +43,29 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
   const state = realign.stateOf(slug)
   const id = `sheet-route-${first}`
   const place = verdict?.loop ? context.startName : context.endName
+  const byTestId = (suffix: string) => document.querySelector(`[data-testid="${id}-${suffix}"]`)
+  /** What the buttons asked for unmounts them: the finish line stays where it is on the screen. */
+  const holdFinishLine = (then: () => void) => {
+    const anchor = captureAnchor(byTestId('finish'))
+    return () => {
+      anchor.restore(byTestId('finish'))
+      then()
+    }
+  }
+  const askingRef = useRef<HTMLDivElement>(null)
+  // The proposal arrived while the focus was on the status (or lost with the button): on its button
+  const wasAsking = useRef(false)
+  useEffect(() => {
+    const asking = state.kind === 'queued' || state.kind === 'asking'
+    if (state.kind === 'proposal' && wasAsking.current) {
+      const active = document.activeElement
+      if (!active || active === document.body) {
+        focusAndReveal(byTestId('finish-accept') as HTMLElement | null, byTestId('finish-proposal'))
+      }
+    }
+    wasAsking.current = asking
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the kind of state matters
+  }, [state.kind])
 
   let line: string | undefined
   if (verdict && place) {
@@ -69,7 +94,13 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
       size="compact-sm"
       variant="default"
       data-testid={`${id}-finish-keep`}
-      onClick={() => realign.keep(slug)}
+      onClick={() => {
+        const after = holdFinishLine(() =>
+          focusAndReveal((byTestId('realign') ?? byTestId('change')) as HTMLElement | null)
+        )
+        realign.keep(slug)
+        setTimeout(after, 0)
+      }}
     >
       {t('rides.sheet.finish.keep')}
     </Button>
@@ -119,7 +150,13 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
             variant="default"
             leftSection={<IconFlag size={14} />}
             data-testid={`${id}-realign`}
-            onClick={() => realign.ask([slug])}
+            onClick={() => {
+              const after = holdFinishLine(() =>
+                focusAndReveal(askingRef.current, byTestId('finish'))
+              )
+              realign.ask([slug])
+              setTimeout(after, 0)
+            }}
           >
             {t('rides.sheet.finish.realign')}
           </Button>
@@ -135,7 +172,15 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
       )}
 
       {(state.kind === 'queued' || state.kind === 'asking') && (
-        <Stack gap="xs" role="status" aria-live="polite" data-testid={`${id}-finish-asking`}>
+        <Stack
+          gap="xs"
+          role="status"
+          aria-live="polite"
+          tabIndex={-1}
+          ref={askingRef}
+          style={{ outline: 'none' }}
+          data-testid={`${id}-finish-asking`}
+        >
           <Text size="xs" c="dimmed">
             {state.kind === 'queued'
               ? t('rides.sheet.finish.queued')
@@ -178,6 +223,7 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
             <Button
               size="compact-sm"
               disabled={busy}
+              id={`${id}-finish-accept`}
               data-testid={`${id}-finish-accept`}
               onClick={() => routes.openRealign(target, slug, state.offer)}
             >

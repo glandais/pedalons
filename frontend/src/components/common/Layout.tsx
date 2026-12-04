@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from 'react'
+import { memo, useEffect, useMemo, useRef } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { useTranslation } from 'react-i18next'
@@ -93,12 +93,18 @@ export function Layout() {
 
   const pinned = useHeadroom({ fixedAt: 120 })
   // Scroll to top when entering a new route. POP is left to useScrollRestoration,
-  // and REPLACE (a filter edit) must not move the page at all.
+  // and REPLACE (a filter edit) must not move the page at all. A PUSH that only changes the query
+  // (the ride form's base screen, then the sheet) starts a new screen too when its state says so
+  // (`withScrollToTop`). Run after useScrollRestoration banked the outgoing position.
+  const lastPath = useRef<string | null>(null)
   useEffect(() => {
-    if (navigationType === 'PUSH') {
+    const pathChanged = lastPath.current !== pathname
+    lastPath.current = pathname
+    const asked = (location.state as { scrollToTop?: boolean } | null)?.scrollToTop === true
+    if (navigationType === 'PUSH' && (pathChanged || asked)) {
       window.scrollTo(0, 0)
     }
-  }, [pathname, navigationType])
+  }, [location.key, pathname, navigationType]) // eslint-disable-line react-hooks/exhaustive-deps -- `location.state` rides with the key
 
   // The tab's title follows the route, the same computation as the server's
   // … unless the page names the step it shows (the sign-in card: « Création de compte »)

@@ -135,7 +135,18 @@ export function RideSheetGroupLine({
           aria-label={t('rides.sheet.group.editButtonNamed', { name })}
           aria-expanded={open}
           aria-controls={panelId}
-          onClick={() => onOpen(open ? null : index)}
+          onClick={() => {
+            onOpen(open ? null : index)
+            // The panel opens below the line: what appeared must be seen, the focus stays here
+            if (!open) {
+              routes.reveal.request({
+                key: routes.keyOf(index),
+                part: 'edit',
+                include: ['edit', 'title', 'name'],
+                priority: 'last',
+              })
+            }
+          }}
         >
           {t('rides.sheet.group.edit')}
         </Button>
@@ -180,9 +191,12 @@ export function RideSheetGroupPanel({
   const groups = form.values.groups
   const panelId = groupPanelId(index)
   const removeNow = () => {
+    // The neighbour that takes the place gets the focus; never the far end of the list
+    const neighbourKey = routes.keyOf(index + 1) ?? routes.keyOf(index - 1)
     groupList.remove(index)
     onOpen(null)
-    focusSoon('sheet-add-group')
+    if (neighbourKey) routes.reveal.request({ key: neighbourKey, part: 'edit', focus: true })
+    else focusSoon('sheet-add-group')
   }
 
   return (
@@ -214,12 +228,17 @@ export function RideSheetGroupPanel({
           onMove={(dir) => {
             const ordered = moveGroup(groups, index, dir)
             if (!ordered) return
+            // The panel unmounts in the old block and mounts in the new one: the arrow pressed
+            // stays where it was on the screen
+            const pressed = document.getElementById(groupArrowId(index, dir))
+            const anchorTop = pressed?.getBoundingClientRect().top
+            const key = routes.keyOf(index)
             form.setFieldValue('groups', ordered)
             const moved = ordered.indexOf(group)
             onOpen(moved)
             // Back on the arrow just pressed, or the other when the group reached an end
             const again = moveGroup(ordered, moved, dir) ? dir : dir === 'up' ? 'down' : 'up'
-            focusSoon(groupArrowId(moved, again))
+            routes.reveal.request({ key, part: again, include: [again], anchorTop, focus: true })
           }}
         />
         <Group gap="xs">
@@ -249,7 +268,7 @@ export function RideSheetGroupPanel({
             data-testid={`sheet-group-${index}-done`}
             onClick={() => {
               onOpen(null)
-              focusSoon(groupEditId(index))
+              routes.reveal.request({ key: routes.keyOf(index), part: 'edit', focus: true })
             }}
           >
             {t('rides.sheet.group.done')}

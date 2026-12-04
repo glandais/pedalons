@@ -29,6 +29,7 @@ import { UserAvatar } from '../../common/UserAvatar'
 import { PracticeSelect } from '../PracticeSelect'
 import { RideFormWeather } from '../RideFormWeather'
 import type { RideFormDerived } from './useRideFormDerived'
+import { groupNameId } from '../sheet/groupBlocks'
 
 // Every component here returns a fragment: the fields stay direct children of the form's own
 // stack, with the spacing and the DOM the previous form always had.
@@ -253,6 +254,7 @@ export function RideGroupFields({
         spacing={{ base: 'xs', sm: 'xs' }}
       >
         <TextInput
+          id={labelled ? groupNameId(index) : undefined}
           label={labelled ? t('rides.sheet.field.name') : undefined}
           placeholder={t('rides.create.form.groups.name.placeholder')}
           {...form.getInputProps(`groups.${index}.name`)}
