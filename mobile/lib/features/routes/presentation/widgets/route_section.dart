@@ -20,6 +20,7 @@ import '../../../../core/widgets/detail_source_button.dart';
 import '../../../../keys.dart';
 import '../../domain/elevation_refresh.dart';
 import '../../domain/route_color_mode.dart';
+import '../../domain/route_wind.dart';
 import '../../domain/shown_route.dart';
 import '../../domain/track_slope_colors.dart';
 import '../../domain/track_surfaces.dart';
@@ -41,7 +42,7 @@ import 'waypoint_sheet.dart';
 ///    parcours n'en a pas : la carte suit les tuiles) ;
 /// 2. la carte pleine largeur, à `PdlMetrics.detailMapHeight`, avec son plein
 ///    écran ([RouteMap], `allowFullscreen`) ;
-/// 3. l'interrupteur Pente | Revêtement (| Météo avec [offersWind]), partagé
+/// 3. l'interrupteur Pente | Revêtement (| Météo | Difficulté avec [offersWind]), partagé
 ///    par la carte, son plein écran et le profil (ledger `MOB-105`) ;
 /// 4. « Profil » et son ⓘ (la source des altitudes), la mention « Profil
 ///    d'altitude provisoire » tant qu'elle vaut (ledger `MOB-76`), le profil à
@@ -104,12 +105,14 @@ class RouteSection extends ConsumerStatefulWidget {
   final RouteColorBy? colorBy;
   final ValueChanged<RouteColorBy>? onColorByChanged;
 
-  /// L'interrupteur propose « Météo » : l'écran hôte colore alors le tracé
-  /// par le vent (via [mapLayer]).
+  /// L'interrupteur propose « Météo » et « Difficulté » (ledger `WEB-247`) :
+  /// l'écran hôte colore alors le tracé par le vent ou la pente équivalente
+  /// (via [mapLayer]).
   final bool offersWind;
 
-  /// Le leg dont l'écran hôte colore le tracé en mode Météo : le profil gagne
-  /// la bande du vent (ledger `MOB-106`). Ignoré hors mode Météo.
+  /// Le leg dont l'écran hôte colore le tracé en mode Météo ou Difficulté : le
+  /// profil gagne la bande du vent (Météo) ou ses barres recolorées
+  /// (Difficulté), ledger `MOB-106`, `WEB-247`. Ignoré hors de ces modes.
   final WeatherLegDto? windLeg;
 
   /// La clé de l'interrupteur ; `keys.routeDetail.surfaceColorBy` par défaut.
@@ -256,7 +259,8 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
               route,
               cursor,
               profileColorBy(colorBy),
-              colorBy == RouteColorBy.wind ? widget.windLeg : null,
+              colorBy.usesWind ? widget.windLeg : null,
+              windColoringOf(colorBy),
             ),
           ),
           // L'espace n'est posé que si la section rend quelque chose : la
@@ -315,6 +319,7 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
     RouteCursorController cursor,
     RouteColorBy colorBy,
     WeatherLegDto? windLeg,
+    WindColoring? windColoring,
   ) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
@@ -355,7 +360,7 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
               style: t.xs.copyWith(color: c.textDimmed),
             ),
           ),
-        _profile(route, cursor, colorBy, windLeg),
+        _profile(route, cursor, colorBy, windLeg, windColoring),
       ],
     );
   }
@@ -393,6 +398,7 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
     RouteCursorController cursor,
     RouteColorBy colorBy,
     WeatherLegDto? windLeg,
+    WindColoring? windColoring,
   ) {
     final UnitSystem units = ref.watch(unitSystemProvider);
     final TrackKey key = widget.trackKey;
@@ -412,7 +418,12 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
         : ref
               .watch(
                 routeWindBarsProvider(
-                  WindBarsKey<TrackKey>(key, windLeg, tone: tone),
+                  WindBarsKey<TrackKey>(
+                    key,
+                    windLeg,
+                    tone: tone,
+                    coloring: windColoring ?? WindColoring.wind,
+                  ),
                 ),
               )
               .value;
@@ -440,10 +451,12 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
                     height: PdlMetrics.detailElevation,
                     // Le seul état partagé avec la carte, hors Riverpod : le
                     // réticule bouge à chaque image du glissé.
-                    barColors: bars == null
-                        ? climbs?.colors
-                        : _barColors.of(bars, tone),
-                    bandColors: wind?.colors,
+                    barColors:
+                        wind?.barColors ??
+                        (bars == null
+                            ? climbs?.colors
+                            : _barColors.of(bars, tone)),
+                    bandColors: wind?.bandColors,
                     cursorDistance: cursor.distance,
                     // Seule la dernière graduation porte l'unité.
                     axisLabel: (double meters, {required bool isLast}) => isLast
@@ -459,7 +472,8 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
                         ?trackSurfaceTip(samples, bars, r.distance)
                       else
                         ?climbGradeTipLabel(samples, climbs, r),
-                      if (wind != null) windTipLabel(samples, wind, r.distance),
+                      if (wind != null)
+                        windTipLabel(samples, wind, r.distance, units),
                     ].join(' · '),
                   ),
                 ),

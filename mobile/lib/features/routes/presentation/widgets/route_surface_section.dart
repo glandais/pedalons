@@ -12,7 +12,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../core/widgets/detail_source_button.dart';
 import '../../../../keys.dart';
-import '../../../rides/domain/ride_weather_display.dart';
+import '../../domain/route_wind.dart';
 import '../../domain/track_slope_colors.dart';
 import '../../domain/track_surfaces.dart';
 import '../../domain/track_wind_bars.dart';
@@ -69,14 +69,25 @@ String? climbGradeTipLabel(
   return grade == null ? null : AppFormatters.formatGrade(grade);
 }
 
-/// Le vent de l'infobulle du profil en mode Météo (ledger `MOB-106`) : celui
-/// de la barre sous le réticule, « Vent de face »…, ou « Vent inconnu » —
-/// toujours écrit, jamais seulement en couleur.
-String windTipLabel(ElevationSamples samples, WindBars bars, double at) {
-  final RelativeWind? wind = windTip(samples, bars, at);
+/// Le vent de l'infobulle du profil en mode Météo (ledger `MOB-106`, `WEB-245`)
+/// et en Difficulté : celui de la barre sous le réticule, secteur et vitesse —
+/// « Vent de 3/4 face, 18 km/h » —, ou « Vent inconnu » ; toujours écrit,
+/// jamais seulement en couleur.
+String windTipLabel(
+  ElevationSamples samples,
+  WindBars bars,
+  double at,
+  UnitSystem units,
+) {
+  final PointWind? wind = windTip(samples, bars, at);
   return wind == null
       ? 'rides.weather.relativeWindUnknown'.tr()
-      : wind.labelKey.tr();
+      : 'rides.weather.windTip'.tr(
+          namedArgs: <String, String>{
+            'wind': windSectorOf(wind.alignment).labelKey.tr(),
+            'speed': AppFormatters.formatSpeed(wind.speed, units),
+          },
+        );
 }
 
 /// Les couleurs des barres du profil en mode revêtement, mémorisées : le

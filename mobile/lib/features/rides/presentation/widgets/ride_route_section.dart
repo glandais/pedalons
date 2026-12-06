@@ -273,7 +273,7 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
                 // Le vent sous le profil, en mode Météo (ledger `MOB-106`) :
                 // seulement sous le profil du parcours qu'il concerne.
                 windLeg:
-                    windOn &&
+                    colorBy.usesWind &&
                         (likeRoute ||
                             (layersWind &&
                                 !solo &&

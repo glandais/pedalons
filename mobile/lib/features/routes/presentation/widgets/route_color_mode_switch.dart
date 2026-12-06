@@ -22,7 +22,7 @@ class MapColorModeOption<T> {
 }
 
 /// L'interrupteur segmenté qui choisit ce que colore une carte — le dessin
-/// commun de [RouteColorModeSwitch] (Pente | Revêtement | Météo) et de celui
+/// commun de [RouteColorModeSwitch] (Pente | Revêtement | Météo | Difficulté) et de celui
 /// de la carte d'ensemble d'un voyage (Étapes | Météo) : sous la carte
 /// encastrée, ou dans la carte du bas du plein écran ([overMap],
 /// [routeMapBottomLayer]).
@@ -93,7 +93,7 @@ class MapColorModeSwitch<T> extends StatelessWidget {
   }
 }
 
-/// L'interrupteur **unique** Pente | Revêtement | Météo d'une carte de
+/// L'interrupteur **unique** Pente | Revêtement | Météo | Difficulté d'une carte de
 /// parcours (ledger `MOB-105`) : il colore la carte encastrée, son plein écran
 /// et le profil — le pendant mobile des `ColorModeControls` du site. La carte
 /// encastrée ne se manipule pas : il se pose sous elle ; en plein écran, le
@@ -145,6 +145,7 @@ class RouteColorModeSwitch extends StatelessWidget {
     RouteColorBy.grade => 'routes.surfaceDetail.grade'.tr(),
     RouteColorBy.surface => 'routes.surfaceDetail.surface'.tr(),
     RouteColorBy.wind => 'rides.weather.mapMode'.tr(),
+    RouteColorBy.difficulty => 'rides.weather.difficultyMode'.tr(),
   };
 }
 

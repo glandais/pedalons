@@ -1649,6 +1649,56 @@ void main() {
       );
     }
 
+    testWidgets('Difficulté : un segment « Difficulté » à côté de Météo, '
+        'choisi au toucher (ledger `WEB-247`)', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather(legs: <WeatherLegDto>[fixtureWindLeg()]),
+        ride: routed,
+        overrides: mapOverrides(loading: true),
+      );
+
+      final Finder toggle = find.byKey(keys.rideGroup.mapColorBy);
+      expect(tester.widget<RouteColorModeSwitch>(toggle).modes, <RouteColorBy>[
+        RouteColorBy.grade,
+        RouteColorBy.wind,
+        RouteColorBy.difficulty,
+      ]);
+      final Finder segment = find.byKey(
+        keys.routeDetail.colorByMode('difficulty'),
+      );
+      expect(
+        find.descendant(of: segment, matching: find.text('Difficulté')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(segment);
+      await tester.tap(segment);
+      await tester.pump();
+
+      expect(
+        container.read(rideMapColorModeProvider(key)),
+        RouteColorBy.difficulty,
+      );
+      expect(
+        tester.widget<RouteColorModeSwitch>(toggle).value,
+        RouteColorBy.difficulty,
+      );
+    });
+
+    testWidgets('une prévision perdue ramène aussi « Difficulté » sur la '
+        'pente', (WidgetTester tester) async {
+      await open(tester, weather());
+      container.read(rideMapColorModeProvider(key).notifier).state =
+          RouteColorBy.difficulty;
+
+      repository.weather = fixtureWeather(status: 'UNAVAILABLE');
+      container.invalidate(rideWeatherProvider(key));
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.grade);
+    });
+
     testWidgets('toucher un point de la frise pose le réticule sur la carte, '
         'à sa distance chaînée ; le retoucher l\'ôte', (
       WidgetTester tester,

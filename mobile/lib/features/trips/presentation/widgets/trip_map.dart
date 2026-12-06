@@ -129,7 +129,15 @@ class TripMap extends ConsumerWidget {
     // Pas de légende tant qu'aucune étape colorée n'est dessinée (géométries
     // encore en vol, ou en échec) : elle n'aurait aucune part à montrer.
     final Widget? legend = windMode
-        ? _legend(stages, tracks, windLegs, units, ref, tone)
+        ? _legend(
+            stages,
+            tracks,
+            windLegs,
+            units,
+            ref,
+            tone,
+            compact: !fullscreen,
+          )
         : null;
 
     final Widget? hero = resolved == null
@@ -464,8 +472,9 @@ class TripMap extends ConsumerWidget {
     Map<String, WeatherLegDto> windLegs,
     UnitSystem units,
     WidgetRef ref,
-    MapTone tone,
-  ) {
+    MapTone tone, {
+    required bool compact,
+  }) {
     final List<TripStageDto> drawn = <TripStageDto>[
       for (final TripStageDto s in stages)
         if (state.geometries.containsKey(s.route?.slug)) s,
@@ -499,6 +508,7 @@ class TripMap extends ConsumerWidget {
       ],
       units: units,
       scopeNote: scope,
+      compact: compact,
       attribution: watchTripMapWeather(ref, tripKey, trip)?.attribution,
     );
   }

@@ -15,9 +15,17 @@ import '../../../core/theme/map_colors.generated.dart';
 
 /// Ce qui colore le tracé d'un parcours — et son profil, qui ne connaît que
 /// la pente et le revêtement (ledger `MOB-105`) : la pente des montées, le
-/// revêtement, ou le vent relatif d'un leg météo (mode « Météo »). Voir
+/// revêtement, le vent d'un leg météo (mode « Météo ») ou la pente équivalente
+/// qui y ajoute le vent (mode « Difficulté », ledger `WEB-247`). Voir
 /// `route_color_mode.dart` pour les modes proposés et le repli.
-enum RouteColorBy { grade, surface, wind }
+enum RouteColorBy { grade, surface, wind, difficulty }
+
+extension RouteColorByWind on RouteColorBy {
+  /// Météo ou Difficulté : la prévision du leg est sur la carte (pastilles,
+  /// légende, crédit).
+  bool get usesWind =>
+      this == RouteColorBy.wind || this == RouteColorBy.difficulty;
+}
 
 /// L'ordre de la légende, celui du site (`TRACK_SURFACES`).
 const List<TrackSurface> kTrackSurfaceOrder = <TrackSurface>[
@@ -201,47 +209,18 @@ List<T?> barDominant<T extends Object>(
   List<T> Function(TrackDto track, List<List<double>> coords) segmentsOf, {
   List<T>? order,
 }) {
-  // La valeur du segment `j → j+1` de l'index, `null` pour un pont. Les lignes
-  // vides et les coordonnées sans longitude/latitude sont écartées comme le
-  // fait `PolylineIndex.fromLineStrings`.
-  final List<T?> segments = <T?>[];
-  bool first = true;
-  for (final TrackDto t in tracks) {
-    final List<List<double>> coords = <List<double>>[
-      for (final List<double> c in t.line.coordinates)
-        if (c.length >= 2) c,
-    ];
-    if (coords.isEmpty) continue;
-    if (!first) segments.add(null);
-    first = false;
-    segments.addAll(segmentsOf(t, coords));
-  }
-
-  final List<ElevationPoint> points = samples.points;
+  final List<T?> segments = _barSegments<T>(tracks, segmentsOf);
   final List<T?> result = <T?>[];
-  int cursor = 0;
-  for (final ElevationBar bar in samples.bars) {
+  _walkBars(samples, segments.length, (
+    int index,
+    ElevationBar bar,
+    List<(int, double)> overlaps,
+  ) {
     final Map<T, double> weights = <T, double>{};
-    int j = cursor;
-    while (j < points.length - 1 && j < segments.length) {
-      final double segStart = points[j].distance;
-      final double segEnd = points[j + 1].distance;
-      if (segStart >= bar.end) break;
-      final double overlap =
-          (segEnd < bar.end ? segEnd : bar.end) -
-          (segStart > bar.start ? segStart : bar.start);
+    for (final (int j, double overlap) in overlaps) {
       final T? s = segments[j];
-      if (overlap > 0 && s != null) {
-        weights[s] = (weights[s] ?? 0) + overlap;
-      }
-      if (segEnd <= bar.end) {
-        j++;
-        cursor = j;
-      } else {
-        break;
-      }
+      if (s != null) weights[s] = (weights[s] ?? 0) + overlap;
     }
-
     T? best;
     double bestWeight = 0;
     for (final T s in order ?? weights.keys) {
@@ -252,6 +231,116 @@ List<T?> barDominant<T extends Object>(
       }
     }
     result.add(best);
-  }
+  });
   return result;
+}
+
+/// La moyenne, pondérée par la longueur, des valeurs connues des segments que
+/// couvre chaque barre du profil (même parcours des segments que
+/// [barDominant]) ; `null` quand rien n'est couvert ou quand la longueur
+/// inconnue (valeur `null`) dépasse la longueur connue. Le pont entre deux
+/// pistes ne compte pour aucune des deux. Sert au vent du profil (Météo et
+/// Difficulté, ledger `WEB-245`, `WEB-247`).
+List<double?> barMean(
+  ElevationSamples samples,
+  List<TrackDto> tracks,
+  List<double?> Function(TrackDto track, List<List<double>> coords) segmentsOf,
+) {
+  // Le pont est `null` dans [segments] comme une valeur inconnue : on le
+  // distingue en passant par un marqueur.
+  final List<double?> segments = <double?>[];
+  final List<bool> bridge = <bool>[];
+  bool first = true;
+  for (final TrackDto t in tracks) {
+    final List<List<double>> coords = _coordsOf(t);
+    if (coords.isEmpty) continue;
+    if (!first) {
+      segments.add(null);
+      bridge.add(true);
+    }
+    first = false;
+    final List<double?> own = segmentsOf(t, coords);
+    segments.addAll(own);
+    bridge.addAll(List<bool>.filled(own.length, false));
+  }
+  final List<double?> result = <double?>[];
+  _walkBars(samples, segments.length, (
+    int index,
+    ElevationBar bar,
+    List<(int, double)> overlaps,
+  ) {
+    double known = 0;
+    double unknown = 0;
+    double sum = 0;
+    for (final (int j, double overlap) in overlaps) {
+      if (bridge[j]) continue;
+      final double? v = segments[j];
+      if (v == null) {
+        unknown += overlap;
+      } else {
+        known += overlap;
+        sum += v * overlap;
+      }
+    }
+    result.add(known > 0 && known >= unknown ? sum / known : null);
+  });
+  return result;
+}
+
+/// Les coordonnées d'une piste sans celles qui n'ont ni longitude ni latitude,
+/// écartées comme le fait `PolylineIndex.fromLineStrings`.
+List<List<double>> _coordsOf(TrackDto t) => <List<double>>[
+  for (final List<double> c in t.line.coordinates)
+    if (c.length >= 2) c,
+];
+
+/// La valeur du segment `j → j+1` de l'index, `null` pour un pont. Les lignes
+/// vides sont écartées.
+List<T?> _barSegments<T extends Object>(
+  List<TrackDto> tracks,
+  List<T> Function(TrackDto track, List<List<double>> coords) segmentsOf,
+) {
+  final List<T?> segments = <T?>[];
+  bool first = true;
+  for (final TrackDto t in tracks) {
+    final List<List<double>> coords = _coordsOf(t);
+    if (coords.isEmpty) continue;
+    if (!first) segments.add(null);
+    first = false;
+    segments.addAll(segmentsOf(t, coords));
+  }
+  return segments;
+}
+
+/// Pour chaque barre, les segments qu'elle recouvre : leur indice et la
+/// longueur recouverte (strictement positive).
+void _walkBars(
+  ElevationSamples samples,
+  int segmentCount,
+  void Function(int index, ElevationBar bar, List<(int, double)> overlaps)
+  onBar,
+) {
+  final List<ElevationPoint> points = samples.points;
+  int cursor = 0;
+  int index = 0;
+  for (final ElevationBar bar in samples.bars) {
+    final List<(int, double)> overlaps = <(int, double)>[];
+    int j = cursor;
+    while (j < points.length - 1 && j < segmentCount) {
+      final double segStart = points[j].distance;
+      final double segEnd = points[j + 1].distance;
+      if (segStart >= bar.end) break;
+      final double overlap =
+          (segEnd < bar.end ? segEnd : bar.end) -
+          (segStart > bar.start ? segStart : bar.start);
+      if (overlap > 0) overlaps.add((j, overlap));
+      if (segEnd <= bar.end) {
+        j++;
+        cursor = j;
+      } else {
+        break;
+      }
+    }
+    onBar(index++, bar, overlaps);
+  }
 }

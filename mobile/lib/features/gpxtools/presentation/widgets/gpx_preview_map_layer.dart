@@ -53,7 +53,7 @@ watchGpxPreviewColorMode(WidgetRef ref, GpxPreviewDto preview) {
   return (
     modes: modes,
     colorBy: colorBy,
-    windLeg: colorBy == RouteColorBy.wind ? leg : null,
+    windLeg: colorBy.usesWind ? leg : null,
   );
 }
 
@@ -81,7 +81,12 @@ RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>
         colorBy: mode.colorBy,
         segmentColors: windLeg == null
             ? null
-            : weatherTrackColors(route, windLeg, palette: MapPalette.of(tone)),
+            : weatherTrackColors(
+                route,
+                windLeg,
+                palette: MapPalette.of(tone),
+                coloring: windColoringOf(mode.colorBy)!,
+              ),
         markers: windLeg == null
             ? const <PdlMapMarker>[]
             : weatherMarkersOnRoute(
@@ -124,6 +129,8 @@ RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>
               : RideWindMapLegend(
                   tone: tone,
                   leg: windLeg,
+                  difficulty: mode.colorBy == RouteColorBy.difficulty,
+                  compact: !fullscreen,
                   units: units,
                   attribution: weather?.attribution,
                 ),

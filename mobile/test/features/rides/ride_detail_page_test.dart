@@ -870,6 +870,12 @@ void main() {
       // Inscrite dans un groupe qui a une prévision : « Météo » dans
       // l'interrupteur du profil (docs/LEDGER_*.md MOB-152).
       expect(find.byKey(keys.routeDetail.colorByMode('wind')), findsOneWidget);
+      // Une carte à une couleur par couche n'a pas de Difficulté (ledger
+      // `WEB-247`).
+      expect(
+        find.byKey(keys.routeDetail.colorByMode('difficulty')),
+        findsNothing,
+      );
       // Plus de carte météo au-dessus de la carte, ni de bloc méta.
       expect(find.text('Voir la liste'), findsNothing);
       // Les cartes : la mienne en tête, puis « Autres groupes », A, C.
@@ -2238,6 +2244,22 @@ void main() {
       expect(
         tester.widget<RouteColorModeSwitch>(toggle).value,
         RouteColorBy.wind,
+      );
+
+      // Difficulté, à côté de Météo, sur une sortie solo à un parcours
+      // (ledger `WEB-247`).
+      final Finder difficulty = find.byKey(
+        keys.routeDetail.colorByMode('difficulty'),
+      );
+      expect(
+        find.descendant(of: difficulty, matching: find.text('Difficulté')),
+        findsOneWidget,
+      );
+      await tester.tap(difficulty);
+      await tester.pump();
+      expect(
+        containerOf(tester).read(rideMapColorModeProvider(key)),
+        RouteColorBy.difficulty,
       );
     });
 

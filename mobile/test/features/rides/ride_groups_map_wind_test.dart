@@ -17,6 +17,8 @@ import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dar
 import 'package:pedalons/features/rides/presentation/widgets/ride_weather_map_markers.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
+import 'package:pedalons/features/routes/domain/route_difficulty.dart';
+import 'package:pedalons/features/routes/domain/route_wind.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
 import 'package:pedalons/features/routes/presentation/widgets/route_color_mode_switch.dart';
 import 'package:pedalons/keys.dart';
@@ -154,7 +156,7 @@ void main() {
   testWidgets('prévision et mode « Météo » : légende en mots, tracé coloré', (
     WidgetTester tester,
   ) async {
-    await pump(tester, leg: fixtureLeg());
+    await pump(tester, leg: fixtureWindLeg());
 
     expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
     expect(find.textContaining(RegExp(r'^Dos 15')), findsOneWidget);
@@ -177,7 +179,7 @@ void main() {
 
   testWidgets('sur un satellite, le hero et le tracé prennent le ton sombre '
       '(BRAND-12)', (WidgetTester tester) async {
-    await pump(tester, leg: fixtureLeg(), styleGroup: 'satellite');
+    await pump(tester, leg: fixtureWindLeg(), styleGroup: 'satellite');
 
     expect(
       tester
@@ -198,6 +200,126 @@ void main() {
     expect(
       MapPalette.dark.wind(RelativeWind.head),
       isNot(MapPalette.light.wind(RelativeWind.head)),
+    );
+  });
+
+  testWidgets('mode Difficulté : la pente équivalente sur le tracé, '
+      'l\'échelle en légende, les pastilles de Météo (ledger `WEB-247`)', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      leg: fixtureWindLeg(),
+      mode: RouteColorBy.difficulty,
+      attribution: const WeatherAttributionDto(
+        name: 'Open-Meteo.com',
+        url: 'https://open-meteo.com/',
+      ),
+    );
+
+    // Le tracé est plat (300 m) : seul le vent compte, 30 km/h de face puis
+    // 30 km/h dans le dos.
+    final List<Color> colors = track(tester).segmentColors!;
+    expect(colors.length, 30);
+    final Color face = MapPalette.light.difficultyColor(
+      difficultyOf(0, const PointWind(alignment: -1, speed: 30)),
+    );
+    final Color back = MapPalette.light.difficultyColor(
+      difficultyOf(0, const PointWind(alignment: 1, speed: 30)),
+    );
+    expect(face, isNot(back));
+    expect(colors.sublist(0, 15), everyElement(face));
+    expect(colors.sublist(15), everyElement(back));
+
+    // La légende : l'échelle des pentes, plus les parts de l'exposition.
+    expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
+    expect(find.byKey(keys.rideGroup.difficultyMapScale), findsOneWidget);
+    expect(find.text('Comme une pente de'), findsOneWidget);
+    expect(find.text('-3 %'), findsOneWidget);
+    expect(find.text('12 %'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Dos 15')), findsNothing);
+    expect(find.byKey(keys.rideGroup.windMapCredit), findsOneWidget);
+    // La vignette replie la phrase d'explication derrière ⓘ : écrite d'emblée,
+    // elle chasserait « Agrandir » de la carte. Le plein écran la dit.
+    expect(find.textContaining('La pente et le vent ensemble'), findsNothing);
+    expect(find.byKey(keys.rideGroup.windMapLegendDetails), findsNothing);
+    await tester.tap(find.byKey(keys.rideGroup.windMapLegendToggle));
+    await tester.pump();
+    expect(find.byKey(keys.rideGroup.windMapLegendDetails), findsOneWidget);
+    expect(find.textContaining('La pente et le vent ensemble'), findsOneWidget);
+    // Le ⓘ ne traverse pas vers la vignette : pas de plein écran.
+    expect(
+      find.byWidgetPredicate((Widget w) => w is RideGroupsMap && w.fullscreen),
+      findsNothing,
+    );
+    await tester.tap(find.byKey(keys.rideGroup.windMapLegendToggle));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.rideGroup.windMapLegendDetails), findsNothing);
+    // Tout ce que Météo montre reste : les pastilles, plus de bornes km.
+    expect(map(tester).markers, isNotEmpty);
+    expect(map(tester).kmMarkers, isEmpty);
+    // Le tracé du groupe n'est plus tireté.
+    expect(track(tester).dashed, isFalse);
+
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('La pente et le vent ensemble'), findsWidgets);
+    // Le plein écran l'écrit d'emblée : pas de ⓘ.
+    expect(find.byKey(keys.rideGroup.windMapLegendToggle), findsNothing);
+  });
+
+  testWidgets('mode Difficulté sur un satellite : la palette du ton sombre', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      leg: fixtureWindLeg(),
+      mode: RouteColorBy.difficulty,
+      styleGroup: 'satellite',
+    );
+
+    final List<Color> colors = track(tester).segmentColors!;
+    expect(
+      colors.sublist(0, 15),
+      everyElement(
+        MapPalette.dark.difficultyColor(
+          difficultyOf(0, const PointWind(alignment: -1, speed: 30)),
+        ),
+      ),
+    );
+  });
+
+  testWidgets(
+    'mode Météo : la note d\'intensité en plein écran, pas d\'échelle '
+    'des pentes',
+    (WidgetTester tester) async {
+      await pump(tester, leg: fixtureWindLeg());
+
+      expect(find.byKey(keys.rideGroup.difficultyMapScale), findsNothing);
+      await tester.tap(find.byIcon(PdlIcons.fullscreen));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          'Plus la couleur est franche, plus le vent est fort',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('Difficulté sans prévision : la pente', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      leg: fixtureWindLeg(status: 'UNAVAILABLE'),
+      mode: RouteColorBy.difficulty,
+    );
+
+    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
+    expect(
+      track(tester).segmentColors,
+      everyElement(MapPalette.light.slopeNeutral),
     );
   });
 
@@ -269,10 +391,18 @@ void main() {
   testWidgets('un tronçon sans vent connu prend le bleu neutre', (
     WidgetTester tester,
   ) async {
-    final WeatherLegDto leg = fixtureLeg();
+    final WeatherLegDto leg = fixtureWindLeg();
+    // Plus de prévision au-delà de 15 km : le vent s'y perd.
     await pump(
       tester,
-      leg: leg.copyWith(segments: <WindSegmentDto>[leg.segments.first]),
+      leg: leg.copyWith(
+        checkpoints: <WeatherCheckpointDto>[
+          leg.checkpoints[0],
+          leg.checkpoints[1],
+          leg.checkpoints[2].copyWith(weather: null),
+          leg.checkpoints[3].copyWith(weather: null),
+        ],
+      ),
     );
 
     final List<Color> colors = track(tester).segmentColors!;
@@ -304,7 +434,7 @@ void main() {
 
   testWidgets('le plein écran reçoit le leg et l\'interrupteur, sur le même '
       'état, aller et retour', (WidgetTester tester) async {
-    final WeatherLegDto leg = fixtureLeg();
+    final WeatherLegDto leg = fixtureWindLeg();
     final ProviderContainer container = await pump(tester, leg: leg);
     // Encastrée, la carte n'a pas d'interrupteur sur elle : il est sous elle,
     // dans l'onglet.
@@ -336,6 +466,7 @@ void main() {
     expect(tester.widget<RouteColorModeSwitch>(toggle).modes, <RouteColorBy>[
       RouteColorBy.grade,
       RouteColorBy.wind,
+      RouteColorBy.difficulty,
     ]);
     expect(
       tester.widget<RouteColorModeSwitch>(toggle).value,
@@ -678,7 +809,7 @@ void main() {
   testWidgets('vignette : la légende seule, à sa largeur, sous « Agrandir »', (
     WidgetTester tester,
   ) async {
-    await pump(tester, leg: fixtureLeg());
+    await pump(tester, leg: fixtureWindLeg());
     // La mesure est remontée après l'image : une de plus pour la publier.
     await tester.pump();
 
@@ -686,9 +817,13 @@ void main() {
     final Rect card = tester.getRect(cardOf(legend));
     final Rect hero = tester.getRect(find.byType(PdlMapHero));
     expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
-    // À gauche, à la largeur de son contenu : elle laisse voir la carte.
+    // À gauche, à la largeur de son contenu, sans déborder des marges : la
+    // note de l'intensité (ledger `WEB-245`) est assez longue pour la remplir.
     expect(card.left, hero.left + PdlSpacing.sectionTightV);
-    expect(card.width, lessThan(hero.width - 2 * PdlSpacing.sectionTightV));
+    expect(
+      card.width,
+      lessThanOrEqualTo(hero.width - 2 * PdlSpacing.sectionTightV),
+    );
     expect(insetOf(tester), card.height + PdlSpacing.sectionTightV);
     // « Agrandir » au-dessus d'elle, plus jamais dessous.
     expect(

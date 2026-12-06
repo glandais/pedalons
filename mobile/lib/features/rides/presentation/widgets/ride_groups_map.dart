@@ -17,6 +17,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/units/unit_system.dart';
 import '../../../../keys.dart';
 import '../../../routes/domain/route_color_mode.dart';
+import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/track_slope_colors.dart';
 import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
@@ -212,7 +213,7 @@ class RideGroupsMap extends ConsumerWidget {
       ref.watch(rideMapColorModeProvider(rideKey)),
       modes,
     );
-    final bool windMode = windLeg != null && colorBy == RouteColorBy.wind;
+    final bool windMode = windLeg != null && colorBy.usesWind;
     // Le parcours du groupe se colore comme un parcours — pente, revêtement,
     // vent —, ou, sur une carte à deux couches, par le vent seulement.
     final bool likeRoute = rideMapColorsLikeRoute(ride, onlyGroup);
@@ -371,6 +372,8 @@ class RideGroupsMap extends ConsumerWidget {
             ? RideWindMapLegend(
                 tone: tone,
                 leg: windLeg,
+                difficulty: colorBy == RouteColorBy.difficulty,
+                compact: !fullscreen,
                 units: ref.watch(unitSystemProvider),
                 attribution: weatherAttribution,
               )
@@ -564,7 +567,7 @@ class RideGroupsMap extends ConsumerWidget {
             for (final TrackDto t in route.tracks) t.line.coordinates,
           ],
           color: stroke.color,
-          dashed: stroke.dashed && !(isColored && colorBy == RouteColorBy.wind),
+          dashed: stroke.dashed && !(isColored && colorBy.usesWind),
           label: layer.label,
           // Seul le parcours du groupe se colore : une sortie à plusieurs
           // groupes garde une couleur par couche.
@@ -599,6 +602,13 @@ class RideGroupsMap extends ConsumerWidget {
       route.shown,
       windLeg,
       palette: palette,
+      coloring: WindColoring.wind,
+    ),
+    RouteColorBy.difficulty when windLeg != null => weatherTrackColors(
+      route.shown,
+      windLeg,
+      palette: palette,
+      coloring: WindColoring.difficulty,
     ),
     RouteColorBy.surface =>
       surfaceSegmentColors(route.tracks, palette) ??
@@ -706,10 +716,11 @@ bool rideMapShowsKmMarkers(RideDto ride, RideGroupDto? onlyGroup) =>
 ///
 /// Carte colorée comme un parcours ([rideMapColorsLikeRoute]) : la pente
 /// toujours ; le revêtement quand le parcours du groupe l'a ; Météo quand
-/// [weatherLeg] a une prévision à montrer. Sortie à plusieurs groupes : la
+/// [weatherLeg] a une prévision à montrer, puis Difficulté (ledger `WEB-247`),
+/// qui l'accompagne. Sortie à plusieurs groupes : la
 /// pente — c'est-à-dire la couleur des couches — et Météo, quand le parcours
 /// du groupe a une prévision et est dessiné (pas décoché dans la feuille des
-/// couches) ; pas de revêtement, la carte ne le montre pas. De même, pour le parcours du groupe où la personne est
+/// couches) ; pas de revêtement ni de Difficulté, la carte ne les montre pas. De même, pour le parcours du groupe où la personne est
 /// inscrite ([rideMapWeatherGroup]) ; inscrite nulle part, la pente seule.
 List<RouteColorBy> rideMapColorModes(
   WidgetRef ref, {
@@ -739,6 +750,7 @@ List<RouteColorBy> rideMapColorModes(
       rideRouteLayers(ride).length > 1 &&
       ref.watch(hiddenRideRoutesProvider(rideKey)).contains(slug);
   return routeColorModes(
+    layered: !rideMapColorsLikeRoute(ride, onlyGroup),
     surfaces:
         rideMapColorsLikeRoute(ride, onlyGroup) &&
         route != null &&

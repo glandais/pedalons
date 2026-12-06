@@ -296,7 +296,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
 
     // Le mode de la carte de l'étape (ledgers `MOB-94`, `MOB-105`), partagé
     // avec la carte d'ensemble du voyage : gardé en vie tant que la page est
-    // montée, ramené de « Météo » sur la pente quand l'étape perd sa
+    // montée, ramené de « Météo » ou « Difficulté » sur la pente quand l'étape perd sa
     // prévision.
     listenTripMapWindMode(
       ref,
@@ -408,7 +408,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
                         selection: _selection,
                         cursor: cursor,
                         mapLayer: _mapLayer,
-                        // L'interrupteur unique Pente | Revêtement | Météo
+                        // L'interrupteur unique Pente | Revêtement | Météo | Difficulté
                         // sous la carte (ledger `MOB-105`), partagé avec la
                         // carte d'ensemble du voyage.
                         colorBy: ref.watch(tripMapColorModeProvider(tripKey)),
@@ -747,7 +747,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
   ///
   /// * le mode partagé avec la carte d'ensemble ([tripMapColorModeProvider],
   ///   ledger `MOB-105`), relu ici pour que le plein écran le suive ;
-  /// * en plein écran, le même interrupteur Pente | Revêtement | Météo que
+  /// * en plein écran, le même interrupteur Pente | Revêtement | Météo | Difficulté que
   ///   sous la carte encastrée, dans la carte du bas avec la légende
   ///   (`routeMapBottomLayer`) ;
   /// * en mode « Météo », le vent de l'étape comme sur la page d'un groupe
@@ -771,7 +771,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
       ref.watch(tripMapColorModeProvider(tripKey)),
       modes,
     );
-    final WeatherLegDto? windLeg = colorBy == RouteColorBy.wind ? leg : null;
+    final WeatherLegDto? windLeg = colorBy.usesWind ? leg : null;
     final UnitSystem units = ref.watch(unitSystemProvider);
     final MapTone tone = watchMapTone(context, ref);
     final MapPalette palette = MapPalette.of(tone);
@@ -781,7 +781,12 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
       // travers.
       segmentColors: windLeg == null
           ? null
-          : weatherTrackColors(route, windLeg, palette: palette),
+          : weatherTrackColors(
+              route,
+              windLeg,
+              palette: palette,
+              coloring: windColoringOf(colorBy)!,
+            ),
       markers: windLeg != null
           ? weatherMarkersOnRoute(
               route,
@@ -819,6 +824,8 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
             : RideWindMapLegend(
                 tone: tone,
                 leg: windLeg,
+                difficulty: colorBy == RouteColorBy.difficulty,
+                compact: !fullscreen,
                 units: units,
                 attribution: weather?.attribution,
               ),

@@ -7,8 +7,9 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
+import '../../../../core/theme/map_palette.dart';
+import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/shown_route.dart';
-import '../../domain/ride_weather_map.dart';
 import 'ride_weather_map_markers.dart';
 
 /// Le mode « Météo » d'une carte, **hors de la page d'un groupe** : les
@@ -31,10 +32,15 @@ List<List<List<double>>> routeLinesOf(RouteDetailDto route) =>
 
 /// Les couleurs du vent sur [route] pour [leg] (`PdlMapTrack.segmentColors`),
 /// **mémorisées par (leg, parcours)** — le [ShownRoute] est le même objet
-/// pour le même DTO (`.shown`) : sur un parcours de
-/// plusieurs milliers de sommets, les recalculer à chaque `build` coûterait
-/// une recherche par segment pour un résultat identique — et
-/// `PdlMapTrack.==` compare la liste élément par élément.
+/// pour le même DTO (`.shown`) : sur un parcours de plusieurs milliers de
+/// sommets, les recalculer à chaque `build` coûterait une interpolation par
+/// segment pour un résultat identique — et `PdlMapTrack.==` compare la liste
+/// élément par élément.
+///
+/// Une valeur **continue** de -1 (de face) à 1 (dans le dos), lue sur le vent
+/// interpolé entre les points de prévision (ledger `WEB-245`) : en gris, il est
+/// de travers ou trop faible pour compter. En [WindColoring.difficulty], la
+/// couleur de la pente équivalente (ledger `WEB-247`).
 ///
 /// La mémoire s'accroche au leg (même objet tant que le provider de la météo
 /// le garde) et part avec lui ; deux étapes d'un voyage qui roulent le même
@@ -47,20 +53,28 @@ List<Color> weatherTrackColors(
   ShownRoute route,
   WeatherLegDto leg, {
   required MapPalette palette,
+  WindColoring coloring = WindColoring.wind,
 }) {
   final _WindColors? memo = _windMemo[leg];
   if (memo != null &&
       identical(memo.route, route) &&
-      identical(memo.palette, palette)) {
+      identical(memo.palette, palette) &&
+      memo.coloring == coloring) {
     return memo.colors;
   }
-  final List<Color> colors = windSegmentColors<Color>(
-    route.lines,
-    leg.segments,
-    (RelativeWind? wind) =>
-        wind == null ? palette.slopeNeutral : palette.wind(wind),
-  );
-  _windMemo[leg] = _WindColors(route, colors, palette);
+  final List<Color> colors = <Color>[
+    for (final double? v in routeWindValues(
+      route.lines,
+      leg.checkpoints,
+      coloring,
+    ))
+      v == null
+          ? palette.slopeNeutral
+          : coloring == WindColoring.wind
+          ? palette.windAlignmentColor(v)
+          : palette.difficultyColor(v),
+  ];
+  _windMemo[leg] = _WindColors(route, colors, palette, coloring);
   return colors;
 }
 
@@ -108,11 +122,12 @@ final Expando<_WeatherPoints> _pointsMemo = Expando<_WeatherPoints>(
 
 /// Une entrée de la mémoire des couleurs du vent d'un leg.
 class _WindColors {
-  const _WindColors(this.route, this.colors, this.palette);
+  const _WindColors(this.route, this.colors, this.palette, this.coloring);
 
   final ShownRoute route;
   final List<Color> colors;
   final MapPalette palette;
+  final WindColoring coloring;
 }
 
 /// Une entrée de la mémoire des positions météo d'un leg.

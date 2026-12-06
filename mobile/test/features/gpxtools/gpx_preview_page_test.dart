@@ -247,6 +247,38 @@ void main() {
     );
   });
 
+  testWidgets('daté avec une prévision : Météo et Difficulté sont proposées '
+      '(ledger `WEB-247`)', (WidgetTester tester) async {
+    await open(
+      tester,
+      _preview(departureTime: '2099-07-29T06:00:00Z', averageSpeed: 24),
+      weather: fixtureWeather(
+        status: 'OK',
+        legs: <WeatherLegDto>[fixtureWindLeg()],
+      ),
+    );
+
+    final Finder difficulty = find.byKey(
+      keys.routeDetail.colorByMode('difficulty'),
+    );
+    expect(find.byKey(keys.routeDetail.colorByMode('wind')), findsOneWidget);
+    expect(difficulty, findsOneWidget);
+    expect(
+      find.descendant(of: difficulty, matching: find.text('Difficulté')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sans date, ni Météo ni Difficulté', (WidgetTester tester) async {
+    await open(tester, _preview());
+
+    expect(find.byKey(keys.routeDetail.colorByMode('wind')), findsNothing);
+    expect(
+      find.byKey(keys.routeDetail.colorByMode('difficulty')),
+      findsNothing,
+    );
+  });
+
   testWidgets('les points du parcours ont leur section', (
     WidgetTester tester,
   ) async {

@@ -26,7 +26,7 @@ import '../providers/trip_weather_provider.dart';
 ///
 /// En mémoire, **sur la pente par défaut** : on ne change pas le sens des
 /// couleurs sans que la personne l'ait choisi. Chaque page qui l'offre l'écoute
-/// pour le garder vivant tant qu'elle est montée, et ramène « Météo » sur la
+/// pour le garder vivant tant qu'elle est montée, et ramène « Météo » ou « Difficulté » sur la
 /// pente quand un refetch perd la prévision de ce qu'elle montre.
 final tripMapColorModeProvider = StateProvider.autoDispose
     .family<RouteColorBy, TripKey>(
@@ -45,7 +45,8 @@ bool watchTripMapWindMode(WidgetRef ref, TripKey key) =>
 
 /// Allume ([on]) ou éteint le mode « Météo » des cartes de [key] :
 /// l'interrupteur Étapes | Météo de la carte d'ensemble. Éteindre ramène sur la pente
-/// **seulement depuis Météo** : un Revêtement choisi sur une étape reste
+/// **seulement depuis Météo ou Difficulté** : un Revêtement choisi sur une
+/// étape reste
 /// (ledger `MOB-105`).
 void setTripMapWindMode(WidgetRef ref, TripKey key, bool on) {
   final StateController<RouteColorBy> mode = ref.read(
@@ -53,7 +54,7 @@ void setTripMapWindMode(WidgetRef ref, TripKey key, bool on) {
   );
   if (on) {
     mode.state = RouteColorBy.wind;
-  } else if (mode.state == RouteColorBy.wind) {
+  } else if (mode.state.usesWind) {
     mode.state = RouteColorBy.grade;
   }
 }
@@ -83,7 +84,7 @@ TripWeatherDto? watchTripMapWeather(WidgetRef ref, TripKey key, TripDto trip) =>
     : ref.watch(tripWeatherProvider(key)).value;
 
 /// Garde vivant le mode des cartes de [trip] tant que la page qui l'appelle
-/// dans son `build` est montée, et ramène « Météo » sur la pente quand un
+/// dans son `build` est montée, et ramène « Météo » ou « Difficulté » sur la pente quand un
 /// refetch perd
 /// ce que la page colorait — [stillShows] vrai avant, faux après —,
 /// pour qu'une prévision revenue ne recolore pas le tracé sans nouveau choix

@@ -138,20 +138,23 @@ void main() {
     deleted: false,
   );
 
-  TripWeatherDto weather({String status = 'OK'}) => TripWeatherDto(
-    status: 'OK',
-    attribution: const WeatherAttributionDto(
-      name: 'Open-Meteo.com',
-      url: 'https://open-meteo.com/',
-    ),
-    stages: <TripStageWeatherDto>[
-      TripStageWeatherDto(
-        departure: DepartureWeatherDto(status: 'OK'),
-        stageId: 's1',
-        leg: fixtureLeg(groupId: null, status: status),
-      ),
-    ],
-  );
+  TripWeatherDto weather({String status = 'OK', bool windy = false}) =>
+      TripWeatherDto(
+        status: 'OK',
+        attribution: const WeatherAttributionDto(
+          name: 'Open-Meteo.com',
+          url: 'https://open-meteo.com/',
+        ),
+        stages: <TripStageWeatherDto>[
+          TripStageWeatherDto(
+            departure: DepartureWeatherDto(status: 'OK'),
+            stageId: 's1',
+            leg: windy
+                ? fixtureWindLeg(groupId: null, status: status)
+                : fixtureLeg(groupId: null, status: status),
+          ),
+        ],
+      );
 
   Future<(_Trips, ProviderContainer)> pump(
     WidgetTester tester, {
@@ -226,13 +229,17 @@ void main() {
   testWidgets('une prévision : l\'interrupteur, sur la pente par défaut ; en '
       'Météo, le tracé coloré, la légende et le crédit, sans pastille '
       'encastrée', (WidgetTester tester) async {
-    final (_, ProviderContainer container) = await pump(tester);
+    final (_, ProviderContainer container) = await pump(
+      tester,
+      dto: weather(windy: true),
+    );
 
     final Finder toggle = find.byKey(keys.trip.stageMapColorBy);
     expect(toggle, findsOneWidget);
     expect(tester.widget<RouteColorModeSwitch>(toggle).modes, <RouteColorBy>[
       RouteColorBy.grade,
       RouteColorBy.wind,
+      RouteColorBy.difficulty,
     ]);
     expect(
       tester.widget<RouteColorModeSwitch>(toggle).value,
@@ -267,9 +274,13 @@ void main() {
     // Les pastilles, encastrée aussi (ledger `MOB-107`) : un toucher y ouvre
     // le plein écran, jamais leur feuille.
     final PdlMap embedded = map(tester);
+    // Les quatre points du leg à vent franc : départ, deux autour de 15 km,
+    // arrivée.
     expect(embedded.markers.map((PdlMapMarker m) => m.id), <String>[
       'weather.checkpoint.0',
       'weather.checkpoint.1',
+      'weather.checkpoint.2',
+      'weather.checkpoint.3',
     ]);
     embedded.onMarkerTapped!('weather.checkpoint.1');
     await tester.pumpAndSettle();
@@ -319,7 +330,10 @@ void main() {
 
   testWidgets('plein écran : le même interrupteur, sur le même état, aller et '
       'retour', (WidgetTester tester) async {
-    final (_, ProviderContainer container) = await pump(tester);
+    final (_, ProviderContainer container) = await pump(
+      tester,
+      dto: weather(windy: true),
+    );
     container.read(tripMapColorModeProvider(key).notifier).state =
         RouteColorBy.wind;
     await tester.pump();
@@ -335,6 +349,7 @@ void main() {
     expect(tester.widget<RouteColorModeSwitch>(full).modes, <RouteColorBy>[
       RouteColorBy.grade,
       RouteColorBy.wind,
+      RouteColorBy.difficulty,
     ]);
     expect(tester.widget<RouteColorModeSwitch>(full).value, RouteColorBy.wind);
     expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
@@ -392,6 +407,56 @@ void main() {
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
   });
 
+  testWidgets('Difficulté : choisie sur l\'étape, l\'échelle des pentes en '
+      'légende (ledger `WEB-247`)', (WidgetTester tester) async {
+    final (_, ProviderContainer container) = await pump(
+      tester,
+      dto: weather(windy: true),
+    );
+
+    final Finder segment = find.byKey(
+      keys.routeDetail.colorByMode('difficulty'),
+    );
+    expect(
+      find.descendant(of: segment, matching: find.text('Difficulté')),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(segment);
+    await tester.tap(segment);
+    await tester.pump();
+
+    expect(
+      container.read(tripMapColorModeProvider(key)),
+      RouteColorBy.difficulty,
+    );
+    expect(find.byKey(keys.rideGroup.difficultyMapScale), findsOneWidget);
+    // Le vent est plein nord, de face puis dans le dos : deux couleurs.
+    final List<Color> colors = map(tester).tracks.single.segmentColors!;
+    expect(colors.toSet().length, greaterThan(1));
+    expect(colors, isNot(everyElement(MapPalette.light.slopeNeutral)));
+    // La carte d'ensemble du voyage ne propose pas Difficulté : elle lit
+    // « Étapes ».
+    expect(
+      container.read(tripMapColorModeProvider(key)),
+      isNot(RouteColorBy.wind),
+    );
+  });
+
+  testWidgets('une prévision perdue au refetch ramène aussi Difficulté sur '
+      'la pente', (WidgetTester tester) async {
+    final (_Trips trips, ProviderContainer container) = await pump(tester);
+    container.read(tripMapColorModeProvider(key).notifier).state =
+        RouteColorBy.difficulty;
+    await tester.pump();
+
+    trips.weather = weather(status: 'UNAVAILABLE');
+    container.invalidate(tripWeatherProvider(key));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
+  });
+
   testWidgets('une prévision perdue au refetch laisse un Revêtement choisi', (
     WidgetTester tester,
   ) async {
@@ -434,6 +499,12 @@ void main() {
 
     setTripMapWindMode(widgetRef, key, true);
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.wind);
+    setTripMapWindMode(widgetRef, key, false);
+    expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
+
+    // Difficulté vient de la même famille : l'éteindre ramène sur la pente.
+    container.read(tripMapColorModeProvider(key).notifier).state =
+        RouteColorBy.difficulty;
     setTripMapWindMode(widgetRef, key, false);
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
   });

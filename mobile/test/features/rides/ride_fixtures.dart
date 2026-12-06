@@ -122,6 +122,45 @@ WeatherConditionsDto fixtureConditions({
   ),
 );
 
+/// L'étape météo d'un groupe avec un vent **franc** et continu (le pendant des
+/// `windCheckpoints` du site) : [fixtureLeg], ses tronçons et son exposition
+/// gardés, mais des points de prévision à 30 km/h — du nord jusqu'à 15 km, du
+/// sud ensuite. Sur un parcours plein nord, les tronçons 0 à 14 sont de face
+/// et les 15 à 29 dans le dos, à intensité pleine (±1).
+WeatherLegDto fixtureWindLeg({
+  String status = 'OK',
+  bool speedIsDefault = false,
+  String? groupId = 'g1',
+  WeatherRainAlertDto? rainAlert,
+}) {
+  final WeatherLegDto base = fixtureLeg(
+    status: status,
+    speedIsDefault: speedIsDefault,
+    groupId: groupId,
+    rainAlert: rainAlert,
+  );
+  WeatherCheckpointDto at(
+    int index,
+    String kind,
+    double distance,
+    double dir,
+  ) => WeatherCheckpointDto(
+    indexField: index,
+    kind: kind,
+    distance: distance,
+    time: '2099-07-29T19:30:00Z',
+    weather: fixtureConditions(windSpeed: 30, windDirection: dir),
+  );
+  return base.copyWith(
+    checkpoints: <WeatherCheckpointDto>[
+      at(0, 'START', 0, 0),
+      at(1, 'EN_ROUTE', 14999, 0),
+      at(2, 'EN_ROUTE', 15000, 180),
+      at(3, 'FINISH', 30000, 180),
+    ],
+  );
+}
+
 /// L'étape météo d'un groupe : départ, un point en route, arrivée.
 WeatherLegDto fixtureLeg({
   String? groupId = 'g1',

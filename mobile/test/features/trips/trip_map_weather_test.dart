@@ -88,7 +88,32 @@ RouteDetailDto _route(String slug, List<TrackDto> tracks) => RouteDetailDto(
 
 /// Le leg de J2 : 0 → 10 km dos, 10 → 20 km face, un point de passage à
 /// 15 km — sur la **seconde** trace de son parcours.
-WeatherLegDto _legJ2({String status = 'OK'}) => WeatherLegDto(
+WeatherLegDto _legJ2({String status = 'OK', bool windy = false}) {
+  final WeatherLegDto leg = _legJ2Base(status: status);
+  if (!windy) return leg;
+  // Un vent franc de 30 km/h (ledger `WEB-245`) : dos jusqu'à 10 km, face
+  // ensuite.
+  return leg.copyWith(
+    checkpoints: <WeatherCheckpointDto>[
+      for (final (int, String, double, double) c
+          in <(int, String, double, double)>[
+            (0, 'START', 0, 180),
+            (1, 'EN_ROUTE', 9999, 180),
+            (2, 'EN_ROUTE', 10000, 0),
+            (3, 'FINISH', 20000, 0),
+          ])
+        WeatherCheckpointDto(
+          indexField: c.$1,
+          kind: c.$2,
+          distance: c.$3,
+          time: '2099-08-13T07:00:00Z',
+          weather: fixtureConditions(windSpeed: 30, windDirection: c.$4),
+        ),
+    ],
+  );
+}
+
+WeatherLegDto _legJ2Base({String status = 'OK'}) => WeatherLegDto(
   status: status,
   startTime: '2099-08-13T07:00:00Z',
   averageSpeed: 25,
@@ -170,22 +195,25 @@ void main() {
     url: 'https://open-meteo.com/',
   );
 
-  TripWeatherDto weather({String j2Status = 'OK'}) => TripWeatherDto(
-    status: 'OK',
-    attribution: openMeteo,
-    stages: <TripStageWeatherDto>[
-      TripStageWeatherDto(
-        departure: DepartureWeatherDto(status: 'OK'),
-        stageId: 's1',
-        leg: fixtureLeg(groupId: null),
-      ),
-      TripStageWeatherDto(
-        departure: DepartureWeatherDto(status: 'OK'),
-        stageId: 's2',
-        leg: _legJ2(status: j2Status),
-      ),
-    ],
-  );
+  TripWeatherDto weather({String j2Status = 'OK', bool windy = false}) =>
+      TripWeatherDto(
+        status: 'OK',
+        attribution: openMeteo,
+        stages: <TripStageWeatherDto>[
+          TripStageWeatherDto(
+            departure: DepartureWeatherDto(status: 'OK'),
+            stageId: 's1',
+            leg: windy
+                ? fixtureWindLeg(groupId: null)
+                : fixtureLeg(groupId: null),
+          ),
+          TripStageWeatherDto(
+            departure: DepartureWeatherDto(status: 'OK'),
+            stageId: 's2',
+            leg: _legJ2(status: j2Status, windy: windy),
+          ),
+        ],
+      );
 
   Future<(ProviderContainer, List<int>)> pump(
     WidgetTester tester, {
@@ -328,9 +356,26 @@ void main() {
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.surface);
   });
 
+  testWidgets('Difficulté choisie sur une étape : la carte d\'ensemble lit '
+      '« Étapes », sans couleur de vent (ledger `WEB-247`)', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      trip: trip(),
+      dto: weather(windy: true),
+      colorBy: RouteColorBy.difficulty,
+    );
+
+    expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.stages);
+    expect(track(tester, 's1').segmentColors, isNull);
+    expect(track(tester, 's2').segmentColors, isNull);
+    expect(find.byKey(keys.trip.windMapLegend), findsNothing);
+  });
+
   testWidgets('mode « Météo » : chaque étape colorée par son propre vent, '
       'distances chaînées par étape', (WidgetTester tester) async {
-    await pump(tester, trip: trip(), windMode: true);
+    await pump(tester, trip: trip(), dto: weather(windy: true), windMode: true);
 
     // J1 : 0 → 15 km face, 15 → 30 km dos (le leg du fixture).
     final List<Color> j1 = track(tester, 's1').segmentColors!;

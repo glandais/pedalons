@@ -8,7 +8,10 @@ import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_elevation_section.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
+import 'package:pedalons/features/routes/domain/route_difficulty.dart';
+import 'package:pedalons/features/routes/domain/route_wind.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -195,7 +198,7 @@ void main() {
       tester,
       _track(),
       colorBy: RouteColorBy.wind,
-      windLeg: fixtureLeg(),
+      windLeg: fixtureWindLeg(),
     );
 
     expect(
@@ -203,11 +206,47 @@ void main() {
       everyElement(MapPalette.light.slopeNeutral),
     );
     expect(profile(tester).bandColors, isNotEmpty);
+    // Le vent est de face à pleine intensité : la couleur du pôle de la rampe.
     expect(
       profile(tester).bandColors,
       everyElement(MapPalette.light.wind(RelativeWind.head)),
     );
-    expect(tip(tester, 500), contains('Vent de face'));
+    // Secteur et vitesse, comme au site.
+    expect(
+      tip(tester, 500).replaceAll(RegExp(r'\s'), ' '),
+      contains('Vent de face, 30 km/h'),
+    );
+  });
+
+  testWidgets('mode Difficulté : les barres du profil recolorées par la pente '
+      'équivalente, pas de bande, et le vent dans l\'info-bulle (ledger '
+      '`WEB-247`)', (WidgetTester tester) async {
+    final WeatherLegDto leg = fixtureWindLeg();
+    await pump(
+      tester,
+      _track(),
+      colorBy: RouteColorBy.difficulty,
+      windLeg: leg,
+    );
+
+    expect(profile(tester).bandColors, isNull);
+    final List<Color?> bars = profile(tester).barColors!;
+    expect(bars, isNotEmpty);
+    // Ce que lit la carte : 5 % de pente (la piste monte de 5 m par 100 m)
+    // dans 30 km/h de face, toutes barres confondues.
+    expect(
+      bars,
+      everyElement(
+        MapPalette.light.difficultyColor(
+          difficultyOf(0.05, const PointWind(alignment: -1, speed: 30)),
+        ),
+      ),
+    );
+    expect(bars, isNot(everyElement(MapPalette.light.slopeNeutral)));
+    expect(
+      tip(tester, 500).replaceAll(RegExp(r'\s'), ' '),
+      contains('Vent de face, 30 km/h'),
+    );
   });
 
   testWidgets('mode Météo, vent inconnu : bleu neutre et « Vent inconnu »', (
@@ -217,15 +256,11 @@ void main() {
       tester,
       _track(),
       colorBy: RouteColorBy.wind,
-      // Aucun tronçon ne couvre le premier kilomètre.
-      windLeg: fixtureLeg().copyWith(
-        segments: const <WindSegmentDto>[
-          WindSegmentDto(
-            fromDistance: 5000,
-            toDistance: 30000,
-            relativeWind: 'HEAD',
-            headwind: 10,
-          ),
+      // Pas de prévision au départ : le vent s'y perd.
+      windLeg: fixtureWindLeg().copyWith(
+        checkpoints: <WeatherCheckpointDto>[
+          for (final WeatherCheckpointDto c in fixtureWindLeg().checkpoints)
+            c.indexField == 0 ? c.copyWith(weather: null) : c,
         ],
       ),
     );
@@ -251,7 +286,12 @@ void main() {
     );
 
     for (final RouteColorBy mode in RouteColorBy.values) {
-      expect(find.byKey(keys.routeDetail.colorByMode(mode.name)), findsOne);
+      // Cet interrupteur ne sert qu'une carte à une couleur par couche : pas
+      // de Difficulté (ledger `WEB-247`).
+      expect(
+        find.byKey(keys.routeDetail.colorByMode(mode.name)),
+        mode == RouteColorBy.difficulty ? findsNothing : findsOne,
+      );
     }
     await tester.tap(find.byKey(keys.routeDetail.colorByMode('wind')));
     await tester.pump();
@@ -276,7 +316,7 @@ void main() {
       _track(spans: _spans),
       colorBy: null,
       mapWind: true,
-      windLeg: fixtureLeg(),
+      windLeg: fixtureWindLeg(),
       onMapWindChanged: changes.add,
     );
 

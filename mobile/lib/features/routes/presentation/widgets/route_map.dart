@@ -124,7 +124,7 @@ class RouteMap extends ConsumerStatefulWidget {
   final bool fullscreen;
 
   /// Ce qui colore le tracé : la pente des montées, ou le revêtement quand il
-  /// est connu (`MOB-81`) — la pente sinon. Le vent (`RouteColorBy.wind`) vient
+  /// est connu (`MOB-81`) — la pente sinon. Le vent et la difficulté (`RouteColorBy.wind`, `RouteColorBy.difficulty`) viennent
   /// des [layer] de l'écran, qui seul connaît le leg ; sans eux, la pente.
   final RouteColorBy colorBy;
 
@@ -231,15 +231,17 @@ class _RouteMapState extends ConsumerState<RouteMap> {
         // Colorisation **par segment** : les montées à la teinte de leur
         // pente, partie par partie, le reste au bleu neutre — la règle du
         // site (ledger `MOB-105`). Les couleurs de l'écran passent devant (le
-        // vent sur le tracé) ; sans elles, le mode Météo se lit comme la
-        // pente.
+        // vent sur le tracé) ; sans elles, les modes Météo et Difficulté se
+        // lisent comme la pente.
         segmentColors:
             layer?.segmentColors ??
             switch (layer?.colorBy ?? widget.colorBy) {
               RouteColorBy.surface =>
                 surfaceSegmentColors(route.tracks, palette) ??
                     climbSegmentColors(route.tracks, palette: palette),
-              RouteColorBy.grade || RouteColorBy.wind => climbSegmentColors(
+              RouteColorBy.grade ||
+              RouteColorBy.wind ||
+              RouteColorBy.difficulty => climbSegmentColors(
                 route.tracks,
                 palette: palette,
               ),

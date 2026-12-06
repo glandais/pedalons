@@ -164,7 +164,7 @@ void main() {
       'la légende et son crédit, les pastilles encastrées', (
     WidgetTester tester,
   ) async {
-    await pump(tester, ride: solo, leg: fixtureLeg());
+    await pump(tester, ride: solo, leg: fixtureWindLeg());
 
     final List<Color> colors = track(tester, 'court').segmentColors!;
     expect(
@@ -180,7 +180,8 @@ void main() {
     // Ledger `MOB-107` : les pastilles encastrées, un toucher ouvre le plein
     // écran.
     final PdlMap embedded = map(tester);
-    expect(embedded.markers, hasLength(2));
+    // Les quatre points du leg à vent franc.
+    expect(embedded.markers, hasLength(4));
     embedded.onMarkerTapped!('weather.checkpoint.0');
     await tester.pumpAndSettle();
     expect(find.byKey(keys.rideGroup.weatherMapSheet), findsNothing);
@@ -308,6 +309,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.grade);
     expect(map(tester).markers, isEmpty);
+  });
+
+  testWidgets('Difficulté : le plein écran la reprend, et un choix fait là '
+      'revient sur la carte encastrée (ledger `WEB-247`)', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await pump(
+      tester,
+      ride: solo,
+      leg: fixtureWindLeg(),
+      mode: RouteColorBy.difficulty,
+    );
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+
+    final Finder toggle = find.byKey(keys.routeDetail.fullscreenColorBy);
+    expect(
+      tester.widget<RouteColorModeSwitch>(toggle).value,
+      RouteColorBy.difficulty,
+    );
+    expect(find.byKey(keys.rideGroup.difficultyMapScale), findsWidgets);
+
+    await tester.tap(
+      find.descendant(
+        of: toggle,
+        matching: find.byKey(keys.routeDetail.colorByMode('wind')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.wind);
+
+    await tester.tap(find.byIcon(PdlIcons.close));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.rideGroup.difficultyMapScale), findsNothing);
+    expect(
+      track(tester, 'court').segmentColors!.sublist(0, 15),
+      everyElement(MapPalette.light.wind(RelativeWind.head)),
+    );
+  });
+
+  testWidgets('deux parcours : Météo en puce, jamais de Difficulté', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      ride: duo,
+      leg: fixtureWindLeg(groupId: 'g2'),
+    );
+
+    expect(
+      find.byKey(keys.routeDetail.colorByMode('difficulty')),
+      findsNothing,
+    );
+    expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
   });
 
   testWidgets('le parcours du groupe masqué : ni légende ni crédit', (

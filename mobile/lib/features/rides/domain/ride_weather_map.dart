@@ -101,55 +101,6 @@ List<List<double>> chainedMeasures(List<List<List<double>>> lines) {
   return result;
 }
 
-/// Une couleur par intervalle entre deux sommets consécutifs, **lignes brutes
-/// aplaties dans l'ordre** : le contrat de `PdlMapTrack.segmentColors`. Une
-/// ligne de moins de deux sommets ne compte aucun intervalle.
-///
-/// Le vent d'un intervalle est celui du tronçon qui contient son milieu.
-/// [colorOf] reçoit `null` pour un intervalle hors de tout tronçon ou dont le
-/// vent est inconnu : à l'appelant de rendre la couleur par défaut du tracé,
-/// **jamais le gris**, qui dit « travers ».
-List<T> windSegmentColors<T>(
-  List<List<List<double>>> lines,
-  List<WindSegmentDto> segments,
-  T Function(RelativeWind? wind) colorOf,
-) {
-  final List<WindSegmentDto> sorted = List<WindSegmentDto>.of(segments)
-    ..sort(
-      (WindSegmentDto a, WindSegmentDto b) =>
-          a.fromDistance.compareTo(b.fromDistance),
-    );
-  final List<List<double>> measures = chainedMeasures(lines);
-  final List<T> colors = <T>[];
-  for (final List<double> m in measures) {
-    for (int i = 1; i < m.length; i++) {
-      final WindSegmentDto? segment = _segmentAt(sorted, (m[i - 1] + m[i]) / 2);
-      colors.add(colorOf(relativeWindOf(segment?.relativeWind)));
-    }
-  }
-  return colors;
-}
-
-/// Le tronçon qui contient [distance] : `from <= d < to`, le dernier fermé à
-/// droite. Recherche dichotomique sur les tronçons triés.
-WindSegmentDto? _segmentAt(List<WindSegmentDto> sorted, double distance) {
-  int lo = 0;
-  int hi = sorted.length - 1;
-  while (lo <= hi) {
-    final int mid = (lo + hi) >> 1;
-    final WindSegmentDto s = sorted[mid];
-    if (distance < s.fromDistance) {
-      hi = mid - 1;
-    } else if (distance >= s.toDistance &&
-        !(mid == sorted.length - 1 && distance == s.toDistance)) {
-      lo = mid + 1;
-    } else {
-      return s;
-    }
-  }
-  return null;
-}
-
 /// La position de chaque distance de [distances] sur les [lines] d'un
 /// parcours (palier 2 du plan, ledger `MOB-92`) : **le premier sommet dont la
 /// distance chaînée ([chainedMeasures], saut nul) atteint `d − 0,5 m`**. Un

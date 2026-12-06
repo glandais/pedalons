@@ -49,13 +49,13 @@ final rideMapColorModeProvider = StateProvider.autoDispose
       (Ref ref, RideKey key) => RouteColorBy.grade,
     );
 
-/// Ramène le choix « Météo » de [rideMapColorModeProvider] sur la pente — une
+/// Ramène le choix « Météo » ou « Difficulté » de [rideMapColorModeProvider] sur la pente — une
 /// prévision perdue au refetch. Un autre choix (le revêtement) reste.
 void dropWindMode(WidgetRef ref, RideKey key) {
   final StateController<RouteColorBy> mode = ref.read(
     rideMapColorModeProvider(key).notifier,
   );
-  if (mode.state == RouteColorBy.wind) mode.state = RouteColorBy.grade;
+  if (mode.state.usesWind) mode.state = RouteColorBy.grade;
 }
 
 /// Allume ([on]) le mode « Météo » de [rideMapColorModeProvider], ou le
@@ -513,6 +513,12 @@ final rideRouteWindBarsProvider =
         final ElevationSamples? s = samples.value;
         return s == null
             ? null
-            : windBars(s, d.tracks, key.leg, palette: MapPalette.of(key.tone));
+            : windBars(
+                s,
+                d.tracks,
+                key.leg,
+                palette: MapPalette.of(key.tone),
+                coloring: key.coloring,
+              );
       });
     }, isAutoDispose: true);

@@ -138,6 +138,7 @@ final routeWindBarsProvider =
                 route.tracks,
                 key.leg,
                 palette: MapPalette.of(key.tone),
+                coloring: key.coloring,
               );
       });
     }, isAutoDispose: true);

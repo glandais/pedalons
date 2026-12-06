@@ -17,6 +17,7 @@ import '../../../../keys.dart';
 import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/track_slope_colors.dart';
 import '../../../routes/domain/track_surfaces.dart';
+import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/track_wind_bars.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
 import '../../../routes/presentation/widgets/route_surface_section.dart';
@@ -74,9 +75,10 @@ class RideElevationSection extends ConsumerStatefulWidget {
   final Key? profileColorByKey;
 
   /// Le leg météo du groupe, à passer **seulement** quand la carte est en
-  /// mode Météo ([colorBy] `wind`, ou [mapWind] vrai) : le profil, toujours
-  /// en pente, gagne sous son aire la bande du vent et son info-bulle le vent
-  /// du point (ledger `MOB-106`). Ignoré hors mode Météo.
+  /// mode Météo ou Difficulté ([colorBy] `wind` ou `difficulty`, ou [mapWind]
+  /// vrai) : le profil, en pente, gagne sous son aire la bande du vent (Météo)
+  /// ou ses barres recolorées (Difficulté), et son info-bulle le vent du
+  /// point (ledger `MOB-106`, `WEB-245`, `WEB-247`). Ignoré hors de ces modes.
   final WeatherLegDto? windLeg;
 
   /// Avec l'interrupteur propre au profil ([colorBy] `null`) : le mode
@@ -152,6 +154,9 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
         : routeColorModes(
             surfaces: hasTrackSurfaces(tracks),
             wind: mapWind != null,
+            // Cet interrupteur n'existe que pour une carte à une couleur par
+            // couche : pas de Difficulté (ledger `WEB-247`).
+            layered: true,
           );
     final RouteColorBy colorBy = !hasTrackSurfaces(tracks) || windOn
         ? RouteColorBy.grade
@@ -169,7 +174,7 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
               .value
         : null;
     // Le vent sous le profil, en mode Météo seulement (ledger `MOB-106`).
-    final WeatherLegDto? windLeg = shared == RouteColorBy.wind || windOn
+    final WeatherLegDto? windLeg = (shared?.usesWind ?? false) || windOn
         ? widget.windLeg
         : null;
     final WindBars? wind = windLeg == null
@@ -177,7 +182,14 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
         : ref
               .watch(
                 rideRouteWindBarsProvider(
-                  WindBarsKey<RouteRef>(routeRef, windLeg, tone: tone),
+                  WindBarsKey<RouteRef>(
+                    routeRef,
+                    windLeg,
+                    tone: tone,
+                    coloring: shared == RouteColorBy.difficulty
+                        ? WindColoring.difficulty
+                        : WindColoring.wind,
+                  ),
                 ),
               )
               .value;
@@ -296,10 +308,12 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
                             : 'routes.elevationCredit'.tr(),
                         samples: data,
                         height: PdlMetrics.elevationMedium,
-                        barColors: bars == null
-                            ? climbs?.colors
-                            : _barColors.of(bars, tone),
-                        bandColors: wind?.colors,
+                        barColors:
+                            wind?.barColors ??
+                            (bars == null
+                                ? climbs?.colors
+                                : _barColors.of(bars, tone)),
+                        bandColors: wind?.bandColors,
                         // Seule la dernière graduation porte l'unité (§1.3.1).
                         axisLabel: (double meters, {required bool isLast}) =>
                             isLast
@@ -316,7 +330,7 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
                           else
                             ?climbGradeTipLabel(data, climbs, r),
                           if (wind != null)
-                            windTipLabel(data, wind, r.distance),
+                            windTipLabel(data, wind, r.distance, units),
                         ].join(' · '),
                       ),
                 ),

@@ -911,6 +911,22 @@
       "attribution": "Forecast: {name}",
       "mapMode": "Weather",
       "mapModeSwitch": "Wind on the route",
+      "difficultyMode": "Difficulty",
+      "legendDetails": "Legend explanation",
+      "mapIntensity": "The stronger the colour, the stronger the wind; grey means across or too light to matter.",
+      "windTip": "{wind}, {speed}",
+      "windSector": {
+        "tail": "Tailwind",
+        "quarterTail": "Quartering tailwind",
+        "cross": "Crosswind",
+        "quarterHead": "Quartering headwind",
+        "head": "Headwind"
+      },
+      "difficulty": {
+        "legend": "Rides like a grade of",
+        "stop": "{grade}%",
+        "explain": "Grade and wind together: each stretch takes the colour of the grade that, in a calm, would take the same effort. A climb with the wind behind gets easier, a flat road into the wind becomes a climb."
+      },
       "mapDefaultSpeed": "Times estimated at {speed}",
       "mapPassage": "Passing around {time}",
       "mapFromStart": "{distance} from the start",

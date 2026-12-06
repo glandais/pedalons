@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/geo/polyline_index.dart';
 import 'package:pedalons/features/rides/domain/ride_weather_map.dart';
+import 'package:pedalons/features/routes/domain/route_difficulty.dart';
+import 'package:pedalons/features/routes/domain/route_wind.dart';
 
 import 'ride_fixtures.dart';
 
@@ -22,13 +24,6 @@ void main() {
     for (int i = 0; i <= km; i++)
       <double>[lon, lat + i * 0.009, 300, startM + i * 1000.0],
   ];
-
-  WindSegmentDto segment(double from, double to, String wind) => WindSegmentDto(
-    fromDistance: from,
-    toDistance: to,
-    relativeWind: wind,
-    headwind: 0,
-  );
 
   group('chainedMeasures', () {
     test('deux traces de 20 km, la seconde repartant de 0 : 40 km, saut nul', () {
@@ -88,57 +83,72 @@ void main() {
     });
   });
 
-  group('windSegmentColors', () {
+  group('routeWindValues', () {
     test(
-      'deux traces : la couleur suit les distances chaînées, pas le saut',
+      'deux traces : la valeur suit les distances chaînées, pas le saut',
       () {
-        // Le fixture du serveur : deux traces de 20 km, prévisions tous les
-        // 15 km — 0 → 15 face, 15 → 30 dos, 30 → 40 travers.
-        final List<String?> colors = windSegmentColors<String?>(
+        // Le fixture : deux traces de 20 km plein nord, 30 km/h de face sur les
+        // 15 premiers km chaînés, puis 30 km/h dans le dos.
+        final List<double?> values = routeWindValues(
           <List<List<double>>>[northbound(20), northbound(20, lon: 5.7)],
-          <WindSegmentDto>[
-            // Dans le désordre : la fonction trie elle-même.
-            segment(30000, 40000, 'CROSS'),
-            segment(0, 15000, 'HEAD'),
-            segment(15000, 30000, 'TAIL'),
-          ],
-          (RelativeWind? w) => w?.name,
+          fixtureWindLeg().checkpoints,
+          WindColoring.wind,
         );
 
-        // Une couleur par intervalle de chaque ligne brute : 20 + 20.
-        expect(colors.length, 40);
-        expect(colors.sublist(0, 15), everyElement('head'));
-        expect(colors.sublist(15, 20), everyElement('tail'));
+        // Une valeur par intervalle de chaque ligne brute : 20 + 20.
+        expect(values.length, 40);
+        expect(values.sublist(0, 15), everyElement(closeTo(-1, 1e-9)));
+        expect(values.sublist(15, 20), everyElement(closeTo(1, 1e-9)));
         // La seconde trace commence à 20 km chaînés, pas au-delà du saut.
-        expect(colors.sublist(20, 30), everyElement('tail'));
-        expect(colors.sublist(30, 40), everyElement('cross'));
+        expect(values.sublist(20, 40), everyElement(closeTo(1, 1e-9)));
       },
     );
 
-    test('hors des tronçons ou vent inconnu : null, jamais le travers', () {
-      final List<String?> colors = windSegmentColors<String?>(
+    test('sans prévision au bout : null, jamais le travers', () {
+      final List<double?> values = routeWindValues(
         <List<List<double>>>[northbound(4)],
-        <WindSegmentDto>[
-          segment(0, 2000, 'SOMETHING_NEW'),
-          segment(2000, 3000, 'TAIL'),
+        <WeatherCheckpointDto>[
+          fixtureWindLeg().checkpoints.first,
+          const WeatherCheckpointDto(
+            indexField: 1,
+            kind: 'FINISH',
+            distance: 4000,
+            time: '2099-07-29T20:40:00Z',
+          ),
         ],
-        (RelativeWind? w) => w?.name,
+        WindColoring.wind,
       );
-      expect(colors, <String?>[null, null, 'tail', null]);
+      expect(values, <double?>[null, null, null, null]);
     });
 
     test('une ligne d’un seul sommet ne compte aucun intervalle', () {
-      final List<String?> colors = windSegmentColors<String?>(
+      final List<double?> values = routeWindValues(
         <List<List<double>>>[
           <List<double>>[
             <double>[5, 45, 0, 0],
           ],
           northbound(2),
         ],
-        <WindSegmentDto>[segment(0, 2000, 'HEAD')],
-        (RelativeWind? w) => w?.name,
+        fixtureWindLeg().checkpoints,
+        WindColoring.wind,
       );
-      expect(colors, <String?>['head', 'head']);
+      expect(values.length, 2);
+    });
+
+    test('Difficulté : la pente équivalente, plate dans un vent de face', () {
+      final List<double?> values = routeWindValues(
+        <List<List<double>>>[northbound(10)],
+        fixtureWindLeg().checkpoints,
+        WindColoring.difficulty,
+      );
+      expect(values.length, 10);
+      expect(
+        values.first,
+        closeTo(
+          difficultyOf(0, const PointWind(alignment: -1, speed: 30)),
+          1e-9,
+        ),
+      );
     });
   });
 

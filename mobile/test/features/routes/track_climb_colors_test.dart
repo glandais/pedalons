@@ -6,6 +6,7 @@ import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/features/routes/domain/route_color_mode.dart';
 import 'package:pedalons/features/routes/domain/route_elevation_builder.dart';
+import 'package:pedalons/features/routes/domain/route_wind.dart';
 import 'package:pedalons/features/routes/domain/track_slope_colors.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
 
@@ -232,7 +233,39 @@ void main() {
         RouteColorBy.grade,
         RouteColorBy.surface,
         RouteColorBy.wind,
+        RouteColorBy.difficulty,
       ]);
+    });
+
+    test('Difficulté accompagne Météo, sauf sur une carte à couches', () {
+      expect(
+        routeColorModes(surfaces: false, wind: true, layered: true),
+        <RouteColorBy>[RouteColorBy.grade, RouteColorBy.wind],
+      );
+      expect(
+        routeColorModes(surfaces: true, wind: false),
+        isNot(contains(RouteColorBy.difficulty)),
+      );
+    });
+
+    test('Météo et Difficulté lisent le vent du leg', () {
+      expect(RouteColorBy.wind.usesWind, isTrue);
+      expect(RouteColorBy.difficulty.usesWind, isTrue);
+      expect(RouteColorBy.grade.usesWind, isFalse);
+      expect(RouteColorBy.surface.usesWind, isFalse);
+      expect(windColoringOf(RouteColorBy.wind), WindColoring.wind);
+      expect(windColoringOf(RouteColorBy.difficulty), WindColoring.difficulty);
+      expect(windColoringOf(RouteColorBy.grade), isNull);
+    });
+
+    test('une Difficulté devenue indisponible se lit comme la pente', () {
+      expect(
+        resolveRouteColorBy(RouteColorBy.difficulty, <RouteColorBy>[
+          RouteColorBy.grade,
+          RouteColorBy.wind,
+        ]),
+        RouteColorBy.grade,
+      );
     });
 
     test('un mode indisponible retombe sur la pente', () {
@@ -249,6 +282,7 @@ void main() {
 
     test('le profil suit Pente | Revêtement, et reste en pente en Météo', () {
       expect(profileColorBy(RouteColorBy.wind), RouteColorBy.grade);
+      expect(profileColorBy(RouteColorBy.difficulty), RouteColorBy.grade);
       expect(profileColorBy(RouteColorBy.surface), RouteColorBy.surface);
       expect(profileColorBy(RouteColorBy.grade), RouteColorBy.grade);
     });
