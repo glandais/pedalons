@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/core/logging/app_log.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/rich_editor_web_view.dart';
@@ -25,6 +27,9 @@ class _FakeEditorPage implements RichEditorWebView {
 
   /// Every script the app ran, in order.
   final List<String> scripts = <String>[];
+
+  /// Every script fails, as on iOS when the page throws.
+  bool failing = false;
 
   /// What `pedalons.linkContext()` answers, as Android returns it: the JSON
   /// string, itself JSON-quoted.
@@ -53,11 +58,15 @@ class _FakeEditorPage implements RichEditorWebView {
   ];
 
   @override
-  Future<void> runJavaScript(String source) async => scripts.add(source);
+  Future<void> runJavaScript(String source) async {
+    scripts.add(source);
+    if (failing) throw PlatformException(code: 'FWFEvaluateJavaScriptError');
+  }
 
   @override
   Future<Object> runJavaScriptReturningResult(String source) async {
     scripts.add(source);
+    if (failing) throw PlatformException(code: 'FWFEvaluateJavaScriptError');
     return linkContext;
   }
 
@@ -270,6 +279,91 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(bold().isSelected, isTrue);
+  });
+
+  // docs/LEDGER_*.md MOB-221
+  testWidgets('the toolbar waits for the text to be in the page', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    int asked = 0;
+    await pump(
+      tester,
+      controller: controller,
+      page: page,
+      onInsertImage: () async {
+        asked++;
+        return null;
+      },
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('field')));
+    await tester.pumpAndSettle();
+
+    for (final String tooltip in <String>[
+      'Gras',
+      'Lien',
+      'Insérer une image',
+    ]) {
+      await tester.tap(find.byTooltip(tooltip));
+      await tester.pumpAndSettle();
+    }
+    expect(page.scripts, isEmpty);
+    expect(asked, 0);
+
+    page.finishLoading();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Gras'));
+    await tester.pumpAndSettle();
+    expect(page.scripts.last, 'pedalons.cmd("bold")');
+  });
+
+  // docs/LEDGER_*.md MOB-221
+  testWidgets('a command the page refuses is logged, not thrown', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    await pump(tester, controller: controller, page: page);
+    await openEditor(tester, page);
+
+    page.failing = true;
+    await tester.tap(find.byTooltip('Gras'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(page.scripts.last, 'pedalons.cmd("bold")');
+    expect(AppLog.instance.entries.last.message, startsWith('pedalons.cmd: '));
+
+    await tester.tap(find.byTooltip('Lien'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(page.scripts.last, 'pedalons.linkContext()');
+    // No sheet over a page that did not answer.
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  // docs/LEDGER_*.md MOB-221
+  testWidgets('a text the page cannot load is reported, the toolbar stays '
+      'disabled', (WidgetTester tester) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage()..failing = true;
+    await pump(tester, controller: controller, page: page);
+    await tester.tap(find.byKey(const ValueKey<String>('field')));
+    await tester.pumpAndSettle();
+
+    // Nobody awaits the load: its failure reaches the zone, as it reaches
+    // `PlatformDispatcher.onError` in the app.
+    final List<Object> uncaught = <Object>[];
+    runZonedGuarded(page.finishLoading, (Object e, _) => uncaught.add(e));
+    await tester.pumpAndSettle();
+    expect(uncaught.single, isA<PlatformException>());
+
+    await tester.tap(find.byTooltip('Gras'));
+    await tester.pumpAndSettle();
+    expect(page.callsTo('cmd'), isEmpty);
   });
 
   testWidgets('without onInsertImage there is no image tool', (

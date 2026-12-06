@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **728 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
+Index des **729 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-221`](ledger/MOB/MOB-221.md) Éditeur riche : la barre d'outils attend la page, un échec JavaScript ne remonte plus — 2026-12-06
 - [x] [`MOB-220`](ledger/MOB/MOB-220.md) « Supprimer définitivement » une sortie, un article, un voyage, un parcours, une page ou une annonce de la corbeille — en partie, le reste est ouvert
 - [x] [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site — en partie, le reste est ouvert
 - [x] [`MOB-218`](ledger/MOB/MOB-218.md) Le build 120 lit `expired` comme obligatoire : la boîte de réception casse face à un backend antérieur au contrat 16.22.0 — 2026-12-03

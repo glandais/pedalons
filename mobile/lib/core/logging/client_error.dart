@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 
 import '../../api/generated/export.dart';
 import 'app_log.dart';
@@ -32,8 +33,37 @@ ClientErrorDto clientErrorFrom(Object error, [StackTrace? stackTrace]) {
 /// Une ligne qui dit l'erreur, pour le journal comme pour le rapport.
 String describeError(Object error) {
   if (error is DioException) return describeDioException(error);
+  if (error is PlatformException) {
+    final String? native = _describeNSError(error.details);
+    if (native != null) return '${error.code}: ${error.message} ($native)';
+  }
   final String text = error.toString();
   return text.isEmpty ? error.runtimeType.toString() : text;
+}
+
+/// `WKErrorDomain 4, ReferenceError: …, line 1` : l'erreur de la WebView iOS,
+/// dont le `toString` ne dit que « Instance of 'NSError' ». La classe n'est pas
+/// exportée par `webview_flutter_wkwebview`, d'où la lecture dynamique ; `null`
+/// si [details] n'en a pas la forme (docs/LEDGER_*.md MOB-221).
+String? _describeNSError(Object? details) {
+  if (details == null || details is String || details is Map) return null;
+  try {
+    final dynamic native = details;
+    final int code = native.code as int;
+    final String domain = native.domain as String;
+    final Map<Object?, Object?> info = native.userInfo as Map<Object?, Object?>;
+    final Object? message =
+        info['WKJavaScriptExceptionMessage'] ?? info['NSLocalizedDescription'];
+    final Object? line = info['WKJavaScriptExceptionLineNumber'];
+    return <String>[
+      '$domain $code',
+      if (message != null) '$message',
+      if (line != null) 'line $line',
+    ].join(', ');
+  } on Error {
+    // NoSuchMethodError ou TypeError : un autre objet natif.
+    return null;
+  }
 }
 
 /// `GET /api/rides/x → 404 NOT_FOUND`, ou `GET /api/rides/x → connectionError`.

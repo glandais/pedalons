@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../api/credential_scope.dart';
 import '../../../../../api/generated/export.dart';
 import '../../../../../api/pedalons_api_client.dart';
+import '../../../../../core/logging/app_log.dart';
+import '../../../../../core/logging/client_error.dart';
 import '../../../../../core/material.dart';
 import '../../../../../core/pdl/pdl.dart';
 import '../../../../../core/theme/pdl_colors.dart';
@@ -226,6 +228,10 @@ class _RichMarkdownEditorScreenState
   late final RichEditorWebView _web;
   final Dio _imageClient = Dio();
   bool _ready = false;
+
+  /// Le texte est dans la page : avant, `window.pedalons` peut ne pas exister
+  /// et la barre d'outils reste inactive (docs/LEDGER_*.md MOB-221).
+  bool _loaded = false;
   Map<String, bool> _active = const <String, bool>{};
 
   static const MethodChannel _editorChannel = MethodChannel(
@@ -259,7 +265,21 @@ class _RichMarkdownEditorScreenState
     super.dispose();
   }
 
-  Future<void> _js(String source) => _web.runJavaScript(source);
+  /// Une commande à la page. Son échec part au journal, pas en erreur non
+  /// attrapée : le texte est intact, la commande est seulement sans effet.
+  Future<void> _js(String source) async {
+    try {
+      await _web.runJavaScript(source);
+    } on Object catch (error) {
+      _logFailure(source, error);
+    }
+  }
+
+  /// Le nom de la fonction seulement : ses arguments portent le texte.
+  void _logFailure(String source, Object error) => AppLog.instance.warn(
+    'rich_editor',
+    '${source.split('(').first}: ${describeError(error)}',
+  );
 
   List<Map<String, String?>> _assetRefs() => <Map<String, String?>>[
     for (final AssetDto a in widget.images.value)
@@ -291,11 +311,15 @@ class _RichMarkdownEditorScreenState
       'surface': css(c.surfaceAlt),
       'fontSize': t.body.fontSize ?? 15,
     };
-    await _js(
+    // Sans [_js] : un texte qui ne se charge pas doit être remonté, et la barre
+    // rester inactive.
+    await _web.runJavaScript(
       'pedalons.load(${jsonEncode(widget.controller.text)}, '
       '${jsonEncode(_assetRefs())}, ${jsonEncode(widget.hintText ?? '')}, '
       '${jsonEncode(theme)})',
     );
+    if (!mounted) return;
+    setState(() => _loaded = true);
     await _js('pedalons.focusEnd()');
     await _showKeyboard();
     if (!mounted) return;
@@ -365,9 +389,14 @@ class _RichMarkdownEditorScreenState
   Future<void> _link() async {
     // La sélection de la page devient le lien ; un lien sous le curseur se
     // modifie. La page garde sa sélection pendant que la feuille a le focus.
-    final Object raw = await _web.runJavaScriptReturningResult(
-      'pedalons.linkContext()',
-    );
+    const String source = 'pedalons.linkContext()';
+    final Object raw;
+    try {
+      raw = await _web.runJavaScriptReturningResult(source);
+    } on Object catch (error) {
+      _logFailure(source, error);
+      return;
+    }
     if (!mounted) return;
     // Android rend la chaîne JSON entre guillemets, iOS telle quelle.
     final Object decoded = raw is String && raw.startsWith('"')
@@ -423,7 +452,7 @@ class _RichMarkdownEditorScreenState
           minWidth: PdlMetrics.tapTarget,
           minHeight: PdlMetrics.tapTarget,
         ),
-        onPressed: onTap,
+        onPressed: _loaded ? onTap : null,
       );
     }
 
