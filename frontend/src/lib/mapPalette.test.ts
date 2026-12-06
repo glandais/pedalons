@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { MAP_PALETTE, MAP_STROKE, MAP_STROKE_MASS } from './mapColors.generated'
-import { multiTrackStroke, slopeColor, toneOf, windAlignmentColor } from './mapPalette'
+import {
+  difficultyColor,
+  multiTrackStroke,
+  slopeColor,
+  toneOf,
+  windAlignmentColor,
+} from './mapPalette'
+import { DIFFICULTY_EASY_AT } from './routeDifficulty'
 
 const light = MAP_PALETTE.light
 const dark = MAP_PALETTE.dark
@@ -20,20 +27,22 @@ describe('slopeColor', () => {
     expect(slopeColor(dark, 0)).toBe(dark.slope.neutral)
   })
 
-  it('takes the last stop not above the grade', () => {
-    expect(slopeColor(light, 0.4)).toBe(stops[0].color)
-    expect(slopeColor(light, 4)).toBe(stops[1].color)
-    expect(slopeColor(light, 7.9)).toBe(stops[1].color)
-    expect(slopeColor(light, 12)).toBe(stops[3].color)
+  it('wears the stop’s own colour on a stop, and the last one above', () => {
+    for (const stop of stops.slice(1)) expect(slopeColor(light, stop.grade)).toBe(stop.color)
+    expect(slopeColor(light, 0.1)).toBe(stops[0].color)
     expect(slopeColor(light, 40)).toBe(stops[stops.length - 1].color)
   })
 
-  it('keeps a descent on the first stop', () => {
-    expect(slopeColor(light, -6)).toBe(stops[0].color)
+  it('wears the colour of the same equivalent grade in the difficulty mode', () => {
+    for (const palette of [light, dark])
+      for (const grade of [-6, -1.5, 0.4, 2, 5.3, 7.9, 10, 15])
+        expect(slopeColor(palette, grade)).toBe(difficultyColor(palette, grade, DIFFICULTY_EASY_AT))
+    expect(slopeColor(light, 6)).not.toBe(stops[1].color)
+    expect(slopeColor(light, 6)).not.toBe(stops[2].color)
   })
 
   it('follows the tone', () => {
-    expect(slopeColor(dark, 9)).toBe(dark.slope.stops[2].color)
+    expect(slopeColor(dark, 8)).toBe(dark.slope.stops[2].color)
   })
 })
 

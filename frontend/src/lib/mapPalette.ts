@@ -3,6 +3,7 @@ import { RelativeWind } from '@/api/dto'
 import { useMapStyle } from '@/hooks/useMapStyle'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { MAP_PALETTE, type MapTone, type MapTonePalette } from './mapColors.generated'
+import { DIFFICULTY_EASY_AT } from './routeDifficulty'
 
 /**
  * The tone of a basemap as rendered (`useMapStyle().darkBasemap`): a dark variant or a satellite is
@@ -13,18 +14,13 @@ export function toneOf(darkBasemap: boolean): MapTone {
 }
 
 /**
- * The colour of a slope. Zero is the neutral colour (no grade known); otherwise the last stop whose
- * grade does not exceed the slope, a descent in a climb staying on the first stop.
+ * The colour of a slope, %. Zero is the neutral colour (outside the climbs); any other grade wears
+ * the colour the « Difficulté » mode gives the same equivalent grade (`difficultyColor`), a descent
+ * within a climb included: one colour code for both modes.
  */
 export function slopeColor(palette: MapTonePalette, grade: number): string {
   if (grade === 0) return palette.slope.neutral
-  const g = Math.max(grade, 0)
-  let color = palette.slope.stops[0].color
-  for (const stop of palette.slope.stops) {
-    if (stop.grade <= g) color = stop.color
-    else break
-  }
-  return color
+  return difficultyColor(palette, grade, DIFFICULTY_EASY_AT)
 }
 
 /**
@@ -134,9 +130,9 @@ export function windAlignmentColor(
 const DIFFICULTY_STEP = 0.5
 
 /**
- * The colour of an equivalent grade, % (ledger WEB-247): the grade's own palette — so 4 % into the
- * wind on the flat wears the colour of a 4 % climb in the « Pente » mode —, but mixed in OKLab
- * between its stops instead of stepping from one to the next, by half percents. Below 0 the first
+ * The colour of an equivalent grade, % (ledger WEB-247): the stops of the grade's palette, mixed in
+ * OKLab between them by half percents. `slopeColor` reads the same ramp, so a flat road that rides
+ * like 4 % into the wind wears the colour of a 4 % climb in the « Pente » mode. Below 0 the first
  * stop turns to the wind's `TAIL` colour, full at `easyAt` (a negative grade): the stretches that
  * ride easier than a flat road in a calm.
  */

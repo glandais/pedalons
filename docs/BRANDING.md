@@ -404,10 +404,12 @@ de la fiche. Le 8e parcours d'une carte en mode « Météo » reste plein : la c
 
 **Pente (tracé et profil)** : seules les **montées** se colorent (`climbs` d'une piste, partie par partie
 quand elles en ont, sinon leur pente moyenne) ; plats et descentes sont **neutres** (`slope.neutral`,
-`#1c7ed6` en clair, `#4dabf7` en sombre), comme une pente nulle. Dans une montée, la couleur est celle du
-**dernier palier** que la pente atteint — 0, 4, 8, 12 et 18 % : en clair `#5c940d`, `#e8590c`, `#c92a2a`,
-`#a61e4d`, `#5f3dc4` ; en sombre `#d8f5a2`, `#ffd43b`, `#ff922b`, `#fa5252`, `#cc5de8`. Plus de dégradé
-de teinte : la rampe par paliers reste lisible sur un fond vert ou orangé. Une seule règle pour la carte et
+`#1c7ed6` en clair, `#4dabf7` en sombre), comme une pente nulle. Dans une montée, la couleur est un
+**dégradé continu** entre cinq repères — 0, 4, 8, 12 et 18 % : en clair `#5c940d`, `#e8590c`, `#c92a2a`,
+`#a61e4d`, `#5f3dc4` ; en sombre `#d8f5a2`, `#ffd43b`, `#ff922b`, `#fa5252`, `#cc5de8`,
+mélangés en OKLab par demi-pour-cent ; une descente **dans** une montée tourne vers le teal du vent dans le
+dos (`wind.TAIL`), plein à −3 %. C'est la rampe du mode « Difficulté » (`WEB-247`, `MOB-219`) : 6 % de pente
+et 6 % de pente équivalente ont la même couleur. Une seule règle pour la carte et
 le profil, au web (`slopeColor(palette, grade)` / `getPointClimbGradient`) comme au mobile
 (`MapPalette.slopeColor` / `climbGradeAt`, `MOB-105`). Le tracé d'un groupe, ou d'une sortie solo à un
 seul parcours, se colore comme celui d'un parcours ; une carte qui montre plusieurs parcours (plusieurs

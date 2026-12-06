@@ -25,21 +25,27 @@ void main() {
       expect(dark.slopeColor(0), dark.slopeNeutral);
     });
 
-    test('le dernier palier qui ne dépasse pas la pente', () {
+    test('la couleur du palier sur un palier, la dernière au-delà', () {
       final List<(double, Color)> s = light.slopeStops;
-      expect(light.slopeColor(0.4), s[0].$2);
-      expect(light.slopeColor(4), s[1].$2);
-      expect(light.slopeColor(7.9), s[1].$2);
-      expect(light.slopeColor(12), s[3].$2);
+      for (final (double, Color) stop in s.skip(1)) {
+        expect(light.slopeColor(stop.$1), stop.$2);
+      }
+      expect(light.slopeColor(0.1), s.first.$2);
       expect(light.slopeColor(40), s.last.$2);
     });
 
-    test('une descente reste sur le premier palier', () {
-      expect(light.slopeColor(-6), light.slopeStops.first.$2);
+    test('la couleur de la même pente équivalente en mode Difficulté', () {
+      for (final MapPalette p in <MapPalette>[light, dark]) {
+        for (final double g in <double>[-6, -1.5, 0.4, 2, 5.3, 7.9, 10, 15]) {
+          expect(p.slopeColor(g), p.difficultyColor(g), reason: '$g');
+        }
+      }
+      expect(light.slopeColor(6), isNot(light.slopeStops[1].$2));
+      expect(light.slopeColor(6), isNot(light.slopeStops[2].$2));
     });
 
     test('suit le ton', () {
-      expect(dark.slopeColor(9), dark.slopeStops[2].$2);
+      expect(dark.slopeColor(8), dark.slopeStops[2].$2);
     });
   });
 

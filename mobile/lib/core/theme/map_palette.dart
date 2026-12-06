@@ -106,22 +106,12 @@ extension MapPaletteLookup on MapPalette {
     );
   }
 
-  /// La couleur d'une pente (en %) : le neutre pour 0, sinon le dernier palier
-  /// qui ne dépasse pas la pente. Une descente dans une montée reste sur le
-  /// premier palier.
-  Color slopeColor(double grade) {
-    if (grade == 0) return slopeNeutral;
-    final double g = math.max(grade, 0);
-    Color color = slopeStops.first.$2;
-    for (final (double, Color) stop in slopeStops) {
-      if (stop.$1 <= g) {
-        color = stop.$2;
-      } else {
-        break;
-      }
-    }
-    return color;
-  }
+  /// La couleur d'une pente (en %) : le neutre pour 0 (hors montée), sinon celle
+  /// que le mode « Difficulté » donne à la même pente équivalente
+  /// ([difficultyColor]), descente dans une montée comprise — un seul code pour
+  /// les deux modes (`slopeColor` du site).
+  Color slopeColor(double grade) =>
+      grade == 0 ? slopeNeutral : difficultyColor(grade);
 
   /// Le trait du n-ième tracé d'une carte qui en porte plusieurs : les
   /// couleurs de la palette dans l'ordre, puis les mêmes en tireté.

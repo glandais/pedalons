@@ -22,7 +22,8 @@ translucide.
 | Tronçon en ligne droite du planificateur | `map-track` | largeur du tracé, en tiretés |
 | Marqueurs | `map-start`, `map-end`, `map-cursor` | disque cerné du liseré |
 
-- **Pente** : par paliers, de `slope-0` (0 %) à `slope-18` (18 % et plus) ; seules les montées se
+- **Pente** : dégradé continu (OKLab) entre les repères `slope-0` (0 %) à `slope-18` (18 % et plus),
+  le même que celui du mode « Difficulté » (pente équivalente) ; seules les montées se
   colorent, plats et descentes en `slope-neutral`. Même règle pour la carte et le profil.
 - **Revêtement** : `map-surface-*`, la famille du badge (§4 du README), dont la nuance suit le ton :
   asphalte gris, dégradé indigo, gravier orange, terre rouge, sentier raisin, hors réseau teal,
