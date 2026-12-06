@@ -1,0 +1,132 @@
+import type { ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, render, renderHook, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { MantineProvider } from '@mantine/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { RideDto, TripDto } from '@/api/dto'
+
+vi.mock('react-i18next', async (importOriginal) => {
+  const { frenchT } = await import('@/test/frenchT')
+  return {
+    ...(await importOriginal<typeof import('react-i18next')>()),
+    useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
+  }
+})
+
+const m = vi.hoisted(() => ({
+  purgeRide: vi.fn(),
+  purgeTrip: vi.fn(),
+  navigate: vi.fn(),
+}))
+
+vi.mock('react-router-dom', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-router-dom')>()),
+  useNavigate: () => m.navigate,
+}))
+vi.mock('@/api/endpoints/rides/rides', () => ({
+  getGetRideQueryKey: (t: string, s: string) => ['ride', t, s],
+  useUpdateRide: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeleteRide: () => ({ mutate: vi.fn(), isPending: false }),
+  useUndeleteRide: () => ({ mutate: vi.fn(), isPending: false }),
+  usePurgeRide: () => ({ mutate: m.purgeRide, isPending: false }),
+}))
+vi.mock('@/api/endpoints/trips/trips', () => ({
+  getGetTripQueryKey: (t: string, s: string) => ['trip', t, s],
+  useUpdateTrip: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeleteTrip: () => ({ mutate: vi.fn(), isPending: false }),
+  useUndeleteTrip: () => ({ mutate: vi.fn(), isPending: false }),
+  usePurgeTrip: () => ({ mutate: m.purgeTrip, isPending: false }),
+}))
+vi.mock('@/api/endpoints/publications/publications', () => ({
+  getListPublicationsQueryKey: (t: string) => ['publications', t],
+}))
+vi.mock('@/api/endpoints/teams/teams', () => ({
+  getGetTeamDashboardQueryKey: (t: string) => ['dashboard', t],
+}))
+vi.mock('@/pages/ride/rideDetailData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/ride/rideDetailData')>()),
+  invalidateRideWeather: vi.fn(),
+}))
+vi.mock('@/pages/trip/tripDetailData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/trip/tripDetailData')>()),
+  invalidateTripWeather: vi.fn(),
+}))
+
+import { usePublicationStatusActions } from './usePublicationStatusActions'
+
+const client = new QueryClient()
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={client}>
+    <MantineProvider>
+      <MemoryRouter>{children}</MemoryRouter>
+    </MantineProvider>
+  </QueryClientProvider>
+)
+
+const ride = (permissions: { canDelete: boolean }, deleted = true) =>
+  ({
+    kind: 'ride',
+    dto: { slug: 'sortie', deleted, status: 'PUBLISHED', permissions } as RideDto,
+  }) as const
+const trip = () =>
+  ({
+    kind: 'trip',
+    dto: {
+      slug: 'voyage',
+      deleted: true,
+      status: 'PUBLISHED',
+      permissions: { canDelete: true },
+    } as TripDto,
+  }) as const
+
+describe('usePublicationStatusActions permanent deletion', () => {
+  beforeEach(() => {
+    m.purgeRide.mockReset()
+    m.purgeTrip.mockReset()
+    m.navigate.mockReset()
+  })
+  afterEach(cleanup)
+
+  it('reports whether the caller may delete, and the trash state', () => {
+    const { result } = renderHook(
+      () => usePublicationStatusActions('copains', 'ride', ride({ canDelete: false })),
+      { wrapper }
+    )
+    expect(result.current.deleted).toBe(true)
+    expect(result.current.canDelete).toBe(false)
+  })
+
+  it('erases a ride after the confirmation, drops its cache and goes back to the agenda', async () => {
+    const removeQueries = vi.spyOn(client, 'removeQueries')
+    const { result } = renderHook(
+      () => usePublicationStatusActions('copains', 'ride', ride({ canDelete: true })),
+      { wrapper }
+    )
+    act(() => result.current.confirm('purge'))
+    expect(m.purgeRide).not.toHaveBeenCalled()
+    // The dialogs are rendered by the page: here, by the test
+    render(<>{result.current.dialogs}</>, { wrapper })
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('Cette action est irréversible')
+    act(() => within(dialog).getByRole('button', { name: 'Supprimer définitivement' }).click())
+    expect(m.purgeRide).toHaveBeenCalledTimes(1)
+    expect(m.purgeRide.mock.calls[0][0]).toEqual({ teamSlug: 'copains', rideSlug: 'sortie' })
+    const { onSuccess } = m.purgeRide.mock.calls[0][1] as { onSuccess: () => void }
+    onSuccess()
+    expect(removeQueries).toHaveBeenCalledWith({ queryKey: ['ride', 'copains', 'sortie'] })
+    expect(m.navigate).toHaveBeenCalledWith('/teams/copains/agenda')
+  })
+
+  it('erases a trip through its own endpoint', async () => {
+    const { result } = renderHook(() => usePublicationStatusActions('copains', 'trip', trip()), {
+      wrapper,
+    })
+    act(() => result.current.confirm('purge'))
+    render(<>{result.current.dialogs}</>, { wrapper })
+    const dialog = await screen.findByRole('dialog')
+    act(() => within(dialog).getByRole('button', { name: 'Supprimer définitivement' }).click())
+    expect(m.purgeTrip.mock.calls[0][0]).toEqual({ teamSlug: 'copains', tripSlug: 'voyage' })
+    expect(m.purgeRide).not.toHaveBeenCalled()
+  })
+})

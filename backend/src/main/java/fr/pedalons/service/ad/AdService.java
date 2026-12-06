@@ -19,6 +19,7 @@ import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.tags.response.ContentTags;
 import fr.pedalons.enums.*;
+import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.repository.ad.AdContactRepository;
 import fr.pedalons.repository.ad.AdQuery;
 import fr.pedalons.repository.ad.AdRepository;
@@ -294,6 +295,17 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
     Ad ad = findBySlug(team, adSlug);
     ad.setDeleted(true);
     adRepository.persist(ad);
+  }
+
+  @CheckAccess(entityType = EntityType.AD, action = ActionType.DELETE)
+  @Transactional
+  public void purgeAd(String teamSlug, String adSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    Ad ad = findForPurge(team, adSlug, true);
+    purge.purgeSatellites(
+        team, List.of(ad.getId()), ReportTargetType.AD, null, ad.getId(), List.of());
+    purge.deleteAdContacts(ad.getId());
+    purge.remove(ad, "Ad");
   }
 
   @CheckAccess(entityType = EntityType.AD, action = ActionType.DELETE)

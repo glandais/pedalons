@@ -204,6 +204,19 @@ abstract class AdsClient {
     @Path('teamSlug') required String teamSlug,
   });
 
+  /// Permanently delete ad.
+  ///
+  /// Erase a soft-deleted ad and everything that hangs off it (contacts, photos). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+  ///
+  /// [slug] - Ad URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @DELETE('/api/teams/{teamSlug}/classifieds/{slug}/permanent')
+  Future<void> purgeAd({
+    @Path('slug') required String slug,
+    @Path('teamSlug') required String teamSlug,
+  });
+
   /// Change ad slug.
   ///
   /// Change ad URL slug. Requires admin permissions.

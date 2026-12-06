@@ -140,7 +140,7 @@ void main() {
     test('une sortie supprimée n\'offre que sa restauration', () {
       expect(
         rideManageActions(managed().copyWith(deleted: true)),
-        <RideManageAction>[RideManageAction.restore],
+        <RideManageAction>[RideManageAction.restore, RideManageAction.purge],
       );
     });
 

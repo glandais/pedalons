@@ -253,7 +253,15 @@ class RouteManageKeys {
   final editCopy = const _RouteManageKey('editCopy');
   final delete = const _RouteManageKey('delete');
   final restore = const _RouteManageKey('restore');
+  final purge = const _RouteManageKey('purge');
   final report = const _RouteManageKey('report');
+
+  /// La feuille « Suppression définitive impossible » : le parcours sert
+  /// encore, et elle liste où.
+  final purgeBlockedSheet = const _RouteManageKey('purgeBlockedSheet');
+  ValueKey<String> purgeBlockedUsage(String type, String slug, int index) =>
+      _RouteManageKey('purgeBlockedUsage_${type}_${slug}_$index');
+  final purgeBlockedCounts = const _RouteManageKey('purgeBlockedCounts');
 
   /// Le bandeau d'une fiche supprimée.
   final deletedBanner = const _RouteManageKey('deletedBanner');

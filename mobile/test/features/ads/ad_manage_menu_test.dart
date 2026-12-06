@@ -21,6 +21,7 @@ class _StubAds implements AdRepository {
   final List<String> statuses = <String>[];
   final List<String> deleted = <String>[];
   final List<String> restored = <String>[];
+  final List<String> purged = <String>[];
 
   @override
   Future<AdDto> changeStatus(
@@ -39,6 +40,10 @@ class _StubAds implements AdRepository {
   @override
   Future<void> undeleteAd(String teamSlug, String adSlug) async =>
       restored.add('$teamSlug/$adSlug');
+
+  @override
+  Future<void> purgeAd(String teamSlug, String adSlug) async =>
+      purged.add('$teamSlug/$adSlug');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -74,10 +79,10 @@ void main() {
       ]);
     });
 
-    test("une annonce supprimée n'offre que sa restauration", () {
+    test("une annonce supprimée n'offre que sa restauration ou sa suppression définitive", () {
       expect(
         adManageActions(_mine(deleted: true), canReport: true),
-        <AdManageAction>[AdManageAction.restore],
+        <AdManageAction>[AdManageAction.restore, AdManageAction.purge],
       );
     });
 
@@ -191,6 +196,26 @@ void main() {
 
       expect(ads.restored, <String>['n-peloton/velo-a-vendre']);
       expect(find.text('Annonce restaurée'), findsOneWidget);
+    });
+
+    testWidgets('« Supprimer définitivement » demande confirmation', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, ad: _mine(deleted: true));
+
+      await tester.tap(find.byKey(keys.adManage.purge));
+      await settle(tester);
+      expect(ads.purged, isEmpty);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+      expect(ads.purged, isEmpty);
+
+      await pump(tester, ad: _mine(deleted: true));
+      await tester.tap(find.byKey(keys.adManage.purge));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(ads.purged, <String>['n-peloton/velo-a-vendre']);
     });
 
     testWidgets('la suppression demande confirmation, puis supprime', (

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +23,8 @@ import 'route_fixtures.dart';
 class _StubRoutes implements RouteRepository {
   final List<String> deleted = <String>[];
   final List<String> restored = <String>[];
+  final List<String> purged = <String>[];
+  Object? purgeFailure;
   final List<String> duplicated = <String>[];
 
   @override
@@ -45,6 +48,13 @@ class _StubRoutes implements RouteRepository {
   ) async {
     restored.add('$teamSlug/$routeSlug');
     return managedRoute(slug: routeSlug);
+  }
+
+  @override
+  Future<void> purgeRoute(String teamSlug, String routeSlug) async {
+    final Object? failure = purgeFailure;
+    if (failure != null) throw failure;
+    purged.add('$teamSlug/$routeSlug');
   }
 
   @override
@@ -131,11 +141,14 @@ void main() {
       );
     });
 
-    test("un parcours supprimé n'offre que sa restauration", () {
+    test("un parcours supprimé n'offre que sa restauration ou sa suppression définitive", () {
       for (final bool canReport in <bool>[true, false]) {
         expect(
           routeManageActions(managedRoute(deleted: true), canReport: canReport),
-          <RouteManageAction>[RouteManageAction.restore],
+          <RouteManageAction>[
+            RouteManageAction.restore,
+            RouteManageAction.purge,
+          ],
         );
       }
     });
@@ -396,6 +409,106 @@ void main() {
 
       expect(routes.restored, <String>['n-peloton/col-de-la-croix']);
       expect(find.text('Parcours restauré'), findsOneWidget);
+    });
+
+    testWidgets('« Supprimer définitivement » demande confirmation', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, route: managedRoute(deleted: true));
+
+      await tester.tap(find.byKey(keys.routeManage.purge));
+      await settle(tester);
+      expect(routes.purged, isEmpty);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+      expect(routes.purged, isEmpty);
+
+      await pump(tester, route: managedRoute(deleted: true));
+      await tester.tap(find.byKey(keys.routeManage.purge));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(routes.purged, <String>['n-peloton/col-de-la-croix']);
+    });
+
+    testWidgets('un parcours encore utilisé : la feuille liste où il sert', (
+      WidgetTester tester,
+    ) async {
+      routes.purgeFailure = DioException(
+        requestOptions: RequestOptions(path: '/'),
+        response: Response<Object>(
+          requestOptions: RequestOptions(path: '/'),
+          statusCode: 409,
+          data: <String, Object?>{
+            'code': 'ROUTE_IN_USE',
+            'errorDetails': <String, Object?>{
+              'type': 'ROUTE_IN_USE',
+              'rides': 1,
+              'trips': 0,
+              'stages': 2,
+              'truncated': false,
+              'usages': <Map<String, Object?>>[
+                <String, Object?>{
+                  'type': 'RIDE',
+                  'slug': 'sortie-du-dimanche',
+                  'name': 'Sortie du dimanche',
+                  'deleted': true,
+                  'dateTime': '2026-12-01T09:00:00Z',
+                },
+                <String, Object?>{
+                  'type': 'TRIP',
+                  'slug': 'gtmc',
+                  'name': 'GTMC',
+                  'stageName': 'Étape 2',
+                  'deleted': false,
+                  'dateTime': '2026-11-01T09:00:00Z',
+                },
+                <String, Object?>{
+                  'type': 'TRIP',
+                  'slug': 'gtmc',
+                  'name': 'GTMC',
+                  'stageName': 'Étape 3',
+                  'deleted': false,
+                  'dateTime': '2026-11-01T09:00:00Z',
+                },
+              ],
+            },
+          },
+        ),
+      );
+      await pump(tester, route: managedRoute(deleted: true));
+
+      await tester.tap(find.byKey(keys.routeManage.purge));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+
+      expect(routes.purged, isEmpty);
+      expect(find.byKey(keys.routeManage.purgeBlockedSheet), findsOneWidget);
+      expect(
+        find.byKey(
+          keys.routeManage.purgeBlockedUsage('RIDE', 'sortie-du-dimanche', 0),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(keys.routeManage.purgeBlockedUsage('TRIP', 'gtmc', 1)),
+        findsOneWidget,
+      );
+      // Deux étapes du même voyage portent le même slug : leurs lignes ne
+      // doivent pas partager de clé.
+      expect(
+        find.byKey(keys.routeManage.purgeBlockedUsage('TRIP', 'gtmc', 2)),
+        findsOneWidget,
+      );
+      expect(find.text('Sortie du dimanche (supprimé)'), findsOneWidget);
+      expect(find.text('GTMC — Étape 2'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(keys.routeManage.purgeBlockedCounts))
+            .data,
+        'Sorties : 1, voyages : 0, étapes : 2',
+      );
     });
 
     testWidgets('« Modifier » ouvre l\'éditeur', (WidgetTester tester) async {

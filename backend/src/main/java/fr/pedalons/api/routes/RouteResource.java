@@ -546,6 +546,46 @@ public class RouteResource {
     return Response.ok(dto).build();
   }
 
+  @DELETE
+  @Path("/{routeSlug}/permanent")
+  @Operation(
+      operationId = "purgeRoute",
+      summary = "Permanently delete route",
+      description =
+          "Erase a soft-deleted route and everything that hangs off it (track, GPX and FIT files,"
+              + " comments). Same rights as restoring it. Irreversible. The plain delete stays a"
+              + " soft delete.")
+  @APIResponses({
+    @APIResponse(responseCode = "204", description = "Permanently deleted"),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "Not allowed, or removed by moderation and the caller is not a platform admin",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or route not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description =
+            "ENTITY_NOT_DELETED: the route is not in the trash; ROUTE_IN_USE: a ride group, a trip"
+                + " or a trip stage, deleted ones included, still uses it (errorDetails lists"
+                + " where)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response purgeRoute(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Route slug") @PathParam("routeSlug") String routeSlug) {
+    routeService.purgeRoute(teamSlug, routeSlug);
+    return Response.noContent().build();
+  }
+
   @POST
   @Path("/{routeSlug}/duplicate")
   @Operation(

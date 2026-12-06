@@ -2843,7 +2843,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_ADD_MEMBER_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_OAUTH_VERSION_NOT_SUPPORTED", "GPS_CLIENT_SECRET_REQUIRED", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_ADD_MEMBER_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_OAUTH_VERSION_NOT_SUPPORTED", "GPS_CLIENT_SECRET_REQUIRED", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -2858,6 +2858,8 @@
           "$ref" : "#/components/schemas/TeamMemberLimitDetails"
         }, {
           "$ref" : "#/components/schemas/PlannerQuotaDetails"
+        }, {
+          "$ref" : "#/components/schemas/RouteInUseDetails"
         } ],
         "description" : "Error details",
         "discriminator" : {
@@ -2868,7 +2870,8 @@
             "ASSET_NOT_AVAILABLE" : "#/components/schemas/AssetNotAvailableDetails",
             "INCOMPATIBLE_VISIBILITY" : "#/components/schemas/IncompatibleVisibilityDetails",
             "TEAM_MEMBER_LIMIT_REACHED" : "#/components/schemas/TeamMemberLimitDetails",
-            "PLANNER_QUOTA_REACHED" : "#/components/schemas/PlannerQuotaDetails"
+            "PLANNER_QUOTA_REACHED" : "#/components/schemas/PlannerQuotaDetails",
+            "ROUTE_IN_USE" : "#/components/schemas/RouteInUseDetails"
           }
         },
         "type" : "object",
@@ -7137,6 +7140,76 @@
           },
           "syncedAt" : {
             "description" : "When the route was last sent to the service successfully. Absent while it never was.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }
+      },
+      "RouteInUseDetails" : {
+        "type" : "object",
+        "required" : [ "type", "rides", "trips", "stages", "usages", "truncated" ],
+        "properties" : {
+          "type" : {
+            "description" : "Type",
+            "type" : "string",
+            "$ref" : "#/components/schemas/ErrorCode"
+          },
+          "rides" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Distinct rides with at least one group on the route, deleted or not"
+          },
+          "trips" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Trips whose own route is this one, deleted or not"
+          },
+          "stages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Trip stages on the route, deleted or not"
+          },
+          "usages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteInUseUsageDto"
+            },
+            "description" : "Where the route is used, most recent first, at most 50. Empty when the caller may not read the trash of the team: only the counts are then given."
+          },
+          "truncated" : {
+            "type" : "boolean",
+            "description" : "More usages exist than the list holds"
+          }
+        }
+      },
+      "RouteInUseUsageDto" : {
+        "type" : "object",
+        "description" : "A ride or trip that still uses the route, deleted ones included",
+        "required" : [ "type", "slug", "name", "deleted", "dateTime" ],
+        "properties" : {
+          "type" : {
+            "description" : "RIDE or TRIP; a stage is reported under its trip",
+            "type" : "string",
+            "$ref" : "#/components/schemas/PublicationType"
+          },
+          "slug" : {
+            "type" : "string",
+            "description" : "Ride or trip URL slug, in the route's team"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Ride or trip name"
+          },
+          "stageName" : {
+            "type" : "string",
+            "description" : "Name of the stage when the reference is a trip stage"
+          },
+          "deleted" : {
+            "type" : "boolean",
+            "description" : "The ride, trip or stage is in the trash"
+          },
+          "dateTime" : {
+            "description" : "Date and time of the ride or trip",
             "type" : "string",
             "$ref" : "#/components/schemas/Instant"
           }
@@ -18888,6 +18961,79 @@
         } ]
       }
     },
+    "/api/teams/{teamSlug}/classifieds/{slug}/permanent" : {
+      "delete" : {
+        "summary" : "Permanently delete ad",
+        "description" : "Erase a soft-deleted ad and everything that hangs off it (contacts, photos). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.",
+        "operationId" : "purgeAd",
+        "tags" : [ "Ads" ],
+        "parameters" : [ {
+          "description" : "Ad URL slug",
+          "name" : "slug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Permanently deleted"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not allowed, or removed by moderation and the caller is not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or ad not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ENTITY_NOT_DELETED: the ad is not in the trash",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/teams/{teamSlug}/classifieds/{slug}/slug" : {
       "patch" : {
         "summary" : "Change ad slug",
@@ -20370,6 +20516,79 @@
         } ]
       }
     },
+    "/api/teams/{teamSlug}/pages/{pageSlug}/permanent" : {
+      "delete" : {
+        "summary" : "Permanently delete team page",
+        "description" : "Erase a soft-deleted team page and everything that hangs off it (files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.",
+        "operationId" : "purgePage",
+        "tags" : [ "Team Pages" ],
+        "parameters" : [ {
+          "description" : "Page URL slug",
+          "name" : "pageSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Permanently deleted"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not allowed, or removed by moderation and the caller is not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or team page not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ENTITY_NOT_DELETED: the team page is not in the trash",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/teams/{teamSlug}/pages/{pageSlug}/slug" : {
       "patch" : {
         "summary" : "Change page slug",
@@ -21387,6 +21606,79 @@
           },
           "404" : {
             "description" : "Team or post not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/teams/{teamSlug}/posts/{postSlug}/permanent" : {
+      "delete" : {
+        "summary" : "Permanently delete post",
+        "description" : "Erase a soft-deleted post and everything that hangs off it (comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.",
+        "operationId" : "purgePost",
+        "tags" : [ "Posts" ],
+        "parameters" : [ {
+          "description" : "Post URL slug",
+          "name" : "postSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Permanently deleted"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not allowed, or removed by moderation and the caller is not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or post not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ENTITY_NOT_DELETED: the post is not in the trash",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -23334,6 +23626,79 @@
         } ]
       }
     },
+    "/api/teams/{teamSlug}/rides/{rideSlug}/permanent" : {
+      "delete" : {
+        "summary" : "Permanently delete ride",
+        "description" : "Erase a soft-deleted ride and everything that hangs off it (groups, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.",
+        "operationId" : "purgeRide",
+        "tags" : [ "Rides" ],
+        "parameters" : [ {
+          "description" : "Ride URL slug",
+          "name" : "rideSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Permanently deleted"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not allowed, or removed by moderation and the caller is not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or ride not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ENTITY_NOT_DELETED: the ride is not in the trash",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/teams/{teamSlug}/rides/{rideSlug}/slug" : {
       "patch" : {
         "summary" : "Change ride slug",
@@ -25056,6 +25421,79 @@
           },
           "404" : {
             "description" : "Team or route not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/teams/{teamSlug}/routes/{routeSlug}/permanent" : {
+      "delete" : {
+        "summary" : "Permanently delete route",
+        "description" : "Erase a soft-deleted route and everything that hangs off it (track, GPX and FIT files, comments). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.",
+        "operationId" : "purgeRoute",
+        "tags" : [ "Routes" ],
+        "parameters" : [ {
+          "description" : "Route slug",
+          "name" : "routeSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Permanently deleted"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not allowed, or removed by moderation and the caller is not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or route not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ENTITY_NOT_DELETED: the route is not in the trash; ROUTE_IN_USE: a ride group, a trip or a trip stage, deleted ones included, still uses it (errorDetails lists where)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -27117,6 +27555,79 @@
         } ]
       }
     },
+    "/api/teams/{teamSlug}/trips/{tripSlug}/permanent" : {
+      "delete" : {
+        "summary" : "Permanently delete trip",
+        "description" : "Erase a soft-deleted trip and everything that hangs off it (stages, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.",
+        "operationId" : "purgeTrip",
+        "tags" : [ "Trips" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Trip URL slug",
+          "name" : "tripSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Permanently deleted"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not allowed, or removed by moderation and the caller is not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or trip not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ENTITY_NOT_DELETED: the trip is not in the trash",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/teams/{teamSlug}/trips/{tripSlug}/slug" : {
       "patch" : {
         "summary" : "Change trip slug",
@@ -28744,7 +29255,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "16.25.0",
+    "version" : "16.26.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

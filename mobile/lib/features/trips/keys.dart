@@ -192,6 +192,7 @@ class TripManageKeys {
   final reinstate = const _TripManageKey('reinstate');
   final delete = const _TripManageKey('delete');
   final restore = const _TripManageKey('restore');
+  final purge = const _TripManageKey('purge');
   final report = const _TripManageKey('report');
   final deletedBanner = const _TripManageKey('deletedBanner');
 }

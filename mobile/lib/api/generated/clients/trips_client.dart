@@ -136,6 +136,19 @@ abstract class TripsClient {
     @Query('size') int? size = 50,
   });
 
+  /// Permanently delete trip.
+  ///
+  /// Erase a soft-deleted trip and everything that hangs off it (stages, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+  ///
+  /// [teamSlug] - Team URL slug.
+  ///
+  /// [tripSlug] - Trip URL slug.
+  @DELETE('/api/teams/{teamSlug}/trips/{tripSlug}/permanent')
+  Future<void> purgeTrip({
+    @Path('teamSlug') required String teamSlug,
+    @Path('tripSlug') required String tripSlug,
+  });
+
   /// Change trip slug.
   ///
   /// Change trip URL slug. Requires organizer permissions.

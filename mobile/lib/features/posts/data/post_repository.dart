@@ -65,4 +65,9 @@ class PostRepository {
   Future<PostDto> undeletePost(String teamSlug, String postSlug) {
     return _postsClient.undeletePost(teamSlug: teamSlug, postSlug: postSlug);
   }
+
+  /// Efface pour de bon une publication déjà supprimée (irréversible).
+  Future<void> purgePost(String teamSlug, String postSlug) {
+    return _postsClient.purgePost(teamSlug: teamSlug, postSlug: postSlug);
+  }
 }

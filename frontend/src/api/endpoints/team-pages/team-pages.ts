@@ -718,6 +718,88 @@ export const useDeletePage = <TError = ErrorType<ErrorResponse>, TContext = unkn
   return useMutation(getDeletePageMutationOptions(options), queryClient)
 }
 /**
+ * Erase a soft-deleted team page and everything that hangs off it (files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete team page
+ */
+export const purgePage = (
+  teamSlug: string,
+  pageSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/teams/${teamSlug}/pages/${pageSlug}/permanent`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getPurgePageMutationKey = () => ['purgePage'] as const
+
+export const getPurgePageMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purgePage>>,
+    TError,
+    PurgePageMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purgePage>>,
+  TError,
+  PurgePageMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPurgePageMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purgePage>>,
+    PurgePageMutationVariables
+  > = (props) => {
+    const { teamSlug, pageSlug } = props ?? {}
+
+    return purgePage(teamSlug, pageSlug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PurgePageMutationResult = NonNullable<Awaited<ReturnType<typeof purgePage>>>
+
+export type PurgePageMutationError = ErrorType<ErrorResponse>
+export type PurgePageMutationVariables = { teamSlug: string; pageSlug: string }
+
+/**
+ * Erase a soft-deleted team page and everything that hangs off it (files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete team page
+ */
+export const usePurgePage = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purgePage>>,
+      TError,
+      PurgePageMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof purgePage>>,
+  TError,
+  PurgePageMutationVariables,
+  TContext
+> => {
+  return useMutation(getPurgePageMutationOptions(options), queryClient)
+}
+/**
  * Change page URL slug. Requires admin permissions.
  * @summary Change page slug
  */

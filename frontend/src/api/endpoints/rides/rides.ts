@@ -1084,6 +1084,88 @@ export const prefetchGetRideParticipantsQuery = async <
 }
 
 /**
+ * Erase a soft-deleted ride and everything that hangs off it (groups, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete ride
+ */
+export const purgeRide = (
+  teamSlug: string,
+  rideSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/teams/${teamSlug}/rides/${rideSlug}/permanent`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getPurgeRideMutationKey = () => ['purgeRide'] as const
+
+export const getPurgeRideMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purgeRide>>,
+    TError,
+    PurgeRideMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purgeRide>>,
+  TError,
+  PurgeRideMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPurgeRideMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purgeRide>>,
+    PurgeRideMutationVariables
+  > = (props) => {
+    const { teamSlug, rideSlug } = props ?? {}
+
+    return purgeRide(teamSlug, rideSlug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PurgeRideMutationResult = NonNullable<Awaited<ReturnType<typeof purgeRide>>>
+
+export type PurgeRideMutationError = ErrorType<ErrorResponse>
+export type PurgeRideMutationVariables = { teamSlug: string; rideSlug: string }
+
+/**
+ * Erase a soft-deleted ride and everything that hangs off it (groups, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete ride
+ */
+export const usePurgeRide = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purgeRide>>,
+      TError,
+      PurgeRideMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof purgeRide>>,
+  TError,
+  PurgeRideMutationVariables,
+  TContext
+> => {
+  return useMutation(getPurgeRideMutationOptions(options), queryClient)
+}
+/**
  * Change ride URL slug. Requires organizer permissions.
  * @summary Change ride slug
  */

@@ -345,6 +345,7 @@ class TeamPagesAdminKeys {
       _TeamPagesKey('rowDelete_$pageId');
   ValueKey<String> rowRestore(String pageId) =>
       _TeamPagesKey('rowRestore_$pageId');
+  ValueKey<String> rowPurge(String pageId) => _TeamPagesKey('rowPurge_$pageId');
 
   /// Pourquoi « Restaurer » est inactif : l'équipe a déjà ses trois pages.
   ValueKey<String> rowRestoreHint(String pageId) =>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -11,7 +11,7 @@ vi.mock('react-i18next', async () => {
   return { useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }) }
 })
 
-const state = vi.hoisted(() => ({ pages: [] as unknown[] }))
+const state = vi.hoisted(() => ({ pages: [] as unknown[], purge: vi.fn() }))
 
 vi.mock('./teamPagesAdminData', () => ({
   useTeamPagesAdminData: () => ({
@@ -29,6 +29,7 @@ vi.mock('../../components/team/TeamAdminLayout', () => ({
 vi.mock('@/api/endpoints/team-pages/team-pages', () => ({
   useDeletePage: () => ({ mutate: vi.fn(), isPending: false }),
   useUndeletePage: () => ({ mutate: vi.fn(), isPending: false }),
+  usePurgePage: () => ({ mutate: state.purge, isPending: false }),
   useReorderPages: () => ({ mutate: vi.fn(), isPending: false }),
   getListPagesQueryKey: (slug: string) => ['pages', slug],
 }))
@@ -81,5 +82,29 @@ describe('TeamPagesAdminPage cap', () => {
     expect(
       screen.getByText("L'équipe a déjà ses 3 pages : supprimez-en une pour restaurer celle-ci.")
     ).toBeInTheDocument()
+  })
+})
+
+describe('TeamPagesAdminPage permanent deletion', () => {
+  afterEach(() => {
+    cleanup()
+    state.purge.mockReset()
+  })
+
+  it('offers « Supprimer définitivement » on a page in the bin only', () => {
+    renderPage([page(1), page(2, true)])
+    expect(screen.getAllByRole('button', { name: 'Supprimer définitivement' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Supprimer' })).toHaveLength(1)
+  })
+
+  it('erases the page once the confirmation is accepted, not before', async () => {
+    renderPage([page(1, true)])
+    fireEvent.click(screen.getByRole('button', { name: 'Supprimer définitivement' }))
+    expect(state.purge).not.toHaveBeenCalled()
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('Cette action est irréversible')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Supprimer définitivement' }))
+    expect(state.purge).toHaveBeenCalledTimes(1)
+    expect(state.purge.mock.calls[0][0]).toEqual({ teamSlug: 'np', pageSlug: 'page-1' })
   })
 })

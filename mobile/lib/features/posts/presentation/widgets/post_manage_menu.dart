@@ -27,11 +27,12 @@ enum PostManageAction {
   reinstate,
   delete,
   restore,
+  purge,
   report,
 }
 
 /// Les gestes offerts pour [post], dans l'ordre du menu. Une publication
-/// supprimée n'offre que sa restauration.
+/// supprimée n'offre que sa restauration ou sa suppression définitive.
 ///
 /// Chaque geste suit le droit que le backend calcule pour **cette**
 /// publication (`permissions`, docs/LEDGER_*.md MOB-137) : changer le statut
@@ -40,7 +41,12 @@ List<PostManageAction> postManageActions(PostDto post) {
   final bool edit = post.permissions.canEdit;
   final bool delete = post.permissions.canDelete;
   if (post.deleted) {
-    return <PostManageAction>[if (delete) PostManageAction.restore];
+    return <PostManageAction>[
+      if (delete) ...<PostManageAction>[
+        PostManageAction.restore,
+        PostManageAction.purge,
+      ],
+    ];
   }
   return <PostManageAction>[
     if (edit && post.status == Status.draft.json) PostManageAction.publish,
@@ -82,7 +88,8 @@ Future<void> showPostManageMenu(
             key: _key(a),
             icon: _icon(a),
             title: 'posts.manage.${_label(a)}'.tr(),
-            destructive: a == PostManageAction.delete,
+            destructive:
+                a == PostManageAction.delete || a == PostManageAction.purge,
             showDivider:
                 a == PostManageAction.delete &&
                 actions.contains(PostManageAction.report),
@@ -132,6 +139,10 @@ Future<void> runPostManageAction(
       title: 'posts.manage.deleteTitle'.tr(),
       message: 'posts.manage.deleteMessage'.tr(),
     ),
+    PostManageAction.purge => (
+      title: 'posts.manage.purgeTitle'.tr(),
+      message: 'posts.manage.purgeMessage'.tr(),
+    ),
     _ => null,
   };
   if (confirm != null) {
@@ -159,6 +170,8 @@ Future<void> runPostManageAction(
         await repo.deletePost(team, post.slug);
       case PostManageAction.restore:
         await repo.undeletePost(team, post.slug);
+      case PostManageAction.purge:
+        await repo.purgePost(team, post.slug);
       case PostManageAction.report:
         return;
     }
@@ -177,7 +190,7 @@ Future<void> runPostManageAction(
   messenger?.showSnackBar(
     SnackBar(content: Text('posts.manage.${_done(action)}'.tr())),
   );
-  if (action == PostManageAction.delete) {
+  if (action == PostManageAction.delete || action == PostManageAction.purge) {
     // L'écran d'une publication supprimée n'a plus lieu d'être ouvert :
     // retour à ce qui était dessous, sinon aux publications de l'équipe.
     if (router.canPop()) {
@@ -195,6 +208,7 @@ String _label(PostManageAction a) => switch (a) {
   PostManageAction.reinstate => 'reinstate',
   PostManageAction.delete => 'delete',
   PostManageAction.restore => 'restore',
+  PostManageAction.purge => 'purge',
   PostManageAction.report => 'report',
 };
 
@@ -205,6 +219,7 @@ String _done(PostManageAction a) => switch (a) {
   PostManageAction.reinstate => 'reinstated',
   PostManageAction.delete => 'deleted',
   PostManageAction.restore => 'restored',
+  PostManageAction.purge => 'purged',
   PostManageAction.report => 'report',
 };
 
@@ -215,6 +230,7 @@ IconData _icon(PostManageAction a) => switch (a) {
   PostManageAction.reinstate => PdlIcons.refresh,
   PostManageAction.delete => PdlIcons.delete,
   PostManageAction.restore => PdlIcons.restore,
+  PostManageAction.purge => PdlIcons.deleteForever,
   PostManageAction.report => PdlIcons.report,
 };
 
@@ -225,5 +241,6 @@ Key _key(PostManageAction a) => switch (a) {
   PostManageAction.reinstate => keys.postManage.reinstate,
   PostManageAction.delete => keys.postManage.delete,
   PostManageAction.restore => keys.postManage.restore,
+  PostManageAction.purge => keys.postManage.purge,
   PostManageAction.report => keys.postManage.report,
 };

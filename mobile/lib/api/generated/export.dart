@@ -306,6 +306,8 @@ export 'models/route_generator_response.dart';
 export 'models/route_generator_type.dart';
 export 'models/route_generator_unpaved.dart';
 export 'models/route_gps_sync_status_dto.dart';
+export 'models/route_in_use_details.dart';
+export 'models/route_in_use_usage_dto.dart';
 export 'models/route_list_response.dart';
 export 'models/route_request.dart';
 export 'models/route_retouch_end.dart';

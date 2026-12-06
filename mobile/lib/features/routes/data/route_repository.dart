@@ -305,6 +305,12 @@ class RouteRepository {
     );
   }
 
+  /// Efface pour de bon un parcours déjà supprimé (irréversible). Refusé en
+  /// 409 `ROUTE_IN_USE` tant qu'une sortie ou un voyage s'en sert.
+  Future<void> purgeRoute(String teamSlug, String routeSlug) {
+    return _routesClient.purgeRoute(teamSlug: teamSlug, routeSlug: routeSlug);
+  }
+
   static MultipartFile _gpxPart(GpxFile gpx) => MultipartFile.fromFileSync(
     gpx.path,
     filename: gpx.name,

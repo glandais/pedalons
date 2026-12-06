@@ -30,6 +30,7 @@ class _StubTrips implements TripRepository {
   final List<String> statuses = <String>[];
   final List<String> deleted = <String>[];
   final List<String> restored = <String>[];
+  final List<String> purged = <String>[];
 
   @override
   Future<TripDto> changeStatus(
@@ -50,6 +51,10 @@ class _StubTrips implements TripRepository {
     restored.add('$teamSlug/$tripSlug');
     return _trip();
   }
+
+  @override
+  Future<void> purgeTrip(String teamSlug, String tripSlug) async =>
+      purged.add('$teamSlug/$tripSlug');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -79,9 +84,10 @@ void main() {
       ]);
     });
 
-    test("un voyage supprimé n'offre que sa restauration", () {
+    test("un voyage supprimé n'offre que sa restauration ou sa suppression définitive", () {
       expect(tripManageActions(_trip(deleted: true)), <TripManageAction>[
         TripManageAction.restore,
+        TripManageAction.purge,
       ]);
     });
 
@@ -206,6 +212,26 @@ void main() {
 
       expect(trips.restored, <String>['n-peloton/gtmc-bromance']);
       expect(find.text('Voyage restauré'), findsOneWidget);
+    });
+
+    testWidgets('« Supprimer définitivement » demande confirmation', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, trip: _trip(deleted: true));
+
+      await tester.tap(find.byKey(keys.tripManage.purge));
+      await settle(tester);
+      expect(trips.purged, isEmpty);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+      expect(trips.purged, isEmpty);
+
+      await pump(tester, trip: _trip(deleted: true));
+      await tester.tap(find.byKey(keys.tripManage.purge));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(trips.purged, <String>['n-peloton/gtmc-bromance']);
     });
 
     testWidgets('la suppression demande confirmation, puis supprime', (

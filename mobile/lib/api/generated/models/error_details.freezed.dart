@@ -40,6 +40,10 @@ ErrorDetails _$ErrorDetailsFromJson(
           return ErrorDetailsPlannerQuotaReached.fromJson(
             json
           );
+                case 'ROUTE_IN_USE':
+          return ErrorDetailsRouteInUse.fromJson(
+            json
+          );
         
           default:
             throw CheckedFromJsonException(
@@ -98,7 +102,7 @@ extension ErrorDetailsPatterns on ErrorDetails {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ErrorDetailsValidation value)?  validation,TResult Function( ErrorDetailsNotFound value)?  notFound,TResult Function( ErrorDetailsAssetNotAvailable value)?  assetNotAvailable,TResult Function( ErrorDetailsIncompatibleVisibility value)?  incompatibleVisibility,TResult Function( ErrorDetailsTeamMemberLimitReached value)?  teamMemberLimitReached,TResult Function( ErrorDetailsPlannerQuotaReached value)?  plannerQuotaReached,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ErrorDetailsValidation value)?  validation,TResult Function( ErrorDetailsNotFound value)?  notFound,TResult Function( ErrorDetailsAssetNotAvailable value)?  assetNotAvailable,TResult Function( ErrorDetailsIncompatibleVisibility value)?  incompatibleVisibility,TResult Function( ErrorDetailsTeamMemberLimitReached value)?  teamMemberLimitReached,TResult Function( ErrorDetailsPlannerQuotaReached value)?  plannerQuotaReached,TResult Function( ErrorDetailsRouteInUse value)?  routeInUse,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ErrorDetailsValidation() when validation != null:
@@ -107,7 +111,8 @@ return notFound(_that);case ErrorDetailsAssetNotAvailable() when assetNotAvailab
 return assetNotAvailable(_that);case ErrorDetailsIncompatibleVisibility() when incompatibleVisibility != null:
 return incompatibleVisibility(_that);case ErrorDetailsTeamMemberLimitReached() when teamMemberLimitReached != null:
 return teamMemberLimitReached(_that);case ErrorDetailsPlannerQuotaReached() when plannerQuotaReached != null:
-return plannerQuotaReached(_that);case _:
+return plannerQuotaReached(_that);case ErrorDetailsRouteInUse() when routeInUse != null:
+return routeInUse(_that);case _:
   return orElse();
 
 }
@@ -125,7 +130,7 @@ return plannerQuotaReached(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ErrorDetailsValidation value)  validation,required TResult Function( ErrorDetailsNotFound value)  notFound,required TResult Function( ErrorDetailsAssetNotAvailable value)  assetNotAvailable,required TResult Function( ErrorDetailsIncompatibleVisibility value)  incompatibleVisibility,required TResult Function( ErrorDetailsTeamMemberLimitReached value)  teamMemberLimitReached,required TResult Function( ErrorDetailsPlannerQuotaReached value)  plannerQuotaReached,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ErrorDetailsValidation value)  validation,required TResult Function( ErrorDetailsNotFound value)  notFound,required TResult Function( ErrorDetailsAssetNotAvailable value)  assetNotAvailable,required TResult Function( ErrorDetailsIncompatibleVisibility value)  incompatibleVisibility,required TResult Function( ErrorDetailsTeamMemberLimitReached value)  teamMemberLimitReached,required TResult Function( ErrorDetailsPlannerQuotaReached value)  plannerQuotaReached,required TResult Function( ErrorDetailsRouteInUse value)  routeInUse,}){
 final _that = this;
 switch (_that) {
 case ErrorDetailsValidation():
@@ -134,7 +139,8 @@ return notFound(_that);case ErrorDetailsAssetNotAvailable():
 return assetNotAvailable(_that);case ErrorDetailsIncompatibleVisibility():
 return incompatibleVisibility(_that);case ErrorDetailsTeamMemberLimitReached():
 return teamMemberLimitReached(_that);case ErrorDetailsPlannerQuotaReached():
-return plannerQuotaReached(_that);}
+return plannerQuotaReached(_that);case ErrorDetailsRouteInUse():
+return routeInUse(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -148,7 +154,7 @@ return plannerQuotaReached(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ErrorDetailsValidation value)?  validation,TResult? Function( ErrorDetailsNotFound value)?  notFound,TResult? Function( ErrorDetailsAssetNotAvailable value)?  assetNotAvailable,TResult? Function( ErrorDetailsIncompatibleVisibility value)?  incompatibleVisibility,TResult? Function( ErrorDetailsTeamMemberLimitReached value)?  teamMemberLimitReached,TResult? Function( ErrorDetailsPlannerQuotaReached value)?  plannerQuotaReached,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ErrorDetailsValidation value)?  validation,TResult? Function( ErrorDetailsNotFound value)?  notFound,TResult? Function( ErrorDetailsAssetNotAvailable value)?  assetNotAvailable,TResult? Function( ErrorDetailsIncompatibleVisibility value)?  incompatibleVisibility,TResult? Function( ErrorDetailsTeamMemberLimitReached value)?  teamMemberLimitReached,TResult? Function( ErrorDetailsPlannerQuotaReached value)?  plannerQuotaReached,TResult? Function( ErrorDetailsRouteInUse value)?  routeInUse,}){
 final _that = this;
 switch (_that) {
 case ErrorDetailsValidation() when validation != null:
@@ -157,7 +163,8 @@ return notFound(_that);case ErrorDetailsAssetNotAvailable() when assetNotAvailab
 return assetNotAvailable(_that);case ErrorDetailsIncompatibleVisibility() when incompatibleVisibility != null:
 return incompatibleVisibility(_that);case ErrorDetailsTeamMemberLimitReached() when teamMemberLimitReached != null:
 return teamMemberLimitReached(_that);case ErrorDetailsPlannerQuotaReached() when plannerQuotaReached != null:
-return plannerQuotaReached(_that);case _:
+return plannerQuotaReached(_that);case ErrorDetailsRouteInUse() when routeInUse != null:
+return routeInUse(_that);case _:
   return null;
 
 }
@@ -174,7 +181,7 @@ return plannerQuotaReached(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<FieldError> fieldErrors)?  validation,TResult Function( String entityType,  String searchedBy,  String id)?  notFound,TResult Function( String assetId)?  assetNotAvailable,TResult Function( List<IncompatibleRouteDto> routes,  List<IncompatibleRouteUsageDto> usages)?  incompatibleVisibility,TResult Function( int limit,  int current)?  teamMemberLimitReached,TResult Function( String scope,  int limit,  int current,  String resetsOn,  String? teamName)?  plannerQuotaReached,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<FieldError> fieldErrors)?  validation,TResult Function( String entityType,  String searchedBy,  String id)?  notFound,TResult Function( String assetId)?  assetNotAvailable,TResult Function( List<IncompatibleRouteDto> routes,  List<IncompatibleRouteUsageDto> usages)?  incompatibleVisibility,TResult Function( int limit,  int current)?  teamMemberLimitReached,TResult Function( String scope,  int limit,  int current,  String resetsOn,  String? teamName)?  plannerQuotaReached,TResult Function( int rides,  int trips,  int stages,  List<RouteInUseUsageDto> usages,  bool truncated)?  routeInUse,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ErrorDetailsValidation() when validation != null:
 return validation(_that.fieldErrors);case ErrorDetailsNotFound() when notFound != null:
@@ -182,7 +189,8 @@ return notFound(_that.entityType,_that.searchedBy,_that.id);case ErrorDetailsAss
 return assetNotAvailable(_that.assetId);case ErrorDetailsIncompatibleVisibility() when incompatibleVisibility != null:
 return incompatibleVisibility(_that.routes,_that.usages);case ErrorDetailsTeamMemberLimitReached() when teamMemberLimitReached != null:
 return teamMemberLimitReached(_that.limit,_that.current);case ErrorDetailsPlannerQuotaReached() when plannerQuotaReached != null:
-return plannerQuotaReached(_that.scope,_that.limit,_that.current,_that.resetsOn,_that.teamName);case _:
+return plannerQuotaReached(_that.scope,_that.limit,_that.current,_that.resetsOn,_that.teamName);case ErrorDetailsRouteInUse() when routeInUse != null:
+return routeInUse(_that.rides,_that.trips,_that.stages,_that.usages,_that.truncated);case _:
   return orElse();
 
 }
@@ -200,7 +208,7 @@ return plannerQuotaReached(_that.scope,_that.limit,_that.current,_that.resetsOn,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<FieldError> fieldErrors)  validation,required TResult Function( String entityType,  String searchedBy,  String id)  notFound,required TResult Function( String assetId)  assetNotAvailable,required TResult Function( List<IncompatibleRouteDto> routes,  List<IncompatibleRouteUsageDto> usages)  incompatibleVisibility,required TResult Function( int limit,  int current)  teamMemberLimitReached,required TResult Function( String scope,  int limit,  int current,  String resetsOn,  String? teamName)  plannerQuotaReached,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<FieldError> fieldErrors)  validation,required TResult Function( String entityType,  String searchedBy,  String id)  notFound,required TResult Function( String assetId)  assetNotAvailable,required TResult Function( List<IncompatibleRouteDto> routes,  List<IncompatibleRouteUsageDto> usages)  incompatibleVisibility,required TResult Function( int limit,  int current)  teamMemberLimitReached,required TResult Function( String scope,  int limit,  int current,  String resetsOn,  String? teamName)  plannerQuotaReached,required TResult Function( int rides,  int trips,  int stages,  List<RouteInUseUsageDto> usages,  bool truncated)  routeInUse,}) {final _that = this;
 switch (_that) {
 case ErrorDetailsValidation():
 return validation(_that.fieldErrors);case ErrorDetailsNotFound():
@@ -208,7 +216,8 @@ return notFound(_that.entityType,_that.searchedBy,_that.id);case ErrorDetailsAss
 return assetNotAvailable(_that.assetId);case ErrorDetailsIncompatibleVisibility():
 return incompatibleVisibility(_that.routes,_that.usages);case ErrorDetailsTeamMemberLimitReached():
 return teamMemberLimitReached(_that.limit,_that.current);case ErrorDetailsPlannerQuotaReached():
-return plannerQuotaReached(_that.scope,_that.limit,_that.current,_that.resetsOn,_that.teamName);}
+return plannerQuotaReached(_that.scope,_that.limit,_that.current,_that.resetsOn,_that.teamName);case ErrorDetailsRouteInUse():
+return routeInUse(_that.rides,_that.trips,_that.stages,_that.usages,_that.truncated);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -222,7 +231,7 @@ return plannerQuotaReached(_that.scope,_that.limit,_that.current,_that.resetsOn,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<FieldError> fieldErrors)?  validation,TResult? Function( String entityType,  String searchedBy,  String id)?  notFound,TResult? Function( String assetId)?  assetNotAvailable,TResult? Function( List<IncompatibleRouteDto> routes,  List<IncompatibleRouteUsageDto> usages)?  incompatibleVisibility,TResult? Function( int limit,  int current)?  teamMemberLimitReached,TResult? Function( String scope,  int limit,  int current,  String resetsOn,  String? teamName)?  plannerQuotaReached,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<FieldError> fieldErrors)?  validation,TResult? Function( String entityType,  String searchedBy,  String id)?  notFound,TResult? Function( String assetId)?  assetNotAvailable,TResult? Function( List<IncompatibleRouteDto> routes,  List<IncompatibleRouteUsageDto> usages)?  incompatibleVisibility,TResult? Function( int limit,  int current)?  teamMemberLimitReached,TResult? Function( String scope,  int limit,  int current,  String resetsOn,  String? teamName)?  plannerQuotaReached,TResult? Function( int rides,  int trips,  int stages,  List<RouteInUseUsageDto> usages,  bool truncated)?  routeInUse,}) {final _that = this;
 switch (_that) {
 case ErrorDetailsValidation() when validation != null:
 return validation(_that.fieldErrors);case ErrorDetailsNotFound() when notFound != null:
@@ -230,7 +239,8 @@ return notFound(_that.entityType,_that.searchedBy,_that.id);case ErrorDetailsAss
 return assetNotAvailable(_that.assetId);case ErrorDetailsIncompatibleVisibility() when incompatibleVisibility != null:
 return incompatibleVisibility(_that.routes,_that.usages);case ErrorDetailsTeamMemberLimitReached() when teamMemberLimitReached != null:
 return teamMemberLimitReached(_that.limit,_that.current);case ErrorDetailsPlannerQuotaReached() when plannerQuotaReached != null:
-return plannerQuotaReached(_that.scope,_that.limit,_that.current,_that.resetsOn,_that.teamName);case _:
+return plannerQuotaReached(_that.scope,_that.limit,_that.current,_that.resetsOn,_that.teamName);case ErrorDetailsRouteInUse() when routeInUse != null:
+return routeInUse(_that.rides,_that.trips,_that.stages,_that.usages,_that.truncated);case _:
   return null;
 
 }
@@ -733,6 +743,101 @@ as int,current: null == current ? _self.current : current // ignore: cast_nullab
 as int,resetsOn: null == resetsOn ? _self.resetsOn : resetsOn // ignore: cast_nullable_to_non_nullable
 as String,teamName: freezed == teamName ? _self.teamName : teamName // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class ErrorDetailsRouteInUse implements ErrorDetails {
+  const ErrorDetailsRouteInUse({required this.rides, required this.trips, required this.stages, required  List<RouteInUseUsageDto> usages, required this.truncated,  String? $type}): _usages = usages,$type = $type ?? 'ROUTE_IN_USE';
+  factory ErrorDetailsRouteInUse.fromJson(Map<String, dynamic> json) => _$ErrorDetailsRouteInUseFromJson(json);
+
+/// Distinct rides with at least one group on the route, deleted or not
+ final  int rides;
+/// Trips whose own route is this one, deleted or not
+ final  int trips;
+/// Trip stages on the route, deleted or not
+ final  int stages;
+/// Where the route is used, most recent first, at most 50. Empty when the caller may not read the trash of the team: only the counts are then given.
+ final  List<RouteInUseUsageDto> _usages;
+/// Where the route is used, most recent first, at most 50. Empty when the caller may not read the trash of the team: only the counts are then given.
+ List<RouteInUseUsageDto> get usages {
+  if (_usages is EqualUnmodifiableListView) return _usages;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_usages);
+}
+
+/// More usages exist than the list holds
+ final  bool truncated;
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+/// Create a copy of ErrorDetails
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ErrorDetailsRouteInUseCopyWith<ErrorDetailsRouteInUse> get copyWith => _$ErrorDetailsRouteInUseCopyWithImpl<ErrorDetailsRouteInUse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ErrorDetailsRouteInUseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ErrorDetailsRouteInUse&&(identical(other.rides, rides) || other.rides == rides)&&(identical(other.trips, trips) || other.trips == trips)&&(identical(other.stages, stages) || other.stages == stages)&&const DeepCollectionEquality().equals(other.usages, _usages)&&(identical(other.truncated, truncated) || other.truncated == truncated));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,rides,trips,stages,const DeepCollectionEquality().hash(_usages),truncated);
+}
+
+@override
+String toString() {
+    return 'ErrorDetails.routeInUse(rides: $rides, trips: $trips, stages: $stages, usages: $usages, truncated: $truncated)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ErrorDetailsRouteInUseCopyWith<$Res> implements $ErrorDetailsCopyWith<$Res> {
+  factory $ErrorDetailsRouteInUseCopyWith(ErrorDetailsRouteInUse value, $Res Function(ErrorDetailsRouteInUse) _then) = _$ErrorDetailsRouteInUseCopyWithImpl;
+@useResult
+$Res call({
+ int rides, int trips, int stages, List<RouteInUseUsageDto> usages, bool truncated
+});
+
+
+
+
+}
+/// @nodoc
+class _$ErrorDetailsRouteInUseCopyWithImpl<$Res>
+    implements $ErrorDetailsRouteInUseCopyWith<$Res> {
+  _$ErrorDetailsRouteInUseCopyWithImpl(this._self, this._then);
+
+  final ErrorDetailsRouteInUse _self;
+  final $Res Function(ErrorDetailsRouteInUse) _then;
+
+/// Create a copy of ErrorDetails
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? rides = null,Object? trips = null,Object? stages = null,Object? usages = null,Object? truncated = null,}) {
+  return _then(ErrorDetailsRouteInUse(
+rides: null == rides ? _self.rides : rides // ignore: cast_nullable_to_non_nullable
+as int,trips: null == trips ? _self.trips : trips // ignore: cast_nullable_to_non_nullable
+as int,stages: null == stages ? _self.stages : stages // ignore: cast_nullable_to_non_nullable
+as int,usages: null == usages ? _self._usages : usages // ignore: cast_nullable_to_non_nullable
+as List<RouteInUseUsageDto>,truncated: null == truncated ? _self.truncated : truncated // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

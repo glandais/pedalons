@@ -105,6 +105,11 @@ class AdRepository {
     return _adsClient.undeleteAd(teamSlug: teamSlug, slug: adSlug);
   }
 
+  /// Efface pour de bon une annonce déjà supprimée (irréversible).
+  Future<void> purgeAd(String teamSlug, String adSlug) {
+    return _adsClient.purgeAd(teamSlug: teamSlug, slug: adSlug);
+  }
+
   /// Relais d'un message vers l'auteur d'une annonce.
   ///
   /// Rend `void` sur un **204**, et laisse remonter la `DioException` sur les

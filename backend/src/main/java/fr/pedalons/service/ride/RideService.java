@@ -29,6 +29,7 @@ import fr.pedalons.dto.weather.response.RideWeatherDto;
 import fr.pedalons.dto.weather.response.WeatherAttributionDto;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
+import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.WeatherStatus;
 import fr.pedalons.infrastructure.exception.NotFoundException;
@@ -696,6 +697,28 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     ride.setDeleted(true);
     rideRepository.persist(ride);
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.DELETED);
+  }
+
+  @CheckAccess(entityType = EntityType.RIDE, action = ActionType.DELETE)
+  @Transactional
+  public void purgeRide(String teamSlug, String rideSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    Ride ride = findForPurge(team, rideSlug, true);
+    List<Long> participationIds =
+        ride.getGroups().stream()
+            .flatMap(g -> g.getParticipations().stream())
+            .map(p -> p.getId())
+            .toList();
+    purge.purgeSatellites(
+        team,
+        List.of(ride.getId()),
+        ReportTargetType.RIDE,
+        "rideId",
+        ride.getId(),
+        participationIds);
+    // gps_route_syncs rows are left to the planner, which has the worker remove the route at the
+    // service before deleting them.
+    purge.remove(ride, "Ride");
   }
 
   @CheckAccess(entityType = EntityType.RIDE, action = ActionType.DELETE)

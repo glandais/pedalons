@@ -526,6 +526,7 @@ class RideManageKeys {
   final reinstate = const _RideManageKey('reinstate');
   final delete = const _RideManageKey('delete');
   final restore = const _RideManageKey('restore');
+  final purge = const _RideManageKey('purge');
   final report = const _RideManageKey('report');
   final deletedBanner = const _RideManageKey('deletedBanner');
 }

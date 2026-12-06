@@ -72,6 +72,19 @@ abstract class PostsClient {
     @Path('teamSlug') required String teamSlug,
   });
 
+  /// Permanently delete post.
+  ///
+  /// Erase a soft-deleted post and everything that hangs off it (comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+  ///
+  /// [postSlug] - Post URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @DELETE('/api/teams/{teamSlug}/posts/{postSlug}/permanent')
+  Future<void> purgePost({
+    @Path('postSlug') required String postSlug,
+    @Path('teamSlug') required String teamSlug,
+  });
+
   /// Change post slug.
   ///
   /// Change post URL slug. Requires organizer permissions.

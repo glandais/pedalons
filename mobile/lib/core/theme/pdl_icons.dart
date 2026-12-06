@@ -50,6 +50,7 @@ abstract final class PdlIcons {
   static const IconData remove = Icons.close;
   static const IconData edit = Icons.edit_outlined;
   static const IconData delete = Icons.delete_outline;
+  static const IconData deleteForever = Icons.delete_forever_outlined;
   static const IconData copy = Icons.copy_all_outlined;
   static const IconData openExternal = Icons.open_in_new;
   static const IconData settings = Icons.settings_outlined;

@@ -5664,6 +5664,17 @@ export const GetTripParticipantsResponse = zod
   .describe('Paginated list of the people registered to a ride, a ride group or a trip')
 
 /**
+ * Erase a soft-deleted trip and everything that hangs off it (stages, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete trip
+ */
+export const PurgeTripParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  tripSlug: zod.string().describe('Trip URL slug'),
+})
+
+export const PurgeTripResponse = zod.void()
+
+/**
  * Change trip URL slug. Requires organizer permissions.
  * @summary Change trip slug
  */

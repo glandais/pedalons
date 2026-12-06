@@ -19,10 +19,10 @@ import '../../providers/ad_providers.dart';
 /// depuis le `⋯` de son écran — ceux du menu du site (`AdDetailPage`) :
 /// publier un brouillon, dépublier, supprimer, restaurer, et signaler
 /// (ledger `MOB-158`). Modifier est le crayon de la barre.
-enum AdManageAction { publish, unpublish, delete, restore, report }
+enum AdManageAction { publish, unpublish, delete, restore, purge, report }
 
 /// Les gestes offerts pour [ad], dans l'ordre du menu. Une annonce supprimée
-/// n'offre que sa restauration ; [canReport] est faux pour sa propre annonce,
+/// n'offre que sa restauration ou sa suppression définitive ; [canReport] est faux pour sa propre annonce,
 /// qu'on ne se signale pas à soi-même.
 ///
 /// Chaque geste suit le droit que le backend calcule pour **cette** annonce
@@ -31,7 +31,12 @@ List<AdManageAction> adManageActions(AdDto ad, {required bool canReport}) {
   final bool edit = ad.permissions.canEdit;
   final bool delete = ad.permissions.canDelete;
   if (ad.deleted) {
-    return <AdManageAction>[if (delete) AdManageAction.restore];
+    return <AdManageAction>[
+      if (delete) ...<AdManageAction>[
+        AdManageAction.restore,
+        AdManageAction.purge,
+      ],
+    ];
   }
   return <AdManageAction>[
     if (edit && ad.status == Status.draft.json) AdManageAction.publish,
@@ -72,7 +77,8 @@ Future<void> showAdManageMenu(
             key: _key(a),
             icon: _icon(a),
             title: 'ads.manage.${_label(a)}'.tr(),
-            destructive: a == AdManageAction.delete,
+            destructive:
+                a == AdManageAction.delete || a == AdManageAction.purge,
             showDivider:
                 a == AdManageAction.delete &&
                 actions.contains(AdManageAction.report),
@@ -119,6 +125,10 @@ Future<void> runAdManageAction(
       title: 'ads.manage.deleteTitle'.tr(),
       message: 'ads.manage.deleteMessage'.tr(),
     ),
+    AdManageAction.purge => (
+      title: 'ads.manage.purgeTitle'.tr(),
+      message: 'ads.manage.purgeMessage'.tr(),
+    ),
     _ => null,
   };
   if (confirm != null) {
@@ -146,6 +156,8 @@ Future<void> runAdManageAction(
         await repo.deleteAd(team, ad.slug);
       case AdManageAction.restore:
         await repo.undeleteAd(team, ad.slug);
+      case AdManageAction.purge:
+        await repo.purgeAd(team, ad.slug);
       case AdManageAction.report:
         return;
     }
@@ -164,7 +176,7 @@ Future<void> runAdManageAction(
   messenger?.showSnackBar(
     SnackBar(content: Text('ads.manage.${_done(action)}'.tr())),
   );
-  if (action == AdManageAction.delete) {
+  if (action == AdManageAction.delete || action == AdManageAction.purge) {
     // L'écran d'une annonce supprimée n'a plus lieu d'être ouvert : retour à
     // ce qui était dessous, sinon aux annonces de l'équipe.
     if (router.canPop()) {
@@ -180,6 +192,7 @@ String _label(AdManageAction a) => switch (a) {
   AdManageAction.unpublish => 'unpublish',
   AdManageAction.delete => 'delete',
   AdManageAction.restore => 'restore',
+  AdManageAction.purge => 'purge',
   AdManageAction.report => 'report',
 };
 
@@ -188,6 +201,7 @@ String _done(AdManageAction a) => switch (a) {
   AdManageAction.unpublish => 'unpublished',
   AdManageAction.delete => 'deleted',
   AdManageAction.restore => 'restored',
+  AdManageAction.purge => 'purged',
   AdManageAction.report => 'report',
 };
 
@@ -196,6 +210,7 @@ IconData _icon(AdManageAction a) => switch (a) {
   AdManageAction.unpublish => PdlIcons.unpublish,
   AdManageAction.delete => PdlIcons.delete,
   AdManageAction.restore => PdlIcons.restore,
+  AdManageAction.purge => PdlIcons.deleteForever,
   AdManageAction.report => PdlIcons.report,
 };
 
@@ -204,5 +219,6 @@ Key _key(AdManageAction a) => switch (a) {
   AdManageAction.unpublish => keys.adManage.unpublish,
   AdManageAction.delete => keys.adManage.delete,
   AdManageAction.restore => keys.adManage.restore,
+  AdManageAction.purge => keys.adManage.purge,
   AdManageAction.report => keys.adManage.report,
 };

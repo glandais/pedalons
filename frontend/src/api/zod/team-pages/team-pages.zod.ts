@@ -1727,6 +1727,17 @@ export const DeletePageParams = zod.object({
 export const DeletePageResponse = zod.void()
 
 /**
+ * Erase a soft-deleted team page and everything that hangs off it (files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete team page
+ */
+export const PurgePageParams = zod.object({
+  pageSlug: zod.string().describe('Page URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const PurgePageResponse = zod.void()
+
+/**
  * Change page URL slug. Requires admin permissions.
  * @summary Change page slug
  */

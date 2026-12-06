@@ -305,6 +305,43 @@ public class RideResource {
     return Response.ok(dto).build();
   }
 
+  @DELETE
+  @Path("/{rideSlug}/permanent")
+  @Operation(
+      operationId = "purgeRide",
+      summary = "Permanently delete ride",
+      description =
+          "Erase a soft-deleted ride and everything that hangs off it (groups, participations,"
+              + " comments, files). Same rights as restoring it. Irreversible. The plain delete"
+              + " stays a soft delete.")
+  @APIResponses({
+    @APIResponse(responseCode = "204", description = "Permanently deleted"),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "Not allowed, or removed by moderation and the caller is not a platform admin",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or ride not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description = "ENTITY_NOT_DELETED: the ride is not in the trash",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response purgeRide(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug) {
+    rideService.purgeRide(teamSlug, rideSlug);
+    return Response.noContent().build();
+  }
+
   // ── Status alone, and calendar file (docs/LEDGER_DONE.md WEB-33) ──────────────────────────
 
   @PATCH

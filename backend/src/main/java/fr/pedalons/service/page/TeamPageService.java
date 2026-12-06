@@ -152,6 +152,19 @@ public class TeamPageService extends TeamEntityService<TeamPage, TeamPageReposit
 
   @CheckAccess(entityType = EntityType.TEAM_PAGE, action = ActionType.DELETE)
   @Transactional
+  public void purgePage(String teamSlug, String pageSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    TeamPage page = findForPurge(team, pageSlug, false);
+    // The about page can never be deleted, so never be erased.
+    if (page.isAboutPage()) {
+      throw new ForbiddenException();
+    }
+    purge.purgeSatellites(team, List.of(page.getId()), null, null, page.getId(), List.of());
+    purge.remove(page, "TeamPage");
+  }
+
+  @CheckAccess(entityType = EntityType.TEAM_PAGE, action = ActionType.DELETE)
+  @Transactional
   public TeamPageDto undeletePage(String teamSlug, String pageSlug) {
     Team team = teamService.getTeam(teamSlug);
     TeamPage page = findBySlugIncludeDeleted(team, pageSlug);

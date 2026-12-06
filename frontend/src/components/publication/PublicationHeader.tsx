@@ -122,11 +122,25 @@ export function PublicationHeader({
                 {t('actions.restore')}
               </Menu.Item>
             )}
+            {statusActions.deleted && statusActions.canDelete && (
+              <Menu.Item
+                onClick={() => statusActions.confirm('purge')}
+                color="danger"
+                disabled={statusActions.isPurging}
+              >
+                {t('actions.purge')}
+              </Menu.Item>
+            )}
             {editMenuItems}
-            <Menu.Divider />
-            <Menu.Item onClick={() => statusActions.confirm('delete')} color="danger">
-              {t('actions.delete')}
-            </Menu.Item>
+            {/* In the trash, deleting again changes nothing: only restoring or erasing is offered */}
+            {!statusActions.deleted && (
+              <>
+                <Menu.Divider />
+                <Menu.Item onClick={() => statusActions.confirm('delete')} color="danger">
+                  {t('actions.delete')}
+                </Menu.Item>
+              </>
+            )}
           </EditMenuButton>
         )
       }

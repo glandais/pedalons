@@ -290,6 +290,43 @@ public class TripResource {
     return Response.ok(dto).build();
   }
 
+  @DELETE
+  @Path("/{tripSlug}/permanent")
+  @Operation(
+      operationId = "purgeTrip",
+      summary = "Permanently delete trip",
+      description =
+          "Erase a soft-deleted trip and everything that hangs off it (stages, participations,"
+              + " comments, files). Same rights as restoring it. Irreversible. The plain delete"
+              + " stays a soft delete.")
+  @APIResponses({
+    @APIResponse(responseCode = "204", description = "Permanently deleted"),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "Not allowed, or removed by moderation and the caller is not a platform admin",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or trip not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description = "ENTITY_NOT_DELETED: the trip is not in the trash",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response purgeTrip(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Trip URL slug") @PathParam("tripSlug") String tripSlug) {
+    tripService.purgeTrip(teamSlug, tripSlug);
+    return Response.noContent().build();
+  }
+
   @POST
   @Path("/{tripSlug}/join")
   @Operation(summary = "Join trip", description = "Join a trip as a participant")

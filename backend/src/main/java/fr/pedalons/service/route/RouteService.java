@@ -43,6 +43,7 @@ import fr.pedalons.enums.ElevationQuality;
 import fr.pedalons.enums.ElevationState;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.ListViewMode;
+import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.RouteSortBy;
 import fr.pedalons.enums.TagTarget;
 import fr.pedalons.enums.WaypointOrigin;
@@ -126,6 +127,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
    * them all at once, which is a rate-limiting concern rather than a contract one.
    */
   public static final int MAX_BULK_SLUGS = 50;
+
+  @Inject RouteUsageLookup routeUsageLookup;
 
   @Inject RouteRepository routeRepository;
 
@@ -1151,6 +1154,19 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
     // A deleted route no longer gives its length: every ride, group and stage on it falls back to
     // the default duration (docs/LEDGER_*.md API-87).
     publicationEndCalculator.refreshUsersOf(route);
+  }
+
+  @CheckAccess(entityType = EntityType.ROUTE, action = ActionType.DELETE)
+  @Transactional
+  public void purgeRoute(String teamSlug, String slug) {
+    Team team = teamService.getTeam(teamSlug);
+    Route route = findForPurge(team, slug, true);
+    // After the lock: a group committed onto the route meanwhile is seen here.
+    routeUsageLookup.requireUnused(team, route);
+    purge.purgeSatellites(
+        team, List.of(route.getId()), ReportTargetType.ROUTE, null, route.getId(), List.of());
+    purge.deleteManualGpsSyncs(route.getId());
+    purge.remove(route, "Route");
   }
 
   @CheckAccess(entityType = EntityType.ROUTE, action = ActionType.DELETE)

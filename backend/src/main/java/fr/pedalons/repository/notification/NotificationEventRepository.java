@@ -142,4 +142,62 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
         .setMaxResults(limit)
         .getResultList();
   }
+
+  /**
+   * Ids of the events of a team that point at a purged entity: through the key of its own payload
+   * ({@code rideId}, {@code tripId}, {@code postId}), through one of its comments or through one of
+   * its participations. Native: the payload is jsonb. Ids are compared as text, whatever the way
+   * Jackson wrote them. Also through the snapshot columns {@code subject_type} and {@code
+   * subject_slug} (the events of someone who left the ride, of a deleted comment) and, for a
+   * report, through the {@code targetId} of its payload.
+   */
+  @SuppressWarnings("unchecked")
+  public List<Long> findIdsForPurge(
+      Long teamId,
+      @Nullable String payloadKey,
+      Long subjectId,
+      java.util.Collection<Long> commentIds,
+      java.util.Collection<Long> participationIds,
+      @Nullable String subjectType,
+      java.util.Collection<String> slugs,
+      java.util.Collection<Long> targetIds) {
+    boolean bySlug = subjectType != null && !slugs.isEmpty();
+    StringBuilder sql =
+        new StringBuilder("select id from notification_events where team_id = :teamId and (false");
+    if (payloadKey != null) {
+      sql.append(" or (payload ->> cast(:key as text)) = :subjectId");
+    }
+    if (!commentIds.isEmpty()) {
+      sql.append(" or (payload ->> 'commentId') in (:commentIds)");
+    }
+    if (!participationIds.isEmpty()) {
+      sql.append(" or (payload ->> 'participationId') in (:participationIds)");
+    }
+    if (bySlug) {
+      sql.append(" or (subject_type = :subjectType and subject_slug in (:slugs))");
+    }
+    if (!targetIds.isEmpty()) {
+      sql.append(" or (type = 'CONTENT_REPORTED' and (payload ->> 'targetId') in (:targetIds))");
+    }
+    sql.append(")");
+    var query = getEntityManager().createNativeQuery(sql.toString()).setParameter("teamId", teamId);
+    if (payloadKey != null) {
+      query.setParameter("key", payloadKey).setParameter("subjectId", String.valueOf(subjectId));
+    }
+    if (!commentIds.isEmpty()) {
+      query.setParameter("commentIds", commentIds.stream().map(String::valueOf).toList());
+    }
+    if (!participationIds.isEmpty()) {
+      query.setParameter(
+          "participationIds", participationIds.stream().map(String::valueOf).toList());
+    }
+    if (bySlug) {
+      query.setParameter("subjectType", subjectType).setParameter("slugs", slugs);
+    }
+    if (!targetIds.isEmpty()) {
+      query.setParameter("targetIds", targetIds.stream().map(String::valueOf).toList());
+    }
+    return ((List<Object>) query.getResultList())
+        .stream().map(o -> ((Number) o).longValue()).toList();
+  }
 }

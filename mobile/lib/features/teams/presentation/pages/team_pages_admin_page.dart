@@ -229,6 +229,21 @@ class _PagesState extends ConsumerState<_Pages> {
         client.undeletePage(teamSlug: _slug, pageSlug: page.slug),
   );
 
+  Future<void> _purge(TeamPageSummaryDto page) => _write(
+    done: 'teams.pages.purged'.tr(),
+    pageSlugs: <String>[page.slug],
+    confirm: () => confirmDestructive(
+      context,
+      title: 'teams.pages.purgeConfirm.title'.tr(),
+      message: 'teams.pages.purgeConfirm.message'.tr(
+        namedArgs: <String, String>{'name': page.title},
+      ),
+      confirmLabel: 'common.purge'.tr(),
+    ),
+    write: (TeamPagesClient client) =>
+        client.purgePage(teamSlug: _slug, pageSlug: page.slug),
+  );
+
   void _openNew() {
     if (_busy) return;
     context.push(Paths.teamAdminPageNew(_slug));
@@ -399,6 +414,7 @@ class _PagesState extends ConsumerState<_Pages> {
               onEdit: () => _openEdit(page),
               onDelete: () => _delete(page),
               onRestore: () => _restore(page),
+              onPurge: () => _purge(page),
             );
           },
         ),
@@ -409,7 +425,7 @@ class _PagesState extends ConsumerState<_Pages> {
 
 /// Une ligne de la liste : le titre, la visibilité (et « Supprimé » pour une
 /// page à la corbeille), puis les gestes — monter, descendre, modifier,
-/// supprimer ; une page supprimée n'offre que d'être restaurée, et de changer
+/// supprimer ; une page supprimée n'offre que d'être restaurée ou effacée pour de bon, et de changer
 /// de rang.
 class _PageRow extends StatelessWidget {
   const _PageRow({
@@ -423,6 +439,7 @@ class _PageRow extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onRestore,
+    required this.onPurge,
   });
 
   final TeamPageSummaryDto page;
@@ -440,6 +457,7 @@ class _PageRow extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onRestore;
+  final VoidCallback onPurge;
 
   @override
   Widget build(BuildContext context) {
@@ -519,6 +537,14 @@ class _PageRow extends StatelessWidget {
                     tooltip: 'teams.pages.restoreSemantic'.tr(namedArgs: named),
                     color: c.success,
                     onPressed: enabled && canRestore ? onRestore : null,
+                  ),
+                if (page.deleted)
+                  RowIconAction(
+                    key: keys.teamPages.rowPurge(page.id),
+                    icon: PdlIcons.deleteForever,
+                    tooltip: 'teams.pages.purgeSemantic'.tr(namedArgs: named),
+                    color: c.danger,
+                    onPressed: enabled ? onPurge : null,
                   )
                 else ...<Widget>[
                   RowIconAction(

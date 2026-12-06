@@ -19,6 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
   @JsonSubTypes.Type(value = IncompatibleVisibilityDetails.class, name = "INCOMPATIBLE_VISIBILITY"),
   @JsonSubTypes.Type(value = TeamMemberLimitDetails.class, name = "TEAM_MEMBER_LIMIT_REACHED"),
   @JsonSubTypes.Type(value = PlannerQuotaDetails.class, name = "PLANNER_QUOTA_REACHED"),
+  @JsonSubTypes.Type(value = RouteInUseDetails.class, name = "ROUTE_IN_USE"),
 })
 @Schema(
     description = "Error details",
@@ -34,6 +35,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
           value = "TEAM_MEMBER_LIMIT_REACHED",
           schema = TeamMemberLimitDetails.class),
       @DiscriminatorMapping(value = "PLANNER_QUOTA_REACHED", schema = PlannerQuotaDetails.class),
+      @DiscriminatorMapping(value = "ROUTE_IN_USE", schema = RouteInUseDetails.class),
     },
     oneOf = {
       ErrorValidationDetails.class,
@@ -41,7 +43,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
       AssetNotAvailableDetails.class,
       IncompatibleVisibilityDetails.class,
       TeamMemberLimitDetails.class,
-      PlannerQuotaDetails.class
+      PlannerQuotaDetails.class,
+      RouteInUseDetails.class
     })
 @ValidateSchema
 public interface ErrorDetails {

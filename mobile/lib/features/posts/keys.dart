@@ -57,6 +57,7 @@ class PostManageKeys {
   final reinstate = const _PostManageKey('reinstate');
   final delete = const _PostManageKey('delete');
   final restore = const _PostManageKey('restore');
+  final purge = const _PostManageKey('purge');
   final report = const _PostManageKey('report');
 
   /// Le bandeau d'une publication supprimée.

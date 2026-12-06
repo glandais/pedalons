@@ -987,6 +987,88 @@ export const prefetchGetTripParticipantsQuery = async <
 }
 
 /**
+ * Erase a soft-deleted trip and everything that hangs off it (stages, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete trip
+ */
+export const purgeTrip = (
+  teamSlug: string,
+  tripSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/teams/${teamSlug}/trips/${tripSlug}/permanent`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getPurgeTripMutationKey = () => ['purgeTrip'] as const
+
+export const getPurgeTripMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purgeTrip>>,
+    TError,
+    PurgeTripMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purgeTrip>>,
+  TError,
+  PurgeTripMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPurgeTripMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purgeTrip>>,
+    PurgeTripMutationVariables
+  > = (props) => {
+    const { teamSlug, tripSlug } = props ?? {}
+
+    return purgeTrip(teamSlug, tripSlug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PurgeTripMutationResult = NonNullable<Awaited<ReturnType<typeof purgeTrip>>>
+
+export type PurgeTripMutationError = ErrorType<ErrorResponse>
+export type PurgeTripMutationVariables = { teamSlug: string; tripSlug: string }
+
+/**
+ * Erase a soft-deleted trip and everything that hangs off it (stages, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete trip
+ */
+export const usePurgeTrip = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purgeTrip>>,
+      TError,
+      PurgeTripMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof purgeTrip>>,
+  TError,
+  PurgeTripMutationVariables,
+  TContext
+> => {
+  return useMutation(getPurgeTripMutationOptions(options), queryClient)
+}
+/**
  * Change trip URL slug. Requires organizer permissions.
  * @summary Change trip slug
  */

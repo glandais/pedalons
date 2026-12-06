@@ -38,6 +38,10 @@ enum ErrorCode {
   invalidSlug('INVALID_SLUG'),
   @JsonValue('SLUG_TAKEN')
   slugTaken('SLUG_TAKEN'),
+  @JsonValue('ENTITY_NOT_DELETED')
+  entityNotDeleted('ENTITY_NOT_DELETED'),
+  @JsonValue('ROUTE_IN_USE')
+  routeInUse('ROUTE_IN_USE'),
   @JsonValue('USER_NOT_SYNCED')
   userNotSynced('USER_NOT_SYNCED'),
   @JsonValue('GROUP_FULL')

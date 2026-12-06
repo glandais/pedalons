@@ -7,12 +7,14 @@ import i18next from 'i18next'
 import { paths } from '../../config/paths'
 import { withMapColor } from '@/hooks/filters/mapColorFilters'
 import { Box, Button, Loader, Menu } from '@mantine/core'
-import { IconCopy, IconFileUpload, IconRestore, IconTrash } from '@tabler/icons-react'
+import { IconCopy, IconFileUpload, IconRestore, IconTrash, IconTrashX } from '@tabler/icons-react'
 import {
   useCreatePreviewFromRoute,
   useDeleteRoute,
   useDuplicateRoute,
   useUndeleteRoute,
+  usePurgeRoute,
+  getGetRouteQueryKey,
 } from '@/api/endpoints/routes/routes'
 import { getListMyPreviewsQueryKey } from '@/api/endpoints/gpx-previews/gpx-previews'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
@@ -28,6 +30,7 @@ import {
   type RetouchMode,
 } from '../../components/routeRetouch/RouteRetouchModal'
 import { useRouteRetouchOffer } from '../../components/routeRetouch/useRouteRetouchOffer'
+import { useRouteInUseRefusal } from '@/components/route/useRouteInUseRefusal'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
@@ -58,10 +61,13 @@ export function RouteDetailPage() {
   const team = route?.team
   const deleteRouteMutation = useDeleteRoute()
   const undeleteRouteMutation = useUndeleteRoute()
+  const purgeRouteMutation = usePurgeRoute()
+  const routeInUse = useRouteInUseRefusal(teamSlug ?? '')
   const duplicateRouteMutation = useDuplicateRoute()
   const createPreviewMutation = useCreatePreviewFromRoute()
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [showPurgeConfirm, setShowPurgeConfirm] = useState(false)
   const [showDuplicate, setShowDuplicate] = useState(false)
   const [retouchMode, setRetouchMode] = useState<RetouchMode | null>(null)
   const gpxInputRef = useRef<HTMLInputElement>(null)
@@ -98,6 +104,31 @@ export function RouteDetailPage() {
         }
       )
     }
+  }
+
+  // Erases a route already in the trash. A route that a ride, a trip or a stage still uses is
+  // refused with the list of them. Its cached detail is dropped, a refetch would be a 404.
+  const handlePurge = () => {
+    if (!routeSlug || !teamSlug) return
+    purgeRouteMutation.mutate(
+      { teamSlug, routeSlug },
+      {
+        onSuccess: () => {
+          queryClient.removeQueries({ queryKey: getGetRouteQueryKey(teamSlug, routeSlug) })
+          invalidateRouteQueries(queryClient, teamSlug)
+          notifications.show({
+            message: i18next.t('routes.notifications.purged'),
+            color: 'green',
+          })
+          setShowPurgeConfirm(false)
+          navigate(paths.routes(teamSlug))
+        },
+        onError: (error) => {
+          setShowPurgeConfirm(false)
+          routeInUse.offer(error)
+        },
+      }
+    )
   }
 
   const handleRestore = async () => {
@@ -211,20 +242,29 @@ export function RouteDetailPage() {
               {route.deleted ? (
                 // A deleted route can only be restored: deleting it again changes nothing (D11)
                 canDelete && (
-                  <Menu.Item
-                    color="green"
-                    disabled={undeleteRouteMutation.isPending}
-                    leftSection={
-                      undeleteRouteMutation.isPending ? (
-                        <Loader size="xs" />
-                      ) : (
-                        <IconRestore size={14} />
-                      )
-                    }
-                    onClick={handleRestore}
-                  >
-                    {t('actions.restore')}
-                  </Menu.Item>
+                  <>
+                    <Menu.Item
+                      color="green"
+                      disabled={undeleteRouteMutation.isPending}
+                      leftSection={
+                        undeleteRouteMutation.isPending ? (
+                          <Loader size="xs" />
+                        ) : (
+                          <IconRestore size={14} />
+                        )
+                      }
+                      onClick={handleRestore}
+                    >
+                      {t('actions.restore')}
+                    </Menu.Item>
+                    <Menu.Item
+                      color="danger"
+                      leftSection={<IconTrashX size={14} />}
+                      onClick={() => setShowPurgeConfirm(true)}
+                    >
+                      {t('actions.purge')}
+                    </Menu.Item>
+                  </>
                 )
               ) : (
                 <>
@@ -321,6 +361,18 @@ export function RouteDetailPage() {
         variant="danger"
         isLoading={deleteRouteMutation.isPending}
       />
+
+      <ConfirmDialog
+        isOpen={showPurgeConfirm}
+        onClose={() => setShowPurgeConfirm(false)}
+        onConfirm={handlePurge}
+        title={t('actions.purge')}
+        message={t('routes.detail.confirmations.purge')}
+        confirmText={t('actions.purge')}
+        variant="danger"
+        isLoading={purgeRouteMutation.isPending}
+      />
+      {routeInUse.dialog}
 
       {showDuplicate && (
         <DuplicateRouteModal

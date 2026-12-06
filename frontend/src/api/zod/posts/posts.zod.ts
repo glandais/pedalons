@@ -1876,6 +1876,17 @@ export const DeletePostParams = zod.object({
 export const DeletePostResponse = zod.void()
 
 /**
+ * Erase a soft-deleted post and everything that hangs off it (comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete post
+ */
+export const PurgePostParams = zod.object({
+  postSlug: zod.string().describe('Post URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const PurgePostResponse = zod.void()
+
+/**
  * Change post URL slug. Requires organizer permissions.
  * @summary Change post slug
  */

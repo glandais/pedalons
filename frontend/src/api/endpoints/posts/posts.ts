@@ -470,6 +470,88 @@ export const useDeletePost = <TError = ErrorType<ErrorResponse>, TContext = unkn
   return useMutation(getDeletePostMutationOptions(options), queryClient)
 }
 /**
+ * Erase a soft-deleted post and everything that hangs off it (comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete post
+ */
+export const purgePost = (
+  teamSlug: string,
+  postSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/teams/${teamSlug}/posts/${postSlug}/permanent`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getPurgePostMutationKey = () => ['purgePost'] as const
+
+export const getPurgePostMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purgePost>>,
+    TError,
+    PurgePostMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purgePost>>,
+  TError,
+  PurgePostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPurgePostMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purgePost>>,
+    PurgePostMutationVariables
+  > = (props) => {
+    const { teamSlug, postSlug } = props ?? {}
+
+    return purgePost(teamSlug, postSlug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PurgePostMutationResult = NonNullable<Awaited<ReturnType<typeof purgePost>>>
+
+export type PurgePostMutationError = ErrorType<ErrorResponse>
+export type PurgePostMutationVariables = { teamSlug: string; postSlug: string }
+
+/**
+ * Erase a soft-deleted post and everything that hangs off it (comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete post
+ */
+export const usePurgePost = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purgePost>>,
+      TError,
+      PurgePostMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof purgePost>>,
+  TError,
+  PurgePostMutationVariables,
+  TContext
+> => {
+  return useMutation(getPurgePostMutationOptions(options), queryClient)
+}
+/**
  * Change post URL slug. Requires organizer permissions.
  * @summary Change post slug
  */

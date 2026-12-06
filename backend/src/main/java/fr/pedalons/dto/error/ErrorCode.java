@@ -27,6 +27,16 @@ public enum ErrorCode {
   NOT_REGISTERED,
   INVALID_SLUG,
   SLUG_TAKEN,
+  /**
+   * A permanent deletion was asked on an entity that is not in the trash — HTTP 409. Only a
+   * soft-deleted entity can be erased.
+   */
+  ENTITY_NOT_DELETED,
+  /**
+   * A permanent deletion of a route that a ride group, a trip or a trip stage still uses, deleted
+   * ones included — HTTP 409, with {@link RouteInUseDetails}.
+   */
+  ROUTE_IN_USE,
   USER_NOT_SYNCED,
   GROUP_FULL,
   RIDE_PAST,

@@ -11,6 +11,7 @@ import {
   useUpdatePost,
   useDeletePost,
   useUndeletePost,
+  usePurgePost,
   getGetPostQueryKey,
 } from '../../api/endpoints/posts/posts'
 import { usePostDetailData } from './postDetailData'
@@ -43,6 +44,7 @@ export function PostDetailPage() {
   const [showCancelConfirm, setShowCancelConfirm] = useState(false)
   const [showUncancelConfirm, setShowUncancelConfirm] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [showPurgeConfirm, setShowPurgeConfirm] = useState(false)
 
   const { post: postQuery } = usePostDetailData(teamSlug, postSlug)
   const { data: post, isLoading: isLoadingPost, error, refetch } = postQuery
@@ -52,6 +54,7 @@ export function PostDetailPage() {
   const updateMutation = useUpdatePost()
   const deleteMutation = useDeletePost()
   const undeleteMutation = useUndeletePost()
+  const purgeMutation = usePurgePost()
 
   useCanonicalPath(team && post ? paths.post(team.slug, post.slug) : undefined)
 
@@ -158,6 +161,23 @@ export function PostDetailPage() {
     )
   }
 
+  // Erases a post already in the trash: its cached detail is dropped, a refetch would be a 404.
+  const handlePurge = () => {
+    purgeMutation.mutate(
+      { teamSlug: teamSlug!, postSlug: postSlug! },
+      {
+        onSuccess: () => {
+          queryClient.removeQueries({ queryKey: getGetPostQueryKey(teamSlug!, postSlug!) })
+          queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug!) })
+          queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug!) })
+          notifications.show({ message: i18next.t('posts.notifications.purged'), color: 'green' })
+          setShowPurgeConfirm(false)
+          navigate(paths.teamPosts(teamSlug!))
+        },
+      }
+    )
+  }
+
   const handleRestore = () => {
     undeleteMutation.mutate(
       { teamSlug: teamSlug!, postSlug: postSlug! },
@@ -223,7 +243,12 @@ export function PostDetailPage() {
                     {t('actions.restore')}
                   </Menu.Item>
                 )}
-                {post.permissions.canDelete && (
+                {post.deleted && post.permissions.canDelete && (
+                  <Menu.Item onClick={() => setShowPurgeConfirm(true)} color="danger">
+                    {t('actions.purge')}
+                  </Menu.Item>
+                )}
+                {post.permissions.canDelete && !post.deleted && (
                   <>
                     <Menu.Divider />
                     <Menu.Item onClick={() => setShowDeleteConfirm(true)} color="danger">
@@ -337,6 +362,16 @@ export function PostDetailPage() {
           confirmText={t('actions.delete')}
           variant="danger"
           isLoading={deleteMutation.isPending}
+        />
+        <ConfirmDialog
+          isOpen={showPurgeConfirm}
+          onClose={() => setShowPurgeConfirm(false)}
+          onConfirm={handlePurge}
+          title={t('actions.purge')}
+          message={t('posts.detail.confirmations.purge')}
+          confirmText={t('actions.purge')}
+          variant="danger"
+          isLoading={purgeMutation.isPending}
         />
       </Stack>
     </Container>

@@ -16,6 +16,8 @@ import 'local_date.dart';
 import 'not_found_details.dart';
 import 'planner_quota_details.dart';
 import 'planner_quota_scope.dart';
+import 'route_in_use_details.dart';
+import 'route_in_use_usage_dto.dart';
 import 'searched_by.dart';
 import 'team_member_limit_details.dart';
 
@@ -84,6 +86,24 @@ sealed class ErrorDetails with _$ErrorDetails {
     /// Name of the team, for TEAM only
     String? teamName,
   }) = ErrorDetailsPlannerQuotaReached;
+
+  @FreezedUnionValue('ROUTE_IN_USE')
+  const factory ErrorDetails.routeInUse({
+    /// Distinct rides with at least one group on the route, deleted or not
+    required int rides,
+
+    /// Trips whose own route is this one, deleted or not
+    required int trips,
+
+    /// Trip stages on the route, deleted or not
+    required int stages,
+
+    /// Where the route is used, most recent first, at most 50. Empty when the caller may not read the trash of the team: only the counts are then given.
+    required List<RouteInUseUsageDto> usages,
+
+    /// More usages exist than the list holds
+    required bool truncated,
+  }) = ErrorDetailsRouteInUse;
 
   factory ErrorDetails.fromJson(Map<String, Object?> json) =>
       _$ErrorDetailsFromJson(json);

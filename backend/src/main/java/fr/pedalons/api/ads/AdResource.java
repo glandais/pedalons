@@ -436,6 +436,42 @@ public class AdResource {
     return Response.ok(dto).build();
   }
 
+  @DELETE
+  @Path("/{slug}/permanent")
+  @Operation(
+      operationId = "purgeAd",
+      summary = "Permanently delete ad",
+      description =
+          "Erase a soft-deleted ad and everything that hangs off it (contacts, photos). Same rights"
+              + " as restoring it. Irreversible. The plain delete stays a soft delete.")
+  @APIResponses({
+    @APIResponse(responseCode = "204", description = "Permanently deleted"),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "Not allowed, or removed by moderation and the caller is not a platform admin",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or ad not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description = "ENTITY_NOT_DELETED: the ad is not in the trash",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response purgeAd(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Ad URL slug") @PathParam("slug") String slug) {
+    adService.purgeAd(teamSlug, slug);
+    return Response.noContent().build();
+  }
+
   // ── Status alone, and calendar file (docs/LEDGER_DONE.md WEB-33) ──────────────────────────
 
   @PATCH

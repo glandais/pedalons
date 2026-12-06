@@ -216,6 +216,42 @@ public class TeamPageResource {
     return Response.ok(dto).build();
   }
 
+  @DELETE
+  @Path("/{pageSlug}/permanent")
+  @Operation(
+      operationId = "purgePage",
+      summary = "Permanently delete team page",
+      description =
+          "Erase a soft-deleted team page and everything that hangs off it (files). Same rights as"
+              + " restoring it. Irreversible. The plain delete stays a soft delete.")
+  @APIResponses({
+    @APIResponse(responseCode = "204", description = "Permanently deleted"),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "Not allowed, or removed by moderation and the caller is not a platform admin",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or team page not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description = "ENTITY_NOT_DELETED: the team page is not in the trash",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response purgePage(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Page URL slug") @PathParam("pageSlug") String pageSlug) {
+    teamPageService.purgePage(teamSlug, pageSlug);
+    return Response.noContent().build();
+  }
+
   @PUT
   @Path("/reorder")
   @Operation(

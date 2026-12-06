@@ -75,6 +75,7 @@ class _Pages implements TeamPagesClient {
   final List<List<String>> reorders = <List<String>>[];
   final List<String> deleted = <String>[];
   final List<String> restored = <String>[];
+  final List<String> purged = <String>[];
 
   Future<void> _write() async {
     await writeGate?.future;
@@ -115,6 +116,19 @@ class _Pages implements TeamPagesClient {
     pages = <TeamPageSummaryDto>[
       for (final TeamPageSummaryDto p in pages)
         p.slug == pageSlug ? p.copyWith(deleted: true) : p,
+    ];
+  }
+
+  @override
+  Future<void> purgePage({
+    required String pageSlug,
+    required String teamSlug,
+  }) async {
+    await _write();
+    purged.add(pageSlug);
+    pages = <TeamPageSummaryDto>[
+      for (final TeamPageSummaryDto p in pages)
+        if (p.slug != pageSlug) p,
     ];
   }
 
@@ -710,6 +724,35 @@ void main() {
       expect(find.byKey(k.errorBanner), findsOneWidget);
       expect(find.byKey(k.rowDeleted('pg2')), findsNothing);
       expect(find.byKey(k.rowDelete('pg2')), findsOneWidget);
+    });
+
+    testWidgets('« Supprimer définitivement » : seulement sur une page '
+        'supprimée, après confirmation', (WidgetTester tester) async {
+      final _Pages pages = _Pages(<TeamPageSummaryDto>[
+        _faq,
+        _rules.copyWith(deleted: true),
+      ]);
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        pages: pages,
+      );
+
+      expect(find.byKey(k.rowPurge('pg2')), findsOneWidget);
+      expect(find.byKey(k.rowPurge('pg1')), findsNothing);
+
+      await tester.tap(find.byKey(k.rowPurge('pg2')));
+      await settle(tester);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+      expect(pages.purged, isEmpty);
+
+      await tester.tap(find.byKey(k.rowPurge('pg2')));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(pages.purged, <String>['reglement']);
+      expect(find.text('Page supprimée définitivement'), findsOneWidget);
     });
 
     testWidgets('« Restaurer » part aussitôt ; la page revient', (

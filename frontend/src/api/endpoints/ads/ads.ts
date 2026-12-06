@@ -1057,6 +1057,88 @@ export const prefetchGetAdEditQuery = async <
 }
 
 /**
+ * Erase a soft-deleted ad and everything that hangs off it (contacts, photos). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete ad
+ */
+export const purgeAd = (
+  teamSlug: string,
+  slug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/teams/${teamSlug}/classifieds/${slug}/permanent`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getPurgeAdMutationKey = () => ['purgeAd'] as const
+
+export const getPurgeAdMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purgeAd>>,
+    TError,
+    PurgeAdMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purgeAd>>,
+  TError,
+  PurgeAdMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPurgeAdMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purgeAd>>,
+    PurgeAdMutationVariables
+  > = (props) => {
+    const { teamSlug, slug } = props ?? {}
+
+    return purgeAd(teamSlug, slug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PurgeAdMutationResult = NonNullable<Awaited<ReturnType<typeof purgeAd>>>
+
+export type PurgeAdMutationError = ErrorType<ErrorResponse>
+export type PurgeAdMutationVariables = { teamSlug: string; slug: string }
+
+/**
+ * Erase a soft-deleted ad and everything that hangs off it (contacts, photos). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete ad
+ */
+export const usePurgeAd = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purgeAd>>,
+      TError,
+      PurgeAdMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof purgeAd>>,
+  TError,
+  PurgeAdMutationVariables,
+  TContext
+> => {
+  return useMutation(getPurgeAdMutationOptions(options), queryClient)
+}
+/**
  * Change ad URL slug. Requires admin permissions.
  * @summary Change ad slug
  */

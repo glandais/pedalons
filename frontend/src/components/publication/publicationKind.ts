@@ -16,12 +16,14 @@ interface KindLabels {
   uncancelled: TranslationKey
   deleted: TranslationKey
   restored: TranslationKey
+  purged: TranslationKey
   cancelAction: TranslationKey
   uncancelAction: TranslationKey
   confirmUnpublish: TranslationKey
   confirmCancel: TranslationKey
   confirmUncancel: TranslationKey
   confirmDelete: TranslationKey
+  confirmPurge: TranslationKey
   nonMemberMessage: TranslationKey
   nonMemberViewTeam: TranslationKey
   notAuthenticatedMessage: TranslationKey
@@ -42,12 +44,14 @@ export const KIND_LABELS: Record<PublicationKind, KindLabels> = {
     uncancelled: 'rides.notifications.uncancelled',
     deleted: 'rides.notifications.deleted',
     restored: 'rides.notifications.restored',
+    purged: 'rides.notifications.purged',
     cancelAction: 'rides.detail.actions.cancel',
     uncancelAction: 'rides.detail.actions.uncancel',
     confirmUnpublish: 'rides.detail.confirmations.unpublish',
     confirmCancel: 'rides.detail.confirmations.cancel',
     confirmUncancel: 'rides.detail.confirmations.uncancel',
     confirmDelete: 'rides.detail.confirmations.delete',
+    confirmPurge: 'rides.detail.confirmations.purge',
     nonMemberMessage: 'rides.detail.nonMember.message',
     nonMemberViewTeam: 'rides.detail.nonMember.viewTeam',
     notAuthenticatedMessage: 'rides.detail.notAuthenticated.message',
@@ -62,12 +66,14 @@ export const KIND_LABELS: Record<PublicationKind, KindLabels> = {
     uncancelled: 'trips.notifications.uncancelled',
     deleted: 'trips.notifications.deleted',
     restored: 'trips.notifications.restored',
+    purged: 'trips.notifications.purged',
     cancelAction: 'trips.detail.actions.cancel',
     uncancelAction: 'trips.detail.actions.uncancel',
     confirmUnpublish: 'trips.detail.confirmations.unpublish',
     confirmCancel: 'trips.detail.confirmations.cancel',
     confirmUncancel: 'trips.detail.confirmations.uncancel',
     confirmDelete: 'trips.detail.confirmations.delete',
+    confirmPurge: 'trips.detail.confirmations.purge',
     nonMemberMessage: 'trips.detail.nonMember.message',
     nonMemberViewTeam: 'trips.detail.nonMember.viewTeam',
     notAuthenticatedMessage: 'trips.detail.notAuthenticated.message',

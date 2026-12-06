@@ -33,6 +33,7 @@ import {
   useChangeAdStatus,
   useDeleteAd,
   useUndeleteAd,
+  usePurgeAd,
   getListAdsQueryKey,
   getGetAdQueryKey,
 } from '../../api/endpoints/ads/ads'
@@ -67,6 +68,7 @@ export function AdDetailPage() {
   const queryClient = useQueryClient()
   const [showUnpublishConfirm, setShowUnpublishConfirm] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [showPurgeConfirm, setShowPurgeConfirm] = useState(false)
   const [contactOpen, setContactOpen] = useState(false)
   /**
    * What came of writing to the author. `sent` and `optedOut` are *states of the page*, not
@@ -88,6 +90,7 @@ export function AdDetailPage() {
   const statusMutation = useChangeAdStatus()
   const deleteMutation = useDeleteAd()
   const undeleteMutation = useUndeleteAd()
+  const purgeMutation = usePurgeAd()
 
   if (!isLoadingTeam && !team) {
     return <Navigate to={paths.teams()} replace />
@@ -184,6 +187,23 @@ export function AdDetailPage() {
     )
   }
 
+  // Erases an ad already in the trash: its cached detail is dropped, a refetch would be a 404.
+  const handlePurge = () => {
+    purgeMutation.mutate(
+      { teamSlug: teamSlug!, slug: adSlug! },
+      {
+        onSuccess: () => {
+          queryClient.removeQueries({ queryKey: getGetAdQueryKey(teamSlug!, adSlug!) })
+          queryClient.invalidateQueries({ queryKey: getListAdsQueryKey(teamSlug!) })
+          invalidateTeamDashboard(queryClient, teamSlug!)
+          notifications.show({ message: i18next.t('ads.notifications.purged'), color: 'green' })
+          setShowPurgeConfirm(false)
+          navigate(paths.ads(teamSlug!))
+        },
+      }
+    )
+  }
+
   const handleRestore = () => {
     undeleteMutation.mutate(
       { teamSlug: teamSlug!, slug: adSlug! },
@@ -253,7 +273,12 @@ export function AdDetailPage() {
                   {t('actions.restore')}
                 </Menu.Item>
               )}
-              {ad.permissions.canDelete && (
+              {ad.deleted && ad.permissions.canDelete && (
+                <Menu.Item onClick={() => setShowPurgeConfirm(true)} color="danger">
+                  {t('actions.purge')}
+                </Menu.Item>
+              )}
+              {ad.permissions.canDelete && !ad.deleted && (
                 <>
                   <Menu.Divider />
                   <Menu.Item onClick={() => setShowDeleteConfirm(true)} color="danger">
@@ -389,6 +414,16 @@ export function AdDetailPage() {
         confirmText={t('actions.delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}
+      />
+      <ConfirmDialog
+        isOpen={showPurgeConfirm}
+        onClose={() => setShowPurgeConfirm(false)}
+        onConfirm={handlePurge}
+        title={t('actions.purge')}
+        message={t('ads.detail.confirmations.purge')}
+        confirmText={t('actions.purge')}
+        variant="danger"
+        isLoading={purgeMutation.isPending}
       />
     </Container>
   )

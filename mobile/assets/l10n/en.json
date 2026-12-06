@@ -127,7 +127,8 @@
     "delete": "Delete",
     "open": "Open",
     "details": "Details",
-    "directionsTo": "Directions to {place}"
+    "directionsTo": "Directions to {place}",
+    "purge": "Delete permanently"
   },
   "placeholders": {
     "teamPage": {
@@ -542,7 +543,13 @@
         "created": "Page created",
         "saved": "Page updated",
         "visibilityUnknown": "This version of the app does not know this page's visibility: choose another one to save, or update the app."
-      }
+      },
+      "purgeSemantic": "Permanently delete {name}",
+      "purgeConfirm": {
+        "title": "Permanently delete page",
+        "message": "Do you really want to permanently delete the page “{name}”? This cannot be undone."
+      },
+      "purged": "Page permanently deleted"
     },
     "discovery": {
       "title": "Discover teams",
@@ -1150,7 +1157,11 @@
       "cancelMessage": "It will stay visible, marked cancelled.",
       "deleteTitle": "Delete the ride?",
       "deleteMessage": "It will disappear from lists. A team administrator can restore it.",
-      "deletedBanner": "This ride is deleted. Only team administrators can see it."
+      "deletedBanner": "This ride is deleted. Only team administrators can see it.",
+      "purge": "Delete permanently",
+      "purgeTitle": "Permanently delete the ride?",
+      "purgeMessage": "Its groups, registrations, comments and files will be erased. This cannot be undone.",
+      "purged": "Ride permanently deleted"
     },
     "groupSwitchTo": "Switch to {group}",
     "groupLeaveLong": "Leave the group",
@@ -1206,7 +1217,11 @@
       "cancelMessage": "It will stay visible, marked cancelled.",
       "deleteTitle": "Delete the post?",
       "deleteMessage": "It will disappear from lists. A team administrator can restore it.",
-      "deletedBanner": "This post is deleted. Only team administrators can see it."
+      "deletedBanner": "This post is deleted. Only team administrators can see it.",
+      "purge": "Delete permanently",
+      "purgeTitle": "Permanently delete the post?",
+      "purgeMessage": "Its comments and files will be erased. This cannot be undone.",
+      "purged": "Post permanently deleted"
     }
   },
   "ads": {
@@ -1344,7 +1359,11 @@
       "unpublishMessage": "It will go back to draft and members will no longer see it.",
       "deleteTitle": "Delete the ad?",
       "deleteMessage": "It will disappear from lists. A team administrator can restore it.",
-      "deletedBanner": "This ad is deleted. Only team administrators can see it."
+      "deletedBanner": "This ad is deleted. Only team administrators can see it.",
+      "purge": "Delete permanently",
+      "purgeTitle": "Permanently delete the ad?",
+      "purgeMessage": "Its photos will be erased. This cannot be undone.",
+      "purged": "Ad permanently deleted"
     }
   },
   "trips": {
@@ -1458,7 +1477,11 @@
       "cancelMessage": "It will stay visible, marked as cancelled.",
       "deleteTitle": "Delete the trip?",
       "deleteMessage": "It will disappear from lists. The team's Administrator role can restore it.",
-      "deletedBanner": "This trip is deleted. Only the team's Administrator role can see it."
+      "deletedBanner": "This trip is deleted. Only the team's Administrator role can see it.",
+      "purge": "Delete permanently",
+      "purgeTitle": "Permanently delete the trip?",
+      "purgeMessage": "Its stages, registrations, comments and files will be erased. This cannot be undone.",
+      "purged": "Trip permanently deleted"
     }
   },
   "routes": {
@@ -1716,7 +1739,11 @@
       "duplicateTitle": "Duplicate the route",
       "track": "Track",
       "editCopy": "Edit a copy",
-      "copyCreated": "Copy created in your GPX files"
+      "copyCreated": "Copy created in your GPX files",
+      "purge": "Delete permanently",
+      "purgeTitle": "Permanently delete the route?",
+      "purgeMessage": "Its track, GPX and FIT files and comments will be erased. This cannot be undone.",
+      "purged": "Route permanently deleted"
     },
     "elevationRefining": "Provisional elevation profile",
     "surfaceDetail": {
@@ -1774,6 +1801,14 @@
         "teamLift": "To lift the limit, someone who administers the team can contact us.",
         "personalLift": "Joining a team on the Unlimited plan lifts this limit."
       }
+    },
+    "purgeBlocked": {
+      "title": "Permanent deletion not possible",
+      "message": "This route is still used, including by deleted rides or trips. Change their route or permanently delete them, then try again.",
+      "counts": "Rides: {rides}, trips: {trips}, stages: {stages}",
+      "more": "… and more",
+      "stage": "{trip} — {stage}",
+      "deletedUsage": "{name} (deleted)"
     }
   },
   "gpxTools": {
@@ -2504,7 +2539,9 @@
       "CONTENT_REJECTED": "This text contains words that aren't allowed on Pédalons. Rephrase it to publish.",
       "REPORT_SELF": "You can't report your own content.",
       "BLOCK_SELF": "You can't block yourself.",
-      "FEEDBACK_RATE_LIMITED": "Too many reports sent, try again later"
+      "FEEDBACK_RATE_LIMITED": "Too many reports sent, try again later",
+      "ENTITY_NOT_DELETED": "Only an item that is already deleted can be permanently deleted.",
+      "ROUTE_IN_USE": "This route is still used by rides or trips: it cannot be permanently deleted."
     },
     "outdated": {
       "title": "Update required",

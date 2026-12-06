@@ -21,6 +21,7 @@ class _StubPosts implements PostRepository {
   final List<String> statuses = <String>[];
   final List<String> deleted = <String>[];
   final List<String> restored = <String>[];
+  final List<String> purged = <String>[];
 
   @override
   Future<PostDto> changeStatus(
@@ -41,6 +42,10 @@ class _StubPosts implements PostRepository {
     restored.add('$teamSlug/$postSlug');
     return fixturePost(slug: postSlug);
   }
+
+  @override
+  Future<void> purgePost(String teamSlug, String postSlug) async =>
+      purged.add('$teamSlug/$postSlug');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -76,10 +81,17 @@ void main() {
       );
     });
 
-    test("une publication supprimée n'offre que sa restauration", () {
+    test("une publication supprimée n'offre que sa restauration ou sa suppression définitive", () {
       expect(postManageActions(fixturePost(deleted: true)), <PostManageAction>[
         PostManageAction.restore,
+        PostManageAction.purge,
       ]);
+      expect(
+        postManageActions(
+          fixturePost(deleted: true, permissions: kNoPermissions),
+        ),
+        isNot(contains(PostManageAction.purge)),
+      );
     });
 
     // Les droits viennent du bloc `permissions` de la publication, pas du
@@ -203,6 +215,26 @@ void main() {
 
       expect(posts.restored, <String>['n-peloton/retour-de-sortie']);
       expect(find.text('Publication restaurée'), findsOneWidget);
+    });
+
+    testWidgets('« Supprimer définitivement » demande confirmation', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, post: fixturePost(deleted: true));
+
+      await tester.tap(find.byKey(keys.postManage.purge));
+      await settle(tester);
+      expect(posts.purged, isEmpty);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+      expect(posts.purged, isEmpty);
+
+      await pump(tester, post: fixturePost(deleted: true));
+      await tester.tap(find.byKey(keys.postManage.purge));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(posts.purged, <String>['n-peloton/retour-de-sortie']);
     });
 
     testWidgets('la suppression demande confirmation, puis supprime', (

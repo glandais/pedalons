@@ -108,3 +108,27 @@ Map<String, dynamic> _$ErrorDetailsPlannerQuotaReachedToJson(
   'teamName': instance.teamName,
   'type': instance.$type,
 };
+
+ErrorDetailsRouteInUse _$ErrorDetailsRouteInUseFromJson(
+  Map<String, dynamic> json,
+) => ErrorDetailsRouteInUse(
+  rides: (json['rides'] as num).toInt(),
+  trips: (json['trips'] as num).toInt(),
+  stages: (json['stages'] as num).toInt(),
+  usages: (json['usages'] as List<dynamic>)
+      .map((e) => RouteInUseUsageDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  truncated: json['truncated'] as bool,
+  $type: json['type'] as String?,
+);
+
+Map<String, dynamic> _$ErrorDetailsRouteInUseToJson(
+  ErrorDetailsRouteInUse instance,
+) => <String, dynamic>{
+  'rides': instance.rides,
+  'trips': instance.trips,
+  'stages': instance.stages,
+  'usages': instance.usages.map((e) => e.toJson()).toList(),
+  'truncated': instance.truncated,
+  'type': instance.$type,
+};

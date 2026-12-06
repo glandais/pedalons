@@ -134,4 +134,9 @@ class RideRepository {
   Future<RideDto> undeleteRide(String teamSlug, String rideSlug) {
     return _ridesClient.undeleteRide(teamSlug: teamSlug, rideSlug: rideSlug);
   }
+
+  /// Efface pour de bon une sortie déjà supprimée (irréversible).
+  Future<void> purgeRide(String teamSlug, String rideSlug) {
+    return _ridesClient.purgeRide(teamSlug: teamSlug, rideSlug: rideSlug);
+  }
 }

@@ -56,6 +56,11 @@ public class NotificationService {
   @Inject NotificationRepository notificationRepository;
   @Inject NotificationPreferenceRepository preferenceRepository;
   @Inject NotificationDeliveryRepository deliveryRepository;
+  @Inject fr.pedalons.repository.notification.NotificationEventRepository eventRepository;
+
+  @Inject
+  fr.pedalons.repository.notification.TeamWebhookDeliveryRepository webhookDeliveryRepository;
+
   @Inject PushDeviceRepository pushDeviceRepository;
   @Inject NotificationTeamMuteRepository teamMuteRepository;
   @Inject NotificationSettingsRepository settingsRepository;
@@ -280,5 +285,40 @@ public class NotificationService {
     teamMuteRepository.deleteByUser(userId);
     settingsRepository.deleteByUser(userId);
     pushDeviceRepository.deleteByUser(userId);
+  }
+
+  /**
+   * Erases the events about a permanently deleted entity — its own (by payload key), its comments'
+   * and its participations' — with their deliveries, webhook deliveries and inbox rows. Children
+   * first, as {@code NotificationRetentionService}: the test schema has no {@code on delete
+   * cascade}.
+   */
+  @Transactional(Transactional.TxType.MANDATORY)
+  public void forgetSubject(
+      Long teamId,
+      @org.jspecify.annotations.Nullable String payloadKey,
+      Long subjectId,
+      java.util.Collection<Long> commentIds,
+      java.util.Collection<Long> participationIds,
+      @org.jspecify.annotations.Nullable String subjectType,
+      java.util.Collection<String> slugs,
+      java.util.Collection<Long> targetIds) {
+    List<Long> ids =
+        eventRepository.findIdsForPurge(
+            teamId,
+            payloadKey,
+            subjectId,
+            commentIds,
+            participationIds,
+            subjectType,
+            slugs,
+            targetIds);
+    if (ids.isEmpty()) {
+      return;
+    }
+    deliveryRepository.deleteByEventIds(ids);
+    webhookDeliveryRepository.deleteByEventIds(ids);
+    notificationRepository.deleteByEventIds(ids);
+    eventRepository.delete("id in ?1", ids);
   }
 }

@@ -2785,6 +2785,17 @@ export const GetAdEditResponse = zod
   .describe('Ad data')
 
 /**
+ * Erase a soft-deleted ad and everything that hangs off it (contacts, photos). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete ad
+ */
+export const PurgeAdParams = zod.object({
+  slug: zod.string().describe('Ad URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const PurgeAdResponse = zod.void()
+
+/**
  * Change ad URL slug. Requires admin permissions.
  * @summary Change ad slug
  */

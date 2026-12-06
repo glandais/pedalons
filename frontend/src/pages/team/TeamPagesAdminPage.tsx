@@ -14,6 +14,7 @@ import {
   IconTrash,
   IconMenu2,
   IconRestore,
+  IconTrashX,
 } from '@tabler/icons-react'
 import {
   ActionIcon,
@@ -31,6 +32,7 @@ import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
 import {
   useDeletePage,
   useUndeletePage,
+  usePurgePage,
   useReorderPages,
   getListPagesQueryKey,
 } from '@/api/endpoints/team-pages/team-pages'
@@ -51,6 +53,7 @@ export function TeamPagesAdminPage() {
   const { teamSlug } = useParams<{ teamSlug: string }>()
   const queryClient = useQueryClient()
   const [pageToDelete, setPageToDelete] = useState<TeamPageSummaryDto | null>(null)
+  const [pageToPurge, setPageToPurge] = useState<TeamPageSummaryDto | null>(null)
   const [draggedItem, setDraggedItem] = useState<TeamPageSummaryDto | null>(null)
 
   const { team: teamQuery, pages: pagesQuery } = useTeamPagesAdminData(teamSlug)
@@ -58,6 +61,7 @@ export function TeamPagesAdminPage() {
   const { data: pages, isLoading: isLoadingPages } = pagesQuery
   const deleteMutation = useDeletePage()
   const undeleteMutation = useUndeletePage()
+  const purgeMutation = usePurgePage()
   const reorderMutation = useReorderPages()
 
   useCanonicalPath(team ? paths.teamAdminPages(team.slug) : undefined)
@@ -96,6 +100,25 @@ export function TeamPagesAdminPage() {
               message: i18next.t('teams.pages.notifications.restored'),
               color: 'green',
             })
+          },
+        }
+      )
+    }
+  }
+
+  const confirmPurge = () => {
+    if (pageToPurge && teamSlug) {
+      purgeMutation.mutate(
+        { teamSlug: teamSlug, pageSlug: pageToPurge.slug },
+        {
+          onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: getListPagesQueryKey(teamSlug) })
+            queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(teamSlug) })
+            notifications.show({
+              message: i18next.t('teams.pages.notifications.purged'),
+              color: 'green',
+            })
+            setPageToPurge(null)
           },
         }
       )
@@ -253,14 +276,25 @@ export function TeamPagesAdminPage() {
                         <IconRestore size={20} />
                       </ActionIcon>
                     )}
-                    <ActionIcon
-                      variant="subtle"
-                      color="danger"
-                      onClick={() => handleDelete(page)}
-                      title={t('actions.delete')}
-                    >
-                      <IconTrash size={20} />
-                    </ActionIcon>
+                    {page.deleted ? (
+                      <ActionIcon
+                        variant="subtle"
+                        color="danger"
+                        onClick={() => setPageToPurge(page)}
+                        title={t('actions.purge')}
+                      >
+                        <IconTrashX size={20} />
+                      </ActionIcon>
+                    ) : (
+                      <ActionIcon
+                        variant="subtle"
+                        color="danger"
+                        onClick={() => handleDelete(page)}
+                        title={t('actions.delete')}
+                      >
+                        <IconTrash size={20} />
+                      </ActionIcon>
+                    )}
                   </Group>
                 </Group>
               </Paper>
@@ -299,6 +333,17 @@ export function TeamPagesAdminPage() {
         confirmText={t('actions.delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}
+      />
+
+      <ConfirmDialog
+        isOpen={!!pageToPurge}
+        onClose={() => setPageToPurge(null)}
+        onConfirm={confirmPurge}
+        title={t('actions.purge')}
+        message={t('teams.pages.confirmations.purge', { name: pageToPurge?.title })}
+        confirmText={t('actions.purge')}
+        variant="danger"
+        isLoading={purgeMutation.isPending}
       />
     </TeamAdminLayout>
   )

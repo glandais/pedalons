@@ -127,7 +127,8 @@
     "delete": "Supprimer",
     "open": "Ouvrir",
     "details": "Détails",
-    "directionsTo": "Itinéraire vers {place}"
+    "directionsTo": "Itinéraire vers {place}",
+    "purge": "Supprimer définitivement"
   },
   "placeholders": {
     "teamPage": {
@@ -542,7 +543,13 @@
         "created": "Page créée",
         "saved": "Page mise à jour",
         "visibilityUnknown": "Cette version de l'application ne connaît pas la visibilité de cette page : choisissez-en une autre pour enregistrer, ou mettez l'application à jour."
-      }
+      },
+      "purgeSemantic": "Supprimer définitivement {name}",
+      "purgeConfirm": {
+        "title": "Supprimer définitivement la page",
+        "message": "Voulez-vous vraiment supprimer définitivement la page « {name} » ? Cette action est irréversible."
+      },
+      "purged": "Page supprimée définitivement"
     },
     "discovery": {
       "title": "Découvrir des équipes",
@@ -1150,7 +1157,11 @@
       "cancelMessage": "Elle restera visible, marquée annulée.",
       "deleteTitle": "Supprimer la sortie ?",
       "deleteMessage": "Elle disparaîtra des listes. Le rôle Administrateur de l'équipe pourra la restaurer.",
-      "deletedBanner": "Cette sortie est supprimée. Seul le rôle Administrateur de l'équipe la voit."
+      "deletedBanner": "Cette sortie est supprimée. Seul le rôle Administrateur de l'équipe la voit.",
+      "purge": "Supprimer définitivement",
+      "purgeTitle": "Supprimer définitivement la sortie ?",
+      "purgeMessage": "Ses groupes, les inscriptions, les commentaires et les fichiers seront effacés. Cette action est irréversible.",
+      "purged": "Sortie supprimée définitivement"
     },
     "groupSwitchTo": "Changer pour {group}",
     "groupLeaveLong": "Quitter le groupe",
@@ -1206,7 +1217,11 @@
       "cancelMessage": "Elle restera visible, marquée annulée.",
       "deleteTitle": "Supprimer la publication ?",
       "deleteMessage": "Elle disparaîtra des listes. Le rôle Administrateur de l'équipe pourra la restaurer.",
-      "deletedBanner": "Cette publication est supprimée. Seul le rôle Administrateur de l'équipe la voit."
+      "deletedBanner": "Cette publication est supprimée. Seul le rôle Administrateur de l'équipe la voit.",
+      "purge": "Supprimer définitivement",
+      "purgeTitle": "Supprimer définitivement la publication ?",
+      "purgeMessage": "Ses commentaires et ses fichiers seront effacés. Cette action est irréversible.",
+      "purged": "Publication supprimée définitivement"
     }
   },
   "ads": {
@@ -1344,7 +1359,11 @@
       "unpublishMessage": "Elle repassera en brouillon et ne sera plus visible des membres.",
       "deleteTitle": "Supprimer l'annonce ?",
       "deleteMessage": "Elle disparaîtra des listes. Le rôle Administrateur de l'équipe pourra la restaurer.",
-      "deletedBanner": "Cette annonce est supprimée. Seul le rôle Administrateur de l'équipe la voit."
+      "deletedBanner": "Cette annonce est supprimée. Seul le rôle Administrateur de l'équipe la voit.",
+      "purge": "Supprimer définitivement",
+      "purgeTitle": "Supprimer définitivement l'annonce ?",
+      "purgeMessage": "Ses photos seront effacées. Cette action est irréversible.",
+      "purged": "Annonce supprimée définitivement"
     }
   },
   "trips": {
@@ -1458,7 +1477,11 @@
       "cancelMessage": "Il restera visible, marqué annulé.",
       "deleteTitle": "Supprimer le voyage ?",
       "deleteMessage": "Il disparaîtra des listes. Le rôle Administrateur de l'équipe pourra le restaurer.",
-      "deletedBanner": "Ce voyage est supprimé. Seul le rôle Administrateur de l'équipe le voit."
+      "deletedBanner": "Ce voyage est supprimé. Seul le rôle Administrateur de l'équipe le voit.",
+      "purge": "Supprimer définitivement",
+      "purgeTitle": "Supprimer définitivement le voyage ?",
+      "purgeMessage": "Ses étapes, les inscriptions, les commentaires et les fichiers seront effacés. Cette action est irréversible.",
+      "purged": "Voyage supprimé définitivement"
     }
   },
   "routes": {
@@ -1716,7 +1739,11 @@
       "duplicateTitle": "Dupliquer le parcours",
       "track": "Tracé",
       "editCopy": "Modifier une copie",
-      "copyCreated": "Copie créée dans vos fichiers GPX"
+      "copyCreated": "Copie créée dans vos fichiers GPX",
+      "purge": "Supprimer définitivement",
+      "purgeTitle": "Supprimer définitivement le parcours ?",
+      "purgeMessage": "Sa trace, ses fichiers GPX et FIT et les commentaires seront effacés. Cette action est irréversible.",
+      "purged": "Parcours supprimé définitivement"
     },
     "elevationRefining": "Profil d'altitude provisoire",
     "surfaceDetail": {
@@ -1774,6 +1801,14 @@
         "teamLift": "Pour lever la limite, une personne qui administre l'équipe peut nous contacter.",
         "personalLift": "Rejoindre une équipe en offre Illimitée lève cette limite."
       }
+    },
+    "purgeBlocked": {
+      "title": "Suppression définitive impossible",
+      "message": "Ce parcours est encore utilisé, y compris par des sorties ou des voyages supprimés. Changez leur parcours ou supprimez-les définitivement, puis réessayez.",
+      "counts": "Sorties : {rides}, voyages : {trips}, étapes : {stages}",
+      "more": "… et d'autres",
+      "stage": "{trip} — {stage}",
+      "deletedUsage": "{name} (supprimé)"
     }
   },
   "gpxTools": {
@@ -2504,7 +2539,9 @@
       "CONTENT_REJECTED": "Ce texte contient des termes interdits sur Pédalons. Reformulez-le pour publier.",
       "REPORT_SELF": "Vous ne pouvez pas signaler votre propre contenu.",
       "BLOCK_SELF": "Vous ne pouvez pas vous bloquer vous-même.",
-      "FEEDBACK_RATE_LIMITED": "Trop de signalements envoyés, réessayez plus tard"
+      "FEEDBACK_RATE_LIMITED": "Trop de signalements envoyés, réessayez plus tard",
+      "ENTITY_NOT_DELETED": "Seul un contenu déjà supprimé peut être supprimé définitivement.",
+      "ROUTE_IN_USE": "Ce parcours sert encore à des sorties ou des voyages : il ne peut pas être supprimé définitivement."
     },
     "outdated": {
       "title": "Mise à jour requise",

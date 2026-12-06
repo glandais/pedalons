@@ -72,6 +72,7 @@ class AdManageKeys {
   final unpublish = const _AdManageKey('unpublish');
   final delete = const _AdManageKey('delete');
   final restore = const _AdManageKey('restore');
+  final purge = const _AdManageKey('purge');
   final report = const _AdManageKey('report');
 
   /// Le bandeau d'une annonce supprimée.

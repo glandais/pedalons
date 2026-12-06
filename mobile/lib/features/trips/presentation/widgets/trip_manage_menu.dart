@@ -29,11 +29,12 @@ enum TripManageAction {
   reinstate,
   delete,
   restore,
+  purge,
   report,
 }
 
 /// Les gestes offerts pour [trip], dans l'ordre du menu. Un voyage supprimé
-/// n'offre que sa restauration.
+/// n'offre que sa restauration ou sa suppression définitive.
 ///
 /// Chaque geste suit le droit que le backend calcule pour **ce** voyage
 /// (`permissions`, docs/LEDGER_*.md MOB-137) : changer le statut demande
@@ -43,7 +44,12 @@ List<TripManageAction> tripManageActions(TripDto trip) {
   final bool edit = trip.permissions.canEdit;
   final bool delete = trip.permissions.canDelete;
   if (trip.deleted) {
-    return <TripManageAction>[if (delete) TripManageAction.restore];
+    return <TripManageAction>[
+      if (delete) ...<TripManageAction>[
+        TripManageAction.restore,
+        TripManageAction.purge,
+      ],
+    ];
   }
   return <TripManageAction>[
     if (edit && trip.status == Status.draft.json) TripManageAction.publish,
@@ -81,7 +87,8 @@ Future<void> showTripManageMenu(
             key: _key(a),
             icon: _icon(a),
             title: 'trips.manage.${_label(a)}'.tr(),
-            destructive: a == TripManageAction.delete,
+            destructive:
+                a == TripManageAction.delete || a == TripManageAction.purge,
             trailing: const SizedBox.shrink(),
             onTap: () => Navigator.of(sheetContext).pop(a),
           ),
@@ -126,6 +133,10 @@ Future<void> runTripManageAction(
       title: 'trips.manage.deleteTitle'.tr(),
       message: 'trips.manage.deleteMessage'.tr(),
     ),
+    TripManageAction.purge => (
+      title: 'trips.manage.purgeTitle'.tr(),
+      message: 'trips.manage.purgeMessage'.tr(),
+    ),
     _ => null,
   };
   if (confirm != null) {
@@ -156,6 +167,8 @@ Future<void> runTripManageAction(
         await repo.deleteTrip(team, trip.slug);
       case TripManageAction.restore:
         await repo.undeleteTrip(team, trip.slug);
+      case TripManageAction.purge:
+        await repo.purgeTrip(team, trip.slug);
       case TripManageAction.report:
         return;
     }
@@ -193,7 +206,7 @@ Future<void> runTripManageAction(
   messenger?.showSnackBar(
     SnackBar(content: Text('trips.manage.${_done(action)}'.tr())),
   );
-  if (action == TripManageAction.delete) {
+  if (action == TripManageAction.delete || action == TripManageAction.purge) {
     // L'écran d'un voyage supprimé n'a plus lieu d'être ouvert : retour
     // à ce qui était dessous, sinon à l'Agenda de l'équipe (comme au site).
     if (router.canPop()) {
@@ -211,6 +224,7 @@ String _label(TripManageAction a) => switch (a) {
   TripManageAction.reinstate => 'reinstate',
   TripManageAction.delete => 'delete',
   TripManageAction.restore => 'restore',
+  TripManageAction.purge => 'purge',
   TripManageAction.report => 'report',
 };
 
@@ -221,6 +235,7 @@ String _done(TripManageAction a) => switch (a) {
   TripManageAction.reinstate => 'reinstated',
   TripManageAction.delete => 'deleted',
   TripManageAction.restore => 'restored',
+  TripManageAction.purge => 'purged',
   TripManageAction.report => 'report',
 };
 
@@ -231,6 +246,7 @@ IconData _icon(TripManageAction a) => switch (a) {
   TripManageAction.reinstate => PdlIcons.refresh,
   TripManageAction.delete => PdlIcons.delete,
   TripManageAction.restore => PdlIcons.restore,
+  TripManageAction.purge => PdlIcons.deleteForever,
   TripManageAction.report => PdlIcons.report,
 };
 
@@ -241,5 +257,6 @@ Key _key(TripManageAction a) => switch (a) {
   TripManageAction.reinstate => keys.tripManage.reinstate,
   TripManageAction.delete => keys.tripManage.delete,
   TripManageAction.restore => keys.tripManage.restore,
+  TripManageAction.purge => keys.tripManage.purge,
   TripManageAction.report => keys.tripManage.report,
 };

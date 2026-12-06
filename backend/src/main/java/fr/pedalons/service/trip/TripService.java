@@ -26,6 +26,7 @@ import fr.pedalons.dto.weather.response.TripWeatherDto;
 import fr.pedalons.dto.weather.response.WeatherAttributionDto;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
+import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.TeamEntityType;
 import fr.pedalons.enums.Visibility;
@@ -534,6 +535,19 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     trip.setDeleted(true);
     tripRepository.persist(trip);
     contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.DELETED);
+  }
+
+  @CheckAccess(entityType = EntityType.TRIP, action = ActionType.DELETE)
+  @Transactional
+  public void purgeTrip(String teamSlug, String tripSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    Trip trip = findForPurge(team, tripSlug, true);
+    List<Long> entityIds = new java.util.ArrayList<>();
+    entityIds.add(trip.getId());
+    trip.getStages().forEach(stage -> entityIds.add(stage.getId()));
+    purge.purgeSatellites(
+        team, entityIds, ReportTargetType.TRIP, "tripId", trip.getId(), List.of());
+    purge.remove(trip, "Trip");
   }
 
   @CheckAccess(entityType = EntityType.TRIP, action = ActionType.DELETE)

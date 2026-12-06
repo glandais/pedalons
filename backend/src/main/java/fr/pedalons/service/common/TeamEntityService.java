@@ -28,6 +28,8 @@ public abstract class TeamEntityService<
 
   @Inject protected AssetService assetService;
 
+  @Inject protected TeamEntityPurgeService purge;
+
   @Inject protected SlugService slugService;
 
   @Inject protected TeamService teamService;
@@ -119,6 +121,21 @@ public abstract class TeamEntityService<
     if (!isPlatformAdmin() && contentReportRepository.isRemovedByModeration(entity.getId())) {
       throw new ForbiddenException();
     }
+  }
+
+  /**
+   * The first steps of every permanent deletion: the entity including the trash, locked, and
+   * required to be in the trash. Undelete's own rule on moderation holds: an entity a moderator
+   * removed is only erased by a platform administrator.
+   */
+  protected T findForPurge(Team team, String entitySlug, boolean checkModeration) {
+    T entity = findBySlugIncludeDeleted(team, entitySlug);
+    purge.lock(entity);
+    purge.requireDeleted(entity);
+    if (checkModeration) {
+      requireNotRemovedByModeration(entity);
+    }
+    return entity;
   }
 
   protected boolean isIncludeDeleted(Team team) {

@@ -570,6 +570,19 @@ abstract class RoutesClient {
     @Body() required RouteDuplicateRequest body,
   });
 
+  /// Permanently delete route.
+  ///
+  /// Erase a soft-deleted route and everything that hangs off it (track, GPX and FIT files, comments). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+  ///
+  /// [routeSlug] - Route slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @DELETE('/api/teams/{teamSlug}/routes/{routeSlug}/permanent')
+  Future<void> purgeRoute({
+    @Path('routeSlug') required String routeSlug,
+    @Path('teamSlug') required String teamSlug,
+  });
+
   /// Get the planner state of a route.
   ///
   /// The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.

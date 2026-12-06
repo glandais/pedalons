@@ -161,6 +161,19 @@ abstract class RidesClient {
     @Query('search') String? search,
   });
 
+  /// Permanently delete ride.
+  ///
+  /// Erase a soft-deleted ride and everything that hangs off it (groups, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+  ///
+  /// [rideSlug] - Ride URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @DELETE('/api/teams/{teamSlug}/rides/{rideSlug}/permanent')
+  Future<void> purgeRide({
+    @Path('rideSlug') required String rideSlug,
+    @Path('teamSlug') required String teamSlug,
+  });
+
   /// Change ride slug.
   ///
   /// Change ride URL slug. Requires organizer permissions.

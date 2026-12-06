@@ -5237,6 +5237,17 @@ export const DuplicateRouteResponse = zod
   .describe('Route summary data')
 
 /**
+ * Erase a soft-deleted route and everything that hangs off it (track, GPX and FIT files, comments). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete route
+ */
+export const PurgeRouteParams = zod.object({
+  routeSlug: zod.string().describe('Route slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const PurgeRouteResponse = zod.void()
+
+/**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
  */

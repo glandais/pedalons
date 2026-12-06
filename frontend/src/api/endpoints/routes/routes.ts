@@ -2112,6 +2112,88 @@ export const useDuplicateRoute = <TError = ErrorType<ErrorResponse>, TContext = 
   return useMutation(getDuplicateRouteMutationOptions(options), queryClient)
 }
 /**
+ * Erase a soft-deleted route and everything that hangs off it (track, GPX and FIT files, comments). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete route
+ */
+export const purgeRoute = (
+  teamSlug: string,
+  routeSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/teams/${teamSlug}/routes/${routeSlug}/permanent`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getPurgeRouteMutationKey = () => ['purgeRoute'] as const
+
+export const getPurgeRouteMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purgeRoute>>,
+    TError,
+    PurgeRouteMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purgeRoute>>,
+  TError,
+  PurgeRouteMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPurgeRouteMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purgeRoute>>,
+    PurgeRouteMutationVariables
+  > = (props) => {
+    const { teamSlug, routeSlug } = props ?? {}
+
+    return purgeRoute(teamSlug, routeSlug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PurgeRouteMutationResult = NonNullable<Awaited<ReturnType<typeof purgeRoute>>>
+
+export type PurgeRouteMutationError = ErrorType<ErrorResponse>
+export type PurgeRouteMutationVariables = { teamSlug: string; routeSlug: string }
+
+/**
+ * Erase a soft-deleted route and everything that hangs off it (track, GPX and FIT files, comments). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+ * @summary Permanently delete route
+ */
+export const usePurgeRoute = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purgeRoute>>,
+      TError,
+      PurgeRouteMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof purgeRoute>>,
+  TError,
+  PurgeRouteMutationVariables,
+  TContext
+> => {
+  return useMutation(getPurgeRouteMutationOptions(options), queryClient)
+}
+/**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
  */

@@ -7,12 +7,14 @@ import { Status, type RideDto, type TripDto } from '@/api/dto'
 import {
   getGetRideQueryKey,
   useDeleteRide,
+  usePurgeRide,
   useUndeleteRide,
   useUpdateRide,
 } from '@/api/endpoints/rides/rides'
 import {
   getGetTripQueryKey,
   useDeleteTrip,
+  usePurgeTrip,
   useUndeleteTrip,
   useUpdateTrip,
 } from '@/api/endpoints/trips/trips'
@@ -35,18 +37,21 @@ import type { IncompatibleRouteDto } from '@/api/dto'
 /** The publication whose status the organiser manages, with its kind. */
 export type ManagedPublication = { kind: 'ride'; dto: RideDto } | { kind: 'trip'; dto: TripDto }
 
-type Confirmation = 'unpublish' | 'cancel' | 'uncancel' | 'delete'
+type Confirmation = 'unpublish' | 'cancel' | 'uncancel' | 'delete' | 'purge'
 
 export interface PublicationStatusActions {
   kind: PublicationKind
   status: Status
   deleted: boolean
+  /** The caller may delete it, so restore it or erase it for good once in the trash. */
+  canDelete: boolean
   publish: () => void
   restore: () => void
   confirm: (what: Confirmation) => void
   isUpdating: boolean
   isRestoring: boolean
-  /** The four confirmation dialogs, to render once in the page. */
+  isPurging: boolean
+  /** The five confirmation dialogs, to render once in the page. */
   dialogs: ReactNode
 }
 
@@ -79,10 +84,13 @@ export function usePublicationStatusActions(
   const updateTrip = useUpdateTrip()
   const deleteTrip = useDeleteTrip()
   const undeleteTrip = useUndeleteTrip()
+  const purgeRide = usePurgeRide()
+  const purgeTrip = usePurgeTrip()
   const isRide = kind === 'ride'
   const update = isRide ? updateRide : updateTrip
   const remove = isRide ? deleteRide : deleteTrip
   const undelete = isRide ? undeleteRide : undeleteTrip
+  const purgeMutation = isRide ? purgeRide : purgeTrip
   // Publishing goes through the full update, which checks the routes again: a route that went
   // « Équipe » under an older version (plan A1) is raised after confirmation (decision D5). A
   // restore carries no body to align with: its routes are listed, to be opened first.
@@ -149,6 +157,23 @@ export function usePublicationStatusActions(
     setOpen(null)
   }
 
+  // Erases a ride or a trip that is already in the trash. Its cached detail is dropped, not
+  // invalidated: a refetch would land on a 404.
+  const purge = () => {
+    const onSuccess = () => {
+      queryClient.removeQueries({
+        queryKey: isRide ? getGetRideQueryKey(teamSlug, slug) : getGetTripQueryKey(teamSlug, slug),
+      })
+      void queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug) })
+      void queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug) })
+      notifications.show({ message: t(labels.purged), color: 'green' })
+      navigate(paths.teamAgenda(teamSlug))
+    }
+    if (isRide) purgeRide.mutate({ teamSlug, rideSlug: slug }, { onSuccess })
+    else purgeTrip.mutate({ teamSlug, tripSlug: slug }, { onSuccess })
+    setOpen(null)
+  }
+
   const restore = () => {
     const onSuccess = done(t(labels.restored))
     const onError = (error: unknown) => restoreRefusal.offer(error, () => {})
@@ -199,6 +224,16 @@ export function usePublicationStatusActions(
         variant="danger"
         isLoading={remove.isPending}
       />
+      <ConfirmDialog
+        isOpen={open === 'purge'}
+        onClose={close}
+        onConfirm={purge}
+        title={t('actions.purge')}
+        message={t(labels.confirmPurge)}
+        confirmText={t('actions.purge')}
+        variant="danger"
+        isLoading={purgeMutation.isPending}
+      />
       {alignment.dialog}
       {restoreRefusal.dialog}
     </>
@@ -208,11 +243,13 @@ export function usePublicationStatusActions(
     kind,
     status: publication?.dto.status ?? Status.DRAFT,
     deleted: publication?.dto.deleted ?? false,
+    canDelete: publication?.dto.permissions.canDelete ?? false,
     publish: () => changeStatus(Status.PUBLISHED, t(labels.published)),
     restore,
     confirm: setOpen,
     isUpdating: update.isPending,
     isRestoring: undelete.isPending,
+    isPurging: purgeMutation.isPending,
     dialogs,
   }
 }

@@ -96,6 +96,19 @@ abstract class TeamPagesClient {
     @Path('teamSlug') required String teamSlug,
   });
 
+  /// Permanently delete team page.
+  ///
+  /// Erase a soft-deleted team page and everything that hangs off it (files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
+  ///
+  /// [pageSlug] - Page URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @DELETE('/api/teams/{teamSlug}/pages/{pageSlug}/permanent')
+  Future<void> purgePage({
+    @Path('pageSlug') required String pageSlug,
+    @Path('teamSlug') required String teamSlug,
+  });
+
   /// Change page slug.
   ///
   /// Change page URL slug. Requires admin permissions.

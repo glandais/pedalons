@@ -28,11 +28,12 @@ enum RideManageAction {
   reinstate,
   delete,
   restore,
+  purge,
   report,
 }
 
 /// Les gestes offerts pour [ride], dans l'ordre du menu. Une sortie
-/// supprimée n'offre que sa restauration.
+/// supprimée n'offre que sa restauration ou sa suppression définitive.
 ///
 /// Chaque geste suit le droit que le backend calcule pour **cette** sortie
 /// (`permissions`, docs/LEDGER_*.md MOB-137) : changer le statut demande
@@ -42,7 +43,12 @@ List<RideManageAction> rideManageActions(RideDto ride) {
   final bool edit = ride.permissions.canEdit;
   final bool delete = ride.permissions.canDelete;
   if (ride.deleted) {
-    return <RideManageAction>[if (delete) RideManageAction.restore];
+    return <RideManageAction>[
+      if (delete) ...<RideManageAction>[
+        RideManageAction.restore,
+        RideManageAction.purge,
+      ],
+    ];
   }
   return <RideManageAction>[
     if (edit && ride.status == Status.draft.json) RideManageAction.publish,
@@ -80,7 +86,8 @@ Future<void> showRideManageMenu(
             key: _key(a),
             icon: _icon(a),
             title: 'rides.manage.${_label(a)}'.tr(),
-            destructive: a == RideManageAction.delete,
+            destructive:
+                a == RideManageAction.delete || a == RideManageAction.purge,
             trailing: const SizedBox.shrink(),
             onTap: () => Navigator.of(sheetContext).pop(a),
           ),
@@ -125,6 +132,10 @@ Future<void> runRideManageAction(
       title: 'rides.manage.deleteTitle'.tr(),
       message: 'rides.manage.deleteMessage'.tr(),
     ),
+    RideManageAction.purge => (
+      title: 'rides.manage.purgeTitle'.tr(),
+      message: 'rides.manage.purgeMessage'.tr(),
+    ),
     _ => null,
   };
   if (confirm != null) {
@@ -155,6 +166,8 @@ Future<void> runRideManageAction(
         await repo.deleteRide(team, ride.slug);
       case RideManageAction.restore:
         await repo.undeleteRide(team, ride.slug);
+      case RideManageAction.purge:
+        await repo.purgeRide(team, ride.slug);
       case RideManageAction.report:
         return;
     }
@@ -191,7 +204,7 @@ Future<void> runRideManageAction(
   messenger?.showSnackBar(
     SnackBar(content: Text('rides.manage.${_done(action)}'.tr())),
   );
-  if (action == RideManageAction.delete) {
+  if (action == RideManageAction.delete || action == RideManageAction.purge) {
     // La fiche d'une sortie supprimée n'a plus lieu d'être ouverte : retour
     // à ce qui était dessous, sinon à l'Agenda de l'équipe (comme au site).
     if (router.canPop()) {
@@ -209,6 +222,7 @@ String _label(RideManageAction a) => switch (a) {
   RideManageAction.reinstate => 'reinstate',
   RideManageAction.delete => 'delete',
   RideManageAction.restore => 'restore',
+  RideManageAction.purge => 'purge',
   RideManageAction.report => 'report',
 };
 
@@ -219,6 +233,7 @@ String _done(RideManageAction a) => switch (a) {
   RideManageAction.reinstate => 'reinstated',
   RideManageAction.delete => 'deleted',
   RideManageAction.restore => 'restored',
+  RideManageAction.purge => 'purged',
   RideManageAction.report => 'report',
 };
 
@@ -229,6 +244,7 @@ IconData _icon(RideManageAction a) => switch (a) {
   RideManageAction.reinstate => PdlIcons.refresh,
   RideManageAction.delete => PdlIcons.delete,
   RideManageAction.restore => PdlIcons.restore,
+  RideManageAction.purge => PdlIcons.deleteForever,
   RideManageAction.report => PdlIcons.report,
 };
 
@@ -239,5 +255,6 @@ Key _key(RideManageAction a) => switch (a) {
   RideManageAction.reinstate => keys.rideManage.reinstate,
   RideManageAction.delete => keys.rideManage.delete,
   RideManageAction.restore => keys.rideManage.restore,
+  RideManageAction.purge => keys.rideManage.purge,
   RideManageAction.report => keys.rideManage.report,
 };

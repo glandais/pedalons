@@ -8,6 +8,7 @@ import fr.pedalons.dto.posts.request.PostRequest;
 import fr.pedalons.dto.posts.response.PostDto;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
+import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.repository.post.PostRepository;
 import fr.pedalons.service.comment.CommentCountLookup;
@@ -171,6 +172,16 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
 
     post.setDeleted(true);
     postRepository.persist(post);
+  }
+
+  @CheckAccess(entityType = EntityType.POST, action = ActionType.DELETE)
+  @Transactional
+  public void purgePost(String teamSlug, String postSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    Post post = findForPurge(team, postSlug, true);
+    purge.purgeSatellites(
+        team, List.of(post.getId()), ReportTargetType.POST, "postId", post.getId(), List.of());
+    purge.remove(post, "Post");
   }
 
   @CheckAccess(entityType = EntityType.POST, action = ActionType.DELETE)

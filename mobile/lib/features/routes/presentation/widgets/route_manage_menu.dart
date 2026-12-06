@@ -18,10 +18,12 @@ import '../../../moderation/presentation/moderation_menu.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
 import '../../data/planner_load.dart' show isSingleTrack;
 import '../../data/route_repository.dart';
+import '../../domain/route_in_use.dart';
 import '../../domain/route_retouch.dart';
 import '../../providers/route_changes.dart';
 import '../../providers/route_detail_provider.dart';
 import '../pages/route_retouch_page.dart';
+import '../route_in_use_refusal.dart';
 import '../route_editor_location.dart';
 
 /// Les gestes d'un organisateur sur un parcours, depuis le `⋯` de sa fiche —
@@ -46,6 +48,7 @@ enum RouteManageAction {
   editCopy,
   delete,
   restore,
+  purge,
   report,
 }
 
@@ -72,7 +75,12 @@ List<RouteManageAction> routeManageActions(
   final bool edit = route.permissions.canEdit;
   final bool delete = route.permissions.canDelete;
   if (route.deleted) {
-    return <RouteManageAction>[if (delete) RouteManageAction.restore];
+    return <RouteManageAction>[
+      if (delete) ...<RouteManageAction>[
+        RouteManageAction.restore,
+        RouteManageAction.purge,
+      ],
+    ];
   }
   return <RouteManageAction>[
     if (edit) ...<RouteManageAction>[
@@ -155,7 +163,8 @@ Future<void> showRouteManageMenu(
             subtitle: a == RouteManageAction.retouch
                 ? 'routeRetouch.notReadyHint'.tr()
                 : null,
-            destructive: a == RouteManageAction.delete,
+            destructive:
+                a == RouteManageAction.delete || a == RouteManageAction.purge,
             // Un filet entre les groupes, comme les `Menu.Divider` du site.
             showDivider:
                 i < actions.length - 1 && _group(actions[i + 1]) != group,
@@ -253,6 +262,17 @@ Future<void> runRouteManageAction(
     );
     if (!ok || !context.mounted) return;
   }
+  if (action == RouteManageAction.purge) {
+    final bool ok = await confirmDestructive(
+      context,
+      title: 'routes.manage.purgeTitle'.tr(),
+      message: 'routes.manage.purgeMessage'.tr(
+        namedArgs: <String, String>{'name': route.name},
+      ),
+      confirmLabel: 'routes.manage.purge'.tr(),
+    );
+    if (!ok || !context.mounted) return;
+  }
 
   final RouteRepository repo = ref.read(routeRepositoryProvider);
   final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
@@ -260,10 +280,21 @@ Future<void> runRouteManageAction(
   try {
     if (action == RouteManageAction.delete) {
       await repo.deleteRoute(team, route.slug);
+    } else if (action == RouteManageAction.purge) {
+      await repo.purgeRoute(team, route.slug);
     } else {
       await repo.undeleteRoute(team, route.slug);
     }
   } catch (error, stackTrace) {
+    // Un parcours encore utilisé ne s'efface pas : la feuille liste où il
+    // sert (le message générique ne le dit pas).
+    final RouteInUse? inUse = action == RouteManageAction.purge
+        ? routeInUseOf(error)
+        : null;
+    if (inUse != null && context.mounted) {
+      await showRouteInUseRefusal(context, teamSlug: team, details: inUse);
+      return;
+    }
     messenger?.showSnackBar(
       SnackBar(content: Text(getErrorMessage(error, stackTrace))),
     );
@@ -277,14 +308,14 @@ Future<void> runRouteManageAction(
   );
   messenger?.showSnackBar(
     SnackBar(
-      content: Text(
-        action == RouteManageAction.delete
-            ? 'routes.manage.deleted'.tr()
-            : 'routes.manage.restored'.tr(),
-      ),
+      content: Text(switch (action) {
+        RouteManageAction.delete => 'routes.manage.deleted'.tr(),
+        RouteManageAction.purge => 'routes.manage.purged'.tr(),
+        _ => 'routes.manage.restored'.tr(),
+      }),
     ),
   );
-  if (action == RouteManageAction.delete) {
+  if (action == RouteManageAction.delete || action == RouteManageAction.purge) {
     // La fiche d'un parcours supprimé n'a plus lieu d'être ouverte : retour à
     // ce qui était dessous, sinon à la liste des parcours de l'équipe.
     if (router.canPop()) {
@@ -413,6 +444,7 @@ String _title(RouteManageAction a) => switch (a) {
   RouteManageAction.editCopy => 'routes.manage.editCopy'.tr(),
   RouteManageAction.delete => 'routes.manage.delete'.tr(),
   RouteManageAction.restore => 'routes.manage.restore'.tr(),
+  RouteManageAction.purge => 'routes.manage.purge'.tr(),
   RouteManageAction.report => 'routes.manage.report'.tr(),
 };
 
@@ -425,7 +457,9 @@ _Group _group(RouteManageAction a) => switch (a) {
   RouteManageAction.moveEnd ||
   RouteManageAction.replaceGpx => _Group.track,
   RouteManageAction.duplicate || RouteManageAction.editCopy => _Group.copy,
-  RouteManageAction.delete || RouteManageAction.restore => _Group.remove,
+  RouteManageAction.delete ||
+  RouteManageAction.restore ||
+  RouteManageAction.purge => _Group.remove,
   RouteManageAction.report => _Group.report,
 };
 
@@ -439,6 +473,7 @@ IconData _icon(RouteManageAction a) => switch (a) {
   RouteManageAction.editCopy => PdlIcons.copy,
   RouteManageAction.delete => PdlIcons.delete,
   RouteManageAction.restore => PdlIcons.restore,
+  RouteManageAction.purge => PdlIcons.deleteForever,
   RouteManageAction.report => PdlIcons.report,
 };
 
@@ -452,5 +487,6 @@ Key _key(RouteManageAction a) => switch (a) {
   RouteManageAction.editCopy => keys.routeManage.editCopy,
   RouteManageAction.delete => keys.routeManage.delete,
   RouteManageAction.restore => keys.routeManage.restore,
+  RouteManageAction.purge => keys.routeManage.purge,
   RouteManageAction.report => keys.routeManage.report,
 };

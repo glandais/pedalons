@@ -88,4 +88,9 @@ class TripRepository {
   Future<TripDto> undeleteTrip(String teamSlug, String tripSlug) {
     return _tripsClient.undeleteTrip(teamSlug: teamSlug, tripSlug: tripSlug);
   }
+
+  /// Efface pour de bon un voyage déjà supprimé (irréversible).
+  Future<void> purgeTrip(String teamSlug, String tripSlug) {
+    return _tripsClient.purgeTrip(teamSlug: teamSlug, tripSlug: tripSlug);
+  }
 }
