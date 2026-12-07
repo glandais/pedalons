@@ -362,8 +362,9 @@ services:
     environment:
       # Only URLs signed by the backend are served (ImgProxySigner, docs/LEDGER_*.md AUD-9): imgproxy
       # reads the whole bucket. The backend reads the same two keys from .env.
-      IMGPROXY_KEY: ${IMGPROXY_KEY:?set it in .env (openssl rand -hex 32)}
-      IMGPROXY_SALT: ${IMGPROXY_SALT:?set it in .env (openssl rand -hex 32)}
+      # No dash in a `:?` message: `docker stack deploy` would cut there and take the rest for the value.
+      IMGPROXY_KEY: ${IMGPROXY_KEY:?set it in .env}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:?set it in .env}
       # Empty except while a backend from before AUD-9 runs: `insecure` lets its unsigned URLs through
       # (docs/OPERATIONS.md, « Signed imgproxy URLs »).
       IMGPROXY_TRUSTED_SIGNATURES: ${IMGPROXY_TRUSTED_SIGNATURES:-}
