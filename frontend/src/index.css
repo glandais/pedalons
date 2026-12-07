@@ -652,19 +652,6 @@ body {
   }
 }
 
-/* NavButtons: signal horizontal overflow with an edge fade rather than a scrollbar.
-   The two widths are driven by the component from the actual scroll position — a fade on a side
-   with nothing beyond it would be a signal that lies, and an unread signal the day it matters. */
-.nav-buttons-viewport {
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 var(--nav-fade-start, 0px),
-    #000 calc(100% - var(--nav-fade-end, 0px)),
-    transparent 100%
-  );
-}
-
 .nav-buttons-list {
   list-style: none;
   margin: 0;

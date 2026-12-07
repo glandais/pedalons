@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { Badge, Group, UnstyledButton, Text, ScrollArea, Box } from '@mantine/core'
 import type { TablerIcon } from '@tabler/icons-react'
@@ -25,7 +25,7 @@ interface NavButtonsProps {
   label: string
 }
 
-/** Width of the edge fade, kept in sync with the gradient stops in index.css. */
+/** Width of the edge fade, and the margin that keeps the current section clear of it. */
 const FADE = 28
 
 /**
@@ -40,17 +40,6 @@ const FADE = 28
 export function NavButtons({ items, currentId, label }: NavButtonsProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const activeRef = useRef<HTMLAnchorElement>(null)
-  // The fade only appears on a side that actually has content beyond the edge. Shown
-  // unconditionally it is a signal that cries wolf, and stops being read the day the row really
-  // does overflow.
-  const [fade, setFade] = useState({ start: false, end: false })
-
-  const syncFade = useCallback(() => {
-    const vp = viewportRef.current
-    if (!vp) return
-    const max = vp.scrollWidth - vp.clientWidth
-    setFade({ start: vp.scrollLeft > 1, end: vp.scrollLeft < max - 1 })
-  }, [])
 
   // Bring the current section into view: on a deep link into the last section of a team the row
   // would otherwise stay at scrollLeft 0, with the active item off-screen and nothing saying so.
@@ -67,39 +56,18 @@ export function NavButtons({ items, currentId, label }: NavButtonsProps) {
     } else if (elRect.right > vpRect.right) {
       vp.scrollLeft += elRect.right - vpRect.right + FADE
     }
-    syncFade()
-  }, [currentId, items, syncFade])
-
-  useEffect(() => {
-    const vp = viewportRef.current
-    if (!vp) return
-    syncFade()
-    vp.addEventListener('scroll', syncFade, { passive: true })
-    const observer = new ResizeObserver(syncFade)
-    observer.observe(vp)
-    return () => {
-      vp.removeEventListener('scroll', syncFade)
-      observer.disconnect()
-    }
-  }, [syncFade])
+  }, [currentId, items])
 
   return (
-    <Box
-      component="nav"
-      aria-label={label}
-      style={
-        {
-          '--nav-fade-start': fade.start ? `${FADE}px` : '0px',
-          '--nav-fade-end': fade.end ? `${FADE}px` : '0px',
-        } as React.CSSProperties
-      }
-    >
-      {/* The row scrolls horizontally with no scrollbar; the fade tells the user there is more. */}
+    <Box component="nav" aria-label={label}>
+      {/* The row scrolls horizontally with no scrollbar; the fade tells the user there is more, and
+          only shows on a side that has content beyond the edge. */}
       <ScrollArea
         type="never"
         offsetScrollbars={false}
         viewportRef={viewportRef}
-        classNames={{ viewport: 'nav-buttons-viewport' }}
+        scrollFade="x"
+        scrollFadeSize={FADE}
       >
         <Group
           component="ul"

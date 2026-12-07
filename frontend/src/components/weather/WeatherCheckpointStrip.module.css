@@ -1,8 +1,16 @@
 /* The strip's viewport takes the keyboard focus so arrow keys scroll it (WCAG 2.1.1): its points
-   hold nothing focusable. The ring is drawn inside, since the ScrollArea root clips overflow, in
-   the colour of the global ring (src/index.css, docs/LEDGER_*.md WEB-2). */
+   hold nothing focusable. The ring is drawn by the root, over the viewport: on the viewport itself
+   the edge fade (`scrollFade`, a mask) would erase its sides. Inside the box, since the root clips
+   overflow, in the colour of the global ring (src/index.css, docs/LEDGER_*.md WEB-2). */
 .viewport:focus-visible {
-  outline: 2px solid var(--mantine-color-primary-text);
-  outline-offset: -2px;
+  outline: none;
+}
+
+.root:has(> .viewport:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--mantine-color-primary-text);
   border-radius: var(--mantine-radius-md);
+  pointer-events: none;
 }

@@ -362,6 +362,7 @@ export function RouteGeneratorPanel({
           min={sliderMin}
           max={sliderMax}
           step={5}
+          largeStep={20}
           value={sliderValue}
           label={null}
           onChange={setDistanceDraft}
@@ -384,6 +385,7 @@ export function RouteGeneratorPanel({
           min={0}
           max={1}
           step={0.25}
+          largeStep={0.5}
           marks={[{ value: 0 }, { value: 0.25 }, { value: 0.5 }, { value: 0.75 }, { value: 1 }]}
           label={null}
           value={params.discovery}
@@ -509,7 +511,7 @@ export function RouteGeneratorPanel({
             }
           >
             {stacked ? (
-              <ScrollArea type="auto" offsetScrollbars>
+              <ScrollArea type="auto" offsetScrollbars scrollFade="x">
                 <Group wrap="nowrap" gap="sm" align="stretch">
                   {candidates.map((candidate, i) => (
                     <Box key={i} w={260} style={{ display: 'flex' }}>

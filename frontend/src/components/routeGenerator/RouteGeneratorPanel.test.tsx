@@ -342,6 +342,22 @@ describe('RouteGeneratorPanel (WEB-179)', () => {
     expect(generateMock.mock.calls[0][1].distanceKm).toBe(200)
   })
 
+  it('moves the sliders by a useful large step with Shift+Arrow', () => {
+    renderPanel()
+    const distance = screen.getByRole('slider', { name: 'Distance' })
+    const before = Number(distance.getAttribute('aria-valuenow'))
+    fireEvent.keyDown(distance, { key: 'ArrowRight', shiftKey: true })
+    expect(Number(distance.getAttribute('aria-valuenow'))).toBe(before + 20)
+
+    // Ten steps, Mantine's default, would jump from one end of the scale to the other.
+    const discovery = screen
+      .getAllByRole('slider')
+      .find((slider) => slider.getAttribute('aria-valuemax') === '1')!
+    fireEvent.keyDown(discovery, { key: 'Home' })
+    fireEvent.keyDown(discovery, { key: 'ArrowRight', shiftKey: true })
+    expect(discovery.getAttribute('aria-valuenow')).toBe('0.5')
+  })
+
   it('takes the type with the most routes', async () => {
     counts.state = { counts: { ROAD: 1, GRAVEL: 4, MTB: 0 }, isPending: false }
     generateMock.mockResolvedValue(response())

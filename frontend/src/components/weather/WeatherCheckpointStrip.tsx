@@ -32,7 +32,8 @@ export function WeatherCheckpointStrip({ checkpoints, timezone }: WeatherCheckpo
     <ScrollArea
       type="auto"
       offsetScrollbars
-      classNames={{ viewport: classes.viewport }}
+      scrollFade="x"
+      classNames={{ root: classes.root, viewport: classes.viewport }}
       viewportProps={{
         tabIndex: 0,
         role: 'region',
