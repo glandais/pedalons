@@ -37,11 +37,11 @@ public class GarminClient implements GpsServiceClient {
   private static final String AUTH_URL = "https://connect.garmin.com/oauth2Confirm";
   private static final String TOKEN_URL = "https://diauth.garmin.com/di-oauth2-service/oauth/token";
   static final String COURSE_UPLOAD_URL = "https://apis.garmin.com/training-api/courses/v1/course";
-  static final String USER_ID_URL = "https://apis.garmin.com/wellness-api/rest/user/id";
+  static final String USER_ID_URL = "https://apis.garmin.com/partner-gateway/rest/user/id";
   static final String USER_PERMISSIONS_URL =
-      "https://apis.garmin.com/wellness-api/rest/user/permissions";
+      "https://apis.garmin.com/partner-gateway/rest/user/permissions";
   static final String USER_REGISTRATION_URL =
-      "https://apis.garmin.com/wellness-api/rest/user/registration";
+      "https://apis.garmin.com/partner-gateway/rest/user/registration";
   private static final Duration CALL_TIMEOUT = Duration.ofSeconds(30);
 
   @Inject DomainGpsCredentialService credentialService;

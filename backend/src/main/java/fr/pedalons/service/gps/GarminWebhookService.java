@@ -49,9 +49,7 @@ public class GarminWebhookService {
 
   static final String DEREGISTRATIONS = "deregistrations";
 
-  /** Garmin's documents name the notice both ways. */
-  static final List<String> PERMISSION_CHANGES =
-      List.of("userPermissionsChange", "userPermissions");
+  static final String PERMISSION_CHANGES = "userPermissionsChange";
 
   /** More than Garmin groups in one notice, and a bound on the query of an anonymous call. */
   static final int MAX_USERS = 500;
@@ -111,7 +109,7 @@ public class GarminWebhookService {
     Set<String> deregistered = new HashSet<>();
     addUserIds(root, DEREGISTRATIONS, deregistered);
     Set<String> users = new HashSet<>(deregistered);
-    PERMISSION_CHANGES.forEach(key -> addUserIds(root, key, users));
+    addUserIds(root, PERMISSION_CHANGES, users);
     if (users.isEmpty()) {
       return List.of();
     }

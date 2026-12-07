@@ -27,8 +27,8 @@ public sealed interface GarminPermissions {
   Pattern NAME = Pattern.compile("\"([A-Z]+(?:_[A-Z]+)+)\"");
 
   /**
-   * Reads the names wherever they are: Garmin's document shows {@code {["COURSE_IMPORT"]}}, which is
-   * not JSON, so neither a bare array nor one in an object can be ruled out.
+   * Reads the names in {@code {"permissions":["COURSE_IMPORT"]}} without parsing the JSON: the
+   * examples of Garmin's successive documents are not all valid, and one had no object around.
    */
   static GarminPermissions parse(@Nullable String body) {
     if (body == null || !body.contains("[")) {

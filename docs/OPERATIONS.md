@@ -554,7 +554,8 @@ docker exec "$(docker ps -qf name=${ENV_NAME}_postgres)" sh -c 'psql -U "$POSTGR
           max(attempts), max(last_error), max(synced_at) from gps_route_syncs group by 1"'
 ```
 
-**Garmin's notices** (ledger `API-252`): in Garmin's developer portal, the deregistration and the
+**Garmin's notices** (ledger `API-252`): in Garmin's API tools
+(`https://apis.garmin.com/tools/endpoints`, where a new host first goes through a review of a day or two), the deregistration and the
 user permission change notifications of the domain's app both point to
 `https://<domain>/api/gps/webhooks/garmin`, as *push*, on the host members use (the domain is read
 from it, and a redirect would lose the notice). No secret to configure: Garmin signs nothing, so the
