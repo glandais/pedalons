@@ -5,6 +5,7 @@ import fr.pedalons.enums.GpsServiceType;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +19,16 @@ public class GpsServiceConnectionRepository implements PanacheRepository<GpsServ
 
   public List<GpsServiceConnection> findByUser(Long userId) {
     return find("user.id = ?1", userId).list();
+  }
+
+  /** The domain's connections to these accounts of the service: several may share one. */
+  public List<GpsServiceConnection> findByExternalUsers(
+      Long domainId, GpsServiceType serviceType, Collection<String> externalUserIds) {
+    return list(
+        "user.domain.id = ?1 and serviceType = ?2 and externalUserId in ?3",
+        domainId,
+        serviceType,
+        externalUserIds);
   }
 
   /**

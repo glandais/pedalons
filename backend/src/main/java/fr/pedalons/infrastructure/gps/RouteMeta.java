@@ -1,5 +1,6 @@
 package fr.pedalons.infrastructure.gps;
 
+import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.infrastructure.gpx.CoursePoint;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -16,8 +17,18 @@ import org.jspecify.annotations.Nullable;
  *     WEB-100, C3c): the FIT Wahoo is sent and the Garmin course carry them. The GPX alone cannot
  *     say where a point sits on a route that passes twice by it. Hammerhead reads its points from
  *     the GPX and ignores this.
+ * @param surfaceType the route's, which gives the Garmin course its activity type; null when unknown
+ *     (a GPX preview). Ignored by the other services.
  */
-public record RouteMeta(String name, @Nullable String externalId, List<CoursePoint> coursePoints) {
+public record RouteMeta(
+    String name,
+    @Nullable String externalId,
+    List<CoursePoint> coursePoints,
+    @Nullable SurfaceType surfaceType) {
+
+  public RouteMeta(String name, @Nullable String externalId, List<CoursePoint> coursePoints) {
+    this(name, externalId, coursePoints, null);
+  }
 
   public RouteMeta(String name, @Nullable String externalId) {
     this(name, externalId, List.of());

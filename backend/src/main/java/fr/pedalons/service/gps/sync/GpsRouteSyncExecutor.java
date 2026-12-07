@@ -15,6 +15,7 @@ import fr.pedalons.repository.gps.GpsRouteSyncRepository.Claim;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.service.gps.DomainGpsCredentialService;
+import fr.pedalons.service.gps.GpsConnectionRevocation;
 import fr.pedalons.service.gps.GpsConnectionTokens;
 import fr.pedalons.service.gps.GpsRouteGpx;
 import fr.pedalons.service.route.waypoint.AnchoredWaypoint;
@@ -48,7 +49,8 @@ import org.jspecify.annotations.Nullable;
  *   <tr><td>NotFound</td><td>an update creates the route again, in the same step</td>
  *       <td>success</td></tr>
  *   <tr><td>Unauthorized</td><td colspan="2">one token refresh and a replay; then the connection
- *       waits for a reconnection</td></tr>
+ *       waits for a reconnection, or goes if Garmin refuses the refresh too ({@link
+ *       GpsConnectionRevocation})</td></tr>
  *   <tr><td>PermissionRevoked</td><td colspan="2">the connection waits for a reconnection</td></tr>
  *   <tr><td>RateLimited</td><td colspan="2">the connection is paused, the row given back</td></tr>
  *   <tr><td>Failed</td><td colspan="2">backoff of 1 min · 2^n, at most 6 h, {@value #MAX_ATTEMPTS}
@@ -79,6 +81,7 @@ public class GpsRouteSyncExecutor {
   @Inject RouteRepository routeRepository;
   @Inject DomainGpsCredentialService credentialService;
   @Inject GpsConnectionTokens tokens;
+  @Inject GpsConnectionRevocation revocation;
   @Inject GpsRouteGpx routeGpx;
 
   /**
@@ -231,7 +234,8 @@ public class GpsRouteSyncExecutor {
                 ? GpsSyncNames.wahooExternalId(claim.domainId(), claim.rideId())
                 : null,
             // One query for the claim, not per row of a listing (docs/LEDGER_*.md WEB-100, C3c)
-            WaypointExports.coursePoints(AnchoredWaypoint.fromRows(route.getWaypoints())));
+            WaypointExports.coursePoints(AnchoredWaypoint.fromRows(route.getWaypoints())),
+            route.getSurfaceType());
     if (externalId == null) {
       // A manual upload of the same route becomes this row's: updated, not copied (§3.6). Its id
       // is written onto this row in this very transaction, so a failed call cannot lose it.
@@ -251,7 +255,16 @@ public class GpsRouteSyncExecutor {
     calls++;
 
     if (result instanceof GpsCallResult.Unauthorized) {
-      GpsAuth refreshed = refreshAfter401(claim, authorized);
+      GpsAuth refreshed;
+      try {
+        refreshed = refreshAfter401(claim, authorized);
+      } catch (RuntimeException e) {
+        LOG.infof("Route sync %d: token refresh failed (%s)", claim.id(), e.getMessage());
+        return GpsTokenRefusedException.isCausedBy(e)
+                && GpsConnectionRevocation.appliesTo(claim.serviceType())
+            ? revoked(claim, authorized.usedToken(), calls)
+            : reconnect(claim, GpsSyncError.UNAUTHORIZED, calls);
+      }
       if (refreshed == null) {
         return reconnect(claim, GpsSyncError.UNAUTHORIZED, calls);
       }
@@ -290,22 +303,17 @@ public class GpsRouteSyncExecutor {
   }
 
   private @Nullable GpsAuth refreshAfter401(Claim claim, Authorized authorized) {
-    try {
-      return tx(() -> {
-        GpsServiceConnection connection = connectionRepository.findById(claim.connectionId());
-        if (connection == null) {
-          return null;
-        }
-        Optional<DomainGpsCredential> credential =
-            credentialService.getCredentials(claim.domainId(), claim.serviceType());
-        return credential.isEmpty()
-            ? null
-            : tokens.forceRefresh(connection, credential.get(), authorized.usedToken());
-      });
-    } catch (RuntimeException e) {
-      LOG.infof("Route sync %d: token refresh refused (%s)", claim.id(), e.getMessage());
-      return null;
-    }
+    return tx(() -> {
+      GpsServiceConnection connection = connectionRepository.findById(claim.connectionId());
+      if (connection == null) {
+        return null;
+      }
+      Optional<DomainGpsCredential> credential =
+          credentialService.getCredentials(claim.domainId(), claim.serviceType());
+      return credential.isEmpty()
+          ? null
+          : tokens.forceRefresh(connection, credential.get(), authorized.usedToken());
+    });
   }
 
   private Outcome record(Claim claim, Ready ready, Op op, GpsCallResult result, int calls) {
@@ -383,6 +391,18 @@ public class GpsRouteSyncExecutor {
         "Route sync stopped for connection %d: reconnection required (%s)",
         claim.connectionId(), error);
     return new Outcome(false, null, error, true, calls);
+  }
+
+  /**
+   * Garmin refused the token, then its refresh: the authorization is gone, and the connection with
+   * it. If its token changed meanwhile (a reconnection), the row is only given back.
+   */
+  private Outcome revoked(Claim claim, byte[] refusedToken, int calls) {
+    tx(() ->
+        revocation.delete(claim.connectionId(), refusedToken)
+            ? 0
+            : syncRepository.release(claim.id(), claim.lease()));
+    return new Outcome(false, null, GpsSyncError.UNAUTHORIZED, true, calls);
   }
 
   private static <T> T nonNull(@Nullable T value) {

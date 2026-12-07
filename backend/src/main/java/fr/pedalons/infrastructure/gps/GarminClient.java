@@ -38,6 +38,8 @@ public class GarminClient implements GpsServiceClient {
   private static final String TOKEN_URL = "https://diauth.garmin.com/di-oauth2-service/oauth/token";
   static final String COURSE_UPLOAD_URL = "https://apis.garmin.com/training-api/courses/v1/course";
   static final String USER_ID_URL = "https://apis.garmin.com/wellness-api/rest/user/id";
+  static final String USER_PERMISSIONS_URL =
+      "https://apis.garmin.com/wellness-api/rest/user/permissions";
   static final String USER_REGISTRATION_URL =
       "https://apis.garmin.com/wellness-api/rest/user/registration";
   private static final Duration CALL_TIMEOUT = Duration.ofSeconds(30);
@@ -276,6 +278,35 @@ public class GarminClient implements GpsServiceClient {
     }
   }
 
+  /** {@code GET …/user/permissions}: what the member still allows. Never throws. */
+  public GarminPermissions fetchPermissions(GpsAuth auth) {
+    try {
+      HttpRequest request =
+          HttpRequest.newBuilder()
+              .uri(URI.create(USER_PERMISSIONS_URL))
+              .timeout(CALL_TIMEOUT)
+              .header("Authorization", auth.authorizationHeader())
+              .GET()
+              .build();
+      HttpResponse<String> response =
+          httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+      return switch (response.statusCode()) {
+        case 200 -> GarminPermissions.parse(response.body());
+        case 401 -> new GarminPermissions.Unauthorized();
+        default -> {
+          LOG.warnf("Garmin permissions request failed: %d", response.statusCode());
+          yield new GarminPermissions.Unknown();
+        }
+      };
+    } catch (IOException e) {
+      LOG.warnf("Garmin permissions request failed: %s", e.getClass().getSimpleName());
+      return new GarminPermissions.Unknown();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return new GarminPermissions.Unknown();
+    }
+  }
+
   /** {@code DELETE …/user/registration}: the member's registration is removed at Garmin. */
   @Override
   public void deregisterUser(GpsAuth auth) {
@@ -318,7 +349,10 @@ public class GarminClient implements GpsServiceClient {
       // refusal of the Courses API would block the sync of every route that has points
       String courseJson =
           courseConverter.convertToGarminCourse(
-              gpxContent, meta.name(), coursePointsEnabled ? meta.coursePoints() : List.of());
+              gpxContent,
+              meta.name(),
+              coursePointsEnabled ? meta.coursePoints() : List.of(),
+              meta.surfaceType());
 
       HttpRequest request =
           HttpRequest.newBuilder()

@@ -14,6 +14,7 @@ import fr.pedalons.dto.gps.response.RouteUploadResponse;
 import fr.pedalons.enums.GpsAutoSyncState;
 import fr.pedalons.enums.GpsRouteSyncState;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.infrastructure.gps.GpsAuth;
 import fr.pedalons.infrastructure.gps.GpsCallResult;
 import fr.pedalons.infrastructure.gps.GpsServiceClient;
@@ -28,6 +29,7 @@ import fr.pedalons.repository.gps.GpsRouteSyncRepository.RouteRow;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.service.gps.DomainGpsCredentialService;
+import fr.pedalons.service.gps.GpsConnectionRevocation;
 import fr.pedalons.service.gps.GpsConnectionTokens;
 import fr.pedalons.service.gps.GpsRouteGpx;
 import fr.pedalons.service.gps.sync.GpsRouteSyncExecutor.Outcome;
@@ -69,6 +71,7 @@ public class GpsRouteSyncService {
   @Inject RouteRepository routeRepository;
   @Inject DomainGpsCredentialService credentialService;
   @Inject GpsConnectionTokens tokens;
+  @Inject GpsConnectionRevocation revocation;
   @Inject GpsRouteGpx routeGpx;
   @Inject GpsRouteSyncExecutor executor;
   @Inject GpsRouteSyncPlanner planner;
@@ -273,7 +276,8 @@ public class GpsRouteSyncService {
    *
    * <p>The service's refusals are read as the sync reads them (docs/LEDGER_*.md API-126): a 401
    * is worth one token refresh and a replay; a 401 after it, or Garmin's 412, marks the connection
-   * as needing a reconnection; a 429 pauses it until its {@code Retry-After}. Both stops hold for
+   * as needing a reconnection, except that Garmin refusing the refresh too deletes it ({@link
+   * GpsConnectionRevocation}); a 429 pauses it until its {@code Retry-After}. Both stops hold for
    * the manual uploads too, which are refused without calling the service until a reconnection, or
    * the end of the pause. A failure is thrown, never returned: {@link
    * ErrorCode#GPS_RECONNECT_REQUIRED} (409), {@link ErrorCode#GPS_RATE_LIMITED} (429, {@code
@@ -361,7 +365,8 @@ public class GpsRouteSyncService {
       String name,
       String hash,
       @Nullable String externalId,
-      List<CoursePoint> coursePoints) {}
+      List<CoursePoint> coursePoints,
+      @Nullable SurfaceType surfaceType) {}
 
   private RouteUploadResponse uploadTracked(
       Long domainId, Long userId, Long connectionId, Long routeId) {
@@ -421,7 +426,8 @@ public class GpsRouteSyncService {
 
   /** An update of the route recorded, created again if gone; or a creation. */
   private static GpsCallResult send(Manual manual, GpsAuth auth) {
-    RouteMeta meta = RouteMeta.manual(manual.name(), manual.coursePoints());
+    RouteMeta meta =
+        new RouteMeta(manual.name(), null, manual.coursePoints(), manual.surfaceType());
     try {
       String externalId = manual.externalId();
       if (externalId != null) {
@@ -453,8 +459,13 @@ public class GpsRouteSyncService {
       });
     } catch (RuntimeException e) {
       LOG.infof(
-          "Manual upload: token refresh of connection %d refused (%s)",
+          "Manual upload: token refresh of connection %d failed (%s)",
           connectionId, e.getMessage());
+      if (GpsTokenRefusedException.isCausedBy(e)
+          && GpsConnectionRevocation.appliesTo(manual.serviceType())) {
+        tx(() -> revocation.delete(connectionId, manual.usedToken()));
+        throw reconnectRequired();
+      }
       return null;
     }
   }
@@ -487,7 +498,8 @@ public class GpsRouteSyncService {
         name,
         GpsSyncNames.hash(GpsSyncNames.contentKey(asset.getId(), asset.getContentRevision()), name),
         externalId,
-        WaypointExports.coursePoints(AnchoredWaypoint.fromRows(route.getWaypoints())));
+        WaypointExports.coursePoints(AnchoredWaypoint.fromRows(route.getWaypoints())),
+        route.getSurfaceType());
   }
 
   /** Stops the connection until a reconnection, as the sync does; the error to throw. */

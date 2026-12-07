@@ -38,6 +38,7 @@ import fr.pedalons.enums.GpsSyncError;
 import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.enums.WaypointType;
+import fr.pedalons.infrastructure.gps.GarminClient;
 import fr.pedalons.infrastructure.gps.GpsAuth;
 import fr.pedalons.infrastructure.gps.GpsCallResult;
 import fr.pedalons.infrastructure.gps.GpsTokenRefusedException;
@@ -85,6 +86,7 @@ class GpsRouteSyncWorkerTest extends AbstractResourceTest {
   @Inject DomainResolver domainResolver;
 
   @InjectMock HammerheadClient hammerhead;
+  @InjectMock GarminClient garmin;
   @InjectMock GpsRouteGpx routeGpx;
 
   private Instant now;
@@ -368,6 +370,35 @@ class GpsRouteSyncWorkerTest extends AbstractResourceTest {
     assertEquals(GpsSyncError.UNAUTHORIZED, row.getLastError());
     assertEquals(0, row.getAttempts());
     verify(hammerhead, never()).createRoute(any(), any(), any());
+  }
+
+  /** Garmin refuses the token and its refresh: the connection goes (docs/LEDGER_*.md API-252). */
+  @Test
+  void garminTokenAndRefreshRefused_deletesTheConnection() {
+    dataService.createDomainGpsCredential(
+        domain, GpsServiceType.GARMIN, "garmin-client", encryptionService.encrypt("secret"));
+    GpsServiceConnection garminConnection = sync.connect(user3, GpsServiceType.GARMIN, true);
+    when(garmin.createRoute(any(), any(), any())).thenReturn(new GpsCallResult.Unauthorized());
+    when(garmin.refreshToken(any(DomainGpsCredential.class), anyString()))
+        .thenThrow(new GpsTokenRefusedException("Garmin", 400));
+
+    planAndProcess();
+
+    assertNull(sync.connection(garminConnection.getId()));
+    assertTrue(sync.rows(garminConnection.getId()).isEmpty());
+    assertEquals("ext-1", row().getExternalRouteId(), "the other service goes on");
+  }
+
+  /** The same at another service only marks the connection. */
+  @Test
+  void otherServiceTokenAndRefreshRefused_requiresAReconnection() {
+    when(hammerhead.createRoute(any(), any(), any())).thenReturn(new GpsCallResult.Unauthorized());
+    when(hammerhead.refreshToken(any(DomainGpsCredential.class), anyString()))
+        .thenThrow(new GpsTokenRefusedException("Hammerhead", 400));
+
+    planAndProcess();
+
+    assertNotNull(sync.connection(connection.getId()).getSyncReconnectRequiredAt());
   }
 
   /** A network error or a 5xx on the token endpoint may pass: an attempt, retried later. */

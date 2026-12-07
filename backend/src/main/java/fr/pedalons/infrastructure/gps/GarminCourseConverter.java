@@ -1,7 +1,9 @@
 package fr.pedalons.infrastructure.gps;
 
+import fr.pedalons.common.GeoDistance;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.dto.error.ErrorCode;
+import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.infrastructure.gpx.CoursePoint;
 import fr.pedalons.infrastructure.gpx.WaypointFormats;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -24,24 +26,21 @@ import org.w3c.dom.NodeList;
 public class GarminCourseConverter {
 
   /**
-   * Convert GPX content to Garmin course JSON.
+   * Converts GPX content to Garmin course JSON, within the number and the spacing of points Garmin
+   * takes ({@link CourseSampler}). The distance and the climb are those of the whole track.
    *
-   * @param gpxContent GPX file content
-   * @param courseName Name for the course
-   * @return JSON string for Garmin course API
-   */
-  public String convertToGarminCourse(byte[] gpxContent, String courseName) {
-    return convertToGarminCourse(gpxContent, courseName, List.of());
-  }
-
-  /**
-   * As {@link #convertToGarminCourse(byte[], String)}, with the course points of the route
-   * (docs/LEDGER_*.md WEB-100, C3c): each one is a geo point inserted at its distance along the
-   * track, interpolated between the two points around it, with an {@code information} object.
-   * Distances are cumulated without a jump from one {@code <trk>} to the next, as the FIT does.
+   * <p>Each course point of the route (docs/LEDGER_*.md WEB-100, C3c) is a geo point inserted at its
+   * distance along the track, interpolated between the two points around it, with an {@code
+   * information} object. Distances are cumulated without a jump from one {@code <trk>} to the next,
+   * as the FIT does.
+   *
+   * @param surfaceType the route's, for the activity type; null when unknown
    */
   public String convertToGarminCourse(
-      byte[] gpxContent, String courseName, List<CoursePoint> coursePoints) {
+      byte[] gpxContent,
+      String courseName,
+      List<CoursePoint> coursePoints,
+      @Nullable SurfaceType surfaceType) {
     try {
       DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
       factory.setNamespaceAware(true);
@@ -53,13 +52,14 @@ public class GarminCourseConverter {
       DocumentBuilder builder = factory.newDocumentBuilder();
       Document doc = builder.parse(new ByteArrayInputStream(gpxContent));
 
-      List<GeoPoint> geoPoints = new ArrayList<>();
-      List<Double> cumulative = new ArrayList<>();
+      List<CourseSampler.Point> track = new ArrayList<>();
+      int trackIndex = -1;
       org.w3c.dom.Node previousParent = null;
       double totalDistance = 0;
       double elevationGain = 0;
       double elevationLoss = 0;
-      double prevLat = 0, prevLon = 0, prevEle = 0;
+      double prevLat = 0, prevLon = 0;
+      Double prevEle = null;
       boolean first = true;
 
       // Try track points first (trk/trkseg/trkpt)
@@ -81,18 +81,18 @@ public class GarminCourseConverter {
           ele = Double.parseDouble(eleNodes.item(0).getTextContent());
         }
 
-        geoPoints.add(new GeoPoint(lat, lon, ele, null, null, null));
-
         // A new <trk> restarts the chain: no distance across the gap between two tracks
         org.w3c.dom.Node parent =
             pt.getParentNode() == null ? null : pt.getParentNode().getParentNode();
-        if (parent != previousParent) {
+        if (first || parent != previousParent) {
           first = true;
+          prevEle = null;
+          trackIndex++;
           previousParent = parent;
         }
         if (!first) {
-          totalDistance += haversineDistance(prevLat, prevLon, lat, lon);
-          if (ele != null && prevEle != 0) {
+          totalDistance += GeoDistance.haversineMeters(prevLat, prevLon, lat, lon);
+          if (ele != null && prevEle != null) {
             double eleDiff = ele - prevEle;
             if (eleDiff > 0) {
               elevationGain += eleDiff;
@@ -102,15 +102,27 @@ public class GarminCourseConverter {
           }
         }
 
-        cumulative.add(totalDistance);
+        track.add(new CourseSampler.Point(lat, lon, ele, totalDistance, trackIndex));
         prevLat = lat;
         prevLon = lon;
-        prevEle = ele != null ? ele : 0;
+        // A point without elevation is skipped, not read as sea level
+        if (ele != null) {
+          prevEle = ele;
+        }
         first = false;
       }
 
+      List<CourseSampler.Point> sampled =
+          CourseSampler.sample(track, CourseSampler.MAX_POINTS - coursePoints.size());
+      List<GeoPoint> geoPoints =
+          sampled.stream()
+              .map(p -> new GeoPoint(p.lat(), p.lon(), p.ele(), null, null, null))
+              .toList();
+      List<Double> cumulative = sampled.stream().map(CourseSampler.Point::distance).toList();
+
       return buildJsonCourse(
           courseName,
+          activityType(surfaceType),
           totalDistance,
           elevationGain,
           elevationLoss,
@@ -120,8 +132,19 @@ public class GarminCourseConverter {
     }
   }
 
+  /** A mixed route has unpaved parts, which a road course would be rerouted around. */
+  static String activityType(@Nullable SurfaceType surfaceType) {
+    return switch (surfaceType) {
+      case GRAVEL, MIXED -> "GRAVEL_CYCLING";
+      case MTB -> "MOUNTAIN_BIKING";
+      case ROAD -> "ROAD_CYCLING";
+      case null -> "ROAD_CYCLING";
+    };
+  }
+
   private String buildJsonCourse(
       String courseName,
+      String activityType,
       double distance,
       double elevationGain,
       double elevationLoss,
@@ -132,7 +155,7 @@ public class GarminCourseConverter {
     json.append("\"distance\":").append(Math.round(distance)).append(",");
     json.append("\"elevationGain\":").append(Math.round(elevationGain)).append(",");
     json.append("\"elevationLoss\":").append(Math.round(elevationLoss)).append(",");
-    json.append("\"activityType\":\"ROAD_CYCLING\",");
+    json.append("\"activityType\":").append(jsonString(activityType)).append(",");
     json.append("\"coordinateSystem\":\"WGS84\",");
     json.append("\"geoPoints\":[");
 
@@ -232,25 +255,6 @@ public class GarminCourseConverter {
             .replace("\n", "\\n")
             .replace("\r", "\\r")
         + "\"";
-  }
-
-  /**
-   * Calculate distance between two points using Haversine formula.
-   *
-   * @return Distance in meters
-   */
-  private double haversineDistance(double lat1, double lon1, double lat2, double lon2) {
-    double R = 6371000; // Earth radius in meters
-    double dLat = Math.toRadians(lat2 - lat1);
-    double dLon = Math.toRadians(lon2 - lon1);
-    double a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2)
-            + Math.cos(Math.toRadians(lat1))
-                * Math.cos(Math.toRadians(lat2))
-                * Math.sin(dLon / 2)
-                * Math.sin(dLon / 2);
-    double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
   }
 
   /** A point of the course; {@code information} is set on a course point only. */

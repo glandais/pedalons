@@ -544,7 +544,8 @@ What to look for in the backend logs: `Route sync N: <service> <op> failed (…)
 the row is retried with a backoff), `token refresh refused` (the connection now needs a
 reconnection), `Route sync planning failed` / `Route sync failed` (a whole tick failed). A `401`
 or a Garmin `412` marks the connection « à reconnecter » (`sync_reconnect_required_at`), a `429`
-pauses it until `Retry-After` (`sync_paused_until`). In the database, a healthy sync has rows
+pauses it until `Retry-After` (`sync_paused_until`). When Garmin refuses both the token and its
+refresh, the connection is deleted instead (`Connection N deleted: authorization withdrawn`). In the database, a healthy sync has rows
 with `attempts = 0` and no `last_error`:
 
 ```bash
@@ -552,6 +553,13 @@ docker exec "$(docker ps -qf name=${ENV_NAME}_postgres)" sh -c 'psql -U "$POSTGR
   "select (ride_id is not null) as automatic, count(*), count(external_route_id) as at_service,
           max(attempts), max(last_error), max(synced_at) from gps_route_syncs group by 1"'
 ```
+
+**Garmin's notices** (ledger `API-252`): in Garmin's developer portal, the deregistration and the
+user permission change notifications of the domain's app both point to
+`https://<domain>/api/gps/webhooks/garmin`, as *push*, on the host members use (the domain is read
+from it, and a redirect would lose the notice). No secret to configure: Garmin signs nothing, so the
+backend never trusts a notice and asks Garmin, with the member's token, what is still allowed. Logs:
+`Garmin notice: …`.
 
 ### Web analytics (GoatCounter)
 

@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import fr.pedalons.enums.SurfaceType;
 import java.net.URLDecoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpHeaders;
@@ -89,8 +90,7 @@ class GpsRouteCallsTest {
     client.httpClient = http;
     client.objectMapper = new ObjectMapper();
     client.courseConverter = mock(GarminCourseConverter.class);
-    when(client.courseConverter.convertToGarminCourse(any(), anyString())).thenReturn("{}");
-    when(client.courseConverter.convertToGarminCourse(any(), anyString(), anyList()))
+    when(client.courseConverter.convertToGarminCourse(any(), anyString(), anyList(), any()))
         .thenReturn("{}");
     return client;
   }
@@ -364,8 +364,12 @@ class GpsRouteCallsTest {
 
     var course = new ObjectMapper().readTree(body(sent.get()));
     var geoPoints = course.get("geoPoints");
-    assertEquals(4, geoPoints.size(), "the three points and the course point");
-    var inserted = geoPoints.get(1);
+    List<tools.jackson.databind.JsonNode> informed = new java.util.ArrayList<>();
+    geoPoints.forEach(p -> {
+      if (p.has("information")) informed.add(p);
+    });
+    assertEquals(1, informed.size());
+    var inserted = informed.getFirst();
     assertEquals("Source", inserted.get("information").get("name").asString());
     assertEquals("WATER", inserted.get("information").get("coursePointType").asString());
     assertEquals(1000.0, inserted.get("distance").asDouble(), 0.1);
@@ -383,8 +387,6 @@ class GpsRouteCallsTest {
         .createRoute(
             BEARER, GPX.getBytes(StandardCharsets.UTF_8), new RouteMeta("Sortie", null, ONE_POINT));
 
-    var course = new ObjectMapper().readTree(body(sent.get()));
-    assertEquals(3, course.get("geoPoints").size());
     assertFalse(new String(body(sent.get()), StandardCharsets.UTF_8).contains("information"));
   }
 
@@ -412,6 +414,78 @@ class GpsRouteCallsTest {
     var course = new ObjectMapper().readTree(body(sent.get()));
     // 2 x 1.11 km
     assertEquals(2224, course.get("distance").asInt(), 5);
+  }
+
+  private tools.jackson.databind.JsonNode garminCourse(String gpx, SurfaceType surfaceType)
+      throws Exception {
+    answer(200, "{\"courseId\":\"1\"}");
+    garminWithRealConverter(false)
+        .createRoute(
+            BEARER,
+            gpx.getBytes(StandardCharsets.UTF_8),
+            new RouteMeta("Sortie", null, List.of(), surfaceType));
+    return new ObjectMapper().readTree(body(sent.get()));
+  }
+
+  /** docs/LEDGER_*.md API-252. */
+  @Test
+  void garmin_activityTypeFollowsTheSurface() throws Exception {
+    Map<SurfaceType, String> expected =
+        Map.of(
+            SurfaceType.ROAD, "ROAD_CYCLING",
+            SurfaceType.GRAVEL, "GRAVEL_CYCLING",
+            SurfaceType.MIXED, "GRAVEL_CYCLING",
+            SurfaceType.MTB, "MOUNTAIN_BIKING");
+    for (var entry : expected.entrySet()) {
+      assertEquals(
+          entry.getValue(), garminCourse(GPX, entry.getKey()).get("activityType").asString());
+    }
+    assertEquals("ROAD_CYCLING", garminCourse(GPX, null).get("activityType").asString());
+  }
+
+  @Test
+  void garmin_climbCountsFromSeaLevel_andSkipsAMissingElevation() throws Exception {
+    String gpx =
+        """
+        <gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1">
+          <trk><trkseg>
+            <trkpt lat="48.0000" lon="-1.6000"><ele>0</ele></trkpt>
+            <trkpt lat="48.0010" lon="-1.6000"><ele>30</ele></trkpt>
+            <trkpt lat="48.0020" lon="-1.6000"/>
+            <trkpt lat="48.0030" lon="-1.6000"><ele>50</ele></trkpt>
+            <trkpt lat="48.0040" lon="-1.6000"><ele>40</ele></trkpt>
+          </trkseg></trk>
+        </gpx>
+        """;
+
+    var course = garminCourse(gpx, SurfaceType.ROAD);
+
+    assertEquals(50, course.get("elevationGain").asInt());
+    assertEquals(10, course.get("elevationLoss").asInt());
+  }
+
+  @Test
+  void garmin_permissions() throws Exception {
+    for (String granted :
+        List.of(
+            "[\"COURSE_IMPORT\"]",
+            "{\"permissions\":[\"ACTIVITY_EXPORT\",\"COURSE_IMPORT\"]}",
+            "{[\"ACTIVITY_EXPORT\", \"COURSE_IMPORT\"]}")) {
+      answer(200, granted);
+      var permissions =
+          assertInstanceOf(GarminPermissions.Granted.class, garmin().fetchPermissions(BEARER));
+      assertTrue(permissions.courseImport(), granted);
+    }
+    answer(200, "{\"permissions\":[]}");
+    assertFalse(
+        assertInstanceOf(GarminPermissions.Granted.class, garmin().fetchPermissions(BEARER))
+            .courseImport());
+    answer(200, "{}");
+    assertInstanceOf(GarminPermissions.Unknown.class, garmin().fetchPermissions(BEARER));
+    answer(500, "[]");
+    assertInstanceOf(GarminPermissions.Unknown.class, garmin().fetchPermissions(BEARER));
+    answer(401, "");
+    assertInstanceOf(GarminPermissions.Unauthorized.class, garmin().fetchPermissions(BEARER));
   }
 
   // ------------------------------------------------------------------ helpers
