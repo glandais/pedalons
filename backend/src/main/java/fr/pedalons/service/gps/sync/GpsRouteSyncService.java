@@ -28,7 +28,6 @@ import fr.pedalons.repository.gps.GpsRouteSyncRepository.RouteRow;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.service.gps.DomainGpsCredentialService;
-import fr.pedalons.service.gps.GarminTokenMigration;
 import fr.pedalons.service.gps.GpsConnectionTokens;
 import fr.pedalons.service.gps.GpsRouteGpx;
 import fr.pedalons.service.gps.sync.GpsRouteSyncExecutor.Outcome;
@@ -70,7 +69,6 @@ public class GpsRouteSyncService {
   @Inject RouteRepository routeRepository;
   @Inject DomainGpsCredentialService credentialService;
   @Inject GpsConnectionTokens tokens;
-  @Inject GarminTokenMigration migration;
   @Inject GpsRouteGpx routeGpx;
   @Inject GpsRouteSyncExecutor executor;
   @Inject GpsRouteSyncPlanner planner;
@@ -591,9 +589,8 @@ public class GpsRouteSyncService {
 
   /**
    * Garmin: deregisters the member at the service before their connection goes (docs/LEDGER_*.md
-   * API-61), with the connection's own authorization (a bearer token, an expired OAuth 2.0 token
-   * refreshed first, or the OAuth 1.0a signature — also of a connection not converted yet, which is
-   * not converted for this). Other services: nothing. Skipped once {@code deadline} (null for none)
+   * API-61), with the connection's own authorization (an expired token
+   * refreshed first). Other services: nothing. Skipped once {@code deadline} (null for none)
    * has passed: an account erasure bounds what it waits for. <b>No transaction open</b> around the
    * call; best effort, every failure logged and ignored.
    */
@@ -614,14 +611,7 @@ public class GpsRouteSyncService {
             if (credential.isEmpty()) {
               return Optional.<Cleanup>empty();
             }
-            GpsAuth auth;
-            if (GpsConnectionTokens.matches(connection, credential.get())) {
-              auth = tokens.auth(connection, credential.get());
-            } else if (GarminTokenMigration.isConvertible(connection, credential.get())) {
-              auth = migration.legacyAuth(connection, credential.get());
-            } else {
-              return Optional.<Cleanup>empty();
-            }
+            GpsAuth auth = tokens.auth(connection, credential.get());
             return Optional.of(
                 new Cleanup(tokens.client(connection.getServiceType()), auth, List.of()));
           });
@@ -651,17 +641,7 @@ public class GpsRouteSyncService {
     if (credential.isEmpty()) {
       return Optional.empty();
     }
-    GpsAuth auth;
-    if (GpsConnectionTokens.matches(connection, credential.get())) {
-      auth = tokens.auth(connection, credential.get());
-    } else if (GarminTokenMigration.isConvertible(connection, credential.get())) {
-      // Not converted for this (docs/LEDGER_*.md API-61): the routes are deleted with the OAuth
-      // 1.0a
-      // signature the connection still has — no remote call here, whatever the caller's deadline.
-      auth = migration.legacyAuth(connection, credential.get());
-    } else {
-      return Optional.empty();
-    }
+    GpsAuth auth = tokens.auth(connection, credential.get());
     return Optional.of(new Cleanup(tokens.client(connection.getServiceType()), auth, placed));
   }
 

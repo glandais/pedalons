@@ -27,8 +27,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Garmin Connect GPS device integration client.
- * Implements OAuth 2.0 with PKCE and course upload via Garmin Training API. A domain whose Garmin
- * credential is OAuth 1.0a goes through {@link GarminOAuth1Client} instead, which reuses the upload.
+ * Implements OAuth 2.0 with PKCE and course upload via Garmin Training API.
  */
 @ApplicationScoped
 public class GarminClient implements GpsServiceClient {
@@ -191,8 +190,7 @@ public class GarminClient implements GpsServiceClient {
     }
   }
 
-  /** The standard token response of the token endpoint, shared with the OAuth 1.0a exchange. */
-  TokenResponse parseTokenResponse(String json) {
+  private TokenResponse parseTokenResponse(String json) {
     try {
       JsonNode root = objectMapper.readTree(json);
       String accessToken = GpsJson.string(root, "access_token");
@@ -207,10 +205,7 @@ public class GarminClient implements GpsServiceClient {
     }
   }
 
-  /**
-   * Creates a course on Garmin Connect. The authorization is all that differs between OAuth 2.0 (a
-   * bearer token) and OAuth 1.0a (a signature, see {@link GarminOAuth1Client}).
-   */
+  /** Creates a course on Garmin Connect. */
   @Override
   public GpsCallResult createRoute(GpsAuth auth, byte[] gpxContent, RouteMeta meta) {
     return sendCourse("POST", COURSE_UPLOAD_URL, auth, gpxContent, meta, null);
@@ -235,7 +230,7 @@ public class GarminClient implements GpsServiceClient {
           HttpRequest.newBuilder()
               .uri(URI.create(url))
               .timeout(CALL_TIMEOUT)
-              .header("Authorization", auth.authorizationHeader("DELETE", url))
+              .header("Authorization", auth.authorizationHeader())
               .DELETE()
               .build();
       HttpResponse<String> response =
@@ -262,7 +257,7 @@ public class GarminClient implements GpsServiceClient {
           HttpRequest.newBuilder()
               .uri(URI.create(USER_ID_URL))
               .timeout(CALL_TIMEOUT)
-              .header("Authorization", auth.authorizationHeader("GET", USER_ID_URL))
+              .header("Authorization", auth.authorizationHeader())
               .GET()
               .build();
       HttpResponse<String> response =
@@ -289,7 +284,7 @@ public class GarminClient implements GpsServiceClient {
           HttpRequest.newBuilder()
               .uri(URI.create(USER_REGISTRATION_URL))
               .timeout(CALL_TIMEOUT)
-              .header("Authorization", auth.authorizationHeader("DELETE", USER_REGISTRATION_URL))
+              .header("Authorization", auth.authorizationHeader())
               .DELETE()
               .build();
       HttpResponse<String> response =
@@ -329,7 +324,7 @@ public class GarminClient implements GpsServiceClient {
           HttpRequest.newBuilder()
               .uri(URI.create(url))
               .timeout(CALL_TIMEOUT)
-              .header("Authorization", auth.authorizationHeader(method, url))
+              .header("Authorization", auth.authorizationHeader())
               .header("Content-Type", "application/json")
               .method(
                   method, HttpRequest.BodyPublishers.ofString(courseJson, StandardCharsets.UTF_8))

@@ -167,7 +167,6 @@ export 'models/gps_auto_sync_request.dart';
 export 'models/gps_auto_sync_state.dart';
 export 'models/gps_connect_return.dart';
 export 'models/gps_o_auth_url_response.dart';
-export 'models/gps_o_auth_version.dart';
 export 'models/gps_route_sync_state.dart';
 export 'models/gps_service_connection_dto.dart';
 export 'models/gps_service_type.dart';

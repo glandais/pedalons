@@ -1,7 +1,6 @@
 package fr.pedalons.domain.gps;
 
 import fr.pedalons.domain.platform.Domain;
-import fr.pedalons.enums.GpsOAuthVersion;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.infrastructure.hibernate.Tsid;
 import jakarta.persistence.*;
@@ -40,28 +39,11 @@ public class DomainGpsCredential {
   private String clientId;
 
   /**
-   * Encrypted client secret (the consumer secret for OAuth 1.0a). Every client this backend talks
-   * to requires one, Garmin's PKCE flow included.
+   * Encrypted client secret. Every client this backend talks to requires one, Garmin's PKCE flow
+   * included.
    */
   @Column(name = "client_secret_encrypted", columnDefinition = "bytea")
   private byte @Nullable [] clientSecretEncrypted;
-
-  /**
-   * Which OAuth protocol {@link #clientId} and the secret belong to — for OAuth 1.0a they are the
-   * consumer key and secret. Only Garmin may be {@link GpsOAuthVersion#OAUTH1}.
-   */
-  @Enumerated(EnumType.STRING)
-  @Column(name = "oauth_version", nullable = false, length = 10)
-  private GpsOAuthVersion oauthVersion = GpsOAuthVersion.OAUTH2;
-
-  /**
-   * Garmin only, while {@link #oauthVersion} is OAuth 2.0: the OAuth 1.0a consumer secret the
-   * credential held before it switched. The token exchange that converts a member's OAuth 1.0a
-   * connection is signed with it (docs/LEDGER_*.md API-61). Null when there is nothing left to
-   * convert, or the credential never was OAuth 1.0a.
-   */
-  @Column(name = "legacy_oauth1_secret_encrypted", columnDefinition = "bytea")
-  private byte @Nullable [] legacyOauth1SecretEncrypted;
 
   @Column(name = "active", nullable = false)
   private boolean active = true;

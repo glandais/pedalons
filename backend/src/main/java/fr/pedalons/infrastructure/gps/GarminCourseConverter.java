@@ -18,7 +18,7 @@ import org.w3c.dom.NodeList;
 
 /**
  * Converts GPX files to Garmin Connect course JSON format — the Courses API's {@code GeoPoint} is
- * {@code latitude}/{@code longitude}/{@code elevation}, the same over OAuth 1.0a and 2.0.
+ * {@code latitude}/{@code longitude}/{@code elevation}.
  */
 @ApplicationScoped
 public class GarminCourseConverter {

@@ -1,13 +1,9 @@
 package fr.pedalons.service.gps;
 
-import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.domain.gps.DomainGpsCredential;
 import fr.pedalons.domain.gps.GpsServiceConnection;
-import fr.pedalons.dto.error.ErrorCode;
-import fr.pedalons.enums.GpsOAuthVersion;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.infrastructure.gps.GarminClient;
-import fr.pedalons.infrastructure.gps.GarminOAuth1Client;
 import fr.pedalons.infrastructure.gps.GpsAuth;
 import fr.pedalons.infrastructure.gps.GpsServiceClient;
 import fr.pedalons.infrastructure.gps.HammerheadClient;
@@ -24,7 +20,7 @@ import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A connection's tokens made usable: decrypted, refreshed when expired (OAuth 2.0), turned into the
+ * A connection's tokens made usable: decrypted, refreshed when expired, turned into the
  * {@link GpsAuth} the route calls take. With the credential passed explicitly, never resolved from
  * the request — the background route sync (docs/LEDGER_*.md API-120) has none.
  *
@@ -44,7 +40,6 @@ public class GpsConnectionTokens {
 
   @Inject TokenEncryptionService encryptionService;
   @Inject GpsServiceConnectionRepository connectionRepository;
-  @Inject DomainGpsCredentialService credentialService;
   @Inject HammerheadClient hammerheadClient;
   @Inject GarminClient garminClient;
   @Inject WahooClient wahooClient;
@@ -58,21 +53,10 @@ public class GpsConnectionTokens {
   }
 
   /**
-   * Whether the connection's tokens belong to the protocol of the domain's credential. When the
-   * domain switched (Garmin, OAuth 2.0 ↔ 1.0a), they are worthless: only a reconnection helps.
-   */
-  public static boolean matches(GpsServiceConnection connection, DomainGpsCredential credential) {
-    return connection.oauthVersion() == credential.getOauthVersion();
-  }
-
-  /**
-   * The authorization for the connection's next call, its OAuth 2.0 token refreshed first when it
+   * The authorization for the connection's next call, its token refreshed first when it
    * expires within ten minutes and can be.
    */
   public GpsAuth auth(GpsServiceConnection connection, DomainGpsCredential credential) {
-    if (connection.oauthVersion() == GpsOAuthVersion.OAUTH1) {
-      return oauth1(connection, credential);
-    }
     if (connection.isTokenExpired() && connection.getRefreshTokenEncrypted() != null) {
       lock(connection);
       // Checked again under the lock: whoever held it may have refreshed it.
@@ -91,15 +75,12 @@ public class GpsConnectionTokens {
   /**
    * After a 401: a fresh token. If the connection's token is no longer the one {@code used}
    * carried, another caller refreshed it meanwhile and that one is returned as is. Null when it
-   * cannot be refreshed (OAuth 1.0a, no refresh token): the caller asks for a reconnection.
+   * cannot be refreshed (no refresh token): the caller asks for a reconnection.
    *
    * @throws RuntimeException when the service refuses the refresh
    */
   public @Nullable GpsAuth forceRefresh(
       GpsServiceConnection connection, DomainGpsCredential credential, byte[] used) {
-    if (connection.oauthVersion() == GpsOAuthVersion.OAUTH1) {
-      return null;
-    }
     lock(connection);
     if (!Arrays.equals(connection.getAccessTokenEncrypted(), used)) {
       return bearer(connection);
@@ -154,18 +135,5 @@ public class GpsConnectionTokens {
 
   private GpsAuth bearer(GpsServiceConnection connection) {
     return new GpsAuth.Bearer(encryptionService.decrypt(connection.getAccessTokenEncrypted()));
-  }
-
-  private GpsAuth oauth1(GpsServiceConnection connection, DomainGpsCredential credential) {
-    byte[] secret = connection.getAccessTokenSecretEncrypted();
-    String consumerSecret = credentialService.getDecryptedClientSecret(credential);
-    if (secret == null || consumerSecret == null) {
-      throw new BusinessException(ErrorCode.GPS_SERVICE_NOT_CONFIGURED);
-    }
-    return GarminOAuth1Client.auth(
-        credential,
-        consumerSecret,
-        encryptionService.decrypt(connection.getAccessTokenEncrypted()),
-        encryptionService.decrypt(secret));
   }
 }

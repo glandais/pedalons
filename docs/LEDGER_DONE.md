@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **730 entrées livrées**, et des 61 entrées encore ouvertes dont une part l'est.
+Index des **730 entrées livrées**, et des 62 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -445,6 +445,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-253`](ledger/API/API-253.md) Retirer Garmin OAuth 1.0a et la conversion des jetons — en partie, le reste est ouvert
 - [x] [`API-251`](ledger/API/API-251.md) Supprimer définitivement une entité de la corbeille (contrat `16.26.0`) — 2026-12-06
 - [x] [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie — 2026-12-03
 - [x] [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes — en partie, le reste est ouvert

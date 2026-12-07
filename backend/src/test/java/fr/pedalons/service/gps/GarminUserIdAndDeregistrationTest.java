@@ -15,6 +15,7 @@ import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.infrastructure.gps.GarminClient;
 import fr.pedalons.infrastructure.gps.GpsAuth;
+import fr.pedalons.infrastructure.gps.RouteMeta;
 import fr.pedalons.infrastructure.gps.TokenResponse;
 import fr.pedalons.infrastructure.security.TokenEncryptionService;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
@@ -32,7 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Garmin's user id (stored after a connection, a conversion or a refresh) and the deregistration at
+ * Garmin's user id (stored after a connection or a refresh) and the deregistration at
  * disconnection and account erasure (docs/LEDGER_*.md API-61). Garmin is mocked.
  */
 @QuarkusTest
@@ -116,6 +117,40 @@ class GarminUserIdAndDeregistrationTest extends AbstractBaseTest {
     assertNull(connection.getExternalUserId());
   }
 
+  /** What became of the OAuth 1.0a connections (docs/LEDGER_*.md API-253, V108). */
+  private GpsServiceConnection connectionToReconnect() {
+    GpsServiceConnection connection = oauth2Connection(null);
+    QuarkusTransaction.requiringNew()
+        .run(() -> {
+          connectionRepository.findById(connection.getId()).setAutoSync(true);
+          connectionRepository.markSyncReconnectRequired(connection.getId(), Instant.now());
+        });
+    return connection;
+  }
+
+  @Test
+  void reconnection_keepsTheConnectionAndItsAutomaticSending() {
+    GpsServiceConnection before = connectionToReconnect();
+
+    callback();
+
+    GpsServiceConnection after = reload(before);
+    assertTrue(after.isAutoSync());
+    assertNull(after.getSyncReconnectRequiredAt());
+  }
+
+  @Test
+  void uploadGpx_onAConnectionToReconnect_sendsNothingAndKeepsIt() {
+    GpsServiceConnection connection = connectionToReconnect();
+    pedalonsContext.setUserForTest(user);
+
+    var response = gpsService.uploadGpx(GpsServiceType.GARMIN, "<gpx/>".getBytes(), "Route");
+
+    assertFalse(response.success());
+    verify(garminClient, never()).uploadRoute(anyString(), any(byte[].class), any(RouteMeta.class));
+    assertTrue(reload(connection).isAutoSync());
+  }
+
   @Test
   void refresh_fillsAMissingUserId() {
     GpsServiceConnection connection = oauth2Connection(Instant.now().minusSeconds(10));
@@ -165,26 +200,6 @@ class GarminUserIdAndDeregistrationTest extends AbstractBaseTest {
     erasureService.removeSyncedRoutes(user.getId());
 
     verify(garminClient).deregisterUser(new GpsAuth.Bearer("access"));
-  }
-
-  @Test
-  void erasure_deregistersAnUnconvertedOAuth1ConnectionWithItsLegacySignature() {
-    var credential =
-        credentialService.getCredentials(domain.getId(), GpsServiceType.GARMIN).orElseThrow();
-    dataService.setDomainGpsCredentialLegacySecret(
-        credential, encryptionService.encrypt("legacy-secret"));
-    dataService.createOAuth1GarminConnection(
-        user,
-        encryptionService.encrypt("access-token"),
-        encryptionService.encrypt("access-secret"),
-        false);
-
-    erasureService.removeSyncedRoutes(user.getId());
-
-    verify(garminClient)
-        .deregisterUser(
-            new GpsAuth.OAuth1(
-                "garmin-client-id", "legacy-secret", "access-token", "access-secret"));
   }
 
   @Test

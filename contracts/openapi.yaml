@@ -701,7 +701,6 @@ components:
       - id
       - serviceType
       - clientId
-      - oauthVersion
       - active
       - createdAt
       properties:
@@ -716,11 +715,7 @@ components:
           $ref: "#/components/schemas/GpsServiceType"
         clientId:
           type: string
-          description: OAuth client ID (consumer key for OAuth 1.0a)
-        oauthVersion:
-          description: OAuth protocol of the client ID and secret
-          type: string
-          $ref: "#/components/schemas/GpsOAuthVersion"
+          description: OAuth client ID
         active:
           type: boolean
           description: Whether credential is active
@@ -2209,18 +2204,11 @@ components:
           maxLength: 255
         clientSecret:
           type: string
-          description: "OAuth client secret, or consumer secret for OAuth 1.0a (required\
-            \ then)"
+          description: OAuth client secret
           maxLength: 500
         active:
           type: boolean
           description: Whether credential is active
-        oauthVersion:
-          description: OAuth protocol of the client ID and secret (null = OAUTH2).
-            OAUTH1 is accepted for GARMIN only; the client ID is then the consumer
-            key
-          type: string
-          $ref: "#/components/schemas/GpsOAuthVersion"
     CreateInvitationRequest:
       description: Invite an e-mail address to join a team
       type: object
@@ -2934,8 +2922,6 @@ components:
       - AUTHORIZATION_PENDING
       - DEVICE_CODE_RATE_LIMITED
       - GPS_CREDENTIAL_ALREADY_EXISTS
-      - GPS_OAUTH_VERSION_NOT_SUPPORTED
-      - GPS_CLIENT_SECRET_REQUIRED
       - GPS_TOKEN_EXCHANGE_FAILED
       - ENCRYPTION_FAILED
       - DECRYPTION_FAILED
@@ -3314,11 +3300,6 @@ components:
         authorizationUrl:
           type: string
           description: URL to redirect user for OAuth authorization
-    GpsOAuthVersion:
-      type: string
-      enum:
-      - OAUTH1
-      - OAUTH2
     GpsRouteSyncState:
       type: string
       enum:
@@ -10014,12 +9995,6 @@ components:
         active:
           type: boolean
           description: Whether credential is active
-        oauthVersion:
-          description: "OAuth protocol of the client ID and secret (null = keep current).\
-            \ OAUTH1 is accepted for GARMIN only. Switching it leaves existing connections\
-            \ unusable: each is dropped at its next upload and must be reconnected"
-          type: string
-          $ref: "#/components/schemas/GpsOAuthVersion"
     UpdateMemberRoleRequest:
       description: Request to update a member's role
       type: object
@@ -13800,10 +13775,8 @@ paths:
   /api/gps/callback/{serviceType}:
     get:
       summary: OAuth callback
-      description: "Handles OAuth callback from GPS service and redirects to the frontend\
-        \ page chosen by the returnTo of the connect call (the profile by default).\
-        \ OAuth 2.0 brings code and state; OAuth 1.0a (Garmin, when the domain's credential\
-        \ says so) brings oauth_token and oauth_verifier."
+      description: Handles OAuth callback from GPS service and redirects to the frontend
+        page chosen by the returnTo of the connect call (the profile by default).
       operationId: handleCallback
       tags:
       - GPS Services
@@ -13819,16 +13792,6 @@ paths:
         schema:
           type: string
       - name: error
-        in: query
-        schema:
-          type: string
-      - description: OAuth 1.0a request token
-        name: oauth_token
-        in: query
-        schema:
-          type: string
-      - description: OAuth 1.0a verifier
-        name: oauth_verifier
         in: query
         schema:
           type: string
@@ -24537,7 +24500,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 16.26.0
+  version: 17.0.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

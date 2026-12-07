@@ -190,7 +190,7 @@ public class HammerheadClient implements GpsServiceClient {
           HttpRequest.newBuilder()
               .uri(URI.create(url))
               .timeout(CALL_TIMEOUT)
-              .header("Authorization", auth.authorizationHeader("DELETE", url))
+              .header("Authorization", auth.authorizationHeader())
               .DELETE()
               .build();
       HttpResponse<String> response =
@@ -232,7 +232,7 @@ public class HammerheadClient implements GpsServiceClient {
           HttpRequest.newBuilder()
               .uri(URI.create(url))
               .timeout(CALL_TIMEOUT)
-              .header("Authorization", auth.authorizationHeader(method, url))
+              .header("Authorization", auth.authorizationHeader())
               .header("Content-Type", "multipart/form-data; boundary=" + boundary)
               .method(method, HttpRequest.BodyPublishers.ofByteArray(multipartBody))
               .build();

@@ -46,9 +46,8 @@ jour ; le formulaire Garmin pointe vers `/privacy`.
 
 Tests verts le 2026-12-02 : `GarminTokenMigrationTest`, `GarminTokenMigrationSchedulerTest`,
 `GarminUserIdAndDeregistrationTest`, ajouts à `AdminGpsCredentialResourceTest`. L'échange réel
-avec Garmin n'est pas testé. **À ne pas défaire** : la conversion garde sa propre transaction ;
-aucun refus n'est pris pour un jeton révoqué avant un premier échange réussi ; garder le code
-OAuth 1.0a tant qu'un domaine peut y être.
+avec Garmin n'est pas testé. Le code de conversion et OAuth 1.0a ont été
+retirés le 2026-12-07 (`API-253`).
 
 Sorti de cette entrée : la conformité de l'envoi (401, taille, webhooks, `activityType`) et la
 reconnexion des 5 personnes sont dans `API-252`, le retrait d'OAuth 1.0a dans `API-253`.

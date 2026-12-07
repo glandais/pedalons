@@ -22,16 +22,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
 /**
  * The requests the clients build for the route sync (docs/LEDGER_*.md API-120 §4.5): method, URL,
- * authorization — the OAuth 1.0a signature of a {@code PUT} and a {@code DELETE} covering the URL
- * with the course id — and the fields Wahoo's {@code PUT} requires. No network: the {@link
+ * authorization, and the fields Wahoo's {@code PUT} requires. No network: the {@link
  * HttpClient} is a mock that records the request.
  */
 class GpsRouteCallsTest {
@@ -303,31 +300,8 @@ class GpsRouteCallsTest {
   }
 
   @Test
-  void garmin_oauth1_signsTheMethodAndTheUrlWithTheCourseId() throws Exception {
-    answer(204, "");
-    GpsAuth auth = new GpsAuth.OAuth1("ckey", "csecret", "atoken", "asecret");
-
-    garmin().deleteRoute(auth, "987");
-
-    String url = "https://apis.garmin.com/training-api/courses/v1/course/987";
-    String header = sent.get().headers().firstValue("Authorization").orElseThrow();
-    Map<String, String> params = parseOAuthHeader(header);
-    String signature = params.remove("oauth_signature");
-    assertEquals("atoken", params.get("oauth_token"));
-    assertEquals(OAuth1Signer.signature("DELETE", url, params, "csecret", "asecret"), signature);
-    // The same parameters signed for another method or URL do not match.
-    assertFalse(
-        OAuth1Signer.signature("POST", url, params, "csecret", "asecret").equals(signature));
-    assertFalse(
-        OAuth1Signer.signature(
-                "DELETE", GarminClient.COURSE_UPLOAD_URL, params, "csecret", "asecret")
-            .equals(signature));
-  }
-
-  @Test
   void auth_neverPrintsATokenInLogs() {
     assertFalse(new GpsAuth.Bearer("secret-token").toString().contains("secret-token"));
-    assertFalse(new GpsAuth.OAuth1("k", "s", "t", "ts").toString().contains("ts"));
   }
 
   // ------------------------------------------------------------------ Waypoints (WEB-100, C3c)
@@ -451,14 +425,5 @@ class GpsRouteCallsTest {
           URLDecoder.decode(pair.substring(eq + 1), StandardCharsets.UTF_8));
     }
     return fields;
-  }
-
-  private static Map<String, String> parseOAuthHeader(String header) {
-    Map<String, String> params = new LinkedHashMap<>();
-    Matcher m = Pattern.compile("([a-z_]+)=\"([^\"]*)\"").matcher(header);
-    while (m.find()) {
-      params.put(m.group(1), URLDecoder.decode(m.group(2), StandardCharsets.UTF_8));
-    }
-    return params;
   }
 }

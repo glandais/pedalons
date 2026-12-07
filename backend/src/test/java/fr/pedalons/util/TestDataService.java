@@ -1649,36 +1649,6 @@ public class TestDataService {
   }
 
   @Transactional
-  public void setDomainGpsCredentialOAuthVersion(
-      fr.pedalons.domain.gps.DomainGpsCredential credential,
-      fr.pedalons.enums.GpsOAuthVersion oauthVersion) {
-    credential.setOauthVersion(oauthVersion);
-    domainGpsCredentialRepository.getEntityManager().merge(credential);
-  }
-
-  /** A Garmin credential that switched to OAuth 2.0 and kept its OAuth 1.0a consumer secret. */
-  @Transactional
-  public void setDomainGpsCredentialLegacySecret(
-      fr.pedalons.domain.gps.DomainGpsCredential credential, byte[] legacySecretEncrypted) {
-    // Reloaded by id: the caller's copy may be stale (its version moved with an earlier update).
-    domainGpsCredentialRepository
-        .findById(credential.getId())
-        .setLegacyOauth1SecretEncrypted(legacySecretEncrypted);
-  }
-
-  /** A Garmin connection made over OAuth 1.0a: an access token and its secret, both encrypted. */
-  @Transactional
-  public fr.pedalons.domain.gps.GpsServiceConnection createOAuth1GarminConnection(
-      User user, byte[] accessTokenEncrypted, byte[] accessTokenSecretEncrypted, boolean autoSync) {
-    var connection = new fr.pedalons.domain.gps.GpsServiceConnection(user, GpsServiceType.GARMIN);
-    connection.setAccessTokenEncrypted(accessTokenEncrypted);
-    connection.setAccessTokenSecretEncrypted(accessTokenSecretEncrypted);
-    connection.setAutoSync(autoSync);
-    gpsServiceConnectionRepository.persistAndFlush(connection);
-    return connection;
-  }
-
-  @Transactional
   public void deactivateDomainGpsCredential(fr.pedalons.domain.gps.DomainGpsCredential credential) {
     credential.setActive(false);
     domainGpsCredentialRepository.getEntityManager().merge(credential);

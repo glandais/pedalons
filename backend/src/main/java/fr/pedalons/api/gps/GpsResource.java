@@ -92,9 +92,7 @@ public class GpsResource {
       summary = "OAuth callback",
       description =
           "Handles OAuth callback from GPS service and redirects to the frontend page chosen by"
-              + " the returnTo of the connect call (the profile by default). OAuth 2.0 brings"
-              + " code and state; OAuth 1.0a (Garmin, when the domain's credential says so)"
-              + " brings oauth_token and oauth_verifier.")
+              + " the returnTo of the connect call (the profile by default).")
   @APIResponses({
     @APIResponse(responseCode = "302", description = "Redirects to frontend"),
     @APIResponse(
@@ -107,18 +105,12 @@ public class GpsResource {
           GpsServiceType serviceType,
       @QueryParam("code") @Nullable String code,
       @QueryParam("state") @Nullable String state,
-      @QueryParam("error") @Nullable String error,
-      @Parameter(description = "OAuth 1.0a request token") @QueryParam("oauth_token")
-          @Nullable String oauthToken,
-      @Parameter(description = "OAuth 1.0a verifier") @QueryParam("oauth_verifier")
-          @Nullable String oauthVerifier) {
+      @QueryParam("error") @Nullable String error) {
 
     // Read before the callback consumes the state; a refusal carries the state too, so it lands
-    // on the page that started the connection (docs/LEDGER_*.md API-63). Under OAuth 1.0a the
-    // request token is what the state row is keyed by (API-62).
-    String stateKey = state != null ? state : oauthToken;
+    // on the page that started the connection (docs/LEDGER_*.md API-63).
     GpsConnectReturn returnTo =
-        stateKey != null ? gpsService.findReturnTarget(stateKey) : GpsConnectReturn.PROFILE;
+        state != null ? gpsService.findReturnTarget(state) : GpsConnectReturn.PROFILE;
 
     // Handle OAuth error. The provider's value is never copied into the redirect: it arrives from
     // whoever built the link, and would add parameters to it — or make URI.create throw
@@ -126,20 +118,6 @@ public class GpsResource {
     if (error != null) {
       String key = "access_denied".equals(error) ? "access_denied" : "provider_error";
       return redirect(returnTo, "gps_error=" + key);
-    }
-
-    // OAuth 1.0a (docs/LEDGER_*.md API-62). A request token back without a verifier is a refusal:
-    // the protocol defines no error parameter.
-    if (oauthToken != null) {
-      if (oauthVerifier == null) {
-        return redirect(returnTo, "gps_error=access_denied");
-      }
-      try {
-        gpsService.handleOAuth1Callback(serviceType, oauthToken, oauthVerifier);
-        return redirect(returnTo, "gps_connected=" + serviceType.name().toLowerCase());
-      } catch (Exception e) {
-        return redirect(returnTo, "gps_error=connection_failed");
-      }
     }
 
     if (code == null || state == null) {
