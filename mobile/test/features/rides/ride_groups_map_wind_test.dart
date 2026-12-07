@@ -147,23 +147,25 @@ void main() {
       .widget<RideGroupsMapProbe>(find.byType(RideGroupsMapProbe).last)
       .map;
 
+  /// Ouvre le plein écran, puis son panneau « Légende », fermé à l'arrivée.
+  Future<void> openLegend(WidgetTester tester) async {
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.routeDetail.traceLegend), findsOneWidget);
+  }
+
   PdlMapTrack track(WidgetTester tester) => tester
       .widget<RideGroupsMapProbe>(find.byType(RideGroupsMapProbe).first)
       .map
       .tracks
       .single;
 
-  testWidgets('prévision et mode « Météo » : légende en mots, tracé coloré', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('prévision et mode « Météo » : tracé coloré, légende en mots en '
+      'plein écran', (WidgetTester tester) async {
     await pump(tester, leg: fixtureWindLeg());
-
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Dos 15')), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Face 15')), findsOneWidget);
-    // Une part nulle est omise.
-    expect(find.textContaining('Travers'), findsNothing);
-    expect(find.text('Prévision ancienne'), findsNothing);
 
     final List<Color> colors = track(tester).segmentColors!;
     expect(colors.length, 30);
@@ -175,6 +177,27 @@ void main() {
       colors.sublist(15),
       everyElement(MapPalette.light.wind(RelativeWind.tail)),
     );
+
+    // Encastrée, « Agrandir » seul : ni bouton, ni légende (ledger `MOB-223`).
+    expect(find.byKey(PdlMapLegend.buttonKey), findsNothing);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+
+    await openLegend(tester);
+    expect(find.textContaining(RegExp(r'^Dos 15')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Face 15')), findsOneWidget);
+    // Une part nulle garde son mot, sans longueur.
+    expect(find.text('Travers'), findsOneWidget);
+    expect(find.text('Prévision ancienne'), findsNothing);
+    expect(find.text('Vent inconnu'), findsNothing);
+    expect(
+      find.textContaining('Plus la couleur est franche, plus le vent est fort'),
+      findsOneWidget,
+    );
+
+    // Le même bouton le referme.
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
   });
 
   testWidgets('sur un satellite, le hero et le tracé prennent le ton sombre '
@@ -231,41 +254,19 @@ void main() {
     expect(colors.sublist(0, 15), everyElement(face));
     expect(colors.sublist(15), everyElement(back));
 
-    // La légende : l'échelle des pentes, plus les parts de l'exposition.
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
-    expect(find.byKey(keys.rideGroup.difficultyMapScale), findsOneWidget);
-    expect(find.text('Comme une pente de'), findsOneWidget);
-    expect(find.text('-3 %'), findsOneWidget);
-    expect(find.text('12 %'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Dos 15')), findsNothing);
-    expect(find.byKey(keys.rideGroup.windMapCredit), findsOneWidget);
-    // La vignette replie la phrase d'explication derrière ⓘ : écrite d'emblée,
-    // elle chasserait « Agrandir » de la carte. Le plein écran la dit.
-    expect(find.textContaining('La pente et le vent ensemble'), findsNothing);
-    expect(find.byKey(keys.rideGroup.windMapLegendDetails), findsNothing);
-    await tester.tap(find.byKey(keys.rideGroup.windMapLegendToggle));
-    await tester.pump();
-    expect(find.byKey(keys.rideGroup.windMapLegendDetails), findsOneWidget);
-    expect(find.textContaining('La pente et le vent ensemble'), findsOneWidget);
-    // Le ⓘ ne traverse pas vers la vignette : pas de plein écran.
-    expect(
-      find.byWidgetPredicate((Widget w) => w is RideGroupsMap && w.fullscreen),
-      findsNothing,
-    );
-    await tester.tap(find.byKey(keys.rideGroup.windMapLegendToggle));
-    await tester.pumpAndSettle();
-    expect(find.byKey(keys.rideGroup.windMapLegendDetails), findsNothing);
     // Tout ce que Météo montre reste : les pastilles, plus de bornes km.
     expect(map(tester).markers, isNotEmpty);
     expect(map(tester).kmMarkers, isEmpty);
     // Le tracé du groupe n'est plus tireté.
     expect(track(tester).dashed, isFalse);
 
-    await tester.tap(find.byIcon(PdlIcons.fullscreen));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('La pente et le vent ensemble'), findsWidgets);
-    // Le plein écran l'écrit d'emblée : pas de ⓘ.
-    expect(find.byKey(keys.rideGroup.windMapLegendToggle), findsNothing);
+    await openLegend(tester);
+    expect(find.text('Comme une pente de'), findsOneWidget);
+    expect(find.text('≤ −3'), findsOneWidget);
+    expect(find.text('≥ 18 %'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Dos 15')), findsNothing);
+    expect(find.textContaining('La pente et le vent ensemble'), findsOneWidget);
+    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsOneWidget);
   });
 
   testWidgets('mode Difficulté sur un satellite : la palette du ton sombre', (
@@ -289,24 +290,6 @@ void main() {
     );
   });
 
-  testWidgets(
-    'mode Météo : la note d\'intensité en plein écran, pas d\'échelle '
-    'des pentes',
-    (WidgetTester tester) async {
-      await pump(tester, leg: fixtureWindLeg());
-
-      expect(find.byKey(keys.rideGroup.difficultyMapScale), findsNothing);
-      await tester.tap(find.byIcon(PdlIcons.fullscreen));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining(
-          'Plus la couleur est franche, plus le vent est fort',
-        ),
-        findsOneWidget,
-      );
-    },
-  );
-
   testWidgets('Difficulté sans prévision : la pente', (
     WidgetTester tester,
   ) async {
@@ -316,7 +299,6 @@ void main() {
       mode: RouteColorBy.difficulty,
     );
 
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     expect(
       track(tester).segmentColors,
       everyElement(MapPalette.light.slopeColor(0)),
@@ -327,21 +309,26 @@ void main() {
     WidgetTester tester,
   ) async {
     await pump(tester, leg: fixtureLeg(status: 'STALE', speedIsDefault: true));
+    await openLegend(tester);
 
     expect(find.text('Prévision ancienne'), findsOneWidget);
     expect(find.text('Heures estimées à 25\u00a0km/h'), findsOneWidget);
   });
 
-  testWidgets('mode Pente : la pente des montées, pas de légende', (
+  testWidgets('mode Pente : la pente, et sa rampe en légende', (
     WidgetTester tester,
   ) async {
     await pump(tester, leg: fixtureLeg(), mode: RouteColorBy.grade);
 
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     // Un tracé plat : la teinte de 0 %, plus jamais la couleur unie du groupe.
     final List<Color> colors = track(tester).segmentColors!;
     expect(colors, hasLength(30));
     expect(colors, everyElement(MapPalette.light.slopeColor(0)));
+
+    await openLegend(tester);
+    expect(find.text('≤ −3'), findsOneWidget);
+    expect(find.text('≥ 18 %'), findsOneWidget);
+    expect(find.text('Comme une pente de'), findsNothing);
   });
 
   testWidgets('mode Pente : chaque segment à la teinte de sa pente, descente '
@@ -413,6 +400,9 @@ void main() {
       everyElement(MapPalette.light.wind(RelativeWind.head)),
     );
     expect(colors.sublist(15), everyElement(MapPalette.light.slopeNeutral));
+
+    await openLegend(tester);
+    expect(find.text('Vent inconnu'), findsOneWidget);
   });
 
   for (final String status in <String>[
@@ -426,7 +416,6 @@ void main() {
     ) async {
       await pump(tester, leg: fixtureLeg(status: status));
 
-      expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
       expect(
         track(tester).segmentColors,
         everyElement(MapPalette.light.slopeColor(0)),
@@ -449,9 +438,6 @@ void main() {
       find.byWidgetPredicate((Widget w) => w is RideGroupsMap && w.fullscreen),
     );
     expect(identical(full.weatherLeg, leg), isTrue);
-    // La légende suit dans la page plein écran.
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsWidgets);
-
     // L'interrupteur du plein écran (ledger `MOB-105`), pas une bascule de la
     // feuille des couches — ici, sans fonds ni ombrage, pas de feuille.
     expect(find.byIcon(PdlIcons.layers), findsNothing);
@@ -499,7 +485,6 @@ void main() {
       track(tester).segmentColors,
       everyElement(MapPalette.light.slopeColor(0)),
     );
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
   });
 
   testWidgets('plein écran sans prévision ni revêtement : rien à choisir, pas '
@@ -517,27 +502,14 @@ void main() {
     url: 'https://open-meteo.com/',
   );
 
-  testWidgets('le crédit des prévisions est dans la légende, encastrée et '
-      'plein écran', (WidgetTester tester) async {
+  testWidgets('le crédit des prévisions est dans la légende du plein écran', (
+    WidgetTester tester,
+  ) async {
     await pump(tester, leg: fixtureLeg(), attribution: openMeteo);
 
-    expect(find.byKey(keys.rideGroup.windMapCredit), findsOneWidget);
+    await openLegend(tester);
+    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsOneWidget);
     expect(find.text('Prévisions : Open-Meteo.com'), findsOneWidget);
-
-    await tester.tap(find.byIcon(PdlIcons.fullscreen));
-    await tester.pumpAndSettle();
-
-    final RideGroupsMap full = tester.widget<RideGroupsMap>(
-      find.byWidgetPredicate((Widget w) => w is RideGroupsMap && w.fullscreen),
-    );
-    expect(full.weatherAttribution, openMeteo);
-    expect(
-      find.descendant(
-        of: find.byWidget(full),
-        matching: find.byKey(keys.rideGroup.windMapCredit),
-      ),
-      findsOneWidget,
-    );
   });
 
   testWidgets('encastrée en mode « Météo » : les pastilles, et un toucher '
@@ -766,71 +738,93 @@ void main() {
     tester.element(find.byType(RideGroupsMapProbe).last),
   );
 
-  testWidgets('plein écran : l\'interrupteur et la légende dans une seule '
-      'carte, que le hero mesure', (WidgetTester tester) async {
-    await pump(tester, leg: fixtureLeg(), attribution: openMeteo);
+  testWidgets('plein écran : le tiroir « Profil », replié à l\'arrivée, '
+      'que le hero mesure (ledger `MOB-223`)', (WidgetTester tester) async {
+    await pump(tester, leg: fixtureWindLeg());
+    expect(find.byKey(keys.routeDetail.profileDrawer), findsNothing);
     await tester.tap(find.byIcon(PdlIcons.fullscreen));
     await tester.pumpAndSettle();
 
-    final Finder full = find.byWidgetPredicate(
-      (Widget w) => w is RideGroupsMap && w.fullscreen,
-    );
     final Finder toggle = find.byKey(keys.routeDetail.fullscreenColorBy);
-    final Finder legend = find.descendant(
-      of: full,
-      matching: find.byKey(keys.rideGroup.windMapLegend),
-    );
+    final Finder handle = find.byKey(keys.routeDetail.profileDrawerHandle);
+    final Finder profile = find.byKey(keys.routeDetail.drawerProfile);
     expect(cardOf(toggle), findsOneWidget);
-    expect(cardOf(legend), findsOneWidget);
-    // Une seule surface : la même carte, et la légende n'en a pas à elle.
+    expect(handle, findsOneWidget);
+    expect(profile, findsNothing);
+    final Rect folded = tester.getRect(cardOf(toggle));
+    // La ligne du bas (échelle, crédit ⓘ) se pose au-dessus.
+    expect(insetOf(tester), folded.height + PdlSpacing.sectionTightV);
+
+    await tester.tap(handle);
+    await tester.pumpAndSettle();
+    expect(profile, findsOneWidget);
+    expect(find.byKey(keys.routeDetail.traceScale), findsOneWidget);
+    // Les barres à la pente, la bande du vent dessous (`MOB-106`).
+    final PdlElevationProfile chart = tester.widget(profile);
+    expect(chart.bandColors, isNotEmpty);
+    expect(chart.barColors, everyElement(MapPalette.light.slopeColor(0)));
+    final Rect open = tester.getRect(cardOf(toggle));
+    expect(open.height, greaterThan(folded.height));
+    expect(insetOf(tester), open.height + PdlSpacing.sectionTightV);
+    // Les boutons de la carte restent au-dessus du tiroir.
     expect(
-      identical(tester.widget(cardOf(toggle)), tester.widget(cardOf(legend))),
-      isTrue,
-    );
-    expect(
-      find.descendant(of: legend, matching: find.byType(PdlBlurSurface)),
-      findsNothing,
-    );
-    // Le crédit Open-Meteo reste en clair, dans la carte.
-    expect(
-      find.descendant(
-        of: cardOf(toggle),
-        matching: find.byKey(keys.rideGroup.windMapCredit),
-      ),
-      findsOneWidget,
+      tester.getRect(find.byKey(PdlMapLegend.buttonKey)).bottom,
+      lessThan(open.top),
     );
 
-    // L'interrupteur prend toute la largeur de la carte, marges comprises.
-    final Rect card = tester.getRect(cardOf(toggle));
-    expect(tester.getSize(toggle).width, card.width - 2 * PdlSpacing.chipGap);
-    // L'inset publié est la hauteur de la carte, plus la marge du hero : la
-    // ligne du bas (échelle, crédit ⓘ) se pose au-dessus.
-    expect(insetOf(tester), card.height + PdlSpacing.sectionTightV);
+    // Le curseur de l'échelle suit le point survolé : de face, à droite.
+    expect(find.byKey(PdlColorRamp.cursorKey), findsNothing);
+    chart.cursorDistance!.value = 5000;
+    await tester.pump();
+    final Rect ramp = tester.getRect(find.byType(PdlColorRamp));
+    expect(
+      tester.getCenter(find.byKey(PdlColorRamp.cursorKey)).dx,
+      closeTo(ramp.right, 0.01),
+    );
+
+    // Ouvrir puis refermer la légende laisse le tiroir ouvert.
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+    expect(profile, findsOneWidget);
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+    expect(profile, findsOneWidget);
+
+    // Glisser la poignée vers le bas le replie ; un geste court ne fait rien.
+    await tester.drag(handle, const Offset(0, 200));
+    await tester.pumpAndSettle();
+    expect(profile, findsNothing);
+    // Replié, plus de réticule.
+    expect(chart.cursorDistance!.value, isNull);
+    await tester.drag(handle, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(profile, findsOneWidget);
   });
 
-  testWidgets('vignette : la légende seule, à sa largeur, sous « Agrandir »', (
+  testWidgets('à l\'horizontale, tiroir ouvert : la légende et les boutons '
+      'tiennent', (WidgetTester tester) async {
+    await pump(tester, leg: fixtureWindLeg());
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+    await tester.binding.setSurfaceSize(const Size(800, 360));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(keys.routeDetail.profileDrawerHandle));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(keys.routeDetail.drawerProfile), findsOneWidget);
+    expect(
+      tester.getRect(find.byKey(PdlMapLegend.buttonKey)).top,
+      greaterThanOrEqualTo(0),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('vignette : rien en bas de la carte', (
     WidgetTester tester,
   ) async {
     await pump(tester, leg: fixtureWindLeg());
-    // La mesure est remontée après l'image : une de plus pour la publier.
     await tester.pump();
-
-    final Finder legend = find.byKey(keys.rideGroup.windMapLegend);
-    final Rect card = tester.getRect(cardOf(legend));
-    final Rect hero = tester.getRect(find.byType(PdlMapHero));
-    expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
-    // À gauche, à la largeur de son contenu, sans déborder des marges : la
-    // note de l'intensité (ledger `WEB-245`) est assez longue pour la remplir.
-    expect(card.left, hero.left + PdlSpacing.sectionTightV);
-    expect(
-      card.width,
-      lessThanOrEqualTo(hero.width - 2 * PdlSpacing.sectionTightV),
-    );
-    expect(insetOf(tester), card.height + PdlSpacing.sectionTightV);
-    // « Agrandir » au-dessus d'elle, plus jamais dessous.
-    expect(
-      tester.getRect(find.byIcon(PdlIcons.fullscreen)).bottom,
-      lessThan(card.top),
-    );
+    expect(find.byType(PdlMapFloatingCard), findsNothing);
+    expect(insetOf(tester), 0);
   });
 }

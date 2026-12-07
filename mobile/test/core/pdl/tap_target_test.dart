@@ -171,4 +171,19 @@ void main() {
     );
     expectTallEnough(tester, find.byType(InkWell), 'PdlPlaceRow.link');
   });
+
+  testWidgets('PdlMapDrawer : la poignée, 44 px au moins', (
+    WidgetTester tester,
+  ) async {
+    const Key handle = ValueKey<String>('handle');
+    await pump(
+      tester,
+      PdlMapDrawer(
+        label: 'Profil',
+        handleKey: handle,
+        child: (BuildContext _) => const SizedBox(height: 100),
+      ),
+    );
+    expectTallEnough(tester, find.byKey(handle), 'PdlMapDrawer');
+  });
 }

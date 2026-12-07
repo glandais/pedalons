@@ -323,14 +323,14 @@ void main() {
     );
     expect(track(tester, 's1').segmentColors, isNull);
     expect(track(tester, 's2').segmentColors, isNull);
-    expect(find.byKey(keys.trip.windMapLegend), findsNothing);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
 
     await tester.tap(segment(keys.trip.mapColorBy, TripMapColorBy.wind));
     await tester.pump();
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.wind);
     expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.wind);
     expect(track(tester, 's1').segmentColors, isNotNull);
-    expect(find.byKey(keys.trip.windMapLegend), findsOneWidget);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsOneWidget);
 
     // « Étapes » éteint la Météo : retour sur la pente pour la page d'une
     // étape, qui partage le choix.
@@ -338,7 +338,7 @@ void main() {
     await tester.pump();
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
     expect(track(tester, 's1').segmentColors, isNull);
-    expect(find.byKey(keys.trip.windMapLegend), findsNothing);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
   });
 
   testWidgets('un Revêtement choisi sur une étape se lit « Étapes » ici, et '
@@ -370,7 +370,7 @@ void main() {
     expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.stages);
     expect(track(tester, 's1').segmentColors, isNull);
     expect(track(tester, 's2').segmentColors, isNull);
-    expect(find.byKey(keys.trip.windMapLegend), findsNothing);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
   });
 
   testWidgets('mode « Météo » : chaque étape colorée par son propre vent, '
@@ -404,7 +404,7 @@ void main() {
     );
 
     // La légende additionne les parts des deux étapes tracées, et le dit.
-    expect(find.byKey(keys.trip.windMapLegend), findsOneWidget);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsOneWidget);
     expect(find.textContaining(RegExp(r'^Dos 25')), findsOneWidget);
     expect(find.textContaining(RegExp(r'^Face 25')), findsOneWidget);
     expect(find.text('Parts additionnées des 2 étapes'), findsOneWidget);
@@ -460,17 +460,11 @@ void main() {
           .overMap,
       isTrue,
     );
-    // Avec la légende, dans une seule carte du bas (ledger `MOB-129`).
-    Finder cardOf(Finder of) =>
-        find.ancestor(of: of, matching: find.byType(PdlMapFloatingCard));
-    expect(cardOf(find.byKey(full)), findsOneWidget);
-    expect(
-      identical(
-        tester.widget(cardOf(find.byKey(full))),
-        tester.widget(cardOf(find.byKey(keys.trip.windMapLegend))),
-      ),
-      isTrue,
-    );
+    // La légende est derrière son bouton (ledger `MOB-223`).
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.routeDetail.traceLegend), findsOneWidget);
     expect(
       tester.widget<PdlMapHero>(find.byType(PdlMapHero).last).switches,
       isEmpty,
@@ -525,7 +519,7 @@ void main() {
 
     expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>['s2']);
     expect(find.byKey(keys.trip.mapColorBy), findsOneWidget);
-    expect(find.byKey(keys.trip.windMapLegend), findsNothing);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
   });
 
   testWidgets('les bornes de chaque étape (MOB-122)', (

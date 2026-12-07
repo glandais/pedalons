@@ -290,17 +290,6 @@ class RideGroupPageKeys {
   /// (ledger `MOB-105`), partagé par la carte, son plein écran et le profil.
   final mapColorBy = const _RideGroupKey('mapColorBy');
 
-  /// La légende du vent posée sur la carte du groupe en mode « Météo ».
-  final windMapLegend = const _RideGroupKey('windMapLegend');
-  final windMapLegendToggle = const _RideGroupKey('windMapLegendToggle');
-  final windMapLegendDetails = const _RideGroupKey('windMapLegendDetails');
-
-  /// L'échelle des pentes équivalentes de cette légende en mode « Difficulté ».
-  final difficultyMapScale = const _RideGroupKey('difficultyMapScale');
-
-  /// Le crédit des prévisions dans cette légende.
-  final windMapCredit = const _RideGroupKey('windMapCredit');
-
   /// Le titre « Météo au départ de … » de la section Météo (ledger `BRAND-8`).
   final departureWeatherTitle = const _RideGroupKey('departureWeatherTitle');
 

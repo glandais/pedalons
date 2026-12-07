@@ -5,28 +5,21 @@ import '../../../../api/generated/export.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
-import '../../../../core/theme/map_colors.generated.dart';
-import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
-import '../../../../core/units/unit_system.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/detail_source_button.dart';
 import '../../../../keys.dart';
 import '../../../routes/domain/route_color_mode.dart';
-import '../../../routes/domain/track_slope_colors.dart';
 import '../../../routes/domain/track_surfaces.dart';
-import '../../../routes/domain/route_wind.dart';
-import '../../../routes/domain/track_wind_bars.dart';
-import '../../../routes/presentation/widgets/profile_tip.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
 import '../../../routes/presentation/widgets/route_surface_section.dart';
 import '../../../routes/presentation/widgets/route_waypoints_section.dart';
 import '../../../routes/presentation/widgets/waypoint_selection.dart';
-import '../../../routes/presentation/widgets/waypoint_sheet.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
+import 'ride_route_profile.dart';
 
 /// Le profil altimétrique du groupe sélectionné (écran 12), en 110 px.
 ///
@@ -112,8 +105,6 @@ class RideElevationSection extends ConsumerStatefulWidget {
 }
 
 class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
-  final TrackSurfaceBarColors _barColors = TrackSurfaceBarColors();
-
   /// Le choix de l'interrupteur propre au profil, quand la carte n'en donne
   /// pas ([RideElevationSection.colorBy] `null`) ; il se lit comme la pente
   /// sur un parcours sans revêtement.
@@ -141,9 +132,6 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
         RideKey(teamSlug: widget.teamSlug, rideSlug: widget.rideSlug),
       ),
     );
-    final List<PdlProfileMarker> markers = profileMarkersOf(waypoints);
-    // Le profil se pose sur l'interface : le ton du thème, pas celui du fond.
-    final MapTone tone = toneOfBrightness(Theme.of(context).brightness);
     final RouteColorBy? shared = widget.colorBy;
     // L'interrupteur propre au profil : Pente | Revêtement, pour le parcours
     // qu'il montre.
@@ -164,36 +152,6 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
         : shared != null
         ? profileColorBy(shared)
         : resolveRouteColorBy(_ownColorBy, ownModes);
-    // Revêtement, pente et vent sont lus dans tous les modes : l'info-bulle les
-    // dit toujours (`MOB-222`), le mode ne choisit que les couleurs.
-    final List<TrackSurface?>? surfaces = ref
-        .watch(rideRouteSurfaceBarsProvider(routeRef))
-        .value;
-    final GradeBars? grades = ref
-        .watch(rideRouteGradeBarsProvider((route: routeRef, tone: tone)))
-        .value;
-    final bool windShown = (shared?.usesWind ?? false) || windOn;
-    final WeatherLegDto? windLeg = widget.windLeg;
-    final WindBars? wind = windLeg == null
-        ? null
-        : ref
-              .watch(
-                rideRouteWindBarsProvider(
-                  WindBarsKey<RouteRef>(
-                    routeRef,
-                    windLeg,
-                    tone: tone,
-                    coloring: shared == RouteColorBy.difficulty
-                        ? WindColoring.difficulty
-                        : WindColoring.wind,
-                  ),
-                ),
-              )
-              .value;
-    final AsyncValue<ElevationSamples?> samples = ref.watch(
-      rideRouteElevationProvider(routeRef),
-    );
-
     Widget ownSwitch() => RouteColorModeSwitch(
       key: widget.profileColorByKey,
       modes: ownModes,
@@ -268,83 +226,11 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
           const SizedBox(height: PdlSpacing.chipGap),
         ] else
           const SizedBox(height: 6),
-        samples.when(
-          // Pas d'altitude exploitable : rien, plutôt qu'un profil plat qui se
-          // ferait passer pour un terrain.
-          data: (ElevationSamples? data) => data == null
-              ? const SizedBox.shrink()
-              : ValueListenableBuilder<WaypointSelection?>(
-                  valueListenable: selection,
-                  builder:
-                      (
-                        BuildContext context,
-                        WaypointSelection? picked,
-                        _,
-                      ) => PdlElevationProfile(
-                        markers: markers,
-                        selectedMarkerKey: picked?.key,
-                        onMarkerTapped: markers.isEmpty
-                            ? null
-                            : (String key) {
-                                final WaypointDto? w = waypointByKey(
-                                  waypoints,
-                                  key,
-                                );
-                                if (w == null) return;
-                                openWaypoint(
-                                  context,
-                                  w,
-                                  selection,
-                                  key,
-                                  units: units,
-                                  move: PdlWaypointMove.ifHidden,
-                                );
-                              },
-                        credit: widget.detailLayout
-                            ? null
-                            : 'routes.elevationCredit'.tr(),
-                        samples: data,
-                        height: PdlMetrics.elevationMedium,
-                        barColors:
-                            (windShown ? wind?.barColors : null) ??
-                            (colorBy == RouteColorBy.surface && surfaces != null
-                                ? _barColors.of(surfaces, tone)
-                                : grades?.colors),
-                        bandColors: windShown ? wind?.bandColors : null,
-                        // Seule la dernière graduation porte l'unité (§1.3.1).
-                        axisLabel: (double meters, {required bool isLast}) =>
-                            isLast
-                            ? AppFormatters.formatDistance(meters, units)
-                            : AppFormatters.formatNumber(
-                                units.longDistance(meters),
-                                fractionDigits: 1,
-                              ),
-                        tipLabel: (ElevationReading r) => profileTip(
-                          r,
-                          samples: data,
-                          units: units,
-                          grades: grades,
-                          surfaces: surfaces,
-                          wind: wind,
-                          windShown: windShown,
-                          waypoints: waypoints,
-                        ),
-                      ),
-                ),
-          loading: () => PdlElevationProfile.loading(
-            label: 'routes.profileLoading'.tr(),
-            height: PdlMetrics.elevationMedium,
-          ),
-          error: (Object error, StackTrace stack) => PdlElevationProfile.failed(
-            label: 'routes.profileUnavailable'.tr(),
-            actionLabel: 'common.retry'.tr(),
-            height: PdlMetrics.elevationMedium,
-            onRetry: () => ref.invalidate(
-              rideRouteGeometriesProvider(
-                RideKey(teamSlug: widget.teamSlug, rideSlug: widget.rideSlug),
-              ),
-            ),
-          ),
+        RideRouteProfile(
+          routeRef: routeRef,
+          mode: windOn ? RouteColorBy.wind : shared ?? colorBy,
+          windLeg: widget.windLeg,
+          credit: widget.detailLayout ? null : 'routes.elevationCredit'.tr(),
         ),
         // L'espace n'est posé que si la section rend quelque chose.
         if (hasTrackSurfaces(tracks) ||

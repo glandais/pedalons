@@ -16,13 +16,15 @@ import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/units/unit_system.dart';
 import '../../../../keys.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
-import '../../../rides/presentation/widgets/ride_wind_map_legend.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
+import '../../../routes/domain/shown_route.dart';
+import '../../../routes/domain/trace_legend.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
+import '../../../routes/presentation/widgets/trace_legend.dart';
+import '../../../routes/presentation/widgets/trace_profile.dart';
 import '../../domain/trip_weather_map.dart';
 import '../../providers/trip_detail_provider.dart';
 import '../../providers/trip_tracks_provider.dart';
-import '../../../routes/domain/shown_route.dart';
 
 /// La carte multi-étapes, et la moitié cartographique de la sélection croisée.
 ///
@@ -128,16 +130,8 @@ class TripMap extends ConsumerWidget {
 
     // Pas de légende tant qu'aucune étape colorée n'est dessinée (géométries
     // encore en vol, ou en échec) : elle n'aurait aucune part à montrer.
-    final Widget? legend = windMode
-        ? _legend(
-            stages,
-            tracks,
-            windLegs,
-            units,
-            ref,
-            tone,
-            compact: !fullscreen,
-          )
+    final WindLegend? legend = windMode
+        ? _legend(stages, tracks, windLegs, ref)
         : null;
 
     final Widget? hero = resolved == null
@@ -175,10 +169,13 @@ class TripMap extends ConsumerWidget {
             onStyleSelected: (String id) =>
                 ref.read(mapStyleIdProvider.notifier).select(id),
             // En plein écran, le même interrupteur que sous la carte
-            // encastrée, sur le même état (ledger `MOB-105`), dans la carte du
-            // bas avec la légende : le hero la mesure et pose l'échelle et le
+            // encastrée, sur le même état (ledger `MOB-105`), et la légende
+            // derrière son bouton (ledger `MOB-223`) : le hero la mesure et pose l'échelle et le
             // crédit au-dessus (ledger `docs/LEDGER_*.md MOB-129`).
-            bottomLayer: routeMapBottomLayer(
+            legend: fullscreen && legend != null
+                ? traceMapLegend(legend, tone)
+                : null,
+            bottomLayer: traceMapBottomLayer(
               modeSwitch: fullscreen && windLegs.isNotEmpty
                   ? _colorBySwitch(
                       ref,
@@ -187,7 +184,6 @@ class TripMap extends ConsumerWidget {
                       overMap: true,
                     )
                   : null,
-              legend: legend,
             ),
             pill: selected == null
                 ? null
@@ -265,6 +261,18 @@ class TripMap extends ConsumerWidget {
               windMode: windMode,
               key: keys.trip.mapColorBy,
             ),
+          ),
+        // Le vent n'a pas de profil où poser son échelle : la légende sous la
+        // carte, au ton du fond, jusqu'au graphe du voyage (ledger `MOB-224`).
+        if (legend != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              PdlSpacing.section,
+              PdlSpacing.chipGap,
+              PdlSpacing.section,
+              0,
+            ),
+            child: TraceLegend(content: legend, tone: tone),
           ),
         if (tracks.truncated || tracks.failed.isNotEmpty)
           Padding(
@@ -466,15 +474,12 @@ class TripMap extends ConsumerWidget {
   /// qu'elles recouvrent — toutes les étapes tracées, ou seulement celles
   /// qui ont une prévision (une étape partie ou trop lointaine n'en a pas).
   /// `null` quand aucune étape colorée n'est encore dessinée.
-  Widget? _legend(
+  WindLegend? _legend(
     List<TripStageDto> stages,
     TripTracksState state,
     Map<String, WeatherLegDto> windLegs,
-    UnitSystem units,
     WidgetRef ref,
-    MapTone tone, {
-    required bool compact,
-  }) {
+  ) {
     final List<TripStageDto> drawn = <TripStageDto>[
       for (final TripStageDto s in stages)
         if (state.geometries.containsKey(s.route?.slug)) s,
@@ -500,15 +505,17 @@ class TripMap extends ConsumerWidget {
               'total': '${drawn.length}',
             },
           );
-    return RideWindMapLegend.combined(
-      key: keys.trip.windMapLegend,
-      tone: tone,
-      legs: <WeatherLegDto>[
-        for (final TripStageDto s in colored) windLegs[s.id]!,
-      ],
-      units: units,
+    return WindLegend.combined(
+      <WeatherLegDto>[for (final TripStageDto s in colored) windLegs[s.id]!],
       scopeNote: scope,
-      compact: compact,
+      unknownWind:
+          colored.length < drawn.length ||
+          colored.any(
+            (TripStageDto s) => hasUnknownWind(
+              state.geometries[s.route!.slug]!.shown,
+              windLegs[s.id]!,
+            ),
+          ),
       attribution: watchTripMapWeather(ref, tripKey, trip)?.attribution,
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../core/pdl/elevation/elevation_samples.dart';
@@ -28,6 +29,14 @@ final shownRouteProvider = Provider.family<AsyncValue<ShownRoute>, TrackKey>((
           .whenData((GpxPreviewDto preview) => preview.shown),
   };
 }, isAutoDispose: true);
+
+/// Ce qui colore le tracé de la fiche d'un parcours, partagé avec sa carte
+/// plein écran, une page à part que l'état de la fiche n'atteint pas (ledger
+/// `MOB-223`). Une étape et un aperçu GPX ont le leur.
+final routeColorModeProvider = StateProvider.autoDispose
+    .family<RouteColorBy, TrackKey>(
+      (Ref ref, TrackKey key) => RouteColorBy.grade,
+    );
 
 /// Relit le tracé de [key] à sa source — le « Réessayer » d'une carte ou d'un
 /// profil en échec.

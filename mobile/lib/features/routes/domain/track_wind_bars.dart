@@ -29,6 +29,7 @@ class WindBars {
   const WindBars({
     required this.winds,
     required this.equivalents,
+    required this.values,
     required this.colors,
     required this.coloring,
   });
@@ -41,6 +42,11 @@ class WindBars {
   /// [coloring] : l'info-bulle la dit dans tous les modes (`MOB-222`). Un vent
   /// inconnu y vaut le calme ; `null` sans altitude.
   final List<double?> equivalents;
+
+  /// Ce que lit la couleur de chaque barre : l'intensité du vent, de -1 à 1
+  /// (Météo), ou la pente équivalente (Difficulté) — la place du curseur de
+  /// l'échelle (`MOB-223`).
+  final List<double?> values;
 
   /// La couleur de chaque barre : la bande (Météo) ou les barres du profil
   /// lui-même (Difficulté). `slopeNeutral` d'une barre inconnue — jamais le
@@ -110,6 +116,7 @@ WindBars windBars(
   return WindBars(
     winds: List<PointWind?>.unmodifiable(winds),
     equivalents: List<double?>.unmodifiable(equivalents),
+    values: List<double?>.unmodifiable(values),
     colors: List<Color>.unmodifiable(<Color>[
       for (final double? v in values)
         v == null

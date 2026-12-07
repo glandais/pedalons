@@ -5,17 +5,14 @@ import '../../../../api/generated/export.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
-import '../../../../keys.dart';
-import '../../../rides/domain/ride_weather_map.dart';
 import '../../../../core/theme/map_colors.generated.dart';
+import '../../../rides/domain/ride_weather_map.dart';
 import '../../../rides/presentation/widgets/map_track_palette.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
-import '../../../rides/presentation/widgets/ride_wind_map_legend.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
 import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/track_surfaces.dart';
-import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
 import '../../../routes/presentation/widgets/route_map.dart';
 import '../../providers/gpx_preview_provider.dart';
 
@@ -59,9 +56,8 @@ watchGpxPreviewColorMode(WidgetRef ref, GpxPreviewDto preview) {
 
 /// La couche de la carte d'un aperçu (docs/LEDGER_*.md MOB-178), comme celle
 /// d'une étape (`StageDetailPage._mapLayer`) : en mode Météo, le tracé coloré
-/// par le vent, les pastilles et la goutte à l'heure du fuseau du départ, la
-/// légende et son crédit ; en plein écran, l'interrupteur de mode dans la
-/// carte du bas. Encastrée, une pastille touchée ouvre le plein écran.
+/// par le vent, les pastilles et la goutte à l'heure du fuseau du départ ; de
+/// quoi nourrir, en plein écran, la légende et le tiroir. Encastrée, une pastille touchée ouvre le plein écran.
 RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>
     (
       BuildContext context,
@@ -79,6 +75,12 @@ RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>
           : ref.watch(gpxPreviewWeatherProvider(preview.id)).value;
       return RouteMapLayer(
         colorBy: mode.colorBy,
+        modes: mode.modes,
+        onColorByChanged: (RouteColorBy v) =>
+            ref.read(gpxPreviewColorModeProvider(preview.id).notifier).state =
+                v,
+        windLeg: watchGpxPreviewWindLeg(ref, preview),
+        attribution: weather?.attribution,
         segmentColors: windLeg == null
             ? null
             : weatherTrackColors(
@@ -107,33 +109,5 @@ RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>
               )
             : (BuildContext context, String _) =>
                   PdlMapHero.openFullscreen(context),
-        bottomLayer: routeMapBottomLayer(
-          modeSwitch: fullscreen && mode.modes.length > 1
-              ? RouteColorModeSwitch(
-                  key: keys.routeDetail.fullscreenColorBy,
-                  modes: mode.modes,
-                  value: mode.colorBy,
-                  overMap: true,
-                  onChanged: (RouteColorBy v) =>
-                      ref
-                              .read(
-                                gpxPreviewColorModeProvider(preview.id)
-                                    .notifier,
-                              )
-                              .state =
-                          v,
-                )
-              : null,
-          legend: windLeg == null
-              ? null
-              : RideWindMapLegend(
-                  tone: tone,
-                  leg: windLeg,
-                  difficulty: mode.colorBy == RouteColorBy.difficulty,
-                  compact: !fullscreen,
-                  units: units,
-                  attribution: weather?.attribution,
-                ),
-        ),
       );
     };

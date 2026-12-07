@@ -919,7 +919,6 @@
       "mapMode": "Météo",
       "mapModeSwitch": "Vent sur le tracé",
       "difficultyMode": "Difficulté",
-      "legendDetails": "Explication de la légende",
       "mapIntensity": "Plus la couleur est franche, plus le vent est fort ; en gris, il est de travers ou trop faible pour compter.",
       "windTip": "{wind}, {speed}",
       "equivalentTip": "Équivalent {grade}",
@@ -932,7 +931,6 @@
       },
       "difficulty": {
         "legend": "Comme une pente de",
-        "stop": "{grade} %",
         "explain": "La pente et le vent ensemble : chaque tronçon prend la couleur de la pente qui, sans vent, demanderait le même effort. Une côte vent dans le dos devient plus douce, un plat vent de face devient une côte."
       },
       "mapDefaultSpeed": "Heures estimées à {speed}",
@@ -2665,7 +2663,17 @@
     "end": "Arrivée",
     "truncated": "{shown} parcours affichés sur {total} dans cette zone",
     "unavailable": "Carte indisponible",
-    "searchPlace": "Rechercher un lieu"
+    "searchPlace": "Rechercher un lieu",
+    "legend": {
+      "title": "Légende",
+      "wind": "Vent",
+      "atMost": "≤ {grade}",
+      "atLeast": "≥ {grade} %",
+      "tail": "Dos",
+      "cross": "Travers",
+      "head": "Face",
+      "windTitle": "Vent sur le tracé"
+    }
   },
   "comments": {
     "count": {

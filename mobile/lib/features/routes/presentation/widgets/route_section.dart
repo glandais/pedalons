@@ -6,34 +6,25 @@ import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
-import '../../../../core/preferences/user_preferences_provider.dart';
-import '../../../../core/theme/map_colors.generated.dart';
-import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
-import '../../../../core/units/unit_system.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/detail_section.dart';
 import '../../../../core/widgets/detail_source_button.dart';
 import '../../../../keys.dart';
 import '../../domain/elevation_refresh.dart';
 import '../../domain/route_color_mode.dart';
-import '../../domain/route_wind.dart';
 import '../../domain/shown_route.dart';
-import '../../domain/track_slope_colors.dart';
 import '../../domain/track_surfaces.dart';
-import '../../domain/track_wind_bars.dart';
 import '../../providers/route_detail_provider.dart';
 import '../../providers/route_elevation_provider.dart';
-import 'profile_tip.dart';
 import 'route_color_mode_switch.dart';
 import 'route_cursor_controller.dart';
 import 'route_map.dart';
 import 'route_surface_section.dart';
+import 'trace_profile.dart';
 import 'waypoint_selection.dart';
-import 'waypoint_sheet.dart';
 
 /// La section « Parcours » d'un écran qui montre **un seul** parcours (ledger
 /// `MOB-134`, KIT §8, maquettes `parcours-mobile-cible` et
@@ -46,8 +37,8 @@ import 'waypoint_sheet.dart';
 /// 3. l'interrupteur Pente | Revêtement (| Météo | Difficulté avec [offersWind]), partagé
 ///    par la carte, son plein écran et le profil (ledger `MOB-105`) ;
 /// 4. « Profil » et son ⓘ (la source des altitudes), la mention « Profil
-///    d'altitude provisoire » tant qu'elle vaut (ledger `MOB-76`), le profil à
-///    `PdlMetrics.detailElevation` ;
+///    d'altitude provisoire » tant qu'elle vaut (ledger `MOB-76`), l'échelle du
+///    mode (ledger `MOB-223`) et le profil à `PdlMetrics.detailElevation` ;
 /// 5. la barre de revêtement, sa légende et son ⓘ (OpenStreetMap) ;
 /// 6. avec [showDetailsAction], « Détails », qui pousse la fiche du parcours.
 ///
@@ -135,8 +126,6 @@ class RouteSection extends ConsumerStatefulWidget {
 class _RouteSectionState extends ConsumerState<RouteSection> {
   RouteCursorController? _ownCursor;
   String? _ownCursorForId;
-  RouteColorBy _colorBy = RouteColorBy.grade;
-  final TrackSurfaceBarColors _barColors = TrackSurfaceBarColors();
   WaypointSelectionController? _ownSelection;
 
   WaypointSelectionController get _selection =>
@@ -203,7 +192,7 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
       wind: widget.offersWind,
     );
     final RouteColorBy colorBy = resolveRouteColorBy(
-      widget.colorBy ?? _colorBy,
+      widget.colorBy ?? ref.watch(routeColorModeProvider(widget.trackKey)),
       modes,
     );
     const EdgeInsets side = EdgeInsets.symmetric(
@@ -224,12 +213,13 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
               ),
               child: RouteMap(
                 route: route,
+                trackKey: widget.trackKey,
                 cursor: cursor,
                 onMapTapped: cursor.moveTo,
                 allowFullscreen: true,
                 colorBy: colorBy,
                 selection: _selection,
-                layer: widget.mapLayer,
+                layer: widget.mapLayer ?? _ownLayer,
               ),
             ),
           ),
@@ -245,9 +235,7 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
                 key: widget.colorBySwitchKey ?? keys.routeDetail.surfaceColorBy,
                 modes: modes,
                 value: colorBy,
-                onChanged:
-                    widget.onColorByChanged ??
-                    (RouteColorBy v) => setState(() => _colorBy = v),
+                onChanged: widget.onColorByChanged ?? _setOwnColorBy,
               ),
             ),
           Padding(
@@ -257,12 +245,7 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
               PdlSpacing.section,
               0,
             ),
-            child: _profileBlock(
-              route,
-              cursor,
-              profileColorBy(colorBy),
-              windColoringOf(colorBy),
-            ),
+            child: _profileBlock(route, cursor, colorBy),
           ),
           // L'espace n'est posé que si la section rend quelque chose : la
           // plupart des parcours n'ont pas (encore) de revêtement.
@@ -293,6 +276,33 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
     );
   }
 
+  void _setOwnColorBy(RouteColorBy mode) =>
+      ref.read(routeColorModeProvider(widget.trackKey).notifier).state = mode;
+
+  /// La couche d'un écran qui n'en pose pas — la fiche d'un parcours : Pente |
+  /// Revêtement, relus par le plein écran.
+  RouteMapLayer _ownLayer(
+    BuildContext context,
+    WidgetRef ref,
+    ShownRoute route, {
+    required bool fullscreen,
+  }) {
+    final List<RouteColorBy> modes = routeColorModes(
+      surfaces: hasTrackSurfaces(route.tracks),
+      wind: false,
+    );
+    final TrackKey key = widget.trackKey;
+    return RouteMapLayer(
+      colorBy: resolveRouteColorBy(
+        ref.watch(routeColorModeProvider(key)),
+        modes,
+      ),
+      modes: modes,
+      onColorByChanged: (RouteColorBy v) =>
+          ref.read(routeColorModeProvider(key).notifier).state = v,
+    );
+  }
+
   /// « Détails », sur l'étape. Rien sans lui.
   Widget? _actions() {
     final TrackKey key = widget.trackKey;
@@ -319,7 +329,6 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
     ShownRoute route,
     RouteCursorController cursor,
     RouteColorBy colorBy,
-    WindColoring? windColoring,
   ) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
@@ -360,133 +369,16 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
               style: t.xs.copyWith(color: c.textDimmed),
             ),
           ),
-        _profile(route, cursor, colorBy, windColoring),
+        RouteProfile(
+          trackKey: widget.trackKey,
+          route: route,
+          mode: colorBy,
+          cursor: cursor,
+          selection: _selection,
+          windLeg: widget.windLeg,
+          profileKey: keys.routeDetail.elevationProfile,
+        ),
       ],
     );
-  }
-
-  Widget _withMarkers(
-    ShownRoute route,
-    RouteCursorController cursor,
-    Widget Function(List<PdlProfileMarker>, String?, ValueChanged<String>?)
-    builder,
-  ) {
-    final List<PdlProfileMarker> markers = profileMarkersOf(route.waypoints);
-    if (markers.isEmpty) return builder(markers, null, null);
-    final WaypointSelectionController selection = _selection;
-    return ValueListenableBuilder<WaypointSelection?>(
-      valueListenable: selection,
-      builder: (BuildContext context, WaypointSelection? selected, _) =>
-          builder(markers, selected?.key, (String key) {
-            final WaypointDto? w = waypointByKey(route.waypoints, key);
-            if (w == null) return;
-            if (w.distance != null) cursor.moveTo(w.distance);
-            openWaypoint(
-              context,
-              w,
-              selection,
-              key,
-              units: ref.read(unitSystemProvider),
-              move: PdlWaypointMove.ifHidden,
-            );
-          }),
-    );
-  }
-
-  Widget _profile(
-    ShownRoute route,
-    RouteCursorController cursor,
-    RouteColorBy colorBy,
-    WindColoring? windColoring,
-  ) {
-    final UnitSystem units = ref.watch(unitSystemProvider);
-    final TrackKey key = widget.trackKey;
-    // Le profil se pose sur l'interface : la palette du ton du thème.
-    final MapTone tone = toneOfBrightness(Theme.of(context).brightness);
-    // Revêtement, pente et vent sont lus dans tous les modes : l'info-bulle les
-    // dit toujours (`MOB-222`), le mode ne choisit que les couleurs.
-    final List<TrackSurface?>? surfaces = ref
-        .watch(routeSurfaceBarsProvider(key))
-        .value;
-    final GradeBars? grades = ref
-        .watch(routeGradeBarsProvider((key: key, tone: tone)))
-        .value;
-    final bool windShown = windColoring != null;
-    final WeatherLegDto? windLeg = widget.windLeg;
-    final WindBars? wind = windLeg == null
-        ? null
-        : ref
-              .watch(
-                routeWindBarsProvider(
-                  WindBarsKey<TrackKey>(
-                    key,
-                    windLeg,
-                    tone: tone,
-                    coloring: windColoring ?? WindColoring.wind,
-                  ),
-                ),
-              )
-              .value;
-
-    return ref
-        .watch(routeElevationSamplesProvider(key))
-        .when(
-          // Pas d'altitude exploitable : rien, plutôt qu'un profil plat qui se
-          // ferait passer pour un terrain.
-          data: (ElevationSamples? samples) => samples == null
-              ? const SizedBox.shrink()
-              : _withMarkers(
-                  route,
-                  cursor,
-                  (
-                    List<PdlProfileMarker> markers,
-                    String? selectedKey,
-                    ValueChanged<String>? onMarker,
-                  ) => PdlElevationProfile(
-                    key: keys.routeDetail.elevationProfile,
-                    markers: markers,
-                    selectedMarkerKey: selectedKey,
-                    onMarkerTapped: onMarker,
-                    samples: samples,
-                    height: PdlMetrics.detailElevation,
-                    // Le seul état partagé avec la carte, hors Riverpod : le
-                    // réticule bouge à chaque image du glissé.
-                    barColors:
-                        (windShown ? wind?.barColors : null) ??
-                        (colorBy == RouteColorBy.surface && surfaces != null
-                            ? _barColors.of(surfaces, tone)
-                            : grades?.colors),
-                    bandColors: windShown ? wind?.bandColors : null,
-                    cursorDistance: cursor.distance,
-                    // Seule la dernière graduation porte l'unité.
-                    axisLabel: (double meters, {required bool isLast}) => isLast
-                        ? AppFormatters.formatDistance(meters, units)
-                        : AppFormatters.formatNumber(
-                            units.longDistance(meters),
-                            fractionDigits: 1,
-                          ),
-                    tipLabel: (ElevationReading r) => profileTip(
-                      r,
-                      samples: samples,
-                      units: units,
-                      grades: grades,
-                      surfaces: surfaces,
-                      wind: wind,
-                      windShown: windShown,
-                      waypoints: route.waypoints,
-                    ),
-                  ),
-                ),
-          loading: () => PdlElevationProfile.loading(
-            label: 'routes.profileLoading'.tr(),
-            height: PdlMetrics.detailElevation,
-          ),
-          error: (Object error, StackTrace stack) => PdlElevationProfile.failed(
-            label: 'routes.profileUnavailable'.tr(),
-            actionLabel: 'common.retry'.tr(),
-            height: PdlMetrics.detailElevation,
-            onRetry: () => invalidateShownRoute(ref, key),
-          ),
-        );
   }
 }

@@ -162,9 +162,7 @@ void main() {
   );
 
   testWidgets('sortie solo, mode « Météo » : le parcours du groupe coloré, '
-      'la légende et son crédit, les pastilles encastrées', (
-    WidgetTester tester,
-  ) async {
+      'les pastilles encastrées', (WidgetTester tester) async {
     await pump(tester, ride: solo, leg: fixtureWindLeg());
 
     final List<Color> colors = track(tester, 'court').segmentColors!;
@@ -176,8 +174,6 @@ void main() {
       colors.sublist(15),
       everyElement(MapPalette.light.wind(RelativeWind.tail)),
     );
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
-    expect(find.byKey(keys.rideGroup.windMapCredit), findsOneWidget);
     // Ledger `MOB-107` : les pastilles encastrées, un toucher ouvre le plein
     // écran.
     final PdlMap embedded = map(tester);
@@ -237,7 +233,6 @@ void main() {
       track(tester, 'court').segmentColors,
       everyElement(MapPalette.light.slopeColor(0)),
     );
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
 
     await tester.tap(find.byIcon(PdlIcons.fullscreen));
     await tester.pumpAndSettle();
@@ -330,7 +325,6 @@ void main() {
       tester.widget<RouteColorModeSwitch>(toggle).value,
       RouteColorBy.difficulty,
     );
-    expect(find.byKey(keys.rideGroup.difficultyMapScale), findsWidgets);
 
     await tester.tap(
       find.descendant(
@@ -343,7 +337,6 @@ void main() {
 
     await tester.tap(find.byIcon(PdlIcons.close));
     await tester.pumpAndSettle();
-    expect(find.byKey(keys.rideGroup.difficultyMapScale), findsNothing);
     expect(
       track(tester, 'court').segmentColors!.sublist(0, 15),
       everyElement(MapPalette.light.wind(RelativeWind.head)),
@@ -366,7 +359,8 @@ void main() {
     expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
   });
 
-  testWidgets('le parcours du groupe masqué : ni légende ni crédit', (
+  testWidgets('deux parcours : la légende du vent en plein écran, et plus de '
+      'bouton quand le parcours du groupe est masqué', (
     WidgetTester tester,
   ) async {
     final ProviderContainer container = await pump(
@@ -374,16 +368,23 @@ void main() {
       ride: duo,
       leg: fixtureLeg(groupId: 'g2'),
     );
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Vent sur le tracé'), findsOneWidget);
+    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsOneWidget);
+    // Plusieurs couches : pas encore de tiroir (ledger `MOB-224`).
+    expect(find.byKey(keys.routeDetail.profileDrawer), findsNothing);
 
     container.read(hiddenRideRoutesProvider(key).notifier).state = <String>{
       'long',
     };
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>['court']);
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
-    expect(find.byKey(keys.rideGroup.windMapCredit), findsNothing);
+    expect(find.byKey(PdlMapLegend.buttonKey), findsNothing);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
   });
 
   testWidgets('plusieurs groupes, inscrite dans l\'un (MOB-152) : le vent sur '
@@ -410,7 +411,6 @@ void main() {
 
     expect(track(tester, 'court').segmentColors, isNull);
     expect(track(tester, 'long').segmentColors, isNotNull);
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
     expect(map(tester).markers, hasLength(2));
   });
 
@@ -432,7 +432,6 @@ void main() {
     for (final PdlMapTrack t in map(tester).tracks) {
       expect(t.segmentColors, isNull);
     }
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
   });
 
   for (final String status in <String>['NOT_YET_AVAILABLE', 'OUT_OF_RANGE']) {
@@ -449,7 +448,6 @@ void main() {
         track(tester, 'court').segmentColors,
         everyElement(MapPalette.light.slopeColor(0)),
       );
-      expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     });
   }
 }

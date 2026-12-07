@@ -140,6 +140,9 @@ abstract final class PdlIcons {
   /// La vue « Vignettes » d'une liste (règle RL9), à côté de [list] (« Lignes »).
   static const IconData cards = Icons.grid_view_outlined;
   static const IconData layers = Icons.layers_outlined;
+
+  /// Le bouton « Légende » d'une carte plein écran, au-dessus de [layers].
+  static const IconData legend = Icons.legend_toggle_outlined;
   static const IconData fullscreen = Icons.fullscreen;
   static const IconData locate = Icons.my_location;
   static const IconData nearMe = Icons.near_me_outlined;

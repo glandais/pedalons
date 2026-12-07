@@ -228,8 +228,9 @@ void main() {
       tester.widget<RouteMapProbe>(find.byType(RouteMapProbe).last).map;
 
   testWidgets('une prévision : l\'interrupteur, sur la pente par défaut ; en '
-      'Météo, le tracé coloré, la légende et le crédit, sans pastille '
-      'encastrée', (WidgetTester tester) async {
+      'Météo, le tracé coloré, l\'échelle du vent et les pastilles', (
+    WidgetTester tester,
+  ) async {
     final (_, ProviderContainer container) = await pump(
       tester,
       dto: weather(windy: true),
@@ -248,7 +249,6 @@ void main() {
     );
     final Finder chip = windSegment();
     expect(map(tester).kmMarkers, isNotEmpty);
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     final List<Color>? slope = map(tester).tracks.single.segmentColors;
 
     // Un parcours plat : tout à la teinte de 0 %.
@@ -270,8 +270,15 @@ void main() {
     );
     // Les bornes km s'effacent en mode « Météo ».
     expect(map(tester).kmMarkers, isEmpty);
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
-    expect(find.byKey(keys.rideGroup.windMapCredit), findsOneWidget);
+    // La vignette n'a pas de légende ; l'échelle du vent est au-dessus du
+    // profil (ledger `MOB-223`).
+    expect(
+      find.descendant(
+        of: find.byKey(keys.routeDetail.traceScale),
+        matching: find.text('Vent'),
+      ),
+      findsOneWidget,
+    );
     // Les pastilles, encastrée aussi (ledger `MOB-107`) : un toucher y ouvre
     // le plein écran, jamais leur feuille.
     final PdlMap embedded = map(tester);
@@ -296,9 +303,6 @@ void main() {
     final (_, ProviderContainer container) = await pump(tester);
     container.read(tripMapColorModeProvider(key).notifier).state =
         RouteColorBy.wind;
-    await tester.pump();
-    // La légende est apparue : sa carte est mesurée après l'image, et
-    // « Agrandir » monte au-dessus à la suivante.
     await tester.pump();
 
     await tester.tap(find.byIcon(PdlIcons.fullscreen));
@@ -338,9 +342,6 @@ void main() {
     container.read(tripMapColorModeProvider(key).notifier).state =
         RouteColorBy.wind;
     await tester.pump();
-    // La légende est apparue : sa carte est mesurée après l'image, et
-    // « Agrandir » monte au-dessus à la suivante.
-    await tester.pump();
 
     await tester.tap(find.byIcon(PdlIcons.fullscreen));
     await tester.pumpAndSettle();
@@ -353,10 +354,15 @@ void main() {
       RouteColorBy.difficulty,
     ]);
     expect(tester.widget<RouteColorModeSwitch>(full).value, RouteColorBy.wind);
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsOneWidget);
+
+    // La légende, derrière son bouton, avec le crédit des prévisions.
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsOneWidget);
 
     // Pente, choisie en plein écran : la carte du plein écran suit tout de
-    // suite — plus de vent, plus de pastilles, plus de légende.
+    // suite — plus de vent, plus de pastilles, et la légende dit
+    // la pente.
     await tester.tap(
       find.descendant(
         of: full,
@@ -371,7 +377,9 @@ void main() {
       map(tester).tracks.single.segmentColors,
       everyElement(MapPalette.light.slopeColor(0)),
     );
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
+
+    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsNothing);
+    expect(find.text('≥ 18 %'), findsOneWidget);
 
     // Retour : la carte encastrée et son interrupteur ont suivi.
     await tester.tap(find.byIcon(PdlIcons.close));
@@ -405,11 +413,10 @@ void main() {
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
     expect(windSegment(), findsNothing);
     expect(map(tester).tracks.single.segmentColors, isNot(isEmpty));
-    expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
   });
 
-  testWidgets('Difficulté : choisie sur l\'étape, l\'échelle des pentes en '
-      'légende (ledger `WEB-247`)', (WidgetTester tester) async {
+  testWidgets('Difficulté : choisie sur l\'étape, l\'échelle au-dessus du '
+      'profil (ledger `WEB-247`)', (WidgetTester tester) async {
     final (_, ProviderContainer container) = await pump(
       tester,
       dto: weather(windy: true),
@@ -430,7 +437,13 @@ void main() {
       container.read(tripMapColorModeProvider(key)),
       RouteColorBy.difficulty,
     );
-    expect(find.byKey(keys.rideGroup.difficultyMapScale), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(keys.routeDetail.traceScale),
+        matching: find.text('Difficulté'),
+      ),
+      findsOneWidget,
+    );
     // Le vent est plein nord, de face puis dans le dos : deux couleurs.
     final List<Color> colors = map(tester).tracks.single.segmentColors!;
     expect(colors.toSet().length, greaterThan(1));
@@ -556,7 +569,6 @@ void main() {
       await tester.pump();
 
       expect(windSegment(), findsNothing);
-      expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
       expect(map(tester).kmMarkers, isNotEmpty);
     });
   }

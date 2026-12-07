@@ -137,6 +137,17 @@ class RouteDetailKeys {
   /// ou d'une étape **en plein écran** (ledger `MOB-105`) : il partage l'état
   /// de celui de la carte encastrée.
   final fullscreenColorBy = const _RouteDetailKey('fullscreenColorBy');
+
+  /// La légende d'un tracé (ledger `MOB-223`) : le contenu du panneau, ses
+  /// crédits, l'échelle au-dessus du profil, le tiroir « Profil » du plein
+  /// écran et sa poignée.
+  final traceLegend = const _RouteDetailKey('traceLegend');
+  final legendSurfaceCredit = const _RouteDetailKey('legendSurfaceCredit');
+  final legendWeatherCredit = const _RouteDetailKey('legendWeatherCredit');
+  final traceScale = const _RouteDetailKey('traceScale');
+  final profileDrawer = const _RouteDetailKey('profileDrawer');
+  final profileDrawerHandle = const _RouteDetailKey('profileDrawerHandle');
+  final drawerProfile = const _RouteDetailKey('drawerProfile');
   final surfacePending = const _RouteDetailKey('surfacePending');
   final surfaceBar = const _RouteDetailKey('surfaceBar');
   final surfaceAttribution = const _RouteDetailKey('surfaceAttribution');

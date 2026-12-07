@@ -8,6 +8,7 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../keys.dart';
 import '../../../routes/domain/shown_route.dart';
+import '../../../routes/domain/track_key.dart';
 import '../../../routes/presentation/widgets/route_map.dart';
 import '../../providers/gpx_preview_provider.dart';
 import '../widgets/gpx_preview_map_layer.dart';
@@ -34,6 +35,7 @@ class GpxPreviewMapPage extends ConsumerWidget {
         child: preview.when(
           data: (GpxPreviewDto p) => RouteMap(
             route: p.shown,
+            trackKey: GpxPreviewKey(previewId),
             fullscreen: true,
             colorBy: watchGpxPreviewColorMode(ref, p).colorBy,
             layer: gpxPreviewMapLayer(p),

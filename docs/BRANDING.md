@@ -445,7 +445,7 @@ place d'une page à l'autre est un contrôle qu'il faut chercher (ledgers `WEB-1
 |---|---|---|---|---|
 | Recherche | champ de lieu | haut gauche, au-dessus de la caméra | haut, toute la largeur | — |
 | Caméra | zoom et nord, me localiser, plein écran | colonne haut gauche | colonne bas droite (sans zoom ; le nord seulement carte tournée) | « Agrandir » en bas à droite ; « Fermer » en haut à gauche du plein écran |
-| Affichage | fond de carte et traces, légende, masquer le tracé | colonne haut droite | même colonne, sous la caméra | Calques, en bas à droite, sous « Agrandir » |
+| Affichage | fond de carte et traces, légende, masquer le tracé | colonne haut droite | même colonne, sous la caméra | en plein écran, « Légende » puis Calques, en bas à droite |
 | Outils de la tâche | planificateur : résumé, annuler, rétablir, ligne droite, profil de routage, importer, aide | barre en bas au centre de la carte | barre sous la carte, sur deux lignes (résumé, puis outils) | — |
 | Repères | échelle à gauche, crédit à droite | ligne du bas | ligne du bas (crédit sous la colonne) | ligne du bas |
 
@@ -465,9 +465,11 @@ Règles :
   gauche, à gauche d'une colonne de droite, vers le haut depuis une barre du bas.
 - **Mobile, vignette** (carte encastrée qui ne se manipule pas) : repères et « Agrandir », rien
   d'autre ; le fond, l'ombrage, les traces et le mode Météo se règlent en plein écran.
-- **Mobile, calque du bas** : l'interrupteur Pente · Revêtement · Météo du plein écran et la
-  légende du vent vivent dans **une seule** carte, en bas ; sous une carte encastrée,
-  l'interrupteur reste sous la carte. Au web il reste sous la carte dans tous les cas.
+- **Mobile, tiroir « Profil »** : en plein écran, une carte d'un seul parcours porte en bas **un**
+  tiroir à deux positions, replié à l'arrivée sur sa poignée et l'interrupteur de mode, ouvert avec
+  l'échelle et le profil ; il ne se glisse que par sa poignée (`PdlMapDrawer`, ledger `MOB-223`).
+  Sous une carte encastrée, l'interrupteur reste sous la carte. Au web il reste sous la carte dans
+  tous les cas.
 - **Ordre des couches** : ombrage du relief < liseré < tracé < chevrons de sens < marqueurs. L'ombrage se
   pose sous le premier tracé (ancre déclarée par fond, `hillshadeBelow`), jamais dessus, et la portion
   modifiée d'une retouche est le dernier des tracés.

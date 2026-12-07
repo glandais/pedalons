@@ -62,6 +62,9 @@ La même zone sur toutes les cartes : recherche en haut à gauche, caméra (zoom
 plein écran) en colonne haut gauche, affichage (fond, traces, légende) en colonne haut droite, outils de la
 tâche en barre en bas au centre, échelle et crédit sur la ligne du bas. 36 px à la souris, 44 px au
 doigt, `radius-md`, jamais plus de cinq boutons par colonne ; chaque icône a un nom accessible.
+Dans l'app, en plein écran : « Légende » au-dessus de « Calques » en bas à droite, et pour un seul
+parcours un tiroir « Profil » en bas, replié à l'arrivée sur sa poignée et l'interrupteur de mode.
+Sa carte encastrée ne garde qu'« Agrandir ».
 L'app n'affiche jamais la position de la personne sur une carte.
 
 ## Annonces

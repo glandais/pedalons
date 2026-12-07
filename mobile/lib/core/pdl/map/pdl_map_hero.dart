@@ -92,6 +92,22 @@ class PdlMapHeroSwitch {
   final ValueChanged<bool> onChanged;
 }
 
+/// La légende d'une carte plein écran : son bouton, au-dessus de Calques, et le
+/// panneau qu'il ouvre (docs/LEDGER_*.md MOB-223).
+@immutable
+class PdlMapLegend {
+  const PdlMapLegend({required this.label, required this.builder});
+
+  /// Le nom du bouton, déjà traduit.
+  final String label;
+
+  /// Le contenu du panneau, aux couleurs du **fond rendu**, celles du tracé.
+  final WidgetBuilder builder;
+
+  static const Key buttonKey = ValueKey<String>('pdlMapLegendButton');
+  static const Key panelKey = ValueKey<String>('pdlMapLegendPanel');
+}
+
 /// Les libellés du hero. `core/pdl` ne traduit rien : l'écran les fournit.
 @immutable
 class PdlMapHeroLabels {
@@ -160,8 +176,10 @@ class PdlMapHeroLabels {
 /// * **en haut au centre** : [pill], qui s'écarte en plein écran de la largeur
 ///   de « Fermer », des deux côtés pour rester centrée ;
 /// * **en bas à droite** : la colonne de boutons — « Agrandir » hors plein
-///   écran, Calques (sauf sur une [vignette]), puis [extraButtons] —, posée
-///   au-dessus du crédit ⓘ ;
+///   écran, « Légende » ([legend], en plein écran), Calques (sauf sur une
+///   [vignette]), puis [extraButtons] —, posée au-dessus du crédit ⓘ. Le
+///   panneau de la légende s'ouvre à sa gauche, et se ferme par le même
+///   bouton ;
 /// * **en bas** : [bottomLayer] et [floatingCard], dont la hauteur est
 ///   **mesurée**. La place qu'ils prennent — ou [bottomInset], s'il est plus
 ///   grand — est publiée par [PdlMapBottomInset] autour de [mapBuilder] :
@@ -189,6 +207,7 @@ class PdlMapHero extends StatefulWidget {
     this.pill,
     this.floatingCard,
     this.bottomLayer,
+    this.legend,
     this.bottomInset = 0,
     this.vignette = false,
     this.foreground,
@@ -279,8 +298,13 @@ class PdlMapHero extends StatefulWidget {
   /// se pose au-dessus ([PdlMapBottomInset]).
   final Widget? floatingCard;
 
-  /// Le calque du bas de la carte — l'interrupteur de mode, la légende du
-  /// vent. Posé comme [floatingCard] (12 px des bords, zone sûre en plein
+  /// La légende du tracé, **en plein écran seulement** : encastrée, la carte ne
+  /// garde qu'« Agrandir », et c'est la page qui explique ses couleurs.
+  /// Panneau fermé à l'arrivée. `null` : pas de bouton.
+  final PdlMapLegend? legend;
+
+  /// Le calque du bas de la carte — l'interrupteur de mode, le tiroir du profil
+  /// (`PdlMapDrawer`). Posé comme [floatingCard] (12 px des bords, zone sûre en plein
   /// écran, pleine largeur : son contenu choisit son alignement) et mesuré de
   /// même. Il ne remonte **pas** avec [bottomInset].
   final Widget? bottomLayer;
@@ -338,6 +362,11 @@ class _PdlMapHeroState extends State<PdlMapHero> {
   double _bottomLayerHeight = 0;
   double _floatingCardHeight = 0;
 
+  bool _legendOpen = false;
+
+  /// La largeur du panneau de la légende, quand l'écran la donne.
+  static const double _legendWidth = 300;
+
   /// La marge entre les bords de la carte et ce que le hero y pose.
   static const double _edge = PdlSpacing.sectionTightV;
 
@@ -351,6 +380,7 @@ class _PdlMapHeroState extends State<PdlMapHero> {
     // Un occupant retiré ne prend plus de place ; revenu, il sera remesuré.
     if (widget.bottomLayer == null) _bottomLayerHeight = 0;
     if (widget.floatingCard == null) _floatingCardHeight = 0;
+    if (widget.legend == null) _legendOpen = false;
   }
 
   /// Vrai quand l'ombrage du relief est proposable : une source servie, un
@@ -409,6 +439,7 @@ class _PdlMapHeroState extends State<PdlMapHero> {
     final bool fullscreen = w.isFullscreen;
     final bool showClose = w.showFullscreenButton && fullscreen;
     final double inset = _bottomInset;
+    final PdlMapLegend? legend = fullscreen ? w.legend : null;
 
     final List<Widget> buttons = <Widget>[
       if (w.showFullscreenButton && !fullscreen)
@@ -416,6 +447,17 @@ class _PdlMapHeroState extends State<PdlMapHero> {
           icon: PdlIcons.fullscreen,
           semanticLabel: w.labels.enterFullscreen,
           onPressed: () => _toggleFullscreen(context),
+        ),
+      if (legend != null)
+        Semantics(
+          expanded: _legendOpen,
+          child: PdlMapButton(
+            key: PdlMapLegend.buttonKey,
+            icon: PdlIcons.legend,
+            semanticLabel: legend.label,
+            selected: _legendOpen,
+            onPressed: () => setState(() => _legendOpen = !_legendOpen),
+          ),
         ),
       // Une vignette ne se règle pas : Calques attend le plein écran.
       if (_hasLayers && (fullscreen || !w.vignette))
@@ -489,14 +531,42 @@ class _PdlMapHeroState extends State<PdlMapHero> {
               bottom: columnBottom,
               child: PdlMapButtonColumn(children: buttons),
             ),
+          // Borné entre « Fermer » et le bas de la colonne ; au-delà, il défile.
+          // Une clé par calque à partir d'ici : sans elle, refermer le panneau
+          // donnerait son élément au calque du bas, et le tiroir ouvert se
+          // replierait.
+          if (legend != null && _legendOpen)
+            Positioned(
+              key: const ValueKey<String>('pdlMapHeroLegend'),
+              left: _edge,
+              right: _edge + PdlMetrics.tapTarget + _gap,
+              top: _edge + PdlMetrics.tapTarget + _gap,
+              bottom: columnBottom,
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _legendWidth),
+                  child: PdlMapFloatingCard(
+                    key: PdlMapLegend.panelKey,
+                    padding: EdgeInsets.zero,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(PdlSpacing.cardTight),
+                      child: Builder(builder: legend.builder),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (w.floatingCard != null)
             _bottomOccupant(
+              key: const ValueKey<String>('pdlMapHeroFloatingCard'),
               fullscreen: fullscreen,
               onHeight: (double h) => _setHeight(h, card: true),
               child: w.floatingCard!,
             ),
           if (w.bottomLayer != null)
             _bottomOccupant(
+              key: const ValueKey<String>('pdlMapHeroBottomLayer'),
               fullscreen: fullscreen,
               onHeight: (double h) => _setHeight(h, card: false),
               child: w.bottomLayer!,
@@ -527,10 +597,12 @@ class _PdlMapHeroState extends State<PdlMapHero> {
   /// plein écran (la page plein écran la laisse au hero), et mesuré — zone
   /// sûre comprise, puisque l'inset se compte depuis le bord de la carte.
   Widget _bottomOccupant({
+    required Key key,
     required bool fullscreen,
     required ValueChanged<double> onHeight,
     required Widget child,
   }) => Positioned(
+    key: key,
     left: _edge,
     right: _edge,
     bottom: _edge,

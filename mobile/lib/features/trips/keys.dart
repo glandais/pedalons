@@ -130,9 +130,6 @@ class TripDetailKeys {
   /// `TripMapColorBy.name` (`stages`, `wind`).
   ValueKey<String> mapColorByMode(String mode) => _TripKey('mapColorBy_$mode');
 
-  /// La légende du vent de la carte d'ensemble, parts des étapes additionnées.
-  final windMapLegend = const _TripKey('windMapLegend');
-
   /// L'interrupteur Pente | Revêtement | Météo sous la carte du détail d'une
   /// étape (ledger `MOB-105`).
   final stageMapColorBy = const _TripKey('stageMapColorBy');

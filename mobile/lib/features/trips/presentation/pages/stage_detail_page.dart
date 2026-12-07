@@ -33,15 +33,14 @@ import '../../../rides/domain/ride_weather_map.dart';
 import '../../../rides/presentation/widgets/map_track_palette.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
 import '../../../rides/presentation/widgets/ride_weather_widgets.dart';
-import '../../../rides/presentation/widgets/ride_wind_map_legend.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
 import '../../../rides/presentation/widgets/weather_section.dart';
 import '../../../routes/domain/route_color_mode.dart';
+import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/track_surfaces.dart';
-import '../../../routes/presentation/widgets/route_climbs_section.dart';
-import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
 import '../../../routes/presentation/gps_export_runner.dart';
 import '../../../routes/presentation/widgets/gps_button.dart';
+import '../../../routes/presentation/widgets/route_climbs_section.dart';
 import '../../../routes/presentation/widgets/route_cursor_controller.dart';
 import '../../../routes/presentation/widgets/route_map.dart';
 import '../../../routes/presentation/widgets/route_section.dart';
@@ -52,7 +51,6 @@ import '../../../teams/domain/publication_timing.dart';
 import '../../domain/trip_weather_map.dart';
 import '../../providers/trip_detail_provider.dart';
 import '../../providers/trip_weather_provider.dart';
-import '../../../routes/domain/shown_route.dart';
 
 /// L'écran 25 — une étape de voyage (ledger `MOB-134`, lot 11, KIT §8,
 /// maquette `etape-mobile-cible`). L'étape est à un voyage ce que le groupe
@@ -748,10 +746,10 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
   /// * le mode partagé avec la carte d'ensemble ([tripMapColorModeProvider],
   ///   ledger `MOB-105`), relu ici pour que le plein écran le suive ;
   /// * en plein écran, le même interrupteur Pente | Revêtement | Météo | Difficulté que
-  ///   sous la carte encastrée, dans la carte du bas avec la légende
-  ///   (`routeMapBottomLayer`) ;
+  ///   sous la carte encastrée, dans le tiroir « Profil », et la légende
+  ///   derrière son bouton (ledger `MOB-223`) ;
   /// * en mode « Météo », le vent de l'étape comme sur la page d'un groupe
-  ///   (ledger `MOB-94`) : tracé coloré, légende et crédit, pastilles et
+  ///   (ledger `MOB-94`) : tracé coloré, pastilles et
   ///   goutte à l'heure de la zone de l'étape, encastrée comme en plein écran
   ///   (ledger `MOB-107`). Encastrée, une pastille touchée ouvre le plein
   ///   écran ; en plein écran, sa feuille.
@@ -777,6 +775,11 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
     final MapPalette palette = MapPalette.of(tone);
     return RouteMapLayer(
       colorBy: colorBy,
+      modes: modes,
+      onColorByChanged: (RouteColorBy v) =>
+          ref.read(tripMapColorModeProvider(tripKey).notifier).state = v,
+      windLeg: leg,
+      attribution: weather?.attribution,
       // Un tronçon sans vent connu prend le bleu neutre, jamais le gris du
       // travers.
       segmentColors: windLeg == null
@@ -807,29 +810,6 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
             )
           : (BuildContext context, String _) =>
                 PdlMapHero.openFullscreen(context),
-      bottomLayer: routeMapBottomLayer(
-        modeSwitch: fullscreen && modes.length > 1
-            ? RouteColorModeSwitch(
-                key: keys.routeDetail.fullscreenColorBy,
-                modes: modes,
-                value: colorBy,
-                overMap: true,
-                onChanged: (RouteColorBy v) =>
-                    ref.read(tripMapColorModeProvider(tripKey).notifier).state =
-                        v,
-              )
-            : null,
-        legend: windLeg == null
-            ? null
-            : RideWindMapLegend(
-                tone: tone,
-                leg: windLeg,
-                difficulty: colorBy == RouteColorBy.difficulty,
-                compact: !fullscreen,
-                units: units,
-                attribution: weather?.attribution,
-              ),
-      ),
     );
   }
 

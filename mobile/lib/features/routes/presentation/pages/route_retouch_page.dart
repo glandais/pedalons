@@ -23,6 +23,8 @@ import '../../../teams/providers/team_providers.dart';
 import '../../domain/planner_quota.dart';
 import '../../domain/planner_result.dart';
 import '../../domain/route_retouch.dart';
+import '../../domain/trace_legend.dart';
+import '../widgets/trace_legend.dart';
 import 'route_generator_page.dart' show generatorPlacesProvider;
 
 /// Ouvre la retouche de [route] en plein écran (navigateur racine) ; rend ce
@@ -381,7 +383,14 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
             Positioned(
               left: PdlSpacing.cardTight,
               bottom: PdlSpacing.cardTight,
-              child: _Legend(colors: c, palette: MapPalette.of(style.tone)),
+              child: PdlMapFloatingCard(
+                child: IntrinsicWidth(
+                  child: TraceLegend(
+                    content: const RetouchLegend(),
+                    tone: style.tone,
+                  ),
+                ),
+              ),
             ),
         ],
       ),
@@ -916,56 +925,6 @@ List<PdlMapTrack> retouchTracks({
       stroke: PdlTrackStroke.changed,
     ),
 ];
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.colors, required this.palette});
-
-  /// Le thème, pour le panneau de la légende.
-  final PdlColors colors;
-
-  /// La palette du fond rendu : un échantillon est celui du tracé.
-  final MapPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final PdlTypography t = context.pdlText;
-    Widget row(Color color, String label, {bool dashed = false}) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        PdlColorTrack(
-          color: color,
-          shape: PdlColorTrackShape.legend,
-          casing: palette.casing,
-          dashed: dashed,
-        ),
-        const SizedBox(width: PdlSpacing.chipGap),
-        Text(label, style: t.xs),
-      ],
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.overlaySolid,
-        borderRadius: PdlRadii.mdAll,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(PdlSpacing.chipGap),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            row(palette.track, 'routeRetouch.legend.kept'.tr()),
-            row(palette.trackChanged, 'routeRetouch.legend.new'.tr()),
-            row(
-              palette.trackMuted,
-              'routeRetouch.legend.original'.tr(),
-              dashed: true,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _RetouchCard extends StatelessWidget {
   const _RetouchCard({

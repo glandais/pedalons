@@ -18,9 +18,13 @@ import '../../../../core/units/unit_system.dart';
 import '../../../../keys.dart';
 import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/route_wind.dart';
+import '../../../routes/domain/shown_route.dart';
+import '../../../routes/domain/trace_legend.dart';
 import '../../../routes/domain/track_slope_colors.dart';
 import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
+import '../../../routes/presentation/widgets/route_cursor_controller.dart';
+import '../../../routes/presentation/widgets/trace_profile.dart';
 import '../../../routes/presentation/widgets/waypoint_selection.dart';
 import '../../../routes/presentation/widgets/waypoint_sheet.dart';
 import '../../domain/ride_route_layers.dart';
@@ -28,10 +32,9 @@ import '../../domain/ride_weather_map.dart';
 import '../../domain/solo_group.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
+import 'ride_route_profile.dart';
 import 'ride_weather_map_markers.dart';
-import 'ride_wind_map_legend.dart';
 import 'weather_map_layer.dart';
-import '../../../routes/domain/shown_route.dart';
 
 /// La carte multi-tracés de l'écran 12, et la moitié cartographique de la
 /// sélection croisée.
@@ -60,10 +63,11 @@ import '../../../routes/domain/shown_route.dart';
 /// parcours** ([rideMapColorsLikeRoute]) —, le tracé se colore **comme celui
 /// d'un parcours** (ledger `MOB-105`) : la pente des montées, le revêtement,
 /// ou le vent relatif de [weatherLeg] (mode « Météo », ledgers `MOB-91`,
-/// `MOB-94`) — dos, travers, face, une légende en mots, les pastilles et la
-/// goutte, encastrée comme en plein écran (ledger `MOB-107`). Le choix est [rideMapColorModeProvider], sur la pente par
+/// `MOB-94`) — dos, travers, face, les pastilles et la goutte, encastrée comme
+/// en plein écran (ledger `MOB-107`) ; la légende est derrière son bouton, en
+/// plein écran (ledger `MOB-223`). Le choix est [rideMapColorModeProvider], sur la pente par
 /// défaut ; il se fait sous la carte encastrée (`RouteColorModeSwitch`) et,
-/// en plein écran, par le même interrupteur posé en bas de la carte. Les
+/// en plein écran, par le même interrupteur, dans le tiroir « Profil ». Les
 /// modes proposés sont ceux de [rideMapColorModes].
 ///
 /// Une sortie à **plusieurs groupes** garde une couleur par couche — comme
@@ -115,7 +119,7 @@ class RideGroupsMap extends ConsumerWidget {
   final WeatherLegDto? weatherLeg;
 
   /// Le crédit des prévisions (`RideWeatherDto.attribution`), porté par la
-  /// légende du mode « Météo », encastrée comme en plein écran.
+  /// légende du mode « Météo ».
   final WeatherAttributionDto? weatherAttribution;
 
   /// Le réticule, en mètres le long du parcours du groupe, **distance chaînée
@@ -131,6 +135,33 @@ class RideGroupsMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final String? slug = rideMapWeatherGroup(ride, onlyGroup)?.routeSlug;
+    // Encastrée, la carte n'a pas de tiroir, donc pas de réticule à suivre.
+    if (!fullscreen || slug == null) return _build(context, ref, null, null);
+    final RouteDetailDto? route = ref
+        .watch(
+          rideRouteGeometryProvider(
+            RouteRef(
+              teamSlug: ride.team.slug,
+              rideSlug: rideKey.rideSlug,
+              routeSlug: slug,
+            ),
+          ),
+        )
+        .value;
+    return _DrawerCursor(
+      route: route?.shown,
+      builder: (PdlMapController controller, ValueNotifier<double?>? cursor) =>
+          _build(context, ref, controller, cursor),
+    );
+  }
+
+  Widget _build(
+    BuildContext context,
+    WidgetRef ref,
+    PdlMapController? controller,
+    ValueNotifier<double?>? drawerCursor,
+  ) {
     final double height = PdlMetrics.detailMapHeight(
       MediaQuery.sizeOf(context).height,
     );
@@ -271,6 +302,9 @@ class RideGroupsMap extends ConsumerWidget {
       if (l.routeSlug == selectedSlug) selectedLayer = l;
     }
 
+    // Le parcours du groupe, celui que la légende et le tiroir décrivent.
+    final ShownRoute? shown = geometries[weatherSlug]?.shown;
+
     final Widget hero = PdlMapHero(
       tone: tone,
       isFullscreen: fullscreen,
@@ -349,36 +383,25 @@ class RideGroupsMap extends ConsumerWidget {
                   : <String>{...c.state, slug};
             }
           : null,
-      // L'interrupteur du plein écran et la légende, dans une seule carte
-      // posée en bas par la coquille, pas dans les `overlays` de la carte :
-      // ceux-ci n'apparaissent qu'une fois la vue native prête, et ni l'un ni
-      // l'autre n'en a besoin. Le hero la mesure : l'échelle, le crédit ⓘ et
-      // « Agrandir » montent au-dessus (ledger `docs/LEDGER_*.md MOB-129`).
-      bottomLayer: routeMapBottomLayer(
-        // En plein écran, le même interrupteur que sous la carte encastrée,
-        // sur le même état (ledger `MOB-105`).
-        modeSwitch: fullscreen && likeRoute && modes.length > 1
-            ? RouteColorModeSwitch(
-                key: keys.routeDetail.fullscreenColorBy,
-                modes: modes,
-                value: colorBy,
-                overMap: true,
-                onChanged: (RouteColorBy v) =>
-                    ref.read(rideMapColorModeProvider(rideKey).notifier).state =
-                        v,
-              )
-            : null,
-        legend: windMode
-            ? RideWindMapLegend(
-                tone: tone,
-                leg: windLeg,
-                difficulty: colorBy == RouteColorBy.difficulty,
-                compact: !fullscreen,
-                units: ref.watch(unitSystemProvider),
-                attribution: weatherAttribution,
-              )
-            : null,
-      ),
+      // Une carte à une couleur par couche n'explique que le vent, en Météo :
+      // ses parcours se nomment dans la feuille des couches (ledger `MOB-224`).
+      legend: fullscreen
+          ? _legend(colorBy, windLeg, windMode, shown, tone)
+          : null,
+      // En plein écran, le tiroir « Profil » et le même interrupteur que sous
+      // la carte encastrée, sur le même état (ledgers `MOB-105`, `MOB-223`).
+      // Posé par la coquille, pas dans les `overlays` de la carte : ceux-ci
+      // n'apparaissent qu'une fois la vue native prête.
+      bottomLayer: fullscreen && likeRoute
+          ? _drawer(
+              ref,
+              modes: modes,
+              colorBy: colorBy,
+              windLeg: windLeg,
+              routeSlug: weatherSlug,
+              cursor: drawerCursor,
+            )
+          : null,
       mapBuilder: (BuildContext context) => _map(
         context,
         styleUrl,
@@ -394,11 +417,80 @@ class RideGroupsMap extends ConsumerWidget {
             : geometries[weatherSlug],
         _cursor(geometries[selectedSlug]),
         tone,
+        controller,
       ),
     );
 
     // En plein écran la carte prend la page : pas de hauteur imposée.
     return fullscreen ? hero : SizedBox(height: height, child: hero);
+  }
+
+  /// La légende du parcours du groupe, au ton du fond ; sur une carte à
+  /// plusieurs couches, celle du vent seulement.
+  PdlMapLegend? _legend(
+    RouteColorBy colorBy,
+    WeatherLegDto? windLeg,
+    bool windMode,
+    ShownRoute? route,
+    MapTone tone,
+  ) {
+    if (route == null) return null;
+    if (!rideMapColorsLikeRoute(ride, onlyGroup) && !windMode) return null;
+    return traceMapLegend(
+      traceLegendOf(
+        colorBy,
+        route,
+        windLeg: windLeg,
+        attribution: weatherAttribution,
+      ),
+      tone,
+    );
+  }
+
+  Widget? _drawer(
+    WidgetRef ref, {
+    required List<RouteColorBy> modes,
+    required RouteColorBy colorBy,
+    required WeatherLegDto? windLeg,
+    required String? routeSlug,
+    required ValueNotifier<double?>? cursor,
+  }) {
+    final RouteRef? routeRef = routeSlug == null
+        ? null
+        : RouteRef(
+            teamSlug: ride.team.slug,
+            rideSlug: rideKey.rideSlug,
+            routeSlug: routeSlug,
+          );
+    final AsyncValue<ElevationSamples?>? samples = routeRef == null
+        ? null
+        : ref.watch(rideRouteElevationProvider(routeRef));
+    final bool flat =
+        samples == null || (samples.hasValue && samples.value == null);
+    return traceMapBottomLayer(
+      cursor: cursor,
+      modeSwitch: modes.length > 1
+          ? RouteColorModeSwitch(
+              key: keys.routeDetail.fullscreenColorBy,
+              modes: modes,
+              value: colorBy,
+              overMap: true,
+              onChanged: (RouteColorBy v) =>
+                  ref.read(rideMapColorModeProvider(rideKey).notifier).state =
+                      v,
+            )
+          : null,
+      profile: flat
+          ? null
+          : (BuildContext context) => RideRouteProfile(
+              routeRef: routeRef!,
+              mode: colorBy,
+              windLeg: windLeg,
+              cursor: cursor,
+              height: drawerProfileHeight(context),
+              profileKey: keys.routeDetail.drawerProfile,
+            ),
+    );
   }
 
   Widget _map(
@@ -414,6 +506,7 @@ class RideGroupsMap extends ConsumerWidget {
     RouteDetailDto? windRoute,
     PdlMapPoint? cursor,
     MapTone tone,
+    PdlMapController? controller,
   ) {
     // **La carte encastrée ne se manipule pas.** Elle vit au milieu d'une liste
     // qui défile : un pan y dispute le doigt au défilement de la page, et le
@@ -461,6 +554,7 @@ class RideGroupsMap extends ConsumerWidget {
       builder: (BuildContext context, WaypointSelection? picked, _) => _native(
         PdlMap(
           tone: tone,
+          controller: controller,
           waypoints: mapWaypointsOf(waypoints),
           focusedWaypoint: picked?.focus,
           onWaypointTapped: (String key) {
@@ -666,6 +760,72 @@ class RideGroupsMap extends ConsumerWidget {
     if (center == null) return null;
     return PdlMapPoint(lon: center.lon, lat: center.lat);
   }
+}
+
+/// Relie le réticule du profil du tiroir à la carte plein écran, comme
+/// `RouteMap` : une distance poussée à la source du marqueur, sans
+/// reconstruire l'arbre.
+class _DrawerCursor extends StatefulWidget {
+  const _DrawerCursor({required this.route, required this.builder});
+
+  final ShownRoute? route;
+  final Widget Function(
+    PdlMapController controller,
+    ValueNotifier<double?>? cursor,
+  )
+  builder;
+
+  @override
+  State<_DrawerCursor> createState() => _DrawerCursorState();
+}
+
+class _DrawerCursorState extends State<_DrawerCursor> {
+  final PdlMapController _controller = PdlMapController();
+  RouteCursorController? _cursor;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(_DrawerCursor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.route, widget.route)) _follow();
+  }
+
+  void _follow() {
+    final RouteCursorController? old = _cursor;
+    final ShownRoute? route = widget.route;
+    _cursor = route == null
+        ? null
+        : (RouteCursorController(lines: route.lines)
+            ..distance.addListener(_push));
+    // L'ancien est encore écouté par le profil jusqu'à la fin de ce `build`.
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (Duration _) => old.dispose(),
+      );
+    }
+  }
+
+  void _push() {
+    final RouteCursorController? cursor = _cursor;
+    if (cursor == null) return;
+    _controller.setCursor(cursor.positionFor(cursor.distance.value));
+  }
+
+  @override
+  void dispose() {
+    _cursor?.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(_controller, _cursor?.distance);
 }
 
 /// Une entrée de la mémoire du réticule d'un parcours.

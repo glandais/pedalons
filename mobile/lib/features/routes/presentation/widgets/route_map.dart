@@ -5,36 +5,41 @@ import '../../../../api/generated/export.dart';
 import '../../../../core/config/config_provider.dart';
 import '../../../../core/config/map_style_options.dart';
 import '../../../../core/material.dart';
-import '../../../../core/pdl/map/pdl_map.dart';
-import '../../../../core/pdl/map/pdl_map_controller.dart';
-import '../../../../core/pdl/map/pdl_map_hero.dart';
-import '../../../../core/pdl/map/pdl_map_marker.dart';
-import '../../../../core/pdl/map/pdl_waypoint_mark.dart';
+import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/units/unit_system.dart';
+import '../../../../keys.dart';
 import '../../domain/shown_route.dart';
+import '../../domain/trace_legend.dart';
+import '../../domain/track_key.dart';
 import '../../domain/track_slope_colors.dart';
 import '../../domain/track_surfaces.dart';
+import '../../providers/route_elevation_provider.dart';
+import 'route_color_mode_switch.dart';
 import 'route_cursor_controller.dart';
+import 'trace_profile.dart';
 import 'waypoint_selection.dart';
 import 'waypoint_sheet.dart';
 
-/// Ce qu'un écran pose **en plus** sur la carte d'un parcours, sans que
-/// celle-ci sache ce que c'est — le détail d'une étape (ledgers `MOB-94`,
-/// `MOB-105`) : le mode qu'il tient, des couleurs de tracé prioritaires sur
-/// la pente et le revêtement (le vent), des marqueurs, la carte du bas
-/// (légende et, en plein écran, l'interrupteur de mode), un interrupteur de
-/// la feuille des couches.
+/// Ce qu'un écran pose **en plus** sur la carte d'un parcours — le détail d'une
+/// étape, un aperçu GPX (ledgers `MOB-94`, `MOB-105`) : le mode qu'il tient et
+/// ceux qu'il propose, des couleurs de tracé prioritaires sur la pente et le
+/// revêtement (le vent), des marqueurs, un interrupteur de la feuille des
+/// couches. La carte en tire, en plein écran, la légende et le tiroir
+/// « Profil » (ledger `MOB-223`).
 @immutable
 class RouteMapLayer {
   const RouteMapLayer({
     this.colorBy,
+    this.modes = const <RouteColorBy>[],
+    this.onColorByChanged,
+    this.windLeg,
+    this.attribution,
     this.segmentColors,
     this.markers = const <PdlMapMarker>[],
     this.onMarkerTapped,
-    this.bottomLayer,
     this.switches = const <PdlMapHeroSwitch>[],
   });
 
@@ -43,6 +48,16 @@ class RouteMapLayer {
   /// fait sur l'interrupteur du plein écran s'y voit tout de suite. `null` :
   /// `RouteMap.colorBy`.
   final RouteColorBy? colorBy;
+
+  /// Les modes de l'interrupteur du plein écran ; moins de deux, pas
+  /// d'interrupteur.
+  final List<RouteColorBy> modes;
+  final ValueChanged<RouteColorBy>? onColorByChanged;
+
+  /// Le leg météo de ce tracé **dès qu'une prévision existe**, quel que soit le
+  /// mode, et le crédit des prévisions.
+  final WeatherLegDto? windLeg;
+  final WeatherAttributionDto? attribution;
 
   /// Une couleur par intervalle des lignes brutes (`PdlMapTrack`), à la place
   /// de la pente ou du revêtement. `null` : la coloration de la carte. Les
@@ -54,11 +69,6 @@ class RouteMapLayer {
 
   /// Le toucher d'un marqueur, avec le contexte de la carte qui l'a rendu.
   final void Function(BuildContext context, String id)? onMarkerTapped;
-
-  /// La carte du bas (`routeMapBottomLayer`), passée à
-  /// `PdlMapHero.bottomLayer` : le hero la pose et la mesure, l'échelle et le
-  /// crédit ⓘ se posent au-dessus (ledger `docs/LEDGER_*.md MOB-129`).
-  final Widget? bottomLayer;
 
   /// Les interrupteurs de la feuille des couches, sous l'ombrage.
   final List<PdlMapHeroSwitch> switches;
@@ -86,6 +96,7 @@ class RouteMap extends ConsumerStatefulWidget {
   const RouteMap({
     super.key,
     required this.route,
+    this.trackKey,
     this.cursor,
     this.onMapTapped,
     this.fitPadding = const EdgeInsets.all(50),
@@ -99,8 +110,12 @@ class RouteMap extends ConsumerStatefulWidget {
 
   final ShownRoute route;
 
-  /// Le réticule partagé avec le profil altimétrique. `null` sur les écrans qui
-  /// n'en ont pas (l'aperçu d'une sortie, par exemple).
+  /// D'où vient [route] : le profil du tiroir du plein écran s'y lit. `null` :
+  /// pas de tiroir.
+  final TrackKey? trackKey;
+
+  /// Le réticule partagé avec le profil altimétrique. `null` : en plein écran,
+  /// la carte tient celui de son tiroir.
   final RouteCursorController? cursor;
 
   /// Tap sur la carte, converti en distance cumulée par [cursor]. `null`
@@ -158,9 +173,19 @@ class _RouteMapState extends ConsumerState<RouteMap> {
 
   ShownRoute get route => widget.route;
 
+  /// Le réticule du tiroir d'un plein écran ouvert sans page (le lien
+  /// `…/carte` d'un aperçu).
+  RouteCursorController? _ownCursor;
+
+  RouteCursorController? get _cursor => widget.cursor ?? _ownCursor;
+
   @override
   void initState() {
     super.initState();
+    if (widget.fullscreen && widget.cursor == null) {
+      _ownCursor = RouteCursorController(lines: _lines)
+        ..distance.addListener(_pushCursor);
+    }
     widget.cursor?.distance.addListener(_pushCursor);
   }
 
@@ -176,6 +201,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
   @override
   void dispose() {
     widget.cursor?.distance.removeListener(_pushCursor);
+    _ownCursor?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -183,7 +209,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
   /// Profil → carte. **Aucun `setState`** : on pousse la source GeoJSON du
   /// marqueur, l'arbre Flutter ne bouge pas d'un widget.
   void _pushCursor() {
-    final RouteCursorController? cursor = widget.cursor;
+    final RouteCursorController? cursor = _cursor;
     if (cursor == null) return;
     _controller.setCursor(cursor.positionFor(cursor.distance.value));
   }
@@ -219,6 +245,8 @@ class _RouteMapState extends ConsumerState<RouteMap> {
       fullscreen: widget.fullscreen,
     );
 
+    final RouteColorBy mode = layer?.colorBy ?? widget.colorBy;
+
     // Les couleurs du tracé suivent le **fond rendu**, jamais le thème.
     final MapPalette palette = MapPalette.of(resolved.tone);
 
@@ -234,7 +262,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
         // lisent comme la pente.
         segmentColors:
             layer?.segmentColors ??
-            switch (layer?.colorBy ?? widget.colorBy) {
+            switch (mode) {
               RouteColorBy.surface =>
                 surfaceSegmentColors(route.tracks, palette) ??
                     gradeSegmentColors(route.tracks, palette: palette),
@@ -247,7 +275,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
             },
         dashedSegments:
             layer?.segmentColors == null &&
-                (layer?.colorBy ?? widget.colorBy) == RouteColorBy.surface &&
+                mode == RouteColorBy.surface &&
                 surfaceSegmentColors(route.tracks, palette) != null
             ? surfaceSegmentDashes(route.tracks)
             : null,
@@ -275,6 +303,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
       fullscreenBuilder: widget.allowFullscreen && !widget.fullscreen
           ? (BuildContext context) => RouteMap(
               route: route,
+              trackKey: widget.trackKey,
               cursor: widget.cursor,
               onMapTapped: widget.onMapTapped,
               fullscreen: true,
@@ -287,7 +316,18 @@ class _RouteMapState extends ConsumerState<RouteMap> {
         ...servedLightMapSwitch(ref, brightness),
         ...?layer?.switches,
       ],
-      bottomLayer: layer?.bottomLayer,
+      legend: widget.fullscreen
+          ? traceMapLegend(
+              traceLegendOf(
+                mode,
+                route,
+                windLeg: layer?.windLeg,
+                attribution: layer?.attribution,
+              ),
+              resolved.tone,
+            )
+          : null,
+      bottomLayer: widget.fullscreen ? _drawer(mode, layer) : null,
       styles: servedMapStyleOptions(ref),
       hillshadeEnabled: servedHillshadeEnabled(ref),
       hillshadeHint: servedHillshadeHint(context, ref),
@@ -306,6 +346,43 @@ class _RouteMapState extends ConsumerState<RouteMap> {
           layer: layer,
         ),
       ),
+    );
+  }
+
+  /// Le tiroir du plein écran : l'interrupteur de l'écran, et le profil de la
+  /// page — sauf sans altitude exploitable.
+  Widget? _drawer(RouteColorBy mode, RouteMapLayer? layer) {
+    final TrackKey? key = widget.trackKey;
+    final List<RouteColorBy> modes = layer?.modes ?? const <RouteColorBy>[];
+    final ValueChanged<RouteColorBy>? onChanged = layer?.onColorByChanged;
+    final AsyncValue<ElevationSamples?>? samples = key == null
+        ? null
+        : ref.watch(routeElevationSamplesProvider(key));
+    final bool flat =
+        samples == null || (samples.hasValue && samples.value == null);
+    return traceMapBottomLayer(
+      cursor: _cursor?.distance,
+      modeSwitch: modes.length > 1 && onChanged != null
+          ? RouteColorModeSwitch(
+              key: keys.routeDetail.fullscreenColorBy,
+              modes: modes,
+              value: mode,
+              overMap: true,
+              onChanged: onChanged,
+            )
+          : null,
+      profile: flat
+          ? null
+          : (BuildContext context) => RouteProfile(
+              trackKey: key!,
+              route: route,
+              mode: mode,
+              cursor: _cursor,
+              selection: widget.selection,
+              windLeg: layer?.windLeg,
+              height: drawerProfileHeight(context),
+              profileKey: keys.routeDetail.drawerProfile,
+            ),
     );
   }
 
@@ -342,6 +419,8 @@ class _RouteMapState extends ConsumerState<RouteMap> {
     required RouteMapLayer? layer,
   }) {
     final void Function(BuildContext, String)? onMarker = layer?.onMarkerTapped;
+    final ValueChanged<double?>? onTapped =
+        widget.onMapTapped ?? _ownCursor?.moveTo;
     return _native(
       PdlMap(
         tone: resolved.tone,
@@ -355,10 +434,10 @@ class _RouteMapState extends ConsumerState<RouteMap> {
         styleUrl: resolved.url,
         credit: servedMapCredit(resolved),
         scale: servedMapScale(ref),
-        onMapTapped: widget.onMapTapped == null
+        onMapTapped: onTapped == null
             ? null
             : (double lon, double lat) =>
-                  widget.onMapTapped!(widget.cursor?.distanceNear(lon, lat)),
+                  onTapped(_cursor?.distanceNear(lon, lat)),
         tracks: tracks,
         start: _point(route.start) ?? route.firstPoint,
         end: _point(route.end) ?? route.lastPoint,
