@@ -2548,25 +2548,34 @@ void main() {
       expect(find.byKey(keys.gpsSheet.connectDevice), findsOneWidget);
     });
 
-    testWidgets('une sortie solo porte « GPS » dans son en-tête, pour qui '
-        'roule dans le groupe seulement (MOB-184)', (
-      WidgetTester tester,
-    ) async {
-      tall(tester);
-      final RideDto notJoined = fixtureRide(
-        dateTime: '2099-07-29T19:30:00Z',
-        groups: <RideGroupDto>[fixtureGroup(routeSlug: 'court')],
-      );
-      await open(
-        tester,
-        notJoined,
-        repository: _StubRideRepository(notJoined),
-        routes: <RouteDetailDto>[withGpx('court')],
-      );
-      // Inscrite nulle part : rien, ni dans l'en-tête ni sous le profil.
-      expect(find.byType(GpsButton), findsNothing);
-      expect(find.byKey(keys.rideRoute.details), findsOneWidget);
+    for (final (String label, String dateTime, String status)
+        in <(String, String, String)>[
+          ('à venir', '2099-07-29T19:30:00Z', 'PUBLISHED'),
+          ('terminée', '2020-07-29T19:30:00Z', 'PUBLISHED'),
+          ('annulée', '2099-07-29T19:30:00Z', 'CANCELLED'),
+        ]) {
+      testWidgets('une sortie solo $label porte « GPS » sans inscription '
+          '(WEB-286)', (WidgetTester tester) async {
+        tall(tester);
+        final RideDto notJoined = fixtureRide(
+          dateTime: dateTime,
+          groups: <RideGroupDto>[fixtureGroup(routeSlug: 'court')],
+        ).copyWith(status: status);
+        await open(
+          tester,
+          notJoined,
+          repository: _StubRideRepository(notJoined),
+          routes: <RouteDetailDto>[withGpx('court')],
+        );
+        expect(find.byKey(keys.ride.gps), findsOneWidget);
+        await openSheet(tester, keys.ride.gps);
+        expect(find.byKey(keys.gpsSheet.gpxShare), findsOneWidget);
+      });
+    }
 
+    testWidgets('une sortie solo porte « GPS » dans son en-tête, jamais sous '
+        'le profil (MOB-184)', (WidgetTester tester) async {
+      tall(tester);
       final RideDto solo = fixtureRide(
         dateTime: '2099-07-29T19:30:00Z',
         registered: true,

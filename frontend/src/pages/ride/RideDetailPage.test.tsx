@@ -229,11 +229,33 @@ describe('RideDetailPage — a ride with one group is its group page (WEB-79)', 
     expect(within(panel).queryByRole('button', { name: 'Quitter' })).toBeNull()
   })
 
-  it('says « Complet » with a disabled button, and offers no export to a non-rider', () => {
+  it('says « Complet » with a disabled button', () => {
     state.ride = ride({ groups: [group({ full: true, countParticipants: 12 })] })
     renderPage()
     const panel = screen.getByTestId('solo-group')
     expect(within(panel).getByRole('button', { name: 'Complet' })).toBeDisabled()
+  })
+
+  // docs/LEDGER_*.md WEB-286: the page is also its group's, so the group page's « GPS » rule
+  it.each<[string, Partial<RideDto>]>([
+    ['a reader who does not ride', {}],
+    [
+      'a finished ride',
+      { dateTime: '2020-01-04T08:00:00Z', endDateTime: '2020-01-04T12:00:00Z', finished: true },
+    ],
+    ['a cancelled ride', { status: Status.CANCELLED }],
+  ])('offers « GPS » for its one route: %s', (_, overrides) => {
+    state.ride = ride(overrides)
+    renderPage()
+    const buttons = screen.getAllByTestId('gps-button')
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0].getAttribute('data-route')).toBe('boucle')
+    expect(buttons[0].getAttribute('data-subtitle')).toBeNull()
+  })
+
+  it('offers no « GPS » without a route', () => {
+    state.ride = ride({ groups: [group({ routeSlug: undefined })] })
+    renderPage()
     expect(screen.queryByTestId('gps-button')).toBeNull()
   })
 

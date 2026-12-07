@@ -34,6 +34,9 @@ import '../../../feedback/presentation/report_problem_button.dart';
 import '../../../moderation/presentation/moderation_menu.dart';
 import '../../../participants/presentation/widgets/participants_sheet.dart';
 import '../../../tags/presentation/content_tags.dart';
+import '../../../routes/presentation/gps_export_runner.dart';
+import '../../../routes/presentation/widgets/gps_button.dart';
+import '../../../routes/providers/route_detail_provider.dart';
 import '../../../teams/domain/publication_timing.dart';
 import '../../domain/trip_weather_map.dart';
 import '../../providers/trip_detail_provider.dart';
@@ -145,7 +148,7 @@ String? tripDurationLabel(TripDto trip) {
 
 // ─────────────────────────────────────────────────────────────── contenu
 
-class _TripDetailContent extends ConsumerWidget {
+class _TripDetailContent extends ConsumerStatefulWidget {
   const _TripDetailContent({
     required this.tripKey,
     required this.trip,
@@ -157,7 +160,42 @@ class _TripDetailContent extends ConsumerWidget {
   final DateTime? now;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TripDetailContent> createState() => _TripDetailContentState();
+}
+
+class _TripDetailContentState extends ConsumerState<_TripDetailContent>
+    with GpsExportRunner<_TripDetailContent> {
+  TripKey get tripKey => widget.tripKey;
+  TripDto get trip => widget.trip;
+  DateTime? get now => widget.now;
+
+  /// La cible du « GPS » de la barre : le parcours propre d'un voyage **sans
+  /// étapes**, participation ou pas, même terminé ou annulé (docs/LEDGER_*.md
+  /// WEB-286, la même règle qu'au site). Avec des étapes, chacune a le sien,
+  /// sur sa carte et sur sa page.
+  GpsExportTarget? _gpsTarget() {
+    final String? routeSlug = trip.routeSlug;
+    if (routeSlug == null || trip.stages.isNotEmpty) return null;
+    final RouteDetailDto? route = ref
+        .watch(
+          routeDetailProvider(
+            RouteKey(teamSlug: trip.team.slug, routeSlug: routeSlug),
+          ),
+        )
+        .value;
+    if (route == null) return null;
+    return GpsExportTarget(
+      subtitle: route.name,
+      teamSlug: trip.team.slug,
+      routeSlug: routeSlug,
+      gpx: route.media.assets.gpx,
+      fit: route.media.assets.fit,
+      syncStatuses: route.gpsSyncStatuses,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Ce que le backend dit de **ce** voyage (docs/LEDGER_*.md MOB-137) :
     // jamais déduit du rôle ni de la visibilité de l'équipe.
     final ContentPermissionsDto permissions = trip.permissions;
@@ -212,6 +250,13 @@ class _TripDetailContent extends ConsumerWidget {
         onBack: () => context.pop(),
         backSemanticLabel: 'common.back'.tr(),
         actions: <Widget>[
+          if (_gpsTarget() case final GpsExportTarget gps
+              when gps.offered(watchGpsServices()))
+            GpsAppBarAction(
+              key: keys.trip.gps,
+              busy: gpsExporting,
+              onPressed: (BuildContext button) => openGpsSheet(gps, button),
+            ),
           // Aucun endpoint ICS par publication (§5.2) : « Ajouter à mon
           // calendrier » ouvre l'abonnement d'équipe de l'écran 22, qui porte
           // le voyage parmi ses événements. Un non-membre n'a pas ce
@@ -302,6 +347,18 @@ class _TripDetailContent extends ConsumerWidget {
                         size: PdlButtonSize.sm,
                         onPressed: viewTeam,
                       ),
+              ),
+            ),
+          ),
+        // L'issue d'un export lancé du « GPS » de la barre.
+        if (gpsExportBanners() case final List<Widget> banners
+            when banners.isNotEmpty)
+          SliverPadding(
+            padding: block(top: 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: banners,
               ),
             ),
           ),

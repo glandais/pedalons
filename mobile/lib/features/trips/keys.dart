@@ -77,6 +77,10 @@ class TripDetailKeys {
   ValueKey<String> stagePlaces(String stageSlug) =>
       _TripKey('stagePlaces_$stageSlug');
 
+  /// « GPS » dans la barre d'un voyage sans étapes qui a son propre parcours
+  /// (docs/LEDGER_*.md WEB-286).
+  final gps = const _TripKey('gps');
+
   /// « GPS » sur la carte d'une étape d'un voyage où l'on est inscrit.
   ValueKey<String> stageGps(String stageSlug) =>
       _TripKey('stageGps_$stageSlug');

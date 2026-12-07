@@ -874,21 +874,22 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     );
   }
 
-  /// La cible du « GPS » de la barre : le groupe où l'on roule
-  /// (docs/LEDGER_*.md MOB-184, comme `WEB-203` au site) — inscrit, sortie ni
-  /// annulée ni terminée ([rideGroupCardOffersGps]) ; son parcours, à défaut
-  /// celui de la sortie. Rien pour qui n'est inscrit dans aucun groupe — on
-  /// ne saurait quel parcours envoyer —, donc rien sur une sortie sans
-  /// groupe. Sur une sortie à plusieurs groupes, la feuille nomme le groupe
+  /// La cible du « GPS » de la barre (docs/LEDGER_*.md MOB-184, WEB-286, la
+  /// même règle qu'au site). Une sortie à un seul groupe est aussi la page de
+  /// ce groupe : dès qu'il a un parcours, inscription ou pas, même terminée.
+  /// Avec plusieurs groupes, celui où l'on roule, sortie ni annulée ni
+  /// terminée ([rideGroupCardOffersGps]) : sans inscription, on ne saurait
+  /// quel parcours envoyer. Rien sur une sortie sans groupe. Sur une sortie à plusieurs groupes, la feuille nomme le groupe
   /// (« Groupe B · 82 km ») ; sinon la sortie.
   GpsExportTarget? _gpsTarget({required bool single}) {
-    final RideGroupDto? mine = ride.groups
+    final RideGroupDto? target = ride.groups
         .where(
-          (RideGroupDto g) => rideGroupCardOffersGps(ride, g, now: widget.now),
+          (RideGroupDto g) =>
+              single || rideGroupCardOffersGps(ride, g, now: widget.now),
         )
         .firstOrNull;
-    final String? routeSlug = mine?.routeSlug;
-    if (mine == null || routeSlug == null) return null;
+    final String? routeSlug = target?.routeSlug;
+    if (target == null || routeSlug == null) return null;
     // Les parcours sont déjà chargés en lot pour la carte : leurs fichiers
     // GPX/FIT viennent de là, sans appel de plus.
     final RouteDetailDto? route = ref.watch(
@@ -898,11 +899,11 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     return gpsTargetOfGroup(
       subtitle: single
           ? ride.name
-          : gpsSubtitleOfGroup(mine, ref.watch(unitSystemProvider)),
+          : gpsSubtitleOfGroup(target, ref.watch(unitSystemProvider)),
       teamSlug: ride.team.slug,
       routeSlug: routeSlug,
       route: route,
-      syncStatuses: mine.gpsSyncStatuses,
+      syncStatuses: target.gpsSyncStatuses,
     );
   }
 

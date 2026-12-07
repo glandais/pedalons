@@ -201,7 +201,7 @@ class RideDetailKeys {
       _RideDetailKey('groupLeave_$groupId');
 
   /// Le bouton « GPS » de l'en-tête, pour le groupe où l'on roule
-  /// (docs/LEDGER_*.md MOB-184) — plus sur la carte d'un groupe.
+  /// ou le seul groupe de la sortie (docs/LEDGER_*.md MOB-184, WEB-286) — plus sur la carte d'un groupe.
   final gps = const _RideDetailKey('gps');
 
   /// Le « Complet » désactivé d'un groupe plein.

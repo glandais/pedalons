@@ -28,6 +28,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/content_permissions.dart';
 import '../../support/localization.dart';
 import '../rides/ride_fixtures.dart';
+import '../routes/route_fixtures.dart';
 import 'trip_fixtures.dart';
 
 /// S24-1, S24-6, S25-2 et S25-4 — les deux écrans montés en entier.
@@ -209,6 +210,7 @@ void main() {
     Brightness brightness = Brightness.light,
     TripWeatherDto? weather,
     double? height,
+    List<Override> overrides = const <Override>[],
   }) async {
     // Une page assez haute pour que ce qui est sous le pli soit construit :
     // un `CustomScrollView` ne livre pas aux `find` ce qu'il n'affiche pas.
@@ -222,6 +224,7 @@ void main() {
         trip,
         member: member,
         brightness: brightness,
+        overrides: overrides,
         repository: weather == null
             ? null
             : _StubTripRepository(trip, weather: weather),
@@ -587,6 +590,80 @@ void main() {
   /// Les deux maquettes cibles du voyage (ledger `MOB-134`, lot 9, KIT §8) :
   /// le même écran pour une ou plusieurs étapes, dans le même ordre de blocs,
   /// sans section Météo ni légende des étapes sous la carte.
+  group('« GPS » d\'un voyage sans étapes (WEB-286)', () {
+    final RouteDetailDto route = fixtureRouteDetail(slug: 'boucle').copyWith(
+      media: const MediaDto(
+        markdown: '',
+        assets: AssetsDto(
+          images: <AssetDto>[],
+          attachments: <AssetDto>[],
+          gpx: AssetDto(
+            id: 'a-gpx',
+            fileName: 'boucle.gpx',
+            contentType: 'application/gpx+xml',
+            url: '/api/download/public/boucle.gpx',
+          ),
+        ),
+      ),
+    );
+    final List<Override> overrides = <Override>[
+      routeDetailProvider(
+        RouteKey(teamSlug: kFixtureTeam.slug, routeSlug: 'boucle'),
+      ).overrideWith((Ref ref) async => route),
+    ];
+
+    for (final (String label, TripDto trip) in <(String, TripDto)>[
+      ('à venir', fixtureTrip(stages: <TripStageDto>[])),
+      (
+        'terminé',
+        fixtureTrip(
+          stages: <TripStageDto>[],
+          dateTime: '2020-08-12T07:00:00Z',
+          endDate: '2020-08-18T07:00:00Z',
+        ),
+      ),
+      ('annulé', fixtureTrip(stages: <TripStageDto>[], status: 'CANCELLED')),
+    ]) {
+      testWidgets('$label, sans participer : dans la barre, il ouvre la '
+          'feuille', (WidgetTester tester) async {
+        await openTrip(
+          tester,
+          trip.copyWith(routeSlug: 'boucle'),
+          member: false,
+          overrides: overrides,
+        );
+        final Finder gps = find.byKey(keys.trip.gps);
+        expect(
+          find.descendant(of: find.byType(PdlAppBar), matching: gps),
+          findsOneWidget,
+        );
+        await tester.tap(gps);
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(find.byKey(keys.gpsSheet.gpxShare), findsOneWidget);
+      });
+    }
+
+    testWidgets('rien dans la barre avec des étapes', (
+      WidgetTester tester,
+    ) async {
+      await openTrip(
+        tester,
+        fixtureTrip(registered: true).copyWith(routeSlug: 'boucle'),
+        overrides: overrides,
+      );
+      expect(find.byKey(keys.trip.gps), findsNothing);
+    });
+
+    testWidgets('rien dans la barre sans parcours', (
+      WidgetTester tester,
+    ) async {
+      await openTrip(tester, fixtureTrip(stages: <TripStageDto>[]));
+      expect(find.byKey(keys.trip.gps), findsNothing);
+    });
+  });
+
   group('écran du voyage — maquettes cibles', () {
     const MediaDto described = MediaDto(
       markdown: 'Trois jours à travers le Morvan.',

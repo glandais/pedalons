@@ -192,11 +192,13 @@ export function RideDetailPage() {
       ? registeredGroup
       : null
 
-  // « GPS » in the header, for the reader's own group (R7, docs/LEDGER_*.md WEB-203): the group
-  // they ride in, the ride neither cancelled nor over; its route.
-  const myGroup = ride.groups?.find((g) => groupAction(ride, g) === 'leave')
-  const myRouteSlug = myGroup?.routeSlug
-  const myGroupTitle = myGroup ? groupTitle(myGroup.name, t) : undefined
+  // « GPS » in the header (R7, docs/LEDGER_*.md WEB-203). A solo ride's page is its group's page
+  // (WEB-79): the group page's rule, as soon as there is a route, whoever reads and even once over
+  // (WEB-286). With several groups, the one the reader rides in, the ride neither cancelled nor over:
+  // otherwise there is no telling which route to send.
+  const gpsGroup = solo ?? ride.groups?.find((g) => groupAction(ride, g) === 'leave')
+  const gpsRouteSlug = gpsGroup?.routeSlug
+  const gpsGroupTitle = gpsGroup ? groupTitle(gpsGroup.name, t) : undefined
 
   const handleJoinGroup = membership.join
   const handleLeaveGroup = membership.leave
@@ -224,20 +226,20 @@ export function RideDetailPage() {
           )
         }
         gps={
-          myGroup &&
-          myRouteSlug && (
+          gpsGroup &&
+          gpsRouteSlug && (
             <GpsMenuButton
               teamSlug={teamSlug!}
-              routeSlug={myRouteSlug}
-              route={groupRoutesBySlug.get(myRouteSlug)}
-              statuses={myGroup.gpsSyncStatuses}
+              routeSlug={gpsRouteSlug}
+              route={groupRoutesBySlug.get(gpsRouteSlug)}
+              statuses={gpsGroup.gpsSyncStatuses}
               // Which group's route leaves, on a ride with several (a solo ride's says nothing)
               subtitle={
                 solo
                   ? undefined
-                  : myGroup.distance !== undefined
-                    ? `${myGroupTitle} · ${distance(myGroup.distance)}`
-                    : myGroupTitle
+                  : gpsGroup.distance !== undefined
+                    ? `${gpsGroupTitle} · ${distance(gpsGroup.distance)}`
+                    : gpsGroupTitle
               }
               size="sm"
             />

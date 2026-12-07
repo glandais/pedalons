@@ -295,7 +295,7 @@ final class Ride extends Module {
 
   // ── Exports ─────────────────────────────────────────────────────────────
 
-  /// Whether the top bar offers « GPS » — only for the group one rides in, the ride neither
+  /// Whether the top bar offers « GPS » — on a ride of several groups, only for the group one rides in, the ride neither
   /// cancelled nor over (ledger `MOB-184`): no card carries one any more.
   bool get offersGps => _inTree(keys.ride.gps);
 
