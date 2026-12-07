@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconMap, IconArrowUp, IconArrowDown } from '@tabler/icons-react'
 import { Box, Group, Stack, Text, Title, Badge } from '@mantine/core'
@@ -7,16 +8,22 @@ import {
   type WeatherAttributionDto,
   type WeatherLegDto,
 } from '@/api/dto'
-import { RouteMapView } from './RouteMapView'
+import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { DeferredMap } from '@/components/map/DeferredMap'
+import { framedMapWithProfileHeight } from './routeMapLayout'
 import { ColorModeControls } from './ColorModeControls'
 import type { ColorByOption } from './ColorByControl'
 import { RouteWaypointList } from './RouteWaypointList'
+import { useMapHeight } from '@/hooks/useResponsive'
 import { useWaypointSelection } from '@/hooks/useWaypointSelection'
 import { useWindColorMode } from '@/hooks/useWindColorMode'
 import { useUnits } from '@/hooks/useUnits'
 import { FormattedDate } from '@/components/common/FormattedDate'
 import { BADGE_VARIANTS, CLIMB_CATEGORY_COLORS } from '@/lib/badgeColors.generated'
 import { TagList } from '@/components/tag'
+
+// Lazy: the map pulls in map-vendor (~1 MB) and the elevation chart chart-vendor.
+const RouteMapView = lazy(() => import('./RouteMapView').then((m) => ({ default: m.RouteMapView })))
 
 interface RouteDetailViewProps {
   route: RouteDetailDto
@@ -63,21 +70,26 @@ export function RouteDetailView({
     timezone,
   })
   const { selection, setSelection, mapBoxRef, selectFromList } = useWaypointSelection()
+  const mapHeight = useMapHeight('full')
 
   return (
     <Stack>
       {/* Interactive Map with Elevation Chart */}
       <Box ref={mapBoxRef}>
-        <RouteMapView
-          route={route}
-          fullscreenPath={
-            typeof fullscreenPath === 'function' ? fullscreenPath(mode.colorBy) : fullscreenPath
-          }
-          colorBy={mode.plannerColorBy}
-          {...mode.mapProps}
-          waypointSelection={selection}
-          onWaypointSelectionChange={setSelection}
-        />
+        <ErrorBoundary variant="inline">
+          <DeferredMap height={framedMapWithProfileHeight(mapHeight)}>
+            <RouteMapView
+              route={route}
+              fullscreenPath={
+                typeof fullscreenPath === 'function' ? fullscreenPath(mode.colorBy) : fullscreenPath
+              }
+              colorBy={mode.plannerColorBy}
+              {...mode.mapProps}
+              waypointSelection={selection}
+              onWaypointSelectionChange={setSelection}
+            />
+          </DeferredMap>
+        </ErrorBoundary>
       </Box>
 
       {route.elevationState === ElevationState.PENDING && (

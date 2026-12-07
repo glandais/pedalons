@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
+import { stubOnScreen } from '@/test/onScreen'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { RideDto, RideGroupDto, RideWeatherDto, TeamDetailDto } from '@/api/dto'
 import { Status, WeatherStatus } from '@/api/dto'
@@ -104,6 +105,9 @@ vi.mock('@/components/common/MediaDisplay', () => ({
 }))
 
 import { RideDetailPage } from './RideDetailPage'
+
+// The map mounts once on screen (`DeferredMap`, WEB-96)
+beforeEach(stubOnScreen)
 
 const group = (overrides: Partial<RideGroupDto> = {}): RideGroupDto =>
   ({

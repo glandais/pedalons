@@ -288,6 +288,14 @@ export async function stubBasemap(page: Page) {
 }
 
 /**
+ * Brings the map of a detail page (ride, group, trip, stage, route) on screen: it only mounts there
+ * (`DeferredMap`, docs/LEDGER_*.md WEB-96), and on a phone its place is below the fold.
+ */
+export async function showMap(page: Page) {
+  await page.getByTestId('deferred-map').scrollIntoViewIfNeeded()
+}
+
+/**
  * How many pixels of the map canvas are drawn in a saturated colour — i.e. belong to a trace, on a
  * stubbed basemap. Every DOM overlay (markers, controls, the elevation chart's own canvas) is hidden
  * for the capture, so what is counted is what MapLibre itself drew from the route source.

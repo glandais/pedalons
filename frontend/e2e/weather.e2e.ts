@@ -11,7 +11,15 @@ import { markdownMedia, newTeam, newUser, signIn } from './support/data'
 import { monthName, parisDaysAhead, parisInstant, wallTime, type WallClock } from './support/dates'
 import { expect, test, unique } from './support/fixtures'
 import { newRide, openRide, groupCard } from './support/rides'
-import { gpxOf, newRoute, stagePath, stubBasemap, tripPath, type GpxPoint } from './support/routes'
+import {
+  gpxOf,
+  newRoute,
+  showMap,
+  stagePath,
+  stubBasemap,
+  tripPath,
+  type GpxPoint,
+} from './support/routes'
 import { pageAs } from './support/ui'
 import {
   newSpot,
@@ -605,6 +613,7 @@ test("a trip's map says the wind of its stages in its legend and above its profi
   await page.goto(tripPath(team.slug, trip.slug))
   const main = page.getByRole('main')
   // Drawn by the browser alone: the page is hydrated, the switch answers.
+  await showMap(page)
   await expect(main.locator('canvas.maplibregl-canvas')).toBeVisible()
   const scale = main.getByTestId('trace-scale')
   await expect(scale).toContainText('Pente')

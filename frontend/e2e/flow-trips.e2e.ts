@@ -23,6 +23,7 @@ import {
   newTrip,
   stagePath,
   stubBasemap,
+  showMap,
   traceMapPixels,
   tripNewPath,
   tripPath,
@@ -192,6 +193,7 @@ test('a team admin creates a trip and its two stages with the form; the calendar
   await expect(cards.nth(1)).toContainText(frenchDeparture(second.when))
   await expect(routeFiles(cards.nth(1))).toHaveCount(0)
 
+  await showMap(page)
   const canvas = page.locator('canvas.maplibregl-canvas')
   await expect(canvas, 'one map on the trip page').toHaveCount(1)
   await expect(canvas).toBeVisible()

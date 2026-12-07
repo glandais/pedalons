@@ -150,6 +150,10 @@ Lists request `view=COMPACT` where they only need `excerpt` + `thumbnailUrl`; in
   `server.js` from the Vite manifest (`server/cataloguePreload.js`); the server bundles both.
 - Dev proxy: `/api` → `VITE_API_TARGET` (default `https://staging.pedalons.fr`), with `X-Forwarded-Host` forced to the target's host so `DomainResolver` finds its tenant
 - **Dual build output**: `pnpm build` runs Vite twice — client bundle → `dist/client/` (with `index.html` containing `<!--ssr-outlet-->` / `<!--ssr-state-->` placeholders), SSR bundle → `dist/server/entry-server.js`. The Docker runtime image runs `node server.js` (Express) and serves both. There is no separate nginx step.
+- **A detail page's map goes in `DeferredMap`** (`components/map/DeferredMap.tsx`, docs/LEDGER_*.md WEB-96), around a
+  `React.lazy` view: it mounts once on screen (half of it below md). Never import a module that reaches MapLibre
+  statically from a page or a modal it holds: `map-vendor` would load with the page, and with those preloading its chunk.
+  A unit test that needs the map calls `stubOnScreen` (`src/test/onScreen.ts`), an e2e `showMap`.
 - **MapLibre worker**: `src/components/map/setupMaplibreWorker.ts` calls `setWorkerUrl()` with a `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url` import, and every component that constructs a `Map` imports it for its side effect. maplibre-gl otherwise resolves its worker via `new URL('./maplibre-gl-worker.mjs', import.meta.url)` *inside its own bundled module* — a dynamic expression Rollup can't trace, and one that points at the wrong place once bundled into `map-vendor` anyway. `?worker&url` is Vite's documented fix: it bundles the worker (and the sibling `maplibre-gl-shared.mjs` it imports) into one self-contained chunk. Don't reach for `optimizeDeps.exclude` or a manual copy-the-worker-file plugin instead — both were tried and failed (dev-only fix, or a 404 on the untracked sibling file).
 
 ### SSR (server-side rendering)

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
+import { stubOnScreen } from '@/test/onScreen'
 import type { TripDto, TripStageDto, TripWeatherDto } from '@/api/dto'
 import { Status, WeatherStatus } from '@/api/dto'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
@@ -25,6 +26,9 @@ vi.mock('@/components/route/RoutesMapView', () => ({
 }))
 
 import { TripOverviewMap } from './TripOverviewMap'
+
+// The map mounts once on screen (`DeferredMap`, WEB-96)
+beforeEach(stubOnScreen)
 
 const stage = (id: string, timezone: string): TripStageDto =>
   ({ id, slug: id, name: id, timezone, route: { slug: `route-${id}` } }) as unknown as TripStageDto

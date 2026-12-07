@@ -25,5 +25,6 @@ doubles déclenchements et aux liens, que le navigateur suit déjà sans JS), ou
 fenêtre (hydratation par îlots, moins de travail au premier rendu). Mesurer d'abord sur un
 vrai téléphone moyen de gamme, hors pile e2e. La mesure est à refaire après `WEB-95`
 (chargement initial de 836 à 406 Ko gzip, sans gain sur le TBT) et `WEB-96` (carte montée en
-différé), qui raccourcit justement cette fenêtre. Un rejeu doit rester compatible avec la CSP
+différé depuis le 7 décembre 2026 : temps bloquant divisé par deux sur une page sortie), qui
+raccourcit justement cette fenêtre. Un rejeu doit rester compatible avec la CSP
 (`SEC-31`, `SEC-40`) : nonce, aucun script inline libre.

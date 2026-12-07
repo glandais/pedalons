@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box, Skeleton, Stack, Text } from '@mantine/core'
 import {
@@ -8,8 +8,10 @@ import {
   type WeatherLegDto,
 } from '@/api/dto'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { DeferredMap } from '@/components/map/DeferredMap'
 import { ColorModeControls } from '@/components/route/ColorModeControls'
 import { RouteWaypointList } from '@/components/route/RouteWaypointList'
+import { framedMapHeight } from '@/components/route/routeMapLayout'
 import type { WindLegendSubject } from '@/lib/traceLegend'
 import { useMapHeight, type MapHeightVariant } from '@/hooks/useResponsive'
 import { useWaypointSelection } from '@/hooks/useWaypointSelection'
@@ -92,16 +94,14 @@ export function RouteMapPanel({
     onOpenChange: onSelectCheckpoint,
   })
   const { selection, setSelection, mapBoxRef, selectFromList } = useWaypointSelection()
-  // The placeholder takes the map's height when the page sets one, its former 500 px otherwise
-  const variantHeight = useMapHeight(heightVariant ?? 'full')
-  const skeletonHeight = heightVariant ? variantHeight : 500
+  const placeholderHeight = framedMapHeight(useMapHeight(heightVariant ?? 'full'))
   return (
     <Stack gap="md">
       <ErrorBoundary variant="inline">
         {route ? (
           <>
-            <Suspense fallback={<Skeleton height={skeletonHeight} radius="md" />}>
-              <Box ref={mapBoxRef}>
+            <Box ref={mapBoxRef}>
+              <DeferredMap height={placeholderHeight}>
                 <RouteMapView
                   route={route}
                   fullscreenPath={
@@ -117,8 +117,8 @@ export function RouteMapPanel({
                   profilePlacement="overlay"
                   heightVariant={heightVariant}
                 />
-              </Box>
-            </Suspense>
+              </DeferredMap>
+            </Box>
             {route.elevationState === ElevationState.PENDING && (
               <Text size="xs" c="dimmed">
                 {t('routes.detail.elevationRefining')}
@@ -132,7 +132,7 @@ export function RouteMapPanel({
             />
           </>
         ) : (
-          <Skeleton height={skeletonHeight} radius="md" />
+          <Skeleton height={placeholderHeight} radius="md" />
         )}
       </ErrorBoundary>
     </Stack>

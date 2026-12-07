@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -25,10 +25,7 @@ import { RouteUsages } from '../../components/route/RouteUsages'
 import { DuplicateRouteModal } from '../../components/route/DuplicateRouteModal'
 import { RouteRetouchButton } from '../../components/routeRetouch/RouteRetouchButton'
 import { RouteRetouchMenuItems } from '../../components/routeRetouch/RouteRetouchMenuItems'
-import {
-  RouteRetouchModal,
-  type RetouchMode,
-} from '../../components/routeRetouch/RouteRetouchModal'
+import type { RetouchMode } from '../../components/routeRetouch/RouteRetouchModal'
 import { useRouteRetouchOffer } from '../../components/routeRetouch/useRouteRetouchOffer'
 import { useRouteInUseRefusal } from '@/components/route/useRouteInUseRefusal'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
@@ -45,6 +42,14 @@ import { ReportTargetType } from '@/api/dto'
 import { useAuthStore, selectUser } from '@/store/authStore'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useAuth } from '@/hooks/useAuth'
+
+// Lazy: its map pulls in map-vendor, which would load with this page — and with every page that
+// preloads this one's chunk (docs/LEDGER_*.md WEB-96).
+const RouteRetouchModal = lazy(() =>
+  import('../../components/routeRetouch/RouteRetouchModal').then((m) => ({
+    default: m.RouteRetouchModal,
+  }))
+)
 
 export function RouteDetailPage() {
   const { teamSlug, routeSlug } = useParams<{ teamSlug: string; routeSlug: string }>()
@@ -384,23 +389,25 @@ export function RouteDetailPage() {
       )}
 
       {retouchOffer?.available && retouchMode && (
-        <RouteRetouchModal
-          opened
-          onClose={() => setRetouchMode(null)}
-          teamSlug={team.slug}
-          route={route}
-          offer={retouchOffer}
-          initialMode={retouchMode}
-          plannerQuota={teamQuery.data?.plannerQuota}
-          onOpen={(generated) => navigate(paths.routeNew(team.slug), { state: { generated } })}
-          // The editor's planner only takes a single-track route (EditRoutePage)
-          onEdit={
-            canEdit && route.tracks.length === 1
-              ? (generated) =>
-                  navigate(paths.routeEdit(team.slug, route.slug), { state: { generated } })
-              : undefined
-          }
-        />
+        <Suspense fallback={null}>
+          <RouteRetouchModal
+            opened
+            onClose={() => setRetouchMode(null)}
+            teamSlug={team.slug}
+            route={route}
+            offer={retouchOffer}
+            initialMode={retouchMode}
+            plannerQuota={teamQuery.data?.plannerQuota}
+            onOpen={(generated) => navigate(paths.routeNew(team.slug), { state: { generated } })}
+            // The editor's planner only takes a single-track route (EditRoutePage)
+            onEdit={
+              canEdit && route.tracks.length === 1
+                ? (generated) =>
+                    navigate(paths.routeEdit(team.slug, route.slug), { state: { generated } })
+                : undefined
+            }
+          />
+        </Suspense>
       )}
 
       {/* Route Details */}

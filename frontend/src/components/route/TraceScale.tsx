@@ -7,9 +7,7 @@ import { useThemePalette } from '@/lib/mapPalette'
 import { pointGrades } from '@/lib/routeDifficulty'
 import { scalePosition, type TraceLegendContent } from '@/lib/traceLegend'
 import type { PointWind } from '@/lib/weatherOnRoute'
-
-/** Fixed, so the profile under it keeps its size whatever the mode writes. */
-const TRACE_SCALE_HEIGHT = 40
+import { TRACE_SCALE_HEIGHT } from './routeMapLayout'
 
 /** One word each: the ramp needs the width of a phone, the panel has the whole sentence. */
 const TITLE_KEYS = {

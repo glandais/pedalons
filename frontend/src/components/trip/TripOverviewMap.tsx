@@ -1,9 +1,12 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
-import { Skeleton, Stack } from '@mantine/core'
+import { lazy, useMemo, useState } from 'react'
+import { Stack } from '@mantine/core'
 import type { TripDto, TripWeatherDto } from '@/api/dto'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { DeferredMap } from '@/components/map/DeferredMap'
 import { ColorByControl } from '@/components/route/ColorByControl'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
+import { framedMapHeight } from '@/components/route/routeMapLayout'
+import { useMapHeight } from '@/hooks/useResponsive'
 import { combinedWindLegend, tripMapWinds } from '@/lib/tripWeatherOnMap'
 
 // Lazy load the map component (pulls in map-vendor ~1MB and chart-vendor ~150KB)
@@ -53,10 +56,12 @@ export function TripOverviewMap({
   const legend = useMemo(() => combinedWindLegend([...winds.values()].map((w) => w.leg)), [winds])
   const mode: TripMapMode = chosenMode === 'wind' && legend ? 'wind' : 'stages'
 
+  const mapHeight = useMapHeight('sticky')
+
   return (
     <Stack gap="xs">
       <ErrorBoundary variant="inline">
-        <Suspense fallback={<Skeleton height="var(--detail-map-height, 500px)" radius="md" />}>
+        <DeferredMap height={framedMapHeight(mapHeight)}>
           <RoutesMapView
             // The page's sticky column filling the visible height (.detail-map--fill, WEB-134)
             variant="sticky"
@@ -83,7 +88,7 @@ export function TripOverviewMap({
             // Each stage's, from its own start; the Météo mode's badges take their place (WEB-146)
             kmMarkers={mode !== 'wind'}
           />
-        </Suspense>
+        </DeferredMap>
       </ErrorBoundary>
       <ColorByControl
         value={mode}

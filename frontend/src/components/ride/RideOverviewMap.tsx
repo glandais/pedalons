@@ -1,9 +1,12 @@
-import { lazy, Suspense, useState } from 'react'
-import { Skeleton, Stack } from '@mantine/core'
+import { lazy, useState } from 'react'
+import { Stack } from '@mantine/core'
 import type { WeatherAttributionDto } from '@/api/dto'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { DeferredMap } from '@/components/map/DeferredMap'
 import { ColorByControl } from '@/components/route/ColorByControl'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
+import { framedMapHeight } from '@/components/route/routeMapLayout'
+import { useMapHeight } from '@/hooks/useResponsive'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 
 // Lazy load the map component (pulls in map-vendor ~1MB and chart-vendor ~150KB)
@@ -61,10 +64,12 @@ export function RideOverviewMap({
     if (next === 'wind' && windItemId) onItemSelect(windItemId)
   }
 
+  const mapHeight = useMapHeight('sticky')
+
   return (
     <Stack gap="xs">
       <ErrorBoundary variant="inline">
-        <Suspense fallback={<Skeleton height="var(--detail-map-height, 500px)" radius="md" />}>
+        <DeferredMap height={framedMapHeight(mapHeight)}>
           <RoutesMapView
             variant="sticky"
             items={items}
@@ -84,7 +89,7 @@ export function RideOverviewMap({
             // A single trace's only; the Météo mode's badges take their place (WEB-146)
             kmMarkers={items.length === 1 && !windOn}
           />
-        </Suspense>
+        </DeferredMap>
       </ErrorBoundary>
       <ColorByControl
         value={mode}

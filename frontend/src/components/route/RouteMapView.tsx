@@ -11,6 +11,7 @@ import { useMapHeight, type MapHeightVariant } from '@/hooks/useResponsive'
 import { TraceLegendControl } from '@/components/map/TraceLegend'
 import type { TraceLegendContent, WindLegendContent } from '@/lib/traceLegend'
 import { TraceScale } from './TraceScale'
+import { BELOW_PROFILE_HEIGHT } from './routeMapLayout'
 import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
@@ -36,8 +37,6 @@ const BELOW_FIT_PADDING = 50
  * resolved against the same box by both.
  */
 const OVERLAY_PROFILE_HEIGHT = 'clamp(140px, 38%, 200px)'
-/** Height of the profile strip under the map, the fullscreen view's. */
-const BELOW_PROFILE_HEIGHT = 160
 
 /**
  * Where the profile sits: under the map (default, as in the fullscreen view and the planner), or

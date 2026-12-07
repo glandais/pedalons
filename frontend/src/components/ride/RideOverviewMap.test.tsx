@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
+import { stubOnScreen } from '@/test/onScreen'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 import { plain, weatherLeg } from '@/test/weatherFixtures'
 
@@ -23,6 +24,9 @@ vi.mock('@/components/route/RoutesMapView', () => ({
 }))
 
 import { RideOverviewMap } from './RideOverviewMap'
+
+// The map mounts once on screen (`DeferredMap`, WEB-96)
+beforeEach(stubOnScreen)
 
 const items = [
   { id: 'route-court', name: 'Chill', routeSlug: 'court' },

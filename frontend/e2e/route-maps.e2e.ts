@@ -14,6 +14,7 @@ import {
   stageMapPath,
   stagePath,
   stubBasemap,
+  showMap,
   traceMapPixels,
   watchRouteReads,
   windingTrack,
@@ -177,6 +178,7 @@ test('route detail draws the complete trace', async ({ page }) => {
   const watcher = watchRouteReads(page, w.team.slug, w.route.slug)
   await page.goto(routePath(w.team.slug, w.route.slug))
   await expect(page.getByRole('heading', { level: 1, name: w.route.name })).toBeVisible()
+  await showMap(page)
   await expectFullTrace(page, watcher, w, 'single')
 })
 
@@ -198,6 +200,7 @@ test('stage detail draws the complete trace', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: w.trip.stageName })).toBeVisible()
   // The route's card left with WEB-203: its GPS sits in the stage's header.
   await expect(page.getByTestId('gps-button')).toBeVisible()
+  await showMap(page)
   await expectFullTrace(page, watcher, w, 'single')
 })
 
@@ -216,6 +219,7 @@ test("a ride group's map draws the complete trace", async ({ page }) => {
   const w = await sharedWorld()
   const watcher = watchRouteReads(page, w.team.slug, w.route.slug)
   await openRide(page, w.team.slug, w.ride)
+  await showMap(page)
   await expectFullTrace(page, watcher, w, 'bulk')
 })
 
@@ -239,6 +243,7 @@ test('a ride of several routes names its traces in the legend, and hides them on
     ],
   })
   await openRide(page, w.team.slug, ride)
+  await showMap(page)
   const canvas = page.locator('canvas.maplibregl-canvas')
   await expect.poll(() => traceMapPixels(page, canvas), { timeout: 20_000 }).toBeGreaterThan(500)
 
@@ -265,6 +270,7 @@ test('a ride of several routes names its traces in the legend, and hides them on
 test("a route's legend waits for its button", async ({ page }) => {
   const w = await sharedWorld()
   await page.goto(routePath(w.team.slug, w.route.slug))
+  await showMap(page)
   const button = page.getByRole('main').getByRole('button', { name: 'Légende', exact: true })
   await expect(button).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByTestId('trace-legend')).toHaveCount(0)

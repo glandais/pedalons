@@ -126,11 +126,12 @@ class ResizeObserverMock {
 }
 ;(globalThis as typeof globalThis & { ResizeObserver: unknown }).ResizeObserver = ResizeObserverMock
 
-// Mock IntersectionObserver
-;(globalThis as typeof globalThis & { IntersectionObserver: unknown }).IntersectionObserver = vi
-  .fn()
-  .mockImplementation(() => ({
-    observe: vi.fn(),
-    unobserve: vi.fn(),
-    disconnect: vi.fn(),
-  }))
+// Mock IntersectionObserver — a class too, and silent: nothing ever comes on screen, unless a test
+// asks for it (`stubOnScreen`, src/test/onScreen.ts).
+class IntersectionObserverMock {
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+}
+// Assigned, not `vi.stubGlobal`: a test's `vi.unstubAllGlobals()` must come back to it
+Object.assign(globalThis, { IntersectionObserver: IntersectionObserverMock })

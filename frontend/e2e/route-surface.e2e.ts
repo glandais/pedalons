@@ -7,6 +7,7 @@ import {
   gpxOf,
   newRoute,
   routePath,
+  showMap,
   stubBasemap,
   trackLength,
   windingTrack,
@@ -108,6 +109,7 @@ test('a route sheet shows its surface breakdown and colours the profile and the 
   // scale above the profile shows in the grade's only (WEB-282).
   const legendPanel = page.getByTestId('trace-legend')
   const legendButton = main.getByRole('button', { name: 'Légende', exact: true })
+  await showMap(page)
   await expect(main.locator('canvas').first()).toBeVisible()
   await expect(main.getByTestId('trace-scale')).toContainText('Pente')
   await expect(legendPanel).toHaveCount(0)

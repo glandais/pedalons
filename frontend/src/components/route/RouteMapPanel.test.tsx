@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
+import { stubOnScreen } from '@/test/onScreen'
 import { MemoryRouter } from 'react-router-dom'
 import {
   TrackSurface,
@@ -114,6 +115,11 @@ vi.mock('@/components/weather/WeatherCheckpointMarkers', () => ({
 }))
 
 import { RouteMapPanel } from './RouteMapPanel'
+
+// The map mounts once on screen (`DeferredMap`, WEB-96)
+beforeEach(stubOnScreen)
+// The stand-in's first import alone can outlast a `findBy`
+beforeAll(() => import('@/components/route/RouteMapView'))
 
 function route(track: Partial<TrackDto>): RouteDetailDto {
   return {

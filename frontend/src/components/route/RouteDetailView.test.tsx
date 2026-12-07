@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
+import { stubOnScreen } from '@/test/onScreen'
 import type { RouteDetailDto } from '@/api/dto'
 import { weatherLeg } from '@/test/weatherFixtures'
 import { withMapColor } from '@/hooks/filters/mapColorFilters'
@@ -46,6 +47,9 @@ vi.mock('@/api/endpoints/routes/routes', () => ({
 
 import { RouteDetailView } from './RouteDetailView'
 
+// The map mounts once on screen (`DeferredMap`, WEB-96)
+beforeEach(stubOnScreen)
+
 const ROUTE = {
   slug: 'aller',
   name: 'Aller',
@@ -74,20 +78,23 @@ const ROUTE = {
 const stageMap = (colorBy: ColorByOption) =>
   withMapColor('/equipes/np/voyages/v/etapes/e/carte', colorBy)
 
-function show(props: Partial<Parameters<typeof RouteDetailView>[0]> = {}) {
-  return render(
+/** Rendered with its map, whose chunk is lazy (WEB-96). */
+async function show(props: Partial<Parameters<typeof RouteDetailView>[0]> = {}) {
+  const view = render(
     <MantineProvider>
       <MemoryRouter>
         <RouteDetailView route={ROUTE} showInfo={false} fullscreenPath={stageMap} {...props} />
       </MemoryRouter>
     </MantineProvider>
   )
+  await screen.findByTestId('route-map')
+  return view
 }
 
 describe('RouteDetailView — what a page sets above the climbs (WEB-143)', () => {
   afterEach(cleanup)
 
-  it('stands under the map and just before the climbs', () => {
+  it('stands under the map and just before the climbs', async () => {
     const climb = {
       startDistance: 0,
       endDistance: 1000,
@@ -95,7 +102,7 @@ describe('RouteDetailView — what a page sets above the climbs (WEB-143)', () =
       averageGradient: 8,
       maxGradient: 10,
     }
-    show({
+    await show({
       route: { ...ROUTE, tracks: [{ ...ROUTE.tracks[0], climbs: [climb] }] } as RouteDetailDto,
       beforeClimbs: <div data-testid="forecast" />,
     })
@@ -114,28 +121,28 @@ describe('RouteDetailView — a stage’s Météo mode (WEB-118)', () => {
   })
   afterEach(cleanup)
 
-  it('offers no mode switch without a forecast nor a surface, its map plain', () => {
-    show()
+  it('offers no mode switch without a forecast nor a surface, its map plain', async () => {
+    await show()
     expect(screen.queryByTestId('route-color-by')).toBeNull()
     expect(state.map.fullscreenPath).toBe(stageMap('grade'))
     expect(state.map.lineColorAt).toBeUndefined()
     expect(state.map.kmMarkers).toBe(true)
   })
 
-  it('keeps a plain fullscreen path as is (the route sheet)', () => {
-    show({ fullscreenPath: '/carte' })
+  it('keeps a plain fullscreen path as is (the route sheet)', async () => {
+    await show({ fullscreenPath: '/carte' })
     expect(state.map.fullscreenPath).toBe('/carte')
   })
 
-  it('offers « Pente | Météo » with a forecast, the grade by default', () => {
-    show({ windLeg: weatherLeg(undefined), timezone: 'Europe/Lisbon' })
+  it('offers « Pente | Météo » with a forecast, the grade by default', async () => {
+    await show({ windLeg: weatherLeg(undefined), timezone: 'Europe/Lisbon' })
     expect(screen.getByLabelText('Météo')).toBeTruthy()
     expect(state.map.colorBy).toBe('grade')
     expect(state.map.overlays).toBeUndefined()
   })
 
-  it('colours the line by the wind, puts the badges, and opens its fullscreen map in that mode', () => {
-    show({
+  it('colours the line by the wind, puts the badges, and opens its fullscreen map in that mode', async () => {
+    await show({
       windLeg: weatherLeg(undefined),
       windAttribution: { name: 'Open-Meteo.com', url: 'https://open-meteo.com/' },
       timezone: 'Europe/Lisbon',
@@ -153,8 +160,8 @@ describe('RouteDetailView — a stage’s Météo mode (WEB-118)', () => {
     expect(legend).toContain("l'étape n'en indique pas")
   })
 
-  it('falls back on the grade when the forecast goes', () => {
-    const { rerender } = show({ windLeg: weatherLeg(undefined) })
+  it('falls back on the grade when the forecast goes', async () => {
+    const { rerender } = await show({ windLeg: weatherLeg(undefined) })
     fireEvent.click(screen.getByLabelText('Météo'))
     rerender(
       <MantineProvider>
