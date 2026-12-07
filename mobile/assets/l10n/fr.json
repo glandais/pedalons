@@ -2131,6 +2131,8 @@
       "notConnected": "Non connecté",
       "none": "Aucun service GPS n'est proposé pour le moment.",
       "hint": "Vos comptes Hammerhead, Garmin Connect ou Wahoo. « Envoyer vers l'appareil » y dépose un parcours ; l'envoi automatique y dépose ceux des sorties auxquelles vous participez et des étapes de vos voyages. Votre compteur les récupère à sa prochaine synchronisation.",
+      "returnDenied": "Vous avez refusé l'accès chez le service GPS : rien n'a été connecté.",
+      "returnFailed": "La connexion du service GPS n'a pas abouti. Réessayez.",
       "disconnectTitle": "Déconnecter {service} ?",
       "disconnectMessage": "Vous ne pourrez plus envoyer de parcours vers ce service tant qu'il n'est pas reconnecté.",
       "autoSync": {

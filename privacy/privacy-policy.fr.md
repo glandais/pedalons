@@ -425,6 +425,10 @@ Pedalons utilise un nombre minimal de cookies et de données de stockage local :
   - *Type* : Stockage sécurisé de l'appareil (application mobile ; ce n'est pas un cookie)
   - *Finalité* : Garder votre session ouverte sans ressaisir vos identifiants
   - *Durée* : Jusqu'à la déconnexion (validité de la session côté serveur : 30 jours)
+- **gps_oauth**
+  - *Type* : Cookie HttpOnly (site web)
+  - *Finalité* : Quand vous connectez un service GPS, vérifier que l'autorisation revient dans le navigateur qui l'a demandée
+  - *Durée* : 10 minutes au plus, supprimé au retour du service
 - **lang**
   - *Type* : Cookie
   - *Finalité* : Mémoriser la langue que vous avez choisie, pour afficher les pages dans cette langue
@@ -468,7 +472,7 @@ Pedalons utilise un nombre minimal de cookies et de données de stockage local :
 
 Lorsque votre session est ouverte, la langue, les unités et le thème enregistrés dans votre compte prévalent sur la copie locale. Pour les autres données conservées par l'application mobile et par les extensions Karoo et Garmin, voir « Données stockées localement sur votre appareil » à la section 1.
 
-**Nous n'utilisons aucun cookie de suivi, d'analyse ou de publicité.** La mesure d'audience du site n'utilise aucun cookie et remplit les conditions d'exemption de consentement de la CNIL (voir « Mesure d'audience du site » à la section 1) ; vous pouvez vous y opposer à tout moment (voir section 7). Aucun consentement n'est donc requis : le cookie de session est strictement nécessaire au fonctionnement du service, et le cookie lang ne fait que mémoriser un choix que vous avez fait. Notez que l'affichage d'une carte amène votre navigateur à demander des tuiles directement au fournisseur du style sélectionné — voir « Affichage des cartes et recherche d'adresses » à la section 4.
+**Nous n'utilisons aucun cookie de suivi, d'analyse ou de publicité.** La mesure d'audience du site n'utilise aucun cookie et remplit les conditions d'exemption de consentement de la CNIL (voir « Mesure d'audience du site » à la section 1) ; vous pouvez vous y opposer à tout moment (voir section 7). Aucun consentement n'est donc requis : les cookies refresh_token et gps_oauth sont strictement nécessaires au fonctionnement du service, et le cookie lang ne fait que mémoriser un choix que vous avez fait. Notez que l'affichage d'une carte amène votre navigateur à demander des tuiles directement au fournisseur du style sélectionné — voir « Affichage des cartes et recherche d'adresses » à la section 4.
 
 ---
 

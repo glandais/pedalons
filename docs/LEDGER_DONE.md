@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **739 entrées livrées**, et des 59 entrées encore ouvertes dont une part l'est.
+Index des **739 entrées livrées**, et des 60 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -747,6 +747,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 - [x] [`SEC-53`](ledger/SEC/SEC-53.md) Liste de refus des pièces jointes : le label du modèle, pas seulement celui de Magika — 2026-11-16
 - [x] [`SEC-51`](ledger/SEC/SEC-51.md) Une réponse de l'API distingue deux cas qu'elle devrait confondre pour un appelant sans droit — 2026-11-17
+- [x] [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé — en partie, le reste est ouvert
 - [x] [`SEC-44`](ledger/SEC/SEC-44.md) Une entrée pré-authentification n'est pas bornée en mémoire avant validation — 2026-12-07
 - [x] [`SEC-43`](ledger/SEC/SEC-43.md) Un ancien point d'API contourne la règle « personne ne rejoint une équipe sans un clic à soi » — 2026-11-17
 - [x] [`SEC-42`](ledger/SEC/SEC-42.md) Un envoi de fichier refusé laisse sa copie temporaire sur le disque du backend — 2026-11-17

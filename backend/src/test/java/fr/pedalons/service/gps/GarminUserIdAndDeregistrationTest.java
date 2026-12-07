@@ -87,7 +87,8 @@ class GarminUserIdAndDeregistrationTest extends AbstractBaseTest {
         user, "state-1", GpsServiceType.GARMIN, Instant.now().plusSeconds(600));
     when(garminClient.exchangeCode(anyString(), anyString()))
         .thenReturn(new TokenResponse("access", "refresh", 86400L, null));
-    gpsService.handleCallback(GpsServiceType.GARMIN, "code", "state-1");
+    gpsService.handleCallback(
+        GpsServiceType.GARMIN, "code", "state-1", TestDataService.GPS_BROWSER_BINDING);
   }
 
   @Test

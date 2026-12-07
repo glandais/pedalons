@@ -167,6 +167,14 @@ une redirection **302** vers la sortie (`dataRedirect`, query string gardé), le
 page du groupe par le détail de la sortie sans entrée d'historique (ledger `WEB-79`, `MOB-69`).
 Jamais de 301 : un deuxième groupe ajouté plus tard refait de l'URL une vraie page.
 
+### Le schéma `pedalons://`
+
+Un seul lien l'emploie : `pedalons://gps/callback`, par lequel le navigateur rouvre l'app après
+l'autorisation d'un service GPS (ledger `SEC-47`). Un lien `https` n'y suffit pas : sur iOS, une
+navigation qui reste sur le même domaine ne quitte pas Safari. Il est écrit par `GpsAppReturn.java`,
+déclaré dans `AndroidManifest.xml` et `Info.plist` (hors des sections générées) et lu par
+`gps_oauth_return.dart`. `_DeepLinkHandler` écarte ce schéma du routeur : il n'ouvre jamais de page.
+
 ## Passkeys
 
 Les passkeys natives reposent sur les mêmes fichiers `.well-known` que les App Links : l'OS vérifie

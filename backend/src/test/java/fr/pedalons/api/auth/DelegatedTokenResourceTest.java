@@ -101,6 +101,7 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
     "GET, /api/calendar/token",
     "POST, /api/calendar/token/regenerate",
     "GET, /api/gps/connect/GARMIN",
+    "POST, /api/gps/complete/GARMIN",
     "DELETE, /api/gps/disconnect/GARMIN",
   })
   void anApplicationAndADeviceAreRefused(String method, String path) {

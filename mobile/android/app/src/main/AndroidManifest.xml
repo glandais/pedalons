@@ -61,6 +61,16 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
 
+            <!-- Le retour de l'autorisation d'un service GPS (docs/LEDGER_*.md SEC-47) : le
+                 navigateur rouvre l'app par `pedalons://gps/callback` (GpsAppReturn.java),
+                 lu par gps_oauth_return.dart. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pedalons" android:host="gps" android:path="/callback" />
+            </intent-filter>
+
             <!-- App Links for rides and routes -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />

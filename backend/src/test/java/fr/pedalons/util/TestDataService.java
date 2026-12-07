@@ -1656,6 +1656,9 @@ public class TestDataService {
 
   @Inject fr.pedalons.repository.gps.GpsOAuthStateRepository gpsOAuthStateRepository;
 
+  /** The cookie value the callback of a {@link #createGpsOAuthState} must bring back. */
+  public static final String GPS_BROWSER_BINDING = "browser-binding";
+
   @Transactional
   public fr.pedalons.domain.gps.GpsOAuthState createGpsOAuthState(
       User user, String state, GpsServiceType serviceType, java.time.Instant expiresAt) {
@@ -1668,7 +1671,8 @@ public class TestDataService {
             null,
             "http://localhost/callback",
             getOrCreateDefaultDomain().getId(),
-            fr.pedalons.enums.GpsConnectReturn.PROFILE);
+            fr.pedalons.enums.GpsConnectReturn.PROFILE,
+            fr.pedalons.common.TokenUtils.hashToken(GPS_BROWSER_BINDING));
     gpsOAuthStateRepository.persistAndFlush(oauthState);
     return oauthState;
   }
@@ -1685,7 +1689,8 @@ public class TestDataService {
             null,
             "http://localhost/callback",
             getOrCreateDefaultDomain().getId(),
-            fr.pedalons.enums.GpsConnectReturn.PROFILE);
+            fr.pedalons.enums.GpsConnectReturn.PROFILE,
+            fr.pedalons.common.TokenUtils.hashToken(GPS_BROWSER_BINDING));
     gpsOAuthStateRepository.persistAndFlush(oauthState);
     return oauthState;
   }

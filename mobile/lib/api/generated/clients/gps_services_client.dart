@@ -7,6 +7,8 @@ import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
 import '../models/gps_auto_sync_request.dart';
+import '../models/gps_complete_request.dart';
+import '../models/gps_connect_origin.dart';
 import '../models/gps_connect_return.dart';
 import '../models/gps_o_auth_url_response.dart';
 import '../models/gps_service_connection_dto.dart';
@@ -27,7 +29,7 @@ abstract class GpsServicesClient {
 
   /// OAuth callback.
   ///
-  /// Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).
+  /// Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
   ///
   /// [serviceType] - GPS service type.
   @GET('/api/gps/callback/{serviceType}')
@@ -38,16 +40,32 @@ abstract class GpsServicesClient {
     @Query('state') String? state,
   });
 
-  /// Get OAuth authorization URL.
+  /// Complete a connection started by the mobile app.
   ///
-  /// Get the OAuth authorization URL to connect a GPS service.
+  /// Exchanges the code the OAuth callback handed back to the app. Only the account that started the connection, with the APP origin, can complete it.
   ///
   /// [serviceType] - GPS service type.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/gps/complete/{serviceType}')
+  Future<void> completeGpsConnection({
+    @Path('serviceType') required GpsServiceType serviceType,
+    @Body() required GpsCompleteRequest body,
+  });
+
+  /// Get OAuth authorization URL.
+  ///
+  /// Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
+  ///
+  /// [serviceType] - GPS service type.
+  ///
+  /// [origin] - What starts the connection. WEB when absent.
   ///
   /// [returnTo] - Where the OAuth callback sends the browser back to. PROFILE when absent.
   @GET('/api/gps/connect/{serviceType}')
   Future<GpsOAuthUrlResponse> getConnectUrl({
     @Path('serviceType') required GpsServiceType serviceType,
+    @Query('origin') GpsConnectOrigin? origin,
     @Query('returnTo') GpsConnectReturn? returnTo,
   });
 

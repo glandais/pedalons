@@ -140,6 +140,16 @@ reads and writes what the member can, except:
 - **It renews only where it was born**: `/api/auth/refresh` refuses every delegated session, since it
   would answer with the site's token, without `sid`.
 
+### Linking a GPS service (SEC-47)
+
+The OAuth `state` is known to whoever starts a connection, so it does not prove who comes back from the
+provider. Each origin has its own proof, and neither completes the other's:
+
+- **Site** (`origin=WEB`): the `gps_oauth` cookie set by `GET /api/gps/connect/{service}`, required by the
+  callback.
+- **App** (`origin=APP`): the callback stores nothing and reopens the app, which calls
+  `POST /api/gps/complete/{service}` with the session of the account that started.
+
 ---
 
 ## Authorization Layer

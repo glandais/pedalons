@@ -2131,6 +2131,8 @@
       "notConnected": "Not connected",
       "none": "No GPS service is offered at the moment.",
       "hint": "Your Hammerhead, Garmin Connect or Wahoo accounts. “Send to device” drops a route there; automatic sending drops those of the rides you joined and of your trips' stages. Your bike computer picks them up at its next sync.",
+      "returnDenied": "You denied access at the GPS service: nothing was connected.",
+      "returnFailed": "Connecting the GPS service did not succeed. Try again.",
       "disconnectTitle": "Disconnect {service}?",
       "disconnectMessage": "You will no longer be able to send routes to this service until it is reconnected.",
       "autoSync": {

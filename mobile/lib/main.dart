@@ -21,6 +21,8 @@ import 'core/utils/link_launcher.dart';
 import 'core/utils/provider_retry.dart';
 import 'dev/dev_routes.dart';
 import 'features/auth/providers/auth_provider.dart';
+import 'features/profile/data/gps_oauth_return.dart';
+import 'features/profile/data/profile_repository.dart';
 import 'features/auth/providers/pending_sign_in_link.dart';
 import 'features/feedback/presentation/unreported_fatal_prompt.dart';
 import 'features/feedback/providers/error_reporter_binding.dart';
@@ -96,13 +98,16 @@ Future<Widget> createApp({bool installErrorHandlers = true}) async {
   // Handle initial deep link (app opened via link)
   final initialLink = await appLinks.getInitialLink();
   if (initialLink != null) {
-    log('Initial deep link: $initialLink', name: 'main');
+    log('Initial deep link: ${_loggable(initialLink)}', name: 'main');
   }
 
   String? initialPath;
-  // Un fichier reçu n'est pas une page : `uriLinkStream`, qui rejoue le lien
-  // de lancement, le remet à `_DeepLinkHandler` (docs/LEDGER_*.md MOB-191).
-  if (initialLink != null && !isReceivedFileUri(initialLink)) {
+  // Un fichier reçu n'est pas une page, ni le retour d'un service GPS :
+  // `uriLinkStream`, qui rejoue le lien de lancement, les remet à
+  // `_DeepLinkHandler` (docs/LEDGER_*.md MOB-191, SEC-47).
+  if (initialLink != null &&
+      !isReceivedFileUri(initialLink) &&
+      !isAppSchemeUri(initialLink)) {
     final path = initialLink.path.isEmpty ? '/' : initialLink.path;
     final query = initialLink.query.isNotEmpty ? '?${initialLink.query}' : '';
     initialPath = path + query;
@@ -129,6 +134,10 @@ Future<Widget> createApp({bool installErrorHandlers = true}) async {
     ),
   );
 }
+
+/// Un lien `pedalons://` porte un code d'autorisation : il ne se journalise pas.
+String _loggable(Uri uri) =>
+    isAppSchemeUri(uri) ? '${uri.scheme}://${uri.host}${uri.path}' : '$uri';
 
 /// Les deux points d'arrivée des erreurs que personne n'a rattrapées.
 ///
@@ -201,7 +210,11 @@ class _DeepLinkHandlerState extends ConsumerState<_DeepLinkHandler> {
     if (initialPath != null) _requestOpen(initialPath);
 
     _linkSubscription = widget.appLinks.uriLinkStream.listen((Uri uri) {
-      log('Deep link received: $uri', name: 'main');
+      log('Deep link received: ${_loggable(uri)}', name: 'main');
+      if (isAppSchemeUri(uri)) {
+        unawaited(_finishGpsConnection(uri));
+        return;
+      }
       if (isReceivedFileUri(uri)) {
         unawaited(_openReceivedFile(uri));
         return;
@@ -383,6 +396,35 @@ class _DeepLinkHandlerState extends ConsumerState<_DeepLinkHandler> {
       return;
     }
     await showReceivedGpxPage(navigator, file);
+  }
+
+  /// Le `state` du dernier retour traité : app_links peut remettre deux fois
+  /// le lien du lancement, et un code ne sert qu'une fois.
+  String? _lastGpsState;
+
+  /// Le retour de l'autorisation d'un service GPS : l'app termine la connexion
+  /// avec sa session, puis rouvre la page qui l'a lancée (docs/LEDGER_*.md
+  /// SEC-47). Hors session, rien ne peut l'être : la page demande de se
+  /// connecter, et la connexion du service est à relancer.
+  Future<void> _finishGpsConnection(Uri uri) async {
+    final GpsOAuthReturn? result = GpsOAuthReturn.parse(uri);
+    if (result == null) return;
+    if (result.state != null && result.state == _lastGpsState) return;
+    _lastGpsState = result.state;
+
+    await _whenAuthInitialized();
+    if (!mounted) return;
+    if (!ref.read(authProvider).isAuthenticated) {
+      _requestOpen(result.location('connection_failed'));
+      return;
+    }
+    final String? error = await result.complete(
+      ref.read(profileRepositoryProvider),
+    );
+    if (!mounted) return;
+    if (error == null) await refreshCurrentUser(ref).catchError((_) {});
+    if (!mounted) return;
+    _requestOpen(result.location(error));
   }
 
   Future<void> _whenSignedIn() async {

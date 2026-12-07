@@ -8,7 +8,7 @@ export const GetAvailableServicesResponseItem = zod.enum(['HAMMERHEAD', 'GARMIN'
 export const GetAvailableServicesResponse = zod.array(GetAvailableServicesResponseItem)
 
 /**
- * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).
+ * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
  */
 export const HandleCallbackParams = zod.object({
@@ -21,10 +21,42 @@ export const HandleCallbackQueryParams = zod.object({
   state: zod.string().optional(),
 })
 
-export const HandleCallbackResponse = zod.void()
+export const HandleCallbackResponse = zod.unknown()
 
 /**
- * Get the OAuth authorization URL to connect a GPS service
+ * Exchanges the code the OAuth callback handed back to the app. Only the account that started the connection, with the APP origin, can complete it.
+ * @summary Complete a connection started by the mobile app
+ */
+export const CompleteGpsConnectionParams = zod.object({
+  serviceType: zod.enum(['HAMMERHEAD', 'GARMIN', 'WAHOO']).describe('GPS service type'),
+})
+
+export const completeGpsConnectionBodyCodeMax = 4000
+
+export const completeGpsConnectionBodyCodeRegExp = new RegExp('\\S')
+export const completeGpsConnectionBodyStateMax = 100
+
+export const completeGpsConnectionBodyStateRegExp = new RegExp('\\S')
+
+export const CompleteGpsConnectionBody = zod
+  .object({
+    code: zod
+      .string()
+      .max(completeGpsConnectionBodyCodeMax)
+      .regex(completeGpsConnectionBodyCodeRegExp)
+      .describe('Authorization code the OAuth callback handed to the app'),
+    state: zod
+      .string()
+      .max(completeGpsConnectionBodyStateMax)
+      .regex(completeGpsConnectionBodyStateRegExp)
+      .describe('OAuth state the callback handed to the app'),
+  })
+  .describe('Completes a GPS service connection started by the mobile app')
+
+export const CompleteGpsConnectionResponse = zod.void()
+
+/**
+ * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
  */
 export const GetConnectUrlParams = zod.object({
@@ -32,6 +64,10 @@ export const GetConnectUrlParams = zod.object({
 })
 
 export const GetConnectUrlQueryParams = zod.object({
+  origin: zod
+    .enum(['WEB', 'APP'])
+    .optional()
+    .describe('What starts the connection. WEB when absent.'),
   returnTo: zod
     .enum(['PROFILE', 'DEVICE_KAROO'])
     .optional()

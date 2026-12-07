@@ -1707,7 +1707,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               ..._perLocale(
                 PathVariants.profileDevices(),
-                (ctx, st) => const ProfileDevicesPage(),
+                (ctx, st) => ProfileDevicesPage(
+                  gpsError: st.uri.queryParameters['gps_error'],
+                ),
               ),
               ..._perLocale(
                 PathVariants.profileSecurity(),

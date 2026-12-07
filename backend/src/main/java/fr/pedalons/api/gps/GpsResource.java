@@ -1,23 +1,33 @@
 package fr.pedalons.api.gps;
 
+import fr.pedalons.common.TokenUtils;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.gps.request.GpsAutoSyncRequest;
+import fr.pedalons.dto.gps.request.GpsCompleteRequest;
 import fr.pedalons.dto.gps.response.GpsOAuthUrlResponse;
 import fr.pedalons.dto.gps.response.GpsServiceConnectionDto;
 import fr.pedalons.dto.gps.response.RouteUploadResponse;
+import fr.pedalons.enums.GpsConnectOrigin;
 import fr.pedalons.enums.GpsConnectReturn;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.infrastructure.i18n.LanguageResolver;
 import fr.pedalons.service.gps.GpsService;
+import fr.pedalons.service.gps.GpsService.ReturnTarget;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
 import java.net.URI;
 import java.util.List;
+import java.util.Locale;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -33,7 +43,18 @@ import org.jspecify.annotations.Nullable;
 @Tag(name = "GPS Services", description = "GPS device integration operations")
 public class GpsResource {
 
+  /** Ties the OAuth callback to the browser that started the connection (docs/LEDGER_*.md SEC-47). */
+  static final String BINDING_COOKIE = "gps_oauth";
+
+  /** As long as the OAuth state it goes with. */
+  private static final int BINDING_COOKIE_SECONDS = 600;
+
   @Inject GpsService gpsService;
+
+  @Inject LanguageResolver languageResolver;
+
+  @ConfigProperty(name = "pedalons.auth.cookie.secure", defaultValue = "true")
+  boolean cookieSecure;
 
   @GET
   @Path("/available")
@@ -58,7 +79,11 @@ public class GpsResource {
   @RolesAllowed("user")
   @Operation(
       summary = "Get OAuth authorization URL",
-      description = "Get the OAuth authorization URL to connect a GPS service")
+      description =
+          "Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer"
+              + " sets a cookie the callback requires: the same browser must follow the URL. With"
+              + " the APP origin the callback reopens the mobile app with a code and a state, to"
+              + " send to the complete operation.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -80,11 +105,64 @@ public class GpsResource {
               description =
                   "Where the OAuth callback sends the browser back to. PROFILE when absent.")
           @QueryParam("returnTo")
-          @Nullable GpsConnectReturn returnTo) {
+          @Nullable GpsConnectReturn returnTo,
+      @Parameter(description = "What starts the connection. WEB when absent.") @QueryParam("origin")
+          @Nullable GpsConnectOrigin origin) {
+    String binding = origin == GpsConnectOrigin.APP ? null : TokenUtils.generateSecureToken();
     GpsOAuthUrlResponse response =
         gpsService.initiateOAuth(
-            serviceType, returnTo != null ? returnTo : GpsConnectReturn.PROFILE);
-    return Response.ok(response).build();
+            serviceType, returnTo != null ? returnTo : GpsConnectReturn.PROFILE, binding);
+    Response.ResponseBuilder builder = Response.ok(response);
+    if (binding != null) {
+      builder.cookie(bindingCookie(serviceType, binding, BINDING_COOKIE_SECONDS));
+    }
+    return builder.build();
+  }
+
+  /**
+   * Scoped to the callback of one service, so two connections started side by side do not overwrite
+   * each other's. Lax: the callback is a top-level navigation coming from the provider's site.
+   */
+  private NewCookie bindingCookie(GpsServiceType serviceType, String value, int maxAge) {
+    return new NewCookie.Builder(BINDING_COOKIE)
+        .value(value)
+        .path("/api/gps/callback/" + serviceType.name().toLowerCase(Locale.ROOT))
+        .maxAge(maxAge)
+        .httpOnly(true)
+        .secure(cookieSecure)
+        .sameSite(NewCookie.SameSite.LAX)
+        .build();
+  }
+
+  @POST
+  @Path("/complete/{serviceType}")
+  @MemberSessionOnly
+  @RolesAllowed("user")
+  @Operation(
+      operationId = "completeGpsConnection",
+      summary = "Complete a connection started by the mobile app",
+      description =
+          "Exchanges the code the OAuth callback handed back to the app. Only the account that"
+              + " started the connection, with the APP origin, can complete it.")
+  @APIResponses({
+    @APIResponse(responseCode = "204", description = "Service connected"),
+    @APIResponse(
+        responseCode = "400",
+        description =
+            "GPS_INVALID_STATE: unknown or expired state, or started by another account or on the"
+                + " site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response completeConnection(
+      @Parameter(description = "GPS service type") @PathParam("serviceType")
+          GpsServiceType serviceType,
+      @Valid @NotNull GpsCompleteRequest request) {
+    gpsService.completeFromApp(serviceType, request.code(), request.state());
+    return Response.noContent().build();
   }
 
   @GET
@@ -93,9 +171,14 @@ public class GpsResource {
   @Operation(
       summary = "OAuth callback",
       description =
-          "Handles OAuth callback from GPS service and redirects to the frontend page chosen by"
-              + " the returnTo of the connect call (the profile by default).")
+          "Handles OAuth callback from GPS service and redirects to the frontend page chosen by the"
+              + " returnTo of the connect call (the profile by default). A connection started by"
+              + " the mobile app is not completed here: the answer is a page that reopens the app.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "Page reopening the mobile app that started the connection",
+        content = @Content(mediaType = MediaType.TEXT_HTML)),
     @APIResponse(responseCode = "302", description = "Redirects to frontend"),
     @APIResponse(
         responseCode = "400",
@@ -107,36 +190,58 @@ public class GpsResource {
           GpsServiceType serviceType,
       @QueryParam("code") @Nullable String code,
       @QueryParam("state") @Nullable String state,
-      @QueryParam("error") @Nullable String error) {
+      @QueryParam("error") @Nullable String error,
+      @Parameter(hidden = true) @CookieParam(BINDING_COOKIE) @Nullable String binding) {
 
     // Read before the callback consumes the state; a refusal carries the state too, so it lands
     // on the page that started the connection (docs/LEDGER_*.md API-63).
-    GpsConnectReturn returnTo =
-        state != null ? gpsService.findReturnTarget(state) : GpsConnectReturn.PROFILE;
+    ReturnTarget target = state != null ? gpsService.findReturnTarget(state) : ReturnTarget.DEFAULT;
 
     // Handle OAuth error. The provider's value is never copied into the redirect: it arrives from
     // whoever built the link, and would add parameters to it — or make URI.create throw
     // (docs/LEDGER_*.md SEC-12, audit L8). A fixed key per case, the standard refusal kept apart.
     if (error != null) {
       String key = "access_denied".equals(error) ? "access_denied" : "provider_error";
-      return redirect(returnTo, "gps_error=" + key);
+      return failed(serviceType, target, key);
     }
 
     if (code == null || state == null) {
-      return redirect(returnTo, "gps_error=missing_params");
+      return failed(serviceType, target, "missing_params");
+    }
+
+    if (target.origin() == GpsConnectOrigin.APP) {
+      return reopenApp(GpsAppReturn.codeLink(serviceType, target.page(), code, state));
     }
 
     try {
-      gpsService.handleCallback(serviceType, code, state);
-      return redirect(returnTo, "gps_connected=" + serviceType.name().toLowerCase());
+      gpsService.handleCallback(serviceType, code, state, binding);
+      return redirect(
+          serviceType, target.page(), "gps_connected=" + serviceType.name().toLowerCase());
     } catch (Exception e) {
-      return redirect(returnTo, "gps_error=connection_failed");
+      return failed(serviceType, target, "connection_failed");
     }
   }
 
-  private Response redirect(GpsConnectReturn returnTo, String query) {
+  private Response failed(GpsServiceType serviceType, ReturnTarget target, String errorKey) {
+    return target.origin() == GpsConnectOrigin.APP
+        ? reopenApp(GpsAppReturn.errorLink(serviceType, target.page(), errorKey))
+        : redirect(serviceType, target.page(), "gps_error=" + errorKey);
+  }
+
+  /** The page holds an authorization code: neither cached nor sent on as a referrer. */
+  private Response reopenApp(String link) {
+    return Response.ok(
+            GpsAppReturn.page(link, languageResolver.getLanguage()),
+            MediaType.TEXT_HTML_TYPE.withCharset("utf-8"))
+        .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        .header("Referrer-Policy", "no-referrer")
+        .build();
+  }
+
+  private Response redirect(GpsServiceType serviceType, GpsConnectReturn returnTo, String query) {
     return Response.temporaryRedirect(
             URI.create(gpsService.getFrontendBaseUrl() + returnTo.getPath() + "?" + query))
+        .cookie(bindingCookie(serviceType, "", 0))
         .build();
   }
 

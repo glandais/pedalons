@@ -9,6 +9,7 @@ import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.gps.response.GpsOAuthUrlResponse;
 import fr.pedalons.dto.gps.response.GpsServiceConnectionDto;
+import fr.pedalons.enums.GpsConnectReturn;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.service.security.DomainResolver;
@@ -54,7 +55,8 @@ class GpsServiceTest extends AbstractBaseTest {
     void shouldReturnAuthUrlForHammerhead() {
       pedalonsContext.setUserForTest(user);
 
-      GpsOAuthUrlResponse response = gpsService.initiateOAuth(GpsServiceType.HAMMERHEAD);
+      GpsOAuthUrlResponse response =
+          gpsService.initiateOAuth(GpsServiceType.HAMMERHEAD, GpsConnectReturn.PROFILE, "browser");
 
       assertNotNull(response);
       assertNotNull(response.authorizationUrl());
@@ -65,7 +67,8 @@ class GpsServiceTest extends AbstractBaseTest {
     void shouldReturnAuthUrlForGarmin() {
       pedalonsContext.setUserForTest(user);
 
-      GpsOAuthUrlResponse response = gpsService.initiateOAuth(GpsServiceType.GARMIN);
+      GpsOAuthUrlResponse response =
+          gpsService.initiateOAuth(GpsServiceType.GARMIN, GpsConnectReturn.PROFILE, "browser");
 
       assertNotNull(response);
       assertNotNull(response.authorizationUrl());
@@ -79,7 +82,10 @@ class GpsServiceTest extends AbstractBaseTest {
       pedalonsContext.setUserForTest(user);
 
       assertThrows(
-          BusinessException.class, () -> gpsService.initiateOAuth(GpsServiceType.HAMMERHEAD));
+          BusinessException.class,
+          () ->
+              gpsService.initiateOAuth(
+                  GpsServiceType.HAMMERHEAD, GpsConnectReturn.PROFILE, "browser"));
     }
 
     @Test
@@ -89,7 +95,8 @@ class GpsServiceTest extends AbstractBaseTest {
       pedalonsContext.setUserForTest(user);
 
       // Should not throw for different service type
-      GpsOAuthUrlResponse response = gpsService.initiateOAuth(GpsServiceType.GARMIN);
+      GpsOAuthUrlResponse response =
+          gpsService.initiateOAuth(GpsServiceType.GARMIN, GpsConnectReturn.PROFILE, "browser");
       assertNotNull(response);
     }
 
@@ -107,7 +114,10 @@ class GpsServiceTest extends AbstractBaseTest {
       pedalonsContext.setUserForTest(userOnNewDomain);
 
       assertThrows(
-          BusinessException.class, () -> gpsService.initiateOAuth(GpsServiceType.HAMMERHEAD));
+          BusinessException.class,
+          () ->
+              gpsService.initiateOAuth(
+                  GpsServiceType.HAMMERHEAD, GpsConnectReturn.PROFILE, "browser"));
     }
   }
 
@@ -118,13 +128,16 @@ class GpsServiceTest extends AbstractBaseTest {
     void shouldThrowForInvalidState() {
       assertThrows(
           BusinessException.class,
-          () -> gpsService.handleCallback(GpsServiceType.HAMMERHEAD, "code", "invalid-state"));
+          () ->
+              gpsService.handleCallback(
+                  GpsServiceType.HAMMERHEAD, "code", "invalid-state", "browser"));
     }
 
     @Test
     void shouldThrowForMismatchedServiceType() {
       pedalonsContext.setUserForTest(user);
-      GpsOAuthUrlResponse oauthResponse = gpsService.initiateOAuth(GpsServiceType.HAMMERHEAD);
+      GpsOAuthUrlResponse oauthResponse =
+          gpsService.initiateOAuth(GpsServiceType.HAMMERHEAD, GpsConnectReturn.PROFILE, "browser");
 
       // Extract state from URL
       String state = extractStateFromUrl(oauthResponse.authorizationUrl());
@@ -132,7 +145,7 @@ class GpsServiceTest extends AbstractBaseTest {
       // Try to use state with different service type
       assertThrows(
           BusinessException.class,
-          () -> gpsService.handleCallback(GpsServiceType.GARMIN, "code", state));
+          () -> gpsService.handleCallback(GpsServiceType.GARMIN, "code", state, "browser"));
     }
 
     private String extractStateFromUrl(String url) {

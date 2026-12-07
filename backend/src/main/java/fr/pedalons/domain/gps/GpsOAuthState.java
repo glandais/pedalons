@@ -48,6 +48,13 @@ public class GpsOAuthState {
   @Column(name = "return_to", length = 20)
   private @Nullable GpsConnectReturn returnTo;
 
+  /**
+   * Hash of the cookie held by the browser that started the connection on the site; {@code null}
+   * when the mobile app started it (docs/LEDGER_*.md SEC-47).
+   */
+  @Column(name = "browser_binding_hash", length = 64)
+  private @Nullable String browserBindingHash;
+
   @Column(name = "created_at", nullable = false)
   private Instant createdAt = Instant.now();
 
@@ -59,7 +66,8 @@ public class GpsOAuthState {
       @Nullable String codeVerifier,
       String redirectUri,
       Long domainId,
-      GpsConnectReturn returnTo) {
+      GpsConnectReturn returnTo,
+      @Nullable String browserBindingHash) {
     this.user = user;
     this.state = state;
     this.serviceType = serviceType;
@@ -68,6 +76,7 @@ public class GpsOAuthState {
     this.redirectUri = redirectUri;
     this.domainId = domainId;
     this.returnTo = returnTo;
+    this.browserBindingHash = browserBindingHash;
   }
 
   public boolean isValid() {

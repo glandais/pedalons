@@ -18,6 +18,7 @@ import type {
   ErrorResponse,
   GetConnectUrlParams,
   GpsAutoSyncRequest,
+  GpsCompleteRequest,
   GpsOAuthUrlResponse,
   GpsServiceConnectionDto,
   GpsServiceType,
@@ -202,7 +203,7 @@ export const prefetchGetAvailableServicesQuery = async <
 }
 
 /**
- * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).
+ * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
  */
 export const handleCallback = (
@@ -256,7 +257,7 @@ export type HandleCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof ha
 export type HandleCallbackQueryError = ErrorType<void | ErrorResponse>
 
 /**
- * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).
+ * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
  */
 export function useHandleCallback<
@@ -280,7 +281,7 @@ export function useHandleCallback<
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).
+ * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
  */
 export function useHandleCallback<
@@ -304,7 +305,7 @@ export function useHandleCallback<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).
+ * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
  */
 export function useHandleCallback<
@@ -320,7 +321,7 @@ export function useHandleCallback<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).
+ * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
  */
 export function useHandleCallback<
@@ -345,7 +346,7 @@ export function useHandleCallback<
 }
 
 /**
- * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).
+ * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
  */
 export const prefetchHandleCallbackQuery = async <
@@ -368,7 +369,103 @@ export const prefetchHandleCallbackQuery = async <
 }
 
 /**
- * Get the OAuth authorization URL to connect a GPS service
+ * Exchanges the code the OAuth callback handed back to the app. Only the account that started the connection, with the APP origin, can complete it.
+ * @summary Complete a connection started by the mobile app
+ */
+export const completeGpsConnection = (
+  serviceType: GpsServiceType,
+  gpsCompleteRequest: BodyType<GpsCompleteRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    {
+      url: `/api/gps/complete/${serviceType}`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: gpsCompleteRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getCompleteGpsConnectionMutationKey = () => ['completeGpsConnection'] as const
+
+export const getCompleteGpsConnectionMutationOptions = <
+  TError = ErrorType<ErrorResponse | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof completeGpsConnection>>,
+    TError,
+    CompleteGpsConnectionMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof completeGpsConnection>>,
+  TError,
+  CompleteGpsConnectionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCompleteGpsConnectionMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof completeGpsConnection>>,
+    CompleteGpsConnectionMutationVariables
+  > = (props) => {
+    const { serviceType, data } = props ?? {}
+
+    return completeGpsConnection(serviceType, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CompleteGpsConnectionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof completeGpsConnection>>
+>
+export type CompleteGpsConnectionMutationBody = BodyType<GpsCompleteRequest>
+export type CompleteGpsConnectionMutationError = ErrorType<ErrorResponse | void>
+export type CompleteGpsConnectionMutationVariables = {
+  serviceType: GpsServiceType
+  data: BodyType<GpsCompleteRequest>
+}
+
+/**
+ * Exchanges the code the OAuth callback handed back to the app. Only the account that started the connection, with the APP origin, can complete it.
+ * @summary Complete a connection started by the mobile app
+ */
+export const useCompleteGpsConnection = <
+  TError = ErrorType<ErrorResponse | void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof completeGpsConnection>>,
+      TError,
+      CompleteGpsConnectionMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof completeGpsConnection>>,
+  TError,
+  CompleteGpsConnectionMutationVariables,
+  TContext
+> => {
+  return useMutation(getCompleteGpsConnectionMutationOptions(options), queryClient)
+}
+/**
+ * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
  */
 export const getConnectUrl = (
@@ -422,7 +519,7 @@ export type GetConnectUrlQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetConnectUrlQueryError = ErrorType<ErrorResponse | void>
 
 /**
- * Get the OAuth authorization URL to connect a GPS service
+ * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
  */
 export function useGetConnectUrl<
@@ -446,7 +543,7 @@ export function useGetConnectUrl<
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get the OAuth authorization URL to connect a GPS service
+ * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
  */
 export function useGetConnectUrl<
@@ -470,7 +567,7 @@ export function useGetConnectUrl<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get the OAuth authorization URL to connect a GPS service
+ * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
  */
 export function useGetConnectUrl<
@@ -486,7 +583,7 @@ export function useGetConnectUrl<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get the OAuth authorization URL to connect a GPS service
+ * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
  */
 export function useGetConnectUrl<
@@ -511,7 +608,7 @@ export function useGetConnectUrl<
 }
 
 /**
- * Get the OAuth authorization URL to connect a GPS service
+ * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
  */
 export const prefetchGetConnectUrlQuery = async <

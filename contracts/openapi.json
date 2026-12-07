@@ -3143,6 +3143,29 @@
         "type" : "string",
         "enum" : [ "OFF", "UP_TO_DATE", "PENDING", "FAILING", "RECONNECT_REQUIRED" ]
       },
+      "GpsCompleteRequest" : {
+        "description" : "Completes a GPS service connection started by the mobile app",
+        "type" : "object",
+        "required" : [ "code", "state" ],
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "Authorization code the OAuth callback handed to the app",
+            "pattern" : "\\S",
+            "maxLength" : 4000
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "OAuth state the callback handed to the app",
+            "pattern" : "\\S",
+            "maxLength" : 100
+          }
+        }
+      },
+      "GpsConnectOrigin" : {
+        "type" : "string",
+        "enum" : [ "WEB", "APP" ]
+      },
       "GpsConnectReturn" : {
         "type" : "string",
         "enum" : [ "PROFILE", "DEVICE_KAROO" ]
@@ -14566,7 +14589,7 @@
     "/api/gps/callback/{serviceType}" : {
       "get" : {
         "summary" : "OAuth callback",
-        "description" : "Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default).",
+        "description" : "Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.",
         "operationId" : "handleCallback",
         "tags" : [ "GPS Services" ],
         "parameters" : [ {
@@ -14597,6 +14620,12 @@
           }
         } ],
         "responses" : {
+          "200" : {
+            "description" : "Page reopening the mobile app that started the connection",
+            "content" : {
+              "text/html" : { }
+            }
+          },
           "302" : {
             "description" : "Redirects to frontend"
           },
@@ -14613,10 +14642,68 @@
         }
       }
     },
+    "/api/gps/complete/{serviceType}" : {
+      "post" : {
+        "summary" : "Complete a connection started by the mobile app",
+        "description" : "Exchanges the code the OAuth callback handed back to the app. Only the account that started the connection, with the APP origin, can complete it.",
+        "operationId" : "completeGpsConnection",
+        "tags" : [ "GPS Services" ],
+        "parameters" : [ {
+          "description" : "GPS service type",
+          "name" : "serviceType",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/GpsServiceType"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GpsCompleteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Service connected"
+          },
+          "400" : {
+            "description" : "GPS_INVALID_STATE: unknown or expired state, or started by another account or on the site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/gps/connect/{serviceType}" : {
       "get" : {
         "summary" : "Get OAuth authorization URL",
-        "description" : "Get the OAuth authorization URL to connect a GPS service",
+        "description" : "Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.",
         "operationId" : "getConnectUrl",
         "tags" : [ "GPS Services" ],
         "parameters" : [ {
@@ -14626,6 +14713,13 @@
           "required" : true,
           "schema" : {
             "$ref" : "#/components/schemas/GpsServiceType"
+          }
+        }, {
+          "description" : "What starts the connection. WEB when absent.",
+          "name" : "origin",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/GpsConnectOrigin"
           }
         }, {
           "description" : "Where the OAuth callback sends the browser back to. PROFILE when absent.",
@@ -29183,7 +29277,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "18.0.0",
+    "version" : "18.1.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

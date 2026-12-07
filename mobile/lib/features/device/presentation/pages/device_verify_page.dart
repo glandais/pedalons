@@ -69,9 +69,9 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
   bool _connectingHammerhead = false;
   String? _hammerheadError;
 
-  /// The OAuth ends in the browser, whose return does not bring the app back
-  /// (on iOS a redirect on the same domain stays in Safari): coming back to
-  /// the foreground is what re-reads the account's connections.
+  /// An OAuth started here ends in `_DeepLinkHandler` (docs/LEDGER_*.md
+  /// SEC-47), which re-reads the account's connections. Coming back to the
+  /// foreground does too: they may have changed on the site meanwhile.
   late final AppLifecycleListener _resumeListener = AppLifecycleListener(
     onResume: () => unawaited(refreshCurrentUser(ref).catchError((_) {})),
   );

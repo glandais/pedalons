@@ -67,7 +67,8 @@ class ProfileRepository {
 
   /// L'adresse d'autorisation du fournisseur. [returnTo] dit où son retour
   /// ramène le navigateur : le profil, ou la page d'appairage d'un Karoo
-  /// (docs/LEDGER_*.md API-63).
+  /// (docs/LEDGER_*.md API-63). Lancée par l'app, la connexion se termine dans
+  /// l'app : voir [completeGpsConnection].
   Future<String> gpsConnectUrl(
     GpsServiceType service, {
     GpsConnectReturn returnTo = GpsConnectReturn.profile,
@@ -75,9 +76,22 @@ class ProfileRepository {
     final GpsOAuthUrlResponse response = await _gps.getConnectUrl(
       serviceType: service,
       returnTo: returnTo,
+      origin: GpsConnectOrigin.app,
     );
     return response.authorizationUrl;
   }
+
+  /// Termine une connexion avec ce que le fournisseur a rendu à l'app. Le
+  /// serveur refuse un autre compte que celui qui l'a lancée
+  /// (docs/LEDGER_*.md SEC-47).
+  Future<void> completeGpsConnection(
+    GpsServiceType service, {
+    required String code,
+    required String state,
+  }) => _gps.completeGpsConnection(
+    serviceType: service,
+    body: GpsCompleteRequest(code: code, state: state),
+  );
 
   Future<void> disconnectGps(GpsServiceType service) =>
       _gps.disconnect(serviceType: service);

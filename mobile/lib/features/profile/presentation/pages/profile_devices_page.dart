@@ -15,7 +15,11 @@ import '../widgets/profile_subpage.dart';
 /// Connect, Wahoo), les compteurs appairés par code (Karoo, Garmin), et le
 /// chemin pour en appairer un.
 class ProfileDevicesPage extends ConsumerWidget {
-  const ProfileDevicesPage({super.key});
+  const ProfileDevicesPage({super.key, this.gpsError});
+
+  /// `gps_error` du retour d'autorisation d'un service GPS, s'il a échoué
+  /// (`GpsOAuthReturn`).
+  final String? gpsError;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +45,7 @@ class ProfileDevicesPage extends ConsumerWidget {
         SliverToBoxAdapter(
           child: ProfileSection(
             title: 'profile.gps.title'.tr(),
-            child: const GpsServicesCard(),
+            child: GpsServicesCard(returnError: gpsError),
           ),
         ),
         SliverToBoxAdapter(

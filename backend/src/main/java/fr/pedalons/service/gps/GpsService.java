@@ -1,5 +1,6 @@
 package fr.pedalons.service.gps;
 
+import fr.pedalons.common.TokenUtils;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.domain.gps.GpsOAuthState;
 import fr.pedalons.domain.gps.GpsServiceConnection;
@@ -9,6 +10,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.gps.response.GpsOAuthUrlResponse;
 import fr.pedalons.dto.gps.response.GpsServiceConnectionDto;
 import fr.pedalons.dto.gps.response.RouteUploadResponse;
+import fr.pedalons.enums.GpsConnectOrigin;
 import fr.pedalons.enums.GpsConnectReturn;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.infrastructure.gps.GarminClient;
@@ -40,6 +42,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import org.jboss.logging.Logger;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Main service for GPS device integrations.
@@ -92,22 +95,17 @@ public class GpsService {
   }
 
   /**
-   * Initiate OAuth flow for connecting a GPS service.
-   * Returns the authorization URL to redirect the user to.
-   */
-  @Logged
-  @Transactional
-  public GpsOAuthUrlResponse initiateOAuth(GpsServiceType serviceType) {
-    return initiateOAuth(serviceType, GpsConnectReturn.PROFILE);
-  }
-
-  /**
    * Initiate OAuth flow for connecting a GPS service, the callback then sending the browser back to
-   * {@code returnTo}.
+   * {@code returnTo}. Returns the authorization URL to redirect the user to.
+   *
+   * @param browserBinding the secret given as a cookie to the browser that starts, which the
+   *     callback must bring back; {@code null} when the mobile app starts, which then completes
+   *     through {@link #completeFromApp} (docs/LEDGER_*.md SEC-47)
    */
   @Logged
   @Transactional
-  public GpsOAuthUrlResponse initiateOAuth(GpsServiceType serviceType, GpsConnectReturn returnTo) {
+  public GpsOAuthUrlResponse initiateOAuth(
+      GpsServiceType serviceType, GpsConnectReturn returnTo, @Nullable String browserBinding) {
     // Check if GPS service is configured for this domain
     if (!credentialService.isServiceAvailable(serviceType)) {
       throw new BusinessException(ErrorCode.GPS_SERVICE_NOT_CONFIGURED);
@@ -164,35 +162,81 @@ public class GpsService {
             codeVerifier,
             redirectUri,
             domainId,
-            returnTo));
+            returnTo,
+            browserBinding != null ? TokenUtils.hashToken(browserBinding) : null));
 
     return new GpsOAuthUrlResponse(authUrl);
   }
 
+  /** Where an OAuth callback goes back to: a page, of the site or of the app. */
+  public record ReturnTarget(GpsConnectReturn page, GpsConnectOrigin origin) {
+    /** The profile on the site: what a callback without a known state gets. */
+    public static final ReturnTarget DEFAULT =
+        new ReturnTarget(GpsConnectReturn.PROFILE, GpsConnectOrigin.WEB);
+  }
+
   /**
-   * Where the callback carrying {@code state} sends the browser back to — read before
-   * {@link #handleCallback} consumes the state, and for a refusal, which never reaches it. An
-   * unknown, expired or foreign state, or one written before API-63, gives the profile.
+   * Where the callback carrying {@code state} goes back to — read before {@link #handleCallback}
+   * consumes the state, and for a refusal, which never reaches it. An unknown, expired or foreign
+   * state gives the profile on the site, as does a page written before API-63.
    */
   @Transactional
   @Public
-  public GpsConnectReturn findReturnTarget(String state) {
+  public ReturnTarget findReturnTarget(String state) {
     Long domainId = pedalonsContext.getDomainId();
     return oauthStateRepository
         .findValidByState(state)
         .filter(s -> s.getDomainId().equals(domainId))
-        .map(GpsOAuthState::getReturnTo)
-        .orElse(GpsConnectReturn.PROFILE);
+        .map(s ->
+            new ReturnTarget(
+                s.getReturnTo() != null ? s.getReturnTo() : GpsConnectReturn.PROFILE,
+                s.getBrowserBindingHash() != null ? GpsConnectOrigin.WEB : GpsConnectOrigin.APP))
+        .orElse(ReturnTarget.DEFAULT);
   }
 
   /**
-   * Handle OAuth callback after user authorizes.
-   * Exchanges code for tokens and stores the connection.
+   * Handle the OAuth callback of a connection started on the site: exchanges the code for tokens and
+   * stores the connection.
+   *
+   * <p>The state alone proves nothing about who is calling: whoever starts a connection knows it,
+   * and could have someone else authorize it, whose account at the service would then be linked to
+   * theirs. The browser must bring back the cookie it was given at the start (docs/LEDGER_*.md
+   * SEC-47). A connection started by the app has none and is always refused here.
    */
   @Transactional
   @Public
-  public void handleCallback(GpsServiceType serviceType, String code, String state) {
-    GpsOAuthState oauthState = consumeState(serviceType, state);
+  public void handleCallback(
+      GpsServiceType serviceType, String code, String state, @Nullable String browserBinding) {
+    GpsOAuthState oauthState = findState(serviceType, state);
+    String expected = oauthState.getBrowserBindingHash();
+    if (expected == null
+        || browserBinding == null
+        || !TokenUtils.constantTimeEquals(TokenUtils.hashToken(browserBinding), expected)) {
+      throw new BusinessException(ErrorCode.GPS_INVALID_STATE);
+    }
+    connect(oauthState, code);
+  }
+
+  /**
+   * Completes a connection started by the mobile app, with the code the callback handed back to it.
+   * Only the account that started it may: the app that receives the code is on the device of the
+   * person who authorized, so a link sent to someone else ends here (docs/LEDGER_*.md SEC-47).
+   */
+  @Transactional
+  @Logged
+  public void completeFromApp(GpsServiceType serviceType, String code, String state) {
+    GpsOAuthState oauthState = findState(serviceType, state);
+    if (oauthState.getBrowserBindingHash() != null
+        || !oauthState.getUser().getId().equals(pedalonsContext.getUserId())) {
+      throw new BusinessException(ErrorCode.GPS_INVALID_STATE);
+    }
+    connect(oauthState, code);
+  }
+
+  /** Exchanges the code for tokens and stores the connection. The state is single-use. */
+  private void connect(GpsOAuthState oauthState, String code) {
+    oauthStateRepository.delete(oauthState);
+    GpsServiceType serviceType = oauthState.getServiceType();
 
     String redirectUri = oauthState.getRedirectUri();
 
@@ -236,10 +280,10 @@ public class GpsService {
   }
 
   /**
-   * Finds the pending authorization a callback refers to, checks it belongs to this service and
-   * domain, and deletes it: it is single-use.
+   * Finds the pending authorization a callback refers to, and checks it belongs to this service and
+   * domain.
    */
-  private GpsOAuthState consumeState(GpsServiceType serviceType, String state) {
+  private GpsOAuthState findState(GpsServiceType serviceType, String state) {
     // Validate state (findValidByState filters expired states)
     GpsOAuthState oauthState =
         oauthStateRepository
@@ -255,8 +299,6 @@ public class GpsService {
       throw new BusinessException(ErrorCode.GPS_INVALID_STATE);
     }
 
-    // Delete state immediately after validation (single use)
-    oauthStateRepository.delete(oauthState);
     return oauthState;
   }
 

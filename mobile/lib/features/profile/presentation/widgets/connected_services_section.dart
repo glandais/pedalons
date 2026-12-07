@@ -31,7 +31,10 @@ final availableGpsProvider = FutureProvider<List<GpsServiceType>>((ref) async {
 /// ajoutera — chacun avec son logo embarqué ([gpsServiceLogoAsset]). Les
 /// appareils appairés par code sont dans `PairedDevicesCard`.
 class GpsServicesCard extends ConsumerStatefulWidget {
-  const GpsServicesCard({super.key});
+  const GpsServicesCard({super.key, this.returnError});
+
+  /// Pourquoi l'autorisation dont on revient n'a pas abouti, `null` sinon.
+  final String? returnError;
 
   @override
   ConsumerState<GpsServicesCard> createState() => _GpsServicesCardState();
@@ -47,9 +50,9 @@ class _GpsServicesCardState extends ConsumerState<GpsServicesCard> {
   /// elle disparaît et l'interrupteur revient à la valeur du serveur.
   final Map<GpsServiceType, bool> _autoSyncInFlight = <GpsServiceType, bool>{};
 
-  /// L'OAuth se termine dans le navigateur, et son retour n'y ramène pas
-  /// l'app (sur iOS, une redirection sur le même domaine reste dans Safari) :
-  /// c'est le retour au premier plan qui relit les connexions.
+  /// Une autorisation lancée ici se termine dans `_DeepLinkHandler`
+  /// (docs/LEDGER_*.md SEC-47), qui relit les connexions. Le retour au premier
+  /// plan les relit aussi : elles ont pu changer sur le site entre-temps.
   late final AppLifecycleListener _resumeListener = AppLifecycleListener(
     onResume: () => unawaited(refreshCurrentUser(ref).catchError((_) {})),
   );
@@ -58,7 +61,22 @@ class _GpsServicesCardState extends ConsumerState<GpsServicesCard> {
   void initState() {
     super.initState();
     _resumeListener;
+    _error = _returnErrorMessage();
   }
+
+  @override
+  void didUpdateWidget(GpsServicesCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.returnError != oldWidget.returnError) {
+      _error = _returnErrorMessage();
+    }
+  }
+
+  String? _returnErrorMessage() => switch (widget.returnError) {
+    null => null,
+    'access_denied' => 'profile.gps.returnDenied'.tr(),
+    _ => 'profile.gps.returnFailed'.tr(),
+  };
 
   @override
   void dispose() {

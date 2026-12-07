@@ -16,6 +16,21 @@
 	     back to iOS, which opened it in Safari as well. -->
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<!-- Le retour de l'autorisation d'un service GPS (docs/LEDGER_*.md SEC-47) : Safari rouvre l'app
+	     par pedalons://gps/callback (GpsAppReturn.java), lu par gps_oauth_return.dart. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>fr.pedalons.mobile.gps</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>pedalons</string>
+			</array>
+		</dict>
+	</array>
 	<!-- « Ouvrir avec Pédalons » : un .gpx ouvert ou partagé depuis Fichiers, Mail ou une autre
 	     app (docs/LEDGER_*.md MOB-191). LSSupportsOpeningDocumentsInPlace vrai : sans lui, Fichiers
 	     ne propose pas l'app dans « Ouvrir avec » (le partage, lui, la propose). Le fichier arrive

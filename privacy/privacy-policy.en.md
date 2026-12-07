@@ -425,6 +425,10 @@ Pedalons uses a minimal number of cookies and local storage items:
   - *Type*: Device secure storage (mobile app; not a cookie)
   - *Purpose*: Keep you signed in without re-entering your credentials
   - *Duration*: Until you sign out (server-side session validity: 30 days)
+- **gps_oauth**
+  - *Type*: HttpOnly cookie (website)
+  - *Purpose*: When you connect a GPS service, check that the authorization comes back to the browser that asked for it
+  - *Duration*: 10 minutes at most, deleted when you return from the service
 - **lang**
   - *Type*: Cookie
   - *Purpose*: Remember the language you chose, so that pages are displayed in it
@@ -468,7 +472,7 @@ Pedalons uses a minimal number of cookies and local storage items:
 
 When you are signed in, the language, units and theme saved in your account take precedence over the local copy. For the other data kept by the mobile app and by the Karoo and Garmin extensions, see "Data Stored Locally on Your Device" in section 1.
 
-**We do not use any tracking, analytics, or advertising cookies.** The website's audience measurement uses no cookie and meets the CNIL's conditions for exemption from consent (see "Website Audience Measurement" in section 1); you can object to it at any time (see section 7). No consent is therefore required: the session cookie is strictly necessary for the service to function, and the lang cookie only remembers a choice you made. Note that displaying a map causes your browser to request map tiles directly from the provider of the style you selected — see "Map Display and Address Search" in section 4.
+**We do not use any tracking, analytics, or advertising cookies.** The website's audience measurement uses no cookie and meets the CNIL's conditions for exemption from consent (see "Website Audience Measurement" in section 1); you can object to it at any time (see section 7). No consent is therefore required: the refresh_token and gps_oauth cookies are strictly necessary for the service to function, and the lang cookie only remembers a choice you made. Note that displaying a map causes your browser to request map tiles directly from the provider of the style you selected — see "Map Display and Address Search" in section 4.
 
 ---
 
