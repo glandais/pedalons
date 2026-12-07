@@ -574,6 +574,9 @@ These JAX-RS filters run before the resource method, in `fr.pedalons.service.sec
 | `BiketeamM2MFilter` | Methods annotated `@BiketeamM2M` | Checks `X-Biketeam-Migration-Secret` (constant-time) on `/api/internal/biketeam-migration`; a bare 404 when the feature is disabled |
 | `MemberSessionFilter` | Methods annotated `@MemberSessionOnly` | 403 to a token that carries `sid` (OAuth application, Karoo, Garmin) |
 
+`AnonymousBodyLimitFilter` (`fr.pedalons.infrastructure.http`) is a Vert.x filter that runs after authentication: the
+body of a caller without a valid token is read up to 128 KB, then 413 (ledger `SEC-44`).
+
 `TileTokenFilter` and `BiketeamM2MFilter` are narrow on purpose: the token or secret authenticates only the methods
 carrying the annotation, nothing else.
 

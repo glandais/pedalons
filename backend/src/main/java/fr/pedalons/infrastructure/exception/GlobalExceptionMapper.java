@@ -25,6 +25,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -88,7 +89,27 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
     return false;
   }
 
+  /**
+   * The body went past its limit ({@code VertxInputStream}, which has no exception type of its own).
+   * Jackson wraps it, a form does not.
+   */
+  private static boolean isBodyTooLarge(Throwable exception) {
+    int depth = 0;
+    for (Throwable t = exception; t != null && depth < 10; t = t.getCause(), depth++) {
+      if (t instanceof IOException && "Request too large".equals(t.getMessage())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private Response map(Throwable exception) {
+    // The reader has already answered 413 and is closing the connection: nothing to write, and no
+    // stack at ERROR for what any anonymous caller can trigger (docs/LEDGER_*.md SEC-44).
+    if (isBodyTooLarge(exception)) {
+      warn(exception, "Request too large: {0}", getPath());
+      return Response.status(Response.Status.REQUEST_ENTITY_TOO_LARGE).build();
+    }
     // A save that lost the race on a versioned ride (flush or commit, possibly wrapped): the same
     // answer as a stale expectedVersion, the caller reloads (docs/LEDGER_*.md WEB-253). A
     // PedalonsException goes through its own case first; any other row keeps the generic path.
