@@ -40,6 +40,7 @@ Then, in `.env`:
 - **replace every `########`**: `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD` and `MINIO_SECRET_KEY`
   (**equal** — the second is how the backend logs into the first), `ENCRYPTION_KEY`
   (`openssl rand -base64 32`; change it later and the stored GPS-service tokens stop decrypting),
+  `IMGPROXY_KEY` and `IMGPROXY_SALT` (`openssl rand -hex 32` for each),
   `PEDALONS_BOOTSTRAP_ADMIN_EMAIL` and `_DISPLAY_NAME` (any value: they only matter to the
   [full stack](#running-the-full-stack-locally)).
 

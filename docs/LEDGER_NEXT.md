@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **204 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **203 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-102 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+103 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (34) et par surface de [recette](#recettes-à-faire) (111) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (33) et par surface de [recette](#recettes-à-faire) (111) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -210,7 +210,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Cache, fraîcheur et images — quatre briques indépendantes
 
-- [ ] **P2** [`API-24`](ledger/API/API-24.md) URLs d'images signées (M)
 - [ ] **P3** [`API-27`](ledger/API/API-27.md) Coût du lot de géométries — ce qui reste après 2.0.0
 - [ ] **P3** [`API-26`](ledger/API/API-26.md) Carte multi-entités `GET /api/map/features` (M)
 - [ ] **P3** [`API-25`](ledger/API/API-25.md) `blurHash` (S)
@@ -399,7 +398,7 @@ Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
 - [ ] **P2** [`AUD-25`](ledger/AUD/AUD-25.md) `BASE_URL` de production en dur (`ApiClient.mc`) : bloque le multi-tenant
 - [ ] **P2** [`AUD-15`](ledger/AUD/AUD-15.md) `FetchType.EAGER` sur neuf `@ManyToOne` (`Ride`, `RideGroup`, `Trip`, `TripStage`, `UserTeam`)
 - [ ] **P2** [`AUD-10`](ledger/AUD/AUD-10.md) Aucune procédure de rotation des secrets dans `OPERATIONS.md` (clés JWT, `ENCRYPTION_KEY`, mots de passe…
-- [ ] **P2** [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy sans signature d'URL (ni `IMGPROXY_KEY` ni `IMGPROXY_SALT`) — même brique que les URLs signées…
+- [ ] **P2** [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy ne sert que les URLs signées par le backend · *recette*
 - [ ] **P3** [`AUD-30`](ledger/AUD/AUD-30.md) Aucune limite **CPU** dans les compose (la mémoire est bornée : `AUD-7`). À poser une fois les charges…
 - [ ] **P3** [`AUD-27`](ledger/AUD/AUD-27.md) Pas de `slow_down` (le backend n'en émet aucun à ce jour — relevé le 30 septembre 2026 : `grep slow_down…
 - [ ] **P3** [`AUD-24`](ledger/AUD/AUD-24.md) Pas de `slow_down` (RFC 8628 — le backend n'en émet aucun à ce jour, voir `AUD-27`)…
@@ -503,6 +502,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe
 - **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
+- **P2** [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy ne sert que les URLs signées par le backend
 
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
 
@@ -558,7 +558,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
 - **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52`
-- **P2** [`API-24`](ledger/API/API-24.md) URLs d'images signées
 - **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)
 - **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe
 - **P3** [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie
@@ -584,7 +583,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P2** [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
-- **P2** [`API-24`](ledger/API/API-24.md) URLs d'images signées
 - **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)
 - **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe
 - **P3** [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie
@@ -805,7 +803,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe
 - **P1** [`MIG-1`](ledger/MIG/MIG-1.md) Passage réel
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
-- **P2** [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy sans signature d'URL (ni `IMGPROXY_KEY` ni `IMGPROXY_SALT`) — même brique que les URLs signées…
+- **P2** [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy ne sert que les URLs signées par le backend
 
 ## Délibérément dehors
 
@@ -869,6 +867,7 @@ identifiant.
 - [`API-31`](ledger/API/API-31.md) Position exacte d'une annonce
 - [`API-30`](ledger/API/API-30.md) Repli sur `createdBy` pour le meneur
 - [`API-29`](ledger/API/API-29.md) Liste d'attente (`waitlisted`)
+- [`API-24`](ledger/API/API-24.md) URLs d'images signées
 - [`API-21`](ledger/API/API-21.md) Pagination par curseur
 - [`API-19`](ledger/API/API-19.md) `GET /api/search?q&types=&limit` unifié
 - [`OPS-63`](ledger/OPS/OPS-63.md) Erreurs côté client web et mobile (GlitchTip)

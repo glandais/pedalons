@@ -255,7 +255,7 @@ Docker Compose : 7 services par environnement (`docker-compose.yml`) + 2 partag�
 | I14 | Aucune limite de ressources sur les containers | Important | S | `docker-compose.yml` | ⚠️ (mémoire bornée : ledger `AUD-7` ; CPU : `AUD-30`) |
 | I15 | VCL Varnish minimale (pas de purge, grace, ban) | Important | M | `varnish.vcl` | |
 | I16 | `backend/.env` tracke dans git avec MAPBOX_API_KEY | Important | S | `backend/.env` | ✅ |
-| I17 | imgproxy sans signature URL (IMGPROXY_KEY/SALT) | Important | M | `docker-compose.yml` | |
+| I17 | imgproxy sans signature URL (IMGPROXY_KEY/SALT) | Important | M | `docker-compose.yml` | codé le 2026-12-07, à déployer (ledger `AUD-9`) |
 | I18 | PRs Dependabot non testees (CI desactivee sur develop) | Critique | S | `ci.yml` | ✅ |
 | I19 | Pas de procedure de rotation des secrets | Important | M | Documentation | |
 | I20 | Pas de test de recovery documente | Critique | L | Documentation + scripts | ⚠️ (procédure documentée : `docs/OPERATIONS.md`, « Restore drill from another machine » ; exercice jamais mené — suivi : ledger `OPS-8`) |

@@ -4,6 +4,7 @@ import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.infrastructure.image.ImageFormat;
 import fr.pedalons.infrastructure.imgproxy.ImgProxyClient;
+import fr.pedalons.infrastructure.imgproxy.ImgProxySigner;
 import io.quarkus.runtime.Startup;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -52,6 +53,8 @@ public class S3StorageService implements StorageService {
   @Inject S3Client s3Client;
 
   @Inject @RestClient ImgProxyClient imgProxyClient;
+
+  @Inject ImgProxySigner imgProxySigner;
 
   @ConfigProperty(name = "storage.bucket", defaultValue = "pedalons")
   String bucket;
@@ -190,11 +193,16 @@ public class S3StorageService implements StorageService {
   }
 
   private byte[] reencode(String key, ImageFormat format, String originalKey) {
+    String source = ImgProxySigner.encodeSource(getS3Path(originalKey));
+    String extension = format.storedExtension();
     try {
-      return imgProxyClient.reencode(getS3Path(originalKey), format.storedExtension());
+      return imgProxyClient.reencode(
+          imgProxySigner.signReencode(source, extension), source, extension);
     } catch (WebApplicationException e) {
       int status = e.getResponse().getStatus();
-      if (status >= 400 && status < 500) {
+      // 403 is a signature imgproxy refuses, a key that differs between the two: our fault, not the
+      // image's, and the metadata backfill would write the image off (docs/LEDGER_*.md AUD-9).
+      if (status >= 400 && status < 500 && status != 403) {
         LOG.warnf("Refusing to store %s: imgproxy cannot decode this %s (%d)", key, format, status);
         throw new BadRequestException(ErrorCode.INVALID_FORMAT, e);
       }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** docs/LEDGER_*.md SEC-1: an uploaded file never runs as a page of the application. */
@@ -51,5 +52,16 @@ class UploadedContentHeadersTest {
         "attachment; filename*=UTF-8''r%C3%A9sum%C3%A9%20%22final%22.docx",
         download("application/octet-stream", "résumé \"final\".docx")
             .getFirst("Content-Disposition"));
+  }
+
+  /** docs/LEDGER_*.md AUD-9: imgproxy says {@code public} without knowing whose image it is. */
+  @Test
+  void aResizedImageIsCachedByItsReaderOnly() {
+    MultivaluedMap<String, Object> headers =
+        UploadedContentHeaders.image(
+                Response.ok().header("Cache-Control", "max-age=31536000, public"))
+            .build()
+            .getHeaders();
+    assertEquals(List.of("private, max-age=31536000"), headers.get("Cache-Control"));
   }
 }

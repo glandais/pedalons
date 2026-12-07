@@ -31,6 +31,8 @@ final class UploadedContentHeaders {
   static final String SANDBOX_CSP =
       "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox";
 
+  static final String IMAGE_CACHE_CONTROL = "private, max-age=31536000";
+
   private UploadedContentHeaders() {}
 
   /** The headers of a download of the original file. */
@@ -50,9 +52,17 @@ final class UploadedContentHeaders {
   /**
    * The headers of a resized image. imgproxy answers with a raster image, or with an SVG — cleaned
    * of its scripts — for one stored before uploads refused them: served sandboxed either way.
+   *
+   * <p>imgproxy's own {@code Cache-Control} says {@code public}, which it cannot know: the image may
+   * belong to a private team or to a draft. {@code private} for all of them — the browsers and the
+   * app keep it just as long, only a shared cache, which would serve it without the access check,
+   * must not. The year is safe, the URL changing with the file ({@code ?v=}).
    */
   static Response.ResponseBuilder image(Response.ResponseBuilder response) {
     return response
+        // header() adds: without this the response would carry both values
+        .header("Cache-Control", null)
+        .header("Cache-Control", IMAGE_CACHE_CONTROL)
         .header("X-Content-Type-Options", "nosniff")
         .header("Content-Security-Policy", SANDBOX_CSP);
   }

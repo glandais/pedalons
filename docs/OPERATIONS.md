@@ -111,6 +111,29 @@ keeps the static-map build now running (else HEAD's) and logs it, and waits for 
 A `.env` value changed on the host takes effect on the next `scripts/deploy.sh`: `env_file` is read
 at deploy time and a new value rolls the backend.
 
+### Signed imgproxy URLs
+
+imgproxy reads any object of the bucket, so it only serves URLs signed by the backend (ledger
+`AUD-9`): `IMGPROXY_KEY` and `IMGPROXY_SALT`, one `openssl rand -hex 32` each, in the `.env` of
+**each environment** (never `~/shared/.env`). Both services read the same two values. A deploy
+without them stops before anything starts; a malformed one fails the backend's boot, hence its
+rollout. `403` from imgproxy means the two sides hold different values.
+
+**First deploy of a host**, because the old backend still sends unsigned URLs (`/insecure/…`) while
+the new one boots, and a refused one fails an upload:
+
+1. add `IMGPROXY_KEY`, `IMGPROXY_SALT` and `IMGPROXY_TRUSTED_SIGNATURES=insecure` to `.env`;
+2. `scripts/deploy.sh`, then `docker service update --force "${ENV_NAME}_varnish"`: its VCL is
+   bind-mounted and only read at start (the image cache starts empty, the URLs having changed anyway);
+3. once the new build is there to stay, remove `IMGPROXY_TRUSTED_SIGNATURES` and deploy again.
+   **Until then nothing is protected.**
+
+Put `IMGPROXY_TRUSTED_SIGNATURES=insecure` back before a `--rev` to a commit older than `AUD-9`.
+
+**Changing the key or the salt** needs no transition value, only a quiet moment: imgproxy restarts at
+once with the new one, and until the new backend takes over (about a minute) thumbnails missing from
+Varnish and image uploads fail. Nothing stored depends on them.
+
 ### Memory
 
 Every service carries a memory limit under `deploy.resources.limits` — Swarm and compose both

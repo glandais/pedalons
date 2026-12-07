@@ -12,15 +12,19 @@ public class ImgProxyService {
 
   @Inject @RestClient ImgProxyClient imgProxyClient;
 
+  @Inject ImgProxySigner signer;
+
   @Inject StorageService storageService;
 
   public Response getPhoto(String accept, String key, Integer width, Integer height) {
-    String s3Path = storageService.getS3Path(key);
-    return imgProxyClient.getImage(accept, width, height, s3Path);
+    String source = ImgProxySigner.encodeSource(storageService.getS3Path(key));
+    String signature = signer.signFit(width, height, source);
+    return imgProxyClient.getImage(accept, signature, width, height, source);
   }
 
   public InputStream getPhotoContent(String accept, String key, Integer width, Integer height) {
-    String s3Path = storageService.getS3Path(key);
-    return imgProxyClient.getImageContent(accept, width, height, s3Path);
+    String source = ImgProxySigner.encodeSource(storageService.getS3Path(key));
+    String signature = signer.signFit(width, height, source);
+    return imgProxyClient.getImageContent(accept, signature, width, height, source);
   }
 }

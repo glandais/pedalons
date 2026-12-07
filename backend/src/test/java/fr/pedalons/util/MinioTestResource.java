@@ -13,6 +13,12 @@ import org.testcontainers.containers.wait.strategy.HttpWaitStrategy;
  */
 public class MinioTestResource implements QuarkusTestResourceLifecycleManager {
 
+  // Not the values of application.properties' %test, which they override: a backend that signed
+  // with
+  // anything else than its configuration would be refused.
+  private static final String IMGPROXY_KEY = "a1".repeat(32);
+  private static final String IMGPROXY_SALT = "b2".repeat(32);
+
   private Network network;
   private S3MockContainer s3mock;
   private GenericContainer<?> imgproxy;
@@ -32,6 +38,9 @@ public class MinioTestResource implements QuarkusTestResourceLifecycleManager {
         new GenericContainer<>(ContainerImages.compose("imgproxy"))
             .withNetwork(network)
             .withExposedPorts(8080)
+            // As in docker-compose.yml: an unsigned URL is refused (docs/LEDGER_*.md AUD-9)
+            .withEnv("IMGPROXY_KEY", IMGPROXY_KEY)
+            .withEnv("IMGPROXY_SALT", IMGPROXY_SALT)
             .withEnv("IMGPROXY_USE_S3", "true")
             .withEnv("AWS_ACCESS_KEY_ID", "foo")
             .withEnv("AWS_SECRET_ACCESS_KEY", "bar")
@@ -50,7 +59,9 @@ public class MinioTestResource implements QuarkusTestResourceLifecycleManager {
         "quarkus.s3.aws.credentials.static-provider.access-key-id", "foo",
         "quarkus.s3.aws.credentials.static-provider.secret-access-key", "bar",
         "storage.bucket", "pedalons-test",
-        "quarkus.rest-client.imgproxy.url", imgproxyUrl);
+        "quarkus.rest-client.imgproxy.url", imgproxyUrl,
+        "pedalons.imgproxy.key", IMGPROXY_KEY,
+        "pedalons.imgproxy.salt", IMGPROXY_SALT);
   }
 
   @Override

@@ -733,7 +733,9 @@ class AssetResourceTest extends AbstractResourceTest {
         .get(resizedUrl)
         .then()
         .statusCode(200)
-        .contentType(containsString("image/"));
+        .contentType(containsString("image/"))
+        // never `public`, imgproxy's own answer: a shared cache would skip the access check (AUD-9)
+        .header("Cache-Control", "private, max-age=31536000");
   }
 
   @Test
