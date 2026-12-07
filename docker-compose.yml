@@ -346,7 +346,7 @@ services:
           memory: 64M
 
   imgproxy:
-    image: ghcr.io/imgproxy/imgproxy:v4.0.25
+    image: ghcr.io/imgproxy/imgproxy:v4.0.26
     container_name: ${ENV_NAME}-imgproxy
     restart: unless-stopped
     networks:
