@@ -65,6 +65,11 @@ class MapColorModeSwitch<T> extends StatelessWidget {
     final Widget segmented = PdlSegmented<T>(
       value: known ? value : options.first.value,
       onChanged: onChanged,
+      // Quatre libellés de longueurs inégales : à parts égales, « Revêtement »
+      // se coupait en plein mot. Resserrés aussi, pour tenir à 130 % de texte
+      // sur 360 pt de large.
+      fitLabels: options.length > 2,
+      dense: options.length > 2,
       segments: <PdlSegment<T>>[
         for (final MapColorModeOption<T> option in options)
           PdlSegment<T>(

@@ -35,8 +35,8 @@ class PdlSegment<T> {
 /// paramétrable, d'où cette implémentation.
 ///
 /// Chaque segment mesure au moins [PdlMetrics.tapTarget] de haut, et tous ont
-/// la même largeur (`.seg span { flex: 1 }`). Ce dernier point a une
-/// conséquence à connaître : le widget **exige une largeur bornée**. Le poser
+/// la même largeur (`.seg span { flex: 1 }`), sauf avec [fitLabels]. Dans les
+/// deux cas, le widget **exige une largeur bornée**. Le poser
 /// dans les `actions` d'une `AppBar` ou dans une `Row` non contrainte lève ;
 /// donnez-lui une `SizedBox` ou une cellule de largeur connue.
 ///
@@ -50,6 +50,7 @@ class PdlSegmented<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.dense = false,
+    this.fitLabels = false,
   });
 
   final List<PdlSegment<T>> segments;
@@ -62,6 +63,38 @@ class PdlSegmented<T> extends StatelessWidget {
   /// Je participe / Plus tôt » (114 pt de texte pour 116 de segment). Le
   /// texte, lui, garde sa taille, et chaque segment sa hauteur de cible.
   final bool dense;
+
+  /// Chaque segment large à proportion de son libellé, mesuré à la taille de
+  /// texte de la personne, au lieu de parts égales : avec « Pente | Revêtement |
+  /// Météo | Difficulté », le quart de la largeur coupait « Revêtement » en
+  /// plein mot, à côté de deux libellés courts (ledger `MOB-223`).
+  final bool fitLabels;
+
+  /// La part d'un segment : son libellé et ses marges.
+  int _flexOf(BuildContext context, PdlSegment<T> segment, TextStyle style) {
+    if (!fitLabels) return 1;
+    final TextPainter painter = TextPainter(
+      text: TextSpan(
+        text: segment.label,
+        style: DefaultTextStyle.of(context).style
+            .merge(style)
+            .merge(
+              MediaQuery.boldTextOf(context)
+                  ? const TextStyle(fontWeight: FontWeight.bold)
+                  : null,
+            ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final double icon = segment.icon == null ? 0 : 16;
+    final double label = segment.iconOnly
+        ? icon
+        : painter.width + (icon > 0 ? icon + 6 : 0);
+    painter.dispose();
+    return (label + (dense ? 0 : 8)).ceil();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +115,7 @@ class PdlSegmented<T> extends StatelessWidget {
           for (int i = 0; i < segments.length; i++) ...<Widget>[
             if (i > 0) SizedBox(width: gutter),
             Expanded(
+              flex: _flexOf(context, segments[i], t.buttonSm),
               child: _Segment<T>(
                 key: segments[i].key,
                 segment: segments[i],
@@ -148,10 +182,15 @@ class _Segment<T> extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? surface : null,
             borderRadius: PdlRadii.segThumbAll,
+            boxShadow: selected ? shadow : null,
+          ),
+          // Par-dessus, et non dans `decoration`, où elle prendrait 2 px au
+          // libellé du segment choisi.
+          foregroundDecoration: BoxDecoration(
+            borderRadius: PdlRadii.segThumbAll,
             border: selected && border != null
                 ? Border.all(color: border!)
                 : null,
-            boxShadow: selected ? shadow : null,
           ),
           child: segment.iconOnly && segment.icon != null
               ? Tooltip(
