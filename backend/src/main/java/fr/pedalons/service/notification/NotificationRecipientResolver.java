@@ -93,7 +93,7 @@ public class NotificationRecipientResolver {
    */
   @org.eclipse.microprofile.config.inject.ConfigProperty(
       name = "pedalons.notifications.route-change.enabled",
-      defaultValue = "false")
+      defaultValue = "true")
   boolean routeChangeNotifications;
 
   /**

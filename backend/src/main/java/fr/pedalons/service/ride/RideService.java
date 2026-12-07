@@ -139,8 +139,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   @ConfigProperty(name = "pedalons.notifications.update-delay-seconds", defaultValue = "300")
   int updateDelaySeconds;
 
-  /** Whether the arrival of a route notifies the riders of its group (WEB-253); off by default. */
-  @ConfigProperty(name = "pedalons.notifications.route-change.enabled", defaultValue = "false")
+  /** Whether the arrival of a route notifies the riders of its group (WEB-253); on by default. */
+  @ConfigProperty(name = "pedalons.notifications.route-change.enabled", defaultValue = "true")
   boolean routeChangeNotifications;
 
   @Override
@@ -591,7 +591,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
               previousDateTime,
               previousStartPlaceId,
               previousGroupStarts,
-              // Null when the switch is off: no ROUTE reaches the stored event (rolling deploy).
+              // Null when the switch is off: no ROUTE reaches the stored event.
               routeChangeNotifications ? previousRoutelessGroups : null),
           team,
           user,

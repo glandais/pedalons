@@ -600,26 +600,12 @@ class NotificationPhase5Test extends AbstractResourceTest {
     assertTrue(notifications.notificationTypesFor(user2).isEmpty(), "group B leaves at 10h00");
   }
 
-  /**
-   * WEB-253: queues the RideUpdated that a save adding a route would queue once {@code
-   * pedalons.notifications.route-change.enabled} is on (it is off in the tests, so the service
-   * itself queues none, see the last test of this group).
-   */
-  private void queueRideUpdated(TwoGroups groups, Instant previousDateTime, RideUpdated event) {
-    // The resolver reads the switch too (a ROUTE never leaves it while off): turned on for the
-    // dispatch, as a later release will have it.
-    NotificationRecipientResolver resolver =
-        (NotificationRecipientResolver)
-            ((io.quarkus.arc.ClientProxy) recipientResolver).arc_contextualInstance();
-    resolver.routeChangeNotifications = true;
-    try {
-      QuarkusTransaction.requiringNew()
-          .run(() -> publisher.publish(event, team1, user1, Duration.ZERO));
-      notifications.makeEventsDue();
-      drain();
-    } finally {
-      resolver.routeChangeNotifications = false;
-    }
+  /** Queues a RideUpdated as a save would, for a state before the change the test chooses. */
+  private void queueRideUpdated(RideUpdated event) {
+    QuarkusTransaction.requiringNew()
+        .run(() -> publisher.publish(event, team1, user1, Duration.ZERO));
+    notifications.makeEventsDue();
+    drain();
   }
 
   @Test
@@ -629,8 +615,6 @@ class NotificationPhase5Test extends AbstractResourceTest {
     dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
 
     queueRideUpdated(
-        groups,
-        rideStart,
         new RideUpdated(
             groups.ride().getId(),
             rideStart,
@@ -662,8 +646,6 @@ class NotificationPhase5Test extends AbstractResourceTest {
 
     // Group B was at 9h00 before: its rider is retimed; group A's rider gets the route.
     queueRideUpdated(
-        groups,
-        rideStart,
         new RideUpdated(
             groups.ride().getId(),
             rideStart,
@@ -696,8 +678,6 @@ class NotificationPhase5Test extends AbstractResourceTest {
     Long previousPlace = dataService.createPlace(team1, user1, "Ancien parking").getId();
 
     queueRideUpdated(
-        groups,
-        rideStart,
         new RideUpdated(
             groups.ride().getId(),
             rideStart,
@@ -727,116 +707,127 @@ class NotificationPhase5Test extends AbstractResourceTest {
 
     // Only B had none before: A's route is not an arrival, and B still has none.
     queueRideUpdated(
-        groups,
-        rideStart,
         new RideUpdated(
             groups.ride().getId(), rideStart, null, starts, Set.of(groups.b().getId())));
     assertTrue(notifications.notificationTypesFor(user3).isEmpty());
     assertTrue(notifications.notificationTypesFor(user2).isEmpty());
 
     // An older release's event carries no routes at all.
-    queueRideUpdated(
-        groups, rideStart, new RideUpdated(groups.ride().getId(), rideStart, null, starts, null));
+    queueRideUpdated(new RideUpdated(groups.ride().getId(), rideStart, null, starts, null));
     assertTrue(notifications.notificationTypesFor(user3).isEmpty());
   }
 
-  /** The switch is off by default: giving a group a route queues no RIDE_UPDATED at all. */
-  @Test
-  void routeGivenToAGroup_queuesNothing_whileTheSwitchIsOff() {
-    Instant rideStart = atEight();
-    TwoGroups groups = twoGroups(rideStart, rideStart.plus(2, ChronoUnit.HOURS));
-    Route route = dataService.createRoute(team1, user1, "Boucle");
-    String routeSlug = route.getSlug();
-
-    updateRide(
-        groups.ride().getSlug(),
-        new RideRequest(
-            "Sortie",
-            MediaDto.builder().build(),
-            wall(rideStart),
-            Status.PUBLISHED,
-            Visibility.PUBLIC,
-            null,
-            null,
-            null,
-            List.of(
-                new GroupRequest(
-                    TsidUtils.toString(groups.a().getId()),
-                    "A",
-                    null,
-                    null,
-                    null,
-                    routeSlug,
-                    null,
-                    null),
-                new GroupRequest(
-                    TsidUtils.toString(groups.b().getId()),
-                    "B",
-                    timeOf(rideStart.plus(2, ChronoUnit.HOURS)),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null)),
-            null));
-    notifications.makeEventsDue();
-    drain();
-
-    assertTrue(notifications.notificationTypesFor(user3).isEmpty());
-    assertTrue(
-        notifications.events().stream().noneMatch(e -> e.type() == NotificationType.RIDE_UPDATED));
+  /** Both groups as they are, group A given {@code routeA} and group B leaving at {@code groupB}. */
+  private static RideRequest routeToGroupA(
+      TwoGroups groups, Instant when, Route routeA, Instant groupB) {
+    return new RideRequest(
+        "Sortie",
+        MediaDto.builder().build(),
+        wall(when),
+        Status.PUBLISHED,
+        Visibility.PUBLIC,
+        null,
+        null,
+        null,
+        List.of(
+            new GroupRequest(
+                TsidUtils.toString(groups.a().getId()),
+                "A",
+                null,
+                null,
+                null,
+                routeA.getSlug(),
+                null,
+                null),
+            new GroupRequest(
+                TsidUtils.toString(groups.b().getId()),
+                "B",
+                timeOf(groupB),
+                null,
+                null,
+                null,
+                null,
+                null)),
+        null);
   }
 
   /**
-   * The switch off: a save that moves a group's time and gives another a route stores DATE_TIME
-   * alone, so a release that does not know ROUTE reads the entry, and the route's riders hear
-   * nothing.
+   * On by default (API-247): saving a published ride with a group's first route tells the riders of
+   * that group; saving it again with the same route tells nobody more.
    */
   @Test
-  void timeChangeWithARoute_whileTheSwitchIsOff_storesNoRouteChange() {
+  void routeGivenToAGroup_notifiesItsRiders_once() {
     Instant rideStart = atEight();
     Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
     TwoGroups groups = twoGroups(rideStart, groupB);
-    Route route = dataService.createRoute(team1, user1, "Boucle");
+    RideRequest request =
+        routeToGroupA(groups, rideStart, dataService.createRoute(team1, user1, "Boucle"), groupB);
+
+    updateRide(groups.ride().getSlug(), request);
+    notifications.makeEventsDue();
+    drain();
+
+    assertEquals(List.of(NotificationType.RIDE_UPDATED), notifications.notificationTypesFor(user3));
+    assertEquals(
+        List.of(NotificationChange.ROUTE), notifications.eventEntries().getFirst().changeList());
+    assertTrue(notifications.notificationTypesFor(user2).isEmpty(), "group B still has none");
+
+    updateRide(groups.ride().getSlug(), request);
+    notifications.makeEventsDue();
+    drain();
+
+    assertEquals(List.of(NotificationType.RIDE_UPDATED), notifications.notificationTypesFor(user3));
+  }
+
+  /** One save that retimes group B and gives group A its route: one event, each told their own. */
+  @Test
+  void timeChangeWithARoute_inOneSave_tellsEachRiderTheirOwnChange() {
+    Instant rideStart = atEight();
+    Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
+    TwoGroups groups = twoGroups(rideStart, groupB);
 
     updateRide(
         groups.ride().getSlug(),
-        new RideRequest(
-            "Sortie",
-            MediaDto.builder().build(),
-            wall(rideStart),
-            Status.PUBLISHED,
-            Visibility.PUBLIC,
-            null,
-            null,
-            null,
-            List.of(
-                new GroupRequest(
-                    TsidUtils.toString(groups.a().getId()),
-                    "A",
-                    null,
-                    null,
-                    null,
-                    route.getSlug(),
-                    null,
-                    null),
-                new GroupRequest(
-                    TsidUtils.toString(groups.b().getId()),
-                    "B",
-                    timeOf(groupB.plus(1, ChronoUnit.HOURS)),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null)),
-            null));
+        routeToGroupA(
+            groups,
+            rideStart,
+            dataService.createRoute(team1, user1, "Boucle"),
+            groupB.plus(1, ChronoUnit.HOURS)));
     notifications.makeEventsDue();
     drain();
 
     assertEquals(
-        List.of(NotificationChange.DATE_TIME),
+        List.of(NotificationChange.DATE_TIME, NotificationChange.ROUTE),
         notifications.eventEntries().getFirst().changeList());
-    assertTrue(notifications.notificationTypesFor(user3).isEmpty(), "A's rider is not told");
+    assertEquals(List.of(List.of(NotificationChange.ROUTE)), notifications.changesFor(user3));
+    assertEquals(List.of(List.of(NotificationChange.DATE_TIME)), notifications.changesFor(user2));
+  }
+
+  /** The switch turned off: an event queued while it was on is dispatched without its route. */
+  @Test
+  void routeArrived_whileTheSwitchIsOff_notifiesNobody() {
+    Instant rideStart = atEight();
+    Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
+    TwoGroups groups = twoGroups(rideStart, groupB);
+    dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
+    NotificationRecipientResolver resolver =
+        (NotificationRecipientResolver)
+            ((io.quarkus.arc.ClientProxy) recipientResolver).arc_contextualInstance();
+
+    resolver.routeChangeNotifications = false;
+    try {
+      queueRideUpdated(
+          new RideUpdated(
+              groups.ride().getId(),
+              rideStart,
+              null,
+              Map.of(groups.a().getId(), rideStart, groups.b().getId(), groupB),
+              Set.of(groups.a().getId(), groups.b().getId())));
+    } finally {
+      resolver.routeChangeNotifications = true;
+    }
+
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty());
   }
 
   // ------------------------------------------------------------------ COMMENT_ON_MY_PUBLICATION
