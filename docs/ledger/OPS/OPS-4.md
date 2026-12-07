@@ -7,7 +7,7 @@ kind: recette
 priority: P1
 e2e: web:green
 recette: prod:todo
-verified: 2026-11-29
+verified: 2026-12-07
 ---
 
 ## Reste à faire
@@ -20,7 +20,7 @@ partent par le relais SMTP de Scaleway TEM. Params des quatre : `appName`, `invi
 dernière le 3 octobre), aucun `TEAM_INVITE_DELIVERY_FAILED` dans les journaux sur sept jours —
 sans savoir laquelle des quatre variantes est partie ni à quoi elle ressemblait. Relu le
 16 novembre 2026 : aucune invitation créée depuis, `team_invitations` ne compte toujours que
-ces deux lignes après la bascule. **Reste** :
+ces deux lignes après la bascule. Même constat le 7 décembre 2026. **Reste** :
 recevoir chacune des quatre (fr/en × compte existant/inscription) et en vérifier le rendu,
 dans la même séance qu'`OPS-3`. Si le relais refuse le message, `POST …/invitations` répond
 **500 `TEAM_INVITE_DELIVERY_FAILED`** — délibérément, plutôt qu'un `INTERNAL_ERROR` opaque —

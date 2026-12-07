@@ -451,7 +451,10 @@ test.describe('team pages', () => {
     // The page is a tab of the team, for its members.
     await page.goto(`/equipes/${team.slug}`)
     await expect(teamHeading(page, team.name)).toBeVisible()
-    await teamNav(page).getByRole('link', { name: title }).click()
+    // Hydration scrolls the row of tabs back to the current one: wait for it, or the click misses
+    const tab = teamNav(page).getByRole('link', { name: title })
+    await hydrated(tab)
+    await tab.click()
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/pages/${summary.slug}$`))
     await expect(main(page).getByRole('heading', { level: 2, name: title })).toBeVisible()
     await expect(main(page).getByText(content)).toBeVisible()
@@ -494,7 +497,9 @@ test.describe('team pages', () => {
       await memberPage.goto(`/equipes/${team.slug}`)
       await expect(teamHeading(memberPage, team.name)).toBeVisible()
       await expect(teamNav(memberPage).getByRole('link', { name: title })).toHaveCount(0)
-      await teamNav(memberPage).getByRole('link', { name: retitled }).click()
+      const newTab = teamNav(memberPage).getByRole('link', { name: retitled })
+      await hydrated(newTab)
+      await newTab.click()
       await expect(
         main(memberPage).getByRole('heading', { level: 2, name: retitled })
       ).toBeVisible()

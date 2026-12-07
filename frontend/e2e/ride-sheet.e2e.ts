@@ -607,7 +607,6 @@ test.describe('the route choice panel', () => {
     page,
     isMobile,
   }) => {
-    test.skip(isMobile, 'the generator is a full-screen dialog over a full-screen drawer')
     const { admin, team, organizer } = await menuTeam('générateur')
     const place = await startPlaceOf(admin, team.slug)
     const { ride, first } = await menuRide(organizer, team.slug, {
@@ -636,6 +635,8 @@ test.describe('the route choice panel', () => {
 
     await page.getByRole('button', { name: 'Générer', exact: true }).click()
     await expect(page.getByTestId('generated-route-card')).toHaveCount(3)
+    // On a phone they are below the form: « Générer » brings them on screen (WEB-250)
+    if (isMobile) await expect(page.getByTestId('generated-route-card').first()).toBeInViewport()
     expect(bodies).toHaveLength(1)
     expect(bodies[0].distanceKm).toBe(60)
     expect(bodies[0].type).toBe('GRAVEL')

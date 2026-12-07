@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Alert,
@@ -19,6 +19,7 @@ import { CompassPoint, RouteGeneratorType, RouteGeneratorUnpaved } from '@/api/d
 import type { GeneratedRouteDto, GeoPoint, TeamDetailDto } from '@/api/dto'
 import { EmptyState } from '@/components/common/EmptyState'
 import { useMediaMatch } from '@/hooks/useResponsive'
+import { HEADER_OFFSET } from '@/hooks/useScrollToListTop'
 import { useUnits } from '@/hooks/useUnits'
 import {
   generatorErrorMessage,
@@ -230,6 +231,19 @@ export function RouteGeneratorPanel({
     // The team's location as a start is no start at all: the query string stays tied to the team
     if (mode === 'start') onParamsChange({ start: value === TEAM_OPTION ? undefined : param })
     else onParamsChange({ end: param })
+  }
+
+  // Stacked, the map and the proposals are below the form: without this, « Générer » pressed at the
+  // bottom of a phone's screen changed nothing one could see (docs/LEDGER_*.md WEB-250)
+  const mapBoxRef = useRef<HTMLDivElement>(null)
+  const generate = () => {
+    onGenerate()
+    if (!stacked) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    mapBoxRef.current?.scrollIntoView?.({
+      block: 'start',
+      behavior: reduced ? 'auto' : 'smooth',
+    })
   }
 
   const controls = (
@@ -454,7 +468,7 @@ export function RouteGeneratorPanel({
       <Stack gap={4}>
         <Button
           fullWidth
-          onClick={onGenerate}
+          onClick={generate}
           disabled={!generator.canGenerate}
           loading={generator.isFetching && !generator.isPlaceholder}
           loaderProps={{ type: 'dots' }}
@@ -606,7 +620,14 @@ export function RouteGeneratorPanel({
     return (
       <Stack gap="md" p={layout === 'modal' ? 'md' : undefined}>
         {controls}
-        {map}
+        <Box
+          ref={mapBoxRef}
+          style={{
+            scrollMarginTop: layout === 'modal' ? 'var(--mantine-spacing-xs)' : HEADER_OFFSET,
+          }}
+        >
+          {map}
+        </Box>
         {results}
       </Stack>
     )

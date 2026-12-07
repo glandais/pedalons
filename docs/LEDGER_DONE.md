@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **747 entrées livrées**, et des 63 entrées encore ouvertes dont une part l'est.
+Index des **752 entrées livrées**, et des 60 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -223,8 +223,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir — en partie, le reste est ouvert
 - [x] [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge — en partie, le reste est ouvert
 - [x] [`WEB-251`](ledger/WEB/WEB-251.md) Feuille de sortie : l'arrivée de la sortie, le constat par parcours, le recalage sur proposition — en partie, le reste est ouvert
-- [x] [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours — en partie, le reste est ouvert
-- [x] [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page — en partie, le reste est ouvert
+- [x] [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours — 2026-12-07
+- [x] [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page — 2026-12-07
 - [x] [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements — en partie, le reste est ouvert
 - [x] [`WEB-246`](ledger/WEB/WEB-246.md) Le générateur du formulaire de sortie signale un lieu sans position — 2026-12-01
 - [x] [`WEB-245`](ledger/WEB/WEB-245.md) La trace colorée selon l'alignement continu avec le vent — 2026-12-01
@@ -239,6 +239,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — en partie, le reste est ouvert
 - [x] [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile — en partie, le reste est ouvert
 - [x] [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe — en partie, le reste est ouvert
+- [x] [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours — 2026-12-07
 - [x] [`WEB-230`](ledger/WEB/WEB-230.md) Étape d'une équipe au module coupé : « Voyage introuvable » au lieu de la redirection vers l'équipe — 2026-11-29
 - [x] [`WEB-229`](ledger/WEB/WEB-229.md) Suite e2e rouge sur develop : adminStats absent de routes-render, prefetch de la maintenance, visibilité des pages d'équipe — 2026-11-29
 - [x] [`WEB-228`](ledger/WEB/WEB-228.md) e2e de l'offre gratuite : limite de membres, refus à l'enregistrement, quota personnel, déblocage — 2026-11-29
@@ -360,7 +361,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-99`](ledger/WEB/WEB-99.md) Barre de recherche de lieux sur les cartes à navigation libre (17 octobre 2026, contrat inchangé) — 2026-10-17
 - [x] [`WEB-98`](ledger/WEB/WEB-98.md) Deux clés i18n mortes et un e-mail qui nomme un réglage sans lien — 2026-11-17
 - [x] [`WEB-97`](ledger/WEB/WEB-97.md) Les images réservent leur place, chargent à la demande et à la bonne taille — 2026-10-16
-- [x] [`WEB-96`](ledger/WEB/WEB-96.md) La carte s'initialise au chargement et bloque le fil principal — en partie, le reste est ouvert
+- [x] [`WEB-96`](ledger/WEB/WEB-96.md) La carte s'initialise au chargement et bloque le fil principal — 2026-12-07
 - [x] [`WEB-95`](ledger/WEB/WEB-95.md) Le chargement initial ne tire plus Tiptap, Chart.js, le calendrier ni l'autre langue — 2026-10-16
 - [x] [`WEB-94`](ledger/WEB/WEB-94.md) « Météo du parcours » d'un groupe, refaite (16 octobre 2026) — 2026-10-16
 - [x] [`WEB-93`](ledger/WEB/WEB-93.md) La page Applications propose l'APK Android hors Play — 2026-10-16
@@ -414,6 +415,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-39`](ledger/WEB/WEB-39.md) Un backend lent affichait le visiteur déconnecté au rendu serveur — 2026-10-11
 - [x] [`WEB-38`](ledger/WEB/WEB-38.md) Une réponse de `/me` arrivée après la déconnexion ne rouvre plus la session — 2026-09-30
 - [x] [`WEB-37`](ledger/WEB/WEB-37.md) Changer de groupe vite ne se solde plus par un 409 — 2026-09-30
+- [x] [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré — 2026-12-07
 - [x] [`WEB-35`](ledger/WEB/WEB-35.md) Les e2e ne cliquent plus avant la fin de l'hydratation — 2026-09-30
 - [x] [`WEB-34`](ledger/WEB/WEB-34.md) Un `llms.txt` par site — 2026-09-30
 - [x] [`WEB-33`](ledger/WEB/WEB-33.md) Actions sur les cartes : modifier, publier, supprimer, ajouter au calendrier — 2026-09-30

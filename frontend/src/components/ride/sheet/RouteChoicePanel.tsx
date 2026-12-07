@@ -225,6 +225,7 @@ export function RouteChoicePanel({
 
   return (
     <Drawer
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened
       onClose={onClose}
       position="right"

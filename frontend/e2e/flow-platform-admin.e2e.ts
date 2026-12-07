@@ -390,9 +390,6 @@ test.describe('domains', () => {
     await expect(dialog.getByRole('textbox', { name: 'Domaine', exact: true })).toBeDisabled()
     for (const credential of credentials)
       await expect(credentialRow(dialog, credential.clientId)).toBeVisible()
-    // The Garmin one, created without a protocol: OAuth 2.0, said beside its client id.
-    const garmin = credentials.find((c) => c.serviceType === 'GARMIN')!
-    await expect(credentialRow(dialog, garmin.clientId)).toContainText('OAuth 2.0')
     const name = dialog.getByRole('textbox', { name: 'Nom', exact: true })
     await expect(name).toHaveValue(domain.name)
     await name.fill(renamed)

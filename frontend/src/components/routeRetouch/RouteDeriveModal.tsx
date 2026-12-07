@@ -92,7 +92,12 @@ export function RouteDeriveModal({
     )
   }
   return (
-    <Modal opened onClose={onClose} title={isError ? undefined : t('loading')}>
+    <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
+      opened
+      onClose={onClose}
+      title={isError ? undefined : t('loading')}
+    >
       {isError ? (
         <Text c="red">{t('error.loading')}</Text>
       ) : (

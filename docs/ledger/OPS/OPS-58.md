@@ -7,7 +7,7 @@ kind: code
 priority: P1
 e2e: none
 recette: prod:todo
-verified: 2026-11-29
+verified: 2026-12-07
 ---
 
 ## Reste à faire
@@ -32,3 +32,9 @@ la marge n'est plus que de 0,6 GiB, à suivre avec le cache des poses d'`OPS-70`
 working set ; sur sept jours le pic atteint **3 005 MiB sur 3 072** (`max_over_time` de
 `container_memory_working_set_bytes`), et `ContainerNearMemoryLimit` a sonné pour ce service (et pour le
 tileserver). La marge du 28 novembre a donc été consommée au moins une fois : un OOM du cgroup est proche.
+
+**Relevé du 7 décembre 2026** (lecture seule) : image `1.18.0`, conteneur en service depuis 29 heures. Sur sept jours,
+le working set atteint **3 051 MiB sur 3 072** et `ContainerNearMemoryLimit` a encore sonné, mais la mémoire anonyme
+(`container_memory_rss`) ne dépasse pas **2 248 MiB** (770 MiB au moment du relevé) : une part du working set est le
+graphe projeté en mémoire (`container_memory_mapped_file`, pic de 2 135 MiB), que le noyau peut reprendre. Le
+conteneur en service n'a pas été tué par manque de mémoire. Le volume de cache pèse 26,8 Go, pour 512 Go libres sur le disque.

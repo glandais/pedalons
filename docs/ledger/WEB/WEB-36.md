@@ -1,30 +1,37 @@
 ---
 id: WEB-36
 title: "Un tap juste après l'affichage d'une page, sous charge, est ignoré"
-status: open
+status: done
 size: "M"
 group: "Chargement et rendu"
-kind: code
-priority: P1
-e2e: web:todo
-recette: phone-web:todo
-verified: 2026-11-29
+e2e: web:green
+recette: phone-web:done
+done: 2026-12-07
 ---
 
-## Reste à faire
+## Livré
 
-`WEB-36` **Un tap juste après l'affichage d'une page, sous charge, est ignoré (M)** — le HTML
-du SSR est à l'écran et cliquable avant que React l'ait adopté ; avec l'hydratation
-concurrente de React 19, un clic qui tombe pendant le rendu d'hydratation, avant son commit,
-n'atteint pas son gestionnaire et **n'est pas rejoué** (mesuré par la sonde de `WEB-35` : 3 clics
-sur 40 dans les premières centaines de millisecondes, pile e2e chargée, sur le burger de
-`Layout.tsx`). Rien ne se passe, sans message : l'utilisateur retape. `WEB-35` ne corrige que
-les tests (ils attendent le commit). Pistes : capturer les clics sur `document` entre
-l'affichage et `HydrationMarker` puis les rejouer sur leur cible au commit (attention aux
-doubles déclenchements et aux liens, que le navigateur suit déjà sans JS), ou raccourcir la
-fenêtre (hydratation par îlots, moins de travail au premier rendu). Mesurer d'abord sur un
-vrai téléphone moyen de gamme, hors pile e2e. La mesure est à refaire après `WEB-95`
-(chargement initial de 836 à 406 Ko gzip, sans gain sur le TBT) et `WEB-96` (carte montée en
-différé depuis le 7 décembre 2026 : temps bloquant divisé par deux sur une page sortie), qui
-raccourcit justement cette fenêtre. Un rejeu doit rester compatible avec la CSP
-(`SEC-31`, `SEC-40`) : nonce, aucun script inline libre.
+`WEB-36` **Un appui sur un bouton avant la fin de l'hydratation n'est plus perdu** (2026-12-07, sans changement
+de contrat) — le HTML du SSR est à l'écran avant que React l'ait adopté, et un clic tombé avant le commit
+d'hydratation n'atteignait aucun gestionnaire. Un script inline d'`index.html` retient désormais le dernier appui
+sur un bouton ; `HydrationMarker` le rejoue une fois le commit fait.
+
+Ce script corrige aussi un défaut plus grave, vu en écrivant l'e2e : validé avant l'hydratation, le formulaire de
+connexion partait nativement en GET, adresse et mot de passe dans l'URL. Cet envoi est maintenant arrêté.
+
+Mesuré sur le Pixel 6a (Chrome, page sortie, appui tactile dès que le bouton du menu existe, hydratation finie
+vers 0,9 s, 1,5 s avec le processeur ralenti 4 fois) : sur les appuis tombés avant l'hydratation, 0 sur 36
+ouvraient le menu sans le script, 35 sur 35 avec lui.
+
+À ne pas défaire :
+- l'appui retenu est arrêté (`preventDefault`, `stopImmediatePropagation`) : sans cela il pourrait agir deux
+  fois, et un formulaire partirait nativement ;
+- seul le **dernier** appui est rejoué : deux appuis d'impatience ouvriraient puis fermeraient le menu ;
+- les liens sont laissés au navigateur, qui les suit sans JavaScript ; un appui sur un lien ou un champ oublie le
+  bouton retenu ;
+- le script reste un `<script>` nu du gabarit : `nonceInlineScripts` lui pose le nonce de la CSP (`SEC-31`).
+
+Limite connue : ce qui est tapé dans un champ avant l'hydratation n'est pas repris par ce correctif.
+
+Tests : `HydrationMarker.test.tsx` (sur le vrai script d'`index.html`), `server/csp.test.js`,
+`e2e/early-click.e2e.ts` (scripts retenus : menu, double appui, formulaire, lien).

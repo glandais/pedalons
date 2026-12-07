@@ -32,6 +32,7 @@ interface RouteRetouchMapProps {
   height: string
 }
 
+const FIT_PADDING = 40
 const ROUND = 1e5
 const round5 = (n: number) => Math.round(n * ROUND) / ROUND
 
@@ -92,10 +93,9 @@ export function RouteRetouchMap({
     [end, endSnapM]
   )
 
-  // Frame the original and every proposal (new proposals replace the previous seed's)
-  useEffect(() => {
-    const map = mapRef.current
-    if (!map || original.length === 0) return
+  // The original and every proposal (new proposals replace the previous seed's)
+  const bounds = useMemo<[[number, number], [number, number]] | undefined>(() => {
+    if (original.length === 0) return undefined
     let minLon = Infinity
     let minLat = Infinity
     let maxLon = -Infinity
@@ -106,20 +106,23 @@ export function RouteRetouchMap({
       minLat = Math.min(minLat, lat)
       maxLat = Math.max(maxLat, lat)
     }
-    for (const { bounds } of candidates) {
-      minLon = Math.min(minLon, bounds.minLon)
-      minLat = Math.min(minLat, bounds.minLat)
-      maxLon = Math.max(maxLon, bounds.maxLon)
-      maxLat = Math.max(maxLat, bounds.maxLat)
+    for (const { bounds: b } of candidates) {
+      minLon = Math.min(minLon, b.minLon)
+      minLat = Math.min(minLat, b.minLat)
+      maxLon = Math.max(maxLon, b.maxLon)
+      maxLat = Math.max(maxLat, b.maxLat)
     }
-    map.fitBounds(
-      [
-        [minLon, minLat],
-        [maxLon, maxLat],
-      ],
-      { padding: 40, duration: 0 }
-    )
+    return [
+      [minLon, minLat],
+      [maxLon, maxLat],
+    ]
   }, [original, candidates])
+
+  // The first frame is `initialViewState`: the map does not exist yet when this first runs
+  // (docs/LEDGER_*.md WEB-231)
+  useEffect(() => {
+    if (bounds) mapRef.current?.fitBounds(bounds, { padding: FIT_PADDING, duration: 0 })
+  }, [bounds])
 
   // A finish picked from the list may lie off screen: bring it into view
   useEffect(() => {
@@ -164,8 +167,8 @@ export function RouteRetouchMap({
   }, [selected, hovered, lineCount, hasChanged])
 
   const first = original[0]
-  const initialViewState = first
-    ? { longitude: first[0], latitude: first[1], zoom: 10 }
+  const initialViewState = bounds
+    ? { bounds, fitBoundsOptions: { padding: FIT_PADDING } }
     : (defaultView ?? undefined)
 
   const handleClick = (event: MapLayerMouseEvent) => {

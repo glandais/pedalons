@@ -9,6 +9,7 @@ import { apiPost } from './support/api'
 import { addMember, newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import {
+  drawnWidthShare,
   newRoute,
   routePath,
   stubBasemap,
@@ -203,6 +204,29 @@ test('adjust the distance: three cards before → after, the next seed on « Aut
   await expect.poll(() => bodies.length).toBe(2)
   expect(bodies[1].seed).toBe(1)
 })
+
+for (const operation of ['Ajuster la distance', "Déplacer l'arrivée"])
+  test(`« ${operation} » opens on the whole route, drawn before any proposal (WEB-231)`, async ({
+    context,
+    page,
+  }) => {
+    const { owner, team, route } = await seeded()
+    await signIn(context, owner)
+    await stubBasemap(page)
+    await stubOffer(page, OFFER)
+    await page.goto(routePath(team.slug, route.slug))
+    await openActionsMenu(page)
+    await page.getByRole('menuitem', { name: operation }).click()
+    const canvas = page
+      .getByRole('dialog')
+      .getByTestId('route-retouch-map')
+      .locator('canvas.maplibregl-canvas')
+      .first()
+    await expect(canvas).toBeVisible()
+    // Framed, the track spans the map but for its padding
+    await expect.poll(() => drawnWidthShare(page, canvas)).toBeGreaterThan(0.6)
+    expect(await drawnWidthShare(page, canvas)).toBeLessThan(0.97)
+  })
 
 test('a refused shortening is an answer: blue message, the finish and the generator', async ({
   context,

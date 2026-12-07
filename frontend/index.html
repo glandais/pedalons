@@ -39,6 +39,14 @@
       briefly disagree with the SSR markup.
     -->
     <script>(function(){try{if(document.documentElement.getAttribute('data-mantine-color-scheme'))return;var s=localStorage.getItem('mantine-color-scheme-value')||'auto';if(s==='auto'){s=('matchMedia'in window&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-mantine-color-scheme',s);}catch(e){document.documentElement.setAttribute('data-mantine-color-scheme','light');}})();</script>
+    <!--
+      The server markup is on screen before React has adopted it, and React drops a click that lands
+      before its hydration commit instead of replaying it (docs/LEDGER_*.md WEB-36). Until then, hold
+      the last press on a button; HydrationMarker.tsx presses it again once the commit is done. The
+      press is stopped here, so that it can neither run twice nor submit a form natively (its fields
+      in the URL). Links are left alone: the browser follows them without JavaScript.
+    -->
+    <script>(function(){var held=null;function hold(e){if(!e.isTrusted)return;held=null;var el=e.target.closest&&e.target.closest('a[href],button,[role="button"],input,select,textarea,summary');if(!el||!el.matches('button,[role="button"]'))return;e.preventDefault();e.stopImmediatePropagation();held=el;}window.addEventListener('click',hold,true);window.__releaseEarlyClick=function(){window.removeEventListener('click',hold,true);var el=held;held=null;return el;};})();</script>
   </head>
   <body>
     <div id="root"><!--ssr-outlet--></div>

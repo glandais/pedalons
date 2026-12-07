@@ -464,6 +464,7 @@ export function RouteRetouchModal({
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={opened}
       onClose={onClose}
       // Escape closes the map's open panel first, not the dialog and its proposals with it

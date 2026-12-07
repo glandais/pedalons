@@ -1,21 +1,13 @@
 ---
 id: WEB-96
 title: "La carte s'initialise au chargement et bloque le fil principal"
-status: open
+status: done
 size: "S"
 group: "Chargement et rendu"
-kind: recette
-priority: P1
 e2e: web:green
-recette: phone-web:todo
-verified: 2026-12-07
+recette: phone-web:done
+done: 2026-12-07
 ---
-
-## Reste à faire
-
-Sur un vrai téléphone, ouvrir une page sortie, groupe, étape, parcours et voyage : la place de la
-carte est grise et immobile tant qu'elle ne fait que dépasser en bas de l'écran, la carte arrive en
-défilant sans décaler la page, et l'attente à ce moment-là reste acceptable.
 
 ## Livré
 
@@ -45,3 +37,7 @@ ne gagne presque rien (environ 2 000 → 1 850 ms) : sa carte est en haut du pre
 
 Tests : `DeferredMap.test.tsx` ; les tests d'une page qui monte sa carte appellent `stubOnScreen`
 (`src/test/onScreen.ts`), les e2e `showMap` (`e2e/support/routes.ts`).
+
+Recette du 7 décembre 2026, Chrome du Pixel 6a, pile e2e : sur les pages sortie, groupe, étape, parcours et
+voyage, la place de la carte reste grise et immobile au chargement ; en défilant, la carte est montée 340 à
+390 ms après que sa moitié est à l'écran, et la hauteur de la page ne change pas (1 px au plus).

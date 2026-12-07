@@ -327,6 +327,40 @@ export async function traceMapPixels(page: Page, canvas: Locator): Promise<numbe
   }, png)
 }
 
+/**
+ * The share of the map's width the dark pixels span (0 to 1), on a stubbed basemap: where a muted
+ * trace (`trackMuted`, a grey `traceMapPixels` does not see) is drawn and how it is framed.
+ */
+export async function drawnWidthShare(page: Page, canvas: Locator): Promise<number> {
+  const png = (
+    await canvas.screenshot({
+      animations: 'disabled',
+      style:
+        '.maplibregl-marker, .maplibregl-control-container, [role="status"] { visibility: hidden !important; }',
+    })
+  ).toString('base64')
+  return page.evaluate(async (png) => {
+    const img = new Image()
+    img.src = `data:image/png;base64,${png}`
+    await img.decode()
+    const scratch = document.createElement('canvas')
+    scratch.width = img.naturalWidth
+    scratch.height = img.naturalHeight
+    const ctx = scratch.getContext('2d')!
+    ctx.drawImage(img, 0, 0)
+    const { data, width } = ctx.getImageData(0, 0, scratch.width, scratch.height)
+    let min = width
+    let max = -1
+    for (let i = 0; i < data.length; i += 4) {
+      if (Math.max(data[i], data[i + 1], data[i + 2]) > 130) continue
+      const x = (i / 4) % width
+      min = Math.min(min, x)
+      max = Math.max(max, x)
+    }
+    return max < min ? 0 : (max - min) / width
+  }, png)
+}
+
 /** Great-circle distance in metres — the formula the planner measures its own route with. */
 function metresBetween(a: [lon: number, lat: number], b: [lon: number, lat: number]): number {
   const rad = Math.PI / 180

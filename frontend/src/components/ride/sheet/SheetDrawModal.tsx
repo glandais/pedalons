@@ -72,6 +72,7 @@ export function SheetDrawModal({
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={opened}
       onClose={requestClose}
       title={title}

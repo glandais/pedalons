@@ -8,6 +8,8 @@ const seen = vi.hoisted(() => ({
   layers: [] as Record<string, unknown>[],
   moved: [] as string[],
   legend: undefined as unknown,
+  initialViewState: undefined as unknown,
+  fitted: [] as unknown[],
   click: undefined as ((event: unknown) => void) | undefined,
 }))
 
@@ -30,12 +32,14 @@ vi.mock('../map/TraceLegend', () => ({
 interface MapProps {
   children?: React.ReactNode
   onClick?: (event: unknown) => void
+  initialViewState?: unknown
 }
 vi.mock('../map/PedalonsMap', async () => {
   const { forwardRef, useImperativeHandle } = await import('react')
   return {
-    PedalonsMap: forwardRef(({ children, onClick }: MapProps, ref) => {
+    PedalonsMap: forwardRef(({ children, onClick, initialViewState }: MapProps, ref) => {
       seen.click = onClick
+      seen.initialViewState = initialViewState
       useImperativeHandle(ref, () => ({
         getMap: () => ({
           getLayer: () => true,
@@ -44,7 +48,7 @@ vi.mock('../map/PedalonsMap', async () => {
           on: () => undefined,
           off: () => undefined,
         }),
-        fitBounds: () => undefined,
+        fitBounds: (bounds: unknown) => seen.fitted.push(bounds),
         getBounds: () => ({ contains: () => true }),
         easeTo: () => undefined,
       }))
@@ -98,6 +102,7 @@ afterEach(() => {
   cleanup()
   seen.layers.length = 0
   seen.moved = []
+  seen.fitted = []
 })
 
 describe('RouteRetouchMap (BRAND-12)', () => {
@@ -200,5 +205,20 @@ describe('RouteRetouchMap legend (WEB-284)', () => {
     click()
     expect(onPick).toHaveBeenCalledWith({ lat: 45, lng: 5 })
     vi.useRealTimers()
+  })
+
+  it('opens on the whole route, then frames the proposals with it (WEB-231)', () => {
+    const { rerender } = render(map([]))
+    expect(seen.initialViewState).toMatchObject({
+      bounds: [
+        [5, 45],
+        [5.3, 45.3],
+      ],
+    })
+    rerender(map([candidate(1, 2)]))
+    expect(seen.fitted.at(-1)).toEqual([
+      [5, 45],
+      [6, 46],
+    ])
   })
 })

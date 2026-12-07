@@ -564,3 +564,44 @@ describe('RouteGeneratorPanel (WEB-179)', () => {
     expect(reason.getAttribute('aria-label')).toContain('le compteur repart le 1er décembre')
   })
 })
+
+describe('« Générer » on a phone (WEB-250)', () => {
+  const scrolled = vi.fn()
+  const original = { matchMedia: window.matchMedia, scroll: Element.prototype.scrollIntoView }
+  const screenIs = (coarse: boolean) => {
+    window.matchMedia = ((query: string) => ({
+      matches: coarse && query.includes('coarse'),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+    })) as never
+  }
+  beforeEach(() => {
+    generateMock.mockReset().mockResolvedValue(response())
+    scrolled.mockReset()
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled(this.querySelector('[data-testid="map"]') !== null)
+    }
+  })
+  afterEach(() => {
+    cleanup()
+    window.matchMedia = original.matchMedia
+    Element.prototype.scrollIntoView = original.scroll
+  })
+
+  it('brings the map, and the proposals under it, on screen', () => {
+    screenIs(true)
+    renderPanel()
+    fireEvent.click(generate())
+    expect(scrolled).toHaveBeenCalledExactlyOnceWith(true)
+  })
+
+  it('moves nothing beside the map', () => {
+    screenIs(false)
+    renderPanel()
+    fireEvent.click(generate())
+    expect(scrolled).not.toHaveBeenCalled()
+  })
+})

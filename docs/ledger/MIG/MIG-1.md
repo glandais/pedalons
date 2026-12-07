@@ -7,7 +7,7 @@ kind: externe
 priority: P1
 e2e: none
 recette: prod:todo
-verified: 2026-11-29
+verified: 2026-12-07
 ---
 
 ## Reste à faire
@@ -26,6 +26,10 @@ dans `biketeam_migration_map`), `gaby` (3, 216 lignes), `kergravoul` (1, le 28 o
 1 297 lignes), `numa_benamer` (1, le 26 octobre, 99 lignes) et `hibroute` (1, le 27 octobre,
 20 lignes). Pour chaque équipe qui a un domaine personnalisé chez biketeam, vérifier que
 la redirection fonctionne : elle se règle au proxy, au cas par cas (plan §13, décision 11).
+
+**Relevé du 7 décembre 2026** : 37 migrations `SUCCEEDED`, aucune en échec, pour six équipes (`Tomacla` s'est ajoutée le
+2 décembre ; N-Peloton en compte 30, la dernière le 4 décembre). Toujours aucune bascule pour les cinq premières :
+`prendslaroue.fr/<équipe>` y répond 200, sans redirection (`Tomacla` non vérifiée).
 
 ## Livré
 
