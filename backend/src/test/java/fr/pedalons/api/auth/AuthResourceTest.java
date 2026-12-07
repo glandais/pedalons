@@ -893,6 +893,43 @@ class AuthResourceTest extends AbstractResourceTest {
     assertThat(userRepository.count("email", "twice-first@example.com"), is(0L));
   }
 
+  /**
+   * One account may not write to any number of addresses: past the limit the mail is withheld, the
+   * answer stays the same and the last link sent still works (docs/LEDGER_*.md SEC-54).
+   */
+  @Test
+  void requestEmailChange_toManyAddresses_isLimitedPerAccount() {
+    User user = dataService.createVerifiedUser("many@example.com", "Many");
+    for (int i = 1; i <= 5; i++) {
+      requestEmailChange(user, "many-" + i + "@example.com");
+      assertThat(mailbox.getMailsSentTo("many-" + i + "@example.com"), hasSize(1));
+    }
+
+    requestEmailChange(user, "many-6@example.com");
+    assertThat(mailbox.getMailsSentTo("many-6@example.com"), is(empty()));
+
+    // The limit is the account's own: another member is not held back by it.
+    User other = dataService.createVerifiedUser("many-other@example.com", "Other");
+    requestEmailChange(other, "many-other-new@example.com");
+    assertThat(mailbox.getMailsSentTo("many-other-new@example.com"), hasSize(1));
+
+    confirmEmailChange(tokenFromMailTo("many-5@example.com", "/verify-email?token="))
+        .statusCode(204);
+  }
+
+  /** The limit per address stays, below the account's and across accounts. */
+  @Test
+  void requestEmailChange_toOneAddress_isLimitedAcrossAccounts() {
+    User first = dataService.createVerifiedUser("same-a@example.com", "Same A");
+    User second = dataService.createVerifiedUser("same-b@example.com", "Same B");
+    requestEmailChange(first, "same-target@example.com");
+    requestEmailChange(first, "same-target@example.com");
+    requestEmailChange(second, "same-target@example.com");
+    requestEmailChange(second, "same-target@example.com");
+
+    assertThat(mailbox.getMailsSentTo("same-target@example.com"), hasSize(3));
+  }
+
   private void requestEmailChange(User user, String newEmail) {
     given()
         .contentType(ContentType.JSON)

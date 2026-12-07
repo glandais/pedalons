@@ -83,6 +83,18 @@ public class AuthService {
   @ConfigProperty(name = "pedalons.auth.email-verification.expiry-hours", defaultValue = "24")
   int emailVerificationExpiryHours;
 
+  /**
+   * Address-change mails one account may trigger per window, whatever the addresses: the limit per
+   * address alone lets an account write to any number of them (docs/LEDGER_*.md SEC-54).
+   */
+  @ConfigProperty(name = "pedalons.auth.email-change.max-per-window", defaultValue = "5")
+  int emailChangeMaxPerWindow;
+
+  @ConfigProperty(
+      name = "pedalons.auth.email-change.rate-limit-window-minutes",
+      defaultValue = "60")
+  int emailChangeWindowMinutes;
+
   @ConfigProperty(name = "pedalons.auth.password-reset.expiry-hours", defaultValue = "1")
   int passwordResetExpiryHours;
 
@@ -218,14 +230,25 @@ public class AuthService {
       throw new BadRequestException(ErrorCode.TOKEN_INVALID);
     }
 
-    authToken.markUsed();
-
-    User user = authToken.getUser();
-    if (user == null) {
+    User requester = authToken.getUser();
+    if (requester == null) {
       throw new BadRequestException(ErrorCode.USER_NOT_FOUND);
     }
+    Long domainId = authToken.getDomainId();
+    // Account row first, then the token: createEmailChangeToken locks in the same order, and the
+    // other way round the two would deadlock. A newer request may have spent this link while we
+    // waited for the lock, hence the second look (docs/LEDGER_*.md SEC-54).
+    User user =
+        userRepository
+            .findActiveByIdAndDomainForUpdate(domainId, requester.getId())
+            .orElseThrow(() -> new BadRequestException(ErrorCode.USER_NOT_FOUND));
+    authTokenRepository.getEntityManager().refresh(authToken);
+    if (!authToken.isValid()) {
+      throw new BadRequestException(ErrorCode.TOKEN_INVALID);
+    }
 
-    Long domainId = user.getDomain().getId();
+    authToken.markUsed();
+
     String newEmail = authToken.getEmail();
 
     // Re-check collision at verify time (another account may have claimed it meanwhile).
@@ -278,8 +301,14 @@ public class AuthService {
 
   /** Null when the rate limit withholds the mail. */
   private @Nullable EmailChange createEmailChangeToken(String normalized) {
-    User user = queryContext.getUser();
-    Long domainId = user.getDomain().getId();
+    User caller = queryContext.getUser();
+    Long domainId = caller.getDomain().getId();
+    // The account row stays locked until the commit: the count, the invalidation and the insert
+    // below are a check-then-act, like createOtp's (docs/LEDGER_*.md SEC-35, SEC-54).
+    User user =
+        userRepository
+            .findActiveByIdAndDomainForUpdate(domainId, caller.getId())
+            .orElseThrow(ForbiddenException::new);
 
     // Collision: reject if the address belongs to a different account (decision: no auto-merge).
     userRepository
@@ -296,7 +325,21 @@ public class AuthService {
         authTokenRepository.countRecentByEmailAndType(
             normalized, AuthTokenType.EMAIL_CHANGE, otpRateLimitWindowMinutes, domainId);
     if (recentCount >= otpMaxAttempts) {
-      Log.warnf("Email-change rate limit exceeded for user=%d domain=%d", user.getId(), domainId);
+      Log.warnf(
+          "Email-change rate limit exceeded for user=%d domain=%d scope=address",
+          user.getId(), domainId);
+      return null;
+    }
+    // Per account as well, whatever the addresses: the limit above protects one inbox, this one the
+    // domain's sending reputation (docs/LEDGER_*.md SEC-54). Silent like the one above; the last
+    // link sent stays valid.
+    long recentByAccount =
+        authTokenRepository.countRecentByUserAndType(
+            user.getId(), AuthTokenType.EMAIL_CHANGE, emailChangeWindowMinutes, domainId);
+    if (recentByAccount >= emailChangeMaxPerWindow) {
+      Log.warnf(
+          "Email-change rate limit exceeded for user=%d domain=%d scope=account",
+          user.getId(), domainId);
       return null;
     }
 

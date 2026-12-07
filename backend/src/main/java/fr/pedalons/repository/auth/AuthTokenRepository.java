@@ -104,4 +104,19 @@ public class AuthTokenRepository implements PanacheRepository<AuthToken> {
         cutoff,
         domainId);
   }
+
+  /**
+   * Counts the tokens of a type issued to a user within a time window, whatever address they were
+   * mailed to (docs/LEDGER_*.md SEC-54).
+   */
+  public long countRecentByUserAndType(
+      Long userId, AuthTokenType tokenType, int minutes, Long domainId) {
+    Instant cutoff = Instant.now().minus(minutes, ChronoUnit.MINUTES);
+    return count(
+        "user.id = ?1 and tokenType = ?2 and createdAt > ?3 and domainId = ?4",
+        userId,
+        tokenType,
+        cutoff,
+        domainId);
+  }
 }

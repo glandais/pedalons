@@ -45,6 +45,18 @@ public class UserRepository implements BaseRepository<User> {
   }
 
   /**
+   * {@link #findActiveByIdAndDomain}, the row locked ({@code SELECT … FOR UPDATE}) until the
+   * transaction ends: two address-change requests of one account then run one after the other, and
+   * the second counts and invalidates the first's link (docs/LEDGER_*.md SEC-54). Same order as
+   * {@link #findByEmailAndDomainForUpdate}: the account, then its tokens.
+   */
+  public Optional<User> findActiveByIdAndDomainForUpdate(Long domainId, Long id) {
+    return find("domain.id = ?1 and id = ?2 and deleted = false", domainId, id)
+        .withLock(LockModeType.PESSIMISTIC_WRITE)
+        .firstResultOptional();
+  }
+
+  /**
    * A live account whatever its site — for the platform administration only, which spans every
    * domain by design. Anything that serves one site uses {@link #findActiveByIdAndDomain}: an id
    * from a path, a token or a job is otherwise enough to reach another site's account (audit M8,
