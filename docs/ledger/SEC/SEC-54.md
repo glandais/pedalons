@@ -40,4 +40,5 @@ Tests : `requestEmailChange_toManyAddresses_isLimitedPerAccount` et
 À ne pas défaire : les deux limites ensemble, et l'ordre des verrous, le compte puis le jeton. Dans
 l'autre ordre, une confirmation et une nouvelle demande s'interbloquent.
 
-`SEC-49` n'est pas traitée ici ; la réinitialisation du mot de passe l'est dans `SEC-39`.
+Le quota voisin des messages d'annonces est traité dans `SEC-49`, la réinitialisation du mot de passe
+dans `SEC-39`.

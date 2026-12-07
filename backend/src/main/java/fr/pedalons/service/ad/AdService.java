@@ -2,6 +2,7 @@ package fr.pedalons.service.ad;
 
 import fr.pedalons.common.CoarseLocation;
 import fr.pedalons.common.exception.BusinessException;
+import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.common.exception.InternalException;
 import fr.pedalons.common.exception.TooManyRequestsException;
 import fr.pedalons.domain.ad.Ad;
@@ -23,6 +24,7 @@ import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.repository.ad.AdContactRepository;
 import fr.pedalons.repository.ad.AdQuery;
 import fr.pedalons.repository.ad.AdRepository;
+import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.common.ContentPermissions;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.security.annotation.CheckAccess;
@@ -30,6 +32,7 @@ import fr.pedalons.service.security.annotation.Logged;
 import fr.pedalons.service.tag.TagLookup;
 import fr.pedalons.service.tag.TagService;
 import io.quarkus.logging.Log;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -50,6 +53,8 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
   @Inject AdContactRepository adContactRepository;
 
   @Inject AdContactEmailService adContactEmailService;
+
+  @Inject UserRepository userRepository;
 
   @Inject TagService tagService;
 
@@ -331,9 +336,12 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
    * <p>{@link ActionType#READ} is the right gate and not a lax one — being able to write to an ad
    * is exactly being able to see it. Anything looser would let a non-member address a team's
    * sellers; anything stricter would stop members answering ads they can read.
+   *
+   * <p>Not {@code @Transactional}: the message is counted and recorded in a short transaction, and
+   * the mail leaves after its commit, so a slow relay never holds the sender's lock
+   * (docs/LEDGER_*.md SEC-49).
    */
   @Logged
-  @Transactional
   @CheckAccess(entityType = EntityType.AD, action = ActionType.READ)
   public void contactAuthor(String teamSlug, String adSlug, AdContactRequest request) {
     Team team = teamService.getTeam(teamSlug);
@@ -348,6 +356,38 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
       throw new BusinessException(ErrorCode.AD_CONTACT_OPTED_OUT);
     }
 
+    Long contactId = QuarkusTransaction.joiningExisting().call(() -> recordContact(sender, ad));
+
+    try {
+      adContactEmailService.sendContactMessage(ad, author, sender, request.message());
+    } catch (RuntimeException e) {
+      // Deliberately not swallowed: a relay that answers 204 and drops the message is worse than
+      // one that fails, because the sender waits for a reply that was never going to come. The
+      // record goes too: a failed attempt neither counts against the quota nor leaves a row
+      // claiming a delivery.
+      Log.errorf(e, "Ad contact delivery failed for ad=%d sender=%d", ad.getId(), sender.getId());
+      try {
+        QuarkusTransaction.joiningExisting().run(() -> adContactRepository.deleteById(contactId));
+      } catch (RuntimeException cleanup) {
+        e.addSuppressed(cleanup);
+      }
+      throw new InternalException(ErrorCode.AD_CONTACT_DELIVERY_FAILED, e);
+    }
+  }
+
+  /**
+   * Counts the sender's recent messages and records this one, the sender's account locked until the
+   * commit: without it, requests in flight together would each miss the others' uncommitted rows and
+   * all pass the quota (docs/LEDGER_*.md SEC-35, SEC-49).
+   *
+   * @return the id of the record, to take back if the mail does not leave
+   */
+  private Long recordContact(User caller, Ad ad) {
+    User sender =
+        userRepository
+            .findActiveByIdAndDomainForUpdate(caller.getDomain().getId(), caller.getId())
+            .orElseThrow(ForbiddenException::new);
+
     // Per sender, not per ad: a member who may read the classifieds may write to all of them, so a
     // per-ad cap caps nothing — three per ad across twenty ads is sixty relayed emails from one
     // account. What the threshold protects is the domain's sending reputation, and one account
@@ -361,18 +401,9 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
           ErrorCode.AD_CONTACT_RATE_LIMITED, Duration.ofMinutes(contactWindowMinutes).toSeconds());
     }
 
-    adContactRepository.persist(new AdContact(sender, ad));
-
-    try {
-      adContactEmailService.sendContactMessage(ad, author, sender, request.message());
-    } catch (RuntimeException e) {
-      // Deliberately not swallowed, and the reason the persist above sits inside the transaction:
-      // a relay that answers 204 and drops the message is worse than one that fails, because the
-      // sender waits for a reply that was never going to come. Rolling back also means a failed
-      // attempt neither counts against the quota nor leaves a row claiming a delivery.
-      Log.errorf(e, "Ad contact delivery failed for ad=%d sender=%d", ad.getId(), sender.getId());
-      throw new InternalException(ErrorCode.AD_CONTACT_DELIVERY_FAILED, e);
-    }
+    AdContact contact = new AdContact(sender, ad);
+    adContactRepository.persist(contact);
+    return contact.getId();
   }
 
   /**

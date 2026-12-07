@@ -47,8 +47,9 @@ public class UserRepository implements BaseRepository<User> {
   /**
    * {@link #findActiveByIdAndDomain}, the row locked ({@code SELECT … FOR UPDATE}) until the
    * transaction ends: two address-change requests of one account then run one after the other, and
-   * the second counts and invalidates the first's link (docs/LEDGER_*.md SEC-54). Same order as
-   * {@link #findByEmailAndDomainForUpdate}: the account, then its tokens.
+   * the second counts and invalidates the first's link (docs/LEDGER_*.md SEC-54); same for the
+   * messages one account sends about ads (docs/LEDGER_*.md SEC-49). Same order as {@link
+   * #findByEmailAndDomainForUpdate}: the account, then its tokens.
    */
   public Optional<User> findActiveByIdAndDomainForUpdate(Long domainId, Long id) {
     return find("domain.id = ?1 and id = ?2 and deleted = false", domainId, id)
