@@ -7,6 +7,7 @@ import {
   BASE_TEMPLATES_PARAMS,
   prefetchCreateRideForm,
   recentRidesParams,
+  templateLastRideParams,
   rideStatusRequest,
   useRideBaseData,
   rideToRequest,
@@ -18,7 +19,7 @@ const calls = vi.hoisted(() => ({
 }))
 
 const SEED = vi.hoisted(() => ({
-  templates: { templates: [{ id: 't1' }], total: 1 },
+  templates: { templates: [{ id: 't1', name: 'Social' }], total: 1 },
   publications: { publications: [{ id: 'r1' }], total: 1 },
 }))
 
@@ -144,6 +145,11 @@ describe('prefetchCreateRideForm', () => {
     expect(calls.names).toContainEqual(['templates', 'velo', BASE_TEMPLATES_PARAMS])
     expect(calls.names).toContainEqual(['publications', 'velo', recentRidesParams(0)])
     expect(names()).not.toContain('ride')
+  })
+
+  it('reads the past rides of the template the base screen opens on', async () => {
+    await run('')
+    expect(calls.names).toContainEqual(['publications', 'velo', templateLastRideParams('Social')])
   })
 
   it('reads only the template named by ?template=', async () => {

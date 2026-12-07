@@ -11,11 +11,13 @@ import {
   PublicationWhen,
   type ListPublicationsParams,
   type ListTemplatesParams,
+  type RideTemplateListResponse,
   type RideDto,
   type RideRequest,
   type Status,
 } from '@/api/dto'
 import {
+  getListTemplatesQueryKey,
   prefetchGetTemplateQuery,
   prefetchListTemplatesQuery,
   useListTemplates,
@@ -234,10 +236,27 @@ async function prefetchRideCopySource(queryClient: QueryClient, teamSlug: string
 }
 
 /**
+ * The templates of the base screen, then the past rides of the first one: the screen opens with it
+ * selected, and reads them at once to propose its day (docs/LEDGER_*.md WEB-270).
+ */
+async function prefetchBaseTemplates(queryClient: QueryClient, teamSlug: string) {
+  await prefetchListTemplatesQuery(queryClient, teamSlug, BASE_TEMPLATES_PARAMS, {
+    request: LIST_REQUEST,
+  })
+  const first = queryClient.getQueryData<RideTemplateListResponse>(
+    getListTemplatesQueryKey(teamSlug, BASE_TEMPLATES_PARAMS)
+  )?.templates[0]
+  if (!first) return
+  await prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(first.name), {
+    request: LIST_REQUEST,
+  })
+}
+
+/**
  * Server-side counterpart of {@link useCreateRideFormData}'s ride-form-specific data (the team
  * itself comes from the `teamScopedPrefetch` wrapper). Covers more than the hook: the two
  * `PlaceSelect` fields and the `TagPicker` are queried by `RideEditor`'s children, and what the
- * address names is read by the page: nothing named, the two lists of the base screen; `?template`,
+ * address names is read by the page: nothing named, the lists of the base screen; `?template`,
  * that template; `?from`, that ride and what its copy shows.
  */
 export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug: string, url: URL) {
@@ -245,10 +264,7 @@ export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug:
   await Promise.all([
     prefetchRideFormPlaces(queryClient, teamSlug),
     prefetchTeamTags(queryClient, teamSlug, 'RIDE'),
-    base === null &&
-      prefetchListTemplatesQuery(queryClient, teamSlug, BASE_TEMPLATES_PARAMS, {
-        request: LIST_REQUEST,
-      }),
+    base === null && prefetchBaseTemplates(queryClient, teamSlug),
     base === null &&
       prefetchListPublicationsQuery(queryClient, teamSlug, recentRidesParams(readRecentPage(url)), {
         request: LIST_REQUEST,
