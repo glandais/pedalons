@@ -7,30 +7,15 @@ kind: code
 priority: P1
 e2e: none
 recette: garmin:todo prod:todo
-verified: 2026-12-02
+verified: 2026-12-07
 ---
 
 ## Reste à faire
 
-`API-61` **Mettre l'intégration Garmin OAuth 2.0 en conformité** — **échéance : OAuth 1.0a est
-retiré le 31 décembre 2026**, les applications non migrées seront désactivées (dernier rappel de
-Garmin reçu le 2 décembre 2026). Le blocage d'origine (programme OAuth 2.0 fermé aux nouvelles
-applications) ne s'applique pas : Garmin **convertit une application existante** (l'app
-« Pedalons » de l'entreprise « Brevets », en OAuth 1.0 au niveau Evaluation) sur demande à
-`connect-support@developer.garmin.com` avec sa consumer key ; un nouveau secret OAuth 2.0 apparaît
-alors dans le portail. D'après leur guide de migration (« OAuth2 Migration Guide », 2 pages, portail
-développeur, onglet Documentation) :
-- les connexions OAuth 1.0a continuent de marcher pendant la conversion ; ensuite toute nouvelle
-  connexion passe par OAuth 2.0 ;
-- chaque connexion existante s'échange sans nouveau consentement :
-  `POST https://apis.garmin.com/partner-gateway/rest/user/token-exchange`, signé OAuth 1.0a
-  (consumer key + jeton de la personne), 200 appels par minute, réponse OAuth 2.0 standard ; le
-  jeton OAuth 1.0a reste valable 30 jours après l'échange ;
-- le jeton n'identifie plus la personne : il faut son User ID.
-
-Ordre prévu : demande de conversion au support (en attente) ; code de l'échange, de l'identifiant et
-de la désinscription (branche `feat/garmin-oauth2-migration`) ; à la réponse de Garmin, nouveau
-secret saisi dans l'admin et bascule du protocole, puis conversion des connexions existantes.
+`API-61` **Mettre l'intégration Garmin OAuth 2.0 en conformité** — OAuth 1.0a est retiré par Garmin
+le 31 décembre 2026. Depuis le 2026-12-07 la production est en OAuth 2.0 sur une **nouvelle app**
+Garmin (voir « Livré ») ; les 5 connexions OAuth 1.0a d'avant la bascule attendent que chaque
+personne reconnecte Garmin.
 
 Ce qu'il reste dans le code (`infrastructure/gps/GarminClient.java`, `service/gps/GpsService.java`) :
 - **Codes d'erreur** : la synchronisation automatique (`API-120`) distingue déjà 401 et 412
@@ -46,11 +31,21 @@ Ce qu'il reste dans le code (`infrastructure/gps/GarminClient.java`, `service/gp
   de `GarminCourseConverter` saute un point à 0 m exactement (`prevEle != 0` sert de « pas
   d'altitude »).
 
-Hors code : la conversion de l'app par Garmin, puis la bascule dans l'admin et le suivi en
-production de la conversion des connexions. Les points 401, quotas, taille et `activityType`
-valent aussi en OAuth 1.0a. Taille : M.
+- **Code de conversion devenu sans objet** : `GarminTokenMigration`, sa tâche planifiée,
+  `exchangeToken` et la colonne `legacy_oauth1_secret_encrypted` ne servent plus en production ; à
+  retirer, avec le reste d'OAuth 1.0a, quand plus aucun domaine ni connexion n'y est.
+
+Hors code : prévenir les 5 personnes, suivre leur reconnexion, et vérifier si la nouvelle app peut
+modifier ou supprimer un parcours créé par l'ancienne (sinon, doublons chez Garmin). Taille : M.
 
 ## Livré
+
+**Bascule en production le 2026-12-07, par une nouvelle app Garmin** : l'app OAuth 1.0a n'a pas pu
+être convertie. Nouveau client ID, donc échange des jetons impossible (401, `Invalid signature`).
+Connexion, création et mise à jour d'un parcours en OAuth 2.0 vues dans les journaux. En base, avec
+accord : `legacy_oauth1_secret_encrypted` vidé (plus de tentative de conversion) et les 5 anciennes
+connexions marquées `sync_reconnect_required_at`. « Reconnecter » garde le réglage d'envoi
+automatique ; un envoi manuel avant cela supprime l'ancienne connexion, réglage compris.
 
 Branche `feat/garmin-oauth2-migration` (2026-12-02, contrat inchangé, migration
 `V103__garmin_oauth1_legacy_secret.sql`, colonne nullable seulement) :
@@ -76,8 +71,8 @@ Branche `feat/garmin-oauth2-migration` (2026-12-02, contrat inchangé, migration
 - **Marge de rafraîchissement** portée à 600 s (`GpsServiceConnection.isTokenExpired`).
 
 Politique de confidentialité alignée le 2026-12-07 (FR et EN) : User ID Garmin, désinscription à la
-suppression du compte, aucune donnée Garmin traitée par une IA. À déployer avant l'envoi du
-formulaire Garmin, qui pointe vers `/privacy`.
+suppression du compte, aucune donnée Garmin traitée par une IA. En production le même
+jour ; le formulaire Garmin pointe vers `/privacy`.
 
 Tests verts le 2026-12-02 : `GarminTokenMigrationTest`, `GarminTokenMigrationSchedulerTest`,
 `GarminUserIdAndDeregistrationTest`, ajouts à `AdminGpsCredentialResourceTest`. L'échange réel
