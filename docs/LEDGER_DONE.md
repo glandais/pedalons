@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **733 entrées livrées**, et des 61 entrées encore ouvertes dont une part l'est.
+Index des **735 entrées livrées**, et des 59 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -455,10 +455,10 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-242`](ledger/API/API-242.md) Un événement de changement unique dans le backend — 2026-12-01
 - [x] [`API-241`](ledger/API/API-241.md) Points météo d'un parcours périmés après le recalcul HD — 2026-12-01
 - [x] [`API-240`](ledger/API/API-240.md) Météo dès la publication pour l'offre Illimitée — 2026-12-01
-- [x] [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique — en partie, le reste est ouvert
+- [x] [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique — 2026-12-07
 - [x] [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3 — 2026-12-01
 - [x] [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine — en partie, le reste est ouvert
-- [x] [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée — en partie, le reste est ouvert
+- [x] [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée — 2026-12-07
 - [x] [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe — en partie, le reste est ouvert
 - [x] [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie — en partie, le reste est ouvert
 - [x] [`API-232`](ledger/API/API-232.md) Sortie : météo en un point, tri des parcours par dernière utilisation, départ et vent dans la liste, pratique du groupe — 2026-11-29
