@@ -60,12 +60,12 @@
     "passwordPlaceholder": "Votre mot de passe",
     "forgotPassword": {
       "title": "Mot de passe oublié",
-      "subtitle": "Entrez votre adresse e-mail pour recevoir un code de réinitialisation",
-      "submit": "Envoyer le code",
+      "subtitle": "Entrez votre adresse e-mail pour recevoir un lien de réinitialisation",
+      "submit": "Envoyer le lien",
+      "backToLogin": "Retour à la connexion",
       "sent": {
-        "title": "Code envoyé",
-        "checkEmail": "Vérifiez votre boîte de réception et entrez le code ci-dessous.",
-        "backToLogin": "Retour à la connexion"
+        "title": "Lien envoyé",
+        "checkEmail": "Ouvrez le lien reçu par e-mail pour choisir un nouveau mot de passe."
       }
     },
     "resetPassword": {
@@ -1795,10 +1795,10 @@
       "quota": {
         "title": "Enregistrements du mois tous utilisés",
         "team": "{teamName} est en offre Essentielle, qui permet {limit} enregistrements de parcours tracés sur la carte par mois. Ils sont tous utilisés ce mois-ci.",
-        "personal": "Vous ne faites partie d'aucune équipe en offre Illimitée : dans les outils GPX, le tracé sur la carte est limité à {limit} enregistrements par mois, tous utilisés ce mois-ci.",
+        "personal": "Vous n'organisez ni n'administrez aucune équipe en offre Illimitée : dans les outils GPX, le tracé sur la carte est limité à {limit} enregistrements par mois, tous utilisés ce mois-ci.",
         "alternative": "L'import de GPX reste disponible, et le compteur repart le 1er {month}.",
         "teamLift": "Pour lever la limite, une personne qui administre l'équipe peut nous contacter.",
-        "personalLift": "Rejoindre une équipe en offre Illimitée lève cette limite."
+        "personalLift": "Organiser ou administrer une équipe en offre Illimitée lève cette limite ; en être simple membre ne suffit pas."
       }
     },
     "purgeBlocked": {
@@ -2130,7 +2130,7 @@
       "connectedOn": "Connecté le {date}",
       "notConnected": "Non connecté",
       "none": "Aucun service GPS n'est proposé pour le moment.",
-      "hint": "Vos comptes Hammerhead, Garmin Connect ou Wahoo. « Envoyer vers l'appareil » y dépose un parcours ; l'envoi automatique y dépose ceux des sorties auxquelles vous participez et des étapes de vos voyages. Votre compteur les récupère à sa prochaine synchronisation.",
+      "hint": "Vos comptes Hammerhead, Garmin Connect ou Wahoo. Le bouton « GPS » d'un parcours, puis « Vers un appareil », l'y dépose ; l'envoi automatique y dépose ceux des sorties auxquelles vous participez et des étapes de vos voyages. Votre compteur les récupère à sa prochaine synchronisation.",
       "returnDenied": "Vous avez refusé l'accès chez le service GPS : rien n'a été connecté.",
       "returnFailed": "La connexion du service GPS n'a pas abouti. Réessayez.",
       "disconnectTitle": "Déconnecter {service} ?",
@@ -2195,7 +2195,7 @@
       "dangerHint": "La suppression du compte efface tout de suite vos données personnelles : profil, équipes, inscriptions à venir, annonces, commentaires et notifications. Ce que vous avez publié pour une équipe reste en ligne, attribué à « Ancien membre ».",
       "delete": "Supprimer le compte",
       "deleteTitle": "Voulez-vous vraiment supprimer votre compte ?",
-      "deleteMessage": "Cette action est irréversible. Vos données personnelles seront effacées immédiatement. Les sorties, parcours et posts publiés pour une équipe resteront en ligne, attribués à « Ancien membre », et un commentaire qui a reçu des réponses restera affiché vide.",
+      "deleteMessage": "Cette action est irréversible. Vos données personnelles seront effacées immédiatement. Les sorties, parcours et publications créés pour une équipe resteront en ligne, attribués à « Ancien membre », et un commentaire qui a reçu des réponses restera affiché vide.",
       "teamsDeleted": {
         "one": "Vous êtes l'unique membre de l'équipe {teams} : elle sera supprimée avec votre compte.",
         "other": "Vous êtes l'unique membre des équipes {teams} : elles seront supprimées avec votre compte."

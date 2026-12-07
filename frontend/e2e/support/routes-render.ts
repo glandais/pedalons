@@ -255,6 +255,7 @@ export async function buildDataset(
       pageSlug: page.slug,
       templateSlug: template.slug,
       previewId: preview.id,
+      helpSlug: 'participer-a-une-sortie',
     },
   }
 }

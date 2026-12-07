@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
+import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MarkdownDisplay } from './MarkdownDisplay'
 
 vi.mock('./AssetImage', () => ({ AssetImage: () => null }))
@@ -56,5 +58,29 @@ describe('MarkdownDisplay headings (WEB-207)', () => {
   it('renders no heading in preview', () => {
     renderMd('# Un', { preview: true })
     expect(screen.queryByRole('heading')).toBeNull()
+  })
+})
+
+describe('MarkdownDisplay links', () => {
+  const markdown = '[Aide](/support) [Ailleurs](https://example.org) [Piège](//example.org)'
+
+  it('opens every link in a new tab by default', () => {
+    renderMd(markdown)
+    for (const link of screen.getAllByRole('link')) expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  it("keeps the site's own paths in the tab with routerLinks", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <MantineProvider>
+            <MarkdownDisplay markdown={markdown} routerLinks />
+          </MantineProvider>
+        </MemoryRouter>
+      </QueryClientProvider>
+    )
+    expect(screen.getByRole('link', { name: 'Aide' })).not.toHaveAttribute('target')
+    expect(screen.getByRole('link', { name: 'Ailleurs' })).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'Piège' })).toHaveAttribute('target', '_blank')
   })
 })

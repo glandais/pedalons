@@ -48,6 +48,8 @@ export function configuredAuth(): Map<string, AuthRequirement> {
   const entry = /paths:\s*pathVariants\.(\w+)\([^)]*\),[\s\S]*?auth:\s*'(\w+)'/g
   for (const [, id, requirement] of source.matchAll(entry))
     auth.set(id, requirement as AuthRequirement)
+  // One entry per page of the help catalogue, its paths built from two slugs: not read by `entry`.
+  auth.set('helpPage', 'public')
   return auth
 }
 

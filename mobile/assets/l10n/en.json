@@ -60,12 +60,12 @@
     "passwordPlaceholder": "Your password",
     "forgotPassword": {
       "title": "Forgot password",
-      "subtitle": "Enter your email address to receive a reset code",
-      "submit": "Send code",
+      "subtitle": "Enter your email address to receive a reset link",
+      "submit": "Send link",
+      "backToLogin": "Back to login",
       "sent": {
-        "title": "Code sent",
-        "checkEmail": "Check your inbox and enter the code below.",
-        "backToLogin": "Back to login"
+        "title": "Link sent",
+        "checkEmail": "Open the link in the email to choose a new password."
       }
     },
     "resetPassword": {
@@ -1795,10 +1795,10 @@
       "quota": {
         "title": "This month's saves are all used",
         "team": "{teamName} is on the Essential plan, which allows {limit} saves of routes drawn on the map per month. They are all used this month.",
-        "personal": "You are not a member of any team on the Unlimited plan: in the GPX tools, drawing on the map is limited to {limit} saves per month, all used this month.",
+        "personal": "You do not organize or administer any team on the Unlimited plan: in the GPX tools, drawing on the map is limited to {limit} saves per month, all used this month.",
         "alternative": "GPX import is still available, and the count starts again on {month} 1.",
         "teamLift": "To lift the limit, someone who administers the team can contact us.",
-        "personalLift": "Joining a team on the Unlimited plan lifts this limit."
+        "personalLift": "Organizing or administering a team on the Unlimited plan lifts this limit; being a plain member is not enough."
       }
     },
     "purgeBlocked": {
@@ -2130,7 +2130,7 @@
       "connectedOn": "Connected on {date}",
       "notConnected": "Not connected",
       "none": "No GPS service is offered at the moment.",
-      "hint": "Your Hammerhead, Garmin Connect or Wahoo accounts. “Send to device” drops a route there; automatic sending drops those of the rides you joined and of your trips' stages. Your bike computer picks them up at its next sync.",
+      "hint": "Your Hammerhead, Garmin Connect or Wahoo accounts. A route's “GPS” button, then “To a device”, drops it there; automatic sending drops those of the rides you joined and of your trips' stages. Your bike computer picks them up at its next sync.",
       "returnDenied": "You denied access at the GPS service: nothing was connected.",
       "returnFailed": "Connecting the GPS service did not succeed. Try again.",
       "disconnectTitle": "Disconnect {service}?",

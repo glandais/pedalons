@@ -21,6 +21,7 @@ import { type ImageSize, ASSET_DIRECTIVE_REGEX } from '../../lib/assetMarkdown'
 import { remarkAssetDirective } from '../../lib/remarkAssetDirective'
 import { remarkHeadingLevels, type HeadingDepth } from '../../lib/remarkHeadingLevels'
 import { AssetImage } from './AssetImage'
+import { PrefetchLink } from './PrefetchLink'
 
 export interface MarkdownDisplayProps {
   markdown: string
@@ -36,6 +37,11 @@ export interface MarkdownDisplayProps {
    * heading keeps the size of the level it was written at.
    */
   topHeadingLevel?: 2 | 3
+  /**
+   * Links to a path of the site (`/support`) stay in the tab and go through the router. For the
+   * site's own texts; what people write keeps opening in a new tab.
+   */
+  routerLinks?: boolean
 }
 
 export function MarkdownDisplay({
@@ -45,6 +51,7 @@ export function MarkdownDisplay({
   images = [],
   imageSizes,
   topHeadingLevel = 2,
+  routerLinks = false,
 }: MarkdownDisplayProps) {
   if (!markdown) {
     return null
@@ -149,16 +156,21 @@ export function MarkdownDisplay({
           ),
           li: ({ children }) => <List.Item mb={4}>{children}</List.Item>,
           // Links
-          a: ({ href, children }) => (
-            <Anchor
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              c="var(--mantine-color-anchor)"
-            >
-              {children}
-            </Anchor>
-          ),
+          a: ({ href, children }) =>
+            routerLinks && href && /^\/(?!\/)/.test(href) ? (
+              <Anchor component={PrefetchLink} to={href} c="var(--mantine-color-anchor)" inherit>
+                {children}
+              </Anchor>
+            ) : (
+              <Anchor
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                c="var(--mantine-color-anchor)"
+              >
+                {children}
+              </Anchor>
+            ),
           // Code
           code: ({ className, children }) => {
             const isInline = !className

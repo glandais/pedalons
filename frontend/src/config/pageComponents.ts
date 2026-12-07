@@ -213,6 +213,8 @@ export const pages = {
     () => import('../pages/legal/TermsOfServicePage')
   ),
   SupportPage: lazyPage('SupportPage', () => import('../pages/legal/SupportPage')),
+  HelpHomePage: lazyPage('HelpHomePage', () => import('../pages/help/HelpHomePage')),
+  HelpArticlePage: lazyPage('HelpArticlePage', () => import('../pages/help/HelpArticlePage')),
   AppsPage: lazyPage('AppsPage', () => import('../pages/apps/AppsPage')),
   FeaturesPage: lazyPage('FeaturesPage', () => import('../pages/features/FeaturesPage')),
 } as const

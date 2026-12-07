@@ -1,0 +1,45 @@
+Il faut un compte. Vous rejoignez librement une équipe ouverte à l'adhésion ; les autres se rejoignent sur invitation.
+
+## Rejoindre une équipe ouverte
+
+1. Sur le site, ouvrez [Équipes](/equipes) ; dans l'application, touchez **Découvrir des équipes**, depuis la liste de vos équipes.
+2. Cherchez l'équipe, ou gardez seulement **Ouvertes à l'adhésion**.
+3. Touchez **Rejoindre l'équipe** (**Rejoindre** sur la page d'une équipe, dans l'application). Vous entrez avec le rôle Membre, sans validation.
+
+La liste ne montre que les équipes publiques. Une équipe non répertoriée, mais ouverte, se rejoint depuis son lien.
+
+## Accepter une invitation
+
+Une invitation s'accepte avec un compte à l'adresse invitée, dont l'e-mail est vérifié. Elle vaut 14 jours.
+
+1. Ouvrez le lien de l'e-mail, ou touchez **Accepter** dans l'encadré **Vous avez une invitation en attente**.
+2. Si besoin, connectez-vous avec l'adresse invitée.
+3. Touchez **Rejoindre l'équipe**.
+
+Vous recevez le rôle choisi par la personne qui invitait.
+
+## Quitter une équipe
+
+Sur la page de l'équipe, touchez **Quitter l'équipe** (**Quitter** dans l'application), puis confirmez. Vous perdez l'accès aux contenus réservés aux membres.
+
+## Si vous ne pouvez pas rejoindre l'équipe
+
+### Sur invitation
+
+L'équipe affiche **Sur invitation** : elle n'est pas ouverte. Demandez à une personne qui l'administre de vous inviter.
+
+### Équipe complète
+
+En offre Essentielle, une équipe compte 25 membres au plus. Une invitation déjà envoyée reste valable : vous pourrez l'accepter quand une place se libère.
+
+### Invitation adressée à quelqu'un d'autre
+
+Votre session est ouverte avec une autre adresse. Déconnectez-vous, puis reconnectez-vous avec l'adresse invitée.
+
+### Invitation expirée ou annulée
+
+Demandez-en une nouvelle à l'équipe.
+
+### Quitter est impossible
+
+L'équipe doit garder au moins une personne pour l'administrer, et le site ne propose pas ce bouton au rôle Administrateur. Voyez [Gérer les rôles](/aide/gerer-les-roles).

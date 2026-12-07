@@ -1,8 +1,9 @@
 import { pages } from './pageComponents'
-import type { RoutesConfig, RouteParams } from './routes.types'
+import type { RouteConfig, RoutesConfig, RouteParams } from './routes.types'
 import { pathVariants } from './paths'
 import { tRegister } from '@/lib/i18nUtils'
 import { prefetchGetTeamQuery } from '@/api/endpoints/teams/teams'
+import { HELP_PAGES } from '@/pages/help/helpCatalog'
 import { prefetchFeatures } from '@/pages/features/featuresData'
 import { prefetchTeamSwitcher } from '@/components/team/teamSwitcherData'
 import {
@@ -100,6 +101,8 @@ import {
   privacyMeta,
   termsMeta,
   supportMeta,
+  helpMeta,
+  helpPageMeta,
   loginMeta,
 } from './routeMeta'
 import { useAuthStore } from '@/store/authStore'
@@ -325,6 +328,32 @@ export const routesConfig: RoutesConfig = [
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('legal.support.title') },
   },
+
+  // === Help centre (docs/LEDGER_*.md WEB-289) ===
+  // `noindex`, and linked from nowhere, until its first pages are written in both languages.
+  {
+    id: 'help',
+    meta: helpMeta,
+    paths: pathVariants.help(),
+    component: pages.HelpHomePage,
+    auth: 'public',
+    noindex: true,
+    parentId: null,
+    breadcrumb: { type: 'static', i18nKey: tRegister('help.title') },
+  },
+  ...HELP_PAGES.map((page): RouteConfig => ({
+    id: `help-${page.id}`,
+    meta: helpPageMeta(page.id),
+    paths: {
+      fr: pathVariants.helpPage(page.slugs.fr).fr,
+      en: pathVariants.helpPage(page.slugs.en).en,
+    },
+    component: pages.HelpArticlePage,
+    auth: 'public',
+    noindex: true,
+    parentId: 'help',
+    breadcrumb: { type: 'static', i18nKey: tRegister(`help.pages.${page.id}.title`) },
+  })),
 
   // === Auth Routes ===
   {

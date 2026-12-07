@@ -4,6 +4,7 @@
 // fetches. A missing entity, or a private one the visitor's session doesn't grant (including
 // crawlers and other anonymous SSR renders), returns undefined, and buildMetaTags then emits
 // site-wide defaults. Builders must never throw.
+import type { HelpPage } from '@/pages/help/helpCatalog'
 import type {
   GpxPreviewDto,
   PostDto,
@@ -603,6 +604,23 @@ export const supportMeta: RouteMetaFn = (ctx) => {
     image: defaultImage(ctx.origin, appName),
   }
 }
+
+export const helpMeta: RouteMetaFn = (ctx) => {
+  const appName = appNameOf(ctx)
+  return {
+    type: 'website',
+    description: ctx.t('seo.help.description', { appName }),
+    image: defaultImage(ctx.origin, appName),
+  }
+}
+
+export const helpPageMeta =
+  (id: HelpPage['id']): RouteMetaFn =>
+  (ctx) => ({
+    type: 'website',
+    description: ctx.t(`help.pages.${id}.summary`),
+    image: defaultImage(ctx.origin, appNameOf(ctx)),
+  })
 
 export const loginMeta: RouteMetaFn = (ctx) => {
   const appName = appNameOf(ctx)

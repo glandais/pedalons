@@ -28,10 +28,10 @@ On the website as in the app: **Profile → My account → Danger zone**, then "
 
 ### How do I send a route to my GPS bike computer?
 
-First connect your bike computer (Hammerhead Karoo, Garmin or Wahoo) from **Profile → Devices and services**. The "Send to device" action then appears on every route.
+First connect your Hammerhead, Garmin Connect or Wahoo account from **Profile → Devices and services**. Then, on a route, tap **GPS**, then **To a device**.
 
 ### How do I lift the limit of the Essential plan?
 
 A team on the Essential plan has at most 25 members and saves 20 routes drawn on the map per month (planner, generator, retouch). Importing a GPX file is never counted, and the count starts again on the 1st of each month. To move the team to the Unlimited plan, a person who administers it writes to us at the address above, naming the team.
 
-In the GPX tools, for a person who is a member of no team on the Unlimited plan, drawing on the map is limited to 10 saves per month; joining such a team lifts this limit.
+In the GPX tools, drawing on the map is limited to 10 saves per month per person. Organizing or administering a team on the Unlimited plan lifts this limit; being a plain member of one is not enough.

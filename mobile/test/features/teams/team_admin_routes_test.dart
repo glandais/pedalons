@@ -10,11 +10,11 @@ import 'package:pedalons/features/teams/presentation/pages/team_admin_members_pa
 void main() {
   tearDown(() => setCurrentLocale('fr'));
 
-  test('les seules pages du site sans écran : les fonctionnalités et '
-      'l\'assistance', () {
+  test('les seules pages du site sans écran : les fonctionnalités, '
+      'l\'assistance et l\'aide', () {
     // `appScreen: false` dans `contracts/routes.yaml`. L'assistance est ce
     // qu'ouvre le lien de contact d'une équipe pleine (MOB-167).
-    expect(webOnlyRouteIds, <String>{'features', 'support'});
+    expect(webOnlyRouteIds, <String>{'features', 'support', 'help'});
     expect(Paths.support(), '/support');
   });
 

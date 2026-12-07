@@ -541,7 +541,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Rejoindre une équipe en offre Illimitée lève cette limite.'),
+        find.text(
+          'Organiser ou administrer une équipe en offre Illimitée lève cette limite ; en être simple membre ne suffit pas.',
+        ),
         findsOneWidget,
       );
 

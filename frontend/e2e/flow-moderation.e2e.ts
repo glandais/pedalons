@@ -79,7 +79,7 @@ test.describe('team moderation', () => {
       await menu.click()
       await page.getByRole('menuitem', { name: 'Signaler' }).click()
 
-      const dialog = page.getByRole('dialog', { name: 'Signaler ce post' })
+      const dialog = page.getByRole('dialog', { name: 'Signaler cette publication' })
       await expect(dialog).toBeVisible()
       await expect(dialog.getByText(`Transmis à qui organise ${team.name}`)).toBeVisible()
       const send = dialog.getByRole('button', { name: 'Envoyer' })

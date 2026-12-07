@@ -69,6 +69,18 @@ export const paths = {
     }
   },
   support: () => '/support',
+  help: () => {
+    switch (getCurrentLocale()) {
+      case 'fr': return '/aide'
+      default: return '/help'
+    }
+  },
+  helpPage: (helpSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/aide/${helpSlug}`
+      default: return `/help/${helpSlug}`
+    }
+  },
   profile: () => {
     switch (getCurrentLocale()) {
       case 'fr': return '/profil'
@@ -534,6 +546,8 @@ export const pathVariants = {
   privacy: (): Record<Locale, string> => ({ en: '/privacy', fr: '/confidentialite' }),
   terms: (): Record<Locale, string> => ({ en: '/terms', fr: '/cgu' }),
   support: (): Record<Locale, string> => ({ en: '/support', fr: '/support' }),
+  help: (): Record<Locale, string> => ({ en: '/help', fr: '/aide' }),
+  helpPage: (helpSlug: string): Record<Locale, string> => ({ en: `/help/${helpSlug}`, fr: `/aide/${helpSlug}` }),
   profile: (): Record<Locale, string> => ({ en: '/profile', fr: '/profil' }),
   notifications: (): Record<Locale, string> => ({ en: '/notifications', fr: '/notifications' }),
   profilePreferences: (): Record<Locale, string> => ({ en: '/profile/preferences', fr: '/profil/preferences' }),

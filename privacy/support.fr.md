@@ -28,10 +28,10 @@ Sur le site comme dans l'application : **Profil → Mon compte → Zone de dange
 
 ### Comment envoyer un parcours vers mon compteur GPS ?
 
-Connectez d'abord votre compteur (Hammerhead Karoo, Garmin ou Wahoo) depuis **Profil → Appareils et services**. L'action « Envoyer vers un appareil » apparaît ensuite sur chaque parcours.
+Connectez d'abord votre compte Hammerhead, Garmin Connect ou Wahoo depuis **Profil → Appareils et services**. Sur un parcours, touchez ensuite **GPS**, puis **Vers un appareil**.
 
 ### Comment lever la limite de l'offre Essentielle ?
 
 Une équipe en offre Essentielle compte 25 membres au plus et enregistre 20 parcours tracés sur la carte par mois (planificateur, générateur, retouche). L'import d'un fichier GPX n'est jamais compté, et le compteur repart le 1er de chaque mois. Pour passer l'équipe en offre Illimitée, une personne qui l'administre nous écrit à l'adresse ci-dessus en indiquant l'équipe.
 
-Dans les outils GPX, pour une personne qui ne fait partie d'aucune équipe en offre Illimitée, le tracé sur la carte est limité à 10 enregistrements par mois ; rejoindre une telle équipe lève cette limite.
+Dans les outils GPX, le tracé sur la carte est limité à 10 enregistrements par mois et par personne. Organiser ou administrer une équipe en offre Illimitée lève cette limite ; en être simple membre ne suffit pas.

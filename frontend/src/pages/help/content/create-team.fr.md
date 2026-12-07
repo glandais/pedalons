@@ -1,0 +1,39 @@
+Il suffit d'un compte connecté. La personne qui crée l'équipe en devient Administrateur, le rôle qu'il faut pour la régler ensuite.
+
+## Créer l'équipe
+
+1. Ouvrez **Équipes**, puis touchez **Créer une équipe**.
+2. Saisissez le **Nom de l'équipe**, le seul champ à remplir.
+3. Touchez **Créer l'équipe**.
+
+Par défaut, elle est visible de ses seuls membres (**Équipe uniquement**) et ses fonctionnalités sont actives, sauf le trombinoscope. Sur sa page, **Premières étapes** propose **Inviter des membres**, **Créer une première sortie** et **Importer ou tracer un premier parcours**.
+
+## Régler l'équipe
+
+Touchez **Gérer** (la roue dentée sur téléphone), puis **Paramètres**.
+
+- **Visibilité de l'équipe** : **Équipe uniquement**, **Non répertorié** ou **Public**. Rendre l'équipe privée demande une confirmation : tout son contenu passe en **Équipe uniquement**, et le rouvrir ensuite se fait un contenu après l'autre.
+- **Permettre à tout le monde de rejoindre librement** : proposé quand l'équipe n'est pas privée. Sans cette option, on n'y entre que sur invitation.
+- Les fonctionnalités : **Activer les parcours**, **Activer les sorties**, **Activer les voyages**, **Activer les publications** et **Activer les annonces**. Sans parcours, il n'y a ni sorties ni voyages.
+- **Fuseau horaire** : les sorties, voyages et publications sans lieu de départ le suivent. Un changement affiche d'abord les rendez-vous touchés, puis **Changer le fuseau** le confirme.
+- **Lieu de départ par défaut** et **Lieu d'arrivée par défaut** (**Lieux par défaut** dans l'application) : proposés pour toute nouvelle sortie, parmi les lieux déjà créés pour l'équipe.
+
+Touchez **Enregistrer**.
+
+## Supprimer l'équipe
+
+Au bas de **Paramètres**, dans la **Zone de danger**, touchez **Supprimer l'équipe**, puis **Oui, supprimer l'équipe**. C'est irréversible.
+
+## Si vous ne pouvez pas créer ou régler l'équipe
+
+### Créer une équipe n'apparaît pas
+
+Connectez-vous d'abord. Sur un site réservé à une seule équipe, on ne peut pas en créer d'autre.
+
+### Paramètres n'apparaît pas
+
+Seul le rôle Administrateur peut régler l'équipe. Le rôle Organisateur voit **Gérer**, sans **Paramètres**.
+
+### L'équipe ne peut pas être supprimée
+
+Une équipe transférée depuis biketeam ne se supprime pas : ses anciennes adresses mènent vers elle.

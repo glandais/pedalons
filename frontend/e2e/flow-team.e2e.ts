@@ -230,7 +230,7 @@ test.describe('team settings', () => {
     await expect(rides).toBeDisabled()
     await expect(trips).not.toBeChecked()
     await expect(trips).toBeDisabled()
-    await form.getByRole('checkbox', { name: 'Activer les posts' }).uncheck()
+    await form.getByRole('checkbox', { name: 'Activer les publications' }).uncheck()
     await form.getByRole('checkbox', { name: 'Ouvrir le trombinoscope aux membres' }).check()
     await form.getByRole('button', { name: 'Enregistrer' }).click()
 

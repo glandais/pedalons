@@ -1,0 +1,40 @@
+Chaque personne a un seul rôle par équipe : Membre, Organisateur ou Administrateur. Seul le rôle Administrateur change les rôles et retire des membres.
+
+## Ce que permet chaque rôle
+
+| | Membre | Organisateur | Administrateur |
+|---|---|---|---|
+| Commenter, s'inscrire, publier une annonce | oui | oui | oui |
+| Créer et modifier sorties, voyages, parcours, publications, lieux, modèles de sortie | non | oui | oui |
+| Modérer les commentaires, traiter les signalements | non | oui | oui |
+| Voir la liste des membres | si le trombinoscope est ouvert | toujours, sans rôles | toujours, avec rôles |
+| Modifier les annonces des autres, les pages, les tags, les paramètres, les membres et les invitations | non | non | oui |
+
+## Changer un rôle
+
+1. Touchez **Gérer** (la roue dentée sur téléphone), puis **Membres**.
+2. Sur le site, touchez **Modifier** sur la ligne de la personne, choisissez le rôle, puis **Enregistrer**. Dans l'application, touchez la personne puis **Modifier le rôle**.
+
+Vous ne pouvez pas changer votre propre rôle : demandez à une autre personne qui administre l'équipe.
+
+## Retirer un membre
+
+Dans **Membres**, sur le site, touchez **Retirer** sur la ligne de la personne, puis confirmez. Dans l'application, touchez la personne, puis **Retirer de l'équipe** et **Retirer**.
+
+## Quitter l'équipe
+
+Touchez **Quitter l'équipe** sur la page de l'équipe, ou **Quitter** dans l'application. Le site ne propose pas ce bouton au rôle Administrateur : passez par l'application, ou faites d'abord changer votre rôle.
+
+## Si l'opération est refusée
+
+### L'équipe doit garder au moins une personne pour l'administrer
+
+La dernière personne qui administre l'équipe ne peut ni la quitter, ni être retirée, ni changer de rôle. Donnez d'abord le rôle Administrateur à quelqu'un d'autre, ou supprimez l'équipe.
+
+### Vous ne pouvez pas supprimer votre compte
+
+Si vous êtes la seule personne à administrer une équipe qui compte d'autres membres, confiez l'administration à quelqu'un d'autre, ou supprimez l'équipe. Si vous êtes son unique membre, elle est supprimée avec votre compte.
+
+### Modifier et Retirer n'apparaissent pas
+
+Seul le rôle Administrateur les voit, et jamais sur votre propre ligne.

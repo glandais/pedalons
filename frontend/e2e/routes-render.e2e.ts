@@ -230,6 +230,8 @@ const screens: Record<string, Screen> = {
       ),
   },
   support: { roles: EVERYONE, sees: heading('Aide et contact') },
+  help: { roles: EVERYONE, sees: heading('Aide') },
+  helpPage: { roles: EVERYONE, sees: heading('Participer à une sortie') },
   // The profile: its overview, then one page per subject, each under the sidebar on a desktop.
   profile: { roles: SIGNED_IN, sees: heading('Profil') },
   profilePreferences: { roles: SIGNED_IN, sees: heading('Préférences') },

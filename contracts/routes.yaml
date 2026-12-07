@@ -182,6 +182,25 @@ routes:
     mobile: true
     appScreen: false
 
+  # The help centre (docs/LEDGER_*.md WEB-289): its summary, and one page per task. `helpSlug` is a
+  # slug of frontend/src/pages/help/helpCatalog.ts, which differs between the two languages. The app
+  # has no screen for them.
+  - id: help
+    path:
+      en: /help
+      fr: /aide
+    web: true
+    mobile: true
+    appScreen: false
+  - id: helpPage
+    path:
+      en: /help/{helpSlug}
+      fr: /aide/{helpSlug}
+    params:
+      - helpSlug
+    web: true
+    mobile: false
+
   # --- User tabs ---
   - id: profile
     path:

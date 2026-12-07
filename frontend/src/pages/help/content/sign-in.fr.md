@@ -1,0 +1,43 @@
+Il faut avoir au moins 16 ans et une adresse e-mail. Le compte n'est actif qu'une fois cette adresse vérifiée.
+
+## Créer un compte
+
+1. Sur la page de connexion, touchez **Créer un compte**.
+2. Saisissez votre **Adresse e-mail** et votre **Nom affiché**, puis acceptez les conditions d'utilisation.
+3. Touchez **Créer un compte**. Aucun mot de passe n'est demandé ici.
+4. Dans les 24 heures, ouvrez l'e-mail reçu, choisissez un mot de passe de 8 caractères au moins, puis touchez **Activer mon compte**.
+
+La page propose ensuite **Configurer une clé d'accès** ou **Plus tard**.
+
+## Se connecter
+
+- Avec un mot de passe : **Se connecter** (**Connexion** dans l'application).
+- Avec une clé d'accès : **Connexion rapide** sur le site, **Se connecter avec une clé d'accès** dans l'application, si l'appareil en gère. Pour en ajouter une, ouvrez **Connexion et sécurité** dans votre profil, puis **Ajouter une clé d'accès**.
+- Avec un code, sur le site seulement : **Connexion par e-mail**, **Envoyer le code**, puis les 6 chiffres reçus, valables 5 minutes.
+
+## Retrouver un mot de passe oublié
+
+1. Touchez **Mot de passe oublié ?**, saisissez votre adresse, puis touchez **Envoyer le lien**.
+2. Ouvrez le lien reçu dans l'heure et choisissez un nouveau mot de passe. Vos autres sessions se ferment.
+
+## Si vous ne pouvez pas vous connecter
+
+### Le code ou l'e-mail n'arrive pas
+
+Regardez les courriers indésirables et vérifiez l'adresse : rien ne part si aucun compte vérifié n'y correspond.
+
+### Trop de demandes
+
+Une adresse reçoit au plus 3 codes, ou 3 liens de réinitialisation, en 5 minutes. Patientez avant d'en redemander.
+
+### Le lien ne marche pas
+
+Il ne sert qu'une fois et expire après 24 heures (activation) ou 1 heure (mot de passe). Demandez-en un nouveau : le dernier envoyé annule les précédents.
+
+### Un compte existe déjà avec cette adresse
+
+Connectez-vous, ou touchez **Mot de passe oublié ?**.
+
+### Trop de mots de passe erronés
+
+Après 5 erreurs en 15 minutes, le mot de passe est bloqué pour cette adresse ; la clé d'accès et le code restent possibles.

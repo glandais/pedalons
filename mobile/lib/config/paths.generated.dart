@@ -94,6 +94,15 @@ class Paths {
   }
 
   static String support() => '/support';
+  static String help() {
+    switch (getCurrentLocale()) {
+      case 'fr':
+        return '/aide';
+      default:
+        return '/help';
+    }
+  }
+
   static String profile() {
     switch (getCurrentLocale()) {
       case 'fr':
@@ -712,6 +721,7 @@ class PathVariants {
   };
   static Map<String, String> terms() => {'en': '/terms', 'fr': '/cgu'};
   static Map<String, String> support() => {'en': '/support', 'fr': '/support'};
+  static Map<String, String> help() => {'en': '/help', 'fr': '/aide'};
   static Map<String, String> profile() => {'en': '/profile', 'fr': '/profil'};
   static Map<String, String> notifications() => {
     'en': '/notifications',
@@ -980,7 +990,7 @@ class PathVariants {
 
 /// Builders of [PathVariants] for pages of the **site** the app has no screen
 /// for (`appScreen: false`): their path only serves to open them in a browser.
-const Set<String> webOnlyRouteIds = <String>{'features', 'support'};
+const Set<String> webOnlyRouteIds = <String>{'features', 'support', 'help'};
 
 /// Pages of the site the app opens as their parent screen (`appParent`): a
 /// map page has no screen of its own, its ride / route / stage does. Each entry
