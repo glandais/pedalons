@@ -65,10 +65,11 @@ describe('RideOverviewMap (WEB-178)', () => {
     expect(plain(screen.getByTestId('ride-map-mode').textContent)).toBe('ParcoursMétéo')
     expect(state.map.winds).toBeUndefined()
     expect(state.map.windAttribution).toBeUndefined()
-    expect(screen.queryByTestId('trace-legend')).toBeNull()
+    expect(state.map.windLegend).toBeUndefined()
+    expect([...(state.map.forecasts as Map<string, MapItemWind>).keys()]).toEqual(['route-long'])
   })
 
-  it("lays the group's wind on its route, selects it, and says it in a legend", async () => {
+  it("lays the group's wind on its route, selects it, and says it in the map's legend", async () => {
     const { onItemSelect } = show()
     await screen.findByTestId('routes-map')
     fireEvent.click(screen.getByLabelText('Météo'))
@@ -76,9 +77,12 @@ describe('RideOverviewMap (WEB-178)', () => {
     expect([...winds.keys()]).toEqual(['route-long'])
     expect(state.map.windAttribution).toEqual(attribution)
     expect(onItemSelect).toHaveBeenCalledWith('route-long')
-    const legend = plain(screen.getByTestId('trace-legend').textContent)
-    expect(legend).toContain('Face 50,0 km')
-    expect(legend).toContain('Open-Meteo.com')
+    expect(state.map.windLegend).toEqual({
+      mode: 'wind',
+      leg: myWind.leg,
+      subject: 'group',
+      attribution,
+    })
   })
 
   it('has no switch for a reader without a group', async () => {
@@ -105,7 +109,7 @@ describe('RideOverviewMap (WEB-178)', () => {
       </MantineProvider>
     )
     expect(state.map.winds).toBeUndefined()
-    expect(screen.queryByTestId('trace-legend')).toBeNull()
+    expect(state.map.windLegend).toBeUndefined()
   })
 
   it('asks for the km markers on a single trace only, never in the Météo mode', async () => {

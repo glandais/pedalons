@@ -1,14 +1,16 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconListDetails } from '@tabler/icons-react'
-import { Anchor, Group, Stack, Text } from '@mantine/core'
+import { Anchor, Checkbox, Divider, Group, Stack, Text } from '@mantine/core'
 import { TrackSurface, WeatherStatus } from '@/api/dto'
 import { WeatherStaleBadge } from '@/components/weather/WeatherStaleBadge'
+import { useMediaMatch } from '@/hooks/useResponsive'
 import { useUnits } from '@/hooks/useUnits'
 import { useMapPalette } from '@/lib/mapPalette'
 import type { TraceLegendContent, WindLegendSubject } from '@/lib/traceLegend'
 import { TRACK_SURFACE_LABEL_KEYS, surfaceShares } from '@/lib/trackSurface'
 import { MapPanel } from './MapPanel'
+import { useMapPanel } from './mapPanelState'
 import { OsmCredit } from './OsmCredit'
 import { TraceRamp } from './TraceRamp'
 import { TraceSwatch } from './TraceSwatch'
@@ -120,9 +122,90 @@ export function TraceLegend({ content }: { content: TraceLegendContent }) {
   )
 }
 
-/** The « Légende » button of a map's display column and its panel, closed until asked for. */
-export function TraceLegendControl({ content }: { content: TraceLegendContent }) {
+/** A trace the visitor can show or hide on its own: a ride's route, a trip's stage. */
+export interface TraceOption {
+  id: string
+  label: string
+  /** Its length, metres. */
+  distance: number
+  /** What its sample shows, as a CSS background: the colour of its line, or the wind's ramp. */
+  swatch: string
+  /** The trace is drawn dashed on the map (a looped colour): its sample is too. */
+  dashed?: boolean
+  visible: boolean
+}
+
+/** The traces of a map that holds several, one checkbox each (docs/LEDGER_*.md WEB-283). */
+export function TraceList({
+  traces,
+  onToggle,
+}: {
+  traces: readonly TraceOption[]
+  onToggle: (id: string) => void
+}) {
   const { t } = useTranslation()
+  const { distance } = useUnits()
+  return (
+    <Stack gap="xs" role="group" aria-label={t('map.traces.title')} data-testid="trace-list">
+      {traces.map((trace) => (
+        <Checkbox
+          key={trace.id}
+          size="sm"
+          checked={trace.visible}
+          onChange={() => onToggle(trace.id)}
+          styles={{ body: { alignItems: 'center' }, labelWrapper: { flex: 1, minWidth: 0 } }}
+          label={
+            <Group gap="xs" wrap="nowrap">
+              <TraceSwatch
+                color={trace.swatch}
+                dashed={trace.dashed}
+                variant="bar"
+                size={22}
+                thickness={6}
+              />
+              <Text size="sm" lineClamp={2} style={{ flex: 1 }}>
+                {trace.label}
+              </Text>
+              <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+                {distance(trace.distance)}
+              </Text>
+            </Group>
+          }
+        />
+      ))}
+    </Stack>
+  )
+}
+
+/** Room for the panel beside the traces, and a pointer for which it is not a sheet over the page. */
+const OPEN_ON_ARRIVAL = '(pointer: fine) and (min-width: 48em)'
+
+interface TraceLegendControlProps {
+  /** What colours the lines; none where each trace has its own colour. */
+  content?: TraceLegendContent
+  /**
+   * The traces of a map that holds several. The panel is then the only place saying whose trace is
+   * whose: it is open on arrival — except on a touch screen, where it is a sheet over the page, and
+   * on a narrow window — and stays open while the map is used.
+   */
+  traces?: readonly TraceOption[]
+  onTraceToggle?: (id: string) => void
+}
+
+/** The « Légende » button of a map's display column and its panel. */
+export function TraceLegendControl({ content, traces, onTraceToggle }: TraceLegendControlProps) {
+  const { t } = useTranslation()
+  const several = !!traces && traces.length > 1 && !!onTraceToggle
+  const { setOpened } = useMapPanel('legend')
+  const roomy = useMediaMatch(OPEN_ON_ARRIVAL)
+  const arrived = useRef(false)
+  useEffect(() => {
+    if (arrived.current || !several || !roomy) return
+    arrived.current = true
+    setOpened(true)
+  }, [several, roomy, setOpened])
+
+  if (!content && !several) return null
   return (
     <MapPanel
       id="legend"
@@ -132,8 +215,11 @@ export function TraceLegendControl({ content }: { content: TraceLegendContent })
       title={t('map.legend.title')}
       icon={<IconListDetails size={20} />}
       width={300}
+      stays={several}
     >
-      <TraceLegend content={content} />
+      {several && <TraceList traces={traces} onToggle={onTraceToggle} />}
+      {several && content && <Divider my="sm" />}
+      {content && <TraceLegend content={content} />}
     </MapPanel>
   )
 }

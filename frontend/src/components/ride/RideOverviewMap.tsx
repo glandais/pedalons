@@ -4,7 +4,6 @@ import type { WeatherAttributionDto } from '@/api/dto'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { ColorByControl } from '@/components/route/ColorByControl'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
-import { TraceLegend } from '@/components/map/TraceLegend'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 
 // Lazy load the map component (pulls in map-vendor ~1MB and chart-vendor ~150KB)
@@ -21,8 +20,8 @@ export type RideMapMode = 'routes' | 'wind'
 /**
  * A ride's map of several routes — one trace per distinct route (`rideMapRoutes`) — and, for a
  * reader registered in a group whose leg has a forecast, its Météo mode (ledger WEB-178): **that
- * group's** route coloured by its wind, with its badges, under a « Parcours | Météo » switch and the
- * wind's legend; the other routes keep their colour. Never the default; a reader registered
+ * group's** route coloured by its wind, with its badges, under a « Parcours | Météo » switch; the
+ * other routes turn to the line's neutral colour, two of theirs being the wind's own (ledger WEB-283). Never the default; a reader registered
  * nowhere has no switch — each group has the mode on its own page —, and a refetch losing the
  * forecast falls back on the routes' colours. Choosing Météo selects the group's route, so the
  * profile beside the map is the one the wind is laid on.
@@ -76,6 +75,12 @@ export function RideOverviewMap({
             onItemSelect={onItemSelect}
             winds={windOn ? winds : undefined}
             windAttribution={windOn ? attribution : undefined}
+            windLegend={
+              windOn && wind
+                ? { mode: 'wind', leg: wind.leg, subject: 'group', attribution }
+                : undefined
+            }
+            forecasts={winds}
             // A single trace's only; the Météo mode's badges take their place (WEB-146)
             kmMarkers={items.length === 1 && !windOn}
           />
@@ -87,9 +92,6 @@ export function RideOverviewMap({
         options={wind ? ['routes', 'wind'] : ['routes']}
         testId="ride-map-mode"
       />
-      {windOn && wind && (
-        <TraceLegend content={{ mode: 'wind', leg: wind.leg, subject: 'group', attribution }} />
-      )}
     </Stack>
   )
 }

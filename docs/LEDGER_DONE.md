@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **729 entrées livrées**, et des 58 entrées encore ouvertes dont une part l'est.
+Index des **729 entrées livrées**, et des 59 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -189,6 +189,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages — en partie, le reste est ouvert
 - [x] [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe — en partie, le reste est ouvert
 - [x] [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app — en partie, le reste est ouvert
 - [x] [`WEB-280`](ledger/WEB/WEB-280.md) « Supprimer définitivement » une sortie, un article, un voyage, un parcours, une page ou une annonce de la corbeille — 2026-12-06

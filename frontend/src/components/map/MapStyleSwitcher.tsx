@@ -1,22 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { IconMap } from '@tabler/icons-react'
-import { Group, Text, Stack, UnstyledButton, Switch, Checkbox, Divider } from '@mantine/core'
+import { Text, Stack, UnstyledButton, Switch, Divider } from '@mantine/core'
 import { groupStyles, isKnownGroup, type MapStyle, type MapStyleId } from './mapStyles'
 import { MapPanel } from './MapPanel'
-import { TraceSwatch } from './TraceSwatch'
 
-/** A trace the visitor can show or hide on its own: a ride's group, a trip's stage. */
-export interface MapTraceOption {
-  id: string
-  label: string
-  /** The trace's colour on the map, repeated beside its name. */
-  color: string
-  /** The trace is drawn dashed on the map (a looped colour): its sample is too. */
-  dashed?: boolean
-  visible: boolean
-}
-
-export interface MapStyleSwitcherProps {
+interface MapStyleSwitcherProps {
   /** The served basemaps, in served order. Empty while the config is in flight. */
   styles: readonly MapStyle[]
   currentStyleId: MapStyleId | undefined
@@ -30,9 +18,6 @@ export interface MapStyleSwitcherProps {
   lightMap?: boolean
   /** Left out where the switch would do nothing: a light theme, a basemap without a dark counterpart. */
   onLightMapChange?: (enabled: boolean) => void
-  /** Listed under the basemaps, one checkbox each. Left out when the map shows a single trace. */
-  traces?: readonly MapTraceOption[]
-  onTraceToggle?: (id: string) => void
 }
 
 export function MapStyleSwitcher({
@@ -46,8 +31,6 @@ export function MapStyleSwitcher({
   hillshadeBuiltIn = false,
   lightMap = false,
   onLightMapChange,
-  traces,
-  onTraceToggle,
 }: MapStyleSwitcherProps) {
   const { t } = useTranslation()
   return (
@@ -58,7 +41,7 @@ export function MapStyleSwitcher({
       label={t('map.styles.switch')}
       title={t('map.styles.title')}
       icon={<IconMap size={20} />}
-      width={traces?.length ? 240 : 200}
+      width={200}
     >
       {(close) => (
         <>
@@ -135,32 +118,6 @@ export function MapStyleSwitcher({
                     description={hillshadeBuiltIn ? t('map.hillshade.builtIn') : undefined}
                   />
                 )}
-              </Stack>
-            </>
-          )}
-          {traces && traces.length > 0 && onTraceToggle && (
-            <>
-              <Divider my="xs" />
-              <Stack gap={6}>
-                <Text size="xs" fw={600} c="dimmed" tt="uppercase">
-                  {t('map.traces.title')}
-                </Text>
-                {traces.map((trace) => (
-                  <Checkbox
-                    key={trace.id}
-                    size="sm"
-                    checked={trace.visible}
-                    onChange={() => onTraceToggle(trace.id)}
-                    label={
-                      <Group gap={6} wrap="nowrap">
-                        <TraceSwatch color={trace.color} dashed={trace.dashed} size={12} />
-                        <Text size="sm" truncate>
-                          {trace.label}
-                        </Text>
-                      </Group>
-                    }
-                  />
-                ))}
               </Stack>
             </>
           )}

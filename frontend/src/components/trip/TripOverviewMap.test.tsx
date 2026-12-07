@@ -98,7 +98,7 @@ describe('TripOverviewMap (WEB-118)', () => {
     expect(plain(screen.getByTestId('trip-map-mode').textContent)).toBe('ÉtapesMétéo')
     expect(winds()).toBeUndefined()
     expect(state.map.windAttribution).toBeUndefined()
-    expect(screen.queryByTestId('trace-legend')).toBeNull()
+    expect(state.map.windLegend).toBeUndefined()
   })
 
   it('colours every stage with a forecast by its own wind, its badges in its own zone', async () => {
@@ -123,13 +123,16 @@ describe('TripOverviewMap (WEB-118)', () => {
     show()
     await screen.findByTestId('routes-map')
     fireEvent.click(screen.getByLabelText('Météo'))
-    const legend = plain(screen.getByTestId('trace-legend').textContent)
-    expect(legend).toContain('Dos 16,0 km')
-    expect(legend).toContain('Travers 4,0 km')
-    expect(legend).toContain('Face 30,0 km')
-    expect(legend).toContain('Open-Meteo.com')
-    // Both stages ride at the default speed: said for the stages
-    expect(legend).toContain('pour les étapes sans vitesse indiquée')
+    expect(state.map.windLegend).toEqual({
+      mode: 'wind',
+      leg: expect.objectContaining({
+        windExposure: { head: 30_000, cross: 4_000, tail: 16_000 },
+        speedIsDefault: true,
+      }),
+      // Both stages ride at the default speed: said for the stages
+      subject: 'trip',
+      attribution: weather.attribution,
+    })
   })
 
   it('offers no Météo mode on a cancelled trip, nor without a forecast', async () => {
@@ -164,6 +167,6 @@ describe('TripOverviewMap (WEB-118)', () => {
       </MantineProvider>
     )
     expect(winds()).toBeUndefined()
-    expect(screen.queryByTestId('trace-legend')).toBeNull()
+    expect(state.map.windLegend).toBeUndefined()
   })
 })

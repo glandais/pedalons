@@ -6,15 +6,19 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }
 
 // A toolbar's panel is not a control of the map: it must never ask MapLibre for a column box.
 const useControl = vi.hoisted(() => vi.fn())
-vi.mock('react-map-gl/maplibre', () => ({ useControl }))
+const map = vi.hoisted(() => ({ container: undefined as HTMLElement | undefined }))
+vi.mock('react-map-gl/maplibre', () => ({
+  useControl,
+  useMap: () => ({ current: map.container && { getContainer: () => map.container } }),
+}))
 
 import { MapPanel } from './MapPanel'
 import { panelJustDismissed } from './mapPanelState'
 
-function show() {
+function show(stays = false) {
   render(
     <MantineProvider>
-      <MapPanel id="help" trigger="toolbar" label="Aide" title="Gestes" icon={null}>
+      <MapPanel id="help" trigger="toolbar" label="Aide" title="Gestes" icon={null} stays={stays}>
         <p>Contenu du panneau</p>
       </MapPanel>
     </MantineProvider>
@@ -61,5 +65,19 @@ describe('MapPanel trigger="toolbar"', () => {
     fireEvent.touchStart(document.body)
     await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'false'))
     expect(panelJustDismissed()).toBe(true)
+  })
+
+  it('stays inside the map through a press outside, when asked (WEB-283)', async () => {
+    map.container = document.body.appendChild(document.createElement('div'))
+    const button = show(true)
+    fireEvent.click(button)
+    expect(map.container).toContainElement(await screen.findByText('Contenu du panneau'))
+    fireEvent.mouseDown(document.body)
+    fireEvent.touchStart(document.body)
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'false'))
+    map.container.remove()
+    map.container = undefined
   })
 })

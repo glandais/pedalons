@@ -170,6 +170,8 @@ test('a dated preview shows its forecast on its page, to its owner and to whoeve
   await expect(section).toContainText('Mise à jour')
   await expect(section).not.toContainText('Prévision ancienne')
   // The map can be coloured by the forecast — the wind of the track, whose legend says so.
+  // Drawn by the browser alone: the page is hydrated, the switch answers.
+  await expect(main.locator('canvas.maplibregl-canvas')).toBeVisible()
   const colorBy = main.getByRole('radiogroup', { name: 'Colorer le tracé selon' })
   await expect(colorBy.getByRole('radio', { name: 'Pente' })).toBeChecked()
   await colorBy.getByText('Météo', { exact: true }).click()
@@ -590,6 +592,32 @@ test('the stage cards of a trip carry their own weather line', async ({ page, co
   await expect(secondLine.getByTestId('ride-weather-rain-alert')).toHaveCount(0)
   // Two stages: the whole weather is on each stage's page, not unrolled on the trip's.
   await expect(main.getByRole('region', { name: WEATHER_TITLE })).toHaveCount(0)
+})
+
+test("a trip's map says the wind of its stages in its legend and above its profile", async ({
+  page,
+  context,
+  hasTouch,
+}) => {
+  const { user, team, trip, names } = await tripOfTwoStages()
+
+  await signIn(context, user)
+  await page.goto(tripPath(team.slug, trip.slug))
+  const main = page.getByRole('main')
+  // Drawn by the browser alone: the page is hydrated, the switch answers.
+  await expect(main.locator('canvas.maplibregl-canvas')).toBeVisible()
+  const scale = main.getByTestId('trace-scale')
+  await expect(scale).toContainText('Pente')
+  await main.getByTestId('trip-map-mode').getByText('Météo', { exact: true }).click()
+  await expect(scale).toContainText('Vent')
+
+  // Open since the arrival with a mouse, the switch pressed outside it did not close it (WEB-283).
+  if (hasTouch) await main.getByRole('button', { name: 'Légende', exact: true }).click()
+  await expect(page.getByTestId('trace-list')).toContainText(names.first)
+  await expect(page.getByTestId('trace-list')).toContainText(names.second)
+  const legend = page.getByTestId('trace-legend')
+  await expect(legend).toContainText('Vent sur le tracé')
+  await expect(legend.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
 })
 
 test('a stage page shows the whole weather of its route', async ({ page, context }) => {

@@ -12,6 +12,9 @@ const state = vi.hoisted(() => ({
   layers: [] as Record<string, unknown>[],
   markers: [] as Record<string, unknown>[],
   toggleTrace: undefined as ((itemId: string) => void) | undefined,
+  legend: {} as Record<string, unknown>,
+  profile: {} as Record<string, unknown>,
+  scale: {} as Record<string, unknown>,
   toggleTracks: undefined as (() => void) | undefined,
   moved: [] as string[],
   dark: false,
@@ -32,18 +35,33 @@ vi.mock('react-map-gl/maplibre', () => ({
   },
   FullscreenControl: () => null,
 }))
-vi.mock('react-chartjs-2', () => ({ Line: () => null }))
+vi.mock('./ElevationChart', () => ({
+  ElevationChart: (props: Record<string, unknown>) => {
+    state.profile = props
+    return null
+  },
+}))
+vi.mock('./TraceScale', () => ({
+  TraceScale: (props: Record<string, unknown>) => {
+    state.scale = props
+    return null
+  },
+}))
+vi.mock('../map/TraceLegend', () => ({
+  TraceLegendControl: (props: Record<string, unknown>) => {
+    state.legend = props
+    state.toggleTrace = props.onTraceToggle as (itemId: string) => void
+    return null
+  },
+}))
 vi.mock('../map/PedalonsMap', () => ({
   PedalonsMap: ({
     children,
-    onTraceToggle,
     ref,
   }: {
     children?: React.ReactNode
-    onTraceToggle?: (itemId: string) => void
     ref?: React.RefObject<unknown>
   }) => {
-    state.toggleTrace = onTraceToggle
     if (ref) {
       ref.current = {
         getMap: () => ({
@@ -174,7 +192,7 @@ describe('RoutesMapView', () => {
       expect(shown()).toBeNull()
     })
 
-    it('drops the trace ticked off in the basemap panel', () => {
+    it('drops the trace ticked off in the legend', () => {
       shown(true)
       act(() => state.toggleTrace!('s2'))
       expect(screen.getByTestId('km-markers').textContent).toBe('s1,s3')
@@ -374,6 +392,69 @@ describe('RoutesMapView', () => {
       show(WINDS)
       const credit = state.sources.findLast((s) => s.id === 'routes-wind-credit')
       expect(credit?.attribution).toContain('Open-Meteo.com')
+    })
+  })
+
+  describe('legend and profile (WEB-283)', () => {
+    const swatches = () => (state.legend.traces as { swatch: string }[]).map((o) => o.swatch)
+    const windLegend = { mode: 'wind' as const, leg: headAll }
+    const lit = (id: string, winds?: ReadonlyMap<string, MapItemWind>) =>
+      render(
+        <MantineProvider>
+          <RoutesMapView
+            items={ITEMS}
+            teamSlug="np"
+            highlightedItemId={id}
+            winds={winds}
+            windLegend={windLegend}
+            forecasts={WINDS}
+          />
+        </MantineProvider>
+      )
+
+    it('names every trace with its length, in its colour, and no ramp', () => {
+      lit('s1')
+      expect(state.legend.traces).toMatchObject([
+        { id: 's1', label: 'Aller', distance: 20_000, swatch: light(0), visible: true },
+        { id: 's2', label: 'Retour', swatch: light(1) },
+        { id: 's3', label: 'Fin', swatch: light(2) },
+      ])
+      expect(state.legend.content).toBeUndefined()
+    })
+
+    it("follows the lines in the Météo mode: the wind's ramp, or the neutral colour", () => {
+      lit('s1', WINDS)
+      expect(swatches()[0]).toContain('linear-gradient')
+      expect(swatches()[1]).toBe(swatches()[0])
+      expect(swatches()[2]).toBe(MAP_PALETTE.light.slope.neutral)
+      expect(state.legend.content).toBe(windLegend)
+    })
+
+    it('lists nothing for a single trace', () => {
+      render(
+        <MantineProvider>
+          <RoutesMapView items={ITEMS.slice(0, 1)} teamSlug="np" />
+        </MantineProvider>
+      )
+      expect(state.legend.traces).toBeUndefined()
+    })
+
+    it('colours the profile by the grade, the forecast only said in its tooltip', () => {
+      lit('s1')
+      expect(state.profile.colorBy).toBeUndefined()
+      expect(state.profile.wind).toBeUndefined()
+      expect(state.profile.forecastWinds).toHaveLength(21)
+      expect(state.scale.content).toEqual({ mode: 'grade' })
+    })
+
+    it('adds the wind under it in the Météo mode, on a trace that has a forecast', () => {
+      lit('s2', WINDS)
+      expect(state.profile.wind).toBeDefined()
+      expect(state.scale.content).toEqual({ mode: 'wind', leg: tailAll })
+      cleanup()
+      lit('s3', WINDS)
+      expect(state.profile.wind).toBeUndefined()
+      expect(state.scale.content).toEqual({ mode: 'grade' })
     })
   })
 

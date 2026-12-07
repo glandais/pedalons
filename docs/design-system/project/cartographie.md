@@ -43,7 +43,10 @@ translucide.
   (la rampe du mode et ses repères en mots, ou un échantillon par revêtement, et les crédits des
   données) ; l'échelle au-dessus du profil (la rampe, un curseur au point survolé, aucune valeur
   écrite) en Pente, Météo et Difficulté ; la répartition du revêtement sur une page de détail, jamais en
-  plein écran. Panneau fermé à l'arrivée sur une carte d'un seul parcours.
+  plein écran. Sur une carte de plusieurs parcours, le panneau commence par une ligne par tracé :
+  case de visibilité, échantillon, nom, distance ; en Météo, l'échantillon est la rampe du vent, ou
+  `slope-neutral` sans prévision. Panneau fermé à l'arrivée, sauf au site, à la souris, sur une
+  carte de plusieurs parcours.
 - **Ordre des couches** : ombrage du relief, puis liseré, puis tracé, puis chevrons de sens, puis
   marqueurs.
 - Point de parcours : pastille de sa famille, anneau blanc de 2 px, pictogramme foncé sur un disque
@@ -59,7 +62,7 @@ rien.
 ## Contrôles d'une carte
 
 La même zone sur toutes les cartes : recherche en haut à gauche, caméra (zoom, nord, localiser,
-plein écran) en colonne haut gauche, affichage (fond, traces, légende) en colonne haut droite, outils de la
+plein écran) en colonne haut gauche, affichage (fond, légende et traces) en colonne haut droite, outils de la
 tâche en barre en bas au centre, échelle et crédit sur la ligne du bas. 36 px à la souris, 44 px au
 doigt, `radius-md`, jamais plus de cinq boutons par colonne ; chaque icône a un nom accessible.
 Dans l'app, en plein écran : « Légende » au-dessus de « Calques » en bas à droite, et pour un seul

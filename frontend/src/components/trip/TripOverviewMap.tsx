@@ -4,7 +4,6 @@ import type { TripDto, TripWeatherDto } from '@/api/dto'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { ColorByControl } from '@/components/route/ColorByControl'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
-import { TraceLegend } from '@/components/map/TraceLegend'
 import { combinedWindLegend, tripMapWinds } from '@/lib/tripWeatherOnMap'
 
 // Lazy load the map component (pulls in map-vendor ~1MB and chart-vendor ~150KB)
@@ -22,7 +21,7 @@ export type TripMapMode = 'stages' | 'wind'
  * A trip's overview map — its own route, or every stage's — and, with a forecast, its Météo mode
  * (ledger WEB-118, plan 2026-10-24-weather-on-map.md §5 palier 3 lot B): every stage with a wind
  * forecast coloured by its own wind, at its own day, its badges read in its own zone
- * (`tripMapWinds`), under a « Étapes | Météo » switch and one legend for the stages taken together
+ * (`tripMapWinds`), under a « Étapes | Météo » switch, with one legend for the stages taken together
  * (`combinedWindLegend`: their shares add up). Never the default; on offer only when a stage has a
  * forecast — not on a trip over or cancelled, not for a stage gone —, and a refetch losing them
  * falls back on the stages.
@@ -69,6 +68,18 @@ export function TripOverviewMap({
             onItemSelect={onItemSelect}
             winds={mode === 'wind' ? winds : undefined}
             windAttribution={mode === 'wind' ? weather?.attribution : undefined}
+            windLegend={
+              mode === 'wind' && legend
+                ? {
+                    mode: 'wind',
+                    leg: legend,
+                    // A trip on its own route has no stage: its single leg
+                    subject: trip.routeSlug ? 'stage' : 'trip',
+                    attribution: weather?.attribution,
+                  }
+                : undefined
+            }
+            forecasts={winds}
             // Each stage's, from its own start; the Météo mode's badges take their place (WEB-146)
             kmMarkers={mode !== 'wind'}
           />
@@ -80,17 +91,6 @@ export function TripOverviewMap({
         options={legend ? ['stages', 'wind'] : ['stages']}
         testId="trip-map-mode"
       />
-      {mode === 'wind' && legend && (
-        <TraceLegend
-          content={{
-            mode: 'wind',
-            leg: legend,
-            // A trip on its own route has no stage: its single leg
-            subject: trip.routeSlug ? 'stage' : 'trip',
-            attribution: weather?.attribution,
-          }}
-        />
-      )}
     </Stack>
   )
 }

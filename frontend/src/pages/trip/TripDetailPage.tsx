@@ -247,10 +247,10 @@ export function TripDetailPage() {
           )}
         </Stack>
 
-        {/* With a forecast, its Météo mode: every stage by its own wind (WEB-118). The map's
-            controls sit under it: the --solo height keeps room for them. */}
+        {/* With a forecast, its Météo mode: every stage by its own wind (WEB-118). Its
+            switch sits under the map: the --switch height keeps room for it. */}
         {mapItems.length > 0 && (
-          <Box className="detail-map detail-map--fill detail-map--solo">
+          <Box className="detail-map detail-map--fill detail-map--switch">
             <TripOverviewMap
               trip={trip}
               items={mapItems}

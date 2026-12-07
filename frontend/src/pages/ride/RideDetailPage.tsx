@@ -408,13 +408,14 @@ export function RideDetailPage() {
             reading follow the visual order, moved first below md by the grid areas */}
         {hasMap && (
           <Box
-            // The --solo height keeps room for the colour modes under the map: a single route's,
-            // or the Météo mode of the reader's group on a map of several routes (WEB-178).
-            className={
-              soloRouteSlug || mapWinds.size > 0
-                ? 'detail-map detail-map--fill detail-map--solo'
-                : 'detail-map detail-map--fill'
-            }
+            // Room under the map: --solo for a single route's colour modes and surface, --switch for
+            // the Météo mode of the reader's group on a map of several routes (WEB-178).
+            className={[
+              'detail-map detail-map--fill',
+              soloRouteSlug ? 'detail-map--solo' : mapWinds.size > 0 && 'detail-map--switch',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             {soloRouteSlug ? (
               // A solo ride on one route: the group page's map, its profile, its Météo mode, and the

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { TrackSurface, TrackSurfaceState, type TrackDto } from '@/api/dto'
 import { MAP_PALETTE } from '@/lib/mapColors.generated'
@@ -8,13 +8,27 @@ import { okWeather, plain, weatherLeg } from '@/test/weatherFixtures'
 
 const basemap = vi.hoisted(() => ({ dark: false }))
 vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: basemap.dark }) }))
+vi.mock('./MapControl', () => ({
+  MapControlGroup: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  MapControlButton: ({
+    label,
+    active,
+    icon: _icon,
+    ...props
+  }: {
+    label: string
+    active?: boolean
+    icon: React.ReactNode
+  }) => <button type="button" {...props} aria-label={label} aria-pressed={active} />,
+}))
 vi.mock('react-i18next', async () => {
   const { frenchT } = await import('@/test/frenchT')
   return { useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }) }
 })
 
 import { TraceScale } from '@/components/route/TraceScale'
-import { TraceLegend } from './TraceLegend'
+import { MapPanelContext, useMapPanelState } from './mapPanelState'
+import { TraceLegend, TraceLegendControl, type TraceOption } from './TraceLegend'
 
 afterEach(() => {
   cleanup()
@@ -130,5 +144,66 @@ describe('TraceScale (WEB-282)', () => {
   it('is absent in the surface mode', () => {
     scale({ mode: 'surface', tracks }, 2)
     expect(screen.queryByTestId('trace-scale')).toBeNull()
+  })
+})
+
+describe('TraceLegendControl (WEB-283)', () => {
+  const traces: TraceOption[] = [
+    { id: 'a', label: 'Chill', distance: 42_000, swatch: '#111111', visible: true },
+    { id: 'b', label: 'Rapide', distance: 85_500, swatch: '#222222', visible: false },
+  ]
+  /** A mouse on a wide window, or a finger. */
+  const pointer = (fine: boolean) =>
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query.includes('pointer: fine') === fine,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    )
+  afterEach(() => vi.restoreAllMocks())
+
+  /** The open panel is the map's to hold (`PedalonsMap`). */
+  const OnMap = ({ children }: { children: React.ReactNode }) => (
+    <MapPanelContext.Provider value={useMapPanelState()}>{children}</MapPanelContext.Provider>
+  )
+  const show = (props: React.ComponentProps<typeof TraceLegendControl>) =>
+    render(
+      <MantineProvider>
+        <OnMap>
+          <TraceLegendControl {...props} />
+        </OnMap>
+      </MantineProvider>
+    )
+
+  it('is open on arrival on a map of several traces, one checkbox each', async () => {
+    pointer(true)
+    const onTraceToggle = vi.fn()
+    show({ traces, onTraceToggle })
+    const list = await screen.findByTestId('trace-list')
+    expect(plain(list.textContent)).toBe('Chill42,0 kmRapide85,5 km')
+    const boxes = list.querySelectorAll<HTMLInputElement>('input[type=checkbox]')
+    expect([...boxes].map((box) => box.checked)).toEqual([true, false])
+    fireEvent.click(boxes[1])
+    expect(onTraceToggle).toHaveBeenCalledWith('b')
+    expect(screen.queryByTestId('trace-legend')).toBeNull()
+  })
+
+  it('waits for its button under a finger, where it is a sheet over the page', () => {
+    pointer(false)
+    show({ traces, onTraceToggle: () => {} })
+    expect(screen.getByLabelText('Légende')).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByTestId('trace-list')).toBeNull()
+  })
+
+  it('waits for its button on a single trace, and has none with nothing to say', () => {
+    pointer(true)
+    show({ content: { mode: 'grade' } })
+    expect(screen.getByLabelText('Légende')).toHaveAttribute('aria-pressed', 'false')
+    cleanup()
+    show({})
+    expect(screen.queryByLabelText('Légende')).toBeNull()
   })
 })

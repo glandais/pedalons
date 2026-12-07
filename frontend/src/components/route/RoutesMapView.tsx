@@ -1,29 +1,16 @@
 import { Fragment, useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import type { LngLatBoundsLike } from 'maplibre-gl'
 import { Source, Layer, MapRef, MapMouseEvent } from 'react-map-gl/maplibre'
-import { Line } from 'react-chartjs-2'
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Filler,
-  ChartOptions,
-  ChartData,
-  ChartEvent,
-  ActiveElement,
-  TooltipItem,
-} from 'chart.js'
 import { useTranslation } from 'react-i18next'
-import { Box, Center, Text, Paper, useMantineTheme } from '@mantine/core'
+import { Box, Center, Text, Paper } from '@mantine/core'
 import { useMapHeight } from '@/hooks/useResponsive'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
-import type { RouteDetailDto, WeatherAttributionDto } from '@/api/dto'
+import { useForecastWinds, useRouteWindColors } from '@/hooks/useRouteWindColors'
+import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
+import type { RouteDetailDto, TrackDto, WeatherAttributionDto } from '@/api/dto'
 import { WeatherLegsMarkers } from '@/components/weather/WeatherLegsMarkers'
+import { rampColors, type WindLegendContent } from '@/lib/traceLegend'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 import { attributionHtml } from '@/lib/weatherOnRoute'
 import { windTraceLines } from './routesMapWind'
@@ -32,32 +19,29 @@ import {
   calculateBounds,
   distance as haversineDistance,
   findNearestPoint,
-  getElevationAxisBounds,
   routeToGeoJSON,
 } from '../map/mapUtils'
-import { crosshairPlugin, type ChartWithCrosshair } from './chartCrosshair'
-import { elevationAfterBuildTicks } from './elevationAxis'
+import { ElevationChart } from './ElevationChart'
+import { TraceScale } from './TraceScale'
 import { PedalonsMap } from '../map/PedalonsMap'
 import { HideTrackControl } from '../map/HideTrackControl'
 import { MapFullscreenControl } from '../map/MapFullscreenControl'
 import { routeArrowLayout } from '../map/routeArrowLayout'
 import { useHideTrackKey } from '@/hooks/useHideTrackKey'
-import { useUnits } from '../../hooks/useUnits'
 import { getOverlayBg } from '@/lib/colors'
 import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
+import { TraceLegendControl, type TraceOption } from '../map/TraceLegend'
 import { TraceLayers } from '../map/TraceLayers'
 // maplibre-gl CSS is provided by maplibre-theme in index.css
 
-// Register Chart.js components
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Filler)
-
 /**
- * The chart overlay is 150px at the bottom; the extra bottom padding keeps the traces clear of it.
+ * The profile overlay is at most 200px at the bottom; the extra bottom padding keeps the traces clear of it.
  * At the bottom rather than the top: on a phone it spans the map's width, and at the top it covered
  * the control columns (zoom, basemaps, fullscreen) of a fine pointer.
  */
-const ROUTES_FIT_PADDING = { top: 50, bottom: 170, left: 50, right: 50 } as const
+const ROUTES_FIT_PADDING = { top: 50, bottom: 220, left: 50, right: 50 } as const
 
+const NO_TRACKS: TrackDto[] = []
 const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 /** The badge whose popup is open, among every trace's: one at a time over the whole map. */
@@ -110,6 +94,10 @@ export interface RoutesMapViewProps {
   winds?: ReadonlyMap<string, MapItemWind>
   /** The forecast's credit, owed while the wind colours the traces. */
   windAttribution?: WeatherAttributionDto
+  /** The wind's legend in the Météo mode, every trace with a forecast taken together. */
+  windLegend?: WindLegendContent
+  /** The forecasts whatever the mode, by item id: the profile's tooltip says the wind (WEB-281). */
+  forecasts?: ReadonlyMap<string, MapItemWind>
   /**
    * The km markers of every shown trace, each counted from its own start (ledgers WEB-145,
    * WEB-146). The page decides: not on a ride's several routes, not in the Météo mode.
@@ -127,29 +115,19 @@ export function RoutesMapView({
   variant = 'full',
   winds,
   windAttribution,
+  windLegend,
+  forecasts,
   kmMarkers = false,
 }: RoutesMapViewProps) {
   const { t } = useTranslation()
   const mapHeight = useMapHeight(variant)
   const colorScheme = useResolvedColorScheme()
-  const theme = useMantineTheme()
   const palette = useMapPalette()
-  const { config, distance, formatDistance, formatElevation, elevation } = useUnits()
   const mapRef = useRef<MapRef>(null)
 
-  // Chart colors based on color scheme
-  const chartColors = useMemo(
-    () => ({
-      text: colorScheme === 'dark' ? theme.colors.dark[0] : theme.colors.dark[7],
-      grid: colorScheme === 'dark' ? theme.colors.dark[4] : theme.colors.gray[3],
-      background: getOverlayBg(colorScheme, true),
-      crosshair: colorScheme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.3)',
-    }),
-    [colorScheme, theme.colors.dark, theme.colors.gray]
-  )
   const [ownSelectedRouteId, setSelectedRouteId] = useState<string | null>(null)
   const selectedRouteId = selectedItemId !== undefined ? selectedItemId : ownSelectedRouteId
-  // Traces the visitor unticked in the basemap panel. Their layers stay mounted, hidden through
+  // Traces the visitor unticked in the legend. Their layers stay mounted, hidden through
   // `visibility`, so the click handler's layer list never names a layer that is gone.
   const [hiddenItemIds, setHiddenItemIds] = useState<ReadonlySet<string>>(() => new Set())
   const toggleTrace = useCallback((itemId: string) => {
@@ -168,7 +146,6 @@ export function RoutesMapView({
   // Position cursor shared by the map and the profile, as an index into the *highlighted* route's
   // points. -1 = nothing hovered.
   const [hoveredPointIndex, setHoveredPointIndex] = useState(-1)
-  const chartRef = useRef<ChartJS<'line'>>(null)
 
   // One bulk request for every distinct route slug on the screen, instead of one `getRoute`
   // per item (several ride groups, or every stage of a trip, often share the same route).
@@ -279,20 +256,20 @@ export function RoutesMapView({
     return visibleRoutes.find((r) => r.itemId === id) ?? visibleRoutes[0] ?? null
   }, [targetId, lastTargetId, visibleRoutes])
 
-  // One checkbox per trace in the basemap panel, once there is more than one to choose from
-  const traceOptions = useMemo(
-    () =>
-      routesData.length > 1
-        ? routesData.map((r) => ({
-            id: r.itemId,
-            label: r.itemName,
-            color: r.color,
-            dashed: r.dashed,
-            visible: !hiddenItemIds.has(r.itemId),
-          }))
-        : undefined,
-    [routesData, hiddenItemIds]
-  )
+  // One checkbox per trace in the legend, once there is more than one to choose from. In the Météo
+  // mode its sample follows the line: the wind's ramp, or the neutral colour without a forecast.
+  const traceOptions = useMemo<TraceOption[] | undefined>(() => {
+    if (routesData.length < 2) return undefined
+    const windRamp = `linear-gradient(90deg, ${rampColors('wind', palette).join(', ')})`
+    return routesData.map((r) => ({
+      id: r.itemId,
+      label: r.itemName,
+      distance: r.distance,
+      swatch: !winds ? r.color : winds.get(r.itemId) ? windRamp : palette.slope.neutral,
+      dashed: r.dashed && !winds,
+      visible: !hiddenItemIds.has(r.itemId),
+    }))
+  }, [routesData, hiddenItemIds, winds, palette])
 
   const handlePolylineClick = useCallback(
     (itemId: string) => {
@@ -388,26 +365,6 @@ export function RoutesMapView({
     }
   }, [highlightedItemIdOnMap])
 
-  // Map → profile: mirror the cursor as a crosshair + tooltip on the chart (profile → map goes the
-  // other way, through the chart's own `onHover`).
-  useEffect(() => {
-    const chart = chartRef.current as ChartWithCrosshair | null
-    if (!chart) return
-
-    const point = hoveredPointIndex >= 0 ? chart.getDatasetMeta(0).data[hoveredPointIndex] : null
-    if (point) {
-      chart.crosshair = { x: point.x, color: chartColors.crosshair }
-      chart.tooltip?.setActiveElements([{ datasetIndex: 0, index: hoveredPointIndex }], {
-        x: point.x,
-        y: point.y,
-      })
-    } else {
-      chart.crosshair = null
-      chart.tooltip?.setActiveElements([], { x: 0, y: 0 })
-    }
-    chart.update()
-  }, [hoveredPointIndex, chartColors.crosshair])
-
   // Create GeoJSON data for each route: its whole tracks (and its chevrons), plus, in the Météo
   // mode, its stretches of one wind colour
   const windColors = palette.wind
@@ -488,116 +445,21 @@ export function RoutesMapView({
     return routesData.map((r) => `line-${r.itemId}`)
   }, [routesData])
 
-  // Prepare chart data from highlighted route
-  const chartData: ChartData<'line'> | null = highlightedRoute
-    ? {
-        labels: highlightedRoute.trackPoints.map((p) => formatDistance(p[3])),
-        datasets: [
-          {
-            label: 'Elevation',
-            data: highlightedRoute.trackPoints.map((p) => p[2]),
-            fill: true,
-            backgroundColor: `${highlightedRoute.color}33`,
-            borderColor: highlightedRoute.color,
-            borderWidth: 2,
-            pointRadius: 0,
-            tension: 0.1,
-          },
-        ],
-      }
-    : null
-
-  const yBounds = useMemo(
-    () =>
-      highlightedRoute
-        ? getElevationAxisBounds(highlightedRoute.trackPoints.map((p) => p[2]))
-        : null,
+  // The lit trace's profile, as every profile of the site (docs/LEDGER_*.md WEB-283): coloured by
+  // the grade in the theme's tone — never by the trace's colour, which is the basemap's —, with the
+  // wind under it in the Météo mode. No waypoints: this map draws none.
+  const profileRoute = useMemo(
+    () => (highlightedRoute ? { ...highlightedRoute.route, waypoints: [] } : null),
     [highlightedRoute]
   )
-
-  const chartOptions: ChartOptions<'line'> = useMemo(
-    () => ({
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: {
-        mode: 'index',
-        intersect: false,
-      },
-      plugins: {
-        legend: {
-          display: false,
-        },
-        tooltip: {
-          enabled: true,
-          backgroundColor: chartColors.background,
-          titleColor: chartColors.text,
-          bodyColor: chartColors.text,
-          borderColor: chartColors.grid,
-          borderWidth: 1,
-          callbacks: {
-            title: (tooltipItems: TooltipItem<'line'>[]) => {
-              if (tooltipItems.length > 0 && highlightedRoute) {
-                const index = tooltipItems[0].dataIndex
-                const point = highlightedRoute.trackPoints[index]
-                return `${distance(point[3])}`
-              }
-              return ''
-            },
-            label: (item: TooltipItem<'line'>) => {
-              return `${elevation(item.parsed.y ?? 0)}`
-            },
-          },
-        },
-      },
-      scales: {
-        x: {
-          display: true,
-          title: {
-            display: true,
-            text: t('map.profile.distanceAxis', { unit: config.distanceUnit }),
-            color: chartColors.text,
-          },
-          ticks: {
-            maxTicksLimit: 10,
-            color: chartColors.text,
-          },
-          grid: {
-            color: chartColors.grid,
-          },
-        },
-        y: {
-          display: true,
-          min: yBounds?.min,
-          max: yBounds?.max,
-          // Round ticks in feet too, labelled in the reader's unit and format (WEB-187)
-          afterBuildTicks: elevationAfterBuildTicks(config.elevationMultiplier),
-          title: {
-            display: true,
-            text: t('map.profile.elevationAxis', { unit: config.elevationUnit }),
-            color: chartColors.text,
-          },
-          ticks: {
-            color: chartColors.text,
-            callback: (value: string | number) => formatElevation(Number(value)),
-            // The bounds are the route's raw min/max, never round numbers — let Chart.js label
-            // only the round ticks it picks inside the range.
-            includeBounds: false,
-          },
-          grid: {
-            color: chartColors.grid,
-          },
-        },
-      },
-      // Profile → map: the marker follows the point under the pointer, and leaving the strip
-      // (Chart.js reports no active element) drops it.
-      onHover: (_event: ChartEvent, activeElements: ActiveElement[]) => {
-        setHoveredPointIndex(activeElements.length > 0 ? activeElements[0].index : -1)
-      },
-      // false, not a zero duration, which still builds an animation per point property.
-      animation: false,
-    }),
-    [chartColors, highlightedRoute, config, distance, elevation, formatElevation, yBounds, t]
+  const profileTracks = profileRoute?.tracks ?? NO_TRACKS
+  const litWind = litItemId ? winds?.get(litItemId) : undefined
+  const { profileWind } = useRouteWindColors(profileTracks, litWind?.leg)
+  const forecastWinds = useForecastWinds(
+    profileTracks,
+    (litWind ?? (litItemId ? forecasts?.get(litItemId) : undefined))?.leg
   )
+  const { surfaceLabelAt } = useRouteSurfaceColors(profileTracks, 'grade')
 
   if (isLoading) {
     return (
@@ -652,7 +514,7 @@ export function RoutesMapView({
         className={[
           'map-stack',
           colorScheme === 'dark' && 'dark',
-          chartData && 'routes-map--profile',
+          profileRoute && 'routes-map--profile',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -671,9 +533,12 @@ export function RoutesMapView({
           onMouseMove={handleMapMouseMove}
           onMouseOut={clearHoveredPoint}
           interactiveLayerIds={tracksHidden ? [] : interactiveLayerIds}
-          traces={traceOptions}
-          onTraceToggle={toggleTrace}
         >
+          <TraceLegendControl
+            content={winds ? windLegend : undefined}
+            traces={traceOptions}
+            onTraceToggle={toggleTrace}
+          />
           <HideTrackControl hidden={tracksHidden} onToggle={toggleTracksHidden} />
 
           {/* Room to tell a dozen overlaid traces apart. Fullscreens the map container only, so the
@@ -782,21 +647,39 @@ export function RoutesMapView({
             index.css (`routes-map--profile`), with the insets that lift the map's bottom line —
             the scale bar always, the bottom-right corner below `sm` only — above it.
             docs/LEDGER_*.md WEB-157. */}
-        {chartData && (
+        {profileRoute && (
           <Paper
             className="routes-map-profile"
             pos="absolute"
             bottom={0}
             left={0}
             shadow="lg"
-            style={{ zIndex: 1000, pointerEvents: 'auto', backgroundColor: chartColors.background }}
+            onMouseLeave={clearHoveredPoint}
+            style={{
+              zIndex: 1000,
+              display: 'flex',
+              flexDirection: 'column',
+              pointerEvents: 'auto',
+              backgroundColor: getOverlayBg(colorScheme, true),
+            }}
           >
-            <Line
-              ref={chartRef}
-              data={chartData}
-              options={chartOptions}
-              plugins={[crosshairPlugin]}
+            {/* The wind's scale where the profile has its band; the grade's otherwise */}
+            <TraceScale
+              content={litWind ? { mode: 'wind', leg: litWind.leg } : { mode: 'grade' }}
+              tracks={profileTracks}
+              forecastWinds={forecastWinds}
+              hoveredPointIndex={hoveredPointIndex}
             />
+            <Box style={{ flex: 1, minHeight: 0 }}>
+              <ElevationChart
+                route={profileRoute}
+                hoveredPointIndex={hoveredPointIndex}
+                onHoverPoint={setHoveredPointIndex}
+                surfaceLabelAt={surfaceLabelAt}
+                wind={profileWind}
+                forecastWinds={forecastWinds}
+              />
+            </Box>
           </Paper>
         )}
       </Box>
