@@ -9,7 +9,7 @@ description: Use when modifying files in frontend/src/components/ or frontend/sr
 
 Mantine v9 component library with TypeScript, dark mode, and form integration. All components require `MantineProvider` wrapper.
 
-**Docs:** https://mantine.dev/llms.txt
+**Docs:** the `mantine` MCP server (`.mcp.json`) — `search_docs` to find a page, `get_item_props` for a component's exact props, `get_item_doc` for its page (outline first, then one `section`; `full` can be very large). Without it: https://mantine.dev/llms.txt. The project patterns below and `docs/BRANDING.md` win over the generic docs.
 
 ## Theme Configuration
 

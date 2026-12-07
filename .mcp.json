@@ -15,6 +15,15 @@
         "mobile/tool/patrol_mcp.sh"
       ],
       "env": {}
+    },
+    "mantine": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@mantine/mcp-server"
+      ],
+      "env": {}
     }
   }
 }
