@@ -7,6 +7,8 @@ import { MAP_PALETTE } from '@/lib/mapColors.generated'
 const seen = vi.hoisted(() => ({
   layers: [] as Record<string, unknown>[],
   moved: [] as string[],
+  legend: undefined as unknown,
+  click: undefined as ((event: unknown) => void) | undefined,
 }))
 
 vi.mock('react-map-gl/maplibre', () => ({
@@ -19,10 +21,21 @@ vi.mock('react-map-gl/maplibre', () => ({
 vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
 vi.mock('@/hooks/useDefaultMapView', () => ({ useDefaultMapView: () => undefined }))
 vi.mock('@/hooks/useResolvedColorScheme', () => ({ useResolvedColorScheme: () => 'light' }))
+vi.mock('../map/TraceLegend', () => ({
+  TraceLegendControl: ({ content }: { content: unknown }) => {
+    seen.legend = content
+    return null
+  },
+}))
+interface MapProps {
+  children?: React.ReactNode
+  onClick?: (event: unknown) => void
+}
 vi.mock('../map/PedalonsMap', async () => {
   const { forwardRef, useImperativeHandle } = await import('react')
   return {
-    PedalonsMap: forwardRef(({ children }: { children?: React.ReactNode }, ref) => {
+    PedalonsMap: forwardRef(({ children, onClick }: MapProps, ref) => {
+      seen.click = onClick
       useImperativeHandle(ref, () => ({
         getMap: () => ({
           getLayer: () => true,
@@ -49,6 +62,7 @@ vi.mock('@/lib/polyline', () => ({
   ],
 }))
 
+import { markPanelDismissed } from '../map/mapPanelState'
 import { RouteRetouchMap } from './RouteRetouchMap'
 
 const candidate = (startIndex: number, endIndex: number) =>
@@ -144,5 +158,47 @@ describe('RouteRetouchMap (BRAND-12)', () => {
       'retouch-arrows-1',
     ])
     expect(seen.moved.slice(-2)).toEqual(['retouch-changed-line-casing', 'retouch-changed-line'])
+  })
+})
+
+describe('RouteRetouchMap legend (WEB-284)', () => {
+  const map = (candidates: RetouchedRouteDto[], onPick = vi.fn()) => (
+    <MantineProvider>
+      <RouteRetouchMap
+        original={[
+          [5, 45],
+          [5.3, 45.3],
+        ]}
+        candidates={candidates}
+        selected={0}
+        hovered={null}
+        placing
+        onPick={onPick}
+        height="400px"
+      />
+    </MantineProvider>
+  )
+
+  it('names what is drawn: the current track alone, then the proposals', () => {
+    const { rerender } = render(map([]))
+    expect(seen.legend).toEqual({ mode: 'retouch', kept: false, changed: false, others: false })
+    rerender(map([candidate(1, 2)]))
+    expect(seen.legend).toEqual({ mode: 'retouch', kept: true, changed: true, others: false })
+    rerender(map([candidate(1, 2), candidate(1, 2)]))
+    expect(seen.legend).toEqual({ mode: 'retouch', kept: true, changed: true, others: true })
+  })
+
+  it('does not take the press that closes a panel for a finish', () => {
+    vi.useFakeTimers()
+    const onPick = vi.fn()
+    render(map([], onPick))
+    const click = () => seen.click?.({ lngLat: { lat: 45, lng: 5 } })
+    markPanelDismissed()
+    click()
+    expect(onPick).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(600)
+    click()
+    expect(onPick).toHaveBeenCalledWith({ lat: 45, lng: 5 })
+    vi.useRealTimers()
   })
 })

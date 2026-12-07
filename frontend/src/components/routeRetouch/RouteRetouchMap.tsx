@@ -10,9 +10,11 @@ import { decode2 } from '@/lib/polyline'
 import { useMapPalette } from '@/lib/mapPalette'
 import { changedCoords, circleCoords, isTruncation } from '@/lib/routeRetouch'
 import { EndMarker, StartMarker } from '../map/MapMarkers'
+import { panelJustDismissed } from '../map/mapPanelState'
 import { PedalonsMap } from '../map/PedalonsMap'
 import { routeArrowLayout } from '../map/routeArrowLayout'
 import { TraceLayers } from '../map/TraceLayers'
+import { TraceLegendControl } from '../map/TraceLegend'
 
 interface RouteRetouchMapProps {
   /** The original route, `[lng, lat]` pairs. */
@@ -41,7 +43,9 @@ function lineFeature(coordinates: number[][]): GeoJSON.Feature<GeoJSON.LineStrin
  * The preview of a retouch, in the palette of the basemap (ledger BRAND-12): the original dashed
  * behind (`trackMuted`), the proposals over it — the kept or hovered one in `track` and above the
  * others, which stay `trackMuted`; the kept one carries direction chevrons —, the stretch that
- * changed (`trackChanged`) on top of every trace, the asked finish with the range searched round it. A tap places the finish while `placing`.
+ * changed (`trackChanged`) on top of every trace, the asked finish with the
+ * range searched round it. The « Légende » panel names the strokes (docs/LEDGER_*.md WEB-284). A tap
+ * places the finish while `placing`.
  */
 export function RouteRetouchMap({
   original,
@@ -165,7 +169,9 @@ export function RouteRetouchMap({
     : (defaultView ?? undefined)
 
   const handleClick = (event: MapLayerMouseEvent) => {
-    if (placing) onPick({ lat: round5(event.lngLat.lat), lng: round5(event.lngLat.lng) })
+    // The press that closes a panel is not a finish: placing one drops the proposals
+    if (placing && !panelJustDismissed())
+      onPick({ lat: round5(event.lngLat.lat), lng: round5(event.lngLat.lng) })
   }
 
   return (
@@ -191,6 +197,14 @@ export function RouteRetouchMap({
           cursor={placing ? 'crosshair' : 'grab'}
           onClick={handleClick}
         >
+          <TraceLegendControl
+            content={{
+              mode: 'retouch',
+              kept: !!current,
+              changed: !!changedLine,
+              others: candidates.length > 1,
+            }}
+          />
           <Source id="retouch-original" type="geojson" data={originalLine}>
             <TraceLayers
               id="retouch-original-line"

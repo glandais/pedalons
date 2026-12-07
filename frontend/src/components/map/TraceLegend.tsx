@@ -27,7 +27,7 @@ const TITLE_KEYS = {
   surface: 'routes.surface.colorBy.surface',
   wind: 'rides.weather.map.legend',
   difficulty: 'rides.weather.map.difficulty.legend',
-} as const satisfies Record<TraceLegendContent['mode'], string>
+} as const satisfies Record<Exclude<TraceLegendContent['mode'], 'retouch'>, string>
 
 /** One colour of the line and its word. */
 function LegendKey({
@@ -50,7 +50,7 @@ function LegendKey({
 /**
  * The whole legend of what colours a map's line (docs/LEDGER_*.md WEB-282), in the colours the line
  * has on the basemap on screen (ledger BRAND-12): the grade's and the equivalent grade's ramp, the
- * wind's with its lengths, or the surface classes present. The credits of the data shown close it —
+ * wind's with its lengths, the surface classes present, or the strokes of a retouch. The credits of the data shown close it —
  * on a fullscreen map it is the one place that holds them all.
  */
 export function TraceLegend({ content }: { content: TraceLegendContent }) {
@@ -60,13 +60,31 @@ export function TraceLegend({ content }: { content: TraceLegendContent }) {
 
   return (
     <Stack gap={6} data-testid="trace-legend" data-mode={content.mode}>
-      <Group gap="xs" justify="space-between">
-        <Text size="sm" fw={600}>
-          {t(TITLE_KEYS[content.mode])}
-        </Text>
-        {'leg' in content && content.leg.status === WeatherStatus.STALE && <WeatherStaleBadge />}
-      </Group>
-      {content.mode === 'surface' ? (
+      {content.mode !== 'retouch' && (
+        <Group gap="xs" justify="space-between">
+          <Text size="sm" fw={600}>
+            {t(TITLE_KEYS[content.mode])}
+          </Text>
+          {'leg' in content && content.leg.status === WeatherStatus.STALE && <WeatherStaleBadge />}
+        </Group>
+      )}
+      {content.mode === 'retouch' ? (
+        <>
+          {content.kept && (
+            <LegendKey color={palette.roles.track}>{t('routeRetouch.legend.kept')}</LegendKey>
+          )}
+          {content.changed && (
+            <LegendKey color={palette.roles.trackChanged}>{t('routeRetouch.legend.new')}</LegendKey>
+          )}
+          <LegendKey color={palette.roles.trackMuted} dashed>
+            {t(
+              content.others
+                ? 'routeRetouch.legend.originalAndOthers'
+                : 'routeRetouch.legend.original'
+            )}
+          </LegendKey>
+        </>
+      ) : content.mode === 'surface' ? (
         <>
           {surfaceShares(content.tracks).map(({ surface }) => (
             <LegendKey

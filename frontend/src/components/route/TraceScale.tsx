@@ -36,7 +36,7 @@ export function TraceScale({ content, tracks, forecastWinds, hoveredPointIndex }
   const palette = useThemePalette()
   const { t } = useTranslation()
   const grades = useMemo(() => pointGrades(tracks).flat(), [tracks])
-  if (content.mode === 'surface') return null
+  if (content.mode === 'surface' || content.mode === 'retouch') return null
 
   return (
     <Group

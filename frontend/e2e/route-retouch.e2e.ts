@@ -189,6 +189,16 @@ test('adjust the distance: three cards before → after, the next seed on « Aut
   await expect(canvas).toBeVisible()
   await expect.poll(() => traceMapPixels(page, canvas)).toBeGreaterThan(0)
 
+  // « Légende » names the three strokes (WEB-284); Escape closes it, not the dialog
+  await dialog.getByRole('button', { name: 'Légende', exact: true }).click()
+  const legend = page.getByTestId('trace-legend')
+  await expect(legend).toContainText('Gardé')
+  await expect(legend).toContainText('Nouveau tronçon')
+  await expect(legend).toContainText('Tracé actuel et autres propositions')
+  await page.keyboard.press('Escape')
+  await expect(legend).toHaveCount(0)
+  await expect(cards(page)).toHaveCount(3)
+
   await dialog.getByRole('button', { name: 'Autres propositions' }).click()
   await expect.poll(() => bodies.length).toBe(2)
   expect(bodies[1].seed).toBe(1)

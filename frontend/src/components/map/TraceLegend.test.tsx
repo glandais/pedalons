@@ -65,6 +65,20 @@ describe('TraceLegend (WEB-282)', () => {
     expect(text).not.toContain('Vent inconnu')
   })
 
+  it('names the strokes of a retouch, only those on the map (WEB-284)', () => {
+    expect(legend({ mode: 'retouch', kept: false, changed: false, others: false })).toBe(
+      'Tracé actuel'
+    )
+    cleanup()
+    expect(legend({ mode: 'retouch', kept: true, changed: false, others: false })).toBe(
+      'GardéTracé actuel'
+    )
+    cleanup()
+    expect(legend({ mode: 'retouch', kept: true, changed: true, others: true })).toBe(
+      'GardéNouveau tronçonTracé actuel et autres propositions'
+    )
+  })
+
   it('names the neutral colour only where some wind is unknown', () => {
     expect(legend({ mode: 'wind', leg: weatherLeg(undefined), unknownWind: true })).toContain(
       'Vent inconnu'

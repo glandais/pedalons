@@ -430,7 +430,8 @@ point sans vent connu dit « Vent inconnu ».
   présente, sans pourcentage. Il porte les crédits OpenStreetMap et Open-Meteo des données affichées.
   Sur une carte de plusieurs parcours, il commence par une ligne par tracé (case de visibilité,
   échantillon, nom, distance) ; en Météo, l'échantillon suit le tracé : la rampe du vent, ou le bleu
-  neutre sans prévision (`WEB-283`, `MOB-224`). Fermé à l'arrivée, sauf au site, à la souris, sur une
+  neutre sans prévision (`WEB-283`, `MOB-224`). Sur la carte d'une retouche, il nomme les traits
+  dessinés : gardé, nouveau tronçon, tracé actuel en tiretés (`WEB-284`). Fermé à l'arrivée, sauf au site, à la souris, sur une
   carte de plusieurs parcours ;
 - l'**échelle** au-dessus du profil, au ton du thème, en Pente, Météo et Difficulté : la rampe et ses
   repères, un curseur au point survolé, aucune valeur écrite (l'infobulle la donne) ;

@@ -21,9 +21,23 @@ export interface WindLegendContent {
   unknownWind?: boolean
 }
 
+/** The lines of a retouch's map (docs/LEDGER_*.md WEB-284): only those drawn are named. */
+export interface RetouchLegendContent {
+  mode: 'retouch'
+  /** A proposal is on the map. */
+  kept: boolean
+  /** The proposal has a new stretch: one that only stops earlier has none. */
+  changed: boolean
+  /** Other proposals are on the map, in the very stroke of the current track. */
+  others: boolean
+}
+
 /** What a map's line is coloured by, with the data its legend quotes. */
 export type TraceLegendContent =
-  { mode: 'grade' } | { mode: 'surface'; tracks: TrackDto[] } | WindLegendContent
+  | { mode: 'grade' }
+  | { mode: 'surface'; tracks: TrackDto[] }
+  | WindLegendContent
+  | RetouchLegendContent
 
 /** The grades at both ends of the slope's ramp, %: nothing changes colour beyond them. */
 export const SLOPE_RAMP = { min: DIFFICULTY_EASY_AT, max: 18 } as const

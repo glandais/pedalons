@@ -50,6 +50,7 @@ import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
 import { PlaceSelect } from '../common/PlaceSelect'
 import { RetouchDistanceSlider } from './RetouchDistanceSlider'
 import { RetouchedRouteCard } from './RetouchedRouteCard'
+import { MapPanelContext, useMapPanelState } from '../map/mapPanelState'
 import { RouteRetouchMap } from './RouteRetouchMap'
 import { useRouteRetouch } from './useRouteRetouch'
 
@@ -154,6 +155,7 @@ export function RouteRetouchModal({
   )
   const [selected, setSelected] = useState(0)
   const [hovered, setHovered] = useState<number | null>(null)
+  const mapPanel = useMapPanelState()
 
   const request = useMemo(
     () => (submitted ? routeRetouchRequest(submitted.target, submitted.seed) : undefined),
@@ -464,6 +466,8 @@ export function RouteRetouchModal({
     <Modal
       opened={opened}
       onClose={onClose}
+      // Escape closes the map's open panel first, not the dialog and its proposals with it
+      closeOnEscape={mapPanel.openId === null}
       size="xl"
       fullScreen={isMobile}
       title={t('routeRetouch.title', { name: route.name })}
@@ -493,21 +497,23 @@ export function RouteRetouchModal({
             {results}
           </Stack>
           <Box>
-            <RouteRetouchMap
-              original={original}
-              candidates={candidates}
-              selected={selected}
-              hovered={hovered}
-              end={endShown}
-              endSnapM={offer.endSnapM}
-              placing={mode === 'moveEnd'}
-              onPick={(point) => {
-                setEndPoint(point)
-                setPlaceId(undefined)
-                reset()
-              }}
-              height={isMobile ? '320px' : '520px'}
-            />
+            <MapPanelContext.Provider value={mapPanel}>
+              <RouteRetouchMap
+                original={original}
+                candidates={candidates}
+                selected={selected}
+                hovered={hovered}
+                end={endShown}
+                endSnapM={offer.endSnapM}
+                placing={mode === 'moveEnd'}
+                onPick={(point) => {
+                  setEndPoint(point)
+                  setPlaceId(undefined)
+                  reset()
+                }}
+                height={isMobile ? '320px' : '520px'}
+              />
+            </MapPanelContext.Provider>
           </Box>
         </SimpleGrid>
       </Stack>
