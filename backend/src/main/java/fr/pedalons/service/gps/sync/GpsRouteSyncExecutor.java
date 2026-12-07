@@ -221,6 +221,9 @@ public class GpsRouteSyncExecutor {
     if (asset.isEmpty()) {
       return new Fail(GpsSyncError.ROUTE_UNAVAILABLE);
     }
+    // The planner's name, for a manual upload of a route the sync holds too: one copy at
+    // the service, one name. The route's own name would give another hash than the desired one, and
+    // the worker would rename it back at its next tick. docs/LEDGER_*.md API-125.
     String name = claim.desiredName() != null ? claim.desiredName() : route.getName();
     byte[] gpx = routeGpx.read(asset.get());
     // The hash of what is read now, not the planner's: what reaches the service is this.

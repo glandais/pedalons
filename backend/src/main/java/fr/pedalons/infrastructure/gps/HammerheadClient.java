@@ -189,6 +189,7 @@ public class HammerheadClient implements GpsServiceClient {
       HttpResponse<String> response =
           httpClient.send(request, HttpResponse.BodyHandlers.ofString());
       if (GpsCallResult.isSuccess(response)) {
+        LOG.infof("Route deleted on Hammerhead: %s (HTTP %d)", externalId, response.statusCode());
         return new GpsCallResult.Ok(externalId);
       }
       LOG.warnf("Hammerhead route delete failed: %s", GpsErrors.describe(response));
@@ -236,7 +237,8 @@ public class HammerheadClient implements GpsServiceClient {
       if (GpsCallResult.isSuccess(response)) {
         String routeId = readId(response.body());
         LOG.infof(
-            "Route %s on Hammerhead: %s", "POST".equals(method) ? "created" : "updated", routeId);
+            "Route %s on Hammerhead: %s (HTTP %d)",
+            "POST".equals(method) ? "created" : "updated", routeId, response.statusCode());
         return new GpsCallResult.Ok(routeId != null ? routeId : knownId);
       }
       LOG.errorf("Hammerhead route %s failed: %s", method, GpsErrors.describe(response));

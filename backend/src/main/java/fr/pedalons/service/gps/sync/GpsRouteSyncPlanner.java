@@ -157,7 +157,11 @@ public class GpsRouteSyncPlanner {
       }
       String name =
           GpsSyncNames.autoName(
-              target.groupStartAt(), target.timezone(), target.groupName(), routeName);
+              target.groupStartAt(),
+              target.timezone(),
+              target.groupName(),
+              routeName,
+              target.userLanguage());
       // A stale double registration: the first group seen (earliest) wins, every tick alike.
       desired.putIfAbsent(
           new Key(target.connectionId(), target.rideId()),

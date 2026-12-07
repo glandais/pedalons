@@ -10,6 +10,9 @@ import org.jspecify.annotations.Nullable;
  * RideParticipationRepository#findGpsSyncTargets} — and used by the automatic route sync
  * (docs/LEDGER_*.md API-120). The trip stages a member is registered for come apart, as {@code
  * GpsSyncStageTargetRow}: a stage has no group.
+ *
+ * @param userLanguage the member's language tag, null when they never chose one: the group's title in
+ *     the name sent is written in it
  */
 public record GpsSyncTargetRow(
     Long connectionId,
@@ -21,4 +24,5 @@ public record GpsSyncTargetRow(
     Instant groupStartAt,
     String timezone,
     @Nullable Long groupRouteId,
-    @Nullable String groupRouteName) {}
+    @Nullable String groupRouteName,
+    @Nullable String userLanguage) {}

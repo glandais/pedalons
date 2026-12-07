@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
+import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -27,17 +28,38 @@ public final class GpsSyncNames {
 
   /**
    * {@code YYYY-MM-DD · group · route}, the date local to the ride. The date first keeps apart two
-   * rides on the same route, and avoids the prefix collisions Garmin devices are known for. A blank
-   * group name is left out.
+   * rides on the same route, and avoids the prefix collisions Garmin devices are known for. The group
+   * is named as the site and the app name it ({@link #groupTitle}); a blank name is left out.
+   *
+   * @param language the member's language tag, null for the default one
    */
   public static String autoName(
-      Instant groupStartAt, String timezone, String groupName, String routeName) {
+      Instant groupStartAt,
+      String timezone,
+      String groupName,
+      String routeName,
+      @Nullable String language) {
     StringBuilder name = new StringBuilder(localDay(groupStartAt, timezone));
     if (!groupName.isBlank()) {
-      name.append(SEPARATOR).append(groupName.strip());
+      name.append(SEPARATOR).append(groupTitle(groupName, language));
     }
     name.append(SEPARATOR).append(routeName.strip());
     return truncate(name.toString());
+  }
+
+  /**
+   * « Groupe B » for a name of one or two characters, any other name as it is: the rule of the
+   * clients' {@code groupTitle} (groupTitle.ts, group_title.dart), to change in all three places.
+   * Code points, not UTF-16 units: an emoji counts as one character. docs/LEDGER_*.md API-125.
+   */
+  static String groupTitle(String groupName, @Nullable String language) {
+    String trimmed = groupName.strip();
+    if (trimmed.isEmpty() || trimmed.codePointCount(0, trimmed.length()) > 2) {
+      return trimmed;
+    }
+    boolean english =
+        language != null && Locale.forLanguageTag(language).getLanguage().equals("en");
+    return (english ? "Group " : "Groupe ") + trimmed;
   }
 
   /**

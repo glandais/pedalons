@@ -158,8 +158,9 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
         .createQuery(
             "select new fr.pedalons.repository.ride.GpsSyncTargetRow("
                 + " c.id, c.serviceType, p.user.id, r.id, g.id, g.name, g.startAt, r.timezone,"
-                + " gr.id, gr.name)"
+                + " gr.id, gr.name, u.language)"
                 + " from RideParticipation p"
+                + " join p.user u"
                 + " join p.rideGroup g"
                 + " join g.ride r"
                 + " join r.team t"

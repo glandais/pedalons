@@ -138,6 +138,11 @@ public class GpsSyncTestData {
   }
 
   @Transactional
+  public void setLanguage(User user, @Nullable String language) {
+    em.find(User.class, user.getId()).setLanguage(language);
+  }
+
+  @Transactional
   public void setRouteStatus(Route route, Status status) {
     em.find(Route.class, route.getId()).setStatus(status);
   }

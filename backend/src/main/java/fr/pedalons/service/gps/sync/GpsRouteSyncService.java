@@ -261,7 +261,8 @@ public class GpsRouteSyncService {
    *
    * <ol>
    *   <li>an automatic row already desires this route: the worker's own step runs on it now (an
-   *       update of the route at the service, or its creation), under the row's lease — and if the
+   *       update of the route at the service, or its creation), under the row's lease and the sync's
+   *       name (date, group, route), not the route's own (docs/LEDGER_*.md API-125) — and if the
    *       worker holds it at this very moment, nothing is sent: it is on its way;
    *   <li>otherwise the manual upload already recorded for this route is updated in place ({@code
    *       PUT}, created again if the user deleted it at the service), or a new one is created and

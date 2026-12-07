@@ -232,6 +232,7 @@ public class GarminClient implements GpsServiceClient {
       HttpResponse<String> response =
           httpClient.send(request, HttpResponse.BodyHandlers.ofString());
       if (GpsCallResult.isSuccess(response)) {
+        LOG.infof("Course deleted on Garmin: %s (HTTP %d)", externalId, response.statusCode());
         return new GpsCallResult.Ok(externalId);
       }
       LOG.warnf("Garmin course delete failed: %s", GpsErrors.describe(response));
@@ -364,8 +365,10 @@ public class GarminClient implements GpsServiceClient {
       if (GpsCallResult.isSuccess(response)) {
         String courseId = readCourseId(response.body());
         LOG.infof(
-            "Course %s on Garmin: %s",
-            "POST".equals(method) ? "created" : "updated", courseId != null ? courseId : knownId);
+            "Course %s on Garmin: %s (HTTP %d)",
+            "POST".equals(method) ? "created" : "updated",
+            courseId != null ? courseId : knownId,
+            response.statusCode());
         return new GpsCallResult.Ok(courseId != null ? courseId : knownId);
       }
       LOG.errorf("Garmin course %s failed: %s", method, GpsErrors.describe(response));

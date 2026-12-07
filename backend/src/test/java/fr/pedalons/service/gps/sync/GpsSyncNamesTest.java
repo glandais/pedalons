@@ -17,24 +17,55 @@ class GpsSyncNamesTest {
   void name_startsWithTheLocalDate() {
     assertEquals(
         "2026-10-18 · Groupe A · Boucle",
-        GpsSyncNames.autoName(LATE_EVENING, "Europe/Paris", "Groupe A", "Boucle"));
+        GpsSyncNames.autoName(LATE_EVENING, "Europe/Paris", "Groupe A", "Boucle", "fr"));
   }
 
   @Test
   void name_leavesABlankGroupOut() {
-    assertEquals("2026-10-17 · Boucle", GpsSyncNames.autoName(LATE_EVENING, "UTC", " ", "Boucle"));
+    assertEquals(
+        "2026-10-17 · Boucle", GpsSyncNames.autoName(LATE_EVENING, "UTC", " ", "Boucle", "fr"));
+  }
+
+  /** The clients' rule, with the cases of groupTitle.test.ts (docs/LEDGER_*.md API-125, WEB-83). */
+  @Test
+  void groupTitle_prefixesAOneOrTwoCharacterNameOnly() {
+    assertEquals("Groupe B", GpsSyncNames.groupTitle("B", "fr"));
+    assertEquals("Groupe A1", GpsSyncNames.groupTitle(" A1 ", "fr"));
+    assertEquals("Groupe 🚴", GpsSyncNames.groupTitle("🚴", "fr"));
+    assertEquals("Groupe 🚴🚴", GpsSyncNames.groupTitle("🚴🚴", "fr"));
+    assertEquals("Groupe 1", GpsSyncNames.groupTitle("Groupe 1", "fr"));
+    assertEquals("Gr. A", GpsSyncNames.groupTitle("Gr. A", "fr"));
+    assertEquals("VTT", GpsSyncNames.groupTitle("VTT", "fr"));
+    assertEquals("", GpsSyncNames.groupTitle("  ", "fr"));
+  }
+
+  @Test
+  void groupTitle_followsTheMembersLanguage_frenchByDefault() {
+    assertEquals("Group B", GpsSyncNames.groupTitle("B", "en"));
+    assertEquals("Group B", GpsSyncNames.groupTitle("B", "en-GB"));
+    assertEquals("Groupe B", GpsSyncNames.groupTitle("B", "fr-CA"));
+    assertEquals("Groupe B", GpsSyncNames.groupTitle("B", "de"));
+    assertEquals("Groupe B", GpsSyncNames.groupTitle("B", null));
+  }
+
+  @Test
+  void name_carriesTheGroupTitle() {
+    assertEquals(
+        "2026-10-18 · Groupe A · Boucle",
+        GpsSyncNames.autoName(LATE_EVENING, "Europe/Paris", "A", "Boucle", null));
   }
 
   @Test
   void name_isTruncated() {
-    String name = GpsSyncNames.autoName(LATE_EVENING, "UTC", "Groupe", "x".repeat(200));
+    String name = GpsSyncNames.autoName(LATE_EVENING, "UTC", "Groupe", "x".repeat(200), "fr");
     assertEquals(GpsSyncNames.MAX_NAME_LENGTH, name.length());
     assertTrue(name.endsWith("…"));
   }
 
   @Test
   void name_survivesAnUnknownZone() {
-    assertTrue(GpsSyncNames.autoName(LATE_EVENING, "Not/AZone", "G", "R").startsWith("2026-10-18"));
+    assertTrue(
+        GpsSyncNames.autoName(LATE_EVENING, "Not/AZone", "G", "R", "fr").startsWith("2026-10-18"));
   }
 
   @Test
@@ -80,7 +111,8 @@ class GpsSyncNamesTest {
   @Test
   void rideName_keepsItsSeparator() {
     // Changing it would change the fingerprint of every ride row already sent (D4).
-    assertEquals("2026-10-17 · G · R", GpsSyncNames.autoName(LATE_EVENING, "UTC", "G", "R"));
+    assertEquals(
+        "2026-10-17 · Gravel · R", GpsSyncNames.autoName(LATE_EVENING, "UTC", "Gravel", "R", "fr"));
   }
 
   @Test

@@ -181,10 +181,19 @@ class GpsRouteSyncServiceTest extends AbstractResourceTest {
     assertTrue(response.success());
     assertEquals("ext-1", response.externalRouteId());
     verify(hammerhead, times(1)).createRoute(any(), any(), any());
-    verify(hammerhead).updateRoute(any(), eq("ext-1"), any(), any());
-    List<GpsRouteSync> rows = sync.rows(connection.getId());
-    assertEquals(1, rows.size());
-    assertTrue(rows.getFirst().isAutomatic());
+    // Under the sync's name, not the route's own ("Boucle"): the next tick would rename it back.
+    GpsRouteSync row = sync.rows(connection.getId()).getFirst();
+    assertTrue(row.getDesiredName().endsWith(" · Groupe A · Boucle"), row.getDesiredName());
+    verify(hammerhead)
+        .updateRoute(
+            any(),
+            eq("ext-1"),
+            any(),
+            org.mockito.ArgumentMatchers.<RouteMeta>argThat(
+                meta -> meta.name().equals(row.getDesiredName())));
+    assertEquals(row.getDesiredHash(), row.getSyncedHash());
+    assertEquals(1, sync.rows(connection.getId()).size());
+    assertTrue(row.isAutomatic());
   }
 
   // ------------------------------------------------------------------ manual upload failures

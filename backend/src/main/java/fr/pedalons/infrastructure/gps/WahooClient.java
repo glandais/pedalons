@@ -230,6 +230,7 @@ public class WahooClient implements GpsServiceClient {
       HttpResponse<String> response =
           httpClient.send(request, HttpResponse.BodyHandlers.ofString());
       if (GpsCallResult.isSuccess(response)) {
+        LOG.infof("Route deleted on Wahoo: %s (HTTP %d)", externalId, response.statusCode());
         return new GpsCallResult.Ok(externalId);
       }
       LOG.warnf("Wahoo route delete failed: %s", GpsErrors.describe(response));
@@ -285,10 +286,14 @@ public class WahooClient implements GpsServiceClient {
       if (GpsCallResult.isSuccess(response)) {
         JsonNode root = readJson(response.body());
         if (root != null && root.path("deleted").asBoolean(false)) {
+          LOG.infof(
+              "Wahoo route %s answered deleted: true (HTTP %d)", method, response.statusCode());
           return new GpsCallResult.NotFound();
         }
         String routeId = root != null ? GpsJson.string(root, "id") : null;
-        LOG.infof("Route %s on Wahoo: %s", "POST".equals(method) ? "created" : "updated", routeId);
+        LOG.infof(
+            "Route %s on Wahoo: %s (HTTP %d)",
+            "POST".equals(method) ? "created" : "updated", routeId, response.statusCode());
         return new GpsCallResult.Ok(routeId != null ? routeId : knownId);
       }
       LOG.errorf("Wahoo route %s failed: %s", method, GpsErrors.describe(response));

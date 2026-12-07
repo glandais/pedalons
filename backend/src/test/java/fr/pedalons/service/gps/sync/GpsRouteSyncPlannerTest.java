@@ -260,6 +260,22 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
     assertNotEquals(before.getDesiredHash(), after.getDesiredHash());
   }
 
+  /** « B » alone reads as nothing: the clients' rule, in the member's language (API-125). */
+  @Test
+  void shortGroupName_isSentAsAGroupTitle_inTheMembersLanguage() {
+    RideGroup groupC = dataService.createRideGroup(user1, ride, "C", 2);
+    sync.setGroupRoute(groupC, rideRoute);
+    sync.moveParticipation(registration, groupC);
+    sync.setLanguage(user3, null);
+
+    planner.plan(now);
+    assertTrue(row().getDesiredName().contains(" · Groupe C · "), row().getDesiredName());
+
+    sync.setLanguage(user3, "en");
+    planner.plan(now);
+    assertTrue(row().getDesiredName().contains(" · Group C · "), row().getDesiredName());
+  }
+
   @Test
   void newDepartureDate_changesTheHash() {
     planner.plan(now);

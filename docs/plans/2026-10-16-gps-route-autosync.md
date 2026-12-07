@@ -190,8 +190,9 @@ groupe retiré, route supprimée, interrupteur coupé, inscriptions effacées pa
 `{date locale du départ, AAAA-MM-JJ} · {groupe} · {route}`, tronqué à 80 caractères
 (`GpsSyncNames.autoName`). La date en tête évite les collisions de préfixe signalées sur les
 appareils Garmin (§5.3) et distingue deux sorties qui utilisent la même route. Le fuseau est celui
-de la sortie (`ride.timezone`, Europe/Paris si invalide). Un nom de groupe vide est omis ; la règle
-de `WEB-83` n'est pas appliquée (point ouvert, §12). Pour Hammerhead, le nom passe par le nom du
+de la sortie (`ride.timezone`, Europe/Paris si invalide). Un nom de groupe vide est omis ; un nom
+d'un ou deux caractères s'écrit « Groupe A » (« Group A » pour un membre en anglais), la règle des
+clients (`WEB-83`, appliquée par `API-125`). Pour Hammerhead, le nom passe par le nom du
 fichier multipart : accents retirés, « · » changé en tiret, tout ce qui n'est pas lettre ASCII,
 chiffre, espace, point, tiret ou souligné remplacé (`HammerheadClient.fileName`, appliqué aussi à
 l'envoi manuel, qui remplaçait jusqu'aux espaces).
@@ -204,7 +205,9 @@ Les deux chemins d'envoi manuel — `GpsResource.uploadRoute` (web, mobile) et
 
 1. **Une ligne automatique de cette connexion veut déjà cette route** (`desired_route_id`) : l'étape
    du worker s'exécute tout de suite sur elle, sous son bail (`claimOne`) — mise à jour du parcours
-   externe (`PUT`, recréé sur 404) ou création. Si le worker la tient à cet instant, rien n'est
+   externe (`PUT`, recréé sur 404) ou création, **sous le nom automatique** (§3.5) et non celui de
+   la route : une sortie n'a qu'un parcours chez le service, et un autre nom changerait l'empreinte,
+   donc serait renommé au passage suivant (`API-125`). Si le worker la tient à cet instant, rien n'est
    envoyé : réponse `success=true`, message « Automatic sync in progress », id externe connu.
 2. **Sinon**, l'envoi manuel déjà enregistré pour cette (connexion, route) est mis à jour en place
    (`PUT`, recréé sur 404), ou un nouveau est créé ; l'id externe est enregistré dans une ligne
@@ -457,6 +460,23 @@ dans le portail développeur) ; PDF OAuth2 PKCE officiel ; une intégration rée
 - Le programme développeur est en pause (`API-61`) : le développement se teste avec les
   applications OAuth 1.0a existantes (`API-62`).
 
+### 5.4 Observé en production (étape 0, ledger `API-125`)
+
+Journaux de prod et de staging du 24 novembre au 7 décembre 2026 (Loki garde 14 jours), lus le
+7 décembre :
+
+- **`PUT` réussi chez les trois services** : Hammerhead et Wahoo rendent un corps qui porte le même
+  identifiant ; Garmin répond un 2xx, l'identifiant connu est gardé. Le code exact (204 documenté)
+  n'était pas journalisé.
+- **Aucun 429**, chez aucun service, à ce volume (quelques dizaines d'appels) : cela n'établit pas
+  l'absence de limite chez Hammerhead.
+- **Pas observé**, donc toujours supposé : un `PUT` ou un `DELETE` sur un parcours supprimé par
+  l'utilisateur (aucun 404, aucun `deleted: true`), le nom affiché par Hammerhead après un `PUT`, un
+  second `POST` Wahoo avec le même `external_id`.
+
+Rien ne contredit le tableau du §4.4, qui reste tel quel. Les clients journalisent désormais le code
+HTTP de chaque succès, les suppressions et le `deleted: true` de Wahoo.
+
 ---
 
 ## 6. Contrat d'API (`11.3.0` → **`11.5.0`**, ajout pur)
@@ -607,7 +627,7 @@ erreur. Le texte ci-dessous est l'état au moment de l'implémentation.
 
 | Étape | État |
 |---|---|
-| 0. Vérifications externes | **à faire** — rien n'a été appelé pour de vrai |
+| 0. Vérifications externes | en partie, par les journaux de prod (§5.4) ; le reste : `API-125` |
 | 1. Clients | fait : `GpsAuth`, `GpsCallResult`, `RouteMeta`, `create/update/deleteRoute`, `refreshToken(credential, …)` ; pas de `deauthorize` (D9) |
 | 2. Jetons hors requête | fait : `GpsConnectionTokens`, `DomainGpsCredentialService.getCredentials(domainId, …)` |
 | 3. V71, planificateur, worker | fait : `V71__gps_route_autosync.sql`, `GpsRouteSync`, `GpsRouteSyncRepository`, `service/gps/sync/` (`GpsRouteSyncPlanner`, `GpsRouteSyncWorker`, `GpsRouteSyncExecutor`, `GpsSyncNames`) |
@@ -637,8 +657,8 @@ masquée, route de groupe brouillon), `GpsResourceTest` (reconnexion permise), `
 
 Points laissés ouverts, chacun au ledger :
 
-- Libellé de groupe (règle `WEB-83`) et nom renvoyé par un envoi manuel d'une route tenue par la
-  synchronisation : `API-120`, « Reste ».
+- ~~Libellé de groupe (règle `WEB-83`) et nom renvoyé par un envoi manuel d'une route tenue par la
+  synchronisation~~ : tranchés par `API-125` (§3.5, §3.6).
 - `docs/OPERATIONS.md` documente `GPS_SYNC_ENABLED` depuis le 16 octobre (`OPS-42`, dont reste la
   recette de l'étape 7).
 - Politique de confidentialité (§11) : `LEGAL-21`, publiée le 16 octobre.
