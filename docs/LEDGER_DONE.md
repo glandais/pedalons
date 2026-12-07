@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **744 entrées livrées**, et des 62 entrées encore ouvertes dont une part l'est.
+Index des **745 entrées livrées**, et des 62 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -474,6 +474,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-224`](ledger/API/API-224.md) Générateur et retouche : le quota du planificateur n'est pas tenu côté serveur — 2026-11-28
 - [x] [`API-223`](ledger/API/API-223.md) Recalcul des vignettes en tâche de fond, comme le pipeline GPX — 2026-11-27
 - [x] [`API-222`](ledger/API/API-222.md) Statistiques de la plateforme (onglet admin) — 2026-11-27
+- [x] [`API-221`](ledger/API/API-221.md) Quarkus 4 vérifié en staging et en production — 2026-12-07
 - [x] [`API-220`](ledger/API/API-220.md) Le backend tourne sur Quarkus 4 et Jackson 3 — 2026-11-25
 - [x] [`API-219`](ledger/API/API-219.md) Le backend ne dépend plus de hypersistence-utils — 2026-10-20
 - [x] [`API-218`](ledger/API/API-218.md) Les sélecteurs de parcours n'offrent plus les parcours supprimés — 2026-11-25
