@@ -587,7 +587,7 @@ qualifiés), si bien qu'une fusion à trois voies avec le checkout principal pas
   planificateur suffit pour des sorties à venir ; à rouvrir si la recette montre le contraire.
 - **Retrouver un parcours Wahoo par `external_id`** quand l'identifiant est perdu : exigerait
   `routes_read`, donc une reconnexion de tous les utilisateurs Wahoo.
-- **Webhooks de révocation** Garmin / Wahoo : restent dans `API-61` ; ici, la révocation se
+- **Webhooks de révocation** Garmin / Wahoo : restent dans `API-252` ; ici, la révocation se
   découvre au premier 401/412.
 - **Membre retiré d'une équipe** : ses inscriptions restent (comportement actuel du métier), donc
   ses parcours aussi. Si le métier change, le planificateur suivra sans modification.

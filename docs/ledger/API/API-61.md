@@ -1,42 +1,12 @@
 ---
 id: API-61
 title: "Mettre l'intégration Garmin OAuth 2.0 en conformité"
-status: open
+status: done
+done: 2026-12-07
 group: "Garmin"
-kind: code
-priority: P1
 e2e: none
-recette: garmin:todo prod:todo
-verified: 2026-12-07
+recette: prod:done
 ---
-
-## Reste à faire
-
-`API-61` **Mettre l'intégration Garmin OAuth 2.0 en conformité** — OAuth 1.0a est retiré par Garmin
-le 31 décembre 2026. Depuis le 2026-12-07 la production est en OAuth 2.0 sur une **nouvelle app**
-Garmin (voir « Livré ») ; les 5 connexions OAuth 1.0a d'avant la bascule attendent que chaque
-personne reconnecte Garmin.
-
-Ce qu'il reste dans le code (`infrastructure/gps/GarminClient.java`, `service/gps/GpsService.java`) :
-- **Codes d'erreur** : la synchronisation automatique (`API-120`) distingue déjà 401 et 412
-  (connexion à reconnecter) et 429 (pause selon `Retry-After`) ; l'envoi manuel les confond
-  encore (`API-126`). Reste, propre à Garmin : un 401 (jeton révoqué) devrait
-  supprimer la connexion plutôt que la laisser « à reconnecter » ; la revue de production
-  vérifie la gestion des quotas.
-- **Taille des parcours** : ~10 000 points au plus, 100 m au plus entre deux, un point tous
-  les 100 m recommandé — rien ne le vérifie ni ne rééchantillonne.
-- **Webhooks** désinscription et changement de permissions (Start Guide §2.6) : sans eux une
-  connexion révoquée côté Garmin reste « connectée » jusqu'au premier 401.
-- **`activityType`** toujours `ROAD_CYCLING` (biketeam le tirait du type de carte), et le D+
-  de `GarminCourseConverter` saute un point à 0 m exactement (`prevEle != 0` sert de « pas
-  d'altitude »).
-
-- **Code de conversion devenu sans objet** : `GarminTokenMigration`, sa tâche planifiée,
-  `exchangeToken` et la colonne `legacy_oauth1_secret_encrypted` ne servent plus en production ; à
-  retirer, avec le reste d'OAuth 1.0a, quand plus aucun domaine ni connexion n'y est.
-
-Hors code : prévenir les 5 personnes, suivre leur reconnexion, et vérifier si la nouvelle app peut
-modifier ou supprimer un parcours créé par l'ancienne (sinon, doublons chez Garmin). Taille : M.
 
 ## Livré
 
@@ -79,3 +49,6 @@ Tests verts le 2026-12-02 : `GarminTokenMigrationTest`, `GarminTokenMigrationSch
 avec Garmin n'est pas testé. **À ne pas défaire** : la conversion garde sa propre transaction ;
 aucun refus n'est pris pour un jeton révoqué avant un premier échange réussi ; garder le code
 OAuth 1.0a tant qu'un domaine peut y être.
+
+Sorti de cette entrée : la conformité de l'envoi (401, taille, webhooks, `activityType`) et la
+reconnexion des 5 personnes sont dans `API-252`, le retrait d'OAuth 1.0a dans `API-253`.
