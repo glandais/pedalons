@@ -9,7 +9,7 @@ Multi-tenant web platform for cycling teams to organize rides, trips, manage GPX
 | `mobile/` | Flutter, Dart, Riverpod 3 | [mobile/README.md](mobile/README.md) |
 | `karoo/` | Kotlin, Jetpack Compose, ktor-client-karoo | [karoo/README.md](karoo/README.md) |
 | `garmin-app/` | Monkey C, Connect IQ SDK | [garmin-app/README.md](garmin-app/README.md) |
-| `static-map/` | Node 24, TypeScript (type stripping), @versatiles/png-renderer: the thumbnail renderer | [static-map/CLAUDE.md](static-map/CLAUDE.md) |
+| `static-map/` | Node 26, TypeScript (type stripping), @versatiles/png-renderer: the thumbnail renderer | [static-map/CLAUDE.md](static-map/CLAUDE.md) |
 
 The API is OpenAPI 3.1, contract-first: the backend build writes `contracts/openapi.yaml` and
 `openapi.json`, and the clients are generated from them. External applications read the same

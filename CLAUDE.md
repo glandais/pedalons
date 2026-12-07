@@ -129,7 +129,7 @@ Four invariants that cut across modules, each of which a plausible-looking chang
 | Frontend | TypeScript 7 (tsgo native compiler), React 19, Vite 8, Mantine UI, Zustand, React Query |
 | Mobile | Flutter, Dart (see `mobile/RULES.md` for detailed guidelines) |
 | Karoo | Kotlin, Jetpack Compose, karoo-ext SDK, ktor-client-karoo |
-| Static map | Node 24 + TypeScript run by type stripping (no build step), `@versatiles/png-renderer` 2.10.0 pinned exactly, one instance per environment |
+| Static map | Node 26 + TypeScript run by type stripping (no build step), `@versatiles/png-renderer` 2.10.0 pinned exactly, one instance per environment |
 | Auth | Database auth with JWT (password, OTP, passkeys/WebAuthn) |
 | IDs | TSID via hypersistence-tsid — `@Tsid` is `fr.pedalons.infrastructure.hibernate.Tsid` (Long internally, lowercase string in API) |
 | API | OpenAPI 3.1 contract-first with code generation |
