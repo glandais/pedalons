@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **737 entrées livrées**, et des 59 entrées encore ouvertes dont une part l'est.
+Index des **738 entrées livrées**, et des 58 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -690,7 +690,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## NOTIF — Notifications
 
 - [x] [`NOTIF-20`](ledger/NOTIF/NOTIF-20.md) La notification d'arrivée d'un parcours dit « votre groupe » à des personnes dont le groupe n'a rien reçu — 2026-12-03
-- [x] [`NOTIF-17`](ledger/NOTIF/NOTIF-17.md) Les clients ne distinguent pas une notification expirée — en partie, le reste est ouvert
+- [x] [`NOTIF-17`](ledger/NOTIF/NOTIF-17.md) Les clients ne distinguent pas une notification expirée — 2026-12-07
 - [x] [`NOTIF-16`](ledger/NOTIF/NOTIF-16.md) Un push daté peut arriver après le rendez-vous — 2026-11-17
 - [x] [`NOTIF-15`](ledger/NOTIF/NOTIF-15.md) Une notification datée reste non lue après le rendez-vous — 2026-12-01
 - [x] [`NOTIF-14`](ledger/NOTIF/NOTIF-14.md) La date en tête des titres, des objets et des aperçus — 2026-11-07

@@ -17,9 +17,15 @@ final class Notifications extends Module {
     return badge.text!;
   }
 
-  Future<void> openInboxFromBell() async {
+  /// The inbox, opened from the home. « Tout marquer lu » only shows while something is unread:
+  /// pass [hasUnread] false for an inbox with nothing left to read.
+  Future<void> openInboxFromBell({bool hasUnread = true}) async {
     await $(keys.notifications.bell).tap();
-    await $(keys.notifications.markAllReadButton).waitUntilVisible();
+    await $(
+      hasUnread
+          ? keys.notifications.markAllReadButton
+          : keys.notifications.settingsButton,
+    ).waitUntilVisible();
   }
 
   Future<void> waitUntilEntryIsShown(String notificationId) async {
@@ -29,6 +35,23 @@ final class Notifications extends Module {
   /// Whether the entry reads [text] — its title, subject, team or date line.
   bool entryShows(String notificationId, String text) =>
       shows(keys.notifications.tile(notificationId), text);
+
+  /// Whether the entry carries the dot of an unread one.
+  bool entryHasUnreadDot(String notificationId) =>
+      $(keys.notifications.tile(notificationId))
+          .$(keys.notifications.unreadDot)
+          .exists;
+
+  /// Whether the entry is toned down, as an expired one is (`NotificationTile`).
+  bool isEntryDimmed(String notificationId) => find
+      .descendant(
+        of: find.byKey(keys.notifications.tile(notificationId)),
+        matching: find.byWidgetPredicate(
+          (Widget widget) => widget is Opacity && widget.opacity < 1,
+        ),
+      )
+      .evaluate()
+      .isNotEmpty;
 
   Future<void> openEntry(String notificationId) async {
     await $(keys.notifications.tile(notificationId)).tap();
@@ -113,6 +136,9 @@ final class Notifications extends Module {
 
   bool isEntryShown(String notificationId) =>
       isShown(keys.notifications.tile(notificationId));
+
+  /// Whether the inbox offers « Tout marquer lu » — only while something is unread.
+  bool get showsMarkAllRead => isShown(keys.notifications.markAllReadButton);
 
   /// « Tout marquer lu », in the inbox's app bar.
   Future<void> markAllRead() async {
