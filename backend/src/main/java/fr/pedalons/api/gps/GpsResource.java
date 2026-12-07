@@ -5,14 +5,13 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.gps.request.GpsAutoSyncRequest;
 import fr.pedalons.dto.gps.request.GpsCompleteRequest;
 import fr.pedalons.dto.gps.response.GpsOAuthUrlResponse;
+import fr.pedalons.dto.gps.response.GpsReturnTarget;
 import fr.pedalons.dto.gps.response.GpsServiceConnectionDto;
 import fr.pedalons.dto.gps.response.RouteUploadResponse;
 import fr.pedalons.enums.GpsConnectOrigin;
 import fr.pedalons.enums.GpsConnectReturn;
 import fr.pedalons.enums.GpsServiceType;
-import fr.pedalons.infrastructure.i18n.LanguageResolver;
 import fr.pedalons.service.gps.GpsService;
-import fr.pedalons.service.gps.GpsService.ReturnTarget;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -50,8 +49,6 @@ public class GpsResource {
   private static final int BINDING_COOKIE_SECONDS = 600;
 
   @Inject GpsService gpsService;
-
-  @Inject LanguageResolver languageResolver;
 
   @ConfigProperty(name = "pedalons.auth.cookie.secure", defaultValue = "true")
   boolean cookieSecure;
@@ -195,7 +192,8 @@ public class GpsResource {
 
     // Read before the callback consumes the state; a refusal carries the state too, so it lands
     // on the page that started the connection (docs/LEDGER_*.md API-63).
-    ReturnTarget target = state != null ? gpsService.findReturnTarget(state) : ReturnTarget.DEFAULT;
+    GpsReturnTarget target =
+        state != null ? gpsService.findReturnTarget(state) : GpsReturnTarget.DEFAULT;
 
     // Handle OAuth error. The provider's value is never copied into the redirect: it arrives from
     // whoever built the link, and would add parameters to it — or make URI.create throw
@@ -222,7 +220,7 @@ public class GpsResource {
     }
   }
 
-  private Response failed(GpsServiceType serviceType, ReturnTarget target, String errorKey) {
+  private Response failed(GpsServiceType serviceType, GpsReturnTarget target, String errorKey) {
     return target.origin() == GpsConnectOrigin.APP
         ? reopenApp(GpsAppReturn.errorLink(serviceType, target.page(), errorKey))
         : redirect(serviceType, target.page(), "gps_error=" + errorKey);
@@ -231,7 +229,7 @@ public class GpsResource {
   /** The page holds an authorization code: neither cached nor sent on as a referrer. */
   private Response reopenApp(String link) {
     return Response.ok(
-            GpsAppReturn.page(link, languageResolver.getLanguage()),
+            GpsAppReturn.page(link, gpsService.getCallbackLanguage()),
             MediaType.TEXT_HTML_TYPE.withCharset("utf-8"))
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
         .header("Referrer-Policy", "no-referrer")

@@ -8,6 +8,7 @@ import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.gps.response.GpsOAuthUrlResponse;
+import fr.pedalons.dto.gps.response.GpsReturnTarget;
 import fr.pedalons.dto.gps.response.GpsServiceConnectionDto;
 import fr.pedalons.dto.gps.response.RouteUploadResponse;
 import fr.pedalons.enums.GpsConnectOrigin;
@@ -22,6 +23,7 @@ import fr.pedalons.infrastructure.gps.RouteMeta;
 import fr.pedalons.infrastructure.gps.RouteUploadResult;
 import fr.pedalons.infrastructure.gps.TokenResponse;
 import fr.pedalons.infrastructure.gps.WahooClient;
+import fr.pedalons.infrastructure.i18n.LanguageResolver;
 import fr.pedalons.infrastructure.security.TokenEncryptionService;
 import fr.pedalons.repository.gps.GpsOAuthStateRepository;
 import fr.pedalons.repository.gps.GpsRouteSyncRepository;
@@ -82,6 +84,8 @@ public class GpsService {
   @Inject DomainGpsCredentialService credentialService;
 
   @Inject DomainResolver domainResolver;
+
+  @Inject LanguageResolver languageResolver;
 
   /**
    * Get the appropriate client for a service type.
@@ -168,13 +172,6 @@ public class GpsService {
     return new GpsOAuthUrlResponse(authUrl);
   }
 
-  /** Where an OAuth callback goes back to: a page, of the site or of the app. */
-  public record ReturnTarget(GpsConnectReturn page, GpsConnectOrigin origin) {
-    /** The profile on the site: what a callback without a known state gets. */
-    public static final ReturnTarget DEFAULT =
-        new ReturnTarget(GpsConnectReturn.PROFILE, GpsConnectOrigin.WEB);
-  }
-
   /**
    * Where the callback carrying {@code state} goes back to — read before {@link #handleCallback}
    * consumes the state, and for a refusal, which never reaches it. An unknown, expired or foreign
@@ -182,16 +179,16 @@ public class GpsService {
    */
   @Transactional
   @Public
-  public ReturnTarget findReturnTarget(String state) {
+  public GpsReturnTarget findReturnTarget(String state) {
     Long domainId = pedalonsContext.getDomainId();
     return oauthStateRepository
         .findValidByState(state)
         .filter(s -> s.getDomainId().equals(domainId))
         .map(s ->
-            new ReturnTarget(
+            new GpsReturnTarget(
                 s.getReturnTo() != null ? s.getReturnTo() : GpsConnectReturn.PROFILE,
                 s.getBrowserBindingHash() != null ? GpsConnectOrigin.WEB : GpsConnectOrigin.APP))
-        .orElse(ReturnTarget.DEFAULT);
+        .orElse(GpsReturnTarget.DEFAULT);
   }
 
   /**
@@ -492,5 +489,11 @@ public class GpsService {
   @Public
   public String getFrontendBaseUrl() {
     return domainResolver.getEffectiveBaseUrl();
+  }
+
+  /** The language of the page the callback shows to reopen the app. */
+  @Public
+  public String getCallbackLanguage() {
+    return languageResolver.getLanguage();
   }
 }
