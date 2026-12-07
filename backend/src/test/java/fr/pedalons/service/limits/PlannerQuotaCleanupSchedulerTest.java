@@ -72,9 +72,13 @@ class PlannerQuotaCleanupSchedulerTest extends AbstractBaseTest {
     addCounter(2, today.minusDays(2));
     addCounter(3, today.minusDays(1));
     addCounter(4, today);
+    addForecastCounter(1, today.minusDays(2));
+    addForecastCounter(2, today.minusDays(1));
+    addForecastCounter(3, today);
 
     scheduler.purge();
 
+    assertEquals(List.of(today.minusDays(1), today), forecastCounterDays());
     assertEquals(List.of(cutoff, cutoff.plusSeconds(3600)), oldestSaves(2));
     assertEquals(5, savesCount());
     assertEquals(List.of(today.minusDays(1), today), counterDays());
@@ -106,6 +110,26 @@ class PlannerQuotaCleanupSchedulerTest extends AbstractBaseTest {
                 .setParameter("userId", user.getId())
                 .setParameter("day", day)
                 .execute());
+  }
+
+  private void addForecastCounter(long id, LocalDate day) {
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            em.createNativeStatement(
+                    "insert into preview_forecast_daily_saves (id, user_id, day, saves)"
+                        + " values (:id, :userId, :day, 3)")
+                .setParameter("id", id)
+                .setParameter("userId", user.getId())
+                .setParameter("day", day)
+                .execute());
+  }
+
+  private List<LocalDate> forecastCounterDays() {
+    return QuarkusTransaction.requiringNew()
+        .call(() ->
+            em.createQuery(
+                    "select s.day from PreviewForecastDailySave s order by s.day", LocalDate.class)
+                .getResultList());
   }
 
   private long savesCount() {

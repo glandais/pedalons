@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **745 entrées livrées**, et des 62 entrées encore ouvertes dont une part l'est.
+Index des **747 entrées livrées**, et des 62 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -520,6 +520,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-157`](ledger/API/API-157.md) Le calendrier donne l'heure du groupe de la personne inscrite, et le lieu de départ — 2026-11-07
 - [x] [`API-156`](ledger/API/API-156.md) Les deux files mortes du revêtement quittent la base — 2026-11-07
 - [x] [`API-155`](ledger/API/API-155.md) Plus d'entité ni de dépôt pour les deux files mortes du revêtement — 2026-11-07
+- [x] [`API-154`](ledger/API/API-154.md) Météo des aperçus GPX : plafond journalier, sorties servies d'abord, cache d'échantillons agrandi — 2026-12-07
 - [x] [`API-153`](ledger/API/API-153.md) Un aperçu GPX peut recevoir une date de départ et une vitesse moyenne, et affiche la météo — 2026-11-06
 - [x] [`API-152`](ledger/API/API-152.md) D+ du service écrit dans le `Path` par une API publique de vcyclist — 2026-11-17
 - [x] [`API-150`](ledger/API/API-150.md) Le profil d'altitude et le revêtement viennent d'un seul service, osm-route-details — 2026-11-06
@@ -753,6 +754,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`SEC-53`](ledger/SEC/SEC-53.md) Liste de refus des pièces jointes : le label du modèle, pas seulement celui de Magika — 2026-11-16
 - [x] [`SEC-51`](ledger/SEC/SEC-51.md) Une réponse de l'API distingue deux cas qu'elle devrait confondre pour un appelant sans droit — 2026-11-17
 - [x] [`SEC-49`](ledger/SEC/SEC-49.md) Un quota d'envoi suit le motif compter-puis-insérer (même famille que `SEC-35` et `SEC-39`) — 2026-12-07
+- [x] [`SEC-48`](ledger/SEC/SEC-48.md) Un appel facturé à un fournisseur n'avait pas de quota par compte — 2026-12-07
 - [x] [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé — en partie, le reste est ouvert
 - [x] [`SEC-44`](ledger/SEC/SEC-44.md) Une entrée pré-authentification n'est pas bornée en mémoire avant validation — 2026-12-07
 - [x] [`SEC-43`](ledger/SEC/SEC-43.md) Un ancien point d'API contourne la règle « personne ne rejoint une équipe sans un clic à soi » — 2026-11-17

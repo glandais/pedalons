@@ -495,6 +495,46 @@ class WeatherPlannerTest extends AbstractResourceTest {
     assertEquals(previewTime.plus(Duration.ofMinutes(72)), cell(finish).getNearestNeedAt());
   }
 
+  /** docs/LEDGER_*.md API-154: what ranks a cell after the rides' in the fetch. */
+  @Test
+  void plan_shouldMarkTheCellsOnlyPreviewsWant_andNotTheOnesARideShares() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    locate(ride(team1, user1, "later", now.plus(Duration.ofDays(2)), Status.PUBLISHED), 44.0, 4.0);
+    // Sooner than the ride, over its meeting point
+    datedPreview(domain, user1, 44.0, now.plus(Duration.ofHours(20)), null);
+
+    planner.plan(now);
+
+    assertFalse(cell(CellKey.of(44.0, 4.0)).isPreviewOnly(), "shared with the ride");
+    assertTrue(cell(previewFinish()).isPreviewOnly(), "the preview's alone");
+  }
+
+  @Test
+  void planPreview_shouldNotTakeItsRankFromARidesCell_andAPointTakesAPreviewsCellUp() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    locate(ride(team1, user1, "later", now.plus(Duration.ofDays(2)), Status.PUBLISHED), 44.0, 4.0);
+    planner.plan(now);
+    GpxPreview preview = datedPreview(domain, user1, 44.0, now.plus(Duration.ofDays(1)), null);
+
+    planner.planPreview(preview.getId(), now.plusSeconds(60));
+
+    assertFalse(cell(CellKey.of(44.0, 4.0)).isPreviewOnly());
+    assertTrue(cell(previewFinish()).isPreviewOnly());
+
+    planner.planPoint(previewFinish(), now.plus(Duration.ofDays(3)), now.plusSeconds(120));
+
+    assertFalse(cell(previewFinish()).isPreviewOnly());
+  }
+
+  /** The last cell of {@link #datedPreview} at latitude 44, which no ride of these tests wants. */
+  private static CellKey previewFinish() {
+    return RouteSampleLookup.sample(
+            List.of(WeatherTestFixtures.northbound(44.0, 4.0, 30, 170)), 15_000)
+        .samples()
+        .getLast()
+        .cell();
+  }
+
   @Test
   void planPoint_createsTheCellDueNow() {
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);

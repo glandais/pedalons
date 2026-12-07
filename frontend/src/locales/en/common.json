@@ -759,6 +759,7 @@
   "errors.api.PLANNER_IMPORT_TOO_LARGE": "This file is too long for the editor: import it with the GPX file tab.",
   "errors.api.PLANNER_QUOTA_REACHED": "This month's saves of tracks drawn on the map are all used ({{limit}}). GPX import is still available.",
   "errors.api.PLANNER_STATE_INVALID": "The track's editing state is invalid.",
+  "errors.api.PREVIEW_FORECAST_DAILY_LIMIT_REACHED": "Too many dated tracks saved today to ask for their weather. Remove the departure date or try again tomorrow.",
   "errors.api.PUBLIC_RIDE_PRIVATE_ROUTE": "A public ride cannot use a private route",
   "errors.api.PUBLIC_TRIP_PRIVATE_ROUTE": "A public trip cannot use a private route",
   "errors.api.RENTAL_PERIOD_MISSING": "The rental period is required for this type of ad",

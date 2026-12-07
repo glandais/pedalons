@@ -84,6 +84,13 @@ public class WeatherCell {
   @Column(name = "nearest_need_at")
   private @Nullable Instant nearestNeedAt;
 
+  /**
+   * Whether only dated GPX previews asked for this cell: the worker serves those last
+   * (docs/LEDGER_*.md API-154).
+   */
+  @Column(name = "preview_only", nullable = false)
+  private boolean previewOnly;
+
   /** Last planner tick that needed this cell; the housekeeping drops cells nobody needs any more. */
   @Column(name = "last_demand_at", nullable = false)
   private Instant lastDemandAt;

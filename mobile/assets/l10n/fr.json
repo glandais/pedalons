@@ -2517,6 +2517,7 @@
       "TEAM_CREATION_DISABLED": "La création d'équipes est désactivée sur cette plateforme",
       "PLANNER_QUOTA_REACHED": "Les enregistrements de tracés sur la carte de ce mois sont tous utilisés ({limit}). L'import de GPX reste possible.",
       "ROUTING_DAILY_LIMIT_REACHED": "Trop de calculs d'itinéraire aujourd'hui. Réessayez demain.",
+      "PREVIEW_FORECAST_DAILY_LIMIT_REACHED": "Trop de traces datées enregistrées aujourd'hui pour en demander la météo. Retirez la date de départ ou réessayez demain.",
       "TEAM_MEMBER_LIMIT_REACHED": "Équipe complète : l'offre Essentielle est limitée à {limit} membres. Pour aller au-delà, une personne qui administre l'équipe peut nous contacter.",
       "TEAM_INVITE_ALREADY_MEMBER": "Cette adresse appartient déjà à un membre de l'équipe.",
       "TEAM_INVITE_EMAIL_MISMATCH": "Cette invitation est adressée à quelqu'un d'autre. Déconnectez-vous et reconnectez-vous avec l'adresse invitée.",

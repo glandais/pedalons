@@ -21,6 +21,7 @@ Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et
 | Altitude HD et surface d'un tracé enregistré | calculées environ 90 s après la dernière modification | démarrées dès l'enregistrement, et pour les outils GPX de qui organise ou administre une équipe Illimitée (RG-45) |
 | Météo d'une sortie, d'un voyage ou d'un aperçu | sortie ou voyage : prévision attendue au plus environ 6 min après la publication ; aperçu : planifié à l'enregistrement, récupéré dans la minute | prévision en quelques secondes : planifiée et récupérée dès la publication, et pour les aperçus de qui organise ou administre une équipe Illimitée (RG-46) |
 | Calculs d'itinéraire par personne et par jour | 300 | 300 |
+| Enregistrements d'un aperçu GPX daté qui demandent une nouvelle météo, par personne et par jour | 50 | 50 |
 | Tout le reste : sorties, groupes, voyages, import GPX, publications, annonces, calendrier, notifications, applis, envoi vers les compteurs, webhook | ✓ | ✓ |
 
 Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La facturation viendra avec
@@ -35,7 +36,8 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   connaît les nombres ni les offres, et l'offre se lit sur l'équipe, jamais par une requête par ligne.
 - **RG-2 — Les nombres.** Dans `application.properties`, changés par un redéploiement :
   `pedalons.limits.free.member-limit=25`, `pedalons.limits.free.team-planner-monthly=20`,
-  `pedalons.limits.free.personal-planner-monthly=10`, `pedalons.limits.router-daily-per-user=300`.
+  `pedalons.limits.free.personal-planner-monthly=10`, `pedalons.limits.router-daily-per-user=300`,
+  `pedalons.limits.preview-forecast-daily-per-user=50`.
 - **RG-3 — Qui change l'offre.** L'administration de la plateforme seule, par
   `PATCH /api/admin/teams/{id}/attributes` (`tier`, `tierNote`) : sélecteur dans les paramètres de l'équipe,
   colonne et filtre dans la liste des équipes de l'administration. Un champ omis reste inchangé : un client qui
@@ -197,6 +199,10 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   suite pour toutes les offres (`API-239`). Pas d'annonce dans l'interface. `PlanLimits.immediateWeather` est la
   seule porte, distincte de `immediateTrackProcessing` pour que les deux avantages puissent se vendre séparément
   (`API-240`).
+- **RG-47 — Météo des aperçus, toutes offres.** 50 enregistrements par personne et par jour UTC qui demandent de
+  nouvelles cellules météo (création datée, date posée, tracé remplacé, départ dans les 7 jours), comptés en base ;
+  au-delà, `429 PREVIEW_FORECAST_DAILY_LIMIT_REACHED` avec `Retry-After`, et le même enregistrement sans date passe.
+  Les cellules des sorties et des voyages sont récupérées avant celles des seuls aperçus (`API-154`).
 
 ---
 

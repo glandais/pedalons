@@ -174,6 +174,7 @@ class WeatherPlannerStoreDeadlockRaceTest extends AbstractResourceTest {
                 d.latitude(),
                 d.longitude(),
                 d.nearestNeedAt(),
+                false,
                 WeatherRefreshPolicy.ttl(d.nearestNeedAt(), seededAt),
                 seededAt);
           }

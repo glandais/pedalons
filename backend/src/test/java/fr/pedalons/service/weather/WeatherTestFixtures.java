@@ -141,6 +141,7 @@ public final class WeatherTestFixtures {
         key.centerLat(),
         key.centerLon(),
         demandedAt,
+        false,
         Duration.ofHours(1),
         demandedAt);
     cells.flush();

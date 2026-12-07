@@ -92,4 +92,9 @@ public class PlanLimits {
   public int routerDailyPerUser() {
     return config.routerDailyPerUser();
   }
+
+  /** Saves of a GPX preview asking for new weather cells per user and UTC day, whatever the plan. */
+  public int previewForecastDailyPerUser() {
+    return config.previewForecastDailyPerUser();
+  }
 }

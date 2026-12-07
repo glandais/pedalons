@@ -21,6 +21,13 @@ public interface LimitsConfig {
   @WithDefault("300")
   int routerDailyPerUser();
 
+  /**
+   * Saves of a GPX preview asking for new weather cells one user may make per UTC day, whatever the
+   * plan ({@link PreviewForecastQuota}, docs/LEDGER_*.md API-154).
+   */
+  @WithDefault("50")
+  int previewForecastDailyPerUser();
+
   interface Free {
     /** Members of a free team, pending invitations included. */
     @WithDefault("25")

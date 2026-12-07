@@ -80,6 +80,13 @@ public class GpxPreviewResource {
     @APIResponse(
         responseCode = "401",
         description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description =
+            "Too many saves of dated previews asking for new forecasts today"
+                + " (PREVIEW_FORECAST_DAILY_LIMIT_REACHED); Retry-After gives the seconds to the"
+                + " next UTC day. The same save without a date passes",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")
@@ -126,6 +133,13 @@ public class GpxPreviewResource {
     @APIResponse(
         responseCode = "401",
         description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description =
+            "Too many saves of dated previews asking for new forecasts today"
+                + " (PREVIEW_FORECAST_DAILY_LIMIT_REACHED); Retry-After gives the seconds to the"
+                + " next UTC day. The same save without a date passes",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")
@@ -187,6 +201,13 @@ public class GpxPreviewResource {
             "The caller's personal planner quota is spent (PLANNER_QUOTA_REACHED, scope PERSONAL,"
                 + " with PlannerQuotaDetails): whoever organizes or administers no unlocked team"
                 + " has a monthly number of saves of a drawn track in the GPX tools",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description =
+            "Too many saves of dated previews asking for new forecasts today"
+                + " (PREVIEW_FORECAST_DAILY_LIMIT_REACHED); Retry-After gives the seconds to the"
+                + " next UTC day. The same save without a date passes",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")
@@ -442,6 +463,13 @@ public class GpxPreviewResource {
     @APIResponse(
         responseCode = "404",
         description = "Preview not found or expired",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description =
+            "Too many saves of dated previews asking for new forecasts today"
+                + " (PREVIEW_FORECAST_DAILY_LIMIT_REACHED); Retry-After gives the seconds to the"
+                + " next UTC day. The same save without a date passes",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")

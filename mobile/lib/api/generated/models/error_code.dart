@@ -96,6 +96,8 @@ enum ErrorCode {
   plannerQuotaReached('PLANNER_QUOTA_REACHED'),
   @JsonValue('ROUTING_DAILY_LIMIT_REACHED')
   routingDailyLimitReached('ROUTING_DAILY_LIMIT_REACHED'),
+  @JsonValue('PREVIEW_FORECAST_DAILY_LIMIT_REACHED')
+  previewForecastDailyLimitReached('PREVIEW_FORECAST_DAILY_LIMIT_REACHED'),
   @JsonValue('GENERATOR_START_TOO_FAR')
   generatorStartTooFar('GENERATOR_START_TOO_FAR'),
   @JsonValue('GENERATOR_END_TOO_FAR')

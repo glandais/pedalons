@@ -35,3 +35,6 @@ ALTER TABLE planner_saves ADD CONSTRAINT fk_planner_saves_domain FOREIGN KEY (do
 ALTER TABLE planner_saves ADD CONSTRAINT fk_planner_saves_user FOREIGN KEY (user_id) REFERENCES users;
 ALTER TABLE planner_saves ADD CONSTRAINT fk_planner_saves_team FOREIGN KEY (team_id) REFERENCES teams;
 ALTER TABLE router_daily_calls ADD CONSTRAINT fk_router_daily_calls_user FOREIGN KEY (user_id) REFERENCES users;
+-- Mirrors V113__preview_weather_caps.sql.
+ALTER TABLE weather_cells ALTER COLUMN preview_only SET DEFAULT false;
+ALTER TABLE preview_forecast_daily_saves ADD CONSTRAINT fk_preview_forecast_daily_saves_user FOREIGN KEY (user_id) REFERENCES users;

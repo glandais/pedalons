@@ -15,6 +15,7 @@ import jakarta.inject.Inject;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The rules of the departure date and the average speed of a GPX preview (docs/LEDGER_*.md
@@ -46,6 +47,19 @@ public class PreviewDepartures {
 
   private static ZoneId fallback() {
     return ZoneId.of(Team.DEFAULT_TIMEZONE);
+  }
+
+  /**
+   * The departure a save should leave, read on the current tracks: exact unless the new track
+   * starts in another zone.
+   */
+  public @Nullable Instant expected(GpxPreview preview, PreviewDepartureEdit edit) {
+    if (edit.clearDeparture()) {
+      return null;
+    }
+    return edit.departure() == null
+        ? preview.getDepartureAt()
+        : edit.departure().toInstant(zone(preview.getTracks()));
   }
 
   /** Refuses a date past the account's quota of dated previews to come. */

@@ -2517,6 +2517,7 @@
       "TEAM_CREATION_DISABLED": "Team creation is disabled on this platform",
       "PLANNER_QUOTA_REACHED": "This month's saves of tracks drawn on the map are all used ({limit}). GPX import is still possible.",
       "ROUTING_DAILY_LIMIT_REACHED": "Too many route calculations today. Please try again tomorrow.",
+      "PREVIEW_FORECAST_DAILY_LIMIT_REACHED": "Too many dated tracks saved today to ask for their weather. Remove the departure date or try again tomorrow.",
       "TEAM_MEMBER_LIMIT_REACHED": "Team full: the Essential plan is limited to {limit} members. To go beyond it, someone who administers the team can contact us.",
       "TEAM_INVITE_ALREADY_MEMBER": "That address already belongs to a member of this team.",
       "TEAM_INVITE_EMAIL_MISMATCH": "This invitation is addressed to someone else. Sign out and sign back in with the invited address.",

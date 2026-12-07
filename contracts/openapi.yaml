@@ -2837,6 +2837,7 @@ components:
       - ROUTING_UNAVAILABLE
       - PLANNER_QUOTA_REACHED
       - ROUTING_DAILY_LIMIT_REACHED
+      - PREVIEW_FORECAST_DAILY_LIMIT_REACHED
       - GENERATOR_START_TOO_FAR
       - GENERATOR_END_TOO_FAR
       - GENERATOR_DISTANCE_TOO_SHORT
@@ -14123,6 +14124,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many saves of dated previews asking for new forecasts today
+            (PREVIEW_FORECAST_DAILY_LIMIT_REACHED); Retry-After gives the seconds
+            to the next UTC day. The same save without a date passes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "403":
           description: Not Allowed
       security:
@@ -14167,6 +14176,14 @@ paths:
             \ scope PERSONAL, with PlannerQuotaDetails): whoever organizes or administers\
             \ no unlocked team has a monthly number of saves of a drawn track in the\
             \ GPX tools"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many saves of dated previews asking for new forecasts today
+            (PREVIEW_FORECAST_DAILY_LIMIT_REACHED); Retry-After gives the seconds
+            to the next UTC day. The same save without a date passes
           content:
             application/json:
               schema:
@@ -14220,6 +14237,14 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many saves of dated previews asking for new forecasts today
+            (PREVIEW_FORECAST_DAILY_LIMIT_REACHED); Retry-After gives the seconds
+            to the next UTC day. The same save without a date passes
           content:
             application/json:
               schema:
@@ -14289,6 +14314,14 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Preview not found or expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many saves of dated previews asking for new forecasts today
+            (PREVIEW_FORECAST_DAILY_LIMIT_REACHED); Retry-After gives the seconds
+            to the next UTC day. The same save without a date passes
           content:
             application/json:
               schema:
@@ -24530,7 +24563,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 18.1.0
+  version: 18.2.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

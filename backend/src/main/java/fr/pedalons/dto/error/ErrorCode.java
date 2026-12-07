@@ -94,6 +94,12 @@ public enum ErrorCode {
    */
   ROUTING_DAILY_LIMIT_REACHED,
   /**
+   * The caller saved dated GPX previews asking for new forecasts too many times today (UTC) — HTTP
+   * 429 with a Retry-After up to the next day (docs/LEDGER_*.md API-154). The same save without a
+   * date passes.
+   */
+  PREVIEW_FORECAST_DAILY_LIMIT_REACHED,
+  /**
    * Route generator (docs/LEDGER_*.md API-198, lot 3), HTTP 400: no road of the team that the type
    * admits lies within 2 km of the start.
    */

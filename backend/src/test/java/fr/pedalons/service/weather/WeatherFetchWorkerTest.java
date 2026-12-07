@@ -110,6 +110,11 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
 
   /** A cell due now, whose nearest passage is {@code need} from now. */
   private CellKey seedDue(double lat, double lon, @Nullable Double elevation, Duration need) {
+    return seedDue(lat, lon, elevation, need, false);
+  }
+
+  private CellKey seedDue(
+      double lat, double lon, @Nullable Double elevation, Duration need, boolean previewOnly) {
     CellKey key = elevation == null ? CellKey.of(lat, lon) : CellKey.of(lat, lon, elevation);
     Instant now = Instant.now().minusSeconds(60);
     QuarkusTransaction.requiringNew()
@@ -121,6 +126,7 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
                 key.centerLat(),
                 key.centerLon(),
                 now.plus(need),
+                previewOnly,
                 WeatherRefreshPolicy.ttl(now.plus(need), now),
                 now));
     return key;
@@ -223,6 +229,23 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
     assertNull(cell(far).getClaimedUntil());
   }
 
+  /** docs/LEDGER_*.md API-154: a preview leaving sooner does not go before a team's ride. */
+  @Test
+  void claim_shouldTakeTheRidesCellsBeforeThePreviewsOnes_whateverTheirPassage() {
+    CellKey previewSoon = seedDue(45.76, 4.83, null, Duration.ofHours(1), true);
+    CellKey previewLater = seedDue(45.86, 4.83, null, Duration.ofHours(5), true);
+    CellKey rideFar = seedDue(45.96, 4.83, null, Duration.ofDays(3));
+
+    assertEquals(
+        List.of(cell(rideFar).getId()),
+        worker.claim(1, Instant.now()).stream().map(Claimed::id).toList());
+    // Then the previews, the nearest passage first
+    assertEquals(
+        List.of(cell(previewSoon).getId()),
+        worker.claim(1, Instant.now()).stream().map(Claimed::id).toList());
+    assertNull(cell(previewLater).getClaimedUntil());
+  }
+
   /**
    * A cell the planner last asked for at {@code demandedAt}, for a passage at {@code need}, due
    * since then — what a ride leaves behind once it has gone by, or was deleted, cancelled or moved.
@@ -238,6 +261,7 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
                 key.centerLat(),
                 key.centerLon(),
                 need,
+                false,
                 WeatherRefreshPolicy.ttl(need, demandedAt),
                 demandedAt));
     return key;

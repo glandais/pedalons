@@ -40,6 +40,7 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
    *       moving closer shortens the wait of a cell fetched under a longer one.
    * </ul>
    *
+   * @param previewOnly whether only GPX previews want the cell, written as given
    * @param ttl the refresh interval for {@code nearestNeedAt} ({@code WeatherRefreshPolicy})
    */
   public void upsertDemand(
@@ -49,6 +50,7 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
       double latitude,
       double longitude,
       Instant nearestNeedAt,
+      boolean previewOnly,
       Duration ttl,
       Instant now) {
     getEntityManager()
@@ -56,13 +58,14 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
             """
             insert into weather_cells
               (id, lat_idx, lon_idx, ele_band, latitude, longitude, next_refresh_at,
-               nearest_need_at, last_demand_at, attempts, created_at, updated_at)
+               nearest_need_at, preview_only, last_demand_at, attempts, created_at, updated_at)
             values
-              (:id, :latIdx, :lonIdx, :eleBand, :latitude, :longitude, :now, :need, :now, 0, :now,
-               :now)
+              (:id, :latIdx, :lonIdx, :eleBand, :latitude, :longitude, :now, :need, :previewOnly,
+               :now, 0, :now, :now)
             on conflict (lat_idx, lon_idx, ele_band) do update set
               last_demand_at = excluded.last_demand_at,
               nearest_need_at = excluded.nearest_need_at,
+              preview_only = excluded.preview_only,
               next_refresh_at = case
                 when weather_cells.attempts > 0 then weather_cells.next_refresh_at
                 when weather_cells.fetched_at is null then excluded.next_refresh_at
@@ -77,6 +80,7 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
         .setParameter("latitude", latitude)
         .setParameter("longitude", longitude)
         .setParameter("need", Timestamp.from(nearestNeedAt))
+        .setParameter("previewOnly", previewOnly)
         .setParameter("ttlSeconds", (double) ttl.toSeconds())
         .setParameter("now", Timestamp.from(now))
         .execute();
@@ -91,10 +95,15 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
   }
 
   /**
-   * Due cells still wanted, nearest passage first, locked for this transaction and skipping those
+   * Due cells still wanted, locked for this transaction and skipping those
    * another worker holds. Same two-part claim as {@code NotificationEventRepository}: {@code skip
    * locked} for throughput, then the lease of {@link #lease} for correctness once this transaction
    * commits and the provider call runs outside of it.
+   *
+   * <p>The cells of the rides, the trips and the departure points first, those only GPX previews
+   * want after them whatever their passage (docs/LEDGER_*.md API-154): the previews are the
+   * people's, in any number, and must not delay a team's forecast when a backlog meets the budget.
+   * The nearest passage first within each.
    *
    * <p>Only the cells a recent planning pass asked for ({@code last_demand_at >= demandedSince})
    * and whose nearest passage is still ahead: a cell whose ride left the planner's window — gone
@@ -111,7 +120,7 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
               and (claimed_until is null or claimed_until < :now)
               and last_demand_at >= :demandedSince
               and nearest_need_at >= :now
-            order by nearest_need_at, next_refresh_at
+            order by preview_only, nearest_need_at, next_refresh_at
             limit :limit
             for update skip locked
             """,

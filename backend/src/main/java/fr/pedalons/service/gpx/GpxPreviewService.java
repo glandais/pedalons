@@ -53,6 +53,7 @@ import fr.pedalons.service.elevation.ElevationRefreshService;
 import fr.pedalons.service.gps.GpsService;
 import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.limits.PlannerQuota;
+import fr.pedalons.service.limits.PreviewForecastQuota;
 import fr.pedalons.service.route.GpxLimits;
 import fr.pedalons.service.route.GpxProcessingService;
 import fr.pedalons.service.route.GpxProcessingService.ComputedGpx;
@@ -180,6 +181,8 @@ public class GpxPreviewService {
   @Inject SurfaceRefreshService surfaceRefreshService;
 
   @Inject PreviewDepartures previewDepartures;
+
+  @Inject PreviewForecastQuota previewForecastQuota;
 
   @Inject WeatherPlanner weatherPlanner;
 
@@ -351,6 +354,7 @@ public class GpxPreviewService {
             if (countedSave) {
               plannerQuota.recordPersonalSave(preview.getId());
             }
+            previewForecastQuota.recordSave(null, preview.getDepartureAt(), true);
             if (quality == ElevationQuality.FAST) {
               // The row first: the request points at it
               gpxPreviewRepository.flush();
@@ -639,7 +643,7 @@ public class GpxPreviewService {
                 lockForUpdate(previewId);
                 GpxPreview managed = getByPublicId(publicId);
                 managed.setName(truncateName(name));
-                previewDepartures.apply(managed, edit);
+                applyDeparture(managed, edit, false);
                 contentChanges.emit(ChangeType.PREVIEW, previewId, ChangeNature.EDITED);
                 return toDto(managed, surfaceRefreshService.readPreview(managed));
               }));
@@ -647,6 +651,11 @@ public class GpxPreviewService {
 
     // Outside the heavy work: a malformed list is a 400 with nothing uploaded
     WaypointPlan plan = updatePlan(preview, waypoints, gpxPath != null);
+
+    // Read on the old track's zone, close enough to refuse before anything is written; the save
+    // itself counts, on the final date
+    previewForecastQuota.requireRoom(
+        preview.getDepartureAt(), previewDepartures.expected(preview, edit), true);
 
     long revision = newRevision();
     ElevationQuality quality = elevationRefreshService.saveQuality();
@@ -706,7 +715,7 @@ public class GpxPreviewService {
               // Written with the track it describes, never left over a new one (API-149)
               managed.setRawLines(new PreviewRawLinesDocument(revision, rawLines));
               // After the tracks: the zone of the date is the one of the new start
-              previewDepartures.apply(managed, edit);
+              applyDeparture(managed, edit, true);
               managed.setWaypoints(PreviewWaypoints.legacy(placed));
               managed.setWaypointDetails(new PreviewWaypointsDocument(revision, placed));
               managed.setHasThumbnail(hasThumbnail);
@@ -732,6 +741,16 @@ public class GpxPreviewService {
                   surfaceRefreshService.savedReadouts(
                       computedSurfaces, tracks.size(), stateOf(quality)));
             }));
+  }
+
+  /**
+   * What the save says of the date and the speed, then the daily cap on the saves asking for new
+   * forecasts (docs/LEDGER_*.md API-154). In the transaction of the save, under the row lock.
+   */
+  private void applyDeparture(GpxPreview managed, PreviewDepartureEdit edit, boolean newTrack) {
+    Instant before = managed.getDepartureAt();
+    previewDepartures.apply(managed, edit);
+    previewForecastQuota.recordSave(before, managed.getDepartureAt(), newTrack);
   }
 
   /**
@@ -799,7 +818,7 @@ public class GpxPreviewService {
           lockForUpdate(previewId);
           GpxPreview managed = getByPublicId(publicId);
           managed.setName(truncateName(name));
-          previewDepartures.apply(managed, edit);
+          applyDeparture(managed, edit, false);
           List<PreviewWaypointDetail> current = managed.readableWaypoints();
           List<AnchoredWaypoint> anchored =
               WaypointAnchoring.anchor(
@@ -1147,7 +1166,9 @@ public class GpxPreviewService {
         && at.isAfter(Instant.now())
         && gpxPreviewRepository.countUpcomingDated(
                 pedalonsContext.getDomainId(), pedalonsContext.getUserId(), Instant.now(), null)
-            < GpxLimits.MAX_UPCOMING_DATED_PREVIEWS) {
+            < GpxLimits.MAX_UPCOMING_DATED_PREVIEWS
+        // A copy past either cap is made without the date rather than refused
+        && !previewForecastQuota.isSpent()) {
       date =
           EventDateTime.local(LocalDateTime.ofInstant(at, ZoneId.of(preview.getDepartureZone())));
     }

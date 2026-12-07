@@ -32,8 +32,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Refreshes the due weather cells from Open-Meteo — the only code that calls the provider.
  *
- * <p>Every minute, in rounds of up to {@value #BATCH} cells, nearest passage first — only the cells a
- * planning pass of the last {@link #DEMAND_FRESHNESS} asked for, for a passage still ahead:
+ * <p>Every minute, in rounds of up to {@value #BATCH} cells, those of the rides and trips before those
+ * only GPX previews want, nearest passage first — only the cells a planning pass of the last {@link #DEMAND_FRESHNESS} asked for, for a passage still ahead:
  *
  * <ol>
  *   <li><b>claim</b>, in its own transaction ({@code QuarkusTransaction.requiringNew()}, as {@code

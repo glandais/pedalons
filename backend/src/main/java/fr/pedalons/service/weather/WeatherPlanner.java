@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BinaryOperator;
 import org.jboss.logging.Logger;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Decides which cells the cache needs, never calling the provider.
@@ -92,13 +93,14 @@ public class WeatherPlanner {
     Map<CellKey, Set<ObjectRef>> index = WeatherObjectIndex.newBuilder();
     Map<CellKey, Instant> demand =
         new HashMap<>(QuarkusTransaction.requiringNew().call(() -> demand(now, index)));
+    Set<CellKey> teamCells = cellsAhead(demand, now);
     // One upsert for both: written one after the other, the previews' passage replaced the rides'
     // on a cell they share, and a ride leaving tomorrow was refreshed at the pace of a preview
     // dated the day after — every 6 h, while its reader flags it STALE after 2 (docs/LEDGER_*.md
     // API-211).
     previewsDemand(now, index).forEach((cell, need) -> demand.merge(cell, need, nearest(now)));
     objectIndex.replaceWith(index);
-    upsert(demand, now);
+    demand.forEach((cell, need) -> upsert(cell, need, !teamCells.contains(cell), now));
     return demand.size();
   }
 
@@ -141,50 +143,76 @@ public class WeatherPlanner {
     return demand(previewPlans, List.of(), now);
   }
 
-  private void upsert(Map<CellKey, Instant> demand, Instant now) {
-    upsert(demand, now, false);
+  /**
+   * The cells a ride or a trip still has a passage ahead on. One only behind them, which the worker
+   * would not fetch for them, does not give its rank to a preview sharing it.
+   */
+  private static Set<CellKey> cellsAhead(Map<CellKey, Instant> demand, Instant now) {
+    Set<CellKey> ahead = new HashSet<>();
+    demand.forEach((cell, need) -> {
+      if (need.isAfter(now)) {
+        ahead.add(cell);
+      }
+    });
+    return ahead;
   }
 
   /**
-   * @param keepNearer whether a nearer passage still ahead, asked for by a recent planning pass,
-   *     stays: true for one preview planned alone ({@link #planPreview}), which knows nothing of the
-   *     rides and the other previews over the same cells, and must not push their passage back
-   *     until the next pass (docs/LEDGER_*.md API-211). A full pass knows all the demand and writes it as it is.
+   * Writes the demand of one object planned alone. It knows nothing of the rides and the previews
+   * over the same cells, so what a recent planning pass wrote for a passage still ahead stays: a
+   * nearer passage (docs/LEDGER_*.md API-211), and the rank of a cell a ride or a trip wants, which
+   * a preview must not take away until the next pass (docs/LEDGER_*.md API-154). A full pass knows
+   * all the demand and writes it as it is.
+   *
+   * @param preview whether the object is a GPX preview
    */
-  private void upsert(Map<CellKey, Instant> demand, Instant now, boolean keepNearer) {
-    for (Map.Entry<CellKey, Instant> entry : demand.entrySet()) {
-      CellKey key = entry.getKey();
-      QuarkusTransaction.requiringNew()
-          .run(() -> {
-            Instant need = entry.getValue();
-            if (keepNearer) {
-              need = nearest(now).apply(need, recentNeed(key, now));
-            }
-            cellRepository.upsertDemand(
-                key.latIdx(),
-                key.lonIdx(),
-                key.eleBand(),
-                key.centerLat(),
-                key.centerLon(),
-                need,
-                WeatherRefreshPolicy.ttl(need, now),
-                now);
-          });
-    }
+  private void upsertAlone(Map<CellKey, Instant> demand, boolean preview, Instant now) {
+    demand.forEach((key, need) ->
+        QuarkusTransaction.requiringNew()
+            .run(() -> {
+              WeatherCell recent = recentlyDemanded(key, now);
+              if (recent == null) {
+                write(key, need, preview, now);
+              } else {
+                write(
+                    key,
+                    nearest(now).apply(need, recent.getNearestNeedAt()),
+                    preview && recent.isPreviewOnly(),
+                    now);
+              }
+            }));
+  }
+
+  private void upsert(CellKey key, Instant need, boolean previewOnly, Instant now) {
+    QuarkusTransaction.requiringNew().run(() -> write(key, need, previewOnly, now));
+  }
+
+  private void write(CellKey key, Instant need, boolean previewOnly, Instant now) {
+    cellRepository.upsertDemand(
+        key.latIdx(),
+        key.lonIdx(),
+        key.eleBand(),
+        key.centerLat(),
+        key.centerLon(),
+        need,
+        previewOnly,
+        WeatherRefreshPolicy.ttl(need, now),
+        now);
   }
 
   /**
-   * The passage a planning pass of the last {@code WeatherFetchWorker#DEMAND_FRESHNESS} wrote on
-   * this cell, or {@code now} when there is none still ahead.
+   * The cell, when a planning pass of the last {@code WeatherFetchWorker#DEMAND_FRESHNESS} asked
+   * for it and its passage is still ahead; else null.
    */
-  private Instant recentNeed(CellKey key, Instant now) {
+  private @Nullable WeatherCell recentlyDemanded(CellKey key, Instant now) {
     WeatherCell cell = cellRepository.findByKey(key.latIdx(), key.lonIdx(), key.eleBand());
     if (cell == null
         || cell.getNearestNeedAt() == null
+        || !cell.getNearestNeedAt().isAfter(now)
         || cell.getLastDemandAt().isBefore(now.minus(WeatherFetchWorker.DEMAND_FRESHNESS))) {
-      return now;
+      return null;
     }
-    return cell.getNearestNeedAt();
+    return cell;
   }
 
   /**
@@ -195,7 +223,7 @@ public class WeatherPlanner {
     Map<CellKey, Instant> demand =
         QuarkusTransaction.requiringNew().call(() -> previewDemand(previewId, now));
     objectIndex.add(new ObjectRef(ChangeType.PREVIEW, previewId), demand.keySet());
-    upsert(demand, now, true);
+    upsertAlone(demand, true, now);
     return demand.size();
   }
 
@@ -224,7 +252,7 @@ public class WeatherPlanner {
     Map<CellKey, Instant> demand =
         QuarkusTransaction.requiringNew().call(() -> rideDemand(rideId, now));
     objectIndex.add(new ObjectRef(ChangeType.RIDE, rideId), demand.keySet());
-    upsert(demand, now, true);
+    upsertAlone(demand, false, now);
     return demand.size();
   }
 
@@ -236,7 +264,7 @@ public class WeatherPlanner {
     Map<CellKey, Instant> demand =
         QuarkusTransaction.requiringNew().call(() -> tripDemand(tripId, now));
     objectIndex.add(new ObjectRef(ChangeType.TRIP, tripId), demand.keySet());
-    upsert(demand, now, true);
+    upsertAlone(demand, false, now);
     return demand.size();
   }
 
@@ -339,7 +367,7 @@ public class WeatherPlanner {
    * the guard of {@link #requestPoint}.
    */
   public void planPoint(CellKey key, Instant at, Instant now) {
-    upsert(Map.of(key, at), now, true);
+    upsertAlone(Map.of(key, at), false, now);
   }
 
   /**
