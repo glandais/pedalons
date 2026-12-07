@@ -139,14 +139,7 @@ public class HammerheadClient implements GpsServiceClient {
           httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
       if (response.statusCode() != 200) {
-        LOG.errorf(
-            "Hammerhead token request failed: %d %s", response.statusCode(), response.body());
-        if (GpsTokenRefusedException.isRefusal(response.statusCode())) {
-          throw new GpsTokenRefusedException("Hammerhead", response.statusCode());
-        }
-        throw new InternalException(
-            ErrorCode.GPS_TOKEN_EXCHANGE_FAILED,
-            new IOException("Hammerhead token request failed: " + response.statusCode()));
+        throw GpsErrors.tokenFailure(LOG, "Hammerhead", response);
       }
 
       return parseTokenResponse(response.body());
@@ -198,7 +191,7 @@ public class HammerheadClient implements GpsServiceClient {
       if (GpsCallResult.isSuccess(response)) {
         return new GpsCallResult.Ok(externalId);
       }
-      LOG.warnf("Hammerhead route delete failed: %d %s", response.statusCode(), response.body());
+      LOG.warnf("Hammerhead route delete failed: %s", GpsErrors.describe(response));
       return GpsCallResult.ofFailure(response);
     } catch (IOException e) {
       LOG.warn("Failed to delete route on Hammerhead", e);
@@ -246,8 +239,7 @@ public class HammerheadClient implements GpsServiceClient {
             "Route %s on Hammerhead: %s", "POST".equals(method) ? "created" : "updated", routeId);
         return new GpsCallResult.Ok(routeId != null ? routeId : knownId);
       }
-      LOG.errorf(
-          "Hammerhead route %s failed: %d %s", method, response.statusCode(), response.body());
+      LOG.errorf("Hammerhead route %s failed: %s", method, GpsErrors.describe(response));
       return GpsCallResult.ofFailure(response);
     } catch (IOException e) {
       LOG.error("Failed to send route to Hammerhead", e);

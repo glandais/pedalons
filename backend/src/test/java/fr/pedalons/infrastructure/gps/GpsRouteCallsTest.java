@@ -488,6 +488,31 @@ class GpsRouteCallsTest {
     assertInstanceOf(GarminPermissions.Unauthorized.class, garmin().fetchPermissions(BEARER));
   }
 
+  /** Garmin repeats the refused token in its answer: the logs must not (API-252). */
+  @Test
+  void refusedTokens_neverReachTheLogs() throws Exception {
+    String body =
+        "{\"error\":\"invalid_grant\",\"error_description\":\"Invalid refresh token: s3cret\"}";
+    assertEquals("invalid_grant", GpsErrors.oauthError(body));
+    assertEquals("(no error code)", GpsErrors.oauthError("<html>s3cret</html>"));
+    assertEquals("(no error code)", GpsErrors.oauthError(null));
+
+    HttpResponse<String> response = mock();
+    when(response.body()).thenReturn(body);
+    when(response.statusCode()).thenReturn(400);
+    org.jboss.logging.Logger log = mock();
+    assertInstanceOf(
+        GpsTokenRefusedException.class, GpsErrors.tokenFailure(log, "Garmin", response));
+    org.mockito.Mockito.verify(log)
+        .warnf("%s token request refused: %d %s", "Garmin", 400, "invalid_grant");
+
+    when(response.statusCode()).thenReturn(401);
+    assertEquals("401", GpsErrors.describe(response));
+    when(response.statusCode()).thenReturn(500);
+    when(response.body()).thenReturn("boom");
+    assertEquals("500 boom", GpsErrors.describe(response));
+  }
+
   // ------------------------------------------------------------------ helpers
 
   private static Map<String, String> parseForm(String form) {

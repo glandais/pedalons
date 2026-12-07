@@ -177,13 +177,7 @@ public class GarminClient implements GpsServiceClient {
           httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
       if (response.statusCode() != 200) {
-        LOG.errorf("Garmin token request failed: %d %s", response.statusCode(), response.body());
-        if (GpsTokenRefusedException.isRefusal(response.statusCode())) {
-          throw new GpsTokenRefusedException("Garmin", response.statusCode());
-        }
-        throw new InternalException(
-            ErrorCode.GPS_TOKEN_EXCHANGE_FAILED,
-            new IOException("Garmin token request failed: " + response.statusCode()));
+        throw GpsErrors.tokenFailure(LOG, "Garmin", response);
       }
 
       return parseTokenResponse(response.body());
@@ -240,7 +234,7 @@ public class GarminClient implements GpsServiceClient {
       if (GpsCallResult.isSuccess(response)) {
         return new GpsCallResult.Ok(externalId);
       }
-      LOG.warnf("Garmin course delete failed: %d %s", response.statusCode(), response.body());
+      LOG.warnf("Garmin course delete failed: %s", GpsErrors.describe(response));
       return GpsCallResult.ofFailure(response);
     } catch (IOException e) {
       LOG.warn("Failed to delete course on Garmin", e);
@@ -374,7 +368,7 @@ public class GarminClient implements GpsServiceClient {
             "POST".equals(method) ? "created" : "updated", courseId != null ? courseId : knownId);
         return new GpsCallResult.Ok(courseId != null ? courseId : knownId);
       }
-      LOG.errorf("Garmin course %s failed: %d %s", method, response.statusCode(), response.body());
+      LOG.errorf("Garmin course %s failed: %s", method, GpsErrors.describe(response));
       return GpsCallResult.ofFailure(response);
     } catch (IOException e) {
       LOG.error("Failed to send course to Garmin", e);
