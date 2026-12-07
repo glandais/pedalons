@@ -64,7 +64,7 @@ services:
   # `pid: host`, and does not need it for these. Network collectors are off: through a mounted /proc
   # they would report this container's own interface, not the host's.
   node-exporter:
-    image: prom/node-exporter:v1.12.1
+    image: prom/node-exporter:v1.13.1
     command:
       - --path.procfs=/host/proc
       - --path.sysfs=/host/sys
