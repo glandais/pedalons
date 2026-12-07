@@ -19,6 +19,7 @@
              Quarkus restarts (~13s) per class, which costs more than the parallelism buys -->
         <surefire.forkCount>1</surefire.forkCount>
         <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <spotless-plugin.version>3.12.0</spotless-plugin.version>
         <git-commit-id-plugin.version>10.0.1</git-commit-id-plugin.version>
         <hypersistence-tsid.version>2.1.4</hypersistence-tsid.version>
@@ -456,6 +457,14 @@
                     <failsOnError>true</failsOnError>
                     <linkXRef>false</linkXRef>
                 </configuration>
+                <dependencies>
+                    <!-- The plugin's default (9.3) cannot parse Java 21+ syntax such as `case X x when …`. -->
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>${checkstyle.version}</version>
+                    </dependency>
+                </dependencies>
             </plugin>
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
