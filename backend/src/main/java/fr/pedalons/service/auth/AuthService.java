@@ -230,23 +230,8 @@ public class AuthService {
       throw new BadRequestException(ErrorCode.TOKEN_INVALID);
     }
 
-    User requester = authToken.getUser();
-    if (requester == null) {
-      throw new BadRequestException(ErrorCode.USER_NOT_FOUND);
-    }
+    User user = lockAccountThenRecheck(authToken);
     Long domainId = authToken.getDomainId();
-    // Account row first, then the token: createEmailChangeToken locks in the same order, and the
-    // other way round the two would deadlock. A newer request may have spent this link while we
-    // waited for the lock, hence the second look (docs/LEDGER_*.md SEC-54).
-    User user =
-        userRepository
-            .findActiveByIdAndDomainForUpdate(domainId, requester.getId())
-            .orElseThrow(() -> new BadRequestException(ErrorCode.USER_NOT_FOUND));
-    authTokenRepository.getEntityManager().refresh(authToken);
-    if (!authToken.isValid()) {
-      throw new BadRequestException(ErrorCode.TOKEN_INVALID);
-    }
-
     authToken.markUsed();
 
     String newEmail = authToken.getEmail();
@@ -264,6 +249,29 @@ public class AuthService {
     user.setEmail(newEmail);
     user.markEmailVerified();
     userRepository.persist(user);
+  }
+
+  /**
+   * The account a mailed link acts on, its row locked until the commit. Account first, then the
+   * token: the requests that issue these links lock in the same order, and the other way round the
+   * two would deadlock. A newer request may have spent the link while we waited for the lock, hence
+   * the second look at it (docs/LEDGER_*.md SEC-39, SEC-54). Call it before {@code markUsed}: the
+   * refresh would undo it.
+   */
+  private User lockAccountThenRecheck(AuthToken authToken) {
+    User requester = authToken.getUser();
+    if (requester == null) {
+      throw new BadRequestException(ErrorCode.USER_NOT_FOUND);
+    }
+    User user =
+        userRepository
+            .findActiveByIdAndDomainForUpdate(authToken.getDomainId(), requester.getId())
+            .orElseThrow(() -> new BadRequestException(ErrorCode.USER_NOT_FOUND));
+    authTokenRepository.getEntityManager().refresh(authToken);
+    if (!authToken.isValid()) {
+      throw new BadRequestException(ErrorCode.TOKEN_INVALID);
+    }
+    return user;
   }
 
   /** A sign-up or address-change link, unspent, on the site that mailed it. */
@@ -527,7 +535,9 @@ public class AuthService {
   /** Null when no token is issued: unknown or unverified address, or rate limit. */
   private @Nullable String createPasswordResetToken(String email) {
     Domain domain = domainResolver.getDomain();
-    User user = userRepository.findByEmailAndDomain(domain.getId(), email).orElse(null);
+    // Locked until the commit, as in createOtp: the count, the invalidation and the insert below
+    // are a check-then-act (docs/LEDGER_*.md SEC-35, SEC-39).
+    User user = userRepository.findByEmailAndDomainForUpdate(domain.getId(), email).orElse(null);
 
     // Always respond success to prevent email enumeration
     if (user == null || !user.isEmailVerified()) {
@@ -577,12 +587,8 @@ public class AuthService {
       throw new BadRequestException(ErrorCode.TOKEN_INVALID);
     }
 
+    User user = lockAccountThenRecheck(authToken);
     authToken.markUsed();
-
-    User user = authToken.getUser();
-    if (user == null) {
-      throw new BadRequestException(ErrorCode.USER_NOT_FOUND);
-    }
 
     user.setPasswordHash(BcryptUtil.bcryptHash(newPassword.toCharArray()));
     user.recordLogin();
