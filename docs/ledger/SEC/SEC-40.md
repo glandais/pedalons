@@ -6,7 +6,7 @@ kind: code
 priority: P2
 e2e: web:todo
 recette: browser:todo phone-web:todo prod:todo
-verified: 2026-11-29
+verified: 2026-12-07
 ---
 
 ## Reste à faire
@@ -25,3 +25,10 @@ ESRI, OpenStreetMap, SCAN 25, Michelin) avec le terrain 3D, clair et sombre, une
 Météo, un voyage, une étape, l'éditeur Tiptap d'une sortie, le planificateur et la retouche (moteur), une
 publication avec images. Restent avant de basculer : la visionneuse PDF, un markdown à images externes, la PWA et
 le web push, la passkey, Strava.
+
+**Violation réelle trouvée le 7 décembre 2026** (production, `cc345f2`, Chrome de bureau) : `script-src` / `eval`
+depuis `data-vendor`, sur toutes les pages vues (accueil, `/equipes`, une sortie). `src/lib/zodConfig.ts`
+(`jitless`, `SEC-31`) était rangé dans le chunk d'entrée, exécuté après le chunk partagé qui construit déjà les
+schémas de filtres. `vite.config.ts` le met désormais dans le chunk de Zod (`data-vendor`) : ne pas l'en sortir.
+Vérifié sur un build de production local branché sur staging, en anonyme : plus aucune violation sur ces pages ;
+aucun test automatique ne le couvre. Avant de basculer, relire les rapports une fois ce correctif déployé.

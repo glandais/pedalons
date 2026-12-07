@@ -166,9 +166,14 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                 test: fromPackages('i18next', 'react-i18next/'),
                 priority: 30,
               },
+              // With src/lib/zodConfig.ts: left in the entry chunk, it would run after the shared
+              // chunks the entry imports, whose schemas would already have probed for eval (CSP,
+              // docs/LEDGER_*.md SEC-31). In Zod's own chunk it runs before any schema is built.
               {
                 name: 'data-vendor',
-                test: fromPackages('@tanstack/', 'zustand/', 'axios/', 'zod/'),
+                test: (id) =>
+                  fromPackages('@tanstack/', 'zustand/', 'axios/', 'zod/')(id) ||
+                  /src[\\/]lib[\\/]zodConfig\.ts$/.test(id),
                 priority: 30,
               },
               { name: 'date-vendor', test: fromPackages('date-fns', 'dayjs/'), priority: 30 },
