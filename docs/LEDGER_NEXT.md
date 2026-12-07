@@ -580,7 +580,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 - **P3** [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal
 - **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
-- **P2** [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 

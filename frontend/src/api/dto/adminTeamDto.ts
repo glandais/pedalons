@@ -19,27 +19,27 @@ export interface AdminTeamDto {
   /** Team visibility */
   visibility: Visibility
   /**
-   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
    * @deprecated
    */
-  visibilityEditable: boolean
+  visibilityEditable?: boolean
   /** Whether any domain user can join this team freely */
   joinable: boolean
   /**
-   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
    * @deprecated
    */
-  addMemberAllowed: boolean
+  addMemberAllowed?: boolean
   /**
-   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
    * @deprecated
    */
-  enableRoutePlanner: boolean
+  enableRoutePlanner?: boolean
   /**
-   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
    * @deprecated
    */
-  publicContentAllowed: boolean
+  publicContentAllowed?: boolean
   /** The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps */
   tier: TeamTier
   /** Why the team has its plan, for the platform admin only */

@@ -7,7 +7,6 @@ import type { RideDtoType } from './rideDtoType.ts'
 import type { RideGroupDto } from './rideGroupDto.ts'
 import type { RideGroupSummaryDto } from './rideGroupSummaryDto.ts'
 import type { RideWeatherSummaryDto } from './rideWeatherSummaryDto.ts'
-import type { RouteGpsSyncStatusDto } from './routeGpsSyncStatusDto.ts'
 import type { Status } from './status.ts'
 import type { SurfaceType } from './surfaceType.ts'
 import type { TagDto } from './tagDto.ts'
@@ -49,11 +48,6 @@ export interface RideDto {
   publishAt?: Instant
   /** Creation timestamp */
   createdAt?: Instant
-  /**
-   * Retired: always null. A ride has no route of its own any more — read each group's routeSlug.
-   * @deprecated
-   */
-  routeSlug?: string
   /** Number of participants */
   participantCount: number
   /** Number of groups */
@@ -104,11 +98,6 @@ export interface RideDto {
   weather?: RideWeatherSummaryDto
   /** The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it. */
   templateId?: string
-  /**
-   * Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).
-   * @deprecated
-   */
-  gpsSyncStatuses?: RouteGpsSyncStatusDto[]
   /** What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail. */
   permissions: ContentPermissionsDto
 }

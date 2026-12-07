@@ -33,23 +33,8 @@ abstract class AdminTeamDto with _$AdminTeamDto {
     /// Team visibility
     required String visibility,
 
-    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
-    @Deprecated('This is marked as deprecated')
-    required bool visibilityEditable,
-
     /// Whether any domain user can join this team freely
     required bool joinable,
-
-    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
-    @Deprecated('This is marked as deprecated') required bool addMemberAllowed,
-
-    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
-    @Deprecated('This is marked as deprecated')
-    required bool enableRoutePlanner,
-
-    /// Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
-    @Deprecated('This is marked as deprecated')
-    required bool publicContentAllowed,
 
     /// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps
     required String tier,
@@ -62,6 +47,18 @@ abstract class AdminTeamDto with _$AdminTeamDto {
 
     /// Team creation timestamp
     required String createdAt,
+
+    /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
+    @Deprecated('This is marked as deprecated') bool? visibilityEditable,
+
+    /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
+    @Deprecated('This is marked as deprecated') bool? addMemberAllowed,
+
+    /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
+    @Deprecated('This is marked as deprecated') bool? enableRoutePlanner,
+
+    /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
+    @Deprecated('This is marked as deprecated') bool? publicContentAllowed,
 
     /// Why the team has its plan, for the platform admin only
     String? tierNote,

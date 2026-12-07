@@ -39,7 +39,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   void updateTeamAttributes_asAdmin_shouldSucceed() {
     String teamId = TsidUtils.toString(team1.getId());
     AdminTeamAttributesRequest request =
-        new AdminTeamAttributesRequest(true, true, true, true, true, null, null);
+        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote");
 
     given()
         .auth()
@@ -50,18 +50,15 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
         .statusCode(200)
-        .body("visibilityEditable", equalTo(true))
-        .body("joinable", equalTo(true))
-        .body("addMemberAllowed", equalTo(true))
-        .body("enableRoutePlanner", equalTo(true))
-        .body("publicContentAllowed", equalTo(true));
+        .body("tier", equalTo("UNLOCKED"))
+        .body("tierNote", equalTo("club pilote"));
   }
 
   @Test
   void updateTeamAttributes_asNonAdmin_shouldReturn403() {
     String teamId = TsidUtils.toString(team1.getId());
     AdminTeamAttributesRequest request =
-        new AdminTeamAttributesRequest(true, true, true, true, true, null, null);
+        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote");
 
     given()
         .auth()
@@ -78,8 +75,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   void updateTeamAttributes_withUnknownId_shouldReturn404() {
     // TSID for Long value 1 — valid format but never matches a real team
     String nonExistentId = TsidUtils.toString(1L);
-    AdminTeamAttributesRequest request =
-        new AdminTeamAttributesRequest(false, false, false, false, false, null, null);
+    AdminTeamAttributesRequest request = new AdminTeamAttributesRequest(TeamTier.UNLOCKED, null);
 
     given()
         .auth()
@@ -97,12 +93,11 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   void updateTeamAttributes_shouldPersistChanges() {
     String teamId = TsidUtils.toString(team1.getId());
 
-    // Set all to true
     given()
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(new AdminTeamAttributesRequest(true, true, true, true, true, null, null))
+        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote"))
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
@@ -116,14 +111,14 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .get("/api/admin/teams/" + teamId)
         .then()
         .statusCode(200)
-        .body("visibilityEditable", equalTo(true))
-        .body("joinable", equalTo(true))
-        .body("addMemberAllowed", equalTo(true))
-        .body("enableRoutePlanner", equalTo(true))
-        .body("publicContentAllowed", equalTo(true));
+        .body("tier", equalTo("UNLOCKED"))
+        .body("tierNote", equalTo("club pilote"));
   }
 
-  /** Deprecated fields read true for every team (docs/LEDGER_*.md API-228). */
+  /**
+   * The deprecated fields are still sent, true: the installed mobile builds cast each to a
+   * non-null boolean and fail on a team without them (docs/LEDGER_*.md API-229).
+   */
   @Test
   void deprecatedPlatformFlags_alwaysReadTrue() {
     given()
@@ -140,26 +135,27 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   }
 
   /**
-   * The four deprecated booleans are ignored, and every field is optional: a request carrying only
-   * the tier is valid, and a request that still sends them false changes nothing (docs/LEDGER_*.md
-   * API-228).
+   * The flags an older client may still send are ignored, {@code joinable} included (the team's own
+   * form sets it), and every field is optional (docs/LEDGER_*.md API-229).
    */
   @Test
-  void updateTeamAttributes_ignoresTheDeprecatedBooleans_andAcceptsATierOnlyRequest() {
+  void updateTeamAttributes_ignoresTheRetiredFlags_andAcceptsATierOnlyRequest() {
     String teamId = TsidUtils.toString(team1.getId());
+    boolean joinable = team1.isJoinable();
 
     given()
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
         .body(
-            "{\"visibilityEditable\":false,\"joinable\":false,\"addMemberAllowed\":false,"
-                + "\"enableRoutePlanner\":false}")
+            "{\"visibilityEditable\":false,\"joinable\":"
+                + !joinable
+                + ",\"addMemberAllowed\":false,\"enableRoutePlanner\":false}")
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
         .statusCode(200)
-        .body("joinable", equalTo(false))
+        .body("joinable", equalTo(joinable))
         .body("visibilityEditable", equalTo(true))
         .body("addMemberAllowed", equalTo(true))
         .body("enableRoutePlanner", equalTo(true))
@@ -175,8 +171,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("tier", equalTo("UNLOCKED"))
-        // omitted joinable: left as it is
-        .body("joinable", equalTo(false));
+        .body("joinable", equalTo(joinable));
   }
 
   // ==================== Tier (docs/LEDGER_*.md BILL-10) ====================
@@ -235,9 +230,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(
-            new AdminTeamAttributesRequest(
-                false, false, false, false, null, TeamTier.UNLOCKED, "  club pilote  "))
+        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "  club pilote  "))
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
@@ -277,7 +270,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(new AdminTeamAttributesRequest(false, false, false, false, null, null, "offert"))
+        .body(new AdminTeamAttributesRequest(null, "offert"))
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
@@ -288,13 +281,11 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .oauth2(platformAdminToken())
         .contentType("application/json")
         .body(
-            "{\"visibilityEditable\":false,\"joinable\":true,\"addMemberAllowed\":false,"
-                + "\"enableRoutePlanner\":false}")
+            "{\"visibilityEditable\":false,\"addMemberAllowed\":false,\"enableRoutePlanner\":false}")
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
         .statusCode(200)
-        .body("joinable", equalTo(true))
         .body("tier", equalTo("UNLOCKED"))
         .body("tierNote", equalTo("offert"));
   }
@@ -309,7 +300,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(new AdminTeamAttributesRequest(false, true, true, true, null, TeamTier.FREE, " "))
+        .body(new AdminTeamAttributesRequest(TeamTier.FREE, " "))
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
@@ -334,9 +325,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(
-            new AdminTeamAttributesRequest(
-                false, false, false, false, null, TeamTier.UNLOCKED, "x".repeat(501)))
+        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "x".repeat(501)))
         .when()
         .patch("/api/admin/teams/" + TsidUtils.toString(team1.getId()) + "/attributes")
         .then()
@@ -390,7 +379,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   void updateTeamAttributes_unauthenticated_shouldReturn401() {
     String teamId = TsidUtils.toString(team1.getId());
     AdminTeamAttributesRequest request =
-        new AdminTeamAttributesRequest(true, true, true, true, true, null, null);
+        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote");
 
     given()
         .contentType("application/json")

@@ -31,24 +31,28 @@ export const AdminListTeamsResponse = zod
             visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
             visibilityEditable: zod
               .boolean()
+              .optional()
               .describe(
-                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+                'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
               ),
             joinable: zod.boolean().describe('Whether any domain user can join this team freely'),
             addMemberAllowed: zod
               .boolean()
+              .optional()
               .describe(
-                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+                'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
               ),
             enableRoutePlanner: zod
               .boolean()
+              .optional()
               .describe(
-                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+                'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
               ),
             publicContentAllowed: zod
               .boolean()
+              .optional()
               .describe(
-                'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+                'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
               ),
             tier: zod
               .enum(['FREE', 'UNLOCKED'])
@@ -90,24 +94,28 @@ export const AdminGetTeamResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
     visibilityEditable: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     joinable: zod.boolean().describe('Whether any domain user can join this team freely'),
     addMemberAllowed: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     enableRoutePlanner: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     publicContentAllowed: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
@@ -136,36 +144,6 @@ export const adminUpdateTeamAttributesBodyTierNoteMax = 500
 
 export const AdminUpdateTeamAttributesBody = zod
   .object({
-    visibilityEditable: zod
-      .boolean()
-      .optional()
-      .describe(
-        'Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.'
-      ),
-    joinable: zod
-      .boolean()
-      .optional()
-      .describe(
-        'Deprecated: team admins now set it through TeamRequest.joinable. Still applied when present, so an older client keeps working; omitted: left as it is.'
-      ),
-    addMemberAllowed: zod
-      .boolean()
-      .optional()
-      .describe(
-        'Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.'
-      ),
-    enableRoutePlanner: zod
-      .boolean()
-      .optional()
-      .describe(
-        'Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.'
-      ),
-    publicContentAllowed: zod
-      .boolean()
-      .optional()
-      .describe(
-        'Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.'
-      ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
       .optional()
@@ -192,24 +170,28 @@ export const AdminUpdateTeamAttributesResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
     visibilityEditable: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     joinable: zod.boolean().describe('Whether any domain user can join this team freely'),
     addMemberAllowed: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     enableRoutePlanner: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     publicContentAllowed: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])
@@ -244,24 +226,28 @@ export const AdminToggleTeamDeletedResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Team visibility'),
     visibilityEditable: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     joinable: zod.boolean().describe('Whether any domain user can join this team freely'),
     addMemberAllowed: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     enableRoutePlanner: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     publicContentAllowed: zod
       .boolean()
+      .optional()
       .describe(
-        'Always true since 16.11.0; kept until the mobile app stops reading it (removed later).'
+        'Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.'
       ),
     tier: zod
       .enum(['FREE', 'UNLOCKED'])

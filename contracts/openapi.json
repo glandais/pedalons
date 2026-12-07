@@ -930,32 +930,6 @@
         "description" : "Platform admin request to update team governance attributes",
         "type" : "object",
         "properties" : {
-          "visibilityEditable" : {
-            "type" : "boolean",
-            "description" : "Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.",
-            "deprecated" : true
-          },
-          "joinable" : {
-            "type" : "boolean",
-            "description" : "Deprecated: team admins now set it through TeamRequest.joinable. Still applied when present, so an older client keeps working; omitted: left as it is.",
-            "deprecated" : true,
-            "examples" : [ false ]
-          },
-          "addMemberAllowed" : {
-            "type" : "boolean",
-            "description" : "Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.",
-            "deprecated" : true
-          },
-          "enableRoutePlanner" : {
-            "type" : "boolean",
-            "description" : "Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.",
-            "deprecated" : true
-          },
-          "publicContentAllowed" : {
-            "type" : "boolean",
-            "description" : "Ignored since 16.11.0 (always true); kept so that older clients still send a valid request.",
-            "deprecated" : true
-          },
           "tier" : {
             "description" : "The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a new team).",
             "type" : "string",
@@ -972,7 +946,7 @@
       "AdminTeamDto" : {
         "description" : "Admin team view with domain info",
         "type" : "object",
-        "required" : [ "id", "name", "slug", "domainId", "domainName", "visibility", "visibilityEditable", "joinable", "addMemberAllowed", "enableRoutePlanner", "publicContentAllowed", "tier", "deleted", "memberCount", "createdAt" ],
+        "required" : [ "id", "name", "slug", "domainId", "domainName", "visibility", "joinable", "tier", "deleted", "memberCount", "createdAt" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -1002,7 +976,7 @@
           },
           "visibilityEditable" : {
             "type" : "boolean",
-            "description" : "Always true since 16.11.0; kept until the mobile app stops reading it (removed later).",
+            "description" : "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.",
             "deprecated" : true
           },
           "joinable" : {
@@ -1011,17 +985,17 @@
           },
           "addMemberAllowed" : {
             "type" : "boolean",
-            "description" : "Always true since 16.11.0; kept until the mobile app stops reading it (removed later).",
+            "description" : "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.",
             "deprecated" : true
           },
           "enableRoutePlanner" : {
             "type" : "boolean",
-            "description" : "Always true since 16.11.0; kept until the mobile app stops reading it (removed later).",
+            "description" : "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.",
             "deprecated" : true
           },
           "publicContentAllowed" : {
             "type" : "boolean",
-            "description" : "Always true since 16.11.0; kept until the mobile app stops reading it (removed later).",
+            "description" : "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.",
             "deprecated" : true
           },
           "tier" : {
@@ -2833,7 +2807,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_ADD_MEMBER_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -5847,11 +5821,6 @@
             "type" : "string",
             "$ref" : "#/components/schemas/Instant"
           },
-          "routeSlug" : {
-            "type" : "string",
-            "description" : "Retired: always null. A ride has no route of its own any more — read each group's routeSlug.",
-            "deprecated" : true
-          },
           "participantCount" : {
             "type" : "integer",
             "format" : "int32",
@@ -5976,14 +5945,6 @@
           "templateId" : {
             "type" : "string",
             "description" : "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
-          },
-          "gpsSyncStatuses" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/RouteGpsSyncStatusDto"
-            },
-            "description" : "Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses).",
-            "deprecated" : true
           },
           "permissions" : {
             "description" : "What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.",
@@ -8091,7 +8052,7 @@
       "TeamDetailDto" : {
         "type" : "object",
         "description" : "Detailed team information",
-        "required" : [ "id", "name", "slug", "about", "visibility", "enableTrips", "enableAds", "enablePosts", "enableRides", "enableRoutes", "enableMemberDirectory", "enableGroupCapacity", "enableGroupLeader", "postsAsTeamByDefault", "visibilityEditable", "joinable", "addMemberAllowed", "enableRoutePlanner", "memberCount", "upcomingRideCount", "routeCount", "upcomingTripCount", "recentPostCount", "createdAt", "timezone", "allowedContentVisibilities", "defaultContentVisibility", "publicContentAllowed", "tier" ],
+        "required" : [ "id", "name", "slug", "about", "visibility", "enableTrips", "enableAds", "enablePosts", "enableRides", "enableRoutes", "enableMemberDirectory", "enableGroupCapacity", "enableGroupLeader", "postsAsTeamByDefault", "joinable", "memberCount", "upcomingRideCount", "routeCount", "upcomingTripCount", "recentPostCount", "createdAt", "timezone", "allowedContentVisibilities", "defaultContentVisibility", "tier" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -8169,7 +8130,7 @@
           },
           "visibilityEditable" : {
             "type" : "boolean",
-            "description" : "Always true since 16.11.0; kept until the mobile app stops reading it (removed later).",
+            "description" : "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.",
             "deprecated" : true
           },
           "joinable" : {
@@ -8178,12 +8139,12 @@
           },
           "addMemberAllowed" : {
             "type" : "boolean",
-            "description" : "Always true since 16.11.0; kept until the mobile app stops reading it (removed later).",
+            "description" : "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.",
             "deprecated" : true
           },
           "enableRoutePlanner" : {
             "type" : "boolean",
-            "description" : "Always true since 16.11.0; kept until the mobile app stops reading it (removed later).",
+            "description" : "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.",
             "deprecated" : true
           },
           "memberCount" : {
@@ -8264,7 +8225,7 @@
           },
           "publicContentAllowed" : {
             "type" : "boolean",
-            "description" : "Always true since 16.11.0; kept until the mobile app stops reading it (removed later).",
+            "description" : "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.",
             "deprecated" : true
           },
           "tier" : {
@@ -29222,7 +29183,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "17.0.0",
+    "version" : "18.0.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

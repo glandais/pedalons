@@ -378,7 +378,8 @@ exist as settings (ledger `API-228`): they are always `true`. Team admins always
 visibility, invite members and use the route planner; every team, private included, may publish
 content as public or unlisted (in a private team: readable by link only, never in a listing nor in
 the sitemap; ads stay team-only). The API still returns the four fields, always `true` and
-deprecated, until the mobile app stops reading them (`API-229`).
+deprecated and optional since `18.0.0`, because every mobile build made before that contract fails on
+a team without them; they go once those builds are gone (`API-229`).
 
 A team created by a user is born private (`visibility` `TEAM` by default in the form) and open: the
 plan's caps protect the platform, not a closed door. A non-platform-admin user can administer at

@@ -9,7 +9,6 @@ import fr.pedalons.domain.route.Route;
 import fr.pedalons.dto.comments.response.CommentCounts;
 import fr.pedalons.dto.common.ContentPermissionsDto;
 import fr.pedalons.dto.common.asset.MediaDto;
-import fr.pedalons.dto.gps.response.RouteGpsSyncStatusDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.places.response.PlaceDetailDto;
 import fr.pedalons.dto.publications.response.PublicationDto;
@@ -135,19 +134,6 @@ public class RideDto implements PublicationDto {
   @Nullable
   @Schema(description = "Creation timestamp")
   final Instant createdAt;
-
-  /**
-   * Retired: a ride no longer has a route of its own, only its groups do. Kept, always null, so the
-   * contract stays compatible with the mobile builds already installed.
-   */
-  @Deprecated
-  @Nullable
-  @Schema(
-      deprecated = true,
-      description =
-          "Retired: always null. A ride has no route of its own any more — read each group's"
-              + " routeSlug.")
-  final String routeSlug = null;
 
   @Schema(description = "Number of participants", required = true)
   final int participantCount;
@@ -313,19 +299,6 @@ public class RideDto implements PublicationDto {
               + " without one or before this was kept, and once the template is deleted. An update"
               + " never detaches it.")
   final String templateId;
-
-  /**
-   * Retired with {@link #routeSlug}: the GPS sync state of a ride's routes is on each group. Kept,
-   * always null, for the mobile builds already installed.
-   */
-  @Deprecated
-  @Nullable
-  @Schema(
-      deprecated = true,
-      description =
-          "Retired: always null. The GPS sync state of a ride's routes is on each group"
-              + " (RideGroupDto.gpsSyncStatuses).")
-  final List<RouteGpsSyncStatusDto> gpsSyncStatuses = null;
 
   @Schema(
       description =

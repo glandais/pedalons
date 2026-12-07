@@ -85,33 +85,33 @@ public record TeamDetailDto(
                     + " initial value of the editor's « on behalf of the team » box.",
             required = true)
         boolean postsAsTeamByDefault,
-    @Schema(
+    @Nullable
+        @Schema(
             description =
-                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
-                    + " later).",
-            deprecated = true,
-            required = true)
-        boolean visibilityEditable,
+                "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds"
+                    + " that require it, removed later.",
+            deprecated = true)
+        Boolean visibilityEditable,
     @Schema(
             description =
                 "Whether any domain user can join this team freely. Only meaningful for a public"
                     + " or unlisted team; set by the team's admins through TeamRequest.joinable.",
             required = true)
         boolean joinable,
-    @Schema(
+    @Nullable
+        @Schema(
             description =
-                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
-                    + " later).",
-            deprecated = true,
-            required = true)
-        boolean addMemberAllowed,
-    @Schema(
+                "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds"
+                    + " that require it, removed later.",
+            deprecated = true)
+        Boolean addMemberAllowed,
+    @Nullable
+        @Schema(
             description =
-                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
-                    + " later).",
-            deprecated = true,
-            required = true)
-        boolean enableRoutePlanner,
+                "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds"
+                    + " that require it, removed later.",
+            deprecated = true)
+        Boolean enableRoutePlanner,
     @Schema(description = "Number of team members", required = true) long memberCount,
     @Schema(
             description =
@@ -181,13 +181,13 @@ public record TeamDetailDto(
                     + " team. Not for ads, which are always TEAM.",
             required = true)
         Visibility defaultContentVisibility,
-    @Schema(
+    @Nullable
+        @Schema(
             description =
-                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
-                    + " later).",
-            deprecated = true,
-            required = true)
-        boolean publicContentAllowed,
+                "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds"
+                    + " that require it, removed later.",
+            deprecated = true)
+        Boolean publicContentAllowed,
     @Schema(
             description =
                 "The team's plan, set by a platform admin only. FREE caps the members and the"

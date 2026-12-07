@@ -7,7 +7,7 @@ part of 'ride_dto.dart';
 // **************************************************************************
 
 _RideDto _$RideDtoFromJson(Map<String, dynamic> json) => _RideDto(
-  full: json['full'] as bool,
+  visibility: json['visibility'] as String,
   team: TeamPublicationDto.fromJson(json['team'] as Map<String, dynamic>),
   id: json['id'] as String,
   slug: json['slug'] as String,
@@ -19,7 +19,6 @@ _RideDto _$RideDtoFromJson(Map<String, dynamic> json) => _RideDto(
   status: json['status'] as String,
   version: (json['version'] as num).toInt(),
   finished: json['finished'] as bool,
-  visibility: json['visibility'] as String,
   type: json['type'] as String,
   participantCount: (json['participantCount'] as num).toInt(),
   groupCount: (json['groupCount'] as num).toInt(),
@@ -32,15 +31,15 @@ _RideDto _$RideDtoFromJson(Map<String, dynamic> json) => _RideDto(
   topParticipants: (json['topParticipants'] as List<dynamic>)
       .map((e) => PublicUserDto.fromJson(e as Map<String, dynamic>))
       .toList(),
-  deleted: json['deleted'] as bool,
+  registered: json['registered'] as bool,
   tags: (json['tags'] as List<dynamic>)
       .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
       .toList(),
-  registered: json['registered'] as bool,
+  full: json['full'] as bool,
+  deleted: json['deleted'] as bool,
   permissions: ContentPermissionsDto.fromJson(
     json['permissions'] as Map<String, dynamic>,
   ),
-  surfaceType: json['surfaceType'] as String?,
   displayDistance: (json['displayDistance'] as num?)?.toDouble(),
   displayElevationGain: (json['displayElevationGain'] as num?)?.toDouble(),
   startPlace: json['startPlace'] == null
@@ -49,11 +48,11 @@ _RideDto _$RideDtoFromJson(Map<String, dynamic> json) => _RideDto(
   endPlace: json['endPlace'] == null
       ? null
       : PlaceDetailDto.fromJson(json['endPlace'] as Map<String, dynamic>),
-  elevationGain: (json['elevationGain'] as num?)?.toDouble(),
+  surfaceType: json['surfaceType'] as String?,
   thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
   thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
   thumbnailUrl: json['thumbnailUrl'] as String?,
-  routeSlug: json['routeSlug'] as String?,
+  elevationGain: (json['elevationGain'] as num?)?.toDouble(),
   createdAt: json['createdAt'] as String?,
   registeredGroupId: json['registeredGroupId'] as String?,
   registeredGroup: json['registeredGroup'] == null
@@ -67,14 +66,11 @@ _RideDto _$RideDtoFromJson(Map<String, dynamic> json) => _RideDto(
       ? null
       : RideWeatherSummaryDto.fromJson(json['weather'] as Map<String, dynamic>),
   templateId: json['templateId'] as String?,
-  gpsSyncStatuses: (json['gpsSyncStatuses'] as List<dynamic>?)
-      ?.map((e) => RouteGpsSyncStatusDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
   distance: (json['distance'] as num?)?.toDouble(),
 );
 
 Map<String, dynamic> _$RideDtoToJson(_RideDto instance) => <String, dynamic>{
-  'full': instance.full,
+  'visibility': instance.visibility,
   'team': instance.team.toJson(),
   'id': instance.id,
   'slug': instance.slug,
@@ -86,27 +82,26 @@ Map<String, dynamic> _$RideDtoToJson(_RideDto instance) => <String, dynamic>{
   'status': instance.status,
   'version': instance.version,
   'finished': instance.finished,
-  'visibility': instance.visibility,
   'type': instance.type,
   'participantCount': instance.participantCount,
   'groupCount': instance.groupCount,
   'groups': instance.groups.map((e) => e.toJson()).toList(),
   'groupSummaries': instance.groupSummaries.map((e) => e.toJson()).toList(),
   'topParticipants': instance.topParticipants.map((e) => e.toJson()).toList(),
-  'deleted': instance.deleted,
-  'tags': instance.tags.map((e) => e.toJson()).toList(),
   'registered': instance.registered,
+  'tags': instance.tags.map((e) => e.toJson()).toList(),
+  'full': instance.full,
+  'deleted': instance.deleted,
   'permissions': instance.permissions.toJson(),
-  'surfaceType': instance.surfaceType,
   'displayDistance': instance.displayDistance,
   'displayElevationGain': instance.displayElevationGain,
   'startPlace': instance.startPlace?.toJson(),
   'endPlace': instance.endPlace?.toJson(),
-  'elevationGain': instance.elevationGain,
+  'surfaceType': instance.surfaceType,
   'thumbnailLightUrl': instance.thumbnailLightUrl,
   'thumbnailDarkUrl': instance.thumbnailDarkUrl,
   'thumbnailUrl': instance.thumbnailUrl,
-  'routeSlug': instance.routeSlug,
+  'elevationGain': instance.elevationGain,
   'createdAt': instance.createdAt,
   'registeredGroupId': instance.registeredGroupId,
   'registeredGroup': instance.registeredGroup?.toJson(),
@@ -116,6 +111,5 @@ Map<String, dynamic> _$RideDtoToJson(_RideDto instance) => <String, dynamic>{
   'excerpt': instance.excerpt,
   'weather': instance.weather?.toJson(),
   'templateId': instance.templateId,
-  'gpsSyncStatuses': instance.gpsSyncStatuses?.map((e) => e.toJson()).toList(),
   'distance': instance.distance,
 };

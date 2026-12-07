@@ -18,36 +18,36 @@ public record AdminTeamDto(
     @Schema(description = "Domain ID this team belongs to", required = true) String domainId,
     @Schema(description = "Domain hostname", required = true) String domainName,
     @Schema(description = "Team visibility", required = true) Visibility visibility,
-    @Schema(
+    @Nullable
+        @Schema(
             description =
-                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
-                    + " later).",
-            deprecated = true,
-            required = true)
-        boolean visibilityEditable,
+                "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds"
+                    + " that require it, removed later.",
+            deprecated = true)
+        Boolean visibilityEditable,
     @Schema(description = "Whether any domain user can join this team freely", required = true)
         boolean joinable,
-    @Schema(
+    @Nullable
+        @Schema(
             description =
-                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
-                    + " later).",
-            deprecated = true,
-            required = true)
-        boolean addMemberAllowed,
-    @Schema(
+                "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds"
+                    + " that require it, removed later.",
+            deprecated = true)
+        Boolean addMemberAllowed,
+    @Nullable
+        @Schema(
             description =
-                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
-                    + " later).",
-            deprecated = true,
-            required = true)
-        boolean enableRoutePlanner,
-    @Schema(
+                "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds"
+                    + " that require it, removed later.",
+            deprecated = true)
+        Boolean enableRoutePlanner,
+    @Nullable
+        @Schema(
             description =
-                "Always true since 16.11.0; kept until the mobile app stops reading it (removed"
-                    + " later).",
-            deprecated = true,
-            required = true)
-        boolean publicContentAllowed,
+                "Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds"
+                    + " that require it, removed later.",
+            deprecated = true)
+        Boolean publicContentAllowed,
     @Schema(
             description =
                 "The team's plan: FREE caps the members and the route planner saves, UNLOCKED"

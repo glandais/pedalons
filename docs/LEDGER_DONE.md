@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **735 entrées livrées**, et des 59 entrées encore ouvertes dont une part l'est.
+Index des **735 entrées livrées**, et des 60 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -463,6 +463,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie — en partie, le reste est ouvert
 - [x] [`API-232`](ledger/API/API-232.md) Sortie : météo en un point, tri des parcours par dernière utilisation, départ et vent dans la liste, pratique du groupe — 2026-11-29
 - [x] [`API-230`](ledger/API/API-230.md) Plus de limite au nombre d'équipes créées par personne — 2026-11-28
+- [x] [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié — en partie, le reste est ouvert
 - [x] [`API-228`](ledger/API/API-228.md) Paramètres plateforme d'une équipe simplifiés : quatre drapeaux toujours vrais, adhésion libre réglée par l'équipe — 2026-11-28
 - [x] [`API-227`](ledger/API/API-227.md) Visibilité d'une équipe : la laisser à la main de ses administrateurs, quelle que soit l'offre — 2026-11-28
 - [x] [`API-226`](ledger/API/API-226.md) Limites de l'offre gratuite : tests backend manquants — 2026-11-29

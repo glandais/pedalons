@@ -54,7 +54,7 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
     d'une équipe administrée par personne (`USER_TEAM_LIMIT_REACHED`) a été supprimée (`API-230`).
 - **RG-5 — Ce que l'équipe règle, ce que la plateforme règle.** Depuis `API-228` (28 novembre 2026), il n'y a plus
   d'interrupteur de gouvernance par équipe : `visibilityEditable`, `addMemberAllowed`, `enableRoutePlanner` et
-  `publicContentAllowed` sont supprimés, toujours vrais (les champs restent dans l'API, dépréciés, jusqu'à `API-229`).
+  `publicContentAllowed` sont supprimés, toujours vrais (les champs restent dans les réponses de l'API, dépréciés et facultatifs, jusqu'à `API-229`).
   L'administration d'une équipe choisit sa visibilité, invite (dans le plafond de l'offre), planifie, et publie
   tout contenu (hors annonces) en public ou non répertorié, y compris dans une équipe privée (lisible par lien
   seulement, hors listings ; le logo d'une équipe privée est public). Elle règle aussi `joinable` (rejoindre

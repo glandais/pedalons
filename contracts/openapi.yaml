@@ -928,34 +928,6 @@ components:
       description: Platform admin request to update team governance attributes
       type: object
       properties:
-        visibilityEditable:
-          type: boolean
-          description: Ignored since 16.11.0 (always true); kept so that older clients
-            still send a valid request.
-          deprecated: true
-        joinable:
-          type: boolean
-          description: "Deprecated: team admins now set it through TeamRequest.joinable.\
-            \ Still applied when present, so an older client keeps working; omitted:\
-            \ left as it is."
-          deprecated: true
-          examples:
-          - false
-        addMemberAllowed:
-          type: boolean
-          description: Ignored since 16.11.0 (always true); kept so that older clients
-            still send a valid request.
-          deprecated: true
-        enableRoutePlanner:
-          type: boolean
-          description: Ignored since 16.11.0 (always true); kept so that older clients
-            still send a valid request.
-          deprecated: true
-        publicContentAllowed:
-          type: boolean
-          description: Ignored since 16.11.0 (always true); kept so that older clients
-            still send a valid request.
-          deprecated: true
         tier:
           description: "The team's plan: FREE caps the members and the route planner\
             \ saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a\
@@ -980,11 +952,7 @@ components:
       - domainId
       - domainName
       - visibility
-      - visibilityEditable
       - joinable
-      - addMemberAllowed
-      - enableRoutePlanner
-      - publicContentAllowed
       - tier
       - deleted
       - memberCount
@@ -1013,26 +981,26 @@ components:
           $ref: "#/components/schemas/Visibility"
         visibilityEditable:
           type: boolean
-          description: Always true since 16.11.0; kept until the mobile app stops
-            reading it (removed later).
+          description: "Always true since 16.11.0, optional since 18.0.0: still sent\
+            \ for the mobile builds that require it, removed later."
           deprecated: true
         joinable:
           type: boolean
           description: Whether any domain user can join this team freely
         addMemberAllowed:
           type: boolean
-          description: Always true since 16.11.0; kept until the mobile app stops
-            reading it (removed later).
+          description: "Always true since 16.11.0, optional since 18.0.0: still sent\
+            \ for the mobile builds that require it, removed later."
           deprecated: true
         enableRoutePlanner:
           type: boolean
-          description: Always true since 16.11.0; kept until the mobile app stops
-            reading it (removed later).
+          description: "Always true since 16.11.0, optional since 18.0.0: still sent\
+            \ for the mobile builds that require it, removed later."
           deprecated: true
         publicContentAllowed:
           type: boolean
-          description: Always true since 16.11.0; kept until the mobile app stops
-            reading it (removed later).
+          description: "Always true since 16.11.0, optional since 18.0.0: still sent\
+            \ for the mobile builds that require it, removed later."
           deprecated: true
         tier:
           description: "The team's plan: FREE caps the members and the route planner\
@@ -2908,7 +2876,6 @@ components:
       - TEAM_NOT_FOUND
       - TEAM_CREATION_DISABLED
       - TEAM_JOIN_NOT_ALLOWED
-      - TEAM_ADD_MEMBER_NOT_ALLOWED
       - TEAM_MEMBER_LIMIT_REACHED
       - GPS_SERVICE_ALREADY_CONNECTED
       - GPS_SERVICE_NOT_CONNECTED
@@ -6031,11 +5998,6 @@ components:
           description: Creation timestamp
           type: string
           $ref: "#/components/schemas/Instant"
-        routeSlug:
-          type: string
-          description: "Retired: always null. A ride has no route of its own any more\
-            \ — read each group's routeSlug."
-          deprecated: true
         participantCount:
           type: integer
           format: int32
@@ -6177,13 +6139,6 @@ components:
             \ update), so that a ride made again from it carries on the template's\
             \ numbering. Null for a ride created without one or before this was kept,\
             \ and once the template is deleted. An update never detaches it."
-        gpsSyncStatuses:
-          type: array
-          items:
-            $ref: "#/components/schemas/RouteGpsSyncStatusDto"
-          description: "Retired: always null. The GPS sync state of a ride's routes\
-            \ is on each group (RideGroupDto.gpsSyncStatuses)."
-          deprecated: true
         permissions:
           description: "What the caller may do with the ride: edit, delete, register,\
             \ comment, see who rides. allowedVisibilities is only on the detail."
@@ -8345,10 +8300,7 @@ components:
       - enableGroupCapacity
       - enableGroupLeader
       - postsAsTeamByDefault
-      - visibilityEditable
       - joinable
-      - addMemberAllowed
-      - enableRoutePlanner
       - memberCount
       - upcomingRideCount
       - routeCount
@@ -8358,7 +8310,6 @@ components:
       - timezone
       - allowedContentVisibilities
       - defaultContentVisibility
-      - publicContentAllowed
       - tier
       properties:
         id:
@@ -8436,8 +8387,8 @@ components:
             » box.
         visibilityEditable:
           type: boolean
-          description: Always true since 16.11.0; kept until the mobile app stops
-            reading it (removed later).
+          description: "Always true since 16.11.0, optional since 18.0.0: still sent\
+            \ for the mobile builds that require it, removed later."
           deprecated: true
         joinable:
           type: boolean
@@ -8445,13 +8396,13 @@ components:
             for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
         addMemberAllowed:
           type: boolean
-          description: Always true since 16.11.0; kept until the mobile app stops
-            reading it (removed later).
+          description: "Always true since 16.11.0, optional since 18.0.0: still sent\
+            \ for the mobile builds that require it, removed later."
           deprecated: true
         enableRoutePlanner:
           type: boolean
-          description: Always true since 16.11.0; kept until the mobile app stops
-            reading it (removed later).
+          description: "Always true since 16.11.0, optional since 18.0.0: still sent\
+            \ for the mobile builds that require it, removed later."
           deprecated: true
         memberCount:
           type: integer
@@ -8540,8 +8491,8 @@ components:
           $ref: "#/components/schemas/Visibility"
         publicContentAllowed:
           type: boolean
-          description: Always true since 16.11.0; kept until the mobile app stops
-            reading it (removed later).
+          description: "Always true since 16.11.0, optional since 18.0.0: still sent\
+            \ for the mobile builds that require it, removed later."
           deprecated: true
         tier:
           description: "The team's plan, set by a platform admin only. FREE caps the\
@@ -24500,7 +24451,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 17.0.0
+  version: 18.0.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

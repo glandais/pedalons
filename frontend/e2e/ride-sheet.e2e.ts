@@ -309,7 +309,7 @@ test.describe('groups and routes in blocks', () => {
       undefined,
     ])
     // No route of its own at the ride's level
-    expect(saved.routeSlug ?? undefined).toBeUndefined()
+    expect(saved).not.toHaveProperty('routeSlug')
   })
 
   test('a group is edited in its panel, one is added and removed, and « Le même que … » answers in place', async ({

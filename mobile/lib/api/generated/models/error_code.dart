@@ -174,8 +174,6 @@ enum ErrorCode {
   teamCreationDisabled('TEAM_CREATION_DISABLED'),
   @JsonValue('TEAM_JOIN_NOT_ALLOWED')
   teamJoinNotAllowed('TEAM_JOIN_NOT_ALLOWED'),
-  @JsonValue('TEAM_ADD_MEMBER_NOT_ALLOWED')
-  teamAddMemberNotAllowed('TEAM_ADD_MEMBER_NOT_ALLOWED'),
   @JsonValue('TEAM_MEMBER_LIMIT_REACHED')
   teamMemberLimitReached('TEAM_MEMBER_LIMIT_REACHED'),
   @JsonValue('GPS_SERVICE_ALREADY_CONNECTED')

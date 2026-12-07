@@ -184,10 +184,7 @@ public class Team extends BaseEntity {
   /**
    * Whether anyone of the domain may join the team freely. Set by the team's admins (and the
    * platform admin) through the team form; only means something for a {@code PUBLIC} or {@code
-   * PUBLIC_UNLISTED} team (docs/LEDGER_*.md API-228). The former platform flags {@code
-   * visibility_editable}, {@code add_member_allowed}, {@code enable_route_planner} and {@code
-   * public_content_allowed} are no longer mapped: the columns stay, always true, until
-   * docs/LEDGER_*.md API-229 drops them.
+   * PUBLIC_UNLISTED} team (docs/LEDGER_*.md API-228).
    */
   @Column(name = "joinable", nullable = false)
   private boolean joinable = false;

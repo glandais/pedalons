@@ -792,7 +792,6 @@
   "errors.api.TAG_LABEL_INVALID": "A tag label must be 1 to 32 characters long.",
   "errors.api.TAG_LABEL_TAKEN": "A tag already has this label for this kind of content.",
   "errors.api.TAG_LIMIT_REACHED": "This team has reached the maximum of 100 tags for this kind of content.",
-  "errors.api.TEAM_ADD_MEMBER_NOT_ALLOWED": "You are not allowed to add members to this team",
   "errors.api.TEAM_CREATION_DISABLED": "Team creation is disabled on this platform",
   "errors.api.TEAM_INVITE_ALREADY_MEMBER": "That address already belongs to a member of this team.",
   "errors.api.TEAM_INVITE_ALREADY_USED": "This invitation has already been used.",

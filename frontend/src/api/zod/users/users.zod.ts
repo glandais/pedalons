@@ -1030,12 +1030,6 @@ export const ListMyParticipationsResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe('Creation timestamp'),
-                routeSlug: zod
-                  .string()
-                  .optional()
-                  .describe(
-                    "Retired: always null. A ride has no route of its own any more — read each group's routeSlug."
-                  ),
                 participantCount: zod.int().describe('Number of participants'),
                 groupCount: zod.int().describe('Number of groups'),
                 groups: zod
@@ -1660,33 +1654,6 @@ export const ListMyParticipationsResponse = zod
                   .optional()
                   .describe(
                     "The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it."
-                  ),
-                gpsSyncStatuses: zod
-                  .array(
-                    zod
-                      .object({
-                        serviceType: zod
-                          .enum(['HAMMERHEAD', 'GARMIN', 'WAHOO'])
-                          .describe('GPS service'),
-                        state: zod
-                          .enum(['SENT', 'OUTDATED', 'PENDING', 'FAILING', 'RECONNECT_REQUIRED'])
-                          .describe(
-                            'SENT: at the service, up to date; OUTDATED: at the service in an older version that nothing will update, send it again; PENDING: to be sent or updated shortly; FAILING: the last attempt failed (a few retries, then it waits for the route to change); RECONNECT_REQUIRED: the connection must be renewed'
-                          ),
-                        syncedAt: zod.iso
-                          .datetime({ offset: true })
-                          .optional()
-                          .describe(
-                            'When the route was last sent to the service successfully. Absent while it never was.'
-                          ),
-                      })
-                      .describe(
-                        "Where the route stands at one of the caller's automatically synced services"
-                      )
-                  )
-                  .optional()
-                  .describe(
-                    "Retired: always null. The GPS sync state of a ride's routes is on each group (RideGroupDto.gpsSyncStatuses)."
                   ),
                 permissions: zod
                   .object({

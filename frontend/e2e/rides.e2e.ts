@@ -29,7 +29,7 @@ import { entityCard, homeFeed, hydrated, mainNavLink, toasts } from './support/u
  * past ride, and moving from one group to another.
  *
  * Each test builds its own team (owned by the platform admin: only a platform admin may add a member
- * directly, an owner gets TEAM_ADD_MEMBER_NOT_ALLOWED), its own members and its own ride.
+ * directly, an owner can only invite), its own members and its own ride.
  */
 
 /** A team with an organizer (who creates the rides) and a plain member (who looks). */

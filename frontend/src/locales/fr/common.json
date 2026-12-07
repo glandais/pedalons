@@ -808,7 +808,6 @@
   "errors.api.TAG_LABEL_INVALID": "Le libellé d'un tag doit faire entre 1 et 32 caractères.",
   "errors.api.TAG_LABEL_TAKEN": "Un tag porte déjà ce libellé pour ce type de contenu.",
   "errors.api.TAG_LIMIT_REACHED": "Cette équipe a atteint le maximum de 100 tags pour ce type de contenu.",
-  "errors.api.TEAM_ADD_MEMBER_NOT_ALLOWED": "Vous n'avez pas le droit d'ajouter des membres à cette équipe",
   "errors.api.TEAM_CREATION_DISABLED": "La création d'équipes est désactivée sur cette plateforme",
   "errors.api.TEAM_INVITE_ALREADY_MEMBER": "Cette adresse appartient déjà à un membre de l'équipe.",
   "errors.api.TEAM_INVITE_ALREADY_USED": "Cette invitation a déjà été utilisée.",

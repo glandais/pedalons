@@ -49,22 +49,22 @@ export interface TeamDetailDto {
   /** Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box. */
   postsAsTeamByDefault: boolean
   /**
-   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
    * @deprecated
    */
-  visibilityEditable: boolean
+  visibilityEditable?: boolean
   /** Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable. */
   joinable: boolean
   /**
-   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
    * @deprecated
    */
-  addMemberAllowed: boolean
+  addMemberAllowed?: boolean
   /**
-   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
    * @deprecated
    */
-  enableRoutePlanner: boolean
+  enableRoutePlanner?: boolean
   /** Number of team members */
   memberCount: number
   /** Rides of this team dated in the future that the caller may open. Follows the same visibility rules as the ride listing, so it never announces more than the caller can actually see. */
@@ -90,10 +90,10 @@ export interface TeamDetailDto {
   /** The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM. */
   defaultContentVisibility: Visibility
   /**
-   * Always true since 16.11.0; kept until the mobile app stops reading it (removed later).
+   * Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
    * @deprecated
    */
-  publicContentAllowed: boolean
+  publicContentAllowed?: boolean
   /** The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps. */
   tier: TeamTier
   /** The most members the team may hold, pending invitations included; null when unlimited. Compare with memberCount. */
