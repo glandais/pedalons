@@ -219,12 +219,5 @@ void main() {
         RouteColorBy.surface,
       );
     });
-
-    test('le profil suit Pente | Revêtement, et reste en pente en Météo', () {
-      expect(profileColorBy(RouteColorBy.wind), RouteColorBy.grade);
-      expect(profileColorBy(RouteColorBy.difficulty), RouteColorBy.grade);
-      expect(profileColorBy(RouteColorBy.surface), RouteColorBy.surface);
-      expect(profileColorBy(RouteColorBy.grade), RouteColorBy.grade);
-    });
   });
 }

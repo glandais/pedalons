@@ -12,30 +12,27 @@ import '../../../../core/widgets/detail_section.dart';
 import '../../../../keys.dart';
 import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/track_surfaces.dart';
-import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
 import '../../../routes/presentation/widgets/route_waypoints_section.dart';
 import '../../../routes/presentation/widgets/waypoint_selection.dart';
 import '../../domain/ride_route_layers.dart';
-import '../../domain/solo_group.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
 import 'ride_elevation_section.dart';
 import 'ride_groups_map.dart';
-import 'weather_map_layer.dart';
 
 /// La section « Parcours » d'une sortie (ledger `MOB-134`, KIT §8, maquettes
 /// `groupe-mobile-cible`, `sortie-solo-mobile-cible`) :
 ///
 /// 1. le titre « Parcours », au-dessus de la carte ;
 /// 2. la carte pleine largeur, à `PdlMetrics.detailMapHeight` ([RideGroupsMap]) ;
-/// 3. l'interrupteur Pente | Revêtement | Météo, partagé par la carte, son
-///    plein écran et le profil (ledger `MOB-105`) — ou, sur une carte à
-///    plusieurs couches, la seule puce « Météo » du parcours du groupe (une
-///    sortie solo à deux parcours), ou « Météo » en troisième segment du
-///    Pente | Revêtement du profil (plusieurs groupes, ledger `MOB-152`) ;
+/// 3. l'interrupteur de la carte, de son plein écran et du profil
+///    ([RideMapColorSwitch]) : Pente | Revêtement | Météo | Difficulté (ledger
+///    `MOB-105`), ou « Parcours | Météo » sur une carte à une couleur par
+///    parcours (ledger `MOB-224`) ;
 /// 4. « Profil » et son ⓘ (la source des altitudes), le profil à
 ///    `PdlMetrics.detailElevation`, la barre de revêtement, sa légende et son
-///    ⓘ (OpenStreetMap) — [RideElevationSection] en `detailLayout` ;
+///    ⓘ (OpenStreetMap), sauf sur une carte à plusieurs parcours —
+///    [RideElevationSection] en `detailLayout` ;
 /// 5. « Détails », qui pousse la fiche du parcours — « GPS » est dans
 ///    l'en-tête de l'écran (docs/LEDGER_*.md MOB-184) ;
 /// 6. « Points du parcours » dans un [PdlDisclosure] **replié** — seulement
@@ -52,8 +49,8 @@ import 'weather_map_layer.dart';
 /// * **sortie sans groupe** — [group] nul, [groupOnly] faux : le parcours de
 ///   la sortie ;
 /// * **plusieurs groupes** — [group] le groupe sélectionné, [groupOnly] faux,
-///   [actions] faux : toutes les couches, la pilule du groupe affiché, Pente |
-///   Revêtement — et « Météo » quand la personne est inscrite dans un groupe
+///   [actions] faux : toutes les couches, la pilule du groupe affiché, et
+///   « Parcours | Météo » quand la personne est inscrite dans un groupe
 ///   qui a une prévision : le vent sur le parcours de **son** groupe
 ///   ([weatherLeg], le leg de ce groupe-là) —, « Profil du groupe
 ///   sélectionné » ([profileTitle]) ; ni « Détails » ni légende — le groupe affiché se choisit par sa carte de groupe (KIT §8).
@@ -71,8 +68,6 @@ class RideRouteSection extends ConsumerStatefulWidget {
     this.weatherAttribution,
     this.cursorDistance,
     this.colorByKey,
-    this.windChipKey,
-    this.profileColorByKey,
     this.mapKey,
     this.actions = true,
     this.profileTitle,
@@ -106,13 +101,6 @@ class RideRouteSection extends ConsumerStatefulWidget {
   /// La clé de l'interrupteur sous la carte ; `keys.rideGroup.mapColorBy`
   /// par défaut.
   final Key? colorByKey;
-
-  /// La clé de la puce « Météo » d'une carte à plusieurs couches.
-  final Key? windChipKey;
-
-  /// La clé de l'interrupteur propre au profil, quand la carte garde une
-  /// couleur par couche.
-  final Key? profileColorByKey;
 
   /// Posée sur la carte : l'ancre d'un défilement qui la remonte à l'écran
   /// (le réticule d'un point de la frise météo, ledger `MOB-134`).
@@ -155,6 +143,10 @@ class RideRouteSection extends ConsumerStatefulWidget {
 }
 
 class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
+  /// La carte ne montre-t-elle qu'un parcours ?
+  bool get _single =>
+      widget.groupOnly || rideRouteLayers(widget.ride).length <= 1;
+
   @override
   Widget build(BuildContext context) {
     final RideDto ride = widget.ride;
@@ -185,13 +177,7 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
       ref.watch(rideMapColorModeProvider(rideKey)),
       modes,
     );
-    // Une carte à une couleur par couche n'a que « Météo » à proposer : une
-    // puce sous la carte d'une sortie solo à deux parcours, un segment de
-    // l'interrupteur du profil à plusieurs groupes (ledger `MOB-152`).
-    final bool layersWind = !likeRoute && modes.contains(RouteColorBy.wind);
-    final bool solo = soloGroupOf(ride) != null;
     final RideGroupDto? weatherGroup = rideMapWeatherGroup(ride, onlyGroup);
-    final bool windOn = colorBy == RouteColorBy.wind;
 
     const EdgeInsets side = EdgeInsets.symmetric(
       horizontal: PdlSpacing.section,
@@ -215,7 +201,7 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
               cursorDistance: widget.cursorDistance,
             ),
           ),
-          if (likeRoute && modes.length > 1)
+          if (modes.length > 1)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 PdlSpacing.section,
@@ -223,24 +209,13 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
                 PdlSpacing.section,
                 0,
               ),
-              child: RouteColorModeSwitch(
+              child: RideMapColorSwitch(
                 key: widget.colorByKey ?? keys.rideGroup.mapColorBy,
+                rideKey: rideKey,
+                ride: ride,
+                onlyGroup: onlyGroup,
                 modes: modes,
                 value: colorBy,
-                onChanged: (RouteColorBy v) =>
-                    ref.read(rideMapColorModeProvider(rideKey).notifier).state =
-                        v,
-              ),
-            )
-          else if (layersWind && solo)
-            // Le vent sur le parcours du groupe d'une sortie solo à deux
-            // parcours (ledger `MOB-94`) : la carte n'a que ce mode-là.
-            Padding(
-              padding: const EdgeInsets.only(top: PdlSpacing.chipGap),
-              child: WeatherMapChip(
-                chipKey: widget.windChipKey ?? keys.ride.windMapChip,
-                selected: windOn,
-                onChanged: (bool on) => setRideMapWindMode(ref, rideKey, on),
               ),
             ),
           if (routeSlug != null) ...<Widget>[
@@ -257,19 +232,8 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
                 routeSlug: routeSlug,
                 distance: group?.distance,
                 elevationGain: group?.elevationGain,
-                // Une carte colorée comme un parcours : le profil suit son
-                // interrupteur. Sinon, le profil a le sien, à lui seul.
-                colorBy: likeRoute ? colorBy : null,
-                profileColorByKey: widget.profileColorByKey,
-                // « Météo » dans l'interrupteur du profil : le vent de mon
-                // groupe sur la carte, et son profil sous les yeux.
-                mapWind: layersWind && !solo ? windOn : null,
-                onMapWindChanged: (bool on) {
-                  setRideMapWindMode(ref, rideKey, on);
-                  if (on && weatherGroup != null) {
-                    selectRideGroup(ref, rideKey, weatherGroup.id);
-                  }
-                },
+                colorBy: colorBy,
+                showSurfaces: _single,
                 // Le vent du profil (ledger `MOB-106`, `MOB-222`) : seulement
                 // pour le parcours qu'il concerne.
                 windLeg:
@@ -317,8 +281,7 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
   /// « Points du parcours », replié — seulement sur une carte d'un seul
   /// parcours (KIT §8).
   List<Widget> _waypoints(RideDto ride, String routeSlug) {
-    final bool single = widget.groupOnly || rideRouteLayers(ride).length <= 1;
-    if (!single) return const <Widget>[];
+    if (!_single) return const <Widget>[];
     final RideKey rideKey = widget.rideKey;
     final List<WaypointDto> waypoints =
         ref

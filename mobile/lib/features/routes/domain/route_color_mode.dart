@@ -15,7 +15,7 @@ import 'track_surfaces.dart';
 /// * un mode devenu indisponible (revêtement absent, prévision perdue) se lit
 ///   comme la pente ([resolveRouteColorBy]) ;
 /// * le profil suit Pente | Revêtement, et reste sur la pente en Météo et en
-///   Difficulté ([profileColorBy]) : ce sont les barres du vent qui le
+///   Difficulté : ce sont les barres du vent qui le
 ///   recolorent.
 
 /// Les modes proposés, dans l'ordre de l'interrupteur.
@@ -43,8 +43,3 @@ RouteColorBy resolveRouteColorBy(
   RouteColorBy chosen,
   List<RouteColorBy> modes,
 ) => modes.contains(chosen) ? chosen : RouteColorBy.grade;
-
-/// Ce que colore le profil : le revêtement en mode revêtement, la pente
-/// sinon — Météo compris, comme au site.
-RouteColorBy profileColorBy(RouteColorBy mode) =>
-    mode == RouteColorBy.surface ? RouteColorBy.surface : RouteColorBy.grade;

@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **729 entrées livrées**, et des 59 entrées encore ouvertes dont une part l'est.
+Index des **729 entrées livrées**, et des 60 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages — en partie, le reste est ouvert
 - [x] [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran — en partie, le reste est ouvert
 - [x] [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site — en partie, le reste est ouvert
 - [x] [`MOB-221`](ledger/MOB/MOB-221.md) Éditeur riche : la barre d'outils attend la page, un échec JavaScript ne remonte plus — 2026-12-06

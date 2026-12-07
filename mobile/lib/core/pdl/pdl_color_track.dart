@@ -2,13 +2,17 @@ import '../material.dart';
 
 import '../theme/pdl_tokens.dart';
 
-/// Les deux formats du trait de rappel de couleur de tracé.
+/// Les trois formats du trait de rappel de couleur de tracé.
 enum PdlColorTrackShape {
   /// 4 × 20, vertical — devant le titre d'une carte de groupe.
   bar,
 
   /// 14 × 3, horizontal — dans une légende de tracés.
   legend,
+
+  /// 22 × 6, horizontal — la ligne d'un tracé à cocher, où une rampe doit se
+  /// lire (docs/LEDGER_*.md MOB-224).
+  sample,
 }
 
 /// A9 — Trait de rappel de la couleur d'un tracé.
@@ -26,6 +30,7 @@ class PdlColorTrack extends StatelessWidget {
     this.shape = PdlColorTrackShape.bar,
     this.casing,
     this.dashed = false,
+    this.ramp,
   });
 
   final Color color;
@@ -37,17 +42,36 @@ class PdlColorTrack extends StatelessWidget {
   /// Le trait en tireté : l'échantillon d'un tracé tireté sur la carte.
   final bool dashed;
 
+  /// Les couleurs d'un tracé qui en change le long de lui-même (le vent), à la
+  /// place de [color] et de [dashed].
+  final List<Color>? ramp;
+
   @override
   Widget build(BuildContext context) {
     final bool vertical = shape == PdlColorTrackShape.bar;
-    final double width = vertical ? 4 : 14;
-    final double height = vertical ? 20 : 3;
+    final (double width, double height) = switch (shape) {
+      PdlColorTrackShape.bar => (4, 20),
+      PdlColorTrackShape.legend => (14, 3),
+      PdlColorTrackShape.sample => (22, 6),
+    };
     final Color? rim = casing;
-    final Widget stroke = dashed
+    final List<Color>? colors = ramp;
+    final Widget stroke = dashed && colors == null
         ? _DashedStroke(color: color, vertical: vertical)
         : DecoratedBox(
             decoration: BoxDecoration(
-              color: color,
+              color: colors == null ? color : null,
+              gradient: colors == null
+                  ? null
+                  : LinearGradient(
+                      begin: vertical
+                          ? Alignment.topCenter
+                          : Alignment.centerLeft,
+                      end: vertical
+                          ? Alignment.bottomCenter
+                          : Alignment.centerRight,
+                      colors: colors,
+                    ),
               borderRadius: PdlRadii.trackAll,
             ),
           );

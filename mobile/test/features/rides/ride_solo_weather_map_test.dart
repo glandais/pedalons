@@ -11,12 +11,12 @@ import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
+import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
-import 'package:pedalons/features/routes/presentation/widgets/route_color_mode_switch.dart';
 import 'package:pedalons/keys.dart';
 
 import '../../support/content_permissions.dart';
@@ -256,8 +256,21 @@ void main() {
     });
   }
 
-  testWidgets('deux parcours, plein écran : pas d\'interrupteur Pente | '
-      'Revêtement | Météo, la bascule « Vent sur le tracé » de la feuille', (
+  Future<void> openFullscreen(WidgetTester tester) async {
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openDrawer(WidgetTester tester) async {
+    await tester.tap(find.byKey(keys.routeDetail.profileDrawerHandle));
+    await tester.pumpAndSettle();
+  }
+
+  PdlElevationProfile drawerProfile(WidgetTester tester) => tester
+      .widget<PdlElevationProfile>(find.byKey(keys.routeDetail.drawerProfile));
+
+  testWidgets('deux parcours, plein écran : « Parcours | Météo » dans le '
+      'tiroir, replié, sur l\'état de la carte encastrée (MOB-224)', (
     WidgetTester tester,
   ) async {
     final ProviderContainer container = await pump(
@@ -265,19 +278,111 @@ void main() {
       ride: duo,
       leg: fixtureLeg(groupId: 'g2'),
     );
-    await tester.tap(find.byIcon(PdlIcons.fullscreen));
-    await tester.pumpAndSettle();
+    await openFullscreen(tester);
 
-    expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
-    await tester.tap(find.byIcon(PdlIcons.layers));
-    await tester.pumpAndSettle();
-    final Finder wind = find.byKey(
-      const ValueKey<String>('pdlMapHeroSwitch_wind'),
+    expect(find.byKey(keys.routeDetail.profileDrawer), findsOneWidget);
+    expect(find.byKey(keys.routeDetail.drawerProfile), findsNothing);
+    final Finder toggle = find.byKey(keys.routeDetail.fullscreenColorBy);
+    expect(
+      find.descendant(of: toggle, matching: find.text('Parcours')),
+      findsOneWidget,
     );
-    expect(wind, findsOneWidget);
-    await tester.tap(wind);
+    expect(
+      find.descendant(of: toggle, matching: find.text('Pente')),
+      findsNothing,
+    );
+    await tester.tap(
+      find.descendant(
+        of: toggle,
+        matching: find.byKey(keys.routeDetail.colorByMode('grade')),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.grade);
+    // La feuille des couches n'a plus rien de la Météo.
+    expect(
+      tester.widget<PdlMapHero>(find.byType(PdlMapHero).last).switches,
+      isEmpty,
+    );
+  });
+
+  testWidgets('deux parcours, le tiroir : le profil du parcours en évidence, à '
+      'la pente, la bande du vent sur celui de mon groupe seulement', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await pump(
+      tester,
+      ride: duo,
+      leg: fixtureWindLeg(groupId: 'g2'),
+    );
+    await openFullscreen(tester);
+    await openDrawer(tester);
+
+    expect(
+      drawerProfile(tester).barColors,
+      everyElement(MapPalette.light.slopeColor(0)),
+    );
+    expect(drawerProfile(tester).bandColors, isNotNull);
+
+    container.read(selectedRideGroupProvider(key).notifier).state = 'g1';
+    await tester.pumpAndSettle();
+    expect(map(tester).selectedTrackId, 'court');
+    expect(drawerProfile(tester).bandColors, isNull);
+
+    // « Météo » choisi ramène sur le parcours de mon groupe.
+    final Finder toggle = find.byKey(keys.routeDetail.fullscreenColorBy);
+    for (final String mode in <String>['grade', 'wind']) {
+      await tester.tap(
+        find.descendant(
+          of: toggle,
+          matching: find.byKey(keys.routeDetail.colorByMode(mode)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(map(tester).selectedTrackId, 'long');
+    expect(drawerProfile(tester).bandColors, isNotNull);
+  });
+
+  testWidgets('deux parcours : la légende nomme les parcours, une case '
+      'chacun, hors Météo', (WidgetTester tester) async {
+    await pump(tester, ride: duo, leg: null, mode: RouteColorBy.grade);
+    await openFullscreen(tester);
+    expect(find.byKey(keys.routeDetail.traceList), findsNothing);
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Checkbox), findsNWidgets(2));
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+    final Finder row = find.byKey(keys.routeDetail.traceListItem('long'));
+    expect(
+      tester.getSize(row).height,
+      greaterThanOrEqualTo(PdlMetrics.tapTarget),
+    );
+    expect(
+      tester
+          .widget<PdlColorTrack>(
+            find.descendant(of: row, matching: find.byType(PdlColorTrack)),
+          )
+          .color,
+      track(tester, 'long').color,
+    );
+    expect(
+      find.descendant(of: row, matching: find.textContaining('30')),
+      findsOneWidget,
+    );
+
+    // Décoché, le parcours de mon groupe quitte la carte : la sélection passe
+    // au premier encore dessiné, le panneau reste ouvert.
+    expect(map(tester).selectedTrackId, 'long');
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>['court']);
+    expect(map(tester).selectedTrackId, 'court');
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(map(tester).tracks, hasLength(2));
+    expect(map(tester).selectedTrackId, 'long');
   });
 
   testWidgets('un seul parcours, plein écran : l\'interrupteur, sur l\'état '
@@ -292,10 +397,7 @@ void main() {
 
     final Finder toggle = find.byKey(keys.routeDetail.fullscreenColorBy);
     expect(toggle, findsOneWidget);
-    expect(
-      tester.widget<RouteColorModeSwitch>(toggle).value,
-      RouteColorBy.wind,
-    );
+    expect(tester.widget<RideMapColorSwitch>(toggle).value, RouteColorBy.wind);
     await tester.tap(
       find.descendant(
         of: toggle,
@@ -322,7 +424,7 @@ void main() {
 
     final Finder toggle = find.byKey(keys.routeDetail.fullscreenColorBy);
     expect(
-      tester.widget<RouteColorModeSwitch>(toggle).value,
+      tester.widget<RideMapColorSwitch>(toggle).value,
       RouteColorBy.difficulty,
     );
 
@@ -343,7 +445,7 @@ void main() {
     );
   });
 
-  testWidgets('deux parcours : Météo en puce, jamais de Difficulté', (
+  testWidgets('deux parcours : jamais de Difficulté', (
     WidgetTester tester,
   ) async {
     await pump(
@@ -359,36 +461,57 @@ void main() {
     expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
   });
 
-  testWidgets('deux parcours : la légende du vent en plein écran, et plus de '
-      'bouton quand le parcours du groupe est masqué', (
-    WidgetTester tester,
-  ) async {
-    final ProviderContainer container = await pump(
-      tester,
-      ride: duo,
-      leg: fixtureLeg(groupId: 'g2'),
-    );
-    await tester.tap(find.byIcon(PdlIcons.fullscreen));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
-    await tester.pumpAndSettle();
-    expect(find.text('Vent sur le tracé'), findsOneWidget);
-    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsOneWidget);
-    // Plusieurs couches : pas encore de tiroir (ledger `MOB-224`).
-    expect(find.byKey(keys.routeDetail.profileDrawer), findsNothing);
+  testWidgets(
+    'deux parcours, Météo : la légende du vent sous la liste, et plus '
+    'de vent quand le parcours du groupe est masqué',
+    (WidgetTester tester) async {
+      await pump(
+        tester,
+        ride: duo,
+        leg: fixtureLeg(groupId: 'g2'),
+      );
+      await openFullscreen(tester);
+      await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Vent sur le tracé'), findsOneWidget);
+      expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsOneWidget);
 
-    container.read(hiddenRideRoutesProvider(key).notifier).state = <String>{
-      'long',
-    };
-    await tester.pumpAndSettle();
+      // L'échantillon suit le trait : la rampe du vent, ou le bleu neutre.
+      PdlColorTrack sample(String slug) => tester.widget<PdlColorTrack>(
+        find.descendant(
+          of: find.byKey(keys.routeDetail.traceListItem(slug)),
+          matching: find.byType(PdlColorTrack),
+        ),
+      );
+      expect(sample('long').ramp, isNotEmpty);
+      expect(sample('court').ramp, isNull);
+      expect(sample('court').color, MapPalette.light.slopeNeutral);
+      // La pastille aussi : l'orange d'un parcours se lirait comme un vent de face.
+      final Finder pill = find.byKey(keys.ride.groupsMapPill);
+      expect(
+        tester
+            .widget<PdlColorTrack>(
+              find.descendant(of: pill, matching: find.byType(PdlColorTrack)),
+            )
+            .ramp,
+        isNotEmpty,
+      );
 
-    expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>['court']);
-    expect(find.byKey(PdlMapLegend.buttonKey), findsNothing);
-    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
-  });
+      await tester.tap(find.byKey(keys.routeDetail.traceListItem('long')));
+      await tester.pumpAndSettle();
+      expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>[
+        'court',
+      ]);
+      expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+      expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
+      // Le panneau, lui, reste : c'est par lui qu'on remet le parcours.
+      expect(find.byKey(keys.routeDetail.traceList), findsOneWidget);
+      expect(sample('court').color, MapPalette.light.multiTrackStroke(0).color);
+    },
+  );
 
   testWidgets('plusieurs groupes, inscrite dans l\'un (MOB-152) : le vent sur '
-      'le parcours de son groupe, les autres à leur couleur', (
+      'le parcours de son groupe, les autres au bleu neutre (MOB-224)', (
     WidgetTester tester,
   ) async {
     await pump(
@@ -410,6 +533,8 @@ void main() {
     );
 
     expect(track(tester, 'court').segmentColors, isNull);
+    expect(track(tester, 'court').color, MapPalette.light.slopeNeutral);
+    expect(track(tester, 'court').dashed, isFalse);
     expect(track(tester, 'long').segmentColors, isNotNull);
     expect(map(tester).markers, hasLength(2));
   });

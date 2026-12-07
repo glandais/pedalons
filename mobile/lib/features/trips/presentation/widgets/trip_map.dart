@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../../api/generated/export.dart';
 import '../../../../core/config/config_provider.dart';
@@ -19,12 +20,16 @@ import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/trace_legend.dart';
+import '../../../routes/presentation/widgets/drawer_cursor.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
 import '../../../routes/presentation/widgets/trace_legend.dart';
 import '../../../routes/presentation/widgets/trace_profile.dart';
 import '../../domain/trip_weather_map.dart';
 import '../../providers/trip_detail_provider.dart';
+import '../../providers/trip_elevation_provider.dart';
+import '../../providers/trip_stage_selection_provider.dart';
 import '../../providers/trip_tracks_provider.dart';
+import 'trip_profile.dart';
 
 /// La carte multi-étapes, et la moitié cartographique de la sélection croisée.
 ///
@@ -53,8 +58,12 @@ import '../../providers/trip_tracks_provider.dart';
 /// choisi sur une étape ([setTripMapWindMode]). En mode « Météo », une étape
 /// sans prévision — déjà partie, trop lointaine — passe au bleu neutre
 /// (`MapPalette.slopeNeutral`), comme un tronçon sans vent connu : ni sa couleur
-/// d'étape, qui se lirait comme un vent, ni le gris du travers ; la légende
-/// additionne les parts des étapes colorées et dit lesquelles.
+/// d'étape, qui se lirait comme un vent, ni le gris du travers.
+///
+/// **En plein écran** (ledger `MOB-224`), la légende nomme les étapes, une case
+/// chacune ([hiddenTripStagesProvider]), puis additionne en Météo les parts de
+/// celles qui ont une prévision ; le tiroir « Profil » déroule tout le voyage
+/// ([TripProfile]), comme la page.
 class TripMap extends ConsumerWidget {
   const TripMap({
     super.key,
@@ -82,6 +91,28 @@ class TripMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Encastrée, la carte n'a pas de tiroir, donc pas de réticule à suivre.
+    if (!fullscreen) return _build(context, ref, null, null);
+    final TripElevation? profile = ref
+        .watch(tripElevationProvider(tripKey))
+        .value;
+    return DrawerCursor(
+      traces: <DrawerTrace>[
+        if (profile != null)
+          for (final TripElevationStage s in profile.stages)
+            (start: s.start, route: s.route),
+      ],
+      builder: (PdlMapController controller, ValueNotifier<double?>? cursor) =>
+          _build(context, ref, controller, cursor),
+    );
+  }
+
+  Widget _build(
+    BuildContext context,
+    WidgetRef ref,
+    PdlMapController? controller,
+    ValueNotifier<double?>? cursor,
+  ) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final Brightness brightness = Theme.of(context).brightness;
@@ -90,6 +121,12 @@ class TripMap extends ConsumerWidget {
     );
     final TripTracksState tracks = ref.watch(tripTracksProvider(tripKey));
     final List<TripStageDto> stages = trip.orderedStages;
+    // Les étapes décochées dans la légende : ni tracé, ni bornes, ni pastilles.
+    final Set<String> hidden = ref.watch(hiddenTripStagesProvider(tripKey));
+    final List<TripStageDto> visible = <TripStageDto>[
+      for (final TripStageDto s in stages)
+        if (!hidden.contains(s.id)) s,
+    ];
 
     // Un voyage sans tracé ne rend pas une carte vide : il ne rend pas de
     // carte. Le bloc entier disparaît (§4.1).
@@ -111,28 +148,29 @@ class TripMap extends ConsumerWidget {
     final bool windMode =
         windLegs.isNotEmpty && watchTripMapWindMode(ref, tripKey);
     final List<PdlMapTrack> mapTracks = _tracks(
-      stages,
+      visible,
       tracks,
       windMode ? windLegs : const <String, WeatherLegDto>{},
       palette,
       windMode: windMode,
     );
-    final TripStageDto? selected = _selectedStage(stages);
+    final TripStageDto? selected = _selectedStage(visible);
     final UnitSystem units = ref.watch(unitSystemProvider);
     final List<PdlMapMarker> weatherMarkers = fullscreen && windMode
-        ? _weatherMarkers(stages, tracks, windLegs, units)
+        ? _weatherMarkers(visible, tracks, windLegs, units)
         : const <PdlMapMarker>[];
     // Les bornes de chaque étape, comptées depuis son départ (ledger
     // `MOB-122`). Pas en mode « Météo », où les pastilles prennent la place.
     final List<PdlKmMarker> kmMarkers = windMode
         ? const <PdlKmMarker>[]
-        : _kmMarkers(stages, tracks, units);
+        : _kmMarkers(visible, tracks, units);
 
-    // Pas de légende tant qu'aucune étape colorée n'est dessinée (géométries
-    // encore en vol, ou en échec) : elle n'aurait aucune part à montrer.
-    final WindLegend? legend = windMode
-        ? _legend(stages, tracks, windLegs, ref)
+    final WindLegend? wind = windMode
+        ? watchTripWindLegend(ref, tripKey, trip, hidden: hidden)
         : null;
+    final AsyncValue<TripElevation?> profile = ref.watch(
+      tripElevationProvider(tripKey),
+    );
 
     final Widget? hero = resolved == null
         ? null
@@ -168,41 +206,80 @@ class TripMap extends ConsumerWidget {
             selectedStyleId: resolved.selectedId,
             onStyleSelected: (String id) =>
                 ref.read(mapStyleIdProvider.notifier).select(id),
-            // En plein écran, le même interrupteur que sous la carte
-            // encastrée, sur le même état (ledger `MOB-105`), et la légende
-            // derrière son bouton (ledger `MOB-223`) : le hero la mesure et pose l'échelle et le
-            // crédit au-dessus (ledger `docs/LEDGER_*.md MOB-129`).
-            legend: fullscreen && legend != null
-                ? traceMapLegend(legend, tone)
-                : null,
-            bottomLayer: traceMapBottomLayer(
-              modeSwitch: fullscreen && windLegs.isNotEmpty
-                  ? _colorBySwitch(
-                      ref,
+            // Les étapes à cocher puis, en Météo, la légende du vent, derrière
+            // le bouton (ledgers `MOB-223`, `MOB-224`).
+            legend: fullscreen
+                ? traceMapLegend(
+                    wind,
+                    tone,
+                    traces: _traces(
+                      stages,
+                      tracks,
+                      hidden,
+                      windLegs,
+                      palette,
                       windMode: windMode,
-                      key: keys.trip.fullscreenMapColorBy,
-                      overMap: true,
-                    )
-                  : null,
-            ),
+                    ),
+                    onTraceToggle: (String id) {
+                      final StateController<Set<String>> c = ref.read(
+                        hiddenTripStagesProvider(tripKey).notifier,
+                      );
+                      c.state = TraceOption.toggled(c.state, id);
+                    },
+                  )
+                : null,
+            // Le tiroir « Profil », et le même interrupteur que sous la carte
+            // encastrée, sur le même état (ledger `MOB-105`).
+            bottomLayer: fullscreen
+                ? traceMapBottomLayer(
+                    cursor: cursor,
+                    modeSwitch: windLegs.isEmpty
+                        ? null
+                        : _colorBySwitch(
+                            ref,
+                            windMode: windMode,
+                            key: keys.trip.fullscreenMapColorBy,
+                            overMap: true,
+                          ),
+                    profile: profile.hasValue && profile.value == null
+                        ? null
+                        : (BuildContext context) => TripProfile(
+                            tripKey: tripKey,
+                            trip: trip,
+                            cursor: cursor,
+                            height: drawerProfileHeight(context),
+                            profileKey: keys.routeDetail.drawerProfile,
+                          ),
+                  )
+                : null,
             pill: selected == null
                 ? null
                 : PdlMapPill(
                     label: _pillLabel(selected),
                     leading: PdlColorTrack(
-                      color: palette
-                          .multiTrackStroke(selected.paletteIndex)
-                          .color,
-                      dashed: palette
-                          .multiTrackStroke(selected.paletteIndex)
-                          .dashed,
+                      color: windMode
+                          ? palette.slopeNeutral
+                          : palette
+                                .multiTrackStroke(selected.paletteIndex)
+                                .color,
+                      dashed:
+                          !windMode &&
+                          palette
+                              .multiTrackStroke(selected.paletteIndex)
+                              .dashed,
+                      ramp: windMode && windLegs.containsKey(selected.id)
+                          ? windRampColors(palette)
+                          : null,
                       casing: palette.casing,
-                      shape: PdlColorTrackShape.legend,
+                      shape: windMode && windLegs.containsKey(selected.id)
+                          ? PdlColorTrackShape.sample
+                          : PdlColorTrackShape.legend,
                     ),
                   ),
             mapBuilder: (BuildContext context) => _native(
               PdlMap(
                 tone: tone,
+                controller: controller,
                 kmMarkers: kmMarkers,
                 markers: weatherMarkers,
                 revealTappedMarker: fullscreen,
@@ -262,9 +339,9 @@ class TripMap extends ConsumerWidget {
               key: keys.trip.mapColorBy,
             ),
           ),
-        // Le vent n'a pas de profil où poser son échelle : la légende sous la
-        // carte, au ton du fond, jusqu'au graphe du voyage (ledger `MOB-224`).
-        if (legend != null)
+        // La page n'a pas d'autre endroit où dire ce que l'échelle du vent
+        // additionne, ni d'où viennent ses couleurs.
+        if (wind != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               PdlSpacing.section,
@@ -272,7 +349,15 @@ class TripMap extends ConsumerWidget {
               PdlSpacing.section,
               0,
             ),
-            child: TraceLegend(content: legend, tone: tone),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (wind.scopeNote case final String note)
+                  Text(note, style: t.xs.copyWith(color: c.textDimmed)),
+                if (wind.attribution case final WeatherAttributionDto credit)
+                  WeatherCreditLink(attribution: credit),
+              ],
+            ),
           ),
         if (tracks.truncated || tracks.failed.isNotEmpty)
           Padding(
@@ -470,55 +555,33 @@ class TripMap extends ConsumerWidget {
     }
   }
 
-  /// La légende des étapes colorées : leurs parts **additionnées**, et ce
-  /// qu'elles recouvrent — toutes les étapes tracées, ou seulement celles
-  /// qui ont une prévision (une étape partie ou trop lointaine n'en a pas).
-  /// `null` quand aucune étape colorée n'est encore dessinée.
-  WindLegend? _legend(
+  /// Les étapes tracées, à cocher dans la légende ; l'échantillon est le trait
+  /// de la carte : la rampe du vent ou le bleu neutre en Météo.
+  List<TraceOption> _traces(
     List<TripStageDto> stages,
     TripTracksState state,
+    Set<String> hidden,
     Map<String, WeatherLegDto> windLegs,
-    WidgetRef ref,
-  ) {
-    final List<TripStageDto> drawn = <TripStageDto>[
-      for (final TripStageDto s in stages)
-        if (state.geometries.containsKey(s.route?.slug)) s,
-    ];
-    final List<TripStageDto> colored = <TripStageDto>[
-      for (final TripStageDto s in drawn)
-        if (windLegs.containsKey(s.id)) s,
-    ];
-    if (colored.isEmpty) return null;
-    final String? scope = colored.length == drawn.length
-        ? (colored.length > 1
-              ? 'trips.weather.mapSharesAll'.tr(
-                  namedArgs: <String, String>{'count': '${colored.length}'},
-                )
-              : null)
-        : colored.length == 1
-        ? 'trips.weather.mapSharesOne'.tr(
-            namedArgs: <String, String>{'stage': colored.single.name},
-          )
-        : 'trips.weather.mapSharesSome'.tr(
-            namedArgs: <String, String>{
-              'count': '${colored.length}',
-              'total': '${drawn.length}',
-            },
-          );
-    return WindLegend.combined(
-      <WeatherLegDto>[for (final TripStageDto s in colored) windLegs[s.id]!],
-      scopeNote: scope,
-      unknownWind:
-          colored.length < drawn.length ||
-          colored.any(
-            (TripStageDto s) => hasUnknownWind(
-              state.geometries[s.route!.slug]!.shown,
-              windLegs[s.id]!,
-            ),
-          ),
-      attribution: watchTripMapWeather(ref, tripKey, trip)?.attribution,
-    );
-  }
+    MapPalette palette, {
+    required bool windMode,
+  }) => <TraceOption>[
+    for (final TripStageDto stage in stages)
+      if (state.geometries[stage.route?.slug] case final RouteDetailDto route)
+        TraceOption(
+          id: stage.id,
+          label: stage.name,
+          distance: route.distance,
+          color: windMode
+              ? palette.slopeNeutral
+              : palette.multiTrackStroke(stage.paletteIndex).color,
+          dashed:
+              !windMode && palette.multiTrackStroke(stage.paletteIndex).dashed,
+          ramp: windMode && windLegs.containsKey(stage.id)
+              ? windRampColors(palette)
+              : null,
+          visible: !hidden.contains(stage.id),
+        ),
+  ];
 
   /// Vrai dans un test de widget : MapLibre n'y a pas de vue native, et la
   /// carte y est remplacée par [TripMapProbe], qui garde le `PdlMap`

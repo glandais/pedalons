@@ -11,6 +11,8 @@ import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/core/widgets/publication_stats_line.dart';
@@ -2224,7 +2226,7 @@ void main() {
       final Finder toggle = find.byKey(keys.ride.mapColorBy);
       expect(toggle, findsOneWidget);
       expect(
-        tester.widget<RouteColorModeSwitch>(toggle).value,
+        tester.widget<RideMapColorSwitch>(toggle).value,
         RouteColorBy.grade,
       );
       expect(
@@ -2242,7 +2244,7 @@ void main() {
         RouteColorBy.wind,
       );
       expect(
-        tester.widget<RouteColorModeSwitch>(toggle).value,
+        tester.widget<RideMapColorSwitch>(toggle).value,
         RouteColorBy.wind,
       );
 
@@ -2381,10 +2383,9 @@ void main() {
     });
   });
 
-  // ─────── carte aux couleurs de ses couches : le profil a son interrupteur
+  // ─────── carte aux couleurs de ses couches : « Parcours | Météo »
 
-  group('carte aux couleurs de ses couches, Pente | Revêtement avec le '
-      'profil (MOB-105)', () {
+  group('carte aux couleurs de ses couches (MOB-224)', () {
     const RideKey key = RideKey(teamSlug: 'n-peloton', rideSlug: 'np-665');
 
     void tall(WidgetTester tester) {
@@ -2422,22 +2423,8 @@ void main() {
     ProviderContainer containerOf(WidgetTester tester) =>
         ProviderScope.containerOf(tester.element(find.byType(RideDetailPage)));
 
-    Finder profileSegment(String mode) => find.descendant(
-      of: find.byKey(keys.ride.profileColorBy),
-      matching: find.byKey(keys.routeDetail.colorByMode(mode)),
-    );
-
-    Future<void> chooseSurface(WidgetTester tester) async {
-      await tester.ensureVisible(profileSegment('surface'));
-      await tester.pump();
-      await tester.tap(profileSegment('surface'));
-      await tester.pump();
-    }
-
-    testWidgets('plusieurs groupes : l\'interrupteur va avec le profil, ne '
-        'parle que de lui, et n\'écrit pas le choix partagé', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('plusieurs parcours : ni Pente | Revêtement, ni répartition du '
+        'revêtement ; le profil à la pente', (WidgetTester tester) async {
       tall(tester);
       final RideDto two = fixtureRide(
         groups: <RideGroupDto>[
@@ -2452,31 +2439,14 @@ void main() {
         routes: <RouteDetailDto>[surfaced('court'), surfaced('long')],
       );
 
-      expect(find.byKey(keys.ride.mapColorBy), findsNothing);
-      final Finder toggle = find.byKey(keys.ride.profileColorBy);
-      expect(toggle, findsOneWidget);
-      final RouteColorModeSwitch widget = tester.widget<RouteColorModeSwitch>(
-        toggle,
-      );
-      expect(widget.modes, <RouteColorBy>[
-        RouteColorBy.grade,
-        RouteColorBy.surface,
-      ]);
-      expect(widget.semanticLabel, 'Colorer le profil selon');
-      // Au-dessus du profil.
+      expect(find.byType(RouteColorModeSwitch), findsNothing);
+      expect(find.byKey(keys.routeDetail.surfaceSection), findsNothing);
+      expect(find.byKey(keys.routeDetail.traceScale), findsOneWidget);
       expect(
-        tester.getTopLeft(toggle).dy,
-        lessThan(tester.getTopLeft(find.byType(PdlElevationProfile)).dy),
-      );
-
-      await chooseSurface(tester);
-      expect(
-        tester.widget<RouteColorModeSwitch>(toggle).value,
-        RouteColorBy.surface,
-      );
-      expect(
-        containerOf(tester).read(rideMapColorModeProvider(key)),
-        RouteColorBy.grade,
+        tester
+            .widget<PdlElevationProfile>(find.byType(PdlElevationProfile))
+            .barColors,
+        everyElement(MapPalette.light.slopeColor(5)),
       );
     });
 
@@ -2495,7 +2465,6 @@ void main() {
           routes: <RouteDetailDto>[surfaced('court')],
         );
 
-        expect(find.byKey(keys.ride.profileColorBy), findsNothing);
         final Finder toggle = find.byKey(keys.ride.mapColorBy);
         expect(toggle, findsOneWidget);
         final Finder surface = find.descendant(

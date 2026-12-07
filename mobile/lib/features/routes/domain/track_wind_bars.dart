@@ -72,14 +72,29 @@ WindBars windBars(
   WeatherLegDto leg, {
   required MapPalette palette,
   WindColoring coloring = WindColoring.wind,
+}) => windBarsOf(
+  samples,
+  tracks,
+  pointRelativeWinds(<List<List<double>>>[
+    for (final TrackDto t in tracks) t.line.coordinates,
+  ], leg.checkpoints),
+  palette: palette,
+  coloring: coloring,
+);
+
+/// [windBars] sur un vent déjà lu à chaque sommet de [tracks] ([pointWinds],
+/// aux mêmes indices) : les étapes d'un voyage ont chacune leur leg, dont les
+/// distances repartent de zéro (docs/LEDGER_*.md MOB-224).
+WindBars windBarsOf(
+  ElevationSamples samples,
+  List<TrackDto> tracks,
+  List<List<PointWind?>> pointWinds, {
+  required MapPalette palette,
+  WindColoring coloring = WindColoring.wind,
 }) {
   final List<List<List<double>>> lines = <List<List<double>>>[
     for (final TrackDto t in tracks) t.line.coordinates,
   ];
-  final List<List<PointWind?>> pointWinds = pointRelativeWinds(
-    lines,
-    leg.checkpoints,
-  );
   // Une valeur par intervalle de chaque trace : les `n - 1` premiers points.
   List<double?> mean<T extends Object>(
     List<List<T?>> perPoint,

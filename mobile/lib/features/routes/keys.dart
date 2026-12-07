@@ -142,6 +142,11 @@ class RouteDetailKeys {
   /// crédits, l'échelle au-dessus du profil, le tiroir « Profil » du plein
   /// écran et sa poignée.
   final traceLegend = const _RouteDetailKey('traceLegend');
+
+  /// Les tracés à cocher du panneau de la légende, et la ligne de l'un d'eux.
+  final traceList = const _RouteDetailKey('traceList');
+  ValueKey<String> traceListItem(String id) => _RouteDetailKey('trace_$id');
+
   final legendSurfaceCredit = const _RouteDetailKey('legendSurfaceCredit');
   final legendWeatherCredit = const _RouteDetailKey('legendWeatherCredit');
   final traceScale = const _RouteDetailKey('traceScale');

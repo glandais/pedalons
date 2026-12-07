@@ -44,7 +44,7 @@ class TraceProfile extends ConsumerStatefulWidget {
     this.grades,
     this.surfaces,
     this.wind,
-    this.windLeg,
+    this.windLegend,
     this.waypoints = const <WaypointDto>[],
     this.selection,
     this.cursor,
@@ -61,9 +61,11 @@ class TraceProfile extends ConsumerStatefulWidget {
   final GradeBars? grades;
   final List<TrackSurface?>? surfaces;
 
-  /// Le vent de [windLeg] sous chaque barre, coloré pour [mode].
+  /// Le vent sous chaque barre, coloré pour [mode].
   final WindBars? wind;
-  final WeatherLegDto? windLeg;
+
+  /// Ce que l'échelle dit du vent : un leg, ou les étapes d'un voyage ensemble.
+  final WindLegend? windLegend;
 
   final List<WaypointDto> waypoints;
 
@@ -99,7 +101,7 @@ class _TraceProfileState extends ConsumerState<TraceProfile> {
   RouteColorBy get _mode => switch (widget.mode) {
     RouteColorBy.surface when widget.surfaces == null => RouteColorBy.grade,
     RouteColorBy.wind || RouteColorBy.difficulty
-        when widget.wind == null || widget.windLeg == null =>
+        when widget.wind == null || widget.windLegend == null =>
       RouteColorBy.grade,
     final RouteColorBy mode => mode,
   };
@@ -130,9 +132,7 @@ class _TraceProfileState extends ConsumerState<TraceProfile> {
       children: <Widget>[
         if (mode != RouteColorBy.surface)
           TraceScale(
-            content: mode.usesWind
-                ? WindLegend(widget.windLeg!, coloring: windColoringOf(mode)!)
-                : const GradeLegend(),
+            content: mode.usesWind ? widget.windLegend! : const GradeLegend(),
             samples: samples,
             cursor: _cursor,
             grades: widget.grades,
@@ -217,6 +217,12 @@ class _TraceProfileState extends ConsumerState<TraceProfile> {
   }
 }
 
+/// Ce que l'échelle du profil dit du vent de [leg] dans [mode].
+WindLegend? profileWindLegend(WeatherLegDto? leg, RouteColorBy mode) =>
+    leg == null
+    ? null
+    : WindLegend(leg, coloring: windColoringOf(mode) ?? WindColoring.wind);
+
 /// Le profil d'un tracé affiché — un parcours d'équipe ou un aperçu GPX —, sur
 /// la page et dans le tiroir du plein écran.
 class RouteProfile extends ConsumerWidget {
@@ -255,7 +261,7 @@ class RouteProfile extends ConsumerWidget {
           .watch(routeGradeBarsProvider((key: trackKey, tone: tone)))
           .value,
       surfaces: ref.watch(routeSurfaceBarsProvider(trackKey)).value,
-      windLeg: leg,
+      windLegend: profileWindLegend(leg, mode),
       wind: leg == null
           ? null
           : ref
@@ -312,10 +318,30 @@ double drawerProfileHeight(BuildContext context) =>
     ? PdlMetrics.elevationCompact
     : PdlMetrics.detailElevation;
 
-/// Le bouton « Légende » d'un plein écran et son panneau, au ton du fond.
-PdlMapLegend traceMapLegend(TraceLegendContent content, MapTone tone) =>
-    PdlMapLegend(
-      label: 'map.legend.title'.tr(),
-      builder: (BuildContext context) =>
-          TraceLegend(content: content, tone: tone),
-    );
+/// Le bouton « Légende » d'un plein écran et son panneau, au ton du fond :
+/// les [traces] d'une carte qui en a plusieurs, puis ce qui les colore. `null`
+/// sans rien à expliquer. Masquer l'unique tracé d'une carte n'a pas de sens :
+/// en dessous de deux, pas de liste.
+PdlMapLegend? traceMapLegend(
+  TraceLegendContent? content,
+  MapTone tone, {
+  List<TraceOption> traces = const <TraceOption>[],
+  ValueChanged<String>? onTraceToggle,
+}) {
+  final bool several = traces.length > 1 && onTraceToggle != null;
+  if (!several && content == null) return null;
+  return PdlMapLegend(
+    label: 'map.legend.title'.tr(),
+    builder: (BuildContext context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (several)
+          TraceList(traces: traces, onToggle: onTraceToggle, tone: tone),
+        if (several && content != null)
+          const SizedBox(height: PdlSpacing.cardTight),
+        if (content != null) TraceLegend(content: content, tone: tone),
+      ],
+    ),
+  );
+}

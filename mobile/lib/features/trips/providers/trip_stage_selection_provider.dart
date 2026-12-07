@@ -14,3 +14,8 @@ import 'trip_detail_provider.dart';
 /// `autoDispose` : la sélection n'a de sens que sur l'écran ouvert.
 final selectedStageProvider = StateProvider.autoDispose
     .family<String?, TripKey>((Ref ref, TripKey key) => null);
+
+/// Les étapes décochées dans la légende du plein écran, partagées par la carte
+/// encastrée (docs/LEDGER_*.md MOB-224).
+final hiddenTripStagesProvider = StateProvider.autoDispose
+    .family<Set<String>, TripKey>((Ref ref, TripKey key) => const <String>{});

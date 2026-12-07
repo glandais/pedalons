@@ -30,7 +30,7 @@ import 'ride_detail_provider.dart';
 final selectedRideRouteOverrideProvider = StateProvider.autoDispose
     .family<String?, RideKey>((Ref ref, RideKey key) => null);
 
-/// Les parcours décochés dans la feuille des couches, partagés par la carte
+/// Les parcours décochés dans la légende du plein écran, partagés par la carte
 /// encastrée et son plein écran.
 final hiddenRideRoutesProvider = StateProvider.autoDispose
     .family<Set<String>, RideKey>((Ref ref, RideKey key) => const <String>{});
@@ -59,8 +59,8 @@ void dropWindMode(WidgetRef ref, RideKey key) {
 }
 
 /// Allume ([on]) le mode « Météo » de [rideMapColorModeProvider], ou le
-/// ramène sur la pente ([dropWindMode]) : la puce et l'interrupteur de la
-/// carte d'une sortie solo à deux parcours, qui n'a que « Météo » à basculer.
+/// ramène sur la pente ([dropWindMode]) : « Parcours | Météo », sur une carte à
+/// une couleur par parcours.
 void setRideMapWindMode(WidgetRef ref, RideKey key, bool on) {
   if (on) {
     ref.read(rideMapColorModeProvider(key).notifier).state = RouteColorBy.wind;

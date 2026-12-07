@@ -110,6 +110,7 @@ class RouteColorModeSwitch extends StatelessWidget {
     required this.onChanged,
     this.semanticLabel,
     this.overMap = false,
+    this.layered = false,
   });
 
   final List<RouteColorBy> modes;
@@ -124,6 +125,10 @@ class RouteColorModeSwitch extends StatelessWidget {
   /// [MapColorModeSwitch.overMap].
   final bool overMap;
 
+  /// Vrai sur une carte à une couleur par parcours : le premier mode s'y
+  /// appelle « Parcours », pas « Pente » (docs/LEDGER_*.md MOB-224).
+  final bool layered;
+
   @override
   Widget build(BuildContext context) => MapColorModeSwitch<RouteColorBy>(
     options: <MapColorModeOption<RouteColorBy>>[
@@ -131,7 +136,9 @@ class RouteColorModeSwitch extends StatelessWidget {
         MapColorModeOption<RouteColorBy>(
           key: keys.routeDetail.colorByMode(mode.name),
           value: mode,
-          label: _label(mode),
+          label: layered && mode == RouteColorBy.grade
+              ? 'rides.routeSection.title'.tr()
+              : _label(mode),
         ),
     ],
     value: value,

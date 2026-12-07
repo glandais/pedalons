@@ -1,12 +1,8 @@
-import 'package:easy_localization/easy_localization.dart';
-
 import '../../../../api/generated/export.dart';
 import '../../../../core/geo/polyline_index.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/map_colors.generated.dart';
-import '../../../../core/theme/pdl_icons.dart';
-import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/map_palette.dart';
 import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/shown_route.dart';
@@ -137,60 +133,3 @@ class _WeatherPoints {
   final ShownRoute route;
   final List<LngLat?> points;
 }
-
-/// La puce « Météo » sous une carte aux couleurs de ses couches — celle d'une
-/// sortie solo dont le groupe roule un autre parcours que la sortie : celle-ci
-/// ne se manipule pas, la bascule ne
-/// peut donc pas vivre dans la vue native (ledger `MOB-91`). En plein écran,
-/// la même bascule est dans la feuille des couches ([weatherMapModeSwitch]).
-/// Une carte colorée comme un parcours — groupe, sortie solo à un parcours,
-/// étape — a l'interrupteur Pente | Revêtement | Météo à la place
-/// (`RouteColorModeSwitch`, ledger `MOB-105`), et la carte d'ensemble d'un
-/// voyage son interrupteur Étapes | Météo (`TripMap`).
-class WeatherMapChip extends StatelessWidget {
-  const WeatherMapChip({
-    super.key,
-    required this.chipKey,
-    required this.selected,
-    required this.onChanged,
-    this.inset = true,
-  });
-
-  /// Vrai : la gouttière de section de chaque côté, sous une carte pleine
-  /// largeur. Faux dans un bloc déjà encarté.
-  final bool inset;
-
-  /// La clé de la puce elle-même (et non de sa rangée) : c'est elle qu'un
-  /// test touche.
-  final Key chipKey;
-
-  final bool selected;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: inset ? PdlSpacing.section : 0),
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: PdlChip(
-        key: chipKey,
-        label: 'rides.weather.mapMode'.tr(),
-        icon: PdlIcons.wind,
-        selected: selected,
-        onTap: () => onChanged(!selected),
-      ),
-    ),
-  );
-}
-
-/// L'interrupteur « Vent sur le tracé » de la feuille des couches du plein
-/// écran, à côté de l'ombrage, sur les cartes de [WeatherMapChip].
-PdlMapHeroSwitch weatherMapModeSwitch({
-  required bool value,
-  required ValueChanged<bool> onChanged,
-}) => PdlMapHeroSwitch(
-  id: 'wind',
-  label: 'rides.weather.mapModeSwitch'.tr(),
-  value: value,
-  onChanged: onChanged,
-);

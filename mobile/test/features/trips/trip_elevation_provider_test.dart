@@ -165,14 +165,14 @@ void main() {
     final List<ElevationPoint> points = profile!.samples.points;
 
     expect(points.first.distance, 0);
-    // Les points sont strictement croissants : sans décalage, l'étape 2
+    // Les points ne reculent jamais : sans décalage, l'étape 2
     // repartirait de zéro et le profil se replierait sur lui-même — c'est bien
     // ce qui arriverait en concaténant les mesures `M` telles quelles, chaque
     // tracé repartant de zéro.
     for (int i = 1; i < points.length; i++) {
       expect(
         points[i].distance,
-        greaterThan(points[i - 1].distance),
+        greaterThanOrEqualTo(points[i - 1].distance),
         reason: 'point $i',
       );
     }

@@ -56,7 +56,7 @@ class RideRouteProfile extends ConsumerWidget {
           .watch(rideRouteGradeBarsProvider((route: routeRef, tone: tone)))
           .value,
       surfaces: ref.watch(rideRouteSurfaceBarsProvider(routeRef)).value,
-      windLeg: leg,
+      windLegend: profileWindLegend(leg, mode),
       wind: leg == null
           ? null
           : ref

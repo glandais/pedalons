@@ -37,20 +37,9 @@ class RideDetailKeys {
   /// La pastille de la carte des groupes, qui nomme le groupe sélectionné.
   final groupsMapPill = const _RideDetailKey('groupsMapPill');
 
-  /// L'interrupteur Pente | Revêtement | Météo sous la carte d'une sortie
-  /// solo à un seul parcours (ledger `MOB-105`) : il colore son tracé, son
-  /// plein écran et son profil.
+  /// L'interrupteur sous la carte d'une sortie : il colore ses tracés, son
+  /// plein écran et son profil (ledgers `MOB-105`, `MOB-224`).
   final mapColorBy = const _RideDetailKey('mapColorBy');
-
-  /// La puce « Météo » sous la carte d'une sortie solo dont le groupe roule
-  /// un autre parcours que la sortie (ledger `MOB-94`) : deux couches, aux
-  /// couleurs de leur couche, et le vent sur celle du groupe seulement.
-  final windMapChip = const _RideDetailKey('windMapChip');
-
-  /// Pente | Revêtement **au-dessus du profil** quand la carte garde une
-  /// couleur par couche — plusieurs groupes, ou une sortie solo à deux
-  /// parcours (ledger `MOB-105`) : il ne colore que le profil.
-  final profileColorBy = const _RideDetailKey('profileColorBy');
 
   final loadError = const _RideDetailKey('loadError');
 

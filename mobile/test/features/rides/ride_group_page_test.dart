@@ -26,7 +26,6 @@ import 'package:pedalons/features/rides/providers/ride_group_selection_provider.
 import 'package:pedalons/features/rides/providers/ride_scroll_target_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
-import 'package:pedalons/features/routes/presentation/widgets/route_color_mode_switch.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1628,7 +1627,7 @@ void main() {
           final Finder toggle = find.byKey(keys.rideGroup.mapColorBy);
           expect(toggle, findsOneWidget);
           expect(
-            tester.widget<RouteColorModeSwitch>(toggle).value,
+            tester.widget<RideMapColorSwitch>(toggle).value,
             RouteColorBy.grade,
           );
 
@@ -1642,7 +1641,7 @@ void main() {
             RouteColorBy.wind,
           );
           expect(
-            tester.widget<RouteColorModeSwitch>(toggle).value,
+            tester.widget<RideMapColorSwitch>(toggle).value,
             RouteColorBy.wind,
           );
         },
@@ -1659,7 +1658,7 @@ void main() {
       );
 
       final Finder toggle = find.byKey(keys.rideGroup.mapColorBy);
-      expect(tester.widget<RouteColorModeSwitch>(toggle).modes, <RouteColorBy>[
+      expect(tester.widget<RideMapColorSwitch>(toggle).modes, <RouteColorBy>[
         RouteColorBy.grade,
         RouteColorBy.wind,
         RouteColorBy.difficulty,
@@ -1680,7 +1679,7 @@ void main() {
         RouteColorBy.difficulty,
       );
       expect(
-        tester.widget<RouteColorModeSwitch>(toggle).value,
+        tester.widget<RideMapColorSwitch>(toggle).value,
         RouteColorBy.difficulty,
       );
     });

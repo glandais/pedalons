@@ -9,6 +9,7 @@ import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
@@ -302,6 +303,112 @@ void main() {
     matching: find.byKey(keys.trip.mapColorByMode(mode.name)),
   );
 
+  Future<void> openLegend(WidgetTester tester) async {
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('plein écran : les étapes à cocher, sans leurs bornes ni leur '
+      'tracé une fois masquées (MOB-224)', (WidgetTester tester) async {
+    await pump(tester, trip: trip(), windMode: false);
+    await openLegend(tester);
+
+    // J3 n'a pas de parcours : pas de tracé à masquer.
+    expect(find.byType(Checkbox), findsNWidgets(2));
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+    await tester.tap(find.byKey(keys.routeDetail.traceListItem('s1')));
+    await tester.pumpAndSettle();
+    expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>['s2']);
+    expect(
+      map(tester).kmMarkers.where((PdlKmMarker m) => m.lat < 45.5),
+      isEmpty,
+    );
+  });
+
+  testWidgets('plein écran, Météo : les pastilles et les parts sans les étapes '
+      'masquées', (WidgetTester tester) async {
+    await pump(tester, trip: trip(), windMode: true);
+    await openLegend(tester);
+    await tester.tap(find.byKey(keys.routeDetail.traceListItem('s1')));
+    await tester.pumpAndSettle();
+
+    expect(map(tester).markers.map((PdlMapMarker m) => m.id), <String>[
+      'stage.s2/weather.checkpoint.0',
+      'stage.s2/weather.checkpoint.1',
+    ]);
+    expect(find.textContaining(RegExp(r'^Dos 10')), findsOneWidget);
+  });
+
+  testWidgets('plein écran : le tiroir déroule tout le voyage, chaque étape '
+      'avec son vent, et pointe la carte', (WidgetTester tester) async {
+    await pump(tester, trip: trip(), dto: weather(windy: true), windMode: true);
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.routeDetail.drawerProfile), findsNothing);
+    await tester.tap(find.byKey(keys.routeDetail.profileDrawerHandle));
+    await tester.pumpAndSettle();
+
+    final PdlElevationProfile profile = tester.widget<PdlElevationProfile>(
+      find.byKey(keys.routeDetail.drawerProfile),
+    );
+    // Un voyage plat, sauf le saut entre les deux traces de J2, sans pente.
+    expect(profile.barColors!.first, MapPalette.light.slopeColor(0));
+    expect(profile.barColors!.last, MapPalette.light.slopeColor(0));
+    Color band(double km) {
+      final ElevationBar bar = profile.samples!.barAt(km * 1000)!;
+      return profile.bandColors![profile.samples!.bars.indexOf(bar)];
+    }
+
+    // J1, 30 km : face puis dos. J2 commence à 30 km, de dos.
+    expect(band(5), MapPalette.light.wind(RelativeWind.head));
+    expect(band(25), MapPalette.light.wind(RelativeWind.tail));
+    expect(band(35), MapPalette.light.wind(RelativeWind.tail));
+
+    // 35 km : 5 km après le départ de J2, à 46° de latitude.
+    profile.cursorDistance!.value = 35000;
+    expect(map(tester).controller!.cursor!.lat, closeTo(46 + 5 * 0.009, 1e-3));
+    profile.cursorDistance!.value = null;
+    expect(map(tester).controller!.cursor, isNull);
+  });
+
+  testWidgets('deux étapes sur le même parcours : à chacune son vent sur le '
+      'profil', (WidgetTester tester) async {
+    final TripDto twice = fixtureTrip(
+      status: 'PUBLISHED',
+      endDate: '2099-08-18T07:00:00Z',
+      stages: <TripStageDto>[
+        fixtureStage(index: 1, route: fixtureStageRoute()),
+        fixtureStage(index: 2, route: fixtureStageRoute()),
+      ],
+    );
+    final TripWeatherDto base = weather(windy: true);
+    await pump(
+      tester,
+      trip: twice,
+      dto: base.copyWith(
+        stages: <TripStageWeatherDto>[
+          base.stages.first,
+          base.stages.last.copyWith(
+            leg: fixtureLeg(groupId: null, status: 'OUT_OF_RANGE'),
+          ),
+        ],
+      ),
+      windMode: true,
+    );
+    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(keys.routeDetail.profileDrawerHandle));
+    await tester.pumpAndSettle();
+
+    final List<Color?> bands = tester
+        .widget<PdlElevationProfile>(find.byKey(keys.routeDetail.drawerProfile))
+        .bandColors!;
+    expect(bands.first, MapPalette.light.wind(RelativeWind.head));
+    expect(bands.last, MapPalette.light.slopeNeutral);
+  });
+
   testWidgets('l\'interrupteur Étapes | Météo est là, sur « Étapes » par '
       'défaut : le trait habituel', (WidgetTester tester) async {
     final (ProviderContainer container, _) = await pump(tester, trip: trip());
@@ -330,7 +437,10 @@ void main() {
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.wind);
     expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.wind);
     expect(track(tester, 's1').segmentColors, isNotNull);
-    expect(find.byKey(keys.routeDetail.traceLegend), findsOneWidget);
+    // Sous la carte encastrée, la note et le crédit ; la légende est en plein
+    // écran (ledger `MOB-224`).
+    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsOneWidget);
 
     // « Étapes » éteint la Météo : retour sur la pente pour la page d'une
     // étape, qui partage le choix.
@@ -338,7 +448,7 @@ void main() {
     await tester.pump();
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
     expect(track(tester, 's1').segmentColors, isNull);
-    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsNothing);
   });
 
   testWidgets('un Revêtement choisi sur une étape se lit « Étapes » ici, et '
@@ -404,14 +514,15 @@ void main() {
     );
 
     // La légende additionne les parts des deux étapes tracées, et le dit.
-    expect(find.byKey(keys.routeDetail.traceLegend), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Dos 25')), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Face 25')), findsOneWidget);
     expect(find.text('Parts additionnées des 2 étapes'), findsOneWidget);
     expect(find.text('Prévisions : Open-Meteo.com'), findsOneWidget);
     // Encastrée : aucune pastille. Le toucher y choisit l'étape — `MOB-107`
     // ne vaut que pour le groupe, la sortie solo et l'étape.
     expect(map(tester).markers, isEmpty);
+    await openLegend(tester);
+    expect(find.byKey(keys.routeDetail.traceLegend), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Dos 25')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Face 25')), findsOneWidget);
   });
 
   testWidgets('plein écran : les pastilles de toutes les étapes, chacune à '
@@ -501,6 +612,7 @@ void main() {
       find.text('Parts de la seule étape avec prévision : J1'),
       findsOneWidget,
     );
+    await openLegend(tester);
     expect(find.textContaining(RegExp(r'^Dos 15')), findsOneWidget);
   });
 

@@ -20,7 +20,6 @@ import 'package:pedalons/features/rides/providers/ride_group_selection_provider.
 import 'package:pedalons/features/routes/domain/route_difficulty.dart';
 import 'package:pedalons/features/routes/domain/route_wind.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
-import 'package:pedalons/features/routes/presentation/widgets/route_color_mode_switch.dart';
 import 'package:pedalons/keys.dart';
 
 import '../../support/content_permissions.dart';
@@ -451,15 +450,12 @@ void main() {
       find.descendant(of: find.byWidget(full), matching: toggle),
       findsOneWidget,
     );
-    expect(tester.widget<RouteColorModeSwitch>(toggle).modes, <RouteColorBy>[
+    expect(tester.widget<RideMapColorSwitch>(toggle).modes, <RouteColorBy>[
       RouteColorBy.grade,
       RouteColorBy.wind,
       RouteColorBy.difficulty,
     ]);
-    expect(
-      tester.widget<RouteColorModeSwitch>(toggle).value,
-      RouteColorBy.wind,
-    );
+    expect(tester.widget<RideMapColorSwitch>(toggle).value, RouteColorBy.wind);
 
     // Pente, choisie en plein écran : l'état partagé change, la carte du
     // plein écran suit.

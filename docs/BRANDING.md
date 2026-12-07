@@ -469,9 +469,11 @@ Règles :
   gauche, à gauche d'une colonne de droite, vers le haut depuis une barre du bas.
 - **Mobile, vignette** (carte encastrée qui ne se manipule pas) : repères et « Agrandir », rien
   d'autre ; le fond, l'ombrage, les traces et le mode Météo se règlent en plein écran.
-- **Mobile, tiroir « Profil »** : en plein écran, une carte d'un seul parcours porte en bas **un**
+- **Mobile, tiroir « Profil »** : en plein écran, une carte de parcours porte en bas **un**
   tiroir à deux positions, replié à l'arrivée sur sa poignée et l'interrupteur de mode, ouvert avec
   l'échelle et le profil ; il ne se glisse que par sa poignée (`PdlMapDrawer`, ledger `MOB-223`).
+  Sur une sortie à plusieurs parcours, c'est le profil de celui en évidence ; sur un voyage, celui de
+  toutes les étapes bout à bout (ledger `MOB-224`).
   Sous une carte encastrée, l'interrupteur reste sous la carte. Au web il reste sous la carte dans
   tous les cas.
 - **Ordre des couches** : ombrage du relief < liseré < tracé < chevrons de sens < marqueurs. L'ombrage se

@@ -8,7 +8,6 @@ import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_icons.dart';
 import '../../theme/pdl_tokens.dart';
-import '../pdl_color_track.dart';
 import '../pdl_section_header.dart';
 import '../pdl_setting_row.dart';
 import '../pdl_sheet.dart';
@@ -42,33 +41,6 @@ class PdlMapStyleOption {
   /// bonne lecture d'un serveur qui les a séparés. `null` partout = pas de
   /// titres, la liste plate d'avant.
   final String? groupLabel;
-}
-
-/// Un tracé que la feuille des couches propose de masquer ou d'afficher.
-///
-/// Rien d'un DTO : un identifiant (celui du `PdlMapTrack` qu'il commande), un
-/// libellé **déjà localisé** et la couleur du trait, que l'appelant tire de
-/// `MapPalette.multiTrack`.
-@immutable
-class PdlMapTrackToggle {
-  const PdlMapTrackToggle({
-    required this.id,
-    required this.label,
-    required this.color,
-    required this.visible,
-    this.casing,
-    this.dashed = false,
-  });
-
-  final String id;
-  final String label;
-  final Color color;
-  final bool visible;
-
-  /// Le liseré de l'échantillon (`MapPalette.casing`), et son tireté au-delà
-  /// de la septième couleur : le même trait que la carte.
-  final Color? casing;
-  final bool dashed;
 }
 
 /// Un interrupteur de plus dans la feuille des couches, sous l'ombrage : un
@@ -117,7 +89,6 @@ class PdlMapHeroLabels {
     required this.chooseBackground,
     required this.backgroundSheetTitle,
     this.hillshade,
-    this.tracks,
   });
 
   final String enterFullscreen;
@@ -128,10 +99,6 @@ class PdlMapHeroLabels {
   /// L'intitulé de l'interrupteur d'ombrage. `null` = l'app de cet écran n'en
   /// propose pas, la ligne n'est pas rendue.
   final String? hillshade;
-
-  /// L'intitulé de la section des tracés à cocher. `null` = pas de section,
-  /// même si des [PdlMapHero.trackToggles] sont fournis.
-  final String? tracks;
 }
 
 /// La coquille d'une carte occupant une surface, avec ses
@@ -198,8 +165,6 @@ class PdlMapHero extends StatefulWidget {
     this.onHillshadeChanged,
     this.hillshadeHint,
     this.switches = const <PdlMapHeroSwitch>[],
-    this.trackToggles = const <PdlMapTrackToggle>[],
-    this.onTrackVisibilityChanged,
     this.showFullscreenButton = true,
     this.fullscreenBuilder,
     this.tapOpensFullscreen = false,
@@ -251,14 +216,6 @@ class PdlMapHero extends StatefulWidget {
 
   /// Les interrupteurs de mode, rendus sous l'ombrage. Vide = aucun.
   final List<PdlMapHeroSwitch> switches;
-
-  /// Les tracés à cocher, **dans l'ordre de la carte**. Moins de deux = pas de
-  /// section : masquer l'unique tracé d'une carte n'a pas de sens.
-  final List<PdlMapTrackToggle> trackToggles;
-
-  /// Une case cochée ou décochée : l'identifiant du tracé et sa visibilité
-  /// voulue. L'écran reste la source de vérité et filtre ses `PdlMapTrack`.
-  final void Function(String id, bool visible)? onTrackVisibilityChanged;
 
   /// Hors plein écran : « Agrandir », dans la colonne. En plein écran :
   /// « Fermer », en haut à gauche.
@@ -390,18 +347,11 @@ class _PdlMapHeroState extends State<PdlMapHero> {
       widget.onHillshadeChanged != null &&
       widget.labels.hillshade != null;
 
-  /// Vrai quand la feuille porte une section de tracés à cocher.
-  bool get _hasTrackToggles =>
-      widget.trackToggles.length > 1 &&
-      widget.onTrackVisibilityChanged != null &&
-      widget.labels.tracks != null;
-
   /// Vrai quand la feuille des couches a quelque chose à régler.
   bool get _hasLayers =>
       (widget.styles.isNotEmpty && widget.onStyleSelected != null) ||
       _hasHillshade ||
-      widget.switches.isNotEmpty ||
-      _hasTrackToggles;
+      widget.switches.isNotEmpty;
 
   /// La place qu'occupe le bas de la carte, depuis son bord bas : le plus
   /// haut des occupants mesurés (hauteur + marge), ou l'occupant externe.
@@ -698,21 +648,6 @@ class _PdlMapHeroState extends State<PdlMapHero> {
               initialValue: option.value,
               onChanged: option.onChanged,
             ),
-          // Les tracés se cochent comme l'ombrage se bascule : sans refermer
-          // la feuille, pour en masquer plusieurs d'affilée.
-          if (_hasTrackToggles) ...<Widget>[
-            Padding(
-              padding: const EdgeInsets.only(top: PdlSpacing.sectionTightV),
-              child: PdlSectionHeader(title: w.labels.tracks!),
-            ),
-            for (final PdlMapTrackToggle track in w.trackToggles)
-              _TrackToggleRow(
-                key: ValueKey<String>('pdlMapTrackToggle_${track.id}'),
-                track: track,
-                onChanged: (bool visible) =>
-                    w.onTrackVisibilityChanged!(track.id, visible),
-              ),
-          ],
         ],
       ),
     );
@@ -807,61 +742,6 @@ class _SwitchRowState extends State<_SwitchRow> {
       semanticLabel: widget.label,
     ),
   );
-}
-
-/// Une ligne de la section des tracés : le trait de couleur, le nom, la case.
-///
-/// État local pour la même raison que [_SwitchRow] : la feuille n'est pas
-/// reconstruite quand l'écran l'est.
-class _TrackToggleRow extends StatefulWidget {
-  const _TrackToggleRow({
-    super.key,
-    required this.track,
-    required this.onChanged,
-  });
-
-  final PdlMapTrackToggle track;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  State<_TrackToggleRow> createState() => _TrackToggleRowState();
-}
-
-class _TrackToggleRowState extends State<_TrackToggleRow> {
-  late bool _visible = widget.track.visible;
-
-  void _toggle() {
-    setState(() => _visible = !_visible);
-    widget.onChanged(_visible);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final PdlColors c = context.pdl;
-    return PdlSettingRow(
-      title: widget.track.label,
-      leading: PdlColorTrack(
-        color: widget.track.color,
-        casing: widget.track.casing,
-        dashed: widget.track.dashed,
-        shape: PdlColorTrackShape.legend,
-      ),
-      onTap: _toggle,
-      trailing: Semantics(
-        label: widget.track.label,
-        checked: _visible,
-        child: ExcludeSemantics(
-          child: Checkbox(
-            value: _visible,
-            activeColor: c.primary,
-            // La ligne entière est la cible : la case n'en ouvre pas une
-            // seconde.
-            onChanged: (bool? _) => _toggle(),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Porte [PdlMapHero.isFullscreenOf] et [PdlMapHero.openFullscreen]

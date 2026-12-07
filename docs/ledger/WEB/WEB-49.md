@@ -8,6 +8,8 @@ done: 2026-10-04
 
 ## Livré
 
+> Depuis `WEB-283`, les traces à cocher sont dans le panneau « Légende », plus dans celui des fonds.
+
 `WEB-49` **Carte d'une sortie : sens des parcours, contrôles visibles, plein écran sur iPhone,
 choix des traces** (4 octobre 2026, relevé dans `docs/BUGS.md`) —
 - *Sens* : un chevron répété le long de chaque trace, dans l'ordre de ses points, sur **toutes**

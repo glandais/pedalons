@@ -55,10 +55,9 @@ void main() {
     WidgetTester tester,
     TrackDto track, {
     List<WaypointDto> waypoints = const <WaypointDto>[],
-    RouteColorBy? colorBy = RouteColorBy.grade,
+    RouteColorBy colorBy = RouteColorBy.grade,
     WeatherLegDto? windLeg,
-    bool? mapWind,
-    ValueChanged<bool>? onMapWindChanged,
+    bool showSurfaces = true,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -85,8 +84,7 @@ void main() {
                 routeSlug: 'col-de-la-croix',
                 colorBy: colorBy,
                 windLeg: windLeg,
-                mapWind: mapWind,
-                onMapWindChanged: onMapWindChanged,
+                showSurfaces: showSurfaces,
               ),
             ),
           ),
@@ -271,70 +269,12 @@ void main() {
     expect(tip(tester, 500), contains('Vent inconnu'));
   });
 
-  testWidgets('interrupteur propre au profil, Météo proposé (MOB-152) : '
-      'Pente | Revêtement | Météo, le choix remonte à l\'appelant', (
-    WidgetTester tester,
-  ) async {
-    final List<bool> changes = <bool>[];
-    await pump(
-      tester,
-      _track(spans: _spans),
-      colorBy: null,
-      mapWind: false,
-      onMapWindChanged: changes.add,
-    );
+  testWidgets('un parcours parmi plusieurs : pas de répartition du revêtement, '
+      'que l\'info-bulle dit encore (MOB-224)', (WidgetTester tester) async {
+    await pump(tester, _track(spans: _spans), showSurfaces: false);
 
-    for (final RouteColorBy mode in RouteColorBy.values) {
-      // Cet interrupteur ne sert qu'une carte à une couleur par couche : pas
-      // de Difficulté (ledger `WEB-247`).
-      expect(
-        find.byKey(keys.routeDetail.colorByMode(mode.name)),
-        mode == RouteColorBy.difficulty ? findsNothing : findsOne,
-      );
-    }
-    await tester.tap(find.byKey(keys.routeDetail.colorByMode('wind')));
-    await tester.pump();
-    expect(changes, <bool>[true]);
-    // Le revêtement, lui, reste l'affaire du profil.
-    await tester.tap(find.byKey(keys.routeDetail.colorByMode('surface')));
-    await tester.pump();
-    expect(changes, <bool>[true]);
-    expect(
-      profile(tester).barColors,
-      isNot(everyElement(MapPalette.light.slopeColor(5))),
-    );
-  });
-
-  testWidgets('interrupteur propre au profil en Météo (MOB-152) : le profil '
-      'sur la pente, la bande du vent, et la pente choisie quitte Météo', (
-    WidgetTester tester,
-  ) async {
-    final List<bool> changes = <bool>[];
-    await pump(
-      tester,
-      _track(spans: _spans),
-      colorBy: null,
-      mapWind: true,
-      windLeg: fixtureWindLeg(),
-      onMapWindChanged: changes.add,
-    );
-
-    expect(
-      profile(tester).barColors,
-      everyElement(MapPalette.light.slopeColor(5)),
-    );
-    expect(profile(tester).bandColors, isNotNull);
-    await tester.tap(find.byKey(keys.routeDetail.colorByMode('grade')));
-    await tester.pump();
-    expect(changes, <bool>[false]);
-  });
-
-  testWidgets('interrupteur propre au profil sans Météo proposé : Pente | '
-      'Revêtement seulement', (WidgetTester tester) async {
-    await pump(tester, _track(spans: _spans), colorBy: null);
-
-    expect(find.byKey(keys.routeDetail.colorByMode('wind')), findsNothing);
-    expect(find.byKey(keys.routeDetail.colorByMode('surface')), findsOne);
+    expect(find.byKey(keys.routeDetail.surfaceSection), findsNothing);
+    expect(tip(tester, 200), contains('Asphalte'));
   });
 
   testWidgets('hors mode Météo, pas de bande, mais le vent et la pente '

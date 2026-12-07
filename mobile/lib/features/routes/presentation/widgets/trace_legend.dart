@@ -126,14 +126,7 @@ class TraceLegend extends ConsumerWidget {
               ),
               style: note,
             ),
-          if (attribution != null)
-            _CreditLink(
-              key: keys.routeDetail.legendWeatherCredit,
-              label: 'rides.weather.attribution'.tr(
-                namedArgs: <String, String>{'name': attribution.name},
-              ),
-              url: attribution.url,
-            ),
+          if (attribution != null) WeatherCreditLink(attribution: attribution),
         ],
     };
 
@@ -154,6 +147,148 @@ class TraceLegend extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Un tracé d'une carte qui en a plusieurs : le parcours d'une sortie, l'étape
+/// d'un voyage.
+@immutable
+class TraceOption {
+  const TraceOption({
+    required this.id,
+    required this.label,
+    required this.color,
+    required this.visible,
+    this.distance,
+    this.dashed = false,
+    this.ramp,
+  });
+
+  final String id;
+  final String label;
+  final bool visible;
+
+  /// En mètres ; `null` tant que la géométrie n'est pas là.
+  final double? distance;
+
+  /// Le trait tel que la carte le dessine : sa couleur et son tireté, ou la
+  /// [ramp] du vent en Météo.
+  final Color color;
+  final bool dashed;
+  final List<Color>? ramp;
+
+  /// Les tracés **masqués** après avoir basculé [id] : ce qu'on range dans le
+  /// provider des tracés masqués.
+  static Set<String> toggled(Set<String> hidden, String id) =>
+      hidden.contains(id)
+      ? (<String>{...hidden}..remove(id))
+      : <String>{...hidden, id};
+}
+
+/// Les tracés d'une carte qui en a plusieurs, dans le panneau de la légende
+/// (docs/LEDGER_*.md MOB-224) : une ligne de 44 px chacun, case, échantillon,
+/// nom et distance. Le pendant de `TraceList` au site.
+class TraceList extends ConsumerWidget {
+  const TraceList({
+    super.key,
+    required this.traces,
+    required this.onToggle,
+    required this.tone,
+  });
+
+  final List<TraceOption> traces;
+  final ValueChanged<String> onToggle;
+
+  /// Le ton du fond rendu, celui des tracés.
+  final MapTone tone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final PdlTypography t = context.pdlText;
+    final PdlColors c = context.pdl;
+    final UnitSystem units = ref.watch(unitSystemProvider);
+    final Color casing = MapPalette.of(tone).casing;
+    return Semantics(
+      label: 'map.tracks'.tr(),
+      container: true,
+      explicitChildNodes: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          key: keys.routeDetail.traceList,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final TraceOption trace in traces)
+              MergeSemantics(
+                key: keys.routeDetail.traceListItem(trace.id),
+                child: InkWell(
+                  onTap: () => onToggle(trace.id),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: PdlMetrics.tapTarget,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Checkbox(
+                          value: trace.visible,
+                          activeColor: c.primary,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                          onChanged: (bool? _) => onToggle(trace.id),
+                        ),
+                        PdlColorTrack(
+                          color: trace.color,
+                          ramp: trace.ramp,
+                          dashed: trace.dashed,
+                          casing: casing,
+                          shape: PdlColorTrackShape.sample,
+                        ),
+                        const SizedBox(width: PdlSpacing.chipGap),
+                        Expanded(
+                          child: Text(
+                            trace.label,
+                            style: t.sub.copyWith(color: c.text),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (trace.distance != null) ...<Widget>[
+                          const SizedBox(width: PdlSpacing.chipGap),
+                          Text(
+                            AppFormatters.formatDistance(
+                              trace.distance!,
+                              units,
+                            ),
+                            style: t.xs.copyWith(color: c.textDimmed),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Le crédit des prévisions, dû partout où leurs couleurs sont.
+class WeatherCreditLink extends StatelessWidget {
+  const WeatherCreditLink({super.key, required this.attribution});
+
+  final WeatherAttributionDto attribution;
+
+  @override
+  Widget build(BuildContext context) => _CreditLink(
+    key: keys.routeDetail.legendWeatherCredit,
+    label: 'rides.weather.attribution'.tr(
+      namedArgs: <String, String>{'name': attribution.name},
+    ),
+    url: attribution.url,
+  );
 }
 
 /// Le crédit d'une donnée, en lien, sur la cible de 44 px.

@@ -22,8 +22,9 @@ import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/trace_legend.dart';
 import '../../../routes/domain/track_slope_colors.dart';
 import '../../../routes/domain/track_surfaces.dart';
+import '../../../routes/presentation/widgets/drawer_cursor.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
-import '../../../routes/presentation/widgets/route_cursor_controller.dart';
+import '../../../routes/presentation/widgets/trace_legend.dart';
 import '../../../routes/presentation/widgets/trace_profile.dart';
 import '../../../routes/presentation/widgets/waypoint_selection.dart';
 import '../../../routes/presentation/widgets/waypoint_sheet.dart';
@@ -41,7 +42,7 @@ import 'weather_map_layer.dart';
 ///
 /// **Une couche par parcours distinct** ([rideRouteLayers]) — plus jamais une
 /// par groupe : trois groupes sur un même parcours sont une trace, une
-/// couleur, une case de la feuille des couches. Toutes adossées à une même
+/// couleur, une case de la légende. Toutes adossées à une même
 /// source : le SDK MapLibre rend `queryLayers` sans les propriétés de
 /// l'entité touchée, donc seul le `layerId` porte l'identité d'un tracé
 /// (§1.0.3-7) — ici le `routeSlug`. `PdlMap` s'en charge ; ce widget lui donne
@@ -70,16 +71,16 @@ import 'weather_map_layer.dart';
 /// en plein écran, par le même interrupteur, dans le tiroir « Profil ». Les
 /// modes proposés sont ceux de [rideMapColorModes].
 ///
-/// Une sortie à **plusieurs groupes** garde une couleur par couche — comme
-/// ses légendes et sa pilule. Une **sortie solo dont le groupe roule un autre
-/// parcours** que la sortie aussi, comme au site : deux couches à leur
-/// couleur. Sur ces cartes à plusieurs couches, seul le mode « Météo » reste,
-/// et il ne colore qu'**un** parcours ([rideMapWeatherGroup]) : celui du
-/// groupe unique, ou, à plusieurs groupes, celui du groupe où la personne est
-/// inscrite (ledger `MOB-152`) — inscrite nulle part, pas de mode « Météo »,
-/// chaque groupe l'a sur sa carte. Il se choisit sous la carte (la puce d'une
-/// sortie solo, l'interrupteur Pente | Revêtement | Météo d'une sortie à
-/// plusieurs groupes) et, en plein écran, dans la feuille des couches.
+/// Une sortie à **plusieurs groupes** garde une couleur par couche — comme ses
+/// légendes et sa pilule. Une **sortie solo dont le groupe roule un autre
+/// parcours** que la sortie aussi, comme au site. Ces cartes n'ont que
+/// « Parcours | Météo » ([RideMapColorSwitch], ledger `MOB-224`), et Météo n'y
+/// colore qu'**un** parcours ([rideMapWeatherGroup]) : celui du groupe unique,
+/// ou, à plusieurs groupes, celui du groupe où la personne est inscrite (ledger
+/// `MOB-152`) ; les autres passent au bleu neutre, deux couleurs de parcours
+/// étant celles du vent. Inscrite nulle part, pas de mode « Météo », chaque
+/// groupe l'a sur sa carte. En plein écran, la légende nomme les parcours, une
+/// case chacun, et le tiroir « Profil » déroule celui en évidence.
 ///
 /// Le réticule d'un point de la frise météo touché ([cursorDistance], ledger
 /// `MOB-93`) se pose sur le parcours du groupe.
@@ -135,25 +136,40 @@ class RideGroupsMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final String? slug = rideMapWeatherGroup(ride, onlyGroup)?.routeSlug;
     // Encastrée, la carte n'a pas de tiroir, donc pas de réticule à suivre.
-    if (!fullscreen || slug == null) return _build(context, ref, null, null);
-    final RouteDetailDto? route = ref
-        .watch(
-          rideRouteGeometryProvider(
-            RouteRef(
-              teamSlug: ride.team.slug,
-              rideSlug: rideKey.rideSlug,
-              routeSlug: slug,
-            ),
-          ),
-        )
-        .value;
-    return _DrawerCursor(
-      route: route?.shown,
+    if (!fullscreen) return _build(context, ref, null, null);
+    final String? slug = _shownSlug(ref);
+    final RouteDetailDto? route = slug == null
+        ? null
+        : ref.watch(rideRouteGeometryProvider(_routeRef(slug))).value;
+    return DrawerCursor(
+      traces: <DrawerTrace>[if (route != null) (start: 0, route: route.shown)],
       builder: (PdlMapController controller, ValueNotifier<double?>? cursor) =>
           _build(context, ref, controller, cursor),
     );
+  }
+
+  RouteRef _routeRef(String slug) => RouteRef(
+    teamSlug: ride.team.slug,
+    rideSlug: rideKey.rideSlug,
+    routeSlug: slug,
+  );
+
+  /// Le parcours en évidence, que nomme la pilule et que déroule le tiroir :
+  /// celui de la sélection ou, masqué dans la légende, le premier encore
+  /// dessiné, comme au site.
+  String? _shownSlug(WidgetRef ref) {
+    final RideGroupDto? only = onlyGroup;
+    if (only != null) return only.routeSlug;
+    final String? selected = resolvedRideRouteSlug(ref, rideKey, ride);
+    final List<RideRouteLayer> layers = rideRouteLayers(ride);
+    if (layers.length < 2) return selected;
+    final Set<String> hidden = ref.watch(hiddenRideRoutesProvider(rideKey));
+    if (!hidden.contains(selected)) return selected;
+    for (final RideRouteLayer l in layers) {
+      if (!hidden.contains(l.routeSlug)) return l.routeSlug;
+    }
+    return null;
   }
 
   Widget _build(
@@ -196,23 +212,13 @@ class RideGroupsMap extends ConsumerWidget {
     final Map<String, RouteDetailDto> geometries = <String, RouteDetailDto>{};
     for (final RideRouteLayer layer in layers) {
       final RouteDetailDto? route = ref
-          .watch(
-            rideRouteGeometryProvider(
-              RouteRef(
-                teamSlug: ride.team.slug,
-                rideSlug: rideKey.rideSlug,
-                routeSlug: layer.routeSlug,
-              ),
-            ),
-          )
+          .watch(rideRouteGeometryProvider(_routeRef(layer.routeSlug)))
           .value;
       if (route != null) geometries[layer.routeSlug] = route;
     }
 
     final bool multi = layers.length > 1;
-    final String? selectedSlug = only == null
-        ? resolvedRideRouteSlug(ref, rideKey, ride)
-        : onlySlug;
+    final String? selectedSlug = _shownSlug(ref);
     final Set<String> hidden = multi
         ? ref.watch(hiddenRideRoutesProvider(rideKey))
         : const <String>{};
@@ -223,7 +229,7 @@ class RideGroupsMap extends ConsumerWidget {
     // allumé.
     final RideGroupDto? weatherGroup = rideMapWeatherGroup(ride, only);
     final String? weatherSlug = weatherGroup?.routeSlug;
-    // Un parcours masqué dans la feuille des couches ne porte plus le vent :
+    // Un parcours masqué dans la légende ne porte plus le vent :
     // ni légende, ni crédit, ni bascule pour un tracé qui n'est pas dessiné.
     final WeatherLegDto? windLeg =
         weatherSlug != null &&
@@ -271,6 +277,8 @@ class RideGroupsMap extends ConsumerWidget {
       weatherSlug,
       context.pdl,
       palette,
+      // En Météo, une couleur de parcours se lirait comme un vent.
+      neutral: windMode && !likeRoute,
     );
 
     // L'emprise vient du serveur (`RoutesBulkResponse.extent`), pas d'un
@@ -302,7 +310,7 @@ class RideGroupsMap extends ConsumerWidget {
       if (l.routeSlug == selectedSlug) selectedLayer = l;
     }
 
-    // Le parcours du groupe, celui que la légende et le tiroir décrivent.
+    // Le parcours du groupe, celui que la légende décrit.
     final ShownRoute? shown = geometries[weatherSlug]?.shown;
 
     final Widget hero = PdlMapHero(
@@ -315,7 +323,12 @@ class RideGroupsMap extends ConsumerWidget {
       // `overlays` de la carte : en plein écran, le hero l'écarte de
       // « Fermer », en haut à gauche.
       pill: multi && selectedLayer != null
-          ? _pill(selectedLayer, palette)
+          ? _pill(
+              selectedLayer,
+              palette,
+              windMode: windMode,
+              colored: selectedLayer.routeSlug == weatherSlug,
+            )
           : null,
       fullscreenBuilder: fullscreen
           ? null
@@ -335,70 +348,52 @@ class RideGroupsMap extends ConsumerWidget {
         chooseBackground: 'map.background'.tr(),
         backgroundSheetTitle: 'map.background'.tr(),
         hillshade: 'map.hillshade'.tr(),
-        tracks: 'map.tracks'.tr(),
       ),
       styles: servedMapStyleOptions(ref),
       hillshadeEnabled: servedHillshadeEnabled(ref),
       hillshadeHint: servedHillshadeHint(context, ref),
       onHillshadeChanged: (bool on) =>
           ref.read(hillshadeEnabledProvider.notifier).set(on),
-      // Une carte à une couleur par couche (sortie solo dont le groupe roule
-      // un autre parcours, sortie à plusieurs groupes) n'a que « Météo » à
-      // basculer : en plein écran, dans la feuille, comme l'ombrage. Une
-      // carte colorée comme un parcours a
-      // l'interrupteur dans la carte du bas (`bottomLayer`, ledger `MOB-105`).
-      switches: <PdlMapHeroSwitch>[
-        ...servedLightMapSwitch(ref, brightness),
-        if (fullscreen && !likeRoute && windLeg != null)
-          weatherMapModeSwitch(
-            value: windMode,
-            onChanged: (bool on) => setRideMapWindMode(ref, rideKey, on),
-          ),
-      ],
+      switches: servedLightMapSwitch(ref, brightness),
       selectedStyleId: style.value?.selectedId,
       onStyleSelected: (String id) =>
           ref.read(mapStyleIdProvider.notifier).select(id),
-      // Une case par parcours, seulement quand il y en a plusieurs : masquer
-      // l'unique tracé d'une carte n'a pas de sens.
-      trackToggles: multi
-          ? <PdlMapTrackToggle>[
-              for (final RideRouteLayer l in layers)
-                PdlMapTrackToggle(
-                  id: l.routeSlug,
-                  label: l.label,
-                  color: palette.multiTrackStroke(l.colorIndex).color,
-                  dashed: palette.multiTrackStroke(l.colorIndex).dashed,
-                  casing: palette.casing,
-                  visible: !hidden.contains(l.routeSlug),
-                ),
-            ]
-          : const <PdlMapTrackToggle>[],
-      onTrackVisibilityChanged: multi
-          ? (String slug, bool visible) {
-              final StateController<Set<String>> c = ref.read(
-                hiddenRideRoutesProvider(rideKey).notifier,
-              );
-              c.state = visible
-                  ? (<String>{...c.state}..remove(slug))
-                  : <String>{...c.state, slug};
-            }
-          : null,
-      // Une carte à une couleur par couche n'explique que le vent, en Météo :
-      // ses parcours se nomment dans la feuille des couches (ledger `MOB-224`).
+      // Une carte à une couleur par parcours les nomme, avec une case chacun,
+      // et n'explique que le vent, en Météo (ledger `MOB-224`).
       legend: fullscreen
-          ? _legend(colorBy, windLeg, windMode, shown, tone)
+          ? traceMapLegend(
+              _legend(colorBy, windLeg, windMode, shown),
+              tone,
+              traces: multi
+                  ? _traces(
+                      layers,
+                      geometries,
+                      hidden,
+                      windMode,
+                      weatherSlug,
+                      palette,
+                    )
+                  : const <TraceOption>[],
+              onTraceToggle: (String slug) {
+                final StateController<Set<String>> c = ref.read(
+                  hiddenRideRoutesProvider(rideKey).notifier,
+                );
+                c.state = TraceOption.toggled(c.state, slug);
+              },
+            )
           : null,
       // En plein écran, le tiroir « Profil » et le même interrupteur que sous
       // la carte encastrée, sur le même état (ledgers `MOB-105`, `MOB-223`).
       // Posé par la coquille, pas dans les `overlays` de la carte : ceux-ci
       // n'apparaissent qu'une fois la vue native prête.
-      bottomLayer: fullscreen && likeRoute
+      bottomLayer: fullscreen
           ? _drawer(
               ref,
               modes: modes,
               colorBy: colorBy,
-              windLeg: windLeg,
-              routeSlug: weatherSlug,
+              // Le vent n'est connu que sur le parcours du groupe.
+              windLeg: selectedSlug == weatherSlug ? windLeg : null,
+              routeSlug: selectedSlug,
               cursor: drawerCursor,
             )
           : null,
@@ -425,27 +420,49 @@ class RideGroupsMap extends ConsumerWidget {
     return fullscreen ? hero : SizedBox(height: height, child: hero);
   }
 
-  /// La légende du parcours du groupe, au ton du fond ; sur une carte à
-  /// plusieurs couches, celle du vent seulement.
-  PdlMapLegend? _legend(
+  /// Ce qui colore le parcours du groupe ; sur une carte à une couleur par
+  /// parcours, le vent seulement.
+  TraceLegendContent? _legend(
     RouteColorBy colorBy,
     WeatherLegDto? windLeg,
     bool windMode,
     ShownRoute? route,
-    MapTone tone,
   ) {
     if (route == null) return null;
     if (!rideMapColorsLikeRoute(ride, onlyGroup) && !windMode) return null;
-    return traceMapLegend(
-      traceLegendOf(
-        colorBy,
-        route,
-        windLeg: windLeg,
-        attribution: weatherAttribution,
-      ),
-      tone,
+    return traceLegendOf(
+      colorBy,
+      route,
+      windLeg: windLeg,
+      attribution: weatherAttribution,
     );
   }
+
+  /// Les parcours à cocher dans la légende ; l'échantillon est le trait de la
+  /// carte : la rampe du vent ou le bleu neutre en Météo.
+  List<TraceOption> _traces(
+    List<RideRouteLayer> layers,
+    Map<String, RouteDetailDto> geometries,
+    Set<String> hidden,
+    bool windMode,
+    String? weatherSlug,
+    MapPalette palette,
+  ) => <TraceOption>[
+    for (final RideRouteLayer l in layers)
+      TraceOption(
+        id: l.routeSlug,
+        label: l.label,
+        distance: geometries[l.routeSlug]?.distance,
+        color: windMode
+            ? palette.slopeNeutral
+            : palette.multiTrackStroke(l.colorIndex).color,
+        dashed: !windMode && palette.multiTrackStroke(l.colorIndex).dashed,
+        ramp: windMode && l.routeSlug == weatherSlug
+            ? windRampColors(palette)
+            : null,
+        visible: !hidden.contains(l.routeSlug),
+      ),
+  ];
 
   Widget? _drawer(
     WidgetRef ref, {
@@ -455,13 +472,7 @@ class RideGroupsMap extends ConsumerWidget {
     required String? routeSlug,
     required ValueNotifier<double?>? cursor,
   }) {
-    final RouteRef? routeRef = routeSlug == null
-        ? null
-        : RouteRef(
-            teamSlug: ride.team.slug,
-            rideSlug: rideKey.rideSlug,
-            routeSlug: routeSlug,
-          );
+    final RouteRef? routeRef = routeSlug == null ? null : _routeRef(routeSlug);
     final AsyncValue<ElevationSamples?>? samples = routeRef == null
         ? null
         : ref.watch(rideRouteElevationProvider(routeRef));
@@ -470,14 +481,14 @@ class RideGroupsMap extends ConsumerWidget {
     return traceMapBottomLayer(
       cursor: cursor,
       modeSwitch: modes.length > 1
-          ? RouteColorModeSwitch(
+          ? RideMapColorSwitch(
               key: keys.routeDetail.fullscreenColorBy,
+              rideKey: rideKey,
+              ride: ride,
+              onlyGroup: onlyGroup,
               modes: modes,
               value: colorBy,
               overMap: true,
-              onChanged: (RouteColorBy v) =>
-                  ref.read(rideMapColorModeProvider(rideKey).notifier).state =
-                      v,
             )
           : null,
       profile: flat
@@ -616,7 +627,13 @@ class RideGroupsMap extends ConsumerWidget {
   Widget _native(PdlMap map) =>
       debugSkipNativeMap ? RideGroupsMapProbe(map: map) : map;
 
-  Widget _pill(RideRouteLayer layer, MapPalette palette) {
+  /// Le trait de la pastille est celui de la carte, comme dans la légende.
+  Widget _pill(
+    RideRouteLayer layer,
+    MapPalette palette, {
+    required bool windMode,
+    required bool colored,
+  }) {
     final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
       layer.colorIndex,
     );
@@ -624,10 +641,13 @@ class RideGroupsMap extends ConsumerWidget {
       key: keys.ride.groupsMapPill,
       label: layer.label,
       leading: PdlColorTrack(
-        color: stroke.color,
-        dashed: stroke.dashed,
+        color: windMode ? palette.slopeNeutral : stroke.color,
+        dashed: !windMode && stroke.dashed,
+        ramp: windMode && colored ? windRampColors(palette) : null,
         casing: palette.casing,
-        shape: PdlColorTrackShape.legend,
+        shape: windMode && colored
+            ? PdlColorTrackShape.sample
+            : PdlColorTrackShape.legend,
       ),
     );
   }
@@ -643,8 +663,9 @@ class RideGroupsMap extends ConsumerWidget {
     WeatherLegDto? windLeg,
     String? weatherSlug,
     PdlColors c,
-    MapPalette palette,
-  ) {
+    MapPalette palette, {
+    required bool neutral,
+  }) {
     final List<PdlMapTrack> tracks = <PdlMapTrack>[];
     for (final RideRouteLayer layer in layers) {
       if (hidden.contains(layer.routeSlug)) continue;
@@ -660,8 +681,8 @@ class RideGroupsMap extends ConsumerWidget {
           lines: <List<List<double>>>[
             for (final TrackDto t in route.tracks) t.line.coordinates,
           ],
-          color: stroke.color,
-          dashed: stroke.dashed && !(isColored && colorBy.usesWind),
+          color: neutral ? palette.slopeNeutral : stroke.color,
+          dashed: !neutral && stroke.dashed && !(isColored && colorBy.usesWind),
           label: layer.label,
           // Seul le parcours du groupe se colore : une sortie à plusieurs
           // groupes garde une couleur par couche.
@@ -762,72 +783,6 @@ class RideGroupsMap extends ConsumerWidget {
   }
 }
 
-/// Relie le réticule du profil du tiroir à la carte plein écran, comme
-/// `RouteMap` : une distance poussée à la source du marqueur, sans
-/// reconstruire l'arbre.
-class _DrawerCursor extends StatefulWidget {
-  const _DrawerCursor({required this.route, required this.builder});
-
-  final ShownRoute? route;
-  final Widget Function(
-    PdlMapController controller,
-    ValueNotifier<double?>? cursor,
-  )
-  builder;
-
-  @override
-  State<_DrawerCursor> createState() => _DrawerCursorState();
-}
-
-class _DrawerCursorState extends State<_DrawerCursor> {
-  final PdlMapController _controller = PdlMapController();
-  RouteCursorController? _cursor;
-
-  @override
-  void initState() {
-    super.initState();
-    _follow();
-  }
-
-  @override
-  void didUpdateWidget(_DrawerCursor oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.route, widget.route)) _follow();
-  }
-
-  void _follow() {
-    final RouteCursorController? old = _cursor;
-    final ShownRoute? route = widget.route;
-    _cursor = route == null
-        ? null
-        : (RouteCursorController(lines: route.lines)
-            ..distance.addListener(_push));
-    // L'ancien est encore écouté par le profil jusqu'à la fin de ce `build`.
-    if (old != null) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (Duration _) => old.dispose(),
-      );
-    }
-  }
-
-  void _push() {
-    final RouteCursorController? cursor = _cursor;
-    if (cursor == null) return;
-    _controller.setCursor(cursor.positionFor(cursor.distance.value));
-  }
-
-  @override
-  void dispose() {
-    _cursor?.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.builder(_controller, _cursor?.distance);
-}
-
 /// Une entrée de la mémoire du réticule d'un parcours.
 class _CursorPoint {
   const _CursorPoint(this.distance, this.point);
@@ -879,8 +834,8 @@ bool rideMapShowsKmMarkers(RideDto ride, RideGroupDto? onlyGroup) =>
 /// [weatherLeg] a une prévision à montrer, puis Difficulté (ledger `WEB-247`),
 /// qui l'accompagne. Sortie à plusieurs groupes : la
 /// pente — c'est-à-dire la couleur des couches — et Météo, quand le parcours
-/// du groupe a une prévision et est dessiné (pas décoché dans la feuille des
-/// couches) ; pas de revêtement ni de Difficulté, la carte ne les montre pas. De même, pour le parcours du groupe où la personne est
+/// du groupe a une prévision et est dessiné (pas décoché dans la
+/// légende) ; pas de revêtement ni de Difficulté, la carte ne les montre pas. De même, pour le parcours du groupe où la personne est
 /// inscrite ([rideMapWeatherGroup]) ; inscrite nulle part, la pente seule.
 List<RouteColorBy> rideMapColorModes(
   WidgetRef ref, {
@@ -903,7 +858,7 @@ List<RouteColorBy> rideMapColorModes(
         ),
       )
       .value;
-  // La feuille des couches n'a de cases que sur une carte à plusieurs tracés,
+  // La légende n'a de cases que sur une carte à plusieurs tracés,
   // et jamais sur la page d'un groupe.
   final bool hidden =
       onlyGroup == null &&
@@ -917,4 +872,52 @@ List<RouteColorBy> rideMapColorModes(
         hasTrackSurfaces(route.tracks),
     wind: !hidden && showsWindOnMap(weatherLeg),
   );
+}
+
+/// L'interrupteur de la carte d'une sortie, sous elle et dans le tiroir de son
+/// plein écran, sur le même état ([rideMapColorModeProvider]) : Pente |
+/// Revêtement | Météo | Difficulté quand elle se colore comme un parcours,
+/// « Parcours | Météo » quand elle garde une couleur par parcours (ledger
+/// `MOB-224`).
+class RideMapColorSwitch extends ConsumerWidget {
+  const RideMapColorSwitch({
+    super.key,
+    required this.rideKey,
+    required this.ride,
+    required this.onlyGroup,
+    required this.modes,
+    required this.value,
+    this.overMap = false,
+  });
+
+  final RideKey rideKey;
+  final RideDto ride;
+  final RideGroupDto? onlyGroup;
+
+  /// Voir [rideMapColorModes] et [resolveRouteColorBy].
+  final List<RouteColorBy> modes;
+  final RouteColorBy value;
+  final bool overMap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool layered = !rideMapColorsLikeRoute(ride, onlyGroup);
+    return RouteColorModeSwitch(
+      modes: modes,
+      value: value,
+      overMap: overMap,
+      layered: layered,
+      onChanged: (RouteColorBy v) {
+        if (!layered) {
+          ref.read(rideMapColorModeProvider(rideKey).notifier).state = v;
+          return;
+        }
+        final bool wind = v == RouteColorBy.wind;
+        setRideMapWindMode(ref, rideKey, wind);
+        // Le vent est celui de mon groupe : son profil sous les yeux.
+        final RideGroupDto? group = rideMapWeatherGroup(ride, onlyGroup);
+        if (wind && group != null) selectRideGroup(ref, rideKey, group.id);
+      },
+    );
+  }
 }
