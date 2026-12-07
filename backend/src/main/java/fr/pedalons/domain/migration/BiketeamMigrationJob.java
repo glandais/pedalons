@@ -27,11 +27,6 @@ import tools.jackson.databind.JsonNode;
  * <p>Standalone entity (no {@code BaseEntity}): it belongs to a domain and a user, never to a team —
  * the target team may not exist yet.
  *
- * <p>The table still has two columns this entity no longer maps, {@code dry_run} and {@code reset}:
- * every migration is incremental, and the options they stored are gone. They keep a default (V88)
- * for as long as a release that wrote them may still be rolled back to; dropping them is
- * docs/LEDGER_*.md MIG-17.
- *
  * <p>{@code baseUrl} is {@code domains.base_url} snapshotted at confirmation: the worker runs with
  * no HTTP request, and the URL table it builds for biketeam must use the parent domain, never an
  * alias the user happened to confirm on.

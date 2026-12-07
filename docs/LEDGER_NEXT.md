@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **210 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **209 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -363,7 +363,6 @@ Contexte du domaine : [`ledger/MIG/README.md`](ledger/MIG/README.md).
 ### Autour de la migration
 
 - [ ] **P2** [`MIG-18`](ledger/MIG/MIG-18.md) Une équipe migrée ne peut plus être retirée de Pédalons
-- [ ] **P3** [`MIG-17`](ledger/MIG/MIG-17.md) Supprimer les colonnes `dry_run` et `reset` de `biketeam_migrations`
 - [ ] **P3** [`MIG-9`](ledger/MIG/MIG-9.md) Purge physique des équipes à la corbeille
 
 ### Mise en production

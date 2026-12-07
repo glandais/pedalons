@@ -111,8 +111,6 @@ select id, biketeam_team_id, status, attempts, progress, error_code, error_messa
        queued_at, started_at, finished_at
 from biketeam_migrations order by created_at desc limit 20;
 
--- (dry_run and reset are still columns, no longer written nor read: ledger MIG-17)
-
 -- counts and warnings of the latest job of a team
 select result -> 'counts', result -> 'warnings'
 from biketeam_migrations where biketeam_team_id = 'n-peloton' order by created_at desc limit 1;

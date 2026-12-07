@@ -1,23 +1,27 @@
 ---
 id: MIG-17
 title: "Supprimer les colonnes `dry_run` et `reset` de `biketeam_migrations`"
-status: open
+status: done
 group: "Autour de la migration"
-kind: code
-priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+done: 2026-12-07
 ---
 
-## Reste à faire
+## Livré
 
-`MIG-17` **Supprimer les colonnes `dry_run` et `reset` de `biketeam_migrations`** — plus rien
-ne les lit ni ne les écrit depuis `MIG-16` (l'entité `BiketeamMigrationJob` ne les porte
-plus) ; `V88__biketeam_migration_options_default.sql` leur a seulement donné un défaut, parce
-que la version précédente, qui partage la base pendant un déploiement *rolling* et y revient
-en cas de retour arrière, les écrit encore. À faire dans une version **ultérieure** à celle de
-`MIG-16`, une fois celle-ci en production sans retour arrière possible : une migration Flyway
-`alter table biketeam_migrations drop column dry_run, drop column reset`, et la requête de
-[`MIGRATE_BIKETEAM.md`](../../MIGRATE_BIKETEAM.md) qui les mentionne. Taille : XS. Sans objet si
-`MIG-8` retire la table avant.
+`MIG-17` **Supprimer les colonnes `dry_run` et `reset` de `biketeam_migrations`** — plus rien ne
+les lisait ni ne les écrivait depuis `MIG-16` (contrat `14.0.0`) ; `V88` leur avait seulement donné
+un défaut, pour la version précédente qui les écrivait encore pendant un déploiement progressif.
+`V110__drop_biketeam_migration_options.sql` les supprime ; la requête de
+[`MIGRATE_BIKETEAM.md`](../../MIGRATE_BIKETEAM.md) et la documentation de `BiketeamMigrationJob` ne
+les mentionnent plus. Aucun changement de contrat.
+
+Vérifié le 7 décembre 2026 : la production et la préproduction tournaient sur `215a0f5`, et toutes
+les images gardées sur le serveur pour un retour arrière contenaient `MIG-16` (`33f03fe1c`). Ne pas
+revenir à une version antérieure à ce commit : elle écrit encore ces colonnes.
+
+Tests : la suite backend n'exécute pas Flyway (schéma créé par Hibernate en profil `%test`). `V1` à
+`V110` ont donc été appliquées à la main, dans l'ordre, sur une base PostgreSQL 18 + PostGIS vide le
+7 décembre 2026 : les deux colonnes ont disparu, le reste de la table est intact. Les tests de la
+migration biketeam (`Biketeam*Test`) étaient verts le même jour.

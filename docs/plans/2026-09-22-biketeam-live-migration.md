@@ -988,8 +988,8 @@ create index idx_biketeam_migration_map_team on biketeam_migration_map (biketeam
 **2026-11-11** — `V88__biketeam_migration_options_default.sql` donne un défaut aux colonnes
 `dry_run` (`true`) et `reset` (`false`), que l'entité `BiketeamMigrationJob` ne porte plus. Elles ne
 sont pas supprimées : les déploiements sont *rolling, start-first*, et la version précédente, qui
-partage la base une minute (ou y revient en cas de retour arrière), les écrit encore. Leur
-suppression est l'entrée `MIG-17` du ledger.
+partage la base une minute (ou y revient en cas de retour arrière), les écrit encore. Elles
+ont été supprimées le 2026-12-07 par `V110__drop_biketeam_migration_options.sql` (ledger `MIG-17`).
 
 La clé primaire de `biketeam_migration_map` reste `(entity_type, biketeam_id)`, **globale** : les
 ids biketeam sont des UUID (les clés d'équipe, de page et de logo portent le `teamId`), et une base
@@ -2002,7 +2002,7 @@ parlent encore d'« essai », de « définitif », de `reset` et de `MIGRATING` 
 8. **Schéma.** L'entité `BiketeamMigrationJob` ne porte plus `dry_run` ni `reset` ;
    `V88__biketeam_migration_options_default.sql` leur donne un défaut (`true`, `false`) sans les
    supprimer, pour la version précédente qui les écrit encore pendant un déploiement *rolling* ou
-   après un retour arrière. Suppression : ledger `MIG-17`. Une ligne `reset = true` créée par
+   après un retour arrière. Supprimées depuis par `V110` (ledger `MIG-17`). Une ligne `reset = true` créée par
    l'ancienne version et exécutée par la nouvelle est une migration incrémentale.
 9. **Page `biketeamMigration`.** Plus de bandeau « Mode » ni d'avertissement de remise à zéro : un
    bandeau dit que l'équipe est copiée ou mise à jour, que rien ne change sur biketeam, que la

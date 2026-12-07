@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **732 entrées livrées**, et des 61 entrées encore ouvertes dont une part l'est.
+Index des **733 entrées livrées**, et des 61 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -714,6 +714,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## MIG — Migration biketeam → Pédalons
 
+- [x] [`MIG-17`](ledger/MIG/MIG-17.md) Supprimer les colonnes `dry_run` et `reset` de `biketeam_migrations` — 2026-12-07
 - [x] [`MIG-16`](ledger/MIG/MIG-16.md) Plus d'essai ni de reset : toute migration biketeam est incrémentale — 2026-11-11
 - [x] [`MIG-15`](ledger/MIG/MIG-15.md) Un reset relancé après un échec de `setTargetTeam` reconnaît l'équipe qu'il vient de créer — 2026-10-11
 - [x] [`MIG-14`](ledger/MIG/MIG-14.md) Les tags de parcours biketeam sont importés — 2026-10-01
