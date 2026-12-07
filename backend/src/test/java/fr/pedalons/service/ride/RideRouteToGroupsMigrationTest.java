@@ -46,11 +46,11 @@ class RideRouteToGroupsMigrationTest extends AbstractResourceTest {
   private void sql(String statement, Object... params) {
     QuarkusTransaction.requiringNew()
         .run(() -> {
-          var query = em.createNativeQuery(statement);
+          var query = em.createNativeStatement(statement);
           for (int i = 0; i < params.length; i++) {
             query.setParameter(i + 1, params[i]);
           }
-          query.executeUpdate();
+          query.execute();
         });
   }
 
@@ -58,7 +58,8 @@ class RideRouteToGroupsMigrationTest extends AbstractResourceTest {
     Object value =
         QuarkusTransaction.requiringNew()
             .call(() ->
-                em.createNativeQuery("select route_id from " + table + " where id = ?1")
+                em.createNativeQuery(
+                        "select route_id from " + table + " where id = ?1", Object.class)
                     .setParameter(1, entityId)
                     .getSingleResult());
     return value == null ? null : ((Number) value).longValue();
@@ -130,7 +131,8 @@ class RideRouteToGroupsMigrationTest extends AbstractResourceTest {
     Object value =
         QuarkusTransaction.requiringNew()
             .call(() ->
-                em.createNativeQuery("select thumbnail_version from team_entities where id = ?1")
+                em.createNativeQuery(
+                        "select thumbnail_version from team_entities where id = ?1", Object.class)
                     .setParameter(1, entityId)
                     .getSingleResult());
     return value == null ? null : ((Number) value).intValue();

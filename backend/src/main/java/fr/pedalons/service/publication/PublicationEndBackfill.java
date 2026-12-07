@@ -106,11 +106,11 @@ public class PublicationEndBackfill {
 
   private int fill(Long id, Instant end) {
     return entityManager
-        .createQuery(
+        .createStatement(
             "update TeamEntity te set te.endDateTime = :end where te.id = :id"
                 + " and te.endDateTime is null")
         .setParameter("end", end)
         .setParameter("id", id)
-        .executeUpdate();
+        .execute();
   }
 }

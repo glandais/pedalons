@@ -222,7 +222,8 @@ class ContentChangeTest extends AbstractResourceTest {
     Object value =
         QuarkusTransaction.requiringNew()
             .call(() ->
-                em.createNativeQuery("select thumbnail_version from team_entities where id = ?1")
+                em.createNativeQuery(
+                        "select thumbnail_version from team_entities where id = ?1", Object.class)
                     .setParameter(1, id)
                     .getSingleResult());
     return value == null ? null : ((Number) value).shortValue();

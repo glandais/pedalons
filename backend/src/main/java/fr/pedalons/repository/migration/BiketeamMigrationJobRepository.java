@@ -43,21 +43,20 @@ public class BiketeamMigrationJobRepository implements PanacheRepository<Biketea
    * row someone already holds; the compare-and-set in {@link #claim} is what makes the claim safe.
    */
   public @Nullable Long findNextQueuedIdSkipLocked(Instant now) {
-    Object id =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select id from biketeam_migrations
-                where status = 'QUEUED' and (next_attempt_at is null or next_attempt_at <= :now)
-                order by queued_at
-                limit 1
-                for update skip locked
-                """)
-            .setParameter("now", now)
-            .getResultStream()
-            .findFirst()
-            .orElse(null);
-    return id == null ? null : ((Number) id).longValue();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select id from biketeam_migrations
+            where status = 'QUEUED' and (next_attempt_at is null or next_attempt_at <= :now)
+            order by queued_at
+            limit 1
+            for update skip locked
+            """,
+            Long.class)
+        .setParameter("now", now)
+        .getResultStream()
+        .findFirst()
+        .orElse(null);
   }
 
   /**

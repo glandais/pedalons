@@ -30,7 +30,7 @@ public class ErrorSignatureRepository implements PanacheRepository<ErrorSignatur
   public ErrorSignature lockOrCreate(
       String fingerprint, ClientPlatform platform, String title, Instant now) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             insert into error_signatures
               (id, fingerprint, platform, title, first_seen_at, last_seen_at, occurrence_count,
@@ -46,7 +46,7 @@ public class ErrorSignatureRepository implements PanacheRepository<ErrorSignatur
         .setParameter("title", title)
         .setParameter("now", Timestamp.from(now))
         .setParameter("pending", GithubSyncStatus.PENDING.name())
-        .executeUpdate();
+        .execute();
     return find("fingerprint", fingerprint).withLock(LockModeType.PESSIMISTIC_WRITE).firstResult();
   }
 

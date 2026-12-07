@@ -191,11 +191,11 @@ class RouteSurfaceResourceTest extends AbstractResourceTest {
     store(route, ok(length, List.of(new SurfaceRange(0, length, "dirt"))));
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery(
+            em.createNativeStatement(
                     "update gpx_tracks set surfaces = jsonb_set(jsonb_set(surfaces, '{future}',"
                         + " '{\"a\":1}'), '{surfaces,0,3}', '\"extra\"') where id = :id")
                 .setParameter("id", trackId(route))
-                .executeUpdate());
+                .execute());
 
     detail(route)
         .body("tracks[0].surfaceState", equalTo("READY"))
@@ -264,7 +264,7 @@ class RouteSurfaceResourceTest extends AbstractResourceTest {
   private void storeVersion1(RouteDto route, double length) {
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery(
+            em.createNativeStatement(
                     "update gpx_tracks set surfaces = cast(:json as jsonb) where id = :id")
                 .setParameter(
                     "json",
@@ -275,7 +275,7 @@ class RouteSurfaceResourceTest extends AbstractResourceTest {
                             + "\"ways\":[[0,%1$s,\"road\",\"none\"]]}")
                         .formatted(length, length / 2))
                 .setParameter("id", trackId(route))
-                .executeUpdate());
+                .execute());
   }
 
   @Test

@@ -84,11 +84,11 @@ public class NetworkEdgesSeeder {
   public void sql(String statement, Object... params) {
     QuarkusTransaction.requiringNew()
         .run(() -> {
-          var q = em.createNativeQuery(statement);
+          var q = em.createNativeStatement(statement);
           for (int i = 0; i < params.length; i++) {
             q.setParameter(i + 1, params[i]);
           }
-          q.executeUpdate();
+          q.execute();
         });
   }
 }

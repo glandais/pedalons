@@ -1262,7 +1262,8 @@ class AuthResourceTest extends AbstractResourceTest {
     Domain domain = dataService.getOrCreateDefaultDomain();
     User user = new User(domain, email, displayName);
     user.markEmailVerified();
-    user.setPasswordHash(io.quarkus.elytron.security.common.BcryptUtil.bcryptHash(password));
+    user.setPasswordHash(
+        io.quarkus.elytron.security.common.BcryptUtil.bcryptHash(password.toCharArray()));
     userRepository.persistAndFlush(user);
   }
 

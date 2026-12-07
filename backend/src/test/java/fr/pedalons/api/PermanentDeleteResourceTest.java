@@ -81,7 +81,10 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
   private long count(String sql, Long id) {
     return QuarkusTransaction.requiringNew()
         .call(() ->
-            ((Number) em.createNativeQuery(sql).setParameter("id", id).getSingleResult())
+            ((Number)
+                    em.createNativeQuery(sql, Object.class)
+                        .setParameter("id", id)
+                        .getSingleResult())
                 .longValue());
   }
 
@@ -550,9 +553,10 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
       // erase it.
       QuarkusTransaction.requiringNew()
           .run(() ->
-              em.createNativeQuery("update team_entities set visibility = 'PUBLIC' where id = :id")
+              em.createNativeStatement(
+                      "update team_entities set visibility = 'PUBLIC' where id = :id")
                   .setParameter("id", entity.getId())
-                  .executeUpdate());
+                  .execute());
       ReportTargetType type = kind.equals("posts") ? ReportTargetType.POST : ReportTargetType.AD;
       Long reportId =
           dataService
@@ -560,9 +564,10 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
               .getId();
       QuarkusTransaction.requiringNew()
           .run(() ->
-              em.createNativeQuery("update content_reports set status = 'REMOVED' where id = :id")
+              em.createNativeStatement(
+                      "update content_reports set status = 'REMOVED' where id = :id")
                   .setParameter("id", reportId)
-                  .executeUpdate());
+                  .execute());
       softDelete(kind, entity.getSlug());
 
       purge(USER1, kind, entity.getSlug()).statusCode(403);

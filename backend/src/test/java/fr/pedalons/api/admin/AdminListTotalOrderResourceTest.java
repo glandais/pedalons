@@ -104,8 +104,8 @@ class AdminListTotalOrderResourceTest extends AbstractResourceTest {
   private void sameCreatedAt(String table) {
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery("update " + table + " set created_at = :at")
+            em.createNativeStatement("update " + table + " set created_at = :at")
                 .setParameter("at", Instant.now().minus(1, ChronoUnit.HOURS))
-                .executeUpdate());
+                .execute());
   }
 }

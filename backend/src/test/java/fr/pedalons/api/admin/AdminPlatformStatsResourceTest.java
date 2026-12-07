@@ -55,11 +55,11 @@ class AdminPlatformStatsResourceTest extends AbstractResourceTest {
   private void update(String sql, User user, Object... params) {
     QuarkusTransaction.requiringNew()
         .run(() -> {
-          var query = em.createNativeQuery(sql).setParameter("id", user.getId());
+          var query = em.createNativeStatement(sql).setParameter("id", user.getId());
           for (int i = 0; i < params.length; i += 2) {
             query.setParameter((String) params[i], params[i + 1]);
           }
-          query.executeUpdate();
+          query.execute();
         });
   }
 

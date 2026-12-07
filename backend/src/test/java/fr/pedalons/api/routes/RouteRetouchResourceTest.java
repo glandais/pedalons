@@ -511,7 +511,9 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
         QuarkusTransaction.requiringNew()
             .call(() ->
                 (String)
-                    em.createNativeQuery("select network_edges::text from gpx_tracks where id = ?1")
+                    em.createNativeQuery(
+                            "select network_edges::text from gpx_tracks where id = ?1",
+                            Object.class)
                         .setParameter(1, route.trackId())
                         .getSingleResult());
     assertTrue(sent.contains("\"network_edges\":" + stored), "the document is copied as it is");

@@ -123,7 +123,8 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
             QuarkusTransaction.requiringNew()
                 .call(() ->
                     em().createNativeQuery(
-                            "select t.network_edges::text from gpx_tracks t order by t.id limit 1")
+                            "select t.network_edges::text from gpx_tracks t order by t.id limit 1",
+                            Object.class)
                         .getSingleResult());
     assertTrue(
         depositsOf(ref1)

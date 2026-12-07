@@ -1584,11 +1584,11 @@ public class BiketeamMigrationService {
     if (createdAt == null) {
       return;
     }
-    em.createNativeQuery(
+    em.createNativeStatement(
             "update " + table + " set created_at = :ts, updated_at = :ts where id = :id")
         .setParameter("ts", OffsetDateTime.ofInstant(createdAt, ZoneOffset.UTC))
         .setParameter("id", id)
-        .executeUpdate();
+        .execute();
   }
 
   // ─── Mapping keys ─────────────────────────────────────────────────────────

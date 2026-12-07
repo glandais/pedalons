@@ -40,7 +40,6 @@ public class ActivationStatsRepository {
 
   /** The weeks starting on or after {@code since}, newest first, then by domain name. */
   public List<ActivationRow> weeklyActivation(Instant since) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         em.createNativeQuery(
                 """
@@ -64,7 +63,8 @@ public class ActivationStatsRepository {
                    and u.created_at >= :since
                  group by u.domain_id, d.name, week
                  order by week desc, d.name, u.domain_id
-                """)
+                """,
+                Object[].class)
             .setParameter("since", OffsetDateTime.ofInstant(since, ZoneOffset.UTC))
             .getResultList();
     return rows.stream()

@@ -687,7 +687,7 @@ public class ElevationRefreshService {
 
   private void abandonTarget(String entity, Long targetId) {
     entityManager
-        .createQuery(
+        .createStatement(
             "update "
                 + entity
                 + " t set t.elevationState = :fast where t.id = :id and t.elevationState ="
@@ -695,7 +695,7 @@ public class ElevationRefreshService {
         .setParameter("fast", ElevationState.FAST)
         .setParameter("pending", ElevationState.PENDING)
         .setParameter("id", targetId)
-        .executeUpdate();
+        .execute();
   }
 
   private Outcome fail(

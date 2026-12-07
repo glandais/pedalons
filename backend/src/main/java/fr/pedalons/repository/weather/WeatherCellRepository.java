@@ -52,7 +52,7 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
       Duration ttl,
       Instant now) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             insert into weather_cells
               (id, lat_idx, lon_idx, ele_band, latitude, longitude, next_refresh_at,
@@ -79,7 +79,7 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
         .setParameter("need", Timestamp.from(nearestNeedAt))
         .setParameter("ttlSeconds", (double) ttl.toSeconds())
         .setParameter("now", Timestamp.from(now))
-        .executeUpdate();
+        .execute();
   }
 
   /** The cell of these indexes, or null. A null band is a cell of its own, not a wildcard. */
@@ -103,25 +103,23 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
    * until that purge, and at the head of the queue, its passage being the nearest of all.
    */
   public List<Long> findDueIdsSkipLocked(Instant now, Instant demandedSince, int limit) {
-    @SuppressWarnings("unchecked")
-    List<Number> ids =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select id from weather_cells
-                where next_refresh_at <= :now
-                  and (claimed_until is null or claimed_until < :now)
-                  and last_demand_at >= :demandedSince
-                  and nearest_need_at >= :now
-                order by nearest_need_at, next_refresh_at
-                limit :limit
-                for update skip locked
-                """)
-            .setParameter("now", Timestamp.from(now))
-            .setParameter("demandedSince", Timestamp.from(demandedSince))
-            .setParameter("limit", limit)
-            .getResultList();
-    return ids.stream().map(Number::longValue).toList();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select id from weather_cells
+            where next_refresh_at <= :now
+              and (claimed_until is null or claimed_until < :now)
+              and last_demand_at >= :demandedSince
+              and nearest_need_at >= :now
+            order by nearest_need_at, next_refresh_at
+            limit :limit
+            for update skip locked
+            """,
+            Long.class)
+        .setParameter("now", Timestamp.from(now))
+        .setParameter("demandedSince", Timestamp.from(demandedSince))
+        .setParameter("limit", limit)
+        .getResultList();
   }
 
   /**
@@ -172,7 +170,7 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
       return 0;
     }
     return getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             update weather_cells set
               attempts = attempts + 1,
@@ -189,7 +187,7 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
         .setParameter("maxSeconds", (double) max.toSeconds())
         .setParameter("now", Timestamp.from(now))
         .setParameter("ids", ids)
-        .executeUpdate();
+        .execute();
   }
 
   /** Rate-limited: not before {@code retryAt} (the next full hour), whatever the attempt count. */
@@ -230,27 +228,27 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
     String purgeable =
         "last_demand_at < :cutoff and (claimed_until is null or claimed_until < :now)";
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             "delete from weather_hourly where cell_id in"
                 + " (select id from weather_cells where "
                 + purgeable
                 + ")")
         .setParameter("cutoff", at)
         .setParameter("now", current)
-        .executeUpdate();
+        .execute();
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             "delete from weather_daily where cell_id in"
                 + " (select id from weather_cells where "
                 + purgeable
                 + ")")
         .setParameter("cutoff", at)
         .setParameter("now", current)
-        .executeUpdate();
+        .execute();
     return getEntityManager()
-        .createNativeQuery("delete from weather_cells where " + purgeable)
+        .createNativeStatement("delete from weather_cells where " + purgeable)
         .setParameter("cutoff", at)
         .setParameter("now", current)
-        .executeUpdate();
+        .execute();
   }
 }

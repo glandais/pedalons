@@ -4,7 +4,7 @@ import fr.pedalons.domain.auth.AuthSession;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -60,79 +60,78 @@ public class PlatformStatsRepository {
 
   public UserCounts users(boolean allDomains, long domainId, Instant now) {
     Object[] r =
-        (Object[])
-            filtered(
-                    em.createNativeQuery(
-                        """
-                        select count(*) filter (where not u.deleted),
-                               count(*) filter (where u.deleted),
-                               count(*) filter (where not u.deleted and u.email_verified),
-                               count(*) filter (where not u.deleted and u.terms_accepted_at is not null),
-                               count(*) filter (where not u.deleted and u.platform_role is not null),
-                               count(*) filter (where not u.deleted and u.avatar_url is not null),
-                               count(*) filter (where not u.deleted and u.last_login_at is null),
-                               count(*) filter (where not u.deleted and u.last_login_at >= :d7),
-                               count(*) filter (where not u.deleted and u.last_login_at >= :d30),
-                               count(*) filter (where not u.deleted and u.last_login_at >= :d90)
-                          from users u
-                          join domains d on d.id = u.domain_id and d.deleted = false
-                         where (:allDomains = true or u.domain_id = :domainId)
-                        """),
-                    allDomains,
-                    domainId)
-                .setParameter("d7", ago(now, 7))
-                .setParameter("d30", ago(now, 30))
-                .setParameter("d90", ago(now, 90))
-                .getSingleResult();
+        filtered(
+                em.createNativeQuery(
+                    """
+                    select count(*) filter (where not u.deleted),
+                           count(*) filter (where u.deleted),
+                           count(*) filter (where not u.deleted and u.email_verified),
+                           count(*) filter (where not u.deleted and u.terms_accepted_at is not null),
+                           count(*) filter (where not u.deleted and u.platform_role is not null),
+                           count(*) filter (where not u.deleted and u.avatar_url is not null),
+                           count(*) filter (where not u.deleted and u.last_login_at is null),
+                           count(*) filter (where not u.deleted and u.last_login_at >= :d7),
+                           count(*) filter (where not u.deleted and u.last_login_at >= :d30),
+                           count(*) filter (where not u.deleted and u.last_login_at >= :d90)
+                      from users u
+                      join domains d on d.id = u.domain_id and d.deleted = false
+                     where (:allDomains = true or u.domain_id = :domainId)
+                    """,
+                    Object[].class),
+                allDomains,
+                domainId)
+            .setParameter("d7", ago(now, 7))
+            .setParameter("d30", ago(now, 30))
+            .setParameter("d90", ago(now, 90))
+            .getSingleResult();
     return new UserCounts(
         n(r[0]), n(r[1]), n(r[2]), n(r[3]), n(r[4]), n(r[5]), n(r[6]), n(r[7]), n(r[8]), n(r[9]));
   }
 
   public AuthMethodCounts authMethods(boolean allDomains, long domainId) {
     Object[] r =
-        (Object[])
-            filtered(
-                    em.createNativeQuery(
-                        """
-                        select count(*) filter (where pw and not pk),
-                               count(*) filter (where pk and not pw),
-                               count(*) filter (where pw and pk),
-                               count(*) filter (where not pw and not pk)
-                          from (select u.password_hash is not null as pw,
-                                       exists (select 1 from passkeys p where p.user_id = u.id) as pk
-                                  from users u
-                                  join domains d on d.id = u.domain_id and d.deleted = false
-                                 where u.deleted = false
-                                   and (:allDomains = true or u.domain_id = :domainId)) x
-                        """),
-                    allDomains,
-                    domainId)
-                .getSingleResult();
+        filtered(
+                em.createNativeQuery(
+                    """
+                    select count(*) filter (where pw and not pk),
+                           count(*) filter (where pk and not pw),
+                           count(*) filter (where pw and pk),
+                           count(*) filter (where not pw and not pk)
+                      from (select u.password_hash is not null as pw,
+                                   exists (select 1 from passkeys p where p.user_id = u.id) as pk
+                              from users u
+                              join domains d on d.id = u.domain_id and d.deleted = false
+                             where u.deleted = false
+                               and (:allDomains = true or u.domain_id = :domainId)) x
+                    """,
+                    Object[].class),
+                allDomains,
+                domainId)
+            .getSingleResult();
     return new AuthMethodCounts(n(r[0]), n(r[1]), n(r[2]), n(r[3]));
   }
 
   public PasskeyCounts passkeys(boolean allDomains, long domainId, Instant now) {
     Object[] r =
-        (Object[])
-            filtered(
-                    em.createNativeQuery(
-                        """
-                        select count(*), count(*) filter (where p.last_used_at >= :d30)
-                          from passkeys p
-                          join users u on u.id = p.user_id and u.deleted = false
-                          join domains d on d.id = u.domain_id and d.deleted = false
-                         where (:allDomains = true or u.domain_id = :domainId)
-                        """),
-                    allDomains,
-                    domainId)
-                .setParameter("d30", ago(now, 30))
-                .getSingleResult();
+        filtered(
+                em.createNativeQuery(
+                    """
+                    select count(*), count(*) filter (where p.last_used_at >= :d30)
+                      from passkeys p
+                      join users u on u.id = p.user_id and u.deleted = false
+                      join domains d on d.id = u.domain_id and d.deleted = false
+                     where (:allDomains = true or u.domain_id = :domainId)
+                    """,
+                    Object[].class),
+                allDomains,
+                domainId)
+            .setParameter("d30", ago(now, 30))
+            .getSingleResult();
     return new PasskeyCounts(n(r[0]), n(r[1]));
   }
 
   /** Accounts created since {@code since}, per calendar month (UTC, {@code YYYY-MM}). */
   public Map<String, Long> signupsSince(boolean allDomains, long domainId, Instant since) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         filtered(
                 em.createNativeQuery(
@@ -144,7 +143,8 @@ public class PlatformStatsRepository {
                        and u.created_at >= :since
                        and (:allDomains = true or u.domain_id = :domainId)
                      group by 1
-                    """),
+                    """,
+                    Object[].class),
                 allDomains,
                 domainId)
             .setParameter("since", odt(since))
@@ -171,7 +171,8 @@ public class PlatformStatsRepository {
                       join domains d on d.id = t.domain_id and d.deleted = false
                      where t.deleted = :deleted
                        and (:allDomains = true or t.domain_id = :domainId)
-                    """),
+                    """,
+                    Long.class),
                 allDomains,
                 domainId)
             .setParameter("deleted", deleted)
@@ -190,7 +191,8 @@ public class PlatformStatsRepository {
                    and (:allDomains = true or t.domain_id = :domainId)
                  group by t.tier
                  order by t.tier
-                """),
+                """,
+                Object[].class),
             allDomains,
             domainId));
   }
@@ -208,7 +210,8 @@ public class PlatformStatsRepository {
                  where (:allDomains = true or u.domain_id = :domainId)
                  group by ut.role
                  order by ut.role
-                """),
+                """,
+                Object[].class),
             allDomains,
             domainId));
   }
@@ -216,26 +219,26 @@ public class PlatformStatsRepository {
   /** Accounts per number of active teams: keys "0", "1", "2", "3+" (all four, in that order). */
   public List<KeyCount> usersByTeamCount(boolean allDomains, long domainId) {
     Object[] r =
-        (Object[])
-            filtered(
-                    em.createNativeQuery(
-                        """
-                        select count(*) filter (where c = 0),
-                               count(*) filter (where c = 1),
-                               count(*) filter (where c = 2),
-                               count(*) filter (where c >= 3)
-                          from (select (select count(*)
-                                          from user_teams ut
-                                          join teams t on t.id = ut.team_id and t.deleted = false
-                                         where ut.user_id = u.id) as c
-                                  from users u
-                                  join domains d on d.id = u.domain_id and d.deleted = false
-                                 where u.deleted = false
-                                   and (:allDomains = true or u.domain_id = :domainId)) x
-                        """),
-                    allDomains,
-                    domainId)
-                .getSingleResult();
+        filtered(
+                em.createNativeQuery(
+                    """
+                    select count(*) filter (where c = 0),
+                           count(*) filter (where c = 1),
+                           count(*) filter (where c = 2),
+                           count(*) filter (where c >= 3)
+                      from (select (select count(*)
+                                      from user_teams ut
+                                      join teams t on t.id = ut.team_id and t.deleted = false
+                                     where ut.user_id = u.id) as c
+                              from users u
+                              join domains d on d.id = u.domain_id and d.deleted = false
+                             where u.deleted = false
+                               and (:allDomains = true or u.domain_id = :domainId)) x
+                    """,
+                    Object[].class),
+                allDomains,
+                domainId)
+            .getSingleResult();
     return List.of(
         new KeyCount("0", n(r[0])),
         new KeyCount("1", n(r[1])),
@@ -244,7 +247,6 @@ public class PlatformStatsRepository {
   }
 
   public List<GpsConnectionCounts> gpsConnections(boolean allDomains, long domainId, Instant now) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         filtered(
                 em.createNativeQuery(
@@ -261,7 +263,8 @@ public class PlatformStatsRepository {
                      where (:allDomains = true or u.domain_id = :domainId)
                      group by c.service_type
                      order by c.service_type
-                    """),
+                    """,
+                    Object[].class),
                 allDomains,
                 domainId)
             .setParameter("d30", ago(now, 30))
@@ -273,7 +276,6 @@ public class PlatformStatsRepository {
   }
 
   public List<GpsSyncCounts> gpsRouteSyncs(boolean allDomains, long domainId) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         filtered(
                 em.createNativeQuery(
@@ -288,7 +290,8 @@ public class PlatformStatsRepository {
                       join domains d on d.id = u.domain_id and d.deleted = false
                      where (:allDomains = true or u.domain_id = :domainId)
                      group by c.service_type
-                    """),
+                    """,
+                    Object[].class),
                 allDomains,
                 domainId)
             .getResultList();
@@ -307,14 +310,14 @@ public class PlatformStatsRepository {
                       join users u on u.id = c.user_id and u.deleted = false
                       join domains d on d.id = u.domain_id and d.deleted = false
                      where (:allDomains = true or u.domain_id = :domainId)
-                    """),
+                    """,
+                    Long.class),
                 allDomains,
                 domainId)
             .getSingleResult());
   }
 
   public List<PushCounts> pushDevices(boolean allDomains, long domainId, Instant now) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         filtered(
                 em.createNativeQuery(
@@ -329,7 +332,8 @@ public class PlatformStatsRepository {
                      where (:allDomains = true or u.domain_id = :domainId)
                      group by p.platform
                      order by p.platform
-                    """),
+                    """,
+                    Object[].class),
                 allDomains,
                 domainId)
             .setParameter("d7", ago(now, 7))
@@ -366,7 +370,8 @@ public class PlatformStatsRepository {
                                and (:allDomains = true or u.domain_id = :domainId)) x
                      group by kind
                      order by kind
-                    """),
+                    """,
+                    Object[].class),
                 allDomains,
                 domainId)
             .setParameter("oauthPrefix", AuthSession.OAUTH_CLIENT_PREFIX)
@@ -375,31 +380,31 @@ public class PlatformStatsRepository {
 
   public CalendarCounts calendarFeeds(boolean allDomains, long domainId, Instant now) {
     Object[] r =
-        (Object[])
-            filtered(
-                    em.createNativeQuery(
-                        """
-                        select count(*),
-                               count(*) filter (where c.last_used_at is not null),
-                               count(*) filter (where c.last_used_at >= :d7)
-                          from calendar_tokens c
-                          join users u on u.id = c.user_id and u.deleted = false
-                          join domains d on d.id = u.domain_id and d.deleted = false
-                         where (:allDomains = true or u.domain_id = :domainId)
-                        """),
-                    allDomains,
-                    domainId)
-                .setParameter("d7", ago(now, 7))
-                .getSingleResult();
+        filtered(
+                em.createNativeQuery(
+                    """
+                    select count(*),
+                           count(*) filter (where c.last_used_at is not null),
+                           count(*) filter (where c.last_used_at >= :d7)
+                      from calendar_tokens c
+                      join users u on u.id = c.user_id and u.deleted = false
+                      join domains d on d.id = u.domain_id and d.deleted = false
+                     where (:allDomains = true or u.domain_id = :domainId)
+                    """,
+                    Object[].class),
+                allDomains,
+                domainId)
+            .setParameter("d7", ago(now, 7))
+            .getSingleResult();
     return new CalendarCounts(n(r[0]), n(r[1]), n(r[2]));
   }
 
-  private static Query filtered(Query query, boolean allDomains, long domainId) {
+  private static <T> TypedQuery<T> filtered(
+      TypedQuery<T> query, boolean allDomains, long domainId) {
     return query.setParameter("allDomains", allDomains).setParameter("domainId", domainId);
   }
 
-  private static List<KeyCount> keyCounts(Query query) {
-    @SuppressWarnings("unchecked")
+  private static List<KeyCount> keyCounts(TypedQuery<Object[]> query) {
     List<Object[]> rows = query.getResultList();
     return rows.stream().map(r -> new KeyCount((String) r[0], n(r[1]))).toList();
   }

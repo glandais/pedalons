@@ -17,6 +17,7 @@ class SurfaceRangesTest {
     return new Range<>(from, to, v);
   }
 
+  @SafeVarargs
   private static List<Range<String>> normalize(double length, Range<String>... ranges) {
     return SurfaceRanges.normalize(List.of(ranges), length, "unknown");
   }

@@ -130,7 +130,8 @@ class RouterEngineResourceTest extends AbstractResourceTest {
             .call(() ->
                 em.createNativeQuery(
                         "select coalesce(sum(calls), 0) from router_daily_calls"
-                            + " where user_id = :userId")
+                            + " where user_id = :userId",
+                        Object.class)
                     .setParameter("userId", user1.getId())
                     .getSingleResult());
     return ((Number) calls).longValue();

@@ -204,26 +204,26 @@ class AdminThumbnailResourceTest extends AbstractResourceTest {
     QuarkusTransaction.requiringNew()
         .run(() ->
             entityManager
-                .createNativeQuery(
+                .createNativeStatement(
                     "update team_entities set thumbnail_version = :v, thumbnail_attempts = :a,"
                         + " thumbnail_retry_at = :r where id = :id")
                 .setParameter("v", version)
                 .setParameter("a", attempts)
                 .setParameter("r", retryAt == null ? null : java.sql.Timestamp.from(retryAt))
                 .setParameter("id", route.getId())
-                .executeUpdate());
+                .execute());
   }
 
   private Object[] catchUpColumns(Route route) {
     return QuarkusTransaction.requiringNew()
         .call(() ->
-            (Object[])
-                entityManager
-                    .createNativeQuery(
-                        "select thumbnail_version, thumbnail_attempts, thumbnail_retry_at"
-                            + " from team_entities where id = :id")
-                    .setParameter("id", route.getId())
-                    .getSingleResult());
+            entityManager
+                .createNativeQuery(
+                    "select thumbnail_version, thumbnail_attempts, thumbnail_retry_at"
+                        + " from team_entities where id = :id",
+                    Object[].class)
+                .setParameter("id", route.getId())
+                .getSingleResult());
   }
 
   private io.restassured.response.ValidatableResponse dryRun(Boolean outdated, Boolean givenUp) {
@@ -335,7 +335,8 @@ class AdminThumbnailResourceTest extends AbstractResourceTest {
                     entityManager
                         .createNativeQuery(
                             "select count(*) from assets where team_entity_id = :id"
-                                + " and type like '%THUMBNAIL%'")
+                                + " and type like '%THUMBNAIL%'",
+                            Object.class)
                         .setParameter("id", route.getId())
                         .getSingleResult());
     assertEquals(2, left.intValue());

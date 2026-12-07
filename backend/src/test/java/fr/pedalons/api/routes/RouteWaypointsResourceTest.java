@@ -22,6 +22,7 @@ import fr.pedalons.repository.asset.AssetRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.builder.MultiPartSpecBuilder;
+import io.restassured.common.config.NumberReturnType;
 import io.restassured.path.json.config.JsonPathConfig;
 import io.restassured.response.Response;
 import io.restassured.specification.MultiPartSpecification;
@@ -129,7 +130,7 @@ class RouteWaypointsResourceTest extends AbstractResourceTest {
         .statusCode(200)
         .extract()
         .jsonPath()
-        .using(new JsonPathConfig(JsonPathConfig.NumberReturnType.DOUBLE))
+        .using(new JsonPathConfig(NumberReturnType.DOUBLE))
         .getList("waypoints");
   }
 

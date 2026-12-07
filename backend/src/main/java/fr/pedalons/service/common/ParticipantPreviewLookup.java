@@ -87,7 +87,6 @@ public class ParticipantPreviewLookup {
     }
     // Window functions: the count and the first rows of every owner in a single scan, rather than
     // a count and a limited select per group.
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         userRepository
             .getEntityManager()
@@ -107,7 +106,8 @@ public class ParticipantPreviewLookup {
                     + " p where p."
                     + ownerColumn
                     + " in (:ownerIds)) x"
-                    + " where x.rn <= :limit order by x.owner_id, x.rn")
+                    + " where x.rn <= :limit order by x.owner_id, x.rn",
+                Object[].class)
             .setParameter("ownerIds", ownerIds)
             .setParameter("limit", PREVIEW_SIZE)
             .getResultList();

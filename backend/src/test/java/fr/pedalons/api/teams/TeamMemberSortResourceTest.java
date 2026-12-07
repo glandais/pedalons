@@ -177,9 +177,9 @@ class TeamMemberSortResourceTest extends AbstractResourceTest {
     NamedTeam team = namedTeam();
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery("update user_teams set id = id where id = :id")
+            em.createNativeStatement("update user_teams set id = id where id = :id")
                 .setParameter("id", team.lowerBruno().getId())
-                .executeUpdate());
+                .execute());
 
     assertTrue(team.lowerBruno().getId() < team.upperBruno().getId());
     assertEquals(BY_NAME, pageByPage(team.slug(), null, null));

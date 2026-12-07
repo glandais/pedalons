@@ -432,14 +432,14 @@ public class TeamService {
    */
   private void makeContentTeamOnly(Team team) {
     for (String entity : List.of("TeamEntity", "RideTemplate")) {
-      em.createQuery(
+      em.createStatement(
               "update "
                   + entity
                   + " e set e.visibility = :team where e.team.id = :teamId"
                   + " and e.visibility <> :team")
           .setParameter("team", Visibility.TEAM)
           .setParameter("teamId", team.getId())
-          .executeUpdate();
+          .execute();
     }
     // A managed entity the bulk update bypassed: brought in line so no later flush writes it back.
     team.getAboutPage().setVisibility(Visibility.TEAM);

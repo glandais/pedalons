@@ -157,12 +157,12 @@ public class RouteVisibilityCompatibility {
     if (ids.isEmpty()) {
       return visibilities;
     }
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         entityManager
             .createNativeQuery(
                 "select id, visibility from team_entities where id in (:ids) order by id"
-                    + " for update")
+                    + " for update",
+                Object[].class)
             .setParameter("ids", ids)
             .getResultList();
     for (Object[] row : rows) {

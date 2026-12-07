@@ -390,13 +390,13 @@ class CalendarResourceTest extends AbstractResourceTest {
   void age(CalendarToken calendarToken, int createdDaysAgo, @Nullable Integer lastUsedDaysAgo) {
     Instant now = Instant.now();
     entityManager
-        .createNativeQuery(
+        .createNativeStatement(
             "update calendar_tokens set created_at = ?1, last_used_at = ?2 where id = ?3")
         .setParameter(1, now.minus(createdDaysAgo, ChronoUnit.DAYS))
         .setParameter(
             2, lastUsedDaysAgo == null ? null : now.minus(lastUsedDaysAgo, ChronoUnit.DAYS))
         .setParameter(3, calendarToken.getId())
-        .executeUpdate();
+        .execute();
   }
 
   @Transactional

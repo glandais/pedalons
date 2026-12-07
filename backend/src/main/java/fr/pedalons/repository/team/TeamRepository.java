@@ -35,7 +35,7 @@ public class TeamRepository implements BaseRepository<Team> {
    */
   public void lockForMembership(Long teamId) {
     getEntityManager()
-        .createNativeQuery("select id from teams where id = :id for update")
+        .createNativeQuery("select id from teams where id = :id for update", Long.class)
         .setParameter("id", teamId)
         .getSingleResult();
   }

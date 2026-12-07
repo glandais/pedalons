@@ -34,7 +34,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
-import org.jboss.logmanager.ExtLogRecord;
+import org.jboss.logmanager.formatters.PatternFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -611,15 +611,13 @@ class AuthServiceTest extends AbstractBaseTest {
   /** The "Login failed" lines {@link AuthService} logs while {@code action} runs. */
   private List<String> failedLoginLines(Runnable action) {
     List<String> lines = new CopyOnWriteArrayList<>();
+    PatternFormatter formatter = new PatternFormatter("%m");
     Handler handler =
         new Handler() {
           @Override
           public void publish(LogRecord record) {
-            String message =
-                record instanceof ExtLogRecord ext
-                    ? ext.getFormattedMessage()
-                    : record.getMessage();
-            if (message != null && message.startsWith("Login failed")) {
+            String message = formatter.format(record);
+            if (message.startsWith("Login failed")) {
               lines.add(message);
             }
           }
@@ -745,7 +743,8 @@ class AuthServiceTest extends AbstractBaseTest {
   User createVerifiedUserWithPassword(String email, String displayName, String password) {
     User user = new User(domain, email, displayName);
     user.markEmailVerified();
-    user.setPasswordHash(io.quarkus.elytron.security.common.BcryptUtil.bcryptHash(password));
+    user.setPasswordHash(
+        io.quarkus.elytron.security.common.BcryptUtil.bcryptHash(password.toCharArray()));
     userRepository.persistAndFlush(user);
     return user;
   }

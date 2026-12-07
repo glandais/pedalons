@@ -99,19 +99,21 @@ class PlannerQuotaCleanupSchedulerTest extends AbstractBaseTest {
   private void addCounter(long id, LocalDate day) {
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery(
+            em.createNativeStatement(
                     "insert into router_daily_calls (id, user_id, day, calls)"
                         + " values (:id, :userId, :day, 3)")
                 .setParameter("id", id)
                 .setParameter("userId", user.getId())
                 .setParameter("day", day)
-                .executeUpdate());
+                .execute());
   }
 
   private long savesCount() {
     return QuarkusTransaction.requiringNew()
         .call(() ->
-            ((Number) em.createNativeQuery("select count(*) from planner_saves").getSingleResult())
+            ((Number)
+                    em.createNativeQuery("select count(*) from planner_saves", Object.class)
+                        .getSingleResult())
                 .longValue());
   }
 

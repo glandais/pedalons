@@ -181,7 +181,7 @@ class FeedbackResourceTest extends AbstractResourceTest {
     FeedbackReport report = reports.getFirst();
     assertEquals(GithubSyncStatus.PENDING, report.getGithubStatus());
     assertEquals("La page de la sortie reste blanche", report.getMessage());
-    assertEquals("/teams/team1/rides/abc", report.getContext().get("route").asText());
+    assertEquals("/teams/team1/rides/abc", report.getContext().get("route").asString());
     String storedLogs = report.getLogs().toString();
     assertFalse(storedLogs.contains(JWT), storedLogs);
     assertFalse(storedLogs.contains("someone@example.com"), storedLogs);

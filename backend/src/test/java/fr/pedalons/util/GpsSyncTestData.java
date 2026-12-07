@@ -69,11 +69,11 @@ public class GpsSyncTestData {
   @Transactional
   public void markReconnectRequired(Long connectionId) {
     // A bulk update, as the worker writes it: the entity never writes this column.
-    em.createQuery(
+    em.createStatement(
             "update GpsServiceConnection c set c.syncReconnectRequiredAt = :now where c.id = :id")
         .setParameter("now", Instant.now())
         .setParameter("id", connectionId)
-        .executeUpdate();
+        .execute();
   }
 
   /** A GPX asset on the route — what the planner fingerprints. Its bytes are never read here. */
@@ -188,33 +188,33 @@ public class GpsSyncTestData {
   /** As if the worker had sent the desired state: what is at the service is what is desired. */
   @Transactional
   public void markSynced(Long rowId, String externalId) {
-    em.createQuery(
+    em.createStatement(
             "update GpsRouteSync s set s.externalRouteId = :ext, s.syncedHash = s.desiredHash,"
                 + " s.syncedAt = :now where s.id = :id")
         .setParameter("ext", externalId)
         .setParameter("now", Instant.now())
         .setParameter("id", rowId)
-        .executeUpdate();
+        .execute();
   }
 
   @Transactional
   public void setAttempts(Long rowId, int attempts, @Nullable Instant nextAttemptAt) {
-    em.createQuery(
+    em.createStatement(
             "update GpsRouteSync s set s.attempts = :attempts, s.nextAttemptAt = :next"
                 + " where s.id = :id")
         .setParameter("attempts", attempts)
         .setParameter("next", nextAttemptAt)
         .setParameter("id", rowId)
-        .executeUpdate();
+        .execute();
   }
 
   /** Changes the desired hash behind the worker's back, as the planner would mid-call. */
   @Transactional
   public void setDesiredHash(Long rowId, String hash) {
-    em.createQuery("update GpsRouteSync s set s.desiredHash = :hash where s.id = :id")
+    em.createStatement("update GpsRouteSync s set s.desiredHash = :hash where s.id = :id")
         .setParameter("hash", hash)
         .setParameter("id", rowId)
-        .executeUpdate();
+        .execute();
   }
 
   /**

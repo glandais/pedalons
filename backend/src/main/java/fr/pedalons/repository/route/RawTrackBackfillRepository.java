@@ -30,7 +30,6 @@ public class RawTrackBackfillRepository
    * route's.
    */
   public List<Candidate> findCandidates(int limit) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(
@@ -52,7 +51,8 @@ public class RawTrackBackfillRepository
                      where a.team_entity_id = c.id and a.type = 'ROUTE_ORIGINAL_GPX'
                      order by a.id desc limit 1) o on true
                  order by c.created_at desc, c.id desc
-                """)
+                """,
+                Object[].class)
             .setParameter("limit", limit)
             .getResultList();
     return rows.stream()
@@ -67,7 +67,7 @@ public class RawTrackBackfillRepository
   /** Gives a route up, unless it already is: no pass picks it again. */
   public void skip(Long routeId, Reason reason, Instant now) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             insert into raw_track_backfill_skip (route_id, reason, skipped_at)
             values (:routeId, :reason, :now)
@@ -76,6 +76,6 @@ public class RawTrackBackfillRepository
         .setParameter("routeId", routeId)
         .setParameter("reason", reason.name())
         .setParameter("now", Timestamp.from(now))
-        .executeUpdate();
+        .execute();
   }
 }

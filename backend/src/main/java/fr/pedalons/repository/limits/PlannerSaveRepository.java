@@ -29,7 +29,8 @@ public class PlannerSaveRepository implements PanacheRepository<PlannerSave> {
    */
   public void lockUntilEndOfTransaction(String key) {
     getEntityManager()
-        .createNativeQuery("select 1 from pg_advisory_xact_lock(hashtextextended(:key, 0))")
+        .createNativeQuery(
+            "select 1 from pg_advisory_xact_lock(hashtextextended(:key, 0))", Integer.class)
         .setParameter("key", key)
         .getSingleResult();
   }

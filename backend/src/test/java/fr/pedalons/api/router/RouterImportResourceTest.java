@@ -133,7 +133,9 @@ class RouterImportResourceTest extends AbstractResourceTest {
   private long count(String table) {
     return QuarkusTransaction.requiringNew()
         .call(() ->
-            ((Number) em.createNativeQuery("select count(*) from " + table).getSingleResult())
+            ((Number)
+                    em.createNativeQuery("select count(*) from " + table, Object.class)
+                        .getSingleResult())
                 .longValue());
   }
 

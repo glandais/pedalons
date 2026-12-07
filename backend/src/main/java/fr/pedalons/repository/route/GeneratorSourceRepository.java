@@ -33,7 +33,7 @@ public class GeneratorSourceRepository {
 
   /** Every team of every domain, by id: one statement, whatever their number. */
   public List<TeamRow> listTeams() {
-    List<?> rows =
+    List<Object[]> rows =
         entityManager
             .createNativeQuery(
                 """
@@ -43,11 +43,11 @@ public class GeneratorSourceRepository {
                   from teams tm
                   join domains d on d.id = tm.domain_id
                  order by tm.id
-                """)
+                """,
+                Object[].class)
             .getResultList();
     List<TeamRow> out = new ArrayList<>(rows.size());
-    for (Object o : rows) {
-      Object[] r = (Object[]) o;
+    for (Object[] r : rows) {
       out.add(
           new TeamRow(
               ((Number) r[0]).longValue(),
@@ -75,30 +75,30 @@ public class GeneratorSourceRepository {
    */
   public Fingerprint fingerprint(long teamId, long domainId) {
     Object[] row =
-        (Object[])
-            entityManager
-                .createNativeQuery(
-                    """
-                    with r as (
-                      select te.id,
-                             hashtext(te.deleted::text || te.excluded_from_generator::text
-                                      || coalesce(te.surface_type, '')) as state
-                        from team_entities te
-                        join teams tm on tm.id = te.team_id
-                       where te.team_id = :teamId and tm.domain_id = :domainId
-                         and te.entity_type = 2)
-                    select (select count(*) from r),
-                           (select coalesce(sum(state::bigint), 0) from r),
-                           count(t.id),
-                           coalesce(sum(t.id::numeric), 0),
-                           coalesce(sum(t.version), 0),
-                           count(t.network_edges),
-                           coalesce(sum(pg_column_size(t.network_edges)), 0)
-                      from r join gpx_tracks t on t.route_id = r.id
-                    """)
-                .setParameter("teamId", teamId)
-                .setParameter("domainId", domainId)
-                .getSingleResult();
+        entityManager
+            .createNativeQuery(
+                """
+                with r as (
+                  select te.id,
+                         hashtext(te.deleted::text || te.excluded_from_generator::text
+                                  || coalesce(te.surface_type, '')) as state
+                    from team_entities te
+                    join teams tm on tm.id = te.team_id
+                   where te.team_id = :teamId and tm.domain_id = :domainId
+                     and te.entity_type = 2)
+                select (select count(*) from r),
+                       (select coalesce(sum(state::bigint), 0) from r),
+                       count(t.id),
+                       coalesce(sum(t.id::numeric), 0),
+                       coalesce(sum(t.version), 0),
+                       count(t.network_edges),
+                       coalesce(sum(pg_column_size(t.network_edges)), 0)
+                  from r join gpx_tracks t on t.route_id = r.id
+                """,
+                Object[].class)
+            .setParameter("teamId", teamId)
+            .setParameter("domainId", domainId)
+            .getSingleResult();
     return new Fingerprint(
         ((Number) row[0]).longValue(),
         ((Number) row[1]).longValue(),
@@ -115,7 +115,7 @@ public class GeneratorSourceRepository {
    * with a timeout that covers the deposit (the default 60 s would cut the largest team's).
    */
   public void streamTracks(long teamId, long domainId, Consumer<TrackRow> consumer) {
-    try (Stream<?> stream =
+    try (Stream<Object[]> stream =
         entityManager
             .createNativeQuery(
                 """
@@ -130,13 +130,13 @@ public class GeneratorSourceRepository {
                  where te.team_id = :teamId and tm.domain_id = :domainId
                    and te.entity_type = 2 and not te.deleted
                  order by t.id
-                """)
+                """,
+                Object[].class)
             .setParameter("teamId", teamId)
             .setParameter("domainId", domainId)
             .setHint("org.hibernate.fetchSize", FETCH_SIZE)
             .getResultStream()) {
-      stream.forEach(o -> {
-        Object[] r = (Object[]) o;
+      stream.forEach(r -> {
         consumer.accept(
             new TrackRow(
                 ((Number) r[0]).longValue(),

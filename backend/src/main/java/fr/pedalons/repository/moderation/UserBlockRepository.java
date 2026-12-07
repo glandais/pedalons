@@ -31,7 +31,7 @@ public class UserBlockRepository implements PanacheRepository<UserBlock> {
    */
   public void insertIfAbsent(Long blockerId, Long blockedId, Instant now) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             insert into user_blocks (id, blocker_id, blocked_id, created_at)
             values (:id, :blockerId, :blockedId, :now)
@@ -41,7 +41,7 @@ public class UserBlockRepository implements PanacheRepository<UserBlock> {
         .setParameter("blockerId", blockerId)
         .setParameter("blockedId", blockedId)
         .setParameter("now", Timestamp.from(now))
-        .executeUpdate();
+        .execute();
   }
 
   public boolean isBlocked(Long blockerId, Long blockedId) {

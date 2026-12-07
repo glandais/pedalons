@@ -74,7 +74,7 @@ public class ThumbnailBackfillRepository {
    */
   public void stamp(Long ownerId) {
     entityManager
-        .createNativeQuery(
+        .createNativeStatement(
             """
             update team_entities
                set thumbnail_version = :version, thumbnail_attempts = 0, thumbnail_retry_at = null
@@ -82,7 +82,7 @@ public class ThumbnailBackfillRepository {
             """)
         .setParameter("version", (short) MapThumbnailRenderer.VERSION)
         .setParameter("id", ownerId)
-        .executeUpdate();
+        .execute();
   }
 
   /**
@@ -100,7 +100,7 @@ public class ThumbnailBackfillRepository {
       return;
     }
     entityManager
-        .createNativeQuery(
+        .createNativeStatement(
             """
             update team_entities
                set thumbnail_version = null, thumbnail_attempts = 0, thumbnail_retry_at = null
@@ -108,7 +108,7 @@ public class ThumbnailBackfillRepository {
                and (thumbnail_version is not null or thumbnail_attempts > 0)
             """)
         .setParameter("ids", ids)
-        .executeUpdate();
+        .execute();
   }
 
   /**
@@ -131,7 +131,8 @@ public class ThumbnailBackfillRepository {
                            order by t.created_at desc, t.id desc
                            limit 1
                            for update of t skip locked
-                        """))
+                        """),
+                Long.class)
             .setParameter("maxAttempts", maxAttempts)
             .setParameter("now", Timestamp.from(now))
             .setParameter("quietSince", Timestamp.from(now.minus(quiet)))
@@ -139,11 +140,12 @@ public class ThumbnailBackfillRepository {
     if (rows.isEmpty()) {
       return null;
     }
-    long id = ((Number) rows.getFirst()).longValue();
+    long id = rows.getFirst();
     // The thumbnail rows too, in the same order as a save (owner, then assets): a save that took
     // them first makes the claim wait instead of the two deadlocking
     entityManager
-        .createNativeQuery("select a.id from assets a where a.team_entity_id = :id for update")
+        .createNativeQuery(
+            "select a.id from assets a where a.team_entity_id = :id for update", Long.class)
         .setParameter("id", id)
         .getResultList();
     return id;
@@ -155,7 +157,7 @@ public class ThumbnailBackfillRepository {
    */
   public void recordFailure(Long ownerId, Instant now) {
     entityManager
-        .createNativeQuery(
+        .createNativeStatement(
             """
             update team_entities
                set thumbnail_retry_at = cast(:now as timestamptz)
@@ -165,21 +167,21 @@ public class ThumbnailBackfillRepository {
             """)
         .setParameter("now", Timestamp.from(now))
         .setParameter("id", ownerId)
-        .executeUpdate();
+        .execute();
   }
 
   /** What is behind, those waiting for a retry included, and what was given up. */
   public Remaining remaining(int maxAttempts) {
     Object[] row =
-        (Object[])
-            entityManager
-                .createNativeQuery(
-                    inline(
-                        "select count(*) filter (where t.thumbnail_attempts < :maxAttempts),"
-                            + " count(*) filter (where t.thumbnail_attempts >= :maxAttempts) "
-                            + BEHIND))
-                .setParameter("maxAttempts", maxAttempts)
-                .getSingleResult();
+        entityManager
+            .createNativeQuery(
+                inline(
+                    "select count(*) filter (where t.thumbnail_attempts < :maxAttempts),"
+                        + " count(*) filter (where t.thumbnail_attempts >= :maxAttempts) "
+                        + BEHIND),
+                Object[].class)
+            .setParameter("maxAttempts", maxAttempts)
+            .getSingleResult();
     return new Remaining(((Number) row[0]).intValue(), ((Number) row[1]).intValue());
   }
 
@@ -192,20 +194,20 @@ public class ThumbnailBackfillRepository {
    */
   public DomainCounts counts(Long domainId, int maxAttempts, Instant now) {
     Object[] row =
-        (Object[])
-            entityManager
-                .createNativeQuery(
-                    inline(
-                        "select count(*) filter (where t.thumbnail_attempts < :maxAttempts),"
-                            + " count(*) filter (where t.thumbnail_attempts < :maxAttempts"
-                            + " and t.thumbnail_retry_at > :now),"
-                            + " count(*) filter (where t.thumbnail_attempts >= :maxAttempts) "
-                            + BEHIND
-                            + " and tm.domain_id = :domainId"))
-                .setParameter("maxAttempts", maxAttempts)
-                .setParameter("now", Timestamp.from(now))
-                .setParameter("domainId", domainId)
-                .getSingleResult();
+        entityManager
+            .createNativeQuery(
+                inline(
+                    "select count(*) filter (where t.thumbnail_attempts < :maxAttempts),"
+                        + " count(*) filter (where t.thumbnail_attempts < :maxAttempts"
+                        + " and t.thumbnail_retry_at > :now),"
+                        + " count(*) filter (where t.thumbnail_attempts >= :maxAttempts) "
+                        + BEHIND
+                        + " and tm.domain_id = :domainId"),
+                Object[].class)
+            .setParameter("maxAttempts", maxAttempts)
+            .setParameter("now", Timestamp.from(now))
+            .setParameter("domainId", domainId)
+            .getSingleResult();
     return new DomainCounts(
         ((Number) row[0]).intValue(), ((Number) row[1]).intValue(), ((Number) row[2]).intValue());
   }
@@ -234,11 +236,12 @@ public class ThumbnailBackfillRepository {
   }
 
   private List<Long> ids(String sql, Long domainId, @Nullable Integer maxAttempts) {
-    var query = entityManager.createNativeQuery(inline(sql)).setParameter("domainId", domainId);
+    var query =
+        entityManager.createNativeQuery(inline(sql), Long.class).setParameter("domainId", domainId);
     if (maxAttempts != null) {
       query.setParameter("maxAttempts", maxAttempts);
     }
-    return ((List<?>) query.getResultList()).stream().map(o -> ((Number) o).longValue()).toList();
+    return query.getResultList();
   }
 
   private static String inline(String sql) {

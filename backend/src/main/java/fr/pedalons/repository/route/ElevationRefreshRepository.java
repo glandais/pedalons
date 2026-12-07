@@ -59,7 +59,7 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
       Duration quiet,
       Duration maxWait) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             insert into elevation_refresh
               (id, {col}, source_revision, first_requested_at, due_at, attempts)
@@ -92,7 +92,7 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
         .setParameter("now", Timestamp.from(now))
         .setParameter("due", Timestamp.from(now.plus(quiet)))
         .setParameter("maxWait", (double) maxWait.toSeconds())
-        .executeUpdate();
+        .execute();
   }
 
   /** A preview request taken by the worker, detached from the claiming transaction. */
@@ -106,7 +106,6 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
    */
   public Optional<Claim> claimNextRoute(
       Instant now, Instant lease, int maxAttempts, boolean backfill) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(
@@ -125,7 +124,8 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
                   order by e.due_at, e.id
                   limit 1
                   for update of e skip locked
-                """)
+                """,
+                Object[].class)
             .setParameter("now", Timestamp.from(now))
             .setParameter("maxAttempts", maxAttempts)
             .setParameter("backfill", backfill)
@@ -161,7 +161,6 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
    */
   public Optional<PreviewClaim> claimNextPreview(
       Instant now, Instant lease, int maxAttempts, boolean backfill) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(
@@ -177,7 +176,8 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
                   order by e.due_at, e.id
                   limit 1
                   for update of e skip locked
-                """)
+                """,
+                Object[].class)
             .setParameter("now", Timestamp.from(now))
             .setParameter("maxAttempts", maxAttempts)
             .setParameter("backfill", backfill)
@@ -271,7 +271,6 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
    */
   public List<AbandonedRefresh> findAbandoned(
       Long domainId, int maxAttempts, int limit, @Nullable ElevationRefreshKind kind) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(
@@ -283,7 +282,8 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
                       where (:kind = 'ALL' or kind = :kind)
                       order by first_requested_at, id
                       limit :limit
-                    """)
+                    """,
+                Object[].class)
             .setParameter("domainId", domainId)
             .setParameter("maxAttempts", maxAttempts)
             .setParameter("kind", kind == null ? "ALL" : kind.name())
@@ -330,7 +330,8 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
                         + """
                         select count(*) from abandoned
                           where (:kind = 'ALL' or kind = :kind)
-                        """)
+                        """,
+                    Long.class)
                 .setParameter("domainId", domainId)
                 .setParameter("maxAttempts", maxAttempts)
                 .setParameter("kind", kind == null ? "ALL" : kind.name())
@@ -378,7 +379,7 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
   public int resetAbandoned(List<Long> ids, Instant now, Duration spacing, int maxAttempts) {
     int reset =
         getEntityManager()
-            .createNativeQuery(
+            .createNativeStatement(
                 """
                 update elevation_refresh e
                   set attempts = 0, last_error = null, claimed_until = null,
@@ -393,10 +394,10 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
             .setParameter("spacing", (double) spacing.toSeconds())
             .setParameter("ids", ids)
             .setParameter("maxAttempts", maxAttempts)
-            .executeUpdate();
+            .execute();
     // The requests just restarted (attempts back to 0, their window opened now) name the targets
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             update team_entities set elevation_state = 'PENDING'
               where id in (select route_id from elevation_refresh
@@ -405,9 +406,9 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
               and elevation_state = 'FAST'
             """)
         .setParameter("ids", ids)
-        .executeUpdate();
+        .execute();
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             update gpx_previews set elevation_state = 'PENDING'
               where id in (select preview_id from elevation_refresh
@@ -416,7 +417,7 @@ public class ElevationRefreshRepository implements PanacheRepository<ElevationRe
               and elevation_state = 'FAST'
             """)
         .setParameter("ids", ids)
-        .executeUpdate();
+        .execute();
     return reset;
   }
 }

@@ -175,10 +175,11 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
    */
   public void updateSurfaces(Long trackId, TrackSurfaceDocument surfaces) {
     getEntityManager()
-        .createNativeQuery("update gpx_tracks set surfaces = cast(:doc as jsonb) where id = :id")
+        .createNativeStatement(
+            "update gpx_tracks set surfaces = cast(:doc as jsonb) where id = :id")
         .setParameter("doc", JsonbMapper.INSTANCE.toString(surfaces))
         .setParameter("id", trackId)
-        .executeUpdate();
+        .execute();
   }
 
   /**
@@ -187,11 +188,11 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
    */
   public void updateNetworkEdges(Long trackId, NetworkEdgesDocument document) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             "update gpx_tracks set network_edges = cast(:doc as jsonb) where id = :id")
         .setParameter("doc", JsonbMapper.INSTANCE.toString(document))
         .setParameter("id", trackId)
-        .executeUpdate();
+        .execute();
   }
 
   /**
@@ -232,12 +233,12 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
 
   /** The head of the document of each track of a route, in id order: a native projection. */
   public List<NetworkEdgesHead> findNetworkEdgesHeads(Long routeId) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(
                 "select id, (network_edges->>'v')::int, (network_edges->>'rev')::bigint"
-                    + " from gpx_tracks where route_id = :routeId order by id")
+                    + " from gpx_tracks where route_id = :routeId order by id",
+                Object[].class)
             .setParameter("routeId", routeId)
             .getResultList();
     return rows.stream()
@@ -272,7 +273,6 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
 
   /** The retouch head of each track of a route, in id order: a native projection. */
   public List<RetouchHead> findRetouchHeads(Long routeId) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(
@@ -281,7 +281,8 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
                     + " coalesce(ST_NPoints(raw_geometry), 0),"
                     + " coalesce(ST_Length(raw_geometry::geography, false), 0),"
                     + " coalesce(pg_column_size(network_edges), 0)"
-                    + " from gpx_tracks where route_id = :routeId order by id")
+                    + " from gpx_tracks where route_id = :routeId order by id",
+                Object[].class)
             .setParameter("routeId", routeId)
             .getResultList();
     return rows.stream()
@@ -312,15 +313,15 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
             .createQuery("select t.rawGeometry from GpxTrack t where t.id = :id", Object.class)
             .setParameter("id", trackId)
             .getResultList();
-    @SuppressWarnings("unchecked")
-    List<Object> text =
+    List<String> text =
         getEntityManager()
-            .createNativeQuery("select network_edges::text from gpx_tracks where id = :id")
+            .createNativeQuery(
+                "select network_edges::text from gpx_tracks where id = :id", String.class)
             .setParameter("id", trackId)
             .getResultList();
     @SuppressWarnings("unchecked")
     LineString<G2D> line = raw.isEmpty() ? null : (LineString<G2D>) raw.getFirst();
-    return new RetouchSource(line, text.isEmpty() ? null : (String) text.getFirst());
+    return new RetouchSource(line, text.isEmpty() ? null : text.getFirst());
   }
 
   /** A track's id and its number of stored points, without reading them. */
@@ -332,12 +333,12 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
    * phase D).
    */
   public List<TrackSize> findSizes(Long routeId) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(
                 "select id, jsonb_array_length(track_points) from gpx_tracks"
-                    + " where route_id = :routeId order by id")
+                    + " where route_id = :routeId order by id",
+                Object[].class)
             .setParameter("routeId", routeId)
             .getResultList();
     return rows.stream()
@@ -353,12 +354,12 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
    */
   public boolean fillRawGeometry(Long trackId, LineString<G2D> raw) {
     return getEntityManager()
-            .createQuery(
+            .createStatement(
                 "update GpxTrack t set t.rawGeometry = :raw"
                     + " where t.id = :id and t.rawGeometry is null")
             .setParameter("raw", raw)
             .setParameter("id", trackId)
-            .executeUpdate()
+            .execute()
         > 0;
   }
 }

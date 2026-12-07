@@ -30,7 +30,7 @@ public class PushDeviceRepository implements PanacheRepository<PushDevice> {
       @Nullable String appVersion,
       Instant now) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             insert into push_devices
               (id, user_id, platform, token, device_name, app_version, created_at, last_seen_at,
@@ -52,7 +52,7 @@ public class PushDeviceRepository implements PanacheRepository<PushDevice> {
         .setParameter("deviceName", deviceName)
         .setParameter("appVersion", appVersion)
         .setParameter("now", Timestamp.from(now))
-        .executeUpdate();
+        .execute();
   }
 
   /** The devices to push to, oldest first so the order of a member's devices is stable. */

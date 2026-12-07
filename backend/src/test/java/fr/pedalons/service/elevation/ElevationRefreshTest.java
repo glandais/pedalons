@@ -801,13 +801,13 @@ class ElevationRefreshTest extends AbstractResourceTest {
         .run(() -> {
           // What the foreign keys of the route's other children would refuse
           entityManager
-              .createNativeQuery("delete from gpx_tracks where route_id = :id")
+              .createNativeStatement("delete from gpx_tracks where route_id = :id")
               .setParameter("id", route.getId())
-              .executeUpdate();
+              .execute();
           entityManager
-              .createNativeQuery("delete from team_entities where id = :id")
+              .createNativeStatement("delete from team_entities where id = :id")
               .setParameter("id", route.getId())
-              .executeUpdate();
+              .execute();
         });
 
     assertEquals(0, refreshCount());

@@ -38,7 +38,8 @@ public class NetworkEdgesBackfillRepository {
    */
   public void lock() {
     entityManager
-        .createNativeQuery("select 1 from pg_advisory_xact_lock(hashtextextended(:key, 0))")
+        .createNativeQuery(
+            "select 1 from pg_advisory_xact_lock(hashtextextended(:key, 0))", Integer.class)
         .setParameter("key", "network-edges-backfill")
         .getSingleResult();
   }
@@ -49,25 +50,25 @@ public class NetworkEdgesBackfillRepository {
    */
   public Budget budget(double spacingSeconds, double sliceMetres, int maxAttempts) {
     Object[] row =
-        (Object[])
-            entityManager
-                .createNativeQuery(
-                    """
-                    select coalesce(sum(greatest(1, ceil(coalesce(t.distance, 0) / :slice))), 0),
-                           max(e.due_at + make_interval(secs =>
-                                 :spacing * greatest(1, ceil(coalesce(t.distance, 0) / :slice))))
-                             filter (where e.attempts = 0)
-                      from elevation_refresh e
-                      join team_entities t on t.id = e.route_id
-                      join teams tm on tm.id = t.team_id
-                     where e.backfill
-                       and e.attempts < :maxAttempts
-                       and t.deleted = false and tm.deleted = false
-                    """)
-                .setParameter("spacing", spacingSeconds)
-                .setParameter("slice", sliceMetres)
-                .setParameter("maxAttempts", maxAttempts)
-                .getSingleResult();
+        entityManager
+            .createNativeQuery(
+                """
+                select coalesce(sum(greatest(1, ceil(coalesce(t.distance, 0) / :slice))), 0),
+                       max(e.due_at + make_interval(secs =>
+                             :spacing * greatest(1, ceil(coalesce(t.distance, 0) / :slice))))
+                         filter (where e.attempts = 0)
+                  from elevation_refresh e
+                  join team_entities t on t.id = e.route_id
+                  join teams tm on tm.id = t.team_id
+                 where e.backfill
+                   and e.attempts < :maxAttempts
+                   and t.deleted = false and tm.deleted = false
+                """,
+                Object[].class)
+            .setParameter("spacing", spacingSeconds)
+            .setParameter("slice", sliceMetres)
+            .setParameter("maxAttempts", maxAttempts)
+            .getSingleResult();
     return new Budget(((Number) row[0]).intValue(), row[1] == null ? null : toInstant(row[1]));
   }
 
@@ -79,7 +80,6 @@ public class NetworkEdgesBackfillRepository {
    * {@code PENDING}, or behind the pipeline, is left to its own catch-up.
    */
   public List<Candidate> findCandidates(int limit) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         entityManager
             .createNativeQuery(
@@ -103,7 +103,8 @@ public class NetworkEdgesBackfillRepository {
                                       and a.type = 'ROUTE_ORIGINAL_GPX')
                      order by t.created_at desc, t.id desc
                      limit :limit
-                    """))
+                    """),
+                Object[].class)
             .setParameter("limit", limit)
             .getResultList();
     return rows.stream()
@@ -123,7 +124,7 @@ public class NetworkEdgesBackfillRepository {
    */
   public boolean insert(Candidate c, Instant now, Instant dueAt) {
     return entityManager
-            .createNativeQuery(
+            .createNativeStatement(
                 """
                 insert into elevation_refresh
                   (id, route_id, source_revision, first_requested_at, due_at, attempts, backfill)
@@ -135,7 +136,7 @@ public class NetworkEdgesBackfillRepository {
             .setParameter("revision", c.sourceRevision())
             .setParameter("now", Timestamp.from(now))
             .setParameter("due", Timestamp.from(dueAt))
-            .executeUpdate()
+            .execute()
         > 0;
   }
 
@@ -145,32 +146,32 @@ public class NetworkEdgesBackfillRepository {
    */
   public Remaining remaining(int maxAttempts) {
     Object[] row =
-        (Object[])
-            entityManager
-                .createNativeQuery(
-                    inline(
-                        """
-                        select count(*) filter (where e.id is null
-                                                   or (e.backfill and e.attempts < :maxAttempts)),
-                               coalesce(sum(cast(t.distance as double precision))
-                                 filter (where e.id is null
-                                            or (e.backfill and e.attempts < :maxAttempts)), 0),
-                               count(*) filter (where e.attempts >= :maxAttempts)
-                          from team_entities t
-                          join teams tm on tm.id = t.team_id
-                          left join elevation_refresh e on e.route_id = t.id
-                         where t.entity_type = 2 and t.deleted = false and tm.deleted = false
-                           and (t.elevation_state is null or t.elevation_state = 'HD')
-                           and t.elevation_pipeline = {pipeline}
-                           and exists (select 1 from gpx_tracks g where g.route_id = t.id
-                                         and (g.network_edges is null
-                                              or (g.network_edges->>'v')::int < {edgesVersion}))
-                           and exists (select 1 from assets a
-                                        where a.team_entity_id = t.id
-                                          and a.type = 'ROUTE_ORIGINAL_GPX')
-                        """))
-                .setParameter("maxAttempts", maxAttempts)
-                .getSingleResult();
+        entityManager
+            .createNativeQuery(
+                inline(
+                    """
+                    select count(*) filter (where e.id is null
+                                               or (e.backfill and e.attempts < :maxAttempts)),
+                           coalesce(sum(cast(t.distance as double precision))
+                             filter (where e.id is null
+                                        or (e.backfill and e.attempts < :maxAttempts)), 0),
+                           count(*) filter (where e.attempts >= :maxAttempts)
+                      from team_entities t
+                      join teams tm on tm.id = t.team_id
+                      left join elevation_refresh e on e.route_id = t.id
+                     where t.entity_type = 2 and t.deleted = false and tm.deleted = false
+                       and (t.elevation_state is null or t.elevation_state = 'HD')
+                       and t.elevation_pipeline = {pipeline}
+                       and exists (select 1 from gpx_tracks g where g.route_id = t.id
+                                     and (g.network_edges is null
+                                          or (g.network_edges->>'v')::int < {edgesVersion}))
+                       and exists (select 1 from assets a
+                                    where a.team_entity_id = t.id
+                                      and a.type = 'ROUTE_ORIGINAL_GPX')
+                    """),
+                Object[].class)
+            .setParameter("maxAttempts", maxAttempts)
+            .getSingleResult();
     return new Remaining(
         ((Number) row[0]).intValue(),
         ((Number) row[1]).doubleValue(),

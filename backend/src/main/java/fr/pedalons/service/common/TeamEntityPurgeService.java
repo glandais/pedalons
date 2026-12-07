@@ -65,7 +65,7 @@ public class TeamEntityPurgeService {
   @Transactional(Transactional.TxType.MANDATORY)
   public void lock(TeamEntity entity) {
     em.refresh(entity, LockModeType.PESSIMISTIC_WRITE);
-    em.createNativeQuery("select id from team_entities where id = :id for update")
+    em.createNativeQuery("select id from team_entities where id = :id for update", Long.class)
         .setParameter("id", entity.getId())
         .getResultList();
   }
@@ -122,15 +122,15 @@ public class TeamEntityPurgeService {
         targetIds);
     // One statement: the self-FK on parent_id is checked at its end, so parents and replies go
     // together. Comments are not mapped from TeamEntity: the persistence context holds none.
-    em.createNativeQuery("delete from comments where team_entity_id in (:ids)")
+    em.createNativeStatement("delete from comments where team_entity_id in (:ids)")
         .setParameter("ids", new ArrayList<>(entityIds))
-        .executeUpdate();
-    em.createQuery(
+        .execute();
+    em.createStatement(
             "delete from TeamEntitySlugRedirect r where r.team.id = :teamId"
                 + " and r.entityId in :ids")
         .setParameter("teamId", team.getId())
         .setParameter("ids", entityIds)
-        .executeUpdate();
+        .execute();
   }
 
   private static @Nullable String notificationSubjectType(@Nullable ReportTargetType type) {
@@ -148,11 +148,10 @@ public class TeamEntityPurgeService {
    * redirects go: what the events' {@code subject_slug} snapshot may hold. An old slug since taken
    * by another entity of the same type is left out, it names someone else's content now.
    */
-  @SuppressWarnings("unchecked")
   private List<String> slugsOf(Team team, Long entityId) {
     List<String> slugs =
         new ArrayList<>(
-            em.createNativeQuery("select slug from team_entities where id = :id")
+            em.createNativeQuery("select slug from team_entities where id = :id", String.class)
                 .setParameter("id", entityId)
                 .getResultList());
     slugs.addAll(
@@ -161,7 +160,8 @@ public class TeamEntityPurgeService {
                     + " where r.team_id = :teamId and r.entity_id = :id"
                     + " and not exists (select 1 from team_entities e"
                     + " where e.team_id = r.team_id and e.entity_type = r.entity_type"
-                    + " and e.slug = r.old_slug and e.id <> :id)")
+                    + " and e.slug = r.old_slug and e.id <> :id)",
+                String.class)
             .setParameter("teamId", team.getId())
             .setParameter("id", entityId)
             .getResultList());
@@ -182,9 +182,9 @@ public class TeamEntityPurgeService {
   /** {@code ad_contacts} has a foreign key to the ad and no {@code @OnDelete} mapping. */
   @Transactional(Transactional.TxType.MANDATORY)
   public void deleteAdContacts(Long adId) {
-    em.createQuery("delete from AdContact c where c.ad.id = :id")
+    em.createStatement("delete from AdContact c where c.ad.id = :id")
         .setParameter("id", adId)
-        .executeUpdate();
+        .execute();
   }
 
   /**
@@ -194,8 +194,9 @@ public class TeamEntityPurgeService {
    */
   @Transactional(Transactional.TxType.MANDATORY)
   public void deleteManualGpsSyncs(Long routeId) {
-    em.createQuery("delete from GpsRouteSync s where s.rideId is null and s.desiredRouteId = :id")
+    em.createStatement(
+            "delete from GpsRouteSync s where s.rideId is null and s.desiredRouteId = :id")
         .setParameter("id", routeId)
-        .executeUpdate();
+        .execute();
   }
 }

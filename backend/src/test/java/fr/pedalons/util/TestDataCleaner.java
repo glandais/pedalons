@@ -16,7 +16,7 @@ public class TestDataCleaner {
     // per-table relfilenode swaps + fsyncs (~40 cascaded tables). session_replication_role
     // = replica (tx-local) skips FK ordering; DELETE on empty tables is sub-millisecond.
     entityManager
-        .createNativeQuery(
+        .createNativeStatement(
             """
             DO $$
             DECLARE t text;
@@ -28,6 +28,6 @@ public class TestDataCleaner {
               END LOOP;
             END $$
             """)
-        .executeUpdate();
+        .execute();
   }
 }

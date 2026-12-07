@@ -38,20 +38,19 @@ public class UserExportRepository implements PanacheRepository<UserExport> {
    * correctness half is the compare-and-set in {@link #claim}.
    */
   public @Nullable Long findNextPendingIdSkipLocked() {
-    Object id =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select id from user_exports
-                where status = 'PENDING'
-                order by requested_at
-                limit 1
-                for update skip locked
-                """)
-            .getResultStream()
-            .findFirst()
-            .orElse(null);
-    return id == null ? null : ((Number) id).longValue();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select id from user_exports
+            where status = 'PENDING'
+            order by requested_at
+            limit 1
+            for update skip locked
+            """,
+            Long.class)
+        .getResultStream()
+        .findFirst()
+        .orElse(null);
   }
 
   /**

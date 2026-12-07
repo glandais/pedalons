@@ -827,12 +827,12 @@ public class TestDataService {
   public void backdateGpxPreview(GpxPreview preview, int days) {
     routeRepository
         .getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             "UPDATE gpx_previews SET created_at = created_at - CAST(:days AS interval) WHERE id ="
                 + " :id")
         .setParameter("days", days + " days")
         .setParameter("id", preview.getId())
-        .executeUpdate();
+        .execute();
   }
 
   @Transactional
@@ -977,10 +977,10 @@ public class TestDataService {
   public void setEndDateTime(Long teamEntityId, @Nullable Instant end) {
     rideRepository
         .getEntityManager()
-        .createQuery("update TeamEntity te set te.endDateTime = :end where te.id = :id")
+        .createStatement("update TeamEntity te set te.endDateTime = :end where te.id = :id")
         .setParameter("end", end)
         .setParameter("id", teamEntityId)
-        .executeUpdate();
+        .execute();
   }
 
   // ─── Event timezones (docs/LEDGER_*.md API-60) ──────────────────────────────
@@ -1003,10 +1003,10 @@ public class TestDataService {
   public void setTimezone(Long teamEntityId, String timezone) {
     rideRepository
         .getEntityManager()
-        .createQuery("update TeamEntity te set te.timezone = :zone where te.id = :id")
+        .createStatement("update TeamEntity te set te.timezone = :zone where te.id = :id")
         .setParameter("zone", timezone)
         .setParameter("id", teamEntityId)
-        .executeUpdate();
+        .execute();
   }
 
   /** The stored date of a team entity, read back from the database. */
@@ -1188,10 +1188,10 @@ public class TestDataService {
   public void backdateAssetUpdatedAt(Asset asset, java.time.Instant updatedAt) {
     assetRepository
         .getEntityManager()
-        .createNativeQuery("UPDATE assets SET updated_at = ?1 WHERE id = ?2")
+        .createNativeStatement("UPDATE assets SET updated_at = ?1 WHERE id = ?2")
         .setParameter(1, updatedAt)
         .setParameter(2, asset.getId())
-        .executeUpdate();
+        .execute();
   }
 
   @Inject TripRepository tripRepository;
@@ -1747,12 +1747,12 @@ public class TestDataService {
   public void backdateUserExport(fr.pedalons.domain.user.UserExport export, int minutes) {
     userExportRepository
         .getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             "UPDATE user_exports SET requested_at = requested_at - CAST(:offset AS interval),"
                 + " started_at = started_at - CAST(:offset AS interval) WHERE id = :id")
         .setParameter("offset", minutes + " minutes")
         .setParameter("id", export.getId())
-        .executeUpdate();
+        .execute();
   }
 
   @Transactional
@@ -1962,14 +1962,14 @@ public class TestDataService {
 
   @Transactional
   public List<RawGeometry> rawGeometries(Long routeId) {
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         routeRepository
             .getEntityManager()
             .createNativeQuery(
                 "SELECT ST_NPoints(raw_geometry), ST_NDims(raw_geometry),"
                     + " encode(ST_AsEWKB(raw_geometry), 'hex') FROM gpx_tracks"
-                    + " WHERE route_id = :id ORDER BY id")
+                    + " WHERE route_id = :id ORDER BY id",
+                Object[].class)
             .setParameter("id", routeId)
             .getResultList();
     return rows.stream()

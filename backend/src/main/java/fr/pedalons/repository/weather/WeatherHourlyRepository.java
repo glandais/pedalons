@@ -3,7 +3,7 @@ package fr.pedalons.repository.weather;
 import fr.pedalons.domain.weather.WeatherHourly;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.Query;
+import jakarta.persistence.Statement;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -76,7 +76,7 @@ public class WeatherHourlyRepository
             wind_direction = excluded.wind_direction,
             wind_gusts = excluded.wind_gusts
           """);
-      Query query = getEntityManager().createNativeQuery(sql.toString());
+      Statement query = getEntityManager().createNativeStatement(sql.toString());
       query.setParameter("cell", cellId);
       for (int i = 0; i < chunk.size(); i++) {
         WeatherHourly hour = chunk.get(i);
@@ -94,7 +94,7 @@ public class WeatherHourlyRepository
         query.setParameter(
             "wg" + i, new TypedParameterValue<>(StandardBasicTypes.DOUBLE, hour.getWindGusts()));
       }
-      query.executeUpdate();
+      query.execute();
     }
   }
 
@@ -111,7 +111,6 @@ public class WeatherHourlyRepository
     if (cellIds.isEmpty()) {
       return List.of();
     }
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(
@@ -120,7 +119,8 @@ public class WeatherHourlyRepository
                     + " from weather_hourly h join weather_cells c on c.id = h.cell_id "
                     + DAILY_JOIN
                     + " where h.cell_id in (:cellIds) and h.time >= :from and h.time <= :to"
-                    + " order by h.cell_id, h.time")
+                    + " order by h.cell_id, h.time",
+                Object[].class)
             .setParameter("cellIds", cellIds)
             .setParameter("from", Timestamp.from(from))
             .setParameter("to", Timestamp.from(to))
@@ -221,10 +221,9 @@ public class WeatherHourlyRepository
         order by w.ride_id, h.time
         """
             .formatted(latIdx, lonIdx, HOUR_COLUMNS, DAILY_JOIN);
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
-            .createNativeQuery(sql)
+            .createNativeQuery(sql, Object[].class)
             .setParameter("rideIds", rideIds)
             .setParameter("defaultSpeed", defaultSpeed)
             .setParameter("slack", (double) slack.toSeconds())
@@ -375,10 +374,9 @@ public class WeatherHourlyRepository
         order by l.trip_id, h.time
         """
             .formatted(latIdx, lonIdx, HOUR_COLUMNS, DAILY_JOIN);
-    @SuppressWarnings("unchecked")
     List<Object[]> rows =
         getEntityManager()
-            .createNativeQuery(sql)
+            .createNativeQuery(sql, Object[].class)
             .setParameter("tripIds", tripIds)
             .setParameter("now", Timestamp.from(now))
             .setParameter("horizonEnd", Timestamp.from(horizonEnd))

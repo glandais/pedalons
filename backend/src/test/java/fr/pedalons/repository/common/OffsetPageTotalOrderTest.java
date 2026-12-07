@@ -330,17 +330,17 @@ class OffsetPageTotalOrderTest extends AbstractBaseTest {
   private void moveToHeapEnd(String table, Long id) {
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery("update " + table + " set id = id where id = :id")
+            em.createNativeStatement("update " + table + " set id = id where id = :id")
                 .setParameter("id", id)
-                .executeUpdate());
+                .execute());
   }
 
   /** Every row of the table created at the same instant — what a bulk import leaves behind. */
   private void sameCreatedAt(String table) {
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery("update " + table + " set created_at = :at")
+            em.createNativeStatement("update " + table + " set created_at = :at")
                 .setParameter("at", Instant.now().minus(1, ChronoUnit.HOURS))
-                .executeUpdate());
+                .execute());
   }
 }

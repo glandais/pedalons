@@ -175,14 +175,14 @@ public class AccountErasureService {
     userRepository.persistAndFlush(user);
 
     for (Class<?> owned : OWNED_BY_USER) {
-      em.createQuery("delete from " + owned.getSimpleName() + " e where e.user.id = :userId")
+      em.createStatement("delete from " + owned.getSimpleName() + " e where e.user.id = :userId")
           .setParameter("userId", userId)
-          .executeUpdate();
+          .execute();
     }
     forgetFutureRegistrations(userId);
-    em.createQuery("update RideGroup g set g.leader = null where g.leader.id = :userId")
+    em.createStatement("update RideGroup g set g.leader = null where g.leader.id = :userId")
         .setParameter("userId", userId)
-        .executeUpdate();
+        .execute();
 
     forgetAds(userId);
     forgetComments(userId);
@@ -215,18 +215,18 @@ public class AccountErasureService {
 
   private void forgetFutureRegistrations(Long userId) {
     Instant now = Instant.now();
-    em.createQuery(
+    em.createStatement(
             "delete from RideParticipation p where p.user.id = :userId and p.rideGroup.id in"
                 + " (select g.id from RideGroup g where g.ride.dateTime > :now)")
         .setParameter("userId", userId)
         .setParameter("now", now)
-        .executeUpdate();
-    em.createQuery(
+        .execute();
+    em.createStatement(
             "delete from TripParticipation p where p.user.id = :userId and p.trip.id in"
                 + " (select t.id from Trip t where t.dateTime > :now)")
         .setParameter("userId", userId)
         .setParameter("now", now)
-        .executeUpdate();
+        .execute();
   }
 
   /**
@@ -250,10 +250,10 @@ public class AccountErasureService {
     }
     em.flush();
     // Who wrote to which ad: rate-limiting and abuse metadata, about this member.
-    em.createQuery(
+    em.createStatement(
             "delete from " + AdContact.class.getSimpleName() + " c where c.createdBy.id = :u")
         .setParameter("u", userId)
-        .executeUpdate();
+        .execute();
   }
 
   /** Order matters: see {@link CommentRepository} for what each statement leaves behind. */

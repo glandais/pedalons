@@ -338,12 +338,12 @@ class PersonalPlannerQuotaResourceTest extends AbstractResourceTest {
     dataService.setTeamTier(team2, TeamTier.UNLOCKED);
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery(
+            em.createNativeStatement(
                     "insert into router_daily_calls (id, user_id, day, calls)"
                         + " values (1, :userId, :day, 300)")
                 .setParameter("userId", user3.getId())
                 .setParameter("day", LocalDate.of(2026, 11, 15))
-                .executeUpdate());
+                .execute());
 
     route(USER3)
         .statusCode(429)

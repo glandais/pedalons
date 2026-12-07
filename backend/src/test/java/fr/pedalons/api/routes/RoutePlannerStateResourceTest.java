@@ -210,14 +210,14 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
     Long id = routeId(slug);
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery(
+            em.createNativeStatement(
                     """
                     update gpx_tracks set planner_state =
                       jsonb_set(planner_state, '{state,pieces,1,unpaved,0,later}', '1')
                     where route_id = :id
                     """)
                 .setParameter("id", id)
-                .executeUpdate());
+                .execute());
 
     readState(slug, USER1).statusCode(200).body("state.pieces[1].unpaved[0].from", equalTo(1));
   }
@@ -238,7 +238,7 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
     Long id = routeId(slug);
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery(
+            em.createNativeStatement(
                     """
                     update gpx_tracks set planner_state =
                       jsonb_set(jsonb_set(jsonb_set(jsonb_set(
@@ -250,7 +250,7 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
                     where route_id = :id
                     """)
                 .setParameter("id", id)
-                .executeUpdate());
+                .execute());
 
     assertStateIs(slug, state);
   }

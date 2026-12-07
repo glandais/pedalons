@@ -80,7 +80,8 @@ class AuthThrottleConcurrentGuessRaceTest extends AbstractBaseTest {
     domain = dataService.getOrCreateDefaultDomain();
     domainResolver.setDomainForTest(domain);
     User victim = dataService.createVerifiedUser(EMAIL, "Victim");
-    dataService.setUserPasswordHash(victim, BcryptUtil.bcryptHash("the-real-password"));
+    dataService.setUserPasswordHash(
+        victim, BcryptUtil.bcryptHash("the-real-password".toCharArray()));
     executor = Executors.newFixedThreadPool(GUESSES);
   }
 

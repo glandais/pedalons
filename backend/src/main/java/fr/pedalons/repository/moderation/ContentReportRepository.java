@@ -61,7 +61,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
     long id = TSID.Factory.getTsid().toLong();
     int inserted =
         getEntityManager()
-            .createNativeQuery(
+            .createNativeStatement(
                 """
                 insert into content_reports
                   (id, domain_id, team_id, reporter_id, target_type, target_id, target_user_id,
@@ -83,7 +83,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
             .setParameter("excerpt", excerpt)
             .setParameter("status", ReportStatus.OPEN.name())
             .setParameter("now", Timestamp.from(now))
-            .executeUpdate();
+            .execute();
     return inserted == 1 ? Optional.of(id) : Optional.empty();
   }
 
@@ -362,7 +362,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
       return 0;
     }
     return getEntityManager()
-        .createQuery(
+        .createStatement(
             "update ContentReport r set r.status = :status, r.resolvedBy = :resolvedBy,"
                 + " r.resolvedAt = :resolvedAt"
                 + " where r.team.id = :teamId and r.status = :open and r.targetType = :type"
@@ -374,7 +374,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
         .setParameter("open", ReportStatus.OPEN)
         .setParameter("type", targetType)
         .setParameter("ids", targetIds)
-        .executeUpdate();
+        .execute();
   }
 
   /**
@@ -385,7 +385,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
   public int resolveOpenCommentsOf(
       Long teamId, Long teamEntityId, ReportStatus status, User resolvedBy, Instant resolvedAt) {
     return getEntityManager()
-        .createQuery(
+        .createStatement(
             "update ContentReport r set r.status = :status, r.resolvedBy = :resolvedBy,"
                 + " r.resolvedAt = :resolvedAt"
                 + " where r.team.id = :teamId and r.status = :open and r.targetType = :type"
@@ -398,7 +398,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
         .setParameter("open", ReportStatus.OPEN)
         .setParameter("type", ReportTargetType.COMMENT)
         .setParameter("teamEntityId", teamEntityId)
-        .executeUpdate();
+        .execute();
   }
 
   /** The reports a member filed, for the GDPR export. */

@@ -129,10 +129,9 @@ class PushNotificationTest extends AbstractResourceTest {
     drain();
     deliveryService.sendDue(NotificationChannel.PUSH);
 
-    @SuppressWarnings("unchecked")
-    ArgumentCaptor<Map> captor = ArgumentCaptor.forClass(Map.class);
+    ArgumentCaptor<Map<String, String>> captor = ArgumentCaptor.captor();
     verify(fcm).send(eq(TOKEN), any(), anyString(), anyString(), captor.capture(), any());
-    Map<?, ?> data = captor.getValue();
+    Map<String, String> data = captor.getValue();
     assertEquals("RIDE_PUBLISHED", data.get("type"));
     assertEquals(team1Slug, data.get("teamSlug"));
     assertEquals("RIDE", data.get("subjectType"));

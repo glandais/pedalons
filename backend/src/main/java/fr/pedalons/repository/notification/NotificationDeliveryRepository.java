@@ -18,22 +18,21 @@ public class NotificationDeliveryRepository implements PanacheRepository<Notific
    */
   @SuppressWarnings("unchecked")
   public List<Long> lockDue(NotificationChannel channel, Instant now, int limit) {
-    List<Number> ids =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select id from notification_deliveries
-                where channel = :channel and status = 'PENDING' and next_attempt_at <= :now
-                  and not digest
-                order by next_attempt_at
-                limit :limit
-                for update skip locked
-                """)
-            .setParameter("channel", channel.name())
-            .setParameter("now", java.sql.Timestamp.from(now))
-            .setParameter("limit", limit)
-            .getResultList();
-    return ids.stream().map(Number::longValue).toList();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select id from notification_deliveries
+            where channel = :channel and status = 'PENDING' and next_attempt_at <= :now
+              and not digest
+            order by next_attempt_at
+            limit :limit
+            for update skip locked
+            """,
+            Long.class)
+        .setParameter("channel", channel.name())
+        .setParameter("now", java.sql.Timestamp.from(now))
+        .setParameter("limit", limit)
+        .getResultList();
   }
 
   /**
@@ -43,39 +42,37 @@ public class NotificationDeliveryRepository implements PanacheRepository<Notific
    */
   @SuppressWarnings("unchecked")
   public List<Long> findDueDigestRecipients(Instant now, int limit) {
-    List<Number> ids =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select distinct n.recipient_id from notification_deliveries d
-                join notifications n on n.id = d.notification_id
-                where d.digest and d.status = 'PENDING' and d.next_attempt_at <= :now
-                limit :limit
-                """)
-            .setParameter("now", java.sql.Timestamp.from(now))
-            .setParameter("limit", limit)
-            .getResultList();
-    return ids.stream().map(Number::longValue).toList();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select distinct n.recipient_id from notification_deliveries d
+            join notifications n on n.id = d.notification_id
+            where d.digest and d.status = 'PENDING' and d.next_attempt_at <= :now
+            limit :limit
+            """,
+            Long.class)
+        .setParameter("now", java.sql.Timestamp.from(now))
+        .setParameter("limit", limit)
+        .getResultList();
   }
 
   /** One recipient's due digest e-mails, locked for this transaction — the digest's claim. */
   @SuppressWarnings("unchecked")
   public List<Long> lockDueDigest(Long recipientId, Instant now) {
-    List<Number> ids =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select d.id from notification_deliveries d
-                join notifications n on n.id = d.notification_id
-                where d.digest and d.status = 'PENDING' and d.next_attempt_at <= :now
-                  and n.recipient_id = :recipientId
-                order by d.created_at
-                for update of d skip locked
-                """)
-            .setParameter("now", java.sql.Timestamp.from(now))
-            .setParameter("recipientId", recipientId)
-            .getResultList();
-    return ids.stream().map(Number::longValue).toList();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select d.id from notification_deliveries d
+            join notifications n on n.id = d.notification_id
+            where d.digest and d.status = 'PENDING' and d.next_attempt_at <= :now
+              and n.recipient_id = :recipientId
+            order by d.created_at
+            for update of d skip locked
+            """,
+            Long.class)
+        .setParameter("now", java.sql.Timestamp.from(now))
+        .setParameter("recipientId", recipientId)
+        .getResultList();
   }
 
   public int markSending(List<Long> ids, Instant now) {

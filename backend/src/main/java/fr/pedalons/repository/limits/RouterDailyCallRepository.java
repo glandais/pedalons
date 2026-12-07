@@ -18,8 +18,7 @@ public class RouterDailyCallRepository implements PanacheRepository<RouterDailyC
    * @return whether the call was admitted
    */
   public boolean admit(Long userId, LocalDate day, int cap) {
-    @SuppressWarnings("unchecked")
-    List<Object> admitted =
+    List<Integer> admitted =
         getEntityManager()
             .createNativeQuery(
                 """
@@ -29,7 +28,8 @@ public class RouterDailyCallRepository implements PanacheRepository<RouterDailyC
                   set calls = router_daily_calls.calls + 1
                   where router_daily_calls.calls < :cap
                 returning calls
-                """)
+                """,
+                Integer.class)
             .setParameter("id", TSID.Factory.getTsid().toLong())
             .setParameter("userId", userId)
             .setParameter("day", day)

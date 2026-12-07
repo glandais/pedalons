@@ -3,7 +3,7 @@ package fr.pedalons.repository.weather;
 import fr.pedalons.domain.weather.WeatherDaily;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.Query;
+import jakarta.persistence.Statement;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -32,7 +32,7 @@ public class WeatherDailyRepository
     sql.append(
         " on conflict (cell_id, date) do update set sunrise = excluded.sunrise,"
             + " sunset = excluded.sunset");
-    Query query = getEntityManager().createNativeQuery(sql.toString());
+    Statement query = getEntityManager().createNativeStatement(sql.toString());
     query.setParameter("cell", cellId);
     for (int i = 0; i < days.size(); i++) {
       WeatherDaily day = days.get(i);
@@ -40,7 +40,7 @@ public class WeatherDailyRepository
       query.setParameter("sr" + i, timestamp(day.getSunrise()));
       query.setParameter("ss" + i, timestamp(day.getSunset()));
     }
-    query.executeUpdate();
+    query.execute();
   }
 
   /** The housekeeping: dates before {@code cutoff}. */

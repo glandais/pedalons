@@ -111,11 +111,11 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
   private void sql(String statement, Object... params) {
     QuarkusTransaction.requiringNew()
         .run(() -> {
-          var query = entityManager.createNativeQuery(statement);
+          var query = entityManager.createNativeStatement(statement);
           for (int i = 0; i < params.length; i++) {
             query.setParameter(i + 1, params[i]);
           }
-          query.executeUpdate();
+          query.execute();
         });
   }
 
@@ -123,13 +123,13 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
   private Object[] state(Long id) {
     return QuarkusTransaction.requiringNew()
         .call(() ->
-            (Object[])
-                entityManager
-                    .createNativeQuery(
-                        "select thumbnail_version, thumbnail_attempts, thumbnail_retry_at"
-                            + " from team_entities where id = ?1")
-                    .setParameter(1, id)
-                    .getSingleResult());
+            entityManager
+                .createNativeQuery(
+                    "select thumbnail_version, thumbnail_attempts, thumbnail_retry_at"
+                        + " from team_entities where id = ?1",
+                    Object[].class)
+                .setParameter(1, id)
+                .getSingleResult());
   }
 
   /** Asset id to file id of the thumbnails of an entity. */
@@ -137,13 +137,13 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
     return QuarkusTransaction.requiringNew()
         .call(() -> {
           Map<Long, Long> files = new LinkedHashMap<>();
-          for (Object row :
+          for (Object[] r :
               entityManager
                   .createNativeQuery(
-                      "select id, file_id from assets where team_entity_id = ?1 order by id")
+                      "select id, file_id from assets where team_entity_id = ?1 order by id",
+                      Object[].class)
                   .setParameter(1, id)
                   .getResultList()) {
-            Object[] r = (Object[]) row;
             files.put(((Number) r[0]).longValue(), ((Number) r[1]).longValue());
           }
           return files;
@@ -358,7 +358,8 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
                 ((Number)
                         entityManager
                             .createNativeQuery(
-                                "select id from team_entities where slug = ?1 and team_id = ?2")
+                                "select id from team_entities where slug = ?1 and team_id = ?2",
+                                Object.class)
                             .setParameter(1, slug)
                             .setParameter(2, team1.getId())
                             .getSingleResult())

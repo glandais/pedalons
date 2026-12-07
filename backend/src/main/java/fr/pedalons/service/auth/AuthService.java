@@ -194,7 +194,7 @@ public class AuthService {
         Objects.requireNonNull(
             authToken.getPendingDisplayName(), "Pending display name should not be null");
     User user = new User(domain, authToken.getEmail(), displayName);
-    user.setPasswordHash(BcryptUtil.bcryptHash(password));
+    user.setPasswordHash(BcryptUtil.bcryptHash(password.toCharArray()));
     user.markEmailVerified();
     user.recordLogin();
     // Accepted on the sign-up form, recorded on the token by register. A token issued before the
@@ -453,7 +453,7 @@ public class AuthService {
       throw invalidPassword();
     }
 
-    if (!BcryptUtil.matches(password, user.getPasswordHash())) {
+    if (!BcryptUtil.matches(password.toCharArray(), user.getPasswordHash())) {
       logFailedLogin("password", "wrong_password", email, domain.getId(), ipAddress);
       throw invalidPassword();
     }
@@ -541,7 +541,7 @@ public class AuthService {
       throw new BadRequestException(ErrorCode.USER_NOT_FOUND);
     }
 
-    user.setPasswordHash(BcryptUtil.bcryptHash(newPassword));
+    user.setPasswordHash(BcryptUtil.bcryptHash(newPassword.toCharArray()));
     user.recordLogin();
     // A reset is what someone does when the password leaked: every session opened with it —
     // browsers, the app, paired GPS devices — ends here, and only the one below survives

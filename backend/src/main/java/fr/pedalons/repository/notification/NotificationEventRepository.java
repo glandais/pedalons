@@ -44,7 +44,7 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
       Instant now,
       Instant notBefore) {
     return getEntityManager()
-            .createNativeQuery(
+            .createNativeStatement(
                 """
                 insert into notification_events
                   (id, domain_id, type, status, dedup_key, payload, actor_id, team_id, attempts,
@@ -64,7 +64,7 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
             .setParameter("teamId", teamId)
             .setParameter("now", Timestamp.from(now))
             .setParameter("notBefore", Timestamp.from(notBefore))
-            .executeUpdate()
+            .execute()
         == 1;
   }
 
@@ -84,7 +84,8 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
             select id from notification_events
             where dedup_key = :dedupKey and status = 'PENDING'
             for update
-            """)
+            """,
+            Long.class)
         .setParameter("dedupKey", dedupKey)
         .getResultList()
         .isEmpty();
@@ -97,21 +98,20 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
    * for correctness.
    */
   public @Nullable Long findNextDueIdSkipLocked(Instant now) {
-    Object id =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select id from notification_events
-                where status = 'PENDING' and next_attempt_at <= :now
-                order by next_attempt_at
-                limit 1
-                for update skip locked
-                """)
-            .setParameter("now", Timestamp.from(now))
-            .getResultStream()
-            .findFirst()
-            .orElse(null);
-    return id == null ? null : ((Number) id).longValue();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select id from notification_events
+            where status = 'PENDING' and next_attempt_at <= :now
+            order by next_attempt_at
+            limit 1
+            for update skip locked
+            """,
+            Long.class)
+        .setParameter("now", Timestamp.from(now))
+        .getResultStream()
+        .findFirst()
+        .orElse(null);
   }
 
   /** Compare-and-set from PENDING to PROCESSING. True if this caller won the row. */
@@ -151,7 +151,6 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
    * subject_slug} (the events of someone who left the ride, of a deleted comment) and, for a
    * report, through the {@code targetId} of its payload.
    */
-  @SuppressWarnings("unchecked")
   public List<Long> findIdsForPurge(
       Long teamId,
       @Nullable String payloadKey,
@@ -180,7 +179,10 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
       sql.append(" or (type = 'CONTENT_REPORTED' and (payload ->> 'targetId') in (:targetIds))");
     }
     sql.append(")");
-    var query = getEntityManager().createNativeQuery(sql.toString()).setParameter("teamId", teamId);
+    var query =
+        getEntityManager()
+            .createNativeQuery(sql.toString(), Long.class)
+            .setParameter("teamId", teamId);
     if (payloadKey != null) {
       query.setParameter("key", payloadKey).setParameter("subjectId", String.valueOf(subjectId));
     }
@@ -197,7 +199,6 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
     if (!targetIds.isEmpty()) {
       query.setParameter("targetIds", targetIds.stream().map(String::valueOf).toList());
     }
-    return ((List<Object>) query.getResultList())
-        .stream().map(o -> ((Number) o).longValue()).toList();
+    return query.getResultList();
   }
 }

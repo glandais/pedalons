@@ -146,11 +146,11 @@ class RawTrackBackfillTest extends AbstractResourceTest {
   private void sql(String statement, Object... params) {
     QuarkusTransaction.requiringNew()
         .run(() -> {
-          var query = trackRepository.getEntityManager().createNativeQuery(statement);
+          var query = trackRepository.getEntityManager().createNativeStatement(statement);
           for (int i = 0; i < params.length; i++) {
             query.setParameter(i + 1, params[i]);
           }
-          query.executeUpdate();
+          query.execute();
         });
   }
 
@@ -348,7 +348,7 @@ class RawTrackBackfillTest extends AbstractResourceTest {
             ((Number)
                     trackRepository
                         .getEntityManager()
-                        .createNativeQuery("select count(*) from " + table)
+                        .createNativeQuery("select count(*) from " + table, Object.class)
                         .getSingleResult())
                 .longValue());
   }

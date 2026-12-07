@@ -56,19 +56,19 @@ class AdminActivationResourceTest extends AbstractResourceTest {
   private void createdAgo(User user, Duration age) {
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery("update users set created_at = :at where id = :id")
+            em.createNativeStatement("update users set created_at = :at where id = :id")
                 .setParameter(
                     "at", OffsetDateTime.ofInstant(Instant.now().minus(age), ZoneOffset.UTC))
                 .setParameter("id", user.getId())
-                .executeUpdate());
+                .execute());
   }
 
   private void markDeleted(User user) {
     QuarkusTransaction.requiringNew()
         .run(() ->
-            em.createNativeQuery("update users set deleted = true where id = :id")
+            em.createNativeStatement("update users set deleted = true where id = :id")
                 .setParameter("id", user.getId())
-                .executeUpdate());
+                .execute());
   }
 
   private List<Map<String, Object>> rowsOfOtherDomain() {

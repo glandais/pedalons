@@ -61,7 +61,7 @@ public abstract class TeamEntity extends BaseEntity {
   // move the ride's version, or a sheet being edited gets a false conflict (WEB-253). The ride's
   // own
   // saves raise it explicitly (RideService.raiseVersion).
-  @org.hibernate.annotations.OptimisticLock(excluded = true)
+  @ExcludedFromVersioning
   @Column(name = "end_date_time")
   protected Instant endDateTime;
 

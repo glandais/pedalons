@@ -14,20 +14,19 @@ public class TeamWebhookDeliveryRepository implements PanacheRepository<TeamWebh
 
   @SuppressWarnings("unchecked")
   public List<Long> lockDue(Instant now, int limit) {
-    List<Number> ids =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select id from team_webhook_deliveries
-                where status = 'PENDING' and next_attempt_at <= :now
-                order by next_attempt_at
-                limit :limit
-                for update skip locked
-                """)
-            .setParameter("now", Timestamp.from(now))
-            .setParameter("limit", limit)
-            .getResultList();
-    return ids.stream().map(Number::longValue).toList();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select id from team_webhook_deliveries
+            where status = 'PENDING' and next_attempt_at <= :now
+            order by next_attempt_at
+            limit :limit
+            for update skip locked
+            """,
+            Long.class)
+        .setParameter("now", Timestamp.from(now))
+        .setParameter("limit", limit)
+        .getResultList();
   }
 
   public int markSending(List<Long> ids, Instant now) {

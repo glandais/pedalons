@@ -49,19 +49,17 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
    * domains by nature — it is what decides which domain to look at.
    */
   public List<Long> findDomainsToPlan() {
-    @SuppressWarnings("unchecked")
-    List<Number> ids =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select u.domain_id from gps_service_connections c
-                  join users u on u.id = c.user_id
-                  where c.auto_sync = true
-                union
-                select s.domain_id from gps_route_syncs s where s.ride_id is not null
-                """)
-            .getResultList();
-    return ids.stream().map(Number::longValue).toList();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select u.domain_id from gps_service_connections c
+              join users u on u.id = c.user_id
+              where c.auto_sync = true
+            union
+            select s.domain_id from gps_route_syncs s where s.ride_id is not null
+            """,
+            Long.class)
+        .getResultList();
   }
 
   /** Every automatic row of the domain, in one query. */
@@ -154,7 +152,7 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
       Instant groupStartAt,
       Instant now) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             insert into gps_route_syncs
               (id, domain_id, user_id, connection_id, ride_id, ride_group_id, desired_route_id,
@@ -193,7 +191,7 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
         .setParameter("name", name)
         .setParameter("startAt", Timestamp.from(groupStartAt))
         .setParameter("now", Timestamp.from(now))
-        .executeUpdate();
+        .execute();
   }
 
   /**
@@ -244,25 +242,23 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
 
   /** The domains with automatic rows due now. Across domains, like {@link #findDomainsToPlan}. */
   public List<Long> findDomainsWithDueWork(Instant now, int maxAttempts) {
-    @SuppressWarnings("unchecked")
-    List<Number> ids =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select distinct s.domain_id from gps_route_syncs s
-                  join gps_service_connections c on c.id = s.connection_id
-                  where s.ride_id is not null
-                    and s.desired_hash is distinct from s.synced_hash
-                    and s.attempts < :maxAttempts
-                    and (s.next_attempt_at is null or s.next_attempt_at <= :now)
-                    and (s.claimed_until is null or s.claimed_until < :now)
-                    and c.sync_reconnect_required_at is null
-                    and (c.sync_paused_until is null or c.sync_paused_until <= :now)
-                """)
-            .setParameter("now", Timestamp.from(now))
-            .setParameter("maxAttempts", maxAttempts)
-            .getResultList();
-    return ids.stream().map(Number::longValue).toList();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select distinct s.domain_id from gps_route_syncs s
+              join gps_service_connections c on c.id = s.connection_id
+              where s.ride_id is not null
+                and s.desired_hash is distinct from s.synced_hash
+                and s.attempts < :maxAttempts
+                and (s.next_attempt_at is null or s.next_attempt_at <= :now)
+                and (s.claimed_until is null or s.claimed_until < :now)
+                and c.sync_reconnect_required_at is null
+                and (c.sync_paused_until is null or c.sync_paused_until <= :now)
+            """,
+            Long.class)
+        .setParameter("now", Timestamp.from(now))
+        .setParameter("maxAttempts", maxAttempts)
+        .getResultList();
   }
 
   /**
@@ -271,31 +267,29 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
    * same transaction ({@link #lease}).
    */
   public List<Long> findDueIdsSkipLocked(Long domainId, Instant now, int maxAttempts, int limit) {
-    @SuppressWarnings("unchecked")
-    List<Number> ids =
-        getEntityManager()
-            .createNativeQuery(
-                """
-                select s.id from gps_route_syncs s
-                  join gps_service_connections c on c.id = s.connection_id
-                  where s.domain_id = :domainId
-                    and s.ride_id is not null
-                    and s.desired_hash is distinct from s.synced_hash
-                    and s.attempts < :maxAttempts
-                    and (s.next_attempt_at is null or s.next_attempt_at <= :now)
-                    and (s.claimed_until is null or s.claimed_until < :now)
-                    and c.sync_reconnect_required_at is null
-                    and (c.sync_paused_until is null or c.sync_paused_until <= :now)
-                  order by s.group_start_at, s.id
-                  limit :limit
-                  for update of s skip locked
-                """)
-            .setParameter("domainId", domainId)
-            .setParameter("now", Timestamp.from(now))
-            .setParameter("maxAttempts", maxAttempts)
-            .setParameter("limit", limit)
-            .getResultList();
-    return ids.stream().map(Number::longValue).toList();
+    return getEntityManager()
+        .createNativeQuery(
+            """
+            select s.id from gps_route_syncs s
+              join gps_service_connections c on c.id = s.connection_id
+              where s.domain_id = :domainId
+                and s.ride_id is not null
+                and s.desired_hash is distinct from s.synced_hash
+                and s.attempts < :maxAttempts
+                and (s.next_attempt_at is null or s.next_attempt_at <= :now)
+                and (s.claimed_until is null or s.claimed_until < :now)
+                and c.sync_reconnect_required_at is null
+                and (c.sync_paused_until is null or c.sync_paused_until <= :now)
+              order by s.group_start_at, s.id
+              limit :limit
+              for update of s skip locked
+            """,
+            Long.class)
+        .setParameter("domainId", domainId)
+        .setParameter("now", Timestamp.from(now))
+        .setParameter("maxAttempts", maxAttempts)
+        .setParameter("limit", limit)
+        .getResultList();
   }
 
   /** Leases the rows until {@code until}, in the claiming transaction. */
@@ -527,7 +521,7 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
       String externalId,
       Instant now) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             """
             insert into gps_route_syncs
               (id, domain_id, user_id, connection_id, ride_id, desired_route_id, desired_hash,
@@ -553,7 +547,7 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
         .setParameter("name", name)
         .setParameter("externalId", externalId)
         .setParameter("now", Timestamp.from(now))
-        .executeUpdate();
+        .execute();
   }
 
   // ------------------------------------------------------------------ reads for the clients

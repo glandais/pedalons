@@ -5,7 +5,6 @@ import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.repository.common.BaseRepository;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
-import io.quarkus.panache.common.Parameters;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Collection;
 import java.util.HashMap;
@@ -162,7 +161,7 @@ public class CommentRepository implements BaseRepository<Comment> {
             + direction(sort)
             + ", c.id "
             + direction(sort),
-        Parameters.with("teamEntityId", teamEntityId));
+        Map.of("teamEntityId", teamEntityId));
   }
 
   /**
@@ -182,7 +181,7 @@ public class CommentRepository implements BaseRepository<Comment> {
                 + direction(sort)
                 + ", c.id "
                 + direction(sort),
-            Parameters.with("parentIds", parentIds))
+            Map.of("parentIds", parentIds))
         .list();
   }
 
@@ -201,7 +200,7 @@ public class CommentRepository implements BaseRepository<Comment> {
                 + direction(sort)
                 + ", c.id "
                 + direction(sort),
-            Parameters.with("teamEntityId", teamEntityId).and("parentId", parentId))
+            Map.of("teamEntityId", teamEntityId, "parentId", parentId))
         .page(page, size)
         .list();
   }
@@ -232,11 +231,11 @@ public class CommentRepository implements BaseRepository<Comment> {
   /** Deletes a user's top-level comments that nobody answered. */
   public long deleteUnansweredRootsBy(Long userId) {
     return getEntityManager()
-        .createQuery(
+        .createStatement(
             "delete from Comment c where c.createdBy.id = :userId and c.parent is null"
                 + " and not exists (select r.id from Comment r where r.parent.id = c.id)")
         .setParameter("userId", userId)
-        .executeUpdate();
+        .execute();
   }
 
   /** Blanks what is left of a user's comments: the answered top-level ones, now tombstones. */
@@ -253,12 +252,12 @@ public class CommentRepository implements BaseRepository<Comment> {
       return 0;
     }
     return getEntityManager()
-        .createQuery(
+        .createStatement(
             "delete from Comment c where c.id in (:ids) and c.parent is null"
                 + " and c.createdBy.id in (select u.id from User u where u.deleted = true)"
                 + " and not exists (select r.id from Comment r where r.parent.id = c.id)")
         .setParameter("ids", ids)
-        .executeUpdate();
+        .execute();
   }
 
   /** Never interpolates anything but one of the two enum constants. */
