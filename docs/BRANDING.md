@@ -393,8 +393,9 @@ l'opacité de tous les tracés vaut 1 : un tracé translucide prend la couleur d
 | Événement calendrier « Sortie » | `blue`, variante `light` | idem |
 | Événement calendrier « Étape » | `green`, variante `light` | idem |
 
-Au planificateur, la ligne tracée à la main entre deux points (« ligne droite ») garde la couleur et la
-largeur du tracé (`track`) **en tiretés** ; `trackGhost` est réservé à la ligne fantôme d'un glissement.
+Au planificateur, la ligne tracée à la main entre deux points (« ligne droite ») garde les couleurs et la
+largeur du tracé (`track`) **en tiretés** ; le tracé s'y colore comme son profil, par la pente ou par le
+revêtement (`WEB-285`) ; `trackGhost` est réservé à la ligne fantôme d'un glissement.
 
 **Plusieurs parcours** (`multiTrack`, dans cet ordre) : 7 couleurs choisies par recherche exhaustive dans
 les nuances Mantine (écart minimal 21 en ΔE00 en clair, 23 en sombre ; 8 et 9 pour un daltonien).

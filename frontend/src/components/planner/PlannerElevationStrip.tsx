@@ -4,8 +4,16 @@ import { Box, Group, SegmentedControl, Text } from '@mantine/core'
 import { useThemePalette } from '@/lib/mapPalette'
 import type { WaypointDto } from '@/api/dto'
 import type { PlannerMappable, SurfaceClass, SurfaceStats } from '@/lib/planner'
-import { SURFACE_CLASSES, plannerSurfaceColors, type PlannerColorBy } from '@/lib/plannerSurface'
+import {
+  SURFACE_CLASS_LABEL_KEYS,
+  isDashedClass,
+  plannerSurfaceColors,
+  presentSurfaceClasses,
+  type PlannerColorBy,
+} from '@/lib/plannerSurface'
+import { TraceSwatch } from '../map/TraceSwatch'
 import { ElevationChart } from '../route/ElevationChart'
+import { TraceScale } from '../route/TraceScale'
 
 interface PlannerElevationStripProps {
   /** The profile of `route` (lib/planner.ts plannerRouteToMappable); null when its elevations are unknown. */
@@ -57,7 +65,9 @@ export function PlannerElevationStrip({
   const surfaceLabelAt = useMemo(
     () => (i: number) => {
       const surface = mappable?.surface[i] ?? 'unknown'
-      return t(surface === 'unknown' ? 'map.tooltip.surfaceUnknown' : CLASS_LABEL_KEYS[surface])
+      return t(
+        surface === 'unknown' ? 'map.tooltip.surfaceUnknown' : SURFACE_CLASS_LABEL_KEYS[surface]
+      )
     },
     [mappable, t]
   )
@@ -78,7 +88,7 @@ export function PlannerElevationStrip({
     />
   )
   const surfaceLegend = bySurface && surfaceStats && (
-    <SurfaceLegend stats={surfaceStats} colors={colors} />
+    <SurfaceLegend stats={surfaceStats} colors={colors} casing={palette.casing} />
   )
   return (
     <Box
@@ -97,6 +107,16 @@ export function PlannerElevationStrip({
         <Group justify="space-between" wrap="wrap" gap="xs" px="xs" pt={4}>
           {colorByControl}
           {surfaceLegend}
+          {/* The scale of the grade, beside the switch; on a line of its own on a phone */}
+          {!bySurface && mappable && (
+            <Box style={{ flex: '1 1 280px', minWidth: 0 }}>
+              <TraceScale
+                content={{ mode: 'grade' }}
+                tracks={mappable.tracks}
+                hoveredPointIndex={hoveredIndex}
+              />
+            </Box>
+          )}
         </Group>
       )}
       <Box h={height} px="xs" pb={4}>
@@ -122,41 +142,38 @@ export function PlannerElevationStrip({
   )
 }
 
-const CLASS_LABEL_KEYS = {
-  paved: 'planner.surface.paved',
-  unpaved: 'planner.surface.unpaved',
-  unknown: 'planner.surface.unknown',
-  offNetwork: 'planner.surface.offNetwork',
-} as const satisfies Record<SurfaceClass, string>
-
 const percent = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0)
 
 /**
  * The legend of the surface colours and what the route is made of: « unpaved x % (routed), unknown
  * y % » (the router's own figure, a hint and not the saved surface), a third part for the straight
- * lines when there are some. The classes are never told by colour alone: each has its label.
+ * lines when there are some. Only the classes of the route are named, each in the stroke the map
+ * draws it with; none is told by colour alone.
  */
 function SurfaceLegend({
   stats,
   colors,
+  casing,
 }: {
   stats: SurfaceStats
   colors: Record<SurfaceClass, string>
+  /** The theme's, as the colours: the strip is not on the basemap. */
+  casing: string
 }) {
   const { t } = useTranslation()
   return (
     <Group gap="xs" wrap="wrap" data-testid="planner-surface-legend" style={{ rowGap: 2 }}>
-      {SURFACE_CLASSES.map((c) => (
+      {presentSurfaceClasses(stats).map((c) => (
         <Group key={c} gap={4} wrap="nowrap">
-          <Box
-            w={14}
-            h={0}
-            style={{
-              borderTop: `4px ${c === 'offNetwork' ? 'dotted' : 'solid'} ${colors[c]}`,
-              flexShrink: 0,
-            }}
+          <TraceSwatch
+            color={colors[c]}
+            dashed={isDashedClass(c)}
+            variant="bar"
+            size={22}
+            thickness={6}
+            casing={casing}
           />
-          <Text size="xs">{t(CLASS_LABEL_KEYS[c])}</Text>
+          <Text size="xs">{t(SURFACE_CLASS_LABEL_KEYS[c])}</Text>
         </Group>
       ))}
       <Text size="xs" c="dimmed" data-testid="planner-surface-summary">

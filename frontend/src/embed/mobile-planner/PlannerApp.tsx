@@ -197,6 +197,7 @@ export function PlannerApp({ load }: { load: PlannerLoad }) {
             fitRequest={editing.fitRequest}
             initialTrack={load.track}
             teamLocation={load.teamLocation}
+            profile={editing.mappable}
             hoverPosition={editing.hoverPosition}
             onHoverIndex={editing.handleMapHoverIndex}
             onWaypointAdd={editing.openWaypointCreate}

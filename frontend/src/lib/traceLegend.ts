@@ -3,6 +3,7 @@
 import type { TrackDto, WeatherAttributionDto } from '@/api/dto'
 import type { MapTonePalette } from './mapColors.generated'
 import { slopeColor, windAlignmentColor } from './mapPalette'
+import type { SurfaceStats } from './planner'
 import { DIFFICULTY_EASY_AT, difficultyOf } from './routeDifficulty'
 import type { WindLegendSource } from './tripWeatherOnMap'
 import { windIntensity, type PointWind } from './weatherOnRoute'
@@ -36,6 +37,8 @@ export interface RetouchLegendContent {
 export type TraceLegendContent =
   | { mode: 'grade' }
   | { mode: 'surface'; tracks: TrackDto[] }
+  // The route being drawn, whose router only tells paved from unpaved (docs/LEDGER_*.md WEB-285)
+  | { mode: 'surface'; planned: SurfaceStats }
   | WindLegendContent
   | RetouchLegendContent
 

@@ -16,6 +16,13 @@ vi.mock('../route/ElevationChart', () => ({
   },
 }))
 
+vi.mock('../route/TraceScale', () => ({
+  TraceScale: ({ hoveredPointIndex }: { hoveredPointIndex: number }) => (
+    <div data-testid="scale">{hoveredPointIndex}</div>
+  ),
+}))
+vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
+
 import { PlannerElevationStrip } from './PlannerElevationStrip'
 import type { PlannerMappable } from '@/lib/planner'
 
@@ -54,15 +61,28 @@ describe('PlannerElevationStrip surface mode', () => {
   it('shows the legend and the summary in surface mode, and colours the chart by surface', () => {
     strip({ colorBy: 'surface', onColorByChange: () => {} })
     expect(screen.getByTestId('planner-surface-legend')).toBeTruthy()
-    for (const k of ['paved', 'unpaved', 'unknown', 'offNetwork']) {
+    for (const k of ['paved', 'unpaved', 'unknown']) {
       expect(screen.getByText(`planner.surface.${k}`)).toBeTruthy()
     }
+    // Only what the route is made of, and the unknown dashed as on the map (WEB-285)
+    expect(screen.queryByText('planner.surface.offNetwork')).toBeNull()
+    const dashes = [...document.querySelectorAll<HTMLElement>('[data-trace-swatch]')]
+    expect(dashes.map((s) => s.dataset.dashed)).toEqual([undefined, undefined, 'true'])
+    expect(screen.queryByTestId('scale')).toBeNull()
     expect(screen.getByTestId('planner-surface-summary').textContent).toContain(
       '{"unpaved":30,"unknown":10}'
     )
     expect(chartProps.last?.colorBy).toBe('surface')
     const surfaceAt = chartProps.last?.surfaceAt as (i: number) => string
     expect(surfaceAt(0)).not.toBe(surfaceAt(1))
+  })
+
+  it('puts the scale of the grade above the profile, following the hovered point (WEB-285)', () => {
+    strip({ colorBy: 'grade', onColorByChange: () => {}, hoveredIndex: 2 })
+    expect(screen.getByTestId('scale').textContent).toBe('2')
+    cleanup()
+    strip({ colorBy: 'grade', onColorByChange: () => {}, mappable: null })
+    expect(screen.queryByTestId('scale')).toBeNull()
   })
 
   it('has no switch when nobody listens to it', () => {

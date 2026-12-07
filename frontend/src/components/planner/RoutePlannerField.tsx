@@ -417,6 +417,7 @@ export function RoutePlannerField({
             fitRequest={fitRequest}
             initialTrack={initialTrack}
             teamLocation={teamLocation}
+            profile={mappable}
             hoverPosition={hoverPosition}
             onHoverIndex={handleMapHoverIndex}
             onWaypointAdd={openWaypointCreate}

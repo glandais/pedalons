@@ -7,6 +7,12 @@ import { WeatherStaleBadge } from '@/components/weather/WeatherStaleBadge'
 import { useMediaMatch } from '@/hooks/useResponsive'
 import { useUnits } from '@/hooks/useUnits'
 import { useMapPalette } from '@/lib/mapPalette'
+import {
+  SURFACE_CLASS_LABEL_KEYS,
+  isDashedClass,
+  plannerSurfaceColors,
+  presentSurfaceClasses,
+} from '@/lib/plannerSurface'
 import type { TraceLegendContent, WindLegendSubject } from '@/lib/traceLegend'
 import { TRACK_SURFACE_LABEL_KEYS, surfaceShares } from '@/lib/trackSurface'
 import { MapPanel } from './MapPanel'
@@ -86,15 +92,25 @@ export function TraceLegend({ content }: { content: TraceLegendContent }) {
         </>
       ) : content.mode === 'surface' ? (
         <>
-          {surfaceShares(content.tracks).map(({ surface }) => (
-            <LegendKey
-              key={surface}
-              color={palette.surface[surface]}
-              dashed={surface === TrackSurface.UNKNOWN}
-            >
-              {t(TRACK_SURFACE_LABEL_KEYS[surface])}
-            </LegendKey>
-          ))}
+          {'planned' in content
+            ? presentSurfaceClasses(content.planned).map((c) => (
+                <LegendKey
+                  key={c}
+                  color={plannerSurfaceColors(palette)[c]}
+                  dashed={isDashedClass(c)}
+                >
+                  {t(SURFACE_CLASS_LABEL_KEYS[c])}
+                </LegendKey>
+              ))
+            : surfaceShares(content.tracks).map(({ surface }) => (
+                <LegendKey
+                  key={surface}
+                  color={palette.surface[surface]}
+                  dashed={surface === TrackSurface.UNKNOWN}
+                >
+                  {t(TRACK_SURFACE_LABEL_KEYS[surface])}
+                </LegendKey>
+              ))}
           <OsmCredit />
         </>
       ) : (

@@ -3055,13 +3055,29 @@ test.describe('unpaved surface, live in the editor (C1a)', () => {
     await settled()
     expect(routerRequests).toHaveLength(1)
 
+    // By grade: the scale above the profile, and the map's « Légende » panel (WEB-285)
+    await expect(strip(page).getByTestId('trace-scale')).toHaveAttribute('data-mode', 'grade')
+    const legendButton = planner.surface.getByRole('button', { name: 'Légende', exact: true })
+    const panel = page.getByTestId('trace-legend')
+    await legendButton.click()
+    await expect(panel).toHaveAttribute('data-mode', 'grade')
+    await page.keyboard.press('Escape')
+    await expect(panel).toHaveCount(0)
+
     await expect(page.getByTestId('planner-surface-legend')).toHaveCount(0)
     await strip(page).getByText('Revêtement', { exact: true }).click()
     const legend = page.getByTestId('planner-surface-legend').first()
     await expect(legend).toBeVisible()
-    for (const label of ['Revêtu', 'Non revêtu', 'Inconnu', 'Hors réseau']) {
+    await expect(strip(page).getByTestId('trace-scale')).toHaveCount(0)
+    // Only what the route is made of
+    for (const label of ['Revêtu', 'Non revêtu']) {
       await expect(legend.getByText(label, { exact: true })).toBeVisible()
     }
+    await expect(legend.getByText('Hors réseau', { exact: true })).toHaveCount(0)
+    await legendButton.click()
+    await expect(panel.getByText('Non revêtu', { exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(panel).toHaveCount(0)
     // The stub says a third of the leg is unpaved (4 of 12 edges): some, not all, and nothing unknown
     await expect(legend.getByTestId('planner-surface-summary')).toHaveText(
       /Non revêtu [1-9]\d* % \(routé\), inconnu 0 %/
@@ -3092,6 +3108,9 @@ test.describe('unpaved surface, live in the editor (C1a)', () => {
 
     await strip(page).getByText('Revêtement', { exact: true }).click()
     await expect(page.getByTestId('planner-surface-summary').first()).toContainText('hors réseau')
+    await expect(
+      page.getByTestId('planner-surface-legend').first().getByText('Hors réseau', { exact: true })
+    ).toBeVisible()
   })
 
   test('the unpaved runs are saved with the track and read back: nothing routed, same summary', async ({

@@ -30,8 +30,10 @@ import { HoverMarker, KmMarkersLayer } from '../map/MapMarkers'
 import { routeArrowLayout } from '../map/routeArrowLayout'
 import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl'
 import { plannerSurfaceColors } from '@/lib/plannerSurface'
-import { useMapPalette } from '@/lib/mapPalette'
+import { plannerGradeLine } from '@/lib/plannerGradeLine'
+import { slopeColor, useMapPalette } from '@/lib/mapPalette'
 import { TraceLayers } from '../map/TraceLayers'
+import { TraceLegendControl } from '../map/TraceLegend'
 import { PlannerMapControlsContext } from './plannerMapControls'
 import { PlannerToolbar } from './PlannerToolbar'
 import { ROUTE_SETTINGS_DOCK_WIDTH_PX, RouteSettingsDock } from './RouteSettings'
@@ -49,6 +51,7 @@ import {
   cumulativeDistances,
   legBounds,
   nearestSegment,
+  type PlannerMappable,
   Point,
   Route,
   RoutePoint,
@@ -107,6 +110,8 @@ interface RoutePlannerProps {
   onImport?: () => void
   initialTrack?: number[][] // [lng, lat, ele, dist][] from existing route
   teamLocation?: [number, number] // [lng, lat] from team geometry
+  /** The profile of the route, whose grade colours the line; null when its elevations are unknown. */
+  profile: PlannerMappable | null
   /** Position of the entry of the elevation profile (not the map) that is hovered; null for none. */
   hoverPosition?: Point | null
   /** Reports the point of the route the cursor is nearest to on the map (-1: none). */
@@ -215,6 +220,7 @@ export function RoutePlanner({
   fitRequest = 0,
   initialTrack,
   teamLocation,
+  profile,
   hoverPosition = null,
   onHoverIndex,
   onWaypointAdd,
@@ -232,6 +238,7 @@ export function RoutePlanner({
     controlPoints,
     routeGeoJson,
     routeLegsGeoJson,
+    surfaceStats,
     colorBy,
     directMode,
     setDirectMode,
@@ -253,9 +260,20 @@ export function RoutePlanner({
   } = planner
   const routeSettings = useRouteSettings(planner)
 
-  // The route line: one colour, or the surface of each edge (a `match` on the features' `surface`)
+  // By grade, the line is cut where its colour changes; without an elevation it stays in its legs
+  const gradeLine = useMemo(
+    () =>
+      colorBy === 'grade' && profile
+        ? plannerGradeLine(profile, (grade) => slopeColor(palette, grade))
+        : null,
+    [colorBy, profile, palette]
+  )
+  // The route line: the grade (the features' own `color`), or the surface of each edge (a `match`
+  // on their `surface`)
   const lineColor = useMemo(() => {
-    if (colorBy !== 'surface') return palette.roles.track
+    if (colorBy !== 'surface') {
+      return ['coalesce', ['get', 'color'], palette.slope.neutral] as ExpressionSpecification
+    }
     // Over the basemap: its tone decides, not the theme (a light basemap in dark mode, a satellite)
     const c = plannerSurfaceColors(palette)
     return [
@@ -1819,6 +1837,17 @@ export function RoutePlanner({
             {/* The drawing tools are in the toolbar below (mouse) or the dialog's bottom bar
                 (finger): the columns keep the camera and the display. No « Masquer le tracé » on a
                 finger (L2-5 of plan 2026-10-17-editeur-parcours-web). */}
+            {routeGeoJson && (
+              <TraceLegendControl
+                content={
+                  colorBy === 'surface'
+                    ? { mode: 'surface', planned: surfaceStats }
+                    : profile
+                      ? { mode: 'grade' }
+                      : undefined
+                }
+              />
+            )}
             {!touchFullscreen && (
               <HideTrackControl hidden={trackHidden} onToggle={toggleTrackHidden} />
             )}
@@ -1837,7 +1866,7 @@ export function RoutePlanner({
               <>
                 {/* Route line */}
                 {routeGeoJson && routeLegsGeoJson && (
-                  <Source id="route" type="geojson" data={routeLegsGeoJson}>
+                  <Source id="route" type="geojson" data={gradeLine ?? routeLegsGeoJson}>
                     <TraceLayers
                       id="route-line"
                       stroke="track"
@@ -1845,19 +1874,22 @@ export function RoutePlanner({
                       filter={['!=', ['get', 'direct'], true]}
                       dashed={colorBy === 'surface' ? UNKNOWN_SURFACE_FILTER : NO_FEATURE}
                     />
-                    {/* Straight legs keep the trace's colour and width, dashed; the green
+                    {/* Straight legs take the trace's colours and width, dashed; the green
                         connection lines of a drag are `trackGhost` */}
                     <TraceLayers
                       id="route-line-direct"
                       stroke="track"
                       color={
-                        colorBy === 'surface'
-                          ? plannerSurfaceColors(palette).offNetwork
-                          : palette.roles.track
+                        colorBy === 'surface' ? plannerSurfaceColors(palette).offNetwork : lineColor
                       }
                       filter={['==', ['get', 'direct'], true]}
                       dashed
                     />
+                  </Source>
+                )}
+                {/* On the whole line: the pieces of one colour are too short to hold a chevron */}
+                {routeGeoJson && (
+                  <Source id="route-direction" type="geojson" data={routeGeoJson}>
                     <Layer id="route-arrows" type="symbol" layout={routeArrowLayout} />
                   </Source>
                 )}

@@ -9,14 +9,28 @@
 // passes the basemap's tone (a satellite view, a light basemap kept in dark mode), the profile and
 // its legend the theme's, which is their strip's.
 import { TrackSurface } from '@/api/dto'
-import type { SurfaceClass } from '@/lib/planner'
+import type { SurfaceClass, SurfaceStats } from '@/lib/planner'
 import type { MapTonePalette } from '@/lib/mapColors.generated'
 
 /** What the profile and the map colour by. */
 export type PlannerColorBy = 'grade' | 'surface'
 
 /** The classes of the legend, in its order. */
-export const SURFACE_CLASSES: SurfaceClass[] = ['paved', 'unpaved', 'unknown', 'offNetwork']
+const SURFACE_CLASSES: SurfaceClass[] = ['paved', 'unpaved', 'unknown', 'offNetwork']
+
+export const SURFACE_CLASS_LABEL_KEYS = {
+  paved: 'planner.surface.paved',
+  unpaved: 'planner.surface.unpaved',
+  unknown: 'planner.surface.unknown',
+  offNetwork: 'planner.surface.offNetwork',
+} as const satisfies Record<SurfaceClass, string>
+
+/** The classes the route has, in the legend's order: it only names what is drawn. */
+export const presentSurfaceClasses = (stats: SurfaceStats) =>
+  SURFACE_CLASSES.filter((c) => stats[c] > 0)
+
+/** Drawn dashed on the map, so in the legend too: what is not known, and the straight lines. */
+export const isDashedClass = (c: SurfaceClass) => c === 'unknown' || c === 'offNetwork'
 
 /** The class of the saved route whose colour each class of the route being drawn takes. */
 const CLASS: Record<SurfaceClass, TrackSurface> = {

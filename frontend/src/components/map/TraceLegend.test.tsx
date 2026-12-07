@@ -65,6 +65,13 @@ describe('TraceLegend (WEB-282)', () => {
     expect(text).not.toContain('Vent inconnu')
   })
 
+  it('names the surfaces of a route being drawn, dashed as on the map (WEB-285)', () => {
+    const planned = { paved: 600, unpaved: 0, unknown: 100, offNetwork: 50, total: 750 }
+    expect(legend({ mode: 'surface', planned })).toMatch(/^RevêtementRevêtuInconnuHors réseau/)
+    const samples = [...document.querySelectorAll<HTMLElement>('[data-trace-swatch]')]
+    expect(samples.map((s) => s.dataset.dashed)).toEqual([undefined, 'true', 'true'])
+  })
+
   it('names the strokes of a retouch, only those on the map (WEB-284)', () => {
     expect(legend({ mode: 'retouch', kept: false, changed: false, others: false })).toBe(
       'Tracé actuel'
