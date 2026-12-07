@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **742 entrées livrées**, et des 63 entrées encore ouvertes dont une part l'est.
+Index des **743 entrées livrées**, et des 62 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -810,7 +810,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`AUD-13`](ledger/AUD/AUD-13.md) Journaux JSON centralisés — 2026-09-29
 - [x] [`AUD-12`](ledger/AUD/AUD-12.md) Alertes — 2026-09-29
 - [x] [`AUD-11`](ledger/AUD/AUD-11.md) Métriques — 2026-09-29
-- [x] [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy ne sert que les URLs signées par le backend — en partie, le reste est ouvert
+- [x] [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy ne sert que les URLs signées par le backend — 2026-12-07
 - [x] [`AUD-7`](ledger/AUD/AUD-7.md) Limites mémoire — 2026-09-29
 - [x] [`AUD-5`](ledger/AUD/AUD-5.md) Un healthcheck sur chaque service — 2026-09-30
 - [x] [`AUD-4`](ledger/AUD/AUD-4.md) Même Node en CI que dans l'image — 2026-09-30
