@@ -84,6 +84,14 @@ public class AuthSession {
     return deviceClient != null && deviceClient.startsWith(OAUTH_CLIENT_PREFIX);
   }
 
+  /**
+   * Whether an external application or a paired device holds this session, rather than the site or
+   * the app (docs/LEDGER_*.md API-203).
+   */
+  public boolean isDelegated() {
+    return deviceClient != null;
+  }
+
   public void revoke() {
     this.revoked = true;
     this.revokedAt = Instant.now();

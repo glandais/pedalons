@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **207 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **206 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-100 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+99 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (35) et par surface de [recette](#recettes-à-faire) (109) : ce qui reste à faire.
 
@@ -21,7 +21,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours (S)
 - **P1** [`WEB-96`](ledger/WEB/WEB-96.md) La carte s'initialise au chargement et bloque le fil principal (S)
-- **P1** [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord) · *decision*
 - **P1** [`NOTIF-17`](ledger/NOTIF/NOTIF-17.md) Les clients ne distinguent pas une notification expirée (S) · *tests*
 - **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page (M) · *recette*
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré (M)
@@ -265,7 +264,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### OAuth des applications externes : ce qui suit `API-199`
 
-- [ ] **P1** [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord) · *decision*
 - [ ] **P3** [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord) · *decision*
 - [ ] **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile (M)
 
@@ -533,7 +531,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
 - **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil
 - **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)
-- **P1** [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre (S, décision d'abord)
 - **P2** [`API-160`](ledger/API/API-160.md) iCal : une étape n'a pas d'heure de départ (à trancher)
 - **P2** [`API-140`](ledger/API/API-140.md) `/api/admin/teams` sans domaine forcé : décision produit à prendre
 - **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas

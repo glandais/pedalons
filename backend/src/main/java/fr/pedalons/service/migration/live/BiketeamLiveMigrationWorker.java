@@ -316,7 +316,9 @@ public class BiketeamLiveMigrationWorker {
         Long teamId = target.teamId();
         User user =
             userRepository.findActiveByIdAndDomain(ctx.domainId(), ctx.userId()).orElse(null);
-        if (teamId == null || user == null || !targetResolver.mayAdminister(user, teamId)) {
+        if (teamId == null
+            || user == null
+            || !targetResolver.mayAdminister(user, teamId, user.isPlatformAdmin())) {
           return Prepared.refuse(
               new BiketeamJobFailure(
                   "BIKETEAM_NOT_TEAM_ADMIN",

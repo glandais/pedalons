@@ -64,6 +64,12 @@ public class TileTokenService {
   private static final int PAYLOAD_BYTES = 24;
 
   /**
+   * One more byte when the token was minted for an application or a device (docs/LEDGER_*.md
+   * API-203). Its presence is the claim: the site's and the app's tokens keep their shape.
+   */
+  private static final int DELEGATED_PAYLOAD_BYTES = PAYLOAD_BYTES + 1;
+
+  /**
    * MAC truncated to 128 bits — RFC 2104 §5 allows down to half the output, and forging a signature
    * that protects fifteen minutes of map tiles is not a realistic threat. The length matters
    * because the token sits in a URL, which is both MapLibre's cache key and one proxy log line per
@@ -108,7 +114,12 @@ public class TileTokenService {
   @Logged
   public TileTokenDto mintForCurrentUser() {
     User user = pedalonsQueryContext.getUser();
-    TileToken token = issue(user.getId(), user.getDomain().getId(), Instant.now());
+    TileToken token =
+        issue(
+            user.getId(),
+            user.getDomain().getId(),
+            Instant.now(),
+            pedalonsQueryContext.isDelegated());
     return new TileTokenDto(token.value(), token.expiresAt(), token.expiresInSeconds());
   }
 
@@ -120,10 +131,15 @@ public class TileTokenService {
    * call would evict MapLibre's whole tile cache each time a map asked for one.
    */
   public TileToken issue(long userId, long domainId, Instant now) {
+    return issue(userId, domainId, now, false);
+  }
+
+  /** As {@link #issue(long, long, Instant)}, saying whether an application or a device asks. */
+  public TileToken issue(long userId, long domainId, Instant now, boolean delegated) {
     Instant expiresAt =
         now.plusSeconds(ttlSeconds).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
     byte[] payload =
-        ByteBuffer.allocate(PAYLOAD_BYTES)
+        ByteBuffer.allocate(delegated ? DELEGATED_PAYLOAD_BYTES : PAYLOAD_BYTES)
             .putLong(userId)
             .putLong(domainId)
             .putLong(expiresAt.getEpochSecond())
@@ -150,7 +166,8 @@ public class TileTokenService {
       }
       byte[] payload = DECODER.decode(token.substring(0, separator));
       byte[] mac = DECODER.decode(token.substring(separator + 1));
-      if (payload.length != PAYLOAD_BYTES || mac.length != MAC_BYTES) {
+      boolean delegated = payload.length == DELEGATED_PAYLOAD_BYTES;
+      if ((!delegated && payload.length != PAYLOAD_BYTES) || mac.length != MAC_BYTES) {
         return Optional.empty();
       }
       // Constant-time: a byte-by-byte comparison leaks the expected MAC through response timing.
@@ -164,7 +181,7 @@ public class TileTokenService {
       if (!expiresAt.isAfter(now)) {
         return Optional.empty();
       }
-      return Optional.of(new TileTokenClaims(userId, domainId, expiresAt));
+      return Optional.of(new TileTokenClaims(userId, domainId, expiresAt, delegated));
     } catch (RuntimeException e) {
       return Optional.empty();
     }

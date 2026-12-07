@@ -17,6 +17,7 @@ import fr.pedalons.dto.auth.response.RefreshResult;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.auth.AuthService;
 import fr.pedalons.service.auth.RefreshTokenCookieFactory;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -338,6 +339,7 @@ public class AuthResource {
 
   @POST
   @Path("/email/change-request")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Request email change",
@@ -381,6 +383,7 @@ public class AuthResource {
 
   @POST
   @Path("/logout-all")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Logout all sessions",

@@ -19,7 +19,12 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import fr.pedalons.domain.common.NotNullableDbValue;
+import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.validation.ValidateSchema;
+import fr.pedalons.service.bootstrap.BootstrapService;
+import fr.pedalons.service.limits.TeamMemberLimit;
+import fr.pedalons.service.migration.live.BiketeamLiveMigrationWorker;
+import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Admin;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import fr.pedalons.service.security.annotation.Logged;
@@ -165,6 +170,27 @@ class ArchitectureTest {
           .areAnnotatedWith(Path.class)
           .should(haveValidAnnotationOnRequestBodyParameters())
           .because("request body parameters must be annotated with @Valid for validation");
+
+  /**
+   * The listed classes ask about someone other than the caller, or run outside a request (an
+   * inviter, the migration worker, the bootstrap).
+   */
+  @ArchTest
+  static final ArchRule platform_admin_bypass_is_asked_of_the_request =
+      noClasses()
+          .that()
+          .doNotBelongToAnyOf(
+              User.class,
+              PedalonsQueryContext.class,
+              BootstrapService.class,
+              TeamMemberLimit.class,
+              BiketeamLiveMigrationWorker.class)
+          .should()
+          .callMethod(User.class, "isPlatformAdmin")
+          .because(
+              "an application's or a device's token never carries the platform admin's bypass:"
+                  + " PedalonsQueryContext.isPlatformAdmin() knows it, User.isPlatformAdmin() does"
+                  + " not (docs/LEDGER_*.md API-203)");
 
   private static ArchCondition<JavaClass> haveValidAnnotationOnRequestBodyParameters() {
     return new ArchCondition<>("have @Valid annotation on request body parameters") {

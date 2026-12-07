@@ -6,6 +6,7 @@ import fr.pedalons.dto.device.response.DeviceTokenResponse;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.service.device.DeviceAuthService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -79,6 +80,7 @@ public class DeviceOAuthResource {
 
   @POST
   @Path("/complete")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)
@@ -106,6 +108,7 @@ public class DeviceOAuthResource {
 
   @POST
   @Path("/deny")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)

@@ -6,6 +6,7 @@ import fr.pedalons.dto.calendar.response.CalendarEventsResponse;
 import fr.pedalons.dto.calendar.response.CalendarTokenDto;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.calendar.CalendarService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -63,6 +64,7 @@ public class CalendarResource {
 
   @GET
   @Path("/token")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Get calendar token",
@@ -84,6 +86,7 @@ public class CalendarResource {
 
   @POST
   @Path("/token/regenerate")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Regenerate calendar token",

@@ -6,6 +6,7 @@ import fr.pedalons.dto.oauth.OAuthAuthorizeResponse;
 import fr.pedalons.dto.oauth.OAuthErrorResponse;
 import fr.pedalons.dto.oauth.OAuthTokenResponse;
 import fr.pedalons.service.oauth.OAuthService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -50,6 +51,7 @@ public class OAuthResource {
 
   @POST
   @Path("/authorize")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces(MediaType.APPLICATION_JSON)

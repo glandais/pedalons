@@ -120,7 +120,7 @@ public class TeamMembershipService {
     // Nobody joins a team without a click of their own: a team admin goes through an invitation,
     // which the invitee accepts. The direct add stays for the platform's own tooling (seeds, e2e,
     // Patrol) and support (docs/LEDGER_*.md SEC-43).
-    if (!pedalonsContext.getUser().isPlatformAdmin()) {
+    if (!pedalonsContext.isPlatformAdmin()) {
       throw new ForbiddenException();
     }
     // An account of another site is a stranger here, and answered as one: the same 404 as an id

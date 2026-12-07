@@ -104,9 +104,12 @@ public class BiketeamTargetResolver {
    * Whether {@code user} may migrate into the team again: its ADMIN, or a PLATFORM_ADMIN. A
    * migrated team has had a life on Pédalons since its first migration, and belongs to whoever
    * administers it here.
+   *
+   * @param platformAdmin asked of the request when there is one, so that an application holding an
+   *     admin's token does not count as the admin (docs/LEDGER_*.md API-203)
    */
-  public boolean mayAdminister(User user, Long teamId) {
-    if (user.isPlatformAdmin()) {
+  public boolean mayAdminister(User user, Long teamId, boolean platformAdmin) {
+    if (platformAdmin) {
       return true;
     }
     return userTeamRepository

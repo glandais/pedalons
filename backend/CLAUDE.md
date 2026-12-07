@@ -112,6 +112,9 @@ and the standalone `Passkey` / `GpsServiceConnection` use hard delete.
   the method needs no login, so put it only where that is true.
 - **Name-bound filters** (`@TileTokenAuth` → `TileTokenFilter`, `@BiketeamM2M` → `BiketeamM2MFilter`):
   the token or shared secret authenticates only the methods carrying the annotation, nothing else.
+- **Applications and devices** (token with `sid`: OAuth, Karoo, Garmin) are refused on
+  `@MemberSessionOnly` methods and never get the platform admin bypass: ask
+  `PedalonsQueryContext.isPlatformAdmin()` about the caller, never `User.isPlatformAdmin()` (ledger `API-203`).
 - The full model (roles, access checkers, permission matrix) is in [SECURITY.md](SECURITY.md).
 
 ## Query Builder

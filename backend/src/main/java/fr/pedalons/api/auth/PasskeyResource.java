@@ -9,6 +9,7 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.auth.AuthService;
 import fr.pedalons.service.auth.PasskeyService;
 import fr.pedalons.service.auth.RefreshTokenCookieFactory;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -40,6 +41,7 @@ public class PasskeyResource {
 
   @GET
   @Path("/registration-options")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Get registration options",
@@ -58,6 +60,7 @@ public class PasskeyResource {
 
   @POST
   @Path("/register")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Register passkey",
@@ -145,6 +148,7 @@ public class PasskeyResource {
 
   @DELETE
   @Path("/{id}")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(summary = "Delete passkey", description = "Delete a passkey")
   @APIResponses({

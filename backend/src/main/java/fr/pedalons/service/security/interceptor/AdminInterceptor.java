@@ -1,7 +1,6 @@
 package fr.pedalons.service.security.interceptor;
 
 import fr.pedalons.common.exception.ForbiddenException;
-import fr.pedalons.domain.user.User;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Admin;
 import jakarta.annotation.Priority;
@@ -20,11 +19,8 @@ public class AdminInterceptor {
   @AroundInvoke
   public Object check(InvocationContext ctx) throws Exception {
     Admin ann = ctx.getMethod().getAnnotation(Admin.class);
-    if (ann != null) {
-      User user = pedalonsQueryContext.getUserNullable();
-      if (user == null || !user.isPlatformAdmin()) {
-        throw new ForbiddenException();
-      }
+    if (ann != null && !pedalonsQueryContext.isPlatformAdmin()) {
+      throw new ForbiddenException();
     }
     return ctx.proceed();
   }

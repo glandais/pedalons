@@ -341,8 +341,14 @@ Errors of the token endpoint follow RFC 6749 ยง5.2 (`{"error":"invalid_grant",โ€
 
 What an application should know:
 
-- The tokens give **everything the member's own session gives**, on that site only (one site per
-  host: an account, its teams and its tokens do not cross domains).
+- The tokens give **what the member's own session gives, short of the account itself**, on that site
+  only (one site per host: an account, its teams and its tokens do not cross domains). Refused with a
+  403 (ledger `API-203`): changing the e-mail address, adding or removing a passkey, approving or
+  denying a device or another application, removing one, signing out everywhere, linking or
+  unlinking a GPS service, exporting the data, deleting the account, reading or renewing the calendar
+  feed token. A platform admin's token is worth a plain member's: no administration, and only their
+  own role in each team. To end its own access, an application calls `POST /api/auth/logout` with
+  `X-Refresh-Token`.
 - The access lasts until the member removes it in Profile > Devices and services, where the
   application is listed under its `client_id`; a revoked access token is refused at once (401).
   A refresh token unused for 90 days expires.

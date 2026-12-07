@@ -8,6 +8,7 @@ import fr.pedalons.dto.gps.response.RouteUploadResponse;
 import fr.pedalons.enums.GpsConnectReturn;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.service.gps.GpsService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -53,6 +54,7 @@ public class GpsResource {
 
   @GET
   @Path("/connect/{serviceType}")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Get OAuth authorization URL",
@@ -140,6 +142,7 @@ public class GpsResource {
 
   @DELETE
   @Path("/disconnect/{serviceType}")
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(summary = "Disconnect GPS service", description = "Disconnect a connected GPS service")
   @APIResponses({

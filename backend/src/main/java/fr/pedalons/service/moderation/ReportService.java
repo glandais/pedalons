@@ -121,7 +121,7 @@ public class ReportService {
   }
 
   private Target resolveTarget(Team team, User reporter, ReportTargetType type, Long targetId) {
-    boolean platformAdmin = reporter.isPlatformAdmin();
+    boolean platformAdmin = pedalonsContext.isPlatformAdmin();
     return switch (type) {
       case MEMBER -> {
         requireMember(team, reporter, type, targetId);
@@ -184,7 +184,7 @@ public class ReportService {
   }
 
   private void requireMember(Team team, User user, ReportTargetType type, Long targetId) {
-    if (user.isPlatformAdmin()) {
+    if (pedalonsContext.isPlatformAdmin()) {
       return;
     }
     if (userTeamRepository.findByUserAndTeam(user.getId(), team.getId()).isEmpty()) {

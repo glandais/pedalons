@@ -141,7 +141,7 @@ public class ModerationService {
 
   private User requireTeamModerator(Team team) {
     User user = pedalonsContext.getUser();
-    if (user.isPlatformAdmin()) {
+    if (pedalonsContext.isPlatformAdmin()) {
       return user;
     }
     boolean moderates =
@@ -156,8 +156,8 @@ public class ModerationService {
   }
 
   /** Whom the caller must not see reports about: themselves, unless they are a platform admin. */
-  private static @Nullable Long excludedTarget(User moderator) {
-    return moderator.isPlatformAdmin() ? null : moderator.getId();
+  private @Nullable Long excludedTarget(User moderator) {
+    return pedalonsContext.isPlatformAdmin() ? null : moderator.getId();
   }
 
   // ------------------------------------------------------------------ decisions

@@ -1,7 +1,6 @@
 package fr.pedalons.service.security;
 
 import fr.pedalons.common.exception.ForbiddenException;
-import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
 import jakarta.annotation.PostConstruct;
@@ -51,8 +50,7 @@ public class SecurityVerifier {
   }
 
   protected boolean hasAccess(EntityType entityType, ActionType action, List<Object> params) {
-    User userNullable = pedalonsContext.getUserNullable();
-    if (userNullable != null && userNullable.isPlatformAdmin()) {
+    if (pedalonsContext.isPlatformAdmin()) {
       return true;
     }
     AccessChecker accessChecker = getAccessChecker(entityType);

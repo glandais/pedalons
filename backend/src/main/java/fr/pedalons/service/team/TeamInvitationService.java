@@ -222,6 +222,7 @@ public class TeamInvitationService {
   @Logged
   public MyInvitationListResponse listMine() {
     User user = pedalonsContext.getUser();
+    boolean platformAdmin = pedalonsContext.isPlatformAdmin();
     List<MyInvitationDto> invitations =
         invitationRepository
             .findPendingForEmail(user.getDomain().getId(), normalize(user.getEmail()))
@@ -229,7 +230,7 @@ public class TeamInvitationService {
             // An invitation to a team they already belong to is noise, not an offer.
             .filter(i ->
                 userTeamRepository.findByUserAndTeam(user.getId(), i.getTeam().getId()).isEmpty())
-            .map(i -> MyInvitationDto.from(i, user.isPlatformAdmin()))
+            .map(i -> MyInvitationDto.from(i, platformAdmin))
             .toList();
     return new MyInvitationListResponse(invitations);
   }

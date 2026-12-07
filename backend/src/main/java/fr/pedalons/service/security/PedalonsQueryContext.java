@@ -14,6 +14,7 @@ import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.platform.DomainRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
+import fr.pedalons.service.device.DeviceJwtService;
 import fr.pedalons.service.team.TeamService;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.vertx.ext.web.RoutingContext;
@@ -44,6 +45,9 @@ public class PedalonsQueryContext {
 
   boolean initialized = false;
 
+  /** The caller is an application or a device, not the member — see {@link #isPlatformAdmin()}. */
+  boolean delegated = false;
+
   /** Memoized result of {@link #getUserNullable()} — see the javadoc there. */
   @Nullable User activeUser;
 
@@ -58,6 +62,7 @@ public class PedalonsQueryContext {
   // for test
   public void setUserForTest(@Nullable User user) {
     this.initialized = true;
+    this.delegated = false;
     this.user = user;
     invalidateUser();
   }
@@ -141,10 +146,21 @@ public class PedalonsQueryContext {
    * God mode for the user behind the current request. Callers holding a {@link User} resolved
    * outside the request context — an ICS calendar token, for instance — must use {@link
    * User#isPlatformAdmin()} directly instead.
+   *
+   * <p>Never for an external application or a paired device: an admin's Karoo, or the application
+   * they connected, holds no more than their role in each team (docs/LEDGER_*.md API-203). Hence
+   * this method and not {@link User#isPlatformAdmin()} for the caller — {@code ArchitectureTest}
+   * checks it.
    */
   public boolean isPlatformAdmin() {
     User userNullable = getUserNullable();
-    return userNullable != null && userNullable.isPlatformAdmin();
+    return userNullable != null && !delegated && userNullable.isPlatformAdmin();
+  }
+
+  /** Whether the caller is an external application or a paired device rather than the member. */
+  public boolean isDelegated() {
+    init();
+    return delegated;
   }
 
   void init() {
@@ -158,6 +174,7 @@ public class PedalonsQueryContext {
     Domain domain = domainResolver.getDomainNullable();
 
     if (identity.getPrincipal() instanceof JsonWebToken jwt) {
+      delegated = DeviceJwtService.isDelegated(identity);
       String userIdStr = jwt.getClaim("userId");
       String domainIdStr = jwt.getClaim("domainId");
       Long tokenDomainId = domainIdStr != null ? TsidUtils.toLong(domainIdStr) : null;
@@ -208,6 +225,7 @@ public class PedalonsQueryContext {
     if (!domainId.equals(claims.domainId())) {
       return null;
     }
+    delegated = claims.delegated();
     return userRepository.findActiveByIdAndDomain(domainId, claims.userId()).orElse(null);
   }
 
@@ -223,12 +241,18 @@ public class PedalonsQueryContext {
         return null;
       }
       String tokenHash = hashToken(refreshToken);
-      return authSessionRepository
-          .findByRefreshTokenHash(tokenHash)
-          .filter(AuthSession::isValid)
-          .map(AuthSession::getUser)
-          .filter(u -> u.getDomain().getId().equals(domainId))
-          .orElse(null);
+      AuthSession session =
+          authSessionRepository
+              .findByRefreshTokenHash(tokenHash)
+              .filter(AuthSession::isValid)
+              .filter(s -> s.getUser().getDomain().getId().equals(domainId))
+              .orElse(null);
+      if (session == null) {
+        return null;
+      }
+      // Nothing ties a cookie to the site: an application can present its own refresh token here.
+      delegated = session.isDelegated();
+      return session.getUser();
     } catch (Exception e) {
       return null;
     }

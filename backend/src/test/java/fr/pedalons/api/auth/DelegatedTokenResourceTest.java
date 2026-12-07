@@ -1,0 +1,225 @@
+package fr.pedalons.api.auth;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.common.TokenUtils;
+import fr.pedalons.domain.auth.AuthSession;
+import fr.pedalons.domain.route.Route;
+import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.Visibility;
+import fr.pedalons.repository.auth.AuthSessionRepository;
+import fr.pedalons.service.device.DeviceJwtService;
+import fr.pedalons.service.security.TileTokenService;
+import io.quarkus.narayana.jta.QuarkusTransaction;
+import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
+import jakarta.inject.Inject;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * What an external application's or a paired device's token may not do without the member
+ * (docs/LEDGER_*.md API-203): take the account over, open or close another access, or act as the
+ * platform admin its owner is.
+ */
+@QuarkusTest
+class DelegatedTokenResourceTest extends AbstractResourceTest {
+
+  private static final String APPLICATION = AuthSession.OAUTH_CLIENT_PREFIX + "Mon appli";
+
+  @Inject AuthSessionRepository authSessionRepository;
+  @Inject DeviceJwtService deviceJwtService;
+  @Inject TileTokenService tileTokenService;
+
+  private User admin;
+
+  private record Tokens(String access, String refresh) {}
+
+  @Override
+  @BeforeEach
+  public void setUp() {
+    super.setUp();
+    admin = dataService.createPlatformAdminUser("padmin@example.com", "Platform Admin");
+  }
+
+  /** A live session of [user], held by [client] — null for the site's own. */
+  private Tokens session(User user, @Nullable String client) {
+    String refreshToken = "refresh-" + UUID.randomUUID();
+    Long sessionId =
+        QuarkusTransaction.requiringNew()
+            .call(() -> {
+              AuthSession session =
+                  new AuthSession(
+                      authSessionRepository
+                          .getEntityManager()
+                          .getReference(User.class, user.getId()),
+                      TokenUtils.hashToken(refreshToken),
+                      Instant.now().plus(Duration.ofDays(30)));
+              session.setDeviceClient(client);
+              authSessionRepository.persistAndFlush(session);
+              return session.getId();
+            });
+    String accessToken =
+        client == null
+            ? jwtService.generateAccessToken(user)
+            : deviceJwtService.generateAccessToken(user, client, sessionId);
+    return new Tokens(accessToken, refreshToken);
+  }
+
+  private static ValidatableResponse get(String token, String path) {
+    return given().auth().oauth2(token).when().get(path).then();
+  }
+
+  // --- The member's own session only ---
+
+  @ParameterizedTest
+  @CsvSource({
+    "POST, /api/auth/email/change-request",
+    "POST, /api/auth/logout-all",
+    "GET, /api/auth/passkeys/registration-options",
+    "POST, /api/auth/passkeys/register",
+    "DELETE, /api/auth/passkeys/0abc",
+    "POST, /api/device/oauth/complete",
+    "POST, /api/device/oauth/deny",
+    "POST, /api/oauth/authorize",
+    "DELETE, /api/users/me/devices/0abc",
+    "POST, /api/users/me/export",
+    "DELETE, /api/users/me",
+    "GET, /api/calendar/token",
+    "POST, /api/calendar/token/regenerate",
+    "GET, /api/gps/connect/GARMIN",
+    "DELETE, /api/gps/disconnect/GARMIN",
+  })
+  void anApplicationAndADeviceAreRefused(String method, String path) {
+    for (String client : new String[] {APPLICATION, "karoo"}) {
+      given()
+          .auth()
+          .oauth2(session(user1, client).access())
+          .contentType(ContentType.JSON)
+          // Refused before the body is read: an empty one would answer 400.
+          .body("{}")
+          .when()
+          .request(method, path)
+          .then()
+          .statusCode(403)
+          .body("code", equalTo("FORBIDDEN"));
+    }
+  }
+
+  @Test
+  void theMembersOwnSessionIsNotRefused() {
+    String token = session(user1, null).access();
+    get(token, "/api/calendar/token").statusCode(200);
+    given()
+        .auth()
+        .oauth2(token)
+        .contentType(ContentType.JSON)
+        .when()
+        .post("/api/auth/logout-all")
+        .then()
+        .statusCode(204);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {APPLICATION, "karoo"})
+  void theRestOfTheApiStaysOpen(String client) {
+    String token = session(user1, client).access();
+    get(token, "/api/users/me").statusCode(200);
+    get(token, "/api/device/me").statusCode(200);
+    get(token, "/api/device/routes").statusCode(200);
+  }
+
+  /** Refreshed there, the device would get the site's token, which nothing above refuses. */
+  @ParameterizedTest
+  @ValueSource(strings = {APPLICATION, "karoo", "garmin"})
+  void noDelegatedSessionRefreshesOnTheSite(String client) {
+    String refreshToken = session(user1, client).refresh();
+    given()
+        .header("X-Refresh-Token", refreshToken)
+        .contentType(ContentType.JSON)
+        .when()
+        .post("/api/auth/refresh")
+        .then()
+        .statusCode(403);
+    given()
+        .cookie("refresh_token", refreshToken)
+        .contentType(ContentType.JSON)
+        .when()
+        .post("/api/auth/refresh")
+        .then()
+        .statusCode(403);
+  }
+
+  // --- No platform admin bypass ---
+
+  @Test
+  void anAdminsApplicationIsNoPlatformAdmin() {
+    String members = "/api/teams/" + team1Slug + "/members";
+
+    String site = session(admin, null).access();
+    get(site, "/api/admin/users").statusCode(200);
+    get(site, members).statusCode(200);
+
+    for (String client : new String[] {APPLICATION, "karoo"}) {
+      String delegated = session(admin, client).access();
+      get(delegated, "/api/admin/users").statusCode(403);
+      get(delegated, members).statusCode(403);
+    }
+  }
+
+  /** The downloads' cookie fallback takes any live refresh token, the application's included. */
+  @Test
+  void anAdminsApplicationIsNoPlatformAdminThroughTheCookieEither() {
+    Route route = dataService.createRoute(team1, user1, "Team Route", Visibility.TEAM);
+    String path = "/api/teams/" + team1Slug + "/routes/" + route.getSlug();
+
+    given()
+        .cookie("refresh_token", session(admin, null).refresh())
+        .when()
+        .get(path)
+        .then()
+        .statusCode(200);
+    given()
+        .cookie("refresh_token", session(admin, APPLICATION).refresh())
+        .when()
+        .get(path)
+        .then()
+        .statusCode(404);
+  }
+
+  @Test
+  void aTileTokenRemembersWhoAskedForIt() {
+    assertFalse(mintedTileTokenIsDelegated(session(admin, null).access()));
+    assertTrue(mintedTileTokenIsDelegated(session(admin, APPLICATION).access()));
+  }
+
+  private boolean mintedTileTokenIsDelegated(String accessToken) {
+    String tileToken =
+        given()
+            .auth()
+            .oauth2(accessToken)
+            .contentType(ContentType.JSON)
+            .when()
+            .post("/api/tiles/token")
+            .then()
+            .statusCode(200)
+            .extract()
+            .path("token");
+    var claims = tileTokenService.verify(tileToken, Instant.now()).orElseThrow();
+    assertEquals(admin.getId(), claims.userId());
+    return claims.delegated();
+  }
+}

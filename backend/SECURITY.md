@@ -77,6 +77,7 @@ The backend issues and validates JWT tokens on every request.
 | `@Public` | Service | No interceptor: the explicit statement that the method needs no login |
 | `@TileTokenAuth` | REST | Name binding: only these methods accept a `?t=` tile token (see [Request Filters](#request-filters)) |
 | `@BiketeamM2M` | REST | Name binding: biketeam's shared secret, migration endpoints only |
+| `@MemberSessionOnly` | REST | Name binding: refuses (403) an OAuth application's or a paired device's token (see [Applications and devices](#applications-and-devices-api-203)) |
 
 Every service method a resource calls must carry one of `@Admin` / `@CheckAccess` / `@Logged` /
 `@Public` — `ArchitectureTest` fails otherwise.
@@ -121,6 +122,23 @@ The `PedalonsQueryContext` (request-scoped) handles this resolution lazily on fi
 Two additional resolution paths exist:
 - **JWT domainId claim**: For clients (e.g. Garmin devices) that embed `domainId` in their JWT when HTTP headers don't resolve a domain
 - **Cookie fallback**: Browser direct requests (file downloads, images) resolved via `refresh_token` cookie
+
+### Applications and devices (API-203)
+
+An external application (OAuth, `API-199`) and a paired Karoo or Garmin hold a token that carries
+`sid`, the id of their session; the site's and the app's tokens never do. Such a **delegated** token
+reads and writes what the member can, except:
+
+- **The methods annotated `@MemberSessionOnly`** answer 403: e-mail change, passkey registration and
+  removal, pairing (approve, deny), OAuth consent, sign-out everywhere, removing a device, linking or
+  unlinking a GPS service, data export, account deletion, calendar feed token. Annotate any new
+  endpoint that decides who holds the account, opens or closes another access, or hands out an access
+  that outlives the application's revocation.
+- **No platform admin bypass**: `PedalonsQueryContext.isPlatformAdmin()` is false, so `@Admin` refuses
+  and the caller keeps their real role in each team. Ask the context, never `User.isPlatformAdmin()`,
+  about the caller (`ArchitectureTest`). The cookie fallback and the tile token follow the same rule.
+- **It renews only where it was born**: `/api/auth/refresh` refuses every delegated session, since it
+  would answer with the site's token, without `sid`.
 
 ---
 
@@ -547,15 +565,16 @@ case JOIN, LEAVE -> {
 
 ## Request Filters
 
-Three JAX-RS filters run before the resource method, in `fr.pedalons.service.security`:
+These JAX-RS filters run before the resource method, in `fr.pedalons.service.security`:
 
 | Filter | Applies to | What it does |
 |--------|-----------|--------------|
 | `CrossSiteRequestFilter` | Every request carrying the `refresh_token` cookie and no bearer | Rejects cross-site state-changing requests. The cookie is `SameSite=Lax` (the SSR server must read it on a document request from an external link), so this filter is the CSRF choke point for the cookie-authenticated endpoints |
 | `TileTokenFilter` | Methods annotated `@TileTokenAuth` | Turns a valid `?t=` tile token (short-lived, see `TileTokenService`) into claims `PedalonsQueryContext` picks up. MapLibre fetches tiles itself and cannot send a header |
 | `BiketeamM2MFilter` | Methods annotated `@BiketeamM2M` | Checks `X-Biketeam-Migration-Secret` (constant-time) on `/api/internal/biketeam-migration`; a bare 404 when the feature is disabled |
+| `MemberSessionFilter` | Methods annotated `@MemberSessionOnly` | 403 to a token that carries `sid` (OAuth application, Karoo, Garmin) |
 
-The two name-bound filters are narrow on purpose: the token or secret authenticates only the methods
+`TileTokenFilter` and `BiketeamM2MFilter` are narrow on purpose: the token or secret authenticates only the methods
 carrying the annotation, nothing else.
 
 ---

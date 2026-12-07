@@ -108,7 +108,8 @@ public class BiketeamMigrationGrantService {
       return BiketeamMigrationBlockReason.LOGIN_REQUIRED;
     }
     if (target.state() == BiketeamMigrationTargetState.EXISTING_MIGRATED
-        && !targetResolver.mayAdminister(user, requireTeamId(target))) {
+        && !targetResolver.mayAdminister(
+            user, requireTeamId(target), pedalonsContext.isPlatformAdmin())) {
       return BiketeamMigrationBlockReason.NOT_TEAM_ADMIN;
     }
     return null;
@@ -160,7 +161,8 @@ public class BiketeamMigrationGrantService {
       throw new ConflictException(ErrorCode.BIKETEAM_MIGRATION_RUNNING);
     }
     if (target.state() == BiketeamMigrationTargetState.EXISTING_MIGRATED
-        && !targetResolver.mayAdminister(user, requireTeamId(target))) {
+        && !targetResolver.mayAdminister(
+            user, requireTeamId(target), pedalonsContext.isPlatformAdmin())) {
       throw new ForbiddenException(ErrorCode.BIKETEAM_NOT_TEAM_ADMIN);
     }
 

@@ -106,7 +106,8 @@ public class CalendarService {
     User user = pedalonsQueryContext.getUser();
     // The in-app team calendar is a view of the team the caller opened: a platform admin sees it
     // whole, drafts included, as the team's own lists show them (docs/LEDGER_*.md API-137).
-    return getTeamEvents(team, user, resolveFrom(from), resolveTo(to), user.isPlatformAdmin());
+    return getTeamEvents(
+        team, user, resolveFrom(from), resolveTo(to), pedalonsQueryContext.isPlatformAdmin());
   }
 
   @CheckAccess(entityType = EntityType.CALENDAR, action = ActionType.LIST)
@@ -356,7 +357,7 @@ public class CalendarService {
    * <p>The ICS feeds authenticate through a calendar token rather than a session, so the caller
    * decides whether the platform admin's bypass applies — {@link
    * fr.pedalons.service.security.PedalonsQueryContext#isPlatformAdmin()} would see no user there.
-   * Only the in-app team calendar passes {@code user.isPlatformAdmin()}; the personal agenda and
+   * Only the in-app team calendar passes the caller's bypass; the personal agenda and
    * the exported feeds pass {@code false} (docs/LEDGER_*.md API-137).
    */
   private List<Publication> getPublications(

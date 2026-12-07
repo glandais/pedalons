@@ -17,6 +17,7 @@ import fr.pedalons.enums.ListViewMode;
 import fr.pedalons.enums.Status;
 import fr.pedalons.service.common.PublicationService;
 import fr.pedalons.service.device.PairedDeviceService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import fr.pedalons.service.user.ProfileSummaryService;
 import fr.pedalons.service.user.UserAvatarService;
 import fr.pedalons.service.user.UserExportService;
@@ -241,6 +242,7 @@ public class UserResource {
 
   @DELETE
   @Path("/me/devices/{deviceId}")
+  @MemberSessionOnly
   @Operation(
       operationId = "unpairDevice",
       summary = "Unpair a device",
@@ -315,6 +317,7 @@ public class UserResource {
 
   @POST
   @Path("/me/export")
+  @MemberSessionOnly
   // The request carries no body, so no Content-Type is sent either — without this the class-level
   // @Consumes(APPLICATION_JSON) makes RESTEasy answer 415.
   @Consumes(MediaType.WILDCARD)
@@ -420,6 +423,7 @@ public class UserResource {
 
   @DELETE
   @Path("/me")
+  @MemberSessionOnly
   @Operation(
       summary = "Delete current user",
       description =

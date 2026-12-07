@@ -5,7 +5,6 @@ import static fr.pedalons.common.TokenUtils.generateSecureToken;
 import static fr.pedalons.common.TokenUtils.hashToken;
 
 import fr.pedalons.common.exception.BadRequestException;
-import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.OAuthAuthorizationCode;
 import fr.pedalons.domain.user.User;
@@ -39,7 +38,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
@@ -99,20 +97,16 @@ public class OAuthService {
   @Inject RefreshTokenRotation refreshTokenRotation;
   @Inject DomainResolver domainResolver;
   @Inject PedalonsQueryContext pedalonsQueryContext;
-  @Inject JsonWebToken jwt;
 
   /**
    * The signed-in member approved the request: mints the code and builds where the browser goes.
+   * The member, on the site: the resource is {@link
+   * fr.pedalons.service.security.annotation.MemberSessionOnly}, or an application approving the next
+   * would make a consent given once renew itself without anyone pressing anything.
    */
   @Transactional
   @Logged
   public OAuthAuthorizeResponse authorize(OAuthAuthorizeRequest request) {
-    // The approval is the member's, on the site: a token that names a session is an
-    // application's or a device's, and one of those approving the next would make a consent
-    // given once renew itself without anyone pressing anything.
-    if (jwt.getClaim(DeviceJwtService.SESSION_CLAIM) != null) {
-      throw new ForbiddenException();
-    }
     Long domainId = domainResolver.getDomainId();
     Long userId = pedalonsQueryContext.getUserId();
     String clientId = request.clientId().trim();
