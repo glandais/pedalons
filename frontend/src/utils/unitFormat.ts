@@ -132,7 +132,8 @@ export function formatPercent(percent: number, locale: string): string {
 
 /** A gradient, to the tenth: « 6,5 % » (fr), « 6.5 % » (en) — the app's `formatGrade`. */
 export function formatGrade(percent: number, locale: string): string {
-  return withUnit(formatNumber(percent, locale, 1), '%')
+  // A hair under zero rounds to 0, never to « -0,0 % »
+  return withUnit(formatNumber(Math.abs(percent) < 0.05 ? 0 : percent, locale, 1), '%')
 }
 
 /**

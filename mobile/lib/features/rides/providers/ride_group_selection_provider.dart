@@ -469,14 +469,14 @@ List<String> distinctRouteSlugs(RideDto ride) => <String>[
   for (final RideRouteLayer layer in rideRouteLayers(ride)) layer.routeSlug,
 ];
 
-/// La pente des montées sous chaque barre du profil d'un parcours de la
-/// sortie, et sa couleur (ledger `MOB-105`), **mémorisées** avec le profil.
+/// La pente lissée sous chaque barre du profil d'un parcours de la
+/// sortie, et sa couleur (ledger `MOB-222`), **mémorisées** avec le profil.
 /// Les couleurs sont celles du [MapTone] de la clé : le ton du **thème**, le
 /// profil se pose sur l'interface.
 ///
 /// `null` sans profil.
-final rideRouteClimbBarsProvider =
-    Provider.family<AsyncValue<ClimbBars?>, ({RouteRef route, MapTone tone})>((
+final rideRouteGradeBarsProvider =
+    Provider.family<AsyncValue<GradeBars?>, ({RouteRef route, MapTone tone})>((
       Ref ref,
       ({RouteRef route, MapTone tone}) arg,
     ) {
@@ -490,7 +490,7 @@ final rideRouteClimbBarsProvider =
         final ElevationSamples? s = samples.value;
         return s == null
             ? null
-            : climbBars(s, d.tracks, palette: MapPalette.of(arg.tone));
+            : gradeBars(s, d.tracks, palette: MapPalette.of(arg.tone));
       });
     }, isAutoDispose: true);
 

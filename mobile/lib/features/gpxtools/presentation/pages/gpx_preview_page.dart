@@ -259,7 +259,7 @@ class _GpxPreviewPageState extends ConsumerState<GpxPreviewPage>
                         .state =
                     v,
             offersWind: offeredWind != null,
-            windLeg: mode.windLeg,
+            windLeg: offeredWind,
             colorBySwitchKey: keys.gpxTools.previewColorBy,
           ),
         ),

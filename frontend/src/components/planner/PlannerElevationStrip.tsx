@@ -55,7 +55,10 @@ export function PlannerElevationStrip({
     [mappable, colors]
   )
   const surfaceLabelAt = useMemo(
-    () => (i: number) => t(CLASS_LABEL_KEYS[mappable?.surface[i] ?? 'unknown']),
+    () => (i: number) => {
+      const surface = mappable?.surface[i] ?? 'unknown'
+      return t(surface === 'unknown' ? 'map.tooltip.surfaceUnknown' : CLASS_LABEL_KEYS[surface])
+    },
     [mappable, t]
   )
   // The segment starting at entry i is dashed when it is (part of) a straight line

@@ -7,7 +7,7 @@ import type frCommon from '../locales/fr/common.json'
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common'
-    // Keys are flat, dots included (`map.tooltip.climb`): not paths into nested objects.
+    // Keys are flat, dots included (`map.tooltip.wind`): not paths into nested objects.
     keySeparator: false
     resources: { common: typeof frCommon }
   }

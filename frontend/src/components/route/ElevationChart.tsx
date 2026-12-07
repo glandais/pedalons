@@ -21,7 +21,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Box, Flex, Text, useMantineTheme } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { elevationsInWindow, getElevationAxisBounds, getPointClimbGradient } from '../map/mapUtils'
+import { elevationsInWindow, getElevationAxisBounds } from '../map/mapUtils'
 import { crosshairPlugin, type ChartWithCrosshair } from './chartCrosshair'
 import { elevationAfterBuildTicks } from './elevationAxis'
 import { waypointAt, waypointMarkersPlugin } from './waypointMarkersPlugin'
@@ -31,7 +31,8 @@ import { useUnits } from '../../hooks/useUnits'
 import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { slopeColor, useThemePalette } from '@/lib/mapPalette'
-import { windSectorOf } from '@/lib/weatherOnRoute'
+import { windSectorOf, type PointWind } from '@/lib/weatherOnRoute'
+import { difficultyOf, pointGrades } from '@/lib/routeDifficulty'
 import type { MappableRoute } from './RouteMapView'
 import { breaksGradient, colorBreaks, sampleProfile, sampledIndexOf } from './profileSampling'
 import {
@@ -87,15 +88,15 @@ export interface ElevationChartProps {
   /** Draws the segment starting at this data index dashed (a straight line of the route planner). */
   dashedSegment?: (p0Index: number) => boolean
   /**
-   * What colours the profile: the climb's grade (default) or, with `surfaceAt`, the surface of each
+   * What colours the profile: the grade (default) or, with `surfaceAt`, the surface of each
    * segment (route planner, WEB-100 C1a). The fill follows the line.
    */
   colorBy?: 'grade' | 'surface'
   /** The colour of the segment starting at this data index, when `colorBy` is `surface`. */
   surfaceAt?: (p0Index: number) => string
   /**
-   * The name of the surface of the segment starting at this data index, said in the tooltip when
-   * the profile is coloured by surface: the legend of the colours under the pointer, as the wind's.
+   * The name of the surface of the segment starting at this data index, said in the tooltip
+   * whatever colours the profile.
    */
   surfaceLabelAt?: (p0Index: number) => string
   /**
@@ -103,6 +104,11 @@ export interface ElevationChartProps {
    * colours, and the point's wind in the tooltip. The profile itself keeps `colorBy`.
    */
   wind?: ProfileWind
+  /**
+   * How the forecast wind meets every point of the profile: said in the tooltip, with the equivalent
+   * grade, in every mode (docs/LEDGER_*.md WEB-281).
+   */
+  forecastWinds?: readonly (PointWind | undefined)[]
   /** The waypoint to highlight on the profile, if it is one of the route's. */
   selectedWaypoint?: WaypointDto | null
   /** A click on a waypoint marker of the profile. */
@@ -129,6 +135,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
       surfaceAt,
       surfaceLabelAt,
       wind,
+      forecastWinds,
       selectedWaypoint = null,
       onSelectWaypoint,
       zoom,
@@ -176,12 +183,12 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
       [colorScheme, theme.colors.dark, theme.colors.gray]
     )
 
-    // Flatten all track points and climbs from multiple tracks
+    // Flatten all track points and grades from multiple tracks
     const trackPoints = useMemo(
       () => route.tracks.flatMap((track) => track.line.coordinates) || [],
       [route.tracks]
     )
-    const climbs = useMemo(() => route.tracks.flatMap((track) => track.climbs), [route.tracks])
+    const grades = useMemo(() => pointGrades(route.tracks).flat(), [route.tracks])
     const xs = useMemo(() => Float64Array.from(trackPoints, (p) => p[3]), [trackPoints])
     const ys = useMemo(() => Float64Array.from(trackPoints, (p) => p[2]), [trackPoints])
 
@@ -240,14 +247,14 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
     const pointColors = wind?.pointColors
     const colors = useMemo(
       () =>
-        trackPoints.map((p, i) =>
+        trackPoints.map((_, i) =>
           pointColors
             ? (pointColors[i] ?? neutral)
             : bySurface
               ? surfaceAt(i)
-              : slopeColor(palette, getPointClimbGradient(p, climbs))
+              : slopeColor(palette, grades[i])
         ),
-      [trackPoints, climbs, bySurface, surfaceAt, palette, pointColors, neutral]
+      [trackPoints, grades, bySurface, surfaceAt, palette, pointColors, neutral]
     )
     const dashed = useMemo(
       () => (dashedSegment ? trackPoints.map((_, i) => dashedSegment(i)) : null),
@@ -277,7 +284,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
       [xs, ys, styles, sampleWindow]
     )
 
-    // Prepare chart data with per climb-part gradient coloring on a linear (distance-in-meters)
+    // Prepare chart data with per-segment gradient coloring on a linear (distance-in-meters)
     // x-axis, which is what makes zoom sync against the map possible. The colours are a canvas
     // gradient with hard stops, built again only when the axis moves: one path to stroke and fill.
     // Dashes need per-segment styles; only the route planner draws them, on short routes.
@@ -363,101 +370,62 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
             bodyColor: chartColors.text,
             borderColor: chartColors.grid,
             borderWidth: 1,
+            // Every line is in words: no swatch beside them
+            displayColors: false,
+            // The same lines as the app's, in every mode (docs/LEDGER_*.md WEB-281):
+            //   26,4 km · 392 m · 13 %
+            //   Asphalte
+            //   Vent dans le dos, 25 km/h
+            //   Équivalent 12,5 %
+            //   Ravitaillement : Café du Port
+            // A line with nothing to say is left out.
             callbacks: {
               title: (items: TooltipItem<'line'>[]) => {
-                if (items.length > 0) {
-                  const point = trackPoints[sources[items[0].dataIndex]]
-                  return `${distanceFormat(point[3])}`
-                }
-                return ''
-              },
-              labelColor: (item: TooltipItem<'line'>) => {
-                const color = colors[sources[item.dataIndex]] ?? neutral
-                return { borderColor: color, backgroundColor: color }
+                if (items.length === 0) return ''
+                const source = sources[items[0].dataIndex]
+                const slope = grades[source]
+                return [
+                  distanceFormat(xs[source]),
+                  elevation(items[0].parsed.y ?? 0),
+                  ...(slope === undefined ? [] : [grade(slope)]),
+                ].join(' · ')
               },
               label: (item: TooltipItem<'line'>) => {
-                const point = trackPoints[sources[item.dataIndex]]
-                // Grade of the climb part the point falls in (matching prendslaroue's precision).
-                const gradient = getPointClimbGradient(point, climbs)
-
-                let label = `${elevation(item.parsed.y ?? 0)}`
-                if (gradient !== 0) {
-                  label += ` (${grade(gradient)})`
-                }
-                return label
-              },
-              // Climb index + per-part breakdown, à la prendslaroue:
-              //   Montée (i/n) : <gain> / <length> (<avg>%)
-              //   Partie (j/m) : <length> (<grade>%)
-              // The waypoints about there: « Ravitaillement : Café du Port ».
-              footer: (items: TooltipItem<'line'>[]) => {
-                if (items.length === 0) return []
-                const dist = xs[sources[items[0].dataIndex]]
-                const x = xRange ?? { min: 0, max: route.distance }
-                const tolerance = Math.max(50, (x.max - x.min) / 150)
-                return waypointsNear(markers, dist, tolerance).map((w) => {
-                  const type = t(`routes.waypoints.type.${waypointTypeOf(w.type)}`)
-                  return w.name ? t('routes.waypoints.tooltipNamed', { type, name: w.name }) : type
-                })
-              },
-              afterLabel: (item: TooltipItem<'line'>) => {
                 const source = sources[item.dataIndex]
-                const dist = xs[source]
                 const lines: string[] = []
-                // The surface in words, never by the profile's colour alone: « Revêtement : Terre »
-                if (bySurface && surfaceLabelAt) {
-                  lines.push(t('map.tooltip.surface', { surface: surfaceLabelAt(source) }))
-                }
-                // In words, never by the band's colour alone: « Vent de 3/4 face, 18 km/h » — the
-                // sector by the angle alone, the strength the band's shade follows beside it. In the
-                // Météo mode only; a point without a known wind says so rather than leave the band's
-                // neutral blue unexplained.
-                const point = wind?.winds[source]
-                if (wind) {
+                if (surfaceLabelAt) lines.push(surfaceLabelAt(source))
+                // « Vent de 3/4 face, 18 km/h »: the sector by the angle alone, the strength beside
+                // it. In the Météo and Difficulté modes a point without a known wind says so rather
+                // than leave the neutral blue unexplained.
+                const point = forecastWinds?.[source] ?? wind?.winds[source]
+                const slope = grades[source]
+                if (point) {
                   lines.push(
-                    point
-                      ? t('map.tooltip.wind', {
-                          wind: t(
-                            `rides.weather.windSector.${windSectorOf(point.alignment) satisfies 'TAIL' | 'QUARTER_TAIL' | 'CROSS' | 'QUARTER_HEAD' | 'HEAD'}`
-                          ),
-                          speed: speedFormat(point.speed),
-                        })
-                      : t('rides.weather.relativeWindUnknown')
-                  )
-                }
-
-                for (let ci = 0; ci < climbs.length; ci++) {
-                  const climb = climbs[ci]
-                  if (dist < climb.startDistance || dist > climb.endDistance) continue
-
-                  // docs/LEDGER_*.md API-10: a climb named by the waypoint at its top says so.
-                  lines.push(
-                    t(climb.name ? 'map.tooltip.climbNamed' : 'map.tooltip.climb', {
-                      name: climb.name,
-                      index: ci + 1,
-                      total: climbs.length,
-                      gain: elevation(climb.elevationGain),
-                      distance: distanceFormat(climb.endDistance - climb.startDistance),
-                      gradient: grade(climb.averageGradient),
+                    t('map.tooltip.wind', {
+                      wind: t(
+                        `rides.weather.windSector.${windSectorOf(point.alignment) satisfies 'TAIL' | 'QUARTER_TAIL' | 'CROSS' | 'QUARTER_HEAD' | 'HEAD'}`
+                      ),
+                      speed: speedFormat(point.speed),
                     })
                   )
-
-                  if (climb.parts.length > 1) {
-                    for (let pi = 0; pi < climb.parts.length; pi++) {
-                      const part = climb.parts[pi]
-                      if (dist < part.startDistance || dist > part.endDistance) continue
-                      lines.push(
-                        t('map.tooltip.part', {
-                          index: pi + 1,
-                          total: climb.parts.length,
-                          distance: distanceFormat(part.endDistance - part.startDistance),
-                          gradient: grade(part.grade),
-                        })
-                      )
-                      break
-                    }
+                  if (slope !== undefined) {
+                    lines.push(
+                      t('map.tooltip.equivalent', {
+                        grade: grade(difficultyOf(slope / 100, point)),
+                      })
+                    )
                   }
-                  break
+                } else if (wind) {
+                  lines.push(t('rides.weather.relativeWindUnknown'))
+                }
+                // The waypoints about there: « Ravitaillement : Café du Port »
+                const x = xRange ?? { min: 0, max: route.distance }
+                const tolerance = Math.max(50, (x.max - x.min) / 150)
+                for (const w of waypointsNear(markers, xs[source], tolerance)) {
+                  const type = t(`routes.waypoints.type.${waypointTypeOf(w.type)}`)
+                  lines.push(
+                    w.name ? t('routes.waypoints.tooltipNamed', { type, name: w.name }) : type
+                  )
                 }
                 return lines
               },
@@ -579,12 +547,9 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
         animation: false,
       }),
       [
-        trackPoints,
         xs,
         sources,
-        colors,
-        neutral,
-        climbs,
+        grades,
         chartColors,
         config,
         distanceFormat,
@@ -600,9 +565,9 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
         markers,
         selectedWaypoint,
         wind,
+        forecastWinds,
         windRuns,
         speedFormat,
-        bySurface,
         surfaceLabelAt,
       ]
     )

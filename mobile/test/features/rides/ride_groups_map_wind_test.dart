@@ -319,7 +319,7 @@ void main() {
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     expect(
       track(tester).segmentColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(0)),
     );
   });
 
@@ -338,43 +338,45 @@ void main() {
     await pump(tester, leg: fixtureLeg(), mode: RouteColorBy.grade);
 
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
-    // Aucune montée sur ce tracé plat : tout est au bleu neutre, plus jamais
-    // la couleur unie du groupe.
+    // Un tracé plat : la teinte de 0 %, plus jamais la couleur unie du groupe.
     final List<Color> colors = track(tester).segmentColors!;
     expect(colors, hasLength(30));
-    expect(colors, everyElement(MapPalette.light.slopeNeutral));
+    expect(colors, everyElement(MapPalette.light.slopeColor(0)));
   });
 
-  testWidgets('mode Pente : une montée prend la teinte de sa pente, le reste '
-      'le bleu neutre', (WidgetTester tester) async {
-    final RouteDetailDto climbing = route.copyWith(
-      tracks: <TrackDto>[
-        route.tracks.single.copyWith(
-          climbs: const <ClimbDto>[
-            ClimbDto(
-              startDistance: 5000,
-              endDistance: 10000,
-              elevationGain: 300,
-              averageGradient: 6,
-              maxGradient: 9,
-              parts: <ClimbPartDto>[],
-            ),
-          ],
-        ),
-      ],
-    );
+  testWidgets('mode Pente : chaque segment à la teinte de sa pente, descente '
+      'comprise', (WidgetTester tester) async {
+    final TrackDto flat = route.tracks.single;
+    // 6 % sur les quinze premiers segments, −6 % ensuite.
+    double elevation = 300;
+    final List<List<double>> coordinates = <List<double>>[
+      for (int i = 0; i < flat.line.coordinates.length; i++)
+        <double>[
+          flat.line.coordinates[i][0],
+          flat.line.coordinates[i][1],
+          if (i == 0)
+            elevation
+          else
+            elevation +=
+                (i <= 15 ? 0.06 : -0.06) *
+                (flat.line.coordinates[i][3] - flat.line.coordinates[i - 1][3]),
+          flat.line.coordinates[i][3],
+        ],
+    ];
     await pump(
       tester,
       leg: fixtureLeg(),
       mode: RouteColorBy.grade,
-      geometry: climbing,
+      geometry: route.copyWith(
+        tracks: <TrackDto>[
+          flat.copyWith(line: flat.line.copyWith(coordinates: coordinates)),
+        ],
+      ),
     );
 
     final List<Color> colors = track(tester).segmentColors!;
-    expect(colors.sublist(0, 5), everyElement(MapPalette.light.slopeNeutral));
-    // Un segment se lit sur son sommet de départ, bornes incluses.
-    expect(colors.sublist(5, 11), everyElement(MapPalette.light.slopeColor(6)));
-    expect(colors.sublist(11), everyElement(MapPalette.light.slopeNeutral));
+    expect(colors.sublist(0, 15), everyElement(MapPalette.light.slopeColor(6)));
+    expect(colors.sublist(15), everyElement(MapPalette.light.slopeColor(-6)));
   });
 
   testWidgets('mode Revêtement sans revêtement connu : la pente', (
@@ -384,7 +386,7 @@ void main() {
 
     expect(
       track(tester).segmentColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(0)),
     );
   });
 
@@ -427,7 +429,7 @@ void main() {
       expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
       expect(
         track(tester).segmentColors,
-        everyElement(MapPalette.light.slopeNeutral),
+        everyElement(MapPalette.light.slopeColor(0)),
       );
     });
   }
@@ -486,7 +488,7 @@ void main() {
     expect(map(tester).markers, isEmpty);
     expect(
       map(tester).tracks.single.segmentColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(0)),
     );
 
     // Retour : la carte encastrée aussi.
@@ -495,7 +497,7 @@ void main() {
     expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
     expect(
       track(tester).segmentColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(0)),
     );
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
   });

@@ -7,9 +7,7 @@ import 'package:pedalons/features/routes/domain/route_difficulty.dart';
 import 'package:pedalons/features/routes/domain/route_elevation_builder.dart';
 import 'package:pedalons/features/routes/domain/route_wind.dart';
 import 'package:pedalons/features/routes/domain/track_wind_bars.dart';
-import 'package:pedalons/features/routes/presentation/widgets/route_surface_section.dart';
 
-import '../../support/localization.dart';
 import '../rides/ride_fixtures.dart';
 
 /// Le vent sous le profil (ledger `MOB-106`, `WEB-245`, `WEB-247`) : une
@@ -52,8 +50,6 @@ final List<WeatherCheckpointDto> _tailThenHead = <WeatherCheckpointDto>[
 ];
 
 void main() {
-  setUpAll(loadTestTranslations);
-
   test('deux traces : la bande de la seconde est sous ses barres, '
       'le pont entre elles inconnu', () {
     // La seconde trace commence ~55 km à l'est : le profil compte ce saut,
@@ -95,12 +91,6 @@ void main() {
         expect(bars.colors[i], MapPalette.light.slopeNeutral);
       }
     }
-    // L'info-bulle lit la barre sous le réticule.
-    expect(
-      windTip(samples, bars, secondStart + 5000)!.speed,
-      closeTo(30, 1e-9),
-    );
-    expect(windTip(samples, bars, 5000)!.alignment, closeTo(1, 1e-6));
   });
 
   test('un vent inconnu — un bout sans prévision — prend le bleu neutre, '
@@ -127,7 +117,6 @@ void main() {
 
     expect(bars.winds, everyElement(isNull));
     expect(bars.colors, everyElement(MapPalette.light.slopeNeutral));
-    expect(windTip(samples, bars, 8000), isNull);
   });
 
   test('Difficulté : les barres du profil, la bande absente', () {
@@ -153,8 +142,12 @@ void main() {
         difficultyOf(0, const PointWind(alignment: -1, speed: 30)),
       ),
     );
-    // Le vent reste dit à l'info-bulle.
-    expect(windTip(samples, bars, 5000)!.speed, closeTo(30, 1e-9));
+    // Le vent et la pente équivalente restent dits à l'info-bulle.
+    expect(bars.winds[5]!.speed, closeTo(30, 1e-9));
+    expect(
+      bars.equivalents[5],
+      closeTo(difficultyOf(0, const PointWind(alignment: -1, speed: 30)), 1e-6),
+    );
   });
 
   test('la clé compare le leg par identité, et le mode de coloration', () {
@@ -177,40 +170,6 @@ void main() {
             coloring: WindColoring.difficulty,
           ),
       isFalse,
-    );
-  });
-
-  test('l\'info-bulle dit le secteur et la vitesse', () {
-    final List<TrackDto> tracks = <TrackDto>[_northbound(10)];
-    final ElevationSamples samples = elevationSamplesFromLines(
-      tracks.map((TrackDto t) => t.line.coordinates),
-      targetBars: 10,
-    )!;
-    final WindBars bars = windBars(
-      samples,
-      tracks,
-      _leg(<WeatherCheckpointDto>[_forecast(0, 0), _forecast(20000, 0)]),
-      palette: MapPalette.light,
-    );
-    // L'espace avant l'unité est insécable.
-    expect(
-      windTipLabel(
-        samples,
-        bars,
-        5000,
-        UnitSystem.metric,
-      ).replaceAll(RegExp(r'\s'), ' '),
-      'Vent de face, 30 km/h',
-    );
-    final WindBars unknown = windBars(
-      samples,
-      tracks,
-      _leg(const <WeatherCheckpointDto>[]),
-      palette: MapPalette.light,
-    );
-    expect(
-      windTipLabel(samples, unknown, 5000, UnitSystem.metric),
-      'Vent inconnu',
     );
   });
 }

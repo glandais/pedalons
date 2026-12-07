@@ -20,14 +20,21 @@ void main() {
   });
 
   group('slopeColor', () {
-    test('le neutre pour une pente nulle', () {
-      expect(light.slopeColor(0), light.slopeNeutral);
-      expect(dark.slopeColor(0), dark.slopeNeutral);
+    test('le neutre pour une pente inconnue seulement', () {
+      expect(light.slopeColor(null), light.slopeNeutral);
+      expect(dark.slopeColor(null), dark.slopeNeutral);
+      expect(light.slopeColor(0), light.slopeStops.first.$2);
+    });
+
+    test('la couleur du vent dans le dos en descente, pleine à −3 %', () {
+      expect(light.slopeColor(-3), light.wind(RelativeWind.tail));
+      expect(light.slopeColor(-9), light.wind(RelativeWind.tail));
+      expect(light.slopeColor(-1.5), isNot(light.slopeStops.first.$2));
     });
 
     test('la couleur du palier sur un palier, la dernière au-delà', () {
       final List<(double, Color)> s = light.slopeStops;
-      for (final (double, Color) stop in s.skip(1)) {
+      for (final (double, Color) stop in s) {
         expect(light.slopeColor(stop.$1), stop.$2);
       }
       expect(light.slopeColor(0.1), s.first.$2);
@@ -36,7 +43,17 @@ void main() {
 
     test('la couleur de la même pente équivalente en mode Difficulté', () {
       for (final MapPalette p in <MapPalette>[light, dark]) {
-        for (final double g in <double>[-6, -1.5, 0.4, 2, 5.3, 7.9, 10, 15]) {
+        for (final double g in <double>[
+          -6,
+          -1.5,
+          0,
+          0.4,
+          2,
+          5.3,
+          7.9,
+          10,
+          15,
+        ]) {
           expect(p.slopeColor(g), p.difficultyColor(g), reason: '$g');
         }
       }

@@ -48,6 +48,17 @@ List<WaypointDto> sortWaypoints(Iterable<WaypointDto> waypoints) {
   ];
 }
 
+/// Les points du tracé à [tolerance] mètres au plus de [distance]
+/// (`waypointsNear` du site).
+Iterable<WaypointDto> waypointsNear(
+  List<WaypointDto> waypoints,
+  double distance,
+  double tolerance,
+) => waypoints.where(
+  (WaypointDto w) =>
+      w.distance != null && (w.distance! - distance).abs() <= tolerance,
+);
+
 /// La clé d'un point : son identifiant, ou son rang dans la liste d'origine.
 /// Calculée **avant tout tri**, pour que la carte, le profil et la liste
 /// partagent la même.

@@ -8,7 +8,7 @@ import type { WeatherAttributionDto, WeatherLegDto } from '@/api/dto'
 import { WindMapLegend, type WindLegendSubject } from '@/components/weather/WindMapLegend'
 import { getOverlayBg } from '@/lib/colors'
 import { attributionHtml } from '@/lib/weatherOnRoute'
-import { useRouteWindColors } from '@/hooks/useRouteWindColors'
+import { useForecastWinds, useRouteWindColors } from '@/hooks/useRouteWindColors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { useMapChartZoomSync } from '@/hooks/useMapChartZoomSync'
 import { MapFullscreenShell } from '@/components/map/MapFullscreenShell'
@@ -123,6 +123,7 @@ export function RouteFullscreenView({
     wind,
     colorBy === 'difficulty' ? 'difficulty' : 'wind'
   )
+  const forecastWinds = useForecastWinds(route.tracks, windLeg)
   const lineColorAt = windColorAt ?? surfaceColorAt
 
   const {
@@ -249,6 +250,7 @@ export function RouteFullscreenView({
               surfaceAt={surfaceAt}
               surfaceLabelAt={surfaceLabelAt}
               wind={profileWind}
+              forecastWinds={forecastWinds}
               selectedWaypoint={waypointSelection?.waypoint ?? null}
               onSelectWaypoint={(waypoint) => setWaypointSelection({ waypoint, from: 'profile' })}
               zoom={{

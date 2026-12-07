@@ -8,14 +8,10 @@ import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../core/widgets/detail_source_button.dart';
 import '../../../../keys.dart';
-import '../../domain/route_wind.dart';
-import '../../domain/track_slope_colors.dart';
 import '../../domain/track_surfaces.dart';
-import '../../domain/track_wind_bars.dart';
 
 /// Le libellé d'une classe de revêtement (`MOB-81`) — ceux du site.
 String trackSurfaceLabel(TrackSurface surface) => switch (surface) {
@@ -37,57 +33,6 @@ String trackSurfaceShareLabel(double share) {
   return 'routes.surfaceDetail.share'.tr(
     namedArgs: <String, String>{'share': percent.round().toString()},
   );
-}
-
-/// La classe de revêtement sous le réticule (mode revêtement), à la place de
-/// la pente — dans l'infobulle du profil.
-String? trackSurfaceTip(
-  ElevationSamples samples,
-  List<TrackSurface?> bars,
-  double distance,
-) {
-  final ElevationBar? bar = samples.barAt(distance);
-  if (bar == null) return null;
-  final int index = samples.bars.indexOf(bar);
-  final TrackSurface? surface = index >= 0 && index < bars.length
-      ? bars[index]
-      : null;
-  return surface == null ? null : trackSurfaceLabel(surface);
-}
-
-/// La pente de l'infobulle du profil en mode « Pente » (ledger `MOB-105`) :
-/// celle de la montée sous le réticule, rien hors montée — comme au site.
-/// Sans les montées (pas encore mémorisées), la pente de la barre.
-String? climbGradeTipLabel(
-  ElevationSamples samples,
-  ClimbBars? climbs,
-  ElevationReading reading,
-) {
-  final double? grade = climbs == null
-      ? reading.grade
-      : climbGradeTip(samples, climbs, reading.distance);
-  return grade == null ? null : AppFormatters.formatGrade(grade);
-}
-
-/// Le vent de l'infobulle du profil en mode Météo (ledger `MOB-106`, `WEB-245`)
-/// et en Difficulté : celui de la barre sous le réticule, secteur et vitesse —
-/// « Vent de 3/4 face, 18 km/h » —, ou « Vent inconnu » ; toujours écrit,
-/// jamais seulement en couleur.
-String windTipLabel(
-  ElevationSamples samples,
-  WindBars bars,
-  double at,
-  UnitSystem units,
-) {
-  final PointWind? wind = windTip(samples, bars, at);
-  return wind == null
-      ? 'rides.weather.relativeWindUnknown'.tr()
-      : 'rides.weather.windTip'.tr(
-          namedArgs: <String, String>{
-            'wind': windSectorOf(wind.alignment).labelKey.tr(),
-            'speed': AppFormatters.formatSpeed(wind.speed, units),
-          },
-        );
 }
 
 /// Les couleurs des barres du profil en mode revêtement, mémorisées : le

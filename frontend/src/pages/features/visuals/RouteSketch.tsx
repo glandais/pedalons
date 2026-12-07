@@ -29,8 +29,7 @@ export function ElevationSketch({ height = 72 }: { height?: number }) {
     >
       {ELEVATIONS.slice(1).map((e, i) => {
         const prev = ELEVATIONS[i]
-        // Descents take their absolute gradient: a profile left half neutral reads as missing data.
-        const gradient = Math.abs(((e - prev) / STEP_M) * 100)
+        const gradient = ((e - prev) / STEP_M) * 100
         return (
           <polygon
             key={i}

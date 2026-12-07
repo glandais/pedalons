@@ -922,6 +922,7 @@
       "legendDetails": "Explication de la légende",
       "mapIntensity": "Plus la couleur est franche, plus le vent est fort ; en gris, il est de travers ou trop faible pour compter.",
       "windTip": "{wind}, {speed}",
+      "equivalentTip": "Équivalent {grade}",
       "windSector": {
         "tail": "Vent dans le dos",
         "quarterTail": "Vent de 3/4 dos",
@@ -1631,6 +1632,7 @@
       "showLess": "Réduire",
       "rowLabel": "{type}, {name}, {where}",
       "rowLabelUnnamed": "{type}, {where}",
+      "tipNamed": "{type} : {name}",
       "type": {
         "REGROUP": "Regroupement",
         "SUPPLY": "Ravitaillement",
@@ -1756,6 +1758,7 @@
       "pending": "Revêtement en cours de calcul",
       "share": "{share} %",
       "shareBelowOne": "< 1 %",
+      "tipUnknown": "Revêtement inconnu",
       "attribution": "© contributeurs OpenStreetMap",
       "class": {
         "paved": "Asphalte",

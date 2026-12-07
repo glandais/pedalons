@@ -23,8 +23,10 @@ translucide.
 | Marqueurs | `map-start`, `map-end`, `map-cursor` | disque cerné du liseré |
 
 - **Pente** : dégradé continu (OKLab) entre les repères `slope-0` (0 %) à `slope-18` (18 % et plus),
-  le même que celui du mode « Difficulté » (pente équivalente) ; seules les montées se
-  colorent, plats et descentes en `slope-neutral`. Même règle pour la carte et le profil.
+  le même que celui du mode « Difficulté » (pente équivalente) ; tout le tracé se
+  colore, plats et descentes compris, une descente tournant vers `map-wind-tail` (plein à −3 %).
+  `slope-neutral` ne dit que l'inconnu : sans altitude, sans vent connu. Même règle pour la carte et
+  le profil.
 - **Revêtement** : `map-surface-*`, la famille du badge (§4 du README), dont la nuance suit le ton :
   asphalte gris, dégradé indigo, gravier orange, terre rouge, sentier raisin, hors réseau teal,
   inconnu gris en tiretés.

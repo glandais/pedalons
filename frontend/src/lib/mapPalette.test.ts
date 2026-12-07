@@ -22,20 +22,27 @@ describe('toneOf', () => {
 describe('slopeColor', () => {
   const stops = light.slope.stops
 
-  it('is the neutral colour for a zero grade', () => {
-    expect(slopeColor(light, 0)).toBe(light.slope.neutral)
-    expect(slopeColor(dark, 0)).toBe(dark.slope.neutral)
+  it('is the neutral colour for an unknown grade only, the flat wears the first stop', () => {
+    expect(slopeColor(light, undefined)).toBe(light.slope.neutral)
+    expect(slopeColor(dark, undefined)).toBe(dark.slope.neutral)
+    expect(slopeColor(light, 0)).toBe(stops[0].color)
+  })
+
+  it('turns to the tail wind’s colour in a descent, full at −3 %', () => {
+    expect(slopeColor(light, -3)).toBe(light.wind.TAIL)
+    expect(slopeColor(light, -9)).toBe(light.wind.TAIL)
+    expect(slopeColor(light, -1.5)).not.toBe(stops[0].color)
   })
 
   it('wears the stop’s own colour on a stop, and the last one above', () => {
-    for (const stop of stops.slice(1)) expect(slopeColor(light, stop.grade)).toBe(stop.color)
+    for (const stop of stops) expect(slopeColor(light, stop.grade)).toBe(stop.color)
     expect(slopeColor(light, 0.1)).toBe(stops[0].color)
     expect(slopeColor(light, 40)).toBe(stops[stops.length - 1].color)
   })
 
   it('wears the colour of the same equivalent grade in the difficulty mode', () => {
     for (const palette of [light, dark])
-      for (const grade of [-6, -1.5, 0.4, 2, 5.3, 7.9, 10, 15])
+      for (const grade of [-6, -1.5, 0, 0.4, 2, 5.3, 7.9, 10, 15])
         expect(slopeColor(palette, grade)).toBe(difficultyColor(palette, grade, DIFFICULTY_EASY_AT))
     expect(slopeColor(light, 6)).not.toBe(stops[1].color)
     expect(slopeColor(light, 6)).not.toBe(stops[2].color)

@@ -102,13 +102,13 @@ void main() {
       expect(canvas.fills, hasLength(samples.bars.length));
       expect(samples.bars.length, kElevationBarTarget);
 
-      // Pente nulle → le neutre, pente ≥ 18 % → le dernier palier de la palette
+      // Pente nulle → le premier palier, pente ≥ 18 % → le dernier palier de la palette
       // (BRAND-12).
       expect(samples.bars.first.grade, closeTo(0, 1e-9));
       expect(samples.bars.last.grade, closeTo(20, 1e-9));
       expect(
         canvas.lines.first.$3.toARGB32(),
-        MapPalette.light.slopeNeutral.toARGB32(),
+        MapPalette.light.slopeStops.first.$2.toARGB32(),
       );
       expect(
         canvas.lines.last.$3.toARGB32(),
@@ -267,6 +267,28 @@ void main() {
         tip.right,
         closeTo(size.width - ElevationCursorPainter.tipEdgeInset, 1e-9),
       );
+    });
+
+    test('cinq lignes tiennent dans un profil de 110 px, même à 200 % de '
+        'texte (ledger `MOB-222`)', () {
+      final ValueNotifier<double?> cursor = ValueNotifier<double?>(0);
+      addTearDown(cursor.dispose);
+      for (final double scale in <double>[1, 1.3, 2]) {
+        final _RecordingCanvas canvas = _RecordingCanvas();
+        ElevationCursorPainter(
+          samples: _synthetic(),
+          distance: cursor,
+          lineColor: const Color(0xB3000000),
+          tipBackground: const Color(0xFFFFFFFF),
+          tipBorder: const Color(0xFFDEE2E6),
+          tipTextStyle: const TextStyle(fontSize: 10, height: 1.4),
+          textScaler: TextScaler.linear(scale),
+          label: (ElevationReading r) => 'a\nb\nc\nd\ne',
+        ).paint(canvas, const Size(320, 110));
+        final ui.RRect tip = canvas.rrects.first.$1;
+        expect(tip.bottom, lessThanOrEqualTo(110), reason: '$scale');
+        expect(tip.height, greaterThan(60), reason: '$scale');
+      }
     });
 
     test('le réticule est un trait de 1 px sur toute la hauteur', () {

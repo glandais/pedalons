@@ -112,6 +112,17 @@ export function smoothedGrades(tracks: Tracks): (number | undefined)[][] {
   })
 }
 
+/**
+ * The grade, %, of the segment each point starts (one array per track), smoothed as the difficulty
+ * reads it (`smoothedGrades`): what the « Pente » mode draws, climbs, flats and descents alike, on
+ * the map and on the profile (docs/LEDGER_*.md WEB-281).
+ */
+export function pointGrades(tracks: Tracks): (number | undefined)[][] {
+  return smoothedGrades(tracks).map((grades) =>
+    grades.map((grade) => (grade === undefined ? undefined : grade * 100))
+  )
+}
+
 /** The equivalent grade, %, of every point (one array per track); undefined where the grade is unknown. */
 export function pointDifficulties(
   tracks: Tracks,

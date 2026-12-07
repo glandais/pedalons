@@ -17,8 +17,7 @@ import 'track_surfaces.dart';
 /// **Aucune conversion de distance.** Le vent se place en distance chaînée
 /// sans saut ([chainedMeasures]), le profil en `PolylineIndex`, qui compte le
 /// saut entre deux traces : convertir l'un dans l'autre décalerait la bande
-/// dès la deuxième trace. On fait donc comme le revêtement et la pente des
-/// montées — une valeur par segment des lignes brutes (celles de la carte),
+/// dès la deuxième trace. On fait donc comme le revêtement et la pente — une valeur par segment des lignes brutes (celles de la carte),
 /// puis la **moyenne** par barre ([barMean], qui ignore le pont entre deux
 /// traces). Le site colore chaque point de la bande ; la moyenne par barre en
 /// est l'approximation voulue.
@@ -29,6 +28,7 @@ import 'track_surfaces.dart';
 class WindBars {
   const WindBars({
     required this.winds,
+    required this.equivalents,
     required this.colors,
     required this.coloring,
   });
@@ -36,6 +36,11 @@ class WindBars {
   /// Le vent moyen de chaque barre (alignement et vitesse moyens), `null`
   /// quand il est inconnu — pour l'info-bulle, dans les deux modes.
   final List<PointWind?> winds;
+
+  /// La pente équivalente moyenne de chaque barre, en %, quel que soit
+  /// [coloring] : l'info-bulle la dit dans tous les modes (`MOB-222`). Un vent
+  /// inconnu y vaut le calme ; `null` sans altitude.
+  final List<double?> equivalents;
 
   /// La couleur de chaque barre : la bande (Météo) ou les barres du profil
   /// lui-même (Difficulté). `slopeNeutral` d'une barre inconnue — jamais le
@@ -69,63 +74,25 @@ WindBars windBars(
     lines,
     leg.checkpoints,
   );
-  final List<List<double?>>? difficulties = coloring == WindColoring.difficulty
-      ? pointDifficulties(lines, pointWinds)
-      : null;
-
   // Une valeur par intervalle de chaque trace : les `n - 1` premiers points.
-  List<List<T?>> slices<T extends Object>(List<List<T?>> perPoint) =>
-      <List<T?>>[
-        for (final List<T?> line in perPoint)
-          line.length < 2 ? <T?>[] : line.sublist(0, line.length - 1),
-      ];
-  final List<List<PointWind?>> windSlices = slices<PointWind>(pointWinds);
-  final List<List<double?>> difficultySlices = difficulties == null
-      ? const <List<double?>>[]
-      : slices<double>(difficulties);
+  List<double?> mean<T extends Object>(
+    List<List<T?>> perPoint,
+    double Function(T value) read,
+  ) => barMeanBySegment(samples, tracks, <List<double?>>[
+    for (final List<T?> line in perPoint)
+      <double?>[
+        for (int i = 0; i < line.length - 1; i++)
+          line[i] == null ? null : read(line[i]!),
+      ],
+  ]);
 
-  final Map<TrackDto, int> indexOf = Map<TrackDto, int>.identity();
-  for (int i = 0; i < tracks.length; i++) {
-    indexOf[tracks[i]] = i;
-  }
-
-  List<double?> segments(
-    TrackDto t,
-    List<List<double>> coords,
-    List<List<double?>> source,
-  ) {
-    final int count = coords.length - 1;
-    final int? at = indexOf[t];
-    // Des coordonnées écartées (sans longitude/latitude) désaligneraient la
-    // liste : le vent de cette trace se lit alors inconnu.
-    return at != null && source[at].length == count
-        ? source[at]
-        : List<double?>.filled(count, null);
-  }
-
-  List<List<double?>> mapSlices(double? Function(PointWind w) f) =>
-      <List<double?>>[
-        for (final List<PointWind?> line in windSlices)
-          <double?>[for (final PointWind? w in line) w == null ? null : f(w)],
-      ];
-
-  final List<List<double?>> alignmentSlices = mapSlices(
+  final List<double?> alignment = mean<PointWind>(
+    pointWinds,
     (PointWind w) => w.alignment,
   );
-  final List<List<double?>> speedSlices = mapSlices((PointWind w) => w.speed);
-  final List<List<double?>> intensitySlices = difficulties == null
-      ? mapSlices((PointWind w) => windIntensity(w))
-      : const <List<double?>>[];
-
-  final List<double?> alignment = barMean(
-    samples,
-    tracks,
-    (TrackDto t, List<List<double>> c) => segments(t, c, alignmentSlices),
-  );
-  final List<double?> speed = barMean(
-    samples,
-    tracks,
-    (TrackDto t, List<List<double>> c) => segments(t, c, speedSlices),
+  final List<double?> speed = mean<PointWind>(
+    pointWinds,
+    (PointWind w) => w.speed,
   );
   final List<PointWind?> winds = <PointWind?>[
     for (int i = 0; i < alignment.length; i++)
@@ -133,23 +100,16 @@ WindBars windBars(
           ? null
           : PointWind(alignment: alignment[i]!, speed: speed[i]!),
   ];
-
-  final List<double?> values;
-  if (difficulties == null) {
-    values = barMean(
-      samples,
-      tracks,
-      (TrackDto t, List<List<double>> c) => segments(t, c, intensitySlices),
-    );
-  } else {
-    values = barMean(
-      samples,
-      tracks,
-      (TrackDto t, List<List<double>> c) => segments(t, c, difficultySlices),
-    );
-  }
+  final List<double?> equivalents = mean<double>(
+    pointDifficulties(lines, pointWinds),
+    (double v) => v,
+  );
+  final List<double?> values = coloring == WindColoring.difficulty
+      ? equivalents
+      : mean<PointWind>(pointWinds, windIntensity);
   return WindBars(
     winds: List<PointWind?>.unmodifiable(winds),
+    equivalents: List<double?>.unmodifiable(equivalents),
     colors: List<Color>.unmodifiable(<Color>[
       for (final double? v in values)
         v == null
@@ -160,16 +120,6 @@ WindBars windBars(
     ]),
     coloring: coloring,
   );
-}
-
-/// Le vent de la barre sous le réticule, pour l'info-bulle : `null` s'il est
-/// inconnu.
-PointWind? windTip(ElevationSamples samples, WindBars bars, double at) {
-  final ElevationBar? bar = samples.barAt(at);
-  if (bar == null) return null;
-  final int index = samples.bars.indexOf(bar);
-  if (index < 0 || index >= bars.winds.length) return null;
-  return bars.winds[index];
 }
 
 /// La clé d'un provider de [WindBars] : un parcours et un leg, **le leg par

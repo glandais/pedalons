@@ -150,3 +150,18 @@ export function useRouteWindColors(
   )
   return { lineColorAt: wind?.lineColorAt, profileWind: wind?.profileWind }
 }
+
+/**
+ * How the forecast wind meets every point of the profile (the tracks' points laid one after the
+ * other), whatever colours the line: the profile's tooltip says it in every mode as soon as there is
+ * a forecast (docs/LEDGER_*.md WEB-281). Undefined without a leg.
+ */
+export function useForecastWinds(
+  tracks: TrackDto[],
+  leg: WeatherLegDto | undefined
+): readonly (PointWind | undefined)[] | undefined {
+  return useMemo(
+    () => (leg ? pointRelativeWinds(tracks, leg.checkpoints).flat() : undefined),
+    [tracks, leg]
+  )
+}

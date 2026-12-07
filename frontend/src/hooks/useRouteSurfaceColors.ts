@@ -8,9 +8,10 @@ import { useMapPalette, useThemePalette } from '@/lib/mapPalette'
 
 /**
  * The surface colouring of a saved route's profile and line (WEB-100 C1b), shared by the embedded
- * map and the fullscreen viewer, with the name of each segment's class for the profile's tooltip.
- * All are undefined unless `colorBy` is `surface` and the route has
- * its surface: the profile and the line then keep the grade.
+ * map and the fullscreen viewer: undefined unless `colorBy` is `surface` and the route has its
+ * surface, the profile and the line then keep the grade. `surfaceLabelAt`, the name of each
+ * segment's class, is there in every mode: the profile's tooltip always says the surface
+ * (docs/LEDGER_*.md WEB-281).
  */
 export function useRouteSurfaceColors(tracks: TrackDto[], colorBy: PlannerColorBy) {
   // The profile is drawn on the page, so by the theme's tone; the line over the basemap, by its
@@ -20,18 +21,22 @@ export function useRouteSurfaceColors(tracks: TrackDto[], colorBy: PlannerColorB
   const lineColors = useMapPalette().surface
 
   // Class of every point of the flattened tracks, null while the route has no surface.
-  const surfaces = useMemo(
-    () => (colorBy === 'surface' ? pointSurfaces(tracks) : null),
-    [colorBy, tracks]
-  )
+  const classes = useMemo(() => pointSurfaces(tracks), [tracks])
+  const surfaces = colorBy === 'surface' ? classes : null
   const surfaceAt = useMemo(
     () => (surfaces ? (i: number) => chartColors[surfaces[i]] : undefined),
     [surfaces, chartColors]
   )
   // Its name, for the profile's tooltip
   const surfaceLabelAt = useMemo(
-    () => (surfaces ? (i: number) => t(TRACK_SURFACE_LABEL_KEYS[surfaces[i]]) : undefined),
-    [surfaces, t]
+    () =>
+      classes
+        ? (i: number) =>
+            classes[i] === TrackSurface.UNKNOWN
+              ? t('map.tooltip.surfaceUnknown')
+              : t(TRACK_SURFACE_LABEL_KEYS[classes[i]])
+        : undefined,
+    [classes, t]
   )
   // The map asks per track: the flat index is the size of the tracks before it plus the point's.
   const lineColorAt = useMemo(() => {

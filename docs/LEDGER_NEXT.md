@@ -6,9 +6,9 @@ Index des **211 entrées ouvertes** et des 81 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-94 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+96 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (40) et par surface de [recette](#recettes-à-faire) (104) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (39) et par surface de [recette](#recettes-à-faire) (106) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -86,7 +86,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P2** [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages (M)
 - [ ] **P2** [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran (L)
-- [ ] **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site (M)
+- [ ] **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site (M) · *recette*
 
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 
@@ -174,7 +174,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende (S)
 - [ ] **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages (M)
 - [ ] **P2** [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe (M)
-- [ ] **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app (M)
+- [ ] **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app (M) · *recette*
 - [ ] **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente (S)
 
 ### Météo : ce que la recette navigateur n'a pas vu
@@ -442,6 +442,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### À constater à la main (`recette`)
 
+- **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
 - **P2** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site
 - **P2** [`MOB-213`](ledger/MOB/MOB-213.md) Cartes : voir les points de parcours et le choix d'un tracé sous maplibre 0.4
 - **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175
@@ -469,6 +470,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
 - **P1** [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours
 - **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page
+- **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app
 - **P2** [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation
 - **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
 - **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge
@@ -555,7 +557,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
 - **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe
-- **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app
 - **P2** [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille
 - **P2** [`WEB-256`](ledger/WEB/WEB-256.md) Feuille de sortie : bascule du défaut, puis suppression de l'ancien formulaire de sortie
 - **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble
@@ -618,6 +619,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P1** [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours
 - **P1** [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours
+- **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app
 - **P2** [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation
 - **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
 - **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge
@@ -655,6 +657,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P1** [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page
 - **P1** [`WEB-96`](ledger/WEB/WEB-96.md) La carte s'initialise au chargement et bloque le fil principal
 - **P1** [`WEB-36`](ledger/WEB/WEB-36.md) Un tap juste après l'affichage d'une page, sous charge, est ignoré
+- **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app
 - **P2** [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation
 - **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
 - **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge
@@ -679,6 +682,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
+- **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
 - **P2** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site
 - **P2** [`MOB-213`](ledger/MOB/MOB-213.md) Cartes : voir les points de parcours et le choix d'un tracé sous maplibre 0.4
 - **P2** [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site
@@ -714,6 +718,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application iOS (`ios`)
 
+- **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
 - **P2** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site
 - **P2** [`MOB-213`](ledger/MOB/MOB-213.md) Cartes : voir les points de parcours et le choix d'un tracé sous maplibre 0.4
 - **P2** [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site

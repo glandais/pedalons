@@ -269,7 +269,7 @@ Exportés par `pdl.dart` comme le reste, et soumis au même contrat (jetons,
 
 | Widget / type | Fichier | Rôle |
 |---|---|---|
-| `PdlElevationProfile` | `elevation/pdl_elevation_profile.dart` | Le profil, avec axe et info-bulle ; `barColors` (une couleur par barre, comparée par identité) remplace l'échelle de pente — le revêtement (`MOB-81`) et la pente des montées, que seul l'écran connaît (`MOB-105`) ; sans elle, la pente géométrique de chaque barre (profil d'un voyage) |
+| `PdlElevationProfile` | `elevation/pdl_elevation_profile.dart` | Le profil, avec axe et info-bulle ; `barColors` (une couleur par barre, comparée par identité) remplace l'échelle de pente — le revêtement (`MOB-81`) et la pente lissée, que l'écran calcule (`MOB-222`) ; sans elle, la pente géométrique de chaque barre (profil d'un voyage) |
 | `ElevationSamples` · `ElevationPoint` · `ElevationBar` · `ElevationReading` | `elevation/elevation_samples.dart` | Modèle de données et agrégation |
 | `ElevationAreaPainter` · `ElevationCursorPainter` | `elevation/elevation_*_painter.dart` | Les deux couches peintes : l'aire, puis le réticule |
 | `ElevationBandPainter` · `ElevationBandCursorPainter` | `elevation/elevation_band_painter.dart` | La bande sous l'aire (`bandColors`, `bandHeight` de `PdlElevationProfile`, une couleur par barre — le vent, `MOB-106`) et le réticule qui la traverse, chacun dans son `RepaintBoundary` |

@@ -86,16 +86,16 @@ final routeSurfaceBarsProvider =
       });
     }, isAutoDispose: true);
 
-/// La pente des montées sous chaque barre du profil et sa couleur (ledger
-/// `MOB-105`), **mémorisées** avec le profil : `ElevationAreaPainter` compare
+/// La pente lissée sous chaque barre du profil et sa couleur (ledger
+/// `MOB-222`), **mémorisées** avec le profil : `ElevationAreaPainter` compare
 /// ses couleurs par identité.
 ///
 /// `null` sans profil.
 ///
 /// Les couleurs sont celles du [MapTone] de la clé : le **ton du thème**, le
 /// profil se pose sur l'interface, pas sur le fond de carte.
-final routeClimbBarsProvider =
-    Provider.family<AsyncValue<ClimbBars?>, ({TrackKey key, MapTone tone})>((
+final routeGradeBarsProvider =
+    Provider.family<AsyncValue<GradeBars?>, ({TrackKey key, MapTone tone})>((
       Ref ref,
       ({TrackKey key, MapTone tone}) arg,
     ) {
@@ -109,7 +109,7 @@ final routeClimbBarsProvider =
         final ElevationSamples? s = samples.value;
         return s == null
             ? null
-            : climbBars(s, route.tracks, palette: MapPalette.of(arg.tone));
+            : gradeBars(s, route.tracks, palette: MapPalette.of(arg.tone));
       });
     }, isAutoDispose: true);
 

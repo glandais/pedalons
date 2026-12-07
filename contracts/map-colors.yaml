@@ -77,7 +77,7 @@ tones:
     casing: '#ffffff'
     arrow: { fill: '#ffffff', rim: '#000000b3' }
     roles:
-      track: '#3b5bdb' # un tracé seul, hors montée ; la proposition retenue
+      track: '#3b5bdb' # un tracé seul, sans coloration ; la proposition retenue
       trackMass: '#3b5bdb' # la carte de tous les parcours
       trackHover: '#e64980' # survol sur la carte de tous les parcours
       trackMuted: '#5c5f66' # l'origine d'une retouche, les propositions non retenues

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import '../../material.dart';
@@ -40,7 +42,8 @@ class ElevationCursorPainter extends CustomPainter {
   final TextStyle tipTextStyle;
 
   /// Libellé de l'info-bulle. `core/pdl` ne formate ni ne traduit rien : c'est
-  /// l'écran qui rend « 28,7 km · 74 m · 4,1 % » dans l'unité choisie.
+  /// l'écran qui rend « 28,7 km · 74 m · 4,1 % » dans l'unité choisie, et les
+  /// lignes qui suivent, séparées par un `\n`.
   final String Function(ElevationReading) label;
 
   final TextScaler textScaler;
@@ -56,6 +59,7 @@ class ElevationCursorPainter extends CustomPainter {
 
   TextPainter? _cachedText;
   String? _cachedLabel;
+  Size? _cachedSize;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -76,7 +80,7 @@ class ElevationCursorPainter extends CustomPainter {
     if (reading == null) return;
 
     final String text = label(reading);
-    final TextPainter painter = _paintedLabel(text);
+    final TextPainter painter = _paintedLabel(text, size);
 
     final double tipWidth = painter.width + _tipPadH * 2;
     final double tipHeight = painter.height + _tipPadV * 2;
@@ -104,16 +108,37 @@ class ElevationCursorPainter extends CustomPainter {
     painter.paint(canvas, Offset(left + _tipPadH, tipTop + _tipPadV));
   }
 
-  /// Le `TextPainter` est mis en cache **par libellé** : à 60 fps, remesurer
-  /// une chaîne inchangée est du travail pur.
-  TextPainter _paintedLabel(String text) {
-    if (_cachedLabel == text && _cachedText != null) return _cachedText!;
-    final TextPainter painter = TextPainter(
+  /// Le `TextPainter` est mis en cache **par libellé** (et par boîte) : à
+  /// 60 fps, remesurer une chaîne inchangée est du travail pur.
+  ///
+  /// La boîte est rognée : une bulle de plusieurs lignes qui n'y tient pas (texte
+  /// agrandi) rétrécit jusqu'à y tenir, plutôt que de perdre ses dernières
+  /// lignes ; une ligne trop longue passe à la suivante.
+  TextPainter _paintedLabel(String text, Size size) {
+    if (_cachedLabel == text && _cachedSize == size && _cachedText != null) {
+      return _cachedText!;
+    }
+    final double maxWidth = math.max(
+      0,
+      size.width - (_tipPadH + tipEdgeInset) * 2,
+    );
+    final double maxHeight = size.height - tipTop - _tipPadV * 2 - tipEdgeInset;
+    TextPainter laidOut(TextScaler scaler) => TextPainter(
       text: TextSpan(text: text, style: tipTextStyle),
       textDirection: TextDirection.ltr,
-      textScaler: textScaler,
-      maxLines: 1,
-    )..layout();
+      textScaler: scaler,
+    )..layout(maxWidth: maxWidth);
+
+    TextPainter painter = laidOut(textScaler);
+    if (maxHeight > 0 && painter.height > maxHeight) {
+      final double fontSize = tipTextStyle.fontSize ?? 14;
+      final double factor = textScaler.scale(fontSize) / fontSize;
+      final double ratio = maxHeight / painter.height;
+      painter.dispose();
+      painter = laidOut(TextScaler.linear(factor * ratio));
+    }
+    _cachedText?.dispose();
+    _cachedSize = size;
     _cachedLabel = text;
     _cachedText = painter;
     return painter;

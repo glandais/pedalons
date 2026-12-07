@@ -23,7 +23,8 @@ typedef ElevationAxisLabel = String Function(
   required bool isLast,
 });
 
-/// Le libellé de l'info-bulle : « 28,7 km · 74 m · 4,1 % ».
+/// Le libellé de l'info-bulle : « 28,7 km · 74 m · 4,1 % », puis une ligne par
+/// `\n`.
 typedef ElevationTipLabel = String Function(ElevationReading reading);
 
 /// Le profil altimétrique : une aire remplie colorisée par pente, un réticule et

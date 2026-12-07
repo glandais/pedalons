@@ -20,7 +20,30 @@ describe('createGradientLineFeatures', () => {
     expect(createGradientLineFeatures([], undefined, GRADE).features).toEqual([])
   })
 
-  it('keeps one neutral line on the flat when no colour is given', () => {
+  it('reads the real grade of every segment, descents included, whatever the climbs say', () => {
+    const seen: (number | undefined)[] = []
+    // 6 % up over 1 km, then 4 % down over 1 km, with no climb detected
+    const coordinates = Array.from({ length: 21 }, (_, i) => [
+      2 + i * 0.001,
+      45,
+      i <= 10 ? 100 + i * 6 : 160 - (i - 10) * 4,
+      i * 100,
+    ])
+    createGradientLineFeatures(
+      [{ line: { type: 'LineString', coordinates }, climbs: [] }],
+      undefined,
+      {
+        slopeColor: (grade) => {
+          seen.push(grade)
+          return FLAT
+        },
+      }
+    )
+    expect(Math.max(...(seen as number[]))).toBeCloseTo(6)
+    expect(Math.min(...(seen as number[]))).toBeCloseTo(-4)
+  })
+
+  it('keeps one line on the flat when no colour is given', () => {
     const { features } = createGradientLineFeatures([track(4, 2)], undefined, GRADE)
     expect(features).toHaveLength(1)
     expect(features[0].properties?.color).toBe(FLAT)

@@ -1,4 +1,5 @@
 import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 
 import 'dart:async';
 
@@ -230,11 +231,11 @@ void main() {
   testWidgets('sortie solo, mode Pente : la pente comme un parcours, plein '
       'écran nu', (WidgetTester tester) async {
     await pump(tester, ride: solo, leg: fixtureLeg(), mode: RouteColorBy.grade);
-    // Plus la couleur unie du groupe (ledger `MOB-105`) : sans montée, le
-    // bleu neutre.
+    // Plus la couleur unie du groupe (ledger `MOB-105`) : un tracé plat,
+    // la teinte de 0 %.
     expect(
       track(tester, 'court').segmentColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(0)),
     );
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
 
@@ -446,7 +447,7 @@ void main() {
 
       expect(
         track(tester, 'court').segmentColors,
-        everyElement(MapPalette.light.slopeNeutral),
+        everyElement(MapPalette.light.slopeColor(0)),
       );
       expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     });

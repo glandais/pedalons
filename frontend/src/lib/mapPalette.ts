@@ -14,12 +14,12 @@ export function toneOf(darkBasemap: boolean): MapTone {
 }
 
 /**
- * The colour of a slope, %. Zero is the neutral colour (outside the climbs); any other grade wears
- * the colour the « Difficulté » mode gives the same equivalent grade (`difficultyColor`), a descent
- * within a climb included: one colour code for both modes.
+ * The colour of a slope, %: the one the « Difficulté » mode gives the same equivalent grade
+ * (`difficultyColor`), flats and descents included — one colour code for both modes. A slope that is
+ * not known (a point without an altitude) is the neutral colour.
  */
-export function slopeColor(palette: MapTonePalette, grade: number): string {
-  if (grade === 0) return palette.slope.neutral
+export function slopeColor(palette: MapTonePalette, grade: number | undefined): string {
+  if (grade === undefined) return palette.slope.neutral
   return difficultyColor(palette, grade, DIFFICULTY_EASY_AT)
 }
 

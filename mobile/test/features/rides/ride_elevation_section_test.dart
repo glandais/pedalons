@@ -107,11 +107,10 @@ void main() {
 
     expect(find.byKey(keys.routeDetail.surfaceSection), findsOneWidget);
     expect(find.byKey(keys.routeDetail.surfaceColorBy), findsNothing);
-    // La pente des montées : aucune ici, tout au bleu neutre (ledger
-    // `MOB-105`).
+    // La pente lissée : 5 % partout (ledger `MOB-222`).
     expect(
       profile(tester).barColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(5)),
     );
   });
 
@@ -123,7 +122,7 @@ void main() {
     expect(profile(tester).barColors, isNotEmpty);
     expect(
       profile(tester).barColors,
-      isNot(everyElement(MapPalette.light.slopeNeutral)),
+      isNot(everyElement(MapPalette.light.slopeColor(5))),
     );
   });
 
@@ -134,7 +133,7 @@ void main() {
 
     expect(
       profile(tester).barColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(5)),
     );
   });
 
@@ -147,7 +146,7 @@ void main() {
     expect(find.byKey(keys.routeDetail.surfaceColorBy), findsNothing);
     expect(
       profile(tester).barColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(5)),
     );
   });
 
@@ -203,7 +202,7 @@ void main() {
 
     expect(
       profile(tester).barColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(5)),
     );
     expect(profile(tester).bandColors, isNotEmpty);
     // Le vent est de face à pleine intensité : la couleur du pôle de la rampe.
@@ -302,7 +301,7 @@ void main() {
     expect(changes, <bool>[true]);
     expect(
       profile(tester).barColors,
-      isNot(everyElement(MapPalette.light.slopeNeutral)),
+      isNot(everyElement(MapPalette.light.slopeColor(5))),
     );
   });
 
@@ -322,7 +321,7 @@ void main() {
 
     expect(
       profile(tester).barColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(5)),
     );
     expect(profile(tester).bandColors, isNotNull);
     await tester.tap(find.byKey(keys.routeDetail.colorByMode('grade')));
@@ -338,12 +337,25 @@ void main() {
     expect(find.byKey(keys.routeDetail.colorByMode('surface')), findsOne);
   });
 
-  testWidgets('hors mode Météo, ni bande ni vent, même avec un leg', (
+  testWidgets('hors mode Météo, pas de bande, mais le vent et la pente '
+      'équivalente dans l\'info-bulle (ledger `MOB-222`)', (
     WidgetTester tester,
   ) async {
-    await pump(tester, _track(), windLeg: fixtureLeg());
+    await pump(tester, _track(spans: _spans), windLeg: fixtureWindLeg());
 
     expect(profile(tester).bandColors, isNull);
-    expect(tip(tester, 500), isNot(contains('Vent')));
+    expect(
+      profile(tester).barColors,
+      everyElement(MapPalette.light.slopeColor(5)),
+    );
+    final List<String> lines = tip(
+      tester,
+      200,
+    ).replaceAll(RegExp(r'[^\S\n]'), ' ').split('\n');
+    expect(lines, hasLength(4));
+    expect(lines[0], endsWith('5,0 %'));
+    expect(lines[1], 'Asphalte');
+    expect(lines[2], 'Vent de face, 30 km/h');
+    expect(lines[3], startsWith('Équivalent '));
   });
 }

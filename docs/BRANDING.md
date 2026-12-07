@@ -402,19 +402,24 @@ Clair : `#3b5bdb`, `#f76707`, `#087f5b`, `#e64980`, `#212529`, `#1098ad`, `#c92a
 tiretés** (le trait de `trackMuted`, à la largeur du rôle), sur la carte comme sur la barre ou la pastille
 de la fiche. Le 8e parcours d'une carte en mode « Météo » reste plein : la couleur y dit le vent.
 
-**Pente (tracé et profil)** : seules les **montées** se colorent (`climbs` d'une piste, partie par partie
-quand elles en ont, sinon leur pente moyenne) ; plats et descentes sont **neutres** (`slope.neutral`,
-`#1c7ed6` en clair, `#4dabf7` en sombre), comme une pente nulle. Dans une montée, la couleur est un
-**dégradé continu** entre cinq repères — 0, 4, 8, 12 et 18 % : en clair `#5c940d`, `#e8590c`, `#c92a2a`,
-`#a61e4d`, `#5f3dc4` ; en sombre `#d8f5a2`, `#ffd43b`, `#ff922b`, `#fa5252`, `#cc5de8`,
-mélangés en OKLab par demi-pour-cent ; une descente **dans** une montée tourne vers le teal du vent dans le
-dos (`wind.TAIL`), plein à −3 %. C'est la rampe du mode « Difficulté » (`WEB-247`, `MOB-219`) : 6 % de pente
-et 6 % de pente équivalente ont la même couleur. Une seule règle pour la carte et
-le profil, au web (`slopeColor(palette, grade)` / `getPointClimbGradient`) comme au mobile
-(`MapPalette.slopeColor` / `climbGradeAt`, `MOB-105`). Le tracé d'un groupe, ou d'une sortie solo à un
+**Pente (tracé et profil)** : **tout le tracé** se colore, montées, plats et descentes, de sa pente
+lissée à ±150 m (`WEB-281`, `MOB-222`). La couleur est un **dégradé continu** entre cinq repères — 0, 4,
+8, 12 et 18 % : en clair `#5c940d`, `#e8590c`, `#c92a2a`, `#a61e4d`, `#5f3dc4` ; en sombre `#d8f5a2`,
+`#ffd43b`, `#ff922b`, `#fa5252`, `#cc5de8`, mélangés en OKLab par demi-pour-cent ; une descente tourne vers
+le teal du vent dans le dos (`wind.TAIL`), plein à −3 %. C'est la rampe du mode « Difficulté » (`WEB-247`,
+`MOB-219`) : 6 % de pente et 6 % de pente équivalente ont la même couleur, et les deux modes ne diffèrent
+que par le vent. Le neutre (`slope.neutral`, `#1c7ed6` en clair, `#4dabf7` en sombre) ne dit plus que
+l'inconnu : un point sans altitude, un vent sans prévision. Une seule règle pour la carte et le profil, au
+web (`slopeColor(palette, grade)` / `pointGrades`) comme au mobile (`MapPalette.slopeColor` /
+`gradeSegmentColors`, `gradeBars`). Le tracé d'un groupe, ou d'une sortie solo à un
 seul parcours, se colore comme celui d'un parcours ; une carte qui montre plusieurs parcours (plusieurs
 groupes, une sortie solo dont le parcours principal diffère de celui du groupe, les étapes d'un voyage)
 prend `multiTrack`.
+
+**Infobulle du profil** d'un parcours, la même aux deux clients et dans tous les modes, une ligne par
+donnée : « 26,4 km · 392 m · 13,0 % », le revêtement, le vent et « Équivalent 12,5 % » avec une prévision,
+le point du parcours à proximité. Une ligne sans donnée ne s'écrit pas ; en Météo et en Difficulté, un
+point sans vent connu dit « Vent inconnu ».
 
 **Revêtement et vent** (`surface`, `wind`) : la famille du badge (§3.6), la nuance du ton, en
 `famille.nuance` dans le YAML ; le vérificateur refuse une famille qui s'écarte de `brand-colors.yaml`.

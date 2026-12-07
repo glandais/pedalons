@@ -11,6 +11,7 @@ import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/routes/domain/shown_route.dart';
+import 'package:pedalons/features/routes/domain/track_slope_colors.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
 import 'package:pedalons/features/routes/presentation/pages/route_generator_page.dart';
 import 'package:pedalons/features/routes/presentation/pages/route_retouch_page.dart';
@@ -212,7 +213,9 @@ void main() {
       expect(map.tracks.single.color, MapPalette.dark.track);
       expect(
         map.tracks.single.segmentColors,
-        everyElement(MapPalette.dark.slopeNeutral),
+        gradeSegmentColors(const <TrackDto>[
+          fixtureTrack,
+        ], palette: MapPalette.dark),
       );
     });
   });

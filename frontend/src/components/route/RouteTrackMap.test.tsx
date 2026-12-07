@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import type { LineColorAt } from '../map/mapUtils'
 import { MAP_PALETTE } from '@/lib/mapColors.generated'
+import { slopeColor } from '@/lib/mapPalette'
 import type { MappableRoute } from './RouteMapView'
 
 // The map and its layers as plain DOM: what matters here is which markers the track carries.
@@ -98,7 +99,7 @@ describe('RouteTrackMap', () => {
     const light = seen.layers.find((l) => l.id === 'route-line-casing')!.paint?.['line-color']
     expect(light).toBe(MAP_PALETTE.light.casing)
     const grade = seen.sources[0].data.features[0].properties?.color
-    expect(grade).toBe(MAP_PALETTE.light.slope.neutral)
+    expect(grade).toBe(slopeColor(MAP_PALETTE.light, 0))
     cleanup()
     seen.layers.length = 0
     seen.sources.length = 0
@@ -107,7 +108,7 @@ describe('RouteTrackMap', () => {
     expect(seen.layers.find((l) => l.id === 'route-line-casing')!.paint?.['line-color']).toBe(
       MAP_PALETTE.dark.casing
     )
-    expect(seen.sources[0].data.features[0].properties?.color).toBe(MAP_PALETTE.dark.slope.neutral)
+    expect(seen.sources[0].data.features[0].properties?.color).toBe(slopeColor(MAP_PALETTE.dark, 0))
   })
 
   it('draws the segments the colour function marks dashed on a layer of their own', () => {

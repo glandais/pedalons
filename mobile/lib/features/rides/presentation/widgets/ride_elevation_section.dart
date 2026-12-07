@@ -19,6 +19,7 @@ import '../../../routes/domain/track_slope_colors.dart';
 import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/track_wind_bars.dart';
+import '../../../routes/presentation/widgets/profile_tip.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
 import '../../../routes/presentation/widgets/route_surface_section.dart';
 import '../../../routes/presentation/widgets/route_waypoints_section.dart';
@@ -74,11 +75,11 @@ class RideElevationSection extends ConsumerStatefulWidget {
   /// La clé de cet interrupteur propre au profil.
   final Key? profileColorByKey;
 
-  /// Le leg météo du groupe, à passer **seulement** quand la carte est en
-  /// mode Météo ou Difficulté ([colorBy] `wind` ou `difficulty`, ou [mapWind]
-  /// vrai) : le profil, en pente, gagne sous son aire la bande du vent (Météo)
-  /// ou ses barres recolorées (Difficulté), et son info-bulle le vent du
-  /// point (ledger `MOB-106`, `WEB-245`, `WEB-247`). Ignoré hors de ces modes.
+  /// Le leg météo de ce parcours, dès qu'une prévision existe : l'info-bulle dit
+  /// le vent du point et la pente équivalente dans tous les modes (`MOB-222`).
+  /// En Météo ou en Difficulté ([colorBy] `wind` ou `difficulty`, ou [mapWind]
+  /// vrai), le profil gagne aussi sous son aire la bande du vent ou ses barres
+  /// recolorées (ledger `MOB-106`, `WEB-245`, `WEB-247`).
   final WeatherLegDto? windLeg;
 
   /// Avec l'interrupteur propre au profil ([colorBy] `null`) : le mode
@@ -163,20 +164,16 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
         : shared != null
         ? profileColorBy(shared)
         : resolveRouteColorBy(_ownColorBy, ownModes);
-    final List<TrackSurface?>? bars = colorBy == RouteColorBy.surface
-        ? ref.watch(rideRouteSurfaceBarsProvider(routeRef)).value
-        : null;
-    // La pente des montées, barre par barre, comme la carte (ledger
-    // `MOB-105`).
-    final ClimbBars? climbs = bars == null
-        ? ref
-              .watch(rideRouteClimbBarsProvider((route: routeRef, tone: tone)))
-              .value
-        : null;
-    // Le vent sous le profil, en mode Météo seulement (ledger `MOB-106`).
-    final WeatherLegDto? windLeg = (shared?.usesWind ?? false) || windOn
-        ? widget.windLeg
-        : null;
+    // Revêtement, pente et vent sont lus dans tous les modes : l'info-bulle les
+    // dit toujours (`MOB-222`), le mode ne choisit que les couleurs.
+    final List<TrackSurface?>? surfaces = ref
+        .watch(rideRouteSurfaceBarsProvider(routeRef))
+        .value;
+    final GradeBars? grades = ref
+        .watch(rideRouteGradeBarsProvider((route: routeRef, tone: tone)))
+        .value;
+    final bool windShown = (shared?.usesWind ?? false) || windOn;
+    final WeatherLegDto? windLeg = widget.windLeg;
     final WindBars? wind = windLeg == null
         ? null
         : ref
@@ -309,11 +306,11 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
                         samples: data,
                         height: PdlMetrics.elevationMedium,
                         barColors:
-                            wind?.barColors ??
-                            (bars == null
-                                ? climbs?.colors
-                                : _barColors.of(bars, tone)),
-                        bandColors: wind?.bandColors,
+                            (windShown ? wind?.barColors : null) ??
+                            (colorBy == RouteColorBy.surface && surfaces != null
+                                ? _barColors.of(surfaces, tone)
+                                : grades?.colors),
+                        bandColors: windShown ? wind?.bandColors : null,
                         // Seule la dernière graduation porte l'unité (§1.3.1).
                         axisLabel: (double meters, {required bool isLast}) =>
                             isLast
@@ -322,16 +319,16 @@ class _RideElevationSectionState extends ConsumerState<RideElevationSection> {
                                 units.longDistance(meters),
                                 fractionDigits: 1,
                               ),
-                        tipLabel: (ElevationReading r) => <String>[
-                          AppFormatters.formatDistance(r.distance, units),
-                          AppFormatters.formatAltitude(r.elevation, units),
-                          if (bars != null)
-                            ?trackSurfaceTip(data, bars, r.distance)
-                          else
-                            ?climbGradeTipLabel(data, climbs, r),
-                          if (wind != null)
-                            windTipLabel(data, wind, r.distance, units),
-                        ].join(' · '),
+                        tipLabel: (ElevationReading r) => profileTip(
+                          r,
+                          samples: data,
+                          units: units,
+                          grades: grades,
+                          surfaces: surfaces,
+                          wind: wind,
+                          windShown: windShown,
+                          waypoints: waypoints,
+                        ),
                       ),
                 ),
           loading: () => PdlElevationProfile.loading(

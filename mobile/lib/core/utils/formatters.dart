@@ -179,8 +179,12 @@ class AppFormatters {
 
   /// Pente, au dixième de point près : « 6,5 % ». Sans conversion : un
   /// pourcentage est un rapport, il ne dépend pas du système d'unités.
-  static String formatGrade(num percent) =>
-      withUnit(formatNumber(percent, fractionDigits: 1), UnitSymbols.percent);
+  ///
+  /// Un cheveu sous zéro s'arrondit à 0, jamais à « -0,0 % ».
+  static String formatGrade(num percent) => withUnit(
+    formatNumber(percent.abs() < 0.05 ? 0 : percent, fractionDigits: 1),
+    UnitSymbols.percent,
+  );
 
   // ─────────────────────────────────────────────────────────────────────────
   // Poids de fichier

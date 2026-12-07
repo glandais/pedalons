@@ -13,7 +13,7 @@ import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
 import { useMapChartZoomSync } from '@/hooks/useMapChartZoomSync'
 import { RouteTrackMap } from './RouteTrackMap'
-import { ElevationChart } from './ElevationChart'
+import { ElevationChart, type ElevationChartProps } from './ElevationChart'
 import type { ProfileWind } from './windBand'
 
 /**
@@ -60,6 +60,8 @@ interface RouteMapViewProps {
   lineAttribution?: string
   /** The wind band under the profile and the wind in its tooltip, in the Météo mode (WEB-129). */
   profileWind?: ProfileWind
+  /** The wind said in the profile's tooltip whatever the mode (WEB-281). */
+  forecastWinds?: ElevationChartProps['forecastWinds']
   /** Markers drawn on the track, inside the map (`RouteTrackMap`'s). */
   overlays?: React.ReactNode
   /** Whether the km markers show (default). */
@@ -80,6 +82,7 @@ export function RouteMapView({
   lineColorAt: externalLineColorAt,
   lineAttribution,
   profileWind,
+  forecastWinds,
   overlays,
   kmMarkers,
   waypointSelection,
@@ -149,6 +152,7 @@ export function RouteMapView({
       surfaceAt={surfaceAt}
       surfaceLabelAt={surfaceLabelAt}
       wind={profileWind}
+      forecastWinds={forecastWinds}
       selectedWaypoint={selection?.waypoint ?? null}
       onSelectWaypoint={(waypoint) => setSelection({ waypoint, from: 'profile' })}
     />

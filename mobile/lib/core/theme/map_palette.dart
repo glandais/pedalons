@@ -106,12 +106,12 @@ extension MapPaletteLookup on MapPalette {
     );
   }
 
-  /// La couleur d'une pente (en %) : le neutre pour 0 (hors montée), sinon celle
-  /// que le mode « Difficulté » donne à la même pente équivalente
-  /// ([difficultyColor]), descente dans une montée comprise — un seul code pour
-  /// les deux modes (`slopeColor` du site).
-  Color slopeColor(double grade) =>
-      grade == 0 ? slopeNeutral : difficultyColor(grade);
+  /// La couleur d'une pente (en %) : celle que le mode « Difficulté » donne à la
+  /// même pente équivalente ([difficultyColor]), plats et descentes compris — un
+  /// seul code pour les deux modes (`slopeColor` du site). Le neutre ne reste que
+  /// pour une pente inconnue, un point sans altitude.
+  Color slopeColor(double? grade) =>
+      grade == null ? slopeNeutral : difficultyColor(grade);
 
   /// Le trait du n-ième tracé d'une carte qui en porte plusieurs : les
   /// couleurs de la palette dans l'ordre, puis les mêmes en tireté.

@@ -8,48 +8,29 @@ import '../../../core/geo/polyline_index.dart';
 import '../../../core/pdl/elevation/elevation_samples.dart';
 import '../../../core/theme/map_colors.generated.dart';
 import '../../../core/theme/map_palette.dart';
+import 'route_difficulty.dart';
 import 'track_surfaces.dart';
 
 /// La couleur de la **pente** le long d'un parcours, sur la carte comme sur le
-/// profil : la règle du site (`getPointClimbGradient` et
-/// `createGradientLineFeatures`, `frontend/src/components/map/mapUtils.ts`),
-/// en Dart — ledger `MOB-105`.
+/// profil : la règle du site (`pointGrades`, `frontend/src/lib/routeDifficulty.ts`,
+/// et `createGradientLineFeatures`, `frontend/src/components/map/mapUtils.ts`),
+/// en Dart — docs/LEDGER_*.md MOB-222.
 ///
-/// **Seules les montées se colorent.** La source est `TrackDto.climbs`, partie
-/// par partie (`ClimbDto.parts`) quand le serveur les donne, sinon la pente
-/// moyenne de la montée ; tout le reste — plats, descentes, faux plats que le
-/// détecteur ne retient pas — prend `MapPalette.slopeNeutral`, le bleu neutre. La
-/// géométrie seule colorait chaque segment, descentes comprises, et ne disait
-/// donc pas la même chose que le site.
-///
-/// Les distances des montées sont en **mètres le long de la piste**, comme la
-/// mesure `M` des coordonnées G3DM, qui repart de zéro sur chaque piste : un
-/// segment se lit sur `M`, sans passer par le [PolylineIndex], et chaque piste
-/// avec ses propres montées. Un sommet sans `M` est hors montée.
+/// **Tout le tracé se colore**, plats et descentes compris, de la pente lissée
+/// de [smoothedGrades] : « Pente » et « Difficulté » ne diffèrent que par le
+/// vent. Les montées détectées (`TrackDto.climbs`) n'y sont pour rien.
 
-/// La pente de la montée qui couvre [meters] : celle de sa partie quand elle en
-/// a, sinon sa pente moyenne ; 0 hors montée. Bornes incluses, comme au site.
-double climbGradeAt(List<ClimbDto> climbs, double meters) {
-  for (final ClimbDto climb in climbs) {
-    if (meters < climb.startDistance || meters > climb.endDistance) continue;
-    for (final ClimbPartDto part in climb.parts) {
-      if (meters >= part.startDistance && meters <= part.endDistance) {
-        return part.grade.toDouble();
-      }
-    }
-    return climb.averageGradient.toDouble();
-  }
-  return 0;
-}
-
-/// La pente de chaque segment d'une piste (une de moins que de sommets), lue
-/// sur le sommet **de départ** du segment : au site, un tronçon garde la
-/// couleur du point qui l'ouvre.
-List<double> _segmentGrades(List<ClimbDto> climbs, List<List<double>> coords) =>
-    <double>[
-      for (int i = 1; i < coords.length; i++)
-        coords[i - 1].length < 4 ? 0 : climbGradeAt(climbs, coords[i - 1][3]),
-    ];
+/// La pente de chaque segment de chaque piste, en % (un de moins que de
+/// sommets) ; `null` sans altitude.
+List<List<double?>> _segmentGrades(List<TrackDto> tracks) => <List<double?>>[
+  for (final List<double?> grades in smoothedGrades(<List<List<double>>>[
+    for (final TrackDto t in tracks) t.line.coordinates,
+  ]))
+    <double?>[
+      for (int i = 0; i < grades.length - 1; i++)
+        grades[i] == null ? null : grades[i]! * 100,
+    ],
+];
 
 /// Les traits de la carte en mode « Pente » : un par segment des lignes
 /// aplaties (autant que [segmentCount]), à la couleur de [palette] — celle du
@@ -57,66 +38,52 @@ List<double> _segmentGrades(List<ClimbDto> climbs, List<List<double>> coords) =>
 /// **mémorisés par liste de pistes et par palette** : `PdlMapTrack.==` compare
 /// la liste élément par élément, et le DTO ne change pas d'un `build` à
 /// l'autre.
-List<Color> climbSegmentColors(
+List<Color> gradeSegmentColors(
   List<TrackDto> tracks, {
   required MapPalette palette,
 }) {
   final Map<MapPalette, List<Color>> memo = _segmentMemo[tracks] ??=
       Map<MapPalette, List<Color>>.identity();
   return memo[palette] ??= List<Color>.unmodifiable(<Color>[
-    for (final TrackDto t in tracks)
-      ..._segmentGrades(t.climbs, t.line.coordinates).map(palette.slopeColor),
+    for (final List<double?> grades in _segmentGrades(tracks))
+      ...grades.map(palette.slopeColor),
   ]);
 }
 
 final Expando<Map<MapPalette, List<Color>>> _segmentMemo =
-    Expando<Map<MapPalette, List<Color>>>('climbSegmentColors');
+    Expando<Map<MapPalette, List<Color>>>('gradeSegmentColors');
 
 /// La pente et la couleur de chaque barre du profil en mode « Pente » —
 /// mémorisées avec le profil : `ElevationAreaPainter` compare ses couleurs par
 /// identité.
 @immutable
-class ClimbBars {
-  const ClimbBars({required this.grades, required this.colors});
+class GradeBars {
+  const GradeBars({required this.grades, required this.colors});
 
-  /// La pente de la montée sous chaque barre, 0 hors montée, `null` d'une
-  /// barre sans segment couvert (le pont entre deux pistes).
+  /// La pente moyenne de chaque barre, en % ; `null` sans segment couvert (le
+  /// pont entre deux pistes) ou sans altitude.
   final List<double?> grades;
 
-  /// La couleur de chaque pente, `null` (neutre) d'une barre sans segment.
-  final List<Color?> colors;
+  /// La couleur de chaque pente, le neutre quand elle est inconnue.
+  final List<Color> colors;
 }
 
-/// Les barres de [samples] colorées par les montées de [tracks] : chaque barre
-/// prend la pente qui en couvre la plus grande longueur, sur les mêmes sommets
-/// que `elevationPointsFromLines` (la règle de `barSurfaces`).
-ClimbBars climbBars(
+/// Les barres de [samples] colorées par la pente lissée de [tracks], en moyenne
+/// par barre — l'agrégation de « Difficulté » (`windBars`).
+GradeBars gradeBars(
   ElevationSamples samples,
   List<TrackDto> tracks, {
   required MapPalette palette,
 }) {
-  final List<double?> grades = barDominant<double>(
+  final List<double?> grades = barMeanBySegment(
     samples,
     tracks,
-    (TrackDto t, List<List<double>> coords) => _segmentGrades(t.climbs, coords),
+    _segmentGrades(tracks),
   );
-  return ClimbBars(
+  return GradeBars(
     grades: List<double?>.unmodifiable(grades),
-    colors: List<Color?>.unmodifiable(<Color?>[
-      for (final double? g in grades) g == null ? null : palette.slopeColor(g),
-    ]),
+    colors: List<Color>.unmodifiable(grades.map(palette.slopeColor)),
   );
-}
-
-/// La pente de la montée sous le réticule, pour l'infobulle du profil en mode
-/// « Pente » : `null` hors montée, comme au site, qui ne la dit qu'en montée.
-double? climbGradeTip(ElevationSamples samples, ClimbBars bars, double at) {
-  final ElevationBar? bar = samples.barAt(at);
-  if (bar == null) return null;
-  final int index = samples.bars.indexOf(bar);
-  if (index < 0 || index >= bars.grades.length) return null;
-  final double? grade = bars.grades[index];
-  return grade == null || grade == 0 ? null : grade;
 }
 
 /// La longueur d'un segment : le cumul `M` quand il est là, la haversine

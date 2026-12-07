@@ -38,8 +38,8 @@ class ElevationAreaPainter extends CustomPainter {
   final Color Function(double gradePercent) slopeColorOf;
 
   /// Une couleur par tranche de [samples], à la place de l'échelle de pente
-  /// géométrique : le revêtement (`MOB-81`), ou la pente des montées que
-  /// l'écran lit dans le contrat (`MOB-105`). Une entrée nulle prend
+  /// géométrique : le revêtement (`MOB-81`), ou la pente lissée que
+  /// l'écran calcule (`MOB-222`). Une entrée nulle prend
   /// [neutralColor]. Comparée par identité, comme [samples] : mémorisez-la.
   final List<Color?>? barColors;
 

@@ -612,8 +612,8 @@ class RideGroupsMap extends ConsumerWidget {
     ),
     RouteColorBy.surface =>
       surfaceSegmentColors(route.tracks, palette) ??
-          climbSegmentColors(route.tracks, palette: palette),
-    _ => climbSegmentColors(route.tracks, palette: palette),
+          gradeSegmentColors(route.tracks, palette: palette),
+    _ => gradeSegmentColors(route.tracks, palette: palette),
   };
 
   /// Le réticule de [cursorDistance] sur le parcours, mémorisé par

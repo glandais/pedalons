@@ -1,30 +1,11 @@
 import type { LngLatBoundsLike } from 'maplibre-gl'
 import KDBush from 'kdbush'
 import { around } from 'geokdbush'
-import type { ClimbDto, RouteDetailDto, TrackDto } from '@/api/dto'
+import type { RouteDetailDto, TrackDto } from '@/api/dto'
+import { pointGrades } from '@/lib/routeDifficulty'
 import { distance } from './gradientColors'
 
 export { distance }
-
-// Determine if a point is in a climb and get its gradient.
-// When the containing climb exposes parts, return the grade of the specific part the point falls
-// in (matching prendslaroue's per-part coloring); otherwise fall back to the climb's average.
-export function getPointClimbGradient(point: number[], climbs: ClimbDto[]): number {
-  const cumulativeDistance = point[3]
-  for (const climb of climbs) {
-    if (cumulativeDistance >= climb.startDistance && cumulativeDistance <= climb.endDistance) {
-      if (climb.parts && climb.parts.length > 0) {
-        for (const part of climb.parts) {
-          if (cumulativeDistance >= part.startDistance && cumulativeDistance <= part.endDistance) {
-            return part.grade
-          }
-        }
-      }
-      return climb.averageGradient
-    }
-  }
-  return 0
-}
 
 // Convert track points to GeoJSON LineString
 export function routeToGeoJSON(
@@ -233,7 +214,8 @@ export function nearestPointFinder(
 // `options.slopeColor` colours the grade (the palette of the basemap on screen, BRAND-12); `options.dashedAt` marks the segments drawn dashed (an unknown surface): the
 // feature carries `dashed`, and a change of it cuts the line as a change of colour does.
 export interface GradientLineOptions {
-  slopeColor: (grade: number) => string
+  /** The grade of the segment a point starts, %; undefined without an altitude. */
+  slopeColor: (grade: number | undefined) => string
   dashedAt?: (trackIndex: number, pointIndex: number) => boolean
 }
 
@@ -259,14 +241,14 @@ export function createGradientLineFeatures(
 
   const gradeColor = options.slopeColor
   const dashedAt = options.dashedAt
+  // Read only when a point asks for it: the surface and the wind colour every point themselves
+  let grades: (number | undefined)[][] | undefined
+  const gradeAt = (trackIndex: number, pointIndex: number) => {
+    grades ??= pointGrades(tracks)
+    return grades[trackIndex]?.[pointIndex]
+  }
   const colorOf = (trackIndex: number, pointIndex: number) =>
-    colorAt?.(trackIndex, pointIndex) ??
-    gradeColor(
-      getPointClimbGradient(
-        tracks[trackIndex].line.coordinates[pointIndex],
-        tracks[trackIndex].climbs
-      )
-    )
+    colorAt?.(trackIndex, pointIndex) ?? gradeColor(gradeAt(trackIndex, pointIndex))
   // `dashed` is a property of the features only when the caller asks for it
   const propsOf = (color: string, dashed: boolean) => (dashedAt ? { color, dashed } : { color })
   const dashedOf = (trackIndex: number, pointIndex: number) =>

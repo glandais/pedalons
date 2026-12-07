@@ -922,6 +922,7 @@
       "legendDetails": "Legend explanation",
       "mapIntensity": "The stronger the colour, the stronger the wind; grey means across or too light to matter.",
       "windTip": "{wind}, {speed}",
+      "equivalentTip": "Equivalent to {grade}",
       "windSector": {
         "tail": "Tailwind",
         "quarterTail": "Quartering tailwind",
@@ -1631,6 +1632,7 @@
       "showLess": "Show less",
       "rowLabel": "{type}, {name}, {where}",
       "rowLabelUnnamed": "{type}, {where}",
+      "tipNamed": "{type}: {name}",
       "type": {
         "REGROUP": "Regroup",
         "SUPPLY": "Food stop",
@@ -1756,6 +1758,7 @@
       "pending": "Surface being computed",
       "share": "{share}%",
       "shareBelowOne": "< 1%",
+      "tipUnknown": "Unknown surface",
       "attribution": "© OpenStreetMap contributors",
       "class": {
         "paved": "Asphalt",

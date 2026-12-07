@@ -1,4 +1,5 @@
 import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 
 import 'dart:async';
 
@@ -250,8 +251,8 @@ void main() {
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
     final List<Color>? slope = map(tester).tracks.single.segmentColors;
 
-    // Pas de montée sur ce parcours plat : tout au bleu neutre.
-    expect(slope, everyElement(MapPalette.light.slopeNeutral));
+    // Un parcours plat : tout à la teinte de 0 %.
+    expect(slope, everyElement(MapPalette.light.slopeColor(0)));
 
     await tester.tap(chip);
     await tester.pump();
@@ -368,7 +369,7 @@ void main() {
     expect(map(tester).markers, isEmpty);
     expect(
       map(tester).tracks.single.segmentColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(0)),
     );
     expect(find.byKey(keys.rideGroup.windMapLegend), findsNothing);
 
@@ -384,7 +385,7 @@ void main() {
     );
     expect(
       map(tester).tracks.single.segmentColors,
-      everyElement(MapPalette.light.slopeNeutral),
+      everyElement(MapPalette.light.slopeColor(0)),
     );
   });
 

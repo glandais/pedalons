@@ -202,7 +202,7 @@ List<TrackSurface?> barSurfaces(
 /// [segmentsOf] rend une valeur par segment des coordonnées d'une piste,
 /// coordonnées sans longitude/latitude déjà écartées. Une égalité se tranche
 /// par [order] quand il est donné, sinon par la première valeur rencontrée.
-/// Sert au revêtement ([barSurfaces]) et aux montées (`climbBars`).
+/// Sert au revêtement ([barSurfaces]).
 List<T?> barDominant<T extends Object>(
   ElevationSamples samples,
   List<TrackDto> tracks,
@@ -285,6 +285,25 @@ List<double?> barMean(
     result.add(known > 0 && known >= unknown ? sum / known : null);
   });
   return result;
+}
+
+/// [barMean] sur des valeurs déjà calculées, une par segment de chaque piste de
+/// [tracks] ([perTrack], aux mêmes indices). Des coordonnées écartées (sans
+/// longitude/latitude) désaligneraient une liste : sa piste se lit inconnue.
+List<double?> barMeanBySegment(
+  ElevationSamples samples,
+  List<TrackDto> tracks,
+  List<List<double?>> perTrack,
+) {
+  final Map<TrackDto, int> indexOf = Map<TrackDto, int>.identity();
+  for (int i = 0; i < tracks.length; i++) {
+    indexOf[tracks[i]] = i;
+  }
+  return barMean(samples, tracks, (TrackDto t, List<List<double>> coords) {
+    final int count = coords.length - 1;
+    final List<double?> own = perTrack[indexOf[t]!];
+    return own.length == count ? own : List<double?>.filled(count, null);
+  });
 }
 
 /// Les coordonnées d'une piste sans celles qui n'ont ni longitude ni latitude,

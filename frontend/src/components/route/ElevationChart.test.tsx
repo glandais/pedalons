@@ -10,8 +10,15 @@ const FLAT = '#neutral'
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     // The wind's line shows what it was built from: « map.tooltip.wind|<sector>|<speed> »
-    t: (key: string, options?: { wind?: string; speed?: string }) =>
-      options?.wind ? `${key}|${options.wind}|${options.speed}` : key,
+    // and the equivalent grade's « map.tooltip.equivalent|<grade> »
+    t: (key: string, options?: { wind?: string; speed?: string; grade?: string; name?: string }) =>
+      options?.wind
+        ? `${key}|${options.wind}|${options.speed}`
+        : options?.grade
+          ? `${key}|${options.grade}`
+          : options?.name
+            ? `${key}|${options.name}`
+            : key,
     i18n: { language: 'fr' },
   }),
 }))
@@ -125,32 +132,92 @@ describe('ElevationChart', () => {
     expect(segmentColor()).not.toBe('#aa0000')
   })
 
-  it('names the surface under the pointer in the tooltip, in the surface mode only', async () => {
-    type Callbacks = { afterLabel: (item: { dataIndex: number }) => string[] }
-    const afterLabel = () =>
-      (lastOptions.value as unknown as { plugins: { tooltip: { callbacks: Callbacks } } }).plugins
-        .tooltip.callbacks.afterLabel
-    const chart = (colorBy?: 'surface') => (
-      <MantineProvider>
-        <ElevationChart
-          route={route}
-          hoveredPointIndex={-1}
-          onHoverPoint={() => {}}
-          colorBy={colorBy}
-          surfaceAt={() => '#aa0000'}
-          surfaceLabelAt={(i) => (i === 0 ? 'Terre' : 'Asphalte')}
-        />
-      </MantineProvider>
-    )
-    lastOptions.value = null
-    render(chart('surface'))
-    await waitFor(() => expect(lastOptions.value).not.toBeNull())
-    expect(afterLabel()({ dataIndex: 0 })).toEqual(['map.tooltip.surface'])
-    cleanup()
-    lastOptions.value = null
-    render(chart())
-    await waitFor(() => expect(lastOptions.value).not.toBeNull())
-    expect(afterLabel()({ dataIndex: 0 })).toEqual([])
+  describe('the tooltip (WEB-281)', () => {
+    type Callbacks = {
+      title: (items: { dataIndex: number; parsed: { y: number } }[]) => string
+      label: (item: { dataIndex: number }) => string[]
+    }
+    const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ')
+    async function callbacks(props: Partial<Parameters<typeof ElevationChart>[0]> = {}) {
+      lastOptions.value = null
+      render(
+        <MantineProvider>
+          <ElevationChart route={route} hoveredPointIndex={-1} onHoverPoint={() => {}} {...props} />
+        </MantineProvider>
+      )
+      await waitFor(() => expect(lastOptions.value).not.toBeNull())
+      return (lastOptions.value as unknown as { plugins: { tooltip: { callbacks: Callbacks } } })
+        .plugins.tooltip.callbacks
+    }
+
+    it('says the distance, the altitude and the grade on one line, outside a climb too', async () => {
+      const { title } = await callbacks()
+      expect(plain(title([{ dataIndex: 0, parsed: { y: 10 } }]))).toBe('0,0 km · 10 m · 1,0 %')
+    })
+
+    it('leaves the grade out without an altitude', async () => {
+      const flat = {
+        ...route,
+        tracks: [
+          {
+            climbs: [],
+            line: {
+              type: 'LineString',
+              coordinates: [
+                [0, 0, null, 0],
+                [0.01, 0, null, 1000],
+              ],
+            },
+          },
+        ],
+      } as unknown as MappableRoute
+      const { title } = await callbacks({ route: flat })
+      expect(title([{ dataIndex: 0, parsed: { y: 10 } }])).not.toContain('%')
+    })
+
+    it('names the surface in every mode, and nothing else without a forecast', async () => {
+      for (const colorBy of ['grade', 'surface'] as const) {
+        const { label } = await callbacks({
+          colorBy,
+          surfaceAt: () => '#aa0000',
+          surfaceLabelAt: (i) => (i === 0 ? 'Terre' : 'Asphalte'),
+        })
+        expect(label({ dataIndex: 0 })).toEqual(['Terre'])
+        cleanup()
+      }
+    })
+
+    it('says the forecast wind and the equivalent grade outside the Météo mode too', async () => {
+      const { label } = await callbacks({
+        forecastWinds: [{ alignment: -1, speed: 30 }, undefined],
+      })
+      const [wind, equivalent, ...rest] = label({ dataIndex: 0 }).map(plain)
+      expect(wind).toMatch(/windSector\.HEAD\|30 /)
+      // 1 % with 30 km/h in the face rides harder than 1 %
+      expect(Number(equivalent.match(/\|([\d,]+) %$/)![1].replace(',', '.'))).toBeGreaterThan(3)
+      expect(rest).toEqual([])
+      // No wind known there, and no mode drawing it: nothing to explain
+      expect(label({ dataIndex: 1 })).toEqual([])
+    })
+
+    it('ends with the waypoint about there', async () => {
+      const cafe = {
+        name: 'Café du Port',
+        type: 'FOOD',
+        origin: 'AUTHOR',
+        distance: 0,
+        geometry: { type: 'Point', coordinates: [0, 0] },
+      } as unknown as WaypointDto
+      const { label } = await callbacks({
+        route: { ...route, waypoints: [cafe] } as MappableRoute,
+        surfaceLabelAt: () => 'Asphalte',
+      })
+      expect(label({ dataIndex: 0 })).toEqual([
+        'Asphalte',
+        'routes.waypoints.tooltipNamed|Café du Port',
+      ])
+      expect(label({ dataIndex: 1 })).toEqual(['Asphalte'])
+    })
   })
 
   it('puts only the waypoints on the track on the profile', async () => {
@@ -219,7 +286,7 @@ describe('ElevationChart', () => {
       plugins: {
         windBand: { runs: { from: number; to: number; color: string }[] }
         tooltip: {
-          callbacks: { afterLabel: (item: { dataIndex: number }) => string[] }
+          callbacks: { label: (item: { dataIndex: number }) => string[] }
         }
       }
       scales: { x: { ticks: { padding?: number }; grid: { drawTicks?: boolean } } }
@@ -266,19 +333,22 @@ describe('ElevationChart', () => {
         neutral: FLAT,
       })
       await waitFor(() => expect(lastOptions.value).not.toBeNull())
-      const afterLabel = options().plugins.tooltip.callbacks.afterLabel
-      expect(afterLabel({ dataIndex: 0 })).toEqual([
+      const label = options().plugins.tooltip.callbacks.label
+      expect(label({ dataIndex: 0 })).toEqual([
         expect.stringMatching(/^map\.tooltip\.wind\|rides\.weather\.windSector\.HEAD\|30\D/),
+        expect.stringMatching(/^map\.tooltip\.equivalent\|/),
       ])
-      expect(afterLabel({ dataIndex: 1 })).toEqual(['rides.weather.relativeWindUnknown'])
+      expect(label({ dataIndex: 1 })).toEqual(['rides.weather.relativeWindUnknown'])
       // A light wind keeps its sector: the strength is said beside it
-      expect(afterLabel({ dataIndex: 2 })).toEqual([
+      expect(label({ dataIndex: 2 })).toEqual([
         expect.stringMatching(
           /^map\.tooltip\.wind\|rides\.weather\.windSector\.QUARTER_HEAD\|12\D/
         ),
+        expect.stringMatching(/^map\.tooltip\.equivalent\|/),
       ])
-      expect(afterLabel({ dataIndex: 3 })).toEqual([
+      expect(label({ dataIndex: 3 })).toEqual([
         expect.stringMatching(/windSector\.TAIL\|30\D/),
+        expect.stringMatching(/^map\.tooltip\.equivalent\|/),
       ])
     })
 
@@ -293,8 +363,9 @@ describe('ElevationChart', () => {
       expect(options().plugins.windBand.runs).toEqual([])
       expect(options().scales.x.ticks.padding).toBeUndefined()
       // The tooltip still says the wind
-      expect(options().plugins.tooltip.callbacks.afterLabel({ dataIndex: 0 })).toEqual([
+      expect(options().plugins.tooltip.callbacks.label({ dataIndex: 0 })).toEqual([
         expect.stringMatching(/windSector\.HEAD\|30\D/),
+        expect.stringMatching(/^map\.tooltip\.equivalent\|/),
       ])
     })
 
@@ -302,7 +373,7 @@ describe('ElevationChart', () => {
       renderWind()
       await waitFor(() => expect(lastOptions.value).not.toBeNull())
       expect(options().plugins.windBand.runs).toEqual([])
-      expect(options().plugins.tooltip.callbacks.afterLabel({ dataIndex: 0 })).toEqual([])
+      expect(options().plugins.tooltip.callbacks.label({ dataIndex: 0 })).toEqual([])
       expect(options().scales.x.ticks.padding).toBeUndefined()
     })
   })

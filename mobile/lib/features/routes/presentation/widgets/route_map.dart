@@ -228,9 +228,8 @@ class _RouteMapState extends ConsumerState<RouteMap> {
         lines: _lines,
         color: palette.track,
         label: route.name,
-        // Colorisation **par segment** : les montées à la teinte de leur
-        // pente, partie par partie, le reste au bleu neutre — la règle du
-        // site (ledger `MOB-105`). Les couleurs de l'écran passent devant (le
+        // Colorisation **par segment** : la pente lissée sur tout le tracé, la
+        // règle du site (ledger `MOB-222`). Les couleurs de l'écran passent devant (le
         // vent sur le tracé) ; sans elles, les modes Météo et Difficulté se
         // lisent comme la pente.
         segmentColors:
@@ -238,10 +237,10 @@ class _RouteMapState extends ConsumerState<RouteMap> {
             switch (layer?.colorBy ?? widget.colorBy) {
               RouteColorBy.surface =>
                 surfaceSegmentColors(route.tracks, palette) ??
-                    climbSegmentColors(route.tracks, palette: palette),
+                    gradeSegmentColors(route.tracks, palette: palette),
               RouteColorBy.grade ||
               RouteColorBy.wind ||
-              RouteColorBy.difficulty => climbSegmentColors(
+              RouteColorBy.difficulty => gradeSegmentColors(
                 route.tracks,
                 palette: palette,
               ),

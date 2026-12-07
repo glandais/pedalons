@@ -91,7 +91,7 @@ Custom axios mutator in `lib/axiosInstance.ts` handles: JWT bearer tokens from a
 - i18next with browser language detection. **French is the default/fallback language.**
 - **The SSR server picks the language**, in order: the signed-in user's `language` preference, the `lang` cookie (written by `LanguageSwitcher` via `persistLanguageChoice`), then `Accept-Language`. The client only follows `<html lang>` and caches nothing from detection — so an explicit choice must go through `persistLanguageChoice`, never localStorage, or it is lost on reload (a client-side override would mismatch the hydration).
 - Single `common` namespace per language: `locales/fr/common.json`, `locales/en/common.json`
-- **Keys are stored FLAT with dots** — `"map.tooltip.climb": "…"`, *not* nested `{ "map": { "tooltip": … } }` objects (`keySeparator: false`, in i18next-cli's config and in the types). Adding a nested object is a silent trap — it "works" but breaks the file's convention, and `catalogues.test.ts` rejects it.
+- **Keys are stored FLAT with dots** — `"map.tooltip.wind": "…"`, *not* nested `{ "map": { "tooltip": … } }` objects (`keySeparator: false`, in i18next-cli's config and in the types). Adding a nested object is a silent trap — it "works" but breaks the file's convention, and `catalogues.test.ts` rejects it.
 - **The catalogues are sorted** by i18next-cli (alphabetically, plural forms in CLDR order). Add a key anywhere and run `pnpm format` (or `./format.sh frontend`), which sorts it into place; `pnpm i18n:check` fails on an unsorted file.
 
 **What checks what** — every check below runs in CI:

@@ -270,15 +270,11 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
                     selectRideGroup(ref, rideKey, weatherGroup.id);
                   }
                 },
-                // Le vent sous le profil, en mode Météo (ledger `MOB-106`) :
-                // seulement sous le profil du parcours qu'il concerne.
+                // Le vent du profil (ledger `MOB-106`, `MOB-222`) : seulement
+                // pour le parcours qu'il concerne.
                 windLeg:
-                    colorBy.usesWind &&
-                        (likeRoute ||
-                            (layersWind &&
-                                !solo &&
-                                weatherGroup != null &&
-                                routeSlug == weatherGroup.routeSlug))
+                    modes.contains(RouteColorBy.wind) &&
+                        (likeRoute || routeSlug == weatherGroup?.routeSlug)
                     ? widget.weatherLeg
                     : null,
                 detailLayout: true,

@@ -5,7 +5,7 @@ import type { PlannerColorBy } from '@/lib/plannerSurface'
 import { hasSurfaces } from '@/lib/trackSurface'
 import { attributionHtml } from '@/lib/weatherOnRoute'
 import { LazyWeatherCheckpointMarkers as WeatherCheckpointMarkers } from '@/components/weather/LazyWeatherCheckpointMarkers'
-import { useRouteWindColors } from './useRouteWindColors'
+import { useForecastWinds, useRouteWindColors } from './useRouteWindColors'
 import { useUrlFilters } from './useUrlFilters'
 import { mapColorFiltersAlias, mapColorFiltersSchema } from './filters/mapColorFilters'
 
@@ -67,6 +67,7 @@ export function useWindColorMode({
     windLeg,
     colorBy === 'difficulty' ? 'difficulty' : 'wind'
   )
+  const forecastWinds = useForecastWinds(tracks, leg)
   const overlays: ReactNode = windLeg ? (
     <Suspense fallback={null}>
       <WeatherCheckpointMarkers
@@ -95,6 +96,8 @@ export function useWindColorMode({
       lineAttribution: windLeg && attribution ? attributionHtml(attribution) : undefined,
       /** The profile stays on the grade, with the wind as a band under it (WEB-129). */
       profileWind,
+      /** The wind the profile's tooltip says, in every mode (WEB-281). */
+      forecastWinds,
       overlays,
       kmMarkers: !windLeg,
     },
