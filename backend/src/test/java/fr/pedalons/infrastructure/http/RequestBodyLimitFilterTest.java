@@ -15,20 +15,27 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** What an anonymous caller may make the backend read (docs/LEDGER_*.md SEC-44). */
+/** What a request may make the backend read into memory (docs/LEDGER_*.md SEC-44). */
 @QuarkusTest
-class AnonymousBodyLimitFilterTest extends AbstractResourceTest {
+class RequestBodyLimitFilterTest extends AbstractResourceTest {
 
   private static final String OVERSIZED =
-      "x".repeat((int) AnonymousBodyLimitFilter.MAX_ANONYMOUS_BODY_BYTES + 50_000);
+      "x".repeat((int) RequestBodyLimitFilter.MAX_SMALL_BODY_BYTES + 50_000);
 
   private static final String OVERSIZED_LOGIN =
       "{\"email\": \"someone@example.com\", \"password\": \"" + OVERSIZED + "\"}";
 
   @TestHTTPResource("/api/auth/login")
   URI login;
+
+  @Override
+  @BeforeEach
+  public void setUp() {
+    super.setUp();
+  }
 
   @Test
   void anonymousJson_overTheLimit_isRefused() {
@@ -103,5 +110,50 @@ class AnonymousBodyLimitFilterTest extends AbstractResourceTest {
         .put("/api/gps/connections/HAMMERHEAD/auto-sync")
         .then()
         .statusCode(not(equalTo(413)));
+  }
+
+  /** An account is free to create: a token must not lift the limit of the untyped passkey body. */
+  @Test
+  void authenticatedPasskey_overTheSmallLimit_isRefused() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType(ContentType.JSON)
+        .body("{\"id\": \"" + OVERSIZED + "\"}")
+        .when()
+        .post("/api/auth/passkeys/authenticate")
+        .then()
+        .statusCode(413);
+  }
+
+  @Test
+  void authenticatedJson_overTheJsonLimit_isRefused() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType(ContentType.JSON)
+        .body("{\"name\": \"" + overTheJsonLimit() + "\"}")
+        .when()
+        .post("/api/gpx-previews/from-points")
+        .then()
+        .statusCode(413);
+  }
+
+  /** The JSON part of a multipart body is read into memory like a JSON body. */
+  @Test
+  void multipartJsonPart_overTheJsonLimit_isRefused() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .multiPart(
+            "route", "{\"name\": \"" + overTheJsonLimit() + "\"}", ContentType.JSON.toString())
+        .when()
+        .post("/api/teams/any-team/routes")
+        .then()
+        .statusCode(413);
+  }
+
+  private static String overTheJsonLimit() {
+    return "x".repeat((int) RequestBodyLimitFilter.MAX_JSON_BODY_BYTES + 50_000);
   }
 }
