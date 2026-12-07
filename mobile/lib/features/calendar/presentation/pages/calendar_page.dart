@@ -318,11 +318,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                         selectedDay: selected,
                         onDayTap: (DateTime day) => _selectDay(day, month),
                         dotsOf: (DateTime day) => _dotsOf(c, month, day),
-                        isRegistered: (DateTime day) =>
-                            month.byDay[day]?.any(
-                              (CalendarEventDto e) => e.registered,
-                            ) ??
-                            false,
+                        isRegistered: (DateTime day) => month
+                            .eventsOn(day)
+                            .any((CalendarEventDto e) => e.registered),
                         daySemanticLabel: (DateTime day) =>
                             _daySemanticLabel(month, day),
                       ),
@@ -336,8 +334,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                           label: 'calendar.legend.ride'.tr(),
                         ),
                         PdlLegendEntry(
-                          color: calendarEventColor(c, 'TRIP_STAGE'),
-                          label: 'calendar.legend.stage'.tr(),
+                          color: calendarEventColor(c, 'TRIP'),
+                          label: 'calendar.legend.trip'.tr(),
                         ),
                         PdlLegendEntry(
                           color: c.primary,
@@ -554,7 +552,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   void _selectDay(DateTime day, CalendarMonth month) {
     ref.read(calendarSelectedDayProvider.notifier).state = day;
-    final int? index = _indexOfDay(month, day);
+    // Un jour de voyage sans étape mène au voyage, rangé à son premier jour.
+    final DateTime? target = month.agendaDayOf(day);
+    final int? index = target == null ? null : _indexOfDay(month, target);
     if (index != null && _agendaController.isAttached) {
       _agendaController.scrollTo(
         index: index,
@@ -591,8 +591,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   String _dayLabel(DateTime day) => calendarDayLabel(day);
 
   String _daySemanticLabel(CalendarMonth month, DateTime day) {
-    final List<CalendarEventDto> events =
-        month.byDay[day] ?? const <CalendarEventDto>[];
+    final List<CalendarEventDto> events = month.eventsOn(day);
     final String date = AppFormatters.formatFullDate(day);
     if (events.isEmpty) return date;
     final String count = 'calendar.eventCount'.plural(events.length);
@@ -606,13 +605,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   /// légende. Au-delà de deux la case devient illisible — c'est le contrat de
   /// `PdlMonthGrid`, et c'est ici qu'on tronque.
   List<Color> _dotsOf(PdlColors c, CalendarMonth month, DateTime day) {
-    final List<CalendarEventDto> events =
-        month.byDay[day] ?? const <CalendarEventDto>[];
+    final List<CalendarEventDto> events = month.eventsOn(day);
     return <Color>[
       if (events.any((CalendarEventDto e) => e.type == 'RIDE'))
         calendarEventColor(c, 'RIDE'),
-      if (events.any((CalendarEventDto e) => e.type == 'TRIP_STAGE'))
-        calendarEventColor(c, 'TRIP_STAGE'),
+      if (events.any((CalendarEventDto e) => e.type != 'RIDE'))
+        calendarEventColor(c, 'TRIP'),
     ];
   }
 

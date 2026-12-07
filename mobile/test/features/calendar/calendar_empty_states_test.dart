@@ -271,7 +271,7 @@ void main() {
     expect(month, month.toLowerCase());
     expect(
       find.text(
-        "Vos équipes n'ont publié aucune sortie ni étape de voyage en $month.",
+        "Vos équipes n'ont publié aucune sortie ni aucun voyage en $month.",
       ),
       findsOneWidget,
     );

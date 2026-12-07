@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 103 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (33) et par surface de [recette](#recettes-à-faire) (109) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (33) et par surface de [recette](#recettes-à-faire) (110) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -279,7 +279,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Petites évolutions d'API qui suppriment chacune une dégradation nommée
 
-- [ ] **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)
+- [ ] **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`) · *tests*
 - [ ] **P3** [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours · *decision*
 - [ ] **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
 
@@ -552,7 +552,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
 - **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52`
-- **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)
 - **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe
 - **P3** [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
@@ -577,7 +576,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P2** [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
-- **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)
 - **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe
 - **P3** [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
@@ -590,6 +588,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native
 - **P3** [`MOB-62`](ledger/MOB/MOB-62.md) Profil refondu (`MOB-48`, `WEB-57`) : finitions
 - **P2** [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes
+- **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`)
 
 ## Recettes à faire
 
@@ -634,6 +633,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu
 - **P3** [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
+- **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`)
 - **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
@@ -670,6 +670,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`WEB-161`](ledger/WEB/WEB-161.md) Contrôles de carte : recette à l'œil de `WEB-157`
 - **P3** [`WEB-119`](ledger/WEB/WEB-119.md) La météo sur la carte : recette navigateur des paliers 1 à 3
 - **P3** [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu
+- **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`)
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
 ### Application Android (`android`)
@@ -707,6 +708,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine
 - **P2** [`API-235`](ledger/API/API-235.md) L'envoi d'un aperçu GPX vers un service GPS répond 200 quand il échoue
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
+- **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`)
 - **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste
 - **P2** [`NOTIF-12`](ledger/NOTIF/NOTIF-12.md) Le mobile enregistre ses push par une API dépréciée
 - **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes
@@ -748,6 +750,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-183`](ledger/WEB/WEB-183.md) Planificateur embarquable dans l'app : recette iOS et poids du bundle
 - **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
+- **P2** [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`)
 - **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste
 - **P2** [`NOTIF-12`](ledger/NOTIF/NOTIF-12.md) Le mobile enregistre ses push par une API dépréciée
 - **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes

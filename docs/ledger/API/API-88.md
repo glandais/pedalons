@@ -17,7 +17,7 @@ voyages sont maintenant pris par chevauchement — fin stockée d'`API-85` ≥ `
 `GET /api/calendar/events`, l'agenda d'équipe et les deux flux ICS. Les étapes d'un voyage retenu
 passent le même filtre une à une, ce qui écarte celles déjà finies ; les étapes **retirées** du
 voyage (`deleted`), que le calendrier listait jusque-là, en sortent aussi. La description de
-`from` / `to` au contrat n'a pas bougé. Un voyage sans étape reste absent (`API-18`). Couvert par
+`from` / `to` au contrat n'a pas bougé. Un voyage sans étape y est depuis `API-18`. Couvert par
 `CalendarResourceTest` (`getEvents_keepsATripStartedBeforeTheWindow_withItsStagesStillUnderWay`,
 `getEvents_leavesOutATripOverBeforeTheWindow`). **À ne pas défaire** : la fenêtre du calendrier
 se lit sur la fin, jamais sur le seul départ.

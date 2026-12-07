@@ -6,6 +6,7 @@ import 'package:pedalons/features/calendar/providers/calendar_month_provider.dar
 
 CalendarEventDto event({
   required String start,
+  String? end,
   String type = 'RIDE',
   bool registered = false,
   String status = 'PUBLISHED',
@@ -17,6 +18,7 @@ CalendarEventDto event({
   id: start,
   title: 'Sortie $start',
   start: start,
+  end: end,
   allDay: allDay,
   type: type,
   teamSlug: 'n-peloton',
@@ -55,6 +57,60 @@ void main() {
         month.filtered(CalendarTypeFilter.trips).events.single.type,
         'TRIP_STAGE',
       );
+    });
+
+    group('un voyage (docs/LEDGER_*.md API-18)', () {
+      // Midi UTC : le même jour sur tout appareil de test.
+      final CalendarEventDto trip = event(
+        start: '2026-07-29T12:00:00Z',
+        end: '2026-08-03T12:00:00Z',
+        type: 'TRIP',
+        registered: true,
+      );
+
+      test('figure une fois à l\'agenda et marque chacun de ses jours', () {
+        final CalendarMonth july = CalendarMonth.fromEvents(<CalendarEventDto>[
+          event(start: '2026-07-29T11:00:00Z'),
+          trip,
+        ], firstDay: DateTime(2026, 7));
+
+        expect(july.days, <DateTime>[DateTime(2026, 7, 29)]);
+        // Le voyage en tête de son jour, même parti après la sortie.
+        expect(july.byDay[DateTime(2026, 7, 29)]!.first.type, 'TRIP');
+        expect(july.eventsOn(DateTime(2026, 7, 29)).length, 2);
+        expect(july.eventsOn(DateTime(2026, 7, 31)).single.type, 'TRIP');
+        expect(july.eventsOn(DateTime(2026, 8, 3)).single.type, 'TRIP');
+        expect(july.eventsOn(DateTime(2026, 8, 4)), isEmpty);
+        expect(july.agendaDayOf(DateTime(2026, 7, 31)), DateTime(2026, 7, 29));
+        expect(july.agendaDayOf(DateTime(2026, 7, 28)), isNull);
+      });
+
+      test('commencé le mois d\'avant, se range au premier du mois', () {
+        final CalendarMonth august = CalendarMonth.fromEvents(
+          <CalendarEventDto>[trip],
+          firstDay: DateTime(2026, 8),
+        );
+
+        expect(august.days, <DateTime>[DateTime(2026, 8)]);
+        expect(august.agendaDayOf(DateTime(2026, 8, 2)), DateTime(2026, 8));
+        // Le filtre garde le rangement, et « Voyages » garde le voyage.
+        expect(august.filtered(CalendarTypeFilter.trips).days, <DateTime>[
+          DateTime(2026, 8),
+        ]);
+        expect(august.filtered(CalendarTypeFilter.rides).isEmpty, isTrue);
+      });
+
+      test('sans étape, ne tient que sur un jour', () {
+        final CalendarMonth month = CalendarMonth.fromEvents(<CalendarEventDto>[
+          event(
+            start: '2026-07-10T12:00:00Z',
+            end: '2026-07-10T15:00:00Z',
+            type: 'TRIP',
+          ),
+        ], firstDay: DateTime(2026, 7));
+
+        expect(month.tripDays.keys, <DateTime>[DateTime(2026, 7, 10)]);
+      });
     });
 
     test('un instant UTC n\'est converti qu\'une fois — §5.3-3', () {

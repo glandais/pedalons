@@ -65,9 +65,7 @@ describe('CalendarMonthEmpty', () => {
     })
     expect(screen.getByRole('heading', { name: 'Aucun événement ce mois-ci' })).toBeTruthy()
     expect(
-      screen.getByText(
-        "Vos équipes n'ont publié aucune sortie ni étape de voyage en novembre 2026."
-      )
+      screen.getByText("Vos équipes n'ont publié aucune sortie ni aucun voyage en novembre 2026.")
     ).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Aller au prochain mois avec une sortie' }))
     expect(onGoToMonth).toHaveBeenCalledWith('2027-01-01')
@@ -78,7 +76,7 @@ describe('CalendarMonthEmpty', () => {
   it('a team’s calendar names the team, and offers nothing when no month follows', () => {
     renderIt({ scope: 'team' })
     expect(
-      screen.getByText("L'équipe n'a publié aucune sortie ni étape de voyage en novembre 2026.")
+      screen.getByText("L'équipe n'a publié aucune sortie ni aucun voyage en novembre 2026.")
     ).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
   })

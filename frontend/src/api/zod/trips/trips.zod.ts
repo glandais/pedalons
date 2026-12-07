@@ -5584,7 +5584,7 @@ export const DeleteTripParams = zod.object({
 export const DeleteTripResponse = zod.void()
 
 /**
- * One all-day VEVENT per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
+ * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
  */
 export const DownloadTripIcsParams = zod.object({

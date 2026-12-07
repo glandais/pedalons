@@ -430,7 +430,7 @@ public class TripDto implements PublicationDto {
    * from {@link TripListSummary}, computed by the database for the whole page at once — this is the
    * detail path, where the stages are in hand already.
    */
-  private static @Nullable Float totalOf(
+  public static @Nullable Float totalOf(
       List<TripStage> stages, Function<Route, @Nullable Float> figure) {
     Float total = null;
     for (TripStage stage : stages) {

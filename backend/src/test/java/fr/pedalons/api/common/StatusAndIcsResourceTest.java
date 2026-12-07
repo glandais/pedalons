@@ -277,7 +277,7 @@ class StatusAndIcsResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void tripIcs_isOneAllDayEventPerStage() {
+  void tripIcs_isTheTripThenOneAllDayEventPerStage() {
     String slug = createTrip("Ics Trip", Status.PUBLISHED, Visibility.PUBLIC);
 
     String body =
@@ -289,7 +289,10 @@ class StatusAndIcsResourceTest extends AbstractResourceTest {
             .contentType(startsWith("text/calendar"))
             .extract()
             .asString();
-    assertThat(body.split("BEGIN:VEVENT", -1), arrayWithSize(3));
+    assertThat(body.split("BEGIN:VEVENT", -1), arrayWithSize(4));
+    assertThat(body, containsString("SUMMARY:Ics Trip\r\n"));
+    assertThat(body, containsString("SUMMARY:Stage 1\r\n"));
+    assertThat(body, containsString("SUMMARY:Stage 2\r\n"));
     assertThat(body, containsString("DTSTART;VALUE=DATE:"));
   }
 

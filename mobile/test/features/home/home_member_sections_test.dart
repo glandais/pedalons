@@ -271,6 +271,24 @@ void main() {
         'tard',
       ]);
     });
+
+    // docs/LEDGER_*.md API-18
+    test('un voyage n\'a sa ligne que si aucune de ses étapes n\'y est', () {
+      final List<CalendarEventDto> result = weekAgendaEvents(<CalendarEventDto>[
+        _event('morvan', type: 'TRIP', start: '2099-07-28T08:00:00Z'),
+        _event(
+          'etape-1',
+          type: 'TRIP_STAGE',
+          tripSlug: 'morvan',
+          start: '2099-07-28T08:00:00Z',
+        ),
+        _event('sans-etape', type: 'TRIP', start: '2099-07-29T08:00:00Z'),
+      ]);
+      expect(result.map((CalendarEventDto e) => e.entitySlug), <String>[
+        'etape-1',
+        'sans-etape',
+      ]);
+    });
   });
 
   group('Cette semaine', () {

@@ -21,7 +21,7 @@ import { StateBadge } from '@/components/card/common'
 import { eventState } from '@/utils/cardState'
 import { paths } from '@/config/paths'
 import classes from './Home.module.css'
-import { eventPath } from './memberHomeHelpers'
+import { eventPath, withoutTripsShownByStage } from './memberHomeHelpers'
 import { formatPattern, formatTime, useEffectiveTimezone } from '@/utils/dateFormat'
 import { DayBox } from '@/components/common/DayBox'
 import { supportedZone } from '@/utils/zoneLabel'
@@ -69,9 +69,9 @@ export function WeekAgenda({ nowIso, events, isLoading, isError, nextRide }: Wee
   const calendarDayKey = (day: Date) => inZone(day, 'yyyy-MM-dd', 'UTC')
 
   const dayKeys = new Set(days.map(calendarDayKey))
-  const inWeek = (events ?? [])
-    .filter((e) => !e.finished && dayKeys.has(dayKey(e.start)))
-    .sort((a, b) => a.start.localeCompare(b.start))
+  const inWeek = withoutTripsShownByStage(
+    (events ?? []).filter((e) => !e.finished && dayKeys.has(dayKey(e.start)))
+  ).sort((a, b) => a.start.localeCompare(b.start))
   const busyDays = new Set(inWeek.map((e) => dayKey(e.start)))
   const todayKey = calendarDayKey(days[0])
   const rows = inWeek.filter(

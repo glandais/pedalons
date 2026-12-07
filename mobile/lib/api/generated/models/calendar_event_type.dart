@@ -8,6 +8,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 enum CalendarEventType {
   @JsonValue('RIDE')
   ride('RIDE'),
+  @JsonValue('TRIP')
+  trip('TRIP'),
   @JsonValue('TRIP_STAGE')
   tripStage('TRIP_STAGE'),
 

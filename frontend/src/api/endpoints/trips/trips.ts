@@ -474,7 +474,7 @@ export const useDeleteTrip = <TError = ErrorType<ErrorResponse>, TContext = unkn
   return useMutation(getDeleteTripMutationOptions(options), queryClient)
 }
 /**
- * One all-day VEVENT per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
+ * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
  */
 export const downloadTripIcs = (
@@ -526,7 +526,7 @@ export type DownloadTripIcsQueryResult = NonNullable<Awaited<ReturnType<typeof d
 export type DownloadTripIcsQueryError = ErrorType<ErrorResponse>
 
 /**
- * One all-day VEVENT per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
+ * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
  */
 export function useDownloadTripIcs<
@@ -550,7 +550,7 @@ export function useDownloadTripIcs<
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * One all-day VEVENT per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
+ * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
  */
 export function useDownloadTripIcs<
@@ -574,7 +574,7 @@ export function useDownloadTripIcs<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * One all-day VEVENT per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
+ * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
  */
 export function useDownloadTripIcs<
@@ -590,7 +590,7 @@ export function useDownloadTripIcs<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * One all-day VEVENT per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
+ * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
  */
 export function useDownloadTripIcs<
@@ -615,7 +615,7 @@ export function useDownloadTripIcs<
 }
 
 /**
- * One all-day VEVENT per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
+ * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
  */
 export const prefetchDownloadTripIcsQuery = async <

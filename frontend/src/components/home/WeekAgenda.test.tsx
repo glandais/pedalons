@@ -91,4 +91,26 @@ describe('WeekAgenda', () => {
     expect(document.body.textContent).toContain('Nantes Pédale · Les Rapides')
     expect(document.body.textContent).not.toContain('Groupe Les Rapides')
   })
+
+  // docs/LEDGER_*.md API-18: the trip's row only where no stage of it says the same.
+  it('lists a trip without stages, and leaves out one whose stage is listed', () => {
+    renderAgenda(3, (e) =>
+      e.id === 'e0'
+        ? { ...e, type: 'TRIP', title: 'Voyage sans étape', entitySlug: 'sans-etape' }
+        : e.id === 'e1'
+          ? { ...e, type: 'TRIP', title: 'Tour du Morvan', entitySlug: 'morvan' }
+          : {
+              ...e,
+              type: 'TRIP_STAGE',
+              title: 'Étape 1',
+              entitySlug: 'etape-1',
+              tripSlug: 'morvan',
+            }
+    )
+    expect(screen.getByText('Voyage sans étape').closest('a')!.getAttribute('href')).toBe(
+      paths.trip('np', 'sans-etape')
+    )
+    expect(screen.getByText('Étape 1')).toBeTruthy()
+    expect(screen.queryByText('Tour du Morvan')).toBeNull()
+  })
 })

@@ -77,7 +77,7 @@ abstract class TripsClient {
 
   /// Download trip as a calendar file.
   ///
-  /// One all-day VEVENT per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
+  /// One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
   ///
   /// [teamSlug] - Team URL slug.
   ///

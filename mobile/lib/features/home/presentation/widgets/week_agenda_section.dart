@@ -170,9 +170,9 @@ class WeekAgendaRow extends StatelessWidget {
       DateTime.parse(event.start),
       event.timezone,
     );
-    final PublicationType type = event.type == 'TRIP_STAGE'
-        ? PublicationType.trip
-        : PublicationType.ride;
+    final PublicationType type = event.type == 'RIDE'
+        ? PublicationType.ride
+        : PublicationType.trip;
     final PdlTone tone = type.tone(c);
     final bool cancelled = event.status == 'CANCELLED';
     // Un brouillon le dit, comme dans le fil (docs/LEDGER_*.md MOB-139, N6).
@@ -195,7 +195,7 @@ class WeekAgendaRow extends StatelessWidget {
       child: Row(
         children: <Widget>[
           // Le jour en vignette compacte, dans la teinte de son type (sortie ou
-          // étape), la même que le calendrier.
+          // voyage), la même que le calendrier.
           dayBoxFor(start, tone: tone, size: PdlDayBoxSize.compact),
           const SizedBox(width: PdlSpacing.cardTight),
           Expanded(

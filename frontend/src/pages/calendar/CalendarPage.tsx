@@ -13,7 +13,7 @@ import { keepCalendarEvent } from '@/hooks/filters/calendarFilters'
 import { useCalendarData } from './calendarData'
 
 /**
- * The personal calendar: every team's rides and trip stages, or one team's (`?team=`, RL2 and RL3)
+ * The personal calendar: every team's rides, trips and their stages, or one team's (`?team=`, RL2 and RL3)
  * — read through that team's own endpoint, as the app does. Its kind « Tout / Sorties / Voyages »
  * (`?type=`) filters the loaded window client-side, as the team calendar does — the API takes
  * `from`/`to` only, and the query key does not depend on the kind.

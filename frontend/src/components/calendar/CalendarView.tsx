@@ -17,12 +17,13 @@ import timezone from 'dayjs/plugin/timezone'
 import { paths } from '@/config/paths'
 import { useUnits } from '@/hooks/useUnits'
 import { formatTime, useEffectiveTimezone } from '@/utils/dateFormat'
+import { formatTripSpan } from '@/utils/publicationTiming'
 import { supportedZone } from '@/utils/zoneLabel'
 import { rendezvousMention } from '@/utils/rendezvous'
 import { ZoneMentionIcon } from '@/components/common/Rendezvous'
 import { hourAlignedNow } from '@/utils/nowIso'
 import { getVisibleRange } from '@/components/calendar/calendarRange'
-import { monthBounds, overlaps } from '@/components/calendar/calendarMonth'
+import { monthBounds, overlaps, tripDays, tripsFirst } from '@/components/calendar/calendarMonth'
 import {
   CalendarMonthEmpty,
   type CalendarMonthEmptyConfig,
@@ -30,6 +31,7 @@ import {
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { StateBadge } from '@/components/card/common'
 import { eventState } from '@/utils/cardState'
+import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
 import type { CalendarEventDto, CalendarEventType } from '@/api/dto'
 
 dayjs.extend(utc)
@@ -75,6 +77,7 @@ interface CalendarEventPayload {
  */
 const EVENT_COLORS: Record<CalendarEventType, string> = {
   RIDE: 'blue',
+  TRIP: PUBLICATION_TYPE_COLORS.TRIP,
   TRIP_STAGE: 'green',
 }
 
@@ -148,17 +151,21 @@ export function CalendarView({
 
   const scheduleEvents = useMemo<ScheduleEventData[]>(
     () =>
-      events.map((event) => ({
+      tripsFirst(events).map((event) => ({
         id: event.id,
         title: event.title,
-        start: dayjs(event.start).tz(tz).format('YYYY-MM-DD HH:mm:ss'),
-        end: dayjs(event.end ?? event.start)
-          .tz(tz)
-          .format('YYYY-MM-DD HH:mm:ss'),
+        ...(event.type === 'TRIP'
+          ? tripDays(event, tz, view === 'day' ? date : undefined)
+          : {
+              start: dayjs(event.start).tz(tz).format('YYYY-MM-DD HH:mm:ss'),
+              end: dayjs(event.end ?? event.start)
+                .tz(tz)
+                .format('YYYY-MM-DD HH:mm:ss'),
+            }),
         color: EVENT_COLORS[event.type],
         payload: { dto: event } satisfies CalendarEventPayload,
       })),
-    [events, tz]
+    [events, tz, view, date]
   )
 
   const eventMap = useMemo(() => new Map(events.map((e) => [String(e.id), e])), [events])
@@ -181,16 +188,25 @@ export function CalendarView({
 
   /**
    * "time · team · group" — the cards' first line (docs/LEDGER_*.md WEB-167, R11), the group once the
-   * reader joined one; the place goes on its own line. The time is a rendezvous, in the event's
+   * reader joined one; the place goes on its own line. A trip says its days, as its card does
+   * (« ven. 16 → dim. 18 oct. », docs/LEDGER_*.md API-18). The time is a rendezvous, in the event's
    * zone with the language's 12/24 h rule (docs/LEDGER_*.md API-60); the grid itself stays in the
    * reader's zone `tz`.
    */
   const buildSummary = useCallback(
     (dto: CalendarEventDto): string =>
       [
-        dto.allDay
-          ? t('calendar.schedule.allDay')
-          : formatTime(dto.start, i18n.language, supportedZone(dto.timezone) || tz),
+        dto.type === 'TRIP'
+          ? formatTripSpan(
+              dto.start,
+              dto.end ?? dto.start,
+              i18n.language,
+              t,
+              supportedZone(dto.timezone) || tz
+            )
+          : dto.allDay
+            ? t('calendar.schedule.allDay')
+            : formatTime(dto.start, i18n.language, supportedZone(dto.timezone) || tz),
         dto.teamName,
         dto.registered && dto.groupName ? groupTitle(dto.groupName, t) : null,
       ]
@@ -428,6 +444,9 @@ export function CalendarView({
         case 'RIDE':
           navigate(paths.ride(original.teamSlug, original.entitySlug))
           break
+        case 'TRIP':
+          navigate(paths.trip(original.teamSlug, original.entitySlug))
+          break
         case 'TRIP_STAGE':
           if (original.tripSlug) {
             navigate(paths.stage(original.teamSlug, original.tripSlug, original.entitySlug))
@@ -468,7 +487,14 @@ export function CalendarView({
           // is dead: a phone got the desktop month grid. The switch is pure CSS (both trees render,
           // one is hidden), so it costs no media query and no hydration hazard.
           layout="responsive"
-          monthViewProps={{ firstDayOfWeek: 1, renderEvent, highlightToday: mounted }}
+          // Three rows a day, not the default two: a trip's bar takes one over all its days, and the
+          // day's stage and ride must not fall behind « +1 autre » for it (docs/LEDGER_*.md API-18).
+          monthViewProps={{
+            firstDayOfWeek: 1,
+            renderEvent,
+            highlightToday: mounted,
+            maxEventsPerDay: 3,
+          }}
           weekViewProps={{ renderEvent }}
           dayViewProps={{ renderEvent }}
           mobileMonthViewProps={{

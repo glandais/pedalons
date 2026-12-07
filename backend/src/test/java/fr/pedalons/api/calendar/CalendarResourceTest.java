@@ -191,7 +191,15 @@ class CalendarResourceTest extends AbstractResourceTest {
         .statusCode(200)
         .body(
             "events.findAll { it.type == 'TRIP_STAGE' }.title",
-            containsInAnyOrder("Étape de nuit", "Étape du jour"));
+            containsInAnyOrder("Étape de nuit", "Étape du jour"))
+        // The trip itself, from its own start, before the window (docs/LEDGER_*.md API-18).
+        .body("events.findAll { it.type == 'TRIP' }.title", contains("Tour en cours"))
+        .body(
+            "events.find { it.type == 'TRIP' }.start",
+            equalTo(now.minus(5, ChronoUnit.DAYS).toString()))
+        .body(
+            "events.find { it.type == 'TRIP' }.end",
+            equalTo(now.plus(2, ChronoUnit.HOURS).toString()));
   }
 
   /** A trip over before the window stays out of it. */
@@ -213,7 +221,7 @@ class CalendarResourceTest extends AbstractResourceTest {
         .get("/api/calendar/events")
         .then()
         .statusCode(200)
-        .body("events.findAll { it.type == 'TRIP_STAGE' }", empty());
+        .body("events.findAll { it.type in ['TRIP', 'TRIP_STAGE'] }", empty());
   }
 
   @Test

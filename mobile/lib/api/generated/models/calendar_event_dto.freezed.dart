@@ -18,26 +18,26 @@ mixin _$CalendarEventDto {
 
 /// Event ID (TSID)
  String get id;/// Event title
- String get title;/// Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt), which may differ from the ride's own when the group leaves at its own time; the ride's start (RideDto.dateTime) otherwise. Same value as DTSTART in the iCalendar feeds.
+ String get title;/// Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt), which may differ from the ride's own when the group leaves at its own time; the ride's start (RideDto.dateTime) otherwise. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.
  String get start;/// Is all-day event
- bool get allDay;/// Event type
+ bool get allDay;/// Event type. A trip gives one TRIP event over all its days, with or without stages, plus one TRIP_STAGE event per stage.
  String get type;/// Team slug
  String get teamSlug;/// Team name
- String get teamName;/// Entity slug (ride or stage)
- String get entitySlug;/// Whether the current user is registered to this ride, or to the trip this stage belongs to. False for an anonymous caller.
- bool get registered;/// Publication status of the ride or stage
- String get status;/// IANA zone of the ride or stage, as RideDto.timezone / TripStageDto.timezone: start and end are rendezvous in it. The calendar grid itself stays in the reader's zone.
- String get timezone;/// Whether the ride or stage is over, computed by the server when the response is built: its end (or its start, when it has no end) has passed. Independent of status.
- bool get finished;/// Event end date/time: the end the server computes for a ride (its latest group at its pace, 3 hours when nothing tells) or for a trip stage (its route at its pace, likewise) — the same as RideDto.endDateTime. On an all-day stage it is still that instant: the stage occupies every day up to it. Always after start: 3 hours after it when the computed end is not.
+ String get teamName;/// Entity slug (ride, trip or stage)
+ String get entitySlug;/// Whether the current user is registered to this ride or trip, or to the trip this stage belongs to. False for an anonymous caller.
+ bool get registered;/// Publication status of the ride, trip or stage
+ String get status;/// IANA zone of the ride, trip or stage, as its own DTO's timezone: start and end are rendezvous in it. The calendar grid itself stays in the reader's zone.
+ String get timezone;/// Whether the ride, trip or stage is over, computed by the server when the response is built: its end (or its start, when it has no end) has passed. Independent of status.
+ bool get finished;/// Event end date/time: the end the server computes for a ride (its latest group at its pace, 3 hours when nothing tells) or for a trip stage (its route at its pace, likewise) — the same as RideDto.endDateTime — and for a trip TripDto.endDateTime, the end of its latest stage. On an all-day trip or stage it is still that instant: it occupies every day up to it. Always after start: 3 hours after it when the computed end is not.
  String? get end;/// Parent trip slug (for stages only)
- String? get tripSlug;/// Name of the meeting place, null when the ride or stage has no start place. The LOCATION of the iCalendar feeds.
- String? get startPlaceName;/// Distance in meters of the attached route — for a ride, that of its first group (in sort order) that has one; for a stage, its own. Null when there is none
- double? get distance;/// Total elevation gain in meters of the same route as distance, null when there is none
- double? get elevationGain;/// Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the stage has none of its own; a ride has no such fallback. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only.
+ String? get tripSlug;/// Name of the meeting place, null when the ride or stage has no start place, and always for a trip, whose stages name theirs. The LOCATION of the iCalendar feeds.
+ String? get startPlaceName;/// Distance in meters of the attached route — for a ride, that of its first group (in sort order) that has one; for a stage, its own; for a trip, the sum over its stages (TripDto.totalDistance). Null when there is none
+ double? get distance;/// Total elevation gain in meters of the same route or routes as distance, null when there is none
+ double? get elevationGain;/// Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the trip or stage has none of its own; a ride has no such fallback. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only.
  String? get thumbnailUrl;/// Light-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a dark variant. Opaque URL: may carry a query string; substitute {size} only.
  String? get thumbnailLightUrl;/// Dark-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a light variant. Opaque URL: may carry a query string; substitute {size} only.
- String? get thumbnailDarkUrl;/// Name of the ride group the current user joined. Null when not registered, and always null for trip stages, which have no groups.
- String? get groupName;/// The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is the first group's route whoever reads.
+ String? get thumbnailDarkUrl;/// Name of the ride group the current user joined. Null when not registered, and always null for trips and their stages, which have no groups.
+ String? get groupName;/// The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route; for a trip, the same sum as distance. Unlike distance, which is the first group's route whoever reads.
  double? get displayDistance;/// The elevation gain in meters an agenda card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is.
  double? get displayElevationGain;
 /// Create a copy of CalendarEventDto
@@ -267,45 +267,45 @@ class _CalendarEventDto implements CalendarEventDto {
 @override final  String id;
 /// Event title
 @override final  String title;
-/// Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt), which may differ from the ride's own when the group leaves at its own time; the ride's start (RideDto.dateTime) otherwise. Same value as DTSTART in the iCalendar feeds.
+/// Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt), which may differ from the ride's own when the group leaves at its own time; the ride's start (RideDto.dateTime) otherwise. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.
 @override final  String start;
 /// Is all-day event
 @override final  bool allDay;
-/// Event type
+/// Event type. A trip gives one TRIP event over all its days, with or without stages, plus one TRIP_STAGE event per stage.
 @override final  String type;
 /// Team slug
 @override final  String teamSlug;
 /// Team name
 @override final  String teamName;
-/// Entity slug (ride or stage)
+/// Entity slug (ride, trip or stage)
 @override final  String entitySlug;
-/// Whether the current user is registered to this ride, or to the trip this stage belongs to. False for an anonymous caller.
+/// Whether the current user is registered to this ride or trip, or to the trip this stage belongs to. False for an anonymous caller.
 @override final  bool registered;
-/// Publication status of the ride or stage
+/// Publication status of the ride, trip or stage
 @override final  String status;
-/// IANA zone of the ride or stage, as RideDto.timezone / TripStageDto.timezone: start and end are rendezvous in it. The calendar grid itself stays in the reader's zone.
+/// IANA zone of the ride, trip or stage, as its own DTO's timezone: start and end are rendezvous in it. The calendar grid itself stays in the reader's zone.
 @override final  String timezone;
-/// Whether the ride or stage is over, computed by the server when the response is built: its end (or its start, when it has no end) has passed. Independent of status.
+/// Whether the ride, trip or stage is over, computed by the server when the response is built: its end (or its start, when it has no end) has passed. Independent of status.
 @override final  bool finished;
-/// Event end date/time: the end the server computes for a ride (its latest group at its pace, 3 hours when nothing tells) or for a trip stage (its route at its pace, likewise) — the same as RideDto.endDateTime. On an all-day stage it is still that instant: the stage occupies every day up to it. Always after start: 3 hours after it when the computed end is not.
+/// Event end date/time: the end the server computes for a ride (its latest group at its pace, 3 hours when nothing tells) or for a trip stage (its route at its pace, likewise) — the same as RideDto.endDateTime — and for a trip TripDto.endDateTime, the end of its latest stage. On an all-day trip or stage it is still that instant: it occupies every day up to it. Always after start: 3 hours after it when the computed end is not.
 @override final  String? end;
 /// Parent trip slug (for stages only)
 @override final  String? tripSlug;
-/// Name of the meeting place, null when the ride or stage has no start place. The LOCATION of the iCalendar feeds.
+/// Name of the meeting place, null when the ride or stage has no start place, and always for a trip, whose stages name theirs. The LOCATION of the iCalendar feeds.
 @override final  String? startPlaceName;
-/// Distance in meters of the attached route — for a ride, that of its first group (in sort order) that has one; for a stage, its own. Null when there is none
+/// Distance in meters of the attached route — for a ride, that of its first group (in sort order) that has one; for a stage, its own; for a trip, the sum over its stages (TripDto.totalDistance). Null when there is none
 @override final  double? distance;
-/// Total elevation gain in meters of the same route as distance, null when there is none
+/// Total elevation gain in meters of the same route or routes as distance, null when there is none
 @override final  double? elevationGain;
-/// Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the stage has none of its own; a ride has no such fallback. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only.
+/// Thumbnail image URL template (contains a {size} placeholder), light variant preferred. Falls back to the route's thumbnail when the trip or stage has none of its own; a ride has no such fallback. For a client that renders one picture and does not follow a colour scheme; prefer thumbnailLightUrl/thumbnailDarkUrl otherwise. Opaque URL: may carry a query string; substitute {size} only.
 @override final  String? thumbnailUrl;
 /// Light-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a dark variant. Opaque URL: may carry a query string; substitute {size} only.
 @override final  String? thumbnailLightUrl;
 /// Dark-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a light variant. Opaque URL: may carry a query string; substitute {size} only.
 @override final  String? thumbnailDarkUrl;
-/// Name of the ride group the current user joined. Null when not registered, and always null for trip stages, which have no groups.
+/// Name of the ride group the current user joined. Null when not registered, and always null for trips and their stages, which have no groups.
 @override final  String? groupName;
-/// The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route. Unlike distance, which is the first group's route whoever reads.
+/// The distance in meters an agenda card shows to the caller, as RideDto.displayDistance: for a ride, the route of the group they joined when registered, else the route every group rides, else null (groups on different routes, or no route); for a trip stage, the stage's route; for a trip, the same sum as distance. Unlike distance, which is the first group's route whoever reads.
 @override final  double? displayDistance;
 /// The elevation gain in meters an agenda card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is.
 @override final  double? displayElevationGain;

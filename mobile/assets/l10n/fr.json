@@ -2036,8 +2036,8 @@
     "expandGrid": "Déplier le mois",
     "upcoming": "À venir",
     "goToNextMonthWithEvents": "Aller au prochain mois avec une sortie",
-    "noEventsIn": "Vos équipes n'ont publié aucune sortie ni étape de voyage en {month}.",
-    "noEventsInTeam": "L'équipe n'a publié aucune sortie ni étape de voyage en {month}.",
+    "noEventsIn": "Vos équipes n'ont publié aucune sortie ni aucun voyage en {month}.",
+    "noEventsInTeam": "L'équipe n'a publié aucune sortie ni aucun voyage en {month}.",
     "eventCount": {
       "zero": "aucun événement",
       "one": "{} événement",
@@ -2050,7 +2050,7 @@
     },
     "legend": {
       "ride": "Sortie",
-      "stage": "Étape de voyage"
+      "trip": "Voyage"
     },
     "subscription": {
       "title": "Abonnement calendrier",

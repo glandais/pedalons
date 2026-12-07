@@ -19,6 +19,7 @@ import fr.pedalons.dto.calendar.response.CalendarEventsResponse;
 import fr.pedalons.dto.calendar.response.CalendarTokenDto;
 import fr.pedalons.dto.publications.response.PublicationType;
 import fr.pedalons.dto.publications.response.UserParticipations;
+import fr.pedalons.dto.trips.response.TripDto;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.repository.calendar.CalendarTokenRepository;
@@ -275,13 +276,13 @@ public class CalendarService {
         rideGroupRepository.findNamesAndStartsByIds(
             participations.registeredGroupIdByRideId().values());
     Map<Long, ThemedThumbnail> thumbnails =
-        thumbnailLookup.forTeamEntities(thumbnailIds(rides, stages));
+        thumbnailLookup.forTeamEntities(thumbnailIds(rides, trips, stages));
     // The groups' own routes, for the figures each card shows its reader: one statement for the
     // window (docs/LEDGER_*.md API-178).
     Map<Long, List<RideDisplayFigures.GroupRoute>> groupRoutes =
         rideGroupRepository.findGroupRoutesByRideIds(ids(rides));
 
-    List<CalendarEventDto> events = new ArrayList<>(rides.size() + stages.size());
+    List<CalendarEventDto> events = new ArrayList<>(rides.size() + trips.size() + stages.size());
     for (Ride ride : rides) {
       events.add(
           toCalendarEvent(
@@ -290,6 +291,9 @@ public class CalendarService {
               joinedGroups,
               thumbnails,
               groupRoutes.getOrDefault(ride.getId(), List.of())));
+    }
+    for (Trip trip : trips) {
+      events.add(toCalendarEvent(trip, participations, thumbnails));
     }
     for (TripStage stage : stages) {
       events.add(toCalendarEvent(stage, participations, thumbnails));
@@ -312,14 +316,21 @@ public class CalendarService {
   }
 
   /**
-   * Every id that may carry the picture of an event: the ride or stage itself, and for a stage the
-   * route it points at, which is where the thumbnail lives when it has none of its own. A ride has
-   * no route to fall back on.
+   * Every id that may carry the picture of an event: the ride, trip or stage itself, and for a trip
+   * or a stage the route it points at, which is where the thumbnail lives when it has none of its
+   * own. A ride has no route to fall back on.
    */
-  private static List<Long> thumbnailIds(List<Ride> rides, List<TripStage> stages) {
+  private static List<Long> thumbnailIds(
+      List<Ride> rides, List<Trip> trips, List<TripStage> stages) {
     List<Long> ids = new ArrayList<>();
     for (Ride ride : rides) {
       ids.add(ride.getId());
+    }
+    for (Trip trip : trips) {
+      ids.add(trip.getId());
+      if (trip.getRoute() != null) {
+        ids.add(trip.getRoute().getId());
+      }
     }
     for (TripStage stage : stages) {
       ids.add(stage.getId());
@@ -430,6 +441,44 @@ public class CalendarService {
         display.elevationGain());
   }
 
+  /**
+   * A trip as one all-day row over all its days, from its departure to the end of its latest stage
+   * (docs/LEDGER_*.md API-18) — whatever its stages, which keep their own rows. Its figures are the
+   * trip card's: the sum over every live stage, those out of the window included.
+   */
+  private CalendarEventDto toCalendarEvent(
+      Trip trip, UserParticipations participations, Map<Long, ThemedThumbnail> thumbnails) {
+    Team team = trip.getTeam();
+    ThemedThumbnail tripThumbnails = thumbnails(thumbnails, trip.getId(), trip.getRoute());
+    List<TripStage> liveStages =
+        trip.getStages().stream().filter(stage -> !stage.isDeleted()).toList();
+    Float distance = TripDto.totalOf(liveStages, Route::getDistance);
+    Float elevationGain = TripDto.totalOf(liveStages, Route::getElevationGain);
+    return new CalendarEventDto(
+        TsidUtils.toString(trip.getId()),
+        trip.getName(),
+        trip.getDateTime(),
+        endAfter(trip.getDateTime(), PublicationEndCalculator.effectiveEnd(trip)),
+        true,
+        CalendarEventType.TRIP,
+        team.getSlug(),
+        team.getName(),
+        trip.getSlug(),
+        null,
+        null,
+        distance,
+        elevationGain,
+        tripThumbnails.collapsed(),
+        tripThumbnails.light(),
+        tripThumbnails.dark(),
+        participations.isRegisteredToTrip(trip.getId()),
+        null,
+        trip.getStatus(),
+        trip.zone().getId(),
+        distance,
+        distance != null ? elevationGain : null);
+  }
+
   private CalendarEventDto toCalendarEvent(
       TripStage stage, UserParticipations participations, Map<Long, ThemedThumbnail> thumbnails) {
     Team team = stage.getTeam();
@@ -469,7 +518,7 @@ public class CalendarService {
   }
 
   /**
-   * The ride's end, provided it comes after {@code start}; else {@code start} plus the default
+   * The ride's or trip's end, provided it comes after {@code start}; else {@code start} plus the default
    * duration. The stored end is the latest group's, so it follows any group's start — but not a
    * ride saved before ends were (its fallback is its own start plus three hours), whose group may
    * leave later than that.

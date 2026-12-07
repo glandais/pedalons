@@ -143,10 +143,16 @@ class CalendarQueryCountTest extends AbstractQueryCountTest {
   }
 
   private void assertFlatOverWindow(String name, String user, String path) {
+    assertFlatOverWindow(name, user, path, 1);
+  }
+
+  private void assertFlatOverWindow(String name, String user, String path, int eventsPerDay) {
     QueryStats.Counters small =
-        measureWindow(name + " [" + SMALL_PAGE + " days]", user, path, SMALL_PAGE, SMALL_PAGE);
+        measureWindow(
+            name + " [" + SMALL_PAGE + " days]", user, path, SMALL_PAGE, SMALL_PAGE * eventsPerDay);
     QueryStats.Counters large =
-        measureWindow(name + " [" + LARGE_PAGE + " days]", user, path, LARGE_PAGE, LARGE_PAGE);
+        measureWindow(
+            name + " [" + LARGE_PAGE + " days]", user, path, LARGE_PAGE, LARGE_PAGE * eventsPerDay);
 
     long growth = large.statements() - small.statements();
     assertTrue(
@@ -181,7 +187,9 @@ class CalendarQueryCountTest extends AbstractQueryCountTest {
   @Test
   void getEvents_tripStages_costDoesNotScaleWithTheWindow() {
     seedTrips(LARGE_PAGE);
-    assertFlatOverWindow("GET /api/calendar/events (trip stages)", "/api/calendar/events");
+    // The trip and its stage (docs/LEDGER_*.md API-18).
+    assertFlatOverWindow(
+        "GET /api/calendar/events (trips and stages)", USER1, "/api/calendar/events", 2);
   }
 
   @Test

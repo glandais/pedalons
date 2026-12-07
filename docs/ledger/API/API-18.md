@@ -1,16 +1,43 @@
 ---
 id: API-18
-title: "Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`)"
+title: "Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`)"
 status: open
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
-kind: code
+kind: tests
 priority: P2
-e2e: web:todo mobile:todo
-verified: 2026-11-29
+e2e: web:green mobile:written
+recette: browser:todo phone-web:todo android:todo ios:todo
+verified: 2026-12-08
 ---
 
 ## Reste à faire
 
-| ID | Manque | Écrans | Dégradation actuelle |
-|---|---|---|---|
-| `API-18` | Voyage comme événement multi-jour au calendrier (`CalendarEventType`, toujours `RIDE`/`TRIP_STAGE`) | 22 | Un voyage sans étape est absent du calendrier ; avec des étapes, elles y sont, le voyage en tant qu'objet non |
+- Lancer le test Patrol `calendar_trip_test`, écrit et jamais lancé.
+- Recette : un voyage de plusieurs jours, à cheval sur deux semaines puis sur deux mois, au
+  calendrier du site et de l'app ; le flux iCal dans un agenda (Google, Apple).
+
+## Livré
+
+`API-18` **Le voyage est un événement du calendrier** (2026-12-08, contrat `18.3.0`) — un voyage sans
+étape était absent du calendrier, et un voyage avec étapes n'y figurait que par elles.
+`CalendarEventType` gagne `TRIP` : `CalendarService` rend un événement « journée entière » par voyage,
+de `TripDto.dateTime` à `endDateTime`, **en plus** d'un `TRIP_STAGE` par étape, avec la distance et le
+D+ cumulés de ses étapes. Les deux flux iCal le portent aussi, comme l'export `.ics` d'un voyage, vide
+jusque-là pour un voyage sans étape.
+
+- **Site** : une barre sur tous les jours du voyage, en tête de la case (`tripsFirst`, `tripDays`) ; trois
+  lignes par jour au lieu de deux dans la vue mois, pour que la barre ne repousse pas l'étape et la
+  sortie du jour sous « +1 autre ». La vue jour le montre chaque jour.
+- **App** : la grille marque chaque jour du voyage (`CalendarMonth.eventsOn`), l'agenda ne le liste
+  qu'une fois, à son premier jour du mois affiché, avec ses dates. La légende dit « Voyage ».
+- **« Les 7 prochains jours »** (site et app) : un voyage dont une étape est déjà dans la liste n'a pas
+  sa ligne en plus.
+
+**À ne pas défaire** : le voyage et ses étapes sont tous deux au calendrier, le voyage ne remplace pas
+les étapes ; le filtre « Voyages » garde les deux types. Une app d'avant `18.3.0` montre l'événement en
+gris, sans lien. Couvert par `CalendarEventFieldsTest`
+(`getEvents_forATrip_spansItsDays_withTheTotalsOfItsStages`, `getEvents_forATripWithoutStages_shouldReturnTheTrip`),
+`CalendarServiceTest#generateIcs_writesATripWithoutStages`, `calendarMonth.test.ts`,
+`WeekAgenda.test.tsx`, `calendar_month_test.dart`, `home_member_sections_test.dart` et
+`flow-trips.e2e.ts` (vert le 2026-12-08, ordinateur et téléphone) ; tests backend
+du calendrier, de l'iCal et des voyages verts le même jour.

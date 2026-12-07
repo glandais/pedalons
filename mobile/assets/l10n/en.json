@@ -2036,8 +2036,8 @@
     "expandGrid": "Expand the month",
     "upcoming": "Upcoming",
     "goToNextMonthWithEvents": "Go to the next month with a ride",
-    "noEventsIn": "Your teams have published no ride or trip stage in {month}.",
-    "noEventsInTeam": "The team has published no ride or trip stage in {month}.",
+    "noEventsIn": "Your teams have published no ride or trip in {month}.",
+    "noEventsInTeam": "The team has published no ride or trip in {month}.",
     "eventCount": {
       "zero": "no events",
       "one": "{} event",
@@ -2050,7 +2050,7 @@
     },
     "legend": {
       "ride": "Ride",
-      "stage": "Trip stage"
+      "trip": "Trip"
     },
     "subscription": {
       "title": "Calendar subscription",

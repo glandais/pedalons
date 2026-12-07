@@ -17,26 +17,28 @@ import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
 import '../../../rides/presentation/widgets/ride_display_stats.dart';
 import '../../../rides/presentation/widgets/ride_meta_line.dart';
+import '../../../teams/domain/publication_timing.dart';
 
 /// La couleur d'un événement de calendrier.
 ///
-/// **Une seule couleur d'étape** (§3.2) : celle de `PublicationType.trip`
+/// **Une seule couleur de voyage, étapes comprises** (§3.2) : celle de `PublicationType.trip`
 /// (`#12b886` clair / `#099268` sombre). Le `#40c057` que la maquette employait
 /// aussi reste réservé au marqueur de départ cartographique — deux verts
 /// voisins sur deux plans différents ne se distinguent pas.
 Color calendarEventColor(PdlColors c, String type) => switch (type) {
   'RIDE' => PublicationType.ride.tone(c).fill,
-  'TRIP_STAGE' => PublicationType.trip.tone(c).fill,
+  'TRIP' || 'TRIP_STAGE' => PublicationType.trip.tone(c).fill,
   _ => c.neutral,
 };
 
 IconData calendarEventIcon(String type) => switch (type) {
   'RIDE' => PdlIcons.ride,
-  'TRIP_STAGE' => PdlIcons.trip,
+  'TRIP' || 'TRIP_STAGE' => PdlIcons.trip,
   _ => PdlIcons.date,
 };
 
-/// Où mène un événement de calendrier : la sortie, ou l'étape de son voyage.
+/// Où mène un événement de calendrier : la sortie, le voyage, ou l'étape de son
+/// voyage.
 ///
 /// `null` pour un type inconnu, ou une étape sans `tripSlug` — la ligne n'est
 /// alors pas tapable plutôt que de pousser une route qui n'existe pas. Partagé
@@ -45,6 +47,8 @@ VoidCallback? calendarEventTap(BuildContext context, CalendarEventDto event) {
   switch (event.type) {
     case 'RIDE':
       return () => context.push(Paths.ride(event.teamSlug, event.entitySlug));
+    case 'TRIP':
+      return () => context.push(Paths.trip(event.teamSlug, event.entitySlug));
     case 'TRIP_STAGE':
       final String? tripSlug = event.tripSlug;
       if (tripSlug == null) return null;
@@ -113,7 +117,17 @@ class AgendaCard extends ConsumerWidget {
     // en tête et en gras (ledger `MOB-115`, BRANDING §7.8), jamais tronquée ;
     // le groupe rejoint seulement quand la personne est inscrite, en
     // « Groupe B » (`groupLabel`) ; c'est l'équipe qui cède.
-    final String? time = event.allDay ? null : AppFormatters.formatTime(_start);
+    // Un voyage dit ses jours à la place (« ven. 16 → dim. 18 oct. », comme sa
+    // carte) : il ne figure qu'une fois à l'agenda (docs/LEDGER_*.md API-18).
+    final String? time = event.type == 'TRIP'
+        ? tripDaySpan(
+            event.start,
+            event.end ?? event.start,
+            timezone: event.timezone,
+          )
+        : event.allDay
+        ? null
+        : AppFormatters.formatTime(_start);
     // Le lieu sur sa propre ligne, nom seul : derrière l'équipe, c'était lui
     // que l'ellipse mangeait (« Place de la Mai… »).
     final String? place =
@@ -123,7 +137,7 @@ class AgendaCard extends ConsumerWidget {
 
     // La distance et le D+ que le serveur donne pour la personne qui lit
     // (règle R3, KIT §9, docs/LEDGER_*.md API-178) ; pour une étape, ceux de
-    // son parcours.
+    // son parcours, pour un voyage la somme de ses étapes.
     final List<PdlStat> stats = rideDisplayStats(
       distance: event.displayDistance,
       elevationGain: event.displayElevationGain,

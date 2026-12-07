@@ -7,7 +7,7 @@ import '../../calendar/data/calendar_repository.dart';
 /// Combien de jours « Cette semaine » couvre, aujourd'hui compris.
 const int kWeekWindowDays = 7;
 
-/// Les sorties et étapes de voyage des sept prochains jours, **toutes mes
+/// Les sorties, voyages et étapes des sept prochains jours, **toutes mes
 /// équipes**, dans l'ordre chronologique.
 ///
 /// **Un seul appel** : `GET /api/calendar/events`, le même que l'écran
@@ -37,10 +37,21 @@ final weekEventsProvider = FutureProvider<List<CalendarEventDto>>((
 
 /// Les événements que l'agenda montre : non terminés, du plus proche au plus
 /// lointain. Pur, pour les tests.
+///
+/// Un voyage dont une étape est déjà là n'y est pas en plus : l'étape dit le
+/// jour et l'heure, sa ligne ne ferait que répéter. Sans étape dans la semaine,
+/// il garde la sienne (docs/LEDGER_*.md API-18 ; même règle au site).
 List<CalendarEventDto> weekAgendaEvents(List<CalendarEventDto> events) {
+  final Set<(String, String?)> shownByStage = <(String, String?)>{
+    for (final CalendarEventDto e in events)
+      if (!e.finished && e.type == 'TRIP_STAGE') (e.teamSlug, e.tripSlug),
+  };
   final List<CalendarEventDto> upcoming = <CalendarEventDto>[
     for (final CalendarEventDto e in events)
-      if (!e.finished) e,
+      if (!e.finished &&
+          !(e.type == 'TRIP' &&
+              shownByStage.contains((e.teamSlug, e.entitySlug))))
+        e,
   ];
   // Des instants ISO 8601 du contrat : les comparer en instants, pas en
   // chaînes, qu'un décalage horaire différent rendrait trompeuses.

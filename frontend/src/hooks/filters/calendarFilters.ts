@@ -38,6 +38,6 @@ export function keepCalendarEvent(
 ): boolean {
   if (filters.scope === 'me' && !event.registered) return false
   if (filters.filter === 'ride') return event.type === 'RIDE'
-  if (filters.filter === 'trip') return event.type === 'TRIP_STAGE'
+  if (filters.filter === 'trip') return event.type !== 'RIDE'
   return true
 }

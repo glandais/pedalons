@@ -40,7 +40,7 @@ import { entityCard, hydrated, openActionsMenu, pageAs, startsWith, toasts } fro
  * Trips, the nominal journey through the web UI: a team admin creates a trip and its two stages
  * with the form (dates, a route on one of them), reads the trip page (stages in order, map), a
  * member registers and leaves, the team admin edits a stage, deletes another, then deletes the
- * trip. The team calendar lists the stages — never the trip itself, by design (docs/LEDGER_*.md MOB-6).
+ * trip. The team calendar lists the trip over its days and each of its stages (docs/LEDGER_*.md API-18).
  *
  * Every test owns its team: a fresh user creates it — and so is its ADMIN, not a mere teamAdmin: a
  * deleted trip stays readable to them — and the platform admin adds the member (a team's own admins
@@ -133,7 +133,7 @@ const requestOf = (trip: TripDto, changes: Partial<TripRequest>): TripRequest =>
   ...changes,
 })
 
-test('a team admin creates a trip and its two stages with the form; the calendar shows the stages', async ({
+test('a team admin creates a trip and its two stages with the form; the calendar shows the trip and the stages', async ({
   page,
 }) => {
   const { teamAdmin, team } = await tripTeam('création')
@@ -216,7 +216,7 @@ test('a team admin creates a trip and its two stages with the form; the calendar
   expect(trip!.stages[0].route?.slug).toBe(route.slug)
   expect(trip!.stages[1].route).toBeUndefined()
 
-  // The calendar: one event per stage, and none for the trip.
+  // The calendar: one event for the trip, from its own departure, and one per stage.
   const month = parisWallClock(new Date())
   const events = await teamEvents(
     teamAdmin,
@@ -226,22 +226,42 @@ test('a team admin creates a trip and its two stages with the form; the calendar
   )
   expect(events.map((e) => [e.type, e.title, e.tripSlug])).toEqual(
     expect.arrayContaining([
+      ['TRIP', tripName, undefined],
       ['TRIP_STAGE', first.name, tripSlug],
       ['TRIP_STAGE', second.name, tripSlug],
     ])
   )
-  expect(events.filter((e) => e.title === tripName)).toEqual([])
+  const tripEvents = events.filter((e) => e.type === 'TRIP')
+  expect(tripEvents.map((e) => [e.entitySlug, e.start])).toEqual([[tripSlug, trip!.dateTime]])
 
   for (const stage of [second, first]) {
     await openCalendar(page, team.slug, stage.when)
     await expect(calendarEvent(page, stage.name)).toBeVisible()
-    await expect(calendarEvent(page, tripName)).toHaveCount(0)
   }
   // A stage event leads to its stage.
   await calendarEvent(page, first.name).click()
   await expect(page).toHaveURL(new RegExp(`/voyages/${tripSlug}/etapes/${trip!.stages[0].slug}$`))
   // Its name heads the page, its one header (docs/LEDGER_*.md WEB-155).
   await expect(main.getByRole('heading', { level: 1, name: first.name })).toBeVisible()
+
+  // The trip's event leads to the trip; over two weeks its bar is two buttons.
+  await openCalendar(page, team.slug, parisWallClock(trip!.dateTime))
+  await calendarEvent(page, tripName).first().click()
+  await expect(page).toHaveURL(new RegExp(`/voyages/${tripSlug}$`))
+})
+
+// docs/LEDGER_*.md API-18: it used to be absent from the calendar altogether.
+test('a trip without stages is on the calendar, and leads to its page', async ({ page }) => {
+  const { teamAdmin, team } = await tripTeam('sans étape')
+  const trip = await newTrip(teamAdmin, team.slug, unique('Voyage sans étape'), [])
+
+  await signIn(page.context(), teamAdmin)
+  await openCalendar(page, team.slug, parisWallClock(trip.dateTime))
+  await calendarEvent(page, trip.name).click()
+  await expect(page).toHaveURL(new RegExp(`/voyages/${trip.slug}$`))
+  await expect(
+    page.getByRole('main').getByRole('heading', { level: 1, name: trip.name })
+  ).toBeVisible()
 })
 
 test.describe('registration', () => {

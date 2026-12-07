@@ -4,15 +4,21 @@ import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 
 vi.mock('react-i18next', () => ({
-  // The key, but « Group B » for the group's title, so the compact line can be read (KIT §9).
+  // The key, but « Group B » for the group's title, so the compact line can be read (KIT §9), and
+  // the date patterns, which must be real ones.
   useTranslation: () => ({
     t: (key: string, params?: { name?: string }) =>
-      key === 'rides.group.title' ? `Group ${params?.name}` : key,
+      key === 'rides.group.title'
+        ? `Group ${params?.name}`
+        : key.startsWith('dateFormats.')
+          ? (en as Record<string, string>)[key]
+          : key,
     i18n: { language: 'en' },
   }),
 }))
 
 import { CalendarView } from './CalendarView'
+import en from '@/locales/en/common.json'
 import type { CalendarEventDto } from '@/api/dto'
 
 /**
@@ -117,5 +123,29 @@ describe('CalendarView server render', () => {
     expect(agenda).toContain('>Place de la Mairie<')
     expect(agenda).toContain('78.0 km · 980 m')
     expect(agenda).not.toContain('92.4')
+  })
+
+  // docs/LEDGER_*.md API-18: a trip begun days before is on the phone's list of each of its days.
+  it('lists a trip under way on a day it neither starts nor ends', () => {
+    const html = render([
+      {
+        id: '1',
+        title: 'Tour du Morvan',
+        start: '2026-09-25T07:00:00Z',
+        end: '2026-09-29T15:00:00Z',
+        allDay: true,
+        type: 'TRIP',
+        teamSlug: 'n-peloton',
+        teamName: 'N Peloton',
+        entitySlug: 'tour-du-morvan',
+        registered: false,
+        status: 'PUBLISHED',
+        finished: false,
+        timezone: 'Europe/Paris',
+      },
+    ])
+    const agenda = html.slice(html.indexOf('mobileMonthViewEventsHeader'))
+    expect(agenda).toContain('Tour du Morvan')
+    expect(agenda).toContain('Fri 25 → Tue, Sep 29 · N Peloton')
   })
 })

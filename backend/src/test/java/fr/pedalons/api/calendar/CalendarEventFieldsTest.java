@@ -377,6 +377,65 @@ class CalendarEventFieldsTest extends AbstractResourceTest {
         .body(stageEvent + "registered", equalTo(false));
   }
 
+  /**
+   * The trip is a row of its own over its days, with the figures of its card: the sum over its live
+   * stages (docs/LEDGER_*.md API-18).
+   */
+  @Test
+  void getEvents_forATrip_spansItsDays_withTheTotalsOfItsStages() {
+    Trip trip = dataService.createTrip(team1, user1, "Semaine dans les Alpes", soon);
+    for (int i = 0; i < 3; i++) {
+      TripStage stage =
+          dataService.createTripStage(user1, trip, "Etape " + i, i, soon.plus(i, ChronoUnit.DAYS));
+      Route route = dataService.createRoute(team1, user1, "Col " + i);
+      dataService.setRouteMetrics(route, 30000f, 1000f);
+      dataService.setTripStageRoute(stage, route);
+      if (i == 2) {
+        dataService.deleteTripStage(stage);
+      }
+    }
+    Instant end =
+        soon.plus(1, ChronoUnit.DAYS).plus(4, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
+    dataService.setEndDateTime(trip.getId(), end);
+    dataService.createTripParticipation(trip, user1);
+
+    String tripEvent = "events.find { it.type == 'TRIP' }.";
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get(EVENTS)
+        .then()
+        .statusCode(200)
+        .body("events.findAll { it.type == 'TRIP' }.size()", equalTo(1))
+        .body("events.findAll { it.type == 'TRIP_STAGE' }.size()", equalTo(2))
+        .body(tripEvent + "title", equalTo("Semaine dans les Alpes"))
+        .body(tripEvent + "entitySlug", equalTo(trip.getSlug()))
+        .body(tripEvent + "allDay", equalTo(true))
+        .body(tripEvent + "end", equalTo(end.toString()))
+        .body(tripEvent + "registered", equalTo(true))
+        .body(tripEvent + "distance", equalTo(60000f))
+        .body(tripEvent + "displayDistance", equalTo(60000f))
+        .body(tripEvent + "displayElevationGain", equalTo(2000f))
+        .body("events.find { it.type == 'TRIP' }", not(hasKey("tripSlug")));
+  }
+
+  /** A trip with no stage was absent from the calendar altogether. */
+  @Test
+  void getEvents_forATripWithoutStages_shouldReturnTheTrip() {
+    dataService.createTrip(team1, user1, "Voyage sans etape", soon);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get(EVENTS)
+        .then()
+        .statusCode(200)
+        .body("events.findAll { it.type == 'TRIP' }.title", contains("Voyage sans etape"))
+        .body("events.find { it.type == 'TRIP' }", not(hasKey("distance")));
+  }
+
   // ==================== Caching ====================
 
   @Test

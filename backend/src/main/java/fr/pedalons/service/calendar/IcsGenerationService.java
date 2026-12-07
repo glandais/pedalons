@@ -105,7 +105,7 @@ public class IcsGenerationService {
     // Categories
     switch (event.type()) {
       case RIDE -> ics.append("CATEGORIES:RIDE\r\n");
-      case TRIP_STAGE -> ics.append("CATEGORIES:TRIP\r\n");
+      case TRIP, TRIP_STAGE -> ics.append("CATEGORIES:TRIP\r\n");
     }
 
     ics.append("END:VEVENT\r\n");
@@ -131,6 +131,7 @@ public class IcsGenerationService {
     String baseUrl = domainResolver.getEffectiveBaseUrl();
     return switch (event.type()) {
       case RIDE -> baseUrl + "/teams/" + event.teamSlug() + "/rides/" + event.entitySlug();
+      case TRIP -> baseUrl + "/teams/" + event.teamSlug() + "/trips/" + event.entitySlug();
       case TRIP_STAGE -> {
         if (event.tripSlug() != null) {
           yield baseUrl

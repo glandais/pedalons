@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEventDto } from '@/api/dto'
-import { firstEventMonth, lookaheadEnd, monthBounds, overlaps } from './calendarMonth'
+import {
+  firstEventMonth,
+  lookaheadEnd,
+  monthBounds,
+  overlaps,
+  tripDays,
+  tripsFirst,
+} from './calendarMonth'
 
 const ev = (start: string, end?: string) => ({ id: start, start, end }) as CalendarEventDto
 
@@ -41,5 +48,44 @@ describe('calendarMonth', () => {
     expect(lookaheadEnd(august.start, 'Europe/Paris').toISOString()).toBe(
       '2027-02-28T23:00:00.000Z'
     )
+  })
+
+  // docs/LEDGER_*.md API-18
+  it('gives a trip whole days in the reader’s zone, its last one included', () => {
+    const trip = ev('2026-11-10T07:00:00Z', '2026-11-12T16:00:00Z')
+    const days = { start: '2026-11-10 00:00:00', end: '2026-11-13 00:00:00' }
+    expect(tripDays(trip, 'Europe/Paris')).toEqual(days)
+    // Over at midnight in Paris: the 12th is the last day, not the 13th.
+    expect(tripDays(ev('2026-11-10T07:00:00Z', '2026-11-12T23:00:00Z'), 'Europe/Paris')).toEqual(
+      days
+    )
+    // Without stages it lasts three hours: one whole day.
+    expect(tripDays(ev('2026-11-10T07:00:00Z', '2026-11-10T10:00:00Z'), 'Europe/Paris')).toEqual({
+      start: '2026-11-10 00:00:00',
+      end: '2026-11-11 00:00:00',
+    })
+  })
+
+  it('cuts a trip to the day view’s day, only when it runs on it', () => {
+    const trip = ev('2026-11-10T07:00:00Z', '2026-11-12T16:00:00Z')
+    expect(tripDays(trip, 'Europe/Paris', '2026-11-11')).toEqual({
+      start: '2026-11-11 00:00:00',
+      end: '2026-11-12 00:00:00',
+    })
+    expect(tripDays(trip, 'Europe/Paris', '2026-11-20').start).toBe('2026-11-10 00:00:00')
+  })
+
+  it('puts the trips ahead, the rest in its order', () => {
+    const typed = (id: string, type: CalendarEventDto['type']) => ({ id, type }) as CalendarEventDto
+    const events = [typed('r', 'RIDE'), typed('s', 'TRIP_STAGE'), typed('t', 'TRIP')]
+    expect(tripsFirst(events).map((e) => e.id)).toEqual(['t', 'r', 's'])
+    const trip = (start: string, end: string) => ({
+      ...ev(start, end),
+      id: end,
+      type: 'TRIP' as const,
+    })
+    const short = trip('2026-11-10T07:00:00Z', '2026-11-10T10:00:00Z')
+    const long = trip('2026-11-10T07:00:00Z', '2026-11-12T16:00:00Z')
+    expect(tripsFirst([short, long]).map((e) => e.id)).toEqual([long.id, short.id])
   })
 })

@@ -85,9 +85,13 @@ class CalendarServiceTest extends AbstractBaseTest {
     queryContext.setUserForTest(user1);
     CalendarEventsResponse response = calendarService.getEventsForUser(AuthMode.WEB, null, null);
 
-    assertEquals(1, response.events().size());
-    assertEquals(stage.getName(), response.events().getFirst().title());
-    assertEquals(CalendarEventType.TRIP_STAGE, response.events().getFirst().type());
+    // The trip, then its stage (docs/LEDGER_*.md API-18).
+    assertEquals(
+        List.of(CalendarEventType.TRIP, CalendarEventType.TRIP_STAGE),
+        response.events().stream().map(CalendarEventDto::type).toList());
+    assertEquals(
+        List.of(trip.getName(), stage.getName()),
+        response.events().stream().map(CalendarEventDto::title).toList());
   }
 
   @Test
@@ -164,8 +168,9 @@ class CalendarServiceTest extends AbstractBaseTest {
     CalendarEventsResponse response =
         calendarService.getEventsForTeam(AuthMode.WEB, team1.getSlug(), null, null);
 
-    assertEquals(1, response.events().size());
-    assertEquals(stage.getName(), response.events().getFirst().title());
+    assertEquals(
+        List.of(trip.getName(), stage.getName()),
+        response.events().stream().map(CalendarEventDto::title).toList());
   }
 
   @Test
@@ -286,6 +291,23 @@ class CalendarServiceTest extends AbstractBaseTest {
         calendarService.getEventsForTeam(AuthMode.WEB, "team-one", null, null).events().getFirst();
     assertEquals(rideStart, theirs.start());
     assertFalse(theirs.registered());
+  }
+
+  /**
+   * A trip with no stage is in the feed all the same, as its own all-day event leading to its page
+   * (docs/LEDGER_*.md API-18).
+   */
+  @Test
+  void generateIcs_writesATripWithoutStages() {
+    Trip trip = dataService.createTrip(team1, user1, "Bare Trip", now);
+    CalendarToken token = dataService.createCalendarToken(user1, "trip-token-123");
+
+    queryContext.setUserForTest(user1);
+    String ics = calendarService.generateIcs(AuthMode.TOKEN, token.getToken());
+
+    assertTrue(ics.contains("SUMMARY:Bare Trip\r\n"), ics);
+    assertTrue(ics.contains("DTSTART;VALUE=DATE:"), ics);
+    assertTrue(ics.contains("/teams/team-one/trips/" + trip.getSlug() + "\r\n"), ics);
   }
 
   /** The feed names the meeting place of a ride that has one. */
