@@ -75,6 +75,10 @@ Branche `feat/garmin-oauth2-migration` (2026-12-02, contrat inchangé, migration
   de 20 s de l'effacement ; une connexion pas encore convertie est désinscrite en OAuth 1.0a.
 - **Marge de rafraîchissement** portée à 600 s (`GpsServiceConnection.isTokenExpired`).
 
+Politique de confidentialité alignée le 2026-12-07 (FR et EN) : User ID Garmin, désinscription à la
+suppression du compte, aucune donnée Garmin traitée par une IA. À déployer avant l'envoi du
+formulaire Garmin, qui pointe vers `/privacy`.
+
 Tests verts le 2026-12-02 : `GarminTokenMigrationTest`, `GarminTokenMigrationSchedulerTest`,
 `GarminUserIdAndDeregistrationTest`, ajouts à `AdminGpsCredentialResourceTest`. L'échange réel
 avec Garmin n'est pas testé. **À ne pas défaire** : la conversion garde sa propre transaction ;

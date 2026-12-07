@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-**Dernière mise à jour : 17 novembre 2026**
+**Dernière mise à jour : 7 décembre 2026**
 
 La présente politique de confidentialité décrit la manière dont Pedalons (« nous », « notre », « nos ») collecte, utilise et protège vos données personnelles lorsque vous utilisez notre plateforme (site web, application mobile, extensions pour appareils GPS).
 
@@ -146,13 +146,14 @@ Le journal ne contient ni mot de passe, ni contenu de formulaire, ni paramètre 
 Si vous connectez un service GPS externe (Hammerhead, Garmin, Wahoo) :
 
 - **Jetons d'accès OAuth** : chiffrés avant stockage. Nous ne stockons jamais vos identifiants (nom d'utilisateur/mot de passe) de ces services.
-- **Identifiant de compte externe** : lorsque le service en renvoie un à la connexion (c'est le cas de Hammerhead, pas de Wahoo), pour le relier à votre compte Pedalons.
+- **Identifiant de compte externe** : lorsque le service en fournit un (c'est le cas de Hammerhead et de Garmin, pas de Wahoo), pour le relier à votre compte Pedalons.
 - **Ce que nous envoyons** : la trace et le nom d'un itinéraire sur votre compte du service, dans deux cas seulement :
   - **à votre demande**, lorsque vous choisissez d'envoyer un itinéraire ; il reste ensuite sur votre compte du service ;
   - **automatiquement**, si vous activez l'« envoi automatique » de ce service (désactivé par défaut, réglé service par service) : l'itinéraire de chaque sortie à laquelle vous participez et dont le départ a lieu dans les 7 jours, nommé d'après la date, le groupe et l'itinéraire, et celui de chaque étape des voyages auxquels vous participez dont le départ a lieu dans les 7 jours, nommé d'après la date, le nom du voyage et celui de l'étape. Nous le mettons à jour si l'itinéraire change, et nous le retirons de votre compte du service 24 heures après le départ, si vous vous désinscrivez, si la sortie ou le voyage est annulé ou ne vous concerne plus, et dès que vous désactivez l'envoi automatique, déconnectez le service ou supprimez votre compte Pedalons.
 
   Wahoo reçoit aussi le point de départ, la distance, les dénivelés et une empreinte du fichier (pour éviter les doublons). La connexion à Wahoo demande l'autorisation de lire votre profil (Wahoo l'exige) et de créer des itinéraires ; nous ne lisons ni votre profil ni vos activités Wahoo.
 - **Suivi des envois** : pour chaque itinéraire envoyé, l'identifiant que le service lui a attribué, une empreinte de ce qui a été envoyé et les dates d'envoi, afin de le mettre à jour ou de le retirer plutôt que d'en créer un doublon.
+- **Ni activités, ni IA** : nous ne lisons ni vos activités ni vos données de santé Garmin. Aucune donnée reçue de Garmin n'est traitée par un système d'intelligence artificielle, ni utilisée pour en entraîner, en évaluer ou en améliorer un.
 
 ### Données stockées localement sur votre appareil
 
@@ -400,7 +401,7 @@ La suppression est irréversible et immédiate : toutes les données rattachées
 - **Les notifications que vous avez déclenchées** chez d'autres membres gardent votre nom affiché jusqu'à leur expiration (90 jours), et les messages déjà publiés dans le canal de discussion d'une équipe y restent.
 - **Nos sauvegardes** contiennent encore vos données pendant 30 jours au maximum (voir section 6).
 
-Pour qu'un contenu publié pour une équipe disparaisse, supprimez-le avant de supprimer votre compte, ou demandez-le à une personne ayant le rôle Organisateur dans l'équipe. Supprimer votre compte efface la connexion à vos services GPS de notre côté, mais ne retire pas l'autorisation que vous leur aviez donnée : vous pouvez la révoquer depuis votre compte Hammerhead, Garmin ou Wahoo.
+Pour qu'un contenu publié pour une équipe disparaisse, supprimez-le avant de supprimer votre compte, ou demandez-le à une personne ayant le rôle Organisateur dans l'équipe. Supprimer votre compte efface la connexion à vos services GPS de notre côté. Pour Garmin, nous demandons aussi au service de retirer l'autorisation que vous aviez donnée, comme lorsque vous déconnectez Garmin depuis votre profil ; si Garmin ne répond pas, la suppression se fait quand même, et vous pouvez vérifier ou révoquer cette autorisation depuis votre compte Garmin. Pour Hammerhead et Wahoo, l'autorisation n'est pas retirée : vous pouvez la révoquer depuis votre compte du service.
 
 ### Nous contacter
 

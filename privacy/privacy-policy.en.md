@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: November 17, 2026**
+**Last updated: December 7, 2026**
 
 This privacy policy describes how Pedalons ("we", "our", "us") collects, uses, and protects your personal data when you use our platform (website, mobile app, GPS device extensions).
 
@@ -146,13 +146,14 @@ The log contains no password, no form content and no web address parameter; any 
 If you connect an external GPS service (Hammerhead, Garmin, Wahoo):
 
 - **OAuth access tokens**: encrypted before storage. We never store your credentials (username/password) for these services.
-- **External user ID**: where the service returns one when you connect (Hammerhead does, Wahoo does not), to link it to your Pedalons account.
+- **External user ID**: where the service provides one (Hammerhead and Garmin do, Wahoo does not), to link it to your Pedalons account.
 - **What we send**: a route's track and name to your account on the service, in two cases only:
   - **on request**, when you choose to send a route; it then stays on your account on the service;
   - **automatically**, if you turn on "automatic sending" for that service (off by default, set service by service): the route of each ride you are signed up for that starts within 7 days, named after the date, the group and the route, and that of each stage of the trips you are signed up for that starts within 7 days, named after the date, the trip's name and the stage's name. We update it if the route changes, and remove it from your account on the service 24 hours after the start, if you withdraw, if the ride or trip is cancelled or no longer concerns you, and as soon as you turn automatic sending off, disconnect the service or delete your Pedalons account.
 
   Wahoo also receives the start point, distance, climb and descent, and a fingerprint of the file (to avoid duplicates). Connecting Wahoo asks for permission to read your profile (Wahoo requires it) and to create routes; we do not read your Wahoo profile or activities.
 - **Sending record**: for each route sent, the identifier the service gave it, a fingerprint of what was sent and the sending dates, so that we update or remove it rather than create a duplicate.
+- **No activity data, no AI**: we do not read your Garmin activities or health data. No data received from Garmin is processed by an artificial intelligence system, or used to train, evaluate or improve one.
 
 ### Data Stored Locally on Your Device
 
@@ -400,7 +401,7 @@ Deletion is irreversible and immediate: all the data linked to your account is e
 - **Notifications you triggered** for other members keep your display name until they expire (90 days), and messages already posted to a team's chat channel stay there.
 - **Our backups** still contain your data for up to 30 days (see section 6).
 
-If you want content published for a team to disappear, delete it before deleting your account, or ask one of the team's organizers. Deleting your account removes the link to your GPS services on our side, but does not withdraw the authorisation you gave them: you can revoke it from your Hammerhead, Garmin or Wahoo account.
+If you want content published for a team to disappear, delete it before deleting your account, or ask one of the team's organizers. Deleting your account removes the link to your GPS services on our side. For Garmin, we also ask the service to withdraw the authorisation you gave, as we do when you disconnect Garmin from your profile; if Garmin does not respond, the deletion goes ahead anyway, and you can check or revoke that authorisation from your Garmin account. For Hammerhead and Wahoo, the authorisation is not withdrawn: you can revoke it from your account on the service.
 
 ### Contact us
 
