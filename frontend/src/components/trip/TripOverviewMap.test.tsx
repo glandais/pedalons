@@ -98,7 +98,7 @@ describe('TripOverviewMap (WEB-118)', () => {
     expect(plain(screen.getByTestId('trip-map-mode').textContent)).toBe('ÉtapesMétéo')
     expect(winds()).toBeUndefined()
     expect(state.map.windAttribution).toBeUndefined()
-    expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+    expect(screen.queryByTestId('trace-legend')).toBeNull()
   })
 
   it('colours every stage with a forecast by its own wind, its badges in its own zone', async () => {
@@ -123,7 +123,7 @@ describe('TripOverviewMap (WEB-118)', () => {
     show()
     await screen.findByTestId('routes-map')
     fireEvent.click(screen.getByLabelText('Météo'))
-    const legend = plain(screen.getByTestId('wind-map-legend').textContent)
+    const legend = plain(screen.getByTestId('trace-legend').textContent)
     expect(legend).toContain('Dos 16,0 km')
     expect(legend).toContain('Travers 4,0 km')
     expect(legend).toContain('Face 30,0 km')
@@ -164,6 +164,6 @@ describe('TripOverviewMap (WEB-118)', () => {
       </MantineProvider>
     )
     expect(winds()).toBeUndefined()
-    expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+    expect(screen.queryByTestId('trace-legend')).toBeNull()
   })
 })

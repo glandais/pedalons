@@ -7,7 +7,7 @@ import type { ControlPosition } from 'react-map-gl/maplibre'
  * to look for:
  *
  * - `camera` moves the view: place search, zoom and compass, « Me localiser », fullscreen;
- * - `display` changes what the map shows: the basemap panel, « Masquer le tracé ».
+ * - `display` changes what the map shows: the basemap panel, « Légende », « Masquer le tracé ».
  *
  * On a fine pointer the camera column is top-left and the display column top-right. On a finger
  * both share one column bottom-right, under the thumb; the place search alone stays at the top,
@@ -20,7 +20,7 @@ export type MapZone = 'camera' | 'display'
  * Where a control stands within its corner. index.css gives each slot an `order`; the native
  * controls without a class of ours (zoom, geolocate, fullscreen) are matched by their buttons.
  */
-export type MapControlSlot = 'fullscreen' | 'style' | 'hide-track'
+export type MapControlSlot = 'fullscreen' | 'style' | 'legend' | 'hide-track'
 
 /** The side a tooltip or a panel opens towards: away from the edge its column stands on. */
 export type MapControlSide = 'left' | 'right'

@@ -5,7 +5,8 @@ import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { ActionIcon, Box, Center, Text } from '@mantine/core'
 import type { WeatherAttributionDto, WeatherLegDto } from '@/api/dto'
-import { WindMapLegend, type WindLegendSubject } from '@/components/weather/WindMapLegend'
+import { TraceLegendControl } from '@/components/map/TraceLegend'
+import type { TraceLegendContent, WindLegendSubject } from '@/lib/traceLegend'
 import { getOverlayBg } from '@/lib/colors'
 import { attributionHtml } from '@/lib/weatherOnRoute'
 import { useForecastWinds, useRouteWindColors } from '@/hooks/useRouteWindColors'
@@ -20,6 +21,7 @@ import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
 import { withMapColor } from '@/hooks/filters/mapColorFilters'
 import { RouteTrackMap } from './RouteTrackMap'
 import { ElevationChart } from './ElevationChart'
+import { TraceScale } from './TraceScale'
 import { ColorByControl, type ColorByOption } from './ColorByControl'
 import type { MappableRoute } from './RouteMapView'
 
@@ -125,6 +127,17 @@ export function RouteFullscreenView({
   )
   const forecastWinds = useForecastWinds(route.tracks, windLeg)
   const lineColorAt = windColorAt ?? surfaceColorAt
+  const legend: TraceLegendContent = wind
+    ? {
+        mode: colorBy === 'difficulty' ? 'difficulty' : 'wind',
+        leg: wind,
+        subject: windSubject,
+        attribution: windAttribution,
+        unknownWind: forecastWinds?.some((w) => !w),
+      }
+    : surfaceAt
+      ? { mode: 'surface', tracks: route.tracks }
+      : { mode: 'grade' }
 
   const {
     mapRef,
@@ -210,36 +223,21 @@ export function RouteFullscreenView({
         )
       }
       bottom={
-        <>
-          {/* What the wind colours say, and the forecast's credit: the profile under the map
-              would cover MapLibre's own attribution */}
-          {wind && (
-            <Box
-              px="sm"
-              py={6}
-              style={{
-                flexShrink: 0,
-                borderTop: '1px solid var(--mantine-color-default-border)',
-                backgroundColor: stripBg,
-              }}
-            >
-              <WindMapLegend
-                leg={wind}
-                subject={windSubject}
-                attribution={windAttribution}
-                difficulty={colorBy === 'difficulty'}
-              />
-            </Box>
-          )}
-          {/* Fixed elevation strip below the map (no overlap) */}
-          <Box
-            h={160}
-            style={{
-              flexShrink: 0,
-              borderTop: '1px solid var(--mantine-color-default-border)',
-              backgroundColor: stripBg,
-            }}
-          >
+        // Fixed elevation strip below the map (no overlap), its scale above the profile
+        <Box
+          style={{
+            flexShrink: 0,
+            borderTop: '1px solid var(--mantine-color-default-border)',
+            backgroundColor: stripBg,
+          }}
+        >
+          <TraceScale
+            content={legend}
+            tracks={route.tracks}
+            forecastWinds={forecastWinds}
+            hoveredPointIndex={hoveredPointIndex}
+          />
+          <Box h={160}>
             <ElevationChart
               ref={chartRef}
               route={route}
@@ -259,7 +257,7 @@ export function RouteFullscreenView({
               }}
             />
           </Box>
-        </>
+        </Box>
       }
     >
       <RouteTrackMap
@@ -268,6 +266,7 @@ export function RouteFullscreenView({
         hoveredPointIndex={hoveredPointIndex}
         onHoverPoint={handleHoverPoint}
         fitPadding={50}
+        controls={<TraceLegendControl content={legend} />}
         lineColorAt={lineColorAt}
         lineAttribution={wind && windAttribution ? attributionHtml(windAttribution) : undefined}
         overlays={

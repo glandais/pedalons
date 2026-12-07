@@ -10,7 +10,7 @@ import {
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { ColorModeControls } from '@/components/route/ColorModeControls'
 import { RouteWaypointList } from '@/components/route/RouteWaypointList'
-import type { WindLegendSubject } from '@/components/weather/WindMapLegend'
+import type { WindLegendSubject } from '@/lib/traceLegend'
 import { useMapHeight, type MapHeightVariant } from '@/hooks/useResponsive'
 import { useWaypointSelection } from '@/hooks/useWaypointSelection'
 import { useWindColorMode } from '@/hooks/useWindColorMode'
@@ -86,6 +86,7 @@ export function RouteMapPanel({
     tracks: route?.tracks,
     leg,
     attribution,
+    subject,
     timezone,
     openIndex: selectedCheckpoint,
     onOpenChange: onSelectCheckpoint,
@@ -123,12 +124,7 @@ export function RouteMapPanel({
                 {t('routes.detail.elevationRefining')}
               </Text>
             )}
-            <ColorModeControls
-              mode={mode}
-              tracks={route.tracks}
-              attribution={attribution}
-              subject={subject}
-            />
+            <ColorModeControls mode={mode} tracks={route.tracks} />
             <RouteWaypointList
               waypoints={route.waypoints}
               selected={selection?.waypoint ?? null}

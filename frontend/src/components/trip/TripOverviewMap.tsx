@@ -4,7 +4,7 @@ import type { TripDto, TripWeatherDto } from '@/api/dto'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { ColorByControl } from '@/components/route/ColorByControl'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
-import { WindMapLegend } from '@/components/weather/WindMapLegend'
+import { TraceLegend } from '@/components/map/TraceLegend'
 import { combinedWindLegend, tripMapWinds } from '@/lib/tripWeatherOnMap'
 
 // Lazy load the map component (pulls in map-vendor ~1MB and chart-vendor ~150KB)
@@ -81,11 +81,14 @@ export function TripOverviewMap({
         testId="trip-map-mode"
       />
       {mode === 'wind' && legend && (
-        <WindMapLegend
-          leg={legend}
-          // A trip on its own route has no stage: its single leg
-          subject={trip.routeSlug ? 'stage' : 'trip'}
-          attribution={weather?.attribution}
+        <TraceLegend
+          content={{
+            mode: 'wind',
+            leg: legend,
+            // A trip on its own route has no stage: its single leg
+            subject: trip.routeSlug ? 'stage' : 'trip',
+            attribution: weather?.attribution,
+          }}
         />
       )}
     </Stack>

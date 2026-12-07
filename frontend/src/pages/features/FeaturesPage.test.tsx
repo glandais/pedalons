@@ -108,7 +108,7 @@ describe('FeaturesPage', () => {
     renderPage()
     const weather = within(document.getElementById('weather')!)
     expect(weather.getByTestId('demo-map')).toHaveAttribute('data-scene', 'weather')
-    expect(weather.getByTestId('wind-map-legend')).toBeInTheDocument()
+    expect(weather.getByTestId('trace-legend')).toBeInTheDocument()
     expect(weather.getAllByText('rides.weather.relativeWindShort.TAIL').length).toBeGreaterThan(0)
     expect(weather.getAllByText('rides.weather.percent')).toHaveLength(6)
   })

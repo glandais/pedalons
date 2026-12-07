@@ -16,7 +16,7 @@ import { useMapStyle } from '@/hooks/useMapStyle'
 /**
  * Every map control in this app belongs to one of two zones, in one visual language
  * (`mapZones.ts`, docs/LEDGER_*.md WEB-157): the camera column (search, zoom, « Me localiser »,
- * fullscreen) top-left, the display column (basemap panel, « Masquer le tracé ») top-right — both
+ * fullscreen) top-left, the display column (basemap panel, « Légende », « Masquer le tracé ») top-right — both
  * bottom-right, under the thumb, on a touch screen. The order within a column is fixed by
  * index.css, not by the mounting order. There is deliberately no per-map position prop — a control
  * that moves between pages is a control the visitor has to look for.

@@ -12,6 +12,8 @@ interface TraceSwatchProps {
   size?: number
   /** Thickness of a `bar`, in px. */
   thickness?: number
+  /** The casing around it, when the sample is not in the basemap's tone (a chart's, the theme's). */
+  casing?: string
 }
 
 /**
@@ -25,8 +27,10 @@ export function TraceSwatch({
   variant = 'dot',
   size = 12,
   thickness = 6,
+  casing: ownCasing,
 }: TraceSwatchProps) {
-  const { casing } = useMapPalette()
+  const palette = useMapPalette()
+  const casing = ownCasing ?? palette.casing
   const bar = variant === 'bar'
   return (
     <Box

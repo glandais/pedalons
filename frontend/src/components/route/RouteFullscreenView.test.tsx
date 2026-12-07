@@ -37,9 +37,14 @@ vi.mock('@/hooks/useMapChartZoomSync', () => ({
 vi.mock('./RouteTrackMap', () => ({
   RouteTrackMap: (props: Record<string, unknown>) => {
     seen.map = props
-    return <div data-testid="track-map" />
+    return <div data-testid="track-map">{props.controls as React.ReactNode}</div>
   },
 }))
+// The panel's content without its button, which needs a map
+vi.mock('@/components/map/TraceLegend', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/components/map/TraceLegend')>()
+  return { ...original, TraceLegendControl: original.TraceLegend }
+})
 vi.mock('./ElevationChart', () => ({
   ElevationChart: (props: Record<string, unknown>) => {
     seen.chart = props
@@ -148,8 +153,15 @@ describe('RouteFullscreenView surface switch', () => {
     expect(seen.map.lineColorAt).toBeUndefined()
     expect(seen.chart.colorBy).toBe('grade')
 
-    fireEvent.click(screen.getByText('Revêtement'))
+    fireEvent.click(screen.getByLabelText('Revêtement'))
     expect(seen.chart.colorBy).toBe('surface')
+    // The classes and the credit in the panel; no scale, and no breakdown in fullscreen (WEB-282)
+    const legend = screen.getByTestId('trace-legend')
+    expect(legend.textContent).toBe(
+      'RevêtementAsphalteCompacté, gravier© contributeurs OpenStreetMap'
+    )
+    expect(screen.queryByTestId('trace-scale')).toBeNull()
+    expect(screen.queryByTestId('route-surface-summary')).toBeNull()
     const surfaceAt = seen.chart.surfaceAt as (i: number) => string
     expect(surfaceAt(0)).not.toBe(surfaceAt(1))
     const lineColorAt = seen.map.lineColorAt as (t: number, p: number) => string
@@ -263,7 +275,8 @@ describe('RouteFullscreenView Météo mode (WEB-117)', () => {
     expect(seen.map.lineColorAt).toBeUndefined()
     expect(seen.chart.wind).toBeUndefined()
     expect(seen.map.kmMarkers).toBe(true)
-    expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+    expect(screen.getByTestId('trace-legend').dataset.mode).toBe('grade')
+    expect(screen.getByTestId('trace-scale').dataset.mode).toBe('grade')
   })
 
   it('colours the line by the wind, with its badges, legend and credit, the profile on the grade', () => {
@@ -283,7 +296,7 @@ describe('RouteFullscreenView Météo mode (WEB-117)', () => {
     expect(wind.winds).toHaveLength(6)
     wind.winds.forEach((w) => expect(w.alignment).toBeCloseTo(-1))
     expect(wind.colors.HEAD).toBe(MAP_PALETTE.light.wind.HEAD)
-    const legend = plain(screen.getByTestId('wind-map-legend').textContent)
+    const legend = plain(screen.getByTestId('trace-legend').textContent)
     expect(legend).toMatch(/Face 50[.,]0 km/)
     expect(legend).toContain('Prévision ancienne')
     expect(legend).toContain('Prévisions Open-Meteo.com')
@@ -295,7 +308,8 @@ describe('RouteFullscreenView Météo mode (WEB-117)', () => {
     expect(seen.map.lineColorAt).toBeUndefined()
     expect(seen.map.overlays).toBeFalsy()
     expect(seen.map.kmMarkers).toBe(true)
-    expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+    expect(screen.getByTestId('trace-legend').dataset.mode).toBe('grade')
+    expect(screen.getByTestId('trace-scale').dataset.mode).toBe('grade')
   })
 
   it('reports a switch to the page that holds the mode, and follows it', () => {

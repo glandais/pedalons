@@ -362,8 +362,9 @@ de couleurs de tracé dans un composant.
 Michelin) et *sombre* (Route sombre, IGN satellite, Esri satellite). Un satellite est sombre en plein
 jour et un fond clair le reste en thème sombre : le web le lit par `useMapPalette()`
 (`isDarkBasemap` du fond choisi), le mobile par `ResolvedMapStyle.tone`, passé en `tone` à chaque
-`PdlMap` et `PdlMapHero`. Règle : **carte = ton du fond ; graphique (profil, bande de vent) = ton du
-thème** (`useThemePalette()`, `toneOfBrightness`) ; **échantillon** (pastille d'une fiche, légende,
+`PdlMap` et `PdlMapHero`. Règle : **carte = ton du fond ; graphique (profil, bande de vent, échelle
+au-dessus du profil, répartition du revêtement) = ton du thème** (`useThemePalette()`,
+`toneOfBrightness`) ; **échantillon** (pastille d'une fiche, panneau « Légende » d'une carte,
 `TraceSwatch` / `PdlColorTrack`) **= ton du fond**, avec liseré, pour être identique au tracé.
 
 **Un liseré opaque sous chaque tracé** (`casing` du ton : blanc en clair, `#101113` en sombre), et
@@ -421,6 +422,17 @@ donnée : « 26,4 km · 392 m · 13,0 % », le revêtement, le vent et « Équiv
 le point du parcours à proximité. Une ligne sans donnée ne s'écrit pas ; en Météo et en Difficulté, un
 point sans vent connu dit « Vent inconnu ».
 
+**Une seule légende, trois emplois** (`WEB-282`, `MOB-223`) :
+
+- le **panneau** derrière le bouton « Légende » d'une carte (§3.8), au ton du fond : la rampe de la
+  pente (≤ −3, 0, 4, 8, 12, ≥ 18 %), la même en Difficulté avec « Comme une pente de » et sa phrase ;
+  la rampe Dos · Travers · Face du vent avec ses longueurs ; un échantillon par classe de revêtement
+  présente, sans pourcentage. Il porte les crédits OpenStreetMap et Open-Meteo des données affichées ;
+- l'**échelle** au-dessus du profil, au ton du thème, en Pente, Météo et Difficulté : la rampe et ses
+  repères, un curseur au point survolé, aucune valeur écrite (l'infobulle la donne) ;
+- la **répartition du revêtement**, au ton du thème, sur le détail d'un parcours, d'un groupe ou d'une
+  étape seulement, jamais en plein écran.
+
 **Revêtement et vent** (`surface`, `wind`) : la famille du badge (§3.6), la nuance du ton, en
 `famille.nuance` dans le YAML ; le vérificateur refuse une famille qui s'écarte de `brand-colors.yaml`.
 
@@ -433,7 +445,7 @@ place d'une page à l'autre est un contrôle qu'il faut chercher (ledgers `WEB-1
 |---|---|---|---|---|
 | Recherche | champ de lieu | haut gauche, au-dessus de la caméra | haut, toute la largeur | — |
 | Caméra | zoom et nord, me localiser, plein écran | colonne haut gauche | colonne bas droite (sans zoom ; le nord seulement carte tournée) | « Agrandir » en bas à droite ; « Fermer » en haut à gauche du plein écran |
-| Affichage | fond de carte et traces, masquer le tracé | colonne haut droite | même colonne, sous la caméra | Calques, en bas à droite, sous « Agrandir » |
+| Affichage | fond de carte et traces, légende, masquer le tracé | colonne haut droite | même colonne, sous la caméra | Calques, en bas à droite, sous « Agrandir » |
 | Outils de la tâche | planificateur : résumé, annuler, rétablir, ligne droite, profil de routage, importer, aide | barre en bas au centre de la carte | barre sous la carte, sur deux lignes (résumé, puis outils) | — |
 | Repères | échelle à gauche, crédit à droite | ligne du bas | ligne du bas (crédit sous la colonne) | ligne du bas |
 

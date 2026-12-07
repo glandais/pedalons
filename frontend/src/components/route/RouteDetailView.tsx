@@ -59,6 +59,7 @@ export function RouteDetailView({
     tracks: route.tracks,
     leg: windLeg,
     attribution: windAttribution,
+    subject: 'stage',
     timezone,
   })
   const { selection, setSelection, mapBoxRef, selectFromList } = useWaypointSelection()
@@ -86,12 +87,7 @@ export function RouteDetailView({
       )}
 
       {/* « Pente | Revêtement », plus « Météo » with a forecast (WEB-118) */}
-      <ColorModeControls
-        mode={mode}
-        tracks={route.tracks}
-        attribution={windAttribution}
-        subject="stage"
-      />
+      <ColorModeControls mode={mode} tracks={route.tracks} />
 
       {/* Stats - compact inline display */}
       <Group gap="xl" wrap="wrap">

@@ -1,6 +1,6 @@
 # Une seule légende des tracés, site et app
 
-Plan du 2026-12-07, arbitré le même jour sur maquette (§2) ; rien n'est codé. Maquette interactive :
+Plan du 2026-12-07, arbitré le même jour sur maquette (§2) ; l'avancement est dans le ledger. Maquette interactive :
 https://claude.ai/artifact/6GSgsn6YBQfLjaWLQ65Str (parcours, vent et groupes inventés, couleurs de
 `contracts/map-colors.yaml`). Ledger `WEB-281` à `WEB-285`, `MOB-222` à `MOB-224`.
 

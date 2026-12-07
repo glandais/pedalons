@@ -65,7 +65,7 @@ describe('RideOverviewMap (WEB-178)', () => {
     expect(plain(screen.getByTestId('ride-map-mode').textContent)).toBe('ParcoursMétéo')
     expect(state.map.winds).toBeUndefined()
     expect(state.map.windAttribution).toBeUndefined()
-    expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+    expect(screen.queryByTestId('trace-legend')).toBeNull()
   })
 
   it("lays the group's wind on its route, selects it, and says it in a legend", async () => {
@@ -76,7 +76,7 @@ describe('RideOverviewMap (WEB-178)', () => {
     expect([...winds.keys()]).toEqual(['route-long'])
     expect(state.map.windAttribution).toEqual(attribution)
     expect(onItemSelect).toHaveBeenCalledWith('route-long')
-    const legend = plain(screen.getByTestId('wind-map-legend').textContent)
+    const legend = plain(screen.getByTestId('trace-legend').textContent)
     expect(legend).toContain('Face 50,0 km')
     expect(legend).toContain('Open-Meteo.com')
   })
@@ -105,7 +105,7 @@ describe('RideOverviewMap (WEB-178)', () => {
       </MantineProvider>
     )
     expect(state.map.winds).toBeUndefined()
-    expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+    expect(screen.queryByTestId('trace-legend')).toBeNull()
   })
 
   it('asks for the km markers on a single trace only, never in the Météo mode', async () => {

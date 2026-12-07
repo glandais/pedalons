@@ -4,7 +4,7 @@ import type { WeatherAttributionDto } from '@/api/dto'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { ColorByControl } from '@/components/route/ColorByControl'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
-import { WindMapLegend } from '@/components/weather/WindMapLegend'
+import { TraceLegend } from '@/components/map/TraceLegend'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 
 // Lazy load the map component (pulls in map-vendor ~1MB and chart-vendor ~150KB)
@@ -87,7 +87,9 @@ export function RideOverviewMap({
         options={wind ? ['routes', 'wind'] : ['routes']}
         testId="ride-map-mode"
       />
-      {windOn && wind && <WindMapLegend leg={wind.leg} subject="group" attribution={attribution} />}
+      {windOn && wind && (
+        <TraceLegend content={{ mode: 'wind', leg: wind.leg, subject: 'group', attribution }} />
+      )}
     </Stack>
   )
 }

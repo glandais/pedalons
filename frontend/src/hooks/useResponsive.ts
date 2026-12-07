@@ -72,8 +72,8 @@ export const responsiveSpacing: Record<string, ResponsiveSpacing> = {
  * - `fullscreen`— dedicated map pages where the map *is* the content
  * - `sticky`    — a sticky map column that fills the visible height (ride detail on md+,
  *                 docs/LEDGER_*.md WEB-134): its container sets `--detail-map-height` (less, for a
- *                 solo ride, the room of the controls under the map), and the map is `full`
- *                 wherever it doesn't (stacked below md)
+ *                 solo ride, the room of the controls under the map), and the map is a little
+ *                 taller than `full` wherever it doesn't (stacked below md)
  */
 export type MapHeightVariant = 'compact' | 'standard' | 'full' | 'fullscreen' | 'sticky'
 
@@ -94,7 +94,9 @@ const MAP_HEIGHT_CSS: Record<MapHeightVariant, string> = {
   standard: 'clamp(260px, 44svh, 460px)',
   full: 'clamp(300px, 52svh, 560px)',
   fullscreen: 'clamp(400px, 72svh, 820px)',
-  sticky: 'var(--detail-map-height, clamp(300px, 52svh, 560px))',
+  // Taller than `full` once stacked: the profile and its scale are laid over the map, and the four
+  // touch buttons of the column (docs/LEDGER_*.md WEB-282) have to fit above them
+  sticky: 'var(--detail-map-height, clamp(300px, max(62svh, min(420px, 78svh)), 560px))',
 }
 
 /**

@@ -11,6 +11,7 @@ import {
   type WeatherLegDto,
 } from '@/api/dto'
 import { MAP_PALETTE } from '@/lib/mapColors.generated'
+import type { TraceLegendContent } from '@/lib/traceLegend'
 import { slopeColor } from '@/lib/mapPalette'
 import { okWeather, plain, weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 
@@ -29,6 +30,7 @@ vi.mock('react-i18next', async (importOriginal) => {
 // real map would draw, and the line's credit.
 vi.mock('@/components/route/RouteMapView', async () => {
   const { createGradientLineFeatures } = await import('@/components/map/mapUtils')
+  const { TraceLegend } = await import('@/components/map/TraceLegend')
   return {
     RouteMapView: ({
       route,
@@ -36,6 +38,7 @@ vi.mock('@/components/route/RouteMapView', async () => {
       lineColorAt,
       lineAttribution,
       profileWind,
+      windLegend,
       overlays,
       kmMarkers = true,
       fullscreenPath,
@@ -48,6 +51,7 @@ vi.mock('@/components/route/RouteMapView', async () => {
         winds: readonly ({ alignment: number } | undefined)[]
         colors: Record<string, string>
       }
+      windLegend?: TraceLegendContent
       overlays?: React.ReactNode
       kmMarkers?: boolean
       fullscreenPath?: string
@@ -56,6 +60,7 @@ vi.mock('@/components/route/RouteMapView', async () => {
         <span data-testid="map-fullscreen">{fullscreenPath}</span>
         <span data-testid="map-color-by">{colorBy}</span>
         {kmMarkers && <span data-testid="map-km-markers" />}
+        {windLegend && <TraceLegend content={windLegend} />}
         {overlays}
         {lineColorAt && (
           <>
@@ -182,7 +187,7 @@ describe('RouteMapPanel', () => {
       const control = screen.getByRole('radiogroup', { name: /Colorer le tracé selon/ })
       expect(plain(control.textContent)).toBe('PenteMétéoDifficulté')
       expect(screen.queryByTestId('map-line-color')).toBeNull()
-      expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+      expect(screen.queryByTestId('trace-legend')).toBeNull()
     })
 
     it('offers the three modes with a surface', async () => {
@@ -207,11 +212,12 @@ describe('RouteMapPanel', () => {
       // The fixture's head wind: orange-6 of the generated family
       expect(screen.getByTestId('map-line-color').textContent).toBe(MAP_PALETTE.light.wind.HEAD)
       expect(screen.getByTestId('map-credit').textContent).toContain('Open-Meteo.com')
-      const legend = plain(screen.getByTestId('wind-map-legend').textContent)
-      expect(legend).toContain('Vent sur le tracé :')
+      const legend = plain(screen.getByTestId('trace-legend').textContent)
+      expect(legend).toContain('Vent sur le tracé')
       // The exposure bar's totals and units
       expect(legend).toMatch(/Face 50[.,]0 km/)
-      expect(legend).not.toContain('Dos')
+      // The other ends of the ramp keep their word, without a length
+      expect(legend).toContain('DosTraversFace')
       expect(legend).toContain('Heures de passage estimées à 25 km/h, vitesse par défaut')
       expect(legend).toContain('Prévisions Open-Meteo.com')
       expect(legend).not.toContain('Prévision ancienne')
@@ -236,7 +242,7 @@ describe('RouteMapPanel', () => {
       )
       await screen.findByTestId('map')
       fireEvent.click(screen.getByLabelText('Météo'))
-      const legend = plain(screen.getByTestId('wind-map-legend').textContent)
+      const legend = plain(screen.getByTestId('trace-legend').textContent)
       expect(legend).toContain('Prévision ancienne')
       expect(legend).not.toContain('vitesse par défaut')
     })
@@ -280,7 +286,7 @@ describe('RouteMapPanel', () => {
       expect(screen.getByTestId('map-color-by').textContent).toBe('grade')
       expect(screen.queryByTestId('map-line-color')).toBeNull()
       expect(screen.queryByTestId('map-credit')).toBeNull()
-      expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+      expect(screen.queryByTestId('trace-legend')).toBeNull()
       expect(screen.queryByRole('radiogroup')).toBeNull()
     })
 

@@ -1,3 +1,4 @@
+import type { TraceLegendContent } from '@/lib/traceLegend'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -18,12 +19,22 @@ vi.mock('react-i18next', async (importOriginal) => {
 })
 
 const state = vi.hoisted(() => ({ map: {} as Record<string, unknown> }))
-vi.mock('./RouteMapView', () => ({
-  RouteMapView: (props: Record<string, unknown>) => {
-    state.map = props
-    return <div data-testid="route-map" />
-  },
-}))
+vi.mock('./RouteMapView', async () => {
+  const { TraceLegend } = await import('@/components/map/TraceLegend')
+  return {
+    RouteMapView: (props: Record<string, unknown>) => {
+      state.map = props
+      // The panel's content, opened
+      return (
+        <div data-testid="route-map">
+          {props.windLegend ? (
+            <TraceLegend content={props.windLegend as TraceLegendContent} />
+          ) : null}
+        </div>
+      )
+    },
+  }
+})
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ isAuthenticated: false }) }))
 vi.mock('@/hooks/useGpsConnections', () => ({
   useGpsConnections: () => ({ connectedServices: [], uploadRoute: () => {}, isUploading: false }),
@@ -137,7 +148,7 @@ describe('RouteDetailView — a stage’s Météo mode (WEB-118)', () => {
     expect(state.map.overlays).toBeTruthy()
     expect(state.map.lineAttribution).toContain('Open-Meteo.com')
     expect(state.map.fullscreenPath).toBe(stageMap('wind'))
-    const legend = screen.getByTestId('wind-map-legend').textContent ?? ''
+    const legend = screen.getByTestId('trace-legend').textContent ?? ''
     // The stage's own wording of the default speed
     expect(legend).toContain("l'étape n'en indique pas")
   })
@@ -154,6 +165,6 @@ describe('RouteDetailView — a stage’s Météo mode (WEB-118)', () => {
     )
     expect(state.map.lineColorAt).toBeUndefined()
     expect(state.map.fullscreenPath).toBe(stageMap('grade'))
-    expect(screen.queryByTestId('wind-map-legend')).toBeNull()
+    expect(screen.queryByTestId('trace-legend')).toBeNull()
   })
 })

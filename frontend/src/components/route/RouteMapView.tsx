@@ -8,6 +8,9 @@ import { MapControlButton, MapControlGroup } from '@/components/map/MapControl'
 import type { RouteDetailDto } from '@/api/dto'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
 import { useMapHeight, type MapHeightVariant } from '@/hooks/useResponsive'
+import { TraceLegendControl } from '@/components/map/TraceLegend'
+import type { TraceLegendContent, WindLegendContent } from '@/lib/traceLegend'
+import { TraceScale } from './TraceScale'
 import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
@@ -27,12 +30,12 @@ export type MappableRoute = Pick<RouteDetailDto, 'tracks' | 'waypoints' | 'dista
 const OVERLAY_FIT_PADDING = { top: 50, bottom: 220, left: 50, right: 50 }
 const BELOW_FIT_PADDING = 50
 /**
- * Height of the profile laid over the map: proportional to the (viewport-bounded) map so it never
+ * Height of the profile laid over the map, its scale included (WEB-282): proportional to the (viewport-bounded) map so it never
  * dominates a short map, while staying readable on tall ones. Also the map's bottom inset, which
  * lifts the scale bar and the attribution above it (docs/LEDGER_*.md WEB-157) — one expression,
  * resolved against the same box by both.
  */
-const OVERLAY_PROFILE_HEIGHT = 'clamp(110px, 38%, 200px)'
+const OVERLAY_PROFILE_HEIGHT = 'clamp(140px, 38%, 200px)'
 /** Height of the profile strip under the map, the fullscreen view's. */
 const BELOW_PROFILE_HEIGHT = 160
 
@@ -62,6 +65,8 @@ interface RouteMapViewProps {
   profileWind?: ProfileWind
   /** The wind said in the profile's tooltip whatever the mode (WEB-281). */
   forecastWinds?: ElevationChartProps['forecastWinds']
+  /** The legend of the Météo and Difficulté modes; the grade's or the surface's without it. */
+  windLegend?: WindLegendContent
   /** Markers drawn on the track, inside the map (`RouteTrackMap`'s). */
   overlays?: React.ReactNode
   /** Whether the km markers show (default). */
@@ -83,6 +88,7 @@ export function RouteMapView({
   lineAttribution,
   profileWind,
   forecastWinds,
+  windLegend,
   overlays,
   kmMarkers,
   waypointSelection,
@@ -137,7 +143,17 @@ export function RouteMapView({
   }
 
   const overlayBg = getOverlayBg(colorScheme, true)
+  const legend: TraceLegendContent =
+    windLegend ?? (surfaceAt ? { mode: 'surface', tracks: route.tracks } : { mode: 'grade' })
 
+  const scale = (
+    <TraceScale
+      content={legend}
+      tracks={route.tracks}
+      forecastWinds={forecastWinds}
+      hoveredPointIndex={hoveredPointIndex}
+    />
+  )
   const chart = (
     <ElevationChart
       ref={chartRef}
@@ -176,17 +192,20 @@ export function RouteMapView({
           waypointSelection={selection}
           onWaypointSelect={setSelection}
           bottomInset={overlay ? OVERLAY_PROFILE_HEIGHT : undefined}
-          // Fullscreen action, in the camera column under the zoom buttons
+          // The legend in the display column; the fullscreen action in the camera's, under the zoom
           controls={
-            fullscreenPath && (
-              <MapControlGroup zone="camera" slot="fullscreen">
-                <MapControlButton
-                  label={t('map.fullscreen.open')}
-                  icon={<IconArrowsMaximize size={20} />}
-                  to={fullscreenPath}
-                />
-              </MapControlGroup>
-            )
+            <>
+              <TraceLegendControl content={legend} />
+              {fullscreenPath && (
+                <MapControlGroup zone="camera" slot="fullscreen">
+                  <MapControlButton
+                    label={t('map.fullscreen.open')}
+                    icon={<IconArrowsMaximize size={20} />}
+                    to={fullscreenPath}
+                  />
+                </MapControlGroup>
+              )}
+            </>
           }
         >
           {/* Elevation chart overlay */}
@@ -199,12 +218,15 @@ export function RouteMapView({
               h={OVERLAY_PROFILE_HEIGHT}
               style={{
                 zIndex: 1000,
+                display: 'flex',
+                flexDirection: 'column',
                 pointerEvents: 'auto',
                 boxShadow: 'var(--mantine-shadow-lg)',
                 backgroundColor: overlayBg,
               }}
             >
-              {chart}
+              {scale}
+              <Box style={{ flex: 1, minHeight: 0 }}>{chart}</Box>
             </Box>
           )}
         </RouteTrackMap>
@@ -212,13 +234,13 @@ export function RouteMapView({
       {/* Fixed elevation strip below the map (no overlap), as in the fullscreen view */}
       {!overlay && (
         <Box
-          h={BELOW_PROFILE_HEIGHT}
           style={{
             borderTop: '1px solid var(--mantine-color-default-border)',
             backgroundColor: overlayBg,
           }}
         >
-          {chart}
+          {scale}
+          <Box h={BELOW_PROFILE_HEIGHT}>{chart}</Box>
         </Box>
       )}
     </Paper>

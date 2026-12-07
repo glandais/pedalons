@@ -106,7 +106,7 @@
 }
 
 /* One sequence for every corner, top to bottom. Camera: search, zoom and compass, « Me localiser »,
-   fullscreen (MapLibre's button, a page's link or the planner's « Agrandir »). Display: basemap panel, « Masquer le tracé ». On a finger both
+   fullscreen (MapLibre's button, a page's link or the planner's « Agrandir »). Display: basemap panel, « Légende », « Masquer le tracé ». On a finger both
    families share the bottom-right column, camera first. Then the bottom line: the scale bar, the
    attribution — last, so under the column on a finger. A control this list does not know comes
    after the ones it does, before the bottom line. */
@@ -141,6 +141,10 @@
 
 .maplibregl-ctrl.pdl-ctrl-style {
   order: 60;
+}
+
+.maplibregl-ctrl.pdl-ctrl-legend {
+  order: 65;
 }
 
 .maplibregl-ctrl.pdl-ctrl-hide-track {
@@ -616,19 +620,13 @@ body {
     --detail-map-height: max(420px, calc(var(--detail-map-visible) - 2px));
   }
 
-  /* A single route's map (a solo ride's, a group's) leaves room for the colour modes and their
-     legend under it; its waypoint list, of any length, scrolls within the column rather than below
+  /* A single route's map (a solo ride's, a group's) leaves room for the colour modes and the
+     surface's breakdown under it; its waypoint list, of any length, scrolls within the column rather than below
      the screen's reach while the column sticks. */
   .detail-map--solo {
     --detail-map-height: max(360px, calc(var(--detail-map-visible) - 2px - 130px));
     max-height: var(--detail-map-visible);
     overflow-y: auto;
-  }
-
-  /* The Météo mode adds the wind's legend and the forecast's credit (two lines) above the
-     surface's breakdown: the map gives them their room rather than the column a scrollbar */
-  .detail-map--solo:has([data-testid='wind-map-legend']) {
-    --detail-map-height: max(360px, calc(var(--detail-map-visible) - 2px - 180px));
   }
 }
 

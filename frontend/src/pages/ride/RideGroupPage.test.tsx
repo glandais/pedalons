@@ -1,3 +1,4 @@
+import type { TraceLegendContent } from '@/lib/traceLegend'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -84,23 +85,29 @@ vi.mock('@/components/ride/ParticipantList', () => ({
 }))
 // The map is lazy and pulls map vendors: a stand-in saying whether the wind colours the line,
 // where its fullscreen button leads, and holding the forecast's badges it is handed.
-vi.mock('@/components/route/RouteMapView', () => ({
-  RouteMapView: ({
-    lineColorAt,
-    fullscreenPath,
-    overlays,
-  }: {
-    lineColorAt?: unknown
-    fullscreenPath?: string
-    overlays?: React.ReactNode
-  }) => (
-    <>
-      <div data-testid="map">{lineColorAt ? 'wind' : 'plain'}</div>
-      <span data-testid="map-fullscreen">{fullscreenPath}</span>
-      {overlays}
-    </>
-  ),
-}))
+vi.mock('@/components/route/RouteMapView', async () => {
+  const { TraceLegend } = await import('@/components/map/TraceLegend')
+  return {
+    RouteMapView: ({
+      windLegend,
+      lineColorAt,
+      fullscreenPath,
+      overlays,
+    }: {
+      lineColorAt?: unknown
+      fullscreenPath?: string
+      overlays?: React.ReactNode
+      windLegend?: TraceLegendContent
+    }) => (
+      <>
+        {windLegend && <TraceLegend content={windLegend} />}
+        <div data-testid="map">{lineColorAt ? 'wind' : 'plain'}</div>
+        <span data-testid="map-fullscreen">{fullscreenPath}</span>
+        {overlays}
+      </>
+    ),
+  }
+})
 // The badges pull react-map-gl: a stand-in saying which popup is open, and a badge to press.
 vi.mock('@/components/weather/WeatherCheckpointMarkers', () => ({
   WeatherCheckpointMarkers: ({
@@ -468,7 +475,7 @@ describe('RideGroupPage (WEB-77)', () => {
       expect((await findMap()).textContent).toBe('plain')
       fireEvent.click(screen.getByLabelText('Météo'))
       expect(screen.getByTestId('map').textContent).toBe('wind')
-      expect(screen.getByTestId('wind-map-legend')).toBeTruthy()
+      expect(screen.getByTestId('trace-legend')).toBeTruthy()
     })
 
     it('offers it on an old forecast, flagged as such', async () => {
@@ -476,9 +483,7 @@ describe('RideGroupPage (WEB-77)', () => {
       renderPage()
       await findMap()
       fireEvent.click(screen.getByLabelText('Météo'))
-      expect(plain(screen.getByTestId('wind-map-legend').textContent)).toContain(
-        'Prévision ancienne'
-      )
+      expect(plain(screen.getByTestId('trace-legend').textContent)).toContain('Prévision ancienne')
     })
 
     it('offers nothing before the forecast opens', async () => {

@@ -143,6 +143,9 @@ export function MapPanel(props: MapPanelProps) {
           onClose={close}
           position="bottom"
           size="auto"
+          // `size="auto"` alone still fills the screen: the sheet takes its content's height, so the
+          // map it explains stays in sight above it
+          styles={{ content: { height: 'auto', maxHeight: '80dvh', alignSelf: 'flex-end' } }}
           zIndex={PANEL_Z_INDEX}
           portalProps={{ target: fullscreenElement }}
           title={title}

@@ -36,8 +36,14 @@ translucide.
 - **Plusieurs parcours** : `route-palette-1` à `route-palette-7`, dans l'ordre ; **au-delà de 7, on
   reboucle en tiretés**. La pastille d'une fiche (barre de couleur) reprend le tracé de la carte, liseré
   et tireté compris.
-- **Qui prend quel ton** : la carte et ses échantillons (pastille, légende) suivent le **fond** ;
-  le profil altimétrique et ses graphiques suivent le **thème**.
+- **Qui prend quel ton** : la carte et ses échantillons (pastille, panneau « Légende ») suivent le
+  **fond** ; le profil altimétrique, l'échelle qui le surmonte et la répartition du revêtement suivent
+  le **thème**.
+- **Légende, une seule, trois emplois** : le panneau ouvert par le bouton « Légende » de la carte
+  (la rampe du mode et ses repères en mots, ou un échantillon par revêtement, et les crédits des
+  données) ; l'échelle au-dessus du profil (la rampe, un curseur au point survolé, aucune valeur
+  écrite) en Pente, Météo et Difficulté ; la répartition du revêtement sur une page de détail, jamais en
+  plein écran. Panneau fermé à l'arrivée sur une carte d'un seul parcours.
 - **Ordre des couches** : ombrage du relief, puis liseré, puis tracé, puis chevrons de sens, puis
   marqueurs.
 - Point de parcours : pastille de sa famille, anneau blanc de 2 px, pictogramme foncé sur un disque
@@ -53,7 +59,7 @@ rien.
 ## Contrôles d'une carte
 
 La même zone sur toutes les cartes : recherche en haut à gauche, caméra (zoom, nord, localiser,
-plein écran) en colonne haut gauche, affichage (fond, traces) en colonne haut droite, outils de la
+plein écran) en colonne haut gauche, affichage (fond, traces, légende) en colonne haut droite, outils de la
 tâche en barre en bas au centre, échelle et crédit sur la ligne du bas. 36 px à la souris, 44 px au
 doigt, `radius-md`, jamais plus de cinq boutons par colonne ; chaque icône a un nom accessible.
 L'app n'affiche jamais la position de la personne sur une carte.

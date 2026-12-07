@@ -3,6 +3,7 @@ import type { TrackDto, WeatherAttributionDto, WeatherLegDto } from '@/api/dto'
 import type { ColorByOption } from '@/components/route/ColorByControl'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
 import { hasSurfaces } from '@/lib/trackSurface'
+import type { WindLegendContent, WindLegendSubject } from '@/lib/traceLegend'
 import { attributionHtml } from '@/lib/weatherOnRoute'
 import { LazyWeatherCheckpointMarkers as WeatherCheckpointMarkers } from '@/components/weather/LazyWeatherCheckpointMarkers'
 import { useForecastWinds, useRouteWindColors } from './useRouteWindColors'
@@ -22,6 +23,8 @@ interface WindColorModeOptions {
   leg: WeatherLegDto | undefined
   /** The forecast's credit, owed while the wind colours the line. */
   attribution?: WeatherAttributionDto
+  /** Whose speed the legend speaks of when the passages assume the default one (a group's). */
+  subject?: WindLegendSubject
   /** The ride's or the stage's zone: the passages of the forecast's points read in it. */
   timezone?: string
   /** The checkpoint whose popup is open, when the page holds it (WEB-117); left out, the badges keep their own. */
@@ -42,6 +45,7 @@ export function useWindColorMode({
   tracks = NO_TRACKS,
   leg,
   attribution,
+  subject,
   timezone,
   openIndex,
   onOpenChange,
@@ -68,6 +72,13 @@ export function useWindColorMode({
     colorBy === 'difficulty' ? 'difficulty' : 'wind'
   )
   const forecastWinds = useForecastWinds(tracks, leg)
+  const windLegend: WindLegendContent | undefined = windLeg && {
+    mode: colorBy === 'difficulty' ? 'difficulty' : 'wind',
+    leg: windLeg,
+    subject,
+    attribution,
+    unknownWind: forecastWinds?.some((wind) => !wind),
+  }
   const overlays: ReactNode = windLeg ? (
     <Suspense fallback={null}>
       <WeatherCheckpointMarkers
@@ -98,6 +109,8 @@ export function useWindColorMode({
       profileWind,
       /** The wind the profile's tooltip says, in every mode (WEB-281). */
       forecastWinds,
+      /** What the map's legend and the profile's scale say in those two modes (WEB-282). */
+      windLegend,
       overlays,
       kmMarkers: !windLeg,
     },

@@ -76,6 +76,7 @@ export function GpxPreviewView({ preview }: GpxPreviewViewProps) {
     tracks: preview.tracks,
     leg: previewWindLeg(weather.data),
     attribution: weather.data?.attribution,
+    subject: 'track',
     timezone: preview.departureTimezone,
   })
 
@@ -238,12 +239,7 @@ export function GpxPreviewView({ preview }: GpxPreviewViewProps) {
       </Box>
 
       {/* Under the map, like the route sheet: its switch colours the map and the profile above */}
-      <ColorModeControls
-        mode={mode}
-        tracks={preview.tracks}
-        attribution={weather.data?.attribution}
-        subject="track"
-      />
+      <ColorModeControls mode={mode} tracks={preview.tracks} />
 
       <Group gap="lg">
         <Text>{distance(preview.distance)}</Text>

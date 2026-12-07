@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { TrackSurface, TrackSurfaceState, type TrackDto } from '@/api/dto'
 
+vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: false }) }))
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
   return {
@@ -27,19 +28,18 @@ const READY = track({
   ],
 })
 
-function summary(tracks: TrackDto[], onColorByChange = vi.fn()) {
+function summary(tracks: TrackDto[]) {
   render(
     <MantineProvider>
-      <RouteSurfaceSummary tracks={tracks} colorBy="grade" onColorByChange={onColorByChange} />
+      <RouteSurfaceSummary tracks={tracks} />
     </MantineProvider>
   )
-  return onColorByChange
 }
 
 describe('RouteSurfaceSummary', () => {
   afterEach(cleanup)
 
-  it('shows the switch, the bar, the legend with the shares and the OSM credit', () => {
+  it('shows the bar, the legend with the shares and the OSM credit', () => {
     summary([READY])
     expect(screen.getByTestId('route-surface-summary')).toBeTruthy()
     expect(screen.getByTestId('route-surface-bar')).toBeTruthy()
@@ -51,22 +51,14 @@ describe('RouteSurfaceSummary', () => {
     const link = screen.getByRole('link', { name: '© contributeurs OpenStreetMap' })
     expect(link.getAttribute('href')).toBe('https://www.openstreetmap.org/copyright')
     expect(link.getAttribute('rel')).toContain('noopener')
-    expect(screen.getByRole('radiogroup', { name: /Colorer l.altitude/ })).toBeTruthy()
   })
 
-  it('reports the mode chosen', () => {
-    const onColorByChange = summary([READY])
-    fireEvent.click(screen.getByLabelText('Revêtement'))
-    expect(onColorByChange).toHaveBeenCalledWith('surface')
-  })
-
-  it('says the surface is being computed, with no bar and no switch', () => {
+  it('says the surface is being computed, with no bar', () => {
     summary([track({ surfaceState: TrackSurfaceState.PENDING })])
     expect(screen.getByTestId('route-surface-pending').textContent).toBe(
       'Revêtement en cours de calcul'
     )
     expect(screen.queryByTestId('route-surface-bar')).toBeNull()
-    expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 
   it('shows nothing when the provider could not match the track or there is no surface', () => {

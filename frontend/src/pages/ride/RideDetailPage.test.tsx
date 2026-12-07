@@ -1,3 +1,4 @@
+import type { TraceLegendContent } from '@/lib/traceLegend'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -72,12 +73,22 @@ vi.mock('@/components/route/RoutesMapView', () => ({
     <div data-testid="routes-map" data-km-markers={String(!!props.kmMarkers)} />
   ),
 }))
-vi.mock('@/components/route/RouteMapView', () => ({
-  RouteMapView: (props: Record<string, unknown>) => {
-    state.map = props
-    return <div data-testid="route-map" />
-  },
-}))
+vi.mock('@/components/route/RouteMapView', async () => {
+  const { TraceLegend } = await import('@/components/map/TraceLegend')
+  return {
+    RouteMapView: (props: Record<string, unknown>) => {
+      state.map = props
+      // The panel's content, opened
+      return (
+        <div data-testid="route-map">
+          {props.windLegend ? (
+            <TraceLegend content={props.windLegend as TraceLegendContent} />
+          ) : null}
+        </div>
+      )
+    },
+  }
+})
 vi.mock('@/components/comment', () => ({
   CommentSection: () => <div data-testid="comment-section" />,
 }))
@@ -264,7 +275,7 @@ describe('RideDetailPage — a ride with one group is its group page (WEB-79)', 
     expect(state.map.lineColorAt).toBeTypeOf('function')
     expect(state.map.kmMarkers).toBe(false)
     expect(state.map.overlays).toBeTruthy()
-    expect(screen.getByTestId('wind-map-legend')).toBeTruthy()
+    expect(screen.getByTestId('trace-legend')).toBeTruthy()
   })
 
   it('offers no Météo mode without a forecast, nor on a cancelled ride', async () => {

@@ -10,7 +10,7 @@ import { useWeatherLabels } from '@/components/weather/useWeatherLabels'
 import { useRouteVerdictTiles } from '@/components/weather/useRouteVerdictTiles'
 import { WeatherIcon } from '@/components/weather/WeatherIcon'
 import { WindArrow } from '@/components/weather/WindArrow'
-import { WindMapLegend } from '@/components/weather/WindMapLegend'
+import { TraceLegend } from '@/components/map/TraceLegend'
 import { RELATIVE_WIND_ANGLE, checkpointSpacing, windPhases } from '@/components/weather/windPhases'
 import { VisualFrame } from './VisualFrame'
 import { DemoMap } from './DemoMap'
@@ -65,7 +65,7 @@ export function WeatherVisual() {
         </Box>
 
         <Stack gap="sm" p="sm">
-          <WindMapLegend leg={DEMO_LEG} />
+          <TraceLegend content={{ mode: 'wind', leg: DEMO_LEG }} />
 
           <SimpleGrid cols={2} spacing="xs">
             {verdicts.map(({ key, icon, label, answer, sentence, warn }) => (

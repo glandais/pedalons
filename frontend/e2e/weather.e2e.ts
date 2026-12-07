@@ -175,7 +175,15 @@ test('a dated preview shows its forecast on its page, to its owner and to whoeve
   await colorBy.getByText('Météo', { exact: true }).click()
   await expect(colorBy.getByRole('radio', { name: 'Météo' })).toBeChecked()
   await expect(page).toHaveURL(/[?&]color=wind/)
-  await expect(main.getByText('Vent sur le tracé :')).toBeVisible()
+  // Said in two places (WEB-282): the scale above the profile, and the map's « Légende » panel.
+  await expect(main.getByTestId('trace-scale')).toContainText('Vent')
+  await expect(page.getByTestId('trace-legend')).toHaveCount(0)
+  await main.getByRole('button', { name: 'Légende', exact: true }).click()
+  const legend = page.getByTestId('trace-legend')
+  await expect(legend).toContainText('Vent sur le tracé')
+  await expect(legend.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(legend).toBeHidden()
   await expect(main.getByText('Vitesse moyenne : 20 km/h')).toBeVisible()
   await expect(main.getByRole('link', { name: ADD_DATE })).toHaveCount(0)
 
