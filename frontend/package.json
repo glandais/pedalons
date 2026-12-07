@@ -79,7 +79,7 @@
     "maplibre-gl": "^6.20.0",
     "maplibre-theme": "^1.0.0",
     "react": "^19.3.1",
-    "react-chartjs-2": "^5.3.1",
+    "react-chartjs-2": "^6.0.0",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
     "react-map-gl": "^8.1.3",
