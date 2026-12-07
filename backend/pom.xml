@@ -29,7 +29,7 @@
         <dependencyversion-maven-plugin.version>1.0.0</dependencyversion-maven-plugin.version>
         <geolatte-geojson.version>2.0.1</geolatte-geojson.version>
         <archunit-junit5.version>1.5.1</archunit-junit5.version>
-        <webauthn4j-core.version>0.32.0.RELEASE</webauthn4j-core.version>
+        <webauthn4j-core.version>0.32.1.RELEASE</webauthn4j-core.version>
         <timeshape.version>2026b.29</timeshape.version>
         <s3mock-testcontainers.version>5.2.3</s3mock-testcontainers.version>
         <google-java-format.version>2.0.0</google-java-format.version>
