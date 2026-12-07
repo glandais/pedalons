@@ -101,6 +101,30 @@ final class RideEditor extends Module {
     await waitUntilGone(keys.ride.title, timeout: const Duration(seconds: 20));
   }
 
+  /// « Supprimer définitivement », on the page of a ride already in the trash, through its
+  /// confirmation: the page closes (ledger `MOB-220`).
+  Future<void> purge() async {
+    await $(keys.rideManage.deletedBanner).waitUntilVisible();
+    await $(keys.ride.moreButton).tap();
+    await $(keys.rideManage.purge).waitUntilVisible();
+    expect(isShown(keys.rideManage.restore), isTrue);
+    expect(isShown(keys.rideManage.delete), isFalse);
+    await $(keys.rideManage.purge).tap();
+    await $(keys.profile.confirmDestructiveButton).waitUntilVisible();
+    await $(keys.profile.confirmDestructiveButton).tap();
+    await waitUntilGone(keys.ride.title, timeout: const Duration(seconds: 20));
+  }
+
+  /// Whether the « Gérer la sortie » menu of a live ride offers « Supprimer définitivement ».
+  /// Leaves the menu closed.
+  Future<bool> offersPurgeWhileLive() async {
+    await _openMenu();
+    final offered = isShown(keys.rideManage.purge);
+    await $.tester.tapAt(const Offset(20, 60)); // the barrier above the sheet
+    await waitUntilGone(keys.rideManage.delete);
+    return offered;
+  }
+
   Future<void> _openMenu() async {
     await $(keys.ride.moreButton).tap();
     await $(keys.rideManage.delete).waitUntilVisible();

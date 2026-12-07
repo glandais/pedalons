@@ -46,6 +46,7 @@ void notifyPostChanged(
 }) {
   if (postKey != null) ref.invalidate(postDetailProvider(postKey));
   ref.invalidate(publicationFeedProvider);
+  ref.invalidate(publicationFeedCountProvider);
   ref.invalidate(teamDashboardProvider);
   ref.invalidate(teamTagsProvider((teamSlug: teamSlug, type: TagTarget.post)));
 }

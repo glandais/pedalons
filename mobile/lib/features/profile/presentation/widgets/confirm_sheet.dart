@@ -32,12 +32,9 @@ Future<bool> confirmDestructive(
       final PdlColors c = sheetContext.pdl;
       final PdlTypography t = sheetContext.pdlText;
       return PdlSheet(
-        header: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: PdlSpacing.section),
-          child: Text(
-            title,
-            style: t.sectionTitle.copyWith(color: c.dangerOnSoft),
-          ),
+        header: Text(
+          title,
+          style: t.sectionTitle.copyWith(color: c.dangerOnSoft),
         ),
         body: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -66,25 +63,10 @@ Future<bool> confirmDestructive(
           top: false,
           child: Padding(
             padding: const EdgeInsets.all(PdlSpacing.section),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: PdlButton(
-                    label: 'common.cancel'.tr(),
-                    variant: PdlButtonVariant.outline,
-                    onPressed: () => Navigator.of(sheetContext).pop(false),
-                  ),
-                ),
-                const SizedBox(width: PdlSpacing.chipGap),
-                Expanded(
-                  child: PdlButton(
-                    key: keys.profile.confirmDestructiveButton,
-                    label: confirmLabel,
-                    variant: PdlButtonVariant.danger,
-                    onPressed: () => Navigator.of(sheetContext).pop(true),
-                  ),
-                ),
-              ],
+            child: _ConfirmActions(
+              confirmLabel: confirmLabel,
+              onCancel: () => Navigator.of(sheetContext).pop(false),
+              onConfirm: () => Navigator.of(sheetContext).pop(true),
             ),
           ),
         ),
@@ -92,4 +74,81 @@ Future<bool> confirmDestructive(
     },
   );
   return confirmed ?? false;
+}
+
+/// « Annuler » et l'action, côte à côte ; l'une sous l'autre, en pleine
+/// largeur, quand le libellé de l'action ne tient pas dans une moitié
+/// (« Supprimer définitivement ») : une action irréversible se lit en entier.
+class _ConfirmActions extends StatelessWidget {
+  const _ConfirmActions({
+    required this.confirmLabel,
+    required this.onCancel,
+    required this.onConfirm,
+  });
+
+  final String confirmLabel;
+  final VoidCallback onCancel;
+  final VoidCallback onConfirm;
+
+  /// La marge horizontale d'un [PdlButton], des deux côtés.
+  static const double _buttonPadding = 32;
+
+  bool _fits(BuildContext context, double width) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(
+        text: confirmLabel,
+        style: context.pdlText.button.merge(
+          MediaQuery.boldTextOf(context)
+              ? const TextStyle(fontWeight: FontWeight.bold)
+              : null,
+        ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final double needed = painter.width + _buttonPadding;
+    painter.dispose();
+    return needed <= width;
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints constraints) {
+      final bool sideBySide = _fits(
+        context,
+        (constraints.maxWidth - PdlSpacing.chipGap) / 2,
+      );
+      final Widget cancel = PdlButton(
+        label: 'common.cancel'.tr(),
+        variant: PdlButtonVariant.outline,
+        fullWidth: !sideBySide,
+        onPressed: onCancel,
+      );
+      final Widget confirm = PdlButton(
+        key: keys.profile.confirmDestructiveButton,
+        label: confirmLabel,
+        variant: PdlButtonVariant.danger,
+        fullWidth: !sideBySide,
+        onPressed: onConfirm,
+      );
+      if (sideBySide) {
+        return Row(
+          children: <Widget>[
+            Expanded(child: cancel),
+            const SizedBox(width: PdlSpacing.chipGap),
+            Expanded(child: confirm),
+          ],
+        );
+      }
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          confirm,
+          const SizedBox(height: PdlSpacing.chipGap),
+          cancel,
+        ],
+      );
+    },
+  );
 }

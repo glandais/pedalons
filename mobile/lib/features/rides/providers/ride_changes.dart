@@ -36,6 +36,7 @@ void invalidateRideChanged(Invalidate invalidate, {RideKey? rideKey}) {
     invalidate(rideWeatherProvider(rideKey));
   }
   invalidate(publicationFeedProvider);
+  invalidate(publicationFeedCountProvider);
   invalidate(teamDashboardProvider);
   invalidate(nextRideProvider);
   invalidate(weekEventsProvider);

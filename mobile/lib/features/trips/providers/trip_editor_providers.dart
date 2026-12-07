@@ -49,6 +49,7 @@ void invalidateTripChanged(
     invalidate(tripWeatherProvider(tripKey));
   }
   invalidate(publicationFeedProvider);
+  invalidate(publicationFeedCountProvider);
   invalidate(teamDashboardProvider);
   invalidate(weekEventsProvider);
   invalidate(calendarMonthProvider);

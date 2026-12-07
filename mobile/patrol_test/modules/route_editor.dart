@@ -235,6 +235,39 @@ final class RouteEditor extends Module {
     await $(keys.routeManage.restore).tap();
     await waitUntilGone(keys.routeManage.restore);
   }
+
+  /// « Supprimer définitivement », on the page of a route already in the trash, through its
+  /// confirmation (ledger `MOB-220`). What follows is [waitUntilPurged] or [openBlockingRide].
+  Future<void> purgeFromMenu() async {
+    await $(keys.routeManage.deletedBanner).waitUntilVisible();
+    await $(keys.routeManage.editButton).tap();
+    await $(keys.routeManage.purge).waitUntilVisible();
+    expect(isShown(keys.routeManage.delete), isFalse);
+    await $(keys.routeManage.purge).tap();
+    await $(keys.profile.confirmDestructiveButton).waitUntilVisible();
+    await $(keys.profile.confirmDestructiveButton).tap();
+  }
+
+  /// The route is erased: its page closes.
+  Future<void> waitUntilPurged() => waitUntilGone(
+    keys.routeDetail.title,
+    timeout: const Duration(seconds: 20),
+  );
+
+  /// « Suppression définitive impossible »: waits for the sheet, checks that it counts [counts]
+  /// and names the deleted ride [rideName], then opens that ride from its row.
+  Future<void> openBlockingRide({
+    required String counts,
+    required String rideSlug,
+    required String rideName,
+  }) async {
+    await $(keys.routeManage.purgeBlockedSheet).waitUntilVisible();
+    expect(shows(keys.routeManage.purgeBlockedCounts, counts), isTrue);
+    final usage = keys.routeManage.purgeBlockedUsage('RIDE', rideSlug, 0);
+    expect(shows(usage, '$rideName (supprimé)'), isTrue);
+    await $(usage).tap();
+    await waitUntilGone(keys.routeManage.purgeBlockedSheet);
+  }
 }
 
 /// A picker that always answers with one file.
