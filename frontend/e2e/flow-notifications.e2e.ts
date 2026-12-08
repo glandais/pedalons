@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { RideRequest } from '../src/api/dto'
+import type { ModerationDecisionRequest, RideRequest } from '../src/api/dto'
 import { apiPost, apiPut } from './support/api'
 import { addMember, newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
@@ -379,6 +379,65 @@ test('a ride announcement stops being unread once the ride has started, opened o
       main.getByRole('heading', { name: 'Aucune notification pour ces filtres' })
     ).toBeVisible()
     await expect(entry).toHaveCount(0)
+  })
+})
+
+/** docs/LEDGER_*.md NOTIF-18: what was asked is settled, whoever settled it and wherever. */
+test('an accepted invitation and a decided report stop being unread, though never opened', async ({
+  page,
+  context,
+}) => {
+  const owner = await newUser(unique('Capitaine'))
+  const moderator = await newUser(unique('Modératrice'))
+  const author = await newUser(unique('Autrice'))
+  const member = await newUser(unique('Membre'))
+  const invitee = await newUser(unique('Invitée'))
+  const team = await newTeam(owner, unique('Équipe réglée'))
+  // An administrator: the report of an organizer's content is told to the other admins only.
+  await addMember(team.slug, moderator, 'ADMIN')
+  await addMember(team.slug, author, 'ORGANIZER')
+  await addMember(team.slug, member)
+
+  await test.step('accepting from the team list settles the invitation', async () => {
+    await inviteByApi(owner, team.slug, invitee.user.email)
+    await waitForNotification(
+      invitee,
+      about('TEAM_INVITATION', team.slug),
+      'the TEAM_INVITATION notification'
+    )
+    expect(await unreadCount(invitee)).toBe(1)
+
+    await signIn(context, invitee)
+    await page.goto('/equipes')
+    const accept = page
+      .getByRole('alert')
+      .filter({ hasText: 'Vous avez une invitation en attente' })
+      .getByRole('button', { name: 'Accepter' })
+    await hydrated(accept)
+    await accept.click()
+    await expect(toasts(page).filter({ hasText: `Vous avez rejoint ${team.name}.` })).toBeVisible()
+    expect(await unreadCount(invitee)).toBe(0)
+  })
+
+  await test.step('a report one moderator decides is settled for the other', async () => {
+    const reported = await newPost(author, team.slug, unique('Article signalé'))
+    await report(member, team.slug, 'POST', reported.id, 'SPAM')
+    await waitForNotification(
+      moderator,
+      about('CONTENT_REPORTED', team.slug),
+      'the CONTENT_REPORTED notification'
+    )
+    const before = await listNotifications(moderator, true)
+    expect(before.items.filter(about('CONTENT_REPORTED', team.slug))).toHaveLength(1)
+
+    const decision: ModerationDecisionRequest = {
+      targetType: 'POST',
+      targetId: reported.id,
+      action: 'DISMISS',
+    }
+    await apiPost(owner, `/api/teams/${team.slug}/reports/resolve`, decision)
+    const after = await listNotifications(moderator, true)
+    expect(after.items.filter(about('CONTENT_REPORTED', team.slug))).toEqual([])
   })
 })
 

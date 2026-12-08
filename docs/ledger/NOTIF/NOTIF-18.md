@@ -1,24 +1,30 @@
 ---
 id: NOTIF-18
 title: "Une invitation acceptée ou un signalement traité reste non lu"
-status: open
+status: done
 size: "S"
 group: "Notifications datées : expiration"
-kind: code
-priority: P2
-e2e: web:todo
-verified: 2026-11-29
+e2e: web:green
+done: 2026-12-08
 ---
 
-## Reste à faire
+## Livré
 
-`NOTIF-18` **Une invitation acceptée ou un signalement traité reste non lu** — l'autre axe
-d'obsolescence, qui dépend de l'état du sujet et non d'une date : une `TEAM_INVITATION` acceptée,
-refusée ou expirée, un `CONTENT_REPORTED` déjà traité par une autre personne de la modération
-restent comptés dans la cloche jusqu'à ce que la personne les ouvre.
+`NOTIF-18` **Une invitation réglée ou un signalement traité ne compte plus comme non lu** (2026-12-08) — sur l'échéance
+de `NOTIF-15` (`notifications.expires_at`), sans changement de contrat :
 
-À faire : quand l'invitation change d'état, ou quand le signalement est tranché, poser l'échéance
-(`expires_at` de `NOTIF-15`) à maintenant sur les notifications de ce sujet — une mise à jour par
-`event_id`, depuis les services d'invitation et de modération. Pour le signalement, ce sont les
-notifications de toute la modération de l'équipe, pas seulement de qui l'a traité. Dépend de
-`NOTIF-15`.
+- l'invitation acceptée, révoquée ou remplacée par une nouvelle fait expirer sa notification aussitôt
+  (`NotificationRepository.expireInvitation`) ; une invitation sans réponse expire à sa propre date, posée à la diffusion
+  (`Resolution.expiresAt`) ;
+- un signalement tranché fait expirer les notifications de **toute** la modération de l'équipe et de la plateforme, pas
+  seulement de qui a décidé (`expireDecidedReports`) ;
+- une livraison encore en file (push, e-mail) de l'une ou l'autre est abandonnée (`NotificationDeliveryService.load`) ;
+- le site relit la cloche après l'acceptation et après la décision (`lib/notificationInvalidation.ts`).
+
+Tests : `NotificationPhase5Test` (acceptée, remplacée puis révoquée), `ModerationNotificationTest` (décidée par une autre
+personne, autre signalement intact), e2e web `flow-notifications.e2e.ts` « an accepted invitation and a decided report
+stop being unread, though never opened ».
+
+À ne pas défaire : `expireDecidedReports` se déduit des signalements encore ouverts et non de la cible tranchée, parce
+qu'un retrait ferme aussi les signalements des commentaires emportés ; elle s'appelle après un `flush`. `readAt` reste
+vide : la personne n'a rien ouvert.

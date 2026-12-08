@@ -19,3 +19,7 @@ tombent en `SocketTimeoutException`, un nombre variable de fois, et la suite com
 d'une heure et demie. Constaté aussi sur `f4f5b2dee`, donc sans lien avec le code du jour. Contournement :
 `mvn test -Dquarkus.http.test-timeout=180s`. À faire : remplacer static-map par un faux service dans les tests qui ne
 regardent pas la vignette.
+
+Même cause côté produit, à mesurer en production : enregistrer une sortie dont un parcours change attend le dessin de ses
+deux vignettes avant de répondre (`RideService`, `ThumbnailService`). Sur la pile e2e d'optiplex, 6 à 7 s contre 57 ms sans
+parcours ; la feuille de sortie reste sur « Enregistrement… » d'autant. Dessiner après la réponse supprimerait l'attente.
