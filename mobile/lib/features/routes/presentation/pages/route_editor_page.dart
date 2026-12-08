@@ -1082,7 +1082,9 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
                       labelText: 'routes.editor.name'.tr(),
                       hintText: 'routes.editor.namePlaceholder'.tr(),
                       helper:
-                          _suggestedName != null && _name.text == _suggestedName
+                          widget.generated == null &&
+                              _suggestedName != null &&
+                              _name.text == _suggestedName
                           ? Text(
                               'routes.editor.nameFromGpx'.tr(),
                               key: keys.routeEditor.nameFromGpxHint,

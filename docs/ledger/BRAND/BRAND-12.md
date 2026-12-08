@@ -24,8 +24,8 @@ code est livré (ci-dessous) ; il reste à le **voir** :
    téléphones : activer l'ombrage avec un tracé affiché (il reste dessous), changer de fond ombrage actif,
    SCAN 25 et Michelin grisés ; puis refaire la mesure des fonds ombrés (`areas.shaded` de
    `contracts/map-basemap-samples.yaml`, même méthode) et repasser `check-map-colors.mjs`.
-3. **Retouche mobile** : voir sur un appareil que la portion modifiée passe bien au-dessus du parcours
-   retouché (testé par `pdl_map_controller_test.dart`, pas encore vu).
+3. ~~**Retouche mobile**~~ : vue le 8 décembre 2026 sur un Pixel 6a (fond Route sombre), la portion modifiée passe bien
+   au-dessus du parcours retouché. Le générateur y a été vu aussi.
 
 **Vu le 8 décembre 2026 dans un navigateur** (Chromium, pile e2e) : un parcours seul et une sortie de neuf groupes (8e et
 9e tiretés) sur Route et Gravel clairs et sombres, OSM, IGN, SCAN 25, Michelin et les satellites IGN et Esri (le troisième

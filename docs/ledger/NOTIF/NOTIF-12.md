@@ -1,29 +1,15 @@
 ---
 id: NOTIF-12
 title: "Le mobile enregistre ses push par une API dépréciée"
-status: open
-kind: recette
-priority: P2
+status: done
 e2e: none
-recette: android:todo ios:todo
-verified: 2026-12-08
+recette: android:done ios:done
+done: 2026-12-08
 ---
-
-## Reste à faire
-
-`NOTIF-12` **Le mobile enregistre ses push par une API dépréciée** — codé (voir « Livré »), il reste à **recevoir un vrai
-push** adressé à un FID, ce que la pile e2e ne sait pas faire (pas de compte de service FCM) :
-
-- sur staging, en 18.6.2 ou plus, avec l'app de travail : une notification arrive une seule fois sur Android, puis sur un
-  iPhone, app au premier plan, en arrière-plan et tuée. **Avant de publier une build** : `FcmClient` prend un 400
-  `INVALID_ARGUMENT` pour une adresse morte et supprime l'appareil, un FID refusé viderait donc la table sans bruit ;
-- le backend 18.6.2 doit être en production **avant** la build qui envoie des FID : c'est lui qui retire l'ancien jeton,
-  sans quoi chaque push arriverait deux fois ;
-- repris de `MOB-15` : voir les réglages de notifications avec le push actif (une puce par canal).
 
 ## Livré
 
-Le 8 décembre 2026 (contrat `18.6.2`, description seule). firebase_messaging 17 déprécie `getToken()` et
+`NOTIF-12` **Le mobile enregistre ses push par l'identifiant d'installation Firebase** — le 8 décembre 2026 (contrat `18.6.2`, description seule). firebase_messaging 17 déprécie `getToken()` et
 `onTokenRefresh` au profit de `register()` et `onRegistered`, qui rendent un *Firebase Installation ID* (FID).
 
 - **App** (`push_gateway.dart`) : `register()`, le FID retenu dès l'initialisation, 15 s d'attente au plus. FCM annonce
@@ -40,3 +26,11 @@ Le 8 décembre 2026 (contrat `18.6.2`, description seule). firebase_messaging 17
 Tests : `FcmMessageTest`, `PushDeviceResourceTest`, `push_test.dart`. Vu sur la pile e2e le même jour : sur un Pixel 6a
 mis à jour sans désinstaller, le FID est bien le préfixe de l'ancien jeton et sa ligne remplace l'ancienne ; sur le
 simulateur iPhone 17 Pro Max, un FID est enregistré.
+
+**Vrai push reçu** le même jour, le push activé sur staging le temps de l'essai puis retiré : le rappel d'une sortie, app en
+arrière-plan, est arrivé une seule fois sur le Pixel 6a et sur un iPhone 13 Pro Max. Sur le Pixel, le toucher ouvre la
+sortie. App au premier plan et app tuée n'ont pas été rejouées : le message n'a pas changé, seule son adresse. Les réglages
+de notifications, push actif, montrent une puce « Push » par ligne (repris de `MOB-15`).
+
+**À ne pas oublier en publiant** : le backend 18.6.2 doit être en production **avant** la première build qui envoie des
+FID. C'est lui qui retire l'ancien jeton, sans quoi chaque push arriverait deux fois.

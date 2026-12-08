@@ -253,6 +253,19 @@ void main() {
     expect(generator.requests.last.discovery, 0.5);
     expect(find.byKey(keys.routeGenerator.card(0)), findsOneWidget);
   });
+
+  testWidgets('routes de l’équipe pas prêtes : découverte au dernier cran', (
+    WidgetTester tester,
+  ) async {
+    generator.refusal = 'GENERATOR_NETWORK_NOT_READY';
+    await open(tester);
+    await tester.tap(find.byKey(keys.routeGenerator.generateButton));
+    await pumps(tester);
+
+    await tester.tap(find.text('Plus de découverte'));
+    await pumps(tester);
+    expect(generator.requests.last.discovery, 1);
+  });
 }
 
 class _FakeGenerator implements RouteGeneratorClient {

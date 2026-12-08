@@ -3015,7 +3015,7 @@
     "generate": "Generate",
     "generating": "Generating…",
     "slow": "Generation can take a few seconds.",
-    "more": "Other proposals",
+    "more": "Others",
     "retry": "Try again",
     "quotaSpent": "This month's saves of drawn tracks are all used: the team's plan limits them, and the count starts again on the 1st of next month. GPX import is still possible.",
     "partialCoverage": "Part of the area is outside the covered region: proposals are rarer there.",

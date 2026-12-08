@@ -3015,7 +3015,7 @@
     "generate": "Générer",
     "generating": "Génération…",
     "slow": "La génération peut prendre quelques secondes.",
-    "more": "Autres propositions",
+    "more": "Autres",
     "retry": "Réessayer",
     "quotaSpent": "Les enregistrements de tracés du mois sont tous utilisés : l'offre de l'équipe en limite le nombre, et le compteur repart le 1er du mois prochain. L'import de GPX reste possible.",
     "partialCoverage": "Une partie de la zone sort de la région couverte : les propositions y sont plus rares.",

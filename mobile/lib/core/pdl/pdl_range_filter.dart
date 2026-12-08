@@ -53,7 +53,7 @@ class PdlRangeFilter extends StatelessWidget {
             trackHeight: 4,
             activeTrackColor: c.primary,
             inactiveTrackColor: c.neutralSoft,
-            thumbColor: c.surface,
+            thumbColor: c.primary,
             overlayColor: c.primary.withValues(alpha: 0.12),
             rangeThumbShape: const RoundRangeSliderThumbShape(
               enabledThumbRadius: 10,

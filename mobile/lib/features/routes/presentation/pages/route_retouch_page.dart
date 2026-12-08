@@ -415,7 +415,9 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
       actionBar: _actionBar(),
       body: Column(
         children: <Widget>[
-          SizedBox(height: height * (results ? 0.42 : 0.34), child: _map(c)),
+          // 0.36 : à 0.42, la dernière ligne d'une proposition était coupée sur
+          // un téléphone.
+          SizedBox(height: height * (results ? 0.36 : 0.34), child: _map(c)),
           Expanded(child: results ? _resultsPanel(c) : _requestPanel(c)),
         ],
       ),
@@ -439,8 +441,8 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
           if (widget.canEdit)
             PdlButton(
               key: keys.routeRetouch.editButton,
+              // Sans icône : le libellé serait tronqué sur un téléphone.
               label: 'routeRetouch.edit'.tr(),
-              icon: PdlIcons.edit,
               enabled: !spent && !_loading,
               onPressed: () => _choose(RetouchOpening.edit),
             ),
@@ -610,7 +612,7 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
           trackHeight: 4,
           activeTrackColor: c.primary,
           inactiveTrackColor: c.neutralSoft,
-          thumbColor: c.surface,
+          thumbColor: c.primary,
           overlayColor: c.primary.withValues(alpha: 0.12),
           thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
         ),

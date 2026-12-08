@@ -511,6 +511,7 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
     if (style == null) return ColoredBox(color: c.surfaceAlt);
     final GeneratorPoint? start = _start;
     final GeneratorPoint? end = _settings.effectiveEnd;
+    final MapCenterDto? center = ref.watch(defaultCenterProvider).value;
     final List<PdlMapTrack> tracks = _tracks(style.tone);
     return Semantics(
       label: 'routeGenerator.mapLabel'.tr(),
@@ -540,10 +541,16 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
             ? null
             : PdlMapPoint(lon: start.lng, lat: start.lat),
         end: end == null ? null : PdlMapPoint(lon: end.lng, lat: end.lat),
-        initialCenter: start == null
+        // Sans départ (une équipe sans localisation), le centre du domaine :
+        // « Choisir sur la carte » partait sinon du golfe de Guinée.
+        initialCenter: start != null
+            ? PdlMapPoint(lon: start.lng, lat: start.lat)
+            : center == null
             ? null
-            : PdlMapPoint(lon: start.lng, lat: start.lat),
-        initialZoom: 10,
+            : PdlMapPoint(lon: center.lon, lat: center.lat),
+        initialZoom: start == null && center != null
+            ? center.zoom.toDouble()
+            : 10,
         fitBox: _fitBox,
         onMapTapped: _picking == _Picking.none ? null : _mapTapped,
         overlays: <Widget>[
@@ -615,19 +622,29 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
     if (_response != null) {
       return PdlActionBar(
         children: <Widget>[
-          PdlButton(
-            key: keys.routeGenerator.moreButton,
-            label: 'routeGenerator.more'.tr(),
-            icon: PdlIcons.refresh,
-            variant: PdlButtonVariant.outline,
-            onPressed: () => _generate(nextSeed: true),
-          ),
-          PdlButton(
-            key: keys.routeGenerator.useButton,
-            label: 'routeGenerator.card.use'.tr(),
-            icon: PdlIcons.check,
-            // Quota épuisé : le bouton reste, et dit pourquoi il n'ouvre rien.
-            onPressed: _use,
+          // Une seule rangée, pas deux moitiés égales : « Ouvrir dans
+          // l'éditeur » y serait tronqué sur un téléphone.
+          Row(
+            children: <Widget>[
+              PdlButton(
+                key: keys.routeGenerator.moreButton,
+                label: 'routeGenerator.more'.tr(),
+                icon: PdlIcons.refresh,
+                variant: PdlButtonVariant.outline,
+                onPressed: () => _generate(nextSeed: true),
+              ),
+              const SizedBox(width: PdlSpacing.chipGap),
+              Expanded(
+                child: PdlButton(
+                  key: keys.routeGenerator.useButton,
+                  label: 'routeGenerator.card.use'.tr(),
+                  icon: PdlIcons.check,
+                  // Quota épuisé : le bouton reste, et dit pourquoi il
+                  // n'ouvre rien.
+                  onPressed: _use,
+                ),
+              ),
+            ],
           ),
         ],
       );
@@ -706,7 +723,13 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
                 ? () {
                     _update(
                       _settings.copyWith(
-                        discovery: (_settings.discovery + 0.25).clamp(0, 1),
+                        // Les routes de l'équipe ne sont pas prêtes : seul le
+                        // dernier cran s'en passe, les autres seraient refusés.
+                        discovery:
+                            generatorErrorCode(error) ==
+                                'GENERATOR_NETWORK_NOT_READY'
+                            ? 1
+                            : (_settings.discovery + 0.25).clamp(0, 1),
                       ),
                     );
                     _generate();
@@ -1068,7 +1091,7 @@ class _GeneratorSlider extends StatelessWidget {
             trackHeight: 4,
             activeTrackColor: c.primary,
             inactiveTrackColor: c.neutralSoft,
-            thumbColor: c.surface,
+            thumbColor: c.primary,
             overlayColor: c.primary.withValues(alpha: 0.12),
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
             showValueIndicator: ShowValueIndicator.onDrag,
