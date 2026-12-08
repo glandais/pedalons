@@ -157,6 +157,19 @@ void main() {
     }
   }
 
+  // Ledger `MOB-211`.
+  testWidgets('équipe complète : le bandeau est sur la page de l\'équipe', (
+    WidgetTester tester,
+  ) async {
+    await openTeam(
+      tester,
+      repository: _StubTeamRepository(
+        fixtureTeam(memberCount: 25).copyWith(memberLimit: 25),
+      ),
+    );
+    expect(find.byKey(keys.team.fullNotice), findsOneWidget);
+  });
+
   group('en-tête', () {
     testWidgets('déployé, il tient sous 120 px et montre l\'identité', (
       WidgetTester tester,

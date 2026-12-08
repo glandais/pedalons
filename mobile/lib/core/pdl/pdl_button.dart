@@ -48,6 +48,7 @@ class PdlButton extends StatelessWidget {
     this.variant = PdlButtonVariant.fill,
     this.size = PdlButtonSize.md,
     this.fullWidth = false,
+    this.wrapLabel = false,
     this.pill = false,
     this.icon,
     this.loading = false,
@@ -60,6 +61,11 @@ class PdlButton extends StatelessWidget {
   final PdlButtonVariant variant;
   final PdlButtonSize size;
   final bool fullWidth;
+
+  /// Un libellé trop long passe sur une deuxième ligne, et le bouton grandit, au
+  /// lieu de se couper : pour une action qui doit se lire en entier, là où la
+  /// hauteur est libre (ledger `MOB-212`).
+  final bool wrapLabel;
 
   /// Rayon pilule au lieu du rayon 8.
   final bool pill;
@@ -154,7 +160,7 @@ class PdlButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   shownLabel,
-                  maxLines: 1,
+                  maxLines: wrapLabel ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: baseStyle.copyWith(color: foreground),
@@ -191,7 +197,10 @@ class PdlButton extends StatelessWidget {
             child: iconOnly
                 ? Center(child: content)
                 : Padding(
-                    padding: EdgeInsets.symmetric(horizontal: horizontal),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontal,
+                      vertical: wrapLabel ? PdlSpacing.badgeGap : 0,
+                    ),
                     child: content,
                   ),
           ),

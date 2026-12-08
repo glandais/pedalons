@@ -93,24 +93,10 @@ class _ConfirmActions extends StatelessWidget {
   /// La marge horizontale d'un [PdlButton], des deux côtés.
   static const double _buttonPadding = 32;
 
-  bool _fits(BuildContext context, double width) {
-    final TextPainter painter = TextPainter(
-      text: TextSpan(
-        text: confirmLabel,
-        style: context.pdlText.button.merge(
-          MediaQuery.boldTextOf(context)
-              ? const TextStyle(fontWeight: FontWeight.bold)
-              : null,
-        ),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final double needed = painter.width + _buttonPadding;
-    painter.dispose();
-    return needed <= width;
-  }
+  bool _fits(BuildContext context, double width) =>
+      pdlTextWidth(context, confirmLabel, context.pdlText.button) +
+          _buttonPadding <=
+      width;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -130,6 +116,7 @@ class _ConfirmActions extends StatelessWidget {
         label: confirmLabel,
         variant: PdlButtonVariant.danger,
         fullWidth: !sideBySide,
+        wrapLabel: !sideBySide,
         onPressed: onConfirm,
       );
       if (sideBySide) {

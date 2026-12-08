@@ -349,7 +349,8 @@ class _TeamSectionScaffold extends ConsumerWidget {
   }
 }
 
-/// Le bandeau d'échec d'adhésion, nommant sa cause.
+/// Le bandeau d'échec d'adhésion, nommant sa cause ; sans échec, celui d'une
+/// équipe complète.
 class _MembershipBanner extends ConsumerWidget {
   const _MembershipBanner({required this.team});
 
@@ -361,7 +362,7 @@ class _MembershipBanner extends ConsumerWidget {
       teamMembershipControllerProvider(team.slug)
           .select((TeamMembershipState s) => s.failure),
     );
-    if (failure == null) return const SizedBox.shrink();
+    if (failure == null) return TeamFullNotice(team: team);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(

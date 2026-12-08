@@ -459,6 +459,13 @@ class PdlMapController extends ChangeNotifier {
   /// `stage-track` sur l'écran 24 — le contrat du §1.3.2.
   final String layerPrefix;
 
+  static const double _endpointRadius = 8;
+  static const double _endpointStroke = 2;
+
+  /// Du centre d'un point de départ ou d'arrivée à son bord, contour compris :
+  /// ce que les marqueurs laissent visible.
+  static const double endpointExtent = _endpointRadius + _endpointStroke;
+
   MapController? _map;
   StyleController? _style;
 
@@ -1274,9 +1281,9 @@ class PdlMapController extends ChangeNotifier {
         CircleStyleLayer(
           id: _pointsSourceId,
           sourceId: _pointsSourceId,
-          radius: const .literal(8),
+          radius: const .literal(_endpointRadius),
           color: Expression.get('color').cast<Color>(),
-          strokeWidth: const .literal(2),
+          strokeWidth: const .literal(_endpointStroke),
           strokeColor: Expression.get('stroke').cast<Color>(),
         ),
       );

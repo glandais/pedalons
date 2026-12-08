@@ -218,7 +218,7 @@ void main() {
       expect(repository.attempted, <String>['inv-1']);
       expect(
         find.text(
-          "Équipe complète : l'offre Essentielle est limitée à 25 membres. "
+          "Équipe complète : 25 membres, la limite de l'offre Essentielle. "
           "Pour aller au-delà, une personne qui administre l'équipe peut "
           'nous contacter.',
         ),

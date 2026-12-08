@@ -6,6 +6,7 @@ import '../theme/pdl_colors.dart';
 import '../theme/pdl_icons.dart';
 import '../theme/pdl_tokens.dart';
 import '../theme/pdl_typography.dart';
+import 'pdl_text_width.dart';
 
 /// Débounce appliqué avant d'émettre une nouvelle recherche.
 ///
@@ -28,6 +29,7 @@ class PdlSearchField extends StatefulWidget {
     required this.value,
     required this.onChanged,
     required this.hintText,
+    this.shortHintText,
     this.debounce = kSearchDebounce,
     this.readOnly = false,
     this.errorText,
@@ -47,6 +49,12 @@ class PdlSearchField extends StatefulWidget {
   final ValueChanged<String?> onChanged;
 
   final String hintText;
+
+  /// L'invite quand [hintText] ne tient pas en entier : « Rechercher » au lieu
+  /// de « Rechercher un parco… » à côté de « Créer », ou en grand texte (ledger
+  /// `MOB-200`). Le lecteur d'écran lit toujours [hintText]. `null` : pas de
+  /// repli, l'invite se coupe.
+  final String? shortHintText;
   final Duration debounce;
 
   /// Champ non saisissable qui se contente d'ouvrir autre chose ([onTap]).
@@ -128,11 +136,35 @@ class _PdlSearchFieldState extends State<PdlSearchField> {
     widget.onChanged(null);
   }
 
+  /// La place de l'icône de tête.
+  static const double _prefixWidth = 40;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => widget.shortHintText == null
+      ? _build(context, double.infinity)
+      : LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) =>
+              _build(context, constraints.maxWidth),
+        );
+
+  Widget _build(BuildContext context, double width) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final bool hasError = widget.errorText != null;
+
+    // Le style dont `InputDecorator` rend une invite : l'espacement des lettres
+    // vient de `bodyLarge`, et la mesure en dépend.
+    final TextStyle hintStyle = Theme.of(context).textTheme.bodyLarge!
+        .merge(t.body)
+        .copyWith(color: c.textPlaceholder);
+    final double hintWidth =
+        width -
+        (widget.prefixIcon == null ? 2 * PdlSpacing.chipGap : _prefixWidth);
+    final String? shortHint =
+        widget.shortHintText != null &&
+            pdlTextWidth(context, widget.hintText, hintStyle) > hintWidth
+        ? widget.shortHintText
+        : null;
 
     final OutlineInputBorder border = OutlineInputBorder(
       borderRadius: PdlRadii.mdAll,
@@ -162,8 +194,17 @@ class _PdlSearchFieldState extends State<PdlSearchField> {
             enableSuggestions: false,
             style: t.body,
             decoration: InputDecoration(
-              hintText: widget.hintText,
-              hintStyle: t.body.copyWith(color: c.textPlaceholder),
+              hintText: shortHint == null ? widget.hintText : null,
+              hint: shortHint == null
+                  ? null
+                  : Text(
+                      shortHint,
+                      semanticsLabel: widget.hintText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: hintStyle,
+                    ),
+              hintStyle: hintStyle,
               filled: true,
               fillColor: c.surfaceAlt,
               isDense: true,
@@ -176,7 +217,7 @@ class _PdlSearchFieldState extends State<PdlSearchField> {
                   ? null
                   : Icon(widget.prefixIcon, size: 20, color: c.textPlaceholder),
               prefixIconConstraints: const BoxConstraints(
-                minWidth: 40,
+                minWidth: _prefixWidth,
                 minHeight: PdlMetrics.tapTarget,
               ),
               suffixIcon: _controller.text.isEmpty

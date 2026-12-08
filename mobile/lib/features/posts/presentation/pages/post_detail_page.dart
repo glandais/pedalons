@@ -21,6 +21,8 @@ import '../../../../core/widgets/media_attachments.dart';
 import '../../../../core/widgets/team_banner.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
+import '../../../auth/domain/auth_state.dart';
+import '../../../auth/providers/auth_provider.dart';
 import '../../../comments/data/comment_repository.dart';
 import '../../../comments/presentation/widgets/comment_thread.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
@@ -116,6 +118,10 @@ class _PostDetailContent extends ConsumerWidget {
     // Le droit de commenter, calculé par le backend pour **cette**
     // publication (docs/LEDGER_*.md MOB-137).
     final bool canComment = post.permissions.canComment ?? false;
+    final bool own = isOwnPost(
+      post,
+      ref.watch(authProvider.select((AuthState s) => s.user?.id)),
+    );
     final VoidCallback? viewTeam = teamLinkOf(context, post.team);
     final List<AssetDto> attachments = post.media.assets.attachments;
 
@@ -148,14 +154,14 @@ class _PostDetailContent extends ConsumerWidget {
               key: keys.post.moreButton,
               icon: PdlIcons.more,
               semanticLabel: 'posts.manage.menuTitle'.tr(),
-              onPressed: () =>
-                  unawaited(showPostManageMenu(context, ref, post)),
+              onPressed: () => unawaited(
+                showPostManageMenu(context, ref, post, canReport: !own),
+              ),
             )
-          else
-            // Signaler seulement : une publication n'expose pas toujours son
-            // auteur, on ne peut donc ni savoir si c'est la sienne, ni
-            // proposer de le bloquer. Le serveur refuse `REPORT_SELF`, et la
-            // feuille le dit.
+          // Signaler seulement : une publication n'expose pas toujours son
+          // auteur, on ne propose donc pas de le bloquer. Sur la sienne, le
+          // menu serait vide : pas de bouton.
+          else if (!own)
             PdlAppBarAction(
               key: keys.post.moreButton,
               icon: PdlIcons.more,

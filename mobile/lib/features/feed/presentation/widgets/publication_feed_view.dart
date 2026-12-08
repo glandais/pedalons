@@ -829,6 +829,7 @@ class FeedToolbar extends StatelessWidget {
       key: keys.feed.searchField,
       value: search,
       hintText: searchHint ?? 'home.feed.searchPlaceholder'.tr(),
+      shortHintText: 'common.searchShort'.tr(),
       clearTooltip: 'common.clearSearch'.tr(),
       onChanged: onSearchChanged,
     );

@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **200 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **195 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-105 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+102 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (31) et par surface de [recette](#recettes-à-faire) (111) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (31) et par surface de [recette](#recettes-à-faire) (105) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -30,15 +30,14 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P2** [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte (S) · *recette*
-- [ ] **P2** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site (M) · *recette*
-- [ ] **P2** [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site (S)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
+- [ ] **P3** [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte (S)
+- [ ] **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS (S) · *recette*
 - [ ] **P3** [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation (XS) · *recette*
 - [ ] **P3** [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app (S)
 
 ### Cartes : maplibre 0.4, contrôles, météo et points de parcours
 
-- [ ] **P2** [`MOB-213`](ledger/MOB/MOB-213.md) Cartes : voir les points de parcours et le choix d'un tracé sous maplibre 0.4 (S) · *recette*
 - [ ] **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native (S) · *externe*
 - [ ] **P2** [`MOB-130`](ledger/MOB/MOB-130.md) Contrôles de carte : recette sur appareil de `MOB-129` (S) · *recette*
 - [ ] **P2** [`MOB-95`](ledger/MOB/MOB-95.md) La météo sur la carte : recette sur appareil des paliers 1 à 3 (S) · *recette*
@@ -61,7 +60,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Éditeurs dans l'app : recette, tests Patrol et restes
 
-- [ ] **P2** [`MOB-212`](ledger/MOB/MOB-212.md) Éditeurs dans l'app : défauts vus à la recette de l'éditeur de publication (S)
 - [ ] **P2** [`MOB-163`](ledger/MOB/MOB-163.md) Éditeur de voyage : recette sur appareil, test Patrol et restes (S) · *recette*
 - [ ] **P2** [`MOB-77`](ledger/MOB/MOB-77.md) Éditeur de sortie, modèles et parcours : recette sur appareil (S) · *recette*
 - [ ] **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes (S)
@@ -77,9 +75,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Légende unifiée des tracés
 
-- [ ] **P2** [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages (M) · *recette*
 - [ ] **P2** [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran (L) · *recette*
-- [ ] **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site (M) · *recette*
 
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 
@@ -100,8 +96,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ### Refonte de l'affichage : recette sur Pixel du 16 novembre 2026
 
 - [ ] **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175 (XS) · *recette*
-- [ ] **P2** [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ (S)
-- [ ] **P2** [`MOB-200`](ledger/MOB/MOB-200.md) L'invite de recherche des parcours coupée à côté de « Créer » (XS)
 - [ ] **P2** [`MOB-146`](ledger/MOB/MOB-146.md) Listes homogènes : recette sur appareil de `MOB-143` (S) · *recette*
 - [ ] **P2** [`MOB-135`](ledger/MOB/MOB-135.md) Refonte des écrans de détail : recette sur appareil de `MOB-134` (S) · *recette*
 - [ ] **P3** [`MOB-206`](ledger/MOB/MOB-206.md) Confirmation « Annuler le voyage ? » : « Annuler » et « Annuler le voyage » côte à côte (XS) · *decision*
@@ -200,6 +194,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
 - [ ] **P2** [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes (L) · *tests*
 - [ ] **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine (M) · *tests*
+- [ ] **P3** [`API-256`](ledger/API/API-256.md) « Signaler » proposé sur sa propre sortie et son propre voyage dans l'app (S)
 - [ ] **P3** [`API-254`](ledger/API/API-254.md) Une annonce supprimée n'est dans aucune liste, même pour le rôle Administrateur (S)
 - [ ] **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas (S) · *decision*
 - [ ] **P3** [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe (M) · *tests*
@@ -421,11 +416,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 ### À constater à la main (`recette`)
 
 - **P2** [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte
-- **P2** [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran
-- **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
-- **P2** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site
-- **P2** [`MOB-213`](ledger/MOB/MOB-213.md) Cartes : voir les points de parcours et le choix d'un tracé sous maplibre 0.4
 - **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
@@ -446,6 +437,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`MOB-15`](ledger/MOB/MOB-15.md) Profil (33)
 - **P2** [`MOB-13`](ledger/MOB/MOB-13.md) Trombinoscope (34)
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
+- **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
 - **P3** [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation
 - **P3** [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
@@ -672,16 +664,9 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Application Android (`android`)
 
 - **P2** [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte
-- **P2** [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran
-- **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
-- **P2** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site
-- **P2** [`MOB-213`](ledger/MOB/MOB-213.md) Cartes : voir les points de parcours et le choix d'un tracé sous maplibre 0.4
-- **P2** [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site
 - **P2** [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements
 - **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175
-- **P2** [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ
-- **P2** [`MOB-200`](ledger/MOB/MOB-200.md) L'invite de recherche des parcours coupée à côté de « Créer »
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
 - **P2** [`MOB-185`](ledger/MOB/MOB-185.md) Retoucher un parcours depuis l'app : ajuster la distance, déplacer l'arrivée
 - **P2** [`MOB-178`](ledger/MOB/MOB-178.md) Les outils GPX dans l'app : recette sur appareil
@@ -716,15 +701,9 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Application iOS (`ios`)
 
 - **P2** [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte
-- **P2** [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran
-- **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
-- **P2** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site
-- **P2** [`MOB-213`](ledger/MOB/MOB-213.md) Cartes : voir les points de parcours et le choix d'un tracé sous maplibre 0.4
-- **P2** [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site
 - **P2** [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements
 - **P2** [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175
-- **P2** [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
 - **P2** [`MOB-185`](ledger/MOB/MOB-185.md) Retoucher un parcours depuis l'app : ajuster la distance, déplacer l'arrivée
@@ -743,6 +722,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-15`](ledger/MOB/MOB-15.md) Profil (33)
 - **P2** [`MOB-13`](ledger/MOB/MOB-13.md) Trombinoscope (34)
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
+- **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
 - **P3** [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`

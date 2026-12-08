@@ -67,7 +67,7 @@ void main() {
       expect(state.isMember, isFalse);
       expect(state.team.value!.memberCount, 25);
       expect(state.pending, isFalse);
-      expect(state.failure, contains('limitée à 25 membres'));
+      expect(state.failure, contains('25 membres, la limite'));
     },
   );
 }

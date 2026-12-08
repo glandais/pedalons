@@ -42,6 +42,7 @@ void main() {
                   team: team,
                   section: TeamSectionKind.dashboard,
                 ),
+                SliverToBoxAdapter(child: TeamFullNotice(team: team)),
               ],
             ),
           ),
@@ -78,17 +79,54 @@ void main() {
 
   // Ledger `MOB-194` : à la limite de l'offre Essentielle, « Rejoindre » cède
   // la place à la raison — sauf pour l'administration de la plateforme.
-  testWidgets('équipe complète : le texte remplace « Rejoindre »', (
+  testWidgets(
+    'équipe complète : la barre le dit, la raison est sous la barre',
+    (WidgetTester tester) async {
+      await open(
+        tester,
+        fixtureTeam(memberCount: 25).copyWith(memberLimit: 25),
+      );
+
+      expect(find.byKey(keys.team.joinButton), findsNothing);
+      final Finder button = find.byKey(keys.team.fullButton);
+      expect(tester.widget<PdlButton>(button).label, 'Équipe complète');
+      expect(tester.widget<PdlButton>(button).enabled, isFalse);
+      // Ledger `MOB-211` : la phrase du site, hors de la barre.
+      final Finder notice = find.byKey(keys.team.fullNotice);
+      expect(
+        tester.widget<PdlBanner>(notice).message,
+        'Équipe complète : 25 membres, la limite de l\'offre Essentielle. Pour '
+        'aller au-delà, une personne qui administre l\'équipe peut nous '
+        'contacter.',
+      );
+      expect(
+        tester.getTopLeft(notice).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byType(TeamHeader)).dy),
+      );
+    },
+  );
+
+  testWidgets('au-delà de la limite, la phrase le dit, comme au site', (
     WidgetTester tester,
   ) async {
-    await open(tester, fixtureTeam(memberCount: 25).copyWith(memberLimit: 25));
+    await open(tester, fixtureTeam(memberCount: 30).copyWith(memberLimit: 25));
 
-    expect(find.byKey(keys.team.joinButton), findsNothing);
-    expect(find.byKey(keys.team.fullNotice), findsOneWidget);
     expect(
-      find.textContaining('Demandez à une personne qui administre l\'équipe'),
-      findsOneWidget,
+      tester.widget<PdlBanner>(find.byKey(keys.team.fullNotice)).message,
+      startsWith('Équipe complète : elle dépasse la limite de 25 membres'),
     );
+  });
+
+  testWidgets('membre d\'une équipe complète : ni bandeau ni bouton éteint', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      fixtureTeam(role: 'MEMBER', memberCount: 25).copyWith(memberLimit: 25),
+    );
+
+    expect(find.byKey(keys.team.fullNotice), findsNothing);
+    expect(find.byKey(keys.team.fullButton), findsNothing);
   });
 
   testWidgets('équipe complète, administration de la plateforme : '

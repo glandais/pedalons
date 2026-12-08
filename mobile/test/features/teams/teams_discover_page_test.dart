@@ -299,7 +299,7 @@ void main() {
       expect(find.text('25\u00A0membres'), findsOneWidget);
       expect(find.textContaining('Impossible de rejoindre A'), findsOneWidget);
       expect(
-        find.textContaining('l\'offre Essentielle est limitée à 25 membres'),
+        find.textContaining('25 membres, la limite de l\'offre Essentielle'),
         findsOneWidget,
       );
     },
@@ -323,7 +323,9 @@ void main() {
     expect(find.text('Rejoindre l\'équipe'), findsNothing);
     expect(find.byKey(keys.teamsDiscover.cardFull('a')), findsOneWidget);
     expect(
-      find.textContaining('demandez à une personne qui administre l\'équipe'),
+      find.textContaining(
+        'une personne qui administre l\'équipe peut nous contacter',
+      ),
       findsOneWidget,
     );
   });

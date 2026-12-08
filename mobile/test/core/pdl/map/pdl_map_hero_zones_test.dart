@@ -242,6 +242,90 @@ void main() {
     });
   });
 
+  // Ledger `MOB-201` : ce que les marqueurs évitent est ce qui est rendu.
+  group('la place laissée aux marqueurs', () {
+    Future<PdlMarkerSpace> spaceOf(
+      WidgetTester tester, {
+      bool isFullscreen = false,
+      bool vignette = false,
+      Widget? bottomLayer,
+      Widget? pill,
+      double safeBottom = 0,
+    }) async {
+      late PdlMarkerSpace space;
+      await pumpHero(
+        tester,
+        PdlMapHero(
+          tone: MapTone.light,
+          labels: labels,
+          styles: styles,
+          onStyleSelected: (String _) {},
+          isFullscreen: isFullscreen,
+          vignette: vignette,
+          fullscreenBuilder: isFullscreen
+              ? null
+              : (BuildContext context) => const Text('page'),
+          bottomLayer: bottomLayer,
+          pill: pill,
+          mapBuilder: (BuildContext context) {
+            space = pdlMarkerSpaceOf(
+              context,
+              const Size(heroWidth, heroHeight),
+              avoid: const <Offset>[],
+              hasScale: true,
+            );
+            return probeMap(context);
+          },
+        ),
+        safeBottom: safeBottom,
+      );
+      await tester.pump();
+      return space;
+    }
+
+    testWidgets('vignette : « Agrandir » et ⓘ, là où ils sont', (
+      WidgetTester tester,
+    ) async {
+      final PdlMarkerSpace space = await spaceOf(tester, vignette: true);
+      expect(
+        space.obstacles,
+        containsAll(<Rect>[
+          tester.getRect(find.byType(PdlMapButtonColumn)),
+          creditRect(tester),
+        ]),
+      );
+    });
+
+    testWidgets('plein écran : la colonne, la pilule, « Fermer » et ⓘ ; le '
+        'tiroir et la zone sûre retiennent le bas', (
+      WidgetTester tester,
+    ) async {
+      const Key pill = ValueKey<String>('pill');
+      final PdlMarkerSpace space = await spaceOf(
+        tester,
+        isFullscreen: true,
+        bottomLayer: const SizedBox(height: 60),
+        pill: const SizedBox(key: pill, width: 120, height: 32),
+        safeBottom: 34,
+      );
+      expect(
+        space.obstacles,
+        containsAll(<Rect>[
+          tester.getRect(find.byType(PdlMapButtonColumn)),
+          tester.getRect(find.byKey(pill)),
+          tester.getRect(
+            find.ancestor(
+              of: find.byIcon(PdlIcons.close),
+              matching: find.byType(PdlMapButton),
+            ),
+          ),
+          creditRect(tester),
+        ]),
+      );
+      expect(space.insets.bottom, 60 + 34 + edge + pdlMarkerGap);
+    });
+  });
+
   group('la colonne de boutons', () {
     Rect columnRect(WidgetTester tester) =>
         tester.getRect(find.byType(PdlMapButtonColumn));

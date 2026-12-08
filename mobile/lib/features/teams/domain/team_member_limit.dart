@@ -21,6 +21,22 @@ bool isTeamOverLimit(TeamDetailDto team) {
   return limit != null && team.memberCount > limit;
 }
 
+/// Ce que lit une personne qui ne peut pas rejoindre l'équipe complète : les
+/// textes du site (`TeamFullNotice`), selon que l'équipe atteint ou dépasse la
+/// limite de son offre. À traduire avec `limit`.
+String teamFullMessageKey(TeamDetailDto team) => isTeamOverLimit(team)
+    ? 'teams.membership.exceededAskAdmin'
+    : 'teams.membership.fullAskAdmin';
+
+/// « Rejoindre » cède-t-il la place à « Équipe complète » ? [member] : la
+/// personne est membre, ou son adhésion est en vol. L'administration de la
+/// plateforme est exemptée de la limite.
+bool isTeamFullForJoin(
+  TeamDetailDto team, {
+  required bool member,
+  required bool platformAdmin,
+}) => !member && team.joinable && isTeamFull(team) && !platformAdmin;
+
 /// Places occupées pour **inviter** : les membres plus les invitations en
 /// attente, que le serveur compte à l'envoi (`requireRoomForInvitation`).
 int teamInvitationSeats(TeamDetailDto team, int pendingInvitations) =>

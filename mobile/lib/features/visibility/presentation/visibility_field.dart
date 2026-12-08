@@ -103,6 +103,9 @@ class VisibilityField extends StatelessWidget {
             ignoring: !enabled,
             child: PdlSegmented<Visibility>(
               key: selectorKey,
+              // « Équipe uniquement » est trois fois plus long que « Public » :
+              // à parts égales, il se coupait (ledger `MOB-212`).
+              fitLabels: true,
               value: value,
               // Une valeur qui n'est plus permise reste affichée, mais ne se
               // choisit pas : seul son abandon est possible.

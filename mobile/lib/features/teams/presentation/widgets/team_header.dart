@@ -406,19 +406,21 @@ class _MembershipAction extends ConsumerWidget {
       );
     }
 
-    // L'équipe est à la limite de l'offre Essentielle : le serveur refuserait,
-    // le bouton cède la place à la raison (l'administration de la plateforme
-    // en est exemptée). Ledger `MOB-194`.
-    if (isTeamFull(team) && !ref.watch(isPlatformAdminProvider)) {
-      return ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 200),
-        child: Text(
-          'teams.membership.fullShort'.tr(),
-          key: keys.team.fullNotice,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: context.pdlText.xs.copyWith(color: context.pdl.textDimmed),
-        ),
+    // L'équipe est à la limite de l'offre Essentielle : le serveur refuserait.
+    // Le bouton reste, désactivé, et dit l'état ; la raison est une phrase, qui
+    // n'a pas sa place dans la barre — [TeamFullNotice], sous l'en-tête
+    // (ledgers `MOB-194`, `MOB-211`).
+    if (isTeamFullForJoin(
+      team,
+      member: false,
+      platformAdmin: ref.watch(isPlatformAdminProvider),
+    )) {
+      return PdlButton(
+        key: keys.team.fullButton,
+        label: 'teams.membership.full'.tr(),
+        variant: PdlButtonVariant.outline,
+        size: PdlButtonSize.sm,
+        enabled: false,
       );
     }
 
@@ -475,6 +477,43 @@ class _MembershipAction extends ConsumerWidget {
       ),
     );
     if (confirmed == true) await controller.leave();
+  }
+}
+
+/// Sous l'en-tête d'une équipe complète, pour qui ne peut pas la rejoindre :
+/// le nombre de membres, l'offre, et qui peut lever la limite — la phrase du
+/// site (ledger `MOB-211`). Rien sinon.
+class TeamFullNotice extends ConsumerWidget {
+  const TeamFullNotice({super.key, required this.team});
+
+  final TeamDetailDto team;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final TeamMembershipState state = ref.watch(
+      teamMembershipControllerProvider(team.slug),
+    );
+    if (!isTeamFullForJoin(
+      team,
+      member: state.isMember || state.pending,
+      platformAdmin: ref.watch(isPlatformAdminProvider),
+    )) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        PdlSpacing.section,
+        PdlSpacing.chipGap,
+        PdlSpacing.section,
+        0,
+      ),
+      child: PdlBanner(
+        key: keys.team.fullNotice,
+        tone: PdlBannerTone.info,
+        message: teamFullMessageKey(team)
+            .tr(namedArgs: <String, String>{'limit': '${team.memberLimit}'}),
+      ),
+    );
   }
 }
 

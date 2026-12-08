@@ -58,6 +58,7 @@ class AdsToolbar extends ConsumerWidget {
                   key: keys.adsList.searchField,
                   value: filters.search,
                   hintText: 'ads.list.searchPlaceholder'.tr(),
+                  shortHintText: 'common.searchShort'.tr(),
                   clearTooltip: 'common.clearSearch'.tr(),
                   onChanged: (String? value) => onChanged(
                     value == null

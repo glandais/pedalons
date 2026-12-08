@@ -70,12 +70,11 @@ class TeamDiscoveryCard extends StatelessWidget {
   final bool platformAdmin;
 
   /// « Rejoindre » est remplacé par la raison : l'équipe est complète.
-  bool get _fullForJoin =>
-      team.role == null &&
-      !joining &&
-      team.joinable &&
-      isTeamFull(team) &&
-      !platformAdmin;
+  bool get _fullForJoin => isTeamFullForJoin(
+    team,
+    member: team.role != null || joining,
+    platformAdmin: platformAdmin,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +189,7 @@ class TeamDiscoveryCard extends StatelessWidget {
                 if (_fullForJoin) ...<Widget>[
                   const SizedBox(height: PdlSpacing.chipGap),
                   Text(
-                    'teams.membership.fullAskAdmin'.tr(
+                    teamFullMessageKey(team).tr(
                       namedArgs: <String, String>{
                         'limit': '${team.memberLimit}',
                       },

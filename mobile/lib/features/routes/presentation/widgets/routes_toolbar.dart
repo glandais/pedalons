@@ -67,6 +67,7 @@ class RoutesToolbar extends StatelessWidget {
                   key: keys.routes.searchField,
                   value: filters.search,
                   hintText: 'routes.filters.searchPlaceholder'.tr(),
+                  shortHintText: 'common.searchShort'.tr(),
                   clearTooltip: 'common.clearSearch'.tr(),
                   onChanged: (String? value) =>
                       onChanged(filters.copyWith(search: value)),

@@ -73,8 +73,10 @@ class PdlMapScaleBar extends StatelessWidget {
     required this.scale,
     this.alignment = Alignment.bottomLeft,
     this.padding = const EdgeInsets.all(PdlMapBottomInset.rowPadding),
-    this.maxWidth = 100,
+    this.maxWidth = defaultMaxWidth,
   });
+
+  static const double defaultMaxWidth = 100;
 
   final PdlMapScale scale;
   final Alignment alignment;

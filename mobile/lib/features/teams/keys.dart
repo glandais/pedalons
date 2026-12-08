@@ -98,7 +98,9 @@ class TeamPageKeys {
   final leaveButton = const _TeamPageKey('leaveButton');
   final inviteOnlyButton = const _TeamPageKey('inviteOnlyButton');
 
-  /// Équipe complète : le texte qui remplace « Rejoindre » (ledger `MOB-194`).
+  /// Équipe complète : « Rejoindre » désactivé sous ce nom, et le bandeau qui
+  /// dit pourquoi (ledgers `MOB-194`, `MOB-211`).
+  final fullButton = const _TeamPageKey('fullButton');
   final fullNotice = const _TeamPageKey('fullNotice');
   final leaveConfirmButton = const _TeamPageKey('leaveConfirmButton');
 

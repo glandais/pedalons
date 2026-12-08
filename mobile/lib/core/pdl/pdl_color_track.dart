@@ -102,7 +102,13 @@ class _DashedStroke extends StatelessWidget {
     final List<Widget> parts = <Widget>[dash, gap, dash, gap, dash];
     return ClipRRect(
       borderRadius: PdlRadii.trackAll,
-      child: vertical ? Column(children: parts) : Row(children: parts),
+      // `stretch` : un `ColoredBox` sans enfant n'a pas d'épaisseur à lui, et
+      // centré il serait invisible.
+      child: Flex(
+        direction: vertical ? Axis.vertical : Axis.horizontal,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: parts,
+      ),
     );
   }
 }

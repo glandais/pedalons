@@ -14,6 +14,7 @@ import '../pdl_sheet.dart';
 import '../pdl_switch.dart';
 import 'pdl_map_bottom_inset.dart';
 import 'pdl_map_buttons.dart';
+import 'pdl_map_obstacles.dart';
 
 /// Un fond de carte proposé au sélecteur.
 ///
@@ -305,6 +306,11 @@ class _PdlMapHeroState extends State<PdlMapHero> {
   double _bottomLayerHeight = 0;
   double _floatingCardHeight = 0;
 
+  /// Les tailles relevées de la colonne de boutons et de la pilule, que les
+  /// marqueurs de la carte évitent ; nulles tant qu'elles ne le sont pas.
+  Size _columnSize = Size.zero;
+  Size _pillSize = Size.zero;
+
   bool _legendOpen = false;
 
   /// Vrai tant que la page plein écran est ouverte : un double toucher sur la
@@ -421,6 +427,8 @@ class _PdlMapHeroState extends State<PdlMapHero> {
         PdlMapBottomInset.creditExtent +
         _gap;
 
+    final EdgeInsets safe = MediaQuery.paddingOf(context);
+
     // En plein écran, la pilule laisse la largeur de « Fermer » — des deux
     // côtés, pour rester centrée.
     final double pillSide = showClose
@@ -439,7 +447,31 @@ class _PdlMapHeroState extends State<PdlMapHero> {
               : null,
           child: PdlMapBottomInset(
             value: inset,
-            child: Builder(builder: w.mapBuilder),
+            child: PdlMapObstacles(
+              value: <PdlMapObstacle>[
+                if (buttons.isNotEmpty && !_columnSize.isEmpty)
+                  PdlMapObstacle(
+                    alignment: Alignment.bottomRight,
+                    margin: EdgeInsets.only(right: _edge, bottom: columnBottom),
+                    size: _columnSize,
+                  ),
+                if (w.pill != null && !_pillSize.isEmpty)
+                  PdlMapObstacle(
+                    alignment: Alignment.topCenter,
+                    margin: const EdgeInsets.only(top: _edge),
+                    size: _pillSize,
+                  ),
+                if (showClose)
+                  PdlMapObstacle(
+                    alignment: Alignment.topLeft,
+                    margin:
+                        const EdgeInsets.only(left: _edge, top: _edge) +
+                        EdgeInsets.only(left: safe.left, top: safe.top),
+                    size: const Size.square(PdlMetrics.tapTarget),
+                  ),
+              ],
+              child: Builder(builder: w.mapBuilder),
+            ),
           ),
         ),
         if (w.pill != null)
@@ -447,13 +479,21 @@ class _PdlMapHeroState extends State<PdlMapHero> {
             left: pillSide,
             right: pillSide,
             top: _edge,
-            child: Align(child: w.pill),
+            child: Align(
+              child: _MeasureSize(
+                onSize: (Size size) => _setSize(size, pill: true),
+                child: w.pill,
+              ),
+            ),
           ),
         if (buttons.isNotEmpty)
           Positioned(
             right: _edge,
             bottom: columnBottom,
-            child: PdlMapButtonColumn(children: buttons),
+            child: _MeasureSize(
+              onSize: (Size size) => _setSize(size, pill: false),
+              child: PdlMapButtonColumn(children: buttons),
+            ),
           ),
         // Borné entre « Fermer » et le bas de la colonne ; au-delà, il défile.
         // Une clé par calque à partir d'ici : sans elle, refermer le panneau
@@ -529,8 +569,8 @@ class _PdlMapHeroState extends State<PdlMapHero> {
     left: _edge,
     right: _edge,
     bottom: _edge,
-    child: _MeasureHeight(
-      onHeight: onHeight,
+    child: _MeasureSize(
+      onSize: (Size size) => onHeight(size.height),
       child: SafeArea(
         top: false,
         left: false,
@@ -550,6 +590,17 @@ class _PdlMapHeroState extends State<PdlMapHero> {
         _floatingCardHeight = height;
       } else {
         _bottomLayerHeight = height;
+      }
+    });
+  }
+
+  void _setSize(Size size, {required bool pill}) {
+    if (!mounted || (pill ? _pillSize : _columnSize) == size) return;
+    setState(() {
+      if (pill) {
+        _pillSize = size;
+      } else {
+        _columnSize = size;
       }
     });
   }
@@ -594,7 +645,13 @@ class _PdlMapHeroState extends State<PdlMapHero> {
             if (style.groupLabel != null &&
                 (i == 0 || style.groupLabel != w.styles[i - 1].groupLabel))
               Padding(
-                padding: const EdgeInsets.only(top: PdlSpacing.sectionTightV),
+                // Le bord des lignes qui suivent : la feuille n'en pose pas.
+                padding: const EdgeInsets.fromLTRB(
+                  PdlSpacing.section,
+                  PdlSpacing.sectionTightV,
+                  PdlSpacing.section,
+                  0,
+                ),
                 child: PdlSectionHeader(title: style.groupLabel!),
               ),
             PdlSettingRow(
@@ -631,39 +688,40 @@ class _PdlMapHeroState extends State<PdlMapHero> {
   }
 }
 
-/// Relève la hauteur de son enfant et la remonte **après** l'image : la mise
+/// Relève la taille de son enfant et la remonte **après** l'image : la mise
 /// en page ne dépend jamais de la valeur qu'elle produit, donc pas de boucle.
-/// Rien n'est remonté tant que la hauteur ne change pas.
-class _MeasureHeight extends SingleChildRenderObjectWidget {
-  const _MeasureHeight({required this.onHeight, super.child});
+/// Rien n'est remonté tant que la taille ne change pas.
+class _MeasureSize extends SingleChildRenderObjectWidget {
+  const _MeasureSize({required this.onSize, super.child});
 
-  final ValueChanged<double> onHeight;
+  final ValueChanged<Size> onSize;
 
   @override
-  _RenderMeasureHeight createRenderObject(BuildContext context) =>
-      _RenderMeasureHeight(onHeight);
+  _RenderMeasureSize createRenderObject(BuildContext context) =>
+      _RenderMeasureSize(onSize);
 
   @override
   void updateRenderObject(
     BuildContext context,
-    _RenderMeasureHeight renderObject,
-  ) => renderObject.onHeight = onHeight;
+    _RenderMeasureSize renderObject,
+  ) => renderObject.onSize = onSize;
 }
 
-class _RenderMeasureHeight extends RenderProxyBox {
-  _RenderMeasureHeight(this.onHeight);
+class _RenderMeasureSize extends RenderProxyBox {
+  _RenderMeasureSize(this.onSize);
 
-  ValueChanged<double> onHeight;
-  double? _reported;
+  ValueChanged<Size> onSize;
+  Size? _reported;
 
   @override
   void performLayout() {
     super.performLayout();
-    final double height = size.height;
-    if (height == _reported) return;
-    _reported = height;
+    // Copiée : `size` d'un enfant est liée à son objet de rendu.
+    final Size measured = Size.copy(size);
+    if (measured == _reported) return;
+    _reported = measured;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (attached) onHeight(height);
+      if (attached) onSize(measured);
     });
   }
 }

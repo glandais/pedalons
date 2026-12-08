@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **758 entrées livrées**, et des 67 entrées encore ouvertes dont une part l'est.
+Index des **766 entrées livrées**, et des 64 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -11,21 +11,26 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation — en partie, le reste est ouvert
 - [x] [`MOB-227`](ledger/MOB/MOB-227.md) Carte encastrée : la toucher ouvre le plein écran, « Agrandir » en toutes lettres — 2026-12-08
 - [x] [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte — en partie, le reste est ouvert
-- [x] [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages — en partie, le reste est ouvert
+- [x] [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages — 2026-12-08
 - [x] [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran — en partie, le reste est ouvert
-- [x] [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site — en partie, le reste est ouvert
+- [x] [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site — 2026-12-08
 - [x] [`MOB-221`](ledger/MOB/MOB-221.md) Éditeur riche : la barre d'outils attend la page, un échec JavaScript ne remonte plus — 2026-12-06
 - [x] [`MOB-220`](ledger/MOB/MOB-220.md) « Supprimer définitivement » une sortie, un article, un voyage, un parcours, une page ou une annonce de la corbeille — 2026-12-07
-- [x] [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site — en partie, le reste est ouvert
+- [x] [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site — 2026-12-08
 - [x] [`MOB-218`](ledger/MOB/MOB-218.md) Le build 120 lit `expired` comme obligatoire : la boîte de réception casse face à un backend antérieur au contrat 16.22.0 — 2026-12-03
 - [x] [`MOB-217`](ledger/MOB/MOB-217.md) Le bundle du planificateur embarqué est périmé, et maplibre 0.4.1 n'est imposé que par le fichier de verrou — 2026-12-03
 - [x] [`MOB-216`](ledger/MOB/MOB-216.md) La tuile du tableau de bord dit « sans parcours » pour une sortie dont un seul groupe en manque — 2026-12-03
 - [x] [`MOB-215`](ledger/MOB/MOB-215.md) maplibre 0.4.1 : retirer une carte pendant le chargement du style ne lève plus d'assertion — 2026-12-03
 - [x] [`MOB-214`](ledger/MOB/MOB-214.md) L'arrêt du flux de changements ne fait plus fuir l'annulation de dio — 2026-12-03
+- [x] [`MOB-213`](ledger/MOB/MOB-213.md) Cartes : voir les points de parcours et le choix d'un tracé sous maplibre 0.4 — 2026-12-08
+- [x] [`MOB-212`](ledger/MOB/MOB-212.md) Éditeurs dans l'app : défauts vus à la recette de l'éditeur de publication — 2026-12-08
+- [x] [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site — 2026-12-08
 - [x] [`MOB-210`](ledger/MOB/MOB-210.md) L'app s'abonne au canal de changements — en partie, le reste est ouvert
 - [x] [`MOB-209`](ledger/MOB/MOB-209.md) Le compteur de relectures de la météo se remet à zéro — 2026-12-01
 - [x] [`MOB-208`](ledger/MOB/MOB-208.md) Relire la météo d'une sortie ou d'un voyage tant qu'elle est indisponible — 2026-12-01
 - [x] [`MOB-207`](ledger/MOB/MOB-207.md) Chevrons et points de parcours au rendu vérifié, plein écran Android — 2026-12-01
+- [x] [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ — 2026-12-08
+- [x] [`MOB-200`](ledger/MOB/MOB-200.md) L'invite de recherche des parcours coupée à côté de « Créer » — 2026-12-08
 - [x] [`MOB-199`](ledger/MOB/MOB-199.md) Pratique du groupe dans l'éditeur de sortie et de modèle — 2026-11-29
 - [x] [`MOB-197`](ledger/MOB/MOB-197.md) La barre d'exposition au vent manque sous sa légende — 2026-11-30
 - [x] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants — 2026-11-29

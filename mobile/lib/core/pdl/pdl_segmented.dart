@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import '../material.dart';
 
 import '../theme/pdl_colors.dart';
 import '../theme/pdl_tokens.dart';
 import '../theme/pdl_typography.dart';
+import 'pdl_text_width.dart';
 
 /// Une position d'un [PdlSegmented].
 @immutable
@@ -70,30 +73,42 @@ class PdlSegmented<T> extends StatelessWidget {
   /// plein mot, à côté de deux libellés courts (ledger `MOB-223`).
   final bool fitLabels;
 
-  /// La part d'un segment : son libellé et ses marges.
-  int _flexOf(BuildContext context, PdlSegment<T> segment, TextStyle style) {
-    if (!fitLabels) return 1;
-    final TextPainter painter = TextPainter(
-      text: TextSpan(
-        text: segment.label,
-        style: DefaultTextStyle.of(context).style
-            .merge(style)
-            .merge(
-              MediaQuery.boldTextOf(context)
-                  ? const TextStyle(fontWeight: FontWeight.bold)
-                  : null,
-            ),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final double icon = segment.icon == null ? 0 : 16;
-    final double label = segment.iconOnly
-        ? icon
-        : painter.width + (icon > 0 ? icon + 6 : 0);
-    painter.dispose();
-    return (label + (dense ? 0 : 8)).ceil();
+  /// La part de chaque segment dans [width], gouttières déduites : son libellé
+  /// entier quand tous tiennent ; sinon son mot le plus long d'abord, et le
+  /// reste à ceux qui ont plusieurs mots — à proportion des libellés, « Public »
+  /// se coupait en plein mot à côté d'« Équipe uniquement » sur deux lignes.
+  List<int> _flexes(BuildContext context, double width, TextStyle style) {
+    final List<double> whole = <double>[];
+    final List<double> word = <double>[];
+    for (final PdlSegment<T> segment in segments) {
+      final double icon = segment.icon == null ? 0 : 16;
+      final double padding = dense ? 0 : 8;
+      if (segment.iconOnly) {
+        whole.add(icon + padding);
+        word.add(icon + padding);
+        continue;
+      }
+      final double around = padding + (icon > 0 ? icon + 6 : 0);
+      whole.add(around + pdlTextWidth(context, segment.label, style));
+      word.add(
+        around +
+            segment.label
+                .split(' ')
+                .map((String w) => pdlTextWidth(context, w, style))
+                .reduce(math.max),
+      );
+    }
+    double sum(List<double> l) => l.fold(0, (double a, double b) => a + b);
+    final double spare = width - sum(word);
+    final double wanted = sum(whole) - sum(word);
+    final List<double> shares = sum(whole) <= width || wanted <= 0
+        ? whole
+        : <double>[
+            for (int i = 0; i < whole.length; i++)
+              word[i] + math.max(0, spare) * (whole[i] - word[i]) / wanted,
+          ];
+    // Au dixième de pixel : une part arrondie au pixel prendrait à sa voisine.
+    return <int>[for (final double s in shares) math.max(1, (s * 10).ceil())];
   }
 
   @override
@@ -104,35 +119,48 @@ class PdlSegmented<T> extends StatelessWidget {
     final List<BoxShadow> thumbShadow = PdlShadows.segThumb(brightness);
 
     final double gutter = dense ? 2 : 3;
+    Widget row(List<int>? flexes) => Row(
+      children: <Widget>[
+        for (int i = 0; i < segments.length; i++) ...<Widget>[
+          if (i > 0) SizedBox(width: gutter),
+          Expanded(
+            flex: flexes?[i] ?? 1,
+            child: _Segment<T>(
+              key: segments[i].key,
+              segment: segments[i],
+              selected: segments[i].value == value,
+              onTap: () => onChanged(segments[i].value),
+              surface: c.surface,
+              selectedText: c.text,
+              unselectedText: c.textDimmed,
+              border: brightness == Brightness.dark ? c.border : null,
+              shadow: thumbShadow,
+              style: t.buttonSm,
+              padding: dense ? 0 : 4,
+            ),
+          ),
+        ],
+      ],
+    );
+
     return Container(
       padding: EdgeInsets.all(gutter),
       decoration: BoxDecoration(
         color: c.neutralSoft,
         borderRadius: PdlRadii.mdAll,
       ),
-      child: Row(
-        children: <Widget>[
-          for (int i = 0; i < segments.length; i++) ...<Widget>[
-            if (i > 0) SizedBox(width: gutter),
-            Expanded(
-              flex: _flexOf(context, segments[i], t.buttonSm),
-              child: _Segment<T>(
-                key: segments[i].key,
-                segment: segments[i],
-                selected: segments[i].value == value,
-                onTap: () => onChanged(segments[i].value),
-                surface: c.surface,
-                selectedText: c.text,
-                unselectedText: c.textDimmed,
-                border: brightness == Brightness.dark ? c.border : null,
-                shadow: thumbShadow,
-                style: t.buttonSm,
-                padding: dense ? 0 : 4,
-              ),
-            ),
-          ],
-        ],
-      ),
+      child: fitLabels
+          ? LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) =>
+                  row(
+                    _flexes(
+                      context,
+                      constraints.maxWidth - gutter * (segments.length - 1),
+                      t.buttonSm,
+                    ),
+                  ),
+            )
+          : row(null),
     );
   }
 }

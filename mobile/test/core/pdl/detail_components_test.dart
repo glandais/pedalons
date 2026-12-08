@@ -393,6 +393,34 @@ void main() {
       },
     );
 
+    // Vu vide sur un téléphone : trois traits bien là, mais sans épaisseur.
+    for (final PdlColorTrackShape shape in PdlColorTrackShape.values) {
+      testWidgets('les traits du tireté ont une surface (${shape.name})', (
+        WidgetTester tester,
+      ) async {
+        await pump(
+          tester,
+          Center(
+            child: PdlColorTrack(
+              color: MapPalette.light.multiTrack[0],
+              casing: MapPalette.light.casing,
+              dashed: true,
+              shape: shape,
+            ),
+          ),
+        );
+        final Finder dashes = find.descendant(
+          of: find.byType(PdlColorTrack),
+          matching: find.byType(ColoredBox),
+        );
+        for (int i = 0; i < 3; i++) {
+          final Size size = tester.getSize(dashes.at(i));
+          expect(size.width, greaterThan(1));
+          expect(size.height, greaterThan(1));
+        }
+      });
+    }
+
     testWidgets('PdlLegendRow relaie le liseré et le tireté de chaque entrée', (
       WidgetTester tester,
     ) async {

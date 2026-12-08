@@ -9,7 +9,6 @@ import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/material.dart' hide Visibility;
 import '../../../../core/pdl/pdl.dart';
-import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
@@ -21,9 +20,8 @@ import '../../../profile/presentation/widgets/confirm_sheet.dart';
 import '../../../rides/domain/ride_form.dart' show parseWallTime, wallTimeOf;
 import '../../../rides/presentation/widgets/editor/editor_media_actions.dart';
 import '../../../rides/presentation/widgets/editor/editor_section.dart';
+import '../../../rides/presentation/widgets/editor/publish_at_field.dart';
 import '../../../rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
-import '../../../rides/presentation/widgets/editor/ride_group_editor.dart'
-    show EditorClearButton;
 import '../../../rides/presentation/widgets/editor/ride_media_section.dart';
 import '../../../rides/presentation/widgets/editor/slug_edit_sheet.dart';
 import '../../../tags/presentation/tag_filter.dart';
@@ -440,7 +438,6 @@ class _PostEditorFormState extends ConsumerState<_PostEditorForm>
 
   @override
   Widget build(BuildContext context) {
-    final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final PostDto? post = _post;
     final bool creating = post == null;
@@ -659,32 +656,13 @@ class _PostEditorFormState extends ConsumerState<_PostEditorForm>
                       ),
                       const SizedBox(height: PdlSpacing.chipGap),
                       if (_form.status == Status.draft) ...<Widget>[
-                        PdlSettingRow(
-                          key: keys.postEditor.publishAtRow,
-                          padding: EdgeInsets.zero,
-                          icon: PdlIcons.reminder,
-                          title: 'rides.editor.publishAt'.tr(),
-                          subtitle: _form.publishAt == null
-                              ? 'rides.editor.publishAtNone'.tr()
-                              : AppFormatters.formatLongDateTime(
-                                  parseWallTime(_form.publishAt)!,
-                                ),
-                          trailing: _form.publishAt == null
-                              ? null
-                              : EditorClearButton(
-                                  onTap: () => _update(
-                                    _form.copyWith(publishAt: () => null),
-                                  ),
-                                ),
+                        PublishAtField(
+                          rowKey: keys.postEditor.publishAtRow,
+                          publishAt: parseWallTime(_form.publishAt),
+                          valid: publishAtValid,
                           onTap: busy ? null : _editPublishAt,
-                        ),
-                        Text(
-                          publishAtValid
-                              ? 'rides.editor.publishAtHint'.tr()
-                              : 'rides.editor.publishAtPast'.tr(),
-                          style: t.xs.copyWith(
-                            color: publishAtValid ? c.textDimmed : c.danger,
-                          ),
+                          onClear: () =>
+                              _update(_form.copyWith(publishAt: () => null)),
                         ),
                       ] else ...<Widget>[
                         PdlSettingRow(

@@ -58,21 +58,24 @@ void main() {
   group('postManageActions', () {
     test('selon le statut, comme le menu du site', () {
       expect(
-        postManageActions(fixturePost(status: 'DRAFT')),
+        postManageActions(fixturePost(status: 'DRAFT'), canReport: true),
         <PostManageAction>[
           PostManageAction.publish,
           PostManageAction.delete,
           PostManageAction.report,
         ],
       );
-      expect(postManageActions(fixturePost()), <PostManageAction>[
-        PostManageAction.unpublish,
-        PostManageAction.cancel,
-        PostManageAction.delete,
-        PostManageAction.report,
-      ]);
       expect(
-        postManageActions(fixturePost(status: 'CANCELLED')),
+        postManageActions(fixturePost(), canReport: true),
+        <PostManageAction>[
+          PostManageAction.unpublish,
+          PostManageAction.cancel,
+          PostManageAction.delete,
+          PostManageAction.report,
+        ],
+      );
+      expect(
+        postManageActions(fixturePost(status: 'CANCELLED'), canReport: true),
         <PostManageAction>[
           PostManageAction.reinstate,
           PostManageAction.delete,
@@ -81,14 +84,36 @@ void main() {
       );
     });
 
+    // Ledger `MOB-212` : le serveur refuse de se signaler soi-même.
+    test('sa propre publication ne se signale pas', () {
+      expect(
+        postManageActions(fixturePost(), canReport: false),
+        <PostManageAction>[
+          PostManageAction.unpublish,
+          PostManageAction.cancel,
+          PostManageAction.delete,
+        ],
+      );
+      final PostDto mine = fixturePost().copyWith(
+        signedAsTeam: true,
+        createdBy: const PublicUserDto(id: 'u1', displayName: 'Camille Martin'),
+      );
+      expect(isOwnPost(mine, 'u1'), isTrue);
+      expect(isOwnPost(mine, 'u2'), isFalse);
+      expect(isOwnPost(mine, null), isFalse);
+      // L'auteur est tu : pas la sienne.
+      expect(isOwnPost(fixturePost().copyWith(createdBy: null), 'u1'), isFalse);
+    });
+
     test("une publication supprimée n'offre que sa restauration ou sa suppression définitive", () {
-      expect(postManageActions(fixturePost(deleted: true)), <PostManageAction>[
-        PostManageAction.restore,
-        PostManageAction.purge,
-      ]);
+      expect(
+        postManageActions(fixturePost(deleted: true), canReport: true),
+        <PostManageAction>[PostManageAction.restore, PostManageAction.purge],
+      );
       expect(
         postManageActions(
           fixturePost(deleted: true, permissions: kNoPermissions),
+          canReport: true,
         ),
         isNot(contains(PostManageAction.purge)),
       );
@@ -98,7 +123,7 @@ void main() {
     // rôle (docs/LEDGER_*.md MOB-137).
     test('sans aucun droit : le signalement seul, et pas de « Gérer »', () {
       final PostDto post = fixturePost(permissions: kNoPermissions);
-      expect(postManageActions(post), <PostManageAction>[
+      expect(postManageActions(post, canReport: true), <PostManageAction>[
         PostManageAction.report,
       ]);
       expect(postHasManageActions(post), isFalse);
@@ -108,7 +133,7 @@ void main() {
       final PostDto post = fixturePost(
         permissions: kNoPermissions.copyWith(canEdit: true),
       );
-      expect(postManageActions(post), <PostManageAction>[
+      expect(postManageActions(post, canReport: true), <PostManageAction>[
         PostManageAction.unpublish,
         PostManageAction.cancel,
         PostManageAction.report,
@@ -148,7 +173,12 @@ void main() {
               builder: (BuildContext context, WidgetRef ref, Widget? _) =>
                   Scaffold(
                     body: TextButton(
-                      onPressed: () => showPostManageMenu(context, ref, post),
+                      onPressed: () => showPostManageMenu(
+                        context,
+                        ref,
+                        post,
+                        canReport: true,
+                      ),
                       child: const Text('ouvrir'),
                     ),
                   ),

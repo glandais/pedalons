@@ -32,12 +32,17 @@ enum PostManageAction {
 }
 
 /// Les gestes offerts pour [post], dans l'ordre du menu. Une publication
-/// supprimée n'offre que sa restauration ou sa suppression définitive.
+/// supprimée n'offre que sa restauration ou sa suppression définitive ;
+/// [canReport] est faux pour sa propre publication, qu'on ne se signale pas à
+/// soi-même ([isOwnPost]).
 ///
 /// Chaque geste suit le droit que le backend calcule pour **cette**
 /// publication (`permissions`, docs/LEDGER_*.md MOB-137) : changer le statut
 /// demande `canEdit`, supprimer et restaurer `canDelete`.
-List<PostManageAction> postManageActions(PostDto post) {
+List<PostManageAction> postManageActions(
+  PostDto post, {
+  required bool canReport,
+}) {
   final bool edit = post.permissions.canEdit;
   final bool delete = post.permissions.canDelete;
   if (post.deleted) {
@@ -57,9 +62,14 @@ List<PostManageAction> postManageActions(PostDto post) {
     if (edit && post.status == Status.cancelled.json)
       PostManageAction.reinstate,
     if (delete) PostManageAction.delete,
-    PostManageAction.report,
+    if (canReport) PostManageAction.report,
   ];
 }
+
+/// La publication est-elle celle de [userId] ? Signée par l'équipe, elle tait
+/// son auteur aux autres mais pas à lui : le backend remplit alors `createdBy`.
+bool isOwnPost(PostDto post, String? userId) =>
+    userId != null && post.createdBy?.id == userId;
 
 /// Le `⋯` de l'écran ouvre-t-il « Gérer la publication » plutôt que la seule
 /// modération ?
@@ -70,9 +80,13 @@ bool postHasManageActions(PostDto post) =>
 Future<void> showPostManageMenu(
   BuildContext context,
   WidgetRef ref,
-  PostDto post,
-) async {
-  final List<PostManageAction> actions = postManageActions(post);
+  PostDto post, {
+  required bool canReport,
+}) async {
+  final List<PostManageAction> actions = postManageActions(
+    post,
+    canReport: canReport,
+  );
   final PostManageAction? action = await PdlSheet.show<PostManageAction>(
     context: context,
     builder: (BuildContext sheetContext) => PdlSheet(

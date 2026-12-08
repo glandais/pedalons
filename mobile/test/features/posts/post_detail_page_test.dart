@@ -7,6 +7,10 @@ import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/core/widgets/zone_mention_line.dart';
+import 'package:pedalons/features/auth/data/auth_repository.dart';
+import 'package:pedalons/features/auth/data/secure_storage.dart';
+import 'package:pedalons/features/auth/domain/auth_state.dart';
+import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/posts/data/post_repository.dart';
 import 'package:pedalons/features/posts/domain/post_neighbours.dart';
 import 'package:pedalons/features/posts/presentation/pages/post_detail_page.dart';
@@ -89,6 +93,7 @@ void main() {
     PostDto post, {
     PostNeighbours? neighbours,
     Brightness brightness = Brightness.light,
+    String? userId,
   }) async {
     tester.view.physicalSize = const Size(1200, 3000);
     tester.view.devicePixelRatio = 1;
@@ -97,7 +102,11 @@ void main() {
     final _StubPostRepository repository = _StubPostRepository(post);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [postRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          postRepositoryProvider.overrideWithValue(repository),
+          if (userId != null)
+            authProvider.overrideWith((ref) => _StubAuthNotifier(ref, userId)),
+        ],
         child: MaterialApp(
           theme: PedalonsTheme.build(brightness),
           home: PostDetailPage(
@@ -413,6 +422,47 @@ void main() {
       expect(find.byKey(keys.postManage.unpublish), findsOneWidget);
     });
 
+    // Ledger `MOB-212`.
+    testWidgets('la sienne ne se signale pas : le menu sans « Signaler », ou '
+        'pas de menu', (WidgetTester tester) async {
+      final PostDto mine = _post(
+        createdBy: const PublicUserDto(id: 'u1', displayName: 'Camille Martin'),
+      );
+      await openPost(tester, mine, userId: 'u1');
+      expect(find.byKey(keys.post.moreButton), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await openPost(
+        tester,
+        mine.copyWith(
+          permissions: permissionsFor(member: true, role: 'ORGANIZER'),
+        ),
+        userId: 'u1',
+      );
+      await tester.tap(find.byKey(keys.post.moreButton));
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.byKey(keys.postManage.unpublish), findsOneWidget);
+      expect(find.byKey(keys.postManage.report), findsNothing);
+    });
+
+    testWidgets('celle d\'une autre personne se signale toujours', (
+      WidgetTester tester,
+    ) async {
+      await openPost(
+        tester,
+        _post(
+          createdBy: const PublicUserDto(
+            id: 'u1',
+            displayName: 'Camille Martin',
+          ),
+        ),
+        userId: 'u2',
+      );
+      expect(find.byKey(keys.post.moreButton), findsOneWidget);
+    });
+
     testWidgets('supprimée : le bandeau, plus de crayon', (
       WidgetTester tester,
     ) async {
@@ -428,4 +478,31 @@ void main() {
       expect(find.byKey(keys.postManage.editButton), findsNothing);
     });
   });
+}
+
+class _FakeAuthRepository implements AuthRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeSecureStorage implements SecureTokenStorage {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _StubAuthNotifier extends AuthNotifier {
+  _StubAuthNotifier(Ref ref, String userId)
+    : super(_FakeAuthRepository(), _FakeSecureStorage(), ref) {
+    state = AuthState(
+      user: UserDto(
+        plannerQuota: const PlannerQuotaDto(used: 0, resetsOn: '2026-12-01'),
+        id: userId,
+        email: 'moi@example.org',
+        displayName: 'Moi',
+        emailVerified: true,
+        contactableByMembers: true,
+      ),
+      accessToken: 'token',
+    );
+  }
 }

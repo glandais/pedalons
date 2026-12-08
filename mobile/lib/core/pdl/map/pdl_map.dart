@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:maplibre/maplibre.dart';
 
@@ -7,8 +9,10 @@ import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_tokens.dart';
 import '../../theme/pdl_typography.dart';
 import 'pdl_map_attribution.dart';
+import 'pdl_map_bottom_inset.dart';
 import 'pdl_map_controller.dart';
 import 'pdl_map_marker.dart';
+import 'pdl_map_obstacles.dart';
 import 'pdl_map_scale.dart';
 import 'pdl_waypoint_mark.dart';
 
@@ -685,6 +689,9 @@ class _PdlMapState extends State<PdlMap> {
               final List<Geographic?> points = _layoutMarkerPoints(
                 context,
                 widget.markers,
+                view: _lastSize,
+                avoid: <PdlMapPoint>[?widget.start, ?widget.end],
+                hasScale: widget.scale != null,
               );
               return WidgetLayer(
                 allowInteraction: widget.onMarkerTapped != null,
@@ -791,32 +798,93 @@ class _KmBadge extends StatelessWidget {
   }
 }
 
+/// La place que la carte laisse à ses marqueurs (ledger `MOB-201`) : ses bords,
+/// la zone sûre et ce qui occupe le bas ([PdlMapBottomInset]), les commandes du
+/// hero ([PdlMapObstacles]), le crédit ⓘ replié et l'échelle, et les points de
+/// départ et d'arrivée ([avoid], à l'écran).
+///
+/// Le crédit et l'échelle sont comptés à leur plus grande taille, rendus ou
+/// non : le premier n'apparaît qu'au chargement du style, la seconde change de
+/// longueur à chaque zoom, et les pastilles ne doivent pas sauter avec eux.
+@visibleForTesting
+PdlMarkerSpace pdlMarkerSpaceOf(
+  BuildContext context,
+  Size view, {
+  required List<Offset> avoid,
+  required bool hasScale,
+}) {
+  final EdgeInsets safe = MediaQuery.paddingOf(context);
+  final EdgeInsets edges = safe.copyWith(
+    bottom: math.max(safe.bottom, PdlMapBottomInset.of(context)),
+  );
+  final EdgeInsets row =
+      edges + const EdgeInsets.all(PdlMapBottomInset.rowPadding);
+  return PdlMarkerSpace(
+    view: view,
+    insets: edges + const EdgeInsets.all(pdlMarkerGap),
+    obstacles: <Rect>[
+      for (final PdlMapObstacle o in <PdlMapObstacle>[
+        ...PdlMapObstacles.of(context),
+        PdlMapObstacle(
+          alignment: Alignment.bottomRight,
+          margin: row,
+          size: const Size.square(PdlMapBottomInset.creditExtent),
+        ),
+        if (hasScale)
+          PdlMapObstacle(
+            alignment: Alignment.bottomLeft,
+            margin: row,
+            size: const Size(
+              PdlMapScaleBar.defaultMaxWidth,
+              PdlMapBottomInset.creditExtent,
+            ),
+          ),
+      ])
+        o.rectIn(view),
+      for (final Offset at in avoid)
+        Rect.fromCircle(center: at, radius: PdlMapController.endpointExtent),
+    ],
+  );
+}
+
 /// Où poser chaque marqueur à ce zoom : son point, celui où
 /// [layoutMarkerBoxes] le déplace — ramené en coordonnées, que `WidgetLayer`
 /// reprojette —, ou `null` s'il cède sa place. Hors d'une carte prête, les
 /// points tels quels.
 List<Geographic?> _layoutMarkerPoints(
   BuildContext context,
-  List<PdlMapMarker> markers,
-) {
+  List<PdlMapMarker> markers, {
+  required Size? view,
+  required List<PdlMapPoint> avoid,
+  required bool hasScale,
+}) {
   final List<Geographic?> points = <Geographic?>[
     for (final PdlMapMarker m in markers) Geographic(lon: m.lon, lat: m.lat),
   ];
   final MapController? controller = MapController.maybeOf(context);
   // Lu pour se reconstruire à chaque mouvement de la caméra
   final CameraPosition? camera = CameraPosition.maybeOf(context);
-  if (controller == null || camera == null || markers.length < 2) {
-    return points;
-  }
-  final List<Offset> screen = controller.toScreenLocations(
-    points.cast<Geographic>(),
-  );
+  if (controller == null || camera == null) return points;
+  final List<Offset> projected = controller.toScreenLocations(<Geographic>[
+    ...points.cast<Geographic>(),
+    for (final PdlMapPoint p in avoid) Geographic(lon: p.lon, lat: p.lat),
+  ]);
+  final List<Offset> screen = projected.sublist(0, markers.length);
   final List<Offset?> shifts = layoutMarkerBoxes(
     <Rect>[
       for (final (int i, PdlMapMarker m) in markers.indexed)
         pdlMarkerBox(m, screen[i]),
     ],
     <int?>[for (final PdlMapMarker m in markers) m.rank],
+    points: screen,
+    space: view == null
+        ? null
+        : pdlMarkerSpaceOf(
+            context,
+            view,
+            avoid: projected.sublist(markers.length),
+            hasScale: hasScale,
+          ),
   );
   final List<int> moved = <int>[
     for (int i = 0; i < shifts.length; i++)

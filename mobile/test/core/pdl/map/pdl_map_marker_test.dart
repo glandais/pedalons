@@ -158,6 +158,129 @@ void main() {
     });
   });
 
+  group('la place libre de la carte (MOB-201)', () {
+    const Size view = Size(390, 600);
+    const Size pastille = Size(96, 32);
+    const Size drop = Size(32, 32);
+
+    /// Au-dessus de son point, comme une pastille météo ; la goutte, dessous.
+    Rect above(Offset at) =>
+        Offset(at.dx - 48, at.dy - pastille.height) & pastille;
+    Rect below(Offset at) => Offset(at.dx - 16, at.dy) & drop;
+
+    /// Les boîtes posées, `null` pour une boîte masquée.
+    List<Rect?> place(
+      List<Offset> points, {
+      List<Rect>? boxes,
+      List<int?>? ranks,
+      EdgeInsets insets = const EdgeInsets.all(4),
+      List<Rect> obstacles = const <Rect>[],
+    }) {
+      boxes ??= points.map(above).toList();
+      final List<Offset?> shifts = layoutMarkerBoxes(
+        boxes,
+        ranks ?? List<int?>.filled(points.length, null),
+        points: points,
+        space: PdlMarkerSpace(view: view, insets: insets, obstacles: obstacles),
+      );
+      return <Rect?>[
+        for (int i = 0; i < boxes.length; i++)
+          if (shifts[i] case final Offset shift)
+            boxes[i].shift(shift)
+          else
+            null,
+      ];
+    }
+
+    void expectClear(List<Rect?> placed, List<Rect> obstacles) {
+      final List<Rect> shown = placed.nonNulls.toList();
+      for (int i = 0; i < shown.length; i++) {
+        expect(shown[i].left, greaterThanOrEqualTo(4));
+        expect(shown[i].top, greaterThanOrEqualTo(4));
+        expect(shown[i].right, lessThanOrEqualTo(view.width - 4));
+        expect(shown[i].bottom, lessThanOrEqualTo(view.height - 4));
+        for (final Rect o in <Rect>[...obstacles, ...shown.skip(i + 1)]) {
+          expect(shown[i].overlaps(o), isFalse, reason: '${shown[i]} / $o');
+        }
+      }
+    }
+
+    test('loin des bords et des commandes, rien ne bouge', () {
+      const Offset at = Offset(200, 300);
+      expect(
+        place(
+          <Offset>[at],
+          obstacles: <Rect>[const Rect.fromLTWH(340, 400, 44, 150)],
+        ),
+        <Rect>[above(at)],
+      );
+    });
+
+    test('chaque bord ramène la pastille, du minimum', () {
+      expect(place(<Offset>[const Offset(20, 300)]).single!.left, 4);
+      expect(place(<Offset>[const Offset(380, 300)]).single!.right, 386);
+      expect(place(<Offset>[const Offset(200, 10)]).single!.top, 4);
+      // Une pastille en route aussi, au lieu d'être coupée.
+      expect(
+        place(<Offset>[const Offset(20, 300)], ranks: <int?>[0]).single!.left,
+        4,
+      );
+    });
+
+    test('le départ et l\'arrivée d\'une boucle : entiers à chaque bord, le '
+        'départ à gauche', () {
+      for (final double x in <double>[10, 60, 200, 330, 380]) {
+        final Offset at = Offset(x, 300);
+        final List<Rect?> placed = place(<Offset>[at, at]);
+        expectClear(placed, const <Rect>[]);
+        expect(placed[0]!.right, lessThan(placed[1]!.left), reason: 'x = $x');
+        expect(placed[0]!.top, placed[1]!.top);
+      }
+    });
+
+    test('ni sous les boutons, ni sous ⓘ, ni sous l\'échelle, ni sur le point '
+        'de départ, où que soit la boucle', () {
+      const List<Rect> controls = <Rect>[
+        Rect.fromLTWH(334, 400, 44, 150), // la colonne
+        Rect.fromLTWH(354, 564, 28, 28), // ⓘ
+        Rect.fromLTWH(8, 564, 100, 28), // l'échelle
+        Rect.fromLTWH(12, 12, 44, 44), // « Fermer »
+        Rect.fromLTWH(100, 12, 190, 32), // la pilule
+      ];
+      for (double x = 2; x < view.width; x += 12) {
+        for (double y = 2; y < view.height; y += 12) {
+          final Offset at = Offset(x, y);
+          final List<Rect> obstacles = <Rect>[
+            ...controls,
+            Rect.fromCircle(center: at, radius: 10),
+          ];
+          final List<Rect?> placed = place(
+            <Offset>[at, at, at],
+            boxes: <Rect>[above(at), above(at), below(at)],
+            obstacles: obstacles,
+            // Un point contre le bord élargit la place jusqu'à lui.
+            insets: const EdgeInsets.all(4),
+          );
+          final bool edge =
+              x < 4 || y < 4 || x > view.width - 4 || y > view.height - 4;
+          if (!edge) expectClear(placed, obstacles);
+          expect(placed, isNot(contains(null)));
+        }
+      }
+    });
+
+    test('un point hors de la vue emporte sa pastille', () {
+      const Offset out = Offset(-10, 300);
+      expect(place(<Offset>[out]), <Rect>[above(out)]);
+    });
+
+    test('un point sous le tiroir du bas garde sa pastille avec lui', () {
+      const EdgeInsets drawer = EdgeInsets.fromLTRB(4, 4, 4, 154);
+      const Offset at = Offset(200, 550);
+      expect(place(<Offset>[at], insets: drawer), <Rect>[above(at)]);
+    });
+  });
+
   group('spreadMarkerBoxes', () {
     // Une pastille 96 × 32 posée au-dessus de son point
     Rect pastille(double x, double y) => Rect.fromLTWH(x - 48, y - 32, 96, 32);

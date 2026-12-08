@@ -106,7 +106,7 @@ void main() {
       expect(fr.code, 'TEAM_MEMBER_LIMIT_REACHED');
       expect(
         fr.message,
-        "Équipe complète : l'offre Essentielle est limitée à 25 membres. "
+        "Équipe complète : 25 membres, la limite de l'offre Essentielle. "
         "Pour aller au-delà, une personne qui administre l'équipe peut nous "
         'contacter.',
       );
@@ -117,7 +117,7 @@ void main() {
       );
       expect(
         en.message,
-        startsWith('Team full: the Essential plan is limited to 25 members'),
+        startsWith('Team full: 25 members, the limit of the Essential plan'),
       );
     });
 

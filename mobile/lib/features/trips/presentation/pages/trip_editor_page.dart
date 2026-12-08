@@ -27,6 +27,7 @@ import '../../../rides/presentation/widgets/editor/rich_markdown_editor_field.da
 import '../../../rides/presentation/widgets/editor/ride_group_editor.dart';
 import '../../../rides/presentation/widgets/editor/ride_media_section.dart';
 import '../../../rides/presentation/widgets/editor/place_picker.dart';
+import '../../../rides/presentation/widgets/editor/publish_at_field.dart';
 import '../../../rides/presentation/widgets/editor/search_picker_sheet.dart';
 import '../../../rides/presentation/widgets/editor/slug_edit_sheet.dart';
 import '../../../rides/providers/ride_editor_providers.dart';
@@ -924,34 +925,13 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
                       ),
                       if (_form.status == Status.draft) ...<Widget>[
                         const SizedBox(height: PdlSpacing.chipGap),
-                        PdlSettingRow(
-                          key: keys.tripEditor.publishAtRow,
-                          padding: EdgeInsets.zero,
-                          icon: PdlIcons.reminder,
-                          title: 'rides.editor.publishAt'.tr(),
-                          subtitle: _form.publishAt == null
-                              ? 'rides.editor.publishAtNone'.tr()
-                              : AppFormatters.formatLongDateTime(
-                                  parseWallTime(_form.publishAt)!,
-                                ),
-                          trailing: _form.publishAt == null
-                              ? null
-                              : EditorClearButton(
-                                  onTap: () => _update(
-                                    _form.copyWith(publishAt: () => null),
-                                  ),
-                                ),
+                        PublishAtField(
+                          rowKey: keys.tripEditor.publishAtRow,
+                          publishAt: parseWallTime(_form.publishAt),
+                          valid: _form.publishAtValid(zone),
                           onTap: busy ? null : _editPublishAt,
-                        ),
-                        Text(
-                          !_form.publishAtValid(zone)
-                              ? 'rides.editor.publishAtPast'.tr()
-                              : 'rides.editor.publishAtHint'.tr(),
-                          style: t.xs.copyWith(
-                            color: _form.publishAtValid(zone)
-                                ? c.textDimmed
-                                : c.danger,
-                          ),
+                          onClear: () =>
+                              _update(_form.copyWith(publishAt: () => null)),
                         ),
                       ],
                     ],
