@@ -4,6 +4,7 @@ import { MantineProvider } from '@mantine/core'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MAP_PALETTE, MAP_STROKE } from '@/lib/mapColors.generated'
 import { multiTrackStroke } from '@/lib/mapPalette'
+import { rampColors } from '@/lib/traceLegend'
 import { DEMO_START } from './demoMapData'
 
 vi.mock('react-map-gl/maplibre', () => ({
@@ -107,7 +108,7 @@ describe('DemoMapView', () => {
     expect(screen.getAllByTestId('marker')).toHaveLength(2)
   })
 
-  it('colours the weather route by relative wind, with the forecast credit and the badges', () => {
+  it('colours the weather route on the continuous ramp of the wind, with the forecast credit and the badges', () => {
     const { container } = render(
       <MantineProvider>
         <DemoMapView scene="weather" styleUrl="x" dark={false} />
@@ -128,10 +129,13 @@ describe('DemoMapView', () => {
     const data = JSON.parse(
       container.querySelector<HTMLElement>('[data-source="route-segments"]')!.dataset.data!
     )
-    const colors = MAP_PALETTE.light.wind
-    expect(data.features.map((f: { properties: { color: string } }) => f.properties.color)).toEqual(
-      ['CROSS', 'HEAD', 'CROSS', 'TAIL', 'TAIL'].map((w) => colors[w as keyof typeof colors])
+    const drawn: string[] = data.features.map(
+      (f: { properties: { color: string } }) => f.properties.color
     )
+    const ramp = rampColors('wind', MAP_PALETTE.light)
+    // More shades than the three categories, all of the legend's ramp, the wind known everywhere
+    expect(new Set(drawn).size).toBeGreaterThan(3)
+    expect(drawn.filter((color) => !ramp.includes(color))).toEqual([])
     expect(
       container.querySelector<HTMLElement>('[data-source="route-line-credit"]')!.dataset.attribution
     ).toContain('Open-Meteo.com')

@@ -109,6 +109,7 @@ describe('FeaturesPage', () => {
     const weather = within(document.getElementById('weather')!)
     expect(weather.getByTestId('demo-map')).toHaveAttribute('data-scene', 'weather')
     expect(weather.getByTestId('trace-legend')).toBeInTheDocument()
+    expect(weather.getByText('routes.surface.colorBy.difficulty')).toBeInTheDocument()
     expect(weather.getAllByText('rides.weather.relativeWindShort.TAIL').length).toBeGreaterThan(0)
     expect(weather.getAllByText('rides.weather.percent')).toHaveLength(6)
   })
@@ -133,7 +134,15 @@ describe('FeaturesPage', () => {
     const hrefs = within(news)
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'))
-    expect(hrefs).toEqual(['#routes', '#routes', '#devices', '#groups'])
+    expect(hrefs).toEqual(['#routes', '#routes', '#weather', '#rides'])
+  })
+
+  it('leads to the help centre', () => {
+    renderPage()
+    expect(screen.getByRole('link', { name: 'features.help.link' })).toHaveAttribute(
+      'href',
+      paths.help()
+    )
   })
 
   it('shows the routes chapter: three ways and the library', () => {

@@ -229,7 +229,7 @@ export type LineColorAt = ((trackIndex: number, pointIndex: number) => string | 
 }
 
 export function createGradientLineFeatures(
-  tracks: TrackDto[],
+  tracks: Pick<TrackDto, 'line'>[],
   colorAt: ((trackIndex: number, pointIndex: number) => string | undefined) | undefined,
   options: GradientLineOptions
 ): GeoJSON.FeatureCollection<GeoJSON.LineString> {

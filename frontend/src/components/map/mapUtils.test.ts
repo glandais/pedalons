@@ -29,16 +29,12 @@ describe('createGradientLineFeatures', () => {
       i <= 10 ? 100 + i * 6 : 160 - (i - 10) * 4,
       i * 100,
     ])
-    createGradientLineFeatures(
-      [{ line: { type: 'LineString', coordinates }, climbs: [] }],
-      undefined,
-      {
-        slopeColor: (grade) => {
-          seen.push(grade)
-          return FLAT
-        },
-      }
-    )
+    createGradientLineFeatures([{ line: { type: 'LineString', coordinates } }], undefined, {
+      slopeColor: (grade) => {
+        seen.push(grade)
+        return FLAT
+      },
+    })
     expect(Math.max(...(seen as number[]))).toBeCloseTo(6)
     expect(Math.min(...(seen as number[]))).toBeCloseTo(-4)
   })

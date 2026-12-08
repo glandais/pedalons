@@ -14,11 +14,12 @@ import { TraceLegend } from '@/components/map/TraceLegend'
 import { RELATIVE_WIND_ANGLE, checkpointSpacing, windPhases } from '@/components/weather/windPhases'
 import { VisualFrame } from './VisualFrame'
 import { DemoMap } from './DemoMap'
+import { FakeSegments } from './FakeControls'
 import { DEMO_TIMEZONE } from './demoScenario'
 import { DEMO_DEPARTURE, DEMO_LEG } from './demoWeatherLeg'
 
 /**
- * The group page's weather in miniature: the map coloured by the wind met, the legend, the four
+ * The group page's weather in miniature: the map coloured by the wind met, the switch of what colours it, the legend, the four
  * verdicts and the hour-by-hour passages, all computed from one real forecast (`DEMO_LEG`) by the
  * real helpers and components of the ride page.
  */
@@ -65,6 +66,14 @@ export function WeatherVisual() {
         </Box>
 
         <Stack gap="sm" p="sm">
+          <FakeSegments
+            active={1}
+            items={[
+              t('routes.surface.colorBy.grade'),
+              t('routes.surface.colorBy.wind'),
+              t('routes.surface.colorBy.difficulty'),
+            ]}
+          />
           <TraceLegend content={{ mode: 'wind', leg: DEMO_LEG }} />
 
           <SimpleGrid cols={2} spacing="xs">

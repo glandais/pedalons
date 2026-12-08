@@ -3,10 +3,12 @@ import { Layer, Source } from 'react-map-gl/maplibre'
 import { WeatherCheckpointMarkers } from '@/components/weather/WeatherCheckpointMarkers'
 import { attributionHtml } from '@/lib/weatherOnRoute'
 import { EndMarker, StartMarker } from '@/components/map/MapMarkers'
+import { createGradientLineFeatures } from '@/components/map/mapUtils'
 import { routeArrowLayout } from '@/components/map/routeArrowLayout'
 import { TraceLayers } from '@/components/map/TraceLayers'
-import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
-import { DEMO_PROPOSALS, DEMO_START, DEMO_WEATHER } from './demoMapData'
+import { windLineColorAt } from '@/hooks/useRouteWindColors'
+import { multiTrackStroke, slopeColor, useMapPalette } from '@/lib/mapPalette'
+import { DEMO_PROPOSALS, DEMO_START } from './demoMapData'
 import type { LngLat } from './demoMapTypes'
 import { DEMO_GROUP_A, DEMO_TIMEZONE } from './demoScenario'
 import {
@@ -73,23 +75,20 @@ const WEATHER_CREDIT = attributionHtml(DEMO_WEATHER_ATTRIBUTION)
 const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 /**
- * The ride map in its wind mode (`?color=wind`, RouteTrackMap): the route cut where the relative wind
- * changes, each stretch in its colour, the forecast's credit, the start and finish, and the real
+ * The ride map in its wind mode (`?color=wind`, RouteTrackMap): the route on the continuous ramp of
+ * the wind met, its angle and its strength, by the real map's own helpers (docs/LEDGER_*.md WEB-245), the forecast's credit, the start and finish, and the real
  * checkpoint badges.
  */
 export function WeatherScene() {
   const palette = useMapPalette()
-  const colors = palette.wind
-  const segments = useMemo<GeoJSON.FeatureCollection>(
-    () => ({
-      type: 'FeatureCollection',
-      features: DEMO_WEATHER.segments.map((s) => ({
-        type: 'Feature',
-        properties: { color: colors[s.relativeWind] },
-        geometry: { type: 'LineString', coordinates: s.coordinates },
-      })),
-    }),
-    [colors]
+  const segments = useMemo(
+    () =>
+      createGradientLineFeatures(
+        DEMO_WEATHER_TRACKS,
+        windLineColorAt(DEMO_WEATHER_TRACKS, DEMO_LEG, palette.wind, palette.slope.neutral),
+        { slopeColor: (grade) => slopeColor(palette, grade) }
+      ),
+    [palette]
   )
   const first = DEMO_WEATHER_LINE[0]
   const last = DEMO_WEATHER_LINE[DEMO_WEATHER_LINE.length - 1]

@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
+  Anchor,
   Badge,
   Box,
   Button,
@@ -22,6 +23,8 @@ import {
   IconCalendar,
   IconCheck,
   IconCloudRain,
+  IconCopy,
+  IconMountain,
   IconNavigation,
   IconLock,
   IconLogin,
@@ -123,6 +126,7 @@ export function FeaturesPage() {
       t('features.weather.point2'),
       t('features.weather.point3'),
       t('features.weather.point4'),
+      t('features.weather.point5'),
     ],
     visual: <WeatherVisual />,
   }
@@ -180,16 +184,16 @@ export function FeaturesPage() {
       text: t('features.news.retouch.text'),
     },
     {
-      id: 'devices',
-      icon: IconNavigation,
-      title: t('features.news.gps.title'),
-      text: t('features.news.gps.text'),
+      id: 'weather',
+      icon: IconMountain,
+      title: t('features.news.difficulty.title'),
+      text: t('features.news.difficulty.text'),
     },
     {
-      id: 'groups',
-      icon: IconUsers,
-      title: t('features.news.groups.title'),
-      text: t('features.news.groups.text'),
+      id: 'rides',
+      icon: IconCopy,
+      title: t('features.news.redo.title'),
+      text: t('features.news.redo.text'),
     },
   ]
 
@@ -485,6 +489,13 @@ export function FeaturesPage() {
             </SimpleGrid>
           </Stack>
         </section>
+
+        <Text ta="center" pb="xl">
+          {t('features.help.question')}{' '}
+          <Anchor component={PrefetchLink} to={paths.help()} fw={500}>
+            {t('features.help.link')}
+          </Anchor>
+        </Text>
 
         {/* Final call to action */}
         <Box

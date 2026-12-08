@@ -2,7 +2,9 @@
 // team n-peloton, start 45.56689,5.92244, 70 km, road, seed 1 (three candidates), and the weather of
 // the ride « test-meteo » of team Gaby, whose group rides the first candidate. Geometries simplified
 // (Douglas-Peucker, 0.0002°). The team shares are invented (the real answer had 0 %, a start off
-// the team's roads): 82, 74 and 88 %, the range a team usually sees. Static on purpose: the features page calls no API for its pictures.
+// the team's roads): 82, 74 and 88 %, the range a team usually sees.
+// The wind speeds and gusts are invented too, the directions real: the forecast had 4 to 7 km/h, which the
+// wind ramp (docs/LEDGER_*.md WEB-245) draws grey all along. Static on purpose: the features page calls no API for its pictures.
 /* oxlint-disable */
 import type { DemoCheckpoint, DemoRoute, DemoWeatherRoute } from './demoMapTypes'
 
@@ -1425,8 +1427,8 @@ export const DEMO_CHECKPOINTS: DemoCheckpoint[] = [
     temperature: 6.5,
     apparentTemperature: 4.4,
     precipitationProbability: 5,
-    windSpeed: 5.4,
-    windGusts: 11.1,
+    windSpeed: 19,
+    windGusts: 30,
     windDirection: 248.0,
     relativeWind: 'CROSS',
   },
@@ -1441,7 +1443,7 @@ export const DEMO_CHECKPOINTS: DemoCheckpoint[] = [
     temperature: 3.2,
     apparentTemperature: 0.8,
     precipitationProbability: 3,
-    windSpeed: 4.4,
+    windSpeed: 22,
     windGusts: 34.9,
     windDirection: 325.0,
     relativeWind: 'HEAD',
@@ -1457,8 +1459,8 @@ export const DEMO_CHECKPOINTS: DemoCheckpoint[] = [
     temperature: 5.1,
     apparentTemperature: 3.2,
     precipitationProbability: 2,
-    windSpeed: 3.9,
-    windGusts: 23.0,
+    windSpeed: 18,
+    windGusts: 29,
     windDirection: 304.0,
     relativeWind: 'CROSS',
   },
@@ -1473,8 +1475,8 @@ export const DEMO_CHECKPOINTS: DemoCheckpoint[] = [
     temperature: 7.3,
     apparentTemperature: 4.9,
     precipitationProbability: 0,
-    windSpeed: 7.3,
-    windGusts: 15.1,
+    windSpeed: 26,
+    windGusts: 39,
     windDirection: 303.0,
     relativeWind: 'TAIL',
   },
@@ -1489,8 +1491,8 @@ export const DEMO_CHECKPOINTS: DemoCheckpoint[] = [
     temperature: 7.9,
     apparentTemperature: 5.7,
     precipitationProbability: 0,
-    windSpeed: 7.3,
-    windGusts: 15.1,
+    windSpeed: 26,
+    windGusts: 39,
     windDirection: 303.0,
     relativeWind: 'TAIL',
   },
@@ -1505,8 +1507,8 @@ export const DEMO_CHECKPOINTS: DemoCheckpoint[] = [
     temperature: 8.7,
     apparentTemperature: 6.5,
     precipitationProbability: 0,
-    windSpeed: 7.2,
-    windGusts: 16.9,
+    windSpeed: 25,
+    windGusts: 38,
     windDirection: 276.0,
     relativeWind: 'TAIL',
   },
