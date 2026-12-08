@@ -1,40 +1,37 @@
 ---
 id: OPS-58
-title: "osm-route-details dans la pile partagée : à régler"
-status: open
+title: "osm-route-details dans la pile partagée : tuiles locales, mémoire et cache réglés"
+status: done
 group: "Mémoire, disque et temps de réponse des services"
-kind: code
-priority: P1
 e2e: none
-recette: prod:todo
-verified: 2026-12-07
+recette: prod:done
+done: 2026-12-08
 ---
 
-## Reste à faire
+## Livré
 
-`OPS-58` **osm-route-details dans la pile partagée : à régler** — en service depuis le
-7 novembre 2026 en staging et en prod (osm-surface retiré, `OPS-59`). Faits depuis : limite
-mémoire à 2 Go (`docker-compose.shared.yml`), portée à 3 Go le 17 novembre pour le graphe de
-France (`OPS-61`), service dans les cibles Prometheus (`:9090`),
-image `1.9.0` avec le graphe du générateur (`OPS-60`). La saturation mesurée le 10 novembre
-2026 (977 Mo sur 1 Go, ~475 Mo de swap, requêtes de 20 à 45 s) venait du
-`RouteDetailsBackfill`, retiré le même jour (`API-174`) ; au 16 novembre 2026 la prod est à
-621 Mo après treize dépôts de surcouche et deux générations, pic à 662 Mo
-(`docs/OPERATIONS.md`). Reste : l'extrait VersaTiles France en fichier local, le volume de
-cache à dimensionner (IGN, Mapterhorn, VersaTiles), et suivre la mémoire quelques semaines
-avant de dire la limite juste — si elle remonte sans charge, c'est une fuite à remonter dans
-osm-route-details. **Relevé du 28 novembre 2026** : image `1.18.0` (graphe de la planète depuis
-`1.14.0`, `OPS-66` ; retouche, `OPS-69`), **2,43 GiB sur 3 GiB** après quatre jours de service —
-la marge n'est plus que de 0,6 GiB, à suivre avec le cache des poses d'`OPS-70`. Plan :
-[2026-11-05-osm-route-details](../../plans/2026-11-05-osm-route-details.md) §11.
+`OPS-58` **osm-route-details dans la pile partagée : tuiles locales, mémoire et cache réglés** — en service
+depuis le 7 novembre 2026 en staging et en prod (osm-surface retiré, `OPS-59`), réglé le 8 décembre 2026.
+Plan : [2026-11-05-osm-route-details](../../plans/2026-11-05-osm-route-details.md) §11.
 
-**Relevé du 29 novembre 2026** (lecture seule) : image `1.18.0`, en service depuis cinq jours, **2,40 GiB** de
-working set ; sur sept jours le pic atteint **3 005 MiB sur 3 072** (`max_over_time` de
-`container_memory_working_set_bytes`), et `ContainerNearMemoryLimit` a sonné pour ce service (et pour le
-tileserver). La marge du 28 novembre a donc été consommée au moins une fois : un OOM du cgroup est proche.
+- **Tuiles de rues en local.** Un service `versatiles` de la pile partagée sert la planète VersaTiles
+  (`osm-vector.20261027`, 67 Go, `VERSATILES_FILE` dans `~/shared/.env`) ; `deploy.sh --shared` refuse de
+  partir sans le fichier. Le moteur ne sait pas lire le fichier lui-même (`versatiles_file` est refusé au
+  démarrage en `1.18.0`), d'où un serveur à côté. Mêmes octets, ETags et statuts que `tiles.versatiles.org`
+  sur les tuiles comparées, et mêmes réponses du moteur hors `meta` sur cinq traces. Le poste, la pile e2e et les vignettes
+  (static-map) gardent le serveur public. **Ne pas réduire à un extrait de la France** : hors de son emprise le serveur répond 204,
+  lu « pas de rue ici », et les parcours à l'étranger perdraient leur revêtement sans erreur.
+- **Mémoire : 4 Go** (3 Go avant). Sur les douze jours d'une même tâche (24 novembre au 6 décembre), mémoire
+  anonyme et swap plafonnent à 2,0 GiB en journée, avec des pics à 2,75 GiB pendant les dépôts de la nuit,
+  dont jusqu'à 0,9 GiB en swap ; pas de fuite visible, aucun OOM. Le reste est le page cache du graphe, qui
+  remplit n'importe quelle limite : 3 050 MiB de working set pour 293 MiB de mémoire anonyme après un
+  redémarrage.
+- **Alerte.** `ContainerNearMemoryLimit` et le tableau de bord lisent donc la mémoire anonyme plus le swap
+  pour `osm-route-details` et `versatiles`, le working set pour les autres (cas ajouté à
+  `services/monitoring/prometheus/tests/pedalons.test.yml`). Ne pas revenir au working set pour ces deux-là.
+- **Volume de cache : sans plafond, et c'est assumé.** `ORD_CACHE__DISK_MAX_GB_IGN` est déclaré par le
+  service mais rien ne le lit. 27 Go le 8 décembre, moins de 200 Mo par semaine hors import d'historique
+  (6,3 Go le 2 décembre), 431 Go libres une fois la planète posée : `DiskAlmostFull` suffit.
 
-**Relevé du 7 décembre 2026** (lecture seule) : image `1.18.0`, conteneur en service depuis 29 heures. Sur sept jours,
-le working set atteint **3 051 MiB sur 3 072** et `ContainerNearMemoryLimit` a encore sonné, mais la mémoire anonyme
-(`container_memory_rss`) ne dépasse pas **2 248 MiB** (770 MiB au moment du relevé) : une part du working set est le
-graphe projeté en mémoire (`container_memory_mapped_file`, pic de 2 135 MiB), que le noyau peut reprendre. Le
-conteneur en service n'a pas été tué par manque de mémoire. Le volume de cache pèse 26,8 Go, pour 512 Go libres sur le disque.
+Vu en prod le 8 décembre 2026 depuis le backend : Nantes, Gérone et Tokyo `complete` avec leur revêtement,
+générateur actif. Mise à jour du fichier et retour au serveur public : `docs/OPERATIONS.md`, « The street tiles ».

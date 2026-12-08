@@ -448,7 +448,7 @@ Prises avec l'utilisateur le 6 novembre 2026 :
 
 - `docker-compose.shared.yml` : service `osm-route-details` (`ghcr.io/glandais/osm-route-details:1.6.0`,
   tag figé), réseau `pedalons-shared`, volume de cache (IGN, Mapterhorn, VersaTiles ;
-  régénérable), limite mémoire à mesurer. VersaTiles en fichier local en production (contrat §7) :
+  régénérable), limite mémoire à mesurer. VersaTiles en local en production (fait le 8 décembre 2026, planète entière, `OPS-58`) ; prévu ici :
   taille de l'extrait France à prévoir sur le disque du serveur.
 - `docker-compose.local.yml` : port `127.0.0.1:18003`.
 - `.env.example` : `OSM_ROUTE_DETAILS_URL`.
