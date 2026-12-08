@@ -6,7 +6,7 @@ kind: code
 priority: P2
 e2e: none
 recette: android:todo ios:todo
-verified: 2026-11-29
+verified: 2026-12-08
 ---
 
 ## Reste à faire
@@ -19,3 +19,5 @@ garde l'ancienne API sous `// ignore: deprecated_member_use`, parce que `FcmRest
 n'envoie qu'à `message.token`. Migrer suppose que le backend sache cibler un FID (et accepte
 les deux pendant la transition, les installations existantes ayant enregistré un jeton), puis
 que le mobile bascule ; à faire avant que Firebase retire l'API. Taille : M, backend + mobile.
+
+Repris de `MOB-15` : voir les réglages de notifications avec le push actif (une puce par canal).

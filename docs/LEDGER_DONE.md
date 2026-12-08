@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **805 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
+Index des **809 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -29,6 +29,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-209`](ledger/MOB/MOB-209.md) Le compteur de relectures de la météo se remet à zéro — 2026-12-01
 - [x] [`MOB-208`](ledger/MOB/MOB-208.md) Relire la météo d'une sortie ou d'un voyage tant qu'elle est indisponible — 2026-12-01
 - [x] [`MOB-207`](ledger/MOB/MOB-207.md) Chevrons et points de parcours au rendu vérifié, plein écran Android — 2026-12-01
+- [x] [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175 — 2026-12-08
 - [x] [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ — 2026-12-08
 - [x] [`MOB-200`](ledger/MOB/MOB-200.md) L'invite de recherche des parcours coupée à côté de « Créer » — 2026-12-08
 - [x] [`MOB-199`](ledger/MOB/MOB-199.md) Pratique du groupe dans l'éditeur de sortie et de modèle — 2026-11-29
@@ -50,7 +51,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-181`](ledger/MOB/MOB-181.md) Passer à maplibre 0.4 (moteur natif unique) — 2026-12-01
 - [x] [`MOB-180`](ledger/MOB/MOB-180.md) Liste des membres : lien vers la gestion, rôle d'un admin modifiable — 2026-11-23
 - [x] [`MOB-179`](ledger/MOB/MOB-179.md) Le lien d'invitation n'ouvre pas l'app : pas d'écran pour le recevoir — 2026-11-23
-- [x] [`MOB-178`](ledger/MOB/MOB-178.md) Les outils GPX dans l'app : recette sur appareil — en partie, le reste est ouvert
+- [x] [`MOB-178`](ledger/MOB/MOB-178.md) Les outils GPX dans l'app : recette sur appareil — 2026-12-08
 - [x] [`MOB-177`](ledger/MOB/MOB-177.md) Page d'équipe : un seul bouton Créer, comme l'agenda — 2026-11-17
 - [x] [`MOB-176`](ledger/MOB/MOB-176.md) Nouveau parcours : le quota du planificateur reste celui de l'ouverture de l'équipe — 2026-11-17
 - [x] [`MOB-175`](ledger/MOB/MOB-175.md) Recette sur Pixel de la 1.2.0 : défauts d'affichage des pages groupe, équipe et carte — 2026-11-30
@@ -79,6 +80,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-150`](ledger/MOB/MOB-150.md) Flutter 3.50.0 : recette de l'upgrade, Hybrid Composition++ sur Android, captures Play refaites — 2026-11-13
 - [x] [`MOB-148`](ledger/MOB/MOB-148.md) Fonds « Route » et « Gravel », et un interrupteur « Carte claire » en thème sombre, dans l'app — 2026-11-13
 - [x] [`MOB-147`](ledger/MOB/MOB-147.md) Version 1.2.0 : jeu de captures App Store refait, et le défilement vers la météo d'un groupe cale juste — 2026-11-13
+- [x] [`MOB-146`](ledger/MOB/MOB-146.md) Listes homogènes : recette sur appareil de `MOB-143` — 2026-12-08
 - [x] [`MOB-145`](ledger/MOB/MOB-145.md) Listes : les défauts de l'audit, côté app — 2026-11-12
 - [x] [`MOB-143`](ledger/MOB/MOB-143.md) Listes homogènes entre l'app et le site, côté app — 2026-11-12
 - [x] [`MOB-142`](ledger/MOB/MOB-142.md) La météo d'une sortie, d'un groupe et d'une étape ne dépend plus d'aucune date calculée par l'app — 2026-11-12
@@ -186,6 +188,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-18`](ledger/MOB/MOB-18.md) Pièces jointes
 - [x] [`MOB-17`](ledger/MOB/MOB-17.md) Text scaling ×1,3 puis ×2,0
 - [x] [`MOB-16`](ledger/MOB/MOB-16.md) Deeplinks à froid
+- [x] [`MOB-15`](ledger/MOB/MOB-15.md) Profil (33) — 2026-12-08
 - [x] [`MOB-14`](ledger/MOB/MOB-14.md) Découverte d'équipes (34)
 - [x] [`MOB-12`](ledger/MOB/MOB-12.md) Contact du vendeur (32)
 - [x] [`MOB-11`](ledger/MOB/MOB-11.md) Annonces (32)

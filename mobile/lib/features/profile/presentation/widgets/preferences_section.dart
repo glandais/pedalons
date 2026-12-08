@@ -122,26 +122,13 @@ class _PreferencesSectionState extends ConsumerState<PreferencesSection> {
             key: keys.profile.timezoneRow,
             icon: PdlIcons.time,
             title: 'profile.timezone'.tr(),
-            subtitle: 'profile.timezoneHint'.tr(),
+            subtitle: timezone ?? 'profile.status.deviceTimezone'.tr(),
             padding: EdgeInsets.zero,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 140),
-                  child: Text(
-                    timezone ?? 'profile.status.deviceTimezone'.tr(),
-                    maxLines: 2,
-                    textAlign: TextAlign.end,
-                    style: t.sub,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(PdlIcons.chevronRight, size: 20, color: c.textPlaceholder),
-              ],
-            ),
             onTap: () => _pickTimezone(context, notifier, timezone),
           ),
+          // Sous la ligne et non dedans : à côté de la valeur, la phrase
+          // s'écrasait sur cinq lignes.
+          Text('profile.timezoneHint'.tr(), style: t.xs),
           const SizedBox(height: PdlSpacing.section),
           Text(
             'profile.theme'.tr(),

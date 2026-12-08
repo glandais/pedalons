@@ -295,7 +295,7 @@ class RouteTrackSection extends ConsumerWidget {
         child: PdlButton(
           key: keys.routeEditor.trackReplaceButton,
           label: 'routes.editor.trackReplace'.tr(),
-          icon: PdlIcons.gpx,
+          icon: PdlIcons.fileAdd,
           variant: PdlButtonVariant.outline,
           size: PdlButtonSize.sm,
           enabled: !busy,
@@ -323,7 +323,7 @@ class RouteTrackSection extends ConsumerWidget {
     return PdlAttachmentRow(
       name: file.name,
       type: 'GPX',
-      icon: PdlIcons.gpx,
+      icon: PdlIcons.fileAdd,
       subtitle: '${AppFormatters.formatFileSize(file.size)} · $subtitle',
       actionSemanticLabel: semanticLabel,
     );

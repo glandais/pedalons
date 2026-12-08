@@ -663,6 +663,11 @@ void openWithHierarchy(
   String path, {
   bool teamAccessible = true,
 }) {
+  // Une feuille ou un dialogue ouvert n'est pas une page du routeur : il
+  // resterait devant celle que le lien ouvre (docs/LEDGER_*.md MOB-146).
+  router.routerDelegate.navigatorKey.currentState?.popUntil(
+    (Route<dynamic> route) => route is! PopupRoute,
+  );
   final ancestors = ancestorsForDeepLink(path, teamAccessible: teamAccessible);
   if (ancestors.isEmpty) {
     router.go(path);

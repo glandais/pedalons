@@ -114,6 +114,25 @@ class _TeamAgendaPageState extends ConsumerState<TeamAgendaPage> {
   late AgendaScope _scope = widget.initialScope;
   late AgendaView _view = widget.initialView;
 
+  /// Un lien reçu app ouverte (`…/agenda?w=past`) garde cette page et n'en
+  /// change que l'adresse : ce qu'il demande l'emporte (docs/LEDGER_*.md
+  /// MOB-146). Une reconstruction à la même adresse ne touche pas aux choix.
+  @override
+  void didUpdateWidget(TeamAgendaPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialType != oldWidget.initialType) {
+      _type = _typeOptions.contains(widget.initialType)
+          ? widget.initialType
+          : null;
+    }
+    if (widget.initialScope != oldWidget.initialScope) {
+      _scope = widget.initialScope;
+    }
+    if (widget.initialView != oldWidget.initialView) {
+      _view = widget.initialView;
+    }
+  }
+
   /// Le calendrier d'une équipe est réservé à ses membres — et à
   /// l'administration de la plateforme.
   bool get _canShowCalendar => widget.team.role != null || widget.platformAdmin;

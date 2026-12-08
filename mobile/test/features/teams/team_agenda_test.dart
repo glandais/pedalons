@@ -368,6 +368,48 @@ void main() {
       await tearDownFeed(tester);
     });
 
+    testWidgets('un lien reçu page ouverte change la période ; la même adresse '
+        'garde le choix fait à la main (MOB-146)', (WidgetTester tester) async {
+      AgendaScope scope = AgendaScope.all;
+      late StateSetter rebuild;
+      final TeamDetailDto team = fixtureTeam(slug: 'velo-club', role: 'MEMBER');
+      final ProviderContainer container = await pumpAgenda(tester);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: PedalonsTheme.build(Brightness.light),
+            home: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                rebuild = setState;
+                return TeamAgendaPage(
+                  team: team,
+                  sections: buildTeamSections(team),
+                  initialScope: scope,
+                  chrome: ({required Widget? header, required Widget body}) =>
+                      Scaffold(body: body),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      rebuild(() => scope = AgendaScope.earlier);
+      await tester.pump();
+      await tester.pump();
+      expect(requested.last.when, PublicationWhen.past);
+
+      await tester.tap(find.byKey(keys.feed.period(AgendaScope.participating)));
+      await tester.pump();
+      rebuild(() {});
+      await tester.pump();
+      await tester.pump();
+      expect(requested.last.participating, isTrue);
+
+      await tearDownFeed(tester);
+    });
+
     testWidgets('RL15 — « Je participe » vaut pour les deux sections', (
       WidgetTester tester,
     ) async {

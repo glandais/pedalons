@@ -6,7 +6,7 @@ group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
 kind: tests
 priority: P2
 e2e: mobile:todo
-verified: 2026-11-29
+verified: 2026-12-08
 ---
 
 ## Reste à faire
@@ -22,3 +22,5 @@ Patrol ; Android bute de même sur `assetlinks.json`. Il faudrait un nom d'hôte
 stack (certificat mkcert ajouté au simulateur), `PEDALONS_WEBAUTHN_RP_ID` et
 `--dart-define=WEBAUTHN_RP_ID` réglés dessus, une variante d'entitlements de debug
 (`?mode=developer`) et un pas « visage reconnu » lancé par l'hôte.
+
+Repris de `MOB-15` : ajouter une seconde clé d'accès depuis le profil n'écrase pas la première, à voir sur un appareil.

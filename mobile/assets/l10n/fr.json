@@ -2334,7 +2334,7 @@
       "teamsTitle": "Annonces des équipes",
       "teamsHint": "Coupez une équipe pour ne plus recevoir ses sorties, voyages et publications, boîte de réception comprise. Ce qui vous concerne personnellement vous parvient toujours.",
       "teamSwitch": "Annonces de {team}",
-      "intro": "Vous les recevez toujours dans l'application. Choisissez ici ce qui vous interrompt : touchez E-mail ou Push sur chaque ligne.",
+      "intro": "Vous les recevez toujours dans l'application. Choisissez ici, ligne par ligne, ce qui vous interrompt.",
       "introInAppOnly": "Vous recevez toutes vos notifications dans l'application.",
       "openInbox": "Ouvrir mes notifications",
       "families": {

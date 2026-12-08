@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +19,8 @@ import 'package:pedalons/features/auth/providers/pending_sign_in_link.dart';
 /// on it with its ancestors underneath, exactly as if they had opened it
 /// signed in. Without a pending link, signing in still goes home.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late _RecordingRouter router;
   late PendingSignInLink pending;
 
@@ -319,6 +322,10 @@ class _RecordingRouter extends Fake implements GoRouter {
 }
 
 class _RecordingDelegate extends Fake implements GoRouterDelegate {
+  /// Aucun navigateur monté : rien à fermer devant la page.
+  @override
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
   _RecordingDelegate(this.router);
 
   final _RecordingRouter router;

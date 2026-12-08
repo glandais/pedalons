@@ -2334,7 +2334,7 @@
       "teamsTitle": "Team announcements",
       "teamsHint": "Turn a team off to stop receiving its published rides, trips and posts, inbox included. What concerns you personally still reaches you.",
       "teamSwitch": "Announcements from {team}",
-      "intro": "You always get them in the app. Choose here what interrupts you: tap E-mail or Push on each row.",
+      "intro": "You always get them in the app. Choose here, row by row, what interrupts you.",
       "introInAppOnly": "You get all your notifications in the app.",
       "openInbox": "Open my notifications",
       "families": {
