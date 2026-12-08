@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 100 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (33) et par surface de [recette](#recettes-à-faire) (105) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (33) et par surface de [recette](#recettes-à-faire) (106) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -587,6 +587,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Navigateur de bureau (`browser`)
 
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
 - **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages
@@ -628,6 +629,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Site sur un téléphone (`phone-web`)
 
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
 - **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages
@@ -684,6 +686,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-13`](ledger/MOB/MOB-13.md) Trombinoscope (34)
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
@@ -730,6 +733,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-183`](ledger/WEB/WEB-183.md) Planificateur embarquable dans l'app : recette iOS et poids du bundle
 - **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente

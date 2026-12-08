@@ -31,10 +31,10 @@ function isLabel(text: string, catalogue: string[]): boolean {
   return text.endsWith('…') && catalogue.some((value) => value.startsWith(`${text.slice(0, -1)} {`))
 }
 
-it('has a French text for every page of the catalogue, and no orphan file', () => {
+it('has a text in both languages for every page of the catalogue, and no orphan file', () => {
   const ids = HELP_PAGES.map((page) => page.id as string)
-  expect(ids.filter((id) => !files.includes(`${id}.fr.md`))).toEqual([])
-  expect(files.filter((file) => !ids.includes(file.replace(/\.(fr|en)\.md$/, '')))).toEqual([])
+  const expected = ids.flatMap((id) => [`${id}.en.md`, `${id}.fr.md`])
+  expect([...files].sort()).toEqual(expected.sort())
 })
 
 describe.each(files)('%s', (file) => {

@@ -10,6 +10,7 @@ import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_typography.dart';
+import '../../../../core/utils/link_launcher.dart';
 import '../../../../keys.dart';
 import '../../../feedback/presentation/feedback_sheet.dart';
 import '../widgets/profile_subpage.dart';
@@ -33,7 +34,14 @@ String appVersionLabel(WidgetRef ref) => ref
       orElse: () => '',
     );
 
-/// Aide et à propos : les applications compagnons, « Signaler un problème »,
+/// Ouvre l'aide du site dans le navigateur, et dit quand le système refuse.
+Future<void> openHelpCenter(BuildContext context) async {
+  final String path = Paths.help();
+  final bool opened = await openWebPage(path);
+  if (!opened && context.mounted) showUnopenableLinkBanner(context, path);
+}
+
+/// Aide et à propos : l'aide du site, les applications compagnons, « Signaler un problème »,
 /// les pages légales, puis les versions de l'app et du serveur.
 class ProfileHelpPage extends ConsumerWidget {
   const ProfileHelpPage({super.key});
@@ -61,6 +69,15 @@ class ProfileHelpPage extends ConsumerWidget {
               padding: PdlCardPadding.none,
               child: Column(
                 children: <Widget>[
+                  // Les pages d'aide sont au site (docs/LEDGER_*.md WEB-289) :
+                  // une correction s'y voit sans nouvelle build.
+                  PdlSettingRow(
+                    key: keys.profile.helpCenterRow,
+                    icon: PdlIcons.help,
+                    title: 'profile.help.center'.tr(),
+                    onTap: () => openHelpCenter(context),
+                    showDivider: true,
+                  ),
                   PdlSettingRow(
                     key: keys.profile.appsRow,
                     icon: PdlIcons.devices,

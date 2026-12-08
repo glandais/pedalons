@@ -1,3 +1,4 @@
+import { HELP_PAGES } from '@/pages/help/helpCatalog'
 import { describe, it, expect } from 'vitest'
 import { SitemapEntryType } from '@/api/dto'
 import type { SitemapEntryDto } from '@/api/dto'
@@ -45,8 +46,13 @@ describe('sitemapPath', () => {
   })
 })
 
+const helpLocs = (origin: string) => [
+  `${origin}/aide`,
+  ...HELP_PAGES.map((page) => `${origin}/aide/${page.slugs.fr}`),
+]
+
 describe('buildSitemapXml', () => {
-  it('lists the home page, the features page and each entry as an absolute URL with its date', () => {
+  it('lists the home page, the features and help pages and each entry as an absolute URL with its date', () => {
     const xml = buildSitemapXml(
       [entry(SitemapEntryType.TEAM), entry(SitemapEntryType.RIDE, 'dimanche')],
       'https://www.pedalons.fr'
@@ -55,6 +61,7 @@ describe('buildSitemapXml', () => {
     expect(locs(xml)).toEqual([
       'https://www.pedalons.fr/',
       'https://www.pedalons.fr/fonctionnalites',
+      ...helpLocs('https://www.pedalons.fr'),
       'https://www.pedalons.fr/equipes/np',
       'https://www.pedalons.fr/equipes/np/sorties/dimanche',
     ])
@@ -72,6 +79,7 @@ describe('buildSitemapXml', () => {
     expect(locs(xml)).toEqual([
       'https://club.example/',
       'https://club.example/fonctionnalites',
+      ...helpLocs('https://club.example'),
       'https://club.example/articles/bilan',
     ])
   })
@@ -81,6 +89,7 @@ describe('buildSitemapXml', () => {
     expect(locs(xml)).toEqual([
       'https://a.example/?x=1&amp;y=2/',
       'https://a.example/?x=1&amp;y=2/fonctionnalites',
+      ...helpLocs('https://a.example/?x=1&amp;y=2'),
     ])
   })
 })

@@ -1,0 +1,37 @@
+Both actions are done from your profile, on the site and in the app. Deleting the account is immediate and cannot be undone: ask for a copy of your data first if you want to keep it.
+
+## Request a copy of your data
+
+1. In your profile, open **Privacy**.
+2. Under **My data**, tap **Request my data**.
+3. Open the link you receive by e-mail to download the ZIP archive. It is valid for 7 days.
+
+You can make one request an hour.
+
+## Delete your account
+
+1. In your profile, open **My account**.
+2. In the **Danger zone**, tap **Delete Account** (**Delete the account** in the app), then confirm.
+
+## What is erased, what stays
+
+- Your personal data is erased at once: profile, teams, upcoming registrations, ads, comments and notifications.
+- The rides, routes and posts created for a team stay online, credited to a former member.
+- A comment that received replies stays in place, empty.
+- A team of which you are the only member is deleted with your account.
+
+The [privacy policy](/privacy) gives the details.
+
+## If you cannot delete your account
+
+### You are the only person administering a team
+
+If the team has other members, first hand the administration over to one of them, or delete the team. See [Manage roles](/help/manage-roles).
+
+### The team comes from biketeam
+
+It cannot go with your account, even if you are its only member. Hand it over to another member, or [contact us](/support).
+
+### You no longer have access to your account
+
+[Contact us](/support): the privacy policy explains what to do.

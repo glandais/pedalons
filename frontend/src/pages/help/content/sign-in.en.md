@@ -1,0 +1,43 @@
+You must be at least 16 and have an e-mail address. The account is active only once that address is verified.
+
+## Create an account
+
+1. On the sign-in page, tap **Create an account** (**Create account** in the app).
+2. Enter your **Email address** and your **Display name**, then accept the terms of service.
+3. Confirm. No password is asked for at this point.
+4. Within 24 hours, open the e-mail you received, choose a password of at least 8 characters, then tap **Activate my account**.
+
+The site then offers **Set up a passkey** or **Maybe later**.
+
+## Sign in
+
+- With a password: **Sign In** (**Login** in the app).
+- With a passkey: **Quick sign in** on the site, **Sign in with a passkey** in the app, if your device supports it. To add one, open **Sign-in and security** in your profile, then **Add a passkey**.
+- With a code, on the site only: **Sign in with email**, **Send code**, then the 6 digits you received, valid for 5 minutes.
+
+## Recover a forgotten password
+
+1. Tap **Forgot password?**, enter your address, then tap **Send reset link** (**Send link** in the app).
+2. Open the link within the hour and choose a new password. Your other sessions are closed.
+
+## If you cannot sign in
+
+### The code or the e-mail does not arrive
+
+Look in your spam folder and check the address: nothing is sent if no verified account matches it.
+
+### Too many requests
+
+An address receives at most 3 codes, or 3 reset links, in 5 minutes. Wait before asking for another.
+
+### The link does not work
+
+It works only once and expires after 24 hours (activation) or 1 hour (password). Ask for a new one: the latest cancels the previous ones.
+
+### An account already exists with this address
+
+Sign in, or tap **Forgot password?**.
+
+### Too many wrong passwords
+
+After 5 errors in 15 minutes, the password is blocked for this address; the passkey and the code still work.

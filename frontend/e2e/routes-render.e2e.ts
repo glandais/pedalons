@@ -229,7 +229,7 @@ const screens: Record<string, Screen> = {
         1
       ),
   },
-  support: { roles: EVERYONE, sees: heading('Aide et contact') },
+  support: { roles: EVERYONE, sees: heading('Contact') },
   help: { roles: EVERYONE, sees: heading('Aide') },
   helpPage: { roles: EVERYONE, sees: heading('Participer à une sortie') },
   // The profile: its overview, then one page per subject, each under the sidebar on a desktop.

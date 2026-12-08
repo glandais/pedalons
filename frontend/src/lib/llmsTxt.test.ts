@@ -34,6 +34,7 @@ describe('buildLlmsTxt', () => {
     expect(txt).toContain('2 autres équipes publiques : voir le plan du site.')
     expect(txt).toContain('- [sitemap.xml](https://www.pedalons.fr/sitemap.xml)')
     expect(txt).toContain('- [Fonctionnalités](https://www.pedalons.fr/fonctionnalites)')
+    expect(txt).toContain('- [Aide](https://www.pedalons.fr/aide)')
   })
 
   it('gives a pinned host one link to its root', () => {

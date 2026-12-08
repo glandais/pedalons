@@ -330,14 +330,12 @@ export const routesConfig: RoutesConfig = [
   },
 
   // === Help centre (docs/LEDGER_*.md WEB-289) ===
-  // `noindex`, and linked from nowhere, until its first pages are written in both languages.
   {
     id: 'help',
     meta: helpMeta,
     paths: pathVariants.help(),
     component: pages.HelpHomePage,
     auth: 'public',
-    noindex: true,
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('help.title') },
   },
@@ -350,7 +348,6 @@ export const routesConfig: RoutesConfig = [
     },
     component: pages.HelpArticlePage,
     auth: 'public',
-    noindex: true,
     parentId: 'help',
     breadcrumb: { type: 'static', i18nKey: tRegister(`help.pages.${page.id}.title`) },
   })),

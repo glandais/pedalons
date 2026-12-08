@@ -58,6 +58,21 @@ export const HELP_PAGES = [
     section: 'account',
     slugs: { fr: 'regler-ses-notifications', en: 'set-up-notifications' },
   },
+  {
+    id: 'report-block',
+    section: 'join',
+    slugs: { fr: 'signaler-ou-bloquer', en: 'report-or-block' },
+  },
+  {
+    id: 'plans',
+    section: 'administer',
+    slugs: { fr: 'comprendre-les-offres', en: 'understand-the-plans' },
+  },
+  {
+    id: 'data-account',
+    section: 'account',
+    slugs: { fr: 'donnees-et-suppression-du-compte', en: 'data-and-account-deletion' },
+  },
 ] as const satisfies readonly {
   id: string
   section: HelpSection

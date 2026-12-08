@@ -36,7 +36,7 @@ export function LegalPage({ type, beforeContent }: LegalPageProps) {
         <Title order={1}>{t(titleKey)}</Title>
         {beforeContent}
         {/* The Markdown's `# Title` is dropped above: its `##` sections are this page's h2. */}
-        <MarkdownDisplay markdown={markdown} />
+        <MarkdownDisplay markdown={markdown} routerLinks />
       </Stack>
     </Container>
   )

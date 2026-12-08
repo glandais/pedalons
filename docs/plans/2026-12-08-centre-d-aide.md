@@ -26,9 +26,8 @@ Décidé le 2026-12-08 :
 
 - **Adresses** : `/aide` (`/help`) pour le sommaire, `/aide/{page}` (`/help/{page}`) pour une page, avec un
   slug par langue.
-- **`/support` reste** la page de contact : l'app et les fenêtres de quota y mènent. Les
-  questions de sa FAQ traitées par une page d'aide deviennent un lien vers elle.
-- **Première publication** : une douzaine de pages (§4), les autres ensuite, par section.
+- **`/support` reste** la page de contact : l'app et les fenêtres de quota y mènent.
+- **Première publication** : quinze pages (§4), les autres ensuite, par section.
 - **« Créer une sortie » attend** la bascule vers la feuille de sortie (`WEB-256`).
 
 Choisi en codant :
@@ -38,11 +37,13 @@ Choisi en codant :
 - Le titre et le résumé sont des clés `help.pages.<id>.*` des catalogues de traduction.
 - Chaque page est une route générée depuis le catalogue : titre d'onglet et fil d'Ariane
   viennent de la configuration, et une adresse inconnue est un vrai 404.
-- Jusqu'à la publication, les routes sont `noindex` et aucun lien n'y mène. Le français remplace une
-  traduction absente.
+- Les pages sont indexées, au sitemap et dans `llms.txt`.
 
-Entrées à la publication : pied de page, `/profil/aide` sur le site et dans l'app. Pas de recherche dans la
-première version.
+Entrées : pied de page et `/profil/aide` du site, « Aide et à propos » dans l'app, page de contact. Pas de
+recherche dans la première version.
+
+**La FAQ est dans l'aide** (décidé le 2026-12-08) : ses questions sont réparties entre les pages, sans page
+« FAQ » qui les répéterait. `/support` s'intitule « Contact » et renvoie vers l'aide.
 
 ## 4. Sommaire
 
@@ -81,10 +82,11 @@ Une page répond à une tâche. « Rôle » est le rôle minimal dans l'équipe.
 | Mon compte | Régler ses notifications | types, push, navigateur | — |
 | | Exporter ses données ou supprimer son compte | | — |
 
-**Première publication** (douze pages) : créer un compte et se connecter ; trouver et rejoindre une équipe ;
+**Première publication** (quinze pages) : créer un compte et se connecter ; trouver et rejoindre une équipe ;
 utiliser les outils GPX sans équipe ; participer à une sortie ; envoyer un parcours vers un compteur ; installer
 Pédalons sur un Karoo ou un Garmin ; ajouter un parcours ; générer un parcours ; créer et régler une équipe ;
-inviter des membres ; gérer les rôles ; régler ses notifications.
+inviter des membres ; gérer les rôles ; régler ses notifications ; et, pour remplacer la FAQ, signaler un contenu ou
+bloquer un membre, comprendre les offres, exporter ses données ou supprimer son compte.
 
 Les rôles du tableau viennent de la fiche produit ; chacun se vérifie dans le code à la rédaction.
 
@@ -105,18 +107,19 @@ Les rôles du tableau viennent de la fiche produit ; chacun se vérifie dans le 
 
 - un libellé en gras n'est une valeur ni du catalogue du site ni de celui de l'app, dans la langue de la page
   (« Changer pour… » compare ce qui précède la variable) ;
-- une page du catalogue n'a pas de texte français, ou un fichier n'est pas au catalogue ;
+- une page du catalogue n'a pas son texte dans les deux langues, ou un fichier n'est pas au catalogue ;
 - un lien interne ne correspond à aucune route.
 
 Le gras est donc réservé aux libellés d'interface ; les cas de « Si… » sont des titres `###`.
-Le test exigera aussi l'anglais au lot 4. Le contrôle plus large (documents reliés aux fichiers de code
+Le contrôle plus large (documents reliés aux fichiers de code
 qu'ils décrivent) n'est pas dans ce plan.
 
 ## 7. Lots
 
 1. **Pilotes** : deux pages en français. Fait, ton et longueur validés le 2026-12-08.
 2. **Site** : routes, catalogue, sommaire, page, métadonnées, test du §6. Codé ; e2e de rendu écrit, pas lancé.
-3. **Contenu français** des douze pages. Écrit et vérifié contre le code ; dix pages à relire dans le site.
-4. **Anglais**, puis publication : `noindex` retiré, sitemap et `llms.txt`, liens du pied de page, de
-   `/profil/aide` et de l'app, FAQ de `/support` allégée.
+3. **Contenu français** des quinze pages. Écrit et vérifié contre le code ; douze pages validées, les trois qui
+   remplacent la FAQ à relire.
+4. **Anglais et publication** : codé (indexation, sitemap, `llms.txt`, liens, page de contact). Effectif au
+   déploiement ; dans l'app, à la build suivante. L'anglais reste à relire.
 5. **Les autres pages** du §4, par section.

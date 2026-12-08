@@ -407,6 +407,12 @@ export function Layout() {
             <Text c="dimmed" size="sm">
               ·
             </Text>
+            <Anchor component={PrefetchLink} to={paths.help()} c="dimmed" size="sm">
+              {t('help.title')}
+            </Anchor>
+            <Text c="dimmed" size="sm">
+              ·
+            </Text>
             <Anchor component={PrefetchLink} to={paths.support()} c="dimmed" size="sm">
               {t('footer.support')}
             </Anchor>

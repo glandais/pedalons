@@ -6,11 +6,14 @@ import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/core/utils/link_launcher.dart';
+import 'package:pedalons/config/locale_context.dart';
 import 'package:pedalons/features/auth/data/auth_repository.dart';
 import 'package:pedalons/features/auth/data/secure_storage.dart';
 import 'package:pedalons/features/auth/domain/auth_state.dart';
 import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/profile/data/profile_repository.dart';
+import 'package:pedalons/features/profile/presentation/pages/profile_help_page.dart';
 import 'package:pedalons/features/profile/presentation/pages/profile_privacy_page.dart';
 import 'package:pedalons/features/profile/presentation/widgets/timezone_sheet.dart';
 import 'package:pedalons/features/profile/providers/profile_summary_provider.dart';
@@ -77,6 +80,36 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
   }
+
+  testWidgets('Aide et à propos : « Aide » ouvre les pages du site (WEB-289)', (
+    WidgetTester tester,
+  ) async {
+    final List<Uri> opened = <Uri>[];
+    debugLinkOpener = (Uri url) async {
+      opened.add(url);
+      return true;
+    };
+    addTearDown(() => debugLinkOpener = null);
+    setCurrentLocale('fr');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          serverVersionClientProvider.overrideWith(
+            (ref) => throw StateError('hors ligne'),
+          ),
+        ],
+        child: MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: const ProfileHelpPage(),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    await tester.tap(find.byKey(keys.profile.helpCenterRow));
+    await settle(tester);
+    expect(opened.single.path, '/aide');
+  });
 
   testWidgets(
     'Confidentialité : contact, utilisateurs bloqués, rapports d\'erreur, mes données',

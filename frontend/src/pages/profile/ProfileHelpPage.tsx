@@ -4,7 +4,8 @@ import {
   IconChevronRight,
   IconDeviceMobile,
   IconFileText,
-  IconLifebuoy,
+  IconHelp,
+  IconMail,
   IconMessageReport,
   IconShieldCheck,
 } from '@tabler/icons-react'
@@ -25,8 +26,9 @@ export function ProfileHelpPage() {
   const { data: version } = useGetVersion({ query: { staleTime: Infinity } })
 
   const links = [
+    { label: t('help.title'), to: paths.help(), icon: IconHelp },
     { label: t('footer.apps'), to: paths.apps(), icon: IconDeviceMobile },
-    { label: t('footer.support'), to: paths.support(), icon: IconLifebuoy },
+    { label: t('footer.support'), to: paths.support(), icon: IconMail },
     { label: t('footer.privacy'), to: paths.privacy(), icon: IconShieldCheck },
     { label: t('footer.terms'), to: paths.terms(), icon: IconFileText },
   ]
@@ -34,7 +36,7 @@ export function ProfileHelpPage() {
   return (
     <ProfileShell section="help" title={t('profile.nav.help')}>
       <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
-        {links.slice(0, 2).map(({ label, to, icon: Icon }) => (
+        {links.slice(0, 3).map(({ label, to, icon: Icon }) => (
           <NavLink
             key={to}
             component={PrefetchLink}
@@ -55,7 +57,7 @@ export function ProfileHelpPage() {
           py="sm"
           mih={44}
         />
-        {links.slice(2).map(({ label, to, icon: Icon }) => (
+        {links.slice(3).map(({ label, to, icon: Icon }) => (
           <NavLink
             key={to}
             component={PrefetchLink}

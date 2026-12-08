@@ -7,15 +7,7 @@ const files = import.meta.glob<string>('./content/*.md', {
   eager: true,
 })
 
-/**
- * The Markdown of a help page and the language it is written in: the French text stands in for a
- * translation not written yet (docs/LEDGER_*.md WEB-289).
- */
-export function helpContent(
-  id: HelpPage['id'],
-  locale: Locale
-): { markdown: string; lang: Locale } {
-  const translated = files[`./content/${id}.${locale}.md`]
-  if (translated) return { markdown: translated, lang: locale }
-  return { markdown: files[`./content/${id}.fr.md`] ?? '', lang: 'fr' }
+/** The Markdown of a help page; `helpPages.test.ts` checks that every page has both languages. */
+export function helpContent(id: HelpPage['id'], locale: Locale): string {
+  return files[`./content/${id}.${locale}.md`] ?? ''
 }

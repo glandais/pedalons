@@ -1,0 +1,39 @@
+All you need is an account. The person who creates the team becomes its Administrator, the role needed to set it up afterwards.
+
+## Create the team
+
+1. Open **Teams**, then tap **Create a team**.
+2. Enter the **Team name**, the only field you must fill in.
+3. Tap **Create Team** (**Create the team** in the app).
+
+By default, only its members can see it (**Team only**) and its features are on, except the member directory. On its page, **First steps** offers **Invite members**, **Create a first ride** and **Import or draw a first route**.
+
+## Set up the team
+
+Tap **Manage** (the gear on a phone), then **Settings**.
+
+- **Team visibility**: **Team only**, **Unlisted** or **Public**. Making the team private asks for confirmation: all its content becomes **Team only**, and opening it again is done one item at a time.
+- **Allow everyone to join freely** (**Let anyone join freely** in the app): offered when the team is not private. Without it, people join by invitation only.
+- The features: **Enable routes**, **Enable rides**, **Enable trips**, **Enable posts** and ads. Without routes, there are no rides or trips.
+- **Time zone**: rides, trips and posts without a start place follow it. A change first shows the events affected, then asks you to confirm.
+- **Default start place** and **Default end place** (**Default places** in the app): offered for every new ride, from the places already created for the team.
+
+Then save.
+
+## Delete the team
+
+At the bottom of **Settings**, in the **Danger zone**, tap **Delete Team**, then confirm. This cannot be undone.
+
+## If you cannot create or set up the team
+
+### You cannot find the button to create a team
+
+Sign in first. On a site reserved for a single team, no other can be created.
+
+### You cannot find the settings
+
+Only the Administrator role can set up the team. The Organizer role sees **Manage**, without **Settings**.
+
+### The team cannot be deleted
+
+A team transferred from biketeam cannot be deleted: its old addresses lead to it.

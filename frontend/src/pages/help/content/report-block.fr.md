@@ -1,0 +1,34 @@
+Il faut un compte. Le signalement transmet un contenu à la modération ; le blocage, lui, ne change que ce que vous voyez.
+
+## Signaler un contenu ou un membre
+
+1. Touchez « ⋯ » sur le commentaire, la publication, l'annonce, la sortie, le voyage ou le parcours. Pour un membre, passez par la liste des membres ou des personnes inscrites.
+2. Touchez **Signaler**.
+3. Choisissez un motif, ajoutez des précisions si besoin, puis touchez **Envoyer**.
+
+Le signalement part aux personnes qui organisent l'équipe et à l'équipe Pédalons. Votre identité n'est pas communiquée à l'équipe. Le contenu signalé disparaît aussitôt de votre vue.
+
+## Bloquer une personne
+
+1. Touchez « ⋯ » sur l'un de ses commentaires ou l'une de ses annonces, ou passez par la liste des membres.
+2. Touchez **Bloquer…**, puis confirmez avec **Bloquer**.
+
+Vous ne voyez plus ses commentaires, ses publications ni ses annonces. Cette personne n'en est pas avertie.
+
+## Débloquer une personne
+
+Dans votre profil, ouvrez **Confidentialité**, puis **Personnes bloquées**, et touchez **Débloquer**.
+
+## Si vous ne trouvez pas l'action
+
+### Signaler n'apparaît pas
+
+Connectez-vous d'abord. Vous ne pouvez pas signaler votre propre contenu.
+
+### Bloquer n'apparaît pas
+
+L'action n'est proposée que là où le nom de la personne s'affiche. Sur une publication, une sortie ou un parcours, passez par la liste des membres ou par l'un de ses commentaires.
+
+### Vous n'avez pas de compte
+
+[Écrivez-nous](/support) en indiquant l'équipe et le contenu concernés.

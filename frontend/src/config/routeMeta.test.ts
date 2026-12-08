@@ -443,6 +443,8 @@ describe('routes kept out of the index', () => {
     'route-map',
     'features',
     'apps',
+    'help',
+    'help-join-ride',
   ])('%s stays indexable', (id) => {
     expect(routeIndexable(route(id))).toBe(true)
   })

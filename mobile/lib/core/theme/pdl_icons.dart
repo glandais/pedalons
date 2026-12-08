@@ -180,6 +180,7 @@ abstract final class PdlIcons {
   static const IconData error = Icons.error_outline;
   static const IconData offline = Icons.wifi_off_outlined;
   static const IconData notFound = Icons.help_outline;
+  static const IconData help = Icons.help_outline;
   static const IconData emptySearch = Icons.search_off;
   static const IconData draft = Icons.edit_note;
   static const IconData cancelled = Icons.block;

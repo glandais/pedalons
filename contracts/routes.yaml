@@ -184,7 +184,7 @@ routes:
 
   # The help centre (docs/LEDGER_*.md WEB-289): its summary, and one page per task. `helpSlug` is a
   # slug of frontend/src/pages/help/helpCatalog.ts, which differs between the two languages. The app
-  # has no screen for them.
+  # has no screen for them: « Aide » in its help page opens the site's.
   - id: help
     path:
       en: /help

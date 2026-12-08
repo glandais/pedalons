@@ -91,8 +91,9 @@ class ProfilePageKeys {
       _ProfilePageKey('unitSegment_${unit.name}');
   final unitsExample = const _ProfilePageKey('unitsExample');
 
-  /// « Aide et à propos » : les lignes « Applications » et « Signaler un
-  /// problème ».
+  /// « Aide et à propos » : les lignes « Aide », « Applications » et
+  /// « Signaler un problème ».
+  final helpCenterRow = const _ProfilePageKey('helpCenterRow');
   final appsRow = const _ProfilePageKey('appsRow');
   final reportProblemRow = const _ProfilePageKey('reportProblemRow');
 }

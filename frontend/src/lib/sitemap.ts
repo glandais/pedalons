@@ -1,6 +1,7 @@
 import type { SitemapEntryDto } from '@/api/dto'
 import { SitemapEntryType } from '@/api/dto'
 import { pathVariants } from '@/config/paths'
+import { HELP_PAGES } from '@/pages/help/helpCatalog'
 
 /**
  * The French path of a sitemap entry. French because it is the site's default language — the one
@@ -65,6 +66,8 @@ export function buildSitemapXml(
 
   add('/')
   add(pathVariants.features().fr)
+  add(pathVariants.help().fr)
+  for (const page of HELP_PAGES) add(pathVariants.helpPage(page.slugs.fr).fr)
   for (const entry of entries) {
     const path = sitemapPath(entry)
     if (path) add(path, entry.lastModified)

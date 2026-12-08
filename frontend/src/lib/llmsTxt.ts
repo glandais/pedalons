@@ -75,6 +75,7 @@ export function buildLlmsTxt({
     '## Plan du site',
     '',
     `- [Fonctionnalités](${url(pathVariants.features().fr)}): ce que le site propose aux équipes et à leurs membres`,
+    `- [Aide](${url(pathVariants.help().fr)}): comment participer, organiser et administrer une équipe, une page par tâche`,
     `- [sitemap.xml](${origin}/sitemap.xml): toutes les pages publiques indexables (équipes, pages, sorties, articles, voyages, étapes), avec leur date de mise à jour`
   )
 
