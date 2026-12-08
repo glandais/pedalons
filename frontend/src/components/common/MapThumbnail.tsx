@@ -47,7 +47,10 @@ export function MapThumbnail({
       className={classes.box}
       data-testid="map-thumbnail"
       style={{
-        width: width ?? '100%',
+        // Not `width: 100%`: through the ratio, `minHeight` would then ask the parent for a minimum
+        // width (160 px × 3.5 = 560 px), and a card in a grid would spill over the next one.
+        width: width ?? 0,
+        minWidth: width ?? '100%',
         minHeight: height,
         aspectRatio: height === undefined ? 1 : MAX_MAP_RATIO,
         borderRadius: radius && `var(--mantine-radius-${radius})`,
