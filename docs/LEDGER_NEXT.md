@@ -6,9 +6,9 @@ Index des **148 entrées ouvertes** et des 82 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-69 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+67 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (25) et par surface de [recette](#recettes-à-faire) (66) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (25) et par surface de [recette](#recettes-à-faire) (64) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -26,6 +26,8 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
+- [ ] **P3** [`MOB-234`](ledger/MOB/MOB-234.md) Retouche : la légende cache une partie du tracé (S)
+- [ ] **P3** [`MOB-233`](ledger/MOB/MOB-233.md) Planificateur ouvert en profil Route sur un parcours généré en gravel ou VTT (S)
 - [ ] **P3** [`MOB-232`](ledger/MOB/MOB-232.md) L'alerte météo dit « Pluie probable » quand il neige (S)
 - [ ] **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda (S) · *decision*
 - [ ] **P3** [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte (S)
@@ -60,9 +62,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 
 - [ ] **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app (M) · *recette*
-- [ ] **P2** [`MOB-185`](ledger/MOB/MOB-185.md) Retoucher un parcours depuis l'app : ajuster la distance, déplacer l'arrivée (M) · *recette*
 - [ ] **P2** [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil (S) · *recette*
-- [ ] **P2** [`MOB-154`](ledger/MOB/MOB-154.md) Générer un parcours depuis l'app (M) · *recette*
 - [ ] **P3** [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil (M) · *recette*
 
 ### Recette sur une application qui tourne
@@ -345,9 +345,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
-- **P2** [`MOB-185`](ledger/MOB/MOB-185.md) Retoucher un parcours depuis l'app : ajuster la distance, déplacer l'arrivée
 - **P2** [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil
-- **P2** [`MOB-154`](ledger/MOB/MOB-154.md) Générer un parcours depuis l'app
 - **P2** [`MOB-135`](ledger/MOB/MOB-135.md) Refonte des écrans de détail : recette sur appareil de `MOB-134`
 - **P2** [`MOB-73`](ledger/MOB/MOB-73.md) Vérifier l'APK sur un Android sans Google Play Services
 - **P2** [`MOB-20`](ledger/MOB/MOB-20.md) Performance
@@ -535,9 +533,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
-- **P2** [`MOB-185`](ledger/MOB/MOB-185.md) Retoucher un parcours depuis l'app : ajuster la distance, déplacer l'arrivée
 - **P2** [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil
-- **P2** [`MOB-154`](ledger/MOB/MOB-154.md) Générer un parcours depuis l'app
 - **P2** [`MOB-135`](ledger/MOB/MOB-135.md) Refonte des écrans de détail : recette sur appareil de `MOB-134`
 - **P2** [`MOB-20`](ledger/MOB/MOB-20.md) Performance
 - **P2** [`MOB-13`](ledger/MOB/MOB-13.md) Trombinoscope (34)

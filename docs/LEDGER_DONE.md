@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **821 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
+Index des **823 entrées livrées**, et des 36 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -44,7 +44,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-188`](ledger/MOB/MOB-188.md) Import de plusieurs GPX : progression, raisons des refus, Retour bloqué — 2026-11-25
 - [x] [`MOB-187`](ledger/MOB/MOB-187.md) Proposition transmise à l'éditeur de parcours : jamais cachée, jamais rejouée — 2026-11-25
 - [x] [`MOB-186`](ledger/MOB/MOB-186.md) Flux des parcours : corrections nettes de l'audit du 25 novembre 2026 — 2026-11-25
-- [x] [`MOB-185`](ledger/MOB/MOB-185.md) Retoucher un parcours depuis l'app : ajuster la distance, déplacer l'arrivée — en partie, le reste est ouvert
+- [x] [`MOB-185`](ledger/MOB/MOB-185.md) Retoucher un parcours depuis l'app : ajuster la distance, déplacer l'arrivée — 2026-12-08
 - [x] [`MOB-184`](ledger/MOB/MOB-184.md) « GPS » dans l'en-tête d'une sortie sur l'app, comme sur le site — 2026-12-08
 - [x] [`MOB-183`](ledger/MOB/MOB-183.md) Carte fermée pendant qu'un contenu s'y pose — 2026-11-24
 - [x] [`MOB-182`](ledger/MOB/MOB-182.md) Liens universels pour les écrans de l'app qui n'en avaient pas — 2026-11-23
@@ -73,7 +73,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-157`](ledger/MOB/MOB-157.md) Éditeur de publication : recette sur appareil et test Patrol — 2026-12-01
 - [x] [`MOB-156`](ledger/MOB/MOB-156.md) La forte pluie et les averses n'ont plus de parapluie pour icône — 2026-11-15
 - [x] [`MOB-155`](ledger/MOB/MOB-155.md) Sur l'accueil, changer un filtre du fil ne remonte plus au-dessus du fil — 2026-11-14
-- [x] [`MOB-154`](ledger/MOB/MOB-154.md) Générer un parcours depuis l'app — en partie, le reste est ouvert
+- [x] [`MOB-154`](ledger/MOB/MOB-154.md) Générer un parcours depuis l'app — 2026-12-08
 - [x] [`MOB-153`](ledger/MOB/MOB-153.md) Tirer pour rafraîchir sur les sept écrans qui ne l'avaient pas — 2026-11-14
 - [x] [`MOB-152`](ledger/MOB/MOB-152.md) Mode « Météo » sur la carte d'une sortie à plusieurs groupes, pour le groupe où l'on est inscrit — 2026-11-13
 - [x] [`MOB-151`](ledger/MOB/MOB-151.md) Plugins Android qui appliquent encore le Kotlin Gradle Plugin — 2026-11-17

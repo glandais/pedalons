@@ -579,33 +579,40 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
         'routeRetouch.resize.label'.tr(),
         style: t.sub.copyWith(color: c.textDimmed, fontWeight: FontWeight.w600),
       ),
-      Row(
-        children: <Widget>[
-          PdlButton(
-            key: keys.routeRetouch.minusButton,
-            label: '−',
-            variant: PdlButtonVariant.outline,
-            onPressed: isOutOfRange(target - 1, bounds)
-                ? null
-                : () => _setTarget(target - 1),
-          ),
-          Expanded(
-            child: Text(
-              _distance(target * 1000),
-              key: keys.routeRetouch.targetValue,
-              textAlign: TextAlign.center,
-              style: t.statBigValue,
+      // Un groupe à lui : sans lui, ouvrir cet écran sur iOS vidait l'arbre
+      // d'accessibilité de toute l'app, muette pour VoiceOver jusqu'à sa
+      // relance (docs/LEDGER_*.md MOB-185). Aucun test ne le voit.
+      Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: Row(
+          children: <Widget>[
+            PdlButton(
+              key: keys.routeRetouch.minusButton,
+              label: '−',
+              variant: PdlButtonVariant.outline,
+              onPressed: isOutOfRange(target - 1, bounds)
+                  ? null
+                  : () => _setTarget(target - 1),
             ),
-          ),
-          PdlButton(
-            key: keys.routeRetouch.plusButton,
-            label: '+',
-            variant: PdlButtonVariant.outline,
-            onPressed: isOutOfRange(target + 1, bounds)
-                ? null
-                : () => _setTarget(target + 1),
-          ),
-        ],
+            Expanded(
+              child: Text(
+                _distance(target * 1000),
+                key: keys.routeRetouch.targetValue,
+                textAlign: TextAlign.center,
+                style: t.statBigValue,
+              ),
+            ),
+            PdlButton(
+              key: keys.routeRetouch.plusButton,
+              label: '+',
+              variant: PdlButtonVariant.outline,
+              onPressed: isOutOfRange(target + 1, bounds)
+                  ? null
+                  : () => _setTarget(target + 1),
+            ),
+          ],
+        ),
       ),
       SliderTheme(
         data: SliderThemeData(
@@ -622,6 +629,7 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
           min: bounds.minKm,
           max: bounds.maxKm,
           label: _distance(target * 1000),
+          semanticFormatterCallback: (double v) => _distance(v * 1000),
           onChanged: (double v) => _setTarget(v),
         ),
       ),
