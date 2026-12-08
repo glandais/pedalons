@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **812 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **813 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -206,6 +206,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-294`](ledger/WEB/WEB-294.md) Profil d'altitude au doigt : glisser ne parcourt pas le profil — 2026-12-08
 - [x] [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script — en partie, le reste est ouvert
 - [x] [`WEB-292`](ledger/WEB/WEB-292.md) Page Fonctionnalités à jour au 8 décembre : vent en dégradé, difficulté, sortie à refaire, vignette GPS — 2026-12-08
 - [x] [`WEB-291`](ledger/WEB/WEB-291.md) Premier rendu du serveur : les styles des composants arrivent avec le HTML — 2026-12-08

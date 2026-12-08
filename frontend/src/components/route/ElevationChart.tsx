@@ -52,6 +52,16 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
 const SAMPLE_WINDOW_DEBOUNCE_MS = 250
 /** Idle time after the last wheel notch or pinch step before a zoom gesture counts as complete. */
 const ZOOM_COMPLETE_DEBOUNCE_MS = 250
+/**
+ * Share of the route from which the profile counts as whole: the range the map hands over runs
+ * between two track points, hardly ever to the metre of the route's own distance.
+ */
+const WHOLE_PROFILE_SHARE = 0.99
+/**
+ * A finger sliding sideways belongs to the profile, up and down to the page. A chart with zoom gets
+ * its own `pan-y` from chartjs-plugin-zoom, which takes the pinch too.
+ */
+const TOUCH_STYLE = { touchAction: 'pan-y pinch-zoom' } as const
 
 /**
  * chartjs-plugin-zoom is loaded dynamically, client-side, only when a chart opts into zoom, so the
@@ -453,7 +463,13 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
                   pan: {
                     enabled: true,
                     mode: 'x' as const,
-                    onPanStart: () => void zoomRef.current?.onMoveStart(),
+                    // A whole profile has nowhere to pan to: refusing the gesture leaves the drag to
+                    // Chart.js, whose cursor then follows the finger (docs/LEDGER_*.md WEB-294).
+                    onPanStart: ({ chart }: { chart: ChartJS }) => {
+                      const { min, max } = chart.scales.x
+                      if (max - min >= route.distance * WHOLE_PROFILE_SHARE) return false
+                      zoomRef.current?.onMoveStart()
+                    },
                     onPan: ({ chart }: { chart: ChartJS }) => followChart(chart),
                     onPanComplete: ({ chart }: { chart: ChartJS }) => completeMove(chart),
                   },
@@ -625,6 +641,7 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
             data={chartData}
             options={chartOptions}
             plugins={plugins}
+            style={zoomEnabled ? undefined : TOUCH_STYLE}
           />
         </Box>
       </Flex>

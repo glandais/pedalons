@@ -94,6 +94,26 @@ describe('ElevationChart', () => {
     expect(mounts).toEqual([['crosshair', 'waypointMarkers', 'windBand']])
   })
 
+  // docs/LEDGER_*.md WEB-294: a drag pans a zoomed profile, and moves the cursor of a whole one
+  it('leaves a drag to the cursor while the profile is whole, and pans once zoomed', () => {
+    const onMoveStart = vi.fn()
+    renderChart({ onMoveStart, onMoveComplete: vi.fn() })
+    const { onPanStart } = (
+      lastOptions.value as {
+        plugins: { zoom: { pan: { onPanStart: (context: object) => boolean | undefined } } }
+      }
+    ).plugins.zoom.pan
+    const at = (min: number, max: number) => ({ chart: { scales: { x: { min, max } } } })
+
+    expect(onPanStart(at(0, 1000))).toBe(false)
+    // The range synced from the map stops at the track's points, a little short of the distance
+    expect(onPanStart(at(2, 998))).toBe(false)
+    expect(onMoveStart).not.toHaveBeenCalled()
+
+    expect(onPanStart(at(200, 800))).not.toBe(false)
+    expect(onMoveStart).toHaveBeenCalledOnce()
+  })
+
   it('colours the segments by surface when asked, and by grade otherwise', async () => {
     const surfaceAt = (i: number) => (i === 0 ? '#aa0000' : '#00aa00')
     const segmentColor = () => {
