@@ -3,24 +3,25 @@ id: OPS-77
 title: "static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt"
 status: open
 size: "S"
-kind: recette
-priority: P2
+kind: externe
+priority: P3
 e2e: none
-recette: prod:todo
+recette: prod:done
 verified: 2026-12-08
 ---
 
 ## Reste à faire
 
-`OPS-77` **static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt** — lancer
-les tests backend des vignettes (`MapThumbnailRendererTest`), puis déployer staging et production : c'est
-le premier déploiement où `scripts/deploy.sh` tire static-map de ghcr.io et l'attend sous sa version.
-Ensuite, supprimer à la main les anciennes images `pedalons-static-map:*` de l'hôte : `deploy.sh` ne les
-nettoie plus.
+`OPS-77` **static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt** — supprimer
+à la main les anciennes images `pedalons-static-map:*` de l'hôte (14 étiquettes au 8 décembre 2026), que
+`deploy.sh` ne nettoie plus. Pas avant d'être sûr de ne pas revenir en arrière : `docker service rollback`
+sur static-map en a besoin.
 
 ## Livré
 
-Codé le 8 décembre 2026. Le module `static-map/` a son propre dépôt, avec son historique :
+Codé et déployé le 8 décembre 2026, en staging puis en production (`90fb72dd3`) : `deploy.sh` a tiré l'image
+et attendu static-map sous sa version, services sains, aucun rendu en échec en staging.
+`MapThumbnailRendererTest` vert avec l'image publiée. Le module `static-map/` a son propre dépôt, avec son historique :
 [glandais/static-map](https://github.com/glandais/static-map), qui porte aussi le contrat HTTP, les tests
 et les styles. Le dossier a quitté celui-ci, avec son job de CI et sa construction par `build.sh`.
 

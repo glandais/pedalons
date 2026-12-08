@@ -1120,7 +1120,13 @@ November 2026). A failure keeps the old thumbnail, delays that entity (15 min, d
 and ends the pass; five failures leave it with its old thumbnail — the admin card « Miniatures de carte » (tab « Maintenance »)
 redraws it and stamps it (criteria « en retard » and « abandonnées »; for those alone a failed redraw
 keeps the old thumbnail too). Progress is on that card (per domain), in the backend log
-(`Thumbnail backfill: … left …`), and:
+(`Thumbnail backfill: … left …`), and in the query below.
+
+Raising the cap only helps up to about 900 entities an hour (staging, 2026-12-08, version 4): they are
+drawn one at a time, two pictures each. **Check the room on the backup volume first** (`df -h
+<backup-root>` on the backup host): every redrawn picture is a new file for the next snapshot, and the
+old ones stay in the previous snapshots for 30 nights. Version 4 weighs about 835 kB a picture, against
+250 before: some 7.5 GB for the 4,648 entities of production.
 
 ```sql
 select count(*) filter (where thumbnail_version is null or thumbnail_version < 2) as behind,
@@ -1595,7 +1601,7 @@ unlocked at boot. As root on the backup host, once — `<backup-root>` must be e
 
 ```bash
 touch <backup-root>.luks && chattr +C <backup-root>.luks    # btrfs: no copy-on-write, before any data
-fallocate -l 40G <backup-root>.luks
+fallocate -l 55G <backup-root>.luks
 cryptsetup luksFormat --type luks2 <backup-root>.luks        # passphrase -> <offline-key-location>
 cryptsetup open --allow-discards <backup-root>.luks pedalons-backup
 mkfs.ext4 /dev/mapper/pedalons-backup
@@ -1622,6 +1628,17 @@ cryptsetup open --allow-discards <backup-root>.luks pedalons-backup && mount /de
 
 Until then each night's backup fails, and Healthchecks says so; `backup-prune.sh` finds an empty
 directory and removes nothing, and `backup-promote.sh` finds no `incoming/`.
+
+**Enlarging it** works while it is mounted (40 → 55 GB on 2026-12-08, before the thumbnails of ledger
+`API-255`). Here from 40 GB, by 15; the offset is the current size of the file:
+
+```bash
+fallocate -o 40G -l 15G <backup-root>.luks                   # appends, never touches what is there
+losetup -c "$(losetup -nO NAME -j <backup-root>.luks)"
+cryptsetup resize pedalons-backup                            # may ask for the passphrase
+resize2fs /dev/mapper/pedalons-backup
+df -h <backup-root>
+```
 
 ### Restoring
 
