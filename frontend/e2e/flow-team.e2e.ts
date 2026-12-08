@@ -793,11 +793,20 @@ test.describe('deleting a team', () => {
     const ride = await newRide(owner, team.slug, unique('Sortie supprimée'))
     await signIn(context, owner)
 
-    // The admin runs the team: they cannot leave it, only delete it.
+    // The only admin is offered to leave, and refused: the team must keep one (WEB-288).
     await page.goto(`/equipes/${team.slug}`)
     await expect(teamHeading(page, team.name)).toBeVisible()
     await expect(page.getByRole('link', { name: 'Gérer', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: "Quitter l'équipe" })).toHaveCount(0)
+    const leave = page.getByRole('button', { name: "Quitter l'équipe" })
+    await hydrated(leave)
+    await leave.click()
+    const leaveDialog = page.getByRole('dialog', { name: "Quitter l'équipe" })
+    await leaveDialog.getByRole('button', { name: "Quitter l'équipe" }).click()
+    await expect(
+      page.getByText("L'équipe doit garder au moins une personne pour l'administrer")
+    ).toBeVisible()
+    await expect(leaveDialog).toHaveCount(0)
+    expect((await teamAs(owner, team.slug)).role).toBe('ADMIN')
     await expectListed(browser, member, team.name, true)
 
     await page.goto(`/equipes/${team.slug}/admin/parametres`)

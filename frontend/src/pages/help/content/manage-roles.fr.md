@@ -23,7 +23,7 @@ Dans **Membres**, sur le site, touchez **Retirer** sur la ligne de la personne, 
 
 ## Quitter l'équipe
 
-Touchez **Quitter l'équipe** sur la page de l'équipe, ou **Quitter** dans l'application. Le site ne propose pas ce bouton au rôle Administrateur : passez par l'application, ou faites d'abord changer votre rôle.
+Touchez **Quitter l'équipe** sur la page de l'équipe, ou **Quitter** dans l'application.
 
 ## Si l'opération est refusée
 

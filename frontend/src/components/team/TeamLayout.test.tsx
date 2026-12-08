@@ -107,6 +107,12 @@ describe('TeamLayout (docs/LEDGER_*.md API-137)', () => {
     expect(screen.getByRole('button', { name: 'teams.detail.actions.leave' })).toBeInTheDocument()
   })
 
+  it('an administrator may leave too: the server keeps the last one (WEB-288)', () => {
+    signIn(false)
+    renderLayout(team('ADMIN'))
+    expect(screen.getByRole('button', { name: 'teams.detail.actions.leave' })).toBeInTheDocument()
+  })
+
   it('a plain member has no administration entry', () => {
     signIn(false)
     renderLayout(team('MEMBER'))

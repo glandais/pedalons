@@ -67,7 +67,6 @@ export function TeamLayout({
   // button gives way to the reason. A platform admin is exempt from the cap and keeps the button.
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const joinBlockedByLimit = canJoin && isTeamFull(team) && !isPlatformAdmin
-  const canLeave = isMember && team.role !== 'ADMIN'
 
   // The same call and refresh as the team card's button (R13).
   const joinAction = useJoinTeamAction(team.slug)
@@ -84,6 +83,8 @@ export function TeamLayout({
           invalidateTeamDashboard(queryClient, team.slug)
           navigate(paths.teams())
         },
+        // The last administrator is refused (LAST_ADMIN, docs/LEDGER_*.md WEB-288): the toast says why.
+        onError: () => setShowLeaveConfirm(false),
       }
     )
   }
@@ -128,7 +129,7 @@ export function TeamLayout({
                 </Button>
               )}
 
-              {canLeave &&
+              {isMember &&
                 (isMobile ? (
                   // On a phone the label crowded the team's name: an icon, named for assistive tech.
                   <Tooltip label={t('teams.detail.actions.leave')}>

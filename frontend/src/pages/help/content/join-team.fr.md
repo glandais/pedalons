@@ -42,4 +42,4 @@ Demandez-en une nouvelle à l'équipe.
 
 ### Quitter est impossible
 
-L'équipe doit garder au moins une personne pour l'administrer, et le site ne propose pas ce bouton au rôle Administrateur. Voyez [Gérer les rôles](/aide/gerer-les-roles).
+Vous êtes la seule personne à administrer l'équipe : confiez d'abord ce rôle à un autre membre. Voyez [Gérer les rôles](/aide/gerer-les-roles).
