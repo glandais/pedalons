@@ -27,6 +27,13 @@ code est livré (ci-dessous) ; il reste à le **voir** :
 3. **Retouche mobile** : voir sur un appareil que la portion modifiée passe bien au-dessus du parcours
    retouché (testé par `pdl_map_controller_test.dart`, pas encore vu).
 
+**Vu le 8 décembre 2026 dans un navigateur** (Chromium, pile e2e) : un parcours seul et une sortie de neuf groupes (8e et
+9e tiretés) sur Route et Gravel clairs et sombres, OSM, IGN, SCAN 25, Michelin et les satellites IGN et Esri (le troisième
+n'est pas servi sur cette pile). Le parcours seul a aussi été vu ombrage actif : il reste au-dessus, SCAN 25 et Michelin ne
+changent pas. Restent dans un navigateur : la carte de tous les parcours et son survol, la retouche, le générateur, le
+planificateur, le mode Météo, le changement de fond ombrage actif et la nouvelle mesure des fonds ombrés ; et tout le
+point 1 et le point 2 sur les deux téléphones.
+
 ## Livré
 
 **Corrigé le 8 décembre 2026, vu en recette** : sur un fond satellite choisi d'avance, les barres des fiches de groupe et
