@@ -14,6 +14,8 @@ import {
 import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { useUnits } from '@/hooks/useUnits'
+import { TraceRamp } from '@/components/map/TraceRamp'
+import { useThemePalette } from '@/lib/mapPalette'
 import { VisualFrame } from './VisualFrame'
 import { DemoDayBox } from './DemoDayBox'
 import { DemoButton } from './DemoButton'
@@ -23,13 +25,15 @@ import { DEMO_GROUP_A, DEMO_TIMEZONE, arrivalOf } from './demoScenario'
 
 /**
  * The page of one group (`RideGroupPage`), drawn inert for the group the ride's cards offer to
- * join: the switcher between sibling groups, the departure, the facts, the trace on the map and
+ * join: the switcher between sibling groups, the departure, the facts, the trace on the map
+ * coloured by its slope, with its scale, and
  * the number of people signed up — a count, never a name or a face.
  */
 export function GroupPageVisual() {
   const { t } = useTranslation()
   const { distance, elevation, speed } = useUnits()
   const { formatTime } = useRendezvousFormat(DEMO_TIMEZONE)
+  const palette = useThemePalette()
   const { route, departure, averageSpeedKmh } = DEMO_GROUP_A
 
   const stats: { icon: TablerIcon; label: string; value: string; hint?: string }[] = [
@@ -154,6 +158,14 @@ export function GroupPageVisual() {
           >
             <DemoMap scene="group" />
           </Box>
+          <Group gap="sm" wrap="nowrap" align="flex-start">
+            <Text size="xs" fw={600} lh="16px">
+              {t('routes.surface.colorBy.grade')}
+            </Text>
+            <Box style={{ flex: 1, minWidth: 0 }}>
+              <TraceRamp content={{ mode: 'grade' }} palette={palette} />
+            </Box>
+          </Group>
 
           <Group justify="space-between" wrap="nowrap">
             <Text fw={700}>{t('rides.group.participantsTitle')}</Text>

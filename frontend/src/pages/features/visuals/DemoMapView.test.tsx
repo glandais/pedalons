@@ -95,15 +95,22 @@ describe('DemoMapView', () => {
     expect(screen.getByTestId('attribution')).toHaveAttribute('data-compact', 'false')
   })
 
-  it("draws the group's route with its two ends, in the tone of its own map", () => {
+  it("draws the group's route by its slope with its two ends, in the tone of its own map", () => {
     const { container } = render(
       <MantineProvider>
         <DemoMapView scene="group" styleUrl="x" dark />
       </MantineProvider>
     )
-    expect(paint(container, 'group-line')['line-color']).toBe(
-      multiTrackStroke(MAP_PALETTE.dark, 0).color
+    expect(paint(container, 'group-line')['line-color']).toEqual(['get', 'color'])
+    const data = JSON.parse(
+      container.querySelector<HTMLElement>('[data-source="group-segments"]')!.dataset.data!
     )
+    const drawn: string[] = data.features.map(
+      (f: { properties: { color: string } }) => f.properties.color
+    )
+    // Climbs and descents alike, the altitude known everywhere
+    expect(new Set(drawn).size).toBeGreaterThan(10)
+    expect(drawn).not.toContain(MAP_PALETTE.dark.slope.neutral)
     expect(paint(container, 'group-line-casing')['line-color']).toBe(MAP_PALETTE.dark.casing)
     expect(screen.getAllByTestId('marker')).toHaveLength(2)
   })

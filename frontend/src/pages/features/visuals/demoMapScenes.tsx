@@ -10,6 +10,7 @@ import { windLineColorAt } from '@/hooks/useRouteWindColors'
 import { multiTrackStroke, slopeColor, useMapPalette } from '@/lib/mapPalette'
 import { DEMO_PROPOSALS, DEMO_START } from './demoMapData'
 import type { LngLat } from './demoMapTypes'
+import { DEMO_GROUP_TRACKS } from './demoGroupTrack'
 import { DEMO_GROUP_A, DEMO_TIMEZONE } from './demoScenario'
 import {
   DEMO_LEG,
@@ -52,16 +53,25 @@ export function GeneratorScene() {
   )
 }
 
-/** The group's route, a generated one made static, in the colour of the group's card. */
+/** The group's route, a generated one made static, coloured by its slope as on the group's page. */
 export function GroupScene() {
   const palette = useMapPalette()
+  const segments = useMemo(
+    () =>
+      createGradientLineFeatures(DEMO_GROUP_TRACKS, undefined, {
+        slopeColor: (grade) => slopeColor(palette, grade),
+      }),
+    [palette]
+  )
   const coordinates = DEMO_GROUP_A.route.coordinates
   const first = coordinates[0]
   const last = coordinates[coordinates.length - 1]
   return (
     <>
+      <Source id="group-segments" type="geojson" data={segments}>
+        <TraceLayers id="group-line" stroke="track" color={['get', 'color']} />
+      </Source>
       <Source id="group-route" type="geojson" data={GROUP_LINE}>
-        <TraceLayers id="group-line" stroke="track" color={multiTrackStroke(palette, 0).color} />
         <Layer id="group-arrows" type="symbol" layout={routeArrowLayout} />
       </Source>
       <StartMarker longitude={first[0]} latitude={first[1]} />
