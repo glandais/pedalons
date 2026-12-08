@@ -117,7 +117,10 @@ class PdlChip extends StatelessWidget {
       onTap: action,
       child: SizedBox(
         height: PdlMetrics.tapTarget,
+        // La largeur de la pastille, pas celle offerte : dans un `Wrap`, chaque
+        // chip prenait sinon une ligne entière (ledger `MOB-228`).
         child: Center(
+          widthFactor: 1,
           child: Semantics(
             button: action != null,
             selected: selected,

@@ -548,8 +548,8 @@ void main() {
     await open(tester, rides: rides);
 
     expect(find.byKey(keys.rideEditor.groupPracticeBadge(0)), findsNothing);
-    // Les trois puces sur une ligne : sous un `Wrap`, chaque `PdlChip` (qui
-    // centre sa pastille) prenait toute la largeur — vu en recette Pixel.
+    // Les trois puces sur une ligne : chaque `PdlChip` prenait toute la
+    // largeur d'un `Wrap` — vu en recette Pixel (ledger `MOB-228`).
     final double rowY = tester
         .getCenter(find.byKey(keys.rideEditor.groupPractice(0, Practice.road)))
         .dy;

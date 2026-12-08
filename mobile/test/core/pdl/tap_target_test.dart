@@ -61,6 +61,27 @@ void main() {
     expect(taps, 3);
   });
 
+  // La feuille d'invitation empilait ses trois rôles, un par ligne (ledger
+  // `MOB-228`).
+  testWidgets('des PdlChip dans un Wrap se suivent sur une ligne', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      Wrap(
+        children: <Widget>[
+          PdlChip(label: 'Membre', selected: true, onTap: () {}),
+          PdlChip(label: 'Organisateur', onTap: () {}),
+        ],
+      ),
+    );
+
+    final Rect first = tester.getRect(find.byType(PdlChip).first);
+    final Rect second = tester.getRect(find.byType(PdlChip).last);
+    expect(second.top, first.top);
+    expect(second.left, first.right);
+  });
+
   testWidgets('PdlButton(size: sm) compacte la typo, jamais la cible', (
     WidgetTester tester,
   ) async {
