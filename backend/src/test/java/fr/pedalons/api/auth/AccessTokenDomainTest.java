@@ -67,4 +67,29 @@ class AccessTokenDomainTest extends AbstractResourceTest {
         .then()
         .statusCode(200);
   }
+
+  /** The path of a device whose host resolves no site: the token's own site is used. */
+  @Test
+  void aTokenOpensItsAccountFromAnUnknownHost_untilItsSiteIsDeactivated() {
+    String token = getAccessToken(USER1);
+    given()
+        .header("X-Forwarded-Host", "unknown.localhost")
+        .auth()
+        .oauth2(token)
+        .when()
+        .get("/api/users/me")
+        .then()
+        .statusCode(200);
+
+    dataService.setDomainActive(domain, false);
+
+    given()
+        .header("X-Forwarded-Host", "unknown.localhost")
+        .auth()
+        .oauth2(token)
+        .when()
+        .get("/api/users/me")
+        .then()
+        .statusCode(anyOf(is(401), is(403), is(404)));
+  }
 }

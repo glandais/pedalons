@@ -20,7 +20,6 @@ import fr.pedalons.infrastructure.gps.GpsServiceClient;
 import fr.pedalons.infrastructure.gps.HammerheadClient;
 import fr.pedalons.infrastructure.gps.PkceUtils;
 import fr.pedalons.infrastructure.gps.RouteMeta;
-import fr.pedalons.infrastructure.gps.RouteUploadResult;
 import fr.pedalons.infrastructure.gps.TokenResponse;
 import fr.pedalons.infrastructure.gps.WahooClient;
 import fr.pedalons.infrastructure.i18n.LanguageResolver;
@@ -438,52 +437,25 @@ public class GpsService {
   }
 
   /**
-   * Uploads GPX bytes to the current user's connection on a GPS service. The bytes may come from a
-   * route's stored asset or from a GPX preview, which owns no asset.
+   * Uploads GPX bytes that belong to no route — a preview of the GPX tools — to the current user's
+   * connection on a GPS service, with its course points (docs/LEDGER_*.md WEB-100, C3c).
+   *
+   * <p>No transaction here: a refusal of the service marks or pauses the connection, or deletes it,
+   * then throws, which would roll the mark back (docs/LEDGER_*.md API-235).
    */
-  @Transactional
-  @Logged
-  public RouteUploadResponse uploadGpx(GpsServiceType serviceType, byte[] gpxContent, String name) {
-    return uploadGpx(serviceType, gpxContent, RouteMeta.manual(name));
-  }
-
-  /**
-   * As {@link #uploadGpx(GpsServiceType, byte[], String)}, with the course points of the route
-   * (docs/LEDGER_*.md WEB-100, C3c).
-   */
-  @Transactional
   @Logged
   public RouteUploadResponse uploadGpx(
       GpsServiceType serviceType, byte[] gpxContent, RouteMeta meta) {
+    Long domainId = pedalonsContext.getDomainId();
     Long userId = pedalonsContext.getUserId();
-
-    // Get connection
-    GpsServiceConnection connection =
-        connectionRepository
-            .findByUserAndService(userId, serviceType)
-            .orElseThrow(() -> new BusinessException(ErrorCode.GPS_SERVICE_NOT_CONNECTED));
-
-    // As for a route: the service refuses these tokens, only a reconnection helps.
-    if (connection.getSyncReconnectRequiredAt() != null) {
-      return new RouteUploadResponse(false, "Reconnect " + serviceType.name(), null);
-    }
-
-    // Refresh token if needed
-    if (connection.isTokenExpired() && connection.getRefreshTokenEncrypted() != null) {
-      tokens.refresh(
-          connection,
-          credentialService
-              .getCredentials(serviceType)
-              .orElseThrow(() -> new BusinessException(ErrorCode.GPS_SERVICE_NOT_CONFIGURED)));
-    }
-    String accessToken = encryptionService.decrypt(connection.getAccessTokenEncrypted());
-    RouteUploadResult result = getClient(serviceType).uploadRoute(accessToken, gpxContent, meta);
-
-    // Update last used
-    connection.markUsed();
-    connectionRepository.persist(connection);
-
-    return new RouteUploadResponse(result.success(), result.message(), result.externalRouteId());
+    Long connectionId =
+        QuarkusTransaction.requiringNew()
+            .call(() ->
+                connectionRepository
+                    .findByUserAndService(userId, serviceType)
+                    .orElseThrow(() -> new BusinessException(ErrorCode.GPS_SERVICE_NOT_CONNECTED))
+                    .getId());
+    return routeSyncService.uploadFileManually(domainId, connectionId, gpxContent, meta);
   }
 
   @Public

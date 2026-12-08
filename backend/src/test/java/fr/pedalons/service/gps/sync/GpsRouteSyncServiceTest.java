@@ -304,6 +304,67 @@ class GpsRouteSyncServiceTest extends AbstractResourceTest {
     assertNotNull(sync.connection(connection.getId()).getSyncPausedUntil());
   }
 
+  // ------------------------------------------------------------------ a file of the GPX tools
+
+  private static final RouteMeta PREVIEW = RouteMeta.manual("Aperçu");
+
+  private RouteUploadResponse uploadFile() {
+    return gpsService.uploadGpx(GpsServiceType.HAMMERHEAD, "<gpx/>".getBytes(), PREVIEW);
+  }
+
+  private ErrorCode uploadFileError() {
+    return assertThrows(PedalonsException.class, this::uploadFile).getErrorCode();
+  }
+
+  /** docs/LEDGER_*.md API-235: same reading of the refusals as a route's upload. */
+  @Test
+  void fileUpload_unauthorized_refreshesTheTokenOnceAndReplays_andRecordsNothing() {
+    when(hammerhead.createRoute(any(), any(), any()))
+        .thenReturn(new GpsCallResult.Unauthorized())
+        .thenReturn(new GpsCallResult.Ok("ext-9"));
+    when(hammerhead.refreshToken(any(DomainGpsCredential.class), eq(GpsSyncTestData.REFRESH_TOKEN)))
+        .thenReturn(new TokenResponse("fresh-token", "fresh-refresh", 3600L, null));
+
+    RouteUploadResponse response = uploadFile();
+
+    assertTrue(response.success());
+    assertEquals("ext-9", response.externalRouteId());
+    verify(hammerhead, times(2)).createRoute(any(), any(), eq(PREVIEW));
+    assertTrue(sync.rows(connection.getId()).isEmpty());
+  }
+
+  @Test
+  void fileUpload_refused_isAnErrorKeptOnTheConnection() {
+    when(hammerhead.createRoute(any(), any(), any()))
+        .thenReturn(new GpsCallResult.PermissionRevoked());
+
+    assertEquals(ErrorCode.GPS_RECONNECT_REQUIRED, uploadFileError());
+    assertNotNull(sync.connection(connection.getId()).getSyncReconnectRequiredAt());
+    // Refused from then on without calling the service.
+    assertEquals(ErrorCode.GPS_RECONNECT_REQUIRED, uploadFileError());
+    verify(hammerhead, times(1)).createRoute(any(), any(), any());
+  }
+
+  @Test
+  void fileUpload_rateLimited_pausesTheConnection() {
+    when(hammerhead.createRoute(any(), any(), any()))
+        .thenReturn(new GpsCallResult.RateLimited(Instant.now().plus(10, ChronoUnit.MINUTES)));
+
+    assertEquals(ErrorCode.GPS_RATE_LIMITED, uploadFileError());
+    assertNotNull(sync.connection(connection.getId()).getSyncPausedUntil());
+  }
+
+  @Test
+  void fileUpload_otherFailure_isAnErrorThatStopsNothing() {
+    when(hammerhead.createRoute(any(), any(), any()))
+        .thenReturn(new GpsCallResult.Failed(500, "HTTP 500"));
+
+    assertEquals(ErrorCode.GPS_UPLOAD_FAILED, uploadFileError());
+    GpsServiceConnection after = sync.connection(connection.getId());
+    assertNull(after.getSyncReconnectRequiredAt());
+    assertNull(after.getSyncPausedUntil());
+  }
+
   @Test
   void syncTurnedOn_takesOverTheManualUpload() {
     upload();

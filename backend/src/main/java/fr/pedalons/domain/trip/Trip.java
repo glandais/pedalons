@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 @NoArgsConstructor
 public class Trip extends Publication {
 
-  @ManyToOne(fetch = FetchType.EAGER)
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "route_id")
   @Nullable
   private Route route;

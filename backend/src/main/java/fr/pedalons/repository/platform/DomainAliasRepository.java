@@ -9,8 +9,12 @@ import java.util.Optional;
 @ApplicationScoped
 public class DomainAliasRepository implements BaseRepository<DomainAlias> {
 
+  /** An alias in service: active itself, and its parent site too (docs/LEDGER_*.md SEC-50). */
   public Optional<DomainAlias> findByHostname(String hostname) {
-    return find("hostname = ?1 and active = true and deleted = false", hostname)
+    return find(
+            "hostname = ?1 and active = true and deleted = false"
+                + " and domain.active = true and domain.deleted = false",
+            hostname)
         .firstResultOptional();
   }
 

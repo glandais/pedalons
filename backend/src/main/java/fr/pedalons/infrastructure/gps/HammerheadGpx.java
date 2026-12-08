@@ -1,10 +1,10 @@
 package fr.pedalons.infrastructure.gps;
 
 import fr.pedalons.enums.WaypointType;
+import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.infrastructure.gpx.WaypointFormats;
 import io.github.glandais.engine.gpx.GpxDocument;
 import io.github.glandais.engine.gpx.GpxModelJvm;
-import io.github.glandais.engine.gpx.GpxParserJvm;
 import io.github.glandais.engine.gpx.GpxWaypoint;
 import io.github.glandais.engine.gpx.GpxWriterJvm;
 import java.nio.ByteBuffer;
@@ -34,7 +34,7 @@ public final class HammerheadGpx {
    */
   public static byte[] withHammerheadTypes(byte[] gpx) {
     try {
-      GpxDocument doc = GpxParserJvm.parse(decode(gpx));
+      GpxDocument doc = GpxXml.parse(decode(gpx));
       if (doc.getWaypoints().isEmpty()) {
         return gpx;
       }

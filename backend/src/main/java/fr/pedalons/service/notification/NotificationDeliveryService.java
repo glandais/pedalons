@@ -105,7 +105,9 @@ public class NotificationDeliveryService {
       // (docs/LEDGER_*.md NOTIF-16), an e-mail read after the start (NOTIF-15). Dropped, on every
       // channel. Read from the type and the date rather than from notifications.expires_at, so a
       // row the previous release fanned out without the column is dropped too.
-      if (message == null || message.isExpired(now)) {
+      // The column is read too: it alone knows that the invitation was answered or the report
+      // decided since the fan-out (NOTIF-18).
+      if (message == null || message.isExpired(now) || delivery.getNotification().isExpired(now)) {
         skipped.add(delivery.getId());
       } else {
         messages.add(message);

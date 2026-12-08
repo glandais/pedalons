@@ -25,11 +25,11 @@ class DomainRepositoryTest extends AbstractBaseTest {
   }
 
   @Test
-  void findByIdOptional_shouldReturnDomain() {
+  void findActiveById_shouldReturnDomain() {
     Domain domain =
         dataService.createDomain("test.example.com", "Test Domain", "https://test.example.com");
 
-    Optional<Domain> result = domainRepository.findByIdOptional(domain.getId());
+    Optional<Domain> result = domainRepository.findActiveById(domain.getId());
 
     assertTrue(result.isPresent());
     assertEquals(domain.getId(), result.get().getId());
@@ -38,21 +38,31 @@ class DomainRepositoryTest extends AbstractBaseTest {
   }
 
   @Test
-  void findByIdOptional_shouldReturnEmptyForNonexistentId() {
-    Optional<Domain> result = domainRepository.findByIdOptional(999999L);
+  void findActiveById_shouldReturnEmptyForNonexistentId() {
+    Optional<Domain> result = domainRepository.findActiveById(999999L);
 
     assertTrue(result.isEmpty());
   }
 
   @Test
-  void findByIdOptional_shouldReturnEmptyForDeletedDomain() {
+  void findActiveById_shouldReturnEmptyForDeletedDomain() {
     Domain domain =
         dataService.createDomain(
             "deleted.example.com", "Deleted Domain", "https://deleted.example.com");
     dataService.deleteDomain(domain);
 
-    Optional<Domain> result = domainRepository.findByIdOptional(domain.getId());
+    Optional<Domain> result = domainRepository.findActiveById(domain.getId());
 
     assertTrue(result.isEmpty());
+  }
+
+  @Test
+  void findActiveById_shouldReturnEmptyForInactiveDomain() {
+    Domain domain =
+        dataService.createDomain("off.example.com", "Off Domain", "https://off.example.com");
+    dataService.setDomainActive(domain, false);
+
+    assertTrue(domainRepository.findActiveById(domain.getId()).isEmpty());
+    assertTrue(domainRepository.existsByDomain("off.example.com"));
   }
 }

@@ -8,6 +8,7 @@ import {
 } from '@/api/endpoints/invitations/invitations'
 import { getGetTeamQueryKey, getListTeamsQueryKey } from '@/api/endpoints/teams/teams'
 import type { MyInvitationDto } from '@/api/dto'
+import { invalidateNotifications } from '@/lib/notificationInvalidation'
 import { paths } from '@/config/paths'
 import { isMemberLimitError } from './memberLimitRules'
 
@@ -29,6 +30,7 @@ export function useAcceptPendingInvitation() {
           queryClient.invalidateQueries({ queryKey: getListMyInvitationsQueryKey() })
           // A new membership: every teams listing, the team switcher's and the home's included.
           queryClient.invalidateQueries({ queryKey: getListTeamsQueryKey() })
+          invalidateNotifications(queryClient)
           notifications.show({
             message: i18next.t('invitations.banner.joined', { team: invitation.team.name }),
             color: 'green',

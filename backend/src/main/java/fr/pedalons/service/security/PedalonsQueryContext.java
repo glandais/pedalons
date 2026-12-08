@@ -181,7 +181,7 @@ public class PedalonsQueryContext {
       // For Garmin devices (or any client with domainId in JWT), use JWT's domainId
       // when HTTP headers don't resolve a domain
       if (domain == null && tokenDomainId != null) {
-        domain = domainRepository.findByIdOptional(tokenDomainId).orElse(null);
+        domain = domainRepository.findActiveById(tokenDomainId).orElse(null);
       }
       // A token is only worth something on the site that issued it: on another host it opens
       // nothing, not even the account that happens to share its address there.

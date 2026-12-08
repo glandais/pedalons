@@ -10,13 +10,13 @@ import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.infrastructure.gpx.FitExporter;
+import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.gpx.GpxSanitizationBackfill.StoredFile;
 import fr.pedalons.service.route.GpxProcessingService;
 import fr.pedalons.service.route.GpxProcessingService.StoredTrack;
 import fr.pedalons.service.route.waypoint.AnchoredWaypoint;
-import io.github.glandais.engine.gpx.GpxParserJvm;
 import io.github.glandais.engine.gpx.GpxToPathJvm;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.scheduler.Scheduled;
@@ -246,8 +246,7 @@ public class FitClockBackfill {
       return null;
     }
     return FitExporter.toFitBytes(
-        GpxToPathJvm.tracksAsPaths(GpxParserJvm.parse(new String(gpx, StandardCharsets.UTF_8))),
-        name);
+        GpxToPathJvm.tracksAsPaths(GpxXml.parse(new String(gpx, StandardCharsets.UTF_8))), name);
   }
 
   private byte @Nullable [] read(String key) throws Exception {

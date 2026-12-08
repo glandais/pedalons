@@ -135,6 +135,83 @@ Put `IMGPROXY_TRUSTED_SIGNATURES=insecure` back before a `--rev` to a commit old
 once with the new one, and until the new backend takes over (about a minute) thumbnails missing from
 Varnish and image uploads fail. Nothing stored depends on them.
 
+### Rotating the secrets
+
+When: someone who held them leaves, a host or a `.env` may have leaked, or a provider asks for it.
+Nothing expires on its own. Per **environment**: staging and production share no secret, and staging
+is where to rehearse. Run the nightly backup first (its `secrets.tar.gz.age` holds the old values),
+and again at the end: the dumps of the past 30 nights only open their GPS tokens with the
+`ENCRYPTION_KEY` of their own night.
+
+| Secret | Where | Effect of the change | How |
+|---|---|---|---|
+| `ENCRYPTION_KEY` | `.env` | **Encrypts the members' GPS tokens and each domain's GPS client secrets.** Replaced bluntly, every connection is lost | [Three deploys](#changing-encryption_key) |
+| JWT key pair | `data/keys/{private,public}Key.pem` | The access tokens in flight (15 min) are refused; clients renew them with their refresh token, which is not signed: nobody is signed out | [Below](#changing-the-jwt-keys) |
+| `POSTGRES_PASSWORD` | `.env`, and the role inside the database | The variable only counts when the volume is created: the role has to be changed too | [Below](#changing-the-postgres-password) |
+| `MINIO_ROOT_PASSWORD` and `MINIO_SECRET_KEY` (same value) | `.env` | MinIO reads it at start; nothing stored depends on it. Uploads and images fail until the new backend is up | Change both, `scripts/deploy.sh`, at a quiet moment |
+| `IMGPROXY_KEY`, `IMGPROXY_SALT` | `.env` | About a minute of missing thumbnails | [Signed imgproxy URLs](#signed-imgproxy-urls) |
+| `QUARKUS_MAILER_PASSWORD` | `.env`, Scaleway console | None if the old key outlives the deploy | Create the new API key, deploy, send yourself a sign-in code, delete the old key |
+| FCM service account | `data/keys/fcm-service-account.json` (600, owned by `PUID`) | None if the old key outlives the deploy | Firebase console, new key for the **same** service account, replace the file, force the backend (below), check a push, delete the old key |
+| `STADIAMAPS_API_KEY`, `PEDALONS_FEEDBACK_GITHUB_TOKEN` | `.env`, the provider | None if the old one outlives the deploy | Create, deploy, check a route calculation or a problem report, revoke |
+| `ROUTE_GENERATOR_NAMESPACE_KEY` | `.env` | Names the team overlays at the engine: they start again from empty | [The route generator](#the-route-generator) |
+| GPS client secrets (Garmin, Hammerhead, Wahoo) | Encrypted in the database | Token refreshes fail between the two changes | New secret at the provider, then platform admin > domain > GPS services |
+| age key pair | Private key offline, `BACKUP_AGE_RECIPIENT` in `/root/pedalons-backup.env` | Past snapshots need the **old** private key | [Encryption](#encryption): keep the old one for 30 nights |
+
+A file of `data/keys` is read at start and is not part of the service's spec, so replacing it does
+not roll the backend by itself: `docker service update --force "${ENV_NAME}_backend"`.
+
+#### Changing ENCRYPTION_KEY
+
+The backend writes with `ENCRYPTION_KEY` and also reads with `ENCRYPTION_KEY_PREVIOUS` when it is
+set. During a rolling deploy two backends share the database, so the new key must be readable
+everywhere before anything is written with it:
+
+```bash
+openssl rand -base64 32                  # the new key
+# 1. .env: ENCRYPTION_KEY=<old>  ENCRYPTION_KEY_PREVIOUS=<new>   then
+scripts/deploy.sh
+# 2. .env: ENCRYPTION_KEY=<new>  ENCRYPTION_KEY_PREVIOUS=<old>   then
+scripts/deploy.sh
+# the backend rewrites every stored secret one minute after its start, then every ten minutes:
+docker service logs --since 30m "${ENV_NAME}_backend" 2>&1 | grep 'Encryption key rotation'
+# 3. once a line says "0 secret(s) rewritten … 0 unreadable": remove ENCRYPTION_KEY_PREVIOUS, then
+scripts/deploy.sh
+```
+
+Step 1 also prints that line, with nothing to rewrite: only the one of step 2 counts. A value
+counted `unreadable` opens with neither key; the log names its table and row. Do not go to step 3
+before knowing why — if it was already lost, the member has to connect the service again. The signed
+map tile tokens derive from this key too: those in flight are refused during the swap, and the
+clients ask for new ones.
+
+**If the old key leaked together with the database**, changing it protects nothing already copied:
+have the tokens revoked at the providers as well (new GPS client secrets, members reconnecting).
+
+#### Changing the JWT keys
+
+```bash
+cd data/keys && mkdir -m 700 old && mv privateKey.pem publicKey.pem old/ && ./generate-keys.sh
+cd ../.. && docker service update --force "${ENV_NAME}_backend"
+```
+
+Check the owner of the new files against the old ones (`PUID`). While both backends run, a token
+signed by one is refused by the other and the client renews it; some requests fail for about a
+minute. Sign in, reload an open page, then delete `data/keys/old`. This does **not** close the
+sessions: to do that as well, after a leak of the database, revoke them
+(`delete from auth_sessions`), and everyone signs in again.
+
+#### Changing the postgres password
+
+```bash
+docker exec -it "$(docker ps -qf name="${ENV_NAME}_postgres")" \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\\password"'   # typed, not in the history
+# then POSTGRES_PASSWORD in .env, at once:
+scripts/deploy.sh
+```
+
+Open connections survive the change; a new one fails until the deploy. The deploy restarts postgres
+(its spec changed): a short outage, so a quiet moment.
+
 ### Memory
 
 Every service carries a memory limit under `deploy.resources.limits` — Swarm and compose both

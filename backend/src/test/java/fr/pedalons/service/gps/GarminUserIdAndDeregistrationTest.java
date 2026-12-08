@@ -9,9 +9,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import fr.pedalons.AbstractBaseTest;
+import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.domain.gps.GpsServiceConnection;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.infrastructure.gps.GarminClient;
 import fr.pedalons.infrastructure.gps.GpsAuth;
@@ -145,10 +147,15 @@ class GarminUserIdAndDeregistrationTest extends AbstractBaseTest {
     GpsServiceConnection connection = connectionToReconnect();
     pedalonsContext.setUserForTest(user);
 
-    var response = gpsService.uploadGpx(GpsServiceType.GARMIN, "<gpx/>".getBytes(), "Route");
-
-    assertFalse(response.success());
-    verify(garminClient, never()).uploadRoute(anyString(), any(byte[].class), any(RouteMeta.class));
+    assertEquals(
+        ErrorCode.GPS_RECONNECT_REQUIRED,
+        assertThrows(
+                PedalonsException.class,
+                () ->
+                    gpsService.uploadGpx(
+                        GpsServiceType.GARMIN, "<gpx/>".getBytes(), RouteMeta.manual("Route")))
+            .getErrorCode());
+    verify(garminClient, never()).createRoute(any(), any(byte[].class), any(RouteMeta.class));
     assertTrue(reload(connection).isAutoSync());
   }
 

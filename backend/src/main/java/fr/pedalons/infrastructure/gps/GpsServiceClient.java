@@ -78,24 +78,6 @@ public interface GpsServiceClient {
    */
   TokenResponse refreshToken(DomainGpsCredential credential, String refreshToken);
 
-  /**
-   * Upload a route to the GPS service: a manual upload, untracked by the service ({@link
-   * #createRoute} with a {@link RouteMeta#manual} meta).
-   *
-   * @param accessToken Valid access token
-   * @param gpxContent GPX file content as bytes
-   * @param routeName Name for the route on the device
-   * @return Upload result with success status and external route ID
-   */
-  default RouteUploadResult uploadRoute(String accessToken, byte[] gpxContent, String routeName) {
-    return uploadRoute(accessToken, gpxContent, RouteMeta.manual(routeName));
-  }
-
-  /** As {@link #uploadRoute(String, byte[], String)}, with the course points of the route. */
-  default RouteUploadResult uploadRoute(String accessToken, byte[] gpxContent, RouteMeta meta) {
-    return createRoute(new GpsAuth.Bearer(accessToken), gpxContent, meta).toUploadResult();
-  }
-
   /** Creates a route at the service. {@link GpsCallResult.Ok} carries its id there. */
   GpsCallResult createRoute(GpsAuth auth, byte[] gpxContent, RouteMeta meta);
 

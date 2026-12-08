@@ -7471,7 +7471,7 @@
         "enum" : [ "DISTANCE", "ELEVATION_GAIN", "HILLINESS", "DATE_TIME", "LAST_USED" ]
       },
       "RouteUploadResponse" : {
-        "description" : "Result of uploading a route to a GPS service. A route's upload answers success only: its failures are errors (GPS_RECONNECT_REQUIRED, GPS_RATE_LIMITED, GPS_UPLOAD_FAILED); a GPX preview's still answers success false with a message",
+        "description" : "Result of uploading a route or a GPX preview to a GPS service. Success only: a failure is an error (GPS_RECONNECT_REQUIRED, GPS_RATE_LIMITED, GPS_UPLOAD_FAILED)",
         "type" : "object",
         "required" : [ "success" ],
         "properties" : {
@@ -15687,6 +15687,36 @@
           },
           "401" : {
             "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "GPS_RECONNECT_REQUIRED: the service refuses the user's token, or (Garmin) the course permission was withdrawn; only connecting the service again helps",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "GPS_RATE_LIMITED: the service asked to wait; Retry-After gives the seconds",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "GPS_UPLOAD_FAILED: the service failed or refused the upload",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -29369,7 +29399,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "18.4.0",
+    "version" : "18.5.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

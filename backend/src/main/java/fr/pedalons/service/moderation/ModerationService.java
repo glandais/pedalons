@@ -26,6 +26,7 @@ import fr.pedalons.enums.ReportStatus;
 import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
+import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
@@ -75,6 +76,7 @@ public class ModerationService {
   @Inject PedalonsQueryContext pedalonsContext;
   @Inject TeamService teamService;
   @Inject ContentReportRepository reportRepository;
+  @Inject NotificationRepository notificationRepository;
   @Inject CommentRepository commentRepository;
   @Inject UserTeamRepository userTeamRepository;
   @Inject CommentService commentService;
@@ -195,6 +197,11 @@ public class ModerationService {
       report.setResolvedBy(moderator);
       report.setResolvedAt(now);
     }
+    reportRepository.flush();
+    reports.stream()
+        .map(report -> report.getTeam().getId())
+        .distinct()
+        .forEach(id -> notificationRepository.expireDecidedReports(id, now));
   }
 
   /**

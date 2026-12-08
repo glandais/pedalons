@@ -1,12 +1,11 @@
 import { useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  getCountMyUnreadNotificationsQueryKey,
-  getListMyNotificationsQueryKey,
   useCountMyUnreadNotifications,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
 } from '@/api/endpoints/notifications/notifications'
+import { invalidateNotifications } from '@/lib/notificationInvalidation'
 import { useAuthStore, selectIsAuthenticated } from '@/store/authStore'
 
 /**
@@ -16,14 +15,9 @@ import { useAuthStore, selectIsAuthenticated } from '@/store/authStore'
  */
 const UNREAD_POLL_INTERVAL_MS = 60_000
 
-/** Everything that changes when a notification is read: the badge, and every page of the list. */
 function useInvalidateNotifications() {
   const queryClient = useQueryClient()
-  return useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: getCountMyUnreadNotificationsQueryKey() })
-    // Prefix match: every `?page=&unreadOnly=` variant of the list shares this first key segment.
-    void queryClient.invalidateQueries({ queryKey: getListMyNotificationsQueryKey() })
-  }, [queryClient])
+  return useCallback(() => invalidateNotifications(queryClient), [queryClient])
 }
 
 /**

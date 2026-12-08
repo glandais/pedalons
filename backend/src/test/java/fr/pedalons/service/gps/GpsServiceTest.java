@@ -11,6 +11,7 @@ import fr.pedalons.dto.gps.response.GpsOAuthUrlResponse;
 import fr.pedalons.dto.gps.response.GpsServiceConnectionDto;
 import fr.pedalons.enums.GpsConnectReturn;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.infrastructure.gps.RouteMeta;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -252,7 +253,9 @@ class GpsServiceTest extends AbstractBaseTest {
       // first, masking the guard under test.
       assertThrows(
           BusinessException.class,
-          () -> gpsService.uploadGpx(GpsServiceType.HAMMERHEAD, new byte[0], "route-name"));
+          () ->
+              gpsService.uploadGpx(
+                  GpsServiceType.HAMMERHEAD, new byte[0], RouteMeta.manual("route-name")));
     }
   }
 

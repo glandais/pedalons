@@ -2,9 +2,11 @@ package fr.pedalons.repository.notification;
 
 import fr.pedalons.domain.notification.Notification;
 import fr.pedalons.enums.NotificationType;
+import fr.pedalons.service.notification.event.TeamInvited;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.TypedQuery;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 
@@ -123,5 +125,48 @@ public class NotificationRepository implements PanacheRepository<Notification> {
 
   public long deleteByRecipient(Long recipientId) {
     return delete("recipient.id", recipientId);
+  }
+
+  /**
+   * An invitation was answered, revoked or replaced: its notification has nothing left to ask, and
+   * stops counting as unread (docs/LEDGER_*.md NOTIF-18). Found by the event's unique dedup key.
+   */
+  public int expireInvitation(Long invitationId, Instant now) {
+    return getEntityManager()
+        .createNativeStatement(
+            """
+            update notifications n set expires_at = :now
+            from notification_events e
+            where n.event_id = e.id and e.dedup_key = :dedupKey
+              and (n.expires_at is null or n.expires_at > :now)
+            """)
+        .setParameter("now", Timestamp.from(now))
+        .setParameter("dedupKey", new TeamInvited(invitationId).dedupKey())
+        .execute();
+  }
+
+  /**
+   * Reports of this team were decided: every moderator's notification about a target with no open
+   * report left stops counting as unread, whoever decided (docs/LEDGER_*.md NOTIF-18). Derived from
+   * the reports rather than from the target decided, because a removal also closes the reports of
+   * the comments that went with it. Call it once the decisions are flushed.
+   */
+  public int expireDecidedReports(Long teamId, Instant now) {
+    return getEntityManager()
+        .createNativeStatement(
+            """
+            update notifications n set expires_at = :now
+            from notification_events e
+            where n.event_id = e.id and e.type = 'CONTENT_REPORTED' and e.team_id = :teamId
+              and (n.expires_at is null or n.expires_at > :now)
+              and not exists (
+                select 1 from content_reports r
+                where r.team_id = e.team_id and r.status = 'OPEN'
+                  and r.target_type = (e.payload ->> 'targetType')
+                  and cast(r.target_id as text) = (e.payload ->> 'targetId'))
+            """)
+        .setParameter("now", Timestamp.from(now))
+        .setParameter("teamId", teamId)
+        .execute();
   }
 }

@@ -6,10 +6,10 @@ import fr.pedalons.domain.gps.DomainGpsCredential;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.infrastructure.gpx.FitExporter;
+import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.infrastructure.json.ExternalJson;
 import fr.pedalons.service.gps.DomainGpsCredentialService;
 import io.github.glandais.engine.gpx.GpxDocument;
-import io.github.glandais.engine.gpx.GpxParserJvm;
 import io.github.glandais.engine.gpx.GpxToPathJvm;
 import io.github.glandais.engine.path.Path;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -324,7 +324,7 @@ public class WahooClient implements GpsServiceClient {
    */
   static List<Path> parsePaths(byte[] gpxContent) throws IOException {
     try {
-      GpxDocument doc = GpxParserJvm.parse(decodeGpx(gpxContent));
+      GpxDocument doc = GpxXml.parse(decodeGpx(gpxContent));
       return GpxToPathJvm.tracksAsPaths(doc);
     } catch (RuntimeException e) {
       throw new IOException("Failed to parse GPX", e);

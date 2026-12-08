@@ -2,6 +2,7 @@ package fr.pedalons.service.asset;
 
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.BadRequestException;
+import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.domain.asset.Asset;
 import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.common.TeamEntity;
@@ -26,6 +27,7 @@ import fr.pedalons.repository.asset.AssetRepository;
 import fr.pedalons.repository.common.TeamEntityRepository;
 import fr.pedalons.service.asset.response.AssetWithFile;
 import fr.pedalons.service.gpx.TrackAttachmentSanitizer;
+import fr.pedalons.service.route.GpxLimits;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import fr.pedalons.service.team.TeamService;
@@ -148,6 +150,11 @@ public class AssetService {
         if (TrackAttachmentSanitizer.applies(type, contentType)) {
           // docs/LEDGER_*.md API-49, API-55: an attached GPX or FIT loses its clock and sensors
           // like a route's.
+          // Read and parsed in memory, so bound like every other track upload (docs/LEDGER_*.md
+          // SEC-46): only known once the type is detected, hence here and not in the resource.
+          if (tempFile.length() > GpxLimits.MAX_GPX_SIZE_BYTES) {
+            throw new BusinessException(ErrorCode.FILE_TOO_LARGE);
+          }
           byte[] raw = Files.readAllBytes(tempFile.toPath());
           Files.write(tempFile.toPath(), trackAttachmentSanitizer.sanitize(raw, contentType));
         }

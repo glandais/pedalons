@@ -396,4 +396,26 @@ class GpxLimitsResourceTest extends AbstractResourceTest {
         .statusCode(400)
         .body("code", equalTo("VALIDATION"));
   }
+
+  /** docs/LEDGER_*.md SEC-46: a track attached to content is read in memory like the others. */
+  @Test
+  void attachment_oversized_isRefused() throws IOException {
+    // Real GPX content, padded past the bound by a comment: the type is detected before the size.
+    File file = Files.createTempFile("oversized-attachment-", ".gpx").toFile();
+    tempFiles.add(file);
+    String example = Files.readString(EXAMPLE_GPX.toPath());
+    String padding = ("<!-- " + "x".repeat(1000) + " -->\n").repeat(11_000);
+    Files.writeString(file.toPath(), example.replace("</gpx>", padding + "</gpx>"));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .multiPart("file", file, "application/gpx+xml")
+        .queryParam("assetType", "ATTACHMENT")
+        .when()
+        .post("/api/teams/" + team1Slug + "/assets")
+        .then()
+        .statusCode(400)
+        .body("code", equalTo("FILE_TOO_LARGE"));
+  }
 }

@@ -21,6 +21,7 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import fr.pedalons.domain.common.NotNullableDbValue;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.validation.ValidateSchema;
+import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.service.bootstrap.BootstrapService;
 import fr.pedalons.service.limits.TeamMemberLimit;
 import fr.pedalons.service.migration.live.BiketeamLiveMigrationWorker;
@@ -191,6 +192,21 @@ class ArchitectureTest {
               "an application's or a device's token never carries the platform admin's bypass:"
                   + " PedalonsQueryContext.isPlatformAdmin() knows it, User.isPlatformAdmin() does"
                   + " not (docs/LEDGER_*.md API-203)");
+
+  @ArchTest
+  static final ArchRule gpx_is_parsed_through_the_guard =
+      noClasses()
+          .that()
+          .doNotBelongToAnyOf(GpxXml.class)
+          .should()
+          .dependOnClassesThat()
+          .haveFullyQualifiedName("io.github.glandais.engine.gpx.GpxParserJvm")
+          .orShould()
+          .dependOnClassesThat()
+          .haveFullyQualifiedName("io.github.glandais.engine.gpx.GpxParser")
+          .because(
+              "the parser expands the entities of a DTD without bound: GpxXml.parse refuses them"
+                  + " first (docs/LEDGER_*.md SEC-45)");
 
   private static ArchCondition<JavaClass> haveValidAnnotationOnRequestBodyParameters() {
     return new ArchCondition<>("have @Valid annotation on request body parameters") {

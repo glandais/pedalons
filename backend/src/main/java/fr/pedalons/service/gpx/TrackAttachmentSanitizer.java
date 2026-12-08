@@ -9,10 +9,10 @@ import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.infrastructure.gpx.FitExporter;
+import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.service.route.GpxSanitizer;
 import io.github.glandais.engine.gpx.GpxDocument;
 import io.github.glandais.engine.gpx.GpxModelJvm;
-import io.github.glandais.engine.gpx.GpxParserJvm;
 import io.github.glandais.engine.gpx.GpxToPathJvm;
 import io.github.glandais.engine.gpx.GpxTrack;
 import io.github.glandais.engine.gpx.GpxTrackPoint;
@@ -108,7 +108,7 @@ public class TrackAttachmentSanitizer {
       text = new String(raw, StandardCharsets.ISO_8859_1);
     }
     try {
-      return GpxParserJvm.parse(text);
+      return GpxXml.parse(text);
     } catch (Exception e) {
       throw new BusinessException(ErrorCode.GPX_FAILURE, e);
     }

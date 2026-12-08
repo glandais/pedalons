@@ -25,6 +25,7 @@ import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.InvitationStatus;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.infrastructure.exception.NotFoundException;
+import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.team.TeamInvitationRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
@@ -79,6 +80,8 @@ public class TeamInvitationService {
   @Inject TeamInvitationEmailService invitationEmailService;
 
   @Inject NotificationPublisher notificationPublisher;
+
+  @Inject NotificationRepository notificationRepository;
 
   @Inject PedalonsQueryContext pedalonsContext;
 
@@ -139,6 +142,7 @@ public class TeamInvitationService {
         .findPendingByTeamAndEmail(team.getId(), email)
         .ifPresent(previous -> {
           previous.markRevoked(inviter);
+          notificationRepository.expireInvitation(previous.getId(), Instant.now());
           // The flush is load-bearing, and no test can prove it: Hibernate's action queue runs
           // inserts before updates, so without it the new PENDING row hits
           // uk_team_invitations_pending while the old one is still PENDING. Tests build the
@@ -192,6 +196,7 @@ public class TeamInvitationService {
       throw new ConflictException(ErrorCode.TEAM_INVITE_NOT_PENDING);
     }
     invitation.markRevoked(pedalonsContext.getUser());
+    notificationRepository.expireInvitation(invitation.getId(), Instant.now());
   }
 
   // ---------------------------------------------------------------- the invitee's side
@@ -276,7 +281,7 @@ public class TeamInvitationService {
       // off for an outcome they already have. The existing role is never overwritten: an invitation
       // as MEMBER must not demote an ADMIN.
       if (invitation.isPending()) {
-        invitation.markAccepted(user);
+        markAccepted(invitation, user);
       }
       return MemberDto.from(alreadyMember.get());
     }
@@ -289,8 +294,13 @@ public class TeamInvitationService {
     // invitation is an act of the team, and the recourse if it should no
     // longer stand is for another admin to revoke it, which is explicit and visible.
     MemberDto member = membershipService.addMemberFromInvitation(team, user, invitation);
-    invitation.markAccepted(user);
+    markAccepted(invitation, user);
     return member;
+  }
+
+  private void markAccepted(TeamInvitation invitation, User user) {
+    invitation.markAccepted(user);
+    notificationRepository.expireInvitation(invitation.getId(), Instant.now());
   }
 
   private TeamInvitation requireInvitation(String token) {

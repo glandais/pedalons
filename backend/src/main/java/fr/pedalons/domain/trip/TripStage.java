@@ -27,17 +27,17 @@ public class TripStage extends TeamEntity {
   @NotNullableDbValue
   private Trip trip;
 
-  @ManyToOne(fetch = FetchType.EAGER)
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "route_id")
   @Nullable
   private Route route;
 
-  @ManyToOne(fetch = FetchType.EAGER)
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "place_start_id")
   @Nullable
   private Place startPlace;
 
-  @ManyToOne(fetch = FetchType.EAGER)
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "place_end_id")
   @Nullable
   private Place endPlace;

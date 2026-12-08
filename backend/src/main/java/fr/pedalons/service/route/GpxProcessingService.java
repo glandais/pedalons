@@ -25,6 +25,7 @@ import fr.pedalons.enums.WindDirection;
 import fr.pedalons.infrastructure.exception.NotFoundException;
 import fr.pedalons.infrastructure.gpx.CoursePoint;
 import fr.pedalons.infrastructure.gpx.FitExporter;
+import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.route.GpxTrackRepository;
 import fr.pedalons.repository.thumbnail.ThumbnailBackfillRepository;
@@ -49,7 +50,6 @@ import fr.pedalons.service.thumbnail.MapThumbnailRenderer;
 import fr.pedalons.service.thumbnail.ThumbnailService;
 import io.github.glandais.engine.gpx.GpxDocument;
 import io.github.glandais.engine.gpx.GpxModelJvm;
-import io.github.glandais.engine.gpx.GpxParserJvm;
 import io.github.glandais.engine.gpx.GpxSegmentOrderJvm;
 import io.github.glandais.engine.gpx.GpxToPathJvm;
 import io.github.glandais.engine.gpx.GpxTrackPoint;
@@ -123,7 +123,7 @@ public class GpxProcessingService {
     LOG.infov("Processing GPX file");
     GpxDocument gpx;
     try {
-      gpx = GpxParserJvm.parse(readGpx(path));
+      gpx = GpxXml.parse(readGpx(path));
     } catch (Exception e) {
       LOG.errorv("Failed to parse GPX file", e);
       throw new BusinessException(ErrorCode.GPX_FAILURE, e);

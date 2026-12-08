@@ -7,6 +7,7 @@ import {
 import { getListTeamReportsQueryKey } from '@/api/endpoints/moderation/moderation'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { ModerationQueue } from '@/components/moderation/ModerationQueue'
+import { invalidateNotifications } from '@/lib/notificationInvalidation'
 import { invalidateModeratedContent } from '@/lib/moderationCacheInvalidation'
 import { useAdminReportsData } from './adminReportsData'
 
@@ -42,6 +43,7 @@ export function AdminReportsPage() {
                     })
                   }
                   void invalidateModeratedContent(queryClient)
+                  invalidateNotifications(queryClient)
                 },
               }
             )

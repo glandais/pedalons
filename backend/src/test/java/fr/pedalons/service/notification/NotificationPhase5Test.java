@@ -923,6 +923,71 @@ class NotificationPhase5Test extends AbstractResourceTest {
         .body("items[0].subjectSlug", equalTo(team1Slug));
   }
 
+  private String inviteUser4() {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(Map.of("email", EMAIL4))
+        .when()
+        .post("/api/teams/" + team1Slug + "/invitations")
+        .then()
+        .statusCode(201)
+        .extract()
+        .path("id");
+  }
+
+  private void assertUnread(int expected) {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER4))
+        .when()
+        .get("/api/notifications")
+        .then()
+        .statusCode(200)
+        .body("unreadCount", equalTo(expected));
+  }
+
+  /** docs/LEDGER_*.md NOTIF-18. */
+  @Test
+  void invitationAccepted_stopsCountingAsUnread() {
+    dataService.markEmailVerified(user4);
+    String id = inviteUser4();
+    drain();
+    assertUnread(1);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER4))
+        .contentType("application/json")
+        .when()
+        .post("/api/users/me/invitations/" + id + "/accept")
+        .then()
+        .statusCode(200);
+
+    assertUnread(0);
+  }
+
+  @Test
+  void invitationReplacedThenRevoked_onlyTheLiveOneCounts() {
+    dataService.markEmailVerified(user4);
+    inviteUser4();
+    drain();
+    String second = inviteUser4();
+    drain();
+    assertUnread(1);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .delete("/api/teams/" + team1Slug + "/invitations/" + second)
+        .then()
+        .statusCode(204);
+
+    assertUnread(0);
+  }
+
   /** An unverified account may be someone else's claim on the address. */
   @Test
   void invitation_toAnUnverifiedAccount_notifiesNobody() {

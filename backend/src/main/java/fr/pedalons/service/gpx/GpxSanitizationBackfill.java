@@ -5,6 +5,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.infrastructure.gpx.FitExporter;
+import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.asset.AssetRepository;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
@@ -12,7 +13,6 @@ import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.route.GpxProcessingService;
 import fr.pedalons.service.route.GpxSanitizer;
 import io.github.glandais.engine.gpx.GpxDocument;
-import io.github.glandais.engine.gpx.GpxParserJvm;
 import io.github.glandais.engine.gpx.GpxToPathJvm;
 import io.github.glandais.engine.gpx.GpxWriterJvm;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -237,7 +237,7 @@ public class GpxSanitizationBackfill {
       return null;
     }
     // Every stored GPX was written by gpx2web's writer, which only ever emitted UTF-8.
-    return GpxSanitizer.sanitize(GpxParserJvm.parse(new String(raw, StandardCharsets.UTF_8)));
+    return GpxSanitizer.sanitize(GpxXml.parse(new String(raw, StandardCharsets.UTF_8)));
   }
 
   static boolean isDirty(String gpxXml) {

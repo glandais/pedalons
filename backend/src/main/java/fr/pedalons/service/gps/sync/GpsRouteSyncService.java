@@ -14,13 +14,11 @@ import fr.pedalons.dto.gps.response.RouteUploadResponse;
 import fr.pedalons.enums.GpsAutoSyncState;
 import fr.pedalons.enums.GpsRouteSyncState;
 import fr.pedalons.enums.GpsServiceType;
-import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.infrastructure.gps.GpsAuth;
 import fr.pedalons.infrastructure.gps.GpsCallResult;
 import fr.pedalons.infrastructure.gps.GpsServiceClient;
 import fr.pedalons.infrastructure.gps.GpsTokenRefusedException;
 import fr.pedalons.infrastructure.gps.RouteMeta;
-import fr.pedalons.infrastructure.gpx.CoursePoint;
 import fr.pedalons.repository.gps.GpsRouteSyncRepository;
 import fr.pedalons.repository.gps.GpsRouteSyncRepository.Claim;
 import fr.pedalons.repository.gps.GpsRouteSyncRepository.ConnectionSummary;
@@ -46,8 +44,10 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Callable;
+import java.util.function.Supplier;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
@@ -288,6 +288,37 @@ public class GpsRouteSyncService {
    */
   public RouteUploadResponse uploadManually(
       Long domainId, Long userId, Long connectionId, Long routeId) {
+    refuseIfBlocked(connectionId);
+    Optional<Long> automatic =
+        tx(() ->
+            syncRepository.findAutoForRoute(domainId, connectionId, routeId).map(s -> s.getId()));
+    try {
+      return automatic.isPresent()
+          ? syncAutomaticNow(automatic.get(), connectionId)
+          : uploadTracked(domainId, userId, connectionId, routeId);
+    } finally {
+      markUsed(connectionId);
+    }
+  }
+
+  /**
+   * As {@link #uploadManually}, for a GPX that belongs to no route — a preview of the GPX tools
+   * (docs/LEDGER_*.md API-235): the same stops, the same reading of the service's refusals, the same
+   * errors. Always a creation: nothing records what was sent, so there is nothing to update.
+   */
+  public RouteUploadResponse uploadFileManually(
+      Long domainId, Long connectionId, byte[] gpx, RouteMeta meta) {
+    refuseIfBlocked(connectionId);
+    try {
+      Manual manual = prepare(connectionId, () -> prepareFile(domainId, connectionId, gpx, meta));
+      GpsCallResult.Ok ok = sendOrThrow(domainId, connectionId, manual);
+      return new RouteUploadResponse(true, null, ok.externalId());
+    } finally {
+      markUsed(connectionId);
+    }
+  }
+
+  private void refuseIfBlocked(Long connectionId) {
     Blocks blocks =
         tx(() -> {
           GpsServiceConnection connection = connectionRepository.findById(connectionId);
@@ -297,22 +328,16 @@ public class GpsRouteSyncService {
                   connection.getSyncReconnectRequiredAt(), connection.getSyncPausedUntil());
         });
     blocks.refuse(Instant.now());
-    Optional<Long> automatic =
-        tx(() ->
-            syncRepository.findAutoForRoute(domainId, connectionId, routeId).map(s -> s.getId()));
-    try {
-      return automatic.isPresent()
-          ? syncAutomaticNow(automatic.get(), connectionId)
-          : uploadTracked(domainId, userId, connectionId, routeId);
-    } finally {
-      tx(() -> {
-        GpsServiceConnection connection = connectionRepository.findById(connectionId);
-        if (connection != null) {
-          connection.markUsed();
-        }
-        return null;
-      });
-    }
+  }
+
+  private void markUsed(Long connectionId) {
+    tx(() -> {
+      GpsServiceConnection connection = connectionRepository.findById(connectionId);
+      if (connection != null) {
+        connection.markUsed();
+      }
+      return null;
+    });
   }
 
   /** The connection's stops, as the sync left them. */
@@ -363,17 +388,36 @@ public class GpsRouteSyncService {
       GpsAuth auth,
       byte[] usedToken,
       byte[] gpx,
-      String name,
-      String hash,
-      @Nullable String externalId,
-      List<CoursePoint> coursePoints,
-      @Nullable SurfaceType surfaceType) {}
+      RouteMeta meta,
+      /** Null for a file that belongs to no route: nothing is recorded about it. */
+      @Nullable String hash,
+      @Nullable String externalId) {}
 
   private RouteUploadResponse uploadTracked(
       Long domainId, Long userId, Long connectionId, Long routeId) {
-    Manual manual;
+    Manual manual = prepare(connectionId, () -> prepareManual(domainId, connectionId, routeId));
+    GpsCallResult.Ok ok = sendOrThrow(domainId, connectionId, manual);
+    String sent = ok.externalId() != null ? ok.externalId() : manual.externalId();
+    if (sent != null) {
+      tx(() -> {
+        syncRepository.upsertManual(
+            domainId,
+            userId,
+            connectionId,
+            routeId,
+            manual.meta().name(),
+            Objects.requireNonNull(manual.hash()),
+            sent,
+            Instant.now());
+        return null;
+      });
+    }
+    return new RouteUploadResponse(true, null, sent);
+  }
+
+  private Manual prepare(Long connectionId, Supplier<Manual> preparation) {
     try {
-      manual = tx(() -> prepareManual(domainId, connectionId, routeId));
+      return tx(preparation::get);
     } catch (RuntimeException e) {
       if (GpsTokenRefusedException.isCausedBy(e)) {
         // The refresh of an expired token was refused: access revoked at the service.
@@ -381,6 +425,10 @@ public class GpsRouteSyncService {
       }
       throw e;
     }
+  }
+
+  /** The call, replayed once after a 401 with a fresh token; any refusal is recorded and thrown. */
+  private GpsCallResult.Ok sendOrThrow(Long domainId, Long connectionId, Manual manual) {
     GpsCallResult result = send(manual, manual.auth());
     if (result instanceof GpsCallResult.Unauthorized) {
       GpsAuth refreshed = refreshAfter401(domainId, connectionId, manual);
@@ -389,24 +437,7 @@ public class GpsRouteSyncService {
       }
     }
     return switch (result) {
-      case GpsCallResult.Ok ok -> {
-        String sent = ok.externalId() != null ? ok.externalId() : manual.externalId();
-        if (sent != null) {
-          tx(() -> {
-            syncRepository.upsertManual(
-                domainId,
-                userId,
-                connectionId,
-                routeId,
-                manual.name(),
-                manual.hash(),
-                sent,
-                Instant.now());
-            return null;
-          });
-        }
-        yield new RouteUploadResponse(true, null, sent);
-      }
+      case GpsCallResult.Ok ok -> ok;
       case GpsCallResult.Unauthorized u -> throw markReconnectRequired(connectionId, "401");
       case GpsCallResult.PermissionRevoked p -> throw markReconnectRequired(connectionId, "412");
       case GpsCallResult.RateLimited rl -> {
@@ -427,8 +458,7 @@ public class GpsRouteSyncService {
 
   /** An update of the route recorded, created again if gone; or a creation. */
   private static GpsCallResult send(Manual manual, GpsAuth auth) {
-    RouteMeta meta =
-        new RouteMeta(manual.name(), null, manual.coursePoints(), manual.surfaceType());
+    RouteMeta meta = manual.meta();
     try {
       String externalId = manual.externalId();
       if (externalId != null) {
@@ -496,11 +526,33 @@ public class GpsRouteSyncService {
         auth,
         connection.getAccessTokenEncrypted(),
         routeGpx.read(asset),
-        name,
+        new RouteMeta(
+            name,
+            null,
+            WaypointExports.coursePoints(AnchoredWaypoint.fromRows(route.getWaypoints())),
+            route.getSurfaceType()),
         GpsSyncNames.hash(GpsSyncNames.contentKey(asset.getId(), asset.getContentRevision()), name),
-        externalId,
-        WaypointExports.coursePoints(AnchoredWaypoint.fromRows(route.getWaypoints())),
-        route.getSurfaceType());
+        externalId);
+  }
+
+  private Manual prepareFile(Long domainId, Long connectionId, byte[] gpx, RouteMeta meta) {
+    GpsServiceConnection connection = connectionRepository.findById(connectionId);
+    if (connection == null) {
+      throw new IllegalStateException("Connection vanished during the upload");
+    }
+    DomainGpsCredential credential =
+        credentialService
+            .getCredentials(domainId, connection.getServiceType())
+            .orElseThrow(() -> new BusinessException(ErrorCode.GPS_SERVICE_NOT_CONFIGURED));
+    return new Manual(
+        connection.getServiceType(),
+        tokens.client(connection.getServiceType()),
+        tokens.auth(connection, credential),
+        connection.getAccessTokenEncrypted(),
+        gpx,
+        meta,
+        null,
+        null);
   }
 
   /** Stops the connection until a reconnection, as the sync does; the error to throw. */

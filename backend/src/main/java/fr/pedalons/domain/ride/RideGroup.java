@@ -40,7 +40,7 @@ public class RideGroup extends BaseEntity {
   @Column(name = "start_at", nullable = false)
   private Instant startAt;
 
-  @ManyToOne(fetch = FetchType.EAGER)
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "route_id")
   @Nullable
   private Route route;

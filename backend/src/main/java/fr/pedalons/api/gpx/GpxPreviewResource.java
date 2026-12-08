@@ -576,6 +576,20 @@ public class GpxPreviewResource {
         description = "Unauthorized",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
+        responseCode = "409",
+        description =
+            "GPS_RECONNECT_REQUIRED: the service refuses the user's token, or (Garmin) the course"
+                + " permission was withdrawn; only connecting the service again helps",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description = "GPS_RATE_LIMITED: the service asked to wait; Retry-After gives the seconds",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "503",
+        description = "GPS_UPLOAD_FAILED: the service failed or refused the upload",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
         responseCode = "404",
         description = "Preview not found or expired",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))

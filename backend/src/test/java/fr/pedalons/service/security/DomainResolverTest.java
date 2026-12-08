@@ -109,6 +109,14 @@ class DomainResolverTest extends AbstractResourceTest {
     given().header("X-Forwarded-Host", ALIAS_HOST).when().get("/api/config").then().statusCode(404);
   }
 
+  /** docs/LEDGER_*.md SEC-50: an alias still active must not keep a deactivated site open. */
+  @Test
+  void request_onAliasOfAnInactiveDomain_isNotResolved() {
+    dataService.setDomainActive(domain, false);
+
+    given().header("X-Forwarded-Host", ALIAS_HOST).when().get("/api/config").then().statusCode(404);
+  }
+
   @Test
   void request_onUnknownHost_returnsDomainNotFound() {
     given()

@@ -129,7 +129,12 @@ public class NotificationRecipientResolver {
        * union, read by the team's webhook): a ride update tells each rider what concerns their
        * group (docs/LEDGER_*.md NOTIF-20). Stored on their inbox row.
        */
-      Map<Long, List<NotificationChange>> recipientChanges) {
+      Map<Long, List<NotificationChange>> recipientChanges,
+      /**
+       * When the notification stops counting as unread whatever its type says: an invitation's own
+       * end (docs/LEDGER_*.md NOTIF-18). Null: the type decides.
+       */
+      @Nullable Instant expiresAt) {
 
     Resolution(
         Team team,
@@ -153,7 +158,26 @@ public class NotificationRecipientResolver {
           recipients,
           Map.of(),
           true,
-          Map.of());
+          Map.of(),
+          null);
+    }
+
+    /** The same, no longer counted as unread from {@code expiry} on. */
+    Resolution withExpiresAt(Instant expiry) {
+      return new Resolution(
+          team,
+          subjectType,
+          subjectSlug,
+          subjectName,
+          subjectDateTime,
+          subjectTimezone,
+          excerpt,
+          changes,
+          recipients,
+          recipientDateTimes,
+          relayedToTeam,
+          recipientChanges,
+          expiry);
     }
 
     /** The same, about another start: the one every recipient shares, a group's. */
@@ -170,7 +194,8 @@ public class NotificationRecipientResolver {
           recipients,
           recipientDateTimes,
           relayedToTeam,
-          recipientChanges);
+          recipientChanges,
+          expiresAt);
     }
 
     /** The start each recipient reads: their own if they have one, else the subject's. */
@@ -276,7 +301,8 @@ public class NotificationRecipientResolver {
         base.recipients(),
         ownStarts(ride, registered),
         true,
-        Map.of());
+        Map.of(),
+        null);
   }
 
   /** Rider id → their group's start, for those whose group does not leave with the ride. */
@@ -397,7 +423,8 @@ public class NotificationRecipientResolver {
             base.recipients(),
             base.recipientDateTimes(),
             rideMoved || placeMoved,
-            recipientChanges));
+            recipientChanges,
+            null));
   }
 
   /**
@@ -504,15 +531,16 @@ public class NotificationRecipientResolver {
             .orElse(List.of());
     return Optional.of(
         new Resolution(
-            team,
-            NotificationSubjectType.TEAM,
-            team.getSlug(),
-            team.getName(),
-            null,
-            null,
-            null,
-            List.of(),
-            recipients));
+                team,
+                NotificationSubjectType.TEAM,
+                team.getSlug(),
+                team.getName(),
+                null,
+                null,
+                null,
+                List.of(),
+                recipients)
+            .withExpiresAt(invitation.getExpiresAt()));
   }
 
   /**

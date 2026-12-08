@@ -2,6 +2,7 @@ package fr.pedalons.service.notification;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -237,5 +238,46 @@ class ModerationNotificationTest extends AbstractResourceTest {
     drain();
 
     assertTrue(notifications.notificationTypesFor(user1).isEmpty());
+  }
+
+  // ------------------------------------------------------------------ once decided (NOTIF-18)
+
+  private boolean stillCounts(User user) {
+    return notifications.expiresAtFor(user).stream()
+        .anyMatch(expiry -> expiry.isEmpty() || expiry.get().isAfter(Instant.now()));
+  }
+
+  /** docs/LEDGER_*.md NOTIF-18: whoever decides, the whole moderation is done with it. */
+  @Test
+  void reportDecided_stopsCountingForEveryModerator_notTheOtherTargets() {
+    // Written by a plain member: a moderator's own content is told to the other admins only.
+    dataService.addUserToTeam(user4, team1, TeamRole.MEMBER);
+    Post post = dataService.createPost(team1, user3, "Post", yesterday, Visibility.PUBLIC);
+    Post other = dataService.createPost(team1, user3, "Other", yesterday, Visibility.PUBLIC);
+    report(USER4, ReportTargetType.POST, post.getId());
+    drain();
+    assertTrue(stillCounts(user2));
+    assertTrue(stillCounts(platformAdmin));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .contentType("application/json")
+        .body(
+            new ModerationDecisionRequest(
+                ReportTargetType.POST, TsidUtils.toString(post.getId()), ModerationAction.DISMISS))
+        .when()
+        .post("/api/teams/" + team1Slug + "/reports/resolve")
+        .then()
+        .statusCode(204);
+
+    assertFalse(stillCounts(user2));
+    assertFalse(stillCounts(platformAdmin), "someone else decided");
+
+    // A report on something else still waits, the first one stays settled.
+    report(USER4, ReportTargetType.POST, other.getId());
+    drain();
+    assertTrue(stillCounts(platformAdmin));
+    assertEquals(2, reportsFor(platformAdmin).size());
   }
 }

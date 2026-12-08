@@ -14,6 +14,7 @@ import { TeamAdminLayout } from '@/components/team/TeamAdminLayout'
 import { ModerationQueue } from '@/components/moderation/ModerationQueue'
 import { useCanonicalPath } from '@/hooks/useCanonicalPath'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { invalidateNotifications } from '@/lib/notificationInvalidation'
 import { invalidateModeratedContent } from '@/lib/moderationCacheInvalidation'
 import { useTeamReportsData } from './teamReportsData'
 import { teamAccess } from '@/lib/teamAccess'
@@ -68,6 +69,7 @@ export function TeamReportsPage() {
                   })
                   void queryClient.invalidateQueries({ queryKey: getListAdminReportsQueryKey() })
                   void invalidateModeratedContent(queryClient)
+                  invalidateNotifications(queryClient)
                 },
               }
             )

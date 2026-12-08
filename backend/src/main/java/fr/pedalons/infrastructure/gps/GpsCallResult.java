@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The outcome of one route call to a GPS service (create, update, delete), with what the caller
- * needs to decide what comes next — which {@link RouteUploadResult} loses, keeping only a message.
+ * needs to decide what comes next.
  * docs/LEDGER_*.md API-120.
  */
 public sealed interface GpsCallResult {
@@ -68,19 +68,5 @@ public sealed interface GpsCallResult {
 
   static boolean isSuccess(HttpResponse<?> response) {
     return response.statusCode() >= 200 && response.statusCode() < 300;
-  }
-
-  /** The manual upload's answer, which only knows success or a message. */
-  default RouteUploadResult toUploadResult() {
-    return switch (this) {
-      case Ok ok -> RouteUploadResult.success(ok.externalId());
-      case NotFound n -> RouteUploadResult.failure("Upload failed: 404");
-      case Unauthorized u -> RouteUploadResult.failure("Upload failed: 401");
-      case PermissionRevoked p -> RouteUploadResult.failure("Upload failed: 412");
-      case RateLimited r -> RouteUploadResult.failure("Upload failed: 429");
-      case Failed f ->
-          RouteUploadResult.failure(
-              "Upload failed: " + (f.status() > 0 ? Integer.toString(f.status()) : f.message()));
-    };
   }
 }

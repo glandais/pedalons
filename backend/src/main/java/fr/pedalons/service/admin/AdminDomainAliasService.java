@@ -87,7 +87,7 @@ public class AdminDomainAliasService {
   }
 
   private void assertHostnameAvailable(String hostname) {
-    if (domainRepository.findByDomain(hostname).isPresent()
+    if (domainRepository.existsByDomain(hostname)
         || domainAliasRepository.existsByHostname(hostname)) {
       throw new ConflictException(ErrorCode.DOMAIN_ALIAS_HOSTNAME_EXISTS);
     }

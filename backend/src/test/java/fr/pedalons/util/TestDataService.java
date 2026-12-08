@@ -170,6 +170,11 @@ public class TestDataService {
   }
 
   @Transactional
+  public void setDomainActive(Domain domain, boolean active) {
+    domainRepository.findById(domain.getId()).setActive(active);
+  }
+
+  @Transactional
   public void softDeleteTeam(Team team) {
     Team managed = teamRepository.findById(team.getId());
     managed.setDeleted(true);

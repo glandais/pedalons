@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { IconCheck, IconX, IconUsers, IconLogin } from '@tabler/icons-react'
 import { Alert, Button, Center, Loader, Text } from '@mantine/core'
 import { TransactionalCard, TransactionalCardShell } from '@/components/common/TransactionalCard'
+import { invalidateNotifications } from '@/lib/notificationInvalidation'
 import { paths } from '@/config/paths'
 import { useAuthStore } from '@/store/authStore'
 import { preview, accept } from '@/api/endpoints/invitations/invitations'
@@ -92,6 +93,7 @@ export function AcceptInvitationPage() {
         sessionStorage.removeItem(TOKEN_STORAGE_KEY)
         // A new membership: every teams listing, the team switcher's (WEB-111) and the home's included.
         queryClient.invalidateQueries({ queryKey: getListTeamsQueryKey() })
+        invalidateNotifications(queryClient)
         setState('accepted')
         if (invitation) {
           navigate(paths.team(invitation.teamSlug), { replace: true })

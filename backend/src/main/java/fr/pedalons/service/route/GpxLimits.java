@@ -22,7 +22,8 @@ import java.util.List;
  * <ul>
  *   <li>{@link #MAX_GPX_SIZE_BYTES}: an uploaded file, on every HTTP route that takes one (GPX
  *       tools create, update and merge — whose files are also bound together by {@link
- *       #MAX_MERGE_TOTAL_BYTES} —, team route create and update), through {@code api.gpx.GpxUploads}. The
+ *       #MAX_MERGE_TOTAL_BYTES} —, team route create and update), through {@code api.gpx.GpxUploads}, and
+ *       a GPX or FIT attached to content, in {@code AssetService} (docs/LEDGER_*.md SEC-46). The
  *       biketeam migration reads its files server to server and is not bound by it — the distance
  *       bound below still applies to it;
  *   <li>{@link #MAX_PLANNER_POINTS}: the planner points of a JSON request ({@code @Size} on the DTO

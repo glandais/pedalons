@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **775 entrées livrées**, et des 55 entrées encore ouvertes dont une part l'est.
+Index des **782 entrées livrées**, et des 55 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -479,6 +479,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3 — 2026-12-01
 - [x] [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine — en partie, le reste est ouvert
 - [x] [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée — 2026-12-07
+- [x] [`API-235`](ledger/API/API-235.md) L'envoi d'un aperçu GPX vers un service GPS répond 200 quand il échoue — 2026-12-08
 - [x] [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe — en partie, le reste est ouvert
 - [x] [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie — en partie, le reste est ouvert
 - [x] [`API-232`](ledger/API/API-232.md) Sortie : météo en un point, tri des parcours par dernière utilisation, départ et vent dans la liste, pratique du groupe — 2026-11-29
@@ -723,6 +724,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`NOTIF-10`](ledger/NOTIF/NOTIF-10.md) Une modification de sortie faite pendant l'envoi du `RIDE_UPDATED` précédent est de nouveau annoncée — 2026-10-11
 - [x] [`NOTIF-9`](ledger/NOTIF/NOTIF-9.md) Notifications — livrées, en production depuis le 21 septembre 2026 — 2026-09-21
 - [x] [`NOTIF-4`](ledger/NOTIF/NOTIF-4.md) Le canal e-mail des notifications n'a pas de test e2e — 2026-11-29
+- [x] [`NOTIF-3`](ledger/NOTIF/NOTIF-3.md) Webhook d'équipe : le *DNS rebinding* n'est pas couvert — 2026-12-08
 
 ## MOD — Modération et signalement de contenu
 
@@ -772,9 +774,12 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`SEC-54`](ledger/SEC/SEC-54.md) Une demande d'envoi liée au compte n'est bornée que par adresse de destination — 2026-12-07
 - [x] [`SEC-53`](ledger/SEC/SEC-53.md) Liste de refus des pièces jointes : le label du modèle, pas seulement celui de Magika — 2026-11-16
 - [x] [`SEC-51`](ledger/SEC/SEC-51.md) Une réponse de l'API distingue deux cas qu'elle devrait confondre pour un appelant sans droit — 2026-11-17
+- [x] [`SEC-50`](ledger/SEC/SEC-50.md) La désactivation d'un domaine ne s'applique pas à tous les chemins de résolution — 2026-12-08
 - [x] [`SEC-49`](ledger/SEC/SEC-49.md) Un quota d'envoi suit le motif compter-puis-insérer (même famille que `SEC-35` et `SEC-39`) — 2026-12-07
 - [x] [`SEC-48`](ledger/SEC/SEC-48.md) Un appel facturé à un fournisseur n'avait pas de quota par compte — 2026-12-07
 - [x] [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé — en partie, le reste est ouvert
+- [x] [`SEC-46`](ledger/SEC/SEC-46.md) Un chemin d'envoi de trace échappe à la borne de taille posée par `SEC-6` — 2026-12-08
+- [x] [`SEC-45`](ledger/SEC/SEC-45.md) Une bibliothèque d'analyse de fichiers de trace n'est pas protégée contre l'expansion d'entités — 2026-12-08
 - [x] [`SEC-44`](ledger/SEC/SEC-44.md) Une entrée pré-authentification n'est pas bornée en mémoire avant validation — 2026-12-07
 - [x] [`SEC-43`](ledger/SEC/SEC-43.md) Un ancien point d'API contourne la règle « personne ne rejoint une équipe sans un clic à soi » — 2026-11-17
 - [x] [`SEC-42`](ledger/SEC/SEC-42.md) Un envoi de fichier refusé laisse sa copie temporaire sur le disque du backend — 2026-11-17
@@ -830,10 +835,12 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`AUD-18`](ledger/AUD/AUD-18.md) Zoom rendu — 2026-09-30
 - [x] [`AUD-17`](ledger/AUD/AUD-17.md) Index en double retirés — 2026-09-30
 - [x] [`AUD-16`](ledger/AUD/AUD-16.md) Le device flow a ses tests backend — 2026-10-01
+- [x] [`AUD-15`](ledger/AUD/AUD-15.md) `FetchType.EAGER` sur neuf `@ManyToOne` (`Ride`, `RideGroup`, `Trip`, `TripStage`, `UserTeam`) — 2026-12-08
 - [x] [`AUD-14`](ledger/AUD/AUD-14.md) `@Transactional` retiré des resources — 2026-09-30
 - [x] [`AUD-13`](ledger/AUD/AUD-13.md) Journaux JSON centralisés — 2026-09-29
 - [x] [`AUD-12`](ledger/AUD/AUD-12.md) Alertes — 2026-09-29
 - [x] [`AUD-11`](ledger/AUD/AUD-11.md) Métriques — 2026-09-29
+- [x] [`AUD-10`](ledger/AUD/AUD-10.md) Aucune procédure de rotation des secrets dans `OPERATIONS.md` (clés JWT, `ENCRYPTION_KEY`, mots de passe… — 2026-12-08
 - [x] [`AUD-9`](ledger/AUD/AUD-9.md) imgproxy ne sert que les URLs signées par le backend — 2026-12-07
 - [x] [`AUD-7`](ledger/AUD/AUD-7.md) Limites mémoire — 2026-09-29
 - [x] [`AUD-5`](ledger/AUD/AUD-5.md) Un healthcheck sur chaque service — 2026-09-30

@@ -198,7 +198,7 @@ public class AuthService {
             authToken.getPendingDomainId(), "Pending domain ID should not be null");
     Domain domain =
         domainRepository
-            .findByIdOptional(domainId)
+            .findActiveById(domainId)
             .orElseThrow(() -> new BadRequestException(ErrorCode.DOMAIN_NOT_FOUND));
 
     // Create user from pending data

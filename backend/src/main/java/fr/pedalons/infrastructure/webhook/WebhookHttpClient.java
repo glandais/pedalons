@@ -1,16 +1,25 @@
 package fr.pedalons.infrastructure.webhook;
 
+import io.vertx.core.Future;
+import io.vertx.core.Vertx;
+import io.vertx.core.buffer.Buffer;
+import io.vertx.core.http.HttpClient;
+import io.vertx.core.http.HttpClientOptions;
+import io.vertx.core.http.HttpMethod;
+import io.vertx.core.http.RequestOptions;
+import io.vertx.core.net.SocketAddress;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -26,9 +35,13 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
  *   <li>short timeouts, and the response body is never read back to the caller.
  * </ul>
  *
- * <p>A host that resolves to a public address when checked and to a private one when connected (DNS
- * rebinding) is not covered: {@code HttpClient} resolves again. Closing that gap would mean pinning
- * the address, which {@code HttpClient} does not allow without giving up TLS name checks.
+ * <p>The address checked is the address called (docs/LEDGER_*.md NOTIF-3): the name is resolved
+ * once, and the connection goes to that address, so a name that answers a public address to the
+ * check and an internal one a moment later (DNS rebinding) gains nothing. That is why this is a
+ * Vert.x client and not {@code java.net.http.HttpClient}, which resolves the name itself: {@code
+ * setServer} gives the address to connect to while the URL's host still makes the TLS server name,
+ * the certificate check and the {@code Host} header. Connections are not kept: the next post
+ * resolves, and checks, again.
  */
 @ApplicationScoped
 public class WebhookHttpClient {
@@ -41,11 +54,13 @@ public class WebhookHttpClient {
       defaultValue = "false")
   boolean allowPrivateAddresses;
 
-  private final HttpClient client =
-      HttpClient.newBuilder()
-          .followRedirects(HttpClient.Redirect.NEVER)
-          .connectTimeout(TIMEOUT)
-          .build();
+  private final HttpClient client;
+
+  @Inject
+  public WebhookHttpClient(Vertx vertx) {
+    this.client =
+        vertx.createHttpClient(new HttpClientOptions().setKeepAlive(false).setVerifyHost(true));
+  }
 
   /** Thrown for a URL that must not be called at all — never retried. */
   public static class ForbiddenTargetException extends Exception {
@@ -57,15 +72,46 @@ public class WebhookHttpClient {
   /** Posts {@code json} and returns the HTTP status. */
   public int post(URI url, String json)
       throws ForbiddenTargetException, IOException, InterruptedException {
-    checkTarget(url, allowPrivateAddresses);
-    HttpRequest request =
-        HttpRequest.newBuilder(url)
-            .timeout(TIMEOUT)
-            .header("Content-Type", "application/json")
-            .header("User-Agent", "Pedalons-Webhook/1")
-            .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
-            .build();
-    return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+    InetAddress address = checkTarget(url, allowPrivateAddresses, InetAddress::getAllByName);
+    boolean ssl = "https".equalsIgnoreCase(url.getScheme());
+    int port = url.getPort() != -1 ? url.getPort() : ssl ? 443 : 80;
+    RequestOptions options =
+        new RequestOptions()
+            .setMethod(HttpMethod.POST)
+            .setAbsoluteURI(url.toString())
+            .setServer(SocketAddress.inetSocketAddress(port, address.getHostAddress()))
+            .setFollowRedirects(false)
+            .setConnectTimeout(TIMEOUT.toMillis())
+            .setIdleTimeout(TIMEOUT.toMillis())
+            .putHeader("Content-Type", "application/json")
+            .putHeader("User-Agent", "Pedalons-Webhook/1");
+    Future<Integer> status =
+        client
+            .request(options)
+            .compose(request ->
+                request
+                    .send(Buffer.buffer(json, StandardCharsets.UTF_8.name()))
+                    .map(response -> {
+                      // The status is all that is read: the connection goes with the body unread.
+                      request.connection().close();
+                      return response.statusCode();
+                    }));
+    try {
+      return status
+          .toCompletionStage()
+          .toCompletableFuture()
+          .get(2 * TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+    } catch (ExecutionException e) {
+      throw new IOException("Webhook call failed: " + e.getCause().getMessage(), e.getCause());
+    } catch (TimeoutException e) {
+      throw new IOException("Webhook call timed out", e);
+    }
+  }
+
+  /** How a name is resolved; tests stand in for the DNS. */
+  @FunctionalInterface
+  interface Resolver {
+    InetAddress[] resolve(String host) throws UnknownHostException;
   }
 
   /**
@@ -92,27 +138,27 @@ public class WebhookHttpClient {
     return true;
   }
 
-  static void checkTarget(URI url, boolean allowPrivate) throws ForbiddenTargetException {
+  /** The address to connect to, every address of the host having been checked. */
+  static InetAddress checkTarget(URI url, boolean allowPrivate, Resolver resolver)
+      throws ForbiddenTargetException {
     if (!"https".equalsIgnoreCase(url.getScheme()) && !allowPrivate) {
       throw new ForbiddenTargetException("Only https webhooks are allowed");
     }
     if (url.getHost() == null) {
       throw new ForbiddenTargetException("No host");
     }
-    if (allowPrivate) {
-      return;
-    }
     InetAddress[] addresses;
     try {
-      addresses = InetAddress.getAllByName(url.getHost());
+      addresses = resolver.resolve(url.getHost());
     } catch (UnknownHostException e) {
       throw new ForbiddenTargetException("Unknown host " + url.getHost());
     }
     for (InetAddress address : addresses) {
-      if (isInternal(address)) {
+      if (!allowPrivate && isInternal(address)) {
         throw new ForbiddenTargetException("Host resolves to a non-public address");
       }
     }
+    return addresses[0];
   }
 
   static boolean isInternal(InetAddress address) {
