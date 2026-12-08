@@ -85,7 +85,7 @@ Order, on a new deployment:
 3. The backend log says
    `Biketeam live migration enabled (export …, public site …)`.
 4. A migration of a small team (`gaby`) against **staging**, then against production, then its
-   switch-over on biketeam (production rollout tracked as ledger `MIG-1`).
+   switch-over on biketeam (done in production on 2026-12-08, ledger `MIG-1`).
 
 Rolling out the end of `dryRun` and `reset` (ledger `MIG-16`): **Pédalons first, biketeam second**.
 The new Pédalons ignores both claims of the request token and both fields of the trigger, so a

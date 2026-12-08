@@ -1,37 +1,31 @@
 ---
 id: MIG-1
 title: "Passage réel"
-status: open
+status: done
+done: 2026-12-08
 group: "Mise en production"
-kind: externe
-priority: P1
 e2e: none
-recette: prod:todo
-verified: 2026-12-07
+recette: prod:done
 ---
 
-## Reste à faire
-
-`MIG-1` **Passage réel** : les secrets sont posés des deux côtés et les essais sont faits
-(part livrée sous le même identifiant) ; reste la bascule de chaque équipe : une dernière
-migration, puis le bouton « Basculer vers Pédalons » de son admin sur biketeam, qui enregistre
-la table d'URL de la dernière migration réussie et redirige (`MIG-16` ; aucune bascule en
-production au 16 novembre 2026 : `prendslaroue.fr/<équipe>` répond 200, sans redirection, pour
-les cinq équipes migrées). **Avant** : déployer le retrait de `dryRun`/`reset`, Pédalons
-d'abord, biketeam ensuite (plan §10, point 5) — fait côté Pédalons (production sur `3b8a0b8`,
-API `15.0.0`, qui contient `MIG-16`) ; côté biketeam le commit est poussé, son déploiement
-reste à confirmer. État de la production au 16 novembre 2026 : 22 migrations `SUCCEEDED`,
-aucune en échec, pour cinq équipes — `n-peloton` (16, la dernière le 13 novembre, 7 286 lignes
-dans `biketeam_migration_map`), `gaby` (3, 216 lignes), `kergravoul` (1, le 28 octobre,
-1 297 lignes), `numa_benamer` (1, le 26 octobre, 99 lignes) et `hibroute` (1, le 27 octobre,
-20 lignes). Pour chaque équipe qui a un domaine personnalisé chez biketeam, vérifier que
-la redirection fonctionne : elle se règle au proxy, au cas par cas (plan §13, décision 11).
-
-**Relevé du 7 décembre 2026** : 37 migrations `SUCCEEDED`, aucune en échec, pour six équipes (`Tomacla` s'est ajoutée le
-2 décembre ; N-Peloton en compte 30, la dernière le 4 décembre). Toujours aucune bascule pour les cinq premières :
-`prendslaroue.fr/<équipe>` y répond 200, sans redirection (`Tomacla` non vérifiée).
-
 ## Livré
+
+`MIG-1` **Passage réel : première bascule en production, l'équipe `gaby`** (8 décembre 2026, contrat
+inchangé) — dernière migration `SUCCEEDED` le 8 décembre à 18 h 26 UTC (la cinquième, sans
+avertissement, 216 lignes dans `biketeam_migration_map`), puis « Basculer vers Pédalons » sur
+biketeam (`MIG-16`). Vérifié le même jour : `prendslaroue.fr/gaby`, `/rides` et `/trips` répondent
+302 vers `pedalons.fr/equipes/gaby`, `/maps` vers ses parcours, `/api/teams/gaby` répond 410
+`TEAM_MIGRATED` ; les 4 sorties, 8 voyages et 106 parcours redirigent chacun vers leur propre page
+(404 en anonyme pour presque tous : l'équipe est privée, c'est attendu). Pas de test propre, c'est
+une étape d'exploitation.
+
+**Les autres équipes ne sont pas basculées**, et l'entrée est close sans les attendre (décision du
+propriétaire, 8 décembre 2026) : la bascule est un bouton que l'admin de chaque équipe actionne sur
+biketeam quand il le décide, après une dernière migration. Au 8 décembre, `n-peloton` (34
+migrations, la dernière le jour même), `kergravoul`, `numa_benamer`, `hibroute` et `tomacla` (une
+chacune) ont toutes migré sans échec et répondent encore 200 sur biketeam. À la bascule d'une équipe
+qui a un domaine personnalisé chez biketeam, vérifier sa redirection : elle se règle au proxy, au cas
+par cas (plan §13, décision 11) ; rien n'a été vérifié de ce côté à ce jour. Le passage des 302 en 301 est `MIG-2`.
 
 `MIG-1` **Mise en production : secrets posés et essais faits** (11 au 15 octobre 2026, contrat inchangé) — Constaté à la relecture du 16 octobre 2026 (production sur `ac130fc5`). La migration en direct est
 configurée des deux côtés en production : les variables `PEDALONS_BIKETEAM_*` (export depuis
@@ -45,6 +39,4 @@ sur `pedalons-prod_backend`, et le biketeam de production a déclenché ses jobs
 essai migre réellement dans Pédalons, sans bascule (plan §0) : les deux équipes existent donc en
 production pendant que biketeam reste la source. Pas de test propre, c'est une étape
 d'exploitation ; le code qu'elle exerce est couvert par `BiketeamLiveMigrationTest` et par la suite
-e2e de la migration. **Reste ouvert sous le même identifiant** : le passage réel (`dryRun` décoché ;
-aucun job réel en production au 16 octobre 2026) et la vérification, équipe par équipe, de la
-redirection des domaines personnalisés.
+e2e de la migration. La suite, le passage réel, est ci-dessus.
