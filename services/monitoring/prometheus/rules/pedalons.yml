@@ -83,10 +83,17 @@ groups:
 
       # Working set: what the kernel cannot reclaim before killing. Varnish's cache alone is two
       # thirds of its limit by design (VARNISH_SIZE), so it runs high but should stay under this.
+      # osm-route-details and versatiles read files far larger than their limit (mapped graph, planet):
+      # their working set is mostly page cache, which the kernel takes back, and reaches any limit.
+      # Theirs is anonymous memory plus swap instead, what they really hold (docs/LEDGER_*.md OPS-58).
       - alert: ContainerNearMemoryLimit
         expr: |
           max by (container_label_com_docker_stack_namespace, container_label_com_docker_swarm_service_name) (
-            container_memory_working_set_bytes{container_label_com_docker_swarm_service_name!=""}
+            (
+              container_memory_working_set_bytes{container_label_com_docker_swarm_service_name!="", container_label_com_docker_swarm_service_name!~"pedalons-shared_(osm-route-details|versatiles)"}
+                or
+              (container_memory_rss{container_label_com_docker_swarm_service_name=~"pedalons-shared_(osm-route-details|versatiles)"} + container_memory_swap)
+            )
               / (container_spec_memory_limit_bytes > 0)
           ) > 0.9
         for: 30m

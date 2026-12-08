@@ -241,7 +241,7 @@ IDs are TSIDs (`bigint`), not sequences: generate one inline with
 ## Deployment and operations
 
 A host runs one shared stack (`docker-compose.shared.yml`:
-osm-route-details for the elevation profile and surface of routes, on the `pedalons-shared` network) plus one `docker-compose.yml` stack per environment, behind Caddy.
+osm-route-details for the elevation profile and surface of routes, versatiles for its street tiles, on the `pedalons-shared` network) plus one `docker-compose.yml` stack per environment, behind Caddy.
 Route computation and geocoding are bought from Stadia Maps, with a key per environment; the
 maps' search bar calls Stadia Maps from the browser, authenticated by the page's domain, so a new
 hostname has to be declared on their dashboard.

@@ -117,8 +117,7 @@ if $MONITORING; then
 fi
 
 if $SHARED; then
-  # Its .env is optional: the shared stack reads no variable of its own any more, the file only
-  # carries the keys of the monitoring stack (--monitoring).
+  # ORD_GRAPH_NAME and VERSATILES_FILE, beside the keys of the monitoring stack (--monitoring).
   if [[ -f .env ]]; then
     set -a
     . ./.env
@@ -127,6 +126,10 @@ if $SHARED; then
   # Swarm does not create the source of a bind mount: a missing directory fails the task of
   # osm-route-details (and with it the altitude of every environment).
   mkdir -p ./data/osm-route-details-graph
+  # Without its planet file `versatiles` would restart in a loop and every new track would lose its
+  # surface (docs/OPERATIONS.md, « The street tiles »; docs/LEDGER_*.md OPS-58).
+  [[ -n "${VERSATILES_FILE:-}" && -r "./data/versatiles/$VERSATILES_FILE" ]] \
+    || die "VERSATILES_FILE must name in .env a file of $REPO_ROOT/data/versatiles (see docs/OPERATIONS.md, The street tiles)"
   log "deploying stack pedalons-shared"
   # --prune, like the other stacks: a service removed from the file leaves the stack (osm-surface,
   # docs/LEDGER_*.md OPS-58), instead of running on unnoticed.

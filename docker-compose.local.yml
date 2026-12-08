@@ -46,6 +46,9 @@ services:
       service: osm-route-details
     container_name: ${ENV_NAME}-osm-route-details
     restart: unless-stopped
+    # No 67 GB planet on a workstation: the public server instead of the shared stack's `versatiles`.
+    environment:
+      ORD_TYPOLOGY__URL: https://tiles.versatiles.org/tiles/osm/{z}/{x}/{y}
     ports:
       - "127.0.0.1:18003:8080"
 

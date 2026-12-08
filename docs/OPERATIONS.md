@@ -13,7 +13,7 @@ Caddy terminates TLS on the host and reverse-proxies each hostname to that envir
 reconciles: a `deploy` converges the running services onto the file, and a task that dies is
 rescheduled rather than left for a `restart:` policy.
 
-`docker-compose.shared.yml` holds what carries no application data: `osm-route-details` (elevation profile and surface
+`docker-compose.shared.yml` holds what carries no application data: `versatiles` (the street tiles of the next one, see [The street tiles](#the-street-tiles)) and `osm-route-details` (elevation profile and surface
 of routes: the backends read their elevations there, `fast` for a save or the planner, `full` for the
 HD catch-up, which also writes the surface; ledger `API-150`, `OPS-58`). `osm-surface`, which only
 a release older than phase E called, left it on 2026-11-07 (see
@@ -230,7 +230,8 @@ limit is killed by the kernel (`OOMKilled` in `docker inspect`, `task: non-zero 
 | static-map | 1G | ≈ 360 Mo résidents, 2 rendus à la fois, renderer recréé tous les 250 rendus, `MALLOC_ARENA_MAX=2` |
 | traefik | 256M | |
 | goatcounter | 128M | production only; 36 to 40 MiB at rest, the rest for CSV exports and the dashboard |
-| osm-route-details (shared) | 3G | 2G until 2026-11-17, raised for the graph of France (ledger `OPS-61`: 105 MB after start, 1.0 GB after thirteen deposits and the first generations in production; 1.10 GB at worst on a workstation with 18 team overlays, the altitude alone reached 1.4 GB, both peaks together not measured); ledger `OPS-58`; with the route generator's graph in service since 2026-11-16 (ledger `OPS-60`): 238 MB after start, 621 MB after thirteen overlay deposits and two generations, peak 662 MB (about 1.07 GiB at worst measured outside a container). Its two tile caches at 256 MB each (512 by default) plus the requests in flight, `MALLOC_ARENA_MAX=2`; 1G was measured too tight on 2026-11-10 (~1.4 GB with swap under the backfill), still being watched |
+| osm-route-details (shared) | 4G | 3G until 2026-12-08 (ledger `OPS-58`). Over the twelve days of one task, anonymous memory plus swap levelled off at 2.0 GiB by day and peaked at 2.75 GiB during the nightly overlay deposits; no leak seen, no OOM. The rest is page cache of the planet's graph, which fills any limit: judge it on `container_memory_rss + container_memory_swap`, never on the working set. Its two tile caches at 256 MB each (512 by default), the generator's budget at 800 MB, `MALLOC_ARENA_MAX=2` |
+| versatiles (shared) | 512M | the street tiles of osm-route-details; about 10 MB resident, the rest page cache |
 | monitoring stack | 2G in all | see [Monitoring](#monitoring); ~1 GB resident |
 
 **The backend has no `-Xmx`.** The image's entrypoint (`run-java.sh`, from the Jib base image
@@ -266,11 +267,12 @@ resident memory once the cache fills; keep `VARNISH_MEMORY` about half as much a
 **What a host must hold**: these are ceilings, not usage — but a host should hold the sum of them.
 Per environment, 7.3 GB (7.4 GB in production, with goatcounter), plus 2 GB during a rolling update (a second backend and frontend run
 beside the old ones, see above); on top, the shared stack's osm-route-details
-(3 GB), and the monitoring stack (2 GB). Two environments with the defaults come to about 24 GB with the host's own share
+and versatiles (4.5 GB), and the monitoring stack (2 GB). Two environments with the defaults come to about 25 GB with the host's own share
 (Caddy, Docker, the OS): a 32 GB host holds them with room to spare — since 2026-10-17 no routing
 tiles compete for its page cache (`OPS-48`). A staging environment can take less through its own `.env` (`BACKEND_MEMORY=1G`,
 `VARNISH_SIZE=256M`, `VARNISH_MEMORY=512M`); prod, more `BACKEND_MEMORY` if `docker stats` shows the
-backend near its limit.
+backend near its limit. On the current host production has `BACKEND_MEMORY=8G`: the limits add up to
+30.4 GiB of its 31.25 (2026-12-08), for about 10 in use — the next raise has to take from another service.
 
 ### Only Caddy may reach traefik
 
@@ -840,6 +842,45 @@ order, because step 2's old backend still talks to `valhalla` until it is replac
    from `~/shared/.env`, and delete the cold copy `OPS-9` had sent to the backup host
    (`pedalons-shared/` there).
 
+### The street tiles
+
+osm-route-details matches tracks on VersaTiles street tiles (surface, bridges, tunnels). On the server they
+come from the `versatiles` service of the shared stack, which serves a local copy of the planet,
+`~/shared/data/versatiles/<VERSATILES_FILE>` (67 GB, not backed up: it is downloaded again). A workstation
+and the e2e stack keep the public server, `tiles.versatiles.org`. Keep the **whole planet**: outside the
+extent of an extract the answer is 204, read as "no street here", and routes abroad would lose their
+surface without any error.
+
+A release comes out every two to four months ([list](https://download.versatiles.org/)); nothing forces an
+update, the surface only ages. To install one, under its own dated name:
+
+```bash
+cd ~/shared/data/versatiles
+F=osm-vector.20261027.versatiles; U=https://download.versatiles.org/osm-vector/$F
+curl -fLO "$U.sha256"
+# A loop and not --retry, which starts again from the first byte when the connection is cut;
+# --speed-limit drops a connection that has slowed down (seen: 35 MB/s, then under 1). Lower it on a slow link.
+until curl -fL --http1.1 --speed-limit 5000000 --speed-time 15 -C - -o "$F.part" "$U"; do sleep 5; done
+echo "$(cut -d' ' -f1 "$F.sha256")  $F.part" | sha256sum -c && mv "$F.part" "$F" && chmod 444 "$F"
+# then VERSATILES_FILE=<the new name> in ~/shared/.env
+cd ~/shared && scripts/deploy.sh --shared
+docker service ps pedalons-shared_versatiles        # Running; then delete the old file
+```
+
+Only `versatiles` restarts. osm-route-details keeps the tiles it has on disk for seven days, then asks again
+with their ETag, so a new release reaches every route within a week. Check that the new file still says
+`"tile_schema":"shortbread@1.1"` (the `tiles.json` the service answers at `/tiles/osm/tiles.json`) before deleting the old one.
+
+**If `versatiles` is down**, osm-route-details serves the tiles it already has and a track on new ground
+waits for its surface like during any source outage. To go back to the public server, set
+`ORD_TYPOLOGY__URL` to `https://tiles.versatiles.org/tiles/osm/{z}/{x}/{y}` in `docker-compose.shared.yml`.
+
+**The cache volume** of osm-route-details (`pedalons-shared_osm-route-details-data`) has **no cap**:
+`ORD_CACHE__DISK_MAX_GB_IGN` is declared by the service but nothing reads it (1.18.0). On 2026-12-08 it
+holds 27 GB, 26 of them IGN tiles (0.26 MB each, two per place), and grows by less than 200 MB a week;
+importing the history of a team took 6.3 GB in one day. `DiskAlmostFull` warns long before it matters.
+Everything there but `generator/` (the team overlays) can be deleted, it is fetched again.
+
 ### Elevation and surface along saved tracks
 
 Both come from **osm-route-details** (ledger `API-150`, `OPS-58`), the one source: the backend reads
@@ -1048,10 +1089,7 @@ No failure deletes an overlay: the old one serves until it expires, seven nights
   `pedalons_route_generator_generate`, `…_overlay_deposit` and `…_overlay_pass`, and the gauge
   `pedalons_route_generator_overlay_last_success` (the epoch second of the last pass that was not cut
   short: alert when it is older than two days).
-- **Memory of the shared service**: 3G since 2026-11-17 (ledger `OPS-61`), 2G before. In production on 2026-11-16 (ledger `OPS-60`): 238 MB after
-  the start with the graph, 621 MB after thirteen deposits and two generations, peak 662 MB; 1.07 GiB
-  at worst outside a container. Not measured with a cold `full` altitude request alongside: keep
-  watching it (ledger `OPS-58`).
+- **Memory of the shared service**: 4G since 2026-12-08 (ledger `OPS-58`), measures in [the table of the limits](#memory).
 
 **The DEM tiles left on disk.** Since phase E the backend reads none: `mapterhorn`,
 `ign-lidar-hd-mnt` and `ign-lidar-hd-mns` in each environment's `data/cache` (about 7 GB in
@@ -1414,7 +1452,7 @@ through, whose outage would then silence its own alert. Severity only says how s
 | `HighErrorRate` (critical) | over 5 % of a site's requests end in 5xx for 5 min | `docker stack ps`, backend logs in Loki |
 | `SlowResponses` | a site's p95 above 3 s for 15 min (not `auth.pedalons.fr`: strava-auth-proxy's latency is Strava's) | the dashboard's CPU and connection pool panels |
 | `OomKill` (critical) | the kernel killed a process in the last 10 min | `docker stack ps` (`exit (137)`), then [Memory](#memory) |
-| `ContainerNearMemoryLimit` | a container's working set above 90 % of its limit for 30 min | raise that limit, or `VARNISH_SIZE` down |
+| `ContainerNearMemoryLimit` | a container's working set (anonymous memory plus swap for osm-route-details and versatiles, whose working set is page cache) above 90 % of its limit for 30 min | raise that limit, or `VARNISH_SIZE` down |
 | `DiskAlmostFull` (critical) | a filesystem under 15 % free | `docker system df`, `data/cache`, old images |
 | `DiskFillingUp` | a filesystem full within 24 h at the last 6 h's rate | same |
 | `HostLowMemory` | under 10 % of the host's memory available for 15 min | `docker stats` |

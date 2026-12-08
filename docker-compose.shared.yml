@@ -1,6 +1,6 @@
 # Services partages par tous les environnements deployes sur une meme machine.
 #
-# osm-route-details ne porte aucune donnee applicative : des caches de tuiles et un graphe, rien qui
+# osm-route-details (et versatiles, qui lui sert ses tuiles de rues) ne porte aucune donnee applicative : des caches de tuiles et un graphe, rien qui
 # soit propre a un environnement ; l'instancier une seule fois evite de payer deux fois sa memoire.
 # (tileserver-gl, qui dessinait les vignettes, en est sorti : chaque environnement a son static-map,
 # docker-compose.yml -- docs/LEDGER_*.md OPS-73.)
@@ -33,7 +33,9 @@ services:
   # Une seule instance : la cadence IGN (20 req/s) est locale au processus, deux replicas derriere la
   # meme IP la doubleraient. Son cache disque (tuiles IGN, Mapterhorn, VersaTiles) est le VOLUME de
   # l'image, possede par 65532 : volume nomme, regenerable, hors sauvegarde
-  # (IGN plafonne a 20 Go par defaut, ORD_CACHE__DISK_MAX_GB_IGN). Image distroless, mais le binaire
+  # (aucun plafond : ORD_CACHE__DISK_MAX_GB_IGN existe dans la configuration du service mais rien ne
+  # le lit, constate en 1.18.0. 27 Go le 8 decembre 2026, moins de 200 Mo par semaine hors import
+  # d'historique ; DiskAlmostFull previent). Image distroless, mais le binaire
   # porte son propre healthcheck (HEALTHCHECK de l'image, `osm-route-details healthcheck`) : garde
   # tel quel. Journaux en JSON par defaut de l'image (ORD_LOG__FORMAT).
   # API-198 (aretes des rues des parcours d'equipe) demande l'api >= 1.7 (options.edges) : 1.8.0
@@ -101,6 +103,11 @@ services:
       ORD_GENERATOR__VIEW_ROAD: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.road.ordv
       ORD_GENERATOR__VIEW_GRAVEL: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.gravel.ordv
       ORD_GENERATOR__COVERAGE_POLY: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.poly
+      # Street tiles from the `versatiles` service below, never from tiles.versatiles.org: its tiles,
+      # ETags and statuses are the same (it is the same server on the same file). The URL names the
+      # disk cache's directory: changing it starts that cache from scratch. A workstation and the e2e
+      # stack have no such service and put the public URL back (docker-compose.local.yml, .e2e.yml).
+      ORD_TYPOLOGY__URL: http://versatiles:8080/tiles/osm/{z}/{x}/{y}
       # Caches memoire de tuiles decodees : 512 Mo chacun par defaut (« a calibrer » dans la
       # conception du service), soit deja 1 Go avant la moindre requete. Moities, en attendant
       # une mesure.
@@ -124,10 +131,48 @@ services:
     # 3G since the graph of France (OPS-61): the generator alone reaches 1.10 GB of anonymous memory
     # with 18 team overlays, the altitude alone reached 1.4 GB on 2026-11-10, and the mapped graph
     # (4.1 GB of files) needs page cache left over. Both together were not measured.
+    # 4G since 2026-12-08: over the twelve days of one task, anonymous memory plus swap levelled off
+    # at 2.0 GiB by day and peaked at 2.75 GiB during the nightly deposits, up to 0.9 GiB of it pushed
+    # to swap by the page cache of the planet's graph. No leak seen, no OOM; 3G was too tight for both.
+    # The working set reaches any limit here (mapped graph): the alert reads anonymous memory + swap.
     deploy:
       resources:
         limits:
-          memory: 3G
+          memory: 4G
+
+  # The street tiles osm-route-details matches tracks on (surface, bridges, tunnels), from a local copy
+  # of the VersaTiles planet (docs/LEDGER_*.md OPS-58): no route's extent leaves the host for them, and
+  # the demo server of VersaTiles, without any guarantee, is no longer a dependency. The whole planet
+  # (67 GB) and not an extract of France: outside its extent a file answers 204, which reads as "no
+  # street here", so routes abroad would silently lose their surface.
+  # VERSATILES_FILE in ~/shared/.env names the file under ./data/versatiles/; `deploy.sh --shared`
+  # refuses to deploy without it. Getting and updating it: docs/OPERATIONS.md "The street tiles".
+  versatiles:
+    image: versatiles/versatiles:v5.17.0-alpine
+    user: "65532:65532"
+    read_only: true
+    networks:
+      - shared
+    # [osm] gives the path, /tiles/osm/, whatever the file's date.
+    command:
+      - serve
+      - --disable-api=true
+      - --minimal-recompression=true
+      - "/data/${VERSATILES_FILE:-absent.versatiles}[osm]"
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./data/versatiles:/data:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
 volumes:
   osm-route-details-data:

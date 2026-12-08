@@ -117,6 +117,8 @@ data/monitoring/
 data/valhalla/
 # Graph and view files of the route generator (osm-route-details, docs/OPERATIONS.md): built on a workstation, far too big to commit
 data/osm-route-details-graph/
+# Planet of VersaTiles street tiles served to osm-route-details (67 GB, docs/OPERATIONS.md)
+data/versatiles/
 # Launch videos rendered by the /brag skill
 brag-output/
 # Git worktrees created by Claude Code agents

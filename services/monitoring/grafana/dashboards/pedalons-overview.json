@@ -254,11 +254,11 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (container_label_com_docker_swarm_service_name) (container_memory_working_set_bytes{container_label_com_docker_stack_namespace=~\"$stack\", container_label_com_docker_swarm_service_name!=\"\"} / (container_spec_memory_limit_bytes > 0))",
+          "expr": "max by (container_label_com_docker_swarm_service_name) ((container_memory_working_set_bytes{container_label_com_docker_stack_namespace=~\"$stack\", container_label_com_docker_swarm_service_name!=\"\", container_label_com_docker_swarm_service_name!~\"pedalons-shared_(osm-route-details|versatiles)\"} or (container_memory_rss{container_label_com_docker_stack_namespace=~\"$stack\", container_label_com_docker_swarm_service_name=~\"pedalons-shared_(osm-route-details|versatiles)\"} + container_memory_swap)) / (container_spec_memory_limit_bytes > 0))",
           "legendFormat": "{{container_label_com_docker_swarm_service_name}}"
         }
       ],
-      "description": "Working set sur deploy.resources.limits.memory. Au-delà de 100 %, le noyau tue le conteneur (OOM). Alerte ContainerNearMemoryLimit à 90 % pendant 30 minutes."
+      "description": "Working set (mémoire anonyme + swap pour osm-route-details et versatiles, dont le working set est surtout du page cache) sur deploy.resources.limits.memory. Au-delà de 100 %, le noyau tue le conteneur (OOM). Alerte ContainerNearMemoryLimit à 90 % pendant 30 minutes."
     },
     {
       "type": "timeseries",

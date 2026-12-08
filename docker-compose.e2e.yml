@@ -105,6 +105,8 @@ services:
     environment:
       ORD_CACHE__MEMORY_ELEVATION_MB: "64"
       ORD_CACHE__MEMORY_STREETS_MB: "64"
+      # The shared stack's `versatiles` does not exist here.
+      ORD_TYPOLOGY__URL: https://tiles.versatiles.org/tiles/osm/{z}/{x}/{y}
 
 volumes:
   osm-route-details-data:
