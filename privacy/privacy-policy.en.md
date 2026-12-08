@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: December 7, 2026**
+**Last updated: December 8, 2026**
 
 This privacy policy describes how Pedalons ("we", "our", "us") collects, uses, and protects your personal data when you use our platform (website, mobile app, GPS device extensions).
 
@@ -231,6 +231,7 @@ We **never** use your data for:
 - **Images hosted elsewhere**: the text of a ride, a post or a page can show an image by its address on another site, instead of an image uploaded to Pedalons. Your browser or the app then downloads it directly from that site, which receives your IP address, the time and the image's address, as for any image on the web; no information from your account is sent to it. That site is not a Pedalons processor and applies its own rules.
 - **Calendar subscriptions (ICS)**: your personal calendar link works without logging in: anyone who obtains it can read the rides and trips you can see, including team-only ones. A hosted calendar service (Google Calendar, Apple Calendar, Outlook, …) fetches the feed on its own servers and stores its content (titles, dates and links of rides and stages, your team names); we have no control over what it does with it. Treat the feed address as a password: it stays valid as long as a calendar application fetches it; it expires after 90 days without a fetch, and regenerating it immediately invalidates the old one.
 - **Team chat channels**: if your team's administrators have connected one (see "Notifications" in section 1), the team's announcements, with the name of the member who triggered them, are posted there. The team chooses the service, which receives them as a recipient acting under its own terms, not as our provider.
+- **External applications you authorise**: an application published by a third party can ask for access to your account. The authorisation page shows the name it declares and its return address; nothing is opened to it without your agreement. Once authorised, the application can read and change, on your behalf, what your account gives access to: your profile, your teams and their content, your sign-ups. It cannot change your email address, export your data, delete your account, or authorise another application in turn. We do not vet these applications: their publisher is responsible for what it does with the data it receives, under its own rules. You can withdraw the access at any time from your profile, under "Devices and services"; it stops at once, but data already received stays with the publisher.
 - **Reports**: see "Reports and Blocks" in section 1.
 - **Platform administration**: a very small number of platform administrator accounts (currently the data controller himself) can technically access all accounts and all content across all sites, including team-only and draft content, and can list email addresses and last-login dates. This access is used only to operate, support and moderate the service, and only when necessary.
 
@@ -327,6 +328,7 @@ Some processing you can trigger involves servers outside the European Union:
 - **Date of acceptance of the terms of service**: As long as your account exists
 - **Login sessions (hashed token, IP address, browser or device, creation and last-use dates)**: 30 days from sign-in, not extended by use
 - **Sessions of a paired GPS device (Karoo, Garmin)**: 90 days from pairing, not extended by use. "Sign out of every device" revokes it, and so does a password reset; signing out on the device itself does not
+- **Access of an external application you authorised (name declared by the application, dates)**: 90 days from the authorisation, not extended by use, or until you withdraw it. The code exchanged when you authorise it is valid for 5 minutes, once, then erased
 - **Temporary sign-in codes (OTP)**: 5 minutes, or until 5 wrong attempts
 - **Pending sign-up (verification link, display name, password hash, date of acceptance of the terms)**: 24 hours
 - **Password reset link**: 1 hour

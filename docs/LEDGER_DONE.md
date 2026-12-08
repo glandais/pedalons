@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **756 entrées livrées**, et des 67 entrées encore ouvertes dont une part l'est.
+Index des **758 entrées livrées**, et des 67 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -799,6 +799,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`SEC-17`](ledger/SEC/SEC-17.md) Le jeton du flux ICS meurt après 90 jours de silence — 2026-09-30
 - [x] [`SEC-16`](ledger/SEC/SEC-16.md) Les faits hors dépôt de l'audit, V3 à V8, tous tranchés — 2026-09-30
 - [x] [`SEC-15`](ledger/SEC/SEC-15.md) Reliquat V2 (comptes rattachés par l'ancien import biketeam) : sans objet — 2026-09-29
+- [x] [`SEC-13`](ledger/SEC/SEC-13.md) Durcissement des workflows GitHub Actions — permissions minimales posées sur les quatre workflows d'alors… — 2026-12-08
 - [x] [`SEC-11`](ledger/SEC/SEC-11.md) Le jeton d'accès des appareils vit 15 minutes, et leur refresh token tourne : M9 — 2026-09-30
 - [x] [`SEC-10`](ledger/SEC/SEC-10.md) L'expression régulière des directives d'image est linéaire — 2026-09-30
 - [x] [`SEC-9`](ledger/SEC/SEC-9.md) Un lien de vérification ne connecte plus personne à lui seul : M5 — 2026-09-30
@@ -838,6 +839,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## LEGAL — Politique de confidentialité
 
 - [x] [`LEGAL-29`](ledger/LEGAL/LEGAL-29.md) La politique ne dit plus le point exact d'une annonce visible du rôle Administrateur de l'équipe — 2026-11-14
+- [x] [`LEGAL-28`](ledger/LEGAL/LEGAL-28.md) La politique ne parle pas des applications externes autorisées par OAuth — 2026-12-08
 - [x] [`LEGAL-27`](ledger/LEGAL/LEGAL-27.md) Les étapes de voyage dans l'envoi automatique, dans la politique — 2026-11-10
 - [x] [`LEGAL-25`](ledger/LEGAL/LEGAL-25.md) Stadia Maps relu contre son avenant de traitement des données : sous-traitant, clauses contractuelles types — 2026-10-17
 - [x] [`LEGAL-24`](ledger/LEGAL/LEGAL-24.md) Stadia Maps déclaré pour la recherche de lieux, par le serveur et depuis l'appareil — 2026-10-17

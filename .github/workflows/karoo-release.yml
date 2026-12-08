@@ -11,7 +11,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Parse version from tag
         id: version
@@ -34,13 +34,13 @@ jobs:
           { jq -r .whatsNew "$dir/fr-FR.json"; echo; jq -r .whatsNew "$dir/en-US.json"; } > karoo/release-notes.md
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v6.3.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '17'
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Decode keystore
         working-directory: ./karoo
@@ -107,7 +107,7 @@ jobs:
           cat karoo/manifest.json
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           body_path: karoo/release-notes.md
           files: |

@@ -1,19 +1,21 @@
 ---
 id: LEGAL-28
 title: "La politique ne parle pas des applications externes autorisées par OAuth"
-status: open
+status: done
 size: "S"
-kind: code
-priority: P2
 e2e: none
 recette: none
-verified: 2026-11-29
+done: 2026-12-08
 ---
 
-## Reste à faire
+## Livré
 
-`LEGAL-28` **La politique ne parle pas des applications externes autorisées par OAuth (S)** —
-depuis `API-199` un membre peut ouvrir son compte à une application tierce
-(`/oauth/authorize`) : `privacy/privacy-policy.{fr,en}.md` §6 n'en dit rien (ni l'accès donné,
-ni son retrait depuis le profil, ni les codes d'autorisation supprimés après cinq minutes ou
-par le nettoyage nocturne). À écrire en parité FR/EN ; visible dans l'app à la build suivante.
+`LEGAL-28` **La politique parle des applications externes autorisées par OAuth** — écrit le 8 décembre 2026 dans
+`privacy/privacy-policy.{fr,en}.md`, en parité. §4 (« Visibilité au sein de la plateforme ») : ce que la page
+d'autorisation montre, ce que l'application peut lire et modifier, ce qui lui reste fermé (changer l'adresse e-mail,
+exporter les données, supprimer le compte, autoriser une autre application : les méthodes `@MemberSessionOnly`),
+l'absence de vérification de ces applications (`API-201`), le retrait depuis « Appareils et services ». §6 : accès de
+90 jours sans prolongation, code d'autorisation de cinq minutes à usage unique.
+
+À ne pas défaire : une méthode qui perd ou gagne `@MemberSessionOnly` change ce que dit ce paragraphe. Visible dans l'app
+à la build suivante.

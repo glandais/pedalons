@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-**Dernière mise à jour : 7 décembre 2026**
+**Dernière mise à jour : 8 décembre 2026**
 
 La présente politique de confidentialité décrit la manière dont Pedalons (« nous », « notre », « nos ») collecte, utilise et protège vos données personnelles lorsque vous utilisez notre plateforme (site web, application mobile, extensions pour appareils GPS).
 
@@ -231,6 +231,7 @@ Nous n'utilisons **jamais** vos données pour :
 - **Images hébergées ailleurs** : le texte d'une sortie, d'une publication ou d'une page peut afficher une image par son adresse sur un autre site, plutôt qu'une image envoyée sur Pedalons. Votre navigateur ou l'application la télécharge alors directement depuis ce site, qui reçoit votre adresse IP, l'heure et l'adresse de l'image, comme pour toute image sur le web ; aucune information de votre compte ne lui est transmise. Ce site n'est pas un sous-traitant de Pedalons et applique ses propres règles.
 - **Abonnements calendrier (ICS)** : votre lien calendrier personnel fonctionne sans connexion : quiconque l'obtient peut lire les sorties et voyages que vous voyez, y compris ceux réservés à l'équipe. Un service de calendrier hébergé (Google Calendar, Apple Calendar, Outlook…) récupère le flux sur ses propres serveurs et en stocke le contenu (titres, dates et liens des sorties et étapes, noms de vos équipes) ; nous n'avons aucun contrôle sur ce qu'il en fait. Traitez l'adresse du flux comme un mot de passe : tant qu'une application de calendrier la consulte, elle reste valide ; elle expire après 90 jours sans consultation, et la régénérer invalide immédiatement l'ancienne.
 - **Canaux de discussion d'équipe** : si les personnes qui administrent votre équipe en ont relié un (voir « Notifications » à la section 1), les annonces de l'équipe, avec le nom du membre qui les a déclenchées, y sont publiées. C'est l'équipe qui choisit ce service, qui les reçoit en tant que destinataire agissant selon ses propres conditions, et non en tant que prestataire de notre part.
+- **Applications externes que vous autorisez** : une application éditée par un tiers peut demander l'accès à votre compte. La page d'autorisation affiche le nom qu'elle déclare et son adresse de retour ; rien ne lui est ouvert sans votre accord. Une fois autorisée, l'application peut lire et modifier en votre nom ce à quoi votre compte donne accès : votre profil, vos équipes et leurs contenus, vos inscriptions. Elle ne peut ni changer votre adresse e-mail, ni exporter vos données, ni supprimer votre compte, ni autoriser à son tour une autre application. Nous ne vérifions pas ces applications : leur éditeur est responsable de ce qu'il fait des données reçues, selon ses propres règles. Vous retirez l'accès à tout moment depuis votre profil, dans « Appareils et services » ; il cesse aussitôt, mais les données déjà reçues restent chez l'éditeur.
 - **Signalements** : voir « Signalements et blocages » à la section 1.
 - **Administration de la plateforme** : un très petit nombre de comptes administrateurs de la plateforme (actuellement le responsable du traitement lui-même) peut techniquement accéder à tous les comptes et à tous les contenus de tous les sites, y compris les contenus d'équipe et les brouillons, et lister les adresses e-mail et les dates de dernière connexion. Cet accès sert uniquement à exploiter, assister et modérer le service, et uniquement lorsque c'est nécessaire.
 
@@ -327,6 +328,7 @@ Certains traitements que vous pouvez déclencher impliquent des serveurs situés
 - **Date d'acceptation des conditions d'utilisation** : Tant que votre compte existe
 - **Sessions de connexion (jeton haché, adresse IP, navigateur ou appareil, dates de création et de dernière utilisation)** : 30 jours à compter de la connexion, sans prolongation à l'usage
 - **Sessions d'un appareil GPS appairé (Karoo, Garmin)** : 90 jours à compter de l'appairage, sans prolongation à l'usage. « Déconnecter tous les appareils » la révoque, de même qu'une réinitialisation du mot de passe ; se déconnecter sur l'appareil lui-même ne la révoque pas
+- **Accès d'une application externe que vous avez autorisée (nom déclaré par l'application, dates)** : 90 jours à compter de l'autorisation, sans prolongation à l'usage, ou jusqu'à ce que vous le retiriez. Le code échangé au moment de l'autorisation est valable 5 minutes, une seule fois, puis effacé
 - **Codes de connexion temporaires (OTP)** : 5 minutes, ou jusqu'à 5 tentatives erronées
 - **Inscription en attente (lien de vérification, nom affiché, hachage du mot de passe, date d'acceptation des conditions)** : 24 heures
 - **Lien de réinitialisation de mot de passe** : 1 heure

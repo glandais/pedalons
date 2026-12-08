@@ -1,16 +1,20 @@
 ---
 id: SEC-13
 title: "Durcissement des workflows GitHub Actions — permissions minimales posées sur les quatre workflows d'alors…"
-status: open
-kind: code
-priority: P2
+status: done
 e2e: none
 recette: none
-verified: 2026-11-29
+done: 2026-12-08
 ---
 
-## Reste à faire
+## Livré
 
-| ID | Priorité (audit) | Audit | Sévérité | Constat |
-|---|---|---|---|---|
-| `SEC-13` | — | L11 | Faible | Durcissement des workflows GitHub Actions — permissions minimales posées sur les quatre workflows d'alors (`09c65ecd`, `e8fbc3be`, `8bf6fa9f` ; `karoo-release.yml` limite son seul job à `contents: write`), et sur le cinquième, `mobile-release.yml` (`80122a0d`, même limite) ; reste l'épinglage des actions par SHA, à commencer par les actions tierces des deux workflows qui décodent le keystore : `karoo-release.yml` et `mobile-release.yml` (`subosito/flutter-action`, `softprops/action-gh-release`). Le suivi `github-actions` de Dependabot tiendra les SHA à jour |
+`SEC-13` **Les workflows GitHub Actions n'exécutent que des actions épinglées** (audit L11) — les permissions minimales
+étaient posées sur tous les workflows ; le 8 décembre 2026, chaque `uses:` de `.github/workflows/` (treize actions,
+les cinq workflows) est épinglé sur le SHA complet de son commit, la version en commentaire (`@<sha> # v7.0.1`). Une
+étiquette déplacée chez un tiers ne change donc plus ce qui tourne à côté du keystore (`karoo-release.yml`,
+`mobile-release.yml`). Les versions sont celles que les étiquettes désignaient ce jour-là : aucun changement de
+comportement.
+
+À ne pas défaire : une action ajoutée s'épingle de même, sur un SHA et jamais sur une étiquette. Le suivi
+`github-actions` de Dependabot relève le SHA et le commentaire ensemble.
