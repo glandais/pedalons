@@ -11,5 +11,8 @@ dart run openapi_retrofit_generator
 dart run build_runner build
 cd ../frontend
 pnpm check
+# The planner embedded in the app is built from the generated DTOs, among others: a contract change makes it
+# stale, and mobile/check.sh refuses a stale one (docs/LEDGER_*.md MOB-170).
+pnpm build:mobile-planner
 cd ../mobile
 bash check.sh --no-tests

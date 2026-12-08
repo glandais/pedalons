@@ -32,6 +32,10 @@ step "mobile: clean"
 step "frontend: install + generate + format + typecheck + lint + build + test"
 (cd "$ROOT/frontend" && bash check.sh)
 
+# After the frontend (fresh DTOs) and before mobile/check.sh, which refuses a stale bundle (docs/LEDGER_*.md MOB-170).
+step "frontend: rebuild the planner embedded in the mobile app"
+(cd "$ROOT/frontend" && pnpm build:mobile-planner)
+
 step "mobile: regenerate + format + analyze + test"
 (cd "$ROOT/mobile" && bash check.sh)
 

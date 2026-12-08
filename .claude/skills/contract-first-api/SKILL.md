@@ -32,7 +32,8 @@ It performs, in order:
 1. `cd backend && mvn clean package -DskipTests` — generates `contracts/openapi.{yaml,json}`
 2. `cd mobile && flutter pub get && dart run openapi_retrofit_generator && dart run build_runner build` — generates the mobile client **before** `pnpm check` (see below)
 3. `cd frontend && pnpm check` — see below
-4. `cd mobile && bash check.sh --no-tests` — see below
+4. `cd frontend && pnpm build:mobile-planner` — rebuilds the planner embedded in the app (`mobile/assets/planner/`, `mobile/tool/planner_bundle.sha256`), which bundles the generated DTOs; commit the result
+5. `cd mobile && bash check.sh --no-tests` — see below
 
 Prefer this over running the steps by hand so nothing drifts out of sync.
 
@@ -70,7 +71,15 @@ cd frontend && pnpm check
 - `generate-brand-colors` regenerates `badgeColors.generated.ts` and `enum_colors.generated.dart` from `contracts/brand-colors.yaml` (needs step 2)
 - `typecheck` (`tsc -b`) is the real type gate — not `build`
 
-### 4. Check the Mobile Client — `check.sh --no-tests`
+### 4. Rebuild the Embedded Planner — `pnpm build:mobile-planner`
+
+```bash
+cd frontend && pnpm build:mobile-planner
+```
+
+`mobile/check.sh` fails when one of the files the planner was built from (the generated DTOs among them) has changed since.
+
+### 5. Check the Mobile Client — `check.sh --no-tests`
 
 ```bash
 cd mobile && bash check.sh --no-tests
