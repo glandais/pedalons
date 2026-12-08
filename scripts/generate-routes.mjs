@@ -7,6 +7,7 @@
 //   frontend/public/.well-known/apple-app-site-association
 //   mobile/android/app/src/main/AndroidManifest.xml (between deeplink markers)
 
+import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -537,6 +538,29 @@ function injectIntoManifest(routes) {
   return `${before}\n${block}\n${indent}${after}`
 }
 
+/**
+ * `dart format`, as `format.sh mobile` runs it (language version from the pubspec's SDK constraint):
+ * the generator writes the committed file as is, with no reformatting to run afterwards.
+ */
+function formatDart(source) {
+  const pubspec = readFileSync(path.join(repoRoot, 'mobile', 'pubspec.yaml'), 'utf8')
+  const version = pubspec.match(/^\s+sdk:\s*[\^>=]*\s*(\d+\.\d+)/m)?.[1]
+  if (!version) throw new Error('cannot read the Dart SDK constraint from mobile/pubspec.yaml')
+  try {
+    return execFileSync('dart', ['format', `--language-version=${version}`], {
+      cwd: path.join(repoRoot, 'mobile'),
+      input: source,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'inherit'],
+    })
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    throw new Error("'dart' not found in PATH — required to format paths.generated.dart", {
+      cause: error,
+    })
+  }
+}
+
 function writeIfChanged(target, content) {
   let prev = null
   try {
@@ -558,7 +582,7 @@ function main() {
 
   const results = [
     ['paths.generated.ts', outputs.pathsTs, generatePathsTs(routes)],
-    ['paths.generated.dart', outputs.pathsDart, generatePathsDart(routes)],
+    ['paths.generated.dart', outputs.pathsDart, formatDart(generatePathsDart(routes))],
     ['apple-app-site-association', outputs.aasa, generateAasa(routes)],
     ['AndroidManifest.xml', outputs.manifest, injectIntoManifest(routes)],
   ]
