@@ -27,12 +27,14 @@ abstract class PushGateway {
   /// dans la vie de l'installation.
   Future<PushAuthorization> requestAuthorization();
 
-  /// Le jeton d'inscription FCM, `null` si la plateforme n'en donne pas encore
-  /// (iOS sans autorisation, par exemple).
+  /// L'adresse de cette installation chez FCM, son *Firebase Installation ID*
+  /// (ledger NOTIF-12) ; `null` si la plateforme n'en donne pas encore (iOS
+  /// sans APNs, par exemple).
   Future<String?> token();
 
-  /// Les rotations du jeton. FCM peut en changer sans prévenir : l'ancien
-  /// cesse alors de livrer, et seul ce flux dit lequel prend sa place.
+  /// Les inscriptions confirmées par FCM : au lancement, et quand l'adresse
+  /// change. L'ancienne cesse alors de livrer, et seul ce flux dit laquelle
+  /// prend sa place.
   Stream<String> tokenRefreshes();
 
   /// Les messages reçus **application ouverte**.
@@ -91,6 +93,17 @@ class FirebasePushGateway implements PushGateway {
   AppLifecycleListener? _resumeListener;
   bool _initialized = false;
 
+  /// Combien de temps attendre que FCM confirme une inscription. Au-delà,
+  /// [token] rend `null` et [tokenRefreshes] prend le relais.
+  static const Duration _registrationTimeout = Duration(seconds: 15);
+
+  /// Le dernier FID annoncé. Retenu dès l'initialisation : Android l'annonce
+  /// souvent au lancement, avant que personne ne le demande.
+  String? _installationId;
+  final StreamController<String> _registrations =
+      StreamController<String>.broadcast();
+  StreamSubscription<String>? _registeredSubscription;
+
   @override
   Future<void> ensureInitialized() async {
     if (_initialized) return;
@@ -105,6 +118,11 @@ class FirebasePushGateway implements PushGateway {
         return;
       }
     }
+
+    _registeredSubscription ??= _messaging.onRegistered.listen((String fid) {
+      _installationId = fid;
+      _registrations.add(fid);
+    });
 
     await _local.initialize(
       settings: const InitializationSettings(
@@ -177,25 +195,25 @@ class FirebasePushGateway implements PushGateway {
   @override
   Future<String?> token() async {
     if (!_supported) return null;
+    final String? known = _installationId;
+    if (known != null) return known;
     try {
-      // Déprécié depuis firebase_messaging 17, mais `register()` rend un FID,
-      // que le backend ne sait pas encore cibler — ledger NOTIF-12.
-      // ignore: deprecated_member_use
-      return await _messaging.getToken();
+      // `register()` ne rend rien : le FID arrive par `onRegistered`, parfois
+      // avant que l'appel ne se termine. On écoute donc d'abord.
+      final Future<String> registered = _registrations.stream.first;
+      registered.ignore();
+      await _messaging.register().timeout(_registrationTimeout);
+      return _installationId ?? await registered.timeout(_registrationTimeout);
     } catch (error) {
       // Un appareil sans Google Play Services, un simulateur iOS sans APNs :
-      // pas de jeton, pas de push, et surtout pas d'app qui refuse de démarrer.
-      log('No FCM token: $error', name: 'push');
+      // pas d'adresse, pas de push, et surtout pas d'app qui refuse de démarrer.
+      log('No FCM registration: $error', name: 'push');
       return null;
     }
   }
 
   @override
-  Stream<String> tokenRefreshes() => _supported
-      // Même raison que `token()` — ledger NOTIF-12.
-      // ignore: deprecated_member_use
-      ? _messaging.onTokenRefresh
-      : const Stream<String>.empty();
+  Stream<String> tokenRefreshes() => _registrations.stream;
 
   @override
   Stream<PushMessage> foregroundMessages() => _supported

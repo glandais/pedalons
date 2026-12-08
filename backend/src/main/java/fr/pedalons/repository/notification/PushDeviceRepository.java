@@ -66,6 +66,15 @@ public class PushDeviceRepository implements PanacheRepository<PushDevice> {
   }
 
   /**
+   * Drops the registration tokens of one install, whoever holds them: once it registers by its
+   * installation ID, a token left behind would push everything to it twice. Compared by {@code
+   * left}, not {@code like}: an installation ID may hold an underscore.
+   */
+  public long deleteByTokenPrefix(String prefix) {
+    return delete("left(token, ?1) = ?2", prefix.length(), prefix);
+  }
+
+  /**
    * Drops the tokens FCM has told us are dead. Not scoped to a user on purpose: the answer is about
    * the token, and by then it may already have moved to another account on the same phone —
    * a token FCM rejects is unreachable whoever holds it.

@@ -34,6 +34,23 @@ class FcmMessageTest {
     assertFalse(message.containsKey("apns"));
   }
 
+  // NOTIF-12: an updated app registers its installation ID, the others a registration token.
+  @Test
+  void theTargetField_followsTheAddress() {
+    String fid = "dQw4w9WgXcQ_aBcD-12345";
+    String token = fid + ":APA91bExample";
+
+    Map<String, Object> byFid =
+        FcmClient.message(fid, PushPlatform.ANDROID, "T", "B", DATA, null, NOW);
+    assertEquals(fid, byFid.get("fid"));
+    assertFalse(byFid.containsKey("token"));
+
+    Map<String, Object> byToken =
+        FcmClient.message(token, PushPlatform.IOS, "T", "B", DATA, null, NOW);
+    assertEquals(token, byToken.get("token"));
+    assertFalse(byToken.containsKey("fid"));
+  }
+
   @Test
   void android_keepsTheNotificationBlock() {
     Map<String, Object> message =

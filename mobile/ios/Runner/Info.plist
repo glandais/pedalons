@@ -162,5 +162,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- The Firebase Installation ID instead of the FCM token (ledger NOTIF-12); the Android
+	     counterpart is firebase_messaging_installation_id_enabled in AndroidManifest.xml. -->
+	<key>FirebaseMessagingInstallationIdEnabled</key>
+	<true/>
 </dict>
 </plist>

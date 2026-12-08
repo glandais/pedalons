@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PushDeviceRegistration {
 
-/// The FCM registration token. Registering a token already known moves it to the current user and refreshes its last-seen date.
+/// The Firebase Installation ID (FID) of the app install, or its FCM registration token (deprecated by Firebase, still accepted). Registering one already known moves it to the current user and refreshes its last-seen date; registering a FID drops the registration tokens of the same install.
  String get token;/// The device's platform
  String get platform;/// A human-readable device name, for the member's own device list
  String? get deviceName;/// The app version that registered, for support
@@ -225,7 +225,7 @@ class _PushDeviceRegistration implements PushDeviceRegistration {
   const _PushDeviceRegistration({required this.token, required this.platform, this.deviceName, this.appVersion});
   factory _PushDeviceRegistration.fromJson(Map<String, dynamic> json) => _$PushDeviceRegistrationFromJson(json);
 
-/// The FCM registration token. Registering a token already known moves it to the current user and refreshes its last-seen date.
+/// The Firebase Installation ID (FID) of the app install, or its FCM registration token (deprecated by Firebase, still accepted). Registering one already known moves it to the current user and refreshes its last-seen date; registering a FID drops the registration tokens of the same install.
 @override final  String token;
 /// The device's platform
 @override final  String platform;

@@ -231,6 +231,21 @@ void main() {
     expect(devices.registered, isEmpty);
   });
 
+  test(
+    'une inscription annoncée par FCM sans autorisation ne part pas au serveur',
+    () async {
+      final PushController controller = start();
+      await controller.onAuthChanged(true);
+
+      gateway.tokens.add('tok-1');
+      await Future<void>.delayed(Duration.zero);
+      expect(devices.registered, isEmpty);
+
+      await controller.requestAuthorization();
+      expect(devices.registered, <String>['tok-1']);
+    },
+  );
+
   test('une rotation de jeton réenregistre l\'appareil', () async {
     gateway.initial = PushAuthorization.granted;
     final PushController controller = start();

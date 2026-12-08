@@ -138,7 +138,10 @@ class PushController extends StateNotifier<PushAuthorization> {
     }
   }
 
+  /// FCM annonce l'installation à chaque lancement, même à qui n'a jamais
+  /// autorisé les notifications : sans autorisation, rien ne part au serveur.
   void _onTokenRefreshed(String token) {
+    if (state != PushAuthorization.granted) return;
     if (token == _registeredToken) return;
     _registeredToken = null;
     unawaited(_registerToken());

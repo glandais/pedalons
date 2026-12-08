@@ -48,6 +48,33 @@ extension RoutesSeed on BackendClient {
     return response.data!;
   }
 
+  /// Renames [routeSlug] as its editor does, the track left alone (no file).
+  Future<void> renameRoute(
+    TestUser by,
+    String teamSlug,
+    String routeSlug,
+    String name,
+  ) async {
+    final path = '/api/teams/$teamSlug/routes/$routeSlug';
+    final current = await get(by, path);
+    await http.put<Json>(
+      path,
+      data: FormData.fromMap({
+        'route': MultipartFile.fromString(
+          jsonEncode({
+            'name': name,
+            'media': markdownMedia(),
+            'surfaceType': current['surfaceType'],
+            'visibility': current['visibility'],
+          }),
+          filename: 'route.json',
+          contentType: DioMediaType('application', 'json'),
+        ),
+      }),
+      options: Options(headers: {'Authorization': 'Bearer ${by.accessToken}'}),
+    );
+  }
+
   /// The route [routeSlug] of [teamSlug] as [who] reads it, or `null` once it is out of reach.
   /// An organizer still reads a deleted route (`deleted: true`); anyone else gets 403 or 404 —
   /// the pattern of `rideTemplateOrNull` (ledger `MOB-79`).

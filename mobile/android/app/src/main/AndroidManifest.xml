@@ -308,6 +308,12 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/ic_launcher_background" />
+        <!-- register() and onRegistered, the Firebase Installation ID the app registers with
+             (ledger NOTIF-12), refuse to work without it; with it, getToken() does. The iOS
+             counterpart is FirebaseMessagingInstallationIdEnabled in Info.plist. -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

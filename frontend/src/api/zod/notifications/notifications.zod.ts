@@ -335,7 +335,7 @@ export const RegisterPushDeviceBody = zod
       .max(registerPushDeviceBodyTokenMax)
       .regex(registerPushDeviceBodyTokenRegExp)
       .describe(
-        'The FCM registration token. Registering a token already known moves it to the current user and refreshes its last-seen date.'
+        'The Firebase Installation ID (FID) of the app install, or its FCM registration token (deprecated by Firebase, still accepted). Registering one already known moves it to the current user and refreshes its last-seen date; registering a FID drops the registration tokens of the same install.'
       ),
     platform: zod.enum(['ANDROID', 'IOS', 'WEB']).describe("The device's platform"),
     deviceName: zod

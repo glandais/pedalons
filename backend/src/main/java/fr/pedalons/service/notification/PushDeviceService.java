@@ -1,6 +1,7 @@
 package fr.pedalons.service.notification;
 
 import fr.pedalons.dto.notifications.request.PushDeviceRegistration;
+import fr.pedalons.infrastructure.push.FcmAddress;
 import fr.pedalons.repository.notification.PushDeviceRepository;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
@@ -28,10 +29,17 @@ public class PushDeviceService {
    *
    * <p>A token already known is <em>moved</em> to the caller rather than duplicated. That is what
    * makes signing in on a borrowed phone stop notifying its previous owner.
+   *
+   * <p>An app that moves from a registration token to its installation ID leaves the token's row
+   * behind, and FCM still delivers to both: the token goes as the ID comes
+   * (docs/LEDGER_*.md NOTIF-12).
    */
   @Logged
   @Transactional
   public void register(PushDeviceRegistration registration) {
+    if (FcmAddress.isInstallationId(registration.token())) {
+      deviceRepository.deleteByTokenPrefix(FcmAddress.tokenPrefix(registration.token()));
+    }
     deviceRepository.upsert(
         pedalonsContext.getUserId(),
         registration.platform(),

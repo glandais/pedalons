@@ -92,6 +92,25 @@ class PushDeviceResourceTest extends AbstractResourceTest {
     assertEquals(1, devices.of(user2).size());
   }
 
+  /**
+   * The app updated to installation IDs: its former token must go, or every push would arrive
+   * twice. Another install's token stays, even one the ID's underscore would match as a wildcard
+   * (docs/LEDGER_*.md NOTIF-12).
+   */
+  @Test
+  void registeringAnInstallationId_dropsTheTokensOfTheSameInstall() {
+    String fid = "dQw4w9WgXcQ_aBcD-12345";
+    String otherInstall = "dQw4w9WgXcQxaBcD-12345:APA91bOther";
+    register(USER1, registration(fid + ":APA91bFormer", "Pixel 8a"), 204);
+    register(USER1, registration(otherInstall, "iPad"), 204);
+
+    register(USER1, registration(fid, "Pixel 8a"), 204);
+    register(USER1, registration(fid, "Pixel 8a"), 204);
+
+    assertEquals(
+        List.of(otherInstall, fid), devices.of(user1).stream().map(PushDevice::getToken).toList());
+  }
+
   /** Unregistering is scoped to the caller, and says nothing about tokens that are not theirs. */
   @Test
   void unregisteringSomeoneElsesToken_changesNothing() {

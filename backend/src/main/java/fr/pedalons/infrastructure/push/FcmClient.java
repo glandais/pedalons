@@ -188,7 +188,7 @@ public class FcmClient {
     @Nullable Duration remaining =
         expiresAt == null ? null : max(Duration.between(now, expiresAt), Duration.ofSeconds(1));
     Map<String, Object> message = new HashMap<>();
-    message.put("token", token);
+    message.put(FcmAddress.targetField(token), token);
     if (platform == PushPlatform.WEB) {
       // Data only: the site's service worker (frontend/public/sw.js) shows the notification itself,
       // from the title and body carried here. A top-level notification block would make the browser

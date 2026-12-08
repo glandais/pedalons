@@ -11,7 +11,7 @@ import java.util.Map;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
 /**
- * FCM HTTP v1 — one message, one device token, one call. The legacy server-key API is gone, so the
+ * FCM HTTP v1 — one message, one device address ({@link FcmAddress}), one call. The legacy server-key API is gone, so the
  * Bearer token comes from {@link GoogleOAuthRestClient}.
  *
  * <p>{@code Response} again, because the body of a 404 is what says whether the token is dead

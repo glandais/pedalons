@@ -42,6 +42,7 @@ public class PushDevice {
   @Column(name = "platform", nullable = false, length = 20)
   private PushPlatform platform;
 
+  /** An installation ID or a registration token, see {@code FcmAddress}. */
   @Column(name = "token", nullable = false, length = 512)
   private String token;
 

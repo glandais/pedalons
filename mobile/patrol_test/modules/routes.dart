@@ -97,6 +97,18 @@ final class Routes extends Module {
         .waitUntilVisible(timeout: const Duration(seconds: 20));
   }
 
+  /// Waits until the route page's title reads [name] — after a change made elsewhere, for instance.
+  Future<void> waitUntilRouteTitleIs(String name) async {
+    await waitUntilRouteIsShown();
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (!routeTitleShows(name)) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('route title never read « $name »');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+  }
+
   bool routeTitleShows(String name) => shows(keys.routeDetail.title, name);
 
   /// Waits for the elevation profile, drawn from the stored track — neither tiles nor routing.
