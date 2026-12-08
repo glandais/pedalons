@@ -6,7 +6,7 @@
 # listens on GATUS_BIND only: the WireGuard address, or the loopback behind an SSH tunnel.
 services:
   gatus:
-    image: ghcr.io/twin/gatus:v5.37.0
+    image: ghcr.io/twin/gatus:v5.38.0
     restart: unless-stopped
     env_file: .env
     environment:
