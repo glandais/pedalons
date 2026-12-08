@@ -54,5 +54,5 @@ Drawing a route (`add-route`, on the site) asks the real router: two billed requ
   held off during the run; that setting and « stay awake » are given back at the end. `app` refuses
   to run over the store's app, which Patrol would uninstall.
 - **The pictures are in Git LFS** (`.gitattributes`). Whoever builds the site needs the files, not
-  their pointers: `build.sh` stops otherwise and says what to run, `recette.sh` copies them to the
+  their pointers: `build.sh` stops otherwise and says what to run, `recette.sh` sends them to the
   remote stack's machine, the nightly e2e workflow pulls these alone.

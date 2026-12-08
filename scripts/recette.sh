@@ -4,6 +4,7 @@
 #
 #   scripts/recette.sh up                  start the e2e stack (scripts/e2e.sh up)
 #   scripts/recette.sh build [all|frontend|backend]   rebuild images after a code change, then `up`
+#   scripts/recette.sh sync                RECETTE_HOST only: send the commit and the working tree there
 #   scripts/recette.sh down [--force]      stop the stack (and the tunnel, unless in use)
 #   scripts/recette.sh reset               empty the stack (database, files, sessions), then up
 #   scripts/recette.sh logs [service…]     the last 200 lines of the stack's logs
@@ -85,18 +86,32 @@ fi
 
 # The commit, then the exact working tree (tracked diff + untracked files), onto the remote clone,
 # which stays on a detached HEAD. `git clean` without -x keeps its ignored .e2e/ (JWT keys, files).
+#
+# The help centre's pictures are in Git LFS, and that clone has no remote to download them from: their
+# LFS objects go first, so that its own git-lfs writes the files and sees them unmodified. The store
+# captures, in LFS too, stay pointers there (lfs.fetchexclude). Pictures changed since the commit go
+# as files: a patch of them only holds pointers.
 sync_remote() {
-  local sha
+  local sha captures=frontend/src/pages/help/captures
+  # No AppleDouble « ._ » files in macOS's archives: the remote tree would never be clean.
+  export COPYFILE_DISABLE=1
   sha="$(git -C "$ROOT" rev-parse HEAD)"
   echo "recette: syncing ${sha:0:12} + working tree to $HOST:~/$REMOTE_DIR"
   git -C "$ROOT" push -q --no-verify --force "$HOST:$REMOTE_DIR" HEAD:refs/heads/e2e
-  ssh "$HOST" "cd ~/$REMOTE_DIR && git checkout -q -f --detach $sha && git clean -fdq"
-  git -C "$ROOT" diff HEAD --binary | ssh "$HOST" "cd ~/$REMOTE_DIR && git apply --allow-empty"
-  (cd "$ROOT" && git ls-files -z --others --exclude-standard | tar --null -T - -cf -) |
+  git -C "$ROOT" lfs ls-files --long --include="$captures/*" "$sha" |
+    awk '{ print substr($1, 1, 2) "/" substr($1, 3, 2) "/" $1 }' |
+    tar -C "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/lfs/objects" --no-xattrs -T - -cf - |
+    ssh "$HOST" "mkdir -p ~/$REMOTE_DIR/.git/lfs/objects && tar -C ~/$REMOTE_DIR/.git/lfs/objects -xf -"
+  # `lfs checkout`: git leaves alone the pictures it takes for up to date, pointers included.
+  ssh "$HOST" "cd ~/$REMOTE_DIR && git config lfs.fetchexclude 'mobile/screenshots' &&
+    git checkout -q -f --detach $sha && git clean -fdq && git lfs checkout '$captures/*' >/dev/null"
+  git -C "$ROOT" diff HEAD --binary -- . ":!$captures" |
+    ssh "$HOST" "cd ~/$REMOTE_DIR && git apply --allow-empty"
+  (cd "$ROOT" && git ls-files -z --others --exclude-standard | tar --no-xattrs --null -T - -cf -) |
     ssh "$HOST" "cd ~/$REMOTE_DIR && tar xf -"
-  # In Git LFS, which the remote clone does not have: the files themselves, or build.sh refuses.
-  (cd "$ROOT" && tar -cf - frontend/src/pages/help/captures) |
-    ssh "$HOST" "cd ~/$REMOTE_DIR && tar xf -"
+  if ! git -C "$ROOT" diff --quiet HEAD -- "$captures"; then
+    tar -C "$ROOT" --no-xattrs -cf - "$captures" | ssh "$HOST" "cd ~/$REMOTE_DIR && tar xf -"
+  fi
 }
 
 # scripts/e2e.sh over there, the Stadia Maps key on stdin (compose needs it for every command but
@@ -168,14 +183,15 @@ stack() {
   if [[ -z "$HOST" ]]; then
     case "$cmd" in
       logs) exec "$ROOT/scripts/e2e.sh" compose logs --tail=200 "$@" ;;
-      tunnel)
-        echo "recette: no tunnel without RECETTE_HOST — the stack is local" >&2
+      tunnel | sync)
+        echo "recette: no $cmd without RECETTE_HOST — the stack is local" >&2
         exit 1
         ;;
       *) exec "$ROOT/scripts/e2e.sh" "$cmd" "$@" ;;
     esac
   fi
   case "$cmd" in
+    sync) sync_remote ;;
     up)
       sync_remote
       remote_e2e up
@@ -616,7 +632,7 @@ unplug() {
 cmd="${1:-}"
 shift || true
 case "$cmd" in
-  up | build | down | reset | logs | tunnel) stack "$cmd" "$@" ;;
+  up | build | sync | down | reset | logs | tunnel) stack "$cmd" "$@" ;;
   seed) seed ;;
   accounts) accounts ;;
   dev) dev ;;
