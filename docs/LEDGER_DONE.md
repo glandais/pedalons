@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **794 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **802 entrées livrées**, et des 42 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -44,7 +44,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-187`](ledger/MOB/MOB-187.md) Proposition transmise à l'éditeur de parcours : jamais cachée, jamais rejouée — 2026-11-25
 - [x] [`MOB-186`](ledger/MOB/MOB-186.md) Flux des parcours : corrections nettes de l'audit du 25 novembre 2026 — 2026-11-25
 - [x] [`MOB-185`](ledger/MOB/MOB-185.md) Retoucher un parcours depuis l'app : ajuster la distance, déplacer l'arrivée — en partie, le reste est ouvert
-- [x] [`MOB-184`](ledger/MOB/MOB-184.md) « GPS » dans l'en-tête d'une sortie sur l'app, comme sur le site — en partie, le reste est ouvert
+- [x] [`MOB-184`](ledger/MOB/MOB-184.md) « GPS » dans l'en-tête d'une sortie sur l'app, comme sur le site — 2026-12-08
 - [x] [`MOB-183`](ledger/MOB/MOB-183.md) Carte fermée pendant qu'un contenu s'y pose — 2026-11-24
 - [x] [`MOB-182`](ledger/MOB/MOB-182.md) Liens universels pour les écrans de l'app qui n'en avaient pas — 2026-11-23
 - [x] [`MOB-181`](ledger/MOB/MOB-181.md) Passer à maplibre 0.4 (moteur natif unique) — 2026-12-01
@@ -64,6 +64,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-166`](ledger/MOB/MOB-166.md) Paramètres et webhook de l'équipe dans l'app — 2026-11-16
 - [x] [`MOB-165`](ledger/MOB/MOB-165.md) Créer une équipe dans l'app, et le socle de la gestion d'équipe — 2026-11-16
 - [x] [`MOB-164`](ledger/MOB/MOB-164.md) Créer, modifier et gérer une publication dans l'app — 2026-11-14
+- [x] [`MOB-163`](ledger/MOB/MOB-163.md) Éditeur de voyage : recette sur appareil, test Patrol et restes — 2026-12-08
 - [x] [`MOB-162`](ledger/MOB/MOB-162.md) Créer, modifier et gérer un voyage dans l'app — 2026-11-15
 - [x] [`MOB-160`](ledger/MOB/MOB-160.md) Éditeur riche : test de widget du pont et test Patrol de l'écran plein — 2026-11-29
 - [x] [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol — en partie, le reste est ouvert
@@ -88,6 +89,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-134`](ledger/MOB/MOB-134.md) Refonte des écrans de détail : sortie, groupe, voyage, étape, parcours — 2026-11-10
 - [x] [`MOB-133`](ledger/MOB/MOB-133.md) Afficher l'état `gpsSyncStatuses` près de l'action d'envoi — 2026-11-17
 - [x] [`MOB-132`](ledger/MOB/MOB-132.md) L'interrupteur d'envoi automatique parle aussi des étapes de voyage — 2026-11-10
+- [x] [`MOB-130`](ledger/MOB/MOB-130.md) Contrôles de carte : recette sur appareil de `MOB-129` — 2026-12-08
 - [x] [`MOB-129`](ledger/MOB/MOB-129.md) Contrôles de carte : zones fixes et ligne du bas — 2026-11-10
 - [x] [`MOB-128`](ledger/MOB/MOB-128.md) Le bloc de départ ne répète plus la date — 2026-11-09
 - [x] [`MOB-127`](ledger/MOB/MOB-127.md) Une sortie sans groupe ne dit plus « Personnes inscrites » — 2026-11-09
@@ -244,13 +246,13 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-245`](ledger/WEB/WEB-245.md) La trace colorée selon l'alignement continu avec le vent — 2026-12-01
 - [x] [`WEB-244`](ledger/WEB/WEB-244.md) Le revêtement sous le pointeur dans l'info-bulle du profil — 2026-12-01
 - [x] [`WEB-243`](ledger/WEB/WEB-243.md) Relire la météo d'une sortie ou d'un voyage tant qu'elle est indisponible — 2026-12-01
-- [x] [`WEB-242`](ledger/WEB/WEB-242.md) Formulaire de sortie : rayon à 300 m, « Dérivé de » au curseur, écart à 100 m et « Recaler l'arrivée » — en partie, le reste est ouvert
+- [x] [`WEB-242`](ledger/WEB/WEB-242.md) Formulaire de sortie : rayon à 300 m, « Dérivé de » au curseur, écart à 100 m et « Recaler l'arrivée » — 2026-12-08
 - [x] [`WEB-241`](ledger/WEB/WEB-241.md) Menu de parcours d'une sortie : « Dérivé de » grisé avec sa raison, « Même parcours que » une ligne par parcours — en partie, le reste est ouvert
 - [x] [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours — en partie, le reste est ouvert
 - [x] [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie — en partie, le reste est ouvert
-- [x] [`WEB-238`](ledger/WEB/WEB-238.md) Formulaire de sortie : voir le parcours choisi dans un nouvel onglet, le modifier dans une modale — en partie, le reste est ouvert
+- [x] [`WEB-238`](ledger/WEB/WEB-238.md) Formulaire de sortie : voir le parcours choisi dans un nouvel onglet, le modifier dans une modale — 2026-12-08
 - [x] [`WEB-237`](ledger/WEB/WEB-237.md) Formulaire de sortie : « Importer un GPX » crée le parcours sans repasser par la modale — 2026-12-08
-- [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — en partie, le reste est ouvert
+- [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — 2026-12-08
 - [x] [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile — en partie, le reste est ouvert
 - [x] [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe — en partie, le reste est ouvert
 - [x] [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours — 2026-12-07
@@ -275,7 +277,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-212`](ledger/WEB/WEB-212.md) Flux des parcours : corrections nettes de l'audit du 25 novembre 2026 — 2026-11-25
 - [x] [`WEB-211`](ledger/WEB/WEB-211.md) Suites de la recette des en-têtes : bandeau d'équipe sur téléphone, niveaux de titres, onglet de la connexion, lexique — 2026-11-25
 - [x] [`WEB-210`](ledger/WEB/WEB-210.md) Un h1 sur les états 404, 403 et erreur qui remplacent une page — 2026-11-25
-- [x] [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune — en partie, le reste est ouvert
+- [x] [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune — 2026-12-08
 - [x] [`WEB-208`](ledger/WEB/WEB-208.md) En-têtes de pages, lot 4 : bandeau d'équipe et administration — 2026-11-29
 - [x] [`WEB-207`](ledger/WEB/WEB-207.md) En-têtes de pages, lot 3 : un h1 par page — 2026-11-25
 - [x] [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail — en partie, le reste est ouvert
@@ -300,7 +302,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-186`](ledger/WEB/WEB-186.md) Météo sur la carte : le clic de souris sur une pastille n'ouvre pas la bulle, et la bulle sort du cadre — 2026-11-16
 - [x] [`WEB-185`](ledger/WEB/WEB-185.md) Pages d'équipe : la corbeille compte dans le plafond, et la suppression se dit « irréversible » — 2026-11-17
 - [x] [`WEB-184`](ledger/WEB/WEB-184.md) Le libellé de `USER_TEAM_LIMIT_REACHED` dit ce que fait le serveur — 2026-11-15
-- [x] [`WEB-183`](ledger/WEB/WEB-183.md) Planificateur embarquable dans l'app : recette iOS et poids du bundle — en partie, le reste est ouvert
+- [x] [`WEB-183`](ledger/WEB/WEB-183.md) Planificateur embarquable dans l'app : recette iOS et poids du bundle — 2026-12-08
 - [x] [`WEB-182`](ledger/WEB/WEB-182.md) La carte d'une sortie ou d'un voyage ne plante plus sur un navigateur ancien — 2026-11-15
 - [x] [`WEB-181`](ledger/WEB/WEB-181.md) Publier ou dépublier son annonce depuis sa fiche ne remplace plus sa position exacte par le point flouté — 2026-11-14
 - [x] [`WEB-180`](ledger/WEB/WEB-180.md) « Dupliquer » sur la page d'un aperçu GPX — 2026-11-13

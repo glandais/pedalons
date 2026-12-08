@@ -23,6 +23,27 @@ enum PdlButtonVariant {
 /// **jamais la cible tactile**.
 enum PdlButtonSize { md, sm }
 
+/// La couleur des boutons `text` posés sur un fond teinté : `link` n'est
+/// lisible que sur les surfaces neutres (violet sur brun dans un bandeau
+/// d'alerte sombre, docs/LEDGER_*.md MOB-130). `PdlBanner` la pose pour son
+/// action.
+class PdlTextButtonColor extends InheritedWidget {
+  const PdlTextButtonColor({
+    super.key,
+    required this.color,
+    required super.child,
+  });
+
+  final Color color;
+
+  static Color? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PdlTextButtonColor>()?.color;
+
+  @override
+  bool updateShouldNotify(PdlTextButtonColor oldWidget) =>
+      color != oldWidget.color;
+}
+
 /// A3 — Le bouton unique de l'application.
 ///
 /// Il absorbe ce que trois plans avaient éclaté en `PdlTextButton`,
@@ -120,7 +141,7 @@ class PdlButton extends StatelessWidget {
           borderColor = c.danger;
         case PdlButtonVariant.text:
           background = null;
-          foreground = c.link;
+          foreground = PdlTextButtonColor.maybeOf(context) ?? c.link;
           borderColor = null;
       }
     }

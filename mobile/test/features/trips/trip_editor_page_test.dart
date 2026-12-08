@@ -324,28 +324,37 @@ void main() {
     expect(request.dateTime, '2026-08-12T09:00:00');
   });
 
-  testWidgets('descendre une étape échange les rangs, ids gardés', (
-    WidgetTester tester,
-  ) async {
-    final TripDto trip = fixtureTrip(
-      stages: <TripStageDto>[
-        fixtureStage(index: 1, stageCount: 2),
-        fixtureStage(index: 2, stageCount: 2),
-      ],
-    );
-    final _StubTrips trips = _StubTrips(trip);
-    await open(tester, trips: trips, tripSlug: trip.slug);
+  testWidgets(
+    'descendre une étape échange les rangs, ids gardés, jours en place',
+    (WidgetTester tester) async {
+      final TripDto trip = fixtureTrip(
+        stages: <TripStageDto>[
+          fixtureStage(index: 1, stageCount: 2),
+          fixtureStage(
+            index: 2,
+            stageCount: 2,
+            dateTime: '2099-08-13T07:00:00Z',
+          ),
+        ],
+      );
+      final _StubTrips trips = _StubTrips(trip);
+      await open(tester, trips: trips, tripSlug: trip.slug);
 
-    await tester.tap(find.byKey(keys.tripEditor.stageDown(0)));
-    await tester.pump();
-    await tester.tap(find.byKey(keys.tripEditor.saveButton));
-    await settle(tester, 4);
+      await tester.tap(find.byKey(keys.tripEditor.stageDown(0)));
+      await tester.pump();
+      await tester.tap(find.byKey(keys.tripEditor.saveButton));
+      await settle(tester, 4);
 
-    expect(trips.updated.single.stages.map((StageRequest s) => s.id), <String>[
-      's2',
-      's1',
-    ]);
-  });
+      expect(
+        trips.updated.single.stages.map((StageRequest s) => s.id),
+        <String>['s2', 's1'],
+      );
+      expect(
+        trips.updated.single.stages.map((StageRequest s) => s.dateTime),
+        <String>['2099-08-12T08:00:00', '2099-08-13T08:00:00'],
+      );
+    },
+  );
 
   testWidgets('retirer une étape enregistrée demande confirmation', (
     WidgetTester tester,

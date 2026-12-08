@@ -4,6 +4,7 @@ import '../theme/pdl_colors.dart';
 import '../theme/pdl_icons.dart';
 import '../theme/pdl_tokens.dart';
 import '../theme/pdl_typography.dart';
+import 'pdl_button.dart';
 
 /// Les trois niveaux d'un bandeau. Ils ne disent pas la même chose : `info`
 /// renseigne, `warn` prévient d'une limite, `danger` annonce un échec.
@@ -123,7 +124,7 @@ class PdlBanner extends StatelessWidget {
                 ),
                 if (action != null) ...<Widget>[
                   const SizedBox(height: 4),
-                  action!,
+                  PdlTextButtonColor(color: foreground, child: action!),
                 ],
               ],
             ),

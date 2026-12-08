@@ -727,6 +727,34 @@ test.describe('regressions', () => {
     expect(reads.length, 'browser reads of the missing trip').toBeLessThanOrEqual(1)
   })
 
+  test('moving a stage trades the places, not the days (MOB-163)', async ({ page }) => {
+    const { teamAdmin, team } = await tripTeam('ordre étapes')
+    const first = unique('Étape du matin')
+    const second = unique('Étape du soir')
+    const trip = await newTrip(teamAdmin, team.slug, unique('Voyage à réordonner'), [
+      { name: first },
+      { name: second },
+    ])
+    const before = (await fetchTrip(teamAdmin, team.slug, trip.slug))!.stages
+    // Precondition: two different days, or the test would prove nothing
+    expect(before[0].dateTime).not.toBe(before[1].dateTime)
+    await signIn(page.context(), teamAdmin)
+    await page.goto(`${tripPath(team.slug, trip.slug)}/modifier`)
+    const main = page.getByRole('main')
+    const tab = main.getByRole('tab', { name: startsWith(`2 ${second}`) })
+    await hydrated(tab)
+    await tab.click()
+    await main.getByRole('tabpanel').getByRole('button', { name: 'Déplacer vers le haut' }).click()
+    await expect(main.getByRole('tab', { name: startsWith(`1 ${second}`) })).toBeVisible()
+    await main.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(toasts(page).filter({ hasText: 'Voyage mis à jour avec succès' })).toBeVisible()
+    const after = (await fetchTrip(teamAdmin, team.slug, trip.slug))!.stages
+    expect(after.map((s) => [s.id, s.dateTime])).toEqual([
+      [before[1].id, before[0].dateTime],
+      [before[0].id, before[1].dateTime],
+    ])
+  })
+
   test('deleting a stage right after opening it does not crash the form', async ({ page }) => {
     // Opening a stage's tab queues an update in that stage's editor. When MarkdownEditor flushed
     // its 150 ms debounce on unmount, deleting the stage within those 150 ms wrote

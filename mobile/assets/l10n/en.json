@@ -2630,7 +2630,7 @@
   },
   "location": {
     "serviceDisabled": "Location is turned off on your device.",
-    "denied": "Without access to your location, sorting by distance isn't possible.",
+    "denied": "Without access to your location, we can't find what is near you.",
     "deniedForever": "Pédalons is denied access to your location. You can restore it in Settings.",
     "unavailable": "Your location couldn't be determined. Try again in a moment.",
     "openSettings": "Open Settings",

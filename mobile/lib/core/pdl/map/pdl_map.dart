@@ -243,6 +243,18 @@ class _PdlMapState extends State<PdlMap> {
   /// sans ce second témoin, le cadrage resterait celui du cran précédent.
   EdgeInsets? _fittedPadding;
 
+  /// La largeur avec laquelle [_fittedBox] a été cadrée : tourner le téléphone
+  /// la change, et le tracé cadré en portrait sortirait de la vue en paysage.
+  /// La hauteur seule ne compte pas (un clavier, un en-tête qui se replie) :
+  /// recadrer là ramènerait la caméra après un geste.
+  double? _fittedWidth;
+
+  /// La carte a changé de taille depuis le dernier repos. Les bornes et les
+  /// pastilles se projettent à chaque mouvement de la caméra ; un changement
+  /// de taille n'en est pas un, et elles resteraient là où l'ancienne vue les
+  /// mettait (docs/LEDGER_*.md MOB-130).
+  bool _resized = false;
+
   String? _appliedStyleUrl;
 
   /// Mémo de la boîte des tracés : le calcul parcourt tous les sommets, et
@@ -457,7 +469,11 @@ class _PdlMapState extends State<PdlMap> {
     final PdlMapBox? box = _targetBox;
     if (box == null) return;
     final EdgeInsets padding = _padding();
-    if (box == _fittedBox && padding == _fittedPadding) return;
+    if (box == _fittedBox &&
+        padding == _fittedPadding &&
+        _lastSize?.width == _fittedWidth) {
+      return;
+    }
     // Pas encore prêt : `_fittedBox` reste tel quel, et le premier `idle`
     // rejouera ce même calcul.
     final Size? size = _lastSize;
@@ -474,6 +490,7 @@ class _PdlMapState extends State<PdlMap> {
     if (await _controller.fitBox(box, viewSize: size, padding: padding)) {
       _fittedBox = box;
       _fittedPadding = padding;
+      _fittedWidth = size.width;
     }
   }
 
@@ -588,6 +605,7 @@ class _PdlMapState extends State<PdlMap> {
       final Size? size = _lastSize;
       if (size != null) _controller.calibrate(size);
     }
+    if (_resized && mounted) setState(() => _resized = false);
     _fit();
   }
 
@@ -626,7 +644,16 @@ class _PdlMapState extends State<PdlMap> {
         // Relevé ici parce que `context.size` est interdit pendant un build,
         // et que c'est justement là que `_fit` s'exécute.
         if (constraints.hasBoundedWidth && constraints.hasBoundedHeight) {
+          final Size? before = _lastSize;
           _lastSize = constraints.biggest;
+          if (before != null && before != _lastSize) {
+            _resized = true;
+            if (before.width != _lastSize!.width) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _fit();
+              });
+            }
+          }
         }
         return _buildMap(context);
       },

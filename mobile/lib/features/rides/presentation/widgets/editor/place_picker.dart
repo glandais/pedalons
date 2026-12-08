@@ -64,11 +64,14 @@ Future<PlaceDetailDto?> showTeamPlacePicker(
       ),
     ),
     itemBuilder: (BuildContext _, PlaceDetailDto p, VoidCallback onTap) =>
-        PdlPlaceRow(
-          kind: start ? PdlPlaceKind.start : PdlPlaceKind.end,
-          name: p.name,
-          address: p.address,
-          onTap: onTap,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: PdlSpacing.section),
+          child: PdlPlaceRow(
+            kind: start ? PdlPlaceKind.start : PdlPlaceKind.end,
+            name: p.name,
+            address: p.address,
+            onTap: onTap,
+          ),
         ),
   );
 }

@@ -855,6 +855,28 @@ class GpxPreviewResourceTest extends AbstractResourceTest {
     org.junit.jupiter.api.Assertions.assertEquals("Seul", waypoints.getFirst().get("name"));
   }
 
+  /** The app asks for JSON on every request, downloads included (docs/LEDGER_*.md MOB-184). */
+  @Test
+  void downloads_answerTheFile_whateverTheAcceptHeader() {
+    String previewId = createPreviewFrom(WAYPOINTS_GPX);
+    for (String accept : new String[] {"application/json", "*/*"}) {
+      given()
+          .accept(accept)
+          .when()
+          .get("/api/gpx-previews/" + previewId + "/gpx")
+          .then()
+          .statusCode(200)
+          .contentType("application/gpx+xml");
+      given()
+          .accept(accept)
+          .when()
+          .get("/api/gpx-previews/" + previewId + "/fit")
+          .then()
+          .statusCode(200)
+          .contentType("application/vnd.ant.fit");
+    }
+  }
+
   @Test
   void updatePreview_pointsOnly_keepsRevision_rewritesFilteredAndFit() {
     String previewId = createPreviewFrom(WAYPOINTS_GPX);

@@ -267,7 +267,8 @@ export function DeviceVerifyPage() {
             <IconX size={32} />
           </ThemeIcon>
         }
-        title={t('device.errors.title')}
+        title={t('device.errors.invalidCode')}
+        description={t('device.errors.invalidCodeMessage')}
         back={{
           label: t('device.manualEntry.tryAgain'),
           onClick: () => {
@@ -276,11 +277,7 @@ export function DeviceVerifyPage() {
             setSearchParams({})
           },
         }}
-      >
-        <Alert color="red" title={t('device.errors.invalidCode')}>
-          {t('device.errors.invalidCodeMessage')}
-        </Alert>
-      </TransactionalCard>
+      />
     )
   }
 

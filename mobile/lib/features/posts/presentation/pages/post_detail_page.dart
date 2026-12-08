@@ -134,11 +134,6 @@ class _PostDetailContent extends ConsumerWidget {
         backKey: keys.post.backButton,
         backSemanticLabel: 'common.back'.tr(),
         actions: <Widget>[
-          PdlAppBarAction(
-            icon: PdlIcons.share,
-            semanticLabel: 'routes.share'.tr(),
-            onPressed: () => unawaited(_share(context)),
-          ),
           // Le droit de **cette** publication, calculé par le backend
           // (docs/LEDGER_*.md MOB-137, MOB-164).
           if (post.permissions.canEdit && !post.deleted)
@@ -149,6 +144,11 @@ class _PostDetailContent extends ConsumerWidget {
               onPressed: () =>
                   context.push(Paths.postEdit(post.team.slug, post.slug)),
             ),
+          PdlAppBarAction(
+            icon: PdlIcons.share,
+            semanticLabel: 'routes.share'.tr(),
+            onPressed: () => unawaited(_share(context)),
+          ),
           if (postHasManageActions(post))
             PdlAppBarAction(
               key: keys.post.moreButton,

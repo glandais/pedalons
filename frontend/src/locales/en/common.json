@@ -648,7 +648,6 @@
   "device.errors.denyFailed": "The denial could not be recorded. Please try again.",
   "device.errors.invalidCode": "Invalid code",
   "device.errors.invalidCodeMessage": "This code is invalid or has expired. Please generate a new code from your device.",
-  "device.errors.title": "Error",
   "device.hammerhead.authorized": "Karoo authorized on your account.",
   "device.hammerhead.connect": "Link Hammerhead",
   "device.hammerhead.denied": "You denied access at Hammerhead. Without it, the Karoo cannot receive any routes.",

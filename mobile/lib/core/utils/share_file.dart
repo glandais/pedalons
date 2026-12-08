@@ -93,7 +93,7 @@ Future<bool> deliverAsset(
       // jointe pèse quelques Mo au plus.
       final Response<List<int>> response = await dio.get<List<int>>(
         asset.url,
-        options: Options(responseType: ResponseType.bytes),
+        options: Options(responseType: ResponseType.bytes, headers: _anyType),
       );
       final Uri? saved = await FilePicker.saveFile(
         fileName: asset.fileName,
@@ -104,7 +104,7 @@ Future<bool> deliverAsset(
     case AssetDestination.share:
       final String path =
           '${(await getTemporaryDirectory()).path}/${asset.fileName}';
-      await dio.download(asset.url, path);
+      await dio.download(asset.url, path, options: Options(headers: _anyType));
       await SharePlus.instance.share(
         ShareParams(
           files: <XFile>[XFile(path, mimeType: mimeType)],
@@ -114,6 +114,10 @@ Future<bool> deliverAsset(
       return false;
   }
 }
+
+/// Le `Dio` de l'app demande du JSON par défaut : un serveur qui s'en tient au
+/// type du fichier répond 406 (docs/LEDGER_*.md MOB-184).
+const Map<String, Object> _anyType = <String, Object>{'Accept': '*/*'};
 
 /// Le type du fichier, que l'intent Android porte et dont dépendent les apps
 /// proposées.

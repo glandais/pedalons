@@ -2630,7 +2630,7 @@
   },
   "location": {
     "serviceDisabled": "La localisation est désactivée sur votre appareil.",
-    "denied": "Sans accès à votre position, le tri par proximité n'est pas possible.",
+    "denied": "Sans accès à votre position, impossible de trouver ce qui est près de vous.",
     "deniedForever": "L'accès à votre position est refusé pour Pédalons. Vous pouvez le rétablir dans les réglages.",
     "unavailable": "Votre position n'a pas pu être déterminée. Réessayez dans un instant.",
     "openSettings": "Ouvrir les réglages",

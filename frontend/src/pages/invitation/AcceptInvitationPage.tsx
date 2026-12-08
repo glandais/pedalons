@@ -72,7 +72,8 @@ export function AcceptInvitationPage() {
     // Survives the trip through login or sign-up.
     sessionStorage.setItem(TOKEN_STORAGE_KEY, token)
 
-    preview({ token })
+    // The card says why, like every refusal below: no toast on top
+    preview({ token }, { skipErrorToast: true })
       .then((data) => {
         setInvitation(data)
         setState('ready')

@@ -172,6 +172,6 @@ export const DEVICE_PAGE = {
   success: 'Connexion réussie !',
   hammerhead: 'Dernière étape : associer Hammerhead',
   ready: 'Votre Karoo est prêt',
-  error: 'Erreur',
+  error: 'Code invalide',
   manualEntry: 'Entrez le code',
 } as const

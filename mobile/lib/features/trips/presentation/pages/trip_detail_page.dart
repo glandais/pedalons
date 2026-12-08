@@ -269,11 +269,6 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
               semanticLabel: 'trips.addToCalendar'.tr(),
               onPressed: () => _openCalendarSubscription(context),
             ),
-          PdlAppBarAction(
-            icon: PdlIcons.share,
-            semanticLabel: 'routes.share'.tr(),
-            onPressed: () => _share(context),
-          ),
           // Le crayon et le menu de gestion suivent le droit que le backend
           // calcule pour ce voyage (docs/LEDGER_*.md MOB-162) ; sans lui, le
           // `⋯` n'ouvre que le signalement.
@@ -285,6 +280,11 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
               onPressed: () =>
                   context.push(Paths.tripEdit(trip.team.slug, trip.slug)),
             ),
+          PdlAppBarAction(
+            icon: PdlIcons.share,
+            semanticLabel: 'routes.share'.tr(),
+            onPressed: () => _share(context),
+          ),
           PdlAppBarAction(
             key: keys.trip.moreButton,
             icon: PdlIcons.more,

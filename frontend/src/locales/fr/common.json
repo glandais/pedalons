@@ -664,7 +664,6 @@
   "device.errors.denyFailed": "Le refus n'a pas pu être enregistré. Veuillez réessayer.",
   "device.errors.invalidCode": "Code invalide",
   "device.errors.invalidCodeMessage": "Ce code est invalide ou a expiré. Veuillez générer un nouveau code depuis votre appareil.",
-  "device.errors.title": "Erreur",
   "device.hammerhead.authorized": "Karoo autorisé sur votre compte.",
   "device.hammerhead.connect": "Associer Hammerhead",
   "device.hammerhead.denied": "Vous avez refusé l'accès chez Hammerhead. Sans lui, le Karoo ne peut recevoir aucun parcours.",

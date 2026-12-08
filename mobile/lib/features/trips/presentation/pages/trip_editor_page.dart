@@ -470,9 +470,14 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
     final int to = index + delta;
     if (to < 0 || to >= _form.stages.length) return;
     setState(() {
+      // Les étapes changent de place, pas les jours : chacune prend la date de
+      // l'autre, sinon le voyage s'enregistrerait dans le désordre (le site
+      // fait pareil, docs/LEDGER_*.md MOB-163).
       final List<TripStageForm> stages = <TripStageForm>[..._form.stages];
-      final TripStageForm s = stages.removeAt(index);
-      stages.insert(to, s);
+      final TripStageForm moved = stages[index];
+      final TripStageForm other = stages[to];
+      stages[to] = moved.copyWith(dateTime: other.dateTime);
+      stages[index] = other.copyWith(dateTime: moved.dateTime);
       final int uid = _stageUids.removeAt(index);
       _stageUids.insert(to, uid);
       _form = _form.copyWith(stages: stages);

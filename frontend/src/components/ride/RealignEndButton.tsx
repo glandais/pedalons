@@ -58,12 +58,17 @@ export function RealignEndButton({
         loading={isLoading}
         disabled={!!blocked}
         onClick={() => offer && onRealign(offer)}
+        // The long label wraps on a phone instead of pushing the notice out of its frame
+        maw="100%"
+        h="auto"
+        mih={26}
+        styles={{ label: { whiteSpace: 'normal' } }}
         data-testid={testId}
       >
         {t('rides.realign.action')}
       </Button>
       {blocked && (
-        <Text size="xs" c="dimmed" data-testid={`${testId}-reason`}>
+        <Text size="xs" data-testid={`${testId}-reason`}>
           {t(blocked)}
         </Text>
       )}

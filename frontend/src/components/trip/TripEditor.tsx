@@ -309,6 +309,12 @@ export function TripEditor({
   const handleMoveStage = (index: number, direction: 'up' | 'down') => {
     const newIndex = direction === 'up' ? index - 1 : index + 1
     if (newIndex >= 0 && newIndex < stages.length) {
+      // The stages trade places, the days do not: each takes the other's date, or the trip would be
+      // saved out of order (the app does the same, docs/LEDGER_*.md MOB-163)
+      const moved = stages[index]!
+      const other = stages[newIndex]!
+      form.setFieldValue(`stages.${index}.dateTime`, other.dateTime)
+      form.setFieldValue(`stages.${newIndex}.dateTime`, moved.dateTime)
       form.reorderListItem('stages', { from: index, to: newIndex })
       // Update active tab to follow the moved stage
       if (activeTab === `stage-${index}`) {

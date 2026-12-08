@@ -381,7 +381,10 @@ public class GpxPreviewResource {
 
   @GET
   @Path("/{previewId}/gpx")
-  @Produces("application/gpx+xml")
+  // The wildcard for the app, which sends « Accept: application/json » with every request: with the
+  // file's type alone it got a 406 (docs/LEDGER_*.md MOB-184). The answer is always the file's
+  // type.
+  @Produces({"application/gpx+xml", MediaType.WILDCARD})
   @Operation(
       operationId = "downloadGpxPreviewGpx",
       summary = "Download an analysed GPX file as GPX",
@@ -397,7 +400,10 @@ public class GpxPreviewResource {
     @APIResponse(
         responseCode = "404",
         description = "Preview not found or expired",
-        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+        content =
+            @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                schema = @Schema(implementation = ErrorResponse.class)))
   })
   @PermitAll
   public Response downloadGpx(
@@ -408,7 +414,8 @@ public class GpxPreviewResource {
 
   @GET
   @Path("/{previewId}/fit")
-  @Produces("application/vnd.ant.fit")
+  // The wildcard: see downloadGpx
+  @Produces({"application/vnd.ant.fit", MediaType.WILDCARD})
   @Operation(
       operationId = "downloadGpxPreviewFit",
       summary = "Download an analysed GPX file as FIT",
@@ -424,7 +431,10 @@ public class GpxPreviewResource {
     @APIResponse(
         responseCode = "404",
         description = "Preview not found or expired",
-        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+        content =
+            @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                schema = @Schema(implementation = ErrorResponse.class)))
   })
   @PermitAll
   public Response downloadFit(
