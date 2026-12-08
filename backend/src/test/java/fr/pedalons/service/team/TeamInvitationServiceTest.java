@@ -100,6 +100,14 @@ class TeamInvitationServiceTest extends AbstractBaseTest {
   }
 
   @Test
+  void invite_shouldAnnounceTheFullValidity() {
+    invite("newcomer@example.com");
+
+    String body = mailbox.getMailsSentTo("newcomer@example.com").getFirst().getText();
+    assertTrue(body.contains("expire dans 14 jours"), body);
+  }
+
+  @Test
   void invite_shouldNormaliseTheAddress() {
     TeamInvitationDto dto = invite("  MiXeD@Example.COM  ");
     assertEquals("mixed@example.com", dto.email());

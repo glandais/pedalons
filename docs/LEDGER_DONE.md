@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **817 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **819 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -724,6 +724,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`OPS-7`](ledger/OPS/OPS-7.md) Journal d'accès Traefik coupé — 2026-09-29
 - [x] [`OPS-6`](ledger/OPS/OPS-6.md) Journal d'accès de l'hôte masqué et borné à 14 jours — 2026-09-29
 - [x] [`OPS-5`](ledger/OPS/OPS-5.md) Le relais de contact n'est pas contourné — 2026-10-16
+- [x] [`OPS-4`](ledger/OPS/OPS-4.md) Les quatre gabarits d'invitation en production : les recevoir — 2026-12-08
+- [x] [`OPS-3`](ledger/OPS/OPS-3.md) Le relais de contact en production : regarder un message reçu — 2026-12-08
 - [x] [`OPS-2`](ledger/OPS/OPS-2.md) Retiré du ledger : c'est une règle permanente, pas une tâche — 2026-10-16
 - [x] [`OPS-1`](ledger/OPS/OPS-1.md) Les migrations s'appliquent sur la base de prod, et le schéma qu'aucun test ne construit est le bon — 2026-10-16
 

@@ -1,24 +1,18 @@
 ---
 id: OPS-3
 title: "Le relais de contact en production : regarder un message reçu"
-status: open
+status: done
 group: "Recette du backend en conditions réelles"
-kind: recette
-priority: P3
+done: 2026-12-08
 e2e: web:green
-recette: prod:todo
-verified: 2026-11-29
 ---
 
-## Reste à faire
+## Livré
 
-`OPS-3` **Le relais de contact en production : regarder un message reçu** — les gabarits
-`ad-contact.{fr,en}` sont rendus par le backend (`templates/mail/`) et partent par le relais
-SMTP de Scaleway TEM comme tout le reste. L'envoi par TEM est constaté le 16 octobre 2026 :
-11 contacts d'annonce en base depuis la bascule du 22 septembre, tous du 4 octobre,
-aucune erreur du mailer dans les journaux de prod sur sept jours. Relu le 16 novembre 2026 :
-toujours ces 11 lignes dans `ad_contacts`, aucune depuis, et toujours aucune erreur du mailer
-sur sept jours. **Reste** : un envoi réel
-vers une boîte du propriétaire, pour lire les en-têtes et le corps — le `Reply-To` doit porter
-l'adresse de l'auteur et le corps ne doit jamais l'imprimer. Se fait dans la même séance
-qu'`OPS-4`. Taille : XS.
+`OPS-3` **Le relais de contact d'une annonce : messages reçus et relus** (2026-12-08) —
+`ad-contact.{fr,en}` ont été envoyés depuis **staging** vers une boîte Gmail du propriétaire, entre
+comptes de démonstration, dans la même séance et avec le même relais Scaleway TEM que `OPS-4`. Dans les
+deux messages, l'en-tête `Reply-To` porte l'adresse de la personne qui écrit et le corps, HTML comme
+texte, ne l'imprime jamais ; l'expéditeur reste celui de la plateforme. SPF, DKIM et DMARC passent.
+Les accents et les sauts de ligne du message sont conservés, et le HTML saisi dedans ressort échappé.
+Le HTML a été lu à la source, pas regardé dans un client de messagerie.

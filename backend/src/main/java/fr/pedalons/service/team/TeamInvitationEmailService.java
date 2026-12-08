@@ -45,7 +45,10 @@ public class TeamInvitationEmailService {
     // /reset-password?token=.
     String invitationUrl = "%s/invitation?token=%s".formatted(site.effectiveBaseUrl(), token);
 
-    long days = Math.max(1, Duration.between(Instant.now(), invitation.getExpiresAt()).toDays());
+    // Rounded up: the expiry was set an instant ago, so a 14-day invitation has 13.99 days left and
+    // toDays() would announce 13 (docs/LEDGER_*.md OPS-4).
+    long secondsLeft = Duration.between(Instant.now(), invitation.getExpiresAt()).toSeconds();
+    long days = Math.max(1, Math.ceilDiv(secondsLeft, Duration.ofDays(1).toSeconds()));
 
     // Someone with an account has stated a language; someone without one has stated nothing, so the
     // only signal left is the language the inviter was browsing in. Same rule as the ad-contact
