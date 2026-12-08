@@ -54,6 +54,7 @@ class PdlMap extends StatefulWidget {
     this.selectedTrackId,
     this.onTrackSelected,
     this.onMapTapped,
+    this.onUnclaimedTap,
     this.onCameraIdle,
     this.interactive = true,
     this.movements,
@@ -159,6 +160,18 @@ class PdlMap extends StatefulWidget {
   /// ici c'est la position brute, dont l'appelant fait ce qu'il veut — la
   /// fiche parcours en dérive la distance cumulée du réticule.
   final void Function(double lon, double lat)? onMapTapped;
+
+  /// Un toucher que rien ne prend : ni marqueur, ni point de parcours, ni tracé
+  /// à sélectionner ([selectsTrack]). Une carte encastrée, qui ne se manipule
+  /// pas, y ouvre son plein écran (docs/LEDGER_*.md MOB-227). Posé, il
+  /// remplace la désélection d'un toucher à côté des tracés.
+  final VoidCallback? onUnclaimedTap;
+
+  /// Vrai si toucher le tracé [id] change la sélection : [onTrackSelected] est
+  /// posé, et [id] n'est pas déjà le tracé sélectionné.
+  @visibleForTesting
+  bool selectsTrack(String? id) =>
+      onTrackSelected != null && id != null && id != selectedTrackId;
 
   /// Tap sur la couche de masse, avec les **propriétés brutes** de l'entité de
   /// tuile touchée — ou `null` quand le doigt tombe à côté.
@@ -523,6 +536,11 @@ class _PdlMapState extends State<PdlMap> {
     widget.onMapTapped?.call(event.point.lon, event.point.lat);
     final String? id = await _controller.trackIdAt(event.screenPoint);
     if (!mounted) return;
+    final VoidCallback? onUnclaimedTap = widget.onUnclaimedTap;
+    if (onUnclaimedTap != null && !widget.selectsTrack(id)) {
+      onUnclaimedTap();
+      return;
+    }
     if (id != null || _controller.selectedTrackId != null) {
       widget.onTrackSelected?.call(id);
       if (widget.selectedTrackId == null) _controller.select(id);

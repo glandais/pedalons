@@ -151,4 +151,26 @@ void main() {
     );
     expect(tester.getRect(pill).overlaps(close), isFalse);
   });
+
+  testWidgets('encastrée, un toucher que rien ne prend ouvre le plein écran ; '
+      'un autre tracé se sélectionne (MOB-227)', (WidgetTester tester) async {
+    await pump(tester);
+    PdlMap map() => tester
+        .widget<RideGroupsMapProbe>(find.byType(RideGroupsMapProbe).last)
+        .map;
+    final PdlMap embedded = map();
+    expect(embedded.interactive, isFalse);
+    expect(embedded.selectsTrack(null), isFalse);
+    expect(embedded.selectsTrack(embedded.selectedTrackId), isFalse);
+    final String other = embedded.tracks
+        .firstWhere((PdlMapTrack t) => t.id != embedded.selectedTrackId)
+        .id;
+    expect(embedded.selectsTrack(other), isTrue);
+
+    embedded.onUnclaimedTap!();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(PdlIcons.close), findsOneWidget);
+    expect(map().interactive, isTrue);
+    expect(map().onUnclaimedTap, isNull);
+  });
 }

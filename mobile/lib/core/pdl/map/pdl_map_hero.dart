@@ -167,7 +167,6 @@ class PdlMapHero extends StatefulWidget {
     this.switches = const <PdlMapHeroSwitch>[],
     this.showFullscreenButton = true,
     this.fullscreenBuilder,
-    this.tapOpensFullscreen = false,
     this.extraButtons = const <Widget>[],
     this.pill,
     this.floatingCard,
@@ -228,21 +227,6 @@ class PdlMapHero extends StatefulWidget {
   /// Le hero l'enveloppe d'un `Scaffold` et le pousse en route opaque.
   final WidgetBuilder? fullscreenBuilder;
 
-  /// Vrai : un toucher **n'importe où sur la carte encastrée** ouvre le plein
-  /// écran, comme son bouton. Pour une vignette qui ne se manipule pas et
-  /// n'a rien à toucher (la carte de l'onglet Météo d'un groupe) : une couche
-  /// transparente passe au-dessus de la vue native, sous les boutons, et lui
-  /// prend le toucher — un tap seulement, le défilement de la page n'est pas
-  /// disputé. Elle laisse passer ce que la carte enveloppe d'un
-  /// [PdlMapTapPassThrough] : le crédit ⓘ des tuiles, que les licences veulent
-  /// accessible d'un toucher. Sans effet en plein écran ou sans
-  /// [fullscreenBuilder]. Les lecteurs d'écran ont déjà le bouton : la couche
-  /// ne s'y annonce pas.
-  final bool tapOpensFullscreen;
-
-  /// La clé de cette couche, pour les tests.
-  static const Key tapTargetKey = ValueKey<String>('pdlMapHeroTapTarget');
-
   /// Boutons ajoutés sous les boutons standards — « autour de moi »,
   /// recentrage. Rendus aussi sur une [vignette] : c'est l'écran qui les pose.
   final List<Widget> extraButtons;
@@ -274,7 +258,8 @@ class PdlMapHero extends StatefulWidget {
   final double bottomInset;
 
   /// Vrai pour une vignette encastrée, qui ne se manipule pas : la colonne n'y
-  /// garde qu'« Agrandir » (et les [extraButtons]) — fond, ombrage, tracés et
+  /// garde qu'« Agrandir », écrit en toutes lettres (ledger
+  /// `docs/LEDGER_*.md MOB-227`), et les [extraButtons] — fond, ombrage, tracés et
   /// Météo se règlent en plein écran. Sans effet en plein écran.
   final bool vignette;
 
@@ -300,7 +285,8 @@ class PdlMapHero extends StatefulWidget {
   /// Ouvre le plein écran du hero qui encadre [context], comme son bouton —
   /// pour ce que la carte rend elle-même et qui, sur la vignette encastrée,
   /// doit y mener plutôt qu'à sa propre action (une pastille météo, ledger
-  /// `MOB-107`). Lu **au moment du toucher** : la page poussée est celle du
+  /// `MOB-107`), ou pour un toucher que rien ne prend
+  /// (`PdlMap.onUnclaimedTap`, ledger `MOB-227`). Lu **au moment du toucher** : la page poussée est celle du
   /// hero tel qu'il est alors. Sans effet en plein écran, sans
   /// [fullscreenBuilder] ou hors d'un [PdlMapHero].
   static void openFullscreen(BuildContext context) => context
@@ -320,6 +306,10 @@ class _PdlMapHeroState extends State<PdlMapHero> {
   double _floatingCardHeight = 0;
 
   bool _legendOpen = false;
+
+  /// Vrai tant que la page plein écran est ouverte : un double toucher sur la
+  /// carte — le réflexe de qui veut zoomer — ne la pousse qu'une fois.
+  bool _fullscreenOpen = false;
 
   /// La largeur du panneau de la légende, quand l'écran la donne.
   static const double _legendWidth = 300;
@@ -396,6 +386,8 @@ class _PdlMapHeroState extends State<PdlMapHero> {
         PdlMapButton(
           icon: PdlIcons.fullscreen,
           semanticLabel: w.labels.enterFullscreen,
+          // Seule commande d'une carte figée : écrite, pas seulement dessinée.
+          showLabel: w.vignette,
           onPressed: () => _toggleFullscreen(context),
         ),
       if (legend != null)
@@ -435,111 +427,92 @@ class _PdlMapHeroState extends State<PdlMapHero> {
         ? _edge + PdlMetrics.tapTarget + _gap
         : PdlSpacing.sectionTightH;
 
-    // L'hôte est posé même sans couche de toucher : la forme de l'arbre ne
-    // dépend pas de [tapOpensFullscreen], et basculer celui-ci ne recrée pas
-    // la vue native de la carte.
-    return _TapPassThroughHost(
-      builder: (_TapPassThroughs regions) => Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          // La carte d'abord, toujours enveloppée de la même façon : un
-          // enveloppement conditionnel recréerait la vue native.
-          _PdlMapHeroScope(
-            isFullscreen: fullscreen,
-            openFullscreen: !fullscreen && w.fullscreenBuilder != null
-                ? () => _toggleFullscreen(context)
-                : null,
-            child: PdlMapBottomInset(
-              value: inset,
-              child: Builder(builder: w.mapBuilder),
-            ),
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        // La carte d'abord, toujours enveloppée de la même façon : un
+        // enveloppement conditionnel recréerait la vue native.
+        _PdlMapHeroScope(
+          isFullscreen: fullscreen,
+          openFullscreen: !fullscreen && w.fullscreenBuilder != null
+              ? () => _toggleFullscreen(context)
+              : null,
+          child: PdlMapBottomInset(
+            value: inset,
+            child: Builder(builder: w.mapBuilder),
           ),
-          if (w.tapOpensFullscreen &&
-              !fullscreen &&
-              w.fullscreenBuilder != null)
-            Positioned.fill(
-              child: _PassThroughHitTest(
-                regions: regions,
-                child: GestureDetector(
-                  key: PdlMapHero.tapTargetKey,
-                  behavior: HitTestBehavior.opaque,
-                  excludeFromSemantics: true,
-                  onTap: () => _toggleFullscreen(context),
-                ),
-              ),
-            ),
-          if (w.pill != null)
-            Positioned(
-              left: pillSide,
-              right: pillSide,
-              top: _edge,
-              child: Align(child: w.pill),
-            ),
-          if (buttons.isNotEmpty)
-            Positioned(
-              right: _edge,
-              bottom: columnBottom,
-              child: PdlMapButtonColumn(children: buttons),
-            ),
-          // Borné entre « Fermer » et le bas de la colonne ; au-delà, il défile.
-          // Une clé par calque à partir d'ici : sans elle, refermer le panneau
-          // donnerait son élément au calque du bas, et le tiroir ouvert se
-          // replierait.
-          if (legend != null && _legendOpen)
-            Positioned(
-              key: const ValueKey<String>('pdlMapHeroLegend'),
-              left: _edge,
-              right: _edge + PdlMetrics.tapTarget + _gap,
-              top: _edge + PdlMetrics.tapTarget + _gap,
-              bottom: columnBottom,
-              child: Align(
-                alignment: Alignment.bottomRight,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _legendWidth),
-                  child: PdlMapFloatingCard(
-                    key: PdlMapLegend.panelKey,
-                    padding: EdgeInsets.zero,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(PdlSpacing.cardTight),
-                      child: Builder(builder: legend.builder),
-                    ),
+        ),
+        if (w.pill != null)
+          Positioned(
+            left: pillSide,
+            right: pillSide,
+            top: _edge,
+            child: Align(child: w.pill),
+          ),
+        if (buttons.isNotEmpty)
+          Positioned(
+            right: _edge,
+            bottom: columnBottom,
+            child: PdlMapButtonColumn(children: buttons),
+          ),
+        // Borné entre « Fermer » et le bas de la colonne ; au-delà, il défile.
+        // Une clé par calque à partir d'ici : sans elle, refermer le panneau
+        // donnerait son élément au calque du bas, et le tiroir ouvert se
+        // replierait.
+        if (legend != null && _legendOpen)
+          Positioned(
+            key: const ValueKey<String>('pdlMapHeroLegend'),
+            left: _edge,
+            right: _edge + PdlMetrics.tapTarget + _gap,
+            top: _edge + PdlMetrics.tapTarget + _gap,
+            bottom: columnBottom,
+            child: Align(
+              alignment: Alignment.bottomRight,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _legendWidth),
+                child: PdlMapFloatingCard(
+                  key: PdlMapLegend.panelKey,
+                  padding: EdgeInsets.zero,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(PdlSpacing.cardTight),
+                    child: Builder(builder: legend.builder),
                   ),
                 ),
               ),
             ),
-          if (w.floatingCard != null)
-            _bottomOccupant(
-              key: const ValueKey<String>('pdlMapHeroFloatingCard'),
-              fullscreen: fullscreen,
-              onHeight: (double h) => _setHeight(h, card: true),
-              child: w.floatingCard!,
-            ),
-          if (w.bottomLayer != null)
-            _bottomOccupant(
-              key: const ValueKey<String>('pdlMapHeroBottomLayer'),
-              fullscreen: fullscreen,
-              onHeight: (double h) => _setHeight(h, card: false),
-              child: w.bottomLayer!,
-            ),
-          ?w.foreground,
-          // En dernier : la sortie du plein écran reste touchable quoi que
-          // l'écran pose au-dessus de la carte.
-          if (showClose)
-            Positioned(
-              left: _edge,
-              top: _edge,
-              child: SafeArea(
-                right: false,
-                bottom: false,
-                child: PdlMapButton(
-                  icon: PdlIcons.close,
-                  semanticLabel: w.labels.exitFullscreen,
-                  onPressed: () => _toggleFullscreen(context),
-                ),
+          ),
+        if (w.floatingCard != null)
+          _bottomOccupant(
+            key: const ValueKey<String>('pdlMapHeroFloatingCard'),
+            fullscreen: fullscreen,
+            onHeight: (double h) => _setHeight(h, card: true),
+            child: w.floatingCard!,
+          ),
+        if (w.bottomLayer != null)
+          _bottomOccupant(
+            key: const ValueKey<String>('pdlMapHeroBottomLayer'),
+            fullscreen: fullscreen,
+            onHeight: (double h) => _setHeight(h, card: false),
+            child: w.bottomLayer!,
+          ),
+        ?w.foreground,
+        // En dernier : la sortie du plein écran reste touchable quoi que
+        // l'écran pose au-dessus de la carte.
+        if (showClose)
+          Positioned(
+            left: _edge,
+            top: _edge,
+            child: SafeArea(
+              right: false,
+              bottom: false,
+              child: PdlMapButton(
+                icon: PdlIcons.close,
+                semanticLabel: w.labels.exitFullscreen,
+                onPressed: () => _toggleFullscreen(context),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
@@ -587,18 +560,21 @@ class _PdlMapHeroState extends State<PdlMapHero> {
       return;
     }
     final WidgetBuilder? builder = widget.fullscreenBuilder;
-    if (builder == null) return;
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        // La barre système reste hors de la carte : sans voile, elle se lirait
-        // mal sur une tuile. Le bas, lui, reste au hero, qui pose ses
-        // occupants au-dessus de la zone sûre.
-        builder: (BuildContext context) => Scaffold(
-          body: SafeArea(bottom: false, child: Builder(builder: builder)),
-        ),
-      ),
-    );
+    if (builder == null || _fullscreenOpen) return;
+    _fullscreenOpen = true;
+    Navigator.of(context)
+        .push<void>(
+          MaterialPageRoute<void>(
+            fullscreenDialog: true,
+            // La barre système reste hors de la carte : sans voile, elle se lirait
+            // mal sur une tuile. Le bas, lui, reste au hero, qui pose ses
+            // occupants au-dessus de la zone sûre.
+            builder: (BuildContext context) => Scaffold(
+              body: SafeArea(bottom: false, child: Builder(builder: builder)),
+            ),
+          ),
+        )
+        .whenComplete(() => _fullscreenOpen = false);
   }
 
   Future<void> _openStyleSheet(BuildContext context) async {
@@ -762,118 +738,4 @@ class _PdlMapHeroScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_PdlMapHeroScope oldWidget) =>
       oldWidget.isFullscreen != isFullscreen;
-}
-
-/// Une zone de la carte que la couche [PdlMapHero.tapOpensFullscreen] laisse
-/// passer : un toucher qui y tombe va à [child], pas au plein écran.
-///
-/// La couche est posée au-dessus de tout le `mapBuilder`, donc de ce que la
-/// carte rend elle-même ; sans ce passe-droit, le crédit ⓘ des tuiles
-/// (`PdlMapAttribution`) ouvrirait le plein écran au lieu de se déplier. La
-/// zone suit [child] où qu'il soit et quelle que soit sa taille (crédits
-/// dépliés compris). Hors d'un [PdlMapHero], ou sans couche, sans effet.
-class PdlMapTapPassThrough extends StatefulWidget {
-  const PdlMapTapPassThrough({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  State<PdlMapTapPassThrough> createState() => _PdlMapTapPassThroughState();
-}
-
-class _PdlMapTapPassThroughState extends State<PdlMapTapPassThrough> {
-  _TapPassThroughs? _regions;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final _TapPassThroughs? regions = context
-        .dependOnInheritedWidgetOfExactType<_TapPassThroughScope>()
-        ?.regions;
-    if (identical(regions, _regions)) return;
-    _regions?.zones.remove(this);
-    _regions = regions?..zones.add(this);
-  }
-
-  @override
-  void dispose() {
-    _regions?.zones.remove(this);
-    super.dispose();
-  }
-
-  /// Vrai si [global] tombe sur ce qui est rendu ici.
-  bool _contains(Offset global) {
-    final RenderObject? box = context.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return false;
-    return box.size.contains(box.globalToLocal(global));
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
-/// Les zones [PdlMapTapPassThrough] d'un hero.
-class _TapPassThroughs {
-  final Set<_PdlMapTapPassThroughState> zones = <_PdlMapTapPassThroughState>{};
-
-  bool contains(Offset global) =>
-      zones.any((_PdlMapTapPassThroughState z) => z._contains(global));
-}
-
-/// Garde les zones d'un hero d'un build à l'autre.
-class _TapPassThroughHost extends StatefulWidget {
-  const _TapPassThroughHost({required this.builder});
-
-  final Widget Function(_TapPassThroughs regions) builder;
-
-  @override
-  State<_TapPassThroughHost> createState() => _TapPassThroughHostState();
-}
-
-class _TapPassThroughHostState extends State<_TapPassThroughHost> {
-  final _TapPassThroughs _regions = _TapPassThroughs();
-
-  @override
-  Widget build(BuildContext context) =>
-      _TapPassThroughScope(regions: _regions, child: widget.builder(_regions));
-}
-
-class _TapPassThroughScope extends InheritedWidget {
-  const _TapPassThroughScope({required this.regions, required super.child});
-
-  final _TapPassThroughs regions;
-
-  @override
-  bool updateShouldNotify(_TapPassThroughScope oldWidget) =>
-      !identical(oldWidget.regions, regions);
-}
-
-/// Refuse le toucher qui tombe sur une zone [PdlMapTapPassThrough] : le test
-/// passe alors aux couches du dessous, jusqu'à la zone elle-même.
-class _PassThroughHitTest extends SingleChildRenderObjectWidget {
-  const _PassThroughHitTest({required this.regions, super.child});
-
-  final _TapPassThroughs regions;
-
-  @override
-  _RenderPassThroughHitTest createRenderObject(BuildContext context) =>
-      _RenderPassThroughHitTest(regions);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderPassThroughHitTest renderObject,
-  ) => renderObject.regions = regions;
-}
-
-class _RenderPassThroughHitTest extends RenderProxyBox {
-  _RenderPassThroughHitTest(this.regions);
-
-  _TapPassThroughs regions;
-
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (regions.contains(localToGlobal(position))) return false;
-    return super.hitTest(result, position: position);
-  }
 }

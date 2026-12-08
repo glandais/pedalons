@@ -2647,6 +2647,7 @@
   },
   "map": {
     "fullscreen": "Plein écran",
+    "enlarge": "Agrandir",
     "exitFullscreen": "Quitter le plein écran",
     "background": "Fond de carte",
     "chooseBackground": "Choisir le fond de carte",

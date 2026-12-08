@@ -191,7 +191,7 @@ class TripMap extends ConsumerWidget {
                     fullscreen: true,
                   ),
             labels: PdlMapHeroLabels(
-              enterFullscreen: 'map.fullscreen'.tr(),
+              enterFullscreen: 'map.enlarge'.tr(),
               exitFullscreen: 'map.exitFullscreen'.tr(),
               chooseBackground: 'map.chooseBackground'.tr(),
               backgroundSheetTitle: 'map.background'.tr(),
@@ -292,8 +292,12 @@ class TripMap extends ConsumerWidget {
                 credit: servedMapCredit(resolved),
                 scale: servedMapScale(ref),
                 // Encastrée dans la page qui défile : ni déplacement ni zoom hors
-                // plein écran. Le tap, qui choisit l'étape, reste actif.
+                // plein écran. Le tap choisit une autre étape et, partout ailleurs,
+                // ouvre le plein écran (ledger `docs/LEDGER_*.md MOB-227`).
                 interactive: fullscreen,
+                onUnclaimedTap: fullscreen
+                    ? null
+                    : () => PdlMapHero.openFullscreen(context),
                 tracks: mapTracks,
                 start: _point(stages.first.startPlace),
                 end: _point(stages.last.endPlace),

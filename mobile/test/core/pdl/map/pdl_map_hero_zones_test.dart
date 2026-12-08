@@ -285,6 +285,12 @@ void main() {
       expect(find.bySemanticsLabel('Plein écran'), findsOneWidget);
       expect(find.bySemanticsLabel('Choisir le fond'), findsNothing);
       expect(find.byIcon(PdlIcons.layers), findsNothing);
+      // Écrit, pas seulement dessiné (ledger `MOB-227`).
+      expect(find.text('Plein écran'), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(PdlMapButton)).height,
+        PdlMetrics.tapTarget,
+      );
     });
 
     testWidgets('une carte interactive garde Calques', (
@@ -292,6 +298,7 @@ void main() {
     ) async {
       await pumpHero(tester, hero());
       expect(find.bySemanticsLabel('Plein écran'), findsOneWidget);
+      expect(find.text('Plein écran'), findsNothing);
       expect(find.bySemanticsLabel('Choisir le fond'), findsOneWidget);
     });
 

@@ -130,7 +130,8 @@ class RouteMap extends ConsumerStatefulWidget {
   /// Vrai quand la carte est une vignette dans une page qui défile (détail
   /// d'une étape) : elle offre alors le plein écran, et ne se laisse ni
   /// déplacer ni zoomer tant qu'elle n'y est pas — même repli que les groupes
-  /// d'une sortie. La fiche parcours, elle, **est** déjà la carte plein écran,
+  /// d'une sortie. La toucher l'y ouvre, sans poser le réticule
+  /// (docs/LEDGER_*.md MOB-227). La fiche parcours, elle, **est** déjà la carte plein écran,
   /// et un bouton de plus n'y mènerait nulle part.
   final bool allowFullscreen;
 
@@ -287,7 +288,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
     return PdlMapHero(
       tone: resolved.tone,
       labels: PdlMapHeroLabels(
-        enterFullscreen: 'map.fullscreen'.tr(),
+        enterFullscreen: 'map.enlarge'.tr(),
         exitFullscreen: 'map.exitFullscreen'.tr(),
         chooseBackground: 'map.chooseBackground'.tr(),
         backgroundSheetTitle: 'map.background'.tr(),
@@ -419,8 +420,10 @@ class _RouteMapState extends ConsumerState<RouteMap> {
     required RouteMapLayer? layer,
   }) {
     final void Function(BuildContext, String)? onMarker = layer?.onMarkerTapped;
-    final ValueChanged<double?>? onTapped =
-        widget.onMapTapped ?? _ownCursor?.moveTo;
+    final bool vignette = widget.allowFullscreen && !widget.fullscreen;
+    final ValueChanged<double?>? onTapped = vignette
+        ? null
+        : widget.onMapTapped ?? _ownCursor?.moveTo;
     return _native(
       PdlMap(
         tone: resolved.tone,
@@ -430,7 +433,10 @@ class _RouteMapState extends ConsumerState<RouteMap> {
             : (String id) => onMarker(context, id),
         hillshade: servedHillshade(context, ref),
         controller: _controller,
-        interactive: !widget.allowFullscreen || widget.fullscreen,
+        interactive: !vignette,
+        onUnclaimedTap: vignette
+            ? () => PdlMapHero.openFullscreen(context)
+            : null,
         styleUrl: resolved.url,
         credit: servedMapCredit(resolved),
         scale: servedMapScale(ref),

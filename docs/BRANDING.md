@@ -470,8 +470,9 @@ Règles :
   barre horizontale.
 - **Infobulles et panneaux s'ouvrent vers l'intérieur de la carte** : à droite d'une colonne de
   gauche, à gauche d'une colonne de droite, vers le haut depuis une barre du bas.
-- **Mobile, vignette** (carte encastrée qui ne se manipule pas) : repères et « Agrandir », rien
-  d'autre ; le fond, l'ombrage, les traces et le mode Météo se règlent en plein écran.
+- **Mobile, vignette** (carte encastrée qui ne se manipule pas) : repères et « Agrandir », écrit
+  en toutes lettres, rien d'autre ; la toucher ailleurs que sur un point ou un autre tracé l'ouvre en
+  plein écran (ledger `MOB-227`) ; le fond, l'ombrage, les traces et le mode Météo se règlent en plein écran.
 - **Mobile, tiroir « Profil »** : en plein écran, une carte de parcours porte en bas **un**
   tiroir à deux positions, replié à l'arrivée sur sa poignée et l'interrupteur de mode, ouvert avec
   l'échelle et le profil ; il ne se glisse que par sa poignée (`PdlMapDrawer`, ledger `MOB-223`).

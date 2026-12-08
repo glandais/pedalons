@@ -2647,6 +2647,7 @@
   },
   "map": {
     "fullscreen": "Fullscreen",
+    "enlarge": "Expand",
     "exitFullscreen": "Exit fullscreen",
     "background": "Map background",
     "chooseBackground": "Choose map background",

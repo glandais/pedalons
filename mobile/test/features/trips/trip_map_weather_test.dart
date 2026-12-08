@@ -310,6 +310,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('encastrée, un toucher que rien ne prend ouvre le plein écran '
+      '(MOB-227)', (WidgetTester tester) async {
+    await pump(tester, trip: trip(), windMode: false);
+    map(tester).onUnclaimedTap!();
+    await tester.pumpAndSettle();
+    expect(map(tester).interactive, isTrue);
+    expect(map(tester).onUnclaimedTap, isNull);
+  });
+
   testWidgets('plein écran : les étapes à cocher, sans leurs bornes ni leur '
       'tracé une fois masquées (MOB-224)', (WidgetTester tester) async {
     await pump(tester, trip: trip(), windMode: false);

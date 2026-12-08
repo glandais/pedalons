@@ -54,66 +54,40 @@ void main() {
     expect(find.text('carte:satellite'), findsOneWidget);
   });
 
-  group('vignette qui ouvre le plein écran au toucher', () {
-    // Une vignette inerte comme celle de l'onglet Météo d'un groupe : la carte
-    // se réduit à un texte, et porte le crédit ⓘ que `PdlMap` pose en dernier.
-    Widget thumbnail() => MaterialApp(
-      theme: PedalonsTheme.build(Brightness.light),
-      home: Scaffold(
-        body: SizedBox(
-          height: 240,
-          child: PdlMapHero(
+  testWidgets('deux touchers de suite ne poussent qu\'une page, et le plein '
+      'écran se rouvre après retour (ledger `MOB-227`)', (
+    WidgetTester tester,
+  ) async {
+    late BuildContext map;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PedalonsTheme.build(Brightness.light),
+        home: Scaffold(
+          body: PdlMapHero(
             tone: MapTone.light,
             labels: labels,
-            tapOpensFullscreen: true,
-            fullscreenBuilder: (BuildContext context) =>
-                const Text('page plein écran'),
-            mapBuilder: (BuildContext context) => const Stack(
-              children: <Widget>[
-                Center(child: Text('carte')),
-                PdlMapAttribution(
-                  credit: PdlMapCredit(
-                    toggleLabel: 'Crédits de la carte',
-                    extra: 'IGN — Geoportail',
-                  ),
-                ),
-              ],
-            ),
+            fullscreenBuilder: (BuildContext context) => const Text('page'),
+            mapBuilder: (BuildContext context) {
+              map = context;
+              return const SizedBox.expand();
+            },
           ),
         ),
       ),
     );
+    final NavigatorState navigator = Navigator.of(map);
 
-    testWidgets('le ⓘ déplie les crédits et n\'ouvre pas le plein écran', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(thumbnail());
-      expect(find.text('IGN — Geoportail'), findsNothing);
-
-      await tester.tap(find.bySemanticsLabel('Crédits de la carte'));
+    for (int i = 0; i < 2; i++) {
+      PdlMapHero.openFullscreen(map);
+      PdlMapHero.openFullscreen(map);
       await tester.pumpAndSettle();
+      expect(find.text('page'), findsOneWidget);
 
-      expect(find.text('IGN — Geoportail'), findsOneWidget);
-      expect(find.text('page plein écran'), findsNothing);
-
-      // Le ⓘ replie, toujours sans quitter la vignette.
-      await tester.tap(find.bySemanticsLabel('Crédits de la carte'));
+      navigator.pop();
       await tester.pumpAndSettle();
-      expect(find.text('IGN — Geoportail'), findsNothing);
-      expect(find.text('page plein écran'), findsNothing);
-    });
-
-    testWidgets('ailleurs, le toucher ouvre le plein écran', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(thumbnail());
-
-      // La couche, pas la carte, reçoit le toucher : c'est ce qu'on vérifie.
-      await tester.tap(find.byKey(PdlMapHero.tapTargetKey));
-      await tester.pumpAndSettle();
-
-      expect(find.text('page plein écran'), findsOneWidget);
-    });
+      expect(find.text('page'), findsNothing);
+      expect(navigator.canPop(), isFalse);
+    }
   });
 
   testWidgets('openFullscreen : ce que la carte rend ouvre le plein écran, '

@@ -28,6 +28,7 @@ class PdlMapButton extends StatelessWidget {
     required this.onPressed,
     required this.semanticLabel,
     this.selected = false,
+    this.showLabel = false,
   });
 
   final IconData icon;
@@ -40,9 +41,15 @@ class PdlMapButton extends StatelessWidget {
   /// armé).
   final bool selected;
 
+  /// Écrit [semanticLabel] à côté de l'icône : le bouton s'élargit, sa hauteur
+  /// reste de 44 px au moins.
+  final bool showLabel;
+
   @override
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
+    final Color foreground = selected ? c.primaryOnSoft : c.text;
+    final Widget glyph = Icon(icon, size: 20, color: foreground);
     return Semantics(
       button: true,
       selected: selected,
@@ -54,19 +61,42 @@ class PdlMapButton extends StatelessWidget {
         color: selected ? c.primarySoft : c.overlaySolid,
         borderRadius: PdlRadii.mdAll,
         border: Border.all(color: c.borderSubtle),
-        child: SizedBox(
-          width: PdlMetrics.tapTarget,
-          height: PdlMetrics.tapTarget,
+        child: ConstrainedBox(
+          constraints: showLabel
+              ? const BoxConstraints(
+                  minWidth: PdlMetrics.tapTarget,
+                  minHeight: PdlMetrics.tapTarget,
+                )
+              : BoxConstraints.tight(const Size.square(PdlMetrics.tapTarget)),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
               onTap: onPressed,
               borderRadius: PdlRadii.mdAll,
-              child: Icon(
-                icon,
-                size: 20,
-                color: selected ? c.primaryOnSoft : c.text,
-              ),
+              child: !showLabel
+                  ? glyph
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: PdlSpacing.sectionTightV,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          glyph,
+                          const SizedBox(width: PdlSpacing.chipGap),
+                          // Déjà dit par le `Semantics` du bouton.
+                          ExcludeSemantics(
+                            child: Text(
+                              semanticLabel,
+                              maxLines: 1,
+                              style: context.pdlText.chipActive.copyWith(
+                                color: foreground,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
             ),
           ),
         ),

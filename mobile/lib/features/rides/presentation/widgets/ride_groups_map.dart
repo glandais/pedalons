@@ -343,7 +343,7 @@ class RideGroupsMap extends ConsumerWidget {
               cursorDistance: cursorDistance,
             ),
       labels: PdlMapHeroLabels(
-        enterFullscreen: 'map.fullscreen'.tr(),
+        enterFullscreen: 'map.enlarge'.tr(),
         exitFullscreen: 'map.exitFullscreen'.tr(),
         chooseBackground: 'map.background'.tr(),
         backgroundSheetTitle: 'map.background'.tr(),
@@ -521,9 +521,10 @@ class RideGroupsMap extends ConsumerWidget {
   ) {
     // **La carte encastrée ne se manipule pas.** Elle vit au milieu d'une liste
     // qui défile : un pan y dispute le doigt au défilement de la page, et le
-    // geste part à moitié dans l'un, à moitié dans l'autre. Le tap reste — il
-    // sélectionne un parcours, et n'est pas un geste de caméra. Pour explorer,
-    // le bouton plein écran, où plus rien ne se dispute le doigt.
+    // geste part à moitié dans l'un, à moitié dans l'autre. Le tap reste : il
+    // ouvre un point ou sélectionne un autre parcours et, partout ailleurs,
+    // mène au plein écran, où plus rien ne se dispute le doigt (ledger
+    // `docs/LEDGER_*.md MOB-227`).
     final bool fullscreen = PdlMapHero.isFullscreenOf(context);
 
     // Les points du parcours sélectionné.
@@ -599,6 +600,9 @@ class RideGroupsMap extends ConsumerWidget {
           scale: servedMapScale(ref),
           hillshade: servedHillshade(context, ref),
           interactive: fullscreen,
+          onUnclaimedTap: fullscreen
+              ? null
+              : () => PdlMapHero.openFullscreen(context),
           tracks: tracks,
           start: _point(ride.startPlace),
           end: _point(ride.endPlace),

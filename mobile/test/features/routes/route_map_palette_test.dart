@@ -294,8 +294,14 @@ void main() {
       MapPalette.light.casing,
     );
 
-    await tester.tap(find.byIcon(PdlIcons.fullscreen));
+    // Encastrée, la toucher l'agrandit, sans poser le réticule (MOB-227).
+    PdlMap map() =>
+        tester.widget<RouteMapProbe>(find.byType(RouteMapProbe).last).map;
+    expect(map().onMapTapped, isNull);
+    map().onUnclaimedTap!();
     await tester.pumpAndSettle();
+    expect(map().onMapTapped, isNotNull);
+    expect(map().onUnclaimedTap, isNull);
     await tester.tap(find.byKey(PdlMapLegend.buttonKey));
     await tester.pumpAndSettle();
     expect(

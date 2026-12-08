@@ -673,11 +673,11 @@ void main() {
 
   // ── Le réticule de la frise (ledger `MOB-93`) ───────────────────────────
 
-  testWidgets('sans point de frise touché : pas de toucher plein écran, '
-      'pas de réticule', (WidgetTester tester) async {
+  testWidgets('sans point de frise touché : pas de réticule', (
+    WidgetTester tester,
+  ) async {
     await pump(tester, leg: fixtureLeg());
 
-    expect(find.byKey(PdlMapHero.tapTargetKey), findsNothing);
     expect(map(tester).cursor, isNull);
   });
 
