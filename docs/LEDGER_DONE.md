@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **793 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **794 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -660,7 +660,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
-- [x] [`OPS-77`](ledger/OPS/OPS-77.md) static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt — en partie, le reste est ouvert
+- [x] [`OPS-77`](ledger/OPS/OPS-77.md) static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt — 2026-12-08
 - [x] [`OPS-75`](ledger/OPS/OPS-75.md) Après le rebase de NOTIF-15 : une base qui a appliqué l'ancienne V102 refuse de démarrer ; le banc static-map est resté en 2.9.1 — 2026-12-03
 - [x] [`OPS-74`](ledger/OPS/OPS-74.md) Le flux de changements SSE tient derrière Traefik en production — 2026-12-01
 - [x] [`OPS-73`](ledger/OPS/OPS-73.md) Retirer tileserver-gl de la pile partagée après la bascule des vignettes — 2026-12-01

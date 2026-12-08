@@ -92,7 +92,10 @@ async function app() {
   const serial = process.env.RECETTE_DEVICE ?? onlyPhone(bin)
   const adb = (...args) =>
     execFileSync(bin, ['-s', serial, ...args], { maxBuffer: 64 * 1024 * 1024 })
-  const shell = (...args) => adb('shell', ...args).toString().trim()
+  const shell = (...args) =>
+    adb('shell', ...args)
+      .toString()
+      .trim()
 
   // Patrol reinstalls, then uninstalls the app: never over the one from the store.
   if (/installer=com\.android\.vending/.test(shell('pm', 'list', 'packages', '-i', PACKAGE))) {
@@ -197,7 +200,11 @@ async function relay(request, response, answers) {
     return
   }
   // `host` as the stack knows itself (the backend tells its site by it); no compressed answer to read.
-  const headers = { ...request.headers, host: `localhost:${STACK_PORT}`, 'accept-encoding': 'identity' }
+  const headers = {
+    ...request.headers,
+    host: `localhost:${STACK_PORT}`,
+    'accept-encoding': 'identity',
+  }
   const upstream = await new Promise((resolve, reject) => {
     const sent = httpRequest(
       { host: '127.0.0.1', port: STACK_PORT, method: request.method, path: request.url, headers },
@@ -304,7 +311,9 @@ async function build() {
     writeFileSync(target, encoded)
     sizes[name] = size
     written++
-    console.log(`help-captures: ${name}.webp  ${size.width} x ${size.height}, ${Math.round(encoded.length / 1024)} KB`)
+    console.log(
+      `help-captures: ${name}.webp  ${size.width} x ${size.height}, ${Math.round(encoded.length / 1024)} KB`
+    )
   }
   for (const name of Object.keys(sizes)) {
     if (!existsSync(path.join(published, `${name}.webp`))) delete sizes[name]

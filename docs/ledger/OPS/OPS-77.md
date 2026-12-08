@@ -1,25 +1,16 @@
 ---
 id: OPS-77
 title: "static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt"
-status: open
+status: done
+done: 2026-12-08
 size: "S"
-kind: externe
-priority: P3
 e2e: none
 recette: prod:done
-verified: 2026-12-08
 ---
-
-## Reste à faire
-
-`OPS-77` **static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt** — supprimer
-à la main les anciennes images `pedalons-static-map:*` de l'hôte (14 étiquettes au 8 décembre 2026), que
-`deploy.sh` ne nettoie plus. Pas avant d'être sûr de ne pas revenir en arrière : `docker service rollback`
-sur static-map en a besoin.
 
 ## Livré
 
-Codé et déployé le 8 décembre 2026, en staging puis en production (`90fb72dd3`) : `deploy.sh` a tiré l'image
+`OPS-77` **static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt** — codé et déployé le 8 décembre 2026, en staging puis en production (`90fb72dd3`) : `deploy.sh` a tiré l'image
 et attendu static-map sous sa version, services sains, aucun rendu en échec en staging.
 `MapThumbnailRendererTest` vert avec l'image publiée. Le module `static-map/` a son propre dépôt, avec son historique :
 [glandais/static-map](https://github.com/glandais/static-map), qui porte aussi le contrat HTTP, les tests
@@ -32,6 +23,9 @@ et les styles. Le dossier a quitté celui-ci, avec son job de CI et sa construct
   et du frontend.
 - `StaticMapTestResource` lance la version du compose (`ContainerImages`), et la CI lance les tests
   backend quand `docker-compose.yml` change : une montée de version par Dependabot est donc testée.
+- Les 14 anciennes étiquettes `pedalons-static-map:*` et leurs conteneurs arrêtés ont été supprimés de l'hôte le
+  même jour, une fois les deux rattrapages d'`API-255` finis : plus de `docker service rollback` de static-map
+  vers une image construite ici.
 
 À ne pas défaire :
 
