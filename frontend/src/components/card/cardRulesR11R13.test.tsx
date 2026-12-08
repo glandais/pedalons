@@ -154,14 +154,13 @@ describe('R11 — lieu et groupe (docs/LEDGER_*.md WEB-167)', () => {
     expect(text()).toMatch(/Groupe [A-Z] de « Boucle des Monts d’Arrée »/)
   })
 
-  // KIT §9 (2026-11-12): a map banner shows the whole trace (contain over its blurred copy); a photo
+  // KIT §9 (2026-11-12): a map banner shows the whole trace (`MapThumbnail`); a photo
   // still fills the banner.
   it('feed card: a map banner is shown whole, a photo fills the banner', () => {
     wrap(<PublicationCard publication={ride()} showTeam={false} />)
-    const map = screen.getByTestId('card-image-map')
+    const map = screen.getByTestId('map-thumbnail')
     const shown = within(map).getByRole('img')
     expect(shown.getAttribute('alt')).toBe('Boucle des Monts d’Arrée')
-    expect(shown.getAttribute('style')).toContain('--image-object-fit: contain')
     cleanup()
     const photo = { id: 'p', imageUrl: 'https://x/p.jpg', url: 'https://x/p.jpg' }
     wrap(
@@ -170,7 +169,9 @@ describe('R11 — lieu et groupe (docs/LEDGER_*.md WEB-167)', () => {
         showTeam={false}
       />
     )
-    expect(screen.queryByTestId('card-image-map')).toBeNull()
+    const header = screen.getByRole('img', { name: 'Boucle des Monts d’Arrée' })
+    expect(header.getAttribute('src')).toBe('https://x/p.jpg')
+    expect(header.closest('[data-testid="map-thumbnail"]')).toBeNull()
   })
 
   // API-178, R3: the distance and climb the server picks for the reader, first among the figures.

@@ -6,6 +6,7 @@ import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.domain.asset.Asset;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
@@ -15,6 +16,7 @@ import fr.pedalons.dto.assets.response.DownloadableAsset;
 import fr.pedalons.dto.common.asset.AssetDto;
 import fr.pedalons.dto.common.asset.AssetsDto;
 import fr.pedalons.dto.common.asset.MediaDto;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.error.AssetNotAvailableDetails;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.AssetType;
@@ -1286,6 +1288,31 @@ class AssetServiceTest extends AbstractBaseTest {
       assertTrue(expected.endsWith("?v=" + TsidUtils.toString(light.getFileId())), expected);
     }
 
+    /** One extent for both variants, and none as long as one of them predates it. */
+    @Test
+    void thumbnailLookup_givesTheExtentOnceBothVariantsHaveOne() {
+      Ride ride =
+          dataService.createRide(
+              team, admin, "Emprise", "emprise", Instant.now().plus(2, ChronoUnit.DAYS));
+      Asset light =
+          dataService.attachAsset(ride, admin, AssetType.RIDE_THUMBNAIL_LIGHT, "light.webp");
+      Asset dark = dataService.attachAsset(ride, admin, AssetType.RIDE_THUMBNAIL_DARK, "dark.webp");
+
+      setExtent(light);
+      assertNull(thumbnailLookup.forTeamEntities(List.of(ride.getId())).get(ride.getId()).extent());
+
+      setExtent(dark);
+      assertEquals(
+          new TrackExtentDto(0.5, 0.25),
+          thumbnailLookup.forTeamEntities(List.of(ride.getId())).get(ride.getId()).extent());
+    }
+
+    private void setExtent(Asset asset) {
+      QuarkusTransaction.requiringNew()
+          .run(() ->
+              assetRepository.findById(asset.getId()).setTrackExtent(new TrackExtent(0.5, 0.25)));
+    }
+
     private Asset persistedAsset() {
       return dataService.createAsset(team, admin, AssetType.ATTACHMENT, "doc.txt");
     }
@@ -1306,7 +1333,11 @@ class AssetServiceTest extends AbstractBaseTest {
           IllegalStateException.class,
           () ->
               assetService.replaceStoredFile(
-                  asset, newFileId, new AssetService.UploadedFile("text/plain", 3), "n.txt", true));
+                  asset,
+                  newFileId,
+                  new AssetService.UploadedFile("text/plain", 3, null),
+                  "n.txt",
+                  true));
 
       assertFalse(storageService.exists(getAssetKey(team, newFileId)));
       assertTrue(storageService.exists(getAssetKey(team, asset.getFileId())));
@@ -1324,7 +1355,7 @@ class AssetServiceTest extends AbstractBaseTest {
               assetService.replaceStoredFile(
                   assetRepository.findById(asset.getId()),
                   newFileId,
-                  new AssetService.UploadedFile("text/plain", 3),
+                  new AssetService.UploadedFile("text/plain", 3, null),
                   "n.txt",
                   true));
 
@@ -1349,7 +1380,7 @@ class AssetServiceTest extends AbstractBaseTest {
               assetService.replaceStoredFile(
                   assetRepository.findById(asset.getId()),
                   newFileId,
-                  new AssetService.UploadedFile("text/plain", 3),
+                  new AssetService.UploadedFile("text/plain", 3, null),
                   "n.txt",
                   false));
 
@@ -1374,7 +1405,7 @@ class AssetServiceTest extends AbstractBaseTest {
                     assetService.replaceStoredFile(
                         assetRepository.findById(asset.getId()),
                         newFileId,
-                        new AssetService.UploadedFile("text/plain", 3),
+                        new AssetService.UploadedFile("text/plain", 3, null),
                         "n.txt",
                         true);
                     throw new IllegalStateException("rolled back");

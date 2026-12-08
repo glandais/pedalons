@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconMap, IconArrowUp, IconMessageCircle, IconRoute } from '@tabler/icons-react'
 import { useUnits } from '@/hooks/useUnits'
-import { Group, Image, Box } from '@mantine/core'
+import { Group, Box } from '@mantine/core'
 import type { RouteDto } from '@/api/dto'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { Card, CardContent, CardTitle, CardDescription, CardImage, CardTeamLink } from './common'
@@ -18,7 +18,8 @@ import { EntityLogo } from '../common/EntityLogo'
 import { paths } from '@/config/paths'
 import { TagList } from '../tag/TagList'
 import { visibilityIsException } from '@/utils/visibilityException'
-import { CARD_GRID_SIZES, sizedUrl, widthSrcSet } from '@/lib/imageSrcSet'
+import { MapThumbnail } from '@/components/common/MapThumbnail'
+import { CARD_GRID_SIZES } from '@/lib/imageSrcSet'
 
 interface RouteCardProps {
   route: RouteDto
@@ -39,16 +40,14 @@ export function RouteCard({ route, showTeam, actions }: RouteCardProps) {
 
   return (
     <Card to={paths.route(route.team.slug, route.slug)} actions={actions}>
-      {/* Map thumbnails are square: the ratio holds the card's height before the picture loads. */}
+      {/* A square box: the ratio holds the card's height before the picture loads. */}
       {/* Without a thumbnail yet: the gradient and the route's icon, as in the app (R10). */}
       {thumbnailUrl ? (
-        <Image
-          src={sizedUrl(thumbnailUrl, 400)}
-          srcSet={widthSrcSet(thumbnailUrl, [400, 800, 1200])}
-          sizes={CARD_GRID_SIZES}
+        <MapThumbnail
+          url={thumbnailUrl}
+          extent={route.thumbnailExtent}
           alt={route.name}
-          loading="lazy"
-          style={{ aspectRatio: '1 / 1' }}
+          sizes={CARD_GRID_SIZES}
         />
       ) : (
         <CardImage media={route.media} alt={route.name} type="RIDE" icon={IconRoute} height={160} />

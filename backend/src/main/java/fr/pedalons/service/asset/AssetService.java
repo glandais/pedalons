@@ -3,6 +3,7 @@ package fr.pedalons.service.asset;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.domain.asset.Asset;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.common.TeamEntity;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
@@ -11,6 +12,7 @@ import fr.pedalons.dto.common.asset.AssetDimensionsDto;
 import fr.pedalons.dto.common.asset.AssetDto;
 import fr.pedalons.dto.common.asset.AssetsDto;
 import fr.pedalons.dto.common.asset.MediaDto;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.error.AssetNotAvailableDetails;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.*;
@@ -266,8 +268,17 @@ public class AssetService {
     return ASSETS_PREFIX + "/" + teamIdString + "/" + subPath + "/" + idString;
   }
 
-  /** What {@link #uploadTempFileToS3} stored: the detected content type and the stored bytes. */
-  public record UploadedFile(String contentType, long size) {}
+  /**
+   * What {@link #uploadTempFileToS3} stored: the detected content type and the stored bytes.
+   *
+   * @param trackExtent where the tracks are in a map thumbnail, null for any other file
+   */
+  public record UploadedFile(String contentType, long size, @Nullable TrackExtent trackExtent) {
+
+    public UploadedFile withTrackExtent(TrackExtent extent) {
+      return new UploadedFile(contentType, size, extent);
+    }
+  }
 
   /**
    * Uploads a pre-computed temp file to S3. Used by GPX processing pipeline where the file
@@ -289,7 +300,7 @@ public class AssetService {
       try (InputStream fis = new FileInputStream(tempFile)) {
         size = storageService.store(key, fis, contentType, tempFile.length(), metadata);
       }
-      return new UploadedFile(contentType, size);
+      return new UploadedFile(contentType, size, null);
     } finally {
       deleteTempFile(tempFile);
     }
@@ -318,6 +329,7 @@ public class AssetService {
     Asset asset = new Asset(creator, team, type, fileId, fileName, stored.contentType());
     asset.setTeamEntity(owner);
     asset.setFileSize(stored.size());
+    asset.setTrackExtent(stored.trackExtent());
     owner.getAssets().add(asset);
     assetRepository.persist(asset);
     return asset;
@@ -409,7 +421,8 @@ public class AssetService {
         url,
         imageUrl,
         assetDimensionsDto,
-        asset.getFileSize());
+        asset.getFileSize(),
+        TrackExtentDto.fromNullable(asset.getTrackExtent()));
   }
 
   /**
@@ -554,6 +567,7 @@ public class AssetService {
     asset.setFileSize(stored.size());
     asset.setWidth(null);
     asset.setHeight(null);
+    asset.setTrackExtent(stored.trackExtent());
     if (newContent) {
       asset.setContentRevision(newFileId);
     }

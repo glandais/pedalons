@@ -9,7 +9,9 @@ part of 'publication_dto.dart';
 PublicationDtoRide _$PublicationDtoRideFromJson(
   Map<String, dynamic> json,
 ) => PublicationDtoRide(
-  full: json['full'] as bool,
+  tags: (json['tags'] as List<dynamic>)
+      .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
   id: json['id'] as String,
   slug: json['slug'] as String,
   name: json['name'] as String,
@@ -33,15 +35,13 @@ PublicationDtoRide _$PublicationDtoRideFromJson(
   topParticipants: (json['topParticipants'] as List<dynamic>)
       .map((e) => PublicUserDto.fromJson(e as Map<String, dynamic>))
       .toList(),
-  tags: (json['tags'] as List<dynamic>)
-      .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  deleted: json['deleted'] as bool,
-  registered: json['registered'] as bool,
   permissions: ContentPermissionsDto.fromJson(
     json['permissions'] as Map<String, dynamic>,
   ),
-  displayDistance: (json['displayDistance'] as num?)?.toDouble(),
+  deleted: json['deleted'] as bool,
+  registered: json['registered'] as bool,
+  full: json['full'] as bool,
+  publishAt: json['publishAt'] as String?,
   displayElevationGain: (json['displayElevationGain'] as num?)?.toDouble(),
   startPlace: json['startPlace'] == null
       ? null
@@ -49,32 +49,37 @@ PublicationDtoRide _$PublicationDtoRideFromJson(
   endPlace: json['endPlace'] == null
       ? null
       : PlaceDetailDto.fromJson(json['endPlace'] as Map<String, dynamic>),
-  surfaceType: json['surfaceType'] as String?,
-  thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
+  excerpt: json['excerpt'] as String?,
+  createdAt: json['createdAt'] as String?,
   thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
   thumbnailUrl: json['thumbnailUrl'] as String?,
+  thumbnailExtent: json['thumbnailExtent'] == null
+      ? null
+      : TrackExtentDto.fromJson(
+          json['thumbnailExtent'] as Map<String, dynamic>,
+        ),
   distance: (json['distance'] as num?)?.toDouble(),
-  publishAt: json['publishAt'] as String?,
+  elevationGain: (json['elevationGain'] as num?)?.toDouble(),
   registeredGroupId: json['registeredGroupId'] as String?,
   registeredGroup: json['registeredGroup'] == null
       ? null
       : RideGroupDto.fromJson(json['registeredGroup'] as Map<String, dynamic>),
-  createdAt: json['createdAt'] as String?,
+  surfaceType: json['surfaceType'] as String?,
   maxParticipants: (json['maxParticipants'] as num?)?.toInt(),
   commentCount: (json['commentCount'] as num?)?.toInt(),
-  excerpt: json['excerpt'] as String?,
+  displayDistance: (json['displayDistance'] as num?)?.toDouble(),
   weather: json['weather'] == null
       ? null
       : RideWeatherSummaryDto.fromJson(json['weather'] as Map<String, dynamic>),
   templateId: json['templateId'] as String?,
-  elevationGain: (json['elevationGain'] as num?)?.toDouble(),
+  thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
   $type: json['type'] as String?,
 );
 
 Map<String, dynamic> _$PublicationDtoRideToJson(
   PublicationDtoRide instance,
 ) => <String, dynamic>{
-  'full': instance.full,
+  'tags': instance.tags.map((e) => e.toJson()).toList(),
   'id': instance.id,
   'slug': instance.slug,
   'name': instance.name,
@@ -92,29 +97,30 @@ Map<String, dynamic> _$PublicationDtoRideToJson(
   'groups': instance.groups.map((e) => e.toJson()).toList(),
   'groupSummaries': instance.groupSummaries.map((e) => e.toJson()).toList(),
   'topParticipants': instance.topParticipants.map((e) => e.toJson()).toList(),
-  'tags': instance.tags.map((e) => e.toJson()).toList(),
+  'permissions': instance.permissions.toJson(),
   'deleted': instance.deleted,
   'registered': instance.registered,
-  'permissions': instance.permissions.toJson(),
-  'displayDistance': instance.displayDistance,
+  'full': instance.full,
+  'publishAt': instance.publishAt,
   'displayElevationGain': instance.displayElevationGain,
   'startPlace': instance.startPlace?.toJson(),
   'endPlace': instance.endPlace?.toJson(),
-  'surfaceType': instance.surfaceType,
-  'thumbnailLightUrl': instance.thumbnailLightUrl,
+  'excerpt': instance.excerpt,
+  'createdAt': instance.createdAt,
   'thumbnailDarkUrl': instance.thumbnailDarkUrl,
   'thumbnailUrl': instance.thumbnailUrl,
+  'thumbnailExtent': instance.thumbnailExtent?.toJson(),
   'distance': instance.distance,
-  'publishAt': instance.publishAt,
+  'elevationGain': instance.elevationGain,
   'registeredGroupId': instance.registeredGroupId,
   'registeredGroup': instance.registeredGroup?.toJson(),
-  'createdAt': instance.createdAt,
+  'surfaceType': instance.surfaceType,
   'maxParticipants': instance.maxParticipants,
   'commentCount': instance.commentCount,
-  'excerpt': instance.excerpt,
+  'displayDistance': instance.displayDistance,
   'weather': instance.weather?.toJson(),
   'templateId': instance.templateId,
-  'elevationGain': instance.elevationGain,
+  'thumbnailLightUrl': instance.thumbnailLightUrl,
   'type': instance.$type,
 };
 
@@ -211,6 +217,11 @@ PublicationDtoTrip _$PublicationDtoTripFromJson(Map<String, dynamic> json) =>
       thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
       thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
       thumbnailUrl: json['thumbnailUrl'] as String?,
+      thumbnailExtent: json['thumbnailExtent'] == null
+          ? null
+          : TrackExtentDto.fromJson(
+              json['thumbnailExtent'] as Map<String, dynamic>,
+            ),
       commentCount: (json['commentCount'] as num?)?.toInt(),
       weather: json['weather'] == null
           ? null
@@ -251,6 +262,7 @@ Map<String, dynamic> _$PublicationDtoTripToJson(PublicationDtoTrip instance) =>
       'thumbnailLightUrl': instance.thumbnailLightUrl,
       'thumbnailDarkUrl': instance.thumbnailDarkUrl,
       'thumbnailUrl': instance.thumbnailUrl,
+      'thumbnailExtent': instance.thumbnailExtent?.toJson(),
       'commentCount': instance.commentCount,
       'weather': instance.weather?.toJson(),
       'type': instance.$type,

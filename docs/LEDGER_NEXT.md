@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **196 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **199 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-100 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+103 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (31) et par surface de [recette](#recettes-à-faire) (106) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (31) et par surface de [recette](#recettes-à-faire) (109) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -29,6 +29,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
+- [ ] **P2** [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte (S) · *recette*
 - [ ] **P2** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site (M) · *recette*
 - [ ] **P2** [`MOB-211`](ledger/MOB/MOB-211.md) Équipe complète : message coincé dans la barre du haut, formulation différente du site (S)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
@@ -113,6 +114,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P2** [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide (S) · *recette*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L)
 - [ ] **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble (M)
 - [ ] **P2** [`WEB-242`](ledger/WEB/WEB-242.md) Formulaire de sortie : rayon à 300 m, « Dérivé de » au curseur, écart à 100 m et « Recaler l'arrivée » (M) · *recette*
@@ -193,6 +195,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
+- [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
 - [ ] **P2** [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes (L) · *tests*
 - [ ] **P2** [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine (M) · *tests*
 - [ ] **P3** [`API-254`](ledger/API/API-254.md) Une annonce supprimée n'est dans aucune liste, même pour le rôle Administrateur (S)
@@ -416,6 +419,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### À constater à la main (`recette`)
 
+- **P2** [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte
 - **P2** [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran
 - **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
@@ -444,6 +448,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
+- **P2** [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide
 - **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
 - **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages
@@ -474,6 +479,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`WEB-119`](ledger/WEB/WEB-119.md) La météo sur la carte : recette navigateur des paliers 1 à 3
 - **P3** [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu
 - **P3** [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur
+- **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : ce que l'étape 0 n'a pas encore observé
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-119`](ledger/API/API-119.md) « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
@@ -584,6 +590,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Navigateur de bureau (`browser`)
 
+- **P2** [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
@@ -626,6 +633,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Site sur un téléphone (`phone-web`)
 
+- **P2** [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
@@ -658,6 +666,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
+- **P2** [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte
 - **P2** [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran
 - **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
@@ -700,6 +709,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application iOS (`ios`)
 
+- **P2** [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte
 - **P2** [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran
 - **P2** [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site
@@ -771,6 +781,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### En production (`prod`)
 
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
+- **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : ce que l'étape 0 n'a pas encore observé
 - **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web
 - **P1** [`OPS-58`](ledger/OPS/OPS-58.md) osm-route-details dans la pile partagée : à régler

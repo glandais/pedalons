@@ -1,6 +1,7 @@
 package fr.pedalons.domain.gpx;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
@@ -98,6 +99,9 @@ public class GpxPreview {
    */
   @Column(name = "has_thumbnail", nullable = false)
   private boolean hasThumbnail;
+
+  /** Where the tracks are in that thumbnail; null without one, or drawn before version 4. */
+  @Embedded private @Nullable TrackExtent trackExtent;
 
   /**
    * Whether the track was drawn in the planner (from points) rather than read from an imported GPX

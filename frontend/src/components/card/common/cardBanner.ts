@@ -1,8 +1,10 @@
-import type { MediaDto } from '@/api/dto'
+import type { MediaDto, TrackExtentDto } from '@/api/dto'
 
 /** What opens a ride's or a trip's card: its photo, its route's map, or the type's gradient. */
 export type CardBanner =
-  { kind: 'photo'; url: string } | { kind: 'map'; url: string } | { kind: 'gradient' }
+  | { kind: 'photo'; url: string }
+  | { kind: 'map'; url: string; extent?: TrackExtentDto }
+  | { kind: 'gradient' }
 
 interface BannerSource {
   media: MediaDto
@@ -10,6 +12,7 @@ interface BannerSource {
   thumbnailDarkUrl?: string
   /** Light-else-dark, for a payload without themed variants. */
   thumbnailUrl?: string
+  thumbnailExtent?: TrackExtentDto
 }
 
 /**
@@ -27,5 +30,5 @@ export function cardBanner(source: BannerSource, colorScheme: 'light' | 'dark'):
     source.thumbnailLightUrl ??
     source.thumbnailDarkUrl ??
     source.thumbnailUrl
-  return map ? { kind: 'map', url: map } : { kind: 'gradient' }
+  return map ? { kind: 'map', url: map, extent: source.thumbnailExtent } : { kind: 'gradient' }
 }

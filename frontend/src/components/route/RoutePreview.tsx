@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconArrowsMaximize, IconArrowUp } from '@tabler/icons-react'
-import { Box, Paper, Group, Text, Image, Stack, Loader } from '@mantine/core'
+import { Box, Paper, Group, Text, Stack, Loader } from '@mantine/core'
 import { useGetRoute } from '@/api/endpoints/routes/routes'
 import type { RouteDetailDto } from '@/api/dto'
+import { MapThumbnail } from '@/components/common/MapThumbnail'
 import { useUnits } from '@/hooks/useUnits'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 
@@ -60,18 +61,17 @@ export function RoutePreviewCard({
       {t('routes.preview.notFound')}
     </Text>
   )
-  const thumbnail = (size: number, height: number | string, width: number | string = height) =>
-    route && (
-      <Image
-        src={(colorScheme === 'dark'
-          ? route.media.assets.thumbnailDark
-          : route.media.assets.thumbnailLight
-        )?.imageUrl?.replace('{size}', String(size))}
+  const picture =
+    colorScheme === 'dark' ? route?.media.assets.thumbnailDark : route?.media.assets.thumbnailLight
+  const thumbnail = (box: { width?: number; height?: number; sizes: string }) =>
+    route &&
+    picture?.imageUrl && (
+      <MapThumbnail
+        url={picture.imageUrl}
+        extent={picture.trackExtent}
         alt={route.name}
-        w={width}
-        h={height}
-        fit="cover"
         radius="sm"
+        {...box}
       />
     )
 
@@ -80,7 +80,9 @@ export function RoutePreviewCard({
 
   return (
     <Paper withBorder p="sm" bg="var(--mantine-color-body)">
-      {large && route && !isLoading && <Box mb="sm">{thumbnail(512, 200, '100%')}</Box>}
+      {large && picture && !isLoading && (
+        <Box mb="sm">{thumbnail({ height: 200, sizes: '(min-width: 48em) 50vw, 100vw' })}</Box>
+      )}
       <Group wrap="nowrap">
         {isLoading ? (
           <Box style={{ flex: 1 }}>{loading}</Box>
@@ -88,7 +90,7 @@ export function RoutePreviewCard({
           <Box style={{ flex: 1 }}>{notFound}</Box>
         ) : (
           <>
-            {!large && thumbnail(128, 64)}
+            {!large && thumbnail({ width: 64, sizes: '64px' })}
             <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
               <Text size="sm" fw={500} truncate>
                 {route.name}

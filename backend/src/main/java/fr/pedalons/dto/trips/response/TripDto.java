@@ -8,6 +8,7 @@ import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.dto.comments.response.CommentCounts;
 import fr.pedalons.dto.common.ContentPermissionsDto;
 import fr.pedalons.dto.common.asset.MediaDto;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.publications.response.PublicationDto;
 import fr.pedalons.dto.publications.response.PublicationType;
@@ -18,6 +19,7 @@ import fr.pedalons.dto.tags.response.TagDto;
 import fr.pedalons.dto.users.response.PublicUserDto;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.dto.weather.response.RideWeatherSummaryDto;
+import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.ListViewMode;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
@@ -177,6 +179,13 @@ public class TripDto implements PublicationDto {
               + " only.")
   final String thumbnailUrl;
 
+  @Nullable
+  @Schema(
+      description =
+          "Where the tracks are in the thumbnail, the same for its light and dark variants. Null"
+              + " without a thumbnail, or for one not redrawn yet: show it as any picture.")
+  final TrackExtentDto thumbnailExtent;
+
   @Schema(description = "Whether the trip is soft-deleted", required = true)
   final boolean deleted;
 
@@ -242,6 +251,7 @@ public class TripDto implements PublicationDto {
       @Nullable String thumbnailLightUrl,
       @Nullable String thumbnailDarkUrl,
       @Nullable String thumbnailUrl,
+      @Nullable TrackExtentDto thumbnailExtent,
       boolean deleted,
       boolean registered,
       @Nullable Integer commentCount,
@@ -275,6 +285,7 @@ public class TripDto implements PublicationDto {
     this.thumbnailLightUrl = thumbnailLightUrl;
     this.thumbnailDarkUrl = thumbnailDarkUrl;
     this.thumbnailUrl = thumbnailUrl;
+    this.thumbnailExtent = thumbnailExtent;
     this.deleted = deleted;
     this.registered = registered;
     this.commentCount = commentCount;
@@ -401,25 +412,17 @@ public class TripDto implements PublicationDto {
    */
   private static @Nullable ThemedThumbnail ownOrRouteThumbnail(
       Trip trip, AssetService assetService) {
-    String light = null;
-    String dark = null;
-    for (var asset : trip.getAssets()) {
-      switch (asset.getType()) {
-        case TRIP_THUMBNAIL_LIGHT -> light = assetService.getImageUrl(asset);
-        case TRIP_THUMBNAIL_DARK -> dark = assetService.getImageUrl(asset);
-        default -> {}
-      }
+    ThemedThumbnail own =
+        ThemedThumbnail.of(
+            trip, AssetType.TRIP_THUMBNAIL_LIGHT, AssetType.TRIP_THUMBNAIL_DARK, assetService);
+    if (own != null || trip.getRoute() == null) {
+      return own;
     }
-    if (light == null && dark == null && trip.getRoute() != null) {
-      for (var asset : trip.getRoute().getAssets()) {
-        switch (asset.getType()) {
-          case ROUTE_THUMBNAIL_LIGHT -> light = assetService.getImageUrl(asset);
-          case ROUTE_THUMBNAIL_DARK -> dark = assetService.getImageUrl(asset);
-          default -> {}
-        }
-      }
-    }
-    return light == null && dark == null ? null : new ThemedThumbnail(light, dark);
+    return ThemedThumbnail.of(
+        trip.getRoute(),
+        AssetType.ROUTE_THUMBNAIL_LIGHT,
+        AssetType.ROUTE_THUMBNAIL_DARK,
+        assetService);
   }
 
   /**
@@ -493,6 +496,7 @@ public class TripDto implements PublicationDto {
         thumbnail != null ? thumbnail.light() : null,
         thumbnail != null ? thumbnail.dark() : null,
         thumbnail != null ? thumbnail.collapsed() : null,
+        thumbnail != null ? thumbnail.extent() : null,
         trip.isDeleted(),
         registered,
         commentCount,

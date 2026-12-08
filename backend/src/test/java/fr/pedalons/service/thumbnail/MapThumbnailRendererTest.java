@@ -2,16 +2,16 @@ package fr.pedalons.service.thumbnail;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
 import fr.pedalons.AbstractBaseTest;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.GpxTrack;
+import fr.pedalons.infrastructure.image.ImageFormat;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -22,7 +22,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -60,49 +59,46 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
                     new GpxTrack.TrackPoint(45.1, 6.1, 510.0, 10000.0)))));
   }
 
-  private static void assertCentreColour(File output, int rgb) throws IOException {
-    BufferedImage image = ImageIO.read(output);
-    assertNotNull(image);
-    assertEquals(512, image.getWidth());
-    assertEquals(512, image.getHeight());
-    // The frame is centred on the track: its middle falls on the middle of the segment
-    int pixel = image.getRGB(256, 256);
-    for (int shift : new int[] {16, 8, 0}) {
-      int actual = (pixel >> shift) & 0xFF;
-      int expected = (rgb >> shift) & 0xFF;
-      assertTrue(
-          Math.abs(actual - expected) <= 10,
-          "centre pixel "
-              + Integer.toHexString(pixel & 0xFFFFFF)
-              + " vs "
-              + Integer.toHexString(rgb));
-    }
+  /**
+   * The track goes 0.1° north and 0.1° east: taller than wide in mercator. Its extent is then the
+   * full 512 of a picture widened to 512 × 3.5. The colours are tested in static-map.
+   */
+  private void assertDraws(MapThumbnailRenderer.Tone tone) throws IOException {
+    File output = tmp.resolve("thumbnail.webp").toFile();
+
+    TrackExtent extent = renderer.render(output, paths(), tone, MapThumbnailRenderer.Palette.TRACK);
+
+    assertEquals(ImageFormat.WEBP, ImageFormat.sniff(output.toPath()));
+    assertEquals(1 / MapThumbnailRenderer.MAX_RATIO, extent.height(), 1e-3);
+    assertTrue(extent.width() > 0.19 && extent.width() < extent.height(), extent.toString());
   }
 
   @Test
-  void render_lightTrack_drawsA512PngWithTheTrackColour() throws IOException {
-    File output = tmp.resolve("light.png").toFile();
-
-    renderer.render(
-        output, paths(), MapThumbnailRenderer.Tone.LIGHT, MapThumbnailRenderer.Palette.TRACK);
-
-    assertCentreColour(output, 0x3b5bdb);
+  void render_light_drawsAWebpAndReturnsTheExtentOfTheTrack() throws IOException {
+    assertDraws(MapThumbnailRenderer.Tone.LIGHT);
   }
 
   @Test
-  void render_darkTrack_drawsA512PngWithTheTrackColour() throws IOException {
-    File output = tmp.resolve("dark.png").toFile();
+  void render_dark_drawsAWebpAndReturnsTheExtentOfTheTrack() throws IOException {
+    assertDraws(MapThumbnailRenderer.Tone.DARK);
+  }
 
-    renderer.render(
-        output, paths(), MapThumbnailRenderer.Tone.DARK, MapThumbnailRenderer.Palette.TRACK);
+  /** A service that predates the extent: no thumbnail, rather than one nobody can frame. */
+  @Test
+  void render_answerWithoutExtent_failsAndLeavesNoImage() {
+    File output = tmp.resolve("thumbnail.webp").toFile();
+    stub(200, "image/webp", "RIFF0000WEBPVP8 ");
 
-    assertCentreColour(output, 0xffd43b);
+    IOException e = assertFails(output);
+
+    assertTrue(e.getMessage().contains("X-Extent-Width"), e.getMessage());
+    assertFalse(output.exists());
   }
 
   /** The service refuses the request (422): the render must fail and leave nothing behind. */
   @Test
   void render_invalidTrack_failsAndLeavesNoImage() throws IOException {
-    File output = tmp.resolve("thumbnail.png").toFile();
+    File output = tmp.resolve("thumbnail.webp").toFile();
     Files.writeString(output.toPath(), "stale");
     stub(
         422,
@@ -126,7 +122,7 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
 
   @Test
   void render_incompleteRender_failsWithTheFailedUrlAndLeavesNoImage() {
-    File output = tmp.resolve("thumbnail.png").toFile();
+    File output = tmp.resolve("thumbnail.webp").toFile();
     stub(
         502,
         "application/json",
@@ -142,7 +138,7 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
 
   @Test
   void render_busyService_failsAndLeavesNoImage() {
-    File output = tmp.resolve("thumbnail.png").toFile();
+    File output = tmp.resolve("thumbnail.webp").toFile();
     stub(503, "application/json", "{\"error\":\"busy\"}");
 
     IOException e = assertFails(output);
@@ -151,11 +147,11 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
     assertFalse(output.exists());
   }
 
-  /** A 200 that is not a PNG must not become a thumbnail. */
+  /** A 200 that is not a WebP must not become a thumbnail. */
   @Test
-  void render_answerThatIsNotAPng_failsAndLeavesNoImage() {
-    File output = tmp.resolve("thumbnail.png").toFile();
-    stub(200, "image/png", "definitely not a png");
+  void render_answerThatIsNotAWebp_failsAndLeavesNoImage() {
+    File output = tmp.resolve("thumbnail.webp").toFile();
+    stub(200, "image/webp", "definitely not a webp");
 
     assertFails(output);
 
@@ -164,8 +160,8 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
 
   @Test
   void render_unreachableService_failsAndLeavesNoImage() {
-    File output = tmp.resolve("thumbnail.png").toFile();
-    stub(200, "image/png", "");
+    File output = tmp.resolve("thumbnail.webp").toFile();
+    stub(200, "image/webp", "");
     var r = stubbed();
     stub.stop(0);
     stub = null;
@@ -184,7 +180,7 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
 
   @Test
   void render_sendsTheContractBody() throws IOException {
-    File output = tmp.resolve("thumbnail.png").toFile();
+    File output = tmp.resolve("thumbnail.webp").toFile();
     AtomicReference<String> received = new AtomicReference<>();
     stub =
         newStub((exchange, body) -> {
@@ -199,8 +195,11 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
     assertEquals("track", json.get("palette").asString());
     assertEquals(512, json.get("width").asInt());
     assertEquals(512, json.get("height").asInt());
-    assertEquals(1.0, json.get("scale").asDouble());
+    assertEquals(1.5, json.get("scale").asDouble());
     assertEquals(0.1, json.get("margin").asDouble());
+    assertEquals(3.5, json.get("maxRatio").asDouble());
+    assertEquals(2.0, json.get("widen").asDouble());
+    assertEquals("webp", json.get("format").asString());
     JsonNode tracks = json.get("tracks");
     assertEquals(1, tracks.size());
     assertEquals(2, tracks.get(0).size());
@@ -214,7 +213,7 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
   /** A huge input must reach the service inside its bounds (1000 tracks, 500 000 points). */
   @Test
   void render_veryManyPoints_arrivesUnderTheContractBounds() throws IOException {
-    File output = tmp.resolve("thumbnail.png").toFile();
+    File output = tmp.resolve("thumbnail.webp").toFile();
     AtomicReference<String> received = new AtomicReference<>();
     stub =
         newStub((exchange, body) -> {
@@ -252,7 +251,7 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
 
   @Test
   void render_withNothingToDraw_failsWithoutCallingTheService() {
-    File output = tmp.resolve("thumbnail.png").toFile();
+    File output = tmp.resolve("thumbnail.webp").toFile();
     var r = new MapThumbnailRenderer();
     r.url = "http://127.0.0.1:1";
 

@@ -207,11 +207,13 @@ class _CardShell extends StatelessWidget {
     required this.title,
     required this.badges,
     this.imageUrl,
+    this.mapExtent,
     this.teamName,
     this.teamSlug,
     this.teamLogoUrl,
     this.excerpt,
     this.trailingThumbnailUrl,
+    this.trailingExtent,
     this.social,
     this.stats = const <PdlStat>[],
     this.tags = const <TagDto>[],
@@ -228,6 +230,9 @@ class _CardShell extends StatelessWidget {
   final String title;
   final List<Widget> badges;
   final String? imageUrl;
+
+  /// Emprise du tracé quand [imageUrl] en est la carte.
+  final Size? mapExtent;
   final String? teamName;
   final String? teamSlug;
 
@@ -237,6 +242,9 @@ class _CardShell extends StatelessWidget {
 
   /// La vignette carrée du parcours, à droite de la ligne sociale.
   final String? trailingThumbnailUrl;
+
+  /// Emprise du tracé dans cette vignette.
+  final Size? trailingExtent;
 
   /// Avatars et barre de places — propres à chaque type.
   final Widget? social;
@@ -277,6 +285,7 @@ class _CardShell extends StatelessWidget {
             tone: tone,
             icon: icon,
             imageUrl: imageUrl,
+            mapExtent: mapExtent,
             height: PdlMediaHeights.feed,
             borderRadius: BorderRadius.zero,
             overlay: dayBox == null && relativeLabel == null
@@ -366,6 +375,7 @@ class _CardShell extends StatelessWidget {
                         const SizedBox(width: PdlSpacing.statsNowrap),
                         PdlThumb(
                           imageUrl: trailingThumbnailUrl,
+                          mapExtent: trailingExtent,
                           size: PdlMetrics.thumbLg,
                         ),
                       ],
@@ -494,6 +504,7 @@ class _RideBody extends ConsumerWidget {
       // sinon de son parcours, et existe aussi quand le parcours est porté par
       // les groupes (ledger `MOB-175`), comme sur le site (`cardBanner.ts`).
       trackMap: _themed(context, ride.thumbnailLightUrl, ride.thumbnailDarkUrl),
+      extent: ride.thumbnailExtent,
     );
 
     // Sous « Départ 09:30 », « Groupe B · Place de la Mairie » : le groupe
@@ -605,6 +616,7 @@ class _RideBody extends ConsumerWidget {
       tone: PdlMediaTone.ride,
       icon: PdlIcons.ride,
       imageUrl: header.banner,
+      mapExtent: header.bannerExtent,
       teamName: showTeamLine ? ride.team.name : null,
       teamSlug: ride.team.slug,
       teamLogoUrl: ride.team.logoUrl,
@@ -620,6 +632,7 @@ class _RideBody extends ConsumerWidget {
       // La vignette du parcours, à droite de la ligne sociale — sous une
       // photo seulement : sinon le bandeau est déjà la carte du tracé.
       trailingThumbnailUrl: header.trackThumbnail,
+      trailingExtent: header.trackExtent,
       social: _SocialLine(
         people: ride.topParticipants,
         count: ride.participantCount,
@@ -770,6 +783,7 @@ class _TripBody extends ConsumerWidget {
     final CardHeaderImage header = cardHeaderImage(
       photo: firstPhotoUrl(trip.media),
       trackMap: _themed(context, trip.thumbnailLightUrl, trip.thumbnailDarkUrl),
+      extent: trip.thumbnailExtent,
     );
 
     void open() => context.push(Paths.trip(trip.team.slug, trip.slug));
@@ -863,7 +877,9 @@ class _TripBody extends ConsumerWidget {
       tone: PdlMediaTone.trip,
       icon: PdlIcons.trip,
       imageUrl: header.banner,
+      mapExtent: header.bannerExtent,
       trailingThumbnailUrl: header.trackThumbnail,
+      trailingExtent: header.trackExtent,
       teamName: showTeamLine ? trip.team.name : null,
       teamSlug: trip.team.slug,
       teamLogoUrl: trip.team.logoUrl,

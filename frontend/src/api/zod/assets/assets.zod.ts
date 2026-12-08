@@ -43,4 +43,13 @@ export const UploadAssetResponse = zod.object({
     .describe(
       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
     ),
+  trackExtent: zod
+    .object({
+      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+    })
+    .optional()
+    .describe(
+      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+    ),
 })

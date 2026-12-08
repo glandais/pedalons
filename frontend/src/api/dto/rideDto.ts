@@ -11,6 +11,7 @@ import type { Status } from './status.ts'
 import type { SurfaceType } from './surfaceType.ts'
 import type { TagDto } from './tagDto.ts'
 import type { TeamPublicationDto } from './teamPublicationDto.ts'
+import type { TrackExtentDto } from './trackExtentDto.ts'
 import type { Visibility } from './visibility.ts'
 
 /**
@@ -78,6 +79,8 @@ export interface RideDto {
   thumbnailDarkUrl?: string
   /** The one thumbnail to show when the client does not theme its cards: the light variant if there is one, else the dark one. Saves a compact row from carrying media.assets just to find a picture. Opaque URL: may carry a query string; substitute {size} only. */
   thumbnailUrl?: string
+  /** Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture. */
+  thumbnailExtent?: TrackExtentDto
   /** Whether the ride is soft-deleted */
   deleted: boolean
   /** Whether the current user is registered in one of this ride's groups. False if anonymous. */

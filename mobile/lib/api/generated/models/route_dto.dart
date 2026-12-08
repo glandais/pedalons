@@ -14,6 +14,7 @@ import 'route_gps_sync_status_dto.dart';
 import 'surface_type.dart';
 import 'tag_dto.dart';
 import 'team_publication_dto.dart';
+import 'track_extent_dto.dart';
 import 'visibility.dart';
 import 'wind_direction.dart';
 
@@ -74,6 +75,9 @@ abstract class RouteDto with _$RouteDto {
 
     /// URL template of the route's thumbnail, light variant if there is one, else dark. Saves a compact row from carrying media.assets just to find the map preview. Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailUrl,
+
+    /// Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.
+    TrackExtentDto? thumbnailExtent,
 
     /// Number of comments, replies included. Absent when the caller may not read the comments of this route — comments are members-only, so an outsider is told nothing, not even zero.
     int? commentCount,

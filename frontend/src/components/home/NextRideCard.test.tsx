@@ -142,7 +142,7 @@ describe('NextRideCard', () => {
   // KIT §9 (2026-11-12): the route's map, as the banner, is shown whole, as on the feed's card.
   it('shows the route’s map whole in its banner', () => {
     renderCard(ride({ thumbnailLightUrl: 'https://x/map-light.png' }))
-    expect(screen.getByTestId('card-image-map')).toBeTruthy()
+    expect(screen.getByTestId('map-thumbnail')).toBeTruthy()
   })
 
   // KIT §9 (2026-11-12): no control at all on a cancelled ride's card, « GPS » included.

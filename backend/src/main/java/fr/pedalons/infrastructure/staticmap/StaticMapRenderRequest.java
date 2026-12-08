@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * Body of {@code POST /v1/render} (static-map/CLAUDE.md, « HTTP contract »). Points are {@code
  * [lon, lat]}; {@code tone} is {@code light} or {@code dark}, {@code palette} {@code track} or
- * {@code multiTrack}.
+ * {@code multiTrack}, {@code format} {@code png} or {@code webp}.
  */
 public record StaticMapRenderRequest(
     String tone,
@@ -14,4 +14,7 @@ public record StaticMapRenderRequest(
     int height,
     double scale,
     double margin,
+    double maxRatio,
+    double widen,
+    String format,
     List<List<double[]>> tracks) {}

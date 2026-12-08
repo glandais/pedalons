@@ -4,6 +4,7 @@ import '../theme/pdl_colors.dart';
 import '../theme/pdl_icons.dart';
 import '../theme/pdl_tokens.dart';
 import '../widgets/authenticated_image.dart';
+import 'pdl_map_picture.dart';
 import 'pdl_skeleton.dart';
 
 /// B5 — Vignette carrée : miniature de parcours, image d'annonce, pièce
@@ -22,6 +23,7 @@ class PdlThumb extends StatelessWidget {
     super.key,
     this.imageUrl,
     this.darkImageUrl,
+    this.mapExtent,
     this.size = PdlMetrics.thumbLg,
     this.fallbackIcon = PdlIcons.route,
     this.onTap,
@@ -33,6 +35,10 @@ class PdlThumb extends StatelessWidget {
 
   /// Miniature du mode sombre.
   final String? darkImageUrl;
+
+  /// Les images sont la carte d'un tracé, d'emprise [mapExtent] : il se montre
+  /// entier ([PdlMapPicture]).
+  final Size? mapExtent;
 
   final double size;
   final IconData fallbackIcon;
@@ -52,8 +58,11 @@ class PdlThumb extends StatelessWidget {
       ),
     );
 
+    final Size? extent = mapExtent;
     Widget content = url == null
         ? fallback
+        : extent != null
+        ? PdlMapPicture(imageUrl: url, extent: extent, errorWidget: fallback)
         : AuthenticatedImage(
             imageUrl: url,
             size: (size * 3).round(),

@@ -7,18 +7,21 @@ import fr.pedalons.dto.comments.response.CommentCounts;
 import fr.pedalons.dto.common.ContentPermissionsDto;
 import fr.pedalons.dto.common.GeoJsonPoint;
 import fr.pedalons.dto.common.asset.MediaDto;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatusDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.publications.response.TeamPublicationDto;
 import fr.pedalons.dto.tags.response.ContentTags;
 import fr.pedalons.dto.tags.response.TagDto;
 import fr.pedalons.dto.validation.ValidateSchema;
+import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.ElevationState;
 import fr.pedalons.enums.ListViewMode;
 import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.enums.WindDirection;
 import fr.pedalons.service.asset.AssetService;
+import fr.pedalons.service.asset.ThumbnailLookup.ThemedThumbnail;
 import fr.pedalons.service.common.ContentPermissions;
 import java.time.Instant;
 import java.util.List;
@@ -53,6 +56,13 @@ public record RouteDto(
                     + " Saves a compact row from carrying media.assets just to find the map"
                     + " preview. Opaque URL: may carry a query string; substitute {size} only.")
         String thumbnailUrl,
+    @Nullable
+        @Schema(
+            description =
+                "Where the tracks are in the thumbnail, the same for its light and dark variants."
+                    + " Null without a thumbnail, or for one not redrawn yet: show it as any"
+                    + " picture.")
+        TrackExtentDto thumbnailExtent,
     @Schema(description = "Distance in meters", required = true) Float distance,
     @Schema(description = "Total elevation gain in meters", required = true) Float elevationGain,
     @Schema(description = "Total elevation loss in meters", required = true) Float elevationLoss,
@@ -159,6 +169,9 @@ public record RouteDto(
       ContentPermissions permissions,
       @Nullable ListViewMode view,
       RouteLastUses lastUses) {
+    ThemedThumbnail thumbnail =
+        ThemedThumbnail.of(
+            route, AssetType.ROUTE_THUMBNAIL_LIGHT, AssetType.ROUTE_THUMBNAIL_DARK, assetService);
     return new RouteDto(
         TsidUtils.toString(route.getId()),
         route.getSlug(),
@@ -166,7 +179,8 @@ public record RouteDto(
         route.getName(),
         MediaDto.from(route, assetService, view),
         MarkdownExcerpt.of(route.getMarkdown()),
-        thumbnailUrl(route, assetService),
+        thumbnail != null ? thumbnail.collapsed() : null,
+        thumbnail != null ? thumbnail.extent() : null,
         route.getDistance(),
         route.getElevationGain(),
         route.getElevationLoss(),
@@ -183,19 +197,5 @@ public record RouteDto(
         route.getEnd(),
         route.getWindDirection(),
         lastUses.forRoute(route.getId()));
-  }
-
-  /** The route's own thumbnail, light preferred over dark — the map preview a card shows. */
-  private static @Nullable String thumbnailUrl(Route route, AssetService assetService) {
-    String light = null;
-    String dark = null;
-    for (var asset : route.getAssets()) {
-      switch (asset.getType()) {
-        case ROUTE_THUMBNAIL_LIGHT -> light = assetService.getImageUrl(asset);
-        case ROUTE_THUMBNAIL_DARK -> dark = assetService.getImageUrl(asset);
-        default -> {}
-      }
-    }
-    return light != null ? light : dark;
   }
 }

@@ -126,6 +126,15 @@ export const ListAdsResponse = zod
                           .describe(
                             'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                           ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
                       })
                       .optional()
                       .describe('Logo'),
@@ -158,6 +167,15 @@ export const ListAdsResponse = zod
                             .optional()
                             .describe(
                               'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                            ),
+                          trackExtent: zod
+                            .object({
+                              width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                              height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            })
+                            .optional()
+                            .describe(
+                              'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                             ),
                         })
                       )
@@ -192,6 +210,15 @@ export const ListAdsResponse = zod
                             .describe(
                               'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                             ),
+                          trackExtent: zod
+                            .object({
+                              width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                              height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            })
+                            .optional()
+                            .describe(
+                              'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                            ),
                         })
                       )
                       .describe('Attachments'),
@@ -223,6 +250,15 @@ export const ListAdsResponse = zod
                           .optional()
                           .describe(
                             'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                           ),
                       })
                       .optional()
@@ -256,6 +292,15 @@ export const ListAdsResponse = zod
                           .describe(
                             'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                           ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
                       })
                       .optional()
                       .describe('GPX'),
@@ -287,6 +332,15 @@ export const ListAdsResponse = zod
                           .optional()
                           .describe(
                             'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                           ),
                       })
                       .optional()
@@ -320,6 +374,15 @@ export const ListAdsResponse = zod
                           .describe(
                             'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                           ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
                       })
                       .optional()
                       .describe('Light thumbnail'),
@@ -351,6 +414,15 @@ export const ListAdsResponse = zod
                           .optional()
                           .describe(
                             'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                           ),
                       })
                       .optional()
@@ -545,6 +617,15 @@ export const CreateAdBody = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -577,6 +658,15 @@ export const CreateAdBody = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -611,6 +701,15 @@ export const CreateAdBody = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -642,6 +741,15 @@ export const CreateAdBody = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -675,6 +783,15 @@ export const CreateAdBody = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -706,6 +823,15 @@ export const CreateAdBody = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -739,6 +865,15 @@ export const CreateAdBody = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -770,6 +905,15 @@ export const CreateAdBody = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -873,6 +1017,15 @@ export const CreateAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -905,6 +1058,15 @@ export const CreateAdResponse = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -939,6 +1101,15 @@ export const CreateAdResponse = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -970,6 +1141,15 @@ export const CreateAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -1003,6 +1183,15 @@ export const CreateAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -1034,6 +1223,15 @@ export const CreateAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -1067,6 +1265,15 @@ export const CreateAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -1098,6 +1305,15 @@ export const CreateAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -1314,6 +1530,15 @@ export const UpdateAdBody = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -1346,6 +1571,15 @@ export const UpdateAdBody = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -1380,6 +1614,15 @@ export const UpdateAdBody = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -1411,6 +1654,15 @@ export const UpdateAdBody = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -1444,6 +1696,15 @@ export const UpdateAdBody = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -1475,6 +1736,15 @@ export const UpdateAdBody = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -1508,6 +1778,15 @@ export const UpdateAdBody = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -1539,6 +1818,15 @@ export const UpdateAdBody = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -1642,6 +1930,15 @@ export const UpdateAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -1674,6 +1971,15 @@ export const UpdateAdResponse = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -1708,6 +2014,15 @@ export const UpdateAdResponse = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -1739,6 +2054,15 @@ export const UpdateAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -1772,6 +2096,15 @@ export const UpdateAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -1803,6 +2136,15 @@ export const UpdateAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -1836,6 +2178,15 @@ export const UpdateAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -1867,6 +2218,15 @@ export const UpdateAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -2058,6 +2418,15 @@ export const GetAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -2090,6 +2459,15 @@ export const GetAdResponse = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -2124,6 +2502,15 @@ export const GetAdResponse = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -2155,6 +2542,15 @@ export const GetAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -2188,6 +2584,15 @@ export const GetAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -2219,6 +2624,15 @@ export const GetAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -2252,6 +2666,15 @@ export const GetAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -2283,6 +2706,15 @@ export const GetAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -2514,6 +2946,15 @@ export const GetAdEditResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -2546,6 +2987,15 @@ export const GetAdEditResponse = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -2580,6 +3030,15 @@ export const GetAdEditResponse = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -2611,6 +3070,15 @@ export const GetAdEditResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -2644,6 +3112,15 @@ export const GetAdEditResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -2675,6 +3152,15 @@ export const GetAdEditResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -2708,6 +3194,15 @@ export const GetAdEditResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -2739,6 +3234,15 @@ export const GetAdEditResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -2885,6 +3389,15 @@ export const ChangeAdSlugResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -2917,6 +3430,15 @@ export const ChangeAdSlugResponse = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -2951,6 +3473,15 @@ export const ChangeAdSlugResponse = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -2982,6 +3513,15 @@ export const ChangeAdSlugResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -3015,6 +3555,15 @@ export const ChangeAdSlugResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -3046,6 +3595,15 @@ export const ChangeAdSlugResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -3079,6 +3637,15 @@ export const ChangeAdSlugResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -3110,6 +3677,15 @@ export const ChangeAdSlugResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -3307,6 +3883,15 @@ export const ChangeAdStatusResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -3339,6 +3924,15 @@ export const ChangeAdStatusResponse = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -3373,6 +3967,15 @@ export const ChangeAdStatusResponse = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -3404,6 +4007,15 @@ export const ChangeAdStatusResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -3437,6 +4049,15 @@ export const ChangeAdStatusResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -3468,6 +4089,15 @@ export const ChangeAdStatusResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -3501,6 +4131,15 @@ export const ChangeAdStatusResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -3532,6 +4171,15 @@ export const ChangeAdStatusResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -3723,6 +4371,15 @@ export const UndeleteAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Logo'),
@@ -3755,6 +4412,15 @@ export const UndeleteAdResponse = zod
                     .optional()
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                     ),
                 })
               )
@@ -3789,6 +4455,15 @@ export const UndeleteAdResponse = zod
                     .describe(
                       'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                     ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
                 })
               )
               .describe('Attachments'),
@@ -3820,6 +4495,15 @@ export const UndeleteAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -3853,6 +4537,15 @@ export const UndeleteAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('GPX'),
@@ -3884,6 +4577,15 @@ export const UndeleteAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()
@@ -3917,6 +4619,15 @@ export const UndeleteAdResponse = zod
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
                   ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
               })
               .optional()
               .describe('Light thumbnail'),
@@ -3948,6 +4659,15 @@ export const UndeleteAdResponse = zod
                   .optional()
                   .describe(
                     'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
                   ),
               })
               .optional()

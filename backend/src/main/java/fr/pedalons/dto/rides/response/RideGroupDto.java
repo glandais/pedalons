@@ -4,6 +4,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatusDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.users.response.PublicUserDto;
@@ -110,6 +111,13 @@ public record RideGroupDto(
     @Nullable
         @Schema(
             description =
+                "Where the tracks are in the thumbnail, the same for its light and dark variants."
+                    + " Null without a thumbnail, or for one not redrawn yet: show it as any"
+                    + " picture.")
+        TrackExtentDto thumbnailExtent,
+    @Nullable
+        @Schema(
+            description =
                 "Where the group's route stands at each of the"
                     + " caller's GPS services whose automatic sync is on and which hold it, sorted"
                     + " by service. Only ever about the caller's own connections. Absent when there"
@@ -184,6 +192,7 @@ public record RideGroupDto(
         routeThumbnail != null ? routeThumbnail.light() : null,
         routeThumbnail != null ? routeThumbnail.dark() : null,
         routeThumbnail != null ? routeThumbnail.collapsed() : null,
+        routeThumbnail != null ? routeThumbnail.extent() : null,
         gpsSync.fieldFor(MemberRouteVisibility.syncedRouteId(route, moderator)),
         estimate != null ? estimate.arrival() : null,
         estimate != null ? estimate.durationMinutes() : null,
@@ -239,6 +248,7 @@ public record RideGroupDto(
         routeThumbnail != null ? routeThumbnail.light() : null,
         routeThumbnail != null ? routeThumbnail.dark() : null,
         routeThumbnail != null ? routeThumbnail.collapsed() : null,
+        routeThumbnail != null ? routeThumbnail.extent() : null,
         gpsSync.fieldFor(row.syncedRouteId(moderator)),
         estimate != null ? estimate.arrival() : null,
         estimate != null ? estimate.durationMinutes() : null,

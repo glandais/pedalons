@@ -118,6 +118,7 @@ RideDto rideFromListRow(PublicationDtoRide p) => RideDto(
   thumbnailLightUrl: p.thumbnailLightUrl,
   thumbnailDarkUrl: p.thumbnailDarkUrl,
   thumbnailUrl: p.thumbnailUrl,
+  thumbnailExtent: p.thumbnailExtent,
   registeredGroupId: p.registeredGroupId,
   registeredGroup: p.registeredGroup,
   maxParticipants: p.maxParticipants,

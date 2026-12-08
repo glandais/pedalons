@@ -9,6 +9,7 @@ import 'local_time.dart';
 import 'practice.dart';
 import 'public_user_dto.dart';
 import 'route_gps_sync_status_dto.dart';
+import 'track_extent_dto.dart';
 
 part 'ride_group_dto.freezed.dart';
 part 'ride_group_dto.g.dart';
@@ -70,6 +71,9 @@ abstract class RideGroupDto with _$RideGroupDto {
 
     /// The one thumbnail of the group route to show when the client does not theme its cards: the light variant if there is one, else the dark one. Null when the group has no route or its route has no thumbnail — the ride's own thumbnail is then the one to fall back on. Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailUrl,
+
+    /// Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.
+    TrackExtentDto? thumbnailExtent,
 
     /// Where the group's route stands at each of the caller's GPS services whose automatic sync is on and which hold it, sorted by service. Only ever about the caller's own connections. Absent when there is none: anonymous caller, no such service, no route.
     List<RouteGpsSyncStatusDto>? gpsSyncStatuses,

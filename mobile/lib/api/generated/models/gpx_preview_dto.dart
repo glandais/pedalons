@@ -7,6 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'elevation_state.dart';
 import 'instant.dart';
 import 'track_dto.dart';
+import 'track_extent_dto.dart';
 import 'waypoint_dto.dart';
 
 part 'gpx_preview_dto.freezed.dart';
@@ -60,6 +61,9 @@ abstract class GpxPreviewDto with _$GpxPreviewDto {
 
     /// Rendered map thumbnail template URL (with a {size} placeholder), used for link previews; null when no thumbnail was generated. Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailUrl,
+
+    /// Where the tracks are in the thumbnail. Null without one, or for one drawn before this field: show it as any picture.
+    TrackExtentDto? thumbnailExtent,
 
     /// Departure instant, when the person gave a date. The wall time at the start of the track is this instant in departureTimezone. Present together with departureTimezone
     String? departureTime,

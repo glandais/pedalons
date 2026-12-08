@@ -74,6 +74,15 @@ export const GetEventsResponse = zod
               .describe(
                 "Dark-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a light variant. Opaque URL: may carry a query string; substitute {size} only."
               ),
+            thumbnailExtent: zod
+              .object({
+                width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+              })
+              .optional()
+              .describe(
+                'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
+              ),
             registered: zod
               .boolean()
               .describe(
@@ -228,6 +237,15 @@ export const GetTeamEventsResponse = zod
               .optional()
               .describe(
                 "Dark-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a light variant. Opaque URL: may carry a query string; substitute {size} only."
+              ),
+            thumbnailExtent: zod
+              .object({
+                width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+              })
+              .optional()
+              .describe(
+                'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
               ),
             registered: zod
               .boolean()

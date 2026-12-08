@@ -28,6 +28,11 @@ _CalendarEventDto _$CalendarEventDtoFromJson(Map<String, dynamic> json) =>
       thumbnailUrl: json['thumbnailUrl'] as String?,
       thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
       thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
+      thumbnailExtent: json['thumbnailExtent'] == null
+          ? null
+          : TrackExtentDto.fromJson(
+              json['thumbnailExtent'] as Map<String, dynamic>,
+            ),
       groupName: json['groupName'] as String?,
       displayDistance: (json['displayDistance'] as num?)?.toDouble(),
       displayElevationGain: (json['displayElevationGain'] as num?)?.toDouble(),
@@ -55,6 +60,7 @@ Map<String, dynamic> _$CalendarEventDtoToJson(_CalendarEventDto instance) =>
       'thumbnailUrl': instance.thumbnailUrl,
       'thumbnailLightUrl': instance.thumbnailLightUrl,
       'thumbnailDarkUrl': instance.thumbnailDarkUrl,
+      'thumbnailExtent': instance.thumbnailExtent?.toJson(),
       'groupName': instance.groupName,
       'displayDistance': instance.displayDistance,
       'displayElevationGain': instance.displayElevationGain,

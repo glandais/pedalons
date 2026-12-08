@@ -1,5 +1,7 @@
 package fr.pedalons.service.thumbnail;
 
+import fr.pedalons.domain.asset.TrackExtent;
+import fr.pedalons.infrastructure.image.ImageFormat;
 import fr.pedalons.infrastructure.staticmap.StaticMapClient;
 import fr.pedalons.infrastructure.staticmap.StaticMapRenderRequest;
 import io.github.glandais.engine.path.Path;
@@ -7,6 +9,7 @@ import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
@@ -66,23 +69,34 @@ public class MapThumbnailRenderer {
   /**
    * The version of the thumbnails' drawing: the map style, the track colours. 1 was VersaTiles
    * colorful v7 (never stored: null), 2 cycling-road v1 through tileserver-gl, 3 static-map
-   * (VersaTiles renderer, BRAND-12 palette, fractional zoom). Bump it with any change to what a
+   * (VersaTiles renderer, BRAND-12 palette, fractional zoom), 4 a square with map around the tracks
+   * for every box up to {@link #MAX_RATIO} and its {@link TrackExtent} (API-255). Bump it with any change to what a
    * thumbnail looks like; the catch-up ({@code ThumbnailBackfill}) then redraws the fleet. The
-   * partial index of its migration ({@code team_entities_thumbnail_behind}, V94, recreated by V101)
+   * partial index of its migration ({@code team_entities_thumbnail_behind}, V94, recreated by V101 and V114)
    * inlines it.
    */
-  public static final int VERSION = 3;
+  public static final int VERSION = 4;
+
+  /**
+   * The widest box (width / height) a thumbnail fills while showing its tracks whole. The clients
+   * hold their boxes to it ({@code MAX_MAP_RATIO} on the site, {@code kMaxMapRatio} in the app).
+   */
+  public static final double MAX_RATIO = 3.5;
 
   private static final int SIZE = 512;
   private static final double MARGIN = 0.1;
+
+  /** Half of the width is free beside the tracks: a card keeps them clear of its day box. */
+  private static final double WIDEN = 2;
+
+  /** 768 px for the tracks' longer side: a card on a 2x screen. imgproxy serves the smaller sizes. */
+  private static final double SCALE = 1.5;
+
   private static final int CONNECT_TIMEOUT_MS = 3_000;
   private static final int READ_TIMEOUT_MS = 30_000;
   private static final int MAX_TRACKS = 1_000;
   private static final int MAX_POINTS = 100_000;
   private static final int MAX_ERROR_BODY = 500;
-  private static final byte[] PNG_SIGNATURE = {
-    (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
-  };
 
   @ConfigProperty(name = "static-map.url")
   String url;
@@ -90,24 +104,42 @@ public class MapThumbnailRenderer {
   private volatile @Nullable StaticMapClient client;
 
   /**
-   * Renders {@code paths} over the {@code tone} map into a 512×512 PNG at {@code output}, coloured
-   * by {@code palette}.
+   * Renders {@code paths} over the {@code tone} map into a square WebP at {@code output},
+   * coloured by {@code palette}.
    *
+   * @return where the tracks are in the picture
    * @throws IOException when the map could not be drawn in full; {@code output} is then deleted.
    */
-  public void render(File output, List<Path> paths, Tone tone, Palette palette) throws IOException {
+  public TrackExtent render(File output, List<Path> paths, Tone tone, Palette palette)
+      throws IOException {
     try {
       if (paths.isEmpty()) {
         throw new IOException("nothing to draw");
       }
       List<List<double[]>> tracks = toTracks(paths);
       var request =
-          new StaticMapRenderRequest(tone.wire(), palette.wire(), SIZE, SIZE, 1, MARGIN, tracks);
-      byte[] png = call(request);
-      if (png == null || !hasPngSignature(png)) {
-        throw new IOException("static-map answered 200 without a PNG");
+          new StaticMapRenderRequest(
+              tone.wire(),
+              palette.wire(),
+              SIZE,
+              SIZE,
+              SCALE,
+              MARGIN,
+              MAX_RATIO,
+              WIDEN,
+              "webp",
+              tracks);
+      try (Response response = call(request)) {
+        byte[] image = response.readEntity(byte[].class);
+        if (image == null || ImageFormat.sniff(image) != ImageFormat.WEBP) {
+          throw new IOException("static-map answered 200 without a WebP");
+        }
+        TrackExtent extent =
+            new TrackExtent(
+                fraction(response, "X-Extent-Width"), fraction(response, "X-Extent-Height"));
+        Files.write(output.toPath(), image);
+        return extent;
       }
-      Files.write(output.toPath(), png);
     } catch (IOException | RuntimeException e) {
       Files.deleteIfExists(output.toPath());
       throw e;
@@ -117,7 +149,7 @@ public class MapThumbnailRenderer {
   /**
    * The paths as contract tracks, thinned so the request always stays inside the service's bounds
    * (at most {@value #MAX_TRACKS} tracks and {@value #MAX_POINTS} points: a longer request would be
-   * refused with a 422 and the entity would never get a thumbnail). A 512 px thumbnail cannot show
+   * refused with a 422 and the entity would never get a thumbnail). A thumbnail cannot show
    * more than that, and the service simplifies the track again anyway. Tracks are picked evenly
    * when there are too many; the points of a track are sampled at a uniform step that keeps its
    * first and last point.
@@ -147,20 +179,45 @@ public class MapThumbnailRenderer {
     return tracks;
   }
 
-  private byte @Nullable [] call(StaticMapRenderRequest request) throws IOException {
+  private Response call(StaticMapRenderRequest request) throws IOException {
     try {
-      return client().render(request);
+      Response response = client().render(request);
+      if (response.getStatus() != 200) {
+        try (response) {
+          throw refused(response, null);
+        }
+      }
+      return response;
     } catch (WebApplicationException e) {
-      throw new IOException(
-          "static-map answered " + e.getResponse().getStatus() + ": " + errorBody(e), e);
+      throw refused(e.getResponse(), e);
     } catch (ProcessingException e) {
       throw new IOException("static-map unreachable: " + e.getMessage(), e);
     }
   }
 
-  private static String errorBody(WebApplicationException e) {
+  private static IOException refused(Response response, @Nullable Exception cause) {
+    return new IOException(
+        "static-map answered " + response.getStatus() + ": " + errorBody(response), cause);
+  }
+
+  /** A fraction of the picture's side. An older service sends none: a failure, retried later. */
+  private static double fraction(Response response, String header) throws IOException {
+    String value = response.getHeaderString(header);
+    double fraction;
     try {
-      String body = e.getResponse().readEntity(String.class);
+      fraction = value == null ? Double.NaN : Double.parseDouble(value);
+    } catch (NumberFormatException e) {
+      fraction = Double.NaN;
+    }
+    if (!(fraction > 0 && fraction <= 1)) {
+      throw new IOException("static-map answered 200 with " + header + " " + value);
+    }
+    return fraction;
+  }
+
+  private static String errorBody(Response response) {
+    try {
+      String body = response.readEntity(String.class);
       if (body == null) {
         return "";
       }
@@ -168,18 +225,6 @@ public class MapThumbnailRenderer {
     } catch (RuntimeException unreadable) {
       return "(body unreadable)";
     }
-  }
-
-  private static boolean hasPngSignature(byte[] png) {
-    if (png.length < PNG_SIGNATURE.length) {
-      return false;
-    }
-    for (int i = 0; i < PNG_SIGNATURE.length; i++) {
-      if (png[i] != PNG_SIGNATURE[i]) {
-        return false;
-      }
-    }
-    return true;
   }
 
   private static double round6(double v) {

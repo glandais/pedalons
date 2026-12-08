@@ -15,6 +15,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.rides.request.GroupRequest;
@@ -78,7 +79,7 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
                 }
                 File output = invocation.getArgument(0);
                 ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
-                return null;
+                return new TrackExtent(0.5, 0.25);
               })
           .when(renderer)
           .render(
@@ -182,6 +183,18 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
     Map<Long, Long> after = files(id);
     assertEquals(before.keySet(), after.keySet(), "same asset rows, URLs unchanged");
     before.forEach((asset, file) -> assertNotEquals(file, after.get(asset), "new file"));
+    Number extents =
+        (Number)
+            QuarkusTransaction.requiringNew()
+                .call(() ->
+                    entityManager
+                        .createNativeQuery(
+                            "select count(*) from assets where team_entity_id = ?1"
+                                + " and track_extent_width = 0.5 and track_extent_height = 0.25",
+                            Object.class)
+                        .setParameter(1, id)
+                        .getSingleResult());
+    assertEquals(2, extents.intValue(), "each row has the extent of its new file");
     // Nothing left to do
     clearInvocations(renderer);
     assertEquals(0, backfill.pass(Instant.now()));

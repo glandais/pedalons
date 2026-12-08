@@ -41,6 +41,7 @@ export function RouteRow({ route, compact = false }: RouteRowProps) {
           thumbnailLightUrl={route.media.assets.thumbnailLight?.imageUrl}
           thumbnailDarkUrl={route.media.assets.thumbnailDark?.imageUrl}
           fallbackUrl={route.thumbnailUrl}
+          extent={route.thumbnailExtent}
           size={compact ? 'xs' : 'sm'}
         />
 

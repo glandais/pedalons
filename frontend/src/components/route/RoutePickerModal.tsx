@@ -20,7 +20,6 @@ import {
   Button,
   Text,
   SimpleGrid,
-  Image,
   Center,
   Loader,
   Modal,
@@ -34,7 +33,7 @@ import { useScrollToListTopWithinContainer } from '@/hooks/useScrollToListTop'
 import { SearchInput } from '../common/SearchInput'
 import { useUnits } from '@/hooks/useUnits'
 import { wholeDistanceText } from '@/utils/unitFormat'
-import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { RoutePickerBanner } from './RouteThumbnail'
 import { RangeInput } from '@/components/common/RangeInput'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ResultCount } from '@/components/common/ResultCount'
@@ -85,7 +84,6 @@ export function RoutePickerModal({
   // A radius is round: « 15 km », not « 15,0 km »; under a kilometre, in metres (« 300 m »)
   const radius = (m: number) =>
     m < 1000 ? elevation(m) : wholeDistanceText(m, unitSystem, i18n?.language ?? 'fr')
-  const colorScheme = useResolvedColorScheme()
   const [page, setPage] = useState(0)
   const { listTopRef, scrollToListTop } = useScrollToListTopWithinContainer()
   const [searchInput, setSearchInput] = useState('')
@@ -471,17 +469,7 @@ export function RoutePickerModal({
                     }}
                   >
                     <Stack gap="xs" w="100%">
-                      <Image
-                        src={(colorScheme === 'dark'
-                          ? route.media.assets.thumbnailDark
-                          : route.media.assets.thumbnailLight
-                        )?.imageUrl?.replace('{size}', '256')}
-                        alt={route.name}
-                        h={128}
-                        fit="cover"
-                        radius="sm"
-                        loading="lazy"
-                      />
+                      <RoutePickerBanner route={route} />
                       <Text fw={500} truncate>
                         {route.name}
                       </Text>

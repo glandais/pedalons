@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/card_header_image.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/lists/create_split_button.dart';
@@ -658,8 +659,10 @@ class _RoutePreviewTile extends ConsumerWidget {
         children: <Widget>[
           PdlThumb(
             imageUrl:
-                route.media.assets.thumbnailLight?.url ?? route.thumbnailUrl,
-            darkImageUrl: route.media.assets.thumbnailDark?.url,
+                route.media.assets.thumbnailLight?.imageUrl ??
+                route.thumbnailUrl,
+            darkImageUrl: route.media.assets.thumbnailDark?.imageUrl,
+            mapExtent: route.thumbnailExtent?.size,
             size: PdlMetrics.thumbSm,
             fallbackIcon: PdlIcons.route,
           ),

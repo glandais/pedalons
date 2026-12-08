@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **753 entrées livrées**, et des 61 entrées encore ouvertes dont une part l'est.
+Index des **753 entrées livrées**, et des 64 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte — en partie, le reste est ouvert
 - [x] [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages — en partie, le reste est ouvert
 - [x] [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran — en partie, le reste est ouvert
 - [x] [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site — en partie, le reste est ouvert
@@ -190,6 +191,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide — en partie, le reste est ouvert
 - [x] [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe — en partie, le reste est ouvert
 - [x] [`WEB-288`](ledger/WEB/WEB-288.md) « Quitter l'équipe » proposé au rôle Administrateur sur le site — 2026-12-08
 - [x] [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription — en partie, le reste est ouvert
@@ -451,6 +453,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise — en partie, le reste est ouvert
 - [x] [`API-253`](ledger/API/API-253.md) Retirer Garmin OAuth 1.0a et la conversion des jetons — 2026-12-07
 - [x] [`API-252`](ledger/API/API-252.md) Garmin : taille des parcours, webhooks, 401 et type d'activité — 2026-12-07
 - [x] [`API-251`](ledger/API/API-251.md) Supprimer définitivement une entité de la corbeille (contrat `16.26.0`) — 2026-12-06

@@ -45,6 +45,7 @@ export 'pdl_bottom_tabs.dart';
 export 'pdl_button.dart';
 export 'pdl_card.dart';
 export 'pdl_card_media.dart';
+export 'pdl_map_picture.dart';
 export 'pdl_chip.dart';
 export 'pdl_chip_row.dart';
 export 'pdl_climb_row.dart';

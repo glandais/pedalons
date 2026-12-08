@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import '../../api/generated/export.dart';
 
 /// La première photo d'un contenu (`media.assets.images`), ou `null`.
@@ -22,11 +24,39 @@ String? firstPhotoUrl(MediaDto? media) {
 /// * [trackThumbnail] : la carte du tracé en vignette, **seulement** quand le
 ///   bandeau est une photo. Quand le bandeau est déjà la carte du tracé, la
 ///   vignette la répéterait.
-typedef CardHeaderImage = ({String? banner, String? trackThumbnail});
+///
+/// [bannerExtent] et [trackExtent] : l'emprise du tracé dans l'image, quand
+/// elle en est la carte.
+typedef CardHeaderImage = ({
+  String? banner,
+  Size? bannerExtent,
+  String? trackThumbnail,
+  Size? trackExtent,
+});
 
 /// Résout la règle R10 pour une carte : [photo] (la première photo,
-/// [firstPhotoUrl]) puis [trackMap] (la vignette thémée du tracé).
-CardHeaderImage cardHeaderImage({String? photo, String? trackMap}) =>
-    photo != null
-    ? (banner: photo, trackThumbnail: trackMap)
-    : (banner: trackMap, trackThumbnail: null);
+/// [firstPhotoUrl]) puis [trackMap] (la vignette thémée du tracé, d'emprise
+/// [extent]).
+CardHeaderImage cardHeaderImage({
+  String? photo,
+  String? trackMap,
+  TrackExtentDto? extent,
+}) => photo != null
+    ? (
+        banner: photo,
+        bannerExtent: null,
+        trackThumbnail: trackMap,
+        trackExtent: extent?.size,
+      )
+    : (
+        banner: trackMap,
+        bannerExtent: extent?.size,
+        trackThumbnail: null,
+        trackExtent: null,
+      );
+
+/// L'emprise de l'API, au type que prend `core/pdl`, qui ne connaît pas les
+/// DTO.
+extension TrackExtentSize on TrackExtentDto {
+  Size get size => Size(width, height);
+}

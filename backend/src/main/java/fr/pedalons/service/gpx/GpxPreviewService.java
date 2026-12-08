@@ -6,6 +6,7 @@ import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.common.exception.NotFoundException;
 import fr.pedalons.common.planner.PlannerState;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.gpx.GpxPreview;
 import fr.pedalons.domain.gpx.GpxPreview.PreviewTrack;
 import fr.pedalons.domain.gpx.PreviewRawLinesDocument;
@@ -141,11 +142,14 @@ public class GpxPreviewService {
   private static final String ORIGINAL_GPX = "original.gpx";
   private static final String FILTERED_GPX = "filtered.gpx";
   private static final String FIT = "route.fit";
+
+  /** A WebP since version 4: the key kept its name, the previews already stored are under it. */
   private static final String THUMBNAIL_LIGHT = "thumbnail-light.png";
+
   private static final List<String> TRACK_FILES = List.of(ORIGINAL_GPX, FILTERED_GPX, FIT);
   private static final String GPX_CONTENT_TYPE = "application/gpx+xml";
   private static final String FIT_CONTENT_TYPE = "application/vnd.ant.fit";
-  private static final String PNG_CONTENT_TYPE = "image/png";
+  private static final String WEBP_CONTENT_TYPE = "image/webp";
 
   /** Previews are throwaway artifacts; keep them for a month, like biketeam's /gpxtool. */
   public static final int RETENTION_DAYS = 30;
@@ -332,7 +336,9 @@ public class GpxPreviewService {
             PreviewWaypoints.legacy(waypoints));
     preview.setWaypointDetails(new PreviewWaypointsDocument(revision, waypoints));
     preview.setRawLines(new PreviewRawLinesDocument(revision, rawLines));
-    preview.setHasThumbnail(renderAndUploadThumbnail(publicId, tracks));
+    TrackExtent trackExtent = renderAndUploadThumbnail(publicId, tracks);
+    preview.setHasThumbnail(trackExtent != null);
+    preview.setTrackExtent(trackExtent);
     preview.setDrawn(drawn);
     preview.setFilesRevision(revision);
     preview.setElevationState(stateOf(quality));
@@ -682,7 +688,7 @@ public class GpxPreviewService {
       throw e;
     }
 
-    boolean hasThumbnail = renderAndUploadThumbnail(pid, tracks);
+    TrackExtent trackExtent = renderAndUploadThumbnail(pid, tracks);
     boolean newDrawn = drawn;
     PlannerState stateToStore = newState;
     List<@Nullable TrackSurfaceDocument> computedSurfaces = surfaces;
@@ -718,7 +724,8 @@ public class GpxPreviewService {
               applyDeparture(managed, edit, true);
               managed.setWaypoints(PreviewWaypoints.legacy(placed));
               managed.setWaypointDetails(new PreviewWaypointsDocument(revision, placed));
-              managed.setHasThumbnail(hasThumbnail);
+              managed.setHasThumbnail(trackExtent != null);
+              managed.setTrackExtent(trackExtent);
               managed.setDrawn(newDrawn);
               // Written or cleared with the track it describes, never left over a new one
               managed.setPlannerState(
@@ -1347,25 +1354,26 @@ public class GpxPreviewService {
 
   /**
    * Renders a map thumbnail for the preview's tracks and stores it alongside the GPX files. Purely
-   * best-effort: any failure logs and returns {@code false} so it never blocks preview creation —
+   * best-effort: any failure logs and returns {@code null} so it never blocks preview creation —
    * the preview simply falls back to the default Open Graph image.
    */
-  private boolean renderAndUploadThumbnail(UUID publicId, List<PreviewTrack> tracks) {
+  private @Nullable TrackExtent renderAndUploadThumbnail(UUID publicId, List<PreviewTrack> tracks) {
     List<ThumbnailService.ThumbnailTrack> thumbnailTracks =
         tracks.stream()
             .map(t -> new ThumbnailService.ThumbnailTrack(t.name(), t.trackPoints()))
             .toList();
     Path temp = null;
     try {
-      temp = Files.createTempFile("gpx-preview-thumb-", ".png");
-      if (!thumbnailService.renderLightThumbnail(temp.toFile(), thumbnailTracks)) {
-        return false;
+      temp = Files.createTempFile("gpx-preview-thumb-", ".webp");
+      TrackExtent extent = thumbnailService.renderLightThumbnail(temp.toFile(), thumbnailTracks);
+      if (extent == null) {
+        return null;
       }
-      upload(publicId, THUMBNAIL_LIGHT, temp.toFile(), PNG_CONTENT_TYPE);
-      return true;
+      upload(publicId, THUMBNAIL_LIGHT, temp.toFile(), WEBP_CONTENT_TYPE);
+      return extent;
     } catch (Exception e) {
       LOG.warnf(e, "Thumbnail render/upload failed for GPX preview %s", publicId);
-      return false;
+      return null;
     } finally {
       if (temp != null) {
         try {

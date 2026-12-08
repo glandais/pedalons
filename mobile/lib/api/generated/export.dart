@@ -384,6 +384,7 @@ export 'models/thumbnail_regeneration_response.dart';
 export 'models/tile_token_dto.dart';
 export 'models/timezone_change_entity_type.dart';
 export 'models/track_dto.dart';
+export 'models/track_extent_dto.dart';
 export 'models/track_surface.dart';
 export 'models/track_surface_state.dart';
 export 'models/trip_dto.dart';

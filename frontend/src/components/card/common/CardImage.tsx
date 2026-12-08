@@ -1,6 +1,7 @@
 import { Image, Box, Center } from '@mantine/core'
 import { IconBike, IconArticle, IconRoute, IconUsersGroup, IconTag } from '@tabler/icons-react'
-import type { MediaDto } from '@/api/dto'
+import type { MediaDto, TrackExtentDto } from '@/api/dto'
+import { MapThumbnail } from '@/components/common/MapThumbnail'
 import { FALLBACK_GRADIENTS } from '@/lib/badgeColors.generated'
 import { CARD_GRID_SIZES, CARD_WIDTHS, sizedUrl, widthSrcSet } from '@/lib/imageSrcSet'
 
@@ -27,12 +28,12 @@ interface CardImageProps {
   /** The gradient's icon, when it is not the type's: a route on the ride's gradient (R10). */
   icon?: typeof IconBike
   /**
-   * `map`: the picture is a route's map (square, 512 px, the trace framed with a margin), shown
-   * whole — `object-fit: contain` — over a blurred, cropped copy of itself that stands for the
-   * basemap around it. Cropped to the banner, a north–south route lost its two ends (KIT §9,
-   * 2026-11-12); the app shows the whole trace too. A photo keeps `cover`.
+   * `map`: the picture is a route's map, framed by `MapThumbnail` so that the whole trace shows, on
+   * map up to the edges, clear of the day box. A photo is cropped to the banner.
    */
   kind?: 'photo' | 'map'
+  /** Of a `map`: where its tracks are. */
+  extent?: TrackExtentDto
 }
 
 const typeIcons: Record<CardType, typeof IconBike> = {
@@ -53,6 +54,7 @@ export function CardImage({
   priority = false,
   icon,
   kind = 'photo',
+  extent,
 }: CardImageProps) {
   const { assets } = media
 
@@ -61,40 +63,16 @@ export function CardImage({
   // `srcSet` lets the browser pick by the card's rendered width.
   const imageUrl = thumbnailUrl ?? assets.images?.[0]?.imageUrl
   if (imageUrl && kind === 'map') {
-    const src = sizedUrl(imageUrl, height * 2)
     return (
-      <Box
-        h={height}
-        pos="relative"
-        data-testid="card-image-map"
-        style={{ overflow: 'hidden', backgroundColor: 'var(--mantine-color-default-hover)' }}
-      >
-        <Image
-          src={src}
-          alt=""
-          aria-hidden
-          h="100%"
-          fit="cover"
-          loading={priority ? 'eager' : 'lazy'}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            // Blurred and greyed enough that the trace, magnified here, does not show twice.
-            filter: 'blur(32px) saturate(0.2)',
-            transform: 'scale(1.3)',
-            opacity: 0.8,
-          }}
-        />
-        <Image
-          src={src}
-          alt={alt}
-          h="100%"
-          fit="contain"
-          pos="relative"
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : undefined}
-        />
-      </Box>
+      <MapThumbnail
+        url={imageUrl}
+        extent={extent}
+        alt={alt}
+        height={height}
+        sizes={sizes}
+        overlay
+        priority={priority}
+      />
     )
   }
   if (imageUrl) {

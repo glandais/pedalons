@@ -14,6 +14,7 @@ import static org.mockito.Mockito.doAnswer;
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.planner.PlannerState;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.TrackSurfaceDocument;
 import fr.pedalons.domain.route.TrackSurfaceDocument.SurfaceRange;
 import fr.pedalons.domain.route.TrackSurfaceDocument.WayRange;
@@ -81,7 +82,7 @@ class SurfaceRefreshTest extends AbstractResourceTest {
               invocation -> {
                 File output = invocation.getArgument(0);
                 ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
-                return null;
+                return new TrackExtent(0.5, 0.25);
               })
           .when(renderer)
           .render(

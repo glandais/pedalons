@@ -45,6 +45,11 @@ _TripDto _$TripDtoFromJson(Map<String, dynamic> json) => _TripDto(
   thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
   thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
   thumbnailUrl: json['thumbnailUrl'] as String?,
+  thumbnailExtent: json['thumbnailExtent'] == null
+      ? null
+      : TrackExtentDto.fromJson(
+          json['thumbnailExtent'] as Map<String, dynamic>,
+        ),
   commentCount: (json['commentCount'] as num?)?.toInt(),
   weather: json['weather'] == null
       ? null
@@ -82,6 +87,7 @@ Map<String, dynamic> _$TripDtoToJson(_TripDto instance) => <String, dynamic>{
   'thumbnailLightUrl': instance.thumbnailLightUrl,
   'thumbnailDarkUrl': instance.thumbnailDarkUrl,
   'thumbnailUrl': instance.thumbnailUrl,
+  'thumbnailExtent': instance.thumbnailExtent?.toJson(),
   'commentCount': instance.commentCount,
   'weather': instance.weather?.toJson(),
 };

@@ -16,17 +16,20 @@ void main() {
       thumbnailLightUrl: 'group-light',
       thumbnailDarkUrl: 'group-dark',
     );
-    expect(nextRideThumbnailUrl(ride, group, dark: false), 'group-light');
-    expect(nextRideThumbnailUrl(ride, group, dark: true), 'group-dark');
+    expect(nextRideThumbnail(ride, group, dark: false).url, 'group-light');
+    expect(nextRideThumbnail(ride, group, dark: true).url, 'group-dark');
   });
 
   test('une seule variante du groupe sert aux deux thèmes', () {
     final group = fixtureGroup().copyWith(thumbnailDarkUrl: 'group-dark');
-    expect(nextRideThumbnailUrl(ride, group, dark: false), 'group-dark');
+    expect(nextRideThumbnail(ride, group, dark: false).url, 'group-dark');
   });
 
   test('sans vignette de groupe, ni sans groupe, la sortie sert de repli', () {
-    expect(nextRideThumbnailUrl(ride, fixtureGroup(), dark: true), 'ride-dark');
-    expect(nextRideThumbnailUrl(ride, null, dark: false), 'ride-light');
+    expect(
+      nextRideThumbnail(ride, fixtureGroup(), dark: true).url,
+      'ride-dark',
+    );
+    expect(nextRideThumbnail(ride, null, dark: false).url, 'ride-light');
   });
 }

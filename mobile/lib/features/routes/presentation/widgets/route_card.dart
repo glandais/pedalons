@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/card_header_image.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/material.dart';
@@ -43,8 +44,8 @@ class RouteCard extends ConsumerWidget {
 
     final String? thumbnail =
         (dark
-            ? route.media.assets.thumbnailDark?.url
-            : route.media.assets.thumbnailLight?.url) ??
+            ? route.media.assets.thumbnailDark?.imageUrl
+            : route.media.assets.thumbnailLight?.imageUrl) ??
         route.thumbnailUrl;
 
     return PdlCard(
@@ -61,6 +62,7 @@ class RouteCard extends ConsumerWidget {
               tone: PdlMediaTone.ride,
               icon: PdlIcons.route,
               imageUrl: thumbnail,
+              mapExtent: route.thumbnailExtent?.size,
               height: PdlMetrics.media16x9,
               borderRadius: const BorderRadius.vertical(top: PdlRadii.card),
               semanticLabel: route.name,

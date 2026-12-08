@@ -7,6 +7,7 @@ import static org.geolatte.geom.crs.CoordinateReferenceSystems.WGS84;
 import fr.pedalons.domain.gpx.GpxPreview;
 import fr.pedalons.domain.gpx.GpxPreview.PreviewTrack;
 import fr.pedalons.domain.gpx.PreviewWaypointDetail;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.routes.response.TrackDto;
 import fr.pedalons.dto.routes.response.WaypointDto;
 import fr.pedalons.dto.validation.ValidateSchema;
@@ -52,6 +53,11 @@ public record GpxPreviewDto(
                     + " previews; null when no thumbnail was generated. Opaque URL: may carry a"
                     + " query string; substitute {size} only.")
         @Nullable String thumbnailUrl,
+    @Schema(
+            description =
+                "Where the tracks are in the thumbnail. Null without one, or for one drawn before"
+                    + " this field: show it as any picture.")
+        @Nullable TrackExtentDto thumbnailExtent,
     @Schema(description = "URL to download the analysed GPX file", required = true) String gpxUrl,
     @Schema(description = "URL to download the analysed track as a FIT file", required = true)
         String fitUrl,
@@ -110,6 +116,7 @@ public record GpxPreviewDto(
         owned,
         preview.getCreatedAt(),
         preview.isHasThumbnail() ? "/api/gpx-previews/" + publicId + "/thumbnail/{size}" : null,
+        TrackExtentDto.fromNullable(preview.getTrackExtent()),
         "/api/gpx-previews/" + publicId + "/gpx",
         "/api/gpx-previews/" + publicId + "/fit",
         preview.isDrawn(),

@@ -214,7 +214,11 @@ export function PublicationCard({
   // The route's 160 px thumbnail, only beside a photo: under a map banner it repeated it.
   const thumbnail =
     banner?.kind === 'photo' && isDated(publication)
-      ? { light: publication.thumbnailLightUrl, dark: publication.thumbnailDarkUrl }
+      ? {
+          light: publication.thumbnailLightUrl,
+          dark: publication.thumbnailDarkUrl,
+          extent: publication.thumbnailExtent,
+        }
       : undefined
   const hasThumbnail = !!thumbnail && !!(thumbnail.light || thumbnail.dark)
 
@@ -238,6 +242,7 @@ export function PublicationCard({
           height={160}
           priority={priority}
           kind={banner?.kind === 'map' ? 'map' : 'photo'}
+          extent={banner?.kind === 'map' ? banner.extent : undefined}
         />
         {isDated(publication) && (
           <CardDayOverlay
@@ -324,6 +329,7 @@ export function PublicationCard({
               <RouteThumbnail
                 thumbnailLightUrl={thumbnail?.light}
                 thumbnailDarkUrl={thumbnail?.dark}
+                extent={thumbnail?.extent}
                 size="lg"
               />
             )}

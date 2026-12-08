@@ -31,6 +31,11 @@ _RideGroupDto _$RideGroupDtoFromJson(
   thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
   thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
   thumbnailUrl: json['thumbnailUrl'] as String?,
+  thumbnailExtent: json['thumbnailExtent'] == null
+      ? null
+      : TrackExtentDto.fromJson(
+          json['thumbnailExtent'] as Map<String, dynamic>,
+        ),
   gpsSyncStatuses: (json['gpsSyncStatuses'] as List<dynamic>?)
       ?.map((e) => RouteGpsSyncStatusDto.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -60,6 +65,7 @@ Map<String, dynamic> _$RideGroupDtoToJson(
   'thumbnailLightUrl': instance.thumbnailLightUrl,
   'thumbnailDarkUrl': instance.thumbnailDarkUrl,
   'thumbnailUrl': instance.thumbnailUrl,
+  'thumbnailExtent': instance.thumbnailExtent?.toJson(),
   'gpsSyncStatuses': instance.gpsSyncStatuses?.map((e) => e.toJson()).toList(),
   'estimatedArrival': instance.estimatedArrival,
   'estimatedDurationMinutes': instance.estimatedDurationMinutes,

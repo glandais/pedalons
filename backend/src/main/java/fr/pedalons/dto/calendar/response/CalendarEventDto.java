@@ -1,6 +1,7 @@
 package fr.pedalons.dto.calendar.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.Status;
 import java.time.Instant;
@@ -104,6 +105,13 @@ public record CalendarEventDto(
                     + " when the event's picture exists only in a light variant. Opaque URL: may"
                     + " carry a query string; substitute {size} only.")
         String thumbnailDarkUrl,
+    @Nullable
+        @Schema(
+            description =
+                "Where the tracks are in the thumbnail, the same for its light and dark variants."
+                    + " Null without a thumbnail, or for one not redrawn yet: show it as any"
+                    + " picture.")
+        TrackExtentDto thumbnailExtent,
     @Schema(
             description =
                 "Whether the current user is registered to this ride or trip, or to the trip this"
@@ -144,7 +152,7 @@ public record CalendarEventDto(
         Float displayElevationGain) {
 
   /**
-   * An event without display figures — for the ICS writers, which never render a card. The agenda
+   * An event without display figures nor a thumbnail extent — for the ICS writers, which never render a card. The agenda
    * endpoints go through the canonical constructor (docs/LEDGER_*.md API-178).
    */
   public CalendarEventDto(
@@ -185,6 +193,7 @@ public record CalendarEventDto(
         thumbnailUrl,
         thumbnailLightUrl,
         thumbnailDarkUrl,
+        null,
         registered,
         groupName,
         status,

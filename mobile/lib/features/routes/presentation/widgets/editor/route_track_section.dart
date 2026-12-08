@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/utils/card_header_image.dart';
 import '../../../../../api/generated/export.dart';
 import '../../../../../core/material.dart';
 import '../../../../../core/pdl/pdl.dart';
@@ -29,14 +30,16 @@ typedef CurrentTrack = ({
   double elevationGain,
   String? thumbnailLight,
   String? thumbnailDark,
+  TrackExtentDto? thumbnailExtent,
 });
 
 CurrentTrack currentTrackOfRoute(RouteDetailDto route) => (
   name: route.name,
   distance: route.distance,
   elevationGain: route.elevationGain,
-  thumbnailLight: route.media.assets.thumbnailLight?.url,
-  thumbnailDark: route.media.assets.thumbnailDark?.url,
+  thumbnailLight: route.media.assets.thumbnailLight?.imageUrl,
+  thumbnailDark: route.media.assets.thumbnailDark?.imageUrl,
+  thumbnailExtent: route.media.assets.thumbnailLight?.trackExtent,
 );
 
 /// La section « Tracé » de l'éditeur de parcours (ledger `MOB-79`), et de
@@ -234,6 +237,7 @@ class RouteTrackSection extends ConsumerWidget {
         tone: PdlMediaTone.ride,
         icon: PdlIcons.route,
         imageUrl: thumbnail,
+        mapExtent: route.thumbnailExtent?.size,
         height: PdlMetrics.media,
         borderRadius: PdlRadii.mdAll,
         semanticLabel: route.name,

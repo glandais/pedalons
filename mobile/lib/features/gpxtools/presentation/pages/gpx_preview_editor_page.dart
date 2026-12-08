@@ -628,6 +628,7 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
                           elevationGain: preview.elevationGain,
                           thumbnailLight: preview.thumbnailUrl,
                           thumbnailDark: null,
+                          thumbnailExtent: preview.thumbnailExtent,
                         ),
                   picked: _gpx,
                   refused: _refused,

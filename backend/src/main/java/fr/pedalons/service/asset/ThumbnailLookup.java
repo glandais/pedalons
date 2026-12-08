@@ -1,9 +1,14 @@
 package fr.pedalons.service.asset;
 
+import fr.pedalons.domain.asset.Asset;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.common.Publication;
+import fr.pedalons.domain.common.TeamEntity;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
+import fr.pedalons.enums.AssetType;
 import fr.pedalons.repository.asset.AssetRepository;
 import fr.pedalons.repository.asset.AssetRepository.ThumbnailRow;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -50,8 +55,38 @@ public class ThumbnailLookup {
    *
    * @param light URL template of the light variant, null when the entity has only a dark one
    * @param dark URL template of the dark variant, null when the entity has only a light one
+   * @param extent where the tracks are in the picture: both variants share their framing. Null as
+   *     long as one of them predates it.
    */
-  public record ThemedThumbnail(@Nullable String light, @Nullable String dark) {
+  public record ThemedThumbnail(
+      @Nullable String light, @Nullable String dark, @Nullable TrackExtentDto extent) {
+
+    /**
+     * The variants of one entity, read from its assets: for the detail of one entity, or a list
+     * whose assets are loaded anyway. Null when it has neither.
+     */
+    public static @Nullable ThemedThumbnail of(
+        TeamEntity entity, AssetType lightType, AssetType darkType, AssetService assetService) {
+      Asset light = null;
+      Asset dark = null;
+      for (Asset asset : entity.getAssets()) {
+        if (asset.getType() == lightType) {
+          light = asset;
+        } else if (asset.getType() == darkType) {
+          dark = asset;
+        }
+      }
+      if (light == null && dark == null) {
+        return null;
+      }
+      return new ThemedThumbnail(
+          light != null ? assetService.getImageUrl(light) : null,
+          dark != null ? assetService.getImageUrl(dark) : null,
+          TrackExtentDto.fromNullable(
+              light == null
+                  ? dark.getTrackExtent()
+                  : dark == null || dark.getTrackExtent() != null ? light.getTrackExtent() : null));
+    }
 
     /**
      * One of the two, for a client that renders a single picture and does not care which — light
@@ -76,15 +111,29 @@ public class ThumbnailLookup {
     }
     Map<Long, String> light = new HashMap<>();
     Map<Long, String> dark = new HashMap<>();
+    Map<Long, TrackExtent> extents = new HashMap<>();
+    Set<Long> withoutExtent = new HashSet<>();
     for (ThumbnailRow row : assetRepository.findThumbnails(getDomainId(), teamEntityIds)) {
       String url =
           AssetService.buildImageUrl(
               row.teamSlug(), row.teamVisibility(), row.visibility(), row.assetId(), row.fileId());
       (isLight(row) ? light : dark).put(row.teamEntityId(), url);
+      if (row.trackExtent() == null) {
+        withoutExtent.add(row.teamEntityId());
+      } else {
+        extents.put(row.teamEntityId(), row.trackExtent());
+      }
     }
     Map<Long, ThemedThumbnail> thumbnails = new HashMap<>();
     for (Long entityId : union(light.keySet(), dark.keySet())) {
-      thumbnails.put(entityId, new ThemedThumbnail(light.get(entityId), dark.get(entityId)));
+      thumbnails.put(
+          entityId,
+          new ThemedThumbnail(
+              light.get(entityId),
+              dark.get(entityId),
+              withoutExtent.contains(entityId)
+                  ? null
+                  : TrackExtentDto.fromNullable(extents.get(entityId))));
     }
     return thumbnails;
   }

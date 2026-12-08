@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { IconArrowsMaximize, IconArrowUp } from '@tabler/icons-react'
-import { Button, Group, Image, Paper, Stack, Text } from '@mantine/core'
+import { Button, Group, Paper, Stack, Text } from '@mantine/core'
 import type { RouteDto } from '@/api/dto'
 import { SurfaceBadge } from '@/components/card/common'
 import { RouteGapNotice } from '@/components/ride/RouteGapNotice'
-import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { RoutePickerBanner } from './RouteThumbnail'
 import { useUnits } from '@/hooks/useUnits'
 import { geoPointOf, metersBetween, routeGap } from '@/lib/rideRouteGap'
 import type { RoutePickerContext } from '@/lib/routePickerContext'
@@ -22,7 +22,6 @@ export function RoutePickerCard({ route, context, selected, onChoose }: RoutePic
   const { t } = useTranslation()
   const { distance, elevation } = useUnits()
   const { formatDate } = useFormattedDate()
-  const colorScheme = useResolvedColorScheme()
 
   const routeStart = geoPointOf(route.start)
   const fromStart =
@@ -58,17 +57,7 @@ export function RoutePickerCard({ route, context, selected, onChoose }: RoutePic
       }}
     >
       <Stack gap="xs">
-        <Image
-          src={(colorScheme === 'dark'
-            ? route.media.assets.thumbnailDark
-            : route.media.assets.thumbnailLight
-          )?.imageUrl?.replace('{size}', '256')}
-          alt={route.name}
-          h={128}
-          fit="cover"
-          radius="sm"
-          loading="lazy"
-        />
+        <RoutePickerBanner route={route} />
         <Text fw={500} truncate>
           {route.name}
         </Text>

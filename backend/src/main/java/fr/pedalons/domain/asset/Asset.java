@@ -54,6 +54,9 @@ public class Asset extends BaseEntity {
   @Nullable
   protected Integer height;
 
+  /** Where the tracks are in a map thumbnail; null on any other asset. */
+  @Embedded @Nullable protected TrackExtent trackExtent;
+
   /**
    * Bytes of the file as stored — after an image was re-encoded, so what a download returns, not
    * what was uploaded. Null until known: a row written by a release that did not record it, or

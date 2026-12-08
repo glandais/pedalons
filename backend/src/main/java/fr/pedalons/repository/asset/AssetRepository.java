@@ -1,6 +1,7 @@
 package fr.pedalons.repository.asset;
 
 import fr.pedalons.domain.asset.Asset;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.Visibility;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
@@ -27,7 +28,8 @@ public class AssetRepository implements PanacheRepository<Asset> {
       Long fileId,
       String teamSlug,
       Visibility teamVisibility,
-      Visibility visibility) {}
+      Visibility visibility,
+      @Nullable TrackExtent trackExtent) {}
 
   /**
    * The {@code file_id} of the latest asset of this type on a content (a route, a ride…), or null
@@ -163,7 +165,8 @@ public class AssetRepository implements PanacheRepository<Asset> {
         getEntityManager()
             .createQuery(
                 "select a.teamEntity.id, a.type, a.id, a.fileId, a.team.slug, a.team.visibility,"
-                    + " a.teamEntity.visibility from Asset a where a.teamEntity.id in (:ids) and"
+                    + " a.teamEntity.visibility, a.trackExtent.width, a.trackExtent.height"
+                    + " from Asset a where a.teamEntity.id in (:ids) and"
                     + " a.type in (:types) and a.team.domain.id = :domainId",
                 Object[].class)
             .setParameter("ids", teamEntityIds)
@@ -180,7 +183,10 @@ public class AssetRepository implements PanacheRepository<Asset> {
               (Long) row[3],
               (String) row[4],
               (Visibility) row[5],
-              (Visibility) row[6]));
+              (Visibility) row[6],
+              row[7] == null || row[8] == null
+                  ? null
+                  : new TrackExtent((Double) row[7], (Double) row[8])));
     }
     return thumbnails;
   }

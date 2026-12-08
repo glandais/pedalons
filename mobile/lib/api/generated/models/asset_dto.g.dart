@@ -18,6 +18,9 @@ _AssetDto _$AssetDtoFromJson(Map<String, dynamic> json) => _AssetDto(
           json['imageDimensions'] as Map<String, dynamic>,
         ),
   size: (json['size'] as num?)?.toInt(),
+  trackExtent: json['trackExtent'] == null
+      ? null
+      : TrackExtentDto.fromJson(json['trackExtent'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$AssetDtoToJson(_AssetDto instance) => <String, dynamic>{
@@ -28,4 +31,5 @@ Map<String, dynamic> _$AssetDtoToJson(_AssetDto instance) => <String, dynamic>{
   'imageUrl': instance.imageUrl,
   'imageDimensions': instance.imageDimensions?.toJson(),
   'size': instance.size,
+  'trackExtent': instance.trackExtent?.toJson(),
 };

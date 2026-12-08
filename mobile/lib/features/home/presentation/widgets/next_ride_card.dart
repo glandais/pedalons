@@ -43,7 +43,10 @@ import '../../providers/next_ride_provider.dart';
 /// la même image. Celle de la sortie reste le repli — pas de groupe, groupe
 /// sans parcours, ou parcours sans vignette. Chaque niveau préfère la variante
 /// du thème courant, puis l'autre.
-String? nextRideThumbnailUrl(
+///
+/// L'emprise vient avec l'image : celle de la sortie ne dit rien du parcours
+/// du groupe.
+({String? url, TrackExtentDto? extent}) nextRideThumbnail(
   RideDto ride,
   RideGroupDto? group, {
   required bool dark,
@@ -53,10 +56,13 @@ String? nextRideThumbnailUrl(
       : dark
       ? (group.thumbnailDarkUrl ?? group.thumbnailLightUrl)
       : (group.thumbnailLightUrl ?? group.thumbnailDarkUrl);
-  return groupUrl ??
-      (dark
-          ? (ride.thumbnailDarkUrl ?? ride.thumbnailLightUrl)
-          : (ride.thumbnailLightUrl ?? ride.thumbnailDarkUrl));
+  if (groupUrl != null) return (url: groupUrl, extent: group?.thumbnailExtent);
+  return (
+    url: dark
+        ? (ride.thumbnailDarkUrl ?? ride.thumbnailLightUrl)
+        : (ride.thumbnailLightUrl ?? ride.thumbnailDarkUrl),
+    extent: ride.thumbnailExtent,
+  );
 }
 
 /// « Ma prochaine sortie » — la réponse à la question du brief : *qu'est-ce que
@@ -97,13 +103,15 @@ class NextRideCard extends ConsumerWidget {
     );
     // La photo de la sortie en bandeau, sinon la carte du tracé du groupe ;
     // la vignette du tracé seulement sous une photo (règle R10, KIT §9).
+    final ({String? url, TrackExtentDto? extent}) trackMap = nextRideThumbnail(
+      ride,
+      group,
+      dark: Theme.of(context).brightness == Brightness.dark,
+    );
     final CardHeaderImage header = cardHeaderImage(
       photo: firstPhotoUrl(ride.media),
-      trackMap: nextRideThumbnailUrl(
-        ride,
-        group,
-        dark: Theme.of(context).brightness == Brightness.dark,
-      ),
+      trackMap: trackMap.url,
+      extent: trackMap.extent,
     );
 
     return Column(
@@ -138,6 +146,7 @@ class NextRideCard extends ConsumerWidget {
                 tone: PdlMediaTone.ride,
                 icon: PdlIcons.ride,
                 imageUrl: header.banner,
+                mapExtent: header.bannerExtent,
                 height: PdlMediaHeights.hero,
                 borderRadius: BorderRadius.zero,
                 // La boîte du jour posée sur l'image (BRANDING §7.1, §7.8,
@@ -205,6 +214,7 @@ class NextRideCard extends ConsumerWidget {
                           PdlThumb(
                             key: keys.home.nextRideTrackThumb,
                             imageUrl: header.trackThumbnail,
+                            mapExtent: header.trackExtent,
                             size: PdlMetrics.thumbLg,
                           ),
                         ],

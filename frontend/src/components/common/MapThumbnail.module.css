@@ -1,0 +1,17 @@
+/* The box is the container the picture measures itself against: no script, right from the first
+   paint of the server's HTML. */
+.box {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  background-color: var(--mantine-color-default-hover);
+}
+
+.picture {
+  position: absolute;
+  left: 50%;
+  display: block;
+  max-width: none;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}

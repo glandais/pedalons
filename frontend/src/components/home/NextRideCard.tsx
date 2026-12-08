@@ -75,12 +75,15 @@ export function NextRideCard({ ride, headingId }: NextRideCardProps) {
 
   // The banner, as the feed's card (docs/LEDGER_*.md WEB-167, R10): the ride's photo, else the
   // map of the reader's group's route, themed; else the gradient.
+  const map = group?.thumbnailUrl ? group : ride
   const banner = cardBanner(
     {
       media: ride.media,
-      thumbnailLightUrl: group?.thumbnailLightUrl ?? ride.thumbnailLightUrl,
-      thumbnailDarkUrl: group?.thumbnailDarkUrl ?? ride.thumbnailDarkUrl,
-      thumbnailUrl: group?.thumbnailUrl ?? ride.thumbnailUrl,
+      // All from the same one: the extent describes that picture only.
+      thumbnailLightUrl: map.thumbnailLightUrl,
+      thumbnailDarkUrl: map.thumbnailDarkUrl,
+      thumbnailUrl: map.thumbnailUrl,
+      thumbnailExtent: map.thumbnailExtent,
     },
     colorScheme
   )
@@ -127,6 +130,7 @@ export function NextRideCard({ ride, headingId }: NextRideCardProps) {
             sizes="(min-width: 48em) 260px, 100vw"
             priority
             kind={banner.kind === 'map' ? 'map' : 'photo'}
+            extent={banner.kind === 'map' ? banner.extent : undefined}
           />
           {/* The day box posed on the picture and, today or tomorrow only, the pill — no more
               « dans 3 jours » (docs/BRANDING.md §7.1 and §8.3). */}

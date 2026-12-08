@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import '../material.dart';
 
 import '../theme/pdl_colors.dart';
 import '../theme/pdl_icons.dart';
 import '../theme/pdl_tokens.dart';
 import '../widgets/authenticated_image.dart';
+import 'pdl_map_picture.dart';
 import 'pdl_skeleton.dart';
 
 /// Les cinq dégradés de repli, un par famille de contenu (§1.1.5).
@@ -26,6 +29,7 @@ class PdlCardMedia extends StatelessWidget {
     super.key,
     required this.tone,
     this.imageUrl,
+    this.mapExtent,
     this.height = PdlMetrics.media,
     this.icon,
     this.overlay,
@@ -37,6 +41,12 @@ class PdlCardMedia extends StatelessWidget {
 
   /// Photo de couverture. Absente, le dégradé prend sa place.
   final String? imageUrl;
+
+  /// [imageUrl] est la carte d'un tracé, et voici son emprise dans l'image :
+  /// le tracé se montre entier ([PdlMapPicture]), à l'écart de [overlay]. Le
+  /// bandeau prend de la hauteur au-delà de [kMaxMapRatio]. Absente — une
+  /// photo, une vignette pas encore redessinée —, l'image couvre le bandeau.
+  final Size? mapExtent;
 
   final double height;
 
@@ -84,8 +94,17 @@ class PdlCardMedia extends StatelessWidget {
       ),
     );
 
+    final Size? extent = mapExtent;
+    final bool map = imageUrl != null && extent != null;
     final Widget media = imageUrl == null
         ? fallback
+        : extent != null
+        ? PdlMapPicture(
+            imageUrl: imageUrl!,
+            extent: extent,
+            overlay: overlay != null,
+            errorWidget: fallback,
+          )
         : AuthenticatedImage(
             imageUrl: imageUrl!,
             size: 1080,
@@ -96,13 +115,19 @@ class PdlCardMedia extends StatelessWidget {
             errorWidget: fallback,
           );
 
-    final Widget body = SizedBox(
-      height: height,
-      width: double.infinity,
-      child: overlay == null
-          ? media
-          : Stack(fit: StackFit.expand, children: <Widget>[media, overlay!]),
-    );
+    final Widget content = overlay == null
+        ? media
+        : Stack(fit: StackFit.expand, children: <Widget>[media, overlay!]);
+    final Widget body = map
+        ? LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) =>
+                SizedBox(
+                  height: math.max(height, constraints.maxWidth / kMaxMapRatio),
+                  width: double.infinity,
+                  child: content,
+                ),
+          )
+        : SizedBox(height: height, width: double.infinity, child: content);
 
     return Semantics(
       label: semanticLabel,

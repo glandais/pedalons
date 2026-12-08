@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'asset_dimensions_dto.dart';
+import 'track_extent_dto.dart';
 
 part 'asset_dto.freezed.dart';
 part 'asset_dto.g.dart';
@@ -32,6 +33,9 @@ abstract class AssetDto with _$AssetDto {
 
     /// Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.
     int? size,
+
+    /// Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.
+    TrackExtentDto? trackExtent,
   }) = _AssetDto;
 
   factory AssetDto.fromJson(Map<String, Object?> json) =>

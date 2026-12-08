@@ -43,7 +43,8 @@ PublicationDto _$PublicationDtoFromJson(
 /// @nodoc
 mixin _$PublicationDto {
 
-/// Publication ID (TSID)
+/// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
+ List<TagDto> get tags;/// Publication ID (TSID)
  String get id;/// Publication URL slug
  String get slug;/// Publication name
  String get name;/// Publication media
@@ -52,15 +53,14 @@ mixin _$PublicationDto {
  String get timezone;/// Publication status
  String get status;/// Visibility level
  String get visibility;/// Team
- TeamPublicationDto get team;/// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
- List<TagDto> get tags;/// Whether the ride is soft-deleted
- bool get deleted;/// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
- ContentPermissionsDto get permissions;/// The one thumbnail to show when the client does not theme its cards: the light variant if there is one, else the dark one. Saves a compact row from carrying media.assets just to find a picture. Opaque URL: may carry a query string; substitute {size} only.
- String? get thumbnailUrl;/// Publication timestamp
- String? get publishAt;/// Creation timestamp
- String? get createdAt;/// Number of comments, replies included. Absent when the caller may not read the comments of this ride — comments are members-only, so an outsider is told nothing, not even zero.
- int? get commentCount;/// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
- String? get excerpt;
+ TeamPublicationDto get team;/// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
+ ContentPermissionsDto get permissions;/// Whether the ride is soft-deleted
+ bool get deleted;/// Publication timestamp
+ String? get publishAt;/// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
+ String? get excerpt;/// Creation timestamp
+ String? get createdAt;/// The one thumbnail to show when the client does not theme its cards: the light variant if there is one, else the dark one. Saves a compact row from carrying media.assets just to find a picture. Opaque URL: may carry a query string; substitute {size} only.
+ String? get thumbnailUrl;/// Number of comments, replies included. Absent when the caller may not read the comments of this ride — comments are members-only, so an outsider is told nothing, not even zero.
+ int? get commentCount;
 /// Create a copy of PublicationDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -74,20 +74,20 @@ $PublicationDtoCopyWith<PublicationDto> get copyWith => _$PublicationDtoCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as PublicationDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.media, _this.media) || other.media == _this.media)&&(identical(other.dateTime, _this.dateTime) || other.dateTime == _this.dateTime)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.team, _this.team) || other.team == _this.team)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.deleted, _this.deleted) || other.deleted == _this.deleted)&&(identical(other.permissions, _this.permissions) || other.permissions == _this.permissions)&&(identical(other.thumbnailUrl, _this.thumbnailUrl) || other.thumbnailUrl == _this.thumbnailUrl)&&(identical(other.publishAt, _this.publishAt) || other.publishAt == _this.publishAt)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.commentCount, _this.commentCount) || other.commentCount == _this.commentCount)&&(identical(other.excerpt, _this.excerpt) || other.excerpt == _this.excerpt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationDto&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.media, _this.media) || other.media == _this.media)&&(identical(other.dateTime, _this.dateTime) || other.dateTime == _this.dateTime)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.team, _this.team) || other.team == _this.team)&&(identical(other.permissions, _this.permissions) || other.permissions == _this.permissions)&&(identical(other.deleted, _this.deleted) || other.deleted == _this.deleted)&&(identical(other.publishAt, _this.publishAt) || other.publishAt == _this.publishAt)&&(identical(other.excerpt, _this.excerpt) || other.excerpt == _this.excerpt)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.thumbnailUrl, _this.thumbnailUrl) || other.thumbnailUrl == _this.thumbnailUrl)&&(identical(other.commentCount, _this.commentCount) || other.commentCount == _this.commentCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PublicationDto;
-  return Object.hash(runtimeType,_this.id,_this.slug,_this.name,_this.media,_this.dateTime,_this.timezone,_this.status,_this.visibility,_this.team,const DeepCollectionEquality().hash(_this.tags),_this.deleted,_this.permissions,_this.thumbnailUrl,_this.publishAt,_this.createdAt,_this.commentCount,_this.excerpt);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.tags),_this.id,_this.slug,_this.name,_this.media,_this.dateTime,_this.timezone,_this.status,_this.visibility,_this.team,_this.permissions,_this.deleted,_this.publishAt,_this.excerpt,_this.createdAt,_this.thumbnailUrl,_this.commentCount);
 }
 
 @override
 String toString() {
   final _this = this as PublicationDto;
-  return 'PublicationDto(id: ${_this.id}, slug: ${_this.slug}, name: ${_this.name}, media: ${_this.media}, dateTime: ${_this.dateTime}, timezone: ${_this.timezone}, status: ${_this.status}, visibility: ${_this.visibility}, team: ${_this.team}, tags: ${_this.tags}, deleted: ${_this.deleted}, permissions: ${_this.permissions}, thumbnailUrl: ${_this.thumbnailUrl}, publishAt: ${_this.publishAt}, createdAt: ${_this.createdAt}, commentCount: ${_this.commentCount}, excerpt: ${_this.excerpt})';
+  return 'PublicationDto(tags: ${_this.tags}, id: ${_this.id}, slug: ${_this.slug}, name: ${_this.name}, media: ${_this.media}, dateTime: ${_this.dateTime}, timezone: ${_this.timezone}, status: ${_this.status}, visibility: ${_this.visibility}, team: ${_this.team}, permissions: ${_this.permissions}, deleted: ${_this.deleted}, publishAt: ${_this.publishAt}, excerpt: ${_this.excerpt}, createdAt: ${_this.createdAt}, thumbnailUrl: ${_this.thumbnailUrl}, commentCount: ${_this.commentCount})';
 }
 
 
@@ -98,7 +98,7 @@ abstract mixin class $PublicationDtoCopyWith<$Res>  {
   factory $PublicationDtoCopyWith(PublicationDto value, $Res Function(PublicationDto) _then) = _$PublicationDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String slug, String name, MediaDto media, String dateTime, String timezone, String status, String visibility, TeamPublicationDto team, List<TagDto> tags, bool deleted, ContentPermissionsDto permissions, String? thumbnailUrl, String? publishAt, String? createdAt, int? commentCount, String? excerpt
+ List<TagDto> tags, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String status, String visibility, TeamPublicationDto team, ContentPermissionsDto permissions, bool deleted, String? publishAt, String? excerpt, String? createdAt, String? thumbnailUrl, int? commentCount
 });
 
 
@@ -115,9 +115,10 @@ class _$PublicationDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicationDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? media = null,Object? dateTime = null,Object? timezone = null,Object? status = null,Object? visibility = null,Object? team = null,Object? tags = null,Object? deleted = null,Object? permissions = null,Object? thumbnailUrl = freezed,Object? publishAt = freezed,Object? createdAt = freezed,Object? commentCount = freezed,Object? excerpt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? tags = null,Object? id = null,Object? slug = null,Object? name = null,Object? media = null,Object? dateTime = null,Object? timezone = null,Object? status = null,Object? visibility = null,Object? team = null,Object? permissions = null,Object? deleted = null,Object? publishAt = freezed,Object? excerpt = freezed,Object? createdAt = freezed,Object? thumbnailUrl = freezed,Object? commentCount = freezed,}) {
   return _then(_self.copyWith(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
+as List<TagDto>,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
@@ -126,15 +127,14 @@ as String,timezone: null == timezone ? _self.timezone : timezone // ignore: cast
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable
 as String,team: null == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
-as TeamPublicationDto,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
-as List<TagDto>,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
-as bool,permissions: null == permissions ? _self.permissions : permissions // ignore: cast_nullable_to_non_nullable
-as ContentPermissionsDto,thumbnailUrl: freezed == thumbnailUrl ? _self.thumbnailUrl : thumbnailUrl // ignore: cast_nullable_to_non_nullable
-as String?,publishAt: freezed == publishAt ? _self.publishAt : publishAt // ignore: cast_nullable_to_non_nullable
+as TeamPublicationDto,permissions: null == permissions ? _self.permissions : permissions // ignore: cast_nullable_to_non_nullable
+as ContentPermissionsDto,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as bool,publishAt: freezed == publishAt ? _self.publishAt : publishAt // ignore: cast_nullable_to_non_nullable
+as String?,excerpt: freezed == excerpt ? _self.excerpt : excerpt // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,thumbnailUrl: freezed == thumbnailUrl ? _self.thumbnailUrl : thumbnailUrl // ignore: cast_nullable_to_non_nullable
 as String?,commentCount: freezed == commentCount ? _self.commentCount : commentCount // ignore: cast_nullable_to_non_nullable
-as int?,excerpt: freezed == excerpt ? _self.excerpt : excerpt // ignore: cast_nullable_to_non_nullable
-as String?,
+as int?,
   ));
 }
 /// Create a copy of PublicationDto
@@ -249,12 +249,12 @@ return trip(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool full,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  int version,  bool finished,  String visibility,  TeamPublicationDto team,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  List<PublicUserDto> topParticipants,  List<TagDto> tags,  bool deleted,  bool registered,  ContentPermissionsDto permissions,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  String? surfaceType,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  double? distance,  String? publishAt,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather,  String? templateId,  double? elevationGain)?  ride,TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String status,  String visibility,  bool deleted,  bool signedAsTeam,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? thumbnailUrl,  String? publishAt,  String? createdAt,  int? commentCount,  PublicUserDto? createdBy)?  post,TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  int participantCount,  int stageCount,  List<TripStageDto> stages,  List<PublicUserDto> participants,  bool deleted,  bool registered,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? endDate,  String? publishAt,  String? createdAt,  String? routeSlug,  double? totalDistance,  double? totalElevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  int? commentCount,  RideWeatherSummaryDto? weather)?  trip,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<TagDto> tags,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  int version,  bool finished,  String visibility,  TeamPublicationDto team,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  List<PublicUserDto> topParticipants,  ContentPermissionsDto permissions,  bool deleted,  bool registered,  bool full,  String? publishAt,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  String? excerpt,  String? createdAt,  String? thumbnailDarkUrl,  String? thumbnailUrl,  TrackExtentDto? thumbnailExtent,  double? distance,  double? elevationGain,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? surfaceType,  int? maxParticipants,  int? commentCount,  double? displayDistance,  RideWeatherSummaryDto? weather,  String? templateId,  String? thumbnailLightUrl)?  ride,TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String status,  String visibility,  bool deleted,  bool signedAsTeam,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? thumbnailUrl,  String? publishAt,  String? createdAt,  int? commentCount,  PublicUserDto? createdBy)?  post,TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  int participantCount,  int stageCount,  List<TripStageDto> stages,  List<PublicUserDto> participants,  bool deleted,  bool registered,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? endDate,  String? publishAt,  String? createdAt,  String? routeSlug,  double? totalDistance,  double? totalElevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  TrackExtentDto? thumbnailExtent,  int? commentCount,  RideWeatherSummaryDto? weather)?  trip,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PublicationDtoRide() when ride != null:
-return ride(_that.full,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.version,_that.finished,_that.visibility,_that.team,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.topParticipants,_that.tags,_that.deleted,_that.registered,_that.permissions,_that.displayDistance,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.surfaceType,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.distance,_that.publishAt,_that.registeredGroupId,_that.registeredGroup,_that.createdAt,_that.maxParticipants,_that.commentCount,_that.excerpt,_that.weather,_that.templateId,_that.elevationGain);case PublicationDtoPost() when post != null:
+return ride(_that.tags,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.version,_that.finished,_that.visibility,_that.team,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.topParticipants,_that.permissions,_that.deleted,_that.registered,_that.full,_that.publishAt,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.excerpt,_that.createdAt,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.thumbnailExtent,_that.distance,_that.elevationGain,_that.registeredGroupId,_that.registeredGroup,_that.surfaceType,_that.maxParticipants,_that.commentCount,_that.displayDistance,_that.weather,_that.templateId,_that.thumbnailLightUrl);case PublicationDtoPost() when post != null:
 return post(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.status,_that.visibility,_that.deleted,_that.signedAsTeam,_that.tags,_that.permissions,_that.excerpt,_that.thumbnailUrl,_that.publishAt,_that.createdAt,_that.commentCount,_that.createdBy);case PublicationDtoTrip() when trip != null:
-return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.participantCount,_that.stageCount,_that.stages,_that.participants,_that.deleted,_that.registered,_that.tags,_that.permissions,_that.excerpt,_that.endDate,_that.publishAt,_that.createdAt,_that.routeSlug,_that.totalDistance,_that.totalElevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.commentCount,_that.weather);case _:
+return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.participantCount,_that.stageCount,_that.stages,_that.participants,_that.deleted,_that.registered,_that.tags,_that.permissions,_that.excerpt,_that.endDate,_that.publishAt,_that.createdAt,_that.routeSlug,_that.totalDistance,_that.totalElevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.thumbnailExtent,_that.commentCount,_that.weather);case _:
   return orElse();
 
 }
@@ -272,12 +272,12 @@ return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool full,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  int version,  bool finished,  String visibility,  TeamPublicationDto team,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  List<PublicUserDto> topParticipants,  List<TagDto> tags,  bool deleted,  bool registered,  ContentPermissionsDto permissions,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  String? surfaceType,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  double? distance,  String? publishAt,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather,  String? templateId,  double? elevationGain)  ride,required TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String status,  String visibility,  bool deleted,  bool signedAsTeam,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? thumbnailUrl,  String? publishAt,  String? createdAt,  int? commentCount,  PublicUserDto? createdBy)  post,required TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  int participantCount,  int stageCount,  List<TripStageDto> stages,  List<PublicUserDto> participants,  bool deleted,  bool registered,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? endDate,  String? publishAt,  String? createdAt,  String? routeSlug,  double? totalDistance,  double? totalElevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  int? commentCount,  RideWeatherSummaryDto? weather)  trip,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<TagDto> tags,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  int version,  bool finished,  String visibility,  TeamPublicationDto team,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  List<PublicUserDto> topParticipants,  ContentPermissionsDto permissions,  bool deleted,  bool registered,  bool full,  String? publishAt,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  String? excerpt,  String? createdAt,  String? thumbnailDarkUrl,  String? thumbnailUrl,  TrackExtentDto? thumbnailExtent,  double? distance,  double? elevationGain,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? surfaceType,  int? maxParticipants,  int? commentCount,  double? displayDistance,  RideWeatherSummaryDto? weather,  String? templateId,  String? thumbnailLightUrl)  ride,required TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String status,  String visibility,  bool deleted,  bool signedAsTeam,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? thumbnailUrl,  String? publishAt,  String? createdAt,  int? commentCount,  PublicUserDto? createdBy)  post,required TResult Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  int participantCount,  int stageCount,  List<TripStageDto> stages,  List<PublicUserDto> participants,  bool deleted,  bool registered,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? endDate,  String? publishAt,  String? createdAt,  String? routeSlug,  double? totalDistance,  double? totalElevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  TrackExtentDto? thumbnailExtent,  int? commentCount,  RideWeatherSummaryDto? weather)  trip,}) {final _that = this;
 switch (_that) {
 case PublicationDtoRide():
-return ride(_that.full,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.version,_that.finished,_that.visibility,_that.team,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.topParticipants,_that.tags,_that.deleted,_that.registered,_that.permissions,_that.displayDistance,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.surfaceType,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.distance,_that.publishAt,_that.registeredGroupId,_that.registeredGroup,_that.createdAt,_that.maxParticipants,_that.commentCount,_that.excerpt,_that.weather,_that.templateId,_that.elevationGain);case PublicationDtoPost():
+return ride(_that.tags,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.version,_that.finished,_that.visibility,_that.team,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.topParticipants,_that.permissions,_that.deleted,_that.registered,_that.full,_that.publishAt,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.excerpt,_that.createdAt,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.thumbnailExtent,_that.distance,_that.elevationGain,_that.registeredGroupId,_that.registeredGroup,_that.surfaceType,_that.maxParticipants,_that.commentCount,_that.displayDistance,_that.weather,_that.templateId,_that.thumbnailLightUrl);case PublicationDtoPost():
 return post(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.status,_that.visibility,_that.deleted,_that.signedAsTeam,_that.tags,_that.permissions,_that.excerpt,_that.thumbnailUrl,_that.publishAt,_that.createdAt,_that.commentCount,_that.createdBy);case PublicationDtoTrip():
-return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.participantCount,_that.stageCount,_that.stages,_that.participants,_that.deleted,_that.registered,_that.tags,_that.permissions,_that.excerpt,_that.endDate,_that.publishAt,_that.createdAt,_that.routeSlug,_that.totalDistance,_that.totalElevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.commentCount,_that.weather);}
+return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.participantCount,_that.stageCount,_that.stages,_that.participants,_that.deleted,_that.registered,_that.tags,_that.permissions,_that.excerpt,_that.endDate,_that.publishAt,_that.createdAt,_that.routeSlug,_that.totalDistance,_that.totalElevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.thumbnailExtent,_that.commentCount,_that.weather);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -291,12 +291,12 @@ return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool full,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  int version,  bool finished,  String visibility,  TeamPublicationDto team,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  List<PublicUserDto> topParticipants,  List<TagDto> tags,  bool deleted,  bool registered,  ContentPermissionsDto permissions,  double? displayDistance,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  String? surfaceType,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  double? distance,  String? publishAt,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? createdAt,  int? maxParticipants,  int? commentCount,  String? excerpt,  RideWeatherSummaryDto? weather,  String? templateId,  double? elevationGain)?  ride,TResult? Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String status,  String visibility,  bool deleted,  bool signedAsTeam,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? thumbnailUrl,  String? publishAt,  String? createdAt,  int? commentCount,  PublicUserDto? createdBy)?  post,TResult? Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  int participantCount,  int stageCount,  List<TripStageDto> stages,  List<PublicUserDto> participants,  bool deleted,  bool registered,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? endDate,  String? publishAt,  String? createdAt,  String? routeSlug,  double? totalDistance,  double? totalElevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  int? commentCount,  RideWeatherSummaryDto? weather)?  trip,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<TagDto> tags,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  int version,  bool finished,  String visibility,  TeamPublicationDto team,  int participantCount,  int groupCount,  List<RideGroupDto> groups,  List<RideGroupSummaryDto> groupSummaries,  List<PublicUserDto> topParticipants,  ContentPermissionsDto permissions,  bool deleted,  bool registered,  bool full,  String? publishAt,  double? displayElevationGain,  PlaceDetailDto? startPlace,  PlaceDetailDto? endPlace,  String? excerpt,  String? createdAt,  String? thumbnailDarkUrl,  String? thumbnailUrl,  TrackExtentDto? thumbnailExtent,  double? distance,  double? elevationGain,  String? registeredGroupId,  RideGroupDto? registeredGroup,  String? surfaceType,  int? maxParticipants,  int? commentCount,  double? displayDistance,  RideWeatherSummaryDto? weather,  String? templateId,  String? thumbnailLightUrl)?  ride,TResult? Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String status,  String visibility,  bool deleted,  bool signedAsTeam,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? thumbnailUrl,  String? publishAt,  String? createdAt,  int? commentCount,  PublicUserDto? createdBy)?  post,TResult? Function( TeamPublicationDto team,  String id,  String slug,  String name,  MediaDto media,  String dateTime,  String timezone,  String endDateTime,  String status,  bool finished,  String visibility,  int participantCount,  int stageCount,  List<TripStageDto> stages,  List<PublicUserDto> participants,  bool deleted,  bool registered,  List<TagDto> tags,  ContentPermissionsDto permissions,  String? excerpt,  String? endDate,  String? publishAt,  String? createdAt,  String? routeSlug,  double? totalDistance,  double? totalElevationGain,  String? thumbnailLightUrl,  String? thumbnailDarkUrl,  String? thumbnailUrl,  TrackExtentDto? thumbnailExtent,  int? commentCount,  RideWeatherSummaryDto? weather)?  trip,}) {final _that = this;
 switch (_that) {
 case PublicationDtoRide() when ride != null:
-return ride(_that.full,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.version,_that.finished,_that.visibility,_that.team,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.topParticipants,_that.tags,_that.deleted,_that.registered,_that.permissions,_that.displayDistance,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.surfaceType,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.distance,_that.publishAt,_that.registeredGroupId,_that.registeredGroup,_that.createdAt,_that.maxParticipants,_that.commentCount,_that.excerpt,_that.weather,_that.templateId,_that.elevationGain);case PublicationDtoPost() when post != null:
+return ride(_that.tags,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.version,_that.finished,_that.visibility,_that.team,_that.participantCount,_that.groupCount,_that.groups,_that.groupSummaries,_that.topParticipants,_that.permissions,_that.deleted,_that.registered,_that.full,_that.publishAt,_that.displayElevationGain,_that.startPlace,_that.endPlace,_that.excerpt,_that.createdAt,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.thumbnailExtent,_that.distance,_that.elevationGain,_that.registeredGroupId,_that.registeredGroup,_that.surfaceType,_that.maxParticipants,_that.commentCount,_that.displayDistance,_that.weather,_that.templateId,_that.thumbnailLightUrl);case PublicationDtoPost() when post != null:
 return post(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.status,_that.visibility,_that.deleted,_that.signedAsTeam,_that.tags,_that.permissions,_that.excerpt,_that.thumbnailUrl,_that.publishAt,_that.createdAt,_that.commentCount,_that.createdBy);case PublicationDtoTrip() when trip != null:
-return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.participantCount,_that.stageCount,_that.stages,_that.participants,_that.deleted,_that.registered,_that.tags,_that.permissions,_that.excerpt,_that.endDate,_that.publishAt,_that.createdAt,_that.routeSlug,_that.totalDistance,_that.totalElevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.commentCount,_that.weather);case _:
+return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime,_that.timezone,_that.endDateTime,_that.status,_that.finished,_that.visibility,_that.participantCount,_that.stageCount,_that.stages,_that.participants,_that.deleted,_that.registered,_that.tags,_that.permissions,_that.excerpt,_that.endDate,_that.publishAt,_that.createdAt,_that.routeSlug,_that.totalDistance,_that.totalElevationGain,_that.thumbnailLightUrl,_that.thumbnailDarkUrl,_that.thumbnailUrl,_that.thumbnailExtent,_that.commentCount,_that.weather);case _:
   return null;
 
 }
@@ -308,11 +308,18 @@ return trip(_that.team,_that.id,_that.slug,_that.name,_that.media,_that.dateTime
 @JsonSerializable()
 
 class PublicationDtoRide implements PublicationDto {
-  const PublicationDtoRide({required this.full, required this.id, required this.slug, required this.name, required this.media, required this.dateTime, required this.timezone, required this.endDateTime, required this.status, required this.version, required this.finished, required this.visibility, required this.team, required this.participantCount, required this.groupCount, required  List<RideGroupDto> groups, required  List<RideGroupSummaryDto> groupSummaries, required  List<PublicUserDto> topParticipants, required  List<TagDto> tags, required this.deleted, required this.registered, required this.permissions, this.displayDistance, this.displayElevationGain, this.startPlace, this.endPlace, this.surfaceType, this.thumbnailLightUrl, this.thumbnailDarkUrl, this.thumbnailUrl, this.distance, this.publishAt, this.registeredGroupId, this.registeredGroup, this.createdAt, this.maxParticipants, this.commentCount, this.excerpt, this.weather, this.templateId, this.elevationGain,  String? $type}): _groups = groups,_groupSummaries = groupSummaries,_topParticipants = topParticipants,_tags = tags,$type = $type ?? 'RIDE';
+  const PublicationDtoRide({required  List<TagDto> tags, required this.id, required this.slug, required this.name, required this.media, required this.dateTime, required this.timezone, required this.endDateTime, required this.status, required this.version, required this.finished, required this.visibility, required this.team, required this.participantCount, required this.groupCount, required  List<RideGroupDto> groups, required  List<RideGroupSummaryDto> groupSummaries, required  List<PublicUserDto> topParticipants, required this.permissions, required this.deleted, required this.registered, required this.full, this.publishAt, this.displayElevationGain, this.startPlace, this.endPlace, this.excerpt, this.createdAt, this.thumbnailDarkUrl, this.thumbnailUrl, this.thumbnailExtent, this.distance, this.elevationGain, this.registeredGroupId, this.registeredGroup, this.surfaceType, this.maxParticipants, this.commentCount, this.displayDistance, this.weather, this.templateId, this.thumbnailLightUrl,  String? $type}): _tags = tags,_groups = groups,_groupSummaries = groupSummaries,_topParticipants = topParticipants,$type = $type ?? 'RIDE';
   factory PublicationDtoRide.fromJson(Map<String, dynamic> json) => _$PublicationDtoRideFromJson(json);
 
-/// Whether every group of the ride has reached its capacity. False when the ride has no group, or when at least one group has no maxParticipants.
- final  bool full;
+/// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
+ final  List<TagDto> _tags;
+/// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
+@override List<TagDto> get tags {
+  if (_tags is EqualUnmodifiableListView) return _tags;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tags);
+}
+
 /// Publication ID (TSID)
 @override final  String id;
 /// Publication URL slug
@@ -368,59 +375,54 @@ class PublicationDtoRide implements PublicationDto {
   return EqualUnmodifiableListView(_topParticipants);
 }
 
-/// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
- final  List<TagDto> _tags;
-/// The team's RIDE tags the ride carries, sorted by label. Empty when it carries none.
-@override List<TagDto> get tags {
-  if (_tags is EqualUnmodifiableListView) return _tags;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_tags);
-}
-
+/// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
+@override final  ContentPermissionsDto permissions;
 /// Whether the ride is soft-deleted
 @override final  bool deleted;
 /// Whether the current user is registered in one of this ride's groups. False if anonymous.
  final  bool registered;
-/// What the caller may do with the ride: edit, delete, register, comment, see who rides. allowedVisibilities is only on the detail.
-@override final  ContentPermissionsDto permissions;
-/// The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered; otherwise the route every group of the ride rides; otherwise null — groups on different routes and caller not registered, a group without a route, or no group at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'.
- final  double? displayDistance;
+/// Whether every group of the ride has reached its capacity. False when the ride has no group, or when at least one group has no maxParticipants.
+ final  bool full;
+/// Publication timestamp
+@override final  String? publishAt;
 /// The elevation gain in meters a card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is.
  final  double? displayElevationGain;
 /// Start place
  final  PlaceDetailDto? startPlace;
 /// End place
  final  PlaceDetailDto? endPlace;
-/// Surface type, from the same route as distance. Null when no group has a route.
- final  String? surfaceType;
-/// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
- final  String? thumbnailLightUrl;
+/// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
+@override final  String? excerpt;
+/// Creation timestamp
+@override final  String? createdAt;
 /// Thumbnail URL (dark). Opaque URL: may carry a query string; substitute {size} only.
  final  String? thumbnailDarkUrl;
 /// The one thumbnail to show when the client does not theme its cards: the light variant if there is one, else the dark one. Saves a compact row from carrying media.assets just to find a picture. Opaque URL: may carry a query string; substitute {size} only.
 @override final  String? thumbnailUrl;
+/// Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.
+ final  TrackExtentDto? thumbnailExtent;
 /// Distance in meters of the route of the first group of the ride (in sort order) that has one. Null when no group has a route.
  final  double? distance;
-/// Publication timestamp
-@override final  String? publishAt;
+/// Total elevation gain in meters, from the same route as distance. Null when no group has a route.
+ final  double? elevationGain;
 /// ID (TSID) of the group the current user joined, null if not registered
  final  String? registeredGroupId;
 /// The group the current user joined, in full — the same object as the matching entry of groups. Null if not registered or anonymous. Set on list rows too, where groups is empty: a client rendering "my next ride" needs no second request for its group. Its leader is the group's own, null when none was designated.
  final  RideGroupDto? registeredGroup;
-/// Creation timestamp
-@override final  String? createdAt;
+/// Surface type, from the same route as distance. Null when no group has a route.
+ final  String? surfaceType;
 /// Capacity of the whole ride: the sum of its groups' maxParticipants, to render participantCount against it ("12/40"). Null when the ride has no group, or when at least one group has no maxParticipants — the ride then has no overall limit, and is never full. Set on list rows too, where groups is empty.
  final  int? maxParticipants;
 /// Number of comments, replies included. Absent when the caller may not read the comments of this ride — comments are members-only, so an outsider is told nothing, not even zero.
 @override final  int? commentCount;
-/// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
-@override final  String? excerpt;
+/// The distance in meters a card shows to the caller, computed by the server: the route of the group they joined when they are registered; otherwise the route every group of the ride rides; otherwise null — groups on different routes and caller not registered, a group without a route, or no group at all. Anonymous and non-member callers get the not-registered answer. Same value on list rows and on the detail; clients show it as is instead of choosing between distance, registeredGroup.distance and the groups'.
+ final  double? displayDistance;
 /// The weather line of a card: the meeting point, over the window from the departure to the estimated arrival of the last group. Absent when there is nothing to show — finished or cancelled ride, no place, forecast not in cache yet; present only with status OK, STALE or NOT_YET_AVAILABLE. The full forecast is getRideWeather.
  final  RideWeatherSummaryDto? weather;
 /// The ride template this ride was created from (RideRequest.templateId at creation), or was attached to since (RideRequest.templateId on an update), so that a ride made again from it carries on the template's numbering. Null for a ride created without one or before this was kept, and once the template is deleted. An update never detaches it.
  final  String? templateId;
-/// Total elevation gain in meters, from the same route as distance. Null when no group has a route.
- final  double? elevationGain;
+/// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
+ final  String? thumbnailLightUrl;
 
 @JsonKey(name: 'type')
 final String $type;
@@ -439,18 +441,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationDtoRide&&(identical(other.full, full) || other.full == full)&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.media, media) || other.media == media)&&(identical(other.dateTime, dateTime) || other.dateTime == dateTime)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.endDateTime, endDateTime) || other.endDateTime == endDateTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.version, version) || other.version == version)&&(identical(other.finished, finished) || other.finished == finished)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.team, team) || other.team == team)&&(identical(other.participantCount, participantCount) || other.participantCount == participantCount)&&(identical(other.groupCount, groupCount) || other.groupCount == groupCount)&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.groupSummaries, _groupSummaries)&&const DeepCollectionEquality().equals(other.topParticipants, _topParticipants)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.registered, registered) || other.registered == registered)&&(identical(other.permissions, permissions) || other.permissions == permissions)&&(identical(other.displayDistance, displayDistance) || other.displayDistance == displayDistance)&&(identical(other.displayElevationGain, displayElevationGain) || other.displayElevationGain == displayElevationGain)&&(identical(other.startPlace, startPlace) || other.startPlace == startPlace)&&(identical(other.endPlace, endPlace) || other.endPlace == endPlace)&&(identical(other.surfaceType, surfaceType) || other.surfaceType == surfaceType)&&(identical(other.thumbnailLightUrl, thumbnailLightUrl) || other.thumbnailLightUrl == thumbnailLightUrl)&&(identical(other.thumbnailDarkUrl, thumbnailDarkUrl) || other.thumbnailDarkUrl == thumbnailDarkUrl)&&(identical(other.thumbnailUrl, thumbnailUrl) || other.thumbnailUrl == thumbnailUrl)&&(identical(other.distance, distance) || other.distance == distance)&&(identical(other.publishAt, publishAt) || other.publishAt == publishAt)&&(identical(other.registeredGroupId, registeredGroupId) || other.registeredGroupId == registeredGroupId)&&(identical(other.registeredGroup, registeredGroup) || other.registeredGroup == registeredGroup)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.commentCount, commentCount) || other.commentCount == commentCount)&&(identical(other.excerpt, excerpt) || other.excerpt == excerpt)&&(identical(other.weather, weather) || other.weather == weather)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.elevationGain, elevationGain) || other.elevationGain == elevationGain));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationDtoRide&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.media, media) || other.media == media)&&(identical(other.dateTime, dateTime) || other.dateTime == dateTime)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.endDateTime, endDateTime) || other.endDateTime == endDateTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.version, version) || other.version == version)&&(identical(other.finished, finished) || other.finished == finished)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.team, team) || other.team == team)&&(identical(other.participantCount, participantCount) || other.participantCount == participantCount)&&(identical(other.groupCount, groupCount) || other.groupCount == groupCount)&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.groupSummaries, _groupSummaries)&&const DeepCollectionEquality().equals(other.topParticipants, _topParticipants)&&(identical(other.permissions, permissions) || other.permissions == permissions)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.registered, registered) || other.registered == registered)&&(identical(other.full, full) || other.full == full)&&(identical(other.publishAt, publishAt) || other.publishAt == publishAt)&&(identical(other.displayElevationGain, displayElevationGain) || other.displayElevationGain == displayElevationGain)&&(identical(other.startPlace, startPlace) || other.startPlace == startPlace)&&(identical(other.endPlace, endPlace) || other.endPlace == endPlace)&&(identical(other.excerpt, excerpt) || other.excerpt == excerpt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.thumbnailDarkUrl, thumbnailDarkUrl) || other.thumbnailDarkUrl == thumbnailDarkUrl)&&(identical(other.thumbnailUrl, thumbnailUrl) || other.thumbnailUrl == thumbnailUrl)&&(identical(other.thumbnailExtent, thumbnailExtent) || other.thumbnailExtent == thumbnailExtent)&&(identical(other.distance, distance) || other.distance == distance)&&(identical(other.elevationGain, elevationGain) || other.elevationGain == elevationGain)&&(identical(other.registeredGroupId, registeredGroupId) || other.registeredGroupId == registeredGroupId)&&(identical(other.registeredGroup, registeredGroup) || other.registeredGroup == registeredGroup)&&(identical(other.surfaceType, surfaceType) || other.surfaceType == surfaceType)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.commentCount, commentCount) || other.commentCount == commentCount)&&(identical(other.displayDistance, displayDistance) || other.displayDistance == displayDistance)&&(identical(other.weather, weather) || other.weather == weather)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.thumbnailLightUrl, thumbnailLightUrl) || other.thumbnailLightUrl == thumbnailLightUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,full,id,slug,name,media,dateTime,timezone,endDateTime,status,version,finished,visibility,team,participantCount,groupCount,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_groupSummaries),const DeepCollectionEquality().hash(_topParticipants),const DeepCollectionEquality().hash(_tags),deleted,registered,permissions,displayDistance,displayElevationGain,startPlace,endPlace,surfaceType,thumbnailLightUrl,thumbnailDarkUrl,thumbnailUrl,distance,publishAt,registeredGroupId,registeredGroup,createdAt,maxParticipants,commentCount,excerpt,weather,templateId,elevationGain]);
+    return Object.hashAll([runtimeType,const DeepCollectionEquality().hash(_tags),id,slug,name,media,dateTime,timezone,endDateTime,status,version,finished,visibility,team,participantCount,groupCount,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_groupSummaries),const DeepCollectionEquality().hash(_topParticipants),permissions,deleted,registered,full,publishAt,displayElevationGain,startPlace,endPlace,excerpt,createdAt,thumbnailDarkUrl,thumbnailUrl,thumbnailExtent,distance,elevationGain,registeredGroupId,registeredGroup,surfaceType,maxParticipants,commentCount,displayDistance,weather,templateId,thumbnailLightUrl]);
 }
 
 @override
 String toString() {
-    return 'PublicationDto.ride(full: $full, id: $id, slug: $slug, name: $name, media: $media, dateTime: $dateTime, timezone: $timezone, endDateTime: $endDateTime, status: $status, version: $version, finished: $finished, visibility: $visibility, team: $team, participantCount: $participantCount, groupCount: $groupCount, groups: $groups, groupSummaries: $groupSummaries, topParticipants: $topParticipants, tags: $tags, deleted: $deleted, registered: $registered, permissions: $permissions, displayDistance: $displayDistance, displayElevationGain: $displayElevationGain, startPlace: $startPlace, endPlace: $endPlace, surfaceType: $surfaceType, thumbnailLightUrl: $thumbnailLightUrl, thumbnailDarkUrl: $thumbnailDarkUrl, thumbnailUrl: $thumbnailUrl, distance: $distance, publishAt: $publishAt, registeredGroupId: $registeredGroupId, registeredGroup: $registeredGroup, createdAt: $createdAt, maxParticipants: $maxParticipants, commentCount: $commentCount, excerpt: $excerpt, weather: $weather, templateId: $templateId, elevationGain: $elevationGain)';
+    return 'PublicationDto.ride(tags: $tags, id: $id, slug: $slug, name: $name, media: $media, dateTime: $dateTime, timezone: $timezone, endDateTime: $endDateTime, status: $status, version: $version, finished: $finished, visibility: $visibility, team: $team, participantCount: $participantCount, groupCount: $groupCount, groups: $groups, groupSummaries: $groupSummaries, topParticipants: $topParticipants, permissions: $permissions, deleted: $deleted, registered: $registered, full: $full, publishAt: $publishAt, displayElevationGain: $displayElevationGain, startPlace: $startPlace, endPlace: $endPlace, excerpt: $excerpt, createdAt: $createdAt, thumbnailDarkUrl: $thumbnailDarkUrl, thumbnailUrl: $thumbnailUrl, thumbnailExtent: $thumbnailExtent, distance: $distance, elevationGain: $elevationGain, registeredGroupId: $registeredGroupId, registeredGroup: $registeredGroup, surfaceType: $surfaceType, maxParticipants: $maxParticipants, commentCount: $commentCount, displayDistance: $displayDistance, weather: $weather, templateId: $templateId, thumbnailLightUrl: $thumbnailLightUrl)';
 }
 
 
@@ -461,11 +463,11 @@ abstract mixin class $PublicationDtoRideCopyWith<$Res> implements $PublicationDt
   factory $PublicationDtoRideCopyWith(PublicationDtoRide value, $Res Function(PublicationDtoRide) _then) = _$PublicationDtoRideCopyWithImpl;
 @override @useResult
 $Res call({
- bool full, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String endDateTime, String status, int version, bool finished, String visibility, TeamPublicationDto team, int participantCount, int groupCount, List<RideGroupDto> groups, List<RideGroupSummaryDto> groupSummaries, List<PublicUserDto> topParticipants, List<TagDto> tags, bool deleted, bool registered, ContentPermissionsDto permissions, double? displayDistance, double? displayElevationGain, PlaceDetailDto? startPlace, PlaceDetailDto? endPlace, String? surfaceType, String? thumbnailLightUrl, String? thumbnailDarkUrl, String? thumbnailUrl, double? distance, String? publishAt, String? registeredGroupId, RideGroupDto? registeredGroup, String? createdAt, int? maxParticipants, int? commentCount, String? excerpt, RideWeatherSummaryDto? weather, String? templateId, double? elevationGain
+ List<TagDto> tags, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String endDateTime, String status, int version, bool finished, String visibility, TeamPublicationDto team, int participantCount, int groupCount, List<RideGroupDto> groups, List<RideGroupSummaryDto> groupSummaries, List<PublicUserDto> topParticipants, ContentPermissionsDto permissions, bool deleted, bool registered, bool full, String? publishAt, double? displayElevationGain, PlaceDetailDto? startPlace, PlaceDetailDto? endPlace, String? excerpt, String? createdAt, String? thumbnailDarkUrl, String? thumbnailUrl, TrackExtentDto? thumbnailExtent, double? distance, double? elevationGain, String? registeredGroupId, RideGroupDto? registeredGroup, String? surfaceType, int? maxParticipants, int? commentCount, double? displayDistance, RideWeatherSummaryDto? weather, String? templateId, String? thumbnailLightUrl
 });
 
 
-@override $MediaDtoCopyWith<$Res> get media;@override $TeamPublicationDtoCopyWith<$Res> get team;@override $ContentPermissionsDtoCopyWith<$Res> get permissions;$PlaceDetailDtoCopyWith<$Res>? get startPlace;$PlaceDetailDtoCopyWith<$Res>? get endPlace;$RideGroupDtoCopyWith<$Res>? get registeredGroup;$RideWeatherSummaryDtoCopyWith<$Res>? get weather;
+@override $MediaDtoCopyWith<$Res> get media;@override $TeamPublicationDtoCopyWith<$Res> get team;@override $ContentPermissionsDtoCopyWith<$Res> get permissions;$PlaceDetailDtoCopyWith<$Res>? get startPlace;$PlaceDetailDtoCopyWith<$Res>? get endPlace;$TrackExtentDtoCopyWith<$Res>? get thumbnailExtent;$RideGroupDtoCopyWith<$Res>? get registeredGroup;$RideWeatherSummaryDtoCopyWith<$Res>? get weather;
 
 }
 /// @nodoc
@@ -478,10 +480,10 @@ class _$PublicationDtoRideCopyWithImpl<$Res>
 
 /// Create a copy of PublicationDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? full = null,Object? id = null,Object? slug = null,Object? name = null,Object? media = null,Object? dateTime = null,Object? timezone = null,Object? endDateTime = null,Object? status = null,Object? version = null,Object? finished = null,Object? visibility = null,Object? team = null,Object? participantCount = null,Object? groupCount = null,Object? groups = null,Object? groupSummaries = null,Object? topParticipants = null,Object? tags = null,Object? deleted = null,Object? registered = null,Object? permissions = null,Object? displayDistance = freezed,Object? displayElevationGain = freezed,Object? startPlace = freezed,Object? endPlace = freezed,Object? surfaceType = freezed,Object? thumbnailLightUrl = freezed,Object? thumbnailDarkUrl = freezed,Object? thumbnailUrl = freezed,Object? distance = freezed,Object? publishAt = freezed,Object? registeredGroupId = freezed,Object? registeredGroup = freezed,Object? createdAt = freezed,Object? maxParticipants = freezed,Object? commentCount = freezed,Object? excerpt = freezed,Object? weather = freezed,Object? templateId = freezed,Object? elevationGain = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tags = null,Object? id = null,Object? slug = null,Object? name = null,Object? media = null,Object? dateTime = null,Object? timezone = null,Object? endDateTime = null,Object? status = null,Object? version = null,Object? finished = null,Object? visibility = null,Object? team = null,Object? participantCount = null,Object? groupCount = null,Object? groups = null,Object? groupSummaries = null,Object? topParticipants = null,Object? permissions = null,Object? deleted = null,Object? registered = null,Object? full = null,Object? publishAt = freezed,Object? displayElevationGain = freezed,Object? startPlace = freezed,Object? endPlace = freezed,Object? excerpt = freezed,Object? createdAt = freezed,Object? thumbnailDarkUrl = freezed,Object? thumbnailUrl = freezed,Object? thumbnailExtent = freezed,Object? distance = freezed,Object? elevationGain = freezed,Object? registeredGroupId = freezed,Object? registeredGroup = freezed,Object? surfaceType = freezed,Object? maxParticipants = freezed,Object? commentCount = freezed,Object? displayDistance = freezed,Object? weather = freezed,Object? templateId = freezed,Object? thumbnailLightUrl = freezed,}) {
   return _then(PublicationDtoRide(
-full: null == full ? _self.full : full // ignore: cast_nullable_to_non_nullable
-as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
+as List<TagDto>,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
@@ -498,30 +500,31 @@ as int,groupCount: null == groupCount ? _self.groupCount : groupCount // ignore:
 as int,groups: null == groups ? _self._groups : groups // ignore: cast_nullable_to_non_nullable
 as List<RideGroupDto>,groupSummaries: null == groupSummaries ? _self._groupSummaries : groupSummaries // ignore: cast_nullable_to_non_nullable
 as List<RideGroupSummaryDto>,topParticipants: null == topParticipants ? _self._topParticipants : topParticipants // ignore: cast_nullable_to_non_nullable
-as List<PublicUserDto>,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
-as List<TagDto>,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as List<PublicUserDto>,permissions: null == permissions ? _self.permissions : permissions // ignore: cast_nullable_to_non_nullable
+as ContentPermissionsDto,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
 as bool,registered: null == registered ? _self.registered : registered // ignore: cast_nullable_to_non_nullable
-as bool,permissions: null == permissions ? _self.permissions : permissions // ignore: cast_nullable_to_non_nullable
-as ContentPermissionsDto,displayDistance: freezed == displayDistance ? _self.displayDistance : displayDistance // ignore: cast_nullable_to_non_nullable
-as double?,displayElevationGain: freezed == displayElevationGain ? _self.displayElevationGain : displayElevationGain // ignore: cast_nullable_to_non_nullable
+as bool,full: null == full ? _self.full : full // ignore: cast_nullable_to_non_nullable
+as bool,publishAt: freezed == publishAt ? _self.publishAt : publishAt // ignore: cast_nullable_to_non_nullable
+as String?,displayElevationGain: freezed == displayElevationGain ? _self.displayElevationGain : displayElevationGain // ignore: cast_nullable_to_non_nullable
 as double?,startPlace: freezed == startPlace ? _self.startPlace : startPlace // ignore: cast_nullable_to_non_nullable
 as PlaceDetailDto?,endPlace: freezed == endPlace ? _self.endPlace : endPlace // ignore: cast_nullable_to_non_nullable
-as PlaceDetailDto?,surfaceType: freezed == surfaceType ? _self.surfaceType : surfaceType // ignore: cast_nullable_to_non_nullable
-as String?,thumbnailLightUrl: freezed == thumbnailLightUrl ? _self.thumbnailLightUrl : thumbnailLightUrl // ignore: cast_nullable_to_non_nullable
+as PlaceDetailDto?,excerpt: freezed == excerpt ? _self.excerpt : excerpt // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String?,thumbnailDarkUrl: freezed == thumbnailDarkUrl ? _self.thumbnailDarkUrl : thumbnailDarkUrl // ignore: cast_nullable_to_non_nullable
 as String?,thumbnailUrl: freezed == thumbnailUrl ? _self.thumbnailUrl : thumbnailUrl // ignore: cast_nullable_to_non_nullable
-as String?,distance: freezed == distance ? _self.distance : distance // ignore: cast_nullable_to_non_nullable
-as double?,publishAt: freezed == publishAt ? _self.publishAt : publishAt // ignore: cast_nullable_to_non_nullable
-as String?,registeredGroupId: freezed == registeredGroupId ? _self.registeredGroupId : registeredGroupId // ignore: cast_nullable_to_non_nullable
+as String?,thumbnailExtent: freezed == thumbnailExtent ? _self.thumbnailExtent : thumbnailExtent // ignore: cast_nullable_to_non_nullable
+as TrackExtentDto?,distance: freezed == distance ? _self.distance : distance // ignore: cast_nullable_to_non_nullable
+as double?,elevationGain: freezed == elevationGain ? _self.elevationGain : elevationGain // ignore: cast_nullable_to_non_nullable
+as double?,registeredGroupId: freezed == registeredGroupId ? _self.registeredGroupId : registeredGroupId // ignore: cast_nullable_to_non_nullable
 as String?,registeredGroup: freezed == registeredGroup ? _self.registeredGroup : registeredGroup // ignore: cast_nullable_to_non_nullable
-as RideGroupDto?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as RideGroupDto?,surfaceType: freezed == surfaceType ? _self.surfaceType : surfaceType // ignore: cast_nullable_to_non_nullable
 as String?,maxParticipants: freezed == maxParticipants ? _self.maxParticipants : maxParticipants // ignore: cast_nullable_to_non_nullable
 as int?,commentCount: freezed == commentCount ? _self.commentCount : commentCount // ignore: cast_nullable_to_non_nullable
-as int?,excerpt: freezed == excerpt ? _self.excerpt : excerpt // ignore: cast_nullable_to_non_nullable
-as String?,weather: freezed == weather ? _self.weather : weather // ignore: cast_nullable_to_non_nullable
+as int?,displayDistance: freezed == displayDistance ? _self.displayDistance : displayDistance // ignore: cast_nullable_to_non_nullable
+as double?,weather: freezed == weather ? _self.weather : weather // ignore: cast_nullable_to_non_nullable
 as RideWeatherSummaryDto?,templateId: freezed == templateId ? _self.templateId : templateId // ignore: cast_nullable_to_non_nullable
-as String?,elevationGain: freezed == elevationGain ? _self.elevationGain : elevationGain // ignore: cast_nullable_to_non_nullable
-as double?,
+as String?,thumbnailLightUrl: freezed == thumbnailLightUrl ? _self.thumbnailLightUrl : thumbnailLightUrl // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -575,6 +578,18 @@ $PlaceDetailDtoCopyWith<$Res>? get endPlace {
 
   return $PlaceDetailDtoCopyWith<$Res>(_self.endPlace!, (value) {
     return _then(_self.copyWith(endPlace: value));
+  });
+}/// Create a copy of PublicationDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TrackExtentDtoCopyWith<$Res>? get thumbnailExtent {
+    if (_self.thumbnailExtent == null) {
+    return null;
+  }
+
+  return $TrackExtentDtoCopyWith<$Res>(_self.thumbnailExtent!, (value) {
+    return _then(_self.copyWith(thumbnailExtent: value));
   });
 }/// Create a copy of PublicationDto
 /// with the given fields replaced by the non-null parameter values.
@@ -783,7 +798,7 @@ $PublicUserDtoCopyWith<$Res>? get createdBy {
 @JsonSerializable()
 
 class PublicationDtoTrip implements PublicationDto {
-  const PublicationDtoTrip({required this.team, required this.id, required this.slug, required this.name, required this.media, required this.dateTime, required this.timezone, required this.endDateTime, required this.status, required this.finished, required this.visibility, required this.participantCount, required this.stageCount, required  List<TripStageDto> stages, required  List<PublicUserDto> participants, required this.deleted, required this.registered, required  List<TagDto> tags, required this.permissions, this.excerpt, this.endDate, this.publishAt, this.createdAt, this.routeSlug, this.totalDistance, this.totalElevationGain, this.thumbnailLightUrl, this.thumbnailDarkUrl, this.thumbnailUrl, this.commentCount, this.weather,  String? $type}): _stages = stages,_participants = participants,_tags = tags,$type = $type ?? 'TRIP';
+  const PublicationDtoTrip({required this.team, required this.id, required this.slug, required this.name, required this.media, required this.dateTime, required this.timezone, required this.endDateTime, required this.status, required this.finished, required this.visibility, required this.participantCount, required this.stageCount, required  List<TripStageDto> stages, required  List<PublicUserDto> participants, required this.deleted, required this.registered, required  List<TagDto> tags, required this.permissions, this.excerpt, this.endDate, this.publishAt, this.createdAt, this.routeSlug, this.totalDistance, this.totalElevationGain, this.thumbnailLightUrl, this.thumbnailDarkUrl, this.thumbnailUrl, this.thumbnailExtent, this.commentCount, this.weather,  String? $type}): _stages = stages,_participants = participants,_tags = tags,$type = $type ?? 'TRIP';
   factory PublicationDtoTrip.fromJson(Map<String, dynamic> json) => _$PublicationDtoTripFromJson(json);
 
 /// Team
@@ -865,6 +880,8 @@ class PublicationDtoTrip implements PublicationDto {
  final  String? thumbnailDarkUrl;
 /// The one thumbnail to show when the client does not theme its cards: the light variant if there is one, else the dark one. Saves a compact row from carrying media.assets just to find a picture. Opaque URL: may carry a query string; substitute {size} only.
 @override final  String? thumbnailUrl;
+/// Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.
+ final  TrackExtentDto? thumbnailExtent;
 /// Number of comments, replies included. Absent when the caller may not read the comments of this trip — comments are members-only, so an outsider is told nothing, not even zero.
 @override final  int? commentCount;
 /// The weather line of a list card: that of the trip's next leg — its first stage still to leave, else the trip itself when it has no stage — at the start of its route, over the window from its departure to its estimated arrival. Absent when there is nothing to show — trip finished, draft or cancelled, next stage without a route, forecast not in cache yet — and on the trip's own detail, which reads getTripWeather; present only with status OK, STALE or NOT_YET_AVAILABLE.
@@ -887,18 +904,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationDtoTrip&&(identical(other.team, team) || other.team == team)&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.media, media) || other.media == media)&&(identical(other.dateTime, dateTime) || other.dateTime == dateTime)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.endDateTime, endDateTime) || other.endDateTime == endDateTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.finished, finished) || other.finished == finished)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.participantCount, participantCount) || other.participantCount == participantCount)&&(identical(other.stageCount, stageCount) || other.stageCount == stageCount)&&const DeepCollectionEquality().equals(other.stages, _stages)&&const DeepCollectionEquality().equals(other.participants, _participants)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.registered, registered) || other.registered == registered)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.permissions, permissions) || other.permissions == permissions)&&(identical(other.excerpt, excerpt) || other.excerpt == excerpt)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.publishAt, publishAt) || other.publishAt == publishAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.routeSlug, routeSlug) || other.routeSlug == routeSlug)&&(identical(other.totalDistance, totalDistance) || other.totalDistance == totalDistance)&&(identical(other.totalElevationGain, totalElevationGain) || other.totalElevationGain == totalElevationGain)&&(identical(other.thumbnailLightUrl, thumbnailLightUrl) || other.thumbnailLightUrl == thumbnailLightUrl)&&(identical(other.thumbnailDarkUrl, thumbnailDarkUrl) || other.thumbnailDarkUrl == thumbnailDarkUrl)&&(identical(other.thumbnailUrl, thumbnailUrl) || other.thumbnailUrl == thumbnailUrl)&&(identical(other.commentCount, commentCount) || other.commentCount == commentCount)&&(identical(other.weather, weather) || other.weather == weather));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationDtoTrip&&(identical(other.team, team) || other.team == team)&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.media, media) || other.media == media)&&(identical(other.dateTime, dateTime) || other.dateTime == dateTime)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.endDateTime, endDateTime) || other.endDateTime == endDateTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.finished, finished) || other.finished == finished)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.participantCount, participantCount) || other.participantCount == participantCount)&&(identical(other.stageCount, stageCount) || other.stageCount == stageCount)&&const DeepCollectionEquality().equals(other.stages, _stages)&&const DeepCollectionEquality().equals(other.participants, _participants)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.registered, registered) || other.registered == registered)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.permissions, permissions) || other.permissions == permissions)&&(identical(other.excerpt, excerpt) || other.excerpt == excerpt)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.publishAt, publishAt) || other.publishAt == publishAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.routeSlug, routeSlug) || other.routeSlug == routeSlug)&&(identical(other.totalDistance, totalDistance) || other.totalDistance == totalDistance)&&(identical(other.totalElevationGain, totalElevationGain) || other.totalElevationGain == totalElevationGain)&&(identical(other.thumbnailLightUrl, thumbnailLightUrl) || other.thumbnailLightUrl == thumbnailLightUrl)&&(identical(other.thumbnailDarkUrl, thumbnailDarkUrl) || other.thumbnailDarkUrl == thumbnailDarkUrl)&&(identical(other.thumbnailUrl, thumbnailUrl) || other.thumbnailUrl == thumbnailUrl)&&(identical(other.thumbnailExtent, thumbnailExtent) || other.thumbnailExtent == thumbnailExtent)&&(identical(other.commentCount, commentCount) || other.commentCount == commentCount)&&(identical(other.weather, weather) || other.weather == weather));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,team,id,slug,name,media,dateTime,timezone,endDateTime,status,finished,visibility,participantCount,stageCount,const DeepCollectionEquality().hash(_stages),const DeepCollectionEquality().hash(_participants),deleted,registered,const DeepCollectionEquality().hash(_tags),permissions,excerpt,endDate,publishAt,createdAt,routeSlug,totalDistance,totalElevationGain,thumbnailLightUrl,thumbnailDarkUrl,thumbnailUrl,commentCount,weather]);
+    return Object.hashAll([runtimeType,team,id,slug,name,media,dateTime,timezone,endDateTime,status,finished,visibility,participantCount,stageCount,const DeepCollectionEquality().hash(_stages),const DeepCollectionEquality().hash(_participants),deleted,registered,const DeepCollectionEquality().hash(_tags),permissions,excerpt,endDate,publishAt,createdAt,routeSlug,totalDistance,totalElevationGain,thumbnailLightUrl,thumbnailDarkUrl,thumbnailUrl,thumbnailExtent,commentCount,weather]);
 }
 
 @override
 String toString() {
-    return 'PublicationDto.trip(team: $team, id: $id, slug: $slug, name: $name, media: $media, dateTime: $dateTime, timezone: $timezone, endDateTime: $endDateTime, status: $status, finished: $finished, visibility: $visibility, participantCount: $participantCount, stageCount: $stageCount, stages: $stages, participants: $participants, deleted: $deleted, registered: $registered, tags: $tags, permissions: $permissions, excerpt: $excerpt, endDate: $endDate, publishAt: $publishAt, createdAt: $createdAt, routeSlug: $routeSlug, totalDistance: $totalDistance, totalElevationGain: $totalElevationGain, thumbnailLightUrl: $thumbnailLightUrl, thumbnailDarkUrl: $thumbnailDarkUrl, thumbnailUrl: $thumbnailUrl, commentCount: $commentCount, weather: $weather)';
+    return 'PublicationDto.trip(team: $team, id: $id, slug: $slug, name: $name, media: $media, dateTime: $dateTime, timezone: $timezone, endDateTime: $endDateTime, status: $status, finished: $finished, visibility: $visibility, participantCount: $participantCount, stageCount: $stageCount, stages: $stages, participants: $participants, deleted: $deleted, registered: $registered, tags: $tags, permissions: $permissions, excerpt: $excerpt, endDate: $endDate, publishAt: $publishAt, createdAt: $createdAt, routeSlug: $routeSlug, totalDistance: $totalDistance, totalElevationGain: $totalElevationGain, thumbnailLightUrl: $thumbnailLightUrl, thumbnailDarkUrl: $thumbnailDarkUrl, thumbnailUrl: $thumbnailUrl, thumbnailExtent: $thumbnailExtent, commentCount: $commentCount, weather: $weather)';
 }
 
 
@@ -909,11 +926,11 @@ abstract mixin class $PublicationDtoTripCopyWith<$Res> implements $PublicationDt
   factory $PublicationDtoTripCopyWith(PublicationDtoTrip value, $Res Function(PublicationDtoTrip) _then) = _$PublicationDtoTripCopyWithImpl;
 @override @useResult
 $Res call({
- TeamPublicationDto team, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String endDateTime, String status, bool finished, String visibility, int participantCount, int stageCount, List<TripStageDto> stages, List<PublicUserDto> participants, bool deleted, bool registered, List<TagDto> tags, ContentPermissionsDto permissions, String? excerpt, String? endDate, String? publishAt, String? createdAt, String? routeSlug, double? totalDistance, double? totalElevationGain, String? thumbnailLightUrl, String? thumbnailDarkUrl, String? thumbnailUrl, int? commentCount, RideWeatherSummaryDto? weather
+ TeamPublicationDto team, String id, String slug, String name, MediaDto media, String dateTime, String timezone, String endDateTime, String status, bool finished, String visibility, int participantCount, int stageCount, List<TripStageDto> stages, List<PublicUserDto> participants, bool deleted, bool registered, List<TagDto> tags, ContentPermissionsDto permissions, String? excerpt, String? endDate, String? publishAt, String? createdAt, String? routeSlug, double? totalDistance, double? totalElevationGain, String? thumbnailLightUrl, String? thumbnailDarkUrl, String? thumbnailUrl, TrackExtentDto? thumbnailExtent, int? commentCount, RideWeatherSummaryDto? weather
 });
 
 
-@override $TeamPublicationDtoCopyWith<$Res> get team;@override $MediaDtoCopyWith<$Res> get media;@override $ContentPermissionsDtoCopyWith<$Res> get permissions;$RideWeatherSummaryDtoCopyWith<$Res>? get weather;
+@override $TeamPublicationDtoCopyWith<$Res> get team;@override $MediaDtoCopyWith<$Res> get media;@override $ContentPermissionsDtoCopyWith<$Res> get permissions;$TrackExtentDtoCopyWith<$Res>? get thumbnailExtent;$RideWeatherSummaryDtoCopyWith<$Res>? get weather;
 
 }
 /// @nodoc
@@ -926,7 +943,7 @@ class _$PublicationDtoTripCopyWithImpl<$Res>
 
 /// Create a copy of PublicationDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? team = null,Object? id = null,Object? slug = null,Object? name = null,Object? media = null,Object? dateTime = null,Object? timezone = null,Object? endDateTime = null,Object? status = null,Object? finished = null,Object? visibility = null,Object? participantCount = null,Object? stageCount = null,Object? stages = null,Object? participants = null,Object? deleted = null,Object? registered = null,Object? tags = null,Object? permissions = null,Object? excerpt = freezed,Object? endDate = freezed,Object? publishAt = freezed,Object? createdAt = freezed,Object? routeSlug = freezed,Object? totalDistance = freezed,Object? totalElevationGain = freezed,Object? thumbnailLightUrl = freezed,Object? thumbnailDarkUrl = freezed,Object? thumbnailUrl = freezed,Object? commentCount = freezed,Object? weather = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? team = null,Object? id = null,Object? slug = null,Object? name = null,Object? media = null,Object? dateTime = null,Object? timezone = null,Object? endDateTime = null,Object? status = null,Object? finished = null,Object? visibility = null,Object? participantCount = null,Object? stageCount = null,Object? stages = null,Object? participants = null,Object? deleted = null,Object? registered = null,Object? tags = null,Object? permissions = null,Object? excerpt = freezed,Object? endDate = freezed,Object? publishAt = freezed,Object? createdAt = freezed,Object? routeSlug = freezed,Object? totalDistance = freezed,Object? totalElevationGain = freezed,Object? thumbnailLightUrl = freezed,Object? thumbnailDarkUrl = freezed,Object? thumbnailUrl = freezed,Object? thumbnailExtent = freezed,Object? commentCount = freezed,Object? weather = freezed,}) {
   return _then(PublicationDtoTrip(
 team: null == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
 as TeamPublicationDto,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
@@ -957,7 +974,8 @@ as double?,totalElevationGain: freezed == totalElevationGain ? _self.totalElevat
 as double?,thumbnailLightUrl: freezed == thumbnailLightUrl ? _self.thumbnailLightUrl : thumbnailLightUrl // ignore: cast_nullable_to_non_nullable
 as String?,thumbnailDarkUrl: freezed == thumbnailDarkUrl ? _self.thumbnailDarkUrl : thumbnailDarkUrl // ignore: cast_nullable_to_non_nullable
 as String?,thumbnailUrl: freezed == thumbnailUrl ? _self.thumbnailUrl : thumbnailUrl // ignore: cast_nullable_to_non_nullable
-as String?,commentCount: freezed == commentCount ? _self.commentCount : commentCount // ignore: cast_nullable_to_non_nullable
+as String?,thumbnailExtent: freezed == thumbnailExtent ? _self.thumbnailExtent : thumbnailExtent // ignore: cast_nullable_to_non_nullable
+as TrackExtentDto?,commentCount: freezed == commentCount ? _self.commentCount : commentCount // ignore: cast_nullable_to_non_nullable
 as int?,weather: freezed == weather ? _self.weather : weather // ignore: cast_nullable_to_non_nullable
 as RideWeatherSummaryDto?,
   ));
@@ -989,6 +1007,18 @@ $ContentPermissionsDtoCopyWith<$Res> get permissions {
   
   return $ContentPermissionsDtoCopyWith<$Res>(_self.permissions, (value) {
     return _then(_self.copyWith(permissions: value));
+  });
+}/// Create a copy of PublicationDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TrackExtentDtoCopyWith<$Res>? get thumbnailExtent {
+    if (_self.thumbnailExtent == null) {
+    return null;
+  }
+
+  return $TrackExtentDtoCopyWith<$Res>(_self.thumbnailExtent!, (value) {
+    return _then(_self.copyWith(thumbnailExtent: value));
   });
 }/// Create a copy of PublicationDto
 /// with the given fields replaced by the non-null parameter values.

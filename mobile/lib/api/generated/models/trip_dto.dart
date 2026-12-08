@@ -14,6 +14,7 @@ import 'ride_weather_summary_dto.dart';
 import 'status.dart';
 import 'tag_dto.dart';
 import 'team_publication_dto.dart';
+import 'track_extent_dto.dart';
 import 'trip_stage_dto.dart';
 import 'visibility.dart';
 
@@ -113,6 +114,9 @@ abstract class TripDto with _$TripDto {
 
     /// The one thumbnail to show when the client does not theme its cards: the light variant if there is one, else the dark one. Saves a compact row from carrying media.assets just to find a picture. Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailUrl,
+
+    /// Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.
+    TrackExtentDto? thumbnailExtent,
 
     /// Number of comments, replies included. Absent when the caller may not read the comments of this trip — comments are members-only, so an outsider is told nothing, not even zero.
     int? commentCount,

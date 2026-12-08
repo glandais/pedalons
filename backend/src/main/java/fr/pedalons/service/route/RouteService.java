@@ -1192,7 +1192,9 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         case ROUTE_ORIGINAL_GPX, ROUTE_FILTERED_GPX -> asset.setFileName(route.getSlug() + ".gpx");
         case ROUTE_FIT -> asset.setFileName(route.getSlug() + ".fit");
         case ROUTE_THUMBNAIL_LIGHT, ROUTE_THUMBNAIL_DARK ->
-            asset.setFileName(route.getSlug() + ".png");
+            // A thumbnail drawn before version 4 is still a PNG
+            asset.setFileName(
+                route.getSlug() + ("image/png".equals(asset.getContentType()) ? ".png" : ".webp"));
       }
       assetRepository.persist(asset);
     }

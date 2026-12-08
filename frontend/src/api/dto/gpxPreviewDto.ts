@@ -1,6 +1,7 @@
 import type { ElevationState } from './elevationState.ts'
 import type { Instant } from './instant.ts'
 import type { TrackDto } from './trackDto.ts'
+import type { TrackExtentDto } from './trackExtentDto.ts'
 import type { WaypointDto } from './waypointDto.ts'
 
 /**
@@ -27,6 +28,8 @@ export interface GpxPreviewDto {
   createdAt: Instant
   /** Rendered map thumbnail template URL (with a {size} placeholder), used for link previews; null when no thumbnail was generated. Opaque URL: may carry a query string; substitute {size} only. */
   thumbnailUrl?: string
+  /** Where the tracks are in the thumbnail. Null without one, or for one drawn before this field: show it as any picture. */
+  thumbnailExtent?: TrackExtentDto
   /** URL to download the analysed GPX file */
   gpxUrl: string
   /** URL to download the analysed track as a FIT file */

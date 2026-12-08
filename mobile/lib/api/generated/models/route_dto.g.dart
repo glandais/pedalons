@@ -28,6 +28,11 @@ _RouteDto _$RouteDtoFromJson(Map<String, dynamic> json) => _RouteDto(
   ),
   excerpt: json['excerpt'] as String?,
   thumbnailUrl: json['thumbnailUrl'] as String?,
+  thumbnailExtent: json['thumbnailExtent'] == null
+      ? null
+      : TrackExtentDto.fromJson(
+          json['thumbnailExtent'] as Map<String, dynamic>,
+        ),
   commentCount: (json['commentCount'] as num?)?.toInt(),
   gpsSyncStatuses: (json['gpsSyncStatuses'] as List<dynamic>?)
       ?.map((e) => RouteGpsSyncStatusDto.fromJson(e as Map<String, dynamic>))
@@ -60,6 +65,7 @@ Map<String, dynamic> _$RouteDtoToJson(_RouteDto instance) => <String, dynamic>{
   'permissions': instance.permissions.toJson(),
   'excerpt': instance.excerpt,
   'thumbnailUrl': instance.thumbnailUrl,
+  'thumbnailExtent': instance.thumbnailExtent?.toJson(),
   'commentCount': instance.commentCount,
   'gpsSyncStatuses': instance.gpsSyncStatuses?.map((e) => e.toJson()).toList(),
   'start': instance.start?.toJson(),

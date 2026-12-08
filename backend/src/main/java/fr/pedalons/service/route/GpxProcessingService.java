@@ -8,6 +8,7 @@ import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.common.planner.PlannerState;
 import fr.pedalons.domain.asset.Asset;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.NetworkEdgesDocument;
@@ -70,6 +71,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
 import org.geolatte.geom.G2D;
 import org.geolatte.geom.LineString;
 import org.jboss.logging.Logger;
@@ -724,7 +726,7 @@ public class GpxProcessingService {
           routeId,
           MapThumbnailRenderer.Tone.LIGHT,
           AssetType.ROUTE_THUMBNAIL_LIGHT,
-          "thumbnail-light.png",
+          "thumbnail-light.webp",
           uploadedAssets);
       generateThumbnailAsset(
           team,
@@ -732,7 +734,7 @@ public class GpxProcessingService {
           routeId,
           MapThumbnailRenderer.Tone.DARK,
           AssetType.ROUTE_THUMBNAIL_DARK,
-          "thumbnail-dark.png",
+          "thumbnail-dark.webp",
           uploadedAssets);
 
       LOG.infov("GPX processing complete for route {0}", routeId);
@@ -882,7 +884,7 @@ public class GpxProcessingService {
     return switch (type) {
       case ROUTE_ORIGINAL_GPX, ROUTE_FILTERED_GPX -> slug + ".gpx";
       case ROUTE_FIT -> slug + ".fit";
-      case ROUTE_THUMBNAIL_LIGHT, ROUTE_THUMBNAIL_DARK -> slug + ".png";
+      case ROUTE_THUMBNAIL_LIGHT, ROUTE_THUMBNAIL_DARK -> slug + ".webp";
       default -> fallback;
     };
   }
@@ -1278,15 +1280,19 @@ public class GpxProcessingService {
       return;
     }
     try {
+      AtomicReference<TrackExtent> extent = new AtomicReference<>();
       PreparedAsset pa =
           prepareAndUpload(
               team,
               assetType,
               fileName,
               tmp ->
-                  mapThumbnailRenderer.render(
-                      tmp, paths, tone, MapThumbnailRenderer.Palette.TRACK));
-      uploadedAssets.add(pa);
+                  extent.set(
+                      mapThumbnailRenderer.render(
+                          tmp, paths, tone, MapThumbnailRenderer.Palette.TRACK)));
+      uploadedAssets.add(
+          new PreparedAsset(
+              pa.type(), pa.fileName(), pa.fileId(), pa.stored().withTrackExtent(extent.get())));
       LOG.infov("Generated and saved {0} thumbnail to S3", tone);
     } catch (Exception e) {
       LOG.warnv(

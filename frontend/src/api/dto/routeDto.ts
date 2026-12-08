@@ -8,6 +8,7 @@ import type { RouteGpsSyncStatusDto } from './routeGpsSyncStatusDto.ts'
 import type { SurfaceType } from './surfaceType.ts'
 import type { TagDto } from './tagDto.ts'
 import type { TeamPublicationDto } from './teamPublicationDto.ts'
+import type { TrackExtentDto } from './trackExtentDto.ts'
 import type { Visibility } from './visibility.ts'
 import type { WindDirection } from './windDirection.ts'
 
@@ -29,6 +30,8 @@ export interface RouteDto {
   excerpt?: string
   /** URL template of the route's thumbnail, light variant if there is one, else dark. Saves a compact row from carrying media.assets just to find the map preview. Opaque URL: may carry a query string; substitute {size} only. */
   thumbnailUrl?: string
+  /** Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture. */
+  thumbnailExtent?: TrackExtentDto
   /** Distance in meters */
   distance: number
   /** Total elevation gain in meters */

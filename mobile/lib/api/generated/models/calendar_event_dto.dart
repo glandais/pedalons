@@ -7,6 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'calendar_event_type.dart';
 import 'instant.dart';
 import 'status.dart';
+import 'track_extent_dto.dart';
 
 part 'calendar_event_dto.freezed.dart';
 part 'calendar_event_dto.g.dart';
@@ -74,6 +75,9 @@ abstract class CalendarEventDto with _$CalendarEventDto {
 
     /// Dark-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a light variant. Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailDarkUrl,
+
+    /// Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.
+    TrackExtentDto? thumbnailExtent,
 
     /// Name of the ride group the current user joined. Null when not registered, and always null for trips and their stages, which have no groups.
     String? groupName,

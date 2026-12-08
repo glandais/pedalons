@@ -721,7 +721,8 @@ Structure de haut en bas, dans un `Paper withBorder radius="md"` entièrement cl
 1. **Image d'en-tête, hauteur 160 px, sans marge, coins supérieurs arrondis à 8 px.**
    Priorité 1 : première photo de la publication, recadrée en `cover`, chargement paresseux.
    Priorité 2 : la **carte du tracé** (`thumbnailLightUrl` / `thumbnailDarkUrl` selon le thème,
-   §7.6), recadrée en `cover`.
+   §7.6) : le tracé entier, à l'écart de la boîte du jour, de la carte jusqu'aux bords.
+   Jamais de bande vide ni de fond flouté. Le bandeau prend de la hauteur au-delà de 3,5:1.
    Priorité 3 : dégradé 135° `#228be6 → #22b8cf` avec `IconBike` 48 px en blanc à 80 % d'opacité,
    centrée. Même règle pour le voyage (dégradé turquoise) et la publication (KIT §9, R10).
    **Sur l'image, en haut à gauche à 16 px : la boîte du jour** (§7.8, variante posée : fond blanc,
@@ -887,6 +888,11 @@ grappe : le compte seul (invariant `API-144`).
   « Route » de cycling-style en clair et en sombre, celui des cartes par défaut) : seul le fond cartographique change avec le mode. Le tracé d'un
   parcours est rouge dans les deux ; ceux d'une sortie ou d'un voyage suivent la palette
   multi-parcours (§3.7).
+- **Cadrage** : l'image est un carré avec de la carte autour du tracé, et l'API dit quelle part il
+  en occupe (`thumbnailExtent`, `trackExtent`). Dans toute boîte de 1:1 à 3,5:1, tous les tracés se
+  voient en entier et la carte remplit la boîte. Un seul composant par client : `MapThumbnail` sur
+  le site, `mapExtent` de `PdlThumb` et `PdlCardMedia` dans l'app. Une boîte plus large que 3,5:1
+  demande de changer `MapThumbnailRenderer.MAX_RATIO` et de redessiner les vignettes.
 - Pas de marqueurs de départ ni d'arrivée.
 - État de chargement : carré de même taille, fond `#f8f9fa` / `#3b3b3b` (`default-hover`),
   `IconRoute` 24 px centrée en couleur atténuée (`#666d75` / `#9a9a9a`). En l'absence de

@@ -1,6 +1,7 @@
 import type { CalendarEventType } from './calendarEventType.ts'
 import type { Instant } from './instant.ts'
 import type { Status } from './status.ts'
+import type { TrackExtentDto } from './trackExtentDto.ts'
 
 /**
  * Calendar event data
@@ -38,6 +39,8 @@ export interface CalendarEventDto {
   thumbnailLightUrl?: string
   /** Dark-scheme thumbnail image URL template (contains a {size} placeholder). Null when the event's picture exists only in a light variant. Opaque URL: may carry a query string; substitute {size} only. */
   thumbnailDarkUrl?: string
+  /** Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture. */
+  thumbnailExtent?: TrackExtentDto
   /** Whether the current user is registered to this ride or trip, or to the trip this stage belongs to. False for an anonymous caller. */
   registered: boolean
   /** Name of the ride group the current user joined. Null when not registered, and always null for trips and their stages, which have no groups. */

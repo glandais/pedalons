@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/utils/card_header_image.dart';
 import '../../../../../api/generated/export.dart';
 import '../../../../../config/paths.dart';
 import '../../../../../core/material.dart';
@@ -155,6 +156,7 @@ class DashboardNewRoutes extends ConsumerWidget {
                       children: <Widget>[
                         PdlThumb(
                           imageUrl: r.thumbnailUrl,
+                          mapExtent: r.thumbnailExtent?.size,
                           size: PdlMetrics.thumbSm,
                         ),
                         const SizedBox(width: PdlSpacing.cardTight),

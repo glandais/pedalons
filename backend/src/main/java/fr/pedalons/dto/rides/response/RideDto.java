@@ -9,6 +9,7 @@ import fr.pedalons.domain.route.Route;
 import fr.pedalons.dto.comments.response.CommentCounts;
 import fr.pedalons.dto.common.ContentPermissionsDto;
 import fr.pedalons.dto.common.asset.MediaDto;
+import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
 import fr.pedalons.dto.places.response.PlaceDetailDto;
 import fr.pedalons.dto.publications.response.PublicationDto;
@@ -20,6 +21,7 @@ import fr.pedalons.dto.tags.response.TagDto;
 import fr.pedalons.dto.users.response.PublicUserDto;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.dto.weather.response.RideWeatherSummaryDto;
+import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.ListViewMode;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.SurfaceType;
@@ -228,6 +230,13 @@ public class RideDto implements PublicationDto {
               + " only.")
   final String thumbnailUrl;
 
+  @Nullable
+  @Schema(
+      description =
+          "Where the tracks are in the thumbnail, the same for its light and dark variants. Null"
+              + " without a thumbnail, or for one not redrawn yet: show it as any picture.")
+  final TrackExtentDto thumbnailExtent;
+
   @Schema(description = "Whether the ride is soft-deleted", required = true)
   final boolean deleted;
 
@@ -337,6 +346,7 @@ public class RideDto implements PublicationDto {
       @Nullable String thumbnailLightUrl,
       @Nullable String thumbnailDarkUrl,
       @Nullable String thumbnailUrl,
+      @Nullable TrackExtentDto thumbnailExtent,
       boolean deleted,
       boolean registered,
       @Nullable String registeredGroupId,
@@ -380,6 +390,7 @@ public class RideDto implements PublicationDto {
     this.thumbnailLightUrl = thumbnailLightUrl;
     this.thumbnailDarkUrl = thumbnailDarkUrl;
     this.thumbnailUrl = thumbnailUrl;
+    this.thumbnailExtent = thumbnailExtent;
     this.deleted = deleted;
     this.registered = registered;
     this.registeredGroupId = registeredGroupId;
@@ -576,16 +587,8 @@ public class RideDto implements PublicationDto {
    * own variants.
    */
   private static @Nullable ThemedThumbnail ownThumbnail(Ride ride, AssetService assetService) {
-    String light = null;
-    String dark = null;
-    for (var asset : ride.getAssets()) {
-      switch (asset.getType()) {
-        case RIDE_THUMBNAIL_LIGHT -> light = assetService.getImageUrl(asset);
-        case RIDE_THUMBNAIL_DARK -> dark = assetService.getImageUrl(asset);
-        default -> {}
-      }
-    }
-    return light == null && dark == null ? null : new ThemedThumbnail(light, dark);
+    return ThemedThumbnail.of(
+        ride, AssetType.RIDE_THUMBNAIL_LIGHT, AssetType.RIDE_THUMBNAIL_DARK, assetService);
   }
 
   private static RideListSummary.RouteMetrics metricsOf(Route route) {
@@ -651,6 +654,7 @@ public class RideDto implements PublicationDto {
         thumbnail != null ? thumbnail.light() : null,
         thumbnail != null ? thumbnail.dark() : null,
         thumbnail != null ? thumbnail.collapsed() : null,
+        thumbnail != null ? thumbnail.extent() : null,
         ride.isDeleted(),
         registeredGroupId != null,
         registeredGroupId != null ? TsidUtils.toString(registeredGroupId) : null,

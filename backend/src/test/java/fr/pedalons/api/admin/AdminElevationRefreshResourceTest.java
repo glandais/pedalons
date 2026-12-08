@@ -14,6 +14,7 @@ import static org.mockito.Mockito.doAnswer;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.gpx.GpxPreview;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.route.ElevationRefresh;
@@ -86,7 +87,7 @@ class AdminElevationRefreshResourceTest extends AbstractResourceTest {
               invocation -> {
                 File output = invocation.getArgument(0);
                 ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
-                return null;
+                return new TrackExtent(0.5, 0.25);
               })
           .when(renderer)
           .render(

@@ -40,7 +40,7 @@ import type {
   UserDto,
   WeatherLegDto,
 } from '@/api/dto'
-import { MAP_DARK_URL, MAP_LIGHT_URL, PHOTO_URL } from './images'
+import { MAP_DARK_URL, MAP_EXTENT, MAP_LIGHT_URL, PHOTO_URL } from './images'
 
 // --- Time -----------------------------------------------------------------------------------
 
@@ -335,6 +335,7 @@ export function route(overrides: Partial<RouteDto> = {}): RouteDto {
         contentType: 'image/svg+xml',
         url: MAP_LIGHT_URL,
         imageUrl: MAP_LIGHT_URL,
+        trackExtent: MAP_EXTENT,
       },
       thumbnailDark: {
         id: 'as-td',
@@ -342,10 +343,12 @@ export function route(overrides: Partial<RouteDto> = {}): RouteDto {
         contentType: 'image/svg+xml',
         url: MAP_DARK_URL,
         imageUrl: MAP_DARK_URL,
+        trackExtent: MAP_EXTENT,
       },
     }),
     excerpt: 'Par Léa Martin : le Roc’h Trévézel et le mont Saint-Michel.',
     thumbnailUrl: MAP_LIGHT_URL,
+    thumbnailExtent: MAP_EXTENT,
     distance: 92_400,
     elevationGain: 1_240,
     elevationLoss: 1_240,
@@ -468,6 +471,7 @@ export function rideGroups(options: RideOptions = {}): RideGroupDto[] {
       leader: spec.leader,
       thumbnailLightUrl: MAP_LIGHT_URL,
       thumbnailDarkUrl: MAP_DARK_URL,
+      thumbnailExtent: MAP_EXTENT,
     }
   })
 }
@@ -525,6 +529,7 @@ export function ride(options: RideOptions = {}, overrides: Partial<RideDto> = {}
     topParticipants: [LEA, KARIM, JEANNE, MALO, NOE],
     thumbnailLightUrl: MAP_LIGHT_URL,
     thumbnailDarkUrl: MAP_DARK_URL,
+    thumbnailExtent: MAP_EXTENT,
     deleted: false,
     registered: !!mine,
     registeredGroupId: mine?.id,
@@ -689,6 +694,7 @@ export function trip(firstDay = 10, overrides: Partial<TripDto> = {}): TripDto {
     participants: [LEA, KARIM, SACHA, JEANNE],
     thumbnailLightUrl: MAP_LIGHT_URL,
     thumbnailDarkUrl: MAP_DARK_URL,
+    thumbnailExtent: MAP_EXTENT,
     deleted: false,
     registered: false,
     commentCount: 0,

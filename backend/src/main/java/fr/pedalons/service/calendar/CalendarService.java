@@ -358,7 +358,7 @@ public class CalendarService {
     return fromRoute != null ? fromRoute : NO_THUMBNAIL;
   }
 
-  private static final ThemedThumbnail NO_THUMBNAIL = new ThemedThumbnail(null, null);
+  private static final ThemedThumbnail NO_THUMBNAIL = new ThemedThumbnail(null, null, null);
 
   /**
    * The rides or trips under way at some point of the window: ended at or after {@code from}, by
@@ -433,6 +433,7 @@ public class CalendarService {
         rideThumbnails.collapsed(),
         rideThumbnails.light(),
         rideThumbnails.dark(),
+        rideThumbnails.extent(),
         registeredGroupId != null,
         joined != null ? joined.name() : null,
         ride.getStatus(),
@@ -471,6 +472,7 @@ public class CalendarService {
         tripThumbnails.collapsed(),
         tripThumbnails.light(),
         tripThumbnails.dark(),
+        tripThumbnails.extent(),
         participations.isRegisteredToTrip(trip.getId()),
         null,
         trip.getStatus(),
@@ -507,6 +509,7 @@ public class CalendarService {
         stageThumbnails.collapsed(),
         stageThumbnails.light(),
         stageThumbnails.dark(),
+        stageThumbnails.extent(),
         // A stage is not joined on its own: the registration lives on the parent trip, and trips
         // have no groups, hence no group name to report.
         participations.isRegisteredToTrip(trip.getId()),

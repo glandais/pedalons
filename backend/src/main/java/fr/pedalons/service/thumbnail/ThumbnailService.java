@@ -1,5 +1,6 @@
 package fr.pedalons.service.thumbnail;
 
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.common.TeamEntity;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
@@ -29,6 +30,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import org.jboss.logging.Logger;
+import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
 public class ThumbnailService {
@@ -276,7 +278,7 @@ public class ThumbnailService {
               MapThumbnailRenderer.Tone.LIGHT,
               palette,
               lightType,
-              "thumbnail-light.png");
+              "thumbnail-light.webp");
       boolean dark =
           generateThumbnail(
               entity,
@@ -284,7 +286,7 @@ public class ThumbnailService {
               MapThumbnailRenderer.Tone.DARK,
               palette,
               darkType,
-              "thumbnail-dark.png");
+              "thumbnail-dark.webp");
       drawn = light && dark;
     }
     if (drawn) {
@@ -307,24 +309,23 @@ public class ThumbnailService {
   public record ThumbnailTrack(String name, List<GpxTrack.TrackPoint> points) {}
 
   /**
-   * Renders track geometry to a light-style map PNG at {@code output}, the same way ride/route
+   * Renders track geometry to a light-style map image at {@code output}, the same way ride/route
    * thumbnails are drawn, but to a plain file instead of an {@code Asset}. GPX previews have no team
    * and therefore no asset to hang a thumbnail on, so they render straight to storage. Returns
-   * {@code false} (leaving no usable file) when there is nothing to draw or rendering fails —
+   * the tracks' extent, or {@code null} (leaving no usable file) when there is nothing to draw or rendering fails —
    * callers treat a thumbnail as best-effort.
    */
-  public boolean renderLightThumbnail(File output, List<ThumbnailTrack> tracks) {
+  public @Nullable TrackExtent renderLightThumbnail(File output, List<ThumbnailTrack> tracks) {
     List<Path> paths = buildPaths(tracks);
     if (paths.isEmpty()) {
-      return false;
+      return null;
     }
     try {
-      renderer.render(
+      return renderer.render(
           output, paths, MapThumbnailRenderer.Tone.LIGHT, MapThumbnailRenderer.Palette.TRACK);
-      return true;
     } catch (Exception e) {
       LOG.warnv("Preview thumbnail generation failed: {0}", e.getMessage());
-      return false;
+      return null;
     }
   }
 
@@ -367,11 +368,14 @@ public class ThumbnailService {
     long fileId = TSID.Factory.getTsid().toLong();
     AssetService.UploadedFile stored;
     try {
-      rendered = File.createTempFile("thumbnail-", ".png");
-      renderer.render(rendered, paths, tone, palette);
+      rendered = File.createTempFile("thumbnail-", ".webp");
+      TrackExtent extent = renderer.render(rendered, paths, tone, palette);
       temp = assetService.createTempFile(fileId);
       Files.move(rendered.toPath(), temp.toPath(), StandardCopyOption.REPLACE_EXISTING);
-      stored = assetService.uploadTempFileToS3(entity.getTeam(), assetType, fileId, fileName);
+      stored =
+          assetService
+              .uploadTempFileToS3(entity.getTeam(), assetType, fileId, fileName)
+              .withTrackExtent(extent);
     } catch (Exception e) {
       LOG.warnv(
           "Thumbnail generation ({0}) failed for {1} {2}, left without one: {3}",
@@ -416,12 +420,14 @@ public class ThumbnailService {
     File dark = null;
     List<Uploaded> uploaded = new ArrayList<>();
     try {
-      light = File.createTempFile("thumbnail-", ".png");
-      renderer.render(light, paths, MapThumbnailRenderer.Tone.LIGHT, palette);
-      dark = File.createTempFile("thumbnail-", ".png");
-      renderer.render(dark, paths, MapThumbnailRenderer.Tone.DARK, palette);
-      uploaded.add(upload(entity, light, lightType, "thumbnail-light.png"));
-      uploaded.add(upload(entity, dark, darkType, "thumbnail-dark.png"));
+      light = File.createTempFile("thumbnail-", ".webp");
+      TrackExtent lightExtent =
+          renderer.render(light, paths, MapThumbnailRenderer.Tone.LIGHT, palette);
+      dark = File.createTempFile("thumbnail-", ".webp");
+      TrackExtent darkExtent =
+          renderer.render(dark, paths, MapThumbnailRenderer.Tone.DARK, palette);
+      uploaded.add(upload(entity, light, lightExtent, lightType, "thumbnail-light.webp"));
+      uploaded.add(upload(entity, dark, darkExtent, darkType, "thumbnail-dark.webp"));
     } catch (Exception e) {
       LOG.warnv("Thumbnail redraw failed for {0}, kept as they were: {1}", owner, e.getMessage());
       for (Uploaded u : uploaded) {
@@ -454,7 +460,8 @@ public class ThumbnailService {
     return true;
   }
 
-  private Uploaded upload(TeamEntity entity, File rendered, AssetType type, String fileName)
+  private Uploaded upload(
+      TeamEntity entity, File rendered, TrackExtent extent, AssetType type, String fileName)
       throws Exception {
     long fileId = TSID.Factory.getTsid().toLong();
     File temp = assetService.createTempFile(fileId);
@@ -464,7 +471,9 @@ public class ThumbnailService {
           type,
           fileId,
           fileName,
-          assetService.uploadTempFileToS3(entity.getTeam(), type, fileId, fileName));
+          assetService
+              .uploadTempFileToS3(entity.getTeam(), type, fileId, fileName)
+              .withTrackExtent(extent));
     } finally {
       // Still there only when the upload did not complete
       temp.delete();

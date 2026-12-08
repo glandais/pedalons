@@ -82,6 +82,7 @@ export function NewRoutesList({ routes }: { routes: RouteDto[] }) {
             thumbnailLightUrl={route.media.assets.thumbnailLight?.imageUrl}
             thumbnailDarkUrl={route.media.assets.thumbnailDark?.imageUrl}
             fallbackUrl={route.thumbnailUrl}
+            extent={route.thumbnailExtent}
             size="xs"
           />
           <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>

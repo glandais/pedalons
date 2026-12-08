@@ -12,6 +12,7 @@ import static org.mockito.Mockito.doThrow;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.routes.request.RouteRequest;
@@ -95,7 +96,7 @@ class RawTrackBackfillTest extends AbstractResourceTest {
               invocation -> {
                 File output = invocation.getArgument(0);
                 ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
-                return null;
+                return new TrackExtent(0.5, 0.25);
               })
           .when(renderer)
           .render(

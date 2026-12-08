@@ -9,7 +9,7 @@ import type {
   ScheduleLabelsOverride,
   ScheduleViewLevel,
 } from '@mantine/schedule'
-import { Box, Group, Image, LoadingOverlay, Stack, Text, Tooltip } from '@mantine/core'
+import { Box, Group, LoadingOverlay, Stack, Text, Tooltip } from '@mantine/core'
 import { useMounted } from '@mantine/hooks'
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
@@ -29,6 +29,7 @@ import {
   type CalendarMonthEmptyConfig,
 } from '@/components/calendar/CalendarMonthEmpty'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import { MapThumbnail } from '@/components/common/MapThumbnail'
 import { StateBadge } from '@/components/card/common'
 import { eventState } from '@/utils/cardState'
 import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
@@ -277,7 +278,7 @@ export function CalendarView({
       // fallback for an event whose picture only ever existed in the opposite variant.
       const themedThumbnail =
         colorScheme === 'dark' ? dto?.thumbnailDarkUrl : dto?.thumbnailLightUrl
-      const thumbnail = (themedThumbnail ?? dto?.thumbnailUrl)?.replace('{size}', '128')
+      const thumbnail = themedThumbnail ?? dto?.thumbnailUrl
       const metrics = dto ? buildMetrics(dto) : ''
       const registration = dto ? buildRegistration(dto) : ''
       const mention = dto ? buildMention(dto) : null
@@ -306,7 +307,15 @@ export function CalendarView({
       const tooltip = (
         <Stack gap={4}>
           {thumbnail ? (
-            <Image src={thumbnail} alt={dto.title} w={200} h={80} fit="cover" radius="sm" />
+            <MapThumbnail
+              url={thumbnail}
+              extent={dto.thumbnailExtent}
+              alt={dto.title}
+              width={200}
+              height={80}
+              sizes="200px"
+              radius="sm"
+            />
           ) : null}
           <Text size="sm" fw={600} c="inherit">
             {dto.title}
