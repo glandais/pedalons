@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **816 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **817 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -768,6 +768,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MIG-12`](ledger/MIG/MIG-12.md) L'ancien import biketeam — 2026-09-28
 - [x] [`MIG-11`](ledger/MIG/MIG-11.md) Javadoc de `isPlaceholderLogo` corrigée — 2026-09-30
 - [x] [`MIG-10`](ledger/MIG/MIG-10.md) Javadoc de `contentVisibility` corrigée — 2026-09-30
+- [x] [`MIG-9`](ledger/MIG/MIG-9.md) Purge physique des équipes à la corbeille — 2026-12-08
 - [x] [`MIG-5`](ledger/MIG/MIG-5.md) Une équipe migrée ne se supprime plus — 2026-09-30
 - [x] [`MIG-4`](ledger/MIG/MIG-4.md) Vignettes redessinées seulement si leur source change — 2026-09-30
 - [x] [`MIG-1`](ledger/MIG/MIG-1.md) Passage réel — 2026-12-08
