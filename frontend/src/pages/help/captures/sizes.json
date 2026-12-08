@@ -399,6 +399,22 @@
     "width": 968,
     "height": 128
   },
+  "send-to-gps-button.app.en": {
+    "width": 411,
+    "height": 286
+  },
+  "send-to-gps-button.app.fr": {
+    "width": 411,
+    "height": 286
+  },
+  "send-to-gps-button.site.en": {
+    "width": 1072,
+    "height": 146
+  },
+  "send-to-gps-button.site.fr": {
+    "width": 1072,
+    "height": 146
+  },
   "send-to-gps-menu.app.en": {
     "width": 411,
     "height": 840

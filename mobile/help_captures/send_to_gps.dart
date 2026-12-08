@@ -19,6 +19,16 @@ Future<void> sendToGps(HelpCapture capture) async {
     Paths.route(capture.club.team, capture.club.routes['lac']!),
   );
   await capture.modules.routes.waitUntilRouteIsShown();
+  await $(keys.routeDetail.gps).waitUntilVisible();
+  await capture.shot(
+    'send-to-gps-button',
+    region: [
+      find.byKey(keys.routeDetail.gps),
+      find.byKey(keys.routeDetail.statTiles),
+    ],
+    highlight: [find.byKey(keys.routeDetail.gps)],
+  );
+
   await $(keys.routeDetail.gps).tap();
   await $(keys.gpsSheet.sheet).waitUntilVisible();
   await capture.shot(

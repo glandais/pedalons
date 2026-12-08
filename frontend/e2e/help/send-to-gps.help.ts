@@ -18,6 +18,11 @@ test('send-to-gps', async ({ page, club, label, signInAs, shot }) => {
     .getByRole('main')
     .getByRole('button', { name: label('routes.gps.button') })
     .first()
+  await shot('send-to-gps-button', {
+    region: page.getByRole('main').locator('header'),
+    highlight: gps,
+  })
+
   await gps.click()
   const menu = page.getByRole('menu')
   await menu.waitFor()
