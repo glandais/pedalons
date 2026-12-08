@@ -119,6 +119,9 @@ final RegExp _metadataForeignBlocks = RegExp(
 final RegExp _trkOpen = RegExp('<${_ns}trk[\\s>]');
 final RegExp _trkEnd = RegExp('<${_ns}trkseg[\\s>/]|</${_ns}trk\\s*>');
 
+final RegExp _rteOpen = RegExp('<${_ns}rte[\\s>]');
+final RegExp _rteEnd = RegExp('<${_ns}rtept[\\s>/]|</${_ns}rte\\s*>');
+
 final RegExp _nameElement = RegExp(
   '<${_ns}name(?:\\s[^>]*?)?(?<!/)>(.*?)</${_ns}name\\s*>',
   dotAll: true,
@@ -131,7 +134,8 @@ final RegExp _entity = RegExp(
 
 /// Le nom que le GPX se donne : le `<name>` de son bloc `<metadata>`, sinon
 /// celui de sa première `<trk>` (entre l'ouverture de la trace et son premier
-/// segment). Jamais le nom d'un `<wpt>` ou d'une `<rte>` qui précéderait.
+/// segment). Jamais le nom d'un `<wpt>` ou d'une `<rte>` qui précéderait ; un
+/// fichier sans `<trk>`, lui, prend celui de sa première `<rte>`.
 /// `null` si aucun, ou s'il est vide.
 String? gpxTrackName(String head) {
   final RegExpMatch? metadata = _metadataBlock.firstMatch(head);
@@ -144,7 +148,15 @@ String? gpxTrackName(String head) {
   }
 
   final RegExpMatch? trk = _trkOpen.firstMatch(head);
-  if (trk == null) return null;
+  if (trk == null) {
+    final RegExpMatch? rte = _rteOpen.firstMatch(head);
+    if (rte == null) return null;
+    final String afterRte = head.substring(rte.end);
+    final RegExpMatch? end = _rteEnd.firstMatch(afterRte);
+    return _firstName(
+      end == null ? afterRte : afterRte.substring(0, end.start),
+    );
+  }
   final String afterTrk = head.substring(trk.end);
   final RegExpMatch? end = _trkEnd.firstMatch(afterTrk);
   return _firstName(end == null ? afterTrk : afterTrk.substring(0, end.start));

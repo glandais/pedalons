@@ -114,6 +114,23 @@ void main() {
       );
     });
 
+    test('sans <trk>, prend le nom de la première <rte>', () {
+      expect(
+        gpxTrackName(
+          '<gpx><rte><name>Itinéraire</name><rtept lat="1" lon="2">'
+          '<name>Point</name></rtept></rte></gpx>',
+        ),
+        'Itinéraire',
+      );
+      expect(
+        gpxTrackName(
+          '<gpx><rte><rtept lat="1" lon="2"><name>Point</name></rtept></rte>'
+          '</gpx>',
+        ),
+        isNull,
+      );
+    });
+
     test(
       "prend la première <trk>, jamais le nom d'un <wpt> ou d'une <rte>",
       () {

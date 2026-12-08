@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **810 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **812 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -126,6 +126,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-98`](ledger/MOB/MOB-98.md) `shared_preferences_foundation` n'est plus figé en 2.5.7 — 2026-10-26
 - [x] [`MOB-97`](ledger/MOB/MOB-97.md) Le build release iOS ne plante plus à l'ouverture — 2026-10-25
 - [x] [`MOB-96`](ledger/MOB/MOB-96.md) Les éditeurs relisent les modules sur l'équipe elle-même, la puce « Annonces » s'ouvre à l'administrateur de la plateforme — 2026-11-16
+- [x] [`MOB-95`](ledger/MOB/MOB-95.md) La météo sur la carte : recette sur appareil des paliers 1 à 3 — 2026-12-08
 - [x] [`MOB-94`](ledger/MOB/MOB-94.md) La météo sur la carte, palier 3 lot B : sortie solo et voyages — 2026-10-25
 - [x] [`MOB-93`](ledger/MOB/MOB-93.md) La météo sur la carte du groupe, palier 3 lot A : la carte de l'onglet Météo
 - [x] [`MOB-92`](ledger/MOB/MOB-92.md) La météo sur la carte du groupe, palier 2 : les pastilles aux checkpoints
@@ -140,6 +141,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-80`](ledger/MOB/MOB-80.md) Créer et modifier une sortie dans l'app (17 octobre 2026, contrat d'API inchangé) — 2026-10-17
 - [x] [`MOB-79`](ledger/MOB/MOB-79.md) Créer, modifier et supprimer un parcours dans l'app (17 octobre 2026, contrat d'API inchangé) — 2026-10-17
 - [x] [`MOB-78`](ledger/MOB/MOB-78.md) Gérer les modèles de sortie dans l'app (17 octobre 2026, contrat d'API inchangé) — 2026-10-17
+- [x] [`MOB-77`](ledger/MOB/MOB-77.md) Éditeur de sortie, modèles et parcours : recette sur appareil — 2026-12-08
 - [x] [`MOB-76`](ledger/MOB/MOB-76.md) Profil d'altitude provisoire dans l'app (18 octobre 2026, contrat `11.8.0`) — 2026-10-18
 - [x] [`MOB-75`](ledger/MOB/MOB-75.md) `patrol_test/README.md` en retard sur la suite — 2026-11-17
 - [x] [`MOB-72`](ledger/MOB/MOB-72.md) Un APK signé pour les Android sans Google Play — 2026-10-16

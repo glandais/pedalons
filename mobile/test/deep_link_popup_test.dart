@@ -6,7 +6,7 @@ import 'package:pedalons/config/router.dart';
 
 /// Un lien reçu pendant qu'une feuille est ouverte (docs/LEDGER_*.md MOB-146).
 void main() {
-  testWidgets('le lien ferme la feuille ouverte devant la page', (
+  testWidgets('le lien ferme la feuille et l\'écran posés devant la page', (
     WidgetTester tester,
   ) async {
     late BuildContext home;
@@ -36,11 +36,19 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('feuille'), findsOneWidget);
+    Navigator.of(home, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('fichier reçu')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('fichier reçu'), findsOneWidget);
 
     openWithHierarchy(router, Paths.login());
     await tester.pumpAndSettle();
 
     expect(find.text('feuille'), findsNothing);
+    expect(find.text('fichier reçu'), findsNothing);
     expect(find.text('page du lien'), findsOneWidget);
   });
 }

@@ -191,6 +191,9 @@ class PdlButton extends StatelessWidget {
           );
 
     return Semantics(
+      // Un nœud à lui : dans une liste, il fusionnait avec celui de la ligne,
+      // et la zone annoncée débordait le bouton (docs/LEDGER_*.md MOB-77).
+      container: true,
       button: true,
       enabled: _interactive,
       child: Material(
