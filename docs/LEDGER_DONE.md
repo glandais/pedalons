@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **821 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
+Index des **821 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -506,6 +506,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-219`](ledger/API/API-219.md) Le backend ne dépend plus de hypersistence-utils — 2026-10-20
 - [x] [`API-218`](ledger/API/API-218.md) Les sélecteurs de parcours n'offrent plus les parcours supprimés — 2026-11-25
 - [x] [`API-215`](ledger/API/API-215.md) Générateur : consigne de part de chemins en gravel et VTT, contrat 16.3.0 — 2026-11-23
+- [x] [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours — en partie, le reste est ouvert
 - [x] [`API-213`](ledger/API/API-213.md) Aucune mesure d'activation des nouveaux comptes — 2026-11-23
 - [x] [`API-212`](ledger/API/API-212.md) Retoucher un parcours existant : viser une distance, déplacer l'arrivée — 2026-11-29
 - [x] [`API-211`](ledger/API/API-211.md) Météo : un aperçu GPX daté écrase le passage le plus proche d'une sortie sur une cellule partagée — 2026-11-17

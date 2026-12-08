@@ -673,8 +673,10 @@ après le 5a et après le 5d, révision après le C4) et `ord-loops-lot5-mesures
 `API-215`, site `WEB-197`, mise en service `OPS-67`.
 
 - **Mesuré d'abord (5a)** : la part hors revêtement des vraies boucles gravel va de 0,26 (P10) à 0,61 (P90), médiane
-  0,47. La page d'un parcours en montre environ 8 points de moins que le graphe du moteur : 12,6 % de la longueur n'a
-  pas de classe de revêtement dans les tuiles (`API-214`, chantier à part). Le coût de passage entre chemins et routes
+  0,47. Le relevé annonçait que la page d'un parcours en montre environ 8 points de moins que le graphe du moteur,
+  12,6 % de la longueur n'ayant pas de classe de revêtement dans les tuiles. Relu le 8 décembre 2026, c'était une
+  lecture fausse : ces 12,6 % sont des arêtes dont le revêtement change en route, que le banc comptait revêtues, et la
+  page lit `segments[]`, pas `sc`. L'écart réel reste à mesurer (`API-214`). Le coût de passage entre chemins et routes
   (5e) est abandonné : les boucles générées enchaînent déjà plus que les vraies.
 - **Une définition** : le moteur mesure le non-revêtu comme `/v1/route-details` (tag `surface`, puis `tracktype`, puis
   classe) ; chaque parcours rend `offroad_share`, mesuré par le contrôleur indépendant.
@@ -694,7 +696,8 @@ après le 5a et après le 5d, révision après le C4) et `ord-loops-lot5-mesures
 - **Côté Pédalons** : contrat `16.3.0`, réglage « Chemins » du site, la consigne envoyée seulement si le moteur
   annonce le type, et redemandée sans elle si un moteur revenu en arrière la refuse. L'app ne l'envoie pas : sans
   réglage, gravel et VTT ont « Comme d'habitude ».
-- **Reste** : un cran par équipe (R4, changement du format de profil), la couverture des tuiles (`API-214`).
+- **Reste** : un cran par équipe (R4, changement du format de profil), la mesure de l'écart avec la page d'un
+  parcours (`API-214`).
 
 ## 13. Risques
 

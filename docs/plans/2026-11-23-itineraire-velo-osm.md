@@ -211,8 +211,10 @@ construction) : attributs de nœud (barrière et son accès vélo, feu, passage)
 qui manque vraiment.
 
 **Pour route-details** : la typologie (classe, revêtement, ouvrages) vient aujourd'hui de tuiles
-vectorielles VersaTiles, recalées par un HMM **(lu)**, avec 12,6 % des tronçons gravel sans classe de
-revêtement (`API-214`). Le graphe a déjà la classe, `surface` brute, `tracktype`, `smoothness`, pont,
+vectorielles VersaTiles, recalées par un HMM **(lu)**. Les « 12,6 % des tronçons gravel sans classe de
+revêtement » écrits ici le 23 novembre n'étaient pas un trou des tuiles : ce sont des arêtes dont le revêtement
+change en route, et `network_edges` n'écrit `sc` que s'il est le même tout du long (relu le 8 décembre 2026,
+`API-214`). Le lot 8 n'a donc plus cet argument. Le graphe a déjà la classe, `surface` brute, `tracktype`, `smoothness`, pont,
 tunnel, sens et l'identifiant de way, et `ord-graph-match` sait poser une trace dessus (99,22 % des km
 **(mesuré)**). Il lui manque, pour rendre ce que rend T03 : `foot`, `layer`, `covered`, passage sous
 bâtiment, gué, et la valeur brute d'un `surface` hors table (code 31). Lot 8 : une chaîne de typologie
