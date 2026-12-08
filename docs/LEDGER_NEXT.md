@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **195 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **193 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-102 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+99 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (31) et par surface de [recette](#recettes-à-faire) (105) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (31) et par surface de [recette](#recettes-à-faire) (102) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -109,6 +109,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P2** [`WEB-294`](ledger/WEB/WEB-294.md) Profil d'altitude au doigt : glisser ne parcourt pas le profil (S)
 - [ ] **P2** [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide (S) · *recette*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L)
 - [ ] **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble (M)
@@ -130,7 +131,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### En-têtes de pages : audit du 25 novembre 2026
 
-- [ ] **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription (S) · *recette*
 - [ ] **P2** [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune (M) · *recette*
 - [ ] **P3** [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail (L) · *recette*
 
@@ -160,9 +160,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Légende unifiée des tracés
 
 - [ ] **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende (S) · *recette*
-- [ ] **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages (M) · *recette*
 - [ ] **P2** [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe (M) · *recette*
-- [ ] **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app (M) · *recette*
 - [ ] **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente (S) · *recette*
 
 ### Météo : ce que la recette navigateur n'a pas vu
@@ -443,11 +441,8 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
 - **P2** [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide
-- **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
-- **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe
-- **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app
 - **P2** [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation
 - **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
 - **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge
@@ -587,11 +582,8 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P2** [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
-- **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
-- **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe
-- **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app
 - **P2** [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation
 - **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
 - **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge
@@ -631,11 +623,8 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P2** [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
-- **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende
-- **P2** [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages
 - **P2** [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe
-- **P2** [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app
 - **P2** [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation
 - **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
 - **P2** [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge
@@ -684,7 +673,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
-- **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente
@@ -727,7 +715,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
-- **P2** [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription
 - **P2** [`WEB-183`](ledger/WEB/WEB-183.md) Planificateur embarquable dans l'app : recette iOS et poids du bundle
 - **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)

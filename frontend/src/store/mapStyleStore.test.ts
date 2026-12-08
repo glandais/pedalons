@@ -39,3 +39,25 @@ describe('mapStyleStore lightInDark', () => {
     expect((await loadStore()).getState().lightInDark).toBe(false)
   })
 })
+
+describe('mapStyleStore hydration (BRAND-12)', () => {
+  it('hydrates with what the server rendered, the saved picks coming right after', async () => {
+    vi.mocked(localStorage.getItem).mockImplementation((key) =>
+      key === 'pedalons-map-style' ? 'ign-satellite' : 'true'
+    )
+    const store = await loadStore()
+    // Zustand's server snapshot: no preference, as on the server.
+    expect(store.getInitialState()).toMatchObject({
+      savedStyleId: null,
+      terrain3d: false,
+      hillshade: false,
+      lightInDark: false,
+    })
+    expect(store.getState()).toMatchObject({
+      savedStyleId: 'ign-satellite',
+      terrain3d: true,
+      hillshade: true,
+      lightInDark: true,
+    })
+  })
+})

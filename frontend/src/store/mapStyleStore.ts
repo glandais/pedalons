@@ -46,10 +46,14 @@ interface MapStyleState {
 }
 
 export const useMapStyleStore = create<MapStyleState>()((set) => ({
-  savedStyleId: getSavedStyleId(),
-  terrain3d: typeof window !== 'undefined' && localStorage.getItem(TERRAIN_KEY) === 'true',
-  hillshade: typeof window !== 'undefined' && localStorage.getItem(HILLSHADE_KEY) === 'true',
-  lightInDark: getSavedLightInDark(),
+  // What the server renders with. Zustand hydrates with this initial state, then renders again with
+  // the preferences set below: read here, they would differ from the server's HTML, whose inline
+  // colours React does not patch — a group's card kept the colour of the light basemap while its
+  // trace took the satellite's (docs/LEDGER_*.md BRAND-12).
+  savedStyleId: null,
+  terrain3d: false,
+  hillshade: false,
+  lightInDark: false,
 
   setStyleId: (id) => {
     localStorage.setItem(STYLE_KEY, id)
@@ -76,3 +80,12 @@ export const useMapStyleStore = create<MapStyleState>()((set) => ({
     set({ lightInDark: enabled })
   },
 }))
+
+if (typeof window !== 'undefined') {
+  useMapStyleStore.setState({
+    savedStyleId: getSavedStyleId(),
+    terrain3d: localStorage.getItem(TERRAIN_KEY) === 'true',
+    hillshade: localStorage.getItem(HILLSHADE_KEY) === 'true',
+    lightInDark: getSavedLightInDark(),
+  })
+}

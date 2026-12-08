@@ -6,7 +6,7 @@ size: "M"
 kind: recette
 priority: P2
 recette: browser:todo android:todo ios:todo
-verified: 2026-12-01
+verified: 2026-12-08
 ---
 
 ## Reste à faire
@@ -28,6 +28,12 @@ code est livré (ci-dessous) ; il reste à le **voir** :
    retouché (testé par `pdl_map_controller_test.dart`, pas encore vu).
 
 ## Livré
+
+**Corrigé le 8 décembre 2026, vu en recette** : sur un fond satellite choisi d'avance, les barres des fiches de groupe et
+d'étape gardaient au chargement les couleurs du fond clair, si bien que le bleu désignait un groupe dans la liste et un
+autre sur la carte. La préférence de fond était lue dès le premier rendu, alors que le serveur avait rendu la palette
+claire, et React ne corrige pas une couleur à l'hydratation. `mapStyleStore` part désormais de l'état du serveur et prend
+les préférences juste après : ne pas les relire dans l'état initial (`mapStyleStore.test.ts`).
 
 Le 2026-11-30, la palette déclarative et son vérificateur, non branchés :
 
