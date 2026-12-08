@@ -6,6 +6,7 @@ import 'package:maplibre/maplibre.dart';
 import 'package:maplibre_platform_interface/maplibre_platform_interface.dart'
     show StyleBackend;
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/pdl/map/pdl_map_image.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_controller.dart';
 import 'package:pedalons/core/pdl/map/pdl_route_arrow.dart';
 import 'package:pedalons/core/theme/map_colors.generated.dart';
@@ -778,6 +779,7 @@ void main() {
         waypoints: waypoints,
       );
       await controller.attachStyle(style);
+      await controller.waypointLabels;
       return (controller, style);
     }
 
@@ -823,6 +825,7 @@ void main() {
           start: const PdlMapPoint(lon: 2, lat: 48),
         );
         await controller.attachStyle(style);
+        await controller.waypointLabels;
 
         final List<String> order = style.layerIds;
         final List<String> expected = <String>[
@@ -845,6 +848,33 @@ void main() {
         }
       },
     );
+
+    test('la carte est prête sans attendre les noms (MOB-86)', () async {
+      pdlClearMapPngCache();
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setContent(
+        tracks: <PdlMapTrack>[_track('a')],
+        waypoints: <PdlMapWaypoint>[
+          for (int i = 0; i < 60; i++) _waypoint('$i', label: 'Point $i'),
+        ],
+      );
+      await controller.attachStyle(style);
+
+      expect(controller.isStyleReady, isTrue);
+      expect(style.layerIds, contains('pdl-track-waypoints-icon'));
+      expect(style.layerIds, isNot(contains('pdl-track-waypoints-label')));
+
+      await controller.waypointLabels;
+      expect(style.layerIds, contains('pdl-track-waypoints-label'));
+      expect(
+        style.images.keys.where(
+          (String k) => k.startsWith('pdl-waypoint-label:'),
+        ),
+        hasLength(60),
+      );
+    });
 
     test('les étiquettes n\'apparaissent qu\'à partir du zoom 12', () async {
       final (PdlMapController _, _StrictStyle style) = await attached(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -884,6 +885,9 @@ class PdlMapController extends ChangeNotifier {
     final StyleController? style = _style;
     if (style == null) return;
 
+    // Une pose de noms encore en vol ne doit plus rien ajouter
+    _labelsRun++;
+
     await _addHillshadeLayer(style);
 
     await _safe(() => style.layers.remove(_pointsSourceId));
@@ -923,6 +927,7 @@ class PdlMapController extends ChangeNotifier {
     await _addPointLayers(style);
     await _addWaypointLayers(style);
     await _addCursorLayer(style);
+    unawaited(waypointLabels = _addWaypointLabels(style));
   }
 
   /// Pose — ou retire — l'ombrage du relief, **avant tout le reste**.
@@ -1313,15 +1318,6 @@ class PdlMapController extends ChangeNotifier {
           await style.addImage(pdlWaypointIconImageId(w.iconId), png);
         }
       }
-      for (final PdlMapWaypoint w in _waypoints) {
-        final String? text = w.label;
-        if (text == null || text.isEmpty) continue;
-        if (!placed.add(pdlWaypointLabelImageId(text))) continue;
-        final Uint8List? png = await _labelPng(text);
-        if (png != null) {
-          await style.addImage(pdlWaypointLabelImageId(text), png);
-        }
-      }
       await style.sources.add(
         GeoJsonSource.data(
           id: _waypointsSourceId,
@@ -1353,14 +1349,55 @@ class PdlMapController extends ChangeNotifier {
           sourceId: _waypointsSourceId,
         ),
       );
+    } catch (error) {
+      debugPrint('Waypoints not drawn: $error');
+    }
+  }
+
+  /// Le rang de la pose en cours des noms : une pose plus récente arrête
+  /// l'ancienne.
+  int _labelsRun = 0;
+
+  /// La dernière pose des noms, que rien n'attend hors des tests.
+  @visibleForTesting
+  Future<void> waypointLabels = Future<void>.value();
+
+  /// Les noms dessinés de front.
+  static const int _labelBatch = 24;
+
+  /// Pose les noms des points, **sans que la carte les attende** : une image
+  /// par nom, et 500 points prenaient plus d'une minute pendant laquelle la
+  /// carte n'était pas cadrée (docs/LEDGER_*.md MOB-86). Leur couche vient une
+  /// fois toutes les images là, sous le réticule.
+  Future<void> _addWaypointLabels(StyleController style) async {
+    final int run = ++_labelsRun;
+    bool stale() => _disposed || run != _labelsRun || _style != style;
+    final List<String> texts = <String>{
+      for (final PdlMapWaypoint w in _waypoints)
+        if (w.label case final String text when text.isNotEmpty) text,
+    }.toList();
+    if (texts.isEmpty) return;
+    try {
+      for (int i = 0; i < texts.length; i += _labelBatch) {
+        final List<String> batch = texts.skip(i).take(_labelBatch).toList();
+        final List<Uint8List?> pngs = await Future.wait(batch.map(_labelPng));
+        for (final (int k, Uint8List? png) in pngs.indexed) {
+          if (stale()) return;
+          if (png != null) {
+            await style.addImage(pdlWaypointLabelImageId(batch[k]), png);
+          }
+        }
+      }
+      if (stale()) return;
       await style.layers.add(
         pdlWaypointLabelLayer(
           id: _waypointLabelLayerId,
           sourceId: _waypointsSourceId,
         ),
+        belowLayerId: '$_cursorSourceId-dot',
       );
     } catch (error) {
-      debugPrint('Waypoints not drawn: $error');
+      debugPrint('Waypoint names not drawn: $error');
     }
   }
 

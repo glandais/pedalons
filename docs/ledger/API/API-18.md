@@ -6,14 +6,17 @@ group: "Petites évolutions d'API qui suppriment chacune une dégradation nommé
 kind: recette
 priority: P2
 e2e: web:green mobile:green
-recette: browser:todo phone-web:todo android:todo ios:todo
+recette: browser:done phone-web:done android:done ios:done prod:todo
 verified: 2026-12-08
 ---
 
 ## Reste à faire
 
-- Recette : un voyage de plusieurs jours, à cheval sur deux semaines puis sur deux mois, au
-  calendrier du site et de l'app ; le flux iCal dans un agenda (Google, Apple).
+- Recette : le flux iCal d'un voyage dans un vrai agenda (Google, Apple).
+
+Vu le 8 décembre 2026 : un voyage du 28 décembre au 5 janvier, à cheval sur deux semaines et deux mois, au calendrier du site (bureau)
+et de l'app (Pixel 6a, simulateur iPhone 17 Pro Max), et ses jours de décembre au téléphone. Corrigé au passage : l'agenda du
+site au téléphone titrait « Mardi, Décembre 8 », à l'anglaise.
 
 ## Livré
 

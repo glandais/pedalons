@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **802 entrées livrées**, et des 42 entrées encore ouvertes dont une part l'est.
+Index des **805 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -10,9 +10,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 - [x] [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation — en partie, le reste est ouvert
 - [x] [`MOB-227`](ledger/MOB/MOB-227.md) Carte encastrée : la toucher ouvre le plein écran, « Agrandir » en toutes lettres — 2026-12-08
-- [x] [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte — en partie, le reste est ouvert
+- [x] [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte — 2026-12-08
 - [x] [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages — 2026-12-08
-- [x] [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran — en partie, le reste est ouvert
+- [x] [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran — 2026-12-08
 - [x] [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site — 2026-12-08
 - [x] [`MOB-221`](ledger/MOB/MOB-221.md) Éditeur riche : la barre d'outils attend la page, un échec JavaScript ne remonte plus — 2026-12-06
 - [x] [`MOB-220`](ledger/MOB/MOB-220.md) « Supprimer définitivement » une sortie, un article, un voyage, un parcours, une page ou une annonce de la corbeille — 2026-12-07
@@ -130,6 +130,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-91`](ledger/MOB/MOB-91.md) La météo sur la carte du groupe, palier 1 : le vent sur le tracé
 - [x] [`MOB-90`](ledger/MOB/MOB-90.md) Le détail d'un parcours dit à quelle équipe il appartient
 - [x] [`MOB-87`](ledger/MOB/MOB-87.md) Sélecteur d'équipe dans l'en-tête d'équipe — 2026-10-24
+- [x] [`MOB-86`](ledger/MOB/MOB-86.md) Points de parcours : recette sur appareil — 2026-12-08
 - [x] [`MOB-84`](ledger/MOB/MOB-84.md) Points de parcours dans l'app, consultation (20 octobre 2026, contrat d'API inchangé) — 2026-10-20
 - [x] [`MOB-83`](ledger/MOB/MOB-83.md) Revêtement sur le profil du groupe d'une sortie (20 octobre 2026, contrat `11.15.0`) — 2026-10-20
 - [x] [`MOB-82`](ledger/MOB/MOB-82.md) Revêtement sur la fiche embarquée d'une étape (20 octobre 2026, contrat d'API inchangé) — 2026-10-20

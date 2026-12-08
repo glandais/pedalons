@@ -507,6 +507,8 @@ export function CalendarView({
           weekViewProps={{ renderEvent }}
           dayViewProps={{ renderEvent }}
           mobileMonthViewProps={{
+            // « mardi 8 décembre »: the default is the English order in every language
+            eventsHeaderFormat: i18n.language.startsWith('fr') ? 'dddd D MMMM' : 'dddd, MMMM D',
             renderEvent: renderMobileEvent,
             defaultSelectedDate: initialDate,
             highlightToday: mounted,
