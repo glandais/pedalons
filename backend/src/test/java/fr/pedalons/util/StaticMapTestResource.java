@@ -1,17 +1,14 @@
 package fr.pedalons.util;
 
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.HttpWaitStrategy;
-import org.testcontainers.images.builder.ImageFromDockerfile;
 
 /**
  * Quarkus test resource that starts the static-map service (docs/LEDGER_*.md API-238) for the
- * thumbnail tests. The image is built from the module's own Dockerfile (static-map/, filtered by its
- * .dockerignore): the first build takes about a minute, then the layers are cached. The renders are
+ * thumbnail tests. The image is the published one, at the version docker-compose.yml deploys. The renders are
  * real, so the service reaches tiles.versatiles.org over the network, as the tileserver did.
  */
 public class StaticMapTestResource implements QuarkusTestResourceLifecycleManager {
@@ -20,12 +17,8 @@ public class StaticMapTestResource implements QuarkusTestResourceLifecycleManage
 
   @Override
   public Map<String, String> start() {
-    Path dockerfile = Path.of("../static-map/Dockerfile").toAbsolutePath().normalize();
-
     staticMap =
-        new GenericContainer<>(
-                new ImageFromDockerfile("pedalons-static-map-test", false)
-                    .withDockerfile(dockerfile))
+        new GenericContainer<>(ContainerImages.compose("static-map"))
             .withExposedPorts(8080)
             .waitingFor(
                 new HttpWaitStrategy()

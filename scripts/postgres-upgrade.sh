@@ -75,8 +75,7 @@ if is_swarm; then
   ! worktree_dirty || die "uncommitted changes in $REPO_ROOT: deploy.sh would refuse to redeploy"
   docker network inspect pedalons-shared >/dev/null 2>&1 \
     || die "network pedalons-shared missing — deploy the shared stack first (scripts/deploy.sh --shared)"
-  for image in "pedalons-backend:$ENV_NAME$(image_suffix)" "pedalons-frontend:$ENV_NAME$(image_suffix)" \
-    "pedalons-static-map:$ENV_NAME$(image_suffix)"; do
+  for image in "pedalons-backend:$ENV_NAME$(image_suffix)" "pedalons-frontend:$ENV_NAME$(image_suffix)"; do
     docker image inspect "$image" >/dev/null 2>&1 || die "image $image missing — run ./build.sh"
   done
 fi

@@ -3,7 +3,7 @@
 # imgproxy + mailpit + osm-route-details + static-map) on an empty database, next to — never instead of — the
 # workstation stack.
 #
-#   scripts/e2e.sh build [all|frontend|backend|static-map]   build the tribly-e2e images (build.sh + .env.e2e)
+#   scripts/e2e.sh build [all|frontend|backend]  build the tribly-e2e images (build.sh + .env.e2e)
 #   scripts/e2e.sh up                             start the stack and wait until it answers
 #   scripts/e2e.sh test [playwright args…]        run the Playwright suite against it
 #   scripts/e2e.sh run [playwright args…]         up, then test
@@ -91,12 +91,12 @@ ensure_namespace_key() {
 
 ensure_images() {
   local count=0 missing=""
-  for target in backend frontend static-map; do
+  for target in backend frontend; do
     docker image inspect "pedalons-$target:$ENV_NAME" >/dev/null 2>&1 && continue
     count=$((count + 1))
     missing=$target
   done
-  # More than one missing: build everything; exactly one: just that target.
+  # Both missing: build everything; exactly one: just that target.
   [ $count -gt 1 ] && missing=all
   if [ -n "$missing" ]; then
     echo "e2e: no pedalons-*:$ENV_NAME image yet, building ($missing)"

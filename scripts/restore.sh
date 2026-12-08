@@ -182,7 +182,7 @@ if is_swarm; then
   ! worktree_dirty || die "uncommitted changes in $REPO_ROOT: deploy.sh would refuse to redeploy"
   tag="$ENV_NAME$(image_suffix)"
 fi
-for image in "pedalons-backend:$tag" "pedalons-frontend:$tag" "pedalons-static-map:$tag"; do
+for image in "pedalons-backend:$tag" "pedalons-frontend:$tag"; do
   docker image inspect "$image" >/dev/null 2>&1 \
     || die "image $image missing — run ./build.sh (MANIFEST commit: $(manifest_get git_commit))"
 done

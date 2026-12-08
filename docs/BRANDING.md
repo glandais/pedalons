@@ -352,7 +352,8 @@ Les libellés de ces valeurs viennent des traductions de chaque client ; le lexi
 **Source unique** : [`contracts/map-colors.yaml`](../contracts/map-colors.yaml). Après l'avoir éditée,
 `pnpm generate-map-colors` (depuis `frontend/`) régénère `frontend/src/lib/mapColors.generated.ts`
 (`MAP_PALETTE`, `MAP_STROKE`) et `mobile/lib/core/theme/map_colors.generated.dart` (`MapPalette`,
-`MapStroke`) ; la CI échoue si l'on modifie le YAML sans régénérer, et `node scripts/check-map-colors.mjs`
+`MapStroke`), plus `contracts/static-map-colors.generated.ts`, la copie des vignettes à reporter dans le
+dépôt static-map (ledger `OPS-77`) ; la CI échoue si l'on modifie le YAML sans régénérer, et `node scripts/check-map-colors.mjs`
 (dans `pnpm check`) le vérifie contre les fonds mesurés (`contracts/map-basemap-samples.yaml`) :
 contraste avec le liseré, part de la carte où le tracé se fond dans le sol, ressemblance avec une route
 du fond, séparation des couleurs affichées ensemble (vision normale et daltonisme). Jamais de table

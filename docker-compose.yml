@@ -244,13 +244,14 @@ services:
 
   # The thumbnail renderer (docs/plans/archive/2026-12-01-vignettes-versatiles.md, docs/LEDGER_*.md OPS-72):
   # the backend POSTs it the geometry of a route and gets the basemap with the trace as a PNG
-  # (static-map/CLAUDE.md, « HTTP contract »). One per environment, built by build.sh like the
-  # backend and the frontend, and NOT in the shared stack: the style and the palette travel with the
-  # commit, so changing the basemap is a deployment. On `pedalons` only: the bare name `static-map`
-  # would be ambiguous on `shared`, where every environment sits. No Traefik label and no port:
-  # only the backend calls it, and the healthcheck reaches no external server.
+  # (github.com/glandais/static-map, CLAUDE.md, « HTTP contract »). The published image, pinned to a
+  # release (docs/LEDGER_*.md OPS-77), which holds the style and the palette: if a new version draws
+  # differently, raise MapThumbnailRenderer.VERSION with it. One per environment, and NOT in the
+  # shared stack: the version travels with the commit, so changing the basemap is a deployment. On
+  # `pedalons` only: the bare name `static-map` would be ambiguous on `shared`, where every
+  # environment sits. No Traefik label and no port: only the backend calls it, and the healthcheck reaches no external server.
   static-map:
-    image: pedalons-static-map:${ENV_NAME}${STATIC_MAP_IMAGE_SUFFIX:-}
+    image: ghcr.io/glandais/static-map:1.0.0
     container_name: ${ENV_NAME}-static-map
     restart: unless-stopped
     networks:

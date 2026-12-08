@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# What to build: all (default) | frontend | backend | static-map
+# What to build: all (default) | frontend | backend
 # ENV_FILE picks another env file than ./.env — its ENV_NAME becomes the image tag (scripts/e2e.sh
 # builds the tribly-e2e images this way).
 TARGET="${1:-all}"
 case "$TARGET" in
-  all | frontend | backend | static-map) ;;
+  all | frontend | backend) ;;
   *)
-    echo "Usage: $0 [all|frontend|backend|static-map]" >&2
+    echo "Usage: $0 [all|frontend|backend]" >&2
     exit 1
     ;;
 esac
@@ -59,14 +59,8 @@ build_frontend() {
   rm -rf src/assets/legal
 }
 
-build_static_map() {
-  docker build --progress=plain \
-    -t "pedalons-static-map:$ENV_NAME" ${COMMIT_TAG:+-t "pedalons-static-map:$COMMIT_TAG"} \
-    "$ROOT/static-map"
-}
-
-# A partial build leaves the other images as they were: their latest build is what this commit runs
-# with, so they get this commit's tag too, and deploy.sh finds all three.
+# A partial build leaves the other image as it was: its latest build is what this commit runs with, so
+# it gets this commit's tag too, and deploy.sh finds both.
 carry_over() {
   local image="pedalons-$1"
   [[ -n "$COMMIT_TAG" ]] || return 0
@@ -81,11 +75,8 @@ fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
   build_frontend
 fi
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "static-map" ]; then
-  build_static_map
-fi
 if [ "$TARGET" != "all" ]; then
-  for image in backend frontend static-map; do
+  for image in backend frontend; do
     [ "$image" = "$TARGET" ] || carry_over "$image"
   done
 fi

@@ -13,7 +13,7 @@
 #   - `docker stack deploy` reads no .env. Every ${VAR} of docker-compose.yml would expand to an
 #     empty string, and only the few spelled `${VAR:?}` would stop it — STADIAMAPS_API_KEY among
 #     them: the backend would start without a routing key, or not start at all.
-#   - backend, frontend and static-map run the image tagged with a commit (scripts/_image_tag.sh), which this
+#   - backend and frontend run the image tagged with a commit (scripts/_image_tag.sh), which this
 #     script picks. A new tag is a new service spec, which Swarm rolls out start-first: the old task
 #     serves until the new one is healthy, and a new task that never gets there is rolled back. The
 #     script waits for that outcome (DEPLOY_TIMEOUT, 600s by default) and exits non-zero on a rollback.
@@ -167,24 +167,12 @@ suffix="$(image_suffix "${REV:-HEAD}")" || die "unknown commit: $REV"
 for image in "pedalons-backend:$ENV_NAME$suffix" "pedalons-frontend:$ENV_NAME$suffix"; do
   docker image inspect "$image" >/dev/null 2>&1 || die "image $image missing — run ./build.sh"
 done
-# static-map has a suffix of its own: a commit older than the service has no image of it (build.sh only
-# tags the commit being built), so `--rev` below the first static-map commit would die here. Falls back
-# to the static-map build now running, else to HEAD's.
-sm_suffix="$suffix"
-if ! docker image inspect "pedalons-static-map:$ENV_NAME$sm_suffix" >/dev/null 2>&1; then
-  [[ -n "$REV" ]] || die "image pedalons-static-map:$ENV_NAME$sm_suffix missing — run ./build.sh"
-  running_sm="$(docker service inspect -f '{{.Spec.TaskTemplate.ContainerSpec.Image}}' \
-    "${ENV_NAME}_static-map" 2>/dev/null || true)"
-  running_sm="${running_sm%%@*}"
-  if [[ -n "$running_sm" ]] && docker image inspect "$running_sm" >/dev/null 2>&1; then
-    sm_suffix="${running_sm#"pedalons-static-map:$ENV_NAME"}"
-  else
-    sm_suffix="$(image_suffix HEAD)" || die "unknown commit: HEAD"
-  fi
-  docker image inspect "pedalons-static-map:$ENV_NAME$sm_suffix" >/dev/null 2>&1 \
-    || die "image pedalons-static-map:$ENV_NAME$sm_suffix missing — run ./build.sh"
-  log "no static-map image for ${suffix#-}: keeping pedalons-static-map:$ENV_NAME$sm_suffix"
-fi
+# static-map is a published image, at the version docker-compose.yml pins. Pulled here, before anything
+# changes: a registry that does not answer stops the deploy instead of failing a rollout halfway.
+static_map_image="$(sed -n 's|^ *image: *\(ghcr\.io/glandais/static-map:[^ ]*\) *$|\1|p' docker-compose.yml)"
+[[ -n "$static_map_image" ]] || die "no static-map image in docker-compose.yml"
+docker image inspect "$static_map_image" >/dev/null 2>&1 || docker pull -q "$static_map_image" \
+  || die "cannot pull $static_map_image"
 # A postgres on another volume than the file's is a major upgrade not yet applied: deploying would
 # start the new major on an empty volume, and the backend would bootstrap a fresh Domain on it.
 # scripts/postgres-upgrade.sh copies the data over first, then deploys with POSTGRES_UPGRADE=1.
@@ -194,7 +182,7 @@ pg_volume="$(docker service inspect -f \
 [[ -z "$pg_volume" || "$pg_volume" == "${ENV_NAME}_pg_clusters" || -n "${POSTGRES_UPGRADE:-}" ]] \
   || die "postgres runs on $pg_volume, the file declares ${ENV_NAME}_pg_clusters — run scripts/postgres-upgrade.sh (docs/OPERATIONS.md, « PostgreSQL major upgrade »)"
 # Read by docker-compose.yml, one per service so that each could move alone.
-export BACKEND_IMAGE_SUFFIX="$suffix" FRONTEND_IMAGE_SUFFIX="$suffix" STATIC_MAP_IMAGE_SUFFIX="$sm_suffix"
+export BACKEND_IMAGE_SUFFIX="$suffix" FRONTEND_IMAGE_SUFFIX="$suffix"
 [[ -f data/keys/privateKey.pem && -f data/keys/publicKey.pem ]] \
   || die "no JWT keys in data/keys — run data/keys/generate-keys.sh"
 # Compose creates a missing bind-mount source; Swarm refuses to start the task instead.
@@ -229,7 +217,7 @@ for service in backend frontend static-map; do
 done
 
 log "deploying stack $ENV_NAME with the build of ${suffix#-}"
-# Swarm warns that it cannot resolve these images on a registry: there is none, the images are on
+# Swarm warns that it cannot resolve the pedalons-* images on a registry: there is none, they are on
 # this node, which is all a single-node swarm needs.
 docker stack deploy --prune "${files[@]}" "$ENV_NAME"
 
@@ -240,16 +228,16 @@ $HOLD_APP && exit 0
 
 # `docker stack deploy` returns once the specs are written, not once they run. A new build that
 # never turns healthy is rolled back by Swarm on its own, and without this wait the deploy would
-# look like it went through. Waits for backend, frontend and static-map to converge on this build, and fails on
+# look like it went through. Waits for backend, frontend and static-map to converge, and fails on
 # a rollback or a timeout. The bound covers the healthcheck's start_period (180s), its retries, the
 # 30s monitor window and a rollback.
 DEPLOY_TIMEOUT="${DEPLOY_TIMEOUT:-600}"
 
-# Ok when service $1 runs this build alone, healthy, and has no update in flight; "failed: <why>"
-# when it never will; nothing yet.
+# Ok when service $1 runs this build (static-map: the pinned version) alone, healthy, and has no
+# update in flight; "failed: <why>" when it never will; nothing yet.
 rollout_state() {
   local service="$1" name="${ENV_NAME}_$1" expected="pedalons-$1:$ENV_NAME$suffix"
-  [[ "$1" == static-map ]] && expected="pedalons-static-map:$ENV_NAME$sm_suffix"
+  [[ "$1" == static-map ]] && expected="$static_map_image"
   local spec_image status state
   local -a running
   spec_image="$(docker service inspect -f '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$name" \
@@ -281,7 +269,7 @@ rollout_state() {
   return 0
 }
 
-log "waiting for backend, frontend and static-map to run the build of ${suffix#-} (up to ${DEPLOY_TIMEOUT}s)"
+log "waiting for backend and frontend to run the build of ${suffix#-}, static-map $static_map_image (up to ${DEPLOY_TIMEOUT}s)"
 deadline=$((SECONDS + DEPLOY_TIMEOUT))
 pending=(backend frontend static-map)
 while ((${#pending[@]} > 0)); do
@@ -289,7 +277,13 @@ while ((${#pending[@]} > 0)); do
   for service in "${pending[@]}"; do
     state="$(rollout_state "$service")"
     case "$state" in
-      ok) log "$service runs the build of ${suffix#-}" ;;
+      ok)
+        if [[ "$service" == static-map ]]; then
+          log "static-map runs $static_map_image"
+        else
+          log "$service runs the build of ${suffix#-}"
+        fi
+        ;;
       failed:*)
         die "$service ${state#failed: } — see: docker service ps --no-trunc ${ENV_NAME}_$service"
         ;;
@@ -305,7 +299,7 @@ done
 
 # Drop old builds, newest KEEP_BUILDS kept. The image in each service's spec is never dropped, nor
 # the one of its previous spec — what `docker service rollback` goes back to.
-for service in backend frontend static-map; do
+for service in backend frontend; do
   keep=()
   for field in Spec PreviousSpec; do
     keep+=("$(docker service inspect -f "{{with .$field}}{{.TaskTemplate.ContainerSpec.Image}}{{end}}" \

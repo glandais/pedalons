@@ -4,11 +4,12 @@
 // Outputs:
 //   frontend/src/lib/mapColors.generated.ts
 //   mobile/lib/core/theme/map_colors.generated.dart
-//   static-map/src/mapColors.generated.ts (trace colours and strokes only, no import)
+//   contracts/static-map-colors.generated.ts (trace colours and strokes only, no import): the copy for
+//   the static-map repository, where it is src/mapColors.generated.ts (docs/LEDGER_*.md OPS-77)
 //
 // Only colours and stroke geometry are shared. How a trace is drawn (layers, casing, dashes) stays
-// in each client: TraceLayers.tsx on the web, PdlMapController on the mobile, static-map/src/trace.ts
-// on the thumbnails.
+// in each client: TraceLayers.tsx on the web, PdlMapController on the mobile, src/trace.ts of
+// github.com/glandais/static-map on the thumbnails.
 
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -19,7 +20,7 @@ const outputs = {
   openapi: path.join(repoRoot, 'contracts', 'openapi.json'),
   ts: path.join(repoRoot, 'frontend', 'src', 'lib', 'mapColors.generated.ts'),
   dart: path.join(repoRoot, 'mobile', 'lib', 'core', 'theme', 'map_colors.generated.dart'),
-  staticMap: path.join(repoRoot, 'static-map', 'src', 'mapColors.generated.ts'),
+  staticMap: path.join(repoRoot, 'contracts', 'static-map-colors.generated.ts'),
 }
 
 const TONES = ['light', 'dark']

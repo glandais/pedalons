@@ -96,8 +96,9 @@ scripts/deploy.sh --rev HEAD~1                    # or any earlier commit still 
 `deploy.sh` keeps the last five builds per image (and whatever a service runs or would roll back
 to), and drops the older ones; `--rev` of a dropped commit means `git checkout` + `./build.sh`.
 
-static-map is the exception for `--rev`: a commit older than the service has no image of it, so `deploy.sh`
-keeps the static-map build now running (else HEAD's) and logs it, and waits for that one in its rollout check.
+static-map is not built here (ledger `OPS-77`): `deploy.sh` pulls the published version that `docker-compose.yml`
+pins before it changes anything, and waits for it in its rollout check. `--rev` only picks the backend and
+frontend builds: static-map stays at the version of the checked-out file.
 
 **For about a minute, two backends run against the same database.** What that asks of the code:
 
@@ -253,7 +254,7 @@ password alone has no business on a public interface. Reach it through `docker e
 
 Three services stay per-environment on purpose, even though they look shareable:
 
-- **static-map** (ledger `OPS-72`) — the thumbnail renderer is built by `build.sh` from the commit and carries the basemap style and the trace palette, so changing the basemap is a deployment, not an operation on a shared service; it sits on the environment's own network only, where its bare name is unambiguous, and `deploy.sh` waits for it like for the backend and the frontend.
+- **static-map** (ledger `OPS-72`) — the thumbnail renderer, the published image `ghcr.io/glandais/static-map` (ledger `OPS-77`), carries the basemap style and the trace palette, and its version is pinned in `docker-compose.yml`, so changing the basemap is a deployment, not an operation on a shared service; it sits on the environment's own network only, where its bare name is unambiguous, and `deploy.sh` waits for it like for the backend and the frontend.
 
 - **imgproxy/varnish** — imgproxy only takes a single global `IMGPROXY_S3_ENDPOINT`, so one instance
   cannot serve two MinIO backends. They become shareable if and when MinIO is shared.
@@ -1085,25 +1086,26 @@ full rebuild recreates it.
 The thumbnails are drawn on the clients' default basemap, « Route » — `@glandais/cycling-style`
 `style-road.json` and `style-road-dark.json` (ledger `OPS-71`). The clients load it from jsDelivr,
 pinned on its major (`@1`); static-map renders the thumbnails from a **copy**,
-`static-map/styles/cycling-road*.json` (1.0.1), built into its image, which only changes when
+`styles/cycling-road*.json` (1.0.1) in [its repository](https://github.com/glandais/static-map), built into its image, which only changes when
 someone replaces it (ledger `OPS-72`; tileserver-gl and its copy under `data/tileserver/` left on
 2026-12-01, `OPS-73`). The copy keeps pointing at VersaTiles' tiles, glyphs and `base` sprite and at
 the `cyclo` sprite on GitHub Pages, so a release that renames a sprite can still break it — as on 14
 September 2026, when the `basics` sprite went away and every thumbnail came out black. static-map no
 longer draws such a map: a missing tile, sprite or glyph range answers `502` (« whole map or
-nothing », `static-map/CLAUDE.md`), the backend keeps the old thumbnail and retries later.
+nothing », [its `CLAUDE.md`](https://github.com/glandais/static-map/blob/develop/CLAUDE.md)), the backend keeps the old thumbnail and retries later.
 
 To move the copy to a new release (or another style):
 
 1. take `dist/style-road.json` and `dist/style-road-dark.json` of the release
    (`https://cdn.jsdelivr.net/npm/@glandais/cycling-style@<version>/dist/…`) into
-   `static-map/styles/`, and check the render locally (`docker compose up -d static-map`, then
-   `POST http://127.0.0.1:18004/v1/render` in both tones, see `static-map/CLAUDE.md`): a `502` names
-   the resource that failed;
-2. bump `MapThumbnailRenderer.VERSION`, with a migration recreating the partial index
+   `styles/` of the static-map repository, and check the render in both tones as its `CLAUDE.md`
+   says: a `502` names the resource that failed;
+2. release it there (tag `vX.Y.Z`, whose workflow publishes the image), and pin that version in
+   `docker-compose.yml` here;
+3. bump `MapThumbnailRenderer.VERSION`, with a migration recreating the partial index
    `team_entities_thumbnail_behind`, which inlines it (V101 for version 3);
-3. deploy each environment (`scripts/deploy.sh`): static-map and the backend come from the same
-   commit. The thumbnails already drawn are redrawn by the catch-up below; new saves draw on the
+4. deploy each environment (`scripts/deploy.sh`): the commit carries both the static-map version and
+   the backend. The thumbnails already drawn are redrawn by the catch-up below; new saves draw on the
    new style at once. static-map keeps no tile on disk (its 64 MiB cache is in memory), so nothing
    is left to purge.
 

@@ -86,10 +86,8 @@ services:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
 
   # The %dev backend reaches the thumbnail renderer here (STATIC_MAP_URL defaults to localhost:18004
-  # there). No profile: like postgres, it is a backing service of `mvn quarkus:dev`. `build` makes a
-  # bare `docker compose up -d --build` work before ./build.sh has ever run.
+  # there). No profile: like postgres, it is a backing service of `mvn quarkus:dev`.
   static-map:
-    build: static-map
     ports:
       - "127.0.0.1:18004:8080"
 

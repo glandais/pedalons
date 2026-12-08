@@ -24,7 +24,6 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
-      static-map: ${{ steps.filter.outputs.static-map }}
       mobile: ${{ steps.filter.outputs.mobile }}
       karoo: ${{ steps.filter.outputs.karoo }}
       dependency-graph: ${{ steps.filter.outputs.dependency-graph }}
@@ -38,19 +37,14 @@ jobs:
             backend:
               - 'backend/**'
               - 'pom.xml'
-              # The backend's tests build the static-map image (StaticMapTestResource).
-              - 'static-map/**'
+              # The backend's tests run the images pinned there, static-map's among them (ContainerImages).
+              - 'docker-compose.yml'
             frontend:
               - 'frontend/**'
               # The help pages are checked against the app's labels (helpPages.test.ts).
               - 'mobile/assets/l10n/**'
               - 'contracts/**'
               - 'scripts/check-map-colors.mjs'
-              - 'scripts/generate-map-colors.mjs'
-              - 'scripts/lib/**'
-            static-map:
-              - 'static-map/**'
-              - 'contracts/map-colors.yaml'
               - 'scripts/generate-map-colors.mjs'
               - 'scripts/lib/**'
             mobile:
@@ -118,68 +112,6 @@ jobs:
         with:
           directory: backend
 
-  # The thumbnail renderer (ledger OPS-72): its own tests, then the image itself, which must build
-  # and answer /health without any outside server (the healthcheck contacts none).
-  static-map:
-    name: Static map
-    needs: [changes]
-    if: needs.changes.outputs.static-map == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      # The version the static-map image runs (static-map/Dockerfile), kept in static-map/.nvmrc.
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: static-map/.nvmrc
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          package_json_file: static-map/package.json
-
-      - name: Get pnpm store directory
-        shell: bash
-        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-      - name: Cache pnpm store
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-static-map-${{ hashFiles('static-map/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-static-map-
-
-      - name: Install dependencies
-        working-directory: ./static-map
-        run: pnpm install --frozen-lockfile
-
-      - name: Format check
-        working-directory: ./static-map
-        run: pnpm run format:check
-
-      - name: Type check
-        working-directory: ./static-map
-        run: pnpm run typecheck
-
-      - name: Test
-        working-directory: ./static-map
-        run: pnpm test run
-
-      - name: Build image
-        run: docker build -t pedalons-static-map:ci static-map
-
-      - name: Image answers /health
-        run: |
-          docker run -d --name static-map-ci -p 127.0.0.1:18004:8080 pedalons-static-map:ci
-          for i in $(seq 1 60); do
-            curl -fsS http://127.0.0.1:18004/health && exit 0
-            sleep 1
-          done
-          docker logs static-map-ci
-          exit 1
-
   frontend:
     name: Frontend
     needs: [changes]
@@ -215,13 +147,13 @@ jobs:
         working-directory: ./frontend
         run: pnpm install --frozen-lockfile
 
-      # Map trace palette (ledger BRAND-12): the checker, then the generator, then both generated
+      # Map trace palette (ledger BRAND-12): the checker, then the generator, then the generated
       # files must already be what contracts/map-colors.yaml says.
       - name: Map palette
         working-directory: ./frontend
         run: |
           pnpm run generate-map-colors
-          git diff --exit-code -- src/lib/mapColors.generated.ts ../mobile/lib/core/theme/map_colors.generated.dart ../static-map/src/mapColors.generated.ts
+          git diff --exit-code -- src/lib/mapColors.generated.ts ../mobile/lib/core/theme/map_colors.generated.dart ../contracts/static-map-colors.generated.ts
 
       - name: Lint
         working-directory: ./frontend

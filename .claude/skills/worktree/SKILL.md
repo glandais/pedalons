@@ -1,6 +1,6 @@
 ---
 name: worktree
-description: Créer et préparer un worktree git de Pédalons (fichiers ignorés à copier, dépendances frontend et static-map, textes légaux), puis y lancer la pile locale ou les e2e sans casser celle du dépôt principal. À utiliser quand on demande de créer un worktree, ou quand un build, un test ou une pile échoue dans un worktree.
+description: Créer et préparer un worktree git de Pédalons (fichiers ignorés à copier, dépendances frontend, textes légaux), puis y lancer la pile locale ou les e2e sans casser celle du dépôt principal. À utiliser quand on demande de créer un worktree, ou quand un build, un test ou une pile échoue dans un worktree.
 ---
 
 # Worktrees de Pédalons
@@ -28,9 +28,6 @@ cp "$MAIN/karoo/local.properties" "$W/karoo/"
 
 # Frontend
 cd "$W/frontend" && pnpm install && pnpm copy-legal
-
-# Static map
-cd "$W/static-map" && pnpm install
 ```
 
 Ne jamais afficher le contenu des `.env` ni des clés : on les copie, on ne les lit pas.
@@ -43,7 +40,6 @@ Ce que chaque étape évite :
 | `backend/keys/*.pem` | tout test backend qui appelle `getAccessToken` échoue avec `JwtSignatureException: SRJWT05009`, alors que le code testé est correct |
 | `karoo/local.properties` | `./gradlew build` échoue avec « SDK location not found ». S'il manque aussi dans `MAIN` : `echo "sdk.dir=$HOME/Android/Sdk" > karoo/local.properties` (`ANDROID_HOME` n'est pas défini dans le shell) |
 | `pnpm install` (`frontend/`) | pas de `node_modules` : rien ne se construit dans `frontend/` |
-| `pnpm install` (`static-map/`) | `./format.sh` s'arrête sur « static-map/node_modules is missing », et ni `pnpm typecheck` ni `pnpm test` ne tournent dans `static-map/` |
 | `pnpm copy-legal` | `frontend/src/assets/legal/` (ignoré par git) reste vide. `predev`, `prebuild` et `pretest` le relancent, mais `tsgo`, ESLint ou Vitest lancés directement n'y passent pas |
 
 ## Pile locale depuis un worktree

@@ -9,7 +9,8 @@ import jakarta.ws.rs.core.Response;
 
 /**
  * The internal {@code static-map} service, which draws a map with tracks as an image (docs/LEDGER_*.md
- * API-238). Its HTTP contract is written in {@code static-map/CLAUDE.md}, section « HTTP contract ».
+ * API-238). Its HTTP contract is written in the {@code CLAUDE.md} of
+ * https://github.com/glandais/static-map, section « HTTP contract ».
  *
  * <p>Not a {@code @RegisterRestClient}: built by program in {@code MapThumbnailRenderer}, like
  * {@code RouteDetailsGateway}. A status of 400 or more comes out as a {@code
