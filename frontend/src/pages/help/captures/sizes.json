@@ -1,0 +1,66 @@
+{
+  "invite-members-form.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "invite-members-form.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "invite-members-form.site.en": {
+    "width": 440,
+    "height": 400
+  },
+  "invite-members-form.site.fr": {
+    "width": 440,
+    "height": 415
+  },
+  "invite-members-pending.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "invite-members-pending.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "invite-members-pending.site.en": {
+    "width": 1072,
+    "height": 200
+  },
+  "invite-members-pending.site.fr": {
+    "width": 1072,
+    "height": 200
+  },
+  "join-ride-groups.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "join-ride-groups.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "join-ride-groups.site.en": {
+    "width": 456,
+    "height": 468
+  },
+  "join-ride-groups.site.fr": {
+    "width": 456,
+    "height": 468
+  },
+  "join-ride-joined.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "join-ride-joined.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "join-ride-joined.site.en": {
+    "width": 456,
+    "height": 551
+  },
+  "join-ride-joined.site.fr": {
+    "width": 456,
+    "height": 551
+  }
+}

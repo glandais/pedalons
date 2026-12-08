@@ -31,6 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Les images de l'aide, que build.sh exige — pas tout le LFS : les captures des stores n'y servent pas.
+      - name: Fetch the help centre's pictures (LFS)
+        run: git lfs pull --include='frontend/src/pages/help/captures/*'
+
       # Le seul verrou entre la suite et une vraie boîte aux lettres : le mailer du backend doit viser
       # mailpit, rien d'autre. Vérifié avant que quoi que ce soit démarre.
       - name: Mail goes to mailpit only

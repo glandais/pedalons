@@ -6,11 +6,15 @@ Only members of the team can sign up. You join one group, and only one per ride.
 2. Compare the groups: average speed, distance, elevation gain and, if it differs, start time.
 3. On the group you choose, tap **Join**.
 
-The **Joined** badge appears on your group.
+![The groups of a ride, each with its Join button](join-ride-groups)
+
+The **Joined** badge (**Registered** in the app) appears on your group.
 
 ## Switch to another group
 
 Tap **Switch to…** on the other group. Your registration moves in one go. If that group is full, you keep your current place.
+
+![Your group, with Leave the group, and another group, with its Switch to button](join-ride-joined)
 
 ## Leave the ride
 

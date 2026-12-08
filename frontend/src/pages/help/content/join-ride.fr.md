@@ -6,11 +6,15 @@ L'inscription est réservée aux membres de l'équipe. Elle se fait dans un grou
 2. Comparez les groupes : vitesse moyenne, distance, dénivelé positif et, s'il diffère, horaire de départ.
 3. Sur le groupe choisi, touchez **Rejoindre**.
 
+![Les groupes d'une sortie, avec le bouton Rejoindre sur chacun](join-ride-groups)
+
 Le badge **J'y vais** apparaît sur votre groupe.
 
 ## Changer de groupe
 
 Touchez **Changer pour…** sur l'autre groupe. Votre inscription y passe d'un coup. Si ce groupe est complet, vous gardez votre place actuelle.
+
+![Votre groupe, avec Quitter le groupe, et un autre groupe, avec le bouton Changer pour](join-ride-joined)
 
 ## Se désinscrire
 

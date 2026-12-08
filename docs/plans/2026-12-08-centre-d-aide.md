@@ -18,7 +18,7 @@ Plan du 2026-12-08. Ledger `WEB-289`. L'administration de la plateforme est hors
 | Support | Pages publiques du site, rendues en SSR. L'app ouvre ces pages dans le navigateur : une correction se voit sans nouvelle build |
 | Publics | Sans équipe, membres, organisation, administration d'équipe |
 | Langues | Français rédigé et relu d'abord, anglais ensuite, avant la publication |
-| Images | Texte seul dans la première version |
+| Images | Texte seul dans la première version ; captures du site et de l'app depuis le même jour, par un script (`WEB-293`) |
 
 ## 3. Forme
 

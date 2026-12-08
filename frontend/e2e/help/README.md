@@ -1,0 +1,53 @@
+# The help centre's captures
+
+Every picture of `/aide` is taken by a scenario, on the site and in the app, in French and in
+English (ledger `WEB-293`). None is made by hand: a screen that changes is captured again, by the
+same command.
+
+```bash
+scripts/recette.sh build && scripts/recette.sh up   # the e2e stack, on the code to capture
+node scripts/help-captures.mjs                      # seed, site, app, build
+node scripts/help-captures.mjs site join-ride --lang fr   # one page, one language…
+node scripts/help-captures.mjs build                # …then the files the pages show
+```
+
+The scenarios write on the stack: same courtesy as a test run when another session uses it. `site`
+and `app` share their accounts and their ride, so they run one after the other, never together.
+
+| Step | What it does |
+|---|---|
+| `seed` | The demo clubs of the store captures, on the e2e stack (`mobile/screenshots/seed.py --target e2e`): two clubs around Annecy, one per language, fictional members only. Kept from one run to the next; `--rebuild` starts them over |
+| `site` | Playwright, `*.help.ts` in this directory, one file per page |
+| `app` | Patrol on the Android phone plugged in, `mobile/help_captures/`, one function per page |
+| `build` | Crops, draws the rings, encodes to `frontend/src/pages/help/captures/`, then empties `.e2e/help-captures/` |
+
+## Adding a capture
+
+1. In both `content/<page>.<language>.md`: `![What the picture shows](<page>-<name>)`, after the
+   step it illustrates. The text in brackets is read aloud in place of the picture: never empty.
+2. In `<page>.help.ts`, bring the screen to that state and call `shot('<page>-<name>', { region,
+   highlight })`: `region` is what is kept, `highlight` the controls the step names.
+3. In `mobile/help_captures/<page>.dart`, the same with the app's keys; a new page is also declared
+   in `help_captures_test.dart`. A screen the app does not have is left out: the site's picture is
+   then shown to everyone.
+4. Run `site`, `app` and `build` for that page, **look at the pictures**, commit them.
+
+`helpPages.test.ts` fails on a picture without a file, missing in one language, or no longer shown.
+
+## Rules
+
+- **Labels come from the catalogues** (`label('rides.detail.groups.join')`), never written in the
+  scenario: both languages run the same one, and a renamed key no longer compiles.
+- **A scenario puts back what it needs first** (leaves the groups, cancels the invitations): it
+  starts from any state, and runs twice in a row.
+- **Dates do not move.** The clubs' rides hang on the first Monday of next June, not on today, so a
+  new run shows the same dates until May. `build` keeps the file of a picture that did not visibly
+  change: the repository only takes the ones that did.
+- **Addresses on screen are `@example.com`**, and nothing shows the stack's name (« Pédalons E2E »,
+  in the header and the footer): crop it out.
+- **The phone's owner does not appear.** The status bar is cropped out and heads-up notifications are
+  held off during the run; that setting and « stay awake » are given back at the end. `app` refuses
+  to run over the store's app, which Patrol would uninstall.
+- **The pictures are in Git LFS** (`.gitattributes`). Whoever builds the site needs the files, not
+  their pointers: `build.sh` stops otherwise and says what to run, `recette.sh` copies them to the
+  remote stack's machine, the nightly e2e workflow pulls these alone.

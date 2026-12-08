@@ -28,6 +28,7 @@ honours it), openssl,
 ### 1. Clone and write the `.env`
 
 ```bash
+git lfs install                    # once per machine: the help centre's pictures are in Git LFS
 git clone git@github.com:glandais/pedalons.git tribly
 cd tribly
 cp .env.example .env

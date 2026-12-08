@@ -32,6 +32,17 @@ else
   COMMIT_TAG="$ENV_NAME$(image_suffix)"
 fi
 
+# The help centre's pictures are in Git LFS: without it a checkout holds text pointers, which would
+# be served as broken pictures.
+require_help_captures() {
+  local captures="$ROOT/frontend/src/pages/help/captures"
+  if grep -lq '^version https://git-lfs' "$captures"/*.webp; then
+    echo "build: the help centre's pictures are Git LFS pointers. Install git-lfs, then:" >&2
+    echo "  git lfs install --local && git lfs pull --include='frontend/src/pages/help/captures/*'" >&2
+    exit 1
+  fi
+}
+
 build_backend() {
   cd "$ROOT/backend"
   export QUARKUS_CONTAINER_IMAGE_GROUP=""
@@ -69,6 +80,9 @@ carry_over() {
   docker tag "$image:$ENV_NAME" "$image:$COMMIT_TAG"
 }
 
+if [ "$TARGET" != "backend" ]; then
+  require_help_captures
+fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "backend" ]; then
   build_backend
 fi

@@ -7,6 +7,8 @@ You need the Administrator role in the team (shown as **Admin** on the site). Th
 3. Enter the address and choose the role: Member, Organizer or Administrator.
 4. Tap **Send invitation**.
 
+![The invitation form: e-mail address, role and send button](invite-members-form)
+
 The person receives an e-mail. They join the team only if they accept, with an account at the invited address whose e-mail is verified.
 
 ## Follow your invitations
@@ -15,6 +17,8 @@ The person receives an e-mail. They join the team only if they accept, with an a
 
 - **Resend** sends a new link. The old one stops working.
 - **Cancel invitation** withdraws it, for example if the address is misspelled.
+
+![A pending invitation, with the buttons to resend and to cancel it](invite-members-pending)
 
 ## If the invitation does not work
 

@@ -79,8 +79,14 @@ Future<void> openApp(PatrolIntegrationTester $) async {
 }
 
 /// Mounts the app already signed in as [user], as if they had logged in on an earlier launch.
-Future<void> openAppSignedIn(PatrolIntegrationTester $, TestUser user) async {
-  await _forgetPreviousTest();
+///
+/// [locale] is the language the app starts in; the help centre's captures take both.
+Future<void> openAppSignedIn(
+  PatrolIntegrationTester $,
+  TestUser user, {
+  String locale = 'fr',
+}) async {
+  await _forgetPreviousTest(locale: locale);
   await SecureTokenStorage().saveRefreshToken(user.refreshToken);
   await _pumpApp($);
 }
@@ -133,7 +139,7 @@ Future<T> eventually<T>(
   }
 }
 
-Future<void> _forgetPreviousTest() async {
+Future<void> _forgetPreviousTest({String locale = 'fr'}) async {
   await SecureTokenStorage().clearAll();
   final preferences = await SharedPreferences.getInstance();
   await preferences.clear();
@@ -141,7 +147,7 @@ Future<void> _forgetPreviousTest() async {
   // follow the device: French on the iOS simulator, English on a stock Android emulator, where
   // every « shows(key, 'Réessayez…') » came back false. This is easy_localization's own saved
   // choice (`EasyLocalizationController._saveLocale`), read by `ensureInitialized` in `createApp`.
-  await preferences.setString('locale', 'fr');
+  await preferences.setString('locale', locale);
 }
 
 Future<void> _pumpApp(PatrolIntegrationTester $) async {

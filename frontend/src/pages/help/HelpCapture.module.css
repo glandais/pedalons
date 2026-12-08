@@ -1,0 +1,35 @@
+/* Both pictures are in the server's HTML and one is hidden here, not in React: the server cannot
+   know the device, and a phone would otherwise load the site's picture, then swap it. A lazy picture
+   that is not displayed is not downloaded. */
+.picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+/* A phone's screen: readable without filling the column. */
+.picture[data-view='app'] {
+  width: min(20rem, 100%);
+}
+
+.capture[data-choice='site'] > .picture[data-view='app'],
+.capture[data-choice='app'] > .picture[data-view='site'] {
+  display: none;
+}
+
+.capture[data-choice='device'] > .picture[data-view='app'] {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .capture[data-choice='device'] > .picture[data-view='app'] {
+    display: block;
+  }
+
+  .capture[data-choice='device'] > .picture[data-view='site'] {
+    display: none;
+  }
+}

@@ -1680,7 +1680,11 @@ leaves no container to copy into, through a throwaway container mounting the vol
 On a **new host**, the order matters — you need `.env` before anything else can read its own config:
 
 ```bash
-git clone <repo> ~/prod && cd ~/prod
+# git-lfs holds the help centre's pictures, which build.sh requires; the store captures stay out
+apt install git-lfs
+GIT_LFS_SKIP_SMUDGE=1 git clone <repo> ~/prod && cd ~/prod
+git config lfs.fetchinclude 'frontend/src/pages/help/captures/*'
+git lfs install --local && git lfs pull
 
 # 0. age, and the private key on a RAM-backed file (see above)
 apt install age

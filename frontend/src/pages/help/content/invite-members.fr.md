@@ -7,6 +7,8 @@ Il faut le rôle Administrateur dans l'équipe. La personne invitée n'a pas bes
 3. Saisissez l'adresse et choisissez le rôle : Membre, Organisateur ou Administrateur.
 4. Touchez **Envoyer l'invitation**.
 
+![Le formulaire d'invitation : adresse e-mail, rôle et bouton d'envoi](invite-members-form)
+
 La personne reçoit un e-mail. Elle ne rejoint l'équipe que si elle accepte, avec un compte ouvert à l'adresse invitée et dont l'e-mail est vérifié.
 
 ## Suivre les invitations
@@ -15,6 +17,8 @@ Les **Invitations en attente** s'affichent sur la même page. Une invitation est
 
 - **Renvoyer** envoie un nouveau lien. L'ancien ne fonctionne plus.
 - **Annuler l'invitation** la retire, par exemple si l'adresse est mal orthographiée.
+
+![Une invitation en attente, avec les boutons pour la renvoyer et pour l'annuler](invite-members-pending)
 
 ## Si l'invitation n'aboutit pas
 

@@ -94,6 +94,9 @@ sync_remote() {
   git -C "$ROOT" diff HEAD --binary | ssh "$HOST" "cd ~/$REMOTE_DIR && git apply --allow-empty"
   (cd "$ROOT" && git ls-files -z --others --exclude-standard | tar --null -T - -cf -) |
     ssh "$HOST" "cd ~/$REMOTE_DIR && tar xf -"
+  # In Git LFS, which the remote clone does not have: the files themselves, or build.sh refuses.
+  (cd "$ROOT" && tar -cf - frontend/src/pages/help/captures) |
+    ssh "$HOST" "cd ~/$REMOTE_DIR && tar xf -"
 }
 
 # scripts/e2e.sh over there, the Stadia Maps key on stdin (compose needs it for every command but

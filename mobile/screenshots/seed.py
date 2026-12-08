@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 """Seeds the fictional demo clubs: on staging for the store screenshots, on prod for
-the store reviewers' test account.
+the store reviewers' test account, on the e2e stack for the help centre's captures.
 
     python3 screenshots/seed.py                  # staging: create what is missing, rebuild both clubs
     python3 screenshots/seed.py --dry-run        # print the plan, touch nothing
     MARKETPLACE_TESTER_PASSWORD=… python3 screenshots/seed.py --target prod
     MARKETPLACE_TESTER_PASSWORD=… python3 screenshots/seed.py --target prod --refresh
+    python3 screenshots/seed.py --target e2e     # the help centre (scripts/help-captures.mjs seed)
+
+`--target e2e` builds the same clubs on the e2e stack (http://localhost, never anything else),
+without SSH nor SQL: the links are read in mailpit and the stack's bootstrap admin adds the
+members. The clubs are kept from one run to the next, with every date hung on the first Monday
+of June (`e2e_anchor`) rather than on today: a capture taken again months later shows the same
+dates. They are rebuilt when that Monday changes, or with `--rebuild`. Accounts and slugs go to
+.e2e/demo.json.
 
 `--target prod` builds the same two clubs on www.pedalons.fr for the account given
 to the Apple, Google and Garmin reviewers (marketplace-tester@pedalons.fr, which
@@ -54,9 +62,11 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import html
 import json
 import os
 import random
+import re
 import secrets
 import subprocess
 import sys
@@ -74,16 +84,25 @@ TARGETS = {
                 "accounts": HERE / "accounts.local.json"},
     "prod": {"api": "https://www.pedalons.fr", "env": "pedalons-prod",
              "accounts": HERE / "accounts.prod.local.json"},
+    "e2e": {"api": "http://localhost:8190", "env": "tribly-e2e",
+            "accounts": HERE.parents[1] / ".e2e" / "demo.json"},
 }
 TARGET = sys.argv[sys.argv.index("--target") + 1] if "--target" in sys.argv else "staging"
 if TARGET not in TARGETS:
     sys.exit(f"--target must be one of {', '.join(TARGETS)}")
 PROD = TARGET == "prod"
+E2E = TARGET == "e2e"
 
 API = TARGETS[TARGET]["api"]
 SSH = "pedalons@pedalons.fr"
 ENV_NAME = TARGETS[TARGET]["env"]
-INBOX = "gabriel.landais+pdl-demo-{key}@gmail.com"
+# On the e2e stack, the reserved .test domain and a password that is no secret: mail only ever
+# reaches mailpit.
+INBOX = "{key}@demo.test" if E2E else "gabriel.landais+pdl-demo-{key}@gmail.com"
+E2E_PASSWORD = "demo-pedalons"
+E2E_MAILPIT = "http://localhost:18025"
+# The stack's bootstrap admin, with the password frontend/e2e/global-setup.ts gives it.
+E2E_ADMIN = {"email": "admin@e2e.test", "password": "e2e-admin-password"}
 TZ = ZoneInfo("Europe/Paris")
 
 ACCOUNTS = Path(os.environ.get("SEED_ACCOUNTS") or TARGETS[TARGET]["accounts"])
@@ -91,6 +110,7 @@ PLAN = HERE / "plan.json"
 
 DRY_RUN = "--dry-run" in sys.argv
 REFRESH = "--refresh" in sys.argv
+REBUILD = "--rebuild" in sys.argv
 if REFRESH and not PROD:
     sys.exit("--refresh keeps the prod clubs up to date: use it with --target prod")
 # Healthchecks URL of the daily refresh: /start, then success or /fail with the error.
@@ -214,6 +234,8 @@ def call(method: str, path: str, body=None, token: str | None = None):
 
 
 def sql(statement: str) -> str:
+    if E2E:
+        raise RuntimeError("--target e2e runs no SQL")
     # A Swarm task container has no fixed name: found by its service label, then by the
     # compose name — scripts/_backup_common.sh container_of.
     container = (f'"$(docker ps -q --filter label=com.docker.swarm.service.name={ENV_NAME}_postgres | head -n1)"'
@@ -288,9 +310,27 @@ def save_accounts(accounts: dict, keys: list) -> dict:
     return stored
 
 
+def mailpit_token(email: str) -> str:
+    """The token of the newest mail to `email` nobody opened (reading one marks it read)."""
+    query = urllib.parse.quote(f'to:"{email}" is:unread')
+    for _ in range(40):
+        with urllib.request.urlopen(f"{E2E_MAILPIT}/api/v1/search?query={query}&limit=20", timeout=10) as resp:
+            messages = json.loads(resp.read())["messages"] or []
+        for message in messages:
+            with urllib.request.urlopen(f"{E2E_MAILPIT}/api/v1/message/{message['ID']}", timeout=10) as resp:
+                found = re.search(r"[?&]token=([^\s&\"<>]+)", json.loads(resp.read())["Text"])
+            if found:
+                return found.group(1)
+        clock.sleep(0.5)
+    raise RuntimeError(f"no mail with a link for {email} in mailpit")
+
+
 def known_token(email: str, token_type: str) -> str:
     """Swaps the hash of `email`'s pending `token_type` token for the hash of a token
-    this script knows, and returns that token: no inbox is read."""
+    this script knows, and returns that token: no inbox is read. On the e2e stack, the
+    token of the mail itself."""
+    if E2E:
+        return mailpit_token(email)
     token = secrets.token_urlsafe(32)
     token_hash = base64.b64encode(hashlib.sha256(token.encode()).digest()).decode()
     updated = sql(
@@ -303,7 +343,8 @@ def known_token(email: str, token_type: str) -> str:
 
 def ensure_account(accounts: dict, key: str, name: str) -> dict:
     """Signs `key` in, registering and verifying it first if it doesn't exist."""
-    acc = accounts.get(key) or {"email": INBOX.format(key=key), "password": secrets.token_urlsafe(18)}
+    acc = accounts.get(key) or {"email": INBOX.format(key=key),
+                                "password": E2E_PASSWORD if E2E else secrets.token_urlsafe(18)}
     accounts[key] = acc
     try:
         auth = call("POST", "/api/auth/login", {"email": acc["email"], "password": acc["password"]})
@@ -311,11 +352,11 @@ def ensure_account(accounts: dict, key: str, name: str) -> dict:
         if e.status not in (400, 401):
             raise
         try:
-            call("POST", "/api/auth/register", {"email": acc["email"], "displayName": name,
-                                                 "password": acc["password"], "acceptTerms": True})
+            call("POST", "/api/auth/register", {"email": acc["email"], "displayName": name, "acceptTerms": True})
             print(f"  registered {name} <{acc['email']}>")
             auth = call("POST", "/api/auth/verify-email",
-                        {"token": known_token(acc["email"], "EMAIL_VERIFICATION")})
+                        {"token": known_token(acc["email"], "EMAIL_VERIFICATION"),
+                         "password": acc["password"]})
         except ApiError as e:
             if "EMAIL_ALREADY_EXISTS" not in e.body:
                 raise
@@ -367,25 +408,71 @@ def wait_for_fan_out(slug: str) -> None:
 # ---------------------------------------------------------------- routes
 
 
-def routed_points(via: list, profile: str, token: str) -> list:
+# Both clubs have the same routes, and each leg is billed: routed once per run, and on the e2e
+# stack once for all (the file is not versioned: delete it after changing ROUTES).
+E2E_TRACKS = HERE.parents[1] / ".e2e" / "demo-tracks.json"
+ROUTED: dict = json.loads(E2E_TRACKS.read_text()) if E2E and E2E_TRACKS.exists() else {}
+
+
+def routed_points(route: dict, team: str, token: str) -> list:
+    """The track of a ROUTES entry. Routed for the club (`teamSlug`): a domain may have its own
+    GPX planner off, as the e2e stack's."""
+    if route["key"] in ROUTED:
+        return ROUTED[route["key"]]
     points: list = []
-    for (a, b) in zip(via, via[1:]):
-        leg = call("POST", "/api/router", {"from": {"lat": a[0], "lng": a[1]},
-                                           "to": {"lat": b[0], "lng": b[1]}, "profile": profile}, token)
+    for (a, b) in zip(route["via"], route["via"][1:]):
+        leg = call("POST", "/api/router", {"from": {"lat": a[0], "lng": a[1]}, "to": {"lat": b[0], "lng": b[1]},
+                                           "profile": route["profile"], "teamSlug": team}, token)
         coords = leg["route"]["coordinates"]
         if points:
             coords = coords[1:]
         points += [{"lng": c[0], "lat": c[1]} for c in coords]
+    ROUTED[route["key"]] = points
+    if E2E:
+        E2E_TRACKS.parent.mkdir(exist_ok=True)
+        E2E_TRACKS.write_text(json.dumps(ROUTED))
     return points
+
+
+def track_preview(name: str, points: list, token: str) -> dict:
+    """The preview a route is created from: the planner's on staging and prod. The e2e domain has
+    its GPX planner off, so there the track is uploaded as a GPX file."""
+    if not E2E:
+        return call("POST", "/api/gpx-previews/from-points", {"name": name, "points": points}, token)
+    trkpts = "".join(f'<trkpt lat="{p["lat"]}" lon="{p["lng"]}"/>' for p in points)
+    gpx = ('<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Pedalons" '
+           f'xmlns="http://www.topografix.com/GPX/1/1"><trk><name>{html.escape(name)}</name>'
+           f"<trkseg>{trkpts}</trkseg></trk></gpx>")
+    boundary = secrets.token_hex(16)
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="gpxFile"; filename="track.gpx"\r\n'
+            f"Content-Type: application/gpx+xml\r\n\r\n{gpx}\r\n--{boundary}--\r\n").encode()
+    req = urllib.request.Request(f"{API}/api/gpx-previews", data=body, method="POST", headers={
+        "Accept": "application/json", "Authorization": f"Bearer {token}",
+        "Content-Type": f"multipart/form-data; boundary={boundary}"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            return json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        raise ApiError(e.code, e.read().decode(errors="replace")) from None
 
 
 # ---------------------------------------------------------------- club
 
 
+def e2e_anchor() -> date:
+    """The « today » of the e2e clubs: the first Monday of June, of the next year from May on."""
+    today = datetime.now(TZ).date()
+    d = date(today.year + (today.month >= 5), 6, 1)
+    return d + timedelta(days=-d.weekday() % 7)
+
+
+def demo_today() -> date:
+    return e2e_anchor() if E2E else datetime.now(TZ).date()
+
+
 def next_weekday(weekday: int, at: time, min_days: int = 1) -> datetime:
     """The next `weekday` (Mon=0) at least `min_days` away, at local `at`."""
-    today = datetime.now(TZ).date()
-    d = today + timedelta(days=min_days)
+    d = demo_today() + timedelta(days=min_days)
     while d.weekday() != weekday:
         d += timedelta(days=1)
     return datetime.combine(d, at, TZ)
@@ -603,13 +690,24 @@ def month_post(fr: bool, month: date) -> tuple:
     return title, text
 
 
-def seed_club(locale: str, acc: dict, viewer: dict) -> list:
-    lang = locale[:2]
-    fr = lang == "fr"
-    org = acc["julien"]["token"]
-    name = club_name(fr)
+E2E_SLUGS = {"fr": "vc-du-lac-d-annecy", "en": "annecy-lakeside-cycling"}
 
-    # One club per locale, rebuilt on every run.
+
+def delete_e2e_club(slug: str, org: str) -> None:
+    """Deletes the previous club, renamed first: a deleted club keeps its slug."""
+    try:
+        call("GET", f"/api/teams/{slug}", token=org)
+    except ApiError as e:
+        if e.status in (403, 404):
+            return
+        raise
+    print(f"  deleting previous {slug}")
+    old = f"{slug}-{int(clock.time())}"
+    call("PATCH", f"/api/teams/{slug}/slug", {"slug": old}, org)
+    call("DELETE", f"/api/teams/{old}", token=org)
+
+
+def delete_club(name: str, org: str) -> None:
     # Looked up in SQL: the organizer is a platform admin, so the API lists every
     # club on staging, and the demo club can fall past any page.
     quoted = name.replace("'", "''")
@@ -621,6 +719,20 @@ def seed_club(locale: str, acc: dict, viewer: dict) -> list:
     # under the same slug on every run.
     sql("UPDATE teams SET slug = slug || '-deleted-' || id WHERE deleted AND name = '%s' "
         "AND slug NOT LIKE '%%-deleted-%%';" % quoted)
+
+
+def seed_club(locale: str, acc: dict, viewer: dict) -> list | dict:
+    """Builds the locale's club; the screens of plan.json, or on e2e the club's slugs."""
+    lang = locale[:2]
+    fr = lang == "fr"
+    org = acc["julien"]["token"]
+    name = club_name(fr)
+
+    # One club per locale, rebuilt on every run.
+    if E2E:
+        delete_e2e_club(E2E_SLUGS[lang], org)
+    else:
+        delete_club(name, org)
     about = ("Club cyclosportif du bassin annécien : sorties route et gravel toute l'année, "
              "trois groupes d'allure, un voyage par saison." if fr else
              "A road and gravel club around Lake Annecy: rides all year round, three pace groups, "
@@ -633,10 +745,12 @@ def seed_club(locale: str, acc: dict, viewer: dict) -> list:
     print(f"  club {slug}")
     base = f"/api/teams/{slug}"
     roles = {"sophie": "ORGANIZER"}
+    # Only a platform admin adds members: the organizer on staging and prod, the stack's on e2e.
+    adder = acc["platform"]["token"] if E2E else org
     for key in [k for k in MEMBERS if k != "julien"]:
-        call("POST", f"{base}/members", {"userId": acc[key]["id"], "role": roles.get(key, "MEMBER")}, org)
+        call("POST", f"{base}/members", {"userId": acc[key]["id"], "role": roles.get(key, "MEMBER")}, adder)
     if not PROD:
-        call("POST", f"{base}/members", {"userId": viewer["id"], "role": "MEMBER"}, org)
+        call("POST", f"{base}/members", {"userId": viewer["id"], "role": "MEMBER"}, adder)
 
     places = {}
     for key, p in PLACES.items():
@@ -648,8 +762,8 @@ def seed_club(locale: str, acc: dict, viewer: dict) -> list:
 
     routes = {}
     for r in ROUTES:
-        pts = routed_points(r["via"], r["profile"], org)
-        preview = call("POST", "/api/gpx-previews/from-points", {"name": r[lang], "points": pts}, org)
+        pts = routed_points(r, slug, org)
+        preview = track_preview(r[lang], pts, org)
         route = call("POST", f"/api/gpx-previews/{preview['id']}/routes/{slug}", {
             "name": r[lang], "media": media(r["md"][lang]), "surfaceType": r["surface"],
             "visibility": "TEAM", "tagIds": tag_ids(tags, "ROUTE", r["tags"])}, org)
@@ -701,8 +815,10 @@ def seed_club(locale: str, acc: dict, viewer: dict) -> list:
     now = datetime.now(TZ)
     month = now.date().replace(day=1)
     posts = [
-        # Dated within its month, which --refresh then finds it in.
-        (*month_post(fr, month), min(now, max(now - timedelta(days=2), datetime.combine(month, time(7), TZ))),
+        # Dated within its month, which --refresh then finds it in. (On e2e, the month of the
+        # rides, months away: the post itself is never dated in the future.)
+        (*month_post(fr, demo_today().replace(day=1)),
+         min(now, max(now - timedelta(days=2), datetime.combine(month, time(7), TZ))),
          ["programme"]),
         ("Nouveaux maillots du club" if fr else "New club jerseys",
          ("Les maillots du club sont commandés ! Livraison prévue dans un mois, distribution à la "
@@ -757,6 +873,10 @@ def seed_club(locale: str, acc: dict, viewer: dict) -> list:
     comment_thread(base, ride0, acc, viewer, lang, 0)
     call("POST", f"{base}/posts/{post_slugs[1]}/comments", {
         "content": "Trop bien, j'en prends deux !" if fr else "Great, I'll take two!"}, acc["claire"]["token"])
+
+    if E2E:
+        return {"name": name, "team": slug, "ride": ride0, "groups": next(g for s, _, g in rides if s == ride0),
+                "trip": trip_slug, "routes": routes, "posts": post_slugs}
 
     prefix = "/equipes" if fr else "/teams"
     sorties = "sorties" if fr else "rides"
@@ -953,6 +1073,44 @@ def refresh() -> None:
     print("✔ refreshed")
 
 
+# ---------------------------------------------------------------- e2e
+
+
+def seed_e2e() -> None:
+    previous = json.loads(ACCOUNTS.read_text()) if ACCOUNTS.exists() else {}
+    print(f"▸ accounts on {API}")
+    accounts: dict = {"platform": dict(E2E_ADMIN)}
+    names = {"platform": "Admin E2E", **MEMBERS, **dict(VIEWERS.values())}
+    people = {k: ensure_account(accounts, k, n) for k, n in names.items()}
+
+    def alive(club: dict) -> bool:
+        # The file outlives a `reset` of the stack: the club must answer, with its ride.
+        try:
+            call("GET", f"/api/teams/{club['team']}/rides/{club['ride']}", token=people["julien"]["token"])
+            return True
+        except ApiError as e:
+            if e.status in (403, 404):
+                return False
+            raise
+
+    anchor = e2e_anchor().isoformat()
+    clubs = previous.get("clubs", {}) if previous.get("anchor") == anchor and not REBUILD else {}
+    for locale, (key, _) in VIEWERS.items():
+        lang = locale[:2]
+        if lang in clubs and alive(clubs[lang]):
+            print(f"▸ club {lang}: already there")
+            continue
+        print(f"▸ club {lang}")
+        clubs[lang] = seed_club(locale, people, people[key])
+    ACCOUNTS.parent.mkdir(exist_ok=True)
+    ACCOUNTS.write_text(json.dumps({
+        "anchor": anchor,
+        "accounts": {k: {"id": p["id"], "email": p["email"], "password": p["password"], "name": names[k]}
+                     for k, p in people.items() if k != "platform"},
+        "clubs": clubs}, indent=2, ensure_ascii=False) + "\n")
+    print(f"✔ {ACCOUNTS} written")
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -970,6 +1128,9 @@ def main() -> None:
                 spec = calendar(fr, today + timedelta(days=1), today + CALENDAR_AHEAD)
                 print(f"{'fr' if fr else 'en'}: {len(spec) + 4} rides, "
                       f"{spec[0][2]:%d/%m/%Y} → {spec[-1][2]:%d/%m/%Y}")
+        return
+    if E2E:
+        seed_e2e()
         return
     tester = tester_account() if PROD else None
     accounts = load_accounts()

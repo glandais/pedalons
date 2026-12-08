@@ -3,6 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { findMatchingRoute } from '@/config/routeUtils'
 import { HELP_PAGES } from './helpCatalog'
+import { captureIds, helpPictures } from './helpCaptures'
 
 /**
  * What keeps the help centre true to the interface (docs/LEDGER_*.md WEB-289): bold is reserved for
@@ -42,6 +43,40 @@ it('has a text in both languages for every page of the catalogue, and no orphan 
   expect([...files].sort()).toEqual(expected.sort())
 })
 
+// The pictures come from scripts/help-captures.mjs (docs/LEDGER_*.md WEB-293).
+describe('captures', () => {
+  const idsOf = (id: string, locale: string) =>
+    captureIds(readFileSync(path.join(contentDir, `${id}.${locale}.md`), 'utf8'))
+
+  it('are the same in both languages, in the same order', () => {
+    for (const { id } of HELP_PAGES) expect(idsOf(id, 'en')).toEqual(idsOf(id, 'fr'))
+  })
+
+  it('are named after their page', () => {
+    for (const { id } of HELP_PAGES) {
+      expect(idsOf(id, 'fr').filter((capture) => !capture.startsWith(`${id}-`))).toEqual([])
+    }
+  })
+
+  it('exist on the same sides in both languages', () => {
+    for (const capture of HELP_PAGES.flatMap(({ id }) => idsOf(id, 'fr'))) {
+      const [fr, en] = (['fr', 'en'] as const).map((locale) =>
+        helpPictures(capture, locale).map(({ view }) => view)
+      )
+      expect(fr, capture).not.toEqual([])
+      expect(en, capture).toEqual(fr)
+    }
+  })
+
+  it('are all shown: no picture is left behind', () => {
+    const shown = new Set(HELP_PAGES.flatMap(({ id }) => idsOf(id, 'fr')))
+    const pictures = readdirSync(path.join(import.meta.dirname, 'captures'))
+      .filter((file) => file.endsWith('.webp'))
+      .map((file) => file.split('.')[0])
+    expect(pictures.filter((id) => !shown.has(id))).toEqual([])
+  })
+})
+
 describe.each(files)('%s', (file) => {
   const markdown = readFileSync(path.join(contentDir, file), 'utf8')
   const locale = file.endsWith('.en.md') ? 'en' : 'fr'
@@ -55,6 +90,10 @@ describe.each(files)('%s', (file) => {
   it('links only to pages that exist', () => {
     const links = [...markdown.matchAll(/\]\((\/[^)#?]*)/g)].map(([, href]) => href)
     expect(links.filter((href) => !findMatchingRoute(href))).toEqual([])
+  })
+
+  it('says what each picture shows', () => {
+    expect(markdown).not.toMatch(/!\[\s*\]/)
   })
 
   it('leaves the level-1 heading to the page', () => {

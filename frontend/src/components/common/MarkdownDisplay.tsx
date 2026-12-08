@@ -42,6 +42,11 @@ export interface MarkdownDisplayProps {
    * site's own texts; what people write keeps opening in a new tab.
    */
   routerLinks?: boolean
+  /**
+   * Draws `![alt](src)` in place of a plain picture: the help centre's captures, whose `src` is a
+   * name. Inside a paragraph: phrasing content only.
+   */
+  renderImage?: (src: string, alt: string) => ReactNode
 }
 
 export function MarkdownDisplay({
@@ -52,6 +57,7 @@ export function MarkdownDisplay({
   imageSizes,
   topHeadingLevel = 2,
   routerLinks = false,
+  renderImage,
 }: MarkdownDisplayProps) {
   if (!markdown) {
     return null
@@ -118,18 +124,21 @@ export function MarkdownDisplay({
             )
           },
           // Regular image URLs
-          img: ({ src, alt, ...props }) => (
-            <Image
-              src={src}
-              alt={alt}
-              maw="100%"
-              h="auto"
-              radius="md"
-              my="md"
-              loading="lazy"
-              {...props}
-            />
-          ),
+          img: ({ src, alt, ...props }) =>
+            renderImage && typeof src === 'string' ? (
+              renderImage(src, alt ?? '')
+            ) : (
+              <Image
+                src={src}
+                alt={alt}
+                maw="100%"
+                h="auto"
+                radius="md"
+                my="md"
+                loading="lazy"
+                {...props}
+              />
+            ),
           // Headings
           h1: heading(1),
           h2: heading(2),

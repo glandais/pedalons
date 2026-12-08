@@ -107,6 +107,12 @@ Précautions propres à la prod, lors d'une reconstruction :
 Pas de `plan.json` en prod ; les comptes de démo vont dans `accounts.prod.local.json` (ignoré par
 Git, `0600`), ou dans le fichier que nomme `SEED_ACCOUNTS`.
 
+### Les captures du centre d'aide — `--target e2e`
+
+Les mêmes deux clubs sur la pile e2e, pour les captures de l'aide du site : voir
+[`frontend/e2e/help/README.md`](../../frontend/e2e/help/README.md). Ni SSH ni SQL (liens lus dans mailpit), dates
+accrochées au premier lundi de juin, clubs gardés d'un passage à l'autre. Comptes dans `.e2e/demo.json`.
+
 ## 2. Captures brutes — `capture.sh`
 
 L'app est construite en **mode capture** (`--dart-define=SCREENSHOTS=true`,
