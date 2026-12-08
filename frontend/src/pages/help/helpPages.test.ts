@@ -18,11 +18,16 @@ function values(node: unknown): string[] {
   return node && typeof node === 'object' ? Object.values(node).flatMap(values) : []
 }
 
+function readCatalogue(file: string): Record<string, unknown> {
+  return JSON.parse(readFileSync(path.join(repoDir, file), 'utf8'))
+}
+
+/** Without the help centre's own titles (`help.*`), which would vouch for a renamed button. */
 function labels(locale: string): string[] {
-  return [
-    `frontend/src/locales/${locale}/common.json`,
-    `mobile/assets/l10n/${locale}.json`,
-  ].flatMap((file) => values(JSON.parse(readFileSync(path.join(repoDir, file), 'utf8'))))
+  const site = Object.entries(readCatalogue(`frontend/src/locales/${locale}/common.json`))
+    .filter(([key]) => !key.startsWith('help.'))
+    .map(([, value]) => value)
+  return [...values(site), ...values(readCatalogue(`mobile/assets/l10n/${locale}.json`))]
 }
 
 /** A label ending in « … » stands for one whose end is a variable (« Changer pour {{group}} »). */

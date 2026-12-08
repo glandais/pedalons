@@ -13,7 +13,7 @@ Everything the Member role allows, plus:
 
 - Create and edit rides, trips, routes, posts, places and ride templates.
 - Moderate comments and handle reports.
-- See the list of members in all cases, without their roles.
+- See the list of members even if the directory is closed, but then without their roles.
 
 ### Administrator
 

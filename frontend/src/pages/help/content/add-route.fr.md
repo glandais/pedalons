@@ -3,7 +3,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 ## Importer des fichiers GPX
 
 1. Ouvrez la liste des parcours de l'équipe.
-2. Sur le site, ouvrez le menu à côté du bouton principal ; dans l'application, touchez **Créer**. Choisissez **Importer des GPX**.
+2. Ouvrez le menu de création : la flèche à côté du bouton principal sur le site, à côté de **Créer** dans l'application. Choisissez **Importer des GPX**.
 3. Avec un seul fichier, le formulaire s'ouvre : complétez-le, puis touchez **Créer le parcours**. Avec plusieurs, chaque fichier devient un parcours, nommé d'après le fichier.
 
 Un fichier pèse 10 Mo au plus.

@@ -13,7 +13,7 @@ Tout ce que permet le rôle Membre, et en plus :
 
 - Créer et modifier les sorties, voyages, parcours, publications, lieux et modèles de sortie.
 - Modérer les commentaires et traiter les signalements.
-- Voir la liste des membres dans tous les cas, sans leurs rôles.
+- Voir la liste des membres même si le trombinoscope est fermé, mais alors sans leurs rôles.
 
 ### Administrateur
 

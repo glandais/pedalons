@@ -2,7 +2,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 
 ## Ouvrir le générateur
 
-Dans la liste des parcours de l'équipe, ouvrez le menu de création (la flèche à côté du bouton principal sur le site, **Créer** dans l'application) et choisissez **Générer un parcours**.
+Dans la liste des parcours de l'équipe, ouvrez le menu de création (la flèche à côté du bouton principal sur le site, à côté de **Créer** dans l'application) et choisissez **Générer un parcours**.
 
 ## Régler la demande
 

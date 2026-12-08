@@ -2,7 +2,7 @@ You need the Organizer or Administrator role in the team, and the team must have
 
 ## Open the generator
 
-In the team's list of routes, open the creation menu (the arrow next to the main button on the site, **Create** in the app) and choose **Generate a route**.
+In the team's list of routes, open the creation menu (the arrow next to the main button on the site, next to **Create** in the app) and choose **Generate a route**.
 
 ## Set up your request
 

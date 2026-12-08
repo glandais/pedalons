@@ -3,14 +3,14 @@ You need the Organizer or Administrator role in the team, and the team must have
 ## Import GPX files
 
 1. Open the team's list of routes.
-2. On the site, open the menu next to the main button; in the app, tap **Create**. Choose **Import GPX files**.
+2. Open the creation menu: the arrow next to the main button on the site, next to **Create** in the app. Choose **Import GPX files**.
 3. With a single file, the form opens: fill it in, then tap **Create route**. With several, each file becomes a route, named after the file.
 
 A file is at most 10 MB.
 
 ## Draw on the map
 
-1. Choose **Draw on the map** (**Draw on map** in the app).
+1. Choose **Draw on map**.
 2. Place points: the track follows the roads. Tap **Done**.
 3. For a route point, right-click the track (press and hold on a phone), then **Add a route point**. A route has at most 500.
 4. Name the route and tap **Create route**.

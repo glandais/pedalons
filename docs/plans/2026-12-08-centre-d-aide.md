@@ -105,7 +105,7 @@ Les rôles du tableau viennent de la fiche produit ; chacun se vérifie dans le 
 
 `helpPages.test.ts` échoue si :
 
-- un libellé en gras n'est une valeur ni du catalogue du site ni de celui de l'app, dans la langue de la page
+- un libellé en gras n'est une valeur ni du catalogue du site (hors clés `help.*`, les titres de l'aide) ni de celui de l'app, dans la langue de la page
   (« Changer pour… » compare ce qui précède la variable) ;
 - une page du catalogue n'a pas son texte dans les deux langues, ou un fichier n'est pas au catalogue ;
 - un lien interne ne correspond à aucune route.
@@ -117,7 +117,7 @@ qu'ils décrivent) n'est pas dans ce plan.
 ## 7. Lots
 
 1. **Pilotes** : deux pages en français. Fait, ton et longueur validés le 2026-12-08.
-2. **Site** : routes, catalogue, sommaire, page, métadonnées, test du §6. Codé ; e2e de rendu écrit, pas lancé.
+2. **Site** : routes, catalogue, sommaire, page, métadonnées, test du §6. Codé ; e2e verts le 2026-12-08.
 3. **Contenu français** des quinze pages. Écrit et vérifié contre le code ; douze pages validées, les trois qui
    remplacent la FAQ à relire.
 4. **Anglais et publication** : codé (indexation, sitemap, `llms.txt`, liens, page de contact). Effectif au
