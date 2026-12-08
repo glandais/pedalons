@@ -116,7 +116,7 @@ write_launch() {
     adb shell "run-as $PACKAGE sh -c 'mkdir -p app_flutter && cat > app_flutter/screenshot.json'"
 }
 
-# The app follows the device language (the demo accounts have none); a per-app locale sets it
+# The app follows the language of the demo account (set by seed.py); a per-app locale matches it
 # without a reboot. Reinstalled on every switch: EasyLocalization remembers the last locale.
 prepare_locale() {
   adb uninstall "$PACKAGE" >/dev/null 2>&1 || true

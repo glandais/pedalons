@@ -126,9 +126,10 @@ for devices in json.load(sys.stdin)["devices"].values():
   xcrun simctl ui "$target" appearance light
 }
 
-# The system language drives the status bar and the app's locale (the demo
-# accounts have no language of their own, so the app follows the device). The
-# app is reinstalled on every switch: EasyLocalization remembers the last
+# The system language drives the status bar; the app follows the language of the
+# demo account, which seed.py sets (the session of the previous locale survives a
+# reinstall in the keychain, and an account without a language inherits its own).
+# The app is reinstalled on every switch: EasyLocalization remembers the last
 # locale, and would keep the previous one over the device's.
 prepare_locale() {
   local locale="$1"

@@ -981,6 +981,10 @@ def main() -> None:
             mute_email(acc)
     else:
         viewers = {loc: ensure_account(accounts, key, n) for loc, (key, n) in VIEWERS.items()}
+        # The viewer's language, set explicitly: the iOS keychain keeps the previous locale's
+        # session through a reinstall, and an account without a language inherits that one's.
+        for loc, viewer in viewers.items():
+            call("PATCH", "/api/users/me/preferences", {"language": loc[:2]}, viewer["token"])
     julien = people["julien"]["email"]
     sql("UPDATE users SET platform_role = 'PLATFORM_ADMIN' WHERE email = '%s';" % julien)
     try:
