@@ -441,7 +441,9 @@ live in the host's Caddy configuration, outside this repository:
     `?token=` on the ICS calendar feed (it only expires after 90 days *without a fetch*, `SEC-17`: a feed still polled stays valid for ever), and the OAuth
     `?code=`/`?state=` of the GPS-service callbacks;
   - the device's position: `?lat=`/`?lon=` from the Garmin app (`DeviceRoutesResource`),
-    `?nearLat=`/`?nearLon=` from "around me" and the ad proximity probe;
+    `?nearLat=`/`?nearLon=` from "around me" and the ad proximity probe; and the points a member
+    picked in the route generator, `?s=`/`?e=` (start and end, five decimals), which reach the log
+    when its page is reloaded or opened from a link (ledger `OPS-79`);
   - what a member types in a search field (ledger `MOB-159`): `?q=` of the address search
     (`/api/geocode/search`) and `?search=` of every list. The stores' privacy declarations say the
     app keeps no search history (`mobile/store-metadata/data-safety.md` §4): that is only true
@@ -450,7 +452,23 @@ live in the host's Caddy configuration, outside this repository:
     identifier of that place — next to an IP address, it says where the ad's author located it.
 - **14 days**, then deleted.
 
+**The filter is written twice, and the two copies must stay identical**: in the snippet for the access
+log, and on `log default` in the global options for the **error log**. When traefik does not answer,
+Caddy writes a second line, `http.log.error`, to stderr, hence journald, with the IP, the whole URI
+and the `Referer`; the snippet's filter never sees it, nor does its `log_skip` (ledger `OPS-79`).
+`log default` also covers the sites that keep no access log, such as `auth.pedalons.fr` and its OAuth
+`?code=`. journald is not under the logrotate rule: its retention is its own (ledger `OPS-80`).
+
 ```caddyfile
+# Global options, beside `metrics` (see « Monitoring »).
+{
+	log default {
+		format filter {
+			# … exactly the fields of the snippet's `format filter`, below
+		}
+	}
+}
+
 # {args[0]}: the log file's name, so each stack gets its own file under the logrotate glob.
 (pedalons_access_log) {
 	log {
@@ -474,6 +492,12 @@ live in the host's Caddy configuration, outside this repository:
 				delete search
 				# The place picked for an ad, /api/geocode/place?id=… (MOB-159).
 				delete id
+				# The route generator's start and end points (OPS-79).
+				delete s
+				delete e
+				# /count's page and referrer: log_skip does not apply to the error log (OPS-79).
+				delete p
+				delete r
 			}
 			# A redirect's Location repeats the raw query string, filter or not.
 			resp_headers>Location delete
@@ -490,7 +514,8 @@ live in the host's Caddy configuration, outside this repository:
 # The bare domain only redirects, but {uri} carries the query string: it logs through the snippet too.
 pedalons.fr {
 	import pedalons_access_log pedalons-access
-	redir https://www.pedalons.fr{uri}
+	# 308, not redir's default 302: permanent, and a POST stays a POST.
+	redir https://www.pedalons.fr{uri} 308
 }
 
 www.pedalons.fr {
@@ -499,12 +524,26 @@ www.pedalons.fr {
 }
 
 staging.pedalons.fr, staging.np.pedalons.fr {
+	# The staging site renders `index, follow` like production: only this header keeps it out of
+	# search engines. Every staging domain needs it.
+	header X-Robots-Tag "noindex, nofollow"
 	import pedalons_access_log pedalons-staging-access
 	reverse_proxy 127.0.0.1:8089
 }
+
+# strava-auth-proxy: no access log (OPS-47 for the robots.txt).
+auth.pedalons.fr {
+	respond /robots.txt "User-agent: *
+Disallow: /
+"
+	reverse_proxy 127.0.0.1:8091
+}
 ```
 
-Three traps, each met on the first install (29 September 2026):
+The host's file also holds sites that are not part of these stacks, and `tiles.pedalons.fr`, the
+static Michelin basemap.
+
+Traps already met:
 
 - **`www.pedalons.fr` is the application**, `pedalons.fr` a redirect. Both must import the snippet:
   the redirect sees the same query string.
@@ -544,7 +583,10 @@ done
 tail -n 3 /var/log/caddy/pedalons-access.log /var/log/caddy/pedalons-staging-access.log
 ```
 
-Every line must show `t=REDACTED`, no `lat`, and no `Location` header. And `/count` must leave
+Every line must show `t=REDACTED`, no `lat`, and no `Location` header. A reload that was forgotten
+looks like a success: `curl -sI https://pedalons.fr` must show the new configuration, not just the
+file. For the error log, as root, after any 502:
+`journalctl -u caddy | grep http.log.error | tail -n 3` must show the same masking. And `/count` must leave
 none: `curl -s -o /dev/null "https://$h/count?p=/log-check"` for each host, then
 `grep -c '/count' /var/log/caddy/*-access.log` stays at 0. Keep
 `/etc/caddy/Caddyfile.bak-<date>` until then; rolling back is restoring it and reloading. Installed

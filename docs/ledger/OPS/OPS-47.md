@@ -1,22 +1,19 @@
 ---
 id: OPS-47
 title: "Un `robots.txt` pour `auth.pedalons.fr`"
-status: open
+status: done
 group: "Référencement et mesure d'audience"
-kind: externe
-priority: P3
+done: 2026-12-08
 e2e: none
-recette: prod:todo
-verified: 2026-11-29
+recette: prod:done
 ---
 
-## Reste à faire
+## Livré
 
-`OPS-47` **Un `robots.txt` pour `auth.pedalons.fr`** (extrait d'`OPS-34`) — la
-Search Console signale le sous-domaine en 404 : il répond 404 à sa racine comme à
-`/robots.txt`. Il sert encore — le Caddyfile de l'hôte l'envoie vers `127.0.0.1:8091` et le
-conteneur `strava-auth-proxy-proxy-1` tourne (constaté le 16 octobre 2026) —, donc pas de
-retrait du DNS : lui servir un `robots.txt` `Disallow: /`, depuis son bloc du Caddyfile ou
-depuis le proxy. Toujours en 404 le 28 novembre 2026 (et le 29 :
-`curl https://auth.pedalons.fr/robots.txt` → 404), bloc du Caddyfile inchangé (un
-`reverse_proxy 127.0.0.1:8091` seul) ; le Caddyfile vit sur l'hôte, hors du dépôt. Taille : XS.
+`OPS-47` **Un `robots.txt` pour `auth.pedalons.fr`** (extrait d'`OPS-34`, 2026-12-08) — la Search
+Console signalait le sous-domaine en 404, à sa racine comme à `/robots.txt`. Il sert toujours
+(`strava-auth-proxy`), donc pas de retrait du DNS : son bloc du Caddyfile de l'hôte répond lui-même
+`Disallow: /` à `/robots.txt`, avant le `reverse_proxy`
+([`OPERATIONS.md`](../../OPERATIONS.md#access-logs)). Vérifié en production le jour même :
+`curl https://auth.pedalons.fr/robots.txt` → 200. La racine reste en 404, c'est voulu. Pas de test
+automatisé (configuration de l'hôte, hors dépôt).

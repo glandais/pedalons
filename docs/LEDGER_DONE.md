@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **814 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
+Index des **816 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -669,6 +669,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-79`](ledger/OPS/OPS-79.md) Journal d'erreurs de Caddy masqué, staging hors des moteurs de recherche — 2026-12-08
 - [x] [`OPS-77`](ledger/OPS/OPS-77.md) static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt — 2026-12-08
 - [x] [`OPS-75`](ledger/OPS/OPS-75.md) Après le rebase de NOTIF-15 : une base qui a appliqué l'ancienne V102 refuse de démarrer ; le banc static-map est resté en 2.9.1 — 2026-12-03
 - [x] [`OPS-74`](ledger/OPS/OPS-74.md) Le flux de changements SSE tient derrière Traefik en production — 2026-12-01
@@ -693,6 +694,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`OPS-50`](ledger/OPS/OPS-50.md) Fonds VersaTiles : passage à la v7 — 2026-10-20
 - [x] [`OPS-49`](ledger/OPS/OPS-49.md) Le géocodeur passe de Nominatim à l'API Stadia Maps — 2026-10-17
 - [x] [`OPS-48`](ledger/OPS/OPS-48.md) Le routage passe de Valhalla auto-hébergé à l'API Stadia Maps — 2026-10-17
+- [x] [`OPS-47`](ledger/OPS/OPS-47.md) Un `robots.txt` pour `auth.pedalons.fr` — 2026-12-08
 - [x] [`OPS-45`](ledger/OPS/OPS-45.md) Les tests tournent sur le PostGIS de la prod — 2026-10-25
 - [x] [`OPS-44`](ledger/OPS/OPS-44.md) Un test automatisé pour « `AdDto` ne porte aucun champ de contact » — 2026-11-17
 - [x] [`OPS-43`](ledger/OPS/OPS-43.md) Mise à jour des données Valhalla sans coupure du routage — 2026-10-16
