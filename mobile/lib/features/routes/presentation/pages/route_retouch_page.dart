@@ -379,19 +379,6 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
                 message: 'routeRetouch.moveEnd.tapHint'.tr(),
               ),
             ),
-          if (response != null)
-            Positioned(
-              left: PdlSpacing.cardTight,
-              bottom: PdlSpacing.cardTight,
-              child: PdlMapFloatingCard(
-                child: IntrinsicWidth(
-                  child: TraceLegend(
-                    content: const RetouchLegend(),
-                    tone: style.tone,
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -796,13 +783,27 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
     final PdlTypography t = context.pdlText;
     final RouteRetouchResponse response = _response!;
     final int count = response.candidates.length;
+    final MapTone? tone = ref
+        .watch(mapStyleProvider(Theme.of(context).brightness))
+        .value
+        ?.tone;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (tone != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              PdlSpacing.section,
+              PdlSpacing.chipGap,
+              PdlSpacing.section,
+              0,
+            ),
+            child: TraceLegend(content: const RetouchLegend(), tone: tone),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             PdlSpacing.section,
-            PdlSpacing.cardTight,
+            PdlSpacing.chipGap,
             PdlSpacing.section,
             PdlSpacing.chipGap,
           ),

@@ -1381,6 +1381,7 @@ void main() {
       expect(load['generated'], <String, dynamic>{
         'polyline': '_sqytA_sdpH_pR_pR',
         'name': 'Parcours généré de 82 km',
+        'type': 'GRAVEL',
       });
 
       web.emit(done());
@@ -1994,6 +1995,7 @@ void main() {
         expect(load['generated'], <String, dynamic>{
           'polyline': '_sqytA_sdpH_pR_pR',
           'name': 'Col de la Croix',
+          'type': 'ROAD',
         });
 
         web.emit(done());

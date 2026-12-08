@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **146 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **144 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -26,8 +26,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
-- [ ] **P3** [`MOB-234`](ledger/MOB/MOB-234.md) Retouche : la légende cache une partie du tracé (S)
-- [ ] **P3** [`MOB-233`](ledger/MOB/MOB-233.md) Planificateur ouvert en profil Route sur un parcours généré en gravel ou VTT (S)
 - [ ] **P3** [`MOB-232`](ledger/MOB/MOB-232.md) L'alerte météo dit « Pluie probable » quand il neige (S)
 - [ ] **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda (S) · *decision*
 - [ ] **P3** [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte (S)

@@ -44,6 +44,7 @@ import { useUnits } from '@/hooks/useUnits'
 import { generatedRouteName, type GeneratedHandoff } from '@/lib/routeGenerator'
 import { PlannerQuotaMessage } from '../planner/PlannerQuotaModal'
 import { usePlannerQuotaRefusal } from '../planner/usePlannerQuotaRefusal'
+import { practiceRouterProfile } from '@/lib/practice'
 import { isPlannerQuotaSpent } from '@/lib/plannerQuota'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { CreateRouteBody } from '@/api/zod/routes/routes.zod'
@@ -481,7 +482,10 @@ export function RouteEditor({
             <RoutePlannerField
               plannerRef={plannerRef}
               initialState={initialPlannerState}
-              initialProfile={initialProfile}
+              // A generated route is extended with the profile it was generated for (MOB-233)
+              initialProfile={
+                initialProfile ?? (initialGenerated && practiceRouterProfile(initialGenerated.type))
+              }
               initialWaypoints={initialWaypoints}
               initialWaypointsTotal={initialDistance}
               onPointsChange={setPlannerPoints}

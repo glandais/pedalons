@@ -149,6 +149,7 @@ Future<PlannerLoad> buildPlannerLoad({
       'generated': <String, dynamic>{
         'polyline': generated.polyline,
         'name': generated.name,
+        'type': generated.type.toJson(),
       },
     'terrain': ?terrain?.toJson(),
     'defaultCenter': config.defaultCenter.toJson(),

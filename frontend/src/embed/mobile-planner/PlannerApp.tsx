@@ -12,6 +12,7 @@ import { PlannerTouchFullscreen } from '@/components/planner/PlannerTouchFullscr
 import { RoutePlanner } from '@/components/planner/RoutePlanner'
 import { usePlannerEditing } from '@/components/planner/usePlannerEditing'
 import { useRoutePlanner, type ImportGpxOptions } from '@/hooks/useRoutePlanner'
+import { practiceRouterProfile } from '@/lib/practice'
 import { decode2 } from '@/lib/polyline'
 import { gpxFromLine } from '@/lib/routeGenerator'
 import { BridgeLocateControl, BridgeSearchControl } from './BridgeMapControls'
@@ -45,6 +46,7 @@ export function PlannerApp({ load }: { load: PlannerLoad }) {
   const { t } = useTranslation()
   const planner = useRoutePlanner({
     initialState: load.state,
+    initialProfile: load.generated?.type && practiceRouterProfile(load.generated.type),
     initialTrack: load.track,
     initialAscend: load.ascend,
     teamSlug: load.teamSlug,

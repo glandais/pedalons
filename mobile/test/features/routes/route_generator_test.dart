@@ -202,6 +202,7 @@ void main() {
       expect(load['generated'], <String, dynamic>{
         'polyline': handoff.polyline,
         'name': handoff.name,
+        'type': 'GRAVEL',
       });
     });
 

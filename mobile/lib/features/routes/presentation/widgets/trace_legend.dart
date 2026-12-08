@@ -44,7 +44,13 @@ class TraceLegend extends ConsumerWidget {
     final TraceLegendContent content = this.content;
     final TextStyle note = t.xs.copyWith(color: context.pdl.textDimmed);
 
-    Widget swatch(Color color, String label, {bool dashed = false}) => Row(
+    Widget swatch(
+      Color color,
+      String label, {
+      bool dashed = false,
+      bool inline = false,
+    }) => Row(
+      mainAxisSize: inline ? MainAxisSize.min : MainAxisSize.max,
       children: <Widget>[
         PdlColorTrack(
           color: color,
@@ -53,7 +59,8 @@ class TraceLegend extends ConsumerWidget {
           dashed: dashed,
         ),
         const SizedBox(width: PdlSpacing.chipGap),
-        Expanded(
+        Flexible(
+          fit: inline ? FlexFit.loose : FlexFit.tight,
           child: Text(label, style: t.xs.copyWith(color: context.pdl.text)),
         ),
       ],
@@ -85,13 +92,30 @@ class TraceLegend extends ConsumerWidget {
           url: _osmCopyright,
         ),
       ],
+      // Sur une ligne, sous la carte : posée dessus, elle cachait le tracé
+      // (docs/LEDGER_*.md MOB-234).
       RetouchLegend() => <Widget>[
-        swatch(palette.track, 'routeRetouch.legend.kept'.tr()),
-        swatch(palette.trackChanged, 'routeRetouch.legend.new'.tr()),
-        swatch(
-          palette.trackMuted,
-          'routeRetouch.legend.original'.tr(),
-          dashed: true,
+        Wrap(
+          spacing: PdlSpacing.cardTight,
+          runSpacing: PdlSpacing.badgeGap,
+          children: <Widget>[
+            swatch(
+              palette.track,
+              'routeRetouch.legend.kept'.tr(),
+              inline: true,
+            ),
+            swatch(
+              palette.trackChanged,
+              'routeRetouch.legend.new'.tr(),
+              inline: true,
+            ),
+            swatch(
+              palette.trackMuted,
+              'routeRetouch.legend.original'.tr(),
+              dashed: true,
+              inline: true,
+            ),
+          ],
         ),
       ],
       WindLegend(

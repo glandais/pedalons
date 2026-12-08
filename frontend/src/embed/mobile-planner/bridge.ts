@@ -10,6 +10,7 @@ import type {
   PlannerQuotaDto,
   PlannerQuotaScope,
   PlannerState,
+  RouteGeneratorType,
   WaypointDto,
   WaypointRequest,
   GeoPoint,
@@ -95,6 +96,11 @@ export interface GeneratedImport {
   polyline: string
   /** The name of the import: « Parcours généré de 82 km ». */
   name: string
+  /**
+   * What it was generated for: the routing profile of the points added to it, for this session only.
+   * A saved `state` keeps its own. Absent, the profile remembered on the device.
+   */
+  type?: RouteGeneratorType
 }
 
 /** The request fragment of `lib/plannerSubmit.ts`, as it crosses the bridge. */
