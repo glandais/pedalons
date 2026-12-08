@@ -22,6 +22,28 @@ extension RideEditorSeed on BackendClient {
     return null;
   }
 
+  /// Renames the ride through the API, as another session would, its groups kept.
+  Future<void> renameRide(
+    TestUser by,
+    String teamSlug,
+    String rideSlug,
+    String name,
+  ) async {
+    final current = await ride(by, teamSlug, rideSlug);
+    await put(by, '/api/teams/$teamSlug/rides/$rideSlug', {
+      'name': name,
+      'media': markdownMedia(),
+      'dateTime': wallTimeOf(DateTime.parse(current['dateTime'] as String)),
+      'status': current['status'],
+      'visibility': current['visibility'],
+      'expectedVersion': current['version'],
+      'groups': [
+        for (final g in (current['groups'] as List).cast<Json>())
+          {'id': g['id'], 'name': g['name']},
+      ],
+    });
+  }
+
   /// The ride as [who] reads it, or `null` when the API answers 404 (a deleted ride may be
   /// either gone or flagged `deleted`, depending on who reads it).
   Future<Json?> rideOrNull(TestUser who, String teamSlug, String rideSlug) =>

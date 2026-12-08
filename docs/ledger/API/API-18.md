@@ -3,16 +3,15 @@ id: API-18
 title: "Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`)"
 status: open
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
-kind: tests
+kind: recette
 priority: P2
-e2e: web:green mobile:written
+e2e: web:green mobile:green
 recette: browser:todo phone-web:todo android:todo ios:todo
 verified: 2026-12-08
 ---
 
 ## Reste à faire
 
-- Lancer le test Patrol `calendar_trip_test`, écrit et jamais lancé.
 - Recette : un voyage de plusieurs jours, à cheval sur deux semaines puis sur deux mois, au
   calendrier du site et de l'app ; le flux iCal dans un agenda (Google, Apple).
 

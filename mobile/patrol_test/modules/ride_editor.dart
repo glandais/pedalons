@@ -64,6 +64,34 @@ final class RideEditor extends Module {
     );
   }
 
+  /// Whether group [index] has a size field — once its practice, below, is in view.
+  Future<bool> offersGroupSize(int index) async {
+    await scrolledTo(keys.rideEditor.groupPractice(index, Practice.gravel));
+    return isShown(keys.rideEditor.groupMax(index));
+  }
+
+  bool offersGroupLeader(int index) =>
+      isShown(keys.rideEditor.groupLeader(index));
+
+  /// [enterName], from a form scrolled down to its groups.
+  Future<void> enterNameFromBelow(String name) async {
+    await scrolledUpTo(keys.rideEditor.nameField);
+    await enterName(name);
+  }
+
+  /// « Enregistrer » on a ride saved elsewhere since the form opened: the sheet « Sortie
+  /// modifiée entre-temps » (ledger `WEB-262`).
+  Future<void> saveExpectingConflict() async {
+    await $(keys.rideEditor.saveButton).tap();
+    await $(keys.profile.confirmDestructiveButton).waitUntilVisible();
+  }
+
+  /// « Recharger la sortie »: the form closes on the ride page.
+  Future<void> reloadAfterConflict() async {
+    await $(keys.profile.confirmDestructiveButton).tap();
+    await waitUntilGone(keys.rideEditor.saveButton);
+  }
+
   // ── On the ride page ──────────────────────────────────────────────────
 
   /// Waits until the ride page's title reads [name] — after a save, the page reloads.

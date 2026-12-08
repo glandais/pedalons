@@ -14,8 +14,8 @@ import 'team_providers.dart';
 /// équipes » (la liste paginée de l'onglet l'écoute), son tableau de bord et
 /// la découverte. Invalider un provider que personne n'écoute ne coûte rien.
 ///
-/// [contentScopeChanged] : la visibilité ou le fuseau de l'équipe a changé.
-/// Les détails d'entité déjà lus (sorties, voyages, publications, parcours)
+/// [contentScopeChanged] : la visibilité ou le fuseau de l'équipe a changé, ou
+/// ses réglages de taille des groupes et de capitaine. Les détails d'entité déjà lus (sorties, voyages, publications, parcours)
 /// portent alors une visibilité, des droits ou des heures d'avant : ils sont
 /// relus aussi.
 ///

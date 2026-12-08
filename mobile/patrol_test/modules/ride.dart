@@ -129,6 +129,13 @@ final class Ride extends Module {
     return isShown(leader);
   }
 
+  /// Waits until the group names no leader any more — a ride read before the change is shown as
+  /// it was while the app reads it again.
+  Future<void> waitUntilNoLeader(String groupId) async {
+    await showGroup(groupId);
+    await waitUntilGone(_leaderKey(groupId));
+  }
+
   /// Whether [text] appears anywhere on the group's card (or the single group's « Personnes
   /// inscrites »).
   bool groupShows(String groupId, String text) =>

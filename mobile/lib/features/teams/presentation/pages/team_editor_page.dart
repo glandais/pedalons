@@ -549,8 +549,14 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
         container,
         saved.slug,
         // Le contenu déjà lu porte une visibilité, des droits ou des heures
-        // d'avant.
-        contentScopeChanged: visibilityChanged || zoneChanged,
+        // d'avant ; une sortie, la taille de ses groupes et leurs capitaines,
+        // que le serveur masque selon ces réglages (docs/LEDGER_*.md API-237).
+        contentScopeChanged:
+            visibilityChanged ||
+            zoneChanged ||
+            (team != null &&
+                (team.enableGroupCapacity != saved.enableGroupCapacity ||
+                    team.enableGroupLeader != saved.enableGroupLeader)),
       );
       if (!mounted) return;
       _saved = true;

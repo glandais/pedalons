@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **783 entrées livrées**, et des 55 entrées encore ouvertes dont une part l'est.
+Index des **786 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -228,7 +228,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-265`](ledger/WEB/WEB-265.md) Feuille de sortie : un groupe ou un bloc ne peut pas remonter au-dessus d'un bloc de deux groupes ou plus — 2026-12-03
 - [x] [`WEB-264`](ledger/WEB/WEB-264.md) Feuille de sortie : « Le supprimer » efface un parcours que la sortie utilise encore — 2026-12-03
 - [x] [`WEB-263`](ledger/WEB/WEB-263.md) Feuille de sortie : une sortie créée depuis un modèle garde les identifiants des groupes du modèle — 2026-12-03
-- [x] [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille — en partie, le reste est ouvert
+- [x] [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille — 2026-12-08
 - [x] [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation — 2026-12-08
 - [x] [`WEB-259`](ledger/WEB/WEB-259.md) Les formulaires de modèle et les réglages d'équipe préchargent leurs lieux — 2026-12-03
 - [x] [`WEB-258`](ledger/WEB/WEB-258.md) Le calendrier vide cherche six mois après la fin du mois, sans déborder en décembre — 2026-12-03
@@ -469,7 +469,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-251`](ledger/API/API-251.md) Supprimer définitivement une entité de la corbeille (contrat `16.26.0`) — 2026-12-06
 - [x] [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie — 2026-12-03
 - [x] [`API-247`](ledger/API/API-247.md) Notifications : activer l'arrivée d'un parcours (ROUTE) dans la version qui suit la lecture tolérante — 2026-12-07
-- [x] [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes — en partie, le reste est ouvert
+- [x] [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes — 2026-12-08
 - [x] [`API-244`](ledger/API/API-244.md) Une sortie mémorise le modèle dont elle vient — 2026-12-02
 - [x] [`API-243`](ledger/API/API-243.md) Canal SSE d'invalidation vers les clients — 2026-12-01
 - [x] [`API-242`](ledger/API/API-242.md) Un événement de changement unique dans le backend — 2026-12-01
@@ -477,7 +477,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-240`](ledger/API/API-240.md) Météo dès la publication pour l'offre Illimitée — 2026-12-01
 - [x] [`API-239`](ledger/API/API-239.md) Récupération météo lancée dès la demande du point de départ, à instance unique — 2026-12-07
 - [x] [`API-238`](ledger/API/API-238.md) Vignettes rendues par static-map : tracé à la palette BRAND-12, cadrage ajusté, VERSION 3 — 2026-12-01
-- [x] [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine — en partie, le reste est ouvert
+- [x] [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine — 2026-12-08
 - [x] [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée — 2026-12-07
 - [x] [`API-235`](ledger/API/API-235.md) L'envoi d'un aperçu GPX vers un service GPS répond 200 quand il échoue — 2026-12-08
 - [x] [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe — en partie, le reste est ouvert

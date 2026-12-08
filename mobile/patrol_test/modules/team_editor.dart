@@ -49,6 +49,12 @@ final class TeamEditor extends Module {
     await (await scrolledTo(keys.teamEditor.enableAds)).tap();
   }
 
+  /// Flips « Gérer la taille des groupes » and « Nommer des capitaines » (ledger `API-237`).
+  Future<void> toggleGroupSettings() async {
+    await (await scrolledTo(keys.teamEditor.enableGroupCapacity)).tap();
+    await (await scrolledTo(keys.teamEditor.enableGroupLeader)).tap();
+  }
+
   /// « Créer l'équipe », in the action bar: always on screen.
   Future<void> save() async {
     await $(keys.teamEditor.saveButton).tap();
