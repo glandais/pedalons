@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **148 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **146 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-67 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+59 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (25) et par surface de [recette](#recettes-à-faire) (64) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (24) et par surface de [recette](#recettes-à-faire) (51) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -89,25 +89,27 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble (M)
 - [ ] **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script (S)
 - [ ] **P3** [`WEB-287`](ledger/WEB/WEB-287.md) Une vingtaine de fenêtres ont une croix de fermeture sans nom accessible (S)
-- [ ] **P3** [`WEB-241`](ledger/WEB/WEB-241.md) Menu de parcours d'une sortie : « Dérivé de » grisé avec sa raison, « Même parcours que » une ligne par parcours (S) · *recette*
-- [ ] **P3** [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours (S) · *recette*
-- [ ] **P3** [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie (S) · *recette*
-- [ ] **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile (S) · *tests*
+- [ ] **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile (S) · *recette*
 - [ ] **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie (S)
 
 ### Chargement et rendu
 
 - [ ] **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site (S à M)
 
-### En-têtes de pages : audit du 25 novembre 2026
+### Défauts de la recette web du 9 décembre 2026
 
-- [ ] **P3** [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail (L) · *recette*
+- [ ] **P2** [`WEB-297`](ledger/WEB/WEB-297.md) Au téléphone, un titre long élargit toute la page, et son infobulle ne s'ouvre pas au doigt (S)
+- [ ] **P2** [`WEB-296`](ledger/WEB/WEB-296.md) Planificateur : la mini-carte ne dessine jamais le tracé (XS)
+- [ ] **P2** [`WEB-295`](ledger/WEB/WEB-295.md) Passer de la feuille de sortie à l'ancien formulaire fait refuser l'enregistrement (XS)
+- [ ] **P3** [`WEB-301`](ledger/WEB/WEB-301.md) Éditeur de texte : noms accessibles des boutons en anglais, et lieu du générateur qui ne se choisit pas (XS)
+- [ ] **P3** [`WEB-300`](ledger/WEB/WEB-300.md) Formulaires de sortie : cibles de 34 px au doigt, bouton « Recaler l'arrivée » débordé, écart orange peu lisible (S)
+- [ ] **P3** [`WEB-299`](ledger/WEB/WEB-299.md) Planificateur au bureau : erreur invisible sur une carte étroite, mini-carte sur les boutons d'une fenêtre basse (S)
+- [ ] **P3** [`WEB-298`](ledger/WEB/WEB-298.md) Planificateur : une ligne droite perd ses tiretés en mode Pente quand la pente change vite (S)
 
 ### Feuille de sortie : plan du 2026-12-01
 
 - [ ] **P2** [`WEB-256`](ledger/WEB/WEB-256.md) Feuille de sortie : bascule du défaut, puis suppression de l'ancien formulaire de sortie (M)
 - [ ] **P3** [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal (M) · *tests*
-- [ ] **P3** [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent (M) · *recette*
 - [ ] **P3** [`WEB-270`](ledger/WEB/WEB-270.md) Créer une sortie : le jour proposé pour un modèle dépend de la page affichée des sorties récentes (S)
 - [ ] **P3** [`WEB-268`](ledger/WEB/WEB-268.md) Feuille de sortie : le pied de page ment ou se tait sur ce qui n'est pas enregistré (conflit, saisie invalide, réseau) (M)
 - [ ] **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation) (M)
@@ -124,8 +126,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Météo : ce que la recette navigateur n'a pas vu
 
 - [ ] **P3** [`WEB-133`](ledger/WEB/WEB-133.md) La météo des aperçus GPX : recette navigateur (S)
-- [ ] **P3** [`WEB-119`](ledger/WEB/WEB-119.md) La météo sur la carte : recette navigateur des paliers 1 à 3 (S) · *recette*
-- [ ] **P3** [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu (S) · *recette*
 
 ### Parcours : planificateur, retouche et traces
 
@@ -137,10 +137,8 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Refontes d'interface : ce que la recette du 16 novembre 2026 n'a pas vu
 
-- [ ] **P3** [`WEB-176`](ledger/WEB/WEB-176.md) Listes homogènes : recette en navigateur de `WEB-175` (S) · *recette*
 - [ ] **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167` (S) · *recette*
 - [ ] **P3** [`WEB-161`](ledger/WEB/WEB-161.md) Contrôles de carte : recette à l'œil de `WEB-157` (S) · *recette*
-- [ ] **P3** [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur (S) · *recette*
 
 ## API — Contrat d'API et backend
 
@@ -359,17 +357,9 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
 - **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente
-- **P3** [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent
-- **P3** [`WEB-241`](ledger/WEB/WEB-241.md) Menu de parcours d'une sortie : « Dérivé de » grisé avec sa raison, « Même parcours que » une ligne par parcours
-- **P3** [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours
-- **P3** [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie
-- **P3** [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail
-- **P3** [`WEB-176`](ledger/WEB/WEB-176.md) Listes homogènes : recette en navigateur de `WEB-175`
+- **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
 - **P3** [`WEB-161`](ledger/WEB/WEB-161.md) Contrôles de carte : recette à l'œil de `WEB-157`
-- **P3** [`WEB-119`](ledger/WEB/WEB-119.md) La météo sur la carte : recette navigateur des paliers 1 à 3
-- **P3** [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu
-- **P3** [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur
 - **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : ce que l'étape 0 n'a pas encore observé
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
@@ -445,7 +435,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
 
 - **P3** [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal
-- **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
@@ -470,45 +459,19 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Navigateur de bureau (`browser`)
 
-- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
-- **P2** [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble
-- **P2** [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
-- **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
-- **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente
-- **P3** [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent
-- **P3** [`WEB-241`](ledger/WEB/WEB-241.md) Menu de parcours d'une sortie : « Dérivé de » grisé avec sa raison, « Même parcours que » une ligne par parcours
-- **P3** [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours
-- **P3** [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie
-- **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile
 - **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
-- **P3** [`WEB-176`](ledger/WEB/WEB-176.md) Listes homogènes : recette en navigateur de `WEB-175`
 - **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site
-- **P3** [`WEB-161`](ledger/WEB/WEB-161.md) Contrôles de carte : recette à l'œil de `WEB-157`
-- **P3** [`WEB-133`](ledger/WEB/WEB-133.md) La météo des aperçus GPX : recette navigateur
-- **P3** [`WEB-119`](ledger/WEB/WEB-119.md) La météo sur la carte : recette navigateur des paliers 1 à 3
-- **P3** [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu
-- **P3** [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur
-- **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
 ### Site sur un téléphone (`phone-web`)
 
-- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
-- **P2** [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
-- **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
 - **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente
-- **P3** [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent
-- **P3** [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours
-- **P3** [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie
-- **P3** [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail
 - **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site
 - **P3** [`WEB-161`](ledger/WEB/WEB-161.md) Contrôles de carte : recette à l'œil de `WEB-157`
-- **P3** [`WEB-119`](ledger/WEB/WEB-119.md) La météo sur la carte : recette navigateur des paliers 1 à 3
-- **P3** [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
 ### Application Android (`android`)

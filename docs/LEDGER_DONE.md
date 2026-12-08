@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **823 entrées livrées**, et des 36 entrées encore ouvertes dont une part l'est.
+Index des **832 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -224,7 +224,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-278`](ledger/WEB/WEB-278.md) Feuille de sortie : le panneau ne dit plus que sa liste se limite aux parcours qui partent du départ, et le plan non plus — 2026-12-03
 - [x] [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal — en partie, le reste est ouvert
 - [x] [`WEB-276`](ledger/WEB/WEB-276.md) « Parcours à venir » ne s'affiche pas pour qui lit par lien une sortie publique d'une équipe privée — 2026-12-03
-- [x] [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent — en partie, le reste est ouvert
+- [x] [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent — 2026-12-09
 - [x] [`WEB-274`](ledger/WEB/WEB-274.md) Feuille de sortie : deux créations de parcours peuvent partir en même temps depuis la variante — 2026-12-03
 - [x] [`WEB-273`](ledger/WEB/WEB-273.md) Feuille de sortie : la clé d'un bloc sans parcours suit sa position, et l'état d'une variante passe à un autre groupe — 2026-12-03
 - [x] [`WEB-272`](ledger/WEB/WEB-272.md) Feuille de sortie : la file de recalage de l'arrivée se dérègle quand un parcours quitte la sortie ou que la limite est atteinte — 2026-12-03
@@ -254,9 +254,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-244`](ledger/WEB/WEB-244.md) Le revêtement sous le pointeur dans l'info-bulle du profil — 2026-12-01
 - [x] [`WEB-243`](ledger/WEB/WEB-243.md) Relire la météo d'une sortie ou d'un voyage tant qu'elle est indisponible — 2026-12-01
 - [x] [`WEB-242`](ledger/WEB/WEB-242.md) Formulaire de sortie : rayon à 300 m, « Dérivé de » au curseur, écart à 100 m et « Recaler l'arrivée » — 2026-12-08
-- [x] [`WEB-241`](ledger/WEB/WEB-241.md) Menu de parcours d'une sortie : « Dérivé de » grisé avec sa raison, « Même parcours que » une ligne par parcours — en partie, le reste est ouvert
-- [x] [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours — en partie, le reste est ouvert
-- [x] [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie — en partie, le reste est ouvert
+- [x] [`WEB-241`](ledger/WEB/WEB-241.md) Menu de parcours d'une sortie : « Dérivé de » grisé avec sa raison, « Même parcours que » une ligne par parcours — 2026-12-09
+- [x] [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours — 2026-12-09
+- [x] [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie — 2026-12-09
 - [x] [`WEB-238`](ledger/WEB/WEB-238.md) Formulaire de sortie : voir le parcours choisi dans un nouvel onglet, le modifier dans une modale — 2026-12-08
 - [x] [`WEB-237`](ledger/WEB/WEB-237.md) Formulaire de sortie : « Importer un GPX » crée le parcours sans repasser par la modale — 2026-12-08
 - [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — 2026-12-08
@@ -287,7 +287,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-209`](ledger/WEB/WEB-209.md) En-têtes de pages, lot 5 : une carte transactionnelle commune — 2026-12-08
 - [x] [`WEB-208`](ledger/WEB/WEB-208.md) En-têtes de pages, lot 4 : bandeau d'équipe et administration — 2026-11-29
 - [x] [`WEB-207`](ledger/WEB/WEB-207.md) En-têtes de pages, lot 3 : un h1 par page — 2026-11-25
-- [x] [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail — en partie, le reste est ouvert
+- [x] [`WEB-206`](ledger/WEB/WEB-206.md) En-têtes de pages, lot 2 : un DetailHeader commun aux pages de détail — 2026-12-09
 - [x] [`WEB-205`](ledger/WEB/WEB-205.md) En-têtes de pages, lot 1 : lexique et titre d'onglet — 2026-11-25
 - [x] [`WEB-204`](ledger/WEB/WEB-204.md) En-têtes de pages : cinq libellés et boutons corrigés après audit — 2026-11-25
 - [x] [`WEB-203`](ledger/WEB/WEB-203.md) « GPS » dans la barre d'actions des pages parcours, sortie, groupe et étape — 2026-11-29
@@ -316,6 +316,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-179`](ledger/WEB/WEB-179.md) Panneau « Générer un parcours » — 2026-11-22
 - [x] [`WEB-178`](ledger/WEB/WEB-178.md) Mode « Météo » sur la carte d'une sortie à plusieurs parcours, pour le groupe où l'on est inscrit — 2026-11-13
 - [x] [`WEB-177`](ledger/WEB/WEB-177.md) Fonds « Route » et « Gravel », et un interrupteur « Carte claire » en thème sombre — 2026-11-13
+- [x] [`WEB-176`](ledger/WEB/WEB-176.md) Listes homogènes : recette en navigateur de `WEB-175` — 2026-12-09
 - [x] [`WEB-175`](ledger/WEB/WEB-175.md) Listes homogènes entre l'app et le site, côté site — 2026-11-12
 - [x] [`WEB-174`](ledger/WEB/WEB-174.md) Listes : les défauts de l'audit, côté site — 2026-11-12
 - [x] [`WEB-173`](ledger/WEB/WEB-173.md) La météo d'une sortie, d'un groupe, d'un voyage et d'une étape ne dépend plus d'aucune date calculée par le site — 2026-11-12
@@ -367,6 +368,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-122`](ledger/WEB/WEB-122.md) Un chunk disparu après un déploiement était encore remonté en erreur — 2026-10-26
 - [x] [`WEB-121`](ledger/WEB/WEB-121.md) Un administrateur de la plateforme crée une annonce et voit ses pages préchargées hors de ses équipes — 2026-10-25
 - [x] [`WEB-120`](ledger/WEB/WEB-120.md) Signaler à un administrateur de la plateforme les pages qu'il est seul à voir (XS, facultatif) — 2026-11-17
+- [x] [`WEB-119`](ledger/WEB/WEB-119.md) La météo sur la carte : recette navigateur des paliers 1 à 3 — 2026-12-09
 - [x] [`WEB-118`](ledger/WEB/WEB-118.md) La météo sur la carte, palier 3 lot B : sortie solo et voyages — 2026-10-25
 - [x] [`WEB-117`](ledger/WEB/WEB-117.md) La météo sur la carte du groupe, palier 3 lot A : carte ↔ tableau et plein écran du groupe — 2026-10-25
 - [x] [`WEB-116`](ledger/WEB/WEB-116.md) La météo sur la carte du groupe, palier 2 : les pastilles aux checkpoints
@@ -416,11 +418,11 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-64`](ledger/WEB/WEB-64.md) Onglets « Sorties » et « Voyages » de la maquette — 2026-10-06
 - [x] [`WEB-63`](ledger/WEB/WEB-63.md) Tableau de bord d'équipe selon le rôle — 2026-10-06
 - [x] [`WEB-62`](ledger/WEB/WEB-62.md) L'outillage i18n remis en état et en CI — 2026-10-12
-- [x] [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu — en partie, le reste est ouvert
+- [x] [`WEB-61`](ledger/WEB/WEB-61.md) Météo des sorties : recette navigateur de ce que `WEB-94` n'a pas vu — 2026-12-09
 - [x] [`WEB-60`](ledger/WEB/WEB-60.md) Météo des sorties au web — 2026-10-05
 - [x] [`WEB-59`](ledger/WEB/WEB-59.md) « Lien invalide » sur un changement d'adresse pourtant appliqué — 2026-10-04
 - [x] [`WEB-57`](ledger/WEB/WEB-57.md) Le lexique du profil vaut hors du profil, sur les deux clients et dans les e-mails — 2026-10-04
-- [x] [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur — en partie, le reste est ouvert
+- [x] [`WEB-56`](ledger/WEB/WEB-56.md) Profil refondu (`WEB-55`, `WEB-57`) : recette navigateur — 2026-12-09
 - [x] [`WEB-55`](ledger/WEB/WEB-55.md) Le profil en vue d'ensemble et sous-pages, même arbre que l'app — 2026-10-04
 - [x] [`WEB-53`](ledger/WEB/WEB-53.md) Le crawl SSR manuel retiré, `routes-render` sur des données de vraie équipe — 2026-10-04
 - [x] [`WEB-52`](ledger/WEB/WEB-52.md) Le préchargement SSR vérifié chaque nuit par la suite e2e — 2026-10-04

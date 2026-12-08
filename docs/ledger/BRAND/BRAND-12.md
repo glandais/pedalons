@@ -5,8 +5,8 @@ status: open
 size: "M"
 kind: recette
 priority: P2
-recette: browser:todo android:todo ios:todo
-verified: 2026-12-08
+recette: browser:done android:todo ios:todo
+verified: 2026-12-09
 ---
 
 ## Reste à faire
@@ -33,6 +33,11 @@ n'est pas servi sur cette pile). Le parcours seul a aussi été vu ombrage actif
 changent pas. Restent dans un navigateur : la carte de tous les parcours et son survol, la retouche, le générateur, le
 planificateur, le mode Météo, le changement de fond ombrage actif et la nouvelle mesure des fonds ombrés ; et tout le
 point 1 et le point 2 sur les deux téléphones.
+
+**Vu le 9 décembre 2026 dans un navigateur** (staging `99a0540`) : la carte de tous les parcours et son survol, la retouche, le
+générateur, le planificateur, le mode Météo, et sept fonds changés l'un après l'autre ombrage actif (SCAN 25 et Michelin grisés).
+Deux défauts : la mini-carte sans tracé (`WEB-296`) et les tiretés perdus en mode Pente (`WEB-298`). Restent la nouvelle mesure des fonds
+ombrés et les deux téléphones.
 
 ## Livré
 

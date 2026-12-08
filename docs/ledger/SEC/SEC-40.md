@@ -6,7 +6,7 @@ kind: code
 priority: P2
 e2e: web:todo
 recette: browser:todo phone-web:todo prod:todo
-verified: 2026-12-07
+verified: 2026-12-09
 ---
 
 ## Reste à faire
@@ -32,3 +32,7 @@ depuis `data-vendor`, sur toutes les pages vues (accueil, `/equipes`, une sortie
 schémas de filtres. `vite.config.ts` le met désormais dans le chunk de Zod (`data-vendor`) : ne pas l'en sortir.
 Vérifié sur un build de production local branché sur staging, en anonyme : plus aucune violation sur ces pages ;
 aucun test automatique ne le couvre. Avant de basculer, relire les rapports une fois ce correctif déployé.
+
+**Vu le 9 décembre 2026** (pile e2e `d7ad50f`, Chromium) : aucune violation en créant une publication avec un PDF ni en l'ouvrant (il
+s'ouvre dans un nouvel onglet). Les images externes en `https:` sont permises par `img-src`. Restent la PWA et le web push, la
+passkey, Strava.
