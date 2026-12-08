@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **769 entrées livrées**, et des 61 entrées encore ouvertes dont une part l'est.
+Index des **775 entrées livrées**, et des 55 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -201,7 +201,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script — en partie, le reste est ouvert
 - [x] [`WEB-292`](ledger/WEB/WEB-292.md) Page Fonctionnalités à jour au 8 décembre : vent en dégradé, difficulté, sortie à refaire, vignette GPS — 2026-12-08
 - [x] [`WEB-291`](ledger/WEB/WEB-291.md) Premier rendu du serveur : les styles des composants arrivent avec le HTML — 2026-12-08
-- [x] [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide — en partie, le reste est ouvert
+- [x] [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide — 2026-12-08
 - [x] [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe — en partie, le reste est ouvert
 - [x] [`WEB-288`](ledger/WEB/WEB-288.md) « Quitter l'équipe » proposé au rôle Administrateur sur le site — 2026-12-08
 - [x] [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription — 2026-12-08
@@ -229,17 +229,17 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-264`](ledger/WEB/WEB-264.md) Feuille de sortie : « Le supprimer » efface un parcours que la sortie utilise encore — 2026-12-03
 - [x] [`WEB-263`](ledger/WEB/WEB-263.md) Feuille de sortie : une sortie créée depuis un modèle garde les identifiants des groupes du modèle — 2026-12-03
 - [x] [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille — en partie, le reste est ouvert
-- [x] [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation — en partie, le reste est ouvert
+- [x] [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation — 2026-12-08
 - [x] [`WEB-259`](ledger/WEB/WEB-259.md) Les formulaires de modèle et les réglages d'équipe préchargent leurs lieux — 2026-12-03
 - [x] [`WEB-258`](ledger/WEB/WEB-258.md) Le calendrier vide cherche six mois après la fin du mois, sans déborder en décembre — 2026-12-03
 - [x] [`WEB-257`](ledger/WEB/WEB-257.md) « Ma position » centre de nouveau la carte avec maplibre-gl 6.20 — 2026-12-03
 - [x] [`WEB-256`](ledger/WEB/WEB-256.md) Feuille de sortie : bascule du défaut, puis suppression de l'ancien formulaire de sortie — en partie, le reste est ouvert
-- [x] [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir — en partie, le reste est ouvert
-- [x] [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge — en partie, le reste est ouvert
+- [x] [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir — 2026-12-08
+- [x] [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge — 2026-12-08
 - [x] [`WEB-251`](ledger/WEB/WEB-251.md) Feuille de sortie : l'arrivée de la sortie, le constat par parcours, le recalage sur proposition — en partie, le reste est ouvert
 - [x] [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours — 2026-12-07
 - [x] [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page — 2026-12-07
-- [x] [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements — en partie, le reste est ouvert
+- [x] [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements — 2026-12-08
 - [x] [`WEB-246`](ledger/WEB/WEB-246.md) Le générateur du formulaire de sortie signale un lieu sans position — 2026-12-01
 - [x] [`WEB-245`](ledger/WEB/WEB-245.md) La trace colorée selon l'alignement continu avec le vent — 2026-12-01
 - [x] [`WEB-244`](ledger/WEB/WEB-244.md) Le revêtement sous le pointeur dans l'info-bulle du profil — 2026-12-01
@@ -249,7 +249,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-240`](ledger/WEB/WEB-240.md) Formulaire de sortie : ouvrir, modifier et retirer dans la carte du parcours — en partie, le reste est ouvert
 - [x] [`WEB-239`](ledger/WEB/WEB-239.md) Formulaire de sortie : le parcours d'un groupe a la même carte que celui de la sortie — en partie, le reste est ouvert
 - [x] [`WEB-238`](ledger/WEB/WEB-238.md) Formulaire de sortie : voir le parcours choisi dans un nouvel onglet, le modifier dans une modale — en partie, le reste est ouvert
-- [x] [`WEB-237`](ledger/WEB/WEB-237.md) Formulaire de sortie : « Importer un GPX » crée le parcours sans repasser par la modale — en partie, le reste est ouvert
+- [x] [`WEB-237`](ledger/WEB/WEB-237.md) Formulaire de sortie : « Importer un GPX » crée le parcours sans repasser par la modale — 2026-12-08
 - [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — en partie, le reste est ouvert
 - [x] [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile — en partie, le reste est ouvert
 - [x] [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe — en partie, le reste est ouvert

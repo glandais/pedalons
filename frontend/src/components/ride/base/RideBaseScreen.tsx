@@ -7,6 +7,7 @@ import {
   Button,
   Chip,
   Container,
+  Flex,
   Group,
   Radio,
   SimpleGrid,
@@ -209,12 +210,19 @@ export function RideBaseScreen({
                   {t('rides.base.recent.hint')}
                 </Text>
                 {recentRides.map((ride) => (
-                  <Group key={ride.id} wrap="nowrap" align="stretch" gap="xs">
+                  // Under the card on a phone: beside it, the action left the ride's name a
+                  // quarter of the width, one word per line.
+                  <Flex
+                    key={ride.id}
+                    direction={{ base: 'column', xs: 'row' }}
+                    align={{ base: 'flex-start', xs: 'stretch' }}
+                    gap={{ base: 0, xs: 'xs' }}
+                  >
                     <Radio.Card
                       value={`ride:${ride.slug}`}
                       p="md"
                       radius="md"
-                      style={{ ...CARD_STYLE, flex: 1, minWidth: 0 }}
+                      style={{ ...CARD_STYLE, flex: '1 1 auto', minWidth: 0 }}
                     >
                       <Group wrap="nowrap" align="flex-start">
                         <Radio.Indicator />
@@ -246,7 +254,7 @@ export function RideBaseScreen({
                         {t('rides.saveAsTemplate.action')}
                       </Button>
                     )}
-                  </Group>
+                  </Flex>
                 ))}
                 <Pagination
                   currentPage={recentPage}

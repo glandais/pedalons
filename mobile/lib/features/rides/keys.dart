@@ -34,6 +34,9 @@ class RideDetailKeys {
   /// Le bloc de départ sous l'identité (ledger `MOB-113`).
   final departureBlock = const _RideDetailKey('departureBlock');
 
+  /// « Parcours à venir », sur une sortie solo publiée sans parcours.
+  final routePending = const _RideDetailKey('routePending');
+
   /// La pastille de la carte des groupes, qui nomme le groupe sélectionné.
   final groupsMapPill = const _RideDetailKey('groupsMapPill');
 

@@ -38,6 +38,7 @@ import '../../domain/group_title.dart';
 import '../../domain/ride_weather_display.dart';
 import '../../domain/ride_weather_map.dart';
 import '../../domain/ride_form.dart' show practiceOf;
+import '../../domain/ride_route_pending.dart';
 import '../../domain/solo_group.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
@@ -497,6 +498,21 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
               cursorDistance: cursorEnabled ? _cursor?.distance : null,
               colorByKey: keys.ride.mapColorBy,
               mapKey: _mapAnchor,
+            ),
+          ),
+        ),
+      // Une sortie solo n'a pas de page de groupe : c'est ici qu'elle dit que son
+      // parcours est attendu (docs/LEDGER_*.md WEB-253).
+      if (solo != null && groupRoutePending(ride, solo))
+        SliverPadding(
+          padding: block(),
+          sliver: SliverToBoxAdapter(
+            child: Text(
+              'rides.routeUpcoming'.tr(),
+              key: keys.ride.routePending,
+              style: context.pdlText.sub.copyWith(
+                color: context.pdl.textDimmed,
+              ),
             ),
           ),
         ),

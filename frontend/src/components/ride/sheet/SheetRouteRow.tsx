@@ -54,7 +54,13 @@ export function SheetRouteRow({ route, context, current, onUse, disabled }: Shee
       style={current ? { borderColor: 'var(--mantine-primary-color-filled)' } : undefined}
     >
       <Group wrap="nowrap" align="flex-start" gap="sm">
-        <RouteThumbnail size="sm" fallbackUrl={route.thumbnailUrl} extent={route.thumbnailExtent} />
+        <RouteThumbnail
+          size="sm"
+          thumbnailLightUrl={route.media?.assets?.thumbnailLight?.imageUrl}
+          thumbnailDarkUrl={route.media?.assets?.thumbnailDark?.imageUrl}
+          fallbackUrl={route.thumbnailUrl}
+          extent={route.thumbnailExtent}
+        />
         <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
           <Text fw={600} truncate>
             {route.name}

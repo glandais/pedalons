@@ -1819,6 +1819,33 @@ void main() {
       expect(find.byKey(keys.ride.groupPracticeBadge('g1')), findsNothing);
     });
 
+    // Vu en recette Android (ledger `WEB-253`) : la carte et la page d'un groupe
+    // le disaient, pas l'écran qui en tient lieu.
+    testWidgets('sans parcours, elle dit « Parcours à venir »', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        fixtureRide(groups: <RideGroupDto>[fixtureGroup(routeSlug: null)]),
+        height: 4000,
+      );
+      expect(find.byKey(keys.ride.routePending), findsOneWidget);
+      expect(find.text('Parcours à venir'), findsOneWidget);
+    });
+
+    testWidgets('avec son parcours, ou terminée, elle n\'en attend pas', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        fixtureRide(groups: <RideGroupDto>[fixtureGroup(routeSlug: 'court')]),
+        height: 4000,
+      );
+      expect(find.byKey(keys.ride.routePending), findsNothing);
+      await open(tester, pastSolo(), height: 4000);
+      expect(find.byKey(keys.ride.routePending), findsNothing);
+    });
+
     testWidgets('une seule heure à l\'écran : celle du groupe', (
       WidgetTester tester,
     ) async {
