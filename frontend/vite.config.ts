@@ -149,6 +149,18 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                 priority: 50,
               },
 
+              // === STYLES: index.css and every component's CSS module, in one file ===
+              // A page is a lazy chunk, and the server's HTML only links the CSS of the entry and of
+              // its static imports. Left with the pages, a component's styles would arrive with the
+              // JavaScript, once the server's markup is on screen (docs/LEDGER_*.md WEB-291).
+              // index.css is in the group so that Mantine's rules stay before the pages' modules,
+              // which override them at equal specificity.
+              {
+                name: 'styles',
+                test: /src[\\/](index|components[\\/].+\.module)\.css$/,
+                priority: 50,
+              },
+
               // === CORE (every page) ===
               {
                 name: 'react-vendor',

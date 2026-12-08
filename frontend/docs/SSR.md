@@ -223,6 +223,11 @@ just pays one harmless extra render with the same value. `useComputedColorScheme
   actually used (see `useZoomPlugin` in `ElevationChart.tsx`). Any new dependency reachable
   from a public route's chunk can reintroduce this — the curl sweep below catches it.
 
+- **The server's HTML only links the CSS of the entry and its static imports**, never a lazy page's.
+  The `styles` group of `vite.config.ts` therefore gathers `index.css` and every
+  `src/components/**/*.module.css` in one linked file (docs/LEDGER_*.md WEB-291). A stylesheet the
+  first paint needs must be one of those; check with JavaScript disabled, on a production build.
+
 ## Finding 6 — `navigate()` during render is a silent no-op, then an infinite loop
 
 A redirect written the obvious way never redirects on the server, and melts down on the
