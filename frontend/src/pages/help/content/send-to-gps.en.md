@@ -6,10 +6,14 @@ You need a Garmin Connect, Hammerhead or Wahoo account. To browse your rides on 
 2. Under **Connected services**, tap **Connect** next to the service.
 3. Authorize Pédalons at the service: you then come back to Pédalons.
 
+![The connected services: the Connect button and automatic sending](send-to-gps-services)
+
 ## Send a route
 
 1. On a route, a ride, a group or a trip stage, tap **GPS**.
 2. Tap **To a device**, then the service.
+
+![The GPS menu of a route: to a device, GPX file, FIT file](send-to-gps-menu)
 
 Your bike computer picks up the route at its next sync. With no service connected, the menu offers **Connect a bike computer**.
 

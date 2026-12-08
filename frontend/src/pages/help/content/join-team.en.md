@@ -6,6 +6,8 @@ You need an account. You can freely join a team that is open to join; the others
 2. Search for the team, or keep only the ones **Open to join**.
 3. On the site, tap **Join Team**; in the app, **Join the team** (**Join** on a team's page). You enter with the Member role, without approval.
 
+![An open team found by the search, with the button to join it](join-team-list)
+
 The list shows public teams only. An unlisted team that is open can be joined from its link.
 
 ## Accept an invitation
@@ -15,6 +17,8 @@ An invitation is accepted with an account at the invited address, whose e-mail i
 1. Open the link in the e-mail, or tap **Accept** in the box **You have one invitation waiting**.
 2. If needed, sign in with the invited address.
 3. Tap **Join the team**.
+
+![The box of the pending invitation, with the Accept button](join-team-invitation)
 
 You receive the role chosen by the person who invited you.
 

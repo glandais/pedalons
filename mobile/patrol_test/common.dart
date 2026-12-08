@@ -73,8 +73,15 @@ void testAppKnownDefect(
 ///
 /// The keychain outlives the app on the simulator — and the app is not reinstalled between
 /// tests — so a session left by the previous test would otherwise skip the login screen.
-Future<void> openApp(PatrolIntegrationTester $) async {
-  await _forgetPreviousTest();
+///
+/// [locale] and [theme] (`LIGHT`, `DARK`) are what the app starts with; the help centre's captures
+/// choose them.
+Future<void> openApp(
+  PatrolIntegrationTester $, {
+  String locale = 'fr',
+  String? theme,
+}) async {
+  await _forgetPreviousTest(locale: locale, theme: theme);
   await _pumpApp($);
 }
 
@@ -139,7 +146,7 @@ Future<T> eventually<T>(
   }
 }
 
-Future<void> _forgetPreviousTest({String locale = 'fr'}) async {
+Future<void> _forgetPreviousTest({String locale = 'fr', String? theme}) async {
   await SecureTokenStorage().clearAll();
   final preferences = await SharedPreferences.getInstance();
   await preferences.clear();
@@ -148,6 +155,7 @@ Future<void> _forgetPreviousTest({String locale = 'fr'}) async {
   // every « shows(key, 'Réessayez…') » came back false. This is easy_localization's own saved
   // choice (`EasyLocalizationController._saveLocale`), read by `ensureInitialized` in `createApp`.
   await preferences.setString('locale', locale);
+  if (theme != null) await preferences.setString('prefs.theme', theme);
 }
 
 Future<void> _pumpApp(PatrolIntegrationTester $) async {

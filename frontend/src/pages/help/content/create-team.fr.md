@@ -6,6 +6,8 @@ Il suffit d'un compte connecté. La personne qui crée l'équipe en devient Admi
 2. Saisissez le **Nom de l'équipe**, le seul champ à remplir.
 3. Touchez **Créer l'équipe**.
 
+![Le formulaire de création, avec le nom de l'équipe](create-team-form)
+
 Par défaut, elle est visible de ses seuls membres (**Équipe uniquement**) et ses fonctionnalités sont actives, sauf le trombinoscope. Sur sa page, **Premières étapes** propose **Inviter des membres**, **Créer une première sortie** et **Importer ou tracer un premier parcours**.
 
 ## Régler l'équipe
@@ -17,6 +19,8 @@ Touchez **Gérer** (la roue dentée sur téléphone), puis **Paramètres**.
 - Les fonctionnalités : **Activer les parcours**, **Activer les sorties**, **Activer les voyages**, **Activer les publications** et **Activer les annonces**. Sans parcours, il n'y a ni sorties ni voyages.
 - **Fuseau horaire** : les sorties, voyages et publications sans lieu de départ le suivent. Un changement affiche d'abord les rendez-vous touchés, puis **Changer le fuseau** le confirme.
 - **Lieu de départ par défaut** et **Lieu d'arrivée par défaut** (**Lieux par défaut** dans l'application) : proposés pour toute nouvelle sortie, parmi les lieux déjà créés pour l'équipe.
+
+![Les paramètres de l'équipe : visibilité et fonctionnalités](create-team-settings)
 
 Touchez **Enregistrer**.
 

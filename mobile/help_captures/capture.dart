@@ -6,23 +6,44 @@ import 'package:patrol/patrol.dart';
 import 'package:pedalons/config/app_config.dart';
 import 'package:pedalons/core/material.dart';
 
+import '../patrol_test/api/api_clients.dart';
+import '../patrol_test/api/backend_client.dart';
 import '../patrol_test/common.dart';
 import '../patrol_test/modules/modules.dart';
 
+export 'package:easy_localization/easy_localization.dart'
+    show StringTranslateExtension;
+export 'package:flutter_test/flutter_test.dart' show find;
+export 'package:pedalons/api/generated/export.dart'
+    show GpsServiceType, ReportReason;
+export 'package:pedalons/core/pdl/pdl_button.dart' show PdlButton;
+export 'package:pedalons/keys.dart';
+
+export '../patrol_test/api/device_seed.dart';
+export '../patrol_test/api/teams_content_seed.dart';
 export '../patrol_test/common.dart';
 export '../patrol_test/modules/modules.dart';
 
 /// The club of the language being captured, as `screenshots/seed.py --target e2e` left it.
-typedef DemoClub = ({String team, String ride, List<String> groups});
+typedef DemoClub = ({
+  String team,
+  String ride,
+  List<String> groups,
+  Map<String, String> routes,
+  String openTeam,
+  String openTeamSearch,
+});
 
 /// The tools of a help-centre scenario in the app — the twin of `frontend/e2e/help/capture.ts`,
 /// whose README covers both: a demo account, and [shot], which asks `scripts/help-captures.mjs` for
 /// the picture. Only `adb` sees the maps and the system's own drawing; the app knows where its
 /// widgets are.
+///
+/// The app's API is that same script (`API_BASE_URL`): it relays the e2e stack and puts right the few
+/// answers production gives otherwise (`frontend/e2e/help/answers.ts`).
 final class HelpCapture {
   HelpCapture(this.$, this.language) : modules = Modules($);
 
-  static const String _url = String.fromEnvironment('HELP_CAPTURES_URL');
   static final List<String> languages = const String.fromEnvironment(
     'HELP_CAPTURES_LANGUAGES',
   ).split('+');
@@ -37,19 +58,25 @@ final class HelpCapture {
   final PatrolIntegrationTester $;
   final String language;
   final Modules modules;
-  final Dio _host = Dio(BaseOptions(baseUrl: _url));
+  final BackendClient backend = ApiClients().backend;
   final Dio _api = Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl));
 
   late final Json _demo;
   late final DemoClub club;
 
-  Future<void> load() async {
-    _demo = (await _host.get<Json>('/demo')).data!;
+  Future<void> start(String page) async {
+    _demo = (await _api.post<Json>(
+      '/help-captures/start',
+      data: {'page': page},
+    )).data!;
     final Json json = (_demo['clubs'] as Json)[language] as Json;
     club = (
       team: json['team'] as String,
       ride: json['ride'] as String,
       groups: (json['groups'] as List<dynamic>).cast<String>(),
+      routes: (json['routes'] as Json).cast<String, String>(),
+      openTeam: json['openTeam'] as String,
+      openTeamSearch: json['openTeamSearch'] as String,
     );
   }
 
@@ -76,17 +103,65 @@ final class HelpCapture {
     await _api.patch<void>(
       '/api/users/me/preferences',
       data: {'language': language, 'theme': 'LIGHT'},
-      options: Options(headers: {'Authorization': 'Bearer ${user.accessToken}'}),
+      options: Options(
+        headers: {'Authorization': 'Bearer ${user.accessToken}'},
+      ),
     );
     return user;
   }
 
+  /// Opens [path] in the app, signed in as [user].
+  Future<void> open(TestUser user, String path) async {
+    await openAppSignedIn($, user, locale: language);
+    await openLink($, path);
+  }
+
+  /// Uploads the lake's route as a GPX file of [who], named [name]; its id.
+  Future<String> uploadGpxFile(TestUser who, String name) async {
+    final Json route = await backend.get(
+      await signIn('julien'),
+      '/api/teams/${club.team}/routes/${club.routes['lac']}',
+    );
+    final List<dynamic> line =
+        ((route['tracks'] as List).first as Json)['line']['coordinates']
+            as List<dynamic>;
+    final String points = line
+        .map(
+          (dynamic p) =>
+              '<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>',
+        )
+        .join();
+    final Json preview = (await _api.post<Json>(
+      '/api/gpx-previews',
+      data: FormData.fromMap({
+        'gpxFile': MultipartFile.fromString(
+          '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Pedalons" '
+          'xmlns="http://www.topografix.com/GPX/1/1"><trk><name>$name</name>'
+          '<trkseg>$points</trkseg></trk></gpx>',
+          filename: 'lake.gpx',
+        ),
+      }),
+      options: Options(headers: {'Authorization': 'Bearer ${who.accessToken}'}),
+    )).data!;
+    return preview['id'] as String;
+  }
+
+  Future<void> deleteGpxFiles(TestUser who) async {
+    final Json files = await backend.get(who, '/api/gpx-previews');
+    for (final Json file in (files['previews'] as List).cast<Json>()) {
+      await backend.status(who, 'DELETE', '/api/gpx-previews/${file['id']}');
+    }
+  }
+
   /// Scrolls the page so that [key] sits at the top of it, under the bar: Patrol's own scroll stops
   /// as soon as the widget's first pixels are in.
-  Future<void> bringToTop(Key key) async {
+  /// [above] keeps that much of what comes before it, its section's title for instance.
+  Future<void> bringToTop(Key key, {double above = 0}) async {
     await modules.ride.scrolledIntoView(key);
     final element = $.tester.element(find.byKey(key));
     await Scrollable.ensureVisible(element);
+    final position = Scrollable.of(element).position;
+    position.jumpTo(math.max(0, position.pixels - above));
     await $.pump(const Duration(milliseconds: 500));
   }
 
@@ -105,8 +180,8 @@ final class HelpCapture {
   /// [region], with a ring around each of [highlight]. A ring out of the picture fails the scenario.
   Future<void> shot(
     String id, {
-    List<Key> region = const <Key>[],
-    List<Key> highlight = const <Key>[],
+    List<Finder> region = const <Finder>[],
+    List<Finder> highlight = const <Finder>[],
   }) async {
     // The last tap's ripple, and the binding's own mark where the finger was.
     await $.pump(const Duration(seconds: 2));
@@ -124,14 +199,14 @@ final class HelpCapture {
         rects.map((r) => r.bottom).reduce(math.max) + padding,
       );
     }
-    for (final Key key in highlight) {
-      final Rect rect = _rectOf(key);
+    for (final Finder finder in highlight) {
+      final Rect rect = _rectOf(finder);
       if (rect.top < top || rect.bottom > bottom) {
-        throw TestFailure('$id: $key is out of the picture ($rect)');
+        throw TestFailure('$id: $finder is out of the picture ($rect)');
       }
     }
-    await _host.post<void>(
-      '/shot',
+    await _api.post<void>(
+      '/help-captures/shot',
       data: {
         'id': id,
         'language': language,
@@ -142,7 +217,7 @@ final class HelpCapture {
     );
   }
 
-  Rect _rectOf(Key key) => $.tester.getRect(find.byKey(key));
+  Rect _rectOf(Finder finder) => $.tester.getRect(finder);
 
   Json _json(Rect rect) => {
     'x': rect.left,
@@ -161,7 +236,7 @@ void captureHelpPage(
   for (final String language in HelpCapture.languages) {
     testApp('$page ($language)', ($, modules, apiClients) async {
       final HelpCapture capture = HelpCapture($, language);
-      await capture.load();
+      await capture.start(page);
       await scenario(capture);
     });
   }

@@ -21,7 +21,9 @@ The count starts again on the 1st of each month.
 
 ## What counts towards the member limit
 
-Every role counts. Pending invitations also count when you send a new one.
+Every role counts. Pending invitations also count when you send a new one. The count is shown in **Members**.
+
+![The Members page, with the number of members out of 25](plans-members)
 
 ## In the GPX tools
 

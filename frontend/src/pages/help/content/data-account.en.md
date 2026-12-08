@@ -6,12 +6,16 @@ Both actions are done from your profile, on the site and in the app. Deleting th
 2. Under **My data**, tap **Request my data**.
 3. Open the link you receive by e-mail to download the ZIP archive. It is valid for 7 days.
 
+![The request for a copy of your data, with its button](data-account-export)
+
 You can make one request an hour.
 
 ## Delete your account
 
 1. In your profile, open **My account**.
 2. In the **Danger zone**, tap **Delete Account** (**Delete the account** in the app), then confirm.
+
+![The account's danger zone, with the button to delete the account](data-account-delete)
 
 ## What is erased, what stays
 

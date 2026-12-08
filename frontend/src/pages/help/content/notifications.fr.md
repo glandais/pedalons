@@ -7,6 +7,8 @@ Touchez la cloche, en haut de l'écran. Un badge compte les notifications non lu
 - **Toutes** et **Non lues** filtrent la liste.
 - **Tout marquer lu** vide le badge (une icône dans l'application).
 
+![La boîte de réception, avec le bouton qui ouvre les réglages](notifications-inbox)
+
 Une notification est conservée 90 jours.
 
 ## Régler ce que vous recevez en push
@@ -14,6 +16,8 @@ Une notification est conservée 90 jours.
 1. Dans votre profil, ouvrez [Notifications](/profil/notifications). Depuis la boîte de réception, touchez **Gérer les notifications**, ou la roue dentée dans l'application.
 2. Sous **Par type et par canal**, chaque ligne est un type de notification, regroupé par famille. Cochez ou décochez **Push** ; dans l'application, touchez la pastille **Push** de la ligne.
 3. Sous **Annonces des équipes**, coupez une équipe pour ne plus recevoir ses sorties, voyages et publications, sans la quitter.
+
+![Les réglages par type de notification, avec le choix Push de chaque ligne](notifications-settings)
 
 Couper une équipe ne retire pas ce qui vous concerne personnellement : annulation ou modification d'une sortie où vous participez, rappel, réponse, invitation.
 

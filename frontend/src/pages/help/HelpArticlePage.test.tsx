@@ -9,10 +9,15 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }),
 }))
 vi.mock('@/config/locale-context', () => ({ getCurrentLocale: () => 'fr' }))
+vi.mock('./helpContent', async (importOriginal) => {
+  const { helpContent } = await importOriginal<typeof import('./helpContent')>()
+  return { helpContent: vi.fn(helpContent) }
+})
 vi.mock('./HelpContact', () => ({ HelpContact: () => null }))
 
 import { HelpArticlePage } from './HelpArticlePage'
 import { useHelpView } from './helpCaptures'
+import { helpContent } from './helpContent'
 
 /** The captures of a help page, and « Site | Application » above it (docs/LEDGER_*.md WEB-293). */
 
@@ -54,6 +59,8 @@ it('keeps the side the reader chose on the next page', () => {
 })
 
 it('offers no choice on a page without a capture', () => {
+  vi.mocked(helpContent).mockReturnValueOnce('Du texte seul.')
   open('/aide/gerer-les-roles')
+  expect(screen.getByText('Du texte seul.')).toBeInTheDocument()
   expect(screen.queryByRole('radiogroup')).toBeNull()
 })

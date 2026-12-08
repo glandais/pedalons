@@ -6,12 +6,16 @@ Il faut un compte. Le signalement transmet un contenu à la modération ; le blo
 2. Touchez **Signaler**.
 3. Choisissez un motif, ajoutez des précisions si besoin, puis touchez **Envoyer**.
 
+![Le formulaire de signalement : motif, précisions et bouton Envoyer](report-block-form)
+
 Le signalement part aux personnes qui organisent l'équipe et à l'équipe Pédalons. Votre identité n'est pas communiquée à l'équipe. Le contenu signalé disparaît aussitôt de votre vue.
 
 ## Bloquer une personne
 
 1. Touchez « ⋯ » sur l'un de ses commentaires ou l'une de ses annonces, ou passez par la liste des membres.
 2. Touchez **Bloquer…**, puis confirmez avec **Bloquer**.
+
+![Le menu d'un commentaire, avec Signaler et Bloquer](report-block-menu)
 
 Vous ne voyez plus ses commentaires, ses publications ni ses annonces. Cette personne n'en est pas avertie.
 

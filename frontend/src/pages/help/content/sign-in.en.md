@@ -7,6 +7,8 @@ You must be at least 16 and have an e-mail address. The account is active only o
 3. Confirm. No password is asked for at this point.
 4. Within 24 hours, open the e-mail you received, choose a password of at least 8 characters, then tap **Activate my account**.
 
+![The sign-up form: e-mail address, display name, terms and the button to create the account](sign-in-register)
+
 The site then offers **Set up a passkey** or **Maybe later**.
 
 ## Sign in
@@ -14,6 +16,8 @@ The site then offers **Set up a passkey** or **Maybe later**.
 - With a password: **Sign In** (**Login** in the app).
 - With a passkey: **Quick sign in** on the site, **Sign in with a passkey** in the app, if your device supports it. To add one, open **Sign-in and security** in your profile, then **Add a passkey**.
 - With a code, on the site only: **Sign in with email**, **Send code**, then the 6 digits you received, valid for 5 minutes.
+
+![The sign-in page, with the buttons to sign in and to create an account](sign-in-login)
 
 ## Recover a forgotten password
 

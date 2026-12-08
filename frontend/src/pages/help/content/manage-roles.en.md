@@ -28,6 +28,10 @@ Everything the Organizer role allows, plus:
 1. Tap **Manage** (the gear on a phone), then **Members**.
 2. On the site, tap **Edit** on the person's row, choose the role, then save. In the app, tap the person, then **Change role**.
 
+![The list of members and their roles, with the actions of a row](manage-roles-members)
+
+![Choosing a member's role](manage-roles-edit)
+
 You cannot change your own role: ask another person who administers the team.
 
 ## Remove a member

@@ -6,6 +6,8 @@ Il faut un compte. Vous rejoignez librement une équipe ouverte à l'adhésion ;
 2. Cherchez l'équipe, ou gardez seulement **Ouvertes à l'adhésion**.
 3. Touchez **Rejoindre l'équipe** (**Rejoindre** sur la page d'une équipe, dans l'application). Vous entrez avec le rôle Membre, sans validation.
 
+![Une équipe ouverte trouvée par la recherche, avec le bouton Rejoindre l'équipe](join-team-list)
+
 La liste ne montre que les équipes publiques. Une équipe non répertoriée, mais ouverte, se rejoint depuis son lien.
 
 ## Accepter une invitation
@@ -15,6 +17,8 @@ Une invitation s'accepte avec un compte à l'adresse invitée, dont l'e-mail est
 1. Ouvrez le lien de l'e-mail, ou touchez **Accepter** dans l'encadré **Vous avez une invitation en attente**.
 2. Si besoin, connectez-vous avec l'adresse invitée.
 3. Touchez **Rejoindre l'équipe**.
+
+![L'encadré de l'invitation en attente, avec le bouton Accepter](join-team-invitation)
 
 Vous recevez le rôle choisi par la personne qui invitait.
 

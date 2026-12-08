@@ -1,17 +1,17 @@
 import type { TeamInvitationListResponse } from '../../src/api/dto'
 import { apiDelete, apiGet, type AuthResponse } from '../support/api'
-import { hydrated } from '../support/ui'
+import { hydrated, toasts } from '../support/ui'
 import { test } from './capture'
 
 /** Reserved by RFC 2606: no such address can belong to anyone. */
 const INVITEE = 'manon.leroy@example.com'
 
 /** The captures of « Inviter des membres » (content/invite-members.*.md). */
-test('invite-members', async ({ page, club, label, signInAs, shot }) => {
+test('invite-members', async ({ page, club, label, signInAs, shot, openInTeam }) => {
   const admin = await signInAs('julien')
   await cancelInvitations(admin, club.team)
 
-  await page.goto(`/equipes/${club.team}/admin/membres`)
+  await openInTeam('/admin/membres')
   const invite = page.getByRole('button', { name: label('teams.invitations.invite') })
   await hydrated(invite)
   await invite.click()
@@ -25,7 +25,8 @@ test('invite-members', async ({ page, club, label, signInAs, shot }) => {
   const row = page.getByRole('row').filter({ hasText: INVITEE })
   await row.waitFor()
   // The « invitation sent » toast would cover the page.
-  await page.reload()
+  await toasts(page).getByRole('button').click()
+  await toasts(page).waitFor({ state: 'detached' })
   await shot('invite-members-pending', {
     region: [
       page.getByRole('heading', { name: label('teams.invitations.pendingTitle') }),

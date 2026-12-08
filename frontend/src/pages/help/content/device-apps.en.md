@@ -22,6 +22,8 @@ On the same page, tap **View on the Connect IQ Store** and install the app on yo
 4. Check that the code is the one shown on your bike computer, then tap **Authorize**. If someone sent you this link, refuse.
 5. For a Karoo, tap **Link Hammerhead**: without this last step, the Karoo receives no route.
 
+![The authorization request: the code to compare with the bike computer's, and the Authorize button](device-apps-authorize)
+
 ## On the bike computer
 
 You find your upcoming rides, the rides and the routes of your teams. Choose a route to send it to the Karoo or download it to the Edge.
@@ -29,6 +31,8 @@ You find your upcoming rides, the rides and the routes of your teams. Choose a r
 ## Unpair a device
 
 In **Devices and services**, under **Paired devices**, tap **Unpair** next to the device, then confirm. It no longer has access to your account and must be paired again; your other devices stay signed in. You can also sign out on the bike computer.
+
+![A paired Karoo, with the button to unpair it](device-apps-paired)
 
 ## If pairing fails
 

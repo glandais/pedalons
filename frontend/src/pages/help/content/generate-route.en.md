@@ -14,11 +14,15 @@ In the team's list of routes, open the creation menu (the arrow next to the main
 6. **Route type**: road, gravel or MTB. Off road, **Paths** sets the share of paths.
 7. Tap **Generate**.
 
+![The generator's settings and the map, with the Generate button](generate-route-form)
+
 ## Choose a proposal
 
 The generator proposes up to three routes, with their distance, elevation gain, share on the team's roads and unpaved share. **Other proposals** calculates more.
 
 Tap **Open in the editor**: the route opens in the editor, and nothing is saved until **Create route**. That save counts towards the monthly limit of the Essential plan; generating proposals does not.
+
+![Three proposals on the map, and the button to open one in the editor](generate-route-proposals)
 
 ## If you get no proposal
 

@@ -7,6 +7,7 @@ import { apiPatch, loginWithPassword, type AuthResponse } from '../support/api'
 import { signIn } from '../support/data'
 import { test as base } from '../support/fixtures'
 import { pageHydrated } from '../support/ui'
+import { answersFor } from './answers'
 
 /**
  * The tools of a help-centre scenario on the site: a demo account, the labels of the language being
@@ -24,6 +25,12 @@ interface DemoClub {
   /** The Saturday ride; `groups` are its groups' ids: fast, intermediate, discovery. */
   ride: string
   groups: [string, string, string]
+  /** By their key in `seed.py`: `lac`, `forclaz`… */
+  routes: Record<string, string>
+  /** The public club anyone may join; the viewer is not in it. */
+  openTeam: string
+  /** What finds it alone in the list of teams. */
+  openTeamSearch: string
 }
 
 /** What `mobile/screenshots/seed.py --target e2e` wrote. */
@@ -51,6 +58,8 @@ interface HelpFixtures {
   /** Signs the page in as a demo account, in the language being captured and in light mode. */
   signInAs: (account: 'julien' | 'viewer') => Promise<Session>
   shot: (id: string, options: ShotOptions) => Promise<void>
+  /** Opens a page of the demo team that its reader's role opens (its settings, the generator). */
+  openInTeam: (path: string) => Promise<void>
 }
 
 const list = <T>(value: T | T[] | undefined): T[] =>
@@ -64,7 +73,7 @@ async function boxOf(locator: Locator) {
 }
 
 /** Fonts and pictures in, map tiles included: what a still picture must not catch half loaded. */
-async function settled(page: Page) {
+export async function settled(page: Page) {
   await pageHydrated(page)
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -91,7 +100,40 @@ async function centre(page: Page, region: Locator[]) {
   )
 }
 
+/**
+ * The site as production answers it (answers.ts), and drawn by the browser alone: the server would
+ * otherwise render the stack's own answers. Without its state block the client starts from nothing,
+ * as under `pnpm dev`.
+ */
+async function likeProduction(page: Page, helpPage: string) {
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.fallback()
+    const response = await route.fetch()
+    const body = (await response.text())
+      .replace(/<script type="application\/json" id="ssr-[\s\S]*?<\/script>/g, '')
+      .replace(/<div id="root">[\s\S]*<\/div>/, '<div id="root"></div>')
+    await route.fulfill({ response, body })
+  })
+  for (const [request, answer] of Object.entries(answersFor(helpPage))) {
+    const [method, path] = request.split(' ')
+    await page.route(
+      (url) => url.pathname === path,
+      async (route) => {
+        if (route.request().method() !== method) return route.fallback()
+        if ('replace' in answer) return route.fulfill({ json: answer.replace() })
+        const response = await route.fetch()
+        await route.fulfill({ response, json: answer.change((await response.json()) as never) })
+      }
+    )
+  }
+}
+
 export const test = base.extend<HelpFixtures>({
+  // A scenario is named after its help page.
+  page: async ({ page }, provide, testInfo) => {
+    await likeProduction(page, testInfo.title)
+    await provide(page)
+  },
   // oxlint-disable-next-line no-empty-pattern
   language: async ({}, provide, testInfo) => {
     await provide(testInfo.project.name as Language)
@@ -118,6 +160,18 @@ export const test = base.extend<HelpFixtures>({
       await apiPatch(session, '/api/users/me/preferences', { language, theme: 'LIGHT' })
       await signIn(context, session)
       return session
+    })
+  },
+  // From the team's page: loaded on its own without the server's state, such a page sends its reader
+  // away before it knows their role.
+  openInTeam: async ({ page, club }, provide) => {
+    await provide(async (path) => {
+      await page.goto(`/equipes/${club.team}`)
+      await pageHydrated(page)
+      await page.evaluate((to) => {
+        history.pushState(null, '', to)
+        dispatchEvent(new PopStateEvent('popstate'))
+      }, `/equipes/${club.team}${path}`)
     })
   },
   shot: async ({ page, language }, provide) => {
@@ -156,7 +210,7 @@ export const test = base.extend<HelpFixtures>({
 
 export { expect }
 
-function demo(): Demo {
+export function demo(): Demo {
   try {
     return JSON.parse(readFileSync(repoFile('.e2e/demo.json'), 'utf8')) as Demo
   } catch {

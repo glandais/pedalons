@@ -1,4 +1,196 @@
 {
+  "add-route-draw.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "add-route-draw.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "add-route-draw.site.en": {
+    "width": 1104,
+    "height": 729
+  },
+  "add-route-draw.site.fr": {
+    "width": 1104,
+    "height": 729
+  },
+  "add-route-menu.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "add-route-menu.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "add-route-menu.site.en": {
+    "width": 1104,
+    "height": 269
+  },
+  "add-route-menu.site.fr": {
+    "width": 1104,
+    "height": 286
+  },
+  "create-team-form.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "create-team-form.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "create-team-form.site.en": {
+    "width": 648,
+    "height": 729
+  },
+  "create-team-form.site.fr": {
+    "width": 648,
+    "height": 729
+  },
+  "create-team-settings.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "create-team-settings.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "create-team-settings.site.en": {
+    "width": 696,
+    "height": 369
+  },
+  "create-team-settings.site.fr": {
+    "width": 696,
+    "height": 369
+  },
+  "data-account-delete.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "data-account-delete.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "data-account-delete.site.en": {
+    "width": 776,
+    "height": 179
+  },
+  "data-account-delete.site.fr": {
+    "width": 776,
+    "height": 179
+  },
+  "data-account-export.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "data-account-export.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "data-account-export.site.en": {
+    "width": 776,
+    "height": 171
+  },
+  "data-account-export.site.fr": {
+    "width": 776,
+    "height": 191
+  },
+  "device-apps-authorize.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "device-apps-authorize.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "device-apps-authorize.site.en": {
+    "width": 456,
+    "height": 562
+  },
+  "device-apps-authorize.site.fr": {
+    "width": 456,
+    "height": 587
+  },
+  "device-apps-paired.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "device-apps-paired.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "device-apps-paired.site.en": {
+    "width": 776,
+    "height": 198
+  },
+  "device-apps-paired.site.fr": {
+    "width": 776,
+    "height": 198
+  },
+  "generate-route-form.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "generate-route-form.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "generate-route-form.site.en": {
+    "width": 1104,
+    "height": 737
+  },
+  "generate-route-form.site.fr": {
+    "width": 1104,
+    "height": 737
+  },
+  "generate-route-proposals.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "generate-route-proposals.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "generate-route-proposals.site.en": {
+    "width": 1103,
+    "height": 772
+  },
+  "generate-route-proposals.site.fr": {
+    "width": 1103,
+    "height": 772
+  },
+  "gpx-tools-file.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "gpx-tools-file.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "gpx-tools-file.site.en": {
+    "width": 1104,
+    "height": 579
+  },
+  "gpx-tools-file.site.fr": {
+    "width": 1104,
+    "height": 579
+  },
+  "gpx-tools-home.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "gpx-tools-home.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "gpx-tools-home.site.en": {
+    "width": 1104,
+    "height": 607
+  },
+  "gpx-tools-home.site.fr": {
+    "width": 1104,
+    "height": 648
+  },
   "invite-members-form.app.en": {
     "width": 411,
     "height": 840
@@ -62,5 +254,213 @@
   "join-ride-joined.site.fr": {
     "width": 456,
     "height": 551
+  },
+  "join-team-invitation.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "join-team-invitation.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "join-team-invitation.site.en": {
+    "width": 1104,
+    "height": 123
+  },
+  "join-team-invitation.site.fr": {
+    "width": 1104,
+    "height": 123
+  },
+  "join-team-list.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "join-team-list.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "join-team-list.site.en": {
+    "width": 1104,
+    "height": 477
+  },
+  "join-team-list.site.fr": {
+    "width": 1104,
+    "height": 477
+  },
+  "manage-roles-edit.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "manage-roles-edit.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "manage-roles-edit.site.en": {
+    "width": 1108,
+    "height": 446
+  },
+  "manage-roles-edit.site.fr": {
+    "width": 1108,
+    "height": 446
+  },
+  "manage-roles-members.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "manage-roles-members.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "manage-roles-members.site.en": {
+    "width": 1108,
+    "height": 446
+  },
+  "manage-roles-members.site.fr": {
+    "width": 1108,
+    "height": 446
+  },
+  "notifications-inbox.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "notifications-inbox.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "notifications-inbox.site.en": {
+    "width": 688,
+    "height": 416
+  },
+  "notifications-inbox.site.fr": {
+    "width": 688,
+    "height": 416
+  },
+  "notifications-settings.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "notifications-settings.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "notifications-settings.site.en": {
+    "width": 776,
+    "height": 607
+  },
+  "notifications-settings.site.fr": {
+    "width": 776,
+    "height": 607
+  },
+  "plans-members.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "plans-members.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "plans-members.site.en": {
+    "width": 1108,
+    "height": 446
+  },
+  "plans-members.site.fr": {
+    "width": 1108,
+    "height": 446
+  },
+  "report-block-form.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "report-block-form.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "report-block-form.site.en": {
+    "width": 440,
+    "height": 547
+  },
+  "report-block-form.site.fr": {
+    "width": 440,
+    "height": 547
+  },
+  "report-block-menu.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "report-block-menu.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "report-block-menu.site.en": {
+    "width": 968,
+    "height": 128
+  },
+  "report-block-menu.site.fr": {
+    "width": 968,
+    "height": 128
+  },
+  "send-to-gps-menu.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "send-to-gps-menu.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "send-to-gps-menu.site.en": {
+    "width": 256,
+    "height": 211
+  },
+  "send-to-gps-menu.site.fr": {
+    "width": 256,
+    "height": 211
+  },
+  "send-to-gps-services.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "send-to-gps-services.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "send-to-gps-services.site.en": {
+    "width": 776,
+    "height": 462
+  },
+  "send-to-gps-services.site.fr": {
+    "width": 776,
+    "height": 462
+  },
+  "sign-in-login.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "sign-in-login.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "sign-in-login.site.en": {
+    "width": 440,
+    "height": 599
+  },
+  "sign-in-login.site.fr": {
+    "width": 440,
+    "height": 599
+  },
+  "sign-in-register.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "sign-in-register.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "sign-in-register.site.en": {
+    "width": 440,
+    "height": 431
+  },
+  "sign-in-register.site.fr": {
+    "width": 440,
+    "height": 431
   }
 }

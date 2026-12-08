@@ -11,9 +11,13 @@ Sur le site, choisissez **Outils GPX** dans le menu principal. Dans l'applicatio
 - **Tracer un fichier GPX** : un tracé sur une carte vierge.
 - **Ouvrir une carte** : une carte vierge en plein écran.
 
+![Les outils GPX : visualiser, fusionner, tracer, ouvrir une carte](gpx-tools-home)
+
 ## Partager et conserver
 
 Touchez **Partager** (**Partager le lien** dans l'application) : toute personne qui a le lien voit le fichier et le télécharge. Les fichiers sont conservés 30 jours après le dépôt, puis supprimés. **Mes fichiers GPX** liste ceux qui restent. Pour garder un fichier, touchez **Enregistrer comme parcours** et choisissez une équipe.
+
+![Un fichier GPX ouvert : sa carte, et les boutons pour le partager et le garder](gpx-tools-file)
 
 ## Voir la météo
 

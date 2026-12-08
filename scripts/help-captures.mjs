@@ -12,7 +12,7 @@
 // `site` and `app` take help page ids (`join-ride`); `--lang fr` keeps one language.
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import path from 'node:path'
@@ -23,6 +23,7 @@ const published = path.join(root, 'frontend/src/pages/help/captures')
 const demoFile = path.join(root, '.e2e/demo.json')
 const PACKAGE = 'fr.pedalons.mobile'
 const APP_PORT = 8199
+const STACK_PORT = 8190
 const LANGUAGES = ['fr', 'en']
 /** The ring around what a step names: brand orange (docs/BRANDING.md §3), clear of the control. */
 const RING = { color: '#e8590c', width: 2.5, gap: 3, radius: 9 }
@@ -112,15 +113,21 @@ async function app() {
     adb('reverse', '--remove', `tcp:${APP_PORT}`)
   }
 
+  // Loaded here: the other steps do without the demo tracks it reads.
+  const { answersFor } = await import('../frontend/e2e/help/answers.ts')
+  let answers = {}
+
   const server = createServer(async (request, response) => {
     try {
-      if (request.url === '/demo') {
+      if (!request.url.startsWith('/help-captures/')) return await relay(request, response, answers)
+      let body = ''
+      for await (const chunk of request) body += chunk
+      if (request.url === '/help-captures/start') {
+        answers = answersFor(JSON.parse(body).page)
         response.setHeader('Content-Type', 'application/json')
         response.end(readFileSync(demoFile))
         return
       }
-      let body = ''
-      for await (const chunk of request) body += chunk
       const { id, language, ...shot } = JSON.parse(body)
       if (!/^[a-z0-9-]+$/.test(id) || !LANGUAGES.includes(language)) throw new Error(`bad id ${id}`)
       const file = path.join(raw, `${id}.app.${language}`)
@@ -156,7 +163,8 @@ async function app() {
         'help_captures/help_captures_test.dart',
         // Patrol writes the test's name in red over the app otherwise.
         '--no-label',
-        `--dart-define=HELP_CAPTURES_URL=http://localhost:${APP_PORT}`,
+        // After e2e.sh's own: the last definition wins.
+        `--dart-define=API_BASE_URL=http://localhost:${APP_PORT}`,
         `--dart-define=HELP_CAPTURES_LANGUAGES=${languages.join('+')}`,
         `--dart-define=HELP_CAPTURES_PAGES=${pages.join('+')}`,
       ],
@@ -168,9 +176,47 @@ async function app() {
   } finally {
     process.off('SIGINT', interrupted)
     process.off('SIGTERM', interrupted)
+    // The app's change stream never ends by itself.
     server.close()
+    server.closeAllConnections()
     restore()
   }
+}
+
+/**
+ * The stack's API as the app sees it: every request goes through, and the few that answers.ts names
+ * come back as production would answer them.
+ */
+async function relay(request, response, answers) {
+  const answer = answers[`${request.method} ${request.url.split('?')[0]}`]
+  const chunks = []
+  for await (const chunk of request) chunks.push(chunk)
+  if (answer?.replace) {
+    response.setHeader('Content-Type', 'application/json')
+    response.end(JSON.stringify(answer.replace()))
+    return
+  }
+  // `host` as the stack knows itself (the backend tells its site by it); no compressed answer to read.
+  const headers = { ...request.headers, host: `localhost:${STACK_PORT}`, 'accept-encoding': 'identity' }
+  const upstream = await new Promise((resolve, reject) => {
+    const sent = httpRequest(
+      { host: '127.0.0.1', port: STACK_PORT, method: request.method, path: request.url, headers },
+      resolve
+    )
+    sent.on('error', reject)
+    sent.end(Buffer.concat(chunks))
+  })
+  if (!answer || upstream.statusCode !== 200) {
+    response.on('close', () => upstream.destroy())
+    response.writeHead(upstream.statusCode, upstream.headers)
+    upstream.pipe(response)
+    return
+  }
+  let body = ''
+  for await (const chunk of upstream.setEncoding('utf8')) body += chunk
+  const { 'content-length': _length, 'transfer-encoding': _encoding, ...kept } = upstream.headers
+  response.writeHead(200, kept)
+  response.end(JSON.stringify(answer.change(JSON.parse(body))))
 }
 
 /** Physical devices only, as scripts/recette.sh: never an emulator that happens to be up. */
@@ -232,10 +278,10 @@ async function build() {
       width: Math.min(width - left, Math.round(crop.width * scale)),
       height: Math.min(height - top, Math.round(crop.height * scale)),
     }
-    const overlay = rings.map(
+    const overlay = ringsIn(rings, crop).map(
       (ring) =>
-        `<rect x="${(ring.x - RING.gap) * scale - left}" y="${(ring.y - RING.gap) * scale - top}"` +
-        ` width="${(ring.width + 2 * RING.gap) * scale}" height="${(ring.height + 2 * RING.gap) * scale}"` +
+        `<rect x="${ring.x * scale - left}" y="${ring.y * scale - top}"` +
+        ` width="${ring.width * scale}" height="${ring.height * scale}"` +
         ` rx="${RING.radius * scale}" fill="none" stroke="${RING.color}" stroke-width="${RING.width * scale}"/>`
     )
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${area.width}" height="${area.height}">${overlay.join('')}</svg>`
@@ -267,6 +313,34 @@ async function build() {
   writeFileSync(sizesFile, `${JSON.stringify(sorted, null, 2)}\n`)
   rmSync(raw, { recursive: true })
   console.log(`help-captures: ${written} picture(s) written, ${names.length - written} unchanged`)
+}
+
+/**
+ * The rings to draw: clear of their control, unless two would then cross (the rows of a menu) — they
+ * are drawn inside it instead —, and never out of the picture.
+ */
+function ringsIn(rings, crop) {
+  const grown = (by) =>
+    rings.map(({ x, y, width, height }) => {
+      const edge = RING.width
+      const left = Math.max(x - by, crop.x + edge)
+      const top = Math.max(y - by, crop.y + edge)
+      const right = Math.min(x + width + by, crop.x + crop.width - edge)
+      const bottom = Math.min(y + height + by, crop.y + crop.height - edge)
+      return { x: left, y: top, width: right - left, height: bottom - top }
+    })
+  const outside = grown(RING.gap)
+  const cross = outside.some((a, i) =>
+    outside.some(
+      (b, j) =>
+        i < j &&
+        a.x < b.x + b.width + RING.width &&
+        b.x < a.x + a.width + RING.width &&
+        a.y < b.y + b.height + RING.width &&
+        b.y < a.y + a.height + RING.width
+    )
+  )
+  return cross ? grown(-RING.width) : outside
 }
 
 /** Same size, and fewer than one pixel in two thousand visibly different. */

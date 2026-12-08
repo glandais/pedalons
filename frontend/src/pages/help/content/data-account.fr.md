@@ -6,12 +6,16 @@ Les deux actions se font depuis votre profil, sur le site comme dans l'applicati
 2. Sous **Mes données**, touchez **Demander mes données**.
 3. Ouvrez le lien reçu par e-mail pour télécharger l'archive ZIP. Il est valable 7 jours.
 
+![La demande d'une copie de ses données, avec le bouton Demander mes données](data-account-export)
+
 Vous pouvez faire une demande par heure.
 
 ## Supprimer votre compte
 
 1. Dans votre profil, ouvrez **Mon compte**.
 2. Dans la **Zone de danger**, touchez **Supprimer le compte**, puis confirmez.
+
+![La zone de danger du compte, avec le bouton Supprimer le compte](data-account-delete)
 
 ## Ce qui est effacé, ce qui reste
 

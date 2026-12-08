@@ -14,11 +14,15 @@ Dans la liste des parcours de l'équipe, ouvrez le menu de création (la flèche
 6. **Type de parcours** : Route, Gravel ou VTT. Hors route, **Chemins** règle la part de chemins.
 7. Touchez **Générer**.
 
+![Les réglages du générateur et la carte, avec le bouton Générer](generate-route-form)
+
 ## Choisir une proposition
 
 Le générateur propose jusqu'à trois parcours, avec distance, dénivelé positif, part sur les routes de l'équipe et part non revêtue. **Autres propositions** en calcule d'autres.
 
 Touchez **Ouvrir dans l'éditeur** : le parcours s'ouvre dans l'éditeur, et rien n'est enregistré avant **Créer le parcours**. Cet enregistrement compte dans la limite mensuelle de l'offre Essentielle ; générer des propositions ne compte pas.
+
+![Trois propositions sur la carte, et le bouton Ouvrir dans l'éditeur](generate-route-proposals)
 
 ## Si vous n'obtenez pas de proposition
 

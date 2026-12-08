@@ -6,6 +6,8 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 2. Ouvrez le menu de création : la flèche à côté du bouton principal sur le site, à côté de **Créer** dans l'application. Choisissez **Importer des GPX**.
 3. Avec un seul fichier, le formulaire s'ouvre : complétez-le, puis touchez **Créer le parcours**. Avec plusieurs, chaque fichier devient un parcours, nommé d'après le fichier.
 
+![Le menu de création : tracer sur la carte, importer des GPX, générer un parcours](add-route-menu)
+
 Un fichier pèse 10 Mo au plus.
 
 ## Tracer sur la carte
@@ -14,6 +16,8 @@ Un fichier pèse 10 Mo au plus.
 2. Posez des points : le tracé suit les routes. Touchez **Terminer**.
 3. Pour un point de parcours, faites un clic droit sur le tracé (appui long sur téléphone), puis **Ajouter un point de parcours**. Un parcours en compte 500 au plus.
 4. Nommez le parcours et touchez **Créer le parcours**.
+
+![Un tracé en cours sur la carte, avec sa distance et son dénivelé](add-route-draw)
 
 ## Remplacer un tracé
 

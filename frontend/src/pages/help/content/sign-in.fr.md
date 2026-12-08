@@ -7,6 +7,8 @@ Il faut avoir au moins 16 ans et une adresse e-mail. Le compte n'est actif qu'un
 3. Touchez **Créer un compte**. Aucun mot de passe n'est demandé ici.
 4. Dans les 24 heures, ouvrez l'e-mail reçu, choisissez un mot de passe de 8 caractères au moins, puis touchez **Activer mon compte**.
 
+![Le formulaire d'inscription : adresse e-mail, nom affiché, conditions et bouton Créer un compte](sign-in-register)
+
 La page propose ensuite **Configurer une clé d'accès** ou **Plus tard**.
 
 ## Se connecter
@@ -14,6 +16,8 @@ La page propose ensuite **Configurer une clé d'accès** ou **Plus tard**.
 - Avec un mot de passe : **Se connecter** (**Connexion** dans l'application).
 - Avec une clé d'accès : **Connexion rapide** sur le site, **Se connecter avec une clé d'accès** dans l'application, si l'appareil en gère. Pour en ajouter une, ouvrez **Connexion et sécurité** dans votre profil, puis **Ajouter une clé d'accès**.
 - Avec un code, sur le site seulement : **Connexion par e-mail**, **Envoyer le code**, puis les 6 chiffres reçus, valables 5 minutes.
+
+![La page de connexion, avec les boutons pour se connecter et pour créer un compte](sign-in-login)
 
 ## Retrouver un mot de passe oublié
 

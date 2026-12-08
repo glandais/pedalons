@@ -11,8 +11,11 @@ node scripts/help-captures.mjs site join-ride --lang fr   # one page, one langua
 node scripts/help-captures.mjs build                # …then the files the pages show
 ```
 
-The scenarios write on the stack: same courtesy as a test run when another session uses it. `site`
-and `app` share their accounts and their ride, so they run one after the other, never together.
+A whole run takes about ten minutes. The scenarios write on the stack: same courtesy as a test run when another session uses it. `site`
+and `app` share their accounts and their ride, so they run one after the other, never together. « Inviter des membres » sends four invitations a run:
+five runs within the hour reach the limit of 20, and its scenario then fails.
+
+Drawing a route (`add-route`, on the site) asks the real router: two billed requests per language.
 
 | Step | What it does |
 |---|---|
@@ -40,11 +43,13 @@ and `app` share their accounts and their ride, so they run one after the other, 
   scenario: both languages run the same one, and a renamed key no longer compiles.
 - **A scenario puts back what it needs first** (leaves the groups, cancels the invitations): it
   starts from any state, and runs twice in a row.
-- **Dates do not move.** The clubs' rides hang on the first Monday of next June, not on today, so a
+- **The rides' dates do not move.** The clubs' rides hang on the first Monday of next June, not on today, so a
   new run shows the same dates until May. `build` keeps the file of a picture that did not visibly
   change: the repository only takes the ones that did.
-- **Addresses on screen are `@example.com`**, and nothing shows the stack's name (« Pédalons E2E »,
-  in the header and the footer): crop it out.
+- **The pictures show production**, not the stack: its name, push rather than e-mail, the three GPS
+  services, the generator's proposals are put right in `answers.ts`, once for the site and the app.
+  The app talks to `help-captures.mjs`, which relays the stack and applies them.
+- **Addresses on screen are `@example.com`**.
 - **The phone's owner does not appear.** The status bar is cropped out and heads-up notifications are
   held off during the run; that setting and « stay awake » are given back at the end. `app` refuses
   to run over the store's app, which Patrol would uninstall.

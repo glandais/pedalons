@@ -1076,6 +1076,35 @@ def refresh() -> None:
 # ---------------------------------------------------------------- e2e
 
 
+# A second, public club per language, open to anyone: the one the viewer may join, or be invited to.
+# The third value finds it alone in the list of teams: no word in common with the other language's.
+E2E_OPEN_CLUBS = {
+    "fr": ("Gravel des Aravis", "Sorties gravel et bikepacking autour des Aravis, à allure tranquille.", "Aravis"),
+    "en": ("Fier Valley Riders", "Easy-going off-road rides and bikepacking in the Fier valley.", "Fier Valley"),
+}
+
+
+def ensure_open_club(lang: str, people: dict) -> str:
+    """The public club of `lang`, run by Sophie; its slug."""
+    name, about, _ = E2E_OPEN_CLUBS[lang]
+    slug = name.lower().replace(" ", "-")
+    owner = people["sophie"]["token"]
+    try:
+        return call("GET", f"/api/teams/{slug}", token=owner)["slug"]
+    except ApiError as e:
+        if e.status not in (403, 404):
+            raise
+    slug = call("POST", "/api/teams", {
+        "name": name, "media": media(about), "visibility": "PUBLIC", "joinable": True,
+        "enableTrips": True, "enableAds": True, "enablePosts": True, "enableRides": True,
+        "enableRoutes": True, "enableMemberDirectory": True, "geometry": point(45.9520, 6.4250)}, owner)["slug"]
+    for key in ("marc", "emma", "nicolas"):
+        call("POST", f"/api/teams/{slug}/members", {"userId": people[key]["id"], "role": "MEMBER"},
+             people["platform"]["token"])
+    print(f"  open club {slug}")
+    return slug
+
+
 def seed_e2e() -> None:
     previous = json.loads(ACCOUNTS.read_text()) if ACCOUNTS.exists() else {}
     print(f"▸ accounts on {API}")
@@ -1099,9 +1128,11 @@ def seed_e2e() -> None:
         lang = locale[:2]
         if lang in clubs and alive(clubs[lang]):
             print(f"▸ club {lang}: already there")
-            continue
-        print(f"▸ club {lang}")
-        clubs[lang] = seed_club(locale, people, people[key])
+        else:
+            print(f"▸ club {lang}")
+            clubs[lang] = seed_club(locale, people, people[key])
+        clubs[lang]["openTeam"] = ensure_open_club(lang, people)
+        clubs[lang]["openTeamSearch"] = E2E_OPEN_CLUBS[lang][2]
     ACCOUNTS.parent.mkdir(exist_ok=True)
     ACCOUNTS.write_text(json.dumps({
         "anchor": anchor,

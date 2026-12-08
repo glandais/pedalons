@@ -6,6 +6,8 @@ All you need is an account. The person who creates the team becomes its Administ
 2. Enter the **Team name**, the only field you must fill in.
 3. Tap **Create Team** (**Create the team** in the app).
 
+![The creation form, with the team's name](create-team-form)
+
 By default, only its members can see it (**Team only**) and its features are on, except the member directory. On its page, **First steps** offers **Invite members**, **Create a first ride** and **Import or draw a first route**.
 
 ## Set up the team
@@ -17,6 +19,8 @@ Tap **Manage** (the gear on a phone), then **Settings**.
 - The features: **Enable routes**, **Enable rides**, **Enable trips**, **Enable posts** and ads. Without routes, there are no rides or trips.
 - **Time zone**: rides, trips and posts without a start place follow it. A change first shows the events affected, then asks you to confirm.
 - **Default start place** and **Default end place** (**Default places** in the app): offered for every new ride, from the places already created for the team.
+
+![The team's settings: visibility and features](create-team-settings)
 
 Then save.
 

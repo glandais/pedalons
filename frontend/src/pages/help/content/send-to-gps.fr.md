@@ -6,10 +6,14 @@ Il faut un compte Garmin Connect, Hammerhead ou Wahoo. Pour consulter vos sortie
 2. Dans **Services connectés**, touchez **Connecter** à côté du service.
 3. Autorisez Pédalons chez le service : vous revenez ensuite sur Pédalons.
 
+![Les services connectés : le bouton Connecter et l'envoi automatique](send-to-gps-services)
+
 ## Envoyer un parcours
 
 1. Sur un parcours, une sortie, un groupe ou une étape de voyage, touchez **GPS**.
 2. Touchez **Vers un appareil**, puis le service.
+
+![Le menu GPS d'un parcours : vers un appareil, fichier GPX, fichier FIT](send-to-gps-menu)
 
 Votre compteur récupère le parcours à sa prochaine synchronisation. Sans service connecté, le menu propose **Connecter un compteur**.
 

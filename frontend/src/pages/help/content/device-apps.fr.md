@@ -22,6 +22,8 @@ Sur la même page, touchez **Voir sur le Connect IQ Store** et installez l'appli
 4. Vérifiez que le code est bien celui affiché sur votre compteur, puis touchez **Autoriser**. Si quelqu'un vous a envoyé ce lien, refusez.
 5. Sur Karoo, touchez **Associer Hammerhead** : sans cette dernière étape, le Karoo ne reçoit aucun parcours.
 
+![La demande d'autorisation : le code à comparer avec celui du compteur, et le bouton Autoriser](device-apps-authorize)
+
 ## Sur le compteur
 
 Trois listes : « Prochaines sorties » (vos inscriptions), « Sorties » et « Parcours ». Choisissez un parcours pour l'envoyer au Karoo (« Envoyer vers le Karoo ») ou le télécharger sur l'Edge (« Télécharger »).
@@ -29,6 +31,8 @@ Trois listes : « Prochaines sorties » (vos inscriptions), « Sorties » et « 
 ## Délier un appareil
 
 Dans **Appareils et services**, sous **Appareils appairés**, touchez **Délier** à côté de l'appareil, puis confirmez. Il n'a plus accès à votre compte et doit être appairé de nouveau ; vos autres appareils restent connectés. Le compteur propose aussi « Se déconnecter » (Karoo) ou « Déconnexion » (Garmin).
+
+![Un Karoo appairé, avec le bouton pour le délier](device-apps-paired)
 
 ## Si l'appairage échoue
 

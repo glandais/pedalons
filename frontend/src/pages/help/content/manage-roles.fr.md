@@ -28,6 +28,10 @@ Tout ce que permet le rôle Organisateur, et en plus :
 1. Touchez **Gérer** (la roue dentée sur téléphone), puis **Membres**.
 2. Sur le site, touchez **Modifier** sur la ligne de la personne, choisissez le rôle, puis **Enregistrer**. Dans l'application, touchez la personne puis **Modifier le rôle**.
 
+![La liste des membres et leurs rôles, avec les actions d'une ligne](manage-roles-members)
+
+![Le choix du rôle d'un membre](manage-roles-edit)
+
 Vous ne pouvez pas changer votre propre rôle : demandez à une autre personne qui administre l'équipe.
 
 ## Retirer un membre

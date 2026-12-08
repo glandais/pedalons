@@ -21,7 +21,9 @@ Le compteur repart le 1er de chaque mois.
 
 ## Ce qui compte dans la limite de membres
 
-Tous les rôles comptent. Les invitations en attente comptent aussi quand vous en envoyez une nouvelle.
+Tous les rôles comptent. Les invitations en attente comptent aussi quand vous en envoyez une nouvelle. Le compte s'affiche dans **Membres**.
+
+![La page Membres, avec le nombre de membres sur 25](plans-members)
 
 ## Dans les outils GPX
 

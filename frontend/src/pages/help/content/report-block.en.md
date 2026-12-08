@@ -6,12 +6,16 @@ You need an account. Reporting passes content on to the moderators; blocking onl
 2. Tap **Report**.
 3. Choose a reason, add details if needed, then tap **Send**.
 
+![The report form: reason, details and the Send button](report-block-form)
+
 The report goes to the people who organize the team and to the Pédalons team. Your identity is not disclosed to the team. The reported content disappears from your view at once.
 
 ## Block a person
 
 1. Tap "⋯" on one of their comments or ads, or go through the list of members.
 2. Tap **Block…**, then confirm with **Block**.
+
+![The menu of a comment, with Report and Block](report-block-menu)
 
 You no longer see their comments, posts or ads. They are not told.
 
