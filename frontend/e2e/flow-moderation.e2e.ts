@@ -139,7 +139,7 @@ test.describe('team moderation', () => {
       expect(namesIn(html, reporterNames), 'reporters named in the server document').toEqual([])
 
       await expect(card).toHaveCount(1)
-      await expect(card.getByText('Post', { exact: true })).toBeVisible()
+      await expect(card.getByText('Publication', { exact: true })).toBeVisible()
       await expect(card.getByText('3 signalements', { exact: true })).toBeVisible()
       await expect(card.getByText('Masqué aux membres', { exact: true })).toBeVisible()
       await expect(card.getByText(`Par ${author.user.displayName}`)).toBeVisible()
