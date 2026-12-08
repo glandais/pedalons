@@ -32,7 +32,7 @@ It performs, in order:
 1. `cd backend && mvn clean package -DskipTests` — generates `contracts/openapi.{yaml,json}`
 2. `cd mobile && flutter pub get && dart run openapi_retrofit_generator && dart run build_runner build` — generates the mobile client **before** `pnpm check` (see below)
 3. `cd frontend && pnpm check` — see below
-4. `cd mobile && bash check.sh` — see below
+4. `cd mobile && bash check.sh --no-tests` — see below
 
 Prefer this over running the steps by hand so nothing drifts out of sync.
 
@@ -70,18 +70,18 @@ cd frontend && pnpm check
 - `generate-brand-colors` regenerates `badgeColors.generated.ts` and `enum_colors.generated.dart` from `contracts/brand-colors.yaml` (needs step 2)
 - `typecheck` (`tsc -b`) is the real type gate — not `build`
 
-### 4. Check the Mobile Client — `check.sh`
+### 4. Check the Mobile Client — `check.sh --no-tests`
 
 ```bash
-cd mobile && bash check.sh
+cd mobile && bash check.sh --no-tests
 ```
 
-`check.sh` runs: `flutter pub get && dart run openapi_retrofit_generator && dart run build_runner build && ../format.sh mobile && flutter analyze && bash tool/test.sh`.
+`check.sh --no-tests` runs: `flutter pub get && dart run openapi_retrofit_generator && dart run build_runner build && ../format.sh mobile && flutter analyze`.
 
 - Regenerates `lib/api/generated/clients/` (Retrofit) and `lib/api/generated/models/` (Freezed) — a no-op after step 2 unless something changed in between
 - Formats the mobile module (`../format.sh mobile`)
 - `flutter analyze` verifies no Dart errors
-- `bash tool/test.sh` runs the mobile unit and widget tests (bundled `flutter test`, see `mobile/RULES.md` § Testing)
+- The mobile unit and widget tests are **not** part of the regeneration: run `bash tool/test.sh` (or `bash check.sh` without the option, the full gate) in `mobile/` when the change calls for it
 
 ## After Running
 

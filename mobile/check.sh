@@ -1,6 +1,19 @@
 #!/usr/bin/env bash
+# Full mobile gate. --no-tests stops after the analysis (regenerate.sh at the repo root uses it).
 set -e
 cd "$(dirname "${BASH_SOURCE[0]}")"
+
+RUN_TESTS=true
+for arg in "$@"; do
+  case "$arg" in
+    --no-tests) RUN_TESTS=false ;;
+    *)
+      echo "check.sh: unknown option '$arg'" >&2
+      echo "Usage: $0 [--no-tests]" >&2
+      exit 1
+      ;;
+  esac
+done
 
 # The embedded route planner (assets/planner/) is a committed build of the site's planner: fail
 # when one of the files it was built from, or one of the files built, is no longer the one the
@@ -29,7 +42,9 @@ dart run build_runner build
 
 flutter analyze
 
-if [ -d test ]; then
+if [ "$RUN_TESTS" = false ]; then
+  echo "Tests skipped (--no-tests)"
+elif [ -d test ]; then
   bash tool/test.sh
 else
   echo "No test directory found, skipping tests"

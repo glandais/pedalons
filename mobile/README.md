@@ -77,7 +77,7 @@ test/             # Unit and widget tests
 
 | Script | Purpose |
 |--------|---------|
-| `check.sh` | Regenerate, format, analyze, test |
+| `check.sh` | Regenerate, format, analyze, test (`--no-tests` skips the tests) |
 | `clean.sh` | Clean both platforms, reinstall and regenerate |
 | `e2e.sh` | Patrol end-to-end tests against the e2e stack — see [patrol_test/README.md](patrol_test/README.md) |
 | `publish_test.sh` | Bump the build number, upload to TestFlight (`fastlane beta`) and to the Play internal track (`fastlane internal`), then commit the bump |

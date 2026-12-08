@@ -12,4 +12,4 @@ dart run build_runner build
 cd ../frontend
 pnpm check
 cd ../mobile
-bash check.sh
+bash check.sh --no-tests
