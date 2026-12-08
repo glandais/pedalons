@@ -64,6 +64,8 @@ export function AdminTeamsPage() {
         <Group align="flex-end">
           <Select
             label={t('admin.teams.domain')}
+            description={t('admin.teams.domainHint')}
+            inputWrapperOrder={['label', 'input', 'description']}
             placeholder={t('admin.teams.allDomains')}
             data={domainOptions}
             value={filters.domainId ?? null}

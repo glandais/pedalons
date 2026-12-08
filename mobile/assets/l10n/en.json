@@ -2502,7 +2502,7 @@
       "LAST_ADMIN": "Cannot remove the last admin from the team",
       "SOLE_TEAM_ADMIN": "You are the only admin of a team that has other members. Make someone else an admin, or delete the team, before deleting your account.",
       "SOLE_MIGRATED_TEAM_ADMIN": "You are the only admin of a team that came from biketeam, whose old addresses redirect to it. Make someone else an admin before deleting your account; to delete the team, a platform admin must first cancel its switch-over on biketeam.",
-      "MIGRATED_TEAM": "This team came from biketeam, whose old addresses redirect to it: it cannot be deleted. A platform admin must first cancel its switch-over on biketeam.",
+      "MIGRATED_TEAM": "This team came from biketeam, whose old addresses may redirect to it: only the platform administration can delete it.",
       "NOT_FOUND": "The requested resource was not found",
       "NOT_REGISTERED": "You are not registered for this ride",
       "PASSKEY_NOT_FOUND": "Passkey not found",

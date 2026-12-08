@@ -19,7 +19,7 @@ abstract class AdminTeamsClient {
 
   /// List all teams.
   ///
-  /// Get a paginated list of all teams.
+  /// Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on.
   ///
   /// [domainId] - Filter by domain ID.
   ///

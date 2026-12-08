@@ -357,7 +357,11 @@ export function RideSheet({
           <RideSheetFooter
             mode={sheet.mode}
             status={sheet.ride?.status ?? form.values.status}
-            state={autosave.state}
+            // Deleting the draft moves its version, which the page reads again while the question
+            // about its routes is on screen: not « modifiée ailleurs », this very deletion.
+            state={
+              deleting && autosave.state.kind === 'conflict' ? { kind: 'idle' } : autosave.state
+            }
             dirty={autosave.dirty}
             valid={form.isValid()}
             missing={form.isValid() ? undefined : invalidFields(form.values)}

@@ -134,6 +134,8 @@ class IcsGenerationServiceTest extends AbstractBaseTest {
 
     assertTrue(ics.contains("DTSTART;VALUE=DATE:20240615"));
     assertTrue(ics.contains("DTEND;VALUE=DATE:20240616"));
+    // All day, so its departure is in the text, in its own zone (docs/LEDGER_*.md API-160).
+    assertTrue(ics.contains("DESCRIPTION:Team Name · 08:00 (Europe/Paris)"));
     assertTrue(ics.contains("CATEGORIES:TRIP"));
   }
 

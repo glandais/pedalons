@@ -11798,7 +11798,9 @@ paths:
   /api/admin/teams:
     get:
       summary: List all teams
-      description: Get a paginated list of all teams
+      description: "Get a paginated list of all teams, on every site of the platform\
+        \ unless domainId names one: a platform admin runs the whole platform, not\
+        \ the site they signed in on"
       operationId: adminListTeams
       tags:
       - Admin - Teams
@@ -16466,8 +16468,8 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "400":
           description: "MIGRATED_TEAM: the team came from biketeam, which redirects\
-            \ its old addresses to it. Refused for everyone; the switch-over is cancelled\
-            \ on biketeam instead."
+            \ its old addresses to it. Refused to its own administrators; a platform\
+            \ admin may delete it."
           content:
             application/json:
               schema:
@@ -24650,7 +24652,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 18.5.0
+  version: 18.6.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

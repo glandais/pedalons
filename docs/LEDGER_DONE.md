@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **786 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
+Index des **793 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -206,9 +206,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-288`](ledger/WEB/WEB-288.md) « Quitter l'équipe » proposé au rôle Administrateur sur le site — 2026-12-08
 - [x] [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription — 2026-12-08
 - [x] [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente — en partie, le reste est ouvert
-- [x] [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende — en partie, le reste est ouvert
+- [x] [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende — 2026-12-08
 - [x] [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages — 2026-12-08
-- [x] [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe — en partie, le reste est ouvert
+- [x] [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe — 2026-12-08
 - [x] [`WEB-281`](ledger/WEB/WEB-281.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec l'app — 2026-12-08
 - [x] [`WEB-280`](ledger/WEB/WEB-280.md) « Supprimer définitivement » une sortie, un article, un voyage, un parcours, une page ou une annonce de la corbeille — 2026-12-06
 - [x] [`WEB-279`](ledger/WEB/WEB-279.md) Feuille de sortie : défilement et focus après chaque action — 2026-12-04
@@ -236,7 +236,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-256`](ledger/WEB/WEB-256.md) Feuille de sortie : bascule du défaut, puis suppression de l'ancien formulaire de sortie — en partie, le reste est ouvert
 - [x] [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir — 2026-12-08
 - [x] [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge — 2026-12-08
-- [x] [`WEB-251`](ledger/WEB/WEB-251.md) Feuille de sortie : l'arrivée de la sortie, le constat par parcours, le recalage sur proposition — en partie, le reste est ouvert
+- [x] [`WEB-251`](ledger/WEB/WEB-251.md) Feuille de sortie : l'arrivée de la sortie, le constat par parcours, le recalage sur proposition — 2026-12-08
 - [x] [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours — 2026-12-07
 - [x] [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page — 2026-12-07
 - [x] [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements — 2026-12-08
@@ -533,6 +533,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-163`](ledger/API/API-163.md) `gpsSyncStatuses` : l'état de l'envoi automatique de chaque parcours dans les réponses — 2026-11-10
 - [x] [`API-162`](ledger/API/API-162.md) Les étapes de voyage entrent dans l'envoi automatique des parcours — 2026-11-10
 - [x] [`API-161`](ledger/API/API-161.md) Météo de départ d'une étape et inscription refusée à un voyage terminé — 2026-11-16
+- [x] [`API-160`](ledger/API/API-160.md) iCal : une étape n'a pas d'heure de départ (à trancher) — 2026-12-08
 - [x] [`API-159`](ledger/API/API-159.md) L'app Garmin écrit comme l'app et le Karoo, dans des menus qu'elle dessine — 2026-11-13
 - [x] [`API-158`](ledger/API/API-158.md) `RideDto.dateTime` est décrit comme l'heure de départ — 2026-11-07
 - [x] [`API-157`](ledger/API/API-157.md) Le calendrier donne l'heure du groupe de la personne inscrite, et le lieu de départ — 2026-11-07
@@ -551,6 +552,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-143`](ledger/API/API-143.md) Les réponses de l'API sont compressées — 2026-10-26
 - [x] [`API-142`](ledger/API/API-142.md) L'inscription « Devenir testeur·se » est supprimée, de la base au site
 - [x] [`API-141`](ledger/API/API-141.md) Les expirations ne basculent plus une heure trop tôt la nuit du changement d'heure — 2026-10-25
+- [x] [`API-140`](ledger/API/API-140.md) `/api/admin/teams` sans domaine forcé : décision produit à prendre — 2026-12-08
 - [x] [`API-139`](ledger/API/API-139.md) `GET /api/admin/teams` compte les membres ligne par ligne — 2026-11-17
 - [x] [`API-138`](ledger/API/API-138.md) La convention de distance de la météo est écrite dans le contrat
 - [x] [`API-137`](ledger/API/API-137.md) « Mes équipes » d'un administrateur de la plateforme : ses vraies adhésions, son vrai rôle, plus d'équipe supprimée — 2026-10-24
@@ -744,6 +746,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## MIG — Migration biketeam → Pédalons
 
+- [x] [`MIG-18`](ledger/MIG/MIG-18.md) Une équipe migrée ne peut plus être retirée de Pédalons — 2026-12-08
 - [x] [`MIG-17`](ledger/MIG/MIG-17.md) Supprimer les colonnes `dry_run` et `reset` de `biketeam_migrations` — 2026-12-07
 - [x] [`MIG-16`](ledger/MIG/MIG-16.md) Plus d'essai ni de reset : toute migration biketeam est incrémentale — 2026-11-11
 - [x] [`MIG-15`](ledger/MIG/MIG-15.md) Un reset relancé après un échec de `setTargetTeam` reconnaît l'équipe qu'il vient de créer — 2026-10-11
@@ -878,6 +881,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## BILL — Monétisation
 
+- [x] [`BILL-14`](ledger/BILL/BILL-14.md) planner_saves garde le user_id après l'effacement d'un compte — 2026-12-08
 - [x] [`BILL-13`](ledger/BILL/BILL-13.md) Quota personnel illimité obtenu en rejoignant une équipe débloquée ouverte — 2026-11-29
 - [x] [`BILL-12`](ledger/BILL/BILL-12.md) Refus de quota en cours de tracé : la fenêtre restait une fraction de seconde — 2026-11-12
 - [x] [`BILL-11`](ledger/BILL/BILL-11.md) Recette des limites de l'offre gratuite — 2026-12-01

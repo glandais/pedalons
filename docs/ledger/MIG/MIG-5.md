@@ -21,3 +21,5 @@ est dans `delete(Team)`, donc elle couvre aussi l'effacement de compte, qui éca
 `deleteTeam_migratedFromBiketeam_isRefusedToAPlatformAdminToo`), **écrits sans avoir été
 lancés**. Ne pas ajouter d'échappatoire pour un admin plateforme : c'est la bascule qu'il faut
 annuler, pas l'équipe qu'il faut supprimer.
+
+**Revu le 8 décembre 2026** (`MIG-18`) : un admin de plateforme peut désormais supprimer une équipe migrée.

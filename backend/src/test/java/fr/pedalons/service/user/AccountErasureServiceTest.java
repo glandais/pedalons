@@ -126,6 +126,26 @@ class AccountErasureServiceTest extends AbstractBaseTest {
       assertFalse(erased.isEmailVerified());
     }
 
+    /** docs/LEDGER_*.md BILL-14: the team's quota keeps its count, the journal forgets who saved. */
+    @Test
+    void thePlannerJournalForgetsTheAccount_notTheTeamsSaves() {
+      Instant now = Instant.now();
+      dataService.addPlannerSaves(leaver, team, 2, now);
+      dataService.addPlannerSaves(leaver, null, 3, now);
+      dataService.addPlannerSaves(stayer, null, 1, now);
+
+      erase(leaver);
+
+      assertEquals(2, dataService.countPlannerSaves(team, leaver));
+      assertEquals(0, dataService.countPlannerSaves(null, leaver));
+      assertEquals(1, dataService.countPlannerSaves(null, stayer));
+      assertEquals(
+          0L,
+          em.createQuery("select count(p) from PlannerSave p where p.userId = :u", Long.class)
+              .setParameter("u", leaver.getId())
+              .getSingleResult());
+    }
+
     /** uk_users_domain_email is not partial: the old address blocked any new sign-up. */
     @Test
     void freesTheEmailForANewAccount() {

@@ -1061,6 +1061,22 @@ describe('RideSheet, saving (WEB-253)', () => {
       expect(order).toEqual(['deleted', 'left'])
     })
 
+    it('does not call its own deletion a change made elsewhere', async () => {
+      let deleted = () => {}
+      const p = existing({
+        onDeleteDraft: vi.fn(() => new Promise<void>((resolve) => (deleted = resolve))),
+        onDeleted: vi.fn(),
+      })
+      const view = render_(draft(), p)
+      await confirmDelete()
+      await waitFor(() => expect(p.onDeleteDraft).toHaveBeenCalled())
+      // The change stream has the page read the ride again, its version moved by the deletion
+      view.rerender(sheetOf(draft(), { ...p, ride: { ...p.ride!, version: p.ride!.version + 1 } }))
+      expect(screen.queryByTestId('sheet-footer-conflict')).toBeNull()
+      deleted()
+      await waitFor(() => expect(p.onDeleted).toHaveBeenCalled())
+    })
+
     it('leaves the draft and its routes alone when the deletion fails', async () => {
       const p = existing({
         onDeleteDraft: vi.fn().mockRejectedValue(new Error('refused')),
@@ -1091,8 +1107,10 @@ describe('RideSheet, saving (WEB-253)', () => {
   })
 })
 
-function render_(values: RideRequest, p: SheetPersistence) {
-  return render(
+const render_ = (values: RideRequest, p: SheetPersistence) => render(sheetOf(values, p))
+
+function sheetOf(values: RideRequest, p: SheetPersistence) {
+  return (
     <MantineProvider>
       <QueryClientProvider client={makeQueryClient()}>
         <RideSheet

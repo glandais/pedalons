@@ -37,7 +37,9 @@ public class AdminTeamResource {
   @Operation(
       operationId = "adminListTeams",
       summary = "List all teams",
-      description = "Get a paginated list of all teams")
+      description =
+          "Get a paginated list of all teams, on every site of the platform unless domainId names"
+              + " one: a platform admin runs the whole platform, not the site they signed in on")
   @APIResponses({
     @APIResponse(
         responseCode = "200",

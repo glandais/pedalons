@@ -31,6 +31,8 @@ public class AdminTeamService {
    * them — which it could never do while they were filtered out, leaving the API as the only way
    * back.
    */
+  // No domainId: the teams of every site. On purpose, and the only list that leaves the request's
+  // domain: a platform admin runs the platform, not a site (docs/LEDGER_*.md API-140).
   @Admin
   public PedalonsPage<AdminTeamDto> listTeams(
       @Nullable String domainId, @Nullable TeamTier tier, int page, int size) {

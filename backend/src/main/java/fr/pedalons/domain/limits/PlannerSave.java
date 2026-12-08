@@ -35,8 +35,9 @@ public class PlannerSave {
   @Column(name = "domain_id", nullable = false)
   private Long domainId;
 
-  @Column(name = "user_id", nullable = false)
-  private Long userId;
+  /** Who saved; null once their account is erased (docs/LEDGER_*.md BILL-14). */
+  @Column(name = "user_id")
+  private @Nullable Long userId;
 
   @Column(name = "team_id")
   private @Nullable Long teamId;

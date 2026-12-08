@@ -39,4 +39,13 @@ public class PlannerSaveRepository implements PanacheRepository<PlannerSave> {
   public long purgeBefore(Instant before) {
     return delete("savedAt < ?1", before);
   }
+
+  /**
+   * The journal without an erased account (docs/LEDGER_*.md BILL-14): its saves in the GPX tools,
+   * which counted against nobody else, go; its saves in a team stay for the team's quota, unnamed.
+   */
+  public void forgetUser(Long userId) {
+    delete("userId = ?1 and teamId is null", userId);
+    update("userId = null where userId = ?1", userId);
+  }
 }

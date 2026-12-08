@@ -1,7 +1,7 @@
 import * as zod from 'zod'
 
 /**
- * Get a paginated list of all teams
+ * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
  */
 export const adminListTeamsQueryPageDefault = 0

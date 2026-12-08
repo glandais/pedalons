@@ -468,7 +468,12 @@ public class TeamService {
   @Transactional
   @CheckAccess(entityType = EntityType.TEAM, action = ActionType.DELETE)
   public void deleteTeam(String teamSlug) {
-    delete(getTeam(teamSlug));
+    Team team = getTeam(teamSlug);
+    if (pedalonsContext.isPlatformAdmin()) {
+      trash(team);
+    } else {
+      delete(team);
+    }
   }
 
   /**
@@ -479,10 +484,10 @@ public class TeamService {
    * <p>Takes the entity, not a slug: the erasure spans the whole domain, and {@link #getTeam} would
    * refuse any team but the pinned one on a pinned alias host.
    *
-   * <p><b>Refused for a team migrated from biketeam</b>, whoever asks, platform admins included:
-   * biketeam redirects the team's old addresses here and would send them to a 404. Nothing in the
-   * product trashes such a team any more: the migration's reset, which did it without coming through
-   * here, is gone (docs/LEDGER_*.md MIG-5, MIG-16, MIG-18).
+   * <p><b>Refused for a team migrated from biketeam</b>: once switched over, biketeam redirects the
+   * team's old addresses here and would send them to a 404 (docs/LEDGER_*.md MIG-5). Only a platform
+   * admin trashes one, through {@link #deleteTeam} or the platform console, for a copy that was
+   * never switched over: Pédalons cannot tell the two apart (MIG-18).
    *
    * @throws BusinessException {@code MIGRATED_TEAM} for a migrated team
    */
@@ -491,6 +496,10 @@ public class TeamService {
     if (biketeamMigrationMapRepository.isMigratedTeam(team.getId())) {
       throw new BusinessException(MIGRATED_TEAM);
     }
+    trash(team);
+  }
+
+  private void trash(Team team) {
     team.setDeleted(true);
     teamRepository.persist(team);
   }

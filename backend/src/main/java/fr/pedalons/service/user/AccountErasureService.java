@@ -19,6 +19,7 @@ import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
+import fr.pedalons.repository.limits.PlannerSaveRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.moderation.UserBlockRepository;
 import fr.pedalons.repository.user.UserRepository;
@@ -101,6 +102,7 @@ public class AccountErasureService {
   @Inject UserRepository userRepository;
   @Inject CommentRepository commentRepository;
   @Inject UserBlockRepository userBlockRepository;
+  @Inject PlannerSaveRepository plannerSaveRepository;
   @Inject ContentReportRepository contentReportRepository;
   @Inject NotificationService notificationService;
   @Inject UserExportService userExportService;
@@ -193,6 +195,7 @@ public class AccountErasureService {
     gpxPreviewService.forgetCreator(user.getDomain().getId(), userId);
     userAvatarService.forgetAvatar(user);
 
+    plannerSaveRepository.forgetUser(userId);
     anonymize(user);
     LOG.infof("Account %s erased", TsidUtils.toString(userId));
   }

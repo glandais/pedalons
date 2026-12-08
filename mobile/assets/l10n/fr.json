@@ -2502,7 +2502,7 @@
       "LAST_ADMIN": "L'équipe doit garder au moins une personne pour l'administrer",
       "SOLE_TEAM_ADMIN": "Vous êtes la seule personne à administrer une équipe qui compte d'autres membres. Confiez l'administration à un autre membre, ou supprimez l'équipe, avant de supprimer votre compte.",
       "SOLE_MIGRATED_TEAM_ADMIN": "Vous êtes la seule personne à administrer une équipe venue de biketeam, dont les anciennes adresses redirigent vers elle. Confiez l'administration à un autre membre avant de supprimer votre compte ; pour supprimer l'équipe, l'administration de la plateforme doit d'abord annuler sa bascule sur biketeam.",
-      "MIGRATED_TEAM": "Cette équipe est venue de biketeam, dont les anciennes adresses redirigent vers elle : elle ne peut pas être supprimée. L'administration de la plateforme doit d'abord annuler sa bascule sur biketeam.",
+      "MIGRATED_TEAM": "Cette équipe est venue de biketeam, dont les anciennes adresses peuvent rediriger vers elle : seule l'administration de la plateforme peut la supprimer.",
       "NOT_FOUND": "La ressource demandée est introuvable",
       "NOT_REGISTERED": "Vous n'avez pas d'inscription à cette sortie",
       "PASSKEY_NOT_FOUND": "Clé d'accès introuvable",

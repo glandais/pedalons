@@ -802,7 +802,7 @@ class TeamResourceTest extends AbstractResourceTest {
   }
 
   @Test
-  void deleteTeam_migratedFromBiketeam_isRefusedToAPlatformAdminToo() {
+  void deleteTeam_migratedFromBiketeam_isLeftToAPlatformAdmin() {
     biketeamData.mapTeam("team-one", team1);
     dataService.createPlatformAdminUser("godmode@example.com", "God Mode");
 
@@ -812,8 +812,15 @@ class TeamResourceTest extends AbstractResourceTest {
         .when()
         .delete("/api/teams/" + team1Slug)
         .then()
-        .statusCode(400)
-        .body("code", equalTo("MIGRATED_TEAM"));
+        .statusCode(204);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug)
+        .then()
+        .statusCode(404);
   }
 
   /** Ledger API-137: the real role, null for a non-member, and still the whole menu of pages. */

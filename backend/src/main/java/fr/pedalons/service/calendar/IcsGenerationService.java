@@ -1,6 +1,7 @@
 package fr.pedalons.service.calendar;
 
 import fr.pedalons.dto.calendar.response.CalendarEventDto;
+import fr.pedalons.dto.calendar.response.CalendarEventType;
 import fr.pedalons.service.security.DomainResolver;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -20,6 +21,8 @@ public class IcsGenerationService {
       DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneId.of("UTC"));
 
   private static final DateTimeFormatter ICS_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+  private static final DateTimeFormatter DEPARTURE_TIME = DateTimeFormatter.ofPattern("HH:mm");
 
   @Inject DomainResolver domainResolver;
 
@@ -89,8 +92,7 @@ public class IcsGenerationService {
     // Summary (title)
     ics.append("SUMMARY:").append(escapeIcs(event.title())).append("\r\n");
 
-    // Description with team name
-    ics.append("DESCRIPTION:").append(escapeIcs(event.teamName())).append("\r\n");
+    ics.append("DESCRIPTION:").append(escapeIcs(description(event))).append("\r\n");
 
     // The meeting place, by name, when the ride or stage has one (docs/LEDGER_*.md API-157)
     String location = event.startPlaceName();
@@ -109,6 +111,21 @@ public class IcsGenerationService {
     }
 
     ics.append("END:VEVENT\r\n");
+  }
+
+  /**
+   * The team, and for a stage the time it leaves: an all-day event, by choice, has nowhere else to
+   * say it (docs/LEDGER_*.md API-160). The zone is named, since no application converts a time
+   * written in a text. No word around it: the feed has no language.
+   */
+  private static String description(CalendarEventDto event) {
+    if (event.type() != CalendarEventType.TRIP_STAGE) {
+      return event.teamName();
+    }
+    ZoneId zone = ZoneId.of(event.timezone());
+    return "%s · %s (%s)"
+        .formatted(
+            event.teamName(), DEPARTURE_TIME.format(event.start().atZone(zone)), zone.getId());
   }
 
   /**

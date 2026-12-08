@@ -310,7 +310,7 @@ public class TeamResource {
         responseCode = "400",
         description =
             "MIGRATED_TEAM: the team came from biketeam, which redirects its old addresses to it."
-                + " Refused for everyone; the switch-over is cancelled on biketeam instead.",
+                + " Refused to its own administrators; a platform admin may delete it.",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "403",

@@ -43,7 +43,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 }
 
 /**
- * Get a paginated list of all teams
+ * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
  */
 export const adminListTeams = (
@@ -89,7 +89,7 @@ export type AdminListTeamsQueryResult = NonNullable<Awaited<ReturnType<typeof ad
 export type AdminListTeamsQueryError = ErrorType<void | ErrorResponse>
 
 /**
- * Get a paginated list of all teams
+ * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
  */
 export function useAdminListTeams<
@@ -112,7 +112,7 @@ export function useAdminListTeams<
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get a paginated list of all teams
+ * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
  */
 export function useAdminListTeams<
@@ -135,7 +135,7 @@ export function useAdminListTeams<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get a paginated list of all teams
+ * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
  */
 export function useAdminListTeams<
@@ -150,7 +150,7 @@ export function useAdminListTeams<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get a paginated list of all teams
+ * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
  */
 export function useAdminListTeams<
@@ -174,7 +174,7 @@ export function useAdminListTeams<
 }
 
 /**
- * Get a paginated list of all teams
+ * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
  */
 export const prefetchAdminListTeamsQuery = async <
