@@ -38,7 +38,7 @@ function renderIt(over: Partial<CalendarMonthEmptyConfig> = {}) {
     onClearFilters: vi.fn(),
     scope: 'mine',
     loadedTo: '2027-06-01T00:00:00.000Z',
-    probeKey: 'mine',
+    probeKey: (from, to) => ['/api/calendar/events', { from, to }],
     probe,
     ...over,
   }

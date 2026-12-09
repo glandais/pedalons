@@ -1,162 +1,364 @@
-import { describe, expect, it } from 'vitest'
-import { QueryClient } from '@tanstack/react-query'
+import { describe, expect, it, vi } from 'vitest'
+import { QueryClient, QueryObserver, type QueryKey } from '@tanstack/react-query'
 import type { ChangeEventDto } from '@/api/dto'
-import { invalidateComputedQueries, invalidateForChange } from './changeInvalidation'
+import { getGetEventsQueryKey, getGetTeamEventsQueryKey } from '@/api/endpoints/calendar/calendar'
+import {
+  getGetPreviewPlannerStateQueryKey,
+  getGetPreviewQueryKey,
+  getGetPreviewWeatherQueryKey,
+  getListMyPreviewsQueryKey,
+} from '@/api/endpoints/gpx-previews/gpx-previews'
+import { getListAdsQueryKey } from '@/api/endpoints/ads/ads'
+import {
+  getCountAllPublicationsQueryKey,
+  getCountPublicationsQueryKey,
+  getListAllPublicationsQueryKey,
+  getListPublicationsQueryKey,
+} from '@/api/endpoints/publications/publications'
+import { getListRideCommentsQueryKey } from '@/api/endpoints/ride-comments/ride-comments'
+import {
+  getGetRideParticipantsQueryKey,
+  getGetRideQueryKey,
+  getGetRideWeatherQueryKey,
+} from '@/api/endpoints/rides/rides'
+import {
+  getGetRoutePlannerStateQueryKey,
+  getGetRouteQueryKey,
+  getGetRoutesBulkQueryKey,
+  getGetRouteUsagesQueryKey,
+  getListRoutesQueryKey,
+} from '@/api/endpoints/routes/routes'
+import { getListTeamTagsQueryKey } from '@/api/endpoints/tags/tags'
+import { getGetMembersQueryKey } from '@/api/endpoints/team-members/team-members'
+import {
+  getGetTeamDashboardQueryKey,
+  getGetTeamQueryKey,
+  getGetTeamTimezoneQueryKey,
+} from '@/api/endpoints/teams/teams'
+import { getGetTripQueryKey, getGetTripWeatherQueryKey } from '@/api/endpoints/trips/trips'
+import { getGetMeQueryKey, getListMyParticipationsQueryKey } from '@/api/endpoints/users/users'
+import { getListMyNotificationsQueryKey } from '@/api/endpoints/notifications/notifications'
+import {
+  invalidateComputedQueries,
+  invalidateForChange,
+  invalidateForChanges,
+} from './changeInvalidation'
 
-/** A real client holding one query per key; `stale` lists those the change marked invalid. */
-function setup(keys: string[]) {
+/** Every key below, as the generated hooks write them (with their params where they take some). */
+const K = {
+  ride: getGetRideQueryKey('t', 'r'),
+  rideWeather: getGetRideWeatherQueryKey('t', 'r'),
+  rideComments: getListRideCommentsQueryKey('t', 'r', { page: 0 }),
+  rideParticipants: getGetRideParticipantsQueryKey('t', 'r'),
+  otherRide: getGetRideQueryKey('t', 'other'),
+  trip: getGetTripQueryKey('t', 'tr'),
+  tripWeather: getGetTripWeatherQueryKey('t', 'tr'),
+  route: getGetRouteQueryKey('t', 'ro'),
+  routeList: getListRoutesQueryKey('t', { page: 0 }),
+  routeBulk: getGetRoutesBulkQueryKey('t', { slug: ['ro'] }),
+  routeUsages: getGetRouteUsagesQueryKey('t', 'ro'),
+  otherRouteUsages: getGetRouteUsagesQueryKey('t', 'ro2'),
+  routePlannerState: getGetRoutePlannerStateQueryKey('t', 'ro'),
+  publications: getListPublicationsQueryKey('t', { page: 0 }),
+  publicationsCount: getCountPublicationsQueryKey('t'),
+  allPublications: getListAllPublicationsQueryKey({ page: 0 }),
+  allPublicationsCount: getCountAllPublicationsQueryKey(),
+  events: getGetEventsQueryKey({ from: 'a', to: 'b' }),
+  teamEvents: getGetTeamEventsQueryKey('t', { from: 'a', to: 'b' }),
+  // CalendarMonthEmpty's look-ahead, on the page's own endpoint
+  nextMonthProbe: getGetTeamEventsQueryKey('t', { from: 'b', to: 'c' }),
+  dashboard: getGetTeamDashboardQueryKey('t'),
+  participations: getListMyParticipationsQueryKey({ from: 'now', size: 1 }),
+  preview: getGetPreviewQueryKey('p1'),
+  previewWeather: getGetPreviewWeatherQueryKey('p1'),
+  previewPlannerState: getGetPreviewPlannerStateQueryKey('p1'),
+  otherPreview: getGetPreviewQueryKey('p10'),
+  myPreviews: getListMyPreviewsQueryKey({ page: 0 }),
+  team: getGetTeamQueryKey('t'),
+  members: getGetMembersQueryKey('t'),
+  tags: getListTeamTagsQueryKey('t'),
+  ads: getListAdsQueryKey('t'),
+  timezone: getGetTeamTimezoneQueryKey('t'),
+  me: getGetMeQueryKey(),
+  notifications: getListMyNotificationsQueryKey(),
+} satisfies Record<string, QueryKey>
+type Name = keyof typeof K
+const NAMES = Object.keys(K) as Name[]
+
+/** A real client holding one query per key; `stale` names those marked invalid. */
+function setup() {
   const client = new QueryClient()
-  keys.forEach((k) => client.setQueryData([k], { k }))
-  const stale = () => keys.filter((k) => client.getQueryState([k])?.isInvalidated)
+  NAMES.forEach((n) => client.setQueryData(K[n], { n }))
+  const stale = () => NAMES.filter((n) => client.getQueryState(K[n])?.isInvalidated)
   return { client, stale }
 }
-
-const T = '/api/teams/t'
-const KEYS = [
-  `${T}/rides/r`,
-  `${T}/rides/r/weather`,
-  `${T}/rides/r/groups`,
-  `${T}/rides/other`,
-  `${T}/rides`,
-  `${T}/trips/tr`,
-  `${T}/trips/tr/weather`,
-  `${T}/routes/ro`,
-  `${T}/routes`,
-  `${T}/routes/bulk`,
-  `${T}/publications`,
-  `${T}/dashboard`,
-  '/api/publications',
-  '/api/gpx-previews/p1',
-  '/api/gpx-previews/p1/weather',
-  '/api/gpx-previews/p10',
-  '/api/auth/refresh',
-  '/api/notifications',
-  '/api/users/me',
-]
 
 const change = (c: Partial<ChangeEventDto> & Pick<ChangeEventDto, 'type' | 'natures'>) =>
   ({ id: 'x', ...c }) as ChangeEventDto
 
-describe('invalidateForChange', () => {
+const run = (c: ChangeEventDto) => {
+  const { client, stale } = setup()
+  invalidateForChange(client, c)
+  return stale()
+}
+
+const PUBLICATION_VIEWS: Name[] = [
+  'publications',
+  'publicationsCount',
+  'allPublications',
+  'allPublicationsCount',
+  'events',
+  'teamEvents',
+  'nextMonthProbe',
+  'dashboard',
+  'participations',
+]
+
+describe('invalidateForChange, RIDE and TRIP', () => {
   it('WEATHER on a ride: only its weather', () => {
-    const { client, stale } = setup(KEYS)
-    invalidateForChange(
-      client,
-      change({ type: 'RIDE', team: 't', slug: 'r', natures: ['WEATHER'] })
-    )
-    expect(stale()).toEqual([`${T}/rides/r/weather`])
-  })
-
-  it('WEATHER on a trip: only its weather', () => {
-    const { client, stale } = setup(KEYS)
-    invalidateForChange(
-      client,
-      change({ type: 'TRIP', team: 't', slug: 'tr', natures: ['WEATHER'] })
-    )
-    expect(stale()).toEqual([`${T}/trips/tr/weather`])
-  })
-
-  it('THUMBNAIL on a ride: the ride and the lists of the team', () => {
-    const { client, stale } = setup(KEYS)
-    invalidateForChange(
-      client,
-      change({ type: 'RIDE', team: 't', slug: 'r', natures: ['THUMBNAIL'] })
-    )
-    expect(stale()).toEqual([
-      `${T}/rides/r`,
-      `${T}/rides/r/weather`,
-      `${T}/rides/r/groups`,
-      `${T}/rides`,
-      `${T}/publications`,
-      `${T}/dashboard`,
-      '/api/publications',
+    expect(run(change({ type: 'RIDE', team: 't', slug: 'r', natures: ['WEATHER'] }))).toEqual([
+      'rideWeather',
     ])
   })
 
-  it('EDITED on a ride: the ride with its weather, the publications and the dashboard', () => {
-    const { client, stale } = setup(KEYS)
-    invalidateForChange(client, change({ type: 'RIDE', team: 't', slug: 'r', natures: ['EDITED'] }))
-    expect(stale()).toEqual(
-      expect.arrayContaining([
-        `${T}/rides/r`,
-        `${T}/rides/r/weather`,
-        `${T}/publications`,
-        `${T}/dashboard`,
-      ])
-    )
-    expect(stale()).not.toContain(`${T}/rides/other`)
-    expect(stale()).not.toContain(`${T}/trips/tr`)
+  it('WEATHER on a trip: only its weather', () => {
+    expect(run(change({ type: 'TRIP', team: 't', slug: 'tr', natures: ['WEATHER'] }))).toEqual([
+      'tripWeather',
+    ])
   })
 
-  it('TRACK or ELEVATION_HD on a route: the route queries, bulk included, and the rides and trips', () => {
-    for (const nature of ['TRACK', 'ELEVATION_HD']) {
-      const { client, stale } = setup(KEYS)
-      invalidateForChange(
-        client,
-        change({ type: 'ROUTE', team: 't', slug: 'ro', natures: [nature] })
-      )
-      expect(stale()).toEqual(
+  it('THUMBNAIL on a ride: its detail and what shows its thumbnail, not its weather, comments or counts', () => {
+    expect(run(change({ type: 'RIDE', team: 't', slug: 'r', natures: ['THUMBNAIL'] }))).toEqual([
+      'ride',
+      'publications',
+      'allPublications',
+      'events',
+      'teamEvents',
+      'nextMonthProbe',
+      'dashboard',
+      'participations',
+    ])
+  })
+
+  it('WEATHER and THUMBNAIL together: both, still not the comments', () => {
+    const stale = run(
+      change({ type: 'RIDE', team: 't', slug: 'r', natures: ['WEATHER', 'THUMBNAIL'] })
+    )
+    expect(stale).toEqual(expect.arrayContaining(['ride', 'rideWeather', 'publications']))
+    expect(stale).not.toContain('rideComments')
+  })
+
+  it.each(['EDITED', 'STATUS', 'DELETED', 'CREATED'])(
+    '%s on a ride: everything under it, every view of the publications, the routes’ usages',
+    (nature) => {
+      const stale = run(change({ type: 'RIDE', team: 't', slug: 'r', natures: [nature] }))
+      expect(stale).toEqual(
         expect.arrayContaining([
-          `${T}/routes/ro`,
-          `${T}/routes`,
-          `${T}/routes/bulk`,
-          `${T}/rides/r`,
-          `${T}/rides/r/weather`,
-          `${T}/trips/tr/weather`,
-          `${T}/publications`,
+          'ride',
+          'rideWeather',
+          'rideComments',
+          'rideParticipants',
+          ...PUBLICATION_VIEWS,
+          'routeUsages',
+          'otherRouteUsages',
         ])
       )
-      expect(stale()).not.toContain('/api/auth/refresh')
-      expect(stale()).not.toContain('/api/gpx-previews/p1')
+      expect(stale).not.toContain('otherRide')
+      expect(stale).not.toContain('trip')
+      expect(stale).not.toContain('route')
+      expect(stale).not.toContain('routePlannerState')
     }
-  })
+  )
 
-  it('EDITED on a route: the route queries and what embeds it, not the publications', () => {
-    const { client, stale } = setup(KEYS)
-    invalidateForChange(
-      client,
-      change({ type: 'ROUTE', team: 't', slug: 'ro', natures: ['EDITED'] })
+  it('EDITED on a trip: the trip, not the rides', () => {
+    const stale = run(change({ type: 'TRIP', team: 't', slug: 'tr', natures: ['EDITED'] }))
+    expect(stale).toEqual(
+      expect.arrayContaining(['trip', 'tripWeather', 'routeUsages', 'participations'])
     )
-    expect(stale()).toEqual(expect.arrayContaining([`${T}/routes/ro`, `${T}/routes/bulk`]))
-    expect(stale()).not.toContain(`${T}/publications`)
+    expect(stale).not.toContain('ride')
   })
 
-  it('PREVIEW: everything under that preview, not another whose id starts alike', () => {
-    const { client, stale } = setup(KEYS)
-    invalidateForChange(client, change({ type: 'PREVIEW', id: 'p1', natures: ['WEATHER'] }))
-    expect(stale()).toEqual(['/api/gpx-previews/p1', '/api/gpx-previews/p1/weather'])
-  })
-
-  it('a team-less signal that is not a preview invalidates every computed query', () => {
-    const { client, stale } = setup(KEYS)
-    invalidateForChange(client, change({ type: 'RIDE', natures: ['EDITED'] }))
-    expect(stale()).not.toContain('/api/auth/refresh')
-    expect(stale()).toContain(`${T}/rides/r`)
+  it('a ride without a team: every computed query', () => {
+    const stale = run(change({ type: 'RIDE', natures: ['EDITED'] }))
+    expect(stale).toContain('ride')
+    expect(stale).not.toContain('me')
   })
 })
 
 describe('invalidateForChange, ROUTE', () => {
-  it.each(['EDITED', 'THUMBNAIL'])(
-    '%s: the trips and rides embedding the route follow',
+  it.each(['TRACK', 'ELEVATION_HD', 'DELETED', 'RESTORED'])(
+    '%s: the route queries, the rides and trips with everything under them, the publications',
     (nature) => {
-      const { client, stale } = setup(KEYS)
-      invalidateForChange(
-        client,
-        change({ type: 'ROUTE', team: 't', slug: 'ro', natures: [nature] })
+      const stale = run(change({ type: 'ROUTE', team: 't', slug: 'ro', natures: [nature] }))
+      expect(stale).toEqual(
+        expect.arrayContaining([
+          'route',
+          'routeList',
+          'routeBulk',
+          'ride',
+          'rideWeather',
+          'tripWeather',
+          ...PUBLICATION_VIEWS,
+        ])
       )
-      expect(stale()).toContain(`${T}/trips/tr`)
-      expect(stale()).toContain(`${T}/rides/r`)
-      expect(stale()).toContain(`${T}/routes/bulk`)
+      expect(stale).not.toContain('preview')
+      expect(stale).not.toContain('me')
+    }
+  )
+
+  it.each(['EDITED', 'THUMBNAIL'])(
+    '%s: the route queries and the details embedding the route, not their weather, comments or participants',
+    (nature) => {
+      const stale = run(change({ type: 'ROUTE', team: 't', slug: 'ro', natures: [nature] }))
+      expect(stale).toEqual(
+        expect.arrayContaining([
+          'route',
+          'routeList',
+          'routeBulk',
+          'ride',
+          'otherRide',
+          'trip',
+          'participations',
+        ])
+      )
+      for (const spared of [
+        'rideWeather',
+        'tripWeather',
+        'rideComments',
+        'rideParticipants',
+        'publications',
+        'routePlannerState',
+      ] as Name[]) {
+        expect(stale).not.toContain(spared)
+      }
     }
   )
 })
 
+describe('invalidateForChange, PREVIEW', () => {
+  it('EDITED: everything under that preview and « Mes aperçus », not another whose id starts alike', () => {
+    expect(run(change({ type: 'PREVIEW', id: 'p1', natures: ['EDITED'] }))).toEqual([
+      'preview',
+      'previewWeather',
+      'previewPlannerState',
+      'myPreviews',
+    ])
+  })
+
+  it('WEATHER alone: only its weather', () => {
+    expect(run(change({ type: 'PREVIEW', id: 'p1', natures: ['WEATHER'] }))).toEqual([
+      'previewWeather',
+    ])
+  })
+})
+
+describe('invalidateForChange, what the contract says to ignore', () => {
+  it('a nature it does not know changes nothing, alone or beside a known one', () => {
+    expect(run(change({ type: 'RIDE', team: 't', slug: 'r', natures: ['FUTURE'] }))).toEqual([])
+    expect(
+      run(change({ type: 'RIDE', team: 't', slug: 'r', natures: ['FUTURE', 'WEATHER'] }))
+    ).toEqual(['rideWeather'])
+  })
+
+  it('no nature at all changes nothing', () => {
+    expect(run(change({ type: 'TRIP', team: 't', slug: 'tr', natures: [] }))).toEqual([])
+  })
+
+  it('a type it does not know changes nothing, even without a team', () => {
+    expect(
+      run(
+        change({
+          type: 'POST' as ChangeEventDto['type'],
+          team: 't',
+          slug: 'r',
+          natures: ['EDITED'],
+        })
+      )
+    ).toEqual([])
+    expect(run(change({ type: 'POST' as ChangeEventDto['type'], natures: ['EDITED'] }))).toEqual([])
+  })
+})
+
+describe('invalidateForChange, a new address (API-260)', () => {
+  it('a ride renamed from « r » reads again what hangs under the old slug', () => {
+    const stale = run(
+      change({ type: 'RIDE', team: 't', slug: 'new', natures: ['EDITED'], previousSlug: 'r' })
+    )
+    expect(stale).toEqual(expect.arrayContaining(['ride', 'rideWeather', 'rideComments']))
+    expect(stale).not.toContain('otherRide')
+  })
+
+  it('a route renamed from « ro » reads again its old detail', () => {
+    const stale = run(
+      change({ type: 'ROUTE', team: 't', slug: 'new', natures: ['EDITED'], previousSlug: 'ro' })
+    )
+    expect(stale).toContain('route')
+  })
+
+  it('without previousSlug, the old address is not touched', () => {
+    expect(
+      run(change({ type: 'RIDE', team: 't', slug: 'new', natures: ['EDITED'] }))
+    ).not.toContain('ride')
+  })
+})
+
+describe('invalidateForChanges', () => {
+  it('reads a query that several signals of a burst name once', async () => {
+    const client = new QueryClient()
+    const queryFn = vi.fn(async () => 'list')
+    // An active query, as a mounted list holds it: the kind an invalidation reads again.
+    const observer = new QueryObserver(client, { queryKey: K.publications, queryFn })
+    const stop = observer.subscribe(() => {})
+    await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() => expect(observer.getCurrentResult().isFetching).toBe(false))
+    invalidateForChanges(client, [
+      change({ type: 'RIDE', team: 't', slug: 'a', id: 'a', natures: ['THUMBNAIL'] }),
+      change({ type: 'RIDE', team: 't', slug: 'b', id: 'b', natures: ['THUMBNAIL'] }),
+      change({ type: 'TRIP', team: 't', slug: 'c', id: 'c', natures: ['EDITED'] }),
+    ])
+    await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(2))
+    // Nothing more comes: one read for the three signals.
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(queryFn).toHaveBeenCalledTimes(2)
+    stop()
+  })
+})
+
 describe('invalidateComputedQueries', () => {
-  it('marks the computed queries, not the session nor the notifications', () => {
-    const { client, stale } = setup(KEYS)
+  it('marks what the server computes: rides, trips, routes, publications, calendars, dashboard, previews, the next ride', () => {
+    const { client, stale } = setup()
     invalidateComputedQueries(client)
     expect(stale()).toEqual(
-      KEYS.filter((k) => !['/api/auth/refresh', '/api/notifications', '/api/users/me'].includes(k))
+      expect.arrayContaining([
+        'ride',
+        'rideWeather',
+        'trip',
+        'route',
+        'routeUsages',
+        'routeBulk',
+        ...PUBLICATION_VIEWS,
+        'preview',
+        'previewWeather',
+        'myPreviews',
+      ])
     )
+  })
+
+  it('spares the rest of the team, the planner states, the session and the notifications', () => {
+    const { client, stale } = setup()
+    invalidateComputedQueries(client)
+    for (const spared of [
+      'team',
+      'members',
+      'tags',
+      'ads',
+      'timezone',
+      'routePlannerState',
+      'previewPlannerState',
+      'me',
+      'notifications',
+    ] as Name[]) {
+      expect(stale()).not.toContain(spared)
+    }
   })
 })

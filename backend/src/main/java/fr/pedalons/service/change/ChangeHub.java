@@ -222,7 +222,8 @@ public class ChangeHub {
             n.teamSlug(),
             n.slug(),
             n.id(),
-            n.natures().stream().map(Enum::name).sorted().toList());
+            n.natures().stream().map(Enum::name).sorted().toList(),
+            n.previousSlug());
     return objectMapper.writeValueAsString(dto);
   }
 

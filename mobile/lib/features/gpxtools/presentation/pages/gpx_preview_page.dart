@@ -75,7 +75,7 @@ class GpxPreviewPage extends ConsumerStatefulWidget {
 class _GpxPreviewPageState extends ConsumerState<GpxPreviewPage>
     with GpsExportRunner<GpxPreviewPage> {
   RouteCursorController? _cursor;
-  String? _cursorForId;
+  ({String id, int lines})? _cursorKey;
   final WaypointSelectionController _selection = WaypointSelectionController();
   final GlobalKey _mapAnchor = GlobalKey();
 
@@ -96,14 +96,17 @@ class _GpxPreviewPageState extends ConsumerState<GpxPreviewPage>
   }
 
   RouteCursorController _cursorFor(GpxPreviewDto preview) {
-    if (_cursor != null && _cursorForId == preview.id) return _cursor!;
-    _cursor?.dispose();
-    _cursorForId = preview.id;
-    return _cursor = RouteCursorController(
-      lines: <List<List<double>>>[
-        for (final TrackDto t in preview.tracks) t.line.coordinates,
-      ],
+    final List<List<List<double>>> lines = <List<List<double>>>[
+      for (final TrackDto t in preview.tracks) t.line.coordinates,
+    ];
+    final ({String id, int lines}) key = (
+      id: preview.id,
+      lines: routeLinesSignature(lines),
     );
+    if (_cursor != null && _cursorKey == key) return _cursor!;
+    _cursor?.dispose();
+    _cursorKey = key;
+    return _cursor = RouteCursorController(lines: lines);
   }
 
   @override

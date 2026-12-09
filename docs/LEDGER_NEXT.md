@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **149 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **137 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -18,8 +18,6 @@ Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, puis par taille
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
-- **P1** [`MOB-235`](ledger/MOB/MOB-235.md) Canal de changements : le receiveTimeout de dio (30 s) coupe le flux, le garde-fou de 60 s est mort (XS)
-- **P1** [`MOB-236`](ledger/MOB/MOB-236.md) Canal de changements : un rafraîchissement par le canal tronque les listes paginées à leur première page (S)
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé · *recette*
 
@@ -35,15 +33,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 - [ ] **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS (S) · *recette*
 - [ ] **P3** [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation (XS) · *recette*
 - [ ] **P3** [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app (S)
-
-### Canal de changements : audit du 2026-12-09
-
-- [ ] **P1** [`MOB-236`](ledger/MOB/MOB-236.md) Canal de changements : un rafraîchissement par le canal tronque les listes paginées à leur première page (S)
-- [ ] **P1** [`MOB-235`](ledger/MOB/MOB-235.md) Canal de changements : le receiveTimeout de dio (30 s) coupe le flux, le garde-fou de 60 s est mort (XS)
-- [ ] **P2** [`MOB-239`](ledger/MOB/MOB-239.md) Canal de changements : un éditeur ouvert perd sa saisie si une relecture du canal échoue (S)
-- [ ] **P2** [`MOB-238`](ledger/MOB/MOB-238.md) Canal de changements : le curseur carte/profil reste sur l'ancien tracé après un nouveau GPX (S)
-- [ ] **P2** [`MOB-237`](ledger/MOB/MOB-237.md) Canal de changements : chaque reconnexion relit toute l'app, époque et révision non regroupées, THUMBNAIL et ELEVATION_HD trop larges (M)
-- [ ] **P3** [`MOB-240`](ledger/MOB/MOB-240.md) Canal de changements : prochaine sortie non relue sur une vignette de parcours, boucle sur 403/404, tests manquants (S)
 
 ### Cartes : maplibre 0.4, contrôles, météo et points de parcours
 
@@ -103,13 +92,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P3** [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile (S) · *recette*
 - [ ] **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie (S)
 
-### Canal de changements : audit du 2026-12-09
-
-- [ ] **P2** [`WEB-304`](ledger/WEB/WEB-304.md) Canal de changements : la reconnexion et les événements ROUTE et THUMBNAIL relisent trop (S)
-- [ ] **P2** [`WEB-303`](ledger/WEB/WEB-303.md) Canal de changements : un onglet chargé en arrière-plan n'est pas relu quand il devient visible (XS)
-- [ ] **P2** [`WEB-302`](ledger/WEB/WEB-302.md) Canal de changements : des vues ne sont jamais relues (prochaine sortie, liste des aperçus, usages d'un parcours, compteurs) (S)
-- [ ] **P3** [`WEB-305`](ledger/WEB/WEB-305.md) Canal de changements : prédicat mort, types et natures inconnus, écouteurs de sleep, tests sur des clés fictives (S)
-
 ### Chargement et rendu
 
 - [ ] **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site (S à M)
@@ -164,11 +146,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P3** [`API-25`](ledger/API/API-25.md) `blurHash` (S)
 - [ ] **P3** [`API-23`](ledger/API/API-23.md) `updatedAt` en liste + `?updatedSince=` (M) · *decision*
 - [ ] **P3** [`API-22`](ledger/API/API-22.md) `ETag` / `If-None-Match` (M)
-
-### Canal de changements : audit du 2026-12-09
-
-- [ ] **P2** [`API-259`](ledger/API/API-259.md) Canal de changements : l'abandon du calcul HD n'émet aucun signal (XS)
-- [ ] **P3** [`API-260`](ledger/API/API-260.md) Canal de changements : changement de slug, purge et suppression d'aperçu n'émettent rien (S)
 
 ### Cartes des parcours : chaleur et fréquentation
 

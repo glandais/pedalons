@@ -73,7 +73,7 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
   /// Le réticule, partagé par la carte, le profil et les montées : toucher
   /// une montée l'y amène.
   RouteCursorController? _cursor;
-  String? _cursorForSlug;
+  ({String slug, int lines})? _cursorKey;
 
   /// Le point de parcours choisi, partagé par la carte, le profil et la liste
   /// (ledger `MOB-84`).
@@ -99,14 +99,17 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
   /// Le réticule est indexé sur la géométrie : il n'est reconstruit que si le
   /// parcours change, jamais à chaque `build`.
   RouteCursorController _cursorFor(RouteDetailDto route) {
-    if (_cursor != null && _cursorForSlug == route.slug) return _cursor!;
-    _cursor?.dispose();
-    _cursorForSlug = route.slug;
-    return _cursor = RouteCursorController(
-      lines: <List<List<double>>>[
-        for (final TrackDto t in route.tracks) t.line.coordinates,
-      ],
+    final List<List<List<double>>> lines = <List<List<double>>>[
+      for (final TrackDto t in route.tracks) t.line.coordinates,
+    ];
+    final ({String slug, int lines}) key = (
+      slug: route.slug,
+      lines: routeLinesSignature(lines),
     );
+    if (_cursor != null && _cursorKey == key) return _cursor!;
+    _cursor?.dispose();
+    _cursorKey = key;
+    return _cursor = RouteCursorController(lines: lines);
   }
 
   /// Captures des stores seulement (`routeMap`) : la fiche cadrée sur sa

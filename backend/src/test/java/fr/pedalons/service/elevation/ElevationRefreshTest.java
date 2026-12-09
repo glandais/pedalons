@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.GeoDistance;
@@ -42,6 +45,9 @@ import fr.pedalons.repository.route.ElevationRefreshRepository.Claim;
 import fr.pedalons.repository.route.GpxTrackRepository;
 import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.service.asset.AssetService;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.gps.sync.GpsSyncNames;
 import fr.pedalons.service.route.GpxPipeline;
 import fr.pedalons.service.route.RouteService;
@@ -55,6 +61,7 @@ import fr.pedalons.util.TestDataService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.mockito.InjectSpy;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import java.awt.image.BufferedImage;
@@ -88,6 +95,7 @@ class ElevationRefreshTest extends AbstractResourceTest {
 
   @InjectMock MapThumbnailRenderer renderer;
 
+  @InjectSpy ContentChanges contentChanges;
   @Inject RouteService routeService;
   @Inject ElevationRefreshService service;
   @Inject ElevationRefreshWorker worker;
@@ -594,10 +602,14 @@ class ElevationRefreshTest extends AbstractResourceTest {
       // Not due again before the backoff
       assertEquals(0, worker.processDue());
     }
+    long routeId = TsidUtils.toLong(created.id());
+    verify(contentChanges, never()).emit(ChangeType.ROUTE, routeId, ChangeNature.EDITED);
 
     // The fifth attempt is the last: the row stays for diagnosis and is never taken again
     makeDue(created);
     assertEquals(1, worker.processDue());
+    // A screen left open learns that HD will not come (docs/LEDGER_*.md API-259)
+    verify(contentChanges, times(1)).emit(ChangeType.ROUTE, routeId, ChangeNature.EDITED);
     assertEquals(5, refresh(created).getAttempts());
     makeDue(created);
     assertEquals(0, worker.processDue());

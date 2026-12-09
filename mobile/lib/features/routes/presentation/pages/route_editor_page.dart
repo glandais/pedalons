@@ -11,6 +11,7 @@ import '../../../../api/pedalons_api_client.dart';
 import '../../../../config/app_config.dart';
 import '../../../../config/locale_context.dart';
 import '../../../../config/paths.dart';
+import '../../../../core/widgets/stale_editor_banner.dart';
 import '../../../../core/config/config_provider.dart';
 import '../../../../core/geo/location_service.dart';
 import '../../../../core/material.dart' hide Visibility;
@@ -202,12 +203,16 @@ class _RouteEditorPageState extends ConsumerState<RouteEditorPage> {
     // 3. Le parcours à modifier.
     final String? slug = routeSlug;
     RouteDetailDto? route;
+    Object? staleError;
     if (slug != null) {
       final RouteKey key = RouteKey(teamSlug: teamSlug, routeSlug: slug);
       final AsyncValue<RouteDetailDto> detail = ref.watch(
         routeDetailProvider(key),
       );
-      final Object? routeError = detail.error;
+      // Une relecture qui échoue sous un formulaire ouvert ne le démonte pas
+      // : la saisie reste, un bandeau prévient (ledger `MOB-239`).
+      final Object? routeError = detail.hasValue ? null : detail.error;
+      staleError = detail.hasValue ? detail.error : null;
       if (routeError != null) {
         return loadError(
           routeError,
@@ -235,6 +240,7 @@ class _RouteEditorPageState extends ConsumerState<RouteEditorPage> {
           ? widget.generated
           : null,
       title: title,
+      staleError: staleError,
     );
   }
 }
@@ -248,6 +254,7 @@ class _RouteEditorForm extends ConsumerStatefulWidget {
     required this.draw,
     required this.title,
     this.generated,
+    this.staleError,
   });
 
   final TeamDetailDto team;
@@ -256,6 +263,9 @@ class _RouteEditorForm extends ConsumerStatefulWidget {
   final bool draw;
   final GeneratedHandoff? generated;
   final String title;
+
+  /// La relecture du parcours a échoué, le formulaire reste (`MOB-239`).
+  final Object? staleError;
 
   @override
   ConsumerState<_RouteEditorForm> createState() => _RouteEditorFormState();
@@ -1006,6 +1016,13 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
             ),
             sliver: SliverList.list(
               children: <Widget>[
+                if (widget.staleError != null) ...<Widget>[
+                  StaleEditorBanner(
+                    key: keys.routeEditor.staleBanner,
+                    error: widget.staleError!,
+                  ),
+                  const SizedBox(height: PdlSpacing.section),
+                ],
                 if (_error != null) ...<Widget>[
                   PdlBanner(
                     key: keys.routeEditor.errorBanner,

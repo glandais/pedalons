@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  *     preview or when the writer did not say: drafts are shown to organisers only
  * @param ownerUserId a preview's creator, null for a team entity
  * @param natures what happened
+ * @param previousSlug the object's slug before this change, when it changed (API-260)
  */
 public record ChangeNotification(
     long domainId,
@@ -31,4 +32,19 @@ public record ChangeNotification(
     @Nullable String slug,
     @Nullable String status,
     @Nullable Long ownerUserId,
-    Set<ChangeNature> natures) {}
+    Set<ChangeNature> natures,
+    @Nullable String previousSlug) {
+
+  public ChangeNotification(
+      long domainId,
+      ChangeType type,
+      String id,
+      @Nullable Long teamId,
+      @Nullable String teamSlug,
+      @Nullable String slug,
+      @Nullable String status,
+      @Nullable Long ownerUserId,
+      Set<ChangeNature> natures) {
+    this(domainId, type, id, teamId, teamSlug, slug, status, ownerUserId, natures, null);
+  }
+}

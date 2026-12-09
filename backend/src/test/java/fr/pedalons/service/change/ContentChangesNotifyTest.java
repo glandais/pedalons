@@ -1,5 +1,6 @@
 package fr.pedalons.service.change;
 
+import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
@@ -9,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.dto.common.request.SlugChangeRequest;
 import fr.pedalons.enums.Visibility;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.narayana.jta.QuarkusTransactionException;
@@ -61,6 +63,29 @@ class ContentChangesNotifyTest extends AbstractResourceTest {
                     && n.teamId().equals(team1.getId())
                     && n.domainId() == domain.getId()
                     && TsidUtils.toString(ride.getId()).equals(n.id())
+                    && n.natures().contains(ChangeNature.EDITED)));
+  }
+
+  @Test
+  void aSlugChange_notifiesTheOldSlugToo() {
+    Ride ride = ride("old-address");
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(new SlugChangeRequest("new-address"))
+        .when()
+        .patch("/api/teams/" + team1.getSlug() + "/rides/old-address/slug")
+        .then()
+        .statusCode(200);
+
+    // docs/LEDGER_*.md API-260: every later signal carries the new slug
+    verify(hub, timeout(10_000))
+        .dispatch(
+            argThat(n ->
+                isRide(n, "new-address")
+                    && "old-address".equals(n.previousSlug())
                     && n.natures().contains(ChangeNature.EDITED)));
   }
 

@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Group, Stack, Title } from '@mantine/core'
 import { LoadingPage } from '@/components/common/LoadingSpinner'
-import { getTeamEvents } from '@/api/endpoints/calendar/calendar'
+import { getGetTeamEventsQueryKey, getTeamEvents } from '@/api/endpoints/calendar/calendar'
 import { LIST_REQUEST } from '@/lib/listQuery'
 import { ListViewSwitch, type ListView } from '@/components/common/ListViewSwitch'
 import { CalendarView } from '@/components/calendar/CalendarView'
@@ -118,7 +118,7 @@ export function TeamCalendarPage(): React.ReactElement {
               onClearFilters: () => setFilters({ filter: 'all', scope: 'all' }),
               scope: 'team',
               loadedTo: dateRange.to,
-              probeKey: teamData.slug,
+              probeKey: (from, to) => getGetTeamEventsQueryKey(teamData.slug, { from, to }),
               probe: (from, to) => getTeamEvents(teamData.slug, { from, to }, LIST_REQUEST),
             }}
           />

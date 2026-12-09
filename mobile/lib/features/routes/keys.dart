@@ -207,6 +207,7 @@ class RouteEditorKeys {
   final tagsRow = const _RouteEditorKey('tagsRow');
   final saveButton = const _RouteEditorKey('saveButton');
   final errorBanner = const _RouteEditorKey('errorBanner');
+  final staleBanner = const _RouteEditorKey('staleBanner');
 
   // Le planificateur embarqué (ledger `MOB-170`).
 

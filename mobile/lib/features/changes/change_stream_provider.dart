@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,18 +15,26 @@ import 'change_invalidation.dart';
 import 'change_stream_opener.dart';
 import 'change_stream_service.dart';
 
-/// Les listes paginées : invalidées, elles repartiraient du squelette.
-final Set<ProviderOrFamily> _pagedLists = <ProviderOrFamily>{
-  publicationFeedProvider,
-  routeListProvider,
-  myGpxPreviewsProvider,
-};
+/// Les listes paginées : invalidées, elles repartiraient du squelette ; chacune
+/// a son époque (ledger `MOB-236`).
+final Map<ProviderOrFamily, ChangeList> _pagedLists =
+    <ProviderOrFamily, ChangeList>{
+      publicationFeedProvider: ChangeList.feed,
+      routeListProvider: ChangeList.routes,
+      myGpxPreviewsProvider: ChangeList.previews,
+    };
 
 /// Comment le canal ouvre sa connexion : sur `dioProvider`, lu à chaque
 /// ouverture (l'identité change, le client avec). Les tests le remplacent.
 final changeStreamOpenerProvider = Provider<ChangeStreamOpener>(
   (Ref ref) =>
       (CancelToken cancel) => openChangeStream(ref.read(dioProvider), cancel),
+);
+
+/// L'horloge du canal (fin propre suivie d'une réouverture rapide, ledger
+/// `MOB-237`) ; les tests la remplacent.
+final changeStreamClockProvider = Provider<DateTime Function()>(
+  (Ref ref) => DateTime.now,
 );
 
 /// La fenêtre de regroupement des événements ; les tests la remplacent.
@@ -37,9 +47,10 @@ final changeBatchWindowProvider = Provider<Duration>(
 ///
 /// * `hidden` / `paused` : on se déconnecte, un téléphone en poche ne tient
 ///   pas une connexion ouverte ; `resumed` : on se reconnecte ;
-/// * à chaque reconnexion (pas à la toute première : rien n'a pu être
-///   manqué) et à chaque `resync`, les familles calculées sont invalidées
-///   (des signaux ont pu être perdus) ; un événement invalide ce qu'il nomme
+/// * à chaque reconnexion où des signaux ont pu être perdus (ni la toute
+///   première, ni celle qui suit de peu une fin propre :
+///   [ChangeStreamService.onConnected]) et à chaque `resync`, les familles
+///   calculées sont invalidées ; un événement invalide ce qu'il nomme
 ///   ([invalidateForChange]), les rafales regroupées ;
 /// * les listes paginées et les géométries de carte ne sont jamais invalidées
 ///   (elles repartiraient d'un état vide) : elles se relisent sur place par
@@ -49,25 +60,59 @@ final changeBatchWindowProvider = Provider<Duration>(
 /// Monté une fois, à la racine (`PedalonsApp`). La valeur est le service,
 /// pour les tests.
 final changeStreamProvider = Provider<ChangeStreamService>((Ref ref) {
+  // Les relectures sur place d'une rafale (une fenêtre du service, ou une
+  // reconnexion) partent une fois, dans une microtâche : un `ROUTE` + `TRACK`
+  // touchait trois fois le fil, N vignettes N fois (ledger `MOB-237`).
+  final Set<ChangeList> pendingLists = <ChangeList>{};
+  final Set<String?> pendingGeometries = <String?>{};
+  bool flushScheduled = false;
+
+  void flush() {
+    flushScheduled = false;
+    for (final ChangeList list in pendingLists) {
+      ref.read(changesEpochProvider(list).notifier).state++;
+    }
+    pendingLists.clear();
+    if (pendingGeometries.isNotEmpty) {
+      // Un parcours nommé, ou tous (null) dès que l'un des signaux le veut.
+      final String? slug =
+          pendingGeometries.length == 1 && !pendingGeometries.contains(null)
+          ? pendingGeometries.single
+          : null;
+      final RouteRevision current = ref.read(routeRevisionProvider);
+      ref.read(routeRevisionProvider.notifier).state = (
+        n: current.n + 1,
+        slug: slug,
+      );
+      pendingGeometries.clear();
+    }
+  }
+
+  void schedule() {
+    if (flushScheduled) return;
+    flushScheduled = true;
+    scheduleMicrotask(flush);
+  }
+
   void invalidate(ProviderOrFamily provider) {
-    if (_pagedLists.contains(provider)) {
-      ref.read(changesEpochProvider.notifier).state++;
+    final ChangeList? list = _pagedLists[provider];
+    if (list != null) {
+      pendingLists.add(list);
+      schedule();
     } else {
       ref.invalidate(provider);
     }
   }
 
   void reloadGeometries(String? routeSlug) {
-    final RouteRevision current = ref.read(routeRevisionProvider);
-    ref.read(routeRevisionProvider.notifier).state = (
-      n: current.n + 1,
-      slug: routeSlug,
-    );
+    pendingGeometries.add(routeSlug);
+    schedule();
   }
 
   final ChangeStreamService service = ChangeStreamService(
     opener: ref.watch(changeStreamOpenerProvider),
     batchWindow: ref.watch(changeBatchWindowProvider),
+    now: ref.watch(changeStreamClockProvider),
     onConnected: (bool reconnect) {
       if (reconnect) {
         invalidateAllComputed(invalidate, reloadGeometries: reloadGeometries);

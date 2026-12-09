@@ -638,7 +638,7 @@ public class ElevationRefreshService {
         claim.attempts(),
         "route " + claim.routeId(),
         () -> lockTarget(Route.class, claim.routeId()),
-        () -> abandonTarget("Route", claim.routeId()),
+        () -> abandonTarget("Route", ChangeType.ROUTE, claim.routeId()),
         e);
   }
 
@@ -655,7 +655,7 @@ public class ElevationRefreshService {
         claim.attempts(),
         "route " + claim.routeId(),
         () -> lockTarget(Route.class, claim.routeId()),
-        () -> abandonTarget("Route", claim.routeId()),
+        () -> abandonTarget("Route", ChangeType.ROUTE, claim.routeId()),
         e);
   }
 
@@ -668,7 +668,7 @@ public class ElevationRefreshService {
         claim.attempts(),
         "preview " + claim.previewId(),
         () -> lockTarget(GpxPreview.class, claim.previewId()),
-        () -> abandonTarget("GpxPreview", claim.previewId()),
+        () -> abandonTarget("GpxPreview", ChangeType.PREVIEW, claim.previewId()),
         e);
   }
 
@@ -685,17 +685,38 @@ public class ElevationRefreshService {
     entityManager.find(entity, targetId, LockModeType.PESSIMISTIC_WRITE);
   }
 
-  private void abandonTarget(String entity, Long targetId) {
-    entityManager
-        .createStatement(
-            "update "
-                + entity
-                + " t set t.elevationState = :fast where t.id = :id and t.elevationState ="
-                + " :pending")
-        .setParameter("fast", ElevationState.FAST)
-        .setParameter("pending", ElevationState.PENDING)
-        .setParameter("id", targetId)
-        .execute();
+  /**
+   * Gives the target up (PENDING → FAST) and, when it was still waiting, says so on the change
+   * channel: the clients no longer poll, and a screen left open would show « HD en cours » until it
+   * is reloaded (docs/LEDGER_*.md API-259). {@code EDITED}, not {@code ELEVATION_HD}: the profile
+   * did not change, and {@code WeatherReplanObserver} replans on {@code ELEVATION_HD} for nothing.
+   */
+  private void abandonTarget(String entity, ChangeType type, Long targetId) {
+    int abandoned =
+        entityManager
+            .createStatement(
+                "update "
+                    + entity
+                    + " t set t.elevationState = :fast where t.id = :id and t.elevationState ="
+                    + " :pending")
+            .setParameter("fast", ElevationState.FAST)
+            .setParameter("pending", ElevationState.PENDING)
+            .setParameter("id", targetId)
+            .execute();
+    if (abandoned > 0) {
+      contentChanges.emit(type, targetId, ChangeNature.EDITED);
+    }
+  }
+
+  /**
+   * A preview settled in HD without an HD write of ours (rewritten flat by an older release): a
+   * screen waiting for it learns it (docs/LEDGER_*.md API-259).
+   */
+  private void markPreviewHd(GpxPreview preview) {
+    if (!isHd(preview.getElevationState())) {
+      preview.setElevationState(ElevationState.HD);
+      contentChanges.emit(ChangeType.PREVIEW, preview.getId(), ChangeNature.EDITED);
+    }
   }
 
   private Outcome fail(
@@ -780,7 +801,7 @@ public class ElevationRefreshService {
       }
       if (current == null) {
         // The previous release rewrote the preview flat, in HD: it must not stay FAST/PENDING
-        preview.setElevationState(ElevationState.HD);
+        markPreviewHd(preview);
         refreshRepository.delete("id", claim.id());
         return Outcome.GONE;
       }
@@ -909,7 +930,7 @@ public class ElevationRefreshService {
       Long current = preview.getFilesRevision();
       if (current == null) {
         gpxPreviewService.deleteTrackFilesAfterCommit(publicId, recomputed.revision());
-        preview.setElevationState(ElevationState.HD);
+        markPreviewHd(preview);
         refreshRepository.delete("id", claim.id());
         return Outcome.GONE;
       }

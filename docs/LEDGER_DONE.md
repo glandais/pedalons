@@ -2,12 +2,18 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **844 entrées livrées**, et des 28 entrées encore ouvertes dont une part l'est.
+Index des **856 entrées livrées**, et des 28 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-240`](ledger/MOB/MOB-240.md) Canal de changements : prochaine sortie non relue sur une vignette de parcours, boucle sur 403/404, tests manquants — 2026-12-09
+- [x] [`MOB-239`](ledger/MOB/MOB-239.md) Canal de changements : un éditeur ouvert perd sa saisie si une relecture du canal échoue — 2026-12-09
+- [x] [`MOB-238`](ledger/MOB/MOB-238.md) Canal de changements : le curseur carte/profil reste sur l'ancien tracé après un nouveau GPX — 2026-12-09
+- [x] [`MOB-237`](ledger/MOB/MOB-237.md) Canal de changements : chaque reconnexion relit toute l'app, époque et révision non regroupées, THUMBNAIL et ELEVATION_HD trop larges — 2026-12-09
+- [x] [`MOB-236`](ledger/MOB/MOB-236.md) Canal de changements : un rafraîchissement par le canal tronque les listes paginées à leur première page — 2026-12-09
+- [x] [`MOB-235`](ledger/MOB/MOB-235.md) Canal de changements : le receiveTimeout de dio (30 s) coupe le flux, le garde-fou de 60 s est mort — 2026-12-09
 - [x] [`MOB-234`](ledger/MOB/MOB-234.md) Retouche : la légende cache une partie du tracé — 2026-12-09
 - [x] [`MOB-233`](ledger/MOB/MOB-233.md) Planificateur ouvert en profil Route sur un parcours généré en gravel ou VTT — 2026-12-09
 - [x] [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation — en partie, le reste est ouvert
@@ -208,6 +214,10 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-305`](ledger/WEB/WEB-305.md) Canal de changements : prédicat mort, types et natures inconnus, écouteurs de sleep, tests sur des clés fictives — 2026-12-09
+- [x] [`WEB-304`](ledger/WEB/WEB-304.md) Canal de changements : la reconnexion et les événements ROUTE et THUMBNAIL relisent trop — 2026-12-09
+- [x] [`WEB-303`](ledger/WEB/WEB-303.md) Canal de changements : un onglet chargé en arrière-plan n'est pas relu quand il devient visible — 2026-12-09
+- [x] [`WEB-302`](ledger/WEB/WEB-302.md) Canal de changements : des vues ne sont jamais relues (prochaine sortie, liste des aperçus, usages d'un parcours, compteurs) — 2026-12-09
 - [x] [`WEB-301`](ledger/WEB/WEB-301.md) Éditeur de texte : noms accessibles des boutons en anglais, et lieu du générateur qui ne se choisit pas — 2026-12-09
 - [x] [`WEB-300`](ledger/WEB/WEB-300.md) Formulaires de sortie : cibles de 34 px au doigt, bouton « Recaler l'arrivée » débordé, écart orange peu lisible — 2026-12-09
 - [x] [`WEB-299`](ledger/WEB/WEB-299.md) Planificateur au bureau : erreur invisible sur une carte étroite, mini-carte sur les boutons d'une fenêtre basse — 2026-12-09
@@ -483,6 +493,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-260`](ledger/API/API-260.md) Canal de changements : changement de slug, purge et suppression d'aperçu n'émettent rien — 2026-12-09
+- [x] [`API-259`](ledger/API/API-259.md) Canal de changements : l'abandon du calcul HD n'émet aucun signal — 2026-12-09
 - [x] [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise — en partie, le reste est ouvert
 - [x] [`API-253`](ledger/API/API-253.md) Retirer Garmin OAuth 1.0a et la conversion des jetons — 2026-12-07
 - [x] [`API-252`](ledger/API/API-252.md) Garmin : taille des parcours, webhooks, 401 et type d'activité — 2026-12-07

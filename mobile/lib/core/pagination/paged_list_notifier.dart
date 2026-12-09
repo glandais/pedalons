@@ -146,6 +146,53 @@ abstract class PagedListNotifier<T> extends StateNotifier<PagedListState<T>> {
   /// Pull-to-refresh: drop everything and reload from page 0.
   Future<void> refresh() => loadFirstPage(refreshing: true);
 
+  /// Read again every page already loaded, the items staying on screen
+  /// meanwhile — what the change channel asks when the list may have changed
+  /// on the server (ledger `MOB-236`). Unlike [refresh], someone five pages
+  /// down keeps their five pages instead of falling back to the first one.
+  ///
+  /// A failure leaves the list as it was, without a footer error: nobody
+  /// asked for this read, and a footer error would stop the next page.
+  Future<void> reloadInPlace() async {
+    final int target = state.loadedPages;
+    // Nothing loaded yet (first load in flight, or failed): start over.
+    if (target == 0) return loadFirstPage();
+    final generation = ++_generation;
+    _requestInFlight = true;
+    state = state.copyWith(isRefreshing: true, nextError: null);
+
+    try {
+      final List<T> items = <T>[];
+      int pages = 0;
+      int firstSectionLoaded = 0;
+      late PageResult<T> last;
+      while (true) {
+        final (result, consumed) = await _fetchFrom(pages, generation);
+        if (!mounted || generation != _generation) return;
+        final List<int> kept = _keptIndexes(items, result.items);
+        items.addAll(<T>[for (final int i in kept) result.items[i]]);
+        pages += consumed;
+        firstSectionLoaded += _inFirstSection(result, pages - 1, kept);
+        last = result;
+        if (pages >= target || !_hasMoreAfter(pages, result)) break;
+      }
+      state = PagedListState<T>(
+        items: items,
+        total: last.total,
+        loadedPages: pages,
+        firstSectionTotal: last.firstSectionTotal,
+        firstSectionLoaded: firstSectionLoaded,
+        hasMore: _hasMoreAfter(pages, last),
+        isLoadingInitial: false,
+      );
+    } catch (_) {
+      if (!mounted || generation != _generation) return;
+      state = state.copyWith(isRefreshing: false);
+    } finally {
+      if (generation == _generation) _requestInFlight = false;
+    }
+  }
+
   /// Replace, where it stands, the loaded item whose [itemKey] is [key] — an
   /// item the screen just rewrote. Nothing is fetched and nothing moves: the
   /// reader keeps their place in the list. `false` when no loaded item has

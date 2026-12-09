@@ -127,7 +127,8 @@ public class ContentChanges {
         entity.getSlug(),
         entity.getStatus().name(),
         null,
-        c.natures());
+        c.natures(),
+        c.previousSlug());
   }
 
   public void emit(ChangeType type, long id, ChangeNature first, ChangeNature... more) {

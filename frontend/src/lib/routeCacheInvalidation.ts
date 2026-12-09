@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query'
+import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import {
   getCountAllRoutesQueryKey,
   getCountRoutesQueryKey,
@@ -10,7 +10,7 @@ import {
   getGetRoutesBulkQueryKey,
 } from '@/api/endpoints/routes/routes'
 import { getGetRouteRetouchOfferQueryKey } from '@/api/endpoints/route-generator/route-generator'
-import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
+import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 
 /**
  * Invalidates every cached view of a team's routes that a route mutation (create, update, delete,
@@ -43,19 +43,32 @@ export function invalidateRouteQueries(
   teamSlug: string,
   routeSlug?: string
 ): void {
-  if (routeSlug) {
-    queryClient.invalidateQueries({ queryKey: getGetRouteQueryKey(teamSlug, routeSlug) })
-    queryClient.invalidateQueries({
-      queryKey: getGetRouteRetouchOfferQueryKey(teamSlug, routeSlug),
-    })
+  for (const queryKey of routeQueryKeys(teamSlug, routeSlug)) {
+    void queryClient.invalidateQueries({ queryKey })
   }
-  queryClient.invalidateQueries({ queryKey: getListRoutesQueryKey(teamSlug) })
-  queryClient.invalidateQueries({ queryKey: getCountRoutesQueryKey(teamSlug) })
-  queryClient.invalidateQueries({ queryKey: getGetRoutesBoundsQueryKey(teamSlug) })
-  queryClient.invalidateQueries({ queryKey: getListAllRoutesQueryKey() })
-  queryClient.invalidateQueries({ queryKey: getCountAllRoutesQueryKey() })
-  queryClient.invalidateQueries({ queryKey: getGetAllRoutesBoundsQueryKey() })
-  queryClient.invalidateQueries({ queryKey: getGetRoutesBulkQueryKey(teamSlug) })
-  // « Nouveaux parcours » and the rides-without-a-route tile.
-  invalidateTeamDashboard(queryClient, teamSlug)
+}
+
+/**
+ * The keys {@link invalidateRouteQueries} invalidates, each matching every params variant: for the
+ * change channel, which merges the keys of a burst of signals into one invalidation
+ * (`changeInvalidation.ts`).
+ */
+export function routeQueryKeys(teamSlug: string, routeSlug?: string): QueryKey[] {
+  return [
+    ...(routeSlug
+      ? [
+          getGetRouteQueryKey(teamSlug, routeSlug),
+          getGetRouteRetouchOfferQueryKey(teamSlug, routeSlug),
+        ]
+      : []),
+    getListRoutesQueryKey(teamSlug),
+    getCountRoutesQueryKey(teamSlug),
+    getGetRoutesBoundsQueryKey(teamSlug),
+    getListAllRoutesQueryKey(),
+    getCountAllRoutesQueryKey(),
+    getGetAllRoutesBoundsQueryKey(),
+    getGetRoutesBulkQueryKey(teamSlug),
+    // « Nouveaux parcours » and the rides-without-a-route tile.
+    getGetTeamDashboardQueryKey(teamSlug),
+  ]
 }

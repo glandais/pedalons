@@ -35,8 +35,8 @@ import { stageWindLeg, tripOffersWind } from '@/lib/tripWeatherOnMap'
  * map; the route's weather full width, the map's badges and the table sharing their point
  * (WEB-117); then its own comment thread, apart from the trip's.
  *
- * Its route is read on its own (`useStageDetailData`, polled while its elevation is refined), not in
- * the trip's bulk read. Nothing of the people: one joins the trip, not a stage.
+ * Its route is read on its own (`useStageDetailData`, read again when the change channel signals
+ * its new elevation), not in the trip's bulk read. Nothing of the people: one joins the trip, not a stage.
  */
 export function StageDetailPage() {
   const { t } = useTranslation()

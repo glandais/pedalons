@@ -14,4 +14,6 @@ export interface ChangeEventDto {
   id: string
   /** What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored. */
   natures: string[]
+  /** The object's slug before this change, when the change gave it a new one (always with EDITED): a page open under the old address reads it again there, the server resolving the old slug */
+  previousSlug?: string
 }

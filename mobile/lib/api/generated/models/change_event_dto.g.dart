@@ -15,6 +15,7 @@ _ChangeEventDto _$ChangeEventDtoFromJson(Map<String, dynamic> json) =>
           .toList(),
       team: json['team'] as String?,
       slug: json['slug'] as String?,
+      previousSlug: json['previousSlug'] as String?,
     );
 
 Map<String, dynamic> _$ChangeEventDtoToJson(_ChangeEventDto instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$ChangeEventDtoToJson(_ChangeEventDto instance) =>
       'natures': instance.natures,
       'team': instance.team,
       'slug': instance.slug,
+      'previousSlug': instance.previousSlug,
     };

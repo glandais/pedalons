@@ -11,6 +11,9 @@ import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
 import 'package:pedalons/features/trips/providers/trip_weather_provider.dart';
 import 'package:pedalons/features/feed/providers/publication_feed_provider.dart';
 import 'package:pedalons/features/routes/providers/route_list_provider.dart';
+import 'package:pedalons/features/calendar/providers/calendar_month_provider.dart';
+import 'package:pedalons/features/home/providers/next_ride_provider.dart';
+import 'package:pedalons/features/rides/providers/ride_editor_providers.dart';
 
 /// La table de traduction du canal de changements (ledger `MOB-210`) : un
 /// événement invalide les bons providers, pas les autres. Les invalidations
@@ -135,12 +138,72 @@ void main() {
     () {
       for (final String nature in <String>['THUMBNAIL', 'EDITED']) {
         send(ChangeEventDtoTypeType.route, <String>[nature], slug: 'col');
-        expect(seen, contains(routeDetailProvider(route)), reason: nature);
         expect(seen, isNot(contains(rideDetailProvider)), reason: nature);
         expect(reloaded, isEmpty, reason: nature);
       }
     },
   );
+
+  test('EDITED d\'un parcours relit son détail', () {
+    send(ChangeEventDtoTypeType.route, <String>['EDITED'], slug: 'col');
+    expect(seen, contains(routeDetailProvider(route)));
+  });
+
+  test('THUMBNAIL d\'un parcours : seulement ce qui montre la vignette, '
+      '« Ma prochaine sortie » comprise (MOB-237, MOB-240)', () {
+    send(ChangeEventDtoTypeType.route, <String>['THUMBNAIL'], slug: 'col');
+    expect(seen, contains(routeListProvider));
+    expect(seen, contains(nextRideProvider));
+    expect(seen, isNot(contains(routeDetailProvider(route))));
+    expect(seen, isNot(contains(editorRouteProvider)));
+  });
+
+  test('THUMBNAIL d\'une sortie : ni détail, ni météo, ni calendrier '
+      '(MOB-237)', () {
+    send(ChangeEventDtoTypeType.ride, <String>['THUMBNAIL'], slug: 'np-1');
+    expect(seen, contains(publicationFeedProvider));
+    expect(seen, contains(nextRideProvider));
+    expect(seen, isNot(contains(rideDetailProvider(ride))));
+    expect(seen, isNot(contains(rideWeatherProvider(ride))));
+    expect(seen, isNot(contains(calendarMonthProvider)));
+  });
+
+  test('ELEVATION_HD d\'un parcours : géométries et détails, sans les listes '
+      '(MOB-237)', () {
+    send(ChangeEventDtoTypeType.route, <String>['ELEVATION_HD'], slug: 'col');
+    expect(reloaded, <String?>['col']);
+    expect(seen, contains(rideDetailProvider));
+    expect(seen, contains(tripDetailProvider));
+    expect(seen, isNot(contains(publicationFeedProvider)));
+    expect(seen, isNot(contains(calendarMonthProvider)));
+  });
+
+  test('une sortie changée d\'adresse relit aussi l\'ancienne (API-260)', () {
+    invalidateForChange(
+      (ProviderOrFamily p) {
+        seen.add(p);
+        container.invalidate(p);
+      },
+      const ChangeEventDto(
+        type: ChangeEventDtoTypeType.ride,
+        id: 'x1',
+        natures: <String>['EDITED'],
+        team: 'n-peloton',
+        slug: 'nouvelle',
+        previousSlug: 'np-1',
+      ),
+      reloadGeometries: reloaded.add,
+    );
+    expect(seen, contains(rideDetailProvider(ride)));
+    expect(
+      seen,
+      contains(
+        rideDetailProvider(
+          const RideKey(teamSlug: 'n-peloton', rideSlug: 'nouvelle'),
+        ),
+      ),
+    );
+  });
 
   test('un aperçu modifié : sa fiche, sa météo et « Mes fichiers »', () {
     send(
@@ -152,6 +215,21 @@ void main() {
     expect(seen, contains(gpxPreviewProvider('p-uuid')));
     expect(seen, contains(gpxPreviewWeatherProvider('p-uuid')));
     expect(seen, contains(myGpxPreviewsProvider));
+  });
+
+  test('un événement sans nature ne change rien (MOB-240)', () {
+    send(ChangeEventDtoTypeType.ride, <String>[], slug: 'np-1');
+    send(ChangeEventDtoTypeType.route, <String>[], slug: 'col');
+    expect(seen, isEmpty);
+    expect(reloaded, isEmpty);
+  });
+
+  test('un voyage sans équipe : sa météo seule passe, le reste est ignoré '
+      '(MOB-240)', () {
+    send(ChangeEventDtoTypeType.trip, <String>['EDITED'], team: null);
+    expect(seen, isEmpty);
+    send(ChangeEventDtoTypeType.trip, <String>['WEATHER'], team: null);
+    expect(seen, isEmpty);
   });
 
   test('une nature inconnue ou un type inconnu ne change rien', () {

@@ -136,6 +136,30 @@ class ChangeHubTest {
   }
 
   @Test
+  void aNewSlug_travelsWithTheOldOne() {
+    FakeChannel member = subscribe(1, DOMAIN, false, Set.of(10L));
+    ChangeNotification n = ride(DOMAIN, 10);
+
+    hub.dispatch(
+        new ChangeNotification(
+            n.domainId(),
+            n.type(),
+            n.id(),
+            n.teamId(),
+            n.teamSlug(),
+            n.slug(),
+            n.status(),
+            null,
+            n.natures(),
+            "ride-0"));
+
+    // A page open under the old address learns the move (docs/LEDGER_*.md API-260)
+    String event = member.events.get(0);
+    assertTrue(event.contains("\"slug\":\"ride-1\""), event);
+    assertTrue(event.contains("\"previousSlug\":\"ride-0\""), event);
+  }
+
+  @Test
   void nonMember_receivesNothing() {
     FakeChannel other = subscribe(2, DOMAIN, false, Set.of(11L));
     FakeChannel none = subscribe(3, DOMAIN, false, Set.of());

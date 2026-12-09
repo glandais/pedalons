@@ -40,4 +40,12 @@ public record ChangeEventDto(
                 "What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED,"
                     + " WEATHER, THUMBNAIL. Unknown values must be ignored.",
             required = true)
-        List<String> natures) {}
+        List<String> natures,
+    @Nullable
+        @Schema(
+            description =
+                "The object's slug before this change, when the change gave it a new one (always"
+                    + " with EDITED): a page open under the old address reads it again there, the"
+                    + " server resolving the old slug",
+            examples = "ancienne-sortie")
+        String previousSlug) {}

@@ -197,6 +197,22 @@ void main() {
       expect(log.entries.single.level, AppLogLevel.error);
     });
 
+    test('les statuts tus par la requête ne sont pas notés (MOB-240)', () {
+      final AppLog log = newLog();
+      final ClientLogInterceptor interceptor = ClientLogInterceptor(log);
+      DioException quiet(int status) {
+        final DioException e = failure('/api/me/changes', status: status);
+        e.requestOptions.extra[kQuietStatuses] = const <int>{401, 403, 404};
+        return e;
+      }
+
+      interceptor.onError(quiet(401), _handler());
+      interceptor.onError(quiet(404), _handler());
+      expect(log.entries, isEmpty);
+      interceptor.onError(quiet(500), _handler());
+      expect(log.entries, hasLength(1));
+    });
+
     test('les échecs des endpoints de rapport ne sont pas notés', () {
       final AppLog log = newLog();
       final ClientLogInterceptor interceptor = ClientLogInterceptor(log);

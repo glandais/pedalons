@@ -1,131 +1,273 @@
-import type { Query, QueryClient } from '@tanstack/react-query'
+import { partialMatchKey, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import type { ChangeEventDto } from '@/api/dto'
 import { ChangeEventDtoType } from '@/api/dto'
+import { getListMyPreviewsQueryKey } from '@/api/endpoints/gpx-previews/gpx-previews'
+import {
+  getListAllPublicationsQueryKey,
+  getListPublicationsQueryKey,
+} from '@/api/endpoints/publications/publications'
+import { getGetEventsQueryKey, getGetTeamEventsQueryKey } from '@/api/endpoints/calendar/calendar'
 import { getGetRideWeatherQueryKey } from '@/api/endpoints/rides/rides'
+import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 import { getGetTripWeatherQueryKey } from '@/api/endpoints/trips/trips'
-import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
-import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
+import { getListMyParticipationsQueryKey } from '@/api/endpoints/users/users'
+import { routeQueryKeys } from '@/lib/routeCacheInvalidation'
+import { teamPublicationQueryKeys } from '@/lib/teamDashboardCache'
 
-/** What a `ChangeEventDto` says happened (`natures` is a list of strings: unknown ones are ignored). */
+/**
+ * The natures a `ChangeEventDto` may carry. The contract says to ignore any other: a signal with no
+ * nature of this list changes nothing (the backend never sends an empty list, `ContentChange`).
+ */
 const Nature = {
-  WEATHER: 'WEATHER',
-  THUMBNAIL: 'THUMBNAIL',
+  CREATED: 'CREATED',
+  EDITED: 'EDITED',
+  STATUS: 'STATUS',
   TRACK: 'TRACK',
   ELEVATION_HD: 'ELEVATION_HD',
   DELETED: 'DELETED',
   RESTORED: 'RESTORED',
+  WEATHER: 'WEATHER',
+  THUMBNAIL: 'THUMBNAIL',
 } as const
+type NatureName = (typeof Nature)[keyof typeof Nature]
 
-/** Whether the first element of a key (the URL, for Orval's keys) is `prefix` or lies under it. */
-function underUrl(query: Query, prefix: string): boolean {
+const KNOWN_NATURES: ReadonlySet<string> = new Set(Object.values(Nature))
+
+/** One thing to read again: a test on a query of the cache. */
+type Target = (query: Query) => boolean
+
+/** The URL of a query: the first element of Orval's keys. */
+function urlOf(query: Query): string | null {
   const url = query.queryKey[0]
-  return typeof url === 'string' && (url === prefix || url.startsWith(`${prefix}/`))
+  return typeof url === 'string' ? url : null
 }
 
-/** Every query whose URL is `prefix` or lies under it: a detail, its weather, its groups, its stages. */
-function invalidateUnder(queryClient: QueryClient, prefix: string): void {
-  void queryClient.invalidateQueries({ predicate: (query) => underUrl(query, prefix) })
+/** An Orval key without its params: every params variant of that URL. */
+const byKey =
+  (key: QueryKey): Target =>
+  (query) =>
+    partialMatchKey(query.queryKey, key)
+
+/** A URL and everything under it: a detail, its weather, its groups, its comments. */
+const under =
+  (prefix: string): Target =>
+  (query) => {
+    const url = urlOf(query)
+    return url !== null && (url === prefix || url.startsWith(`${prefix}/`))
+  }
+
+/** The direct children of `parent` (`/api/teams/t/rides/{slug}`), not what hangs under them. */
+const childrenOf =
+  (parent: string, suffix = ''): Target =>
+  (query) => {
+    const url = urlOf(query)
+    if (url === null || !url.startsWith(`${parent}/`) || !url.endsWith(suffix)) return false
+    const middle = url.slice(parent.length + 1, url.length - suffix.length)
+    return middle.length > 0 && !middle.includes('/')
+  }
+
+/**
+ * The views that show the thumbnail of a ride or a trip: the publication lists of the team and of
+ * the home feed, the calendars, « Ma prochaine sortie » and the dashboard. Not the counts, which a
+ * thumbnail does not move.
+ */
+function thumbnailViews(team: string): Target[] {
+  return [
+    getListPublicationsQueryKey(team),
+    getListAllPublicationsQueryKey(),
+    getGetEventsQueryKey(),
+    getGetTeamEventsQueryKey(team),
+    getListMyParticipationsQueryKey(),
+    getGetTeamDashboardQueryKey(team),
+  ].map(byKey)
 }
 
 /**
- * The URL prefixes of what the server computes after a write and pushes a signal for: the weather,
- * the elevation and the thumbnails of rides, trips, routes and GPX previews, and the lists that
- * show them. Authentication (`/api/auth`, `/api/users/me`) and the notifications are not among them.
- * Read from `src/api/endpoints`: every other prefix there is configuration, account, admin or a
- * download.
+ * What the server computes after a write and pushes a signal for, by URL: the rides, trips, routes,
+ * publications, calendar and dashboard of a team, the GPX previews, the cross-team routes,
+ * publications and calendar, « Ma prochaine sortie ». Not the rest of a team (members, tags, places,
+ * pages, ads, invitations, zone, departure weather), nor authentication, nor the notifications.
  */
 const COMPUTED_PREFIXES = [
-  '/api/teams/',
   '/api/gpx-previews',
   '/api/routes',
   '/api/publications',
-  '/api/calendar',
+  '/api/calendar/events',
+  '/api/users/me/participations',
 ] as const
+const COMPUTED_TEAM_PATHS = ['rides', 'trips', 'routes', 'publications', 'calendar', 'dashboard']
+/** Under a computed prefix, yet heavy and recomputed by no one but the person: the planner state, the downloads. */
+const NOT_COMPUTED_SUFFIXES = ['/planner-state', '/gpx', '/fit', '/ics', '.mvt'] as const
 
-/**
- * Marks as stale every computed query, after a (re)connection or a `resync`: signals may have been
- * lost, so anything could have changed. Active queries read again, the others at their next use.
- */
-export function invalidateComputedQueries(queryClient: QueryClient): void {
-  void queryClient.invalidateQueries({
-    predicate: (query) => {
-      const url = query.queryKey[0]
-      if (typeof url !== 'string') return false
-      if (!COMPUTED_PREFIXES.some((p) => url === p.replace(/\/$/, '') || url.startsWith(p))) {
-        return false
-      }
-      return true
-    },
-  })
+function isComputed(query: Query): boolean {
+  const url = urlOf(query)
+  if (url === null || NOT_COMPUTED_SUFFIXES.some((s) => url.endsWith(s))) return false
+  if (COMPUTED_PREFIXES.some((p) => url === p || url.startsWith(`${p}/`))) return true
+  const team = /^\/api\/teams\/[^/]+\/([^/]+)/.exec(url)
+  return team !== null && COMPUTED_TEAM_PATHS.includes(team[1])
 }
 
 /**
- * The single table from a change signal to the React Query invalidations it calls for (ledger
- * `WEB-248`, plan `docs/plans/2026-12-01-evenements-de-changement.md` §2.2). The signal carries no
- * content: whatever it names is read again, with the person's own authentication. Orval's keys are
- * arrays whose first element is the URL, so a predicate on that URL covers a detail and everything
- * hanging under it (weather, groups, stages, comments).
- *
- * - `PREVIEW`: everything under `/api/gpx-previews/{id}`.
- * - `ROUTE`: {@link invalidateRouteQueries} (the route, its lists, `/routes/bulk` — which refreshes
- *   the route cards of a ride), the rides and trips of the team (their groups and stages embed the
- *   route's name, distance and thumbnails, and their forecast follows its track), then, for a new
- *   track, a new HD profile, a deletion or a restoration, the team's publications (the end times).
- * - `RIDE` / `TRIP`, `WEATHER` alone: only the weather of the object.
- * - `RIDE` / `TRIP`, `THUMBNAIL` alone: the object and the lists of the team.
- * - `RIDE` / `TRIP`, anything else: the object, its weather, the team's publications and dashboard.
+ * Marks as stale every computed query, after a (re)connection or a `resync`: signals may have been
+ * lost, so anything computed could have changed. Active queries read again, the others at their
+ * next use.
  */
-export function invalidateForChange(queryClient: QueryClient, change: ChangeEventDto): void {
-  const natures = new Set(change.natures)
+export function invalidateComputedQueries(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ predicate: isComputed })
+}
+
+/** What a change of a ride or a trip calls for. */
+function publicationTargets(
+  team: string,
+  slug: string | undefined,
+  kind: 'rides' | 'trips',
+  natures: ReadonlySet<NatureName>
+): Target[] {
+  const targets: Target[] = []
+  const list = `/api/teams/${team}/${kind}`
+  const object = slug ? `${list}/${slug}` : list
+  if (natures.has(Nature.WEATHER) && slug) {
+    targets.push(
+      byKey(
+        kind === 'rides'
+          ? getGetRideWeatherQueryKey(team, slug)
+          : getGetTripWeatherQueryKey(team, slug)
+      )
+    )
+  }
+  const content = [...natures].some((n) => n !== Nature.WEATHER && n !== Nature.THUMBNAIL)
+  if (content) {
+    // The object with everything under it, every view of the team's publications, and the routes'
+    // « Utilisé dans », which names the rides and trips with their date.
+    targets.push(under(object))
+    targets.push(...teamPublicationQueryKeys(team).map(byKey))
+    targets.push(childrenOf(`/api/teams/${team}/routes`, '/usages'))
+  } else if (natures.has(Nature.THUMBNAIL)) {
+    // The object itself (not its weather, comments or participants) and what shows its thumbnail.
+    targets.push(slug ? (query) => urlOf(query) === object : childrenOf(list))
+    targets.push(...thumbnailViews(team))
+  }
+  return targets
+}
+
+/** What a change of a route calls for. */
+function routeTargets(
+  team: string,
+  slug: string | undefined,
+  natures: ReadonlySet<NatureName>
+): Target[] {
+  const targets = routeQueryKeys(team, slug).map(byKey)
+  if (
+    natures.has(Nature.TRACK) ||
+    natures.has(Nature.ELEVATION_HD) ||
+    natures.has(Nature.DELETED) ||
+    natures.has(Nature.RESTORED)
+  ) {
+    // A new track moves the forecast and the end time of every ride and trip on it, a deletion or a
+    // restoration takes it off or puts it back on them: they are read again with everything under
+    // them, and the publications (end times).
+    targets.push(under(`/api/teams/${team}/rides`), under(`/api/teams/${team}/trips`))
+    targets.push(...teamPublicationQueryKeys(team).map(byKey))
+  } else if (
+    natures.has(Nature.EDITED) ||
+    natures.has(Nature.STATUS) ||
+    natures.has(Nature.THUMBNAIL)
+  ) {
+    // A ride's groups and a trip's stages embed the route's name, distance and thumbnail, and so
+    // does « Ma prochaine sortie »: their details only, not their weather, comments or participants.
+    targets.push(childrenOf(`/api/teams/${team}/rides`), childrenOf(`/api/teams/${team}/trips`))
+    targets.push(byKey(getListMyParticipationsQueryKey()))
+  }
+  return targets
+}
+
+/**
+ * The targets of one signal, or `'computed'` for a signal that cannot be placed. A signal with a
+ * `previousSlug` (the object got a new address) also reads again what hangs under the old one: a
+ * page still open there reads it again — the server resolves an old slug — and moves to the new
+ * address (`useCanonicalPath`), where the later signals reach it (ledger `API-260`).
+ */
+function targetsOf(change: ChangeEventDto): Target[] | 'computed' {
+  const current = targetsOfSlug(change)
+  const previous = change.previousSlug
+  if (!previous || current === 'computed') return current
+  const old = targetsOfSlug({ ...change, slug: previous, previousSlug: undefined })
+  return old === 'computed' ? old : [...current, ...old]
+}
+
+function targetsOfSlug(change: ChangeEventDto): Target[] | 'computed' {
+  const natures = new Set(change.natures.filter((n): n is NatureName => KNOWN_NATURES.has(n)))
+  if (natures.size === 0) return []
   const { team, slug } = change
 
-  if (change.type === ChangeEventDtoType.PREVIEW) {
-    invalidateUnder(queryClient, `/api/gpx-previews/${change.id}`)
-    return
-  }
-  if (!team) {
-    // A signal we cannot place: everything computed may have changed.
-    invalidateComputedQueries(queryClient)
-    return
-  }
-
-  if (change.type === ChangeEventDtoType.ROUTE) {
-    invalidateRouteQueries(queryClient, team, slug)
-    // A ride's groups and a trip's stages embed the route (name, distance, thumbnails): any change
-    // of the route shows there. Only the active queries read again, so this is cheap.
-    invalidateUnder(queryClient, `/api/teams/${team}/rides`)
-    invalidateUnder(queryClient, `/api/teams/${team}/trips`)
-    if (
-      natures.has(Nature.TRACK) ||
-      natures.has(Nature.ELEVATION_HD) ||
-      natures.has(Nature.DELETED) ||
-      natures.has(Nature.RESTORED)
-    ) {
-      invalidateTeamPublications(queryClient, team)
+  switch (change.type) {
+    case ChangeEventDtoType.PREVIEW: {
+      const preview = `/api/gpx-previews/${change.id}`
+      if (natures.size === 1 && natures.has(Nature.WEATHER)) return [under(`${preview}/weather`)]
+      // « Mes aperçus » shows its name, its figures and its thumbnail.
+      return [under(preview), byKey(getListMyPreviewsQueryKey())]
     }
-    return
+    case ChangeEventDtoType.ROUTE:
+    case ChangeEventDtoType.RIDE:
+    case ChangeEventDtoType.TRIP:
+      // A signal we cannot place: everything computed may have changed.
+      if (!team) return 'computed'
+      if (change.type === ChangeEventDtoType.ROUTE) return routeTargets(team, slug, natures)
+      return publicationTargets(
+        team,
+        slug,
+        change.type === ChangeEventDtoType.RIDE ? 'rides' : 'trips',
+        natures
+      )
+    default:
+      // A type this client does not know of: nothing of it is shown here.
+      return []
   }
+}
 
-  const isRide = change.type === ChangeEventDtoType.RIDE
-  const kind = isRide ? 'rides' : 'trips'
-  const others = [...natures].filter((n) => n !== Nature.WEATHER && n !== Nature.THUMBNAIL)
-
-  if (others.length === 0 && !natures.has(Nature.THUMBNAIL)) {
-    // WEATHER alone: nothing but the forecast moved.
-    if (slug) {
-      void queryClient.invalidateQueries({
-        queryKey: isRide
-          ? getGetRideWeatherQueryKey(team, slug)
-          : getGetTripWeatherQueryKey(team, slug),
-      })
+/**
+ * The single table from change signals to the React Query invalidations they call for (ledger
+ * `WEB-248`, plan `docs/plans/2026-12-01-evenements-de-changement.md` §2.2). A signal carries no
+ * content: whatever it names is read again, with the person's own authentication. Orval's keys are
+ * arrays whose first element is the URL.
+ *
+ * The signals of a burst (a catch-up of thumbnails, a weather pass) come in one call and give one
+ * invalidation: a query that several of them name is read again once.
+ *
+ * - Natures outside the contract are ignored; a signal left with none changes nothing, and so does
+ *   a type this client does not know.
+ * - `PREVIEW`, `WEATHER` alone: its weather. Otherwise everything under `/api/gpx-previews/{id}`
+ *   and « Mes aperçus ».
+ * - `ROUTE`: {@link routeQueryKeys} (the route, its lists, `/routes/bulk`, the dashboard). For a new
+ *   track, a new HD profile, a deletion or a restoration, also the rides and trips of the team with
+ *   everything under them and the publications; for `EDITED`, `STATUS` or `THUMBNAIL`, only the
+ *   details of the rides and trips and « Ma prochaine sortie », which embed the route.
+ * - `RIDE` / `TRIP`, `WEATHER`: only the weather of the object.
+ * - `RIDE` / `TRIP`, `THUMBNAIL`: the object's detail and what shows its thumbnail (publication
+ *   lists, calendars, « Ma prochaine sortie », dashboard).
+ * - `RIDE` / `TRIP`, anything else: the object with everything under it, the publications with
+ *   their counts, the calendars, « Ma prochaine sortie », the dashboard and the routes'
+ *   « Utilisé dans ».
+ * - A ride, trip or route without a team: every computed query.
+ */
+export function invalidateForChanges(
+  queryClient: QueryClient,
+  changes: readonly ChangeEventDto[]
+): void {
+  const targets: Target[] = []
+  for (const change of changes) {
+    const found = targetsOf(change)
+    if (found === 'computed') {
+      invalidateComputedQueries(queryClient)
+      return
     }
-    return
+    targets.push(...found)
   }
-  // The object, with its weather, groups and stages under its URL; its own slug unknown, the team's.
-  invalidateUnder(queryClient, `/api/teams/${team}/${kind}${slug ? `/${slug}` : ''}`)
-  // The lists, the calendars and the dashboard show its thumbnail, its state and its end time.
-  void queryClient.invalidateQueries({
-    predicate: (query) => query.queryKey[0] === `/api/teams/${team}/${kind}`,
-  })
-  invalidateTeamPublications(queryClient, team)
+  if (targets.length === 0) return
+  void queryClient.invalidateQueries({ predicate: (query) => targets.some((t) => t(query)) })
+}
+
+/** {@link invalidateForChanges} for a single signal. */
+export function invalidateForChange(queryClient: QueryClient, change: ChangeEventDto): void {
+  invalidateForChanges(queryClient, [change])
 }
