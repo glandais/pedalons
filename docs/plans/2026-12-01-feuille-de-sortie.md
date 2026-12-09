@@ -544,6 +544,8 @@ Les règles pendant la période :
 - **Une fin datée** (`WEB-256`) : bascule du défaut après l'étape 3, une version avec « Revenir à
   l'ancien formulaire », puis suppression de `RideEditor`, de `RideRouteMenu`, des modales et de
   leurs tests en un seul commit.
+  Bascule faite le 9 décembre 2026 : la feuille est le défaut, la clé ne retient plus qu'un retour à
+  l'ancien formulaire (`0`), et les e2e écrites contre lui le gardent par `test.use({ previousRideForm: true })`.
 
 L'application mobile a son propre éditeur de sortie et n'est pas concernée.
 

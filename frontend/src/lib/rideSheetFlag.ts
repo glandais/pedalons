@@ -1,6 +1,7 @@
 /**
- * Whether this browser uses the ride sheet instead of the previous ride form. Temporary: it goes
- * with the previous form (docs/LEDGER_*.md WEB-256).
+ * Whether this browser uses the ride sheet instead of the previous ride form. The sheet is the
+ * default since 2026-12-09: the key only records a browser going back to the previous form (`0`).
+ * Temporary: it goes with the previous form (docs/LEDGER_*.md WEB-256).
  *
  * Kept in this browser's storage only, no account setting, no route. Touches no browser global at
  * import: the SSR bundle imports it.
@@ -16,16 +17,17 @@ let memory: boolean | null = null
 export function isRideSheetEnabled(): boolean {
   if (memory !== null) return memory
   try {
-    return localStorage.getItem(RIDE_SHEET_FLAG_KEY) === '1'
+    // Any other value, the `1` of the trial included, is the default
+    return localStorage.getItem(RIDE_SHEET_FLAG_KEY) !== '0'
   } catch {
-    return false
+    return true
   }
 }
 
 export function setRideSheetEnabled(on: boolean): void {
   try {
-    if (on) localStorage.setItem(RIDE_SHEET_FLAG_KEY, '1')
-    else localStorage.removeItem(RIDE_SHEET_FLAG_KEY)
+    if (on) localStorage.removeItem(RIDE_SHEET_FLAG_KEY)
+    else localStorage.setItem(RIDE_SHEET_FLAG_KEY, '0')
     memory = null
   } catch {
     // Storage refused (private mode, quota): the choice lasts until the page is left.

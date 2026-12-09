@@ -116,7 +116,7 @@ const openGroupMore = async (page: Page, index: number) => {
 const NO_VARIANT = { ...RESIZE_OFFER, available: false, unavailableReason: 'UNSUPPORTED' } as const
 
 test.describe('the ride sheet flag', () => {
-  test('« Essayer la nouvelle feuille » switches, holds on reload, « Revenir à l’ancien formulaire » leaves; a lone group cannot be removed', async ({
+  test('the sheet is the default; « Revenir à l’ancien formulaire » holds on reload, « Essayer la nouvelle feuille » comes back; a lone group cannot be removed (WEB-256)', async ({
     context,
     page,
   }) => {
@@ -129,15 +129,9 @@ test.describe('the ride sheet flag', () => {
     await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
     await signIn(context, organizer)
 
-    // No flag: the previous form
+    // No flag: the sheet
     await page.goto(editRidePath(team.slug, ride.slug))
-    await expect(page.getByTestId('group-route-menu-0')).toBeVisible()
-    const tryIt = page.getByTestId('ride-sheet-try')
-    await hydrated(tryIt)
-    await tryIt.click()
-
     await expect(page.getByTestId('sheet-add-group')).toBeVisible()
-    expect(await page.evaluate((key) => localStorage.getItem(key), FLAG)).toBe('1')
     const headings = main(page).getByRole('heading', { level: 2 })
     await expect(headings.filter({ hasText: 'Groupes et parcours' })).toBeVisible()
     await expect(headings.filter({ hasText: 'Quand et où' })).toBeVisible()
@@ -145,21 +139,26 @@ test.describe('the ride sheet flag', () => {
     // Three blocks on one page, no tabs
     await expect(page.getByRole('tab')).toHaveCount(0)
 
-    // The flag holds across a reload
-    await page.reload()
-    await expect(page.getByTestId('sheet-add-group')).toBeVisible()
-    await hydrated(page.getByTestId('sheet-group-0-edit'))
-    await expect(page.getByTestId('ride-sheet-leave')).toBeVisible()
-
     // One group: everybody rides together, and the group cannot be removed
+    await hydrated(page.getByTestId('sheet-group-0-edit'))
     await expect(page.getByText(/^Un seul groupe : tout le monde roule ensemble/)).toBeVisible()
     await page.getByTestId('sheet-group-0-edit').click()
     await expect(page.getByTestId('sheet-group-0-done')).toBeVisible()
     await expect(page.getByTestId('sheet-group-0-remove')).toHaveCount(0)
 
+    // Back to the previous form, remembered across a reload
     await page.getByTestId('ride-sheet-leave').click()
     await expect(page.getByTestId('group-route-menu-0')).toBeVisible()
     await expect(page.getByTestId('sheet-add-group')).toHaveCount(0)
+    expect(await page.evaluate((key) => localStorage.getItem(key), FLAG)).toBe('0')
+    await page.reload()
+    await expect(page.getByTestId('group-route-menu-0')).toBeVisible()
+
+    // And to the sheet again, which forgets the choice
+    const tryIt = page.getByTestId('ride-sheet-try')
+    await hydrated(tryIt)
+    await tryIt.click()
+    await expect(page.getByTestId('sheet-add-group')).toBeVisible()
     expect(await page.evaluate((key) => localStorage.getItem(key), FLAG)).toBeNull()
   })
 

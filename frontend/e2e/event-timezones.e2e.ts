@@ -16,6 +16,9 @@ import { departureBlock, groupCard, newRide, openRide, readRide, ridePath } from
 import { rawDocument, sessionCookie, ssrOutlet } from './support/ssr'
 import { hydrated, watchHydration } from './support/ui'
 
+// Written against the previous ride form, kept by this browser until it goes (docs/LEDGER_*.md WEB-256)
+test.use({ previousRideForm: true })
+
 /**
  * A ride reads in its own zone wherever its reader is (docs/LEDGER_*.md API-60, plan §11): the
  * organiser's « 20:30 » stays 20:30 from Tokyo, followed by « heure de Paris (dim. 03:30 chez vous) »

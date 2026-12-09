@@ -140,6 +140,8 @@ test.describe('member directory — web', () => {
     const t = await directoryTeam(false)
     const context = await browser.newContext()
     try {
+      // The previous ride form's picker (docs/LEDGER_*.md WEB-256)
+      await context.addInitScript(() => localStorage.setItem('pedalons-ride-sheet', '0'))
       await signIn(context, t.organizer)
       const page = await context.newPage()
       await page.goto(`/equipes/${t.team.slug}/sorties/nouvelle?blank=1`)

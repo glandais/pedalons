@@ -15,36 +15,38 @@ afterEach(() => {
 })
 
 describe('rideSheetFlag', () => {
-  it('is off without a key', () => {
-    expect(isRideSheetEnabled()).toBe(false)
+  it('is on without a key, and with the key of the trial (WEB-256)', () => {
+    expect(isRideSheetEnabled()).toBe(true)
+    localStorage.setItem(RIDE_SHEET_FLAG_KEY, '1')
+    expect(isRideSheetEnabled()).toBe(true)
   })
 
-  it('writes the key and tells subscribers when switched on', () => {
+  it('records a browser going back to the previous form, and tells subscribers', () => {
     const listener = vi.fn()
     const unsubscribe = subscribeRideSheetFlag(listener)
-    setRideSheetEnabled(true)
-    expect(localStorage.getItem(RIDE_SHEET_FLAG_KEY)).toBe('1')
-    expect(isRideSheetEnabled()).toBe(true)
+    setRideSheetEnabled(false)
+    expect(localStorage.getItem(RIDE_SHEET_FLAG_KEY)).toBe('0')
+    expect(isRideSheetEnabled()).toBe(false)
     expect(listener).toHaveBeenCalledTimes(1)
     unsubscribe()
-    setRideSheetEnabled(false)
+    setRideSheetEnabled(true)
     expect(listener).toHaveBeenCalledTimes(1)
   })
 
-  it('removes the key when switched off', () => {
-    setRideSheetEnabled(true)
+  it('removes the key when the sheet is chosen again', () => {
     setRideSheetEnabled(false)
+    setRideSheetEnabled(true)
     expect(localStorage.getItem(RIDE_SHEET_FLAG_KEY)).toBeNull()
-    expect(isRideSheetEnabled()).toBe(false)
+    expect(isRideSheetEnabled()).toBe(true)
   })
 
-  it('is off when the storage throws', () => {
+  it('is on when the storage throws', () => {
     vi.stubGlobal('localStorage', {
       getItem: () => {
         throw new Error('denied')
       },
     })
-    expect(isRideSheetEnabled()).toBe(false)
+    expect(isRideSheetEnabled()).toBe(true)
   })
 
   it('keeps the choice in memory when the storage refuses the write', () => {

@@ -49,6 +49,9 @@ import {
   watchToasts,
 } from './support/ui'
 
+// Written against the previous ride form, kept by this browser until it goes (docs/LEDGER_*.md WEB-256)
+test.use({ previousRideForm: true })
+
 /**
  * The ride journey through the UI only, as a team's organizer and one of its members: the ride
  * editor (create, publish, edit), the team's feed and calendar, registration and a comment from the

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Center, Group, Loader, Text } from '@mantine/core'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
@@ -8,6 +8,17 @@ import type { RideFormProps } from './form/rideFormTypes'
 // Loaded on demand: the server never renders the sheet, and whoever keeps the previous form does not
 // download it.
 const RideSheet = lazy(() => import('./sheet/RideSheet').then((m) => ({ default: m.RideSheet })))
+
+const noSubscription = () => () => {}
+
+/** False on the server and while hydrating, true after: the sheet is mounted in the browser only. */
+function useHydrated() {
+  return useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false
+  )
+}
 
 /**
  * The ride form, previous or sheet, by the browser's choice (`useRideSheetFlag`, held by the page so
@@ -26,6 +37,7 @@ export function RideFormChooser({
   isDirty?: () => boolean
 }) {
   const { t } = useTranslation()
+  const hydrated = useHydrated()
   const [asking, setAsking] = useState(false)
   const oldFormDirty = useRef(false)
   const reportDirty = (dirty: boolean) => {
@@ -37,6 +49,11 @@ export function RideFormChooser({
     if (unsaved) setAsking(true)
     else onSwitch(!sheet)
   }
+  const loading = (
+    <Center py="xl">
+      <Loader />
+    </Center>
+  )
   return (
     <>
       <Group justify="flex-end" gap="xs" my="md" wrap="wrap">
@@ -53,15 +70,7 @@ export function RideFormChooser({
         </Button>
       </Group>
       {sheet ? (
-        <Suspense
-          fallback={
-            <Center py="xl">
-              <Loader />
-            </Center>
-          }
-        >
-          <RideSheet {...props} />
-        </Suspense>
+        <Suspense fallback={loading}>{hydrated ? <RideSheet {...props} /> : loading}</Suspense>
       ) : (
         <RideEditor {...props} reportDirty={reportDirty} />
       )}

@@ -27,6 +27,9 @@ import {
 } from './support/routes'
 import { hydrated } from './support/ui'
 
+// Written against the previous ride form, kept by this browser until it goes (docs/LEDGER_*.md WEB-256)
+test.use({ previousRideForm: true })
+
 /**
  * The ride form's route menu (ledger WEB-232 lot B, plan docs/plans/2026-11-29-sortie-choix-du-parcours.md
  * §4 and §10): « Sélectionner / Changer de parcours » and what hides behind its chevron, one test

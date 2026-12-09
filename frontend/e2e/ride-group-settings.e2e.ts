@@ -6,6 +6,9 @@ import { expect, test, unique } from './support/fixtures'
 import { groupCard, newRide, openRide, readRide, rideRequest } from './support/rides'
 import { hydrated } from './support/ui'
 
+// Written against the previous ride form, kept by this browser until it goes (docs/LEDGER_*.md WEB-256)
+test.use({ previousRideForm: true })
+
 /**
  * Two settings of a team, « Gérer la taille des groupes » and « Nommer des capitaines »
  * (docs/LEDGER_*.md API-237): switched off, the size and the capitaine leave the ride, its form and

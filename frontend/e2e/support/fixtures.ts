@@ -25,8 +25,18 @@ async function holdChangeStream(context: BrowserContext) {
   )
 }
 
+/**
+ * The ride form is the sheet by default since 2026-12-09 (docs/LEDGER_*.md WEB-256).
+ * `test.use({ previousRideForm: true })` keeps the previous one, as a browser that went back to it
+ * does (localStorage `pedalons-ride-sheet` at `0`), for the specs written against it until it goes.
+ * Only the default context: a context a test opens itself starts on the sheet.
+ */
+async function keepPreviousRideForm(context: BrowserContext) {
+  await context.addInitScript(() => localStorage.setItem('pedalons-ride-sheet', '0'))
+}
+
 export const test = base.extend<
-  { seed: Seed; changeStream: boolean },
+  { seed: Seed; changeStream: boolean; previousRideForm: boolean },
   { changeStreamDefault: boolean }
 >({
   // Playwright requires the destructuring; `provide` rather than its usual `use`, which the React
@@ -36,10 +46,12 @@ export const test = base.extend<
     await provide(JSON.parse(readFileSync(seedPath, 'utf8')) as Seed)
   },
   changeStream: [false, { option: true }],
+  previousRideForm: [false, { option: true }],
   // Worker-scoped twin of the option, so the browser below (a worker fixture) can read it.
   changeStreamDefault: [false, { option: true, scope: 'worker' }],
-  context: async ({ context, changeStream }, provide) => {
+  context: async ({ context, changeStream, previousRideForm }, provide) => {
     if (!changeStream) await holdChangeStream(context)
+    if (previousRideForm) await keepPreviousRideForm(context)
     await provide(context)
   },
   browser: [

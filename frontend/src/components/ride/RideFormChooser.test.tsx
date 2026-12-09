@@ -58,31 +58,39 @@ afterEach(() => {
 })
 
 describe('RideFormChooser', () => {
-  it('shows the previous form and the way to try the sheet by default', () => {
+  it('shows the sheet by default, and the way back to the previous form (WEB-256)', async () => {
     renderHarness()
-    expect(screen.getByTestId('editor')).toBeTruthy()
-    expect(screen.getByText('Essayer la nouvelle feuille')).toBeTruthy()
+    expect(await screen.findByTestId('sheet')).toBeTruthy()
+    expect(screen.getByTestId('ride-sheet-leave')).toBeTruthy()
   })
 
-  it('switches to the sheet, loaded on demand, and back', async () => {
+  it('goes back to the previous form, remembered, and to the sheet again', async () => {
     renderHarness()
-    fireEvent.click(screen.getByTestId('ride-sheet-try'))
-    expect(await screen.findByTestId('sheet')).toBeTruthy()
-    expect(localStorage.getItem(RIDE_SHEET_FLAG_KEY)).toBe('1')
-    fireEvent.click(screen.getByText('Revenir à l’ancien formulaire'.replace('’', "'")))
+    await screen.findByTestId('sheet')
+    fireEvent.click(screen.getByTestId('ride-sheet-leave'))
     expect(await screen.findByTestId('editor')).toBeTruthy()
+    expect(localStorage.getItem(RIDE_SHEET_FLAG_KEY)).toBe('0')
+    fireEvent.click(screen.getByText('Essayer la nouvelle feuille'))
+    expect(await screen.findByTestId('sheet')).toBeTruthy()
     expect(localStorage.getItem(RIDE_SHEET_FLAG_KEY)).toBeNull()
   })
 
-  it('renders the previous form on the server even when the flag is set', () => {
-    localStorage.setItem(RIDE_SHEET_FLAG_KEY, '1')
+  it('keeps the previous form for a browser that chose it', () => {
+    localStorage.setItem(RIDE_SHEET_FLAG_KEY, '0')
+    renderHarness()
+    expect(screen.getByTestId('editor')).toBeTruthy()
+  })
+
+  it('renders a loader on the server, never the sheet nor the previous form', () => {
+    localStorage.setItem(RIDE_SHEET_FLAG_KEY, '0')
     const html = renderToString(
       <MantineProvider>
         <Harness />
       </MantineProvider>
     )
-    expect(html).toContain('data-testid="editor"')
+    expect(html).not.toContain('data-testid="editor"')
     expect(html).not.toContain('data-testid="sheet"')
+    expect(html).toContain('ride-sheet-leave')
   })
 })
 

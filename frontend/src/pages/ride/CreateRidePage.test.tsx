@@ -100,6 +100,9 @@ vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
       : { data: undefined, isLoading: false }
   },
 }))
+// The page's data (templates, copies, default places), shared by both forms, through the previous
+// one: the sheet's own path is CreateRidePage.sheet.test.tsx (docs/LEDGER_*.md WEB-256).
+vi.mock('@/hooks/useRideSheetFlag', () => ({ useRideSheetFlag: () => [false, () => {}] }))
 vi.mock('../../components/ride/RideEditor', () => ({
   RideEditor: ({
     initialValues,

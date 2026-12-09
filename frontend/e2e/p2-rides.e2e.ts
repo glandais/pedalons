@@ -9,6 +9,9 @@ import { pickIntoEmptyPickerEitherWay } from './support/p2-rides'
 import { groupCard, joinGroup, newRide, openRide } from './support/rides'
 import { hydrated } from './support/ui'
 
+// Written against the previous ride form, kept by this browser until it goes (docs/LEDGER_*.md WEB-256)
+test.use({ previousRideForm: true })
+
 /**
  * What the P2 audit left out for rides (docs/LEDGER_*.md WEB-7): the leader marked in the
  * participants' modal, a scheduled publication in the past refused by the editor, the calendar

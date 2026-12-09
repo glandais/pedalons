@@ -62,6 +62,8 @@ test.describe('the « Sur quelle base » screen', () => {
         ?.nextNumber
     ).toBe(48)
 
+    // The previous form, whose fields this test reads (docs/LEDGER_*.md WEB-256)
+    await page.context().addInitScript((key) => localStorage.setItem(key, '0'), FLAG)
     await signIn(page.context(), organizer)
     await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
     await expect(
