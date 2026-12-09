@@ -29,10 +29,9 @@ import {
 import { hydrated, toasts } from './support/ui'
 
 /**
- * The ride sheet, « la feuille de sortie » (ledger WEB-249 and WEB-250, plan
- * docs/plans/2026-12-01-feuille-de-sortie.md): the ride form behind a browser flag, groups and their
- * routes in blocks, and one panel to choose a route. The flag is localStorage `pedalons-ride-sheet`
- * (src/lib/rideSheetFlag.ts); every test has a context of its own, so it never leaks.
+ * The ride sheet, « la feuille de sortie » (ledger WEB-249, WEB-250 and WEB-256, plan
+ * docs/plans/2026-12-01-feuille-de-sortie.md): the ride form, groups and their routes in blocks, and
+ * one panel to choose a route.
  *
  * The e2e engine has no graph and the stack no forecast: the forecast, the generator and the retouch
  * are stubbed (ride-route-menu.e2e.ts, route-generator.e2e.ts); the lists, the creations and the
@@ -42,13 +41,8 @@ import { hydrated, toasts } from './support/ui'
 test.setTimeout(120_000)
 
 const main = (page: Page) => page.getByRole('main')
-const FLAG = 'pedalons-ride-sheet'
 
 type Auth = Parameters<typeof signIn>[1]
-
-/** Turns the sheet on for the whole context, before any page script. */
-const withSheet = (context: BrowserContext) =>
-  context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
 
 /** Opens the sheet on `ride`, signed in as its organizer, once it has taken over from the server markup. */
 async function openSheet(
@@ -58,7 +52,6 @@ async function openSheet(
   teamSlug: string,
   ride: Pick<RideDto, 'slug'>
 ) {
-  await withSheet(context)
   await signIn(context, organizer)
   await stubBasemap(page)
   await page.goto(editRidePath(teamSlug, ride.slug))
@@ -115,29 +108,26 @@ const openGroupMore = async (page: Page, index: number) => {
 /** A retouch offer no one can use: the in-place variant answer never shows. */
 const NO_VARIANT = { ...RESIZE_OFFER, available: false, unavailableReason: 'UNSUPPORTED' } as const
 
-test.describe('the ride sheet flag', () => {
-  test('the sheet is the default; « Revenir à l’ancien formulaire » holds on reload, « Essayer la nouvelle feuille » comes back; a lone group cannot be removed (WEB-256)', async ({
+test.describe('the ride sheet', () => {
+  test('three blocks on one page, no tabs; a lone group cannot be removed', async ({
     context,
     page,
   }) => {
-    const { admin, team, organizer } = await menuTeam('drapeau')
+    const { admin, team, organizer } = await menuTeam('feuille')
     const place = await startPlaceOf(admin, team.slug)
     const ride = await newRide(organizer, team.slug, unique('Sortie seule'), {
       startPlaceId: place.id,
     })
-    await stubBasemap(page)
     await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
-    await signIn(context, organizer)
+    await openSheet(page, context, organizer, team.slug, ride)
 
-    // No flag: the sheet
-    await page.goto(editRidePath(team.slug, ride.slug))
-    await expect(page.getByTestId('sheet-add-group')).toBeVisible()
     const headings = main(page).getByRole('heading', { level: 2 })
     await expect(headings.filter({ hasText: 'Groupes et parcours' })).toBeVisible()
     await expect(headings.filter({ hasText: 'Quand et où' })).toBeVisible()
     await expect(headings.filter({ hasText: 'Annonce' })).toBeVisible()
-    // Three blocks on one page, no tabs
     await expect(page.getByRole('tab')).toHaveCount(0)
+    // No other form to switch to (WEB-256)
+    await expect(page.getByTestId('ride-sheet-leave')).toHaveCount(0)
 
     // One group: everybody rides together, and the group cannot be removed
     await hydrated(page.getByTestId('sheet-group-0-edit'))
@@ -145,54 +135,10 @@ test.describe('the ride sheet flag', () => {
     await page.getByTestId('sheet-group-0-edit').click()
     await expect(page.getByTestId('sheet-group-0-done')).toBeVisible()
     await expect(page.getByTestId('sheet-group-0-remove')).toHaveCount(0)
-
-    // Back to the previous form, remembered across a reload
-    await page.getByTestId('ride-sheet-leave').click()
-    await expect(page.getByTestId('group-route-menu-0')).toBeVisible()
-    await expect(page.getByTestId('sheet-add-group')).toHaveCount(0)
-    expect(await page.evaluate((key) => localStorage.getItem(key), FLAG)).toBe('0')
-    await page.reload()
-    await expect(page.getByTestId('group-route-menu-0')).toBeVisible()
-
-    // And to the sheet again, which forgets the choice
-    const tryIt = page.getByTestId('ride-sheet-try')
-    await hydrated(tryIt)
-    await tryIt.click()
-    await expect(page.getByTestId('sheet-add-group')).toBeVisible()
-    expect(await page.evaluate((key) => localStorage.getItem(key), FLAG)).toBeNull()
-  })
-
-  test('what the sheet saved on its own is no conflict for the previous form (WEB-295)', async ({
-    context,
-    page,
-  }) => {
-    const { team, organizer } = await menuTeam('changement de formulaire')
-    const ride = await newRide(organizer, team.slug, unique('Brouillon'), { status: 'DRAFT' })
-    await stubBasemap(page)
-    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
-    await withSheet(context)
-    await signIn(context, organizer)
-    await page.goto(editRidePath(team.slug, ride.slug))
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await hydrated(title)
-    const bySheet = unique('Nom de la feuille')
-    await title.fill(bySheet)
-    await expect(main(page).getByRole('status').filter({ hasText: 'Enregistré' })).toBeVisible()
-
-    await page.getByTestId('ride-sheet-leave').click()
-    await expect(page.getByTestId('group-route-menu-0')).toBeVisible()
-    await expect(title).toHaveValue(bySheet)
-    const byForm = unique('Nom du formulaire')
-    await title.fill(byForm)
-    await main(page).getByRole('button', { name: 'Enregistrer', exact: true }).click()
-    await expect(page).not.toHaveURL(/modifier$/)
-    const slug = new URL(page.url()).pathname.split('/').at(-1) as string
-    expect((await readRide(organizer, team.slug, slug)).name).toBe(byForm)
   })
 
   test('a ride created blank through the sheet has a single group', async ({ context, page }) => {
     const { team, organizer } = await menuTeam('création vierge')
-    await withSheet(context)
     await signIn(context, organizer)
     await stubBasemap(page)
     await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
@@ -219,7 +165,6 @@ test.describe('the draft saved as it goes (WEB-253)', () => {
     page,
   }) => {
     const { team, organizer } = await menuTeam('brouillon au fil de l’eau')
-    await withSheet(context)
     await signIn(context, organizer)
     await stubBasemap(page)
     await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
@@ -442,7 +387,6 @@ test.describe('create through the sheet', () => {
     })
     await stubDepartureWeather(page, 'OK')
     await stubRetouch(page, NO_VARIANT)
-    await withSheet(context)
     await signIn(context, organizer)
     await stubBasemap(page)
 

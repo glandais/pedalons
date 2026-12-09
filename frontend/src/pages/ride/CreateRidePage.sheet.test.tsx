@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
   updateRide: vi.fn(),
   release: vi.fn(),
   persistence: undefined as SheetPersistence | undefined,
-  chooser: undefined as Record<string, unknown> | undefined,
+  sheet: undefined as Record<string, unknown> | undefined,
   deleteRide: vi.fn(),
   onAddress: vi.fn(),
 }))
@@ -65,11 +65,11 @@ vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
   useGetTemplate: () => ({ data: undefined, isLoading: false }),
 }))
 // The sheet itself is tested on its own: this page only hands it what it saves with
-vi.mock('../../components/ride/RideFormChooser', () => ({
-  RideFormChooser: (props: { persistence?: SheetPersistence }) => {
-    state.chooser = props as Record<string, unknown>
+vi.mock('../../components/ride/sheet/LazyRideSheet', () => ({
+  LazyRideSheet: (props: { persistence?: SheetPersistence }) => {
+    state.sheet = props as Record<string, unknown>
     state.persistence = props.persistence
-    return <div data-testid="chooser" />
+    return <div data-testid="sheet" />
   },
 }))
 
@@ -163,39 +163,17 @@ describe('CreateRidePage, the sheet (WEB-253)', () => {
   it('keeps holding the draft once created: its address, its version, its rename and its deletion (WEB-266)', async () => {
     renderPage()
     expect(state.persistence!.ride).toBeUndefined()
-    expect(state.chooser!.currentSlug).toBeUndefined()
+    expect(state.sheet!.currentSlug).toBeUndefined()
     act(() => state.persistence!.onCreated!(created))
     await waitFor(() =>
       expect(state.persistence!.ride).toMatchObject({ slug: 'sortie', version: 1 })
     )
     // The host is told, before the address changes, that the draft is this editor's
     expect(state.onAddress).toHaveBeenCalledWith('sortie', 'k')
-    expect(state.chooser!.currentSlug).toBe('sortie')
-    expect(state.chooser!.canEditSlug).toBe(true)
+    expect(state.sheet!.currentSlug).toBe('sortie')
+    expect(state.sheet!.canEditSlug).toBe(true)
     await state.persistence!.onDeleteDraft()
     expect(state.deleteRide).toHaveBeenCalledWith({ teamSlug: 'velo-club', rideSlug: 'sortie' })
-  })
-
-  it('waits for the first save before leaving for the previous form, so it edits that draft (WEB-266)', async () => {
-    let resolveCreate!: (ride: RideDto) => void
-    state.createRide.mockReset().mockReturnValue(
-      new Promise<RideDto>((resolve) => {
-        resolveCreate = resolve
-      })
-    )
-    renderPage()
-    const saving = state.persistence!.save(request, { silent: true })
-    const switching = (state.chooser!.onSwitch as (on: boolean) => void)(false)
-    await act(async () => switching)
-    // The POST is still in flight: the address has not moved, no second ride is offered yet
-    expect(screen.getByTestId('where').textContent).toBe('/teams/velo-club/rides/new')
-    expect(state.onAddress).not.toHaveBeenCalled()
-    await act(async () => resolveCreate(created))
-    await saving
-    await waitFor(() =>
-      expect(screen.getByTestId('where').textContent).toBe('/teams/velo-club/rides/sortie/edit')
-    )
-    expect(state.onAddress).toHaveBeenCalledWith(undefined, 'k')
   })
 
   it('creates from a template as a DRAFT, never as the template’s own « published » (WEB-277)', () => {
@@ -209,26 +187,25 @@ describe('CreateRidePage, the sheet (WEB-253)', () => {
       tags: [],
       groups: [{ id: 'tg1', name: 'A' }],
     }
-    vi.mocked(window.localStorage.getItem).mockReturnValue('1')
-    try {
-      renderPage(new QueryClient(), undefined, { template })
-      expect((state.chooser!.initialValues as RideRequest).status).toBe('DRAFT')
-    } finally {
-      vi.mocked(window.localStorage.getItem).mockReturnValue(null)
-    }
+    renderPage(new QueryClient(), undefined, { template })
+    expect((state.sheet!.initialValues as RideRequest).status).toBe('DRAFT')
   })
 
-  it("goes to the ride's page once published", async () => {
-    renderPage()
-    state.persistence!.onPublished(created)
+  it("goes to the ride's page once published, which reads the published ride", async () => {
+    const client = new QueryClient()
+    renderPage(client)
+    const published = { ...created, status: 'PUBLISHED' } as RideDto
+    state.persistence!.onPublished(published)
     await waitFor(() =>
       expect(screen.getByTestId('where').textContent).toBe('/teams/velo-club/rides/sortie')
     )
+    // Not the draft the creation left in the cache (docs/LEDGER_*.md WEB-256)
+    expect(client.getQueryData(['ride', 'velo-club', 'sortie'])).toEqual(published)
   })
 
   it('tells the guard what the sheet has not saved', () => {
     renderPage()
-    fireEvent.click(screen.getByTestId('chooser'))
+    fireEvent.click(screen.getByTestId('sheet'))
     expect(typeof state.persistence!.onDirtyChange).toBe('function')
   })
 })

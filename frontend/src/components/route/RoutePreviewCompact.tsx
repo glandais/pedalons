@@ -6,7 +6,7 @@ import { useUnits } from '@/hooks/useUnits'
 interface RoutePreviewCompactProps {
   /**
    * The route to preview, already fetched by the parent. `RoutePreviewCompact` is only ever
-   * rendered in a loop (`RideEditor`'s groups, `TripEditor`'s stages) — the parent fetches every
+   * rendered in a loop (`TripEditor`'s stages) — the parent fetches every
    * distinct route slug of the loop in one `getRoutesBulk` call and passes each entry down,
    * rather than every row issuing its own `getRoute`.
    */

@@ -15,9 +15,7 @@ import { expect, test, unique } from './support/fixtures'
 import { departureBlock, groupCard, newRide, openRide, readRide, ridePath } from './support/rides'
 import { rawDocument, sessionCookie, ssrOutlet } from './support/ssr'
 import { hydrated, watchHydration } from './support/ui'
-
-// Written against the previous ride form, kept by this browser until it goes (docs/LEDGER_*.md WEB-256)
-test.use({ previousRideForm: true })
+import { publishSheet, sheetReady } from './support/rideSheet'
 
 /**
  * A ride reads in its own zone wherever its reader is (docs/LEDGER_*.md API-60, plan §11): the
@@ -128,7 +126,7 @@ test.describe('a Paris team read from Tokyo', () => {
     await expect(withTheRide.getByRole('img', { name: rideMention, exact: true })).toBeVisible()
   })
 
-  test('the editor types Paris wall times and gets them back as typed', async ({ page }) => {
+  test('the sheet types Paris wall times and gets them back as typed', async ({ page }) => {
     const { team, organizer, ride, ownTime } = await rideAbroad(
       'éditeur',
       PARIS,
@@ -141,6 +139,7 @@ test.describe('a Paris team read from Tokyo', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Modifier la sortie', level: 1 })
     ).toBeVisible()
+    await sheetReady(page)
     const field = main(page).getByRole('button', { name: 'Départ' })
     // The Paris clock, not Tokyo's, labelled with its zone.
     await expect(field).toHaveText(pickerText(departure))
@@ -149,8 +148,7 @@ test.describe('a Paris team read from Tokyo', () => {
     const moved = { ...departure, hour: 19, minute: 45 }
     await hydrated(field)
     await pickDateTime(page, field, moved)
-    await main(page).getByRole('button', { name: 'Enregistrer' }).click()
-    await expect(page).toHaveURL(new RegExp(`/sorties/${ride.slug}$`))
+    await publishSheet(page, team.slug)
     const block = departureBlock(page)
     await expect(block.getByText(`Départ ${clockText(moved)}`, { exact: true })).toBeVisible()
     await expect(block).not.toContainText(`${frenchLongDay(moved)}`)

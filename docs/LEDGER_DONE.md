@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **842 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
+Index des **844 entrées livrées**, et des 28 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -251,7 +251,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-259`](ledger/WEB/WEB-259.md) Les formulaires de modèle et les réglages d'équipe préchargent leurs lieux — 2026-12-03
 - [x] [`WEB-258`](ledger/WEB/WEB-258.md) Le calendrier vide cherche six mois après la fin du mois, sans déborder en décembre — 2026-12-03
 - [x] [`WEB-257`](ledger/WEB/WEB-257.md) « Ma position » centre de nouveau la carte avec maplibre-gl 6.20 — 2026-12-03
-- [x] [`WEB-256`](ledger/WEB/WEB-256.md) Feuille de sortie : bascule du défaut, puis suppression de l'ancien formulaire de sortie — en partie, le reste est ouvert
+- [x] [`WEB-256`](ledger/WEB/WEB-256.md) Feuille de sortie : bascule du défaut, puis suppression de l'ancien formulaire de sortie — 2026-12-09
 - [x] [`WEB-253`](ledger/WEB/WEB-253.md) Feuille de sortie : brouillon enregistré au fil de l'eau, « Publier les modifications », parcours à venir — 2026-12-08
 - [x] [`WEB-252`](ledger/WEB/WEB-252.md) Créer une sortie : un modèle, une sortie récente à refaire ou une sortie vierge — 2026-12-08
 - [x] [`WEB-251`](ledger/WEB/WEB-251.md) Feuille de sortie : l'arrivée de la sortie, le constat par parcours, le recalage sur proposition — 2026-12-08
@@ -270,7 +270,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-237`](ledger/WEB/WEB-237.md) Formulaire de sortie : « Importer un GPX » crée le parcours sans repasser par la modale — 2026-12-08
 - [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — 2026-12-08
 - [x] [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile — en partie, le reste est ouvert
-- [x] [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe — en partie, le reste est ouvert
+- [x] [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe — 2026-12-09
 - [x] [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours — 2026-12-07
 - [x] [`WEB-230`](ledger/WEB/WEB-230.md) Étape d'une équipe au module coupé : « Voyage introuvable » au lieu de la redirection vers l'équipe — 2026-11-29
 - [x] [`WEB-229`](ledger/WEB/WEB-229.md) Suite e2e rouge sur develop : adminStats absent de routes-render, prefetch de la maintenance, visibilité des pages d'équipe — 2026-11-29

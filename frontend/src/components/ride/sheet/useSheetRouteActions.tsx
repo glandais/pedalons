@@ -127,8 +127,7 @@ export interface SheetRouteActions extends SheetRouteCore {
 /**
  * Every way to give a group, or a block of groups, a route in the ride sheet: one panel
  * (`RouteChoicePanel`), the answers in place of a group without a route, and the creation that
- * needs no route form (docs/LEDGER_*.md WEB-250). Replaces `useRideRouteActions` inside the sheet
- * only; the previous form keeps that one and its menu.
+ * needs no route form (docs/LEDGER_*.md WEB-250).
  */
 export function useSheetRouteActions({
   form,

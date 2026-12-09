@@ -1,6 +1,7 @@
 import { signIn } from './support/data'
 import { expect, test } from './support/fixtures'
 import { directoryTeam, listMembers, setMemberDirectory } from './support/member-directory'
+import { openGroup, sheetReady } from './support/rideSheet'
 
 /**
  * The member directory, role × setting (docs/LEDGER_*.md WEB-20, « Trombinoscope, la matrice rôle ×
@@ -140,11 +141,11 @@ test.describe('member directory — web', () => {
     const t = await directoryTeam(false)
     const context = await browser.newContext()
     try {
-      // The previous ride form's picker (docs/LEDGER_*.md WEB-256)
-      await context.addInitScript(() => localStorage.setItem('pedalons-ride-sheet', '0'))
       await signIn(context, t.organizer)
       const page = await context.newPage()
       await page.goto(`/equipes/${t.team.slug}/sorties/nouvelle?blank=1`)
+      await sheetReady(page)
+      await openGroup(page, 0)
 
       const picker = page.getByPlaceholder("Rechercher un membre de l'équipe...").first()
       await expect(picker).toBeVisible()
@@ -158,7 +159,9 @@ test.describe('member directory — web', () => {
 
       await option.click()
       // Picked: the leader row now names them and offers to clear the choice.
-      await expect(page.getByRole('button', { name: 'Retirer' })).toBeVisible()
+      await expect(
+        page.getByTestId('sheet-block-0').getByRole('button', { name: 'Retirer', exact: true })
+      ).toBeVisible()
       await expect(option).toBeVisible()
       await expect(picker).toHaveCount(0)
     } finally {

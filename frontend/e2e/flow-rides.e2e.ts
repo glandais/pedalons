@@ -1,6 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
 import type {
-  CountResponse,
   PlaceDetailDto,
   PlaceRequest,
   RideDto,
@@ -8,7 +7,6 @@ import type {
   RideTemplateDto,
   RideTemplateGroupRequest,
   RideTemplateRequest,
-  RouteDto,
 } from '../src/api/dto'
 import { apiDelete, apiGet, apiPost, apiPut } from './support/api'
 import { calendarEvent, openCalendar } from './support/calendar'
@@ -27,6 +25,18 @@ import {
 } from './support/dates'
 import { addMember, markdownMedia, newTeam, newUser, roleSession, signIn } from './support/data'
 import { richText } from './support/editor'
+import {
+  addGroup,
+  chooseTeamRoute,
+  closeGroup,
+  draftSaved,
+  fillGroup,
+  nameNewRide,
+  openGroup,
+  publishSheet,
+  rideTitle,
+  sheetReady,
+} from './support/rideSheet'
 import { expect, test, unique } from './support/fixtures'
 import {
   findRide,
@@ -38,7 +48,7 @@ import {
   ridePath,
 } from './support/rides'
 import { expectNoNotification, waitForNotification } from './support/notifications'
-import { getRoute, gpxOf, newRoute, windingTrack } from './support/routes'
+import { getRoute, newRoute, windingTrack } from './support/routes'
 import {
   actionsMenu,
   entityCard,
@@ -48,9 +58,6 @@ import {
   toasts,
   watchToasts,
 } from './support/ui'
-
-// Written against the previous ride form, kept by this browser until it goes (docs/LEDGER_*.md WEB-256)
-test.use({ previousRideForm: true })
 
 /**
  * The ride journey through the UI only, as a team's organizer and one of its members: the ride
@@ -165,38 +172,22 @@ test.describe('ride journey', () => {
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
 
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await hydrated(title)
-    await title.fill(rideName)
+    // The ride sheet (ledger WEB-256): the first name makes the draft, the rest is saved as it goes
+    await sheetReady(page)
+    const rideSlug = await nameNewRide(page, team.slug, rideName)
     await richText(main(page)).fill(description)
     await pickDateTime(page, main(page).getByRole('button', { name: 'Départ' }), day)
 
-    // The first group's route, among the team's routes: a ride has none of its own, only its groups.
-    await main(page).getByRole('button', { name: 'Sélectionner un parcours' }).first().click()
-    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours' })
-    await picker
-      .getByTestId('route-picker-card')
-      .filter({ hasText: routeName })
-      .getByRole('button', { name: 'Choisir' })
-      .click()
-    await expect(picker).toBeHidden()
-    await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(0)
+    // Two groups, each with a capacity; the first one's route among the team's routes: a ride has
+    // none of its own, only its groups.
+    await fillGroup(page, 0, { name: fast, capacity: 8 })
+    await chooseTeamRoute(page, 0, route)
+    await addGroup(page, easy)
+    await fillGroup(page, 1, { capacity: 12 })
 
-    // Two groups, each with a capacity.
-    const groupNames = main(page).getByRole('textbox', { name: 'Nom du groupe' })
-    const capacities = main(page).getByRole('textbox', { name: 'Taille max' })
-    await groupNames.first().fill(fast)
-    await capacities.first().fill('8')
-    await main(page).getByRole('button', { name: 'Ajouter un groupe' }).click()
-    await expect(groupNames).toHaveCount(2)
-    await groupNames.nth(1).fill(easy)
-    await capacities.nth(1).fill('12')
-
-    // Created as a draft (the editor's default), published from the ride page afterwards.
-    await expect(main(page).getByRole('radio', { name: 'Brouillon' })).toBeChecked()
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/(?!nouvelle)[^/]+$`))
-    const rideSlug = new URL(page.url()).pathname.split('/').pop()!
+    // Kept as a draft, published from the ride page afterwards.
+    await draftSaved(page)
+    await page.goto(`/equipes/${team.slug}/sorties/${rideSlug}`)
     await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
     await expect(main(page).getByText('Brouillon', { exact: true })).toBeVisible()
 
@@ -239,12 +230,9 @@ test.describe('ride journey', () => {
       await expect(
         main(page).getByRole('heading', { name: 'Modifier la sortie', level: 1 })
       ).toBeVisible()
-      const editNames = main(page).getByRole('textbox', { name: 'Nom du groupe' })
-      await expect(editNames.nth(1)).toHaveValue(easy)
-      await hydrated(editNames.nth(1))
-      await editNames.nth(1).fill(easier)
-      await main(page).getByRole('textbox', { name: 'Taille max' }).nth(1).fill('4')
-      await main(page).getByRole('button', { name: 'Enregistrer' }).click()
+      await sheetReady(page)
+      await fillGroup(page, 1, { name: easier, capacity: 4 })
+      await publishSheet(page, team.slug)
       await expect(page).toHaveURL(new RegExp(`/sorties/${rideSlug}$`))
       await expect(groupCard(page, easier)).toBeVisible()
       await expect(groupCard(page, easier).getByText('0/4 personnes')).toBeVisible()
@@ -342,16 +330,13 @@ test.describe('ride journey', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await hydrated(title)
-    await title.fill(rideName)
-    await main(page).getByRole('textbox', { name: 'Nom du groupe' }).fill(group)
-    // Published straight from the editor this time.
-    await main(page).getByRole('radio', { name: 'Publié' }).check()
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
+    await sheetReady(page)
+    await nameNewRide(page, team.slug, rideName)
+    await fillGroup(page, 0, { name: group })
+    // Published straight from the sheet this time.
+    const rideSlug = await publishSheet(page, team.slug)
     await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
     await expect(main(page).getByText('Publié', { exact: true })).toBeVisible()
-    const rideSlug = new URL(page.url()).pathname.split('/').pop()!
 
     const menu = await openActionsMenu(page)
     await menu.getByRole('menuitem', { name: 'Annuler la sortie' }).click()
@@ -401,21 +386,18 @@ test.describe('publication states', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await hydrated(title)
-    await title.fill(rideName)
+    await sheetReady(page)
+    const rideSlug = await nameNewRide(page, team.slug, rideName)
     await pickDateTime(page, main(page).getByRole('button', { name: 'Départ' }), day)
-    await main(page).getByRole('textbox', { name: 'Nom du groupe' }).fill(unique('Groupe'))
-    // A draft (the editor's default) is what offers a scheduled publication.
-    await expect(main(page).getByRole('radio', { name: 'Brouillon' })).toBeChecked()
+    await fillGroup(page, 0, { name: unique('Groupe') })
+    // A draft is what offers a scheduled publication: saved as it goes, then its page.
     await pickIntoEmptyPicker(
       page,
       main(page).getByRole('button', { name: 'Publication programmée' }),
       publishOn
     )
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/(?!nouvelle)[^/]+$`))
-    const rideSlug = new URL(page.url()).pathname.split('/').pop()!
+    await draftSaved(page)
+    await page.goto(`/equipes/${team.slug}/sorties/${rideSlug}`)
 
     // --- Before the date: the page says it is a draft, and when it will be published.
     await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
@@ -603,15 +585,17 @@ test.describe('regressions', () => {
     await expect(main(page).getByText('Annulé', { exact: true })).toBeVisible()
     expect((await readRide(organizer, team.slug, ride.slug)).status).toBe('CANCELLED')
 
-    // --- Edit, and save without changing anything.
+    // --- Edit, and save the group with its departed leader: the sheet sends it back as it is.
     const edit = main(page).getByRole('link', { name: 'Modifier' })
     await hydrated(edit)
     await edit.click()
     await expect(
       main(page).getByRole('heading', { name: 'Modifier la sortie', level: 1 })
     ).toBeVisible()
-    await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' })).toHaveValue(led)
-    await saving('save', () => main(page).getByRole('button', { name: 'Enregistrer' }).click())
+    await sheetReady(page)
+    await expect(page.getByTestId('sheet-group-0')).toContainText(led)
+    await fillGroup(page, 0, { capacity: 10 })
+    await saving('save', () => page.getByTestId('sheet-publish').click())
     await expect(page).toHaveURL(new RegExp(`/sorties/${ride.slug}$`))
     await expect(toasts(page).filter({ hasText: 'Sortie mise à jour avec succès' })).toBeVisible()
 
@@ -694,23 +678,19 @@ test.describe('ride templates', () => {
       new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?template=${template.slug}`)
     )
 
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await expect(title).toHaveValue(templateName)
-    await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' })).toHaveCount(2)
-    await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' }).nth(0)).toHaveValue(
-      first
-    )
-    await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' }).nth(1)).toHaveValue(
-      second
-    )
-    await expect(main(page).getByRole('textbox', { name: 'Taille max' }).nth(1)).toHaveValue('10')
+    await sheetReady(page)
+    await expect(rideTitle(page)).toHaveValue(templateName)
+    await expect(page.getByTestId(/^sheet-group-\d+$/)).toHaveCount(2)
+    await expect(page.getByTestId('sheet-group-0')).toContainText(first)
+    await expect(page.getByTestId('sheet-group-1')).toContainText(second)
+    await expect(page.getByTestId('sheet-group-1')).toContainText('10')
     await expect(main(page).getByText(description)).toBeVisible()
 
     const rideName = unique('Sortie depuis modèle')
-    await title.fill(rideName)
+    await nameNewRide(page, team.slug, rideName)
     const day = parisDaysAhead(5, 9, 15)
     await pickDateTime(page, main(page).getByRole('button', { name: 'Départ' }), day)
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
+    await publishSheet(page, team.slug)
     await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
     await expect(groupCard(page, first).getByText('0/6 personnes')).toBeVisible()
     await expect(groupCard(page, second).getByText('0/10 personnes')).toBeVisible()
@@ -720,8 +700,8 @@ test.describe('ride templates', () => {
     expect(ride.name).toBe(rideName)
     expect(ride.media.markdown.trim()).toBe(description)
     expect(parisWallClock(ride.dateTime)).toEqual(day)
-    // The template's status (PUBLISHED by default) carries over.
-    expect(ride.status).toBe(template.status)
+    // Made a draft whatever the template says (WEB-277), published from the sheet.
+    expect(ride.status).toBe('PUBLISHED')
     expect(ride.groups.map((g) => [g.name, g.maxParticipants])).toEqual([
       [first, 6],
       [second, 10],
@@ -733,17 +713,7 @@ test.describe('ride templates', () => {
   })
 })
 
-/**
- * One group of the ride editor (a bordered Paper per group, holding its « Nom du groupe » field),
- * by position — the name field is a controlled input, so a filter on its text would not follow it.
- */
-const editorGroup = (page: Page, index: number) =>
-  main(page)
-    .locator('form .mantine-Paper-root')
-    .filter({ has: page.getByRole('textbox', { name: 'Nom du groupe' }) })
-    .nth(index)
-
-/** Picks `who` as the leader of an editor group, through the team member search. */
+/** Picks `who` as the leader of a group whose fields are open, through the team member search. */
 async function pickLeader(group: Locator, who: { user: { displayName: string } }) {
   const search = group.getByPlaceholder("Rechercher un membre de l'équipe...")
   await hydrated(search)
@@ -769,21 +739,16 @@ test.describe('group leader in the editor', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await hydrated(title)
-    await title.fill(rideName)
-    await editorGroup(page, 0).getByRole('textbox', { name: 'Nom du groupe' }).fill(led)
-    await pickLeader(editorGroup(page, 0), leader)
-    await main(page).getByRole('button', { name: 'Ajouter un groupe' }).click()
-    await editorGroup(page, 1).getByRole('textbox', { name: 'Nom du groupe' }).fill(free)
-    await expect(
-      editorGroup(page, 1).getByPlaceholder("Rechercher un membre de l'équipe...")
-    ).toBeVisible()
-    await main(page).getByRole('radio', { name: 'Publié' }).check()
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
+    await sheetReady(page)
+    await nameNewRide(page, team.slug, rideName)
+    const ledFields = await openGroup(page, 0)
+    await page.locator('#sheet-group-0-name').fill(led)
+    await pickLeader(ledFields, leader)
+    await closeGroup(page, 0)
+    await addGroup(page, free)
+    const rideSlug = await publishSheet(page, team.slug)
 
     await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
-    const rideSlug = new URL(page.url()).pathname.split('/').pop()!
     const ledCard = groupCard(page, led)
     const freeCard = groupCard(page, free)
     await expect(ledCard.getByText('Capitaine', { exact: true })).toBeVisible()
@@ -797,7 +762,7 @@ test.describe('group leader in the editor', () => {
       [free, undefined],
     ])
 
-    // --- Edit: the row names the leader (not « Nom inconnu »); changing the other group keeps it.
+    // --- Edit: the group names its leader (not « Nom inconnu »); changing the other group keeps it.
     const openEditor = async () => {
       const edit = main(page).getByRole('link', { name: 'Modifier' })
       await hydrated(edit)
@@ -805,20 +770,16 @@ test.describe('group leader in the editor', () => {
       await expect(
         main(page).getByRole('heading', { name: 'Modifier la sortie', level: 1 })
       ).toBeVisible()
-      await expect(
-        editorGroup(page, 0).getByRole('textbox', { name: 'Nom du groupe' })
-      ).toHaveValue(led)
+      await sheetReady(page)
+      await expect(page.getByTestId('sheet-group-0')).toContainText(led)
     }
     await openEditor()
-    await expect(
-      editorGroup(page, 0).getByText(leader.user.displayName, { exact: true })
-    ).toBeVisible()
+    const fields = await openGroup(page, 0)
+    await expect(fields.getByText(leader.user.displayName, { exact: true })).toBeVisible()
     await expect(main(page).getByText('Nom inconnu', { exact: true })).toHaveCount(0)
-    const capacity = editorGroup(page, 1).getByRole('textbox', { name: 'Taille max' })
-    await hydrated(capacity)
-    await capacity.fill('7')
-    await main(page).getByRole('button', { name: 'Enregistrer' }).click()
-    await expect(page).toHaveURL(new RegExp(`/sorties/${rideSlug}$`))
+    await closeGroup(page, 0)
+    await fillGroup(page, 1, { capacity: 7 })
+    await publishSheet(page, team.slug)
     await expect(freeCard.getByText('0/7 personnes')).toBeVisible()
     await expect(ledCard.getByText(leader.user.displayName, { exact: true })).toBeVisible()
     saved = await readRide(organizer, team.slug, rideSlug)
@@ -829,15 +790,14 @@ test.describe('group leader in the editor', () => {
 
     // --- Edit again: « Retirer » clears the leader, and the save sends it cleared.
     await openEditor()
-    const remove = editorGroup(page, 0).getByRole('button', { name: 'Retirer' })
+    const again = await openGroup(page, 0)
+    const remove = again.getByRole('button', { name: 'Retirer', exact: true })
     await hydrated(remove)
     await remove.click()
-    await expect(editorGroup(page, 0).getByText(leader.user.displayName)).toHaveCount(0)
-    await expect(
-      editorGroup(page, 0).getByPlaceholder("Rechercher un membre de l'équipe...")
-    ).toBeVisible()
-    await main(page).getByRole('button', { name: 'Enregistrer' }).click()
-    await expect(page).toHaveURL(new RegExp(`/sorties/${rideSlug}$`))
+    await expect(again.getByText(leader.user.displayName)).toHaveCount(0)
+    await expect(again.getByPlaceholder("Rechercher un membre de l'équipe...")).toBeVisible()
+    await closeGroup(page, 0)
+    await publishSheet(page, team.slug)
     await expect(ledCard).toBeVisible()
     await expect(ledCard.getByText('Capitaine', { exact: true })).toHaveCount(0)
     await expect(ledCard.getByText(leader.user.displayName)).toHaveCount(0)
@@ -1039,87 +999,7 @@ test.describe('ride templates, regressions', () => {
   })
 })
 
-test.describe('a route from the ride editor', () => {
-  test('« Créer un parcours » from the route picker creates the route and selects it for the ride', async ({
-    page,
-  }) => {
-    // Regression (74efdc0d): RouteEditor's form stops its submit's propagation — before, React carried
-    // the modal's `submit` through the portal to the ride's <form>, which was created at once, as a
-    // draft without the route.
-    test.slow()
-    const { team, organizer } = await ridingTeam('parcours créé')
-    const rideName = unique('Sortie au parcours neuf')
-    const routeName = unique('Boucle créée en route')
-    const ridePosts: string[] = []
-    page.on('request', (request) => {
-      if (
-        request.method() === 'POST' &&
-        new URL(request.url()).pathname === `/api/teams/${team.slug}/rides`
-      )
-        ridePosts.push(request.url())
-    })
-
-    await signIn(page.context(), organizer)
-    await page.goto(`/equipes/${team.slug}/sorties/nouvelle?blank=1`)
-    await expect(
-      main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
-    ).toBeVisible()
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await hydrated(title)
-    await title.fill(rideName)
-    await main(page).getByRole('textbox', { name: 'Nom du groupe' }).fill(unique('Groupe'))
-
-    // The route picker of the group (a ride has none of its own).
-    await main(page).getByRole('button', { name: 'Sélectionner un parcours' }).first().click()
-    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours' })
-    const createNew = picker.getByRole('button', { name: 'Créer un parcours' })
-    await expect(createNew).toBeVisible()
-    await createNew.click()
-    await expect(picker).toBeHidden()
-
-    const modal = page.getByRole('dialog', { name: 'Créer un parcours' })
-    await expect(modal).toBeVisible()
-    await modal.getByTestId('gpx-file-input').setInputFiles({
-      name: 'boucle-neuve.gpx',
-      mimeType: 'application/gpx+xml',
-      buffer: Buffer.from(gpxOf(routeName, windingTrack(80))),
-    })
-    const nameInput = modal.getByRole('textbox', { name: 'Nom du parcours' })
-    // Named after the file's track, which carries the route's name
-    await expect(nameInput).toHaveValue(routeName)
-    const created = page.waitForResponse(
-      (r) =>
-        r.request().method() === 'POST' &&
-        new URL(r.url()).pathname === `/api/teams/${team.slug}/routes`
-    )
-    await modal.getByRole('button', { name: 'Créer le parcours' }).click()
-    const createdResponse = await created
-    expect(createdResponse.status()).toBe(201)
-    const route = (await createdResponse.json()) as RouteDto
-    expect(route.name).toBe(routeName)
-    // Creating the route creates nothing else: a ride's submit would have left before it.
-    expect(ridePosts, 'no ride is created with the route').toEqual([])
-
-    // Back on the ride editor, the modal closed, the new route chosen for the group.
-    await expect(modal).toBeHidden()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?blank=1$`))
-    await expect(title).toHaveValue(rideName)
-    // The group's preview, by its exact name: the forecast's source names it too, in a sentence
-    await expect(main(page).getByText(routeName, { exact: true })).toBeVisible()
-    await expect(main(page).getByText('Aucun parcours sélectionné')).toHaveCount(0)
-
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
-    await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
-    const rideSlug = new URL(page.url()).pathname.split('/').pop()!
-    const saved = await readRide(organizer, team.slug, rideSlug)
-    expect(saved.groups[0].routeSlug).toBe(route.slug)
-    const stored = await getRoute(organizer, team.slug, route.slug)
-    expect(stored.name).toBe(routeName)
-    // 79 steps of 50 m eastward, on a 300 m sine northward (windingTrack): ~5 250 m along the track.
-    expect(stored.distance).toBeGreaterThan(5_100)
-    expect(stored.distance).toBeLessThan(5_400)
-  })
-
+test.describe('a route of the ride sheet', () => {
   test('a public ride on a members-only route asks to open the route, then raises it to unlisted in the same save', async ({
     page,
   }) => {
@@ -1139,28 +1019,19 @@ test.describe('a route from the ride editor', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await hydrated(title)
-    await title.fill(rideName)
-    await main(page).getByRole('textbox', { name: 'Nom du groupe' }).fill(group)
-    // A public team's ride is born public (`defaultContentVisibility`): its editor offers the choice.
+    await sheetReady(page)
+    const rideSlug = await nameNewRide(page, team.slug, rideName)
+    await fillGroup(page, 0, { name: group })
+    await draftSaved(page)
+    // A public team's ride is born public (`defaultContentVisibility`)
     await expect(main(page).getByRole('radio', { name: 'Public', exact: true })).toBeChecked()
-    await main(page).getByRole('button', { name: 'Sélectionner un parcours' }).first().click()
-    const picker = page.getByRole('dialog', { name: 'Sélectionner un parcours' })
-    await picker
-      .getByTestId('route-picker-card')
-      .filter({ hasText: routeName })
-      .getByRole('button', { name: 'Choisir' })
-      .click()
-    await expect(picker).toBeHidden()
 
     const shown = await watchToasts(page)
-    const refused = page.waitForResponse(
-      (r) =>
-        r.request().method() === 'POST' &&
-        new URL(r.url()).pathname === `/api/teams/${team.slug}/rides`
-    )
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
+    const isSave = (r: { request(): { method(): string }; url(): string }) =>
+      r.request().method() === 'PUT' &&
+      new URL(r.url()).pathname === `/api/teams/${team.slug}/rides/${rideSlug}`
+    const refused = page.waitForResponse(isSave)
+    await chooseTeamRoute(page, 0, route)
     const response = await refused
     expect(response.status()).toBe(400)
     // The code that replaced PUBLIC_RIDE_PRIVATE_ROUTE (docs/LEDGER_*.md API-176), answered by the
@@ -1172,35 +1043,28 @@ test.describe('a route from the ride editor', () => {
     expect(await shown()).not.toContainEqual(expect.stringContaining('Visibilités incompatibles'))
     expect(await shown()).not.toContainEqual(expect.stringContaining('INCOMPATIBLE_VISIBILITY'))
 
-    // Cancelling keeps the form as typed, and creates nothing.
+    // Cancelling keeps the sheet as typed, and opens nothing.
     await dialog.getByRole('button', { name: 'Annuler' }).click()
     await expect(dialog).toBeHidden()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?blank=1$`))
-    await expect(title).toHaveValue(rideName)
-    await expect(main(page).getByRole('textbox', { name: 'Nom du groupe' })).toHaveValue(group)
-    // The group's preview, by its exact name: the forecast's source names it too, in a sentence
-    await expect(main(page).getByText(routeName, { exact: true })).toBeVisible()
+    await expect(rideTitle(page)).toHaveValue(rideName)
+    await expect(page.getByTestId('sheet-block-0')).toContainText(routeName)
     await expect(main(page).getByRole('radio', { name: 'Public', exact: true })).toBeChecked()
-    const count = await apiGet<CountResponse>(
-      organizer,
-      `/api/teams/${team.slug}/publications/count`
-    )
-    expect(count.total).toBe(0)
+    expect((await readRide(organizer, team.slug, rideSlug)).groups[0].routeSlug).toBeUndefined()
     expect((await getRoute(organizer, team.slug, route.slug)).visibility).toBe('TEAM')
 
-    // Confirming replays the creation with alignVisibility: the ride is public, the route unlisted
+    // Confirming replays the save with alignVisibility: the ride is public, the route unlisted
     // — never public without a decision of its own.
     const aligned = page.waitForRequest(
       (r) =>
-        r.method() === 'POST' &&
-        new URL(r.url()).pathname === `/api/teams/${team.slug}/rides` &&
+        r.method() === 'PUT' &&
+        new URL(r.url()).pathname === `/api/teams/${team.slug}/rides/${rideSlug}` &&
         (r.postDataJSON() as { alignVisibility?: boolean }).alignVisibility === true
     )
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
+    await page.getByTestId('sheet-publish').click()
     await dialog.getByRole('button', { name: 'Ouvrir les parcours et enregistrer' }).click()
     await aligned
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/${rideSlug}$`))
     await expect(main(page).getByRole('heading', { name: rideName, level: 1 })).toBeVisible()
-    const rideSlug = new URL(page.url()).pathname.split('/').pop()!
     const saved = await readRide(organizer, team.slug, rideSlug)
     expect(saved.visibility).toBe('PUBLIC')
     expect(saved.groups[0].routeSlug).toBe(route.slug)
@@ -1326,19 +1190,19 @@ test.describe('restoring a ride', () => {
 })
 
 test.describe('editing a ride that has registrations', () => {
-  /** The editor's « Nom du groupe » fields hold `expected`, in that order and no others. */
+  /** The sheet's groups are `expected`, in that order and no others. */
   async function expectGroupNames(page: Page, expected: string[]) {
-    const names = main(page).getByRole('textbox', { name: 'Nom du groupe' })
-    await expect(names).toHaveCount(expected.length)
-    for (const [i, name] of expected.entries()) await expect(names.nth(i)).toHaveValue(name)
+    await expect(page.getByTestId(/^sheet-group-\d+$/)).toHaveCount(expected.length)
+    for (const [i, name] of expected.entries())
+      await expect(page.getByTestId(`sheet-group-${i}`)).toContainText(name)
   }
 
   test('moving, renaming and redescribing groups keeps each registration in its own group, and each leader on theirs', async ({
     page,
     browser,
   }) => {
-    // The editor keeps each group's id in its form values (rideFormData.ts:144-145, the initial
-    // values of EditRidePage.tsx:88), and
+    // The sheet keeps each group's id in its form values (rideFormData.ts, the initial values of
+    // EditRidePage.tsx), and
     // RideService.updateRide matches groups by that id (RideService.java:262-274) — the
     // list position only sets sortOrder. A form that lost the id (a row keyed by index, a reorder that
     // rebuilt the rows) would have the server delete the group and its registrations, then create
@@ -1367,21 +1231,19 @@ test.describe('editing a ride that has registrations', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Modifier la sortie', level: 1 })
     ).toBeVisible()
-    const names = main(page).getByRole('textbox', { name: 'Nom du groupe' })
-    await expect(names).toHaveCount(3)
-    await expect(names.nth(0)).toHaveValue(joined)
+    await sheetReady(page)
+    await expectGroupNames(page, [joined, second, led])
 
     // The joined group goes down twice (to the end), then is renamed; the description changes.
-    const down = editorGroup(page, 0).getByRole('button', { name: 'Déplacer vers le bas' })
-    await hydrated(down)
-    await down.click()
-    await expect(names.nth(1)).toHaveValue(joined)
-    await editorGroup(page, 1).getByRole('button', { name: 'Déplacer vers le bas' }).click()
+    await openGroup(page, 0)
+    await page.locator('#sheet-group-0-move-down').click()
+    await expectGroupNames(page, [second, joined, led])
+    await page.locator('#sheet-group-1-move-down').click()
     await expectGroupNames(page, [second, led, joined])
-    await names.nth(2).fill(renamed)
+    await page.locator('#sheet-group-2-name').fill(renamed)
+    await closeGroup(page, 2)
     await richText(main(page)).fill(description)
-    await main(page).getByRole('button', { name: 'Enregistrer' }).click()
-    await expect(page).toHaveURL(new RegExp(`/sorties/${ride.slug}$`))
+    await publishSheet(page, team.slug)
     await expect(toasts(page).filter({ hasText: 'Sortie mise à jour avec succès' })).toBeVisible()
 
     const saved = await readRide(organizer, team.slug, ride.slug)
@@ -1424,10 +1286,10 @@ test.describe('editing a ride that has registrations', () => {
     page,
     browser,
   }) => {
-    // Decided on 2026-09-28 (34431a89): RideEditor asks before dropping a group that has riders,
+    // Decided on 2026-09-28 (34431a89): the form asks before dropping a group that has riders,
     // and RideService.updateRide publishes RIDE_GROUP_REMOVED to them (the organizer who removed it
     // is not told). The registrations still go with the group (RideGroup.participations, cascade
-    // ALL, orphanRemoval). A group with no rider is removed without a dialog, as before.
+    // ALL, orphanRemoval). A group with no rider is asked about too, in other words (WEB-275).
     const { team, organizer, member } = await ridingTeam('groupe retiré')
     const doomed = unique('Groupe retiré')
     const kept = unique('Groupe gardé')
@@ -1449,17 +1311,20 @@ test.describe('editing a ride that has registrations', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Modifier la sortie', level: 1 })
     ).toBeVisible()
+    await sheetReady(page)
     await expectGroupNames(page, [doomed, kept, empty])
 
-    // A group with no rider goes at once, without a dialog.
-    const removeEmpty = editorGroup(page, 2).getByRole('button', { name: 'Supprimer' })
-    await hydrated(removeEmpty)
-    await removeEmpty.click()
+    // A group with no rider: its settings would be lost, nothing else.
+    await openGroup(page, 2)
+    await page.getByTestId('sheet-group-2-remove').click()
+    const plain = page.getByRole('dialog', { name: `Retirer ${empty} ?` })
+    await plain.getByRole('button', { name: 'Retirer le groupe' }).click()
+    await expect(plain).toHaveCount(0)
     await expectGroupNames(page, [doomed, kept])
-    await expect(page.getByRole('dialog')).toHaveCount(0)
 
     // A group with a rider asks first, and says what will happen; cancelling keeps it.
-    const remove = editorGroup(page, 0).getByRole('button', { name: 'Supprimer' })
+    await openGroup(page, 0)
+    const remove = page.getByTestId('sheet-group-0-remove')
     await remove.click()
     const dialog = page.getByRole('dialog', { name: 'Retirer un groupe avec des inscriptions' })
     await expect(dialog).toBeVisible()
@@ -1470,6 +1335,7 @@ test.describe('editing a ride that has registrations', () => {
     await expect(dialog).toHaveCount(0)
     await expectGroupNames(page, [doomed, kept])
 
+    await openGroup(page, 0)
     await remove.click()
     await dialog.getByRole('button', { name: 'Retirer le groupe' }).click()
     await expect(dialog).toHaveCount(0)
@@ -1480,7 +1346,7 @@ test.describe('editing a ride that has registrations', () => {
         r.request().method() === 'PUT' &&
         new URL(r.url()).pathname === `/api/teams/${team.slug}/rides/${ride.slug}`
     )
-    await main(page).getByRole('button', { name: 'Enregistrer' }).click()
+    await page.getByTestId('sheet-publish').click()
     expect((await saved).status()).toBe(200)
     await expect(page).toHaveURL(new RegExp(`/sorties/${ride.slug}$`))
     await expect(groupCard(page, kept)).toBeVisible()

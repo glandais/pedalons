@@ -44,19 +44,15 @@ function withAtLeastOneGroup(values: RideRequest, t: TFunction) {
 
 /**
  * « La feuille de sortie »: the ride form in three blocks without tabs — when and where, groups and
- * their routes side by side, the announcement. Same props and same request as `RideEditor`
- * (docs/LEDGER_*.md WEB-249).
+ * their routes side by side, the announcement (docs/LEDGER_*.md WEB-249). The only ride form since
+ * the previous one went (docs/LEDGER_*.md WEB-256).
  */
 export function RideSheet({
   team,
   allowedVisibilities,
   teamSlug,
   initialValues,
-  onSubmit,
   onCancel,
-  isPending,
-  submitButtonText,
-  cancelButtonText,
   currentSlug,
   onSlugChange,
   canEditSlug = false,
@@ -98,7 +94,7 @@ export function RideSheet({
     derived,
     label,
     currentSlug,
-    rideId: sheet?.ride?.id,
+    rideId: sheet.ride?.id,
     knownPlaces: finishes.known,
     reveal,
     groupKeys,
@@ -119,7 +115,7 @@ export function RideSheet({
   // Saving (WEB-253): a draft as it goes, a ride already out when asked; no `sheet`, the previous
   // form's single « Enregistrer »
   /** What was made for the ride before it had an id is moved under its id once, at its first save. */
-  const adopted = useRef(!!sheet?.ride)
+  const adopted = useRef(!!sheet.ride)
   /** The questions about the routes the last save released (« Garder ce parcours ? »). */
   const asking = useRef<Promise<void>>(Promise.resolve())
   const mounted = useRef(true)
@@ -133,9 +129,9 @@ export function RideSheet({
     values: form.values,
     getValues: () => form.getValues(),
     valid: form.isValid(),
-    auto: sheet?.mode === 'draft',
-    ride: sheet?.ride,
-    save: sheet?.save ?? (() => Promise.reject(new Error('no saving'))),
+    auto: sheet.mode === 'draft',
+    ride: sheet.ride,
+    save: sheet.save,
     onSaved: (ride: RideDto, sent, aligned) => {
       // The ids of the groups the server created go back in the form, or the next save makes them again
       carryGroupIds(sent.groups, ride.groups, form.getValues().groups).forEach((id, index) =>
@@ -148,25 +144,25 @@ export function RideSheet({
       }
       // The removal of a route is saved: only now may « Le supprimer » delete it
       asking.current = routes.confirmSaved(ride.groups.map((group) => group.routeSlug))
-      sheet?.onSaved?.(ride, sent, aligned)
+      sheet.onSaved?.(ride, sent, aligned)
     },
     onCreated: (ride: RideDto) => {
       // Left meanwhile (another form, another page): the address is no longer this sheet's to change
-      if (mounted.current) sheet?.onCreated?.(ride)
+      if (mounted.current) sheet.onCreated?.(ride)
     },
-    onRefused: sheet?.onRefused,
+    onRefused: sheet.onRefused,
   })
-  const onDirtyChange = sheet?.onDirtyChange
+  const onDirtyChange = sheet.onDirtyChange
   useEffect(() => {
     onDirtyChange?.(autosave.dirty)
   }, [autosave.dirty, onDirtyChange])
-  // Gone (the previous form took over): nothing of this sheet is left to lose
+  // Gone (another page): nothing of this sheet is left to lose
   const dirtyListener = useRef(onDirtyChange)
   dirtyListener.current = onDirtyChange
   useEffect(() => () => dirtyListener.current?.(false), [])
   // « Fermer »: a draft saves what waits first, and says what is still not saved to the page's guard
   const close = async () => {
-    if (sheet?.mode === 'draft') {
+    if (sheet.mode === 'draft') {
       autosave.flush()
       await autosave.whenIdle()
       onDirtyChange?.(autosave.unsaved())
@@ -177,7 +173,6 @@ export function RideSheet({
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const publish = async () => {
-    if (!sheet) return
     setPublishing(true)
     const ride = await autosave.saveNow(
       sheet.mode === 'draft' ? { status: Status.PUBLISHED } : undefined
@@ -191,7 +186,7 @@ export function RideSheet({
     if (ride) sheet.onPublished(ride)
   }
   const deleteDraft = async () => {
-    if (!sheet?.ride) return
+    if (!sheet.ride) return
     const rideId = sheet.ride.id
     // Out of the way of the questions about the routes
     setConfirmingDelete(false)
@@ -216,7 +211,7 @@ export function RideSheet({
   // Renamed while a draft waits to be saved: it goes first, or its version would be stale
   const changeSlug = onSlugChange
     ? async (slug: string) => {
-        if (sheet?.mode === 'draft') {
+        if (sheet.mode === 'draft') {
           autosave.flush()
           await autosave.whenIdle()
         }
@@ -229,9 +224,8 @@ export function RideSheet({
 
   return (
     <form
-      onSubmit={form.onSubmit((values) => {
-        if (!sheet) void onSubmit(values)
-      })}
+      // Saved as it goes or at « Publier »: Enter in a field only shows what is missing
+      onSubmit={form.onSubmit(() => {})}
     >
       <Stack gap="xl">
         {/* What is typed while « Publier » is under way would be lost with the page: the fields wait */}
@@ -338,58 +332,43 @@ export function RideSheet({
                 {t('rides.sheet.announcement.title')}
               </Title>
               <Stack>
-                <RideDescriptionField form={form} teamSlug={teamSlug} isPending={isPending} />
+                <RideDescriptionField form={form} teamSlug={teamSlug} />
                 <RidePublicationFields
                   form={form}
                   team={team}
                   teamSlug={teamSlug}
                   allowedVisibilities={allowedVisibilities}
-                  isPending={isPending}
                   rideZone={derived.rideZone}
-                  showStatus={!sheet}
                 />
               </Stack>
             </Box>
           </Stack>
         </Box>
 
-        {sheet ? (
-          <RideSheetFooter
-            mode={sheet.mode}
-            status={sheet.ride?.status ?? form.values.status}
-            // Deleting the draft moves its version, which the page reads again while the question
-            // about its routes is on screen: not « modifiée ailleurs », this very deletion.
-            state={
-              deleting && autosave.state.kind === 'conflict' ? { kind: 'idle' } : autosave.state
-            }
-            dirty={autosave.dirty}
-            valid={form.isValid()}
-            missing={form.isValid() ? undefined : invalidFields(form.values)}
-            exists={!!sheet.ride}
-            groupsWithoutRoute={upcoming}
-            busy={publishing || deleting}
-            disabled={importing}
-            onPublish={() => void publish()}
-            onDiscard={() => {
-              form.reset()
-              form.clearErrors()
-              setOpenGroup(null)
-            }}
-            onDeleteDraft={() => setConfirmingDelete(true)}
-            onReload={sheet.onReload}
-            onRetry={autosave.retry}
-            onClose={() => void close()}
-          />
-        ) : (
-          <Group justify="flex-end" pt="md">
-            <Button variant="default" onClick={onCancel}>
-              {cancelButtonText || t('actions.cancelAction')}
-            </Button>
-            <Button type="submit" disabled={isPending || !form.isValid()} loading={isPending}>
-              {submitButtonText || t('actions.save')}
-            </Button>
-          </Group>
-        )}
+        <RideSheetFooter
+          mode={sheet.mode}
+          status={sheet.ride?.status ?? form.values.status}
+          // Deleting the draft moves its version, which the page reads again while the question
+          // about its routes is on screen: not « modifiée ailleurs », this very deletion.
+          state={deleting && autosave.state.kind === 'conflict' ? { kind: 'idle' } : autosave.state}
+          dirty={autosave.dirty}
+          valid={form.isValid()}
+          missing={form.isValid() ? undefined : invalidFields(form.values)}
+          exists={!!sheet.ride}
+          groupsWithoutRoute={upcoming}
+          busy={publishing || deleting}
+          disabled={importing}
+          onPublish={() => void publish()}
+          onDiscard={() => {
+            form.reset()
+            form.clearErrors()
+            setOpenGroup(null)
+          }}
+          onDeleteDraft={() => setConfirmingDelete(true)}
+          onReload={sheet.onReload}
+          onRetry={autosave.retry}
+          onClose={() => void close()}
+        />
         <ConfirmDialog
           isOpen={confirmingDelete}
           onClose={() => !deleting && setConfirmingDelete(false)}

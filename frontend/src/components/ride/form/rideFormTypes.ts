@@ -9,7 +9,7 @@ import type {
 } from '@/api/dto'
 import type { SaveContext } from '../sheet/useRideAutosave'
 
-/** What the ride form needs, whether it is the previous form (`RideEditor`) or the sheet. */
+/** What the ride sheet needs from its page. */
 export interface RideFormProps {
   team: TeamDetailDto
   /**
@@ -19,11 +19,7 @@ export interface RideFormProps {
   allowedVisibilities?: Visibility[]
   teamSlug: string
   initialValues: RideRequest
-  onSubmit: (data: RideRequest) => void | Promise<void>
   onCancel: () => void
-  isPending: boolean
-  submitButtonText?: string
-  cancelButtonText?: string
   currentSlug?: string
   onSlugChange?: (newSlug: string) => Promise<void>
   canEditSlug?: boolean
@@ -39,16 +35,8 @@ export interface RideFormProps {
    * converted in; absent on creation. Labels the date fields until a place or route changes.
    */
   timezone?: string
-  /**
-   * How the ride sheet saves (docs/LEDGER_*.md WEB-253). Absent, the sheet behaves as the previous form:
-   * `onSubmit` at « Enregistrer ». `RideEditor` ignores it.
-   */
-  persistence?: SheetPersistence
-  /**
-   * The previous form tells whether its fields differ from what it opened with, so a switch to the
-   * sheet can ask first (docs/LEDGER_*.md WEB-266). The sheet ignores it: it has `persistence`.
-   */
-  reportDirty?: (dirty: boolean) => void
+  /** How the ride sheet saves (docs/LEDGER_*.md WEB-253): the sheet runs the timing, the page the requests. */
+  persistence: SheetPersistence
 }
 
 /** What the page tells the ride sheet about its saving: the sheet runs the timing, the page the requests. */

@@ -39,7 +39,6 @@ import { hydrated } from './support/ui'
 
 test.setTimeout(300_000)
 
-const FLAG = 'pedalons-ride-sheet'
 const main = (page: Page) => page.getByRole('main')
 type Auth = Parameters<typeof signIn>[1]
 
@@ -434,7 +433,6 @@ async function openEdit(
   rideSlug: string
 ) {
   const page = rec.page
-  await context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
   await signIn(context, organizer)
   await rec.step(
     'open the edit page (goto)',
@@ -495,7 +493,6 @@ async function baseTeam(label: string) {
 
 async function openBase(rec: Recorder, context: BrowserContext, organizer: Auth, teamSlug: string) {
   const page = rec.page
-  await context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
   await signIn(context, organizer)
   await commonStubs(page)
   await rec.step(
@@ -1402,67 +1399,6 @@ test.describe('scroll: the edit page', () => {
         async () => {
           await edit.click()
           await expect(page.getByTestId('sheet-add-group')).toBeVisible()
-        }
-      )
-      rec.verify()
-    } finally {
-      await rec.flush(testInfo)
-    }
-  })
-
-  test('switching forms both ways', async ({ context, page }, testInfo) => {
-    const rec = await recorder(page, testInfo)
-    await openLong(rec, context, 'bascule')
-    try {
-      const leave = page.getByTestId('ride-sheet-leave')
-      await rec.step(
-        '« Revenir à l’ancien formulaire » (clean, from the middle): at the top',
-        {
-          acted: leave,
-          check: async (m) => {
-            await expectAtTop(m)
-            expect(m.after.activeTestId, 'the focus is on the toggle').toBe('ride-sheet-try')
-          },
-        },
-        () => leave.click()
-      )
-      const tryIt = page.getByTestId('ride-sheet-try')
-      await hydrated(tryIt)
-      await rec.step(
-        '« Essayer la nouvelle feuille » (from the old form): at the top',
-        {
-          acted: tryIt,
-          check: async (m) => {
-            await expectAtTop(m)
-            expect(m.after.activeTestId, 'the focus is on the toggle').toBe('ride-sheet-leave')
-          },
-        },
-        async () => {
-          await tryIt.click()
-          await expect(page.getByTestId('sheet-add-group')).toBeVisible()
-        }
-      )
-      const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-      await rec.step('dirty: retype the title', { acted: title, still: true }, () =>
-        title.fill(unique('Titre non enregistré'))
-      )
-      await hydrated(page.getByTestId('ride-sheet-leave'))
-      await rec.step(
-        '« Revenir à l’ancien formulaire » when dirty (confirm dialog in view)',
-        {
-          acted: page.getByTestId('ride-sheet-leave'),
-          check: async () =>
-            expectInView(page, await boxOf(page.getByRole('dialog')), 'the confirmation'),
-        },
-        () => page.getByTestId('ride-sheet-leave').click()
-      )
-      const dialog = page.getByRole('dialog')
-      await rec.step(
-        'switch dialog: confirm -> the old form at the top',
-        { keepScroll: true, check: expectAtTop },
-        async () => {
-          await dialog.getByRole('button').last().click()
-          await expect(page.getByTestId('ride-sheet-try')).toBeVisible()
         }
       )
       rec.verify()

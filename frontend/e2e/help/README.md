@@ -17,19 +17,19 @@ five runs within the hour reach the limit of 20, and its scenario then fails.
 
 Drawing a route (`add-route`, on the site) asks the real router: two billed requests per language.
 
-| Step | What it does |
-|---|---|
-| `seed` | The demo clubs of the store captures, on the e2e stack (`mobile/screenshots/seed.py --target e2e`): two clubs around Annecy, one per language, fictional members only. Kept from one run to the next; `--rebuild` starts them over |
-| `site` | Playwright, `*.help.ts` in this directory, one file per page |
-| `app` | Patrol on the Android phone plugged in, `mobile/help_captures/`, one function per page |
-| `build` | Crops, draws the rings, encodes to `frontend/src/pages/help/captures/`, then empties `.e2e/help-captures/` |
+| Step    | What it does                                                                                                                                                                                                                       |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seed`  | The demo clubs of the store captures, on the e2e stack (`mobile/screenshots/seed.py --target e2e`): two clubs around Annecy, one per language, fictional members only. Kept from one run to the next; `--rebuild` starts them over |
+| `site`  | Playwright, `*.help.ts` in this directory, one file per page                                                                                                                                                                       |
+| `app`   | Patrol on the Android phone plugged in, `mobile/help_captures/`, one function per page                                                                                                                                             |
+| `build` | Crops, draws the rings, encodes to `frontend/src/pages/help/captures/`, then empties `.e2e/help-captures/`                                                                                                                         |
 
 ## Adding a capture
 
 1. In both `content/<page>.<language>.md`: `![What the picture shows](<page>-<name>)`, after the
    step it illustrates. The text in brackets is read aloud in place of the picture: never empty.
 2. In `<page>.help.ts`, bring the screen to that state and call `shot('<page>-<name>', { region,
-   highlight })`: `region` is what is kept, `highlight` the controls the step names.
+highlight })`: `region` is what is kept, `highlight` the controls the step names.
 3. In `mobile/help_captures/<page>.dart`, the same with the app's keys; a new page is also declared
    in `help_captures_test.dart`. A screen the app does not have is left out: the site's picture is
    then shown to everyone.

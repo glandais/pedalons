@@ -205,7 +205,6 @@ export function RideSheetGroupPanel({
         {t('rides.sheet.group.editNamed', { name })}
       </Title>
       <RideGroupFields
-        labelled
         form={form}
         index={index}
         team={team}

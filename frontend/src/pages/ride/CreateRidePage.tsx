@@ -1,6 +1,6 @@
 import { useVisibilityAlignment } from '@/components/visibility/useVisibilityAlignment'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
-import type { IncompatibleRouteDto, RideDto, RideTemplateDto, TeamDetailDto } from '@/api/dto'
+import type { RideDto, RideTemplateDto, TeamDetailDto } from '@/api/dto'
 import { useEffect, useRef, useState } from 'react'
 import {
   useParams,
@@ -29,7 +29,6 @@ import {
 import {
   getGetRideQueryKey,
   useChangeRideSlug,
-  useCreateRide,
   useDeleteRide,
   useGetRide,
 } from '../../api/endpoints/rides/rides'
@@ -41,11 +40,10 @@ import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { getGetTeamDashboardQueryKey } from '../../api/endpoints/teams/teams'
 import type { RideRequest } from '@/api/dto'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
-import { RideFormChooser } from '../../components/ride/RideFormChooser'
+import { LazyRideSheet } from '../../components/ride/sheet/LazyRideSheet'
 import type { SheetPersistence } from '../../components/ride/form/rideFormTypes'
 import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import { saveSheetRide } from '@/pages/ride/rideSheetSave'
-import { useRideSheetFlag } from '@/hooks/useRideSheetFlag'
 import { RideBaseScreen } from '../../components/ride/base/RideBaseScreen'
 import { paths } from '@/config/paths'
 import { nextWeekdayWallTime, instantToWallTime } from '@/utils/wallTime'
@@ -215,13 +213,11 @@ function CreateRideEditor({
   onAddress,
 }: CreateRideEditorProps) {
   const { t } = useTranslation()
-  const [sheet, setSheet] = useRideSheetFlag()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const createMutation = useCreateRide()
   // A public ride on « Équipe » routes: confirm, then replay raising them (decision D5).
-  const alignment = useVisibilityAlignment('ride', createMutation.isPending)
+  const alignment = useVisibilityAlignment('ride')
   // The sheet creates the draft itself once it holds a name; leaving with what it has not saved asks
   const unsaved = useRef(false)
   const guard = useLeaveGuard(() => unsaved.current)
@@ -242,8 +238,6 @@ function CreateRideEditor({
     guard.release()
     navigate(paths.rideEdit(teamSlug, ride.slug), { replace: true })
   }
-  /** The first save, while it is in flight: the ride it will make, or nothing if it failed. */
-  const creating = useRef<Promise<RideDto | undefined> | null>(null)
   const [createdLate, setCreatedLate] = useState<RideDto | null>(null)
   const here = useLocation()
   const creationPath = useRef(here.pathname)
@@ -296,8 +290,8 @@ function CreateRideEditor({
       groupName
     )
     // The sheet creates a draft at the first name: the template's own « published » must not
-    // publish the ride before « Publier » (the old form keeps it, its status field is on screen)
-    if (sheet) initialValues = { ...initialValues, status: Status.DRAFT }
+    // publish the ride before « Publier »
+    initialValues = { ...initialValues, status: Status.DRAFT }
     templateId = template.id
   } else if (ride) {
     const source = copy.templates.data?.templates.find((x) => x.id === ride.templateId)
@@ -343,17 +337,8 @@ function CreateRideEditor({
           status: heldRide.status,
         }
       : undefined,
-    save: (request, ctx) => {
-      const saving = saveSheetRide(teamSlug, ctx.slug ? request : { ...request, templateId }, ctx)
-      // The first save: a switch of form during it waits for the ride it makes (WEB-266)
-      if (!ctx.slug) {
-        creating.current = saving.then(
-          (ride) => ride,
-          () => undefined
-        )
-      }
-      return saving
-    },
+    save: (request, ctx) =>
+      saveSheetRide(teamSlug, ctx.slug ? request : { ...request, templateId }, ctx),
     onSaved: (_ride, _sent, aligned) =>
       aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug, route.slug)),
     onCreated: (ride) => {
@@ -364,6 +349,9 @@ function CreateRideEditor({
       else moveAddress(ride)
     },
     onPublished: (ride) => {
+      // The ride's page reads the published ride, not the draft the creation left in the cache
+      queryClient.setQueryData(getGetRideQueryKey(teamSlug, ride.slug), ride)
+      void queryClient.invalidateQueries({ queryKey: getGetRideQueryKey(teamSlug, ride.slug) })
       invalidateTeamPublications(queryClient, teamSlug)
       refreshTemplates()
       notifications.show({ message: i18next.t('rides.notifications.published'), color: 'green' })
@@ -403,64 +391,8 @@ function CreateRideEditor({
     )
   }
 
-  // Back to the previous form once the draft exists: it edits the draft, not a second ride
-  const switchForm = async (on: boolean) => {
-    let ride: RideDto | null = heldRide
-    // The draft is still being made (the switch was confirmed during the first save): wait for it,
-    // or the other form would offer « Créer » and make a second ride
-    if (!ride && creating.current) {
-      ride = (await creating.current) ?? null
-      if (ride) {
-        queryClient.setQueryData(getGetRideQueryKey(teamSlug, ride.slug), ride)
-        guard.release()
-        navigate(paths.rideEdit(teamSlug, ride.slug), { replace: true })
-      }
-    }
-    if (ride) {
-      // The edit page takes over at the same address, on the ride as the server holds it
-      void queryClient.invalidateQueries({
-        queryKey: getGetRideQueryKey(teamSlug, ride.slug),
-      })
-      onAddress?.(undefined, editorKey)
-    }
-    setSheet(on)
-  }
-
-  const save = (data: RideRequest, aligned?: IncompatibleRouteDto[]) => {
-    const filteredGroups = data.groups.filter((g) => g.name.trim())
-    createMutation.mutate(
-      {
-        teamSlug,
-        data: {
-          ...data,
-          groups: filteredGroups,
-          // Raises the template's number, if it has one, for the next ride (ledger API-108).
-          templateId,
-          alignVisibility: aligned ? true : undefined,
-        },
-      },
-      {
-        onError: (error) => alignment.offer(error, (routes) => save(data, routes)),
-        onSuccess: (created) => {
-          invalidateTeamPublications(queryClient, teamSlug)
-          if (templateId) {
-            // The backend raised the template's number: the screen and the next copy read it anew.
-            const templatesKey = `/api/teams/${teamSlug}/ride-templates`
-            void queryClient.invalidateQueries({
-              predicate: ({ queryKey }) =>
-                typeof queryKey[0] === 'string' && queryKey[0].startsWith(templatesKey),
-            })
-          }
-          aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug, route.slug))
-          notifications.show({ message: i18next.t('rides.notifications.created'), color: 'green' })
-          navigate(paths.ride(teamSlug, created.slug))
-        },
-      }
-    )
-  }
-
   return (
-    <Container size={sheet ? 'md' : 'sm'} py="xl">
+    <Container size="md" py="xl">
       <Stack>
         <Group justify="space-between" align="center">
           <Title order={1}>{t('rides.create.title')}</Title>
@@ -493,10 +425,7 @@ function CreateRideEditor({
         )}
       </Stack>
 
-      <RideFormChooser
-        sheet={sheet}
-        onSwitch={(on) => void switchForm(on)}
-        isDirty={() => unsaved.current}
+      <LazyRideSheet
         team={team}
         teamSlug={teamSlug}
         currentSlug={heldRide?.slug}
@@ -506,10 +435,7 @@ function CreateRideEditor({
         timezone={timezone}
         initialLeaders={initialLeaders}
         persistence={persistence}
-        onSubmit={(data) => save(data)}
         onCancel={() => navigate(paths.team(teamSlug))}
-        isPending={createMutation.isPending}
-        submitButtonText={t('rides.create.button')}
       />
       {alignment.dialog}
       {guard.dialog}

@@ -4,5 +4,10 @@
     "types": ["node"],
     "lib": ["ESNext", "DOM"]
   },
-  "include": [".", "../playwright.config.ts", "../playwright.recette.config.ts", "../playwright.help.config.ts"]
+  "include": [
+    ".",
+    "../playwright.config.ts",
+    "../playwright.recette.config.ts",
+    "../playwright.help.config.ts"
+  ]
 }

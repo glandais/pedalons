@@ -73,7 +73,7 @@ export async function prefetchRideFormPlaces(queryClient: QueryClient, teamSlug:
 }
 
 /**
- * The places the edit form already has selected — `RideEditor` seeds `startPlaceId`/`endPlaceId`
+ * The places the edit form already has selected — the sheet seeds `startPlaceId`/`endPlaceId`
  * from the ride, and each `PlaceSelect` looks its own up by id to render a name rather than
  * an id. Nothing to open, nothing to click: both fire on the first paint.
  */
@@ -82,7 +82,7 @@ export function rideFormPlaceIds(ride: RideDto | undefined): string[] {
 }
 
 /**
- * The routes the edit form summarises, one row per group — `RideEditor`'s own `useRoutesBulk`,
+ * The routes the edit form summarises, one row per group — the sheet's own `useRoutesBulk` (`useRideFormDerived`),
  * deduped and **sorted** because the array goes into the query key.
  *
  * Deliberately not `rideRouteSlugs` from `rideDetailData.ts`: the editor asks for `geometry: false`
@@ -255,7 +255,7 @@ async function prefetchBaseTemplates(queryClient: QueryClient, teamSlug: string)
 /**
  * Server-side counterpart of {@link useCreateRideFormData}'s ride-form-specific data (the team
  * itself comes from the `teamScopedPrefetch` wrapper). Covers more than the hook: the two
- * `PlaceSelect` fields and the `TagPicker` are queried by `RideEditor`'s children, and what the
+ * `PlaceSelect` fields and the `TagPicker` are queried by the sheet's fields, and what the
  * address names is read by the page: nothing named, the lists of the base screen; `?template`,
  * that template; `?from`, that ride and what its copy shows.
  */
@@ -289,8 +289,8 @@ export function useEditRideFormData(teamSlug?: string, rideSlug?: string) {
 /**
  * Server-side counterpart of {@link useEditRideFormData}'s ride-form-specific data (the team itself
  * comes from the `teamScopedPrefetch` wrapper). Covers more than the hook the same way
- * {@link prefetchCreateRideForm} does: everything `RideEditor` and its children read on the first
- * paint, on top of the ride itself which `EditRidePage` does own.
+ * {@link prefetchCreateRideForm} does: everything the sheet reads on its first
+ * paint in the browser (the server shows a loader, the cache is warm when it mounts), on top of the ride itself which `EditRidePage` does own.
  *
  * Two phases, because the second depends on the first: the form's current selections — the two
  * chosen places, the ride's own route, and each group's route — are only knowable once the ride is

@@ -1,10 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ErrorCode, type RideRequest } from '@/api/dto'
-import { ApiClientError } from '@/lib/apiError'
 import type { RideFormProps } from '@/components/ride/form/rideFormTypes'
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -61,21 +59,14 @@ vi.mock('../../api/endpoints/teams/teams', () => ({ getGetTeamDashboardQueryKey:
 vi.mock('@/components/visibility/useVisibilityAlignment', () => ({
   useVisibilityAlignment: () => ({ offer: state.offer, dialog: null }),
 }))
-vi.mock('../../components/ride/RideFormChooser', () => ({
-  RideFormChooser: (props: RideFormProps) => {
+vi.mock('../../components/ride/sheet/LazyRideSheet', () => ({
+  LazyRideSheet: (props: RideFormProps) => {
     state.form = props
-    return <div data-testid="chooser" />
+    return <div data-testid="sheet" />
   },
 }))
 
 import { EditRidePage } from './EditRidePage'
-
-const submit = (data: Partial<RideRequest> = {}) =>
-  (state.form as RideFormProps).onSubmit({
-    name: 'Sortie',
-    groups: [{ name: 'A' }, { name: ' ' }],
-    ...data,
-  } as RideRequest)
 
 function renderPage() {
   render(
@@ -98,51 +89,13 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-describe('EditRidePage, the previous form (WEB-262)', () => {
-  it('sends the version it loaded, so a save made meanwhile is not overwritten', () => {
+describe('EditRidePage', () => {
+  it('opens the sheet on the ride as loaded, saved when asked since it is out (WEB-256)', () => {
     renderPage()
-    submit()
-    const { data } = state.mutate.mock.calls[0][0]
-    expect(data.expectedVersion).toBe(7)
-    // The groups without a name still do not go
-    expect(data.groups).toEqual([{ name: 'A' }])
-  })
-
-  it('tells the ride was changed in the meantime, and reloads on request, instead of the visibility question', async () => {
-    renderPage()
-    submit()
-    const { onError } = state.mutate.mock.calls[0][1]
-    const reload = vi.fn()
-    vi.stubGlobal('location', { ...window.location, reload })
-    act(() => onError(new ApiClientError(409, { code: ErrorCode.RIDE_VERSION_CONFLICT } as never)))
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('Sortie modifiée entre-temps')).toBeTruthy()
-    expect(state.offer).not.toHaveBeenCalled()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Recharger' }))
-    expect(reload).toHaveBeenCalled()
-    vi.unstubAllGlobals()
-  })
-
-  it('starts from what the sheet saved when switching to it (WEB-295)', () => {
-    renderPage()
-    const chooser = () => state.form as RideFormProps & { onSwitch: (sheet: boolean) => void }
-    act(() => {
-      const saved = { ...ride, version: 9, name: 'Sortie renommée' } as never
-      chooser().persistence!.onSaved!(saved, {} as never, undefined)
-      chooser().onSwitch(false)
-    })
-    expect(chooser().initialValues.name).toBe('Sortie renommée')
-    submit()
-    expect(state.mutate.mock.calls[0][0].data.expectedVersion).toBe(9)
-  })
-
-  it('leaves any other refusal to the visibility question', () => {
-    renderPage()
-    submit()
-    const { onError } = state.mutate.mock.calls[0][1]
-    const other = new ApiClientError(409, { code: ErrorCode.INCOMPATIBLE_VISIBILITY } as never)
-    act(() => onError(other))
-    expect(state.offer).toHaveBeenCalledWith(other, expect.any(Function))
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByTestId('sheet')).toBeTruthy()
+    const { persistence, initialValues } = state.form as RideFormProps
+    expect(persistence.mode).toBe('edit')
+    expect(persistence.ride).toEqual({ id: 'r1', slug: 'sortie', version: 7, status: 'PUBLISHED' })
+    expect(initialValues.name).toBe('Sortie')
   })
 })

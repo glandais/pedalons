@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type { RideTemplateDto, RideTemplateRequest } from '../src/api/dto'
 import { apiPost } from './support/api'
 import { wallTimeOf } from './support/dates'
@@ -7,6 +7,7 @@ import { expect, test, unique } from './support/fixtures'
 import { groupCard, newRide, openRide, readRide, readTemplates } from './support/rides'
 import { stubBasemap } from './support/routes'
 import { stubDepartureWeather } from './support/rideRouteMenu'
+import { publishSheet, rideTitle, sheetReady } from './support/rideSheet'
 import { hydrated, openActionsMenu, toasts } from './support/ui'
 
 /**
@@ -62,8 +63,6 @@ test.describe('the « Sur quelle base » screen', () => {
         ?.nextNumber
     ).toBe(48)
 
-    // The previous form, whose fields this test reads (docs/LEDGER_*.md WEB-256)
-    await page.context().addInitScript((key) => localStorage.setItem(key, '0'), FLAG)
     await signIn(page.context(), organizer)
     await page.goto(`/equipes/${team.slug}/sorties/nouvelle`)
     await expect(
@@ -84,15 +83,14 @@ test.describe('the « Sur quelle base » screen', () => {
     await expect(page).toHaveURL(
       new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?from=${original.slug}`)
     )
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await expect(title).toHaveValue(`${templateName} #48`)
-    const groupNames = main(page).getByRole('textbox', { name: 'Nom du groupe' })
-    await expect(groupNames).toHaveCount(2)
-    await expect(groupNames.nth(0)).toHaveValue(first)
-    await expect(groupNames.nth(1)).toHaveValue(second)
-    await expect(main(page).getByRole('textbox', { name: 'Taille max' }).nth(1)).toHaveValue('12')
+    await sheetReady(page)
+    await expect(rideTitle(page)).toHaveValue(`${templateName} #48`)
+    await expect(page.getByTestId(/^sheet-group-\d+$/)).toHaveCount(2)
+    await expect(page.getByTestId('sheet-group-0')).toContainText(first)
+    await expect(page.getByTestId('sheet-group-1')).toContainText(second)
+    await expect(page.getByTestId('sheet-group-1')).toContainText('12')
 
-    await main(page).getByRole('button', { name: 'Créer la sortie' }).click()
+    await publishSheet(page, team.slug)
     await expect(
       main(page).getByRole('heading', { name: `${templateName} #48`, level: 1 })
     ).toBeVisible()
@@ -194,9 +192,6 @@ test.describe('« Enregistrer comme modèle »', () => {
  * The same screen, with the ride sheet behind its flag (docs/LEDGER_*.md WEB-277): the sheet
  * saves a draft as it goes, so the template's counter and the groups' ids are met in another order.
  */
-const FLAG = 'pedalons-ride-sheet'
-const withSheet = (context: BrowserContext) =>
-  context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
 
 test.describe('with the ride sheet', () => {
   test('a ride made from a template takes the next number; an edit made while the draft is being created is saved too (WEB-263)', async ({
@@ -219,7 +214,6 @@ test.describe('with the ride sheet', () => {
         groups: [{ name: first }, { name: second }],
       } satisfies RideTemplateRequest
     )
-    await withSheet(context)
     await signIn(context, organizer)
     await stubBasemap(page)
     await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
@@ -300,7 +294,6 @@ test.describe('with the ride sheet', () => {
       templateId: template.id,
       groups: [{ name: groupName, maxParticipants: 9 }],
     })
-    await withSheet(context)
     await signIn(context, organizer)
     await stubBasemap(page)
     await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')

@@ -15,7 +15,7 @@ export interface RideFormState {
   rememberLeader: (user: PublicUserDto) => void
 }
 
-/** The ride form's state and validation, shared by the previous form and the sheet. */
+/** The ride sheet's form state and validation. */
 export function useRideForm(
   initialValues: RideRequest,
   initialZone: string,

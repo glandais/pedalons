@@ -38,8 +38,6 @@ import { hydrated } from './support/ui'
 
 test.setTimeout(120_000)
 
-const FLAG = 'pedalons-ride-sheet'
-
 type Auth = Parameters<typeof signIn>[1]
 
 /** The winding track the e2e routes follow, and its last point: lon, lat. */
@@ -84,7 +82,6 @@ async function openSheet(
   teamSlug: string,
   ride: Pick<RideDto, 'slug'>
 ) {
-  await context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
   await signIn(context, organizer)
   await stubBasemap(page)
   await page.goto(editRidePath(teamSlug, ride.slug))

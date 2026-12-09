@@ -7,7 +7,6 @@ import {
   Button,
   Group,
   NumberInput,
-  Radio,
   SimpleGrid,
   Stack,
   Text,
@@ -31,8 +30,8 @@ import { RideFormWeather } from '../RideFormWeather'
 import type { RideFormDerived } from './useRideFormDerived'
 import { groupNameId } from '../sheet/groupBlocks'
 
-// Every component here returns a fragment: the fields stay direct children of the form's own
-// stack, with the spacing and the DOM the previous form always had.
+// Every component here returns a fragment: the fields stay direct children of the sheet's own
+// stack.
 
 type RideForm = UseFormReturnType<RideRequest>
 
@@ -54,15 +53,7 @@ export function RideTitleField({ form }: { form: RideForm }) {
   )
 }
 
-export function RideDescriptionField({
-  form,
-  teamSlug,
-  isPending,
-}: {
-  form: RideForm
-  teamSlug: string
-  isPending: boolean
-}) {
+export function RideDescriptionField({ form, teamSlug }: { form: RideForm; teamSlug: string }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
@@ -74,7 +65,6 @@ export function RideDescriptionField({
         onChange={(val) => form.setFieldValue('media', val)}
         placeholder={t('rides.create.form.description.placeholder')}
         minHeight="150px"
-        disabled={isPending}
         ariaLabel={t('form.description')}
         teamSlug={teamSlug}
       />
@@ -157,24 +147,19 @@ export function RideWhenWhereFields({
   )
 }
 
-/** Tags, visibility, status and the scheduled publication. */
+/** Tags, visibility and the scheduled publication. The status is the sheet's foot (« Publier »). */
 export function RidePublicationFields({
   form,
   team,
   teamSlug,
   allowedVisibilities,
-  isPending,
   rideZone,
-  showStatus = true,
 }: {
   form: RideForm
   team: TeamDetailDto
   teamSlug: string
   allowedVisibilities?: Visibility[]
-  isPending: boolean
   rideZone: string
-  /** The sheet carries the status in its foot (« Publier »), not in a field. */
-  showStatus?: boolean
 }) {
   const { t } = useTranslation()
   return (
@@ -184,7 +169,6 @@ export function RidePublicationFields({
         type="RIDE"
         value={form.values.tagIds}
         onChange={(ids) => form.setFieldValue('tagIds', ids)}
-        disabled={isPending}
       />
 
       <VisibilitySelector
@@ -193,18 +177,7 @@ export function RidePublicationFields({
         onChange={(v) => form.setFieldValue('visibility', v)}
         error={form.errors.visibility}
         teamPrivate={team.visibility === Visibility.TEAM}
-        disabled={isPending}
       />
-
-      {showStatus && (
-        <Radio.Group label={t('form.status')} {...form.getInputProps('status')}>
-          <Stack gap="xs" mt="xs">
-            <Radio value="DRAFT" label={t('status.DRAFT')} />
-            <Radio value="PUBLISHED" label={t('status.PUBLISHED')} />
-            <Radio value="CANCELLED" label={t('status.CANCELLED')} />
-          </Stack>
-        </Radio.Group>
-      )}
 
       {form.values.status === Status.DRAFT && (
         <WallDateTimePicker
@@ -229,7 +202,6 @@ export function RideGroupFields({
   teamSlug,
   leaderNames,
   onLeaderPicked,
-  labelled = false,
 }: {
   form: RideForm
   index: number
@@ -237,11 +209,6 @@ export function RideGroupFields({
   teamSlug: string
   leaderNames: Record<string, PublicUserDto>
   onLeaderPicked: (user: PublicUserDto) => void
-  /**
-   * Each field with its label, two columns at most (the ride sheet, which opens a group across its
-   * block); the previous form packs four unlabelled fields on a line.
-   */
-  labelled?: boolean
 }) {
   const { t } = useTranslation()
   const { config, decimalSeparator, speedToDisplay, speedFromDisplay } = useUnits()
@@ -249,26 +216,23 @@ export function RideGroupFields({
   if (!group) return null
   return (
     <>
-      <SimpleGrid
-        cols={labelled ? { base: 1, xs: 2 } : { base: 1, xs: 2, sm: 4 }}
-        spacing={{ base: 'xs', sm: 'xs' }}
-      >
+      <SimpleGrid cols={{ base: 1, xs: 2 }} spacing={{ base: 'xs', sm: 'xs' }}>
         <TextInput
-          id={labelled ? groupNameId(index) : undefined}
-          label={labelled ? t('rides.sheet.field.name') : undefined}
+          id={groupNameId(index)}
+          label={t('rides.sheet.field.name')}
           placeholder={t('rides.create.form.groups.name.placeholder')}
           {...form.getInputProps(`groups.${index}.name`)}
         />
         <Box pos="relative">
           <TimeInput
-            label={labelled ? t('rides.sheet.field.time') : undefined}
-            description={labelled && !group.time ? t('rides.sheet.field.timeOfRide') : undefined}
+            label={t('rides.sheet.field.time')}
+            description={group.time ? undefined : t('rides.sheet.field.timeOfRide')}
             value={form.values.groups[index]?.time || ''}
             onChange={(e) =>
               form.setFieldValue(`groups.${index}.time`, e.currentTarget.value || undefined)
             }
             rightSection={
-              labelled && group.time ? (
+              group.time ? (
                 <ActionIcon
                   variant="subtle"
                   size="sm"
@@ -280,22 +244,9 @@ export function RideGroupFields({
               ) : undefined
             }
           />
-          {!labelled && group.time && (
-            <ActionIcon
-              variant="subtle"
-              size="sm"
-              pos="absolute"
-              right={30}
-              top="50%"
-              style={{ transform: 'translateY(-50%)' }}
-              onClick={() => form.setFieldValue(`groups.${index}.time`, undefined)}
-            >
-              <IconX size={14} />
-            </ActionIcon>
-          )}
         </Box>
         <NumberInput
-          label={labelled ? t('rides.sheet.field.speed') : undefined}
+          label={t('rides.sheet.field.speed')}
           placeholder={t('rides.create.form.groups.speed.placeholder', {
             unit: config.speedUnit,
           })}
@@ -309,7 +260,7 @@ export function RideGroupFields({
         />
         {team.enableGroupCapacity && (
           <NumberInput
-            label={labelled ? t('rides.sheet.field.capacity') : undefined}
+            label={t('rides.sheet.field.capacity')}
             placeholder={t('rides.create.form.groups.maxParticipants.placeholder')}
             min={1}
             value={form.values.groups[index]?.maxParticipants ?? ''}

@@ -24,7 +24,6 @@ import { hydrated } from './support/ui'
 
 test.setTimeout(120_000)
 
-const FLAG = 'pedalons-ride-sheet'
 type Auth = Parameters<typeof signIn>[1]
 
 const SECTORS: Array<[WindDirection, number, 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW']> = [
@@ -62,7 +61,6 @@ async function openPanel(
   teamSlug: string,
   ride: Pick<RideDto, 'slug'>
 ) {
-  await context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
   await signIn(context, organizer)
   await stubBasemap(page)
   await page.goto(editRidePath(teamSlug, ride.slug))

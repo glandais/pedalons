@@ -26,12 +26,8 @@ import { hydrated, toasts } from './support/ui'
 test.setTimeout(120_000)
 
 const main = (page: Page) => page.getByRole('main')
-const FLAG = 'pedalons-ride-sheet'
 
 type Auth = Parameters<typeof signIn>[1]
-
-const withSheet = (context: BrowserContext) =>
-  context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
 
 const isRidesPost = (r: Request, teamSlug: string) =>
   r.method() === 'POST' && new URL(r.url()).pathname === `/api/teams/${teamSlug}/rides`
@@ -50,7 +46,6 @@ function watchWrites(page: Page, teamSlug: string) {
 }
 
 async function openNew(page: Page, context: BrowserContext, organizer: Auth, teamSlug: string) {
-  await withSheet(context)
   await signIn(context, organizer)
   await stubBasemap(page)
   await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
@@ -67,7 +62,6 @@ async function openEdit(
   teamSlug: string,
   ride: Pick<RideDto, 'slug'>
 ) {
-  await withSheet(context)
   await signIn(context, organizer)
   await stubBasemap(page)
   await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
@@ -342,9 +336,11 @@ test.describe('deleting a draft', () => {
     await expect(
       toasts(page).filter({ hasText: `Parcours « ${route.name} » créé pour` })
     ).toBeVisible()
-    // The draft saves the route on the group
+    // The draft saves the route on the group, after its pause (slower on a loaded stack)
     await expect
-      .poll(async () => (await readRide(organizer, team.slug, ride.slug)).groups[0].routeSlug)
+      .poll(async () => (await readRide(organizer, team.slug, ride.slug)).groups[0].routeSlug, {
+        timeout: 15_000,
+      })
       .toBe(route.slug)
     await expect(footerState(page)).toContainText(/^Enregistré à/)
 

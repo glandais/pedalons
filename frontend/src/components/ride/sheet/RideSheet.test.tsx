@@ -4,7 +4,7 @@ import { MantineProvider } from '@mantine/core'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { makeQueryClient } from '@/lib/queryClient'
 import { ApiClientError } from '@/lib/apiError'
-import { ErrorCode, type RideDto, type RideRequest, type TeamDetailDto } from '@/api/dto'
+import { ErrorCode, Status, type RideDto, type RideRequest, type TeamDetailDto } from '@/api/dto'
 import type { SheetPersistence } from '../form/rideFormTypes'
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -114,15 +114,12 @@ vi.mock('../../route/RoutePreview', () => ({
     </div>
   ),
 }))
-// The sheet no longer goes through the previous form's menu and modals (WEB-250): importing one is a bug
+// The sheet has its own panel, not the route modals (WEB-250): importing one is a bug
 vi.mock('../../route/RoutePickerModal', () => {
   throw new Error('the sheet must not import RoutePickerModal')
 })
 vi.mock('../../route/CreateRouteModal', () => {
   throw new Error('the sheet must not import CreateRouteModal')
-})
-vi.mock('../routeMenu/RideRouteMenu', () => {
-  throw new Error('the sheet must not import RideRouteMenu')
 })
 vi.mock('./RouteChoicePanel', () => ({
   RouteChoicePanel: (props: Record<string, unknown>) => {
@@ -183,6 +180,30 @@ const baseValues = (over: Partial<RideRequest> = {}): RideRequest =>
     ...over,
   }) as unknown as RideRequest
 
+/**
+ * A draft that exists, published at « Publier »: what the sheet sends is what `onSubmit` receives
+ * (the previous form's « Enregistrer » is gone, docs/LEDGER_*.md WEB-256).
+ */
+function draftPersistence(onSubmit: (request: RideRequest) => void): SheetPersistence {
+  return {
+    mode: 'draft',
+    ride: { id: 'r0', slug: 'sortie', version: 1, status: Status.DRAFT },
+    save: vi.fn(async (request: RideRequest) => {
+      onSubmit(request)
+      return {
+        id: 'r0',
+        slug: 'sortie',
+        version: 2,
+        status: request.status,
+        groups: request.groups.map((_, i) => ({ id: `g${i}` })),
+      } as unknown as RideDto
+    }),
+    onPublished: vi.fn(),
+    onDeleteDraft: vi.fn(),
+    onReload: vi.fn(),
+  }
+}
+
 function renderSheet(
   values: RideRequest,
   onSubmit = vi.fn(),
@@ -196,10 +217,9 @@ function renderSheet(
           teamSlug="velo-club"
           allowedVisibilities={['PUBLIC']}
           initialValues={values}
-          onSubmit={onSubmit}
           onCancel={vi.fn()}
-          isPending={false}
-          {...extra}
+          persistence={extra.persistence ?? draftPersistence(onSubmit)}
+          participantCounts={extra.participantCounts}
         />
       </QueryClientProvider>
     </MantineProvider>
@@ -208,7 +228,7 @@ function renderSheet(
 }
 
 const save = async (onSubmit: ReturnType<typeof vi.fn>) => {
-  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Publier' }))
   await waitFor(() => expect(onSubmit).toHaveBeenCalled())
   return onSubmit.mock.calls[0][0] as RideRequest
 }
@@ -1118,9 +1138,7 @@ function sheetOf(values: RideRequest, p: SheetPersistence) {
           teamSlug="velo-club"
           allowedVisibilities={['PUBLIC']}
           initialValues={values}
-          onSubmit={vi.fn()}
           onCancel={vi.fn()}
-          isPending={false}
           persistence={p}
         />
       </QueryClientProvider>

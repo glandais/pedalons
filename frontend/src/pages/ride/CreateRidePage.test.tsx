@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import type { RideRequest } from '@/api/dto'
+import type { SheetPersistence } from '@/components/ride/form/rideFormTypes'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -100,13 +102,18 @@ vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
       : { data: undefined, isLoading: false }
   },
 }))
-// The page's data (templates, copies, default places), shared by both forms, through the previous
-// one: the sheet's own path is CreateRidePage.sheet.test.tsx (docs/LEDGER_*.md WEB-256).
-vi.mock('@/hooks/useRideSheetFlag', () => ({ useRideSheetFlag: () => [false, () => {}] }))
-vi.mock('../../components/ride/RideEditor', () => ({
-  RideEditor: ({
+// The page's data (templates, copies, default places): what it hands the sheet, and what the
+// sheet's first save sends. The sheet's own saving is CreateRidePage.sheet.test.tsx.
+vi.mock('@/pages/ride/rideSheetSave', () => ({
+  saveSheetRide: (teamSlug: string, data: unknown) => {
+    state.mutate({ teamSlug, data })
+    return Promise.resolve({ id: 'r9', slug: 'neuve', version: 1, status: 'DRAFT', groups: [] })
+  },
+}))
+vi.mock('../../components/ride/sheet/LazyRideSheet', () => ({
+  LazyRideSheet: ({
     initialValues,
-    onSubmit,
+    persistence,
     timezone,
   }: {
     initialValues: {
@@ -116,7 +123,7 @@ vi.mock('../../components/ride/RideEditor', () => ({
       startPlaceId?: string
       endPlaceId?: string
     }
-    onSubmit: (data: unknown) => void
+    persistence: SheetPersistence
     timezone?: string
   }) => (
     <div>
@@ -127,7 +134,16 @@ vi.mock('../../components/ride/RideEditor', () => ({
       <div data-testid="places">
         {initialValues.startPlaceId ?? '-'}|{initialValues.endPlaceId ?? '-'}
       </div>
-      <button onClick={() => onSubmit(initialValues)}>submit</button>
+      <button
+        onClick={async () => {
+          const ride = await persistence.save(initialValues as unknown as RideRequest, {
+            silent: false,
+          })
+          if (ride) persistence.onCreated?.(ride)
+        }}
+      >
+        submit
+      </button>
     </div>
   ),
 }))
@@ -464,14 +480,12 @@ describe('CreateRidePage — « Sur quelle base »', () => {
     expect(client.getQueryData(['template', 'velo-club', TEMPLATE.slug])).toEqual(TEMPLATE)
   })
 
-  it('refreshes the templates once a ride made from one is created (the number moved)', () => {
+  it('refreshes the templates once a ride made from one is created (the number moved)', async () => {
     const client = new QueryClient()
     const invalidate = vi.spyOn(client, 'invalidateQueries')
-    state.mutate = vi.fn((_vars, options: { onSuccess: (r: { slug: string }) => void }) =>
-      options.onSuccess({ slug: 'neuve' })
-    )
     renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche', undefined, client)
     fireEvent.click(screen.getByText('submit'))
+    await waitFor(() => expect(invalidate).toHaveBeenCalled())
 
     const predicates = invalidate.mock.calls
       .map(
@@ -485,14 +499,12 @@ describe('CreateRidePage — « Sur quelle base »', () => {
     expect(hits(['/api/teams/autre/ride-templates'])).toBe(false)
   })
 
-  it('leaves the templates alone when the ride has none', () => {
+  it('leaves the templates alone when the ride has none', async () => {
     const client = new QueryClient()
     const invalidate = vi.spyOn(client, 'invalidateQueries')
-    state.mutate = vi.fn((_vars, options: { onSuccess: (r: { slug: string }) => void }) =>
-      options.onSuccess({ slug: 'neuve' })
-    )
     renderAt('/teams/velo-club/rides/new?blank=1', undefined, client)
     fireEvent.click(screen.getByText('submit'))
+    await waitFor(() => expect(invalidate).toHaveBeenCalled())
     const templateHits = invalidate.mock.calls.filter(([filters]) =>
       (filters as { predicate?: (q: { queryKey: unknown[] }) => boolean }).predicate?.({
         queryKey: ['/api/teams/velo-club/ride-templates'],

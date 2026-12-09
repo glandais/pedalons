@@ -6,11 +6,9 @@ import { parisDaysAhead, parisWallClock, pickDateTime, wallTime } from './suppor
 import { addMember, newTeam, newUser, roleSession, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import { pickIntoEmptyPickerEitherWay } from './support/p2-rides'
-import { groupCard, joinGroup, newRide, openRide } from './support/rides'
+import { groupCard, joinGroup, newRide, openRide, readRide } from './support/rides'
+import { draftSaved, fillGroup, nameNewRide, sheetReady } from './support/rideSheet'
 import { hydrated } from './support/ui'
-
-// Written against the previous ride form, kept by this browser until it goes (docs/LEDGER_*.md WEB-256)
-test.use({ previousRideForm: true })
 
 /**
  * What the P2 audit left out for rides (docs/LEDGER_*.md WEB-7): the leader marked in the
@@ -69,7 +67,7 @@ test.describe('the participants modal', () => {
 })
 
 test.describe('a scheduled publication in the past', () => {
-  test('is refused by the editor: the error shows and « Créer la sortie » stays disabled', async ({
+  test('is refused by the sheet: the error shows, « Publier » stays disabled and nothing is saved', async ({
     page,
   }) => {
     const { team, organizer } = await ridingTeam('programmée passée')
@@ -80,20 +78,19 @@ test.describe('a scheduled publication in the past', () => {
     await expect(
       main(page).getByRole('heading', { name: 'Créer une sortie', level: 1 })
     ).toBeVisible()
-    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
-    await hydrated(title)
-    await title.fill(rideName)
+    await sheetReady(page)
+    const rideSlug = await nameNewRide(page, team.slug, rideName)
     await pickDateTime(
       page,
       main(page).getByRole('button', { name: 'Départ' }),
       parisDaysAhead(4, 9, 0)
     )
-    await main(page).getByRole('textbox', { name: 'Nom du groupe' }).fill(unique('Groupe'))
-    await expect(main(page).getByRole('radio', { name: 'Brouillon' })).toBeChecked()
-    // The form is complete: only the date below may shut its submit (RideEditor disables it on
+    await fillGroup(page, 0, { name: unique('Groupe') })
+    // The sheet is complete: only the date below may shut « Publier » (disabled on
     // !form.isValid()), otherwise the assertion at the end would hold whatever the date.
-    const create = main(page).getByRole('button', { name: 'Créer la sortie' })
-    await expect(create).toBeEnabled()
+    const publish = page.getByTestId('sheet-publish')
+    await expect(publish).toBeEnabled()
+    await draftSaved(page)
     // Yesterday: the picker offers past days, the form is what refuses them.
     await pickIntoEmptyPickerEitherWay(
       page,
@@ -101,12 +98,12 @@ test.describe('a scheduled publication in the past', () => {
       parisDaysAhead(-1, 9, 0)
     )
 
-    // The form says so under the field and keeps its submit shut: nothing can be sent.
+    // The sheet says so under the field and keeps « Publier » shut; the draft keeps no schedule.
     await expect(
       main(page).getByText('La date de publication doit être dans le futur', { exact: true })
     ).toBeVisible()
-    await expect(create).toBeDisabled()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?blank=1$`))
+    await expect(publish).toBeDisabled()
+    expect((await readRide(organizer, team.slug, rideSlug)).publishAt).toBeUndefined()
   })
 })
 

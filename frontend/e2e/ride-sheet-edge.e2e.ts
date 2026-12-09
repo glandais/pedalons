@@ -24,18 +24,13 @@ import { hydrated } from './support/ui'
 test.setTimeout(120_000)
 
 const main = (page: Page) => page.getByRole('main')
-const FLAG = 'pedalons-ride-sheet'
 
 type Auth = Parameters<typeof signIn>[1]
-
-const withSheet = (context: BrowserContext) =>
-  context.addInitScript((key) => localStorage.setItem(key, '1'), FLAG)
 
 const isRidePut = (r: Request, teamSlug: string, rideSlug: string) =>
   r.method() === 'PUT' && new URL(r.url()).pathname === `/api/teams/${teamSlug}/rides/${rideSlug}`
 
 async function open(page: Page, context: BrowserContext, organizer: Auth, path: string) {
-  await withSheet(context)
   await signIn(context, organizer)
   await stubBasemap(page)
   await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')

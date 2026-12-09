@@ -2,13 +2,13 @@ Chaque équipe a une offre, Essentielle ou Illimitée. Une équipe nouvellement 
 
 ## Ce que permet chaque offre
 
-| | Essentielle | Illimitée |
-|---|---|---|
-| Membres | 25 au plus | sans limite |
-| Parcours tracés sur la carte | 20 enregistrements par mois | sans limite |
-| Import de fichiers GPX | sans limite | sans limite |
-| Sorties, voyages, publications, annonces | sans limite | sans limite |
-| Envoi vers les compteurs, notifications, calendrier | inclus | inclus |
+|                                                     | Essentielle                 | Illimitée   |
+| --------------------------------------------------- | --------------------------- | ----------- |
+| Membres                                             | 25 au plus                  | sans limite |
+| Parcours tracés sur la carte                        | 20 enregistrements par mois | sans limite |
+| Import de fichiers GPX                              | sans limite                 | sans limite |
+| Sorties, voyages, publications, annonces            | sans limite                 | sans limite |
+| Envoi vers les compteurs, notifications, calendrier | inclus                      | inclus      |
 
 ## Ce qui compte dans la limite mensuelle
 

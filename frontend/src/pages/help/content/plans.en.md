@@ -2,13 +2,13 @@ Each team has a plan, Essential or Unlimited. A newly created team is on the Ess
 
 ## What each plan allows
 
-| | Essential | Unlimited |
-|---|---|---|
-| Members | 25 at most | no limit |
-| Routes drawn on the map | 20 saves a month | no limit |
-| GPX imports | no limit | no limit |
-| Rides, trips, posts, ads | no limit | no limit |
-| Sending to bike computers, notifications, calendar | included | included |
+|                                                    | Essential        | Unlimited |
+| -------------------------------------------------- | ---------------- | --------- |
+| Members                                            | 25 at most       | no limit  |
+| Routes drawn on the map                            | 20 saves a month | no limit  |
+| GPX imports                                        | no limit         | no limit  |
+| Rides, trips, posts, ads                           | no limit         | no limit  |
+| Sending to bike computers, notifications, calendar | included         | included  |
 
 ## What counts towards the monthly limit
 
