@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **845 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
+Index des **846 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -209,7 +209,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
-- [x] [`WEB-306`](ledger/WEB/WEB-306.md) Carte : libellés du fond dans la langue de l'interface (styles par langue de cycling-style) — en partie, le reste est ouvert
+- [x] [`WEB-306`](ledger/WEB/WEB-306.md) Carte : libellés du fond dans la langue de l'interface (styles par langue de cycling-style) — 2026-12-09
 - [x] [`WEB-301`](ledger/WEB/WEB-301.md) Éditeur de texte : noms accessibles des boutons en anglais, et lieu du générateur qui ne se choisit pas — 2026-12-09
 - [x] [`WEB-300`](ledger/WEB/WEB-300.md) Formulaires de sortie : cibles de 34 px au doigt, bouton « Recaler l'arrivée » débordé, écart orange peu lisible — 2026-12-09
 - [x] [`WEB-299`](ledger/WEB/WEB-299.md) Planificateur au bureau : erreur invisible sur une carte étroite, mini-carte sur les boutons d'une fenêtre basse — 2026-12-09
