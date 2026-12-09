@@ -152,33 +152,6 @@ internal fun CodeContent(deviceCode: DeviceCodeResponse) {
 }
 
 @Composable
-internal fun PollingContent(userCode: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = userCode,
-                style =
-                    MaterialTheme.typography.displaySmall.copy(
-                        letterSpacing = 4.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.auth_waiting),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-}
-
-@Composable
 internal fun SuccessContent() {
     Box(
         modifier = Modifier.fillMaxSize(),

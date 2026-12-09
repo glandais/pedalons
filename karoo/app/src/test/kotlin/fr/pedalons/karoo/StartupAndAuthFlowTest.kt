@@ -12,7 +12,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -49,6 +48,18 @@ class StartupAndAuthFlowTest : AppTestBase() {
             "https://www.pedalons.fr",
             intent!!.getStringExtra(AuthActivity.EXTRA_BASE_URL),
         )
+    }
+
+    @Test
+    fun connectScreen_selectKey_startsTheSignInLikeTheButton() {
+        // API-187: the keys act on the screen shown, not on the navigation hidden under it.
+        launch()
+        waitForText("Sign in")
+        next()
+        select()
+
+        assertStartedClass(startedForResult(), AuthActivity::class.java)
+        assertNotFinishing()
     }
 
     @Test
@@ -304,13 +315,8 @@ class StartupAndAuthFlowTest : AppTestBase() {
             backend.paths().toString(),
             rest.all { it.isRefresh || it.bearer == "refreshed" },
         )
-        // CHARACTERIZATION: the startup effect restarts while its first refresh is in flight, so
-        // the
-        // same refresh token is sent several times at once (up to 4 observed) — with the rotation
-        // of
-        // SEC-11 the server may take the repeats for replays. The count is racy: only "at least
-        // one".
-        assertTrue(backend.paths().toString(), backend.requests.count { it.isRefresh } >= 1)
+        // One refresh: the same refresh token sent twice would read as a replay (SEC-11).
+        assertEquals(backend.paths().toString(), 1, backend.requests.count { it.isRefresh })
         assertTrue(backend.requests.filter { it.isRefresh }.all { it.body.contains("old-refresh") })
     }
 
@@ -328,22 +334,11 @@ class StartupAndAuthFlowTest : AppTestBase() {
     }
 
     /**
-     * CHARACTERIZATION: measured today on a cold start with an expired token: 4 refreshes (the same
-     * refresh token replayed, SEC-11), 0 or 1 account check (racy) and 3 route loads. These are
-     * ceilings: a refactor may lower them, never raise them. The target is in the @Ignore'd test
-     * below; when it is reached, delete this one and un-ignore that one.
+     * A cold start with an expired token makes one refresh (never the same refresh token replayed,
+     * SEC-11), one account check and one load: `runSession` chains them (API-188, API-190).
      */
     @Test
-    fun coldStartWithAnExpiredToken_requestCountsNeverGetWorse() {
-        val (refreshes, accountChecks, routeLoads) = coldStartCounts()
-        assertTrue("refreshes: $refreshes", refreshes in 1..4)
-        assertTrue("account checks: $accountChecks", accountChecks <= 1)
-        assertTrue("route loads: $routeLoads", routeLoads in 1..3)
-    }
-
-    @Ignore("Target of the ViewModel refactor: no replayed refresh token, no duplicate load")
-    @Test
-    fun coldStartWithAnExpiredToken_targetIsOneOfEach() {
+    fun coldStartWithAnExpiredToken_isOneOfEach() {
         val (refreshes, accountChecks, routeLoads) = coldStartCounts()
         assertEquals(1, refreshes)
         assertEquals(1, accountChecks)
@@ -397,9 +392,8 @@ class StartupAndAuthFlowTest : AppTestBase() {
         waitForText("Sign in")
         assertNull(runBlocking { auth.getRefreshToken() })
         assertNull(runBlocking { auth.getValidAccessToken() })
-        // CHARACTERIZATION: the refresh is attempted again by the routes load after the account
-        // check gave up, so the server sees at least two refreshes with the same token.
-        assertTrue(backend.requests.count { it.isRefresh } >= 1)
+        // Refused once, never asked again with the same token.
+        assertEquals(1, backend.requests.count { it.isRefresh })
         assertTrue(backend.requests.none { it.path == "/api/device/routes" })
         assertTrue(backend.requests.none { it.path == "/api/device/me" })
     }

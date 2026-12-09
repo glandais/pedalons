@@ -53,6 +53,8 @@ internal sealed interface MainIntent {
 internal enum class MainEffect {
     Finish,
     StartGpsConnect,
+    /** The sign-in screen, as the « Se connecter » button opens it. */
+    StartAuth,
 }
 
 /**
@@ -96,10 +98,33 @@ internal class MainViewModel(
 
     // === Keys and touch ===
 
+    /**
+     * A key acts on the screen shown, as its touch buttons do (docs/LEDGER_*.md API-187): Back
+     * closes the app on every status screen, Select presses the screen's one button (sign in,
+     * retry), the other keys do nothing. Only the content screens drive [BrowseState].
+     */
     fun onKey(key: KarooKey) {
-        // Keys are swallowed while connecting.
-        if (!_state.value.karooReady) return
-        val browse = _state.value.browse
+        val state = _state.value
+        when (state.screen()) {
+            MainScreenKind.CONTENT -> onBrowseKey(key, state.browse)
+            MainScreenKind.CONNECT ->
+                when (key) {
+                    KarooKey.SELECT -> channel.trySend(MainEffect.StartAuth)
+                    KarooKey.BACK -> channel.trySend(MainEffect.Finish)
+                    else -> Unit
+                }
+            MainScreenKind.ERROR ->
+                when (key) {
+                    KarooKey.SELECT -> reload()
+                    KarooKey.BACK -> channel.trySend(MainEffect.Finish)
+                    else -> Unit
+                }
+            MainScreenKind.SKELETON,
+            MainScreenKind.EMPTY -> if (key == KarooKey.BACK) channel.trySend(MainEffect.Finish)
+        }
+    }
+
+    private fun onBrowseKey(key: KarooKey, browse: BrowseState) {
         when (key) {
             KarooKey.NEXT -> setBrowse(browse.move(1))
             KarooKey.PREVIOUS -> setBrowse(browse.move(-1))

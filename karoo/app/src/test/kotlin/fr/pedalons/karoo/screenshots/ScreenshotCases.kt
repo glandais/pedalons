@@ -25,7 +25,6 @@ import fr.pedalons.karoo.auth.ErrorContent
 import fr.pedalons.karoo.auth.ExpiredContent
 import fr.pedalons.karoo.auth.GpsConnectContent
 import fr.pedalons.karoo.auth.LoadingContent
-import fr.pedalons.karoo.auth.PollingContent
 import fr.pedalons.karoo.auth.SuccessContent
 import fr.pedalons.karoo.browse.NavState
 import fr.pedalons.karoo.browse.SyncState
@@ -661,8 +660,6 @@ abstract class ScreenshotCases(private val language: String) {
     @Test fun auth_loading() = shot("auth_loading") { LoadingContent() }
 
     @Test fun auth_code() = shot("auth_code") { CodeContent(code) }
-
-    @Test fun auth_polling() = shot("auth_polling") { PollingContent("ABC123") }
 
     @Test fun auth_success() = shot("auth_success") { SuccessContent() }
 

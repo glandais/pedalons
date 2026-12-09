@@ -92,8 +92,11 @@ app/src/main/kotlin/fr/pedalons/karoo/
   for a 5xx or an unreadable body) shown by the error screen in words, never the raw answer. An
   account that could not be read is an error, not a linked account; `MainActivity` only forwards keys, activity results and collects `effects`.
 - `NavState` is a stack-based state machine driven by the Karoo keys (`KarooKey` -> `onKey`). Keys act
-  on `BrowseState` whatever `MainUiState.screen()` shows, and are ignored until the Karoo system
-  service is connected.
+  on the screen `MainUiState.screen()` shows, as its touch buttons do (API-187): only the content
+  screens drive `BrowseState`; on the skeleton (Karoo system service not connected yet, or a load),
+  the error, the empty and the sign-in screens Back closes the app, Select presses the screen's one
+  button (« Sign in » opens `AuthActivity` through `MainEffect.StartAuth`, « Retry » reloads), the
+  other keys do nothing.
 - Home lists `homeEntries()`: « My next rides » always first, then Rides and
   Routes (Routes first when there is no ride). An empty entry stays visible with its empty text.
 - « My next rides » is `RoutesResponse.registeredItems()`: the ride groups (`registeredGroups`) and
@@ -203,8 +206,9 @@ Signing secrets (`KAROO_KEYSTORE_BASE64`, `KAROO_KEYSTORE_PASSWORD`, `KAROO_KEY_
 ## Tests
 
 Harness that pinned the app's behaviour during the refactor (ViewModels, repositories, files), which
-has landed; it now guards the new code. `StartupAndAuthFlowTest.coldStartWithAnExpiredToken_targetIsOneOfEach`
-passes: the owner can remove its `@Ignore` and delete the characterization ceiling test. JVM only — Robolectric, no device, no network. Everything runs
+has landed; it now guards the new code. A cold start with an expired token makes exactly one refresh, one
+account check and one load (`StartupAndAuthFlowTest.coldStartWithAnExpiredToken_isOneOfEach`, API-190);
+`MainViewModelTest` runs the mocked network on the test dispatcher, without real-time waits. JVM only — Robolectric, no device, no network. Everything runs
 through one command, which is also the end of `check.sh` and the karoo job of `ci.yml`:
 
 ```bash

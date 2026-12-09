@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **841 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
+Index des **842 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -533,7 +533,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-194`](ledger/API/API-194.md) Les lignes du Karoo ont la structure des cartes de l'app : boîte du jour, « Départ 09:30 », lieu, état — 2026-11-13
 - [x] [`API-193`](ledger/API/API-193.md) Karoo aligné sur l'app : recette sur appareil — 2026-11-13
 - [x] [`API-191`](ledger/API/API-191.md) L'app Karoo écrit comme l'app et le site : formats, mots, fuseau — 2026-11-13
+- [x] [`API-190`](ledger/API/API-190.md) Karoo : finir le filet de tests — en partie, le reste est ouvert
 - [x] [`API-188`](ledger/API/API-188.md) Karoo : erreurs de chargement traitées différemment selon le chemin — 2026-11-17
+- [x] [`API-187`](ledger/API/API-187.md) Karoo : les touches agissent sous l'écran affiché — 2026-12-09
 - [x] [`API-186`](ledger/API/API-186.md) Karoo : une synchro qui échoue ou réussit à tort — 2026-12-01
 - [x] [`API-185`](ledger/API/API-185.md) Événements datés : « à venir » puis « plus tôt » dans une même liste paginée — 2026-11-12
 - [x] [`API-184`](ledger/API/API-184.md) Listes paginées : ordre total, et membres par nom — 2026-11-12

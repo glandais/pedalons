@@ -62,23 +62,28 @@ class MainViewModelTest {
         configure: Backend.() -> Unit = {},
     ): Rig {
         val backend = Backend().apply(configure)
-        val engine = MockEngine { request ->
-            backend.requests += "${request.method.value} ${request.url.encodedPath}"
-            val json = HttpHeaders.ContentType to listOf("application/json")
-            when (request.url.encodedPath) {
-                "/api/device/oauth/token" ->
-                    respond(refreshed, HttpStatusCode.OK, headersOf(json.first, json.second))
-                "/api/device/me" ->
-                    respond(backend.me, HttpStatusCode.OK, headersOf(json.first, json.second))
-                else ->
-                    respond(
-                        if (backend.routesStatus == HttpStatusCode.OK) routesJson else "",
-                        backend.routesStatus,
-                        headersOf(json.first, json.second),
-                    )
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        // On the test dispatcher, the mocked network answers on the virtual clock (API-190).
+        val engine = MockEngine.create {
+            this.dispatcher = dispatcher
+            addHandler { request ->
+                backend.requests += "${request.method.value} ${request.url.encodedPath}"
+                val json = HttpHeaders.ContentType to listOf("application/json")
+                when (request.url.encodedPath) {
+                    "/api/device/oauth/token" ->
+                        respond(refreshed, HttpStatusCode.OK, headersOf(json.first, json.second))
+                    "/api/device/me" ->
+                        respond(backend.me, HttpStatusCode.OK, headersOf(json.first, json.second))
+                    else ->
+                        respond(
+                            if (backend.routesStatus == HttpStatusCode.OK) routesJson else "",
+                            backend.routesStatus,
+                            headersOf(json.first, json.second),
+                        )
+                }
             }
         }
-        val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
         val vm =
             MainViewModel(
                 connect = {
@@ -93,15 +98,10 @@ class MainViewModelTest {
         return Rig(tokens, backend, vm, scope, gate)
     }
 
-    // The mocked network answers on its own threads, which the virtual clock cannot see: wait in
-    // real time for [until], or for a quiet period when it is a "nothing happens" check.
+    // Everything runs on the virtual clock: [until] must hold once it is idle.
     private fun TestScope.settle(until: (() -> Boolean)? = null) {
-        repeat(if (until == null) 10 else 300) {
-            advanceUntilIdle()
-            if (until?.invoke() == true) return
-            Thread.sleep(10)
-        }
-        if (until != null) throw AssertionError("did not settle")
+        advanceUntilIdle()
+        if (until != null && !until()) throw AssertionError("did not settle")
     }
 
     private fun Rig.start() {
@@ -224,20 +224,68 @@ class MainViewModelTest {
     }
 
     @Test
-    fun keysBeforeTheKarooIsReady_areIgnored() = runTest {
+    fun keysBeforeTheKarooIsReady_onlyBackActs_andClosesTheApp() = runTest {
+        // API-187: the skeleton's touch Back closes the app, its key does the same.
         val gate = CompletableDeferred<Unit>()
         val rig = rig(gate = gate)
         rig.start()
         settle()
-        rig.vm.onKey(KarooKey.BACK)
+        rig.vm.onKey(KarooKey.SELECT)
+        rig.vm.onKey(KarooKey.NEXT)
         settle()
         assertTrue(rig.effects.isEmpty())
-
-        gate.complete(Unit)
-        settle { rig.content() }
         rig.vm.onKey(KarooKey.BACK)
         settle { rig.effects.isNotEmpty() }
         assertEquals(listOf(MainEffect.Finish), rig.effects)
+        rig.scope.cancel()
+    }
+
+    @Test
+    fun onTheErrorScreen_keysDoNotDriveTheHiddenNavigation() = runTest {
+        // API-187: Select used to open « My next rides » unseen, a second one to start a sync.
+        val rig = rig()
+        rig.start()
+        settle { rig.content() }
+        rig.backend.routesStatus = HttpStatusCode.InternalServerError
+        rig.vm.onIntent(MainIntent.Refresh)
+        settle { rig.state.screen() == MainScreenKind.ERROR }
+        val browse = rig.state.browse
+        rig.vm.onKey(KarooKey.NEXT)
+        rig.vm.onKey(KarooKey.PREVIOUS)
+        settle()
+        assertEquals(browse, rig.state.browse)
+
+        rig.vm.onKey(KarooKey.BACK)
+        settle { rig.effects.isNotEmpty() }
+        assertEquals(listOf(MainEffect.Finish), rig.effects)
+        assertEquals(browse, rig.state.browse)
+        rig.scope.cancel()
+    }
+
+    @Test
+    fun onTheErrorScreen_selectRetries() = runTest {
+        val rig = rig { routesStatus = HttpStatusCode.InternalServerError }
+        rig.start()
+        settle { rig.state.screen() == MainScreenKind.ERROR }
+        rig.backend.routesStatus = HttpStatusCode.OK
+        rig.vm.onKey(KarooKey.SELECT)
+        settle { rig.content() }
+        assertEquals(NavState.Home, rig.state.browse.current)
+        assertTrue(rig.effects.isEmpty())
+        rig.scope.cancel()
+    }
+
+    @Test
+    fun onTheConnectScreen_selectOpensTheSignIn_andBackCloses() = runTest {
+        val rig = rig { routesStatus = HttpStatusCode.Unauthorized }
+        rig.start()
+        settle { rig.state.screen() == MainScreenKind.CONNECT }
+        rig.vm.onKey(KarooKey.NEXT)
+        rig.vm.onKey(KarooKey.SELECT)
+        settle { rig.effects.isNotEmpty() }
+        rig.vm.onKey(KarooKey.BACK)
+        settle { rig.effects.size == 2 }
+        assertEquals(listOf(MainEffect.StartAuth, MainEffect.Finish), rig.effects)
         rig.scope.cancel()
     }
 

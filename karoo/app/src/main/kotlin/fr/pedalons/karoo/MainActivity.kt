@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
                 when (it) {
                     MainEffect.Finish -> finish()
                     MainEffect.StartGpsConnect -> startGpsConnectFlow()
+                    MainEffect.StartAuth -> startAuthFlow()
                 }
             }
         }

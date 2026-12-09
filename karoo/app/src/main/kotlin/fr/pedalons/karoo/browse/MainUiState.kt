@@ -19,7 +19,7 @@ internal enum class MainScreenKind {
 
 /** What the main screen shows, all of it. */
 internal data class MainUiState(
-    /** The Karoo System Service is connected: until then keys are ignored. */
+    /** The Karoo System Service is connected: until then the skeleton shows, and only Back acts. */
     val karooReady: Boolean = false,
     val auth: AuthStatus = AuthStatus.UNKNOWN,
     val isLoading: Boolean = true,
