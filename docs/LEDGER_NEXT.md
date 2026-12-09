@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **144 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **141 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -96,9 +96,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Défauts de la recette web du 9 décembre 2026
 
-- [ ] **P2** [`WEB-297`](ledger/WEB/WEB-297.md) Au téléphone, un titre long élargit toute la page, et son infobulle ne s'ouvre pas au doigt (S)
-- [ ] **P2** [`WEB-296`](ledger/WEB/WEB-296.md) Planificateur : la mini-carte ne dessine jamais le tracé (XS)
-- [ ] **P2** [`WEB-295`](ledger/WEB/WEB-295.md) Passer de la feuille de sortie à l'ancien formulaire fait refuser l'enregistrement (XS)
 - [ ] **P3** [`WEB-301`](ledger/WEB/WEB-301.md) Éditeur de texte : noms accessibles des boutons en anglais, et lieu du générateur qui ne se choisit pas (XS)
 - [ ] **P3** [`WEB-300`](ledger/WEB/WEB-300.md) Formulaires de sortie : cibles de 34 px au doigt, bouton « Recaler l'arrivée » débordé, écart orange peu lisible (S)
 - [ ] **P3** [`WEB-299`](ledger/WEB/WEB-299.md) Planificateur au bureau : erreur invisible sur une carte étroite, mini-carte sur les boutons d'une fenêtre basse (S)

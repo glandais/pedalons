@@ -46,7 +46,8 @@ interface DetailHeaderProps {
  * The one header of every detail page (docs/LEDGER_*.md WEB-206, docs/plans/2026-11-25-en-tetes-de-pages.md §1):
  *
  * 1. the title is the page's single `h1`, wrapping on two lines then ending with an ellipsis, with
- *    its full text in a tooltip when (and only when) it is cut;
+ *    its full text in a tooltip when (and only when) it is cut; a tap unfolds it, as no tooltip
+ *    opens under a finger (docs/LEDGER_*.md WEB-297);
  * 2. the actions sit on the right, in one fixed order that belongs to this component, never to the
  *    page: primary, GPS, edit, retouch, share, `⋯`;
  * 3. a page gives each action by name; an absent one leaves no hole;
@@ -70,6 +71,7 @@ export function DetailHeader({
 }: DetailHeaderProps) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [clamped, setClamped] = useState(false)
+  const [unfolded, setUnfolded] = useState(false)
   // Measured when the pointer arrives: jsdom has no layout, so tests never see a tooltip. No focus
   // event — an h1 takes no focus —, and a screen reader reads the whole title, clamped or not.
   const measure = () => {
@@ -99,16 +101,19 @@ export function DetailHeader({
                   multiline
                   w={320}
                   disabled={!clamped}
-                  events={{ hover: true, focus: false, touch: true }}
+                  events={{ hover: true, focus: false, touch: false }}
                 >
                   <Title
                     order={1}
                     size="h2"
                     ref={titleRef}
-                    lineClamp={2}
+                    lineClamp={unfolded ? undefined : 2}
                     style={{ overflowWrap: 'anywhere' }}
                     onMouseEnter={measure}
-                    onTouchStart={measure}
+                    onClick={(event) => {
+                      const { pointerType } = event.nativeEvent as PointerEvent
+                      if (pointerType === 'touch') setUnfolded((on) => !on)
+                    }}
                   >
                     {title}
                   </Title>

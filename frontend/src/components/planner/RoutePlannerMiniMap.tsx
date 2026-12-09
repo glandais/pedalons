@@ -141,5 +141,9 @@ export function RoutePlannerMiniMap({ center, routeGeoJson }: RoutePlannerMiniMa
 /** The route of the inset: the trace colour of the style it is drawn over. */
 function MiniTrace() {
   const { roles } = useMapPalette()
-  return <TraceLayers id="mini-route-line" stroke="trackMini" color={roles.track} />
+  // Named: `<Source>` only hands its id to its direct children, and this component is in between
+  // (docs/LEDGER_*.md WEB-296)
+  return (
+    <TraceLayers id="mini-route-line" source="mini-route" stroke="trackMini" color={roles.track} />
+  )
 }

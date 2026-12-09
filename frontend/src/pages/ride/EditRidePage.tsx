@@ -1,6 +1,6 @@
 import { useVisibilityAlignment } from '@/components/visibility/useVisibilityAlignment'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
-import type { IncompatibleRouteDto } from '@/api/dto'
+import type { IncompatibleRouteDto, RideDto } from '@/api/dto'
 import { useRef, useState } from 'react'
 import { useParams, Navigate, useNavigate } from 'react-router-dom'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
@@ -39,7 +39,13 @@ export function EditRidePage() {
   const queryClient = useQueryClient()
   const { team: teamQuery, ride: rideQuery } = useEditRideFormData(teamSlug, rideSlug)
   const { data: team, isLoading: isLoadingTeam } = teamQuery
-  const { data: ride, isLoading: isLoadingRide } = rideQuery
+  const { data: loadedRide, isLoading: isLoadingRide } = rideQuery
+  // The sheet's last save, which the query does not hold: changing forms starts from it, or the
+  // previous form would send the version and the values of before (docs/LEDGER_*.md WEB-295)
+  const lastSaved = useRef<RideDto | undefined>(undefined)
+  const [savedRide, setSavedRide] = useState<RideDto>()
+  const ride =
+    loadedRide && savedRide && savedRide.version > loadedRide.version ? savedRide : loadedRide
 
   const updateMutation = useUpdateRide()
   const changeSlugMutation = useChangeRideSlug()
@@ -129,8 +135,10 @@ export function EditRidePage() {
     mode: modeAtOpen.current,
     ride: { id: ride.id, slug: rideSlug!, version: ride.version, status: ride.status },
     save: (request, ctx) => saveSheetRide(teamSlug!, request, ctx),
-    onSaved: (_saved, _sent, aligned) =>
-      aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug)),
+    onSaved: (saved, _sent, aligned) => {
+      lastSaved.current = saved
+      aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
+    },
     onPublished: (published) =>
       leaving(
         i18next.t(
@@ -157,6 +165,14 @@ export function EditRidePage() {
   }
   // The sheet has saved what waited and said what is left (`onDirtyChange`) before calling this
   const close = () => leaving(undefined, !unsaved.current)(paths.ride(teamSlug!, rideSlug!))
+
+  const switchForm = (toSheet: boolean) => {
+    const saved = lastSaved.current
+    const newest = saved && saved.version > ride.version ? saved : ride
+    setSavedRide(newest)
+    loadedVersion.current = newest.version
+    setSheet(toSheet)
+  }
 
   const handleSlugChange = async (newSlug: string) => {
     await changeSlugMutation.mutateAsync(
@@ -195,7 +211,7 @@ export function EditRidePage() {
 
       <RideFormChooser
         sheet={sheet}
-        onSwitch={setSheet}
+        onSwitch={switchForm}
         isDirty={() => unsaved.current}
         team={team}
         allowedVisibilities={allowedVisibilitiesFor(team, 'ride', ride.permissions)}

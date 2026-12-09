@@ -48,7 +48,7 @@ vi.mock('@/pages/ride/rideFormData', () => ({
     },
     ride: { data: ride, isLoading: false },
   }),
-  rideToRequest: () => ({ name: 'Sortie', groups: [{ name: 'A' }] }),
+  rideToRequest: (r: { name: string }) => ({ name: r.name, groups: [{ name: 'A' }] }),
 }))
 vi.mock('@/pages/ride/rideDetailData', () => ({ invalidateRideWeather: vi.fn() }))
 vi.mock('../../api/endpoints/rides/rides', () => ({
@@ -121,6 +121,19 @@ describe('EditRidePage, the previous form (WEB-262)', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Recharger' }))
     expect(reload).toHaveBeenCalled()
     vi.unstubAllGlobals()
+  })
+
+  it('starts from what the sheet saved when switching to it (WEB-295)', () => {
+    renderPage()
+    const chooser = () => state.form as RideFormProps & { onSwitch: (sheet: boolean) => void }
+    act(() => {
+      const saved = { ...ride, version: 9, name: 'Sortie renommée' } as never
+      chooser().persistence!.onSaved!(saved, {} as never, undefined)
+      chooser().onSwitch(false)
+    })
+    expect(chooser().initialValues.name).toBe('Sortie renommée')
+    submit()
+    expect(state.mutate.mock.calls[0][0].data.expectedVersion).toBe(9)
   })
 
   it('leaves any other refusal to the visibility question', () => {
