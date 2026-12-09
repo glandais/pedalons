@@ -523,7 +523,7 @@ www.pedalons.fr {
 	reverse_proxy 127.0.0.1:8090
 }
 
-staging.pedalons.fr, staging.np.pedalons.fr {
+staging.pedalons.fr {
 	# The staging site renders `index, follow` like production: only this header keeps it out of
 	# search engines. Every staging domain needs it.
 	header X-Robots-Tag "noindex, nofollow"
