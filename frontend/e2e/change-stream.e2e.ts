@@ -109,4 +109,35 @@ test.describe('change stream', () => {
       timeout: 15_000,
     })
   })
+
+  // API-260: every signal after a slug change carries the new slug, so the page open under the old
+  // one is told by `previousSlug`, reads it again and moves to the new address.
+  test('a ride given a new address by someone else moves the open page there', async ({ page }) => {
+    const { team, organizer, member, ride } = await setup('adresse')
+    await openRide(page, member, team.slug, ride)
+
+    const newSlug = `${ride.slug}-nouvelle`
+    await withApi(organizer, async (api) =>
+      expectOk(
+        await api.patch(`/api/teams/${team.slug}/rides/${ride.slug}/slug`, {
+          data: { slug: newSlug },
+        })
+      )
+    )
+
+    await expect(page).toHaveURL(new RegExp(`/sorties/${newSlug}$`), { timeout: 15_000 })
+
+    // And the later signals, which carry the new slug, reach it.
+    const renamed = unique('Sortie déménagée')
+    await withApi(organizer, async (api) =>
+      expectOk(
+        await api.put(`/api/teams/${team.slug}/rides/${newSlug}`, {
+          data: rideRequest(await readRide(organizer, team.slug, newSlug), { name: renamed }),
+        })
+      )
+    )
+    await expect(main(page).getByRole('heading', { name: renamed, level: 1 })).toBeVisible({
+      timeout: 15_000,
+    })
+  })
 })

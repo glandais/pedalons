@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { ChangeEventDto } from '@/api/dto'
 import { useAuthStore } from '@/store/authStore'
 import { refreshAccessToken, type RefreshResult } from '@/lib/axiosInstance'
-import { invalidateComputedQueries, invalidateForChange } from '@/lib/changeInvalidation'
+import { invalidateComputedQueries, invalidateForChanges } from '@/lib/changeInvalidation'
 import { createSseParser } from '@/lib/sseParser'
 
 const CHANGES_URL = '/api/me/changes'
@@ -12,10 +12,20 @@ const BACKOFF_FIRST_MS = 1_000
 const BACKOFF_MAX_MS = 30_000
 /** What `Retry-After` is taken for when a 503 carries none or an unreadable one. */
 const BUSY_RETRY_MS = 30_000
+/** How long the signals of a burst are gathered before they are applied together, as the app does. */
+const BATCH_WINDOW_MS = 400
+/**
+ * A page that opens its first connection within this delay of its start, never hidden meanwhile,
+ * shows what it just loaded: its first connection spares it.
+ */
+const FRESH_PAGE_MS = 5_000
 
 export interface ChangeStreamHandlers {
-  /** A change signal. */
-  onChange: (change: ChangeEventDto) => void
+  /**
+   * The change signals received during a batch window, each once (same type, team, object and
+   * natures): the server sends them in bursts (a catch-up of thumbnails, a weather pass).
+   */
+  onChanges: (changes: ChangeEventDto[]) => void
   /** `resync`: signals may have been lost, read everything again. */
   onResync: () => void
   /**
@@ -31,6 +41,8 @@ export interface ChangeStreamDeps extends ChangeStreamHandlers {
   refreshToken: () => Promise<RefreshResult>
   fetch?: typeof fetch
   random?: () => number
+  /** How long signals are gathered before `onChanges`; 0 hands each over at once. */
+  batchWindowMs?: number
 }
 
 export interface ChangeStream {
@@ -49,6 +61,34 @@ export function retryAfterMs(header: string | null): number {
 /** Growing, random delay before the n-th (0-based) reconnection: 1 s at first, 30 s at most. */
 export function reconnectDelayMs(attempt: number, random: () => number): number {
   return Math.min(BACKOFF_MAX_MS, BACKOFF_FIRST_MS * 2 ** attempt * (1 + random()))
+}
+
+/**
+ * Waits `ms`, or less if `signal` aborts (at once if it already has). The abort listener is removed
+ * either way: one left behind per wait would pile up on a long-lived signal.
+ */
+export function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve) => {
+    if (signal.aborted) return resolve()
+    const done = () => {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', done)
+      resolve()
+    }
+    const timer = setTimeout(done, ms)
+    signal.addEventListener('abort', done, { once: true })
+  })
+}
+
+/** Two signals naming the same object with the same natures call for the same reads. */
+function changeKey(change: ChangeEventDto): string {
+  return [
+    change.type,
+    change.team,
+    change.slug,
+    change.id,
+    [...change.natures].sort().join(','),
+  ].join('|')
 }
 
 function isChange(value: unknown): value is ChangeEventDto {
@@ -73,32 +113,51 @@ function isChange(value: unknown): value is ChangeEventDto {
 export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
   const doFetch = deps.fetch ?? ((...args) => fetch(...args))
   const random = deps.random ?? Math.random
+  const batchWindowMs = deps.batchWindowMs ?? BATCH_WINDOW_MS
   let controller: AbortController | null = null
   let connectedOnce = false
+  const pending = new Map<string, ChangeEventDto>()
+  let flushTimer: ReturnType<typeof setTimeout> | undefined
 
-  const sleep = (ms: number, signal: AbortSignal) =>
-    new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, ms)
-      signal.addEventListener(
-        'abort',
-        () => {
-          clearTimeout(timer)
-          resolve()
-        },
-        { once: true }
-      )
-    })
+  const sleep = abortableSleep
+
+  function flush() {
+    clearTimeout(flushTimer)
+    flushTimer = undefined
+    if (pending.size === 0) return
+    const batch = [...pending.values()]
+    pending.clear()
+    deps.onChanges(batch)
+  }
+
+  /** Pending signals are dropped: a resync or the next connection reads everything again. */
+  function discardPending() {
+    clearTimeout(flushTimer)
+    flushTimer = undefined
+    pending.clear()
+  }
+
+  function enqueue(change: ChangeEventDto) {
+    if (batchWindowMs <= 0) return deps.onChanges([change])
+    const key = changeKey(change)
+    if (!pending.has(key)) pending.set(key, change)
+    // One timer, armed by the first signal: a steady burst is applied every window, never put off.
+    flushTimer ??= setTimeout(flush, batchWindowMs)
+  }
 
   /** Reads the body until it ends, fails or falls silent. */
   async function read(body: ReadableStream<Uint8Array>, signal: AbortSignal) {
     const reader = body.getReader()
     const decoder = new TextDecoder()
     const parser = createSseParser((message) => {
-      if (message.event === 'resync') return deps.onResync()
+      if (message.event === 'resync') {
+        discardPending()
+        return deps.onResync()
+      }
       if (message.event !== 'change') return
       try {
         const change: unknown = JSON.parse(message.data)
-        if (isChange(change)) deps.onChange(change)
+        if (isChange(change)) enqueue(change)
       } catch {
         // A payload we cannot read is a signal we cannot act on; the next resync covers it.
       }
@@ -183,6 +242,7 @@ export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
     close() {
       controller?.abort()
       controller = null
+      discardPending()
     },
   }
 }
@@ -196,22 +256,28 @@ export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
  *
  * Every connection after the first, and every `resync`, invalidates the computed queries: the
  * stream only carries signals, and some may have been missed meanwhile. The first connection of a
- * page does not: its queries were just loaded or hydrated from the server render, and reading them
- * again would double every page load (the short window before the stream opens is accepted;
- * « Réessayer » covers it).
+ * page does not when the page was never hidden before it, or opens it within a few seconds of its
+ * start: its queries were just loaded or hydrated from the server render, and reading them again
+ * would double every page load (the short window before the stream opens is accepted;
+ * « Réessayer » covers it). A tab loaded in the background and looked at hours later is read again
+ * on its first connection (ledger `WEB-303`): nothing was listening meanwhile.
  */
 export function startChangeStream(queryClient: QueryClient): () => void {
   if (typeof window === 'undefined') return () => {}
+  const startedAt = Date.now()
+  let hiddenSinceStart = document.visibilityState !== 'visible'
   const stream = createChangeStream({
     getToken: () => useAuthStore.getState().getToken(),
     refreshToken: refreshAccessToken,
-    onChange: (change) => invalidateForChange(queryClient, change),
+    onChanges: (changes) => invalidateForChanges(queryClient, changes),
     onResync: () => invalidateComputedQueries(queryClient),
     onOpen: (reconnection) => {
-      if (reconnection) invalidateComputedQueries(queryClient)
+      const fresh = !hiddenSinceStart || Date.now() - startedAt < FRESH_PAGE_MS
+      if (reconnection || !fresh) invalidateComputedQueries(queryClient)
     },
   })
   const sync = () => {
+    if (document.visibilityState !== 'visible') hiddenSinceStart = true
     const { isAuthenticated, accessToken } = useAuthStore.getState()
     if (isAuthenticated && accessToken && document.visibilityState === 'visible') stream.open()
     else stream.close()

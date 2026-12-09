@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/features/changes/change_signals.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
 import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
 import 'package:pedalons/features/trips/providers/trip_tracks_provider.dart';
@@ -219,5 +220,36 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
     expect(repo.bulkCalls.single, <String>['etape-1', 'etape-2', 'etape-3']);
+  });
+
+  test('le canal relit sur place un tracé détenu, ou tous ; pas un tracé '
+      'étranger (MOB-240)', () async {
+    final (ProviderContainer container, _CountingRouteRepository repo) =
+        await boot(_tripWithStages(3));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(repo.bulkCalls, hasLength(1));
+
+    container.read(routeRevisionProvider.notifier).state = (
+      n: 1,
+      slug: 'etape-2',
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(repo.bulkCalls.last, <String>['etape-2']);
+
+    container.read(routeRevisionProvider.notifier).state = (
+      n: 2,
+      slug: 'ailleurs',
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(repo.bulkCalls, hasLength(2));
+
+    container.read(routeRevisionProvider.notifier).state = (n: 3, slug: null);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(repo.bulkCalls.last.toSet(), <String>{
+      'etape-1',
+      'etape-2',
+      'etape-3',
+    });
+    expect(container.read(tripTracksProvider(key)).geometries, hasLength(3));
   });
 }

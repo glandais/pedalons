@@ -149,6 +149,7 @@ class TripEditorKeys {
   final loadError = const _TripEditorKey('loadError');
   final saveButton = const _TripEditorKey('saveButton');
   final errorBanner = const _TripEditorKey('errorBanner');
+  final staleBanner = const _TripEditorKey('staleBanner');
   final nameField = const _TripEditorKey('nameField');
   final slugRow = const _TripEditorKey('slugRow');
   final markdownField = const _TripEditorKey('markdownField');

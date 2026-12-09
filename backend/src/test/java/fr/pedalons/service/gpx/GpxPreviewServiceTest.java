@@ -1,6 +1,8 @@
 package fr.pedalons.service.gpx;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.common.exception.ForbiddenException;
@@ -11,12 +13,16 @@ import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.util.GpxPrivacyAssertions;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.mockito.InjectSpy;
 import jakarta.inject.Inject;
 import java.io.File;
 import java.io.InputStream;
@@ -31,6 +37,7 @@ import org.junit.jupiter.api.Test;
 class GpxPreviewServiceTest extends AbstractBaseTest {
 
   @Inject GpxPreviewService gpxPreviewService;
+  @InjectSpy ContentChanges contentChanges;
   @Inject GpxPreviewRepository gpxPreviewRepository;
   @Inject StorageService storageService;
   @Inject PedalonsQueryContext context;
@@ -214,6 +221,8 @@ class GpxPreviewServiceTest extends AbstractBaseTest {
 
     gpxPreviewService.delete(publicId);
 
+    // « Mes aperçus » on another device drops the line (docs/LEDGER_*.md API-260)
+    verify(contentChanges).emit(ChangeType.PREVIEW, preview.getId(), ChangeNature.DELETED);
     assertThrows(NotFoundException.class, () -> gpxPreviewService.getByPublicId(publicId));
     assertFalse(storageService.exists(key(preview, "original.gpx")));
     assertFalse(storageService.exists(key(preview, "filtered.gpx")));
@@ -239,6 +248,8 @@ class GpxPreviewServiceTest extends AbstractBaseTest {
     int deleted = gpxPreviewService.purgeExpired();
 
     assertEquals(1, deleted);
+    verify(contentChanges).emit(ChangeType.PREVIEW, old.getId(), ChangeNature.DELETED);
+    verify(contentChanges, never()).emit(ChangeType.PREVIEW, fresh.getId(), ChangeNature.DELETED);
     assertTrue(
         gpxPreviewRepository.findByPublicId(domain.getId(), fresh.getPublicId()).isPresent());
     assertTrue(gpxPreviewRepository.findByPublicId(domain.getId(), old.getPublicId()).isEmpty());

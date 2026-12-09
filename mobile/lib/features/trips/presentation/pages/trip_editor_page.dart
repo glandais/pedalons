@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/material.dart' hide Visibility;
+import '../../../../core/widgets/stale_editor_banner.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/pdl_colors.dart';
@@ -94,7 +95,14 @@ class TripEditorPage extends ConsumerWidget {
       body: body,
     );
 
-    final Object? error = team.error ?? trip?.error;
+    // Une relecture qui échoue sous un formulaire ouvert ne le démonte pas :
+    // la saisie reste, un bandeau prévient (ledger `MOB-239`).
+    final Object? error =
+        (team.hasValue ? null : team.error) ??
+        (trip == null || trip.hasValue ? null : trip.error);
+    final Object? staleError = trip != null && trip.hasValue
+        ? trip.error
+        : null;
     if (error != null) {
       return shell(
         PdlEmptyState(
@@ -156,6 +164,7 @@ class TripEditorPage extends ConsumerWidget {
       team: teamValue,
       trip: tripValue,
       title: title,
+      staleError: staleError,
     );
   }
 }
@@ -166,11 +175,15 @@ class _TripEditorForm extends ConsumerStatefulWidget {
     required this.team,
     required this.trip,
     required this.title,
+    this.staleError,
   });
 
   final TeamDetailDto team;
   final TripDto? trip;
   final String title;
+
+  /// La relecture du voyage a échoué, le formulaire reste (`MOB-239`).
+  final Object? staleError;
 
   @override
   ConsumerState<_TripEditorForm> createState() => _TripEditorFormState();
@@ -775,6 +788,13 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
             ),
             sliver: SliverList.list(
               children: <Widget>[
+                if (widget.staleError != null) ...<Widget>[
+                  StaleEditorBanner(
+                    key: keys.tripEditor.staleBanner,
+                    error: widget.staleError!,
+                  ),
+                  const SizedBox(height: PdlSpacing.section),
+                ],
                 if (_error != null) ...<Widget>[
                   PdlBanner(
                     key: keys.tripEditor.errorBanner,

@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { apiPut, type AuthResponse } from './support/api'
 import { newTeam, newUser, roleSession, signIn, teamRequest } from './support/data'
+import { rideTitle } from './support/rideSheet'
 import { expect, test, unique } from './support/fixtures'
 import { stubBasemap } from './support/routes'
 import {
@@ -191,18 +192,28 @@ for (const target of [teamTarget, ...entityTargets]) {
       expect((await readAt(owner, target, original.team, entity.slug)).slug).toBe(renamed)
 
       // The form, reloaded under the new slug, saves to it: no request left on the old one.
-      // The form's own submit — the team settings hold a second « Enregistrer », the webhook's.
-      const save = page
-        .getByRole('main')
-        .locator('form')
-        .getByRole('button', { name: 'Enregistrer', exact: true })
-      await hydrated(save)
-      await save.click()
-      await expect(toasts(page).filter({ hasText: target.savedToast })).toBeVisible()
+      let shownName = entity.name
+      if (target === rideTarget) {
+        // The ride sheet (WEB-256) saves a published ride once something changed, with no toast.
+        shownName = `${entity.name} bis`
+        await rideTitle(page).fill(shownName)
+        const publish = page.getByTestId('sheet-publish')
+        await expect(publish).toBeEnabled()
+        await publish.click()
+      } else {
+        // The form's own submit — the team settings hold a second « Enregistrer », the webhook's.
+        const save = page
+          .getByRole('main')
+          .locator('form')
+          .getByRole('button', { name: 'Enregistrer', exact: true })
+        await hydrated(save)
+        await save.click()
+        await expect(toasts(page).filter({ hasText: target.savedToast })).toBeVisible()
+      }
       await expect(page).toHaveURL(next.detail)
       // The address changes before the detail page's lazy chunk has rendered: seconds on a loaded
       // stack, where the settings form still fills the main landmark.
-      await expect(target.detailHeading(page, entity.name)).toBeVisible({ timeout: 15_000 })
+      await expect(target.detailHeading(page, shownName)).toBeVisible({ timeout: 15_000 })
 
       // Renamed once more (through the API): every slug it ever had still leads to it.
       const latestSlug = freshSlug(`${target.kind} encore`)
@@ -213,7 +224,7 @@ for (const target of [teamTarget, ...entityTargets]) {
       try {
         for (const old of [original, next]) {
           await followOldLink(memberPage, old.detail, latest.detail, target === teamTarget)
-          await expect(target.detailHeading(memberPage, entity.name)).toBeVisible()
+          await expect(target.detailHeading(memberPage, shownName)).toBeVisible()
         }
       } finally {
         await context.close()

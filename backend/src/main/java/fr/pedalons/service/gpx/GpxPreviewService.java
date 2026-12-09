@@ -1195,6 +1195,9 @@ public class GpxPreviewService {
       throw new ForbiddenException();
     }
     lockFresh(preview);
+    // Announced before the row goes: « Mes aperçus » on another device drops the line
+    // (docs/LEDGER_*.md API-260).
+    contentChanges.emit(ChangeType.PREVIEW, preview.getId(), ChangeNature.DELETED);
     gpxPreviewRepository.delete(preview);
     deleteFiles(preview);
   }
@@ -1319,6 +1322,7 @@ public class GpxPreviewService {
     List<GpxPreview> expired = gpxPreviewRepository.findExpired(cutoff);
     for (GpxPreview preview : expired) {
       lockFresh(preview);
+      contentChanges.emit(ChangeType.PREVIEW, preview.getId(), ChangeNature.DELETED);
       deleteFiles(preview);
       gpxPreviewRepository.delete(preview);
     }

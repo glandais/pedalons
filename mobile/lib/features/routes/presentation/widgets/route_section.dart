@@ -125,7 +125,7 @@ class RouteSection extends ConsumerStatefulWidget {
 
 class _RouteSectionState extends ConsumerState<RouteSection> {
   RouteCursorController? _ownCursor;
-  String? _ownCursorForId;
+  ({String id, int lines})? _ownCursorKey;
   WaypointSelectionController? _ownSelection;
 
   WaypointSelectionController get _selection =>
@@ -142,11 +142,13 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
   /// seulement quand — le parcours change.
   RouteCursorController _cursorFor(ShownRoute route) {
     if (widget.cursor != null) return widget.cursor!;
-    if (_ownCursor != null && _ownCursorForId == route.id) {
-      return _ownCursor!;
-    }
+    final ({String id, int lines}) key = (
+      id: route.id,
+      lines: routeLinesSignature(route.lines),
+    );
+    if (_ownCursor != null && _ownCursorKey == key) return _ownCursor!;
     _ownCursor?.dispose();
-    _ownCursorForId = route.id;
+    _ownCursorKey = key;
     return _ownCursor = RouteCursorController(lines: route.lines);
   }
 

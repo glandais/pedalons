@@ -1608,6 +1608,13 @@ components:
             type: string
           description: "What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD,\
             \ DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored."
+        previousSlug:
+          type: string
+          description: "The object's slug before this change, when the change gave\
+            \ it a new one (always with EDITED): a page open under the old address\
+            \ reads it again there, the server resolving the old slug"
+          examples:
+          - ancienne-sortie
     ClientContextDto:
       description: "Where a feedback or an error report comes from: client, device,\
         \ screen"
@@ -24684,7 +24691,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 18.7.0
+  version: 18.8.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

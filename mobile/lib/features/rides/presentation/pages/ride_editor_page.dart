@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/material.dart' hide Visibility;
+import '../../../../core/widgets/stale_editor_banner.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/pdl_colors.dart';
@@ -101,7 +102,15 @@ class RideEditorPage extends ConsumerWidget {
       body: body,
     );
 
-    final Object? error = team.error ?? ride?.error;
+    // Une relecture qui échoue sous un formulaire ouvert (le canal de
+    // changements, une autre personne qui supprime la sortie) ne le démonte
+    // pas : la saisie reste, un bandeau prévient (ledger `MOB-239`).
+    final Object? error =
+        (team.hasValue ? null : team.error) ??
+        (ride == null || ride.hasValue ? null : ride.error);
+    final Object? staleError = ride != null && ride.hasValue
+        ? ride.error
+        : null;
     if (error != null) {
       return shell(
         PdlEmptyState(
@@ -162,6 +171,7 @@ class RideEditorPage extends ConsumerWidget {
       ride: rideValue,
       templateSlug: templateSlug,
       title: title,
+      staleError: staleError,
     );
   }
 }
@@ -173,12 +183,16 @@ class _RideEditorForm extends ConsumerStatefulWidget {
     required this.ride,
     required this.templateSlug,
     required this.title,
+    this.staleError,
   });
 
   final TeamDetailDto team;
   final RideDto? ride;
   final String? templateSlug;
   final String title;
+
+  /// La relecture de la sortie a échoué, le formulaire reste (`MOB-239`).
+  final Object? staleError;
 
   @override
   ConsumerState<_RideEditorForm> createState() => _RideEditorFormState();
@@ -953,6 +967,13 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
             ),
             sliver: SliverList.list(
               children: <Widget>[
+                if (widget.staleError != null) ...<Widget>[
+                  StaleEditorBanner(
+                    key: keys.rideEditor.staleBanner,
+                    error: widget.staleError!,
+                  ),
+                  const SizedBox(height: PdlSpacing.section),
+                ],
                 if (_error != null) ...<Widget>[
                   PdlBanner(
                     key: keys.rideEditor.errorBanner,

@@ -211,6 +211,95 @@ void main() {
       expect(notifier.state.items, ['fresh']);
     });
 
+    group('reloadInPlace (MOB-236)', () {
+      test(
+        'reads again every loaded page, keeping the reader where they are',
+        () async {
+          var version = 0;
+          final notifier = _FakeNotifier((page) async {
+            final String v = version == 0 ? '' : "'";
+            return switch (page) {
+              0 => _page(['a$v', 'b', 'c'], 8),
+              1 => _page(['d', 'e', 'f'], 8),
+              _ => _page(['g', 'h'], 8),
+            };
+          });
+          await pumpEventQueue();
+          await notifier.loadNextPage();
+          await notifier.loadNextPage();
+          expect(notifier.state.items, hasLength(8));
+
+          version = 1;
+          notifier.requestedPages.clear();
+          await notifier.reloadInPlace();
+
+          expect(notifier.requestedPages, [0, 1, 2]);
+          expect(notifier.state.items, [
+            "a'",
+            'b',
+            'c',
+            'd',
+            'e',
+            'f',
+            'g',
+            'h',
+          ]);
+          expect(notifier.state.loadedPages, 3);
+          expect(notifier.state.hasMore, isFalse);
+          expect(notifier.state.isRefreshing, isFalse);
+        },
+      );
+
+      test('the items stay on screen during the read, and a failure leaves '
+          'them without a footer error', () async {
+        var fail = false;
+        final gate = Completer<void>();
+        final notifier = _FakeNotifier((page) async {
+          if (fail) {
+            await gate.future;
+            throw Exception('boom');
+          }
+          return page == 0
+              ? _page(['a', 'b', 'c'], 6)
+              : _page(['d', 'e', 'f'], 6);
+        });
+        await pumpEventQueue();
+        await notifier.loadNextPage();
+
+        fail = true;
+        final reload = notifier.reloadInPlace();
+        await pumpEventQueue();
+        expect(notifier.state.items, ['a', 'b', 'c', 'd', 'e', 'f']);
+        gate.complete();
+        await reload;
+
+        expect(notifier.state.items, ['a', 'b', 'c', 'd', 'e', 'f']);
+        expect(notifier.state.nextError, isNull);
+        expect(notifier.state.isRefreshing, isFalse);
+        expect(notifier.state.loadedPages, 2);
+      });
+
+      test('a list that shrank stops at its new end', () async {
+        var shrunk = false;
+        final notifier = _FakeNotifier((page) async {
+          if (shrunk) return _page(['a', 'b'], 2);
+          return page == 0
+              ? _page(['a', 'b', 'c'], 6)
+              : _page(['d', 'e', 'f'], 6);
+        });
+        await pumpEventQueue();
+        await notifier.loadNextPage();
+
+        shrunk = true;
+        notifier.requestedPages.clear();
+        await notifier.reloadInPlace();
+
+        expect(notifier.requestedPages, [0]);
+        expect(notifier.state.items, ['a', 'b']);
+        expect(notifier.state.hasMore, isFalse);
+      });
+    });
+
     test('prefetch fires within three items of the end, not before', () async {
       final notifier = _FakeNotifier(
         (page) async => _page(['a', 'b', 'c', 'd', 'e', 'f'], 20),

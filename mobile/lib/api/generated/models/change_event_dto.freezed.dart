@@ -21,7 +21,8 @@ mixin _$ChangeEventDto {
  String get id;/// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored.
  List<String> get natures;/// Slug of the owning team; null for a GPX preview (no team)
  String? get team;/// Slug of the object; null for a GPX preview (see id)
- String? get slug;
+ String? get slug;/// The object's slug before this change, when the change gave it a new one (always with EDITED): a page open under the old address reads it again there, the server resolving the old slug
+ String? get previousSlug;
 /// Create a copy of ChangeEventDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,20 +36,20 @@ $ChangeEventDtoCopyWith<ChangeEventDto> get copyWith => _$ChangeEventDtoCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as ChangeEventDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeEventDto&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.natures, _this.natures)&&(identical(other.team, _this.team) || other.team == _this.team)&&(identical(other.slug, _this.slug) || other.slug == _this.slug));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeEventDto&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.natures, _this.natures)&&(identical(other.team, _this.team) || other.team == _this.team)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.previousSlug, _this.previousSlug) || other.previousSlug == _this.previousSlug));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ChangeEventDto;
-  return Object.hash(runtimeType,_this.type,_this.id,const DeepCollectionEquality().hash(_this.natures),_this.team,_this.slug);
+  return Object.hash(runtimeType,_this.type,_this.id,const DeepCollectionEquality().hash(_this.natures),_this.team,_this.slug,_this.previousSlug);
 }
 
 @override
 String toString() {
   final _this = this as ChangeEventDto;
-  return 'ChangeEventDto(type: ${_this.type}, id: ${_this.id}, natures: ${_this.natures}, team: ${_this.team}, slug: ${_this.slug})';
+  return 'ChangeEventDto(type: ${_this.type}, id: ${_this.id}, natures: ${_this.natures}, team: ${_this.team}, slug: ${_this.slug}, previousSlug: ${_this.previousSlug})';
 }
 
 
@@ -59,7 +60,7 @@ abstract mixin class $ChangeEventDtoCopyWith<$Res>  {
   factory $ChangeEventDtoCopyWith(ChangeEventDto value, $Res Function(ChangeEventDto) _then) = _$ChangeEventDtoCopyWithImpl;
 @useResult
 $Res call({
- ChangeEventDtoTypeType type, String id, List<String> natures, String? team, String? slug
+ ChangeEventDtoTypeType type, String id, List<String> natures, String? team, String? slug, String? previousSlug
 });
 
 
@@ -76,13 +77,14 @@ class _$ChangeEventDtoCopyWithImpl<$Res>
 
 /// Create a copy of ChangeEventDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? id = null,Object? natures = null,Object? team = freezed,Object? slug = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? id = null,Object? natures = null,Object? team = freezed,Object? slug = freezed,Object? previousSlug = freezed,}) {
   return _then(ChangeEventDto(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ChangeEventDtoTypeType,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,natures: null == natures ? _self.natures : natures // ignore: cast_nullable_to_non_nullable
 as List<String>,team: freezed == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
 as String?,slug: freezed == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
+as String?,previousSlug: freezed == previousSlug ? _self.previousSlug : previousSlug // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -168,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ChangeEventDtoTypeType type,  String id,  List<String> natures,  String? team,  String? slug)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ChangeEventDtoTypeType type,  String id,  List<String> natures,  String? team,  String? slug,  String? previousSlug)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChangeEventDto() when $default != null:
-return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug);case _:
+return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug,_that.previousSlug);case _:
   return orElse();
 
 }
@@ -189,10 +191,10 @@ return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ChangeEventDtoTypeType type,  String id,  List<String> natures,  String? team,  String? slug)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ChangeEventDtoTypeType type,  String id,  List<String> natures,  String? team,  String? slug,  String? previousSlug)  $default,) {final _that = this;
 switch (_that) {
 case _ChangeEventDto():
-return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug);case _:
+return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug,_that.previousSlug);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +211,10 @@ return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ChangeEventDtoTypeType type,  String id,  List<String> natures,  String? team,  String? slug)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ChangeEventDtoTypeType type,  String id,  List<String> natures,  String? team,  String? slug,  String? previousSlug)?  $default,) {final _that = this;
 switch (_that) {
 case _ChangeEventDto() when $default != null:
-return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug);case _:
+return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug,_that.previousSlug);case _:
   return null;
 
 }
@@ -224,7 +226,7 @@ return $default(_that.type,_that.id,_that.natures,_that.team,_that.slug);case _:
 @JsonSerializable()
 
 class _ChangeEventDto implements ChangeEventDto {
-  const _ChangeEventDto({required this.type, required this.id, required  List<String> natures, this.team, this.slug}): _natures = natures;
+  const _ChangeEventDto({required this.type, required this.id, required  List<String> natures, this.team, this.slug, this.previousSlug}): _natures = natures;
   factory _ChangeEventDto.fromJson(Map<String, dynamic> json) => _$ChangeEventDtoFromJson(json);
 
 /// Kind of object that changed
@@ -244,6 +246,8 @@ class _ChangeEventDto implements ChangeEventDto {
 @override final  String? team;
 /// Slug of the object; null for a GPX preview (see id)
 @override final  String? slug;
+/// The object's slug before this change, when the change gave it a new one (always with EDITED): a page open under the old address reads it again there, the server resolving the old slug
+@override final  String? previousSlug;
 
 /// Create a copy of ChangeEventDto
 /// with the given fields replaced by the non-null parameter values.
@@ -258,18 +262,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangeEventDto&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.natures, _natures)&&(identical(other.team, team) || other.team == team)&&(identical(other.slug, slug) || other.slug == slug));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChangeEventDto&&(identical(other.type, type) || other.type == type)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.natures, _natures)&&(identical(other.team, team) || other.team == team)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.previousSlug, previousSlug) || other.previousSlug == previousSlug));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,id,const DeepCollectionEquality().hash(_natures),team,slug);
+    return Object.hash(runtimeType,type,id,const DeepCollectionEquality().hash(_natures),team,slug,previousSlug);
 }
 
 @override
 String toString() {
-    return 'ChangeEventDto(type: $type, id: $id, natures: $natures, team: $team, slug: $slug)';
+    return 'ChangeEventDto(type: $type, id: $id, natures: $natures, team: $team, slug: $slug, previousSlug: $previousSlug)';
 }
 
 
@@ -280,7 +284,7 @@ abstract mixin class _$ChangeEventDtoCopyWith<$Res> implements $ChangeEventDtoCo
   factory _$ChangeEventDtoCopyWith(_ChangeEventDto value, $Res Function(_ChangeEventDto) _then) = __$ChangeEventDtoCopyWithImpl;
 @override @useResult
 $Res call({
- ChangeEventDtoTypeType type, String id, List<String> natures, String? team, String? slug
+ ChangeEventDtoTypeType type, String id, List<String> natures, String? team, String? slug, String? previousSlug
 });
 
 
@@ -297,13 +301,14 @@ class __$ChangeEventDtoCopyWithImpl<$Res>
 
 /// Create a copy of ChangeEventDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? id = null,Object? natures = null,Object? team = freezed,Object? slug = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? id = null,Object? natures = null,Object? team = freezed,Object? slug = freezed,Object? previousSlug = freezed,}) {
   return _then(_ChangeEventDto(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ChangeEventDtoTypeType,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,natures: null == natures ? _self._natures : natures // ignore: cast_nullable_to_non_nullable
 as List<String>,team: freezed == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
 as String?,slug: freezed == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
+as String?,previousSlug: freezed == previousSlug ? _self.previousSlug : previousSlug // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

@@ -3,7 +3,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { invalidateTeamPublications } from './teamDashboardCache'
 
 describe('invalidateTeamPublications (DL17)', () => {
-  it('refreshes the home feed and the calendars too, not only the team list', () => {
+  it('refreshes the home feed, the calendars, the counts and the next ride too, not only the team list', () => {
     const queryClient = new QueryClient()
     const keys = [
       ['/api/teams/vc/publications', { page: 0 }],
@@ -11,6 +11,9 @@ describe('invalidateTeamPublications (DL17)', () => {
       ['/api/calendar/events', { from: 'a', to: 'b' }],
       ['/api/teams/vc/calendar/events', { from: 'a', to: 'b' }],
       ['/api/teams/vc/dashboard'],
+      ['/api/teams/vc/publications/count', { when: 'UPCOMING' }],
+      ['/api/publications/count'],
+      ['/api/users/me/participations', { from: 'now', size: 1 }],
       ['/api/teams/other/calendar/events', { from: 'a', to: 'b' }],
     ]
     for (const key of keys) queryClient.setQueryData(key, {})
@@ -18,7 +21,7 @@ describe('invalidateTeamPublications (DL17)', () => {
     invalidateTeamPublications(queryClient, 'vc')
 
     const invalidated = (key: unknown[]) => queryClient.getQueryState(key)?.isInvalidated
-    expect(keys.slice(0, 5).map(invalidated)).toEqual([true, true, true, true, true])
-    expect(invalidated(keys[5])).toBe(false)
+    expect(keys.slice(0, 8).every(invalidated)).toBe(true)
+    expect(invalidated(keys[8])).toBe(false)
   })
 })

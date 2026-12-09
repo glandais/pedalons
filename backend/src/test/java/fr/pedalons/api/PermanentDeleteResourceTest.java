@@ -5,6 +5,8 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.ad.Ad;
@@ -41,8 +43,12 @@ import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.TagTarget;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.storage.StorageService;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.util.GpsSyncTestData;
 import io.quarkus.narayana.jta.QuarkusTransaction;
+import io.quarkus.test.junit.mockito.InjectSpy;
 import io.restassured.response.ValidatableResponse;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -67,6 +73,7 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
   private static final AtomicLong SEQ = new AtomicLong();
 
   @Inject EntityManager em;
+  @InjectSpy ContentChanges contentChanges;
   @Inject StorageService storageService;
   @Inject ObjectMapper objectMapper;
   @Inject GpsSyncTestData gpsData;
@@ -363,6 +370,9 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
     softDelete("rides", ride.getSlug());
     purge(USER1, "rides", ride.getSlug()).statusCode(204);
 
+    // The trash of another organizer drops the line (docs/LEDGER_*.md API-260)
+    // Once by the soft delete, once by the purge
+    verify(contentChanges, times(2)).emit(ChangeType.RIDE, ride.getId(), ChangeNature.DELETED);
     assertGone(pop);
     assertIntact(other);
   }
@@ -411,6 +421,8 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
 
     softDelete("trips", trip.getSlug());
     purge(USER1, "trips", trip.getSlug()).statusCode(204);
+    // Once by the soft delete, once by the purge
+    verify(contentChanges, times(2)).emit(ChangeType.TRIP, trip.getId(), ChangeNature.DELETED);
 
     assertGone(pop);
     assertIntact(other);
@@ -444,6 +456,8 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
 
     softDelete("routes", route.getSlug());
     purge(USER1, "routes", route.getSlug()).statusCode(204);
+    // Once by the soft delete, once by the purge
+    verify(contentChanges, times(2)).emit(ChangeType.ROUTE, route.getId(), ChangeNature.DELETED);
 
     assertGone(pop);
     assertIntact(other);

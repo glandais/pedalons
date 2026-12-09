@@ -73,7 +73,9 @@ class RideTemplateAccessGate extends ConsumerWidget {
     final AsyncValue<TeamDetailDto> team = ref.watch(
       teamDetailProvider(teamSlug),
     );
-    final Object? teamError = team.error;
+    // Une relecture qui échoue sous un formulaire ouvert ne le démonte pas
+    // (ledger `MOB-239`).
+    final Object? teamError = team.hasValue ? null : team.error;
     if (teamError != null) {
       return loadError(
         teamError,
@@ -115,7 +117,7 @@ class RideTemplateAccessGate extends ConsumerWidget {
     final AsyncValue<RideTemplateDto> loaded = ref.watch(
       rideTemplateDetailProvider(key),
     );
-    final Object? templateError = loaded.error;
+    final Object? templateError = loaded.hasValue ? null : loaded.error;
     if (templateError != null) {
       return loadError(templateError, () {
         ref.invalidate(teamDetailProvider(teamSlug));

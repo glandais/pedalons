@@ -17,6 +17,7 @@ vi.mock('@/store/authStore', () => ({
 vi.mock('@/lib/axiosInstance', () => ({ refreshAccessToken: vi.fn() }))
 
 import {
+  abortableSleep,
   createChangeStream,
   reconnectDelayMs,
   retryAfterMs,
@@ -51,27 +52,28 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function setup(fetchImpl: ReturnType<typeof vi.fn>, refresh = vi.fn()) {
-  const onChange = vi.fn()
+function setup(fetchImpl: ReturnType<typeof vi.fn>, refresh = vi.fn(), batchWindowMs?: number) {
+  const onChanges = vi.fn()
   const onResync = vi.fn()
   const onOpen = vi.fn()
   const stream = createChangeStream({
     getToken: () => auth.state.accessToken,
     refreshToken: refresh,
-    onChange,
+    onChanges,
     onResync,
     onOpen,
     fetch: fetchImpl as unknown as typeof fetch,
     random: () => 0,
+    batchWindowMs,
   })
-  return { stream, onChange, onResync, onOpen, refresh }
+  return { stream, onChanges, onResync, onOpen, refresh }
 }
 
 describe('createChangeStream', () => {
   it('opens with the bearer token, reports the connection and hands over changes and resyncs', async () => {
     const live = liveResponse()
     const fetchImpl = vi.fn().mockResolvedValue(live.response)
-    const { stream, onChange, onResync, onOpen } = setup(fetchImpl)
+    const { stream, onChanges, onResync, onOpen } = setup(fetchImpl, vi.fn(), 0)
     stream.open()
     await vi.advanceTimersByTimeAsync(0)
     expect(fetchImpl).toHaveBeenCalledWith(
@@ -86,10 +88,45 @@ describe('createChangeStream', () => {
     live.send(frame('resync', '{}'))
     live.send('event:change\ndata:not json\n\n')
     await vi.advanceTimersByTimeAsync(0)
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith(CHANGE)
+    expect(onChanges).toHaveBeenCalledTimes(1)
+    expect(onChanges).toHaveBeenCalledWith([CHANGE])
     expect(onResync).toHaveBeenCalledTimes(1)
     stream.close()
+  })
+
+  it('gathers a burst for 400 ms and hands each signal over once', async () => {
+    const live = liveResponse()
+    const { stream, onChanges } = setup(vi.fn().mockResolvedValue(live.response))
+    stream.open()
+    await vi.advanceTimersByTimeAsync(0)
+    const other = { ...CHANGE, slug: 'r2', id: '2' }
+    live.send(frame('change', JSON.stringify(CHANGE)))
+    live.send(frame('change', JSON.stringify(other)))
+    live.send(frame('change', JSON.stringify(CHANGE)))
+    await vi.advanceTimersByTimeAsync(399)
+    expect(onChanges).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(onChanges).toHaveBeenCalledTimes(1)
+    expect(onChanges).toHaveBeenCalledWith([CHANGE, other])
+    stream.close()
+  })
+
+  it('drops the pending signals on a resync and on close: everything is read again anyway', async () => {
+    const live = liveResponse()
+    const { stream, onChanges, onResync } = setup(vi.fn().mockResolvedValue(live.response))
+    stream.open()
+    await vi.advanceTimersByTimeAsync(0)
+    live.send(frame('change', JSON.stringify(CHANGE)))
+    live.send(frame('resync', '{}'))
+    await vi.advanceTimersByTimeAsync(400)
+    expect(onResync).toHaveBeenCalledTimes(1)
+    expect(onChanges).not.toHaveBeenCalled()
+
+    live.send(frame('change', JSON.stringify(CHANGE)))
+    await vi.advanceTimersByTimeAsync(0)
+    stream.close()
+    await vi.advanceTimersByTimeAsync(400)
+    expect(onChanges).not.toHaveBeenCalled()
   })
 
   it('opens only once however many times it is asked', async () => {
@@ -259,6 +296,38 @@ describe('createChangeStream', () => {
   })
 })
 
+describe('abortableSleep', () => {
+  it('removes its abort listener when the delay runs out', async () => {
+    const controller = new AbortController()
+    const remove = vi.spyOn(controller.signal, 'removeEventListener')
+    const done = vi.fn()
+    void abortableSleep(1_000, controller.signal).then(done)
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(done).toHaveBeenCalled()
+    expect(remove).toHaveBeenCalledWith('abort', expect.any(Function))
+  })
+
+  it('ends at once, without a timer, on a signal already aborted', async () => {
+    const controller = new AbortController()
+    controller.abort()
+    const done = vi.fn()
+    void abortableSleep(30_000, controller.signal).then(done)
+    expect(vi.getTimerCount()).toBe(0)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(done).toHaveBeenCalled()
+  })
+
+  it('ends when the signal aborts', async () => {
+    const controller = new AbortController()
+    const done = vi.fn()
+    void abortableSleep(30_000, controller.signal).then(done)
+    controller.abort()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(done).toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
 describe('delays', () => {
   it('grows from 1 s to 30 s with randomness, and reads Retry-After', () => {
     expect(reconnectDelayMs(0, () => 0)).toBe(1_000)
@@ -338,6 +407,46 @@ describe('startChangeStream', () => {
     vi.unstubAllGlobals()
   })
 
+  it('reads a tab loaded in the background again when it is first looked at', async () => {
+    // Loaded hidden at 9 h: the stream waits for the tab to show.
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    const fetchMock = vi.fn().mockImplementation(async () => liveResponse().response)
+    vi.stubGlobal('fetch', fetchMock)
+    const client = new QueryClient()
+    client.setQueryData(['/api/teams/t/rides/r'], 1)
+    client.setQueryData(['/api/auth/refresh'], 1)
+    const stop = startChangeStream(client)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    // Looked at two hours later: its first connection is not fresh.
+    vi.setSystemTime(Date.now() + 2 * 3600_000)
+    setVisibility('visible')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(client.getQueryState(['/api/teams/t/rides/r'])?.isInvalidated).toBe(true)
+    expect(client.getQueryState(['/api/auth/refresh'])?.isInvalidated).toBe(false)
+    stop()
+    vi.unstubAllGlobals()
+  })
+
+  it('spares a tab loaded in the background and shown within seconds', async () => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async () => liveResponse().response)
+    )
+    const client = new QueryClient()
+    client.setQueryData(['/api/teams/t/rides/r'], 1)
+    const stop = startChangeStream(client)
+    await vi.advanceTimersByTimeAsync(1_000)
+    setVisibility('visible')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(client.getQueryState(['/api/teams/t/rides/r'])?.isInvalidated).toBe(false)
+    stop()
+    vi.unstubAllGlobals()
+  })
+
   it('invalidates what a change names, and a resync invalidates every computed query', async () => {
     const live = liveResponse()
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(live.response))
@@ -347,7 +456,7 @@ describe('startChangeStream', () => {
     const stop = startChangeStream(client)
     await vi.advanceTimersByTimeAsync(0)
     live.send(frame('change', JSON.stringify({ ...CHANGE, natures: ['WEATHER'] })))
-    await vi.advanceTimersByTimeAsync(0)
+    await vi.advanceTimersByTimeAsync(400)
     expect(client.getQueryState(['/api/teams/t/rides/r/weather'])?.isInvalidated).toBe(true)
     expect(client.getQueryState(['/api/teams/t/rides/r'])?.isInvalidated).toBe(false)
     live.send(frame('resync', '{}'))

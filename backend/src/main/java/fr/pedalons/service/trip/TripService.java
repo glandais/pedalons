@@ -40,6 +40,7 @@ import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.repository.trip.TripStageRepository;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChange;
 import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.comment.CommentCountLookup;
 import fr.pedalons.service.common.CallerRoles;
@@ -523,7 +524,14 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
   @CheckAccess(entityType = EntityType.TRIP, action = ActionType.UPDATE)
   public TripDto updateSlug(String teamSlug, String slug, String newSlug) {
     Team team = teamService.getTeam(teamSlug);
-    return super.updateSlug(team, slug, newSlug);
+    TripDto updated = super.updateSlug(team, slug, newSlug);
+    if (!updated.getSlug().equals(slug)) {
+      // Every later signal carries the new slug: a page open under the old one learns the move
+      // (docs/LEDGER_*.md API-260).
+      contentChanges.emit(
+          ContentChange.slugChanged(ChangeType.TRIP, TsidUtils.toLong(updated.getId()), slug));
+    }
+    return updated;
   }
 
   @Transactional
@@ -542,6 +550,9 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
   public void purgeTrip(String teamSlug, String tripSlug) {
     Team team = teamService.getTeam(teamSlug);
     Trip trip = findForPurge(team, tripSlug, true);
+    // Announced before the rows go: the notification is built by loading the object (the trash
+    // of another organizer drops the line, docs/LEDGER_*.md API-260).
+    contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.DELETED);
     List<Long> entityIds = new java.util.ArrayList<>();
     entityIds.add(trip.getId());
     trip.getStages().forEach(stage -> entityIds.add(stage.getId()));

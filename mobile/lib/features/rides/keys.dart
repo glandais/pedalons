@@ -362,6 +362,7 @@ class RideEditorKeys implements GroupEditorKeys {
   final loadError = const _RideEditorKey('loadError');
   final saveButton = const _RideEditorKey('saveButton');
   final errorBanner = const _RideEditorKey('errorBanner');
+  final staleBanner = const _RideEditorKey('staleBanner');
   final templateButton = const _RideEditorKey('templateButton');
   final nameField = const _RideEditorKey('nameField');
   final slugRow = const _RideEditorKey('slugRow');

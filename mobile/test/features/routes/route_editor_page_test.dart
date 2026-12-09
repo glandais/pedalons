@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:pedalons/features/routes/providers/route_detail_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -65,11 +66,18 @@ class _StubRoutes implements RouteRepository {
 
   final List<({String slug, RouteRequest request, GpxFile? gpx})> updated = [];
 
+  /// Si posé, `getRouteDetail` lève cette erreur (une relecture qui échoue).
+  Object? detailFailsWith;
+
   @override
   Future<RouteDetailDto> getRouteDetail(
     String teamSlug,
     String routeSlug,
-  ) async => detail;
+  ) async {
+    final Object? failure = detailFailsWith;
+    if (failure != null) throw failure;
+    return detail;
+  }
 
   RouteDto _dto(String slug, String name) => RouteDto(
     permissions: kNoPermissions,
@@ -850,6 +858,48 @@ void main() {
       expect(update.request.tagIds, isEmpty);
       // Revenu à ce qui était dessous.
       expect(find.text('accueil'), findsOneWidget);
+    });
+
+    testWidgets('une relecture qui échoue (parcours supprimé ailleurs) garde '
+        'le formulaire et sa saisie, avec un bandeau (MOB-239)', (
+      WidgetTester tester,
+    ) async {
+      final _StubRoutes routes = _StubRoutes();
+      await open(
+        tester,
+        routes: routes,
+        picker: _FakePicker(<GpxFile?>[]),
+        routeSlug: 'col-de-la-croix',
+      );
+      await tester.enterText(
+        find.byKey(keys.routeEditor.nameField),
+        'Col renommé',
+      );
+
+      routes.detailFailsWith = DioException(
+        requestOptions: RequestOptions(path: '/r'),
+        response: Response<void>(
+          requestOptions: RequestOptions(path: '/r'),
+          statusCode: 404,
+        ),
+      );
+      ProviderScope.containerOf(
+        tester.element(find.byKey(keys.routeEditor.nameField)),
+      ).invalidate(routeDetailProvider);
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      expect(find.byKey(keys.routeEditor.loadError), findsNothing);
+      expect(find.byKey(keys.routeEditor.staleBanner), findsOneWidget);
+      expect(find.textContaining('a été supprimé'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(keys.routeEditor.nameField))
+            .controller!
+            .text,
+        'Col renommé',
+      );
     });
 
     testWidgets('« Remplacer le fichier GPX » envoie le nouveau fichier', (

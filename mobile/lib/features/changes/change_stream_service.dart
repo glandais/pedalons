@@ -24,6 +24,9 @@ class ChangeStreamBusy implements Exception {
   String toString() => 'ChangeStreamBusy(retryAfter: $retryAfter)';
 }
 
+/// Voir [ChangeStreamService.onConnected].
+const Duration kChangeStreamShortGap = Duration(seconds: 15);
+
 /// Le délai de la reconnexion numéro [attempt] (0 pour la première) : il
 /// double de 1 s à 30 s, et un tirage aléatoire en retire jusqu'à la moitié,
 /// pour que les apps coupées par un redéploiement ne reviennent pas toutes
@@ -50,18 +53,34 @@ class ChangeStreamService {
     required this.onChange,
     required this.onResync,
     this.batchWindow = const Duration(milliseconds: 400),
+    this.shortGap = kChangeStreamShortGap,
     Future<void> Function(Duration)? wait,
     Random? random,
+    DateTime Function()? now,
   }) : _wait = wait ?? ((Duration d) => Future<void>.delayed(d)),
-       _random = random ?? Random();
+       _random = random ?? Random(),
+       _now = now ?? DateTime.now;
 
   final ChangeStreamOpener opener;
 
-  /// Appelé à chaque connexion ; `reconnect` vaut false pour la toute
-  /// première du service (au lancement ou à la connexion de la personne : rien
-  /// n'a pu être manqué), true ensuite (reprise du premier plan, reconnexion
-  /// après une coupure : des événements ont pu être perdus).
+  /// Appelé à chaque connexion ; `reconnect` vaut true quand des événements
+  /// ont pu être perdus, et l'app relit alors tout ce qu'elle calcule :
+  ///
+  /// * false pour la toute première connexion du service (au lancement ou à la
+  ///   connexion de la personne : rien n'a pu être manqué) ;
+  /// * false aussi quand le serveur a fermé proprement la connexion précédente
+  ///   (expiration du jeton, chaque quart d'heure) et qu'elle s'est rouverte
+  ///   en moins de [shortGap] : un signal émis dans la seconde de la
+  ///   réouverture est un risque accepté (ledger `MOB-237`) ;
+  /// * true sinon : une coupure (silence, réseau) dont on ne sait pas quand
+  ///   elle a commencé, une réouverture tardive, ou un retour au premier plan
+  ///   — l'app a fermé la connexion elle-même, et ce qui a changé pendant
+  ///   l'absence, si brève soit-elle, n'a jamais été entendu.
   final void Function(bool reconnect) onConnected;
+
+  /// L'écart en deçà duquel une fin propre suivie d'une réouverture ne fait
+  /// pas tout relire.
+  final Duration shortGap;
 
   /// Les événements reçus pendant [batchWindow], dédoublonnés (type, équipe,
   /// objet, id, natures) : le serveur en émet par rafales (rattrapage des
@@ -78,9 +97,17 @@ class ChangeStreamService {
 
   final Future<void> Function(Duration) _wait;
   final Random _random;
+  final DateTime Function() _now;
 
   _Run? _run;
   bool _hadConnection = false;
+
+  /// Quand la dernière connexion a fini proprement ; null quand elle est
+  /// tombée (ou qu'il n'y en a pas eu).
+  DateTime? _cleanEndAt;
+
+  /// Une connexion est ouverte.
+  bool _connected = false;
   final Map<String, ChangeEventDto> _pending = <String, ChangeEventDto>{};
   Timer? _flushTimer;
 
@@ -99,6 +126,8 @@ class ChangeStreamService {
     final _Run? run = _run;
     if (run == null) return;
     _run = null;
+    _connected = false;
+    _cleanEndAt = null;
     run.cancel();
     // La reprise invalidera tout : les événements en attente n'ont plus lieu
     // d'être.
@@ -115,9 +144,23 @@ class ChangeStreamService {
         final Stream<SseEvent> events = await opener(run.token);
         if (run.cancelled) return;
         attempt = 0;
-        onConnected(_hadConnection);
+        final DateTime? cleanEnd = _cleanEndAt;
+        final bool lostNothing =
+            cleanEnd != null && _now().difference(cleanEnd) <= shortGap;
+        onConnected(_hadConnection && !lostNothing);
         _hadConnection = true;
-        await _consume(run, events);
+        _connected = true;
+        _cleanEndAt = null;
+        try {
+          await _consume(run, events);
+          // Fin propre, voulue par le serveur.
+          if (_connected && !run.cancelled) _cleanEndAt = _now();
+        } catch (_) {
+          _cleanEndAt = null;
+          rethrow;
+        } finally {
+          if (!run.cancelled) _connected = false;
+        }
         delay = reconnectDelay(attempt++, _random);
       } on ChangeStreamBusy catch (busy) {
         delay = busy.retryAfter + reconnectDelay(0, _random) ~/ 2;

@@ -1,7 +1,12 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Title, Group, Stack } from '@mantine/core'
-import { getEvents, getTeamEvents } from '@/api/endpoints/calendar/calendar'
+import {
+  getEvents,
+  getGetEventsQueryKey,
+  getGetTeamEventsQueryKey,
+  getTeamEvents,
+} from '@/api/endpoints/calendar/calendar'
 import { LIST_REQUEST } from '@/lib/listQuery'
 import { AgendaTypeControl } from '@/components/agenda/AgendaFilterBar'
 import { CalendarView } from '@/components/calendar/CalendarView'
@@ -77,7 +82,10 @@ export function CalendarPage(): React.ReactElement {
             onClearFilters: () => setFilters({ filter: 'all', team: undefined }),
             scope: filters.team ? 'team' : 'mine',
             loadedTo: dateRange.to,
-            probeKey: filters.team ?? 'mine',
+            probeKey: (from, to) =>
+              filters.team
+                ? getGetTeamEventsQueryKey(filters.team, { from, to })
+                : getGetEventsQueryKey({ from, to }),
             probe: (from, to) =>
               filters.team
                 ? getTeamEvents(filters.team, { from, to }, LIST_REQUEST)

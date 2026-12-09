@@ -1,6 +1,7 @@
 package fr.pedalons.service.route;
 
 import fr.pedalons.common.GeoPoint;
+import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.common.exception.ValidationException;
@@ -57,6 +58,7 @@ import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChange;
 import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.comment.CommentCountLookup;
 import fr.pedalons.service.common.CallerRoles;
@@ -870,7 +872,14 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
   @Transactional
   public RouteDetailDto updateSlug(String teamSlug, String slug, String newSlug) {
     Team team = teamService.getTeam(teamSlug);
-    return super.updateSlug(team, slug, newSlug);
+    RouteDetailDto updated = super.updateSlug(team, slug, newSlug);
+    if (!updated.slug().equals(slug)) {
+      // Every later signal carries the new slug: a page open under the old one learns the move
+      // (docs/LEDGER_*.md API-260).
+      contentChanges.emit(
+          ContentChange.slugChanged(ChangeType.ROUTE, TsidUtils.toLong(updated.id()), slug));
+    }
+    return updated;
   }
 
   /**
@@ -1163,6 +1172,9 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
     Route route = findForPurge(team, slug, true);
     // After the lock: a group committed onto the route meanwhile is seen here.
     routeUsageLookup.requireUnused(team, route);
+    // Announced before the rows go: the notification is built by loading the object (the trash
+    // of another organizer drops the line, docs/LEDGER_*.md API-260).
+    contentChanges.emit(ChangeType.ROUTE, route.getId(), ChangeNature.DELETED);
     purge.purgeSatellites(
         team, List.of(route.getId()), ReportTargetType.ROUTE, null, route.getId(), List.of());
     purge.deleteManualGpsSyncs(route.getId());

@@ -12,8 +12,15 @@ import '../../core/logging/client_error.dart';
 /// un rapport qui échoue ferait entrer son échec dans le rapport suivant, qui
 /// échouerait à son tour pour la même raison.
 ///
+/// Une requête peut taire certains statuts par `extra[kQuietStatuses]` (un
+/// `Set<int>`) : le canal de changements tait le 401 que l'`AuthInterceptor`
+/// rafraîchit à chaque expiration du jeton, et le 403/404 d'un serveur qui ne
+/// l'a pas encore (ledger `MOB-240`).
+///
 /// Nommé pour ne pas se confondre avec le `LogInterceptor` de Dio, qui, lui,
 /// imprime corps et en-têtes.
+const String kQuietStatuses = 'pdlQuietStatuses';
+
 class ClientLogInterceptor extends Interceptor {
   ClientLogInterceptor([AppLog? log]) : _log = log;
 
@@ -23,9 +30,12 @@ class ClientLogInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    final int? status = err.response?.statusCode;
+    final Object? quiet = err.requestOptions.extra[kQuietStatuses];
+    final bool silenced = quiet is Set<int> && quiet.contains(status);
     if (err.type != DioExceptionType.cancel &&
+        !silenced &&
         !isFeedbackPath(err.requestOptions.uri.path)) {
-      final int? status = err.response?.statusCode;
       _target.add(
         status != null && status < 500 ? AppLogLevel.warn : AppLogLevel.error,
         'http',

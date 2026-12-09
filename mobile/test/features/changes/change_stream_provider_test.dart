@@ -9,6 +9,7 @@ import 'package:pedalons/features/auth/data/auth_repository.dart';
 import 'package:pedalons/features/auth/data/secure_storage.dart';
 import 'package:pedalons/features/auth/domain/auth_state.dart';
 import 'package:pedalons/features/auth/providers/auth_provider.dart';
+import 'package:pedalons/features/changes/change_signals.dart';
 import 'package:pedalons/features/changes/change_stream_provider.dart';
 import 'package:pedalons/features/changes/sse_parser.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
@@ -50,6 +51,19 @@ class _Auth extends AuthNotifier {
   }
 
   void signOut() => state = const AuthState(isInitialized: true);
+
+  void signIn() => state = const AuthState(
+    isInitialized: true,
+    accessToken: 'token',
+    user: UserDto(
+      plannerQuota: PlannerQuotaDto(used: 0, resetsOn: '2026-12-01'),
+      id: 'u1',
+      email: 'moi@example.org',
+      displayName: 'Membre 1',
+      contactableByMembers: true,
+      emailVerified: true,
+    ),
+  );
 }
 
 class _CountingRides implements RideRepository {
@@ -73,6 +87,7 @@ void main() {
   late _CountingRides rides;
   late ProviderContainer container;
   late _Auth auth;
+  late DateTime clock;
 
   Future<void> settle() async {
     for (int i = 0; i < 5; i++) {
@@ -80,16 +95,21 @@ void main() {
     }
   }
 
-  Future<void> boot({bool signedIn = true}) async {
+  Future<void> boot({
+    bool signedIn = true,
+    Duration batch = Duration.zero,
+  }) async {
     streams = <StreamController<SseEvent>>[];
     rides = _CountingRides();
+    clock = DateTime(2026, 12, 9, 10);
     container = ProviderContainer(
       overrides: [
         authProvider.overrideWith(
           (Ref ref) => auth = _Auth(ref, signedIn: signedIn),
         ),
         rideRepositoryProvider.overrideWithValue(rides),
-        changeBatchWindowProvider.overrideWithValue(Duration.zero),
+        changeBatchWindowProvider.overrideWithValue(batch),
+        changeStreamClockProvider.overrideWithValue(() => clock),
         changeStreamOpenerProvider.overrideWithValue((CancelToken _) async {
           final StreamController<SseEvent> c = StreamController<SseEvent>();
           streams.add(c);
@@ -116,7 +136,7 @@ void main() {
 
   test('une reconnexion après une coupure relit', () async {
     await boot();
-    await streams.single.close();
+    streams.single.addError(StateError('coupé'));
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     expect(streams, hasLength(2));
     expect(rides.detailCalls, 2);
@@ -125,6 +145,16 @@ void main() {
   test('pas de personne connectée : rien ne s\'ouvre', () async {
     await boot(signedIn: false);
     expect(streams, isEmpty);
+  });
+
+  test('une connexion après un lancement hors session ouvre le flux, sans '
+      'tout relire (MOB-240)', () async {
+    await boot(signedIn: false);
+    final int before = rides.detailCalls;
+    auth.signIn();
+    await settle();
+    expect(streams, hasLength(1));
+    expect(rides.detailCalls, before);
   });
 
   test('un change invalide le détail nommé', () async {
@@ -173,12 +203,29 @@ void main() {
     expect(streams.single.hasListener, isFalse);
     expect(container.read(changeStreamProvider).running, isFalse);
 
+    // Au bout d'une minute en arrière-plan, des signaux ont pu être perdus.
+    clock = clock.add(const Duration(minutes: 1));
     binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await settle();
     expect(streams, hasLength(2));
     expect(streams.last.hasListener, isTrue);
+    expect(rides.detailCalls, before + 1);
+  });
+
+  test('un aller-retour, même bref, en arrière-plan relit : l\'app n\'a rien entendu pendant (MOB-237)', () async {
+    await boot();
+    final WidgetsBinding binding = WidgetsBinding.instance;
+    final int before = rides.detailCalls;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await settle();
+    clock = clock.add(const Duration(seconds: 3));
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle();
+    expect(streams, hasLength(2));
     expect(rides.detailCalls, before + 1);
   });
 
@@ -230,4 +277,24 @@ void main() {
       expect(rides.detailCalls, before + 1);
     },
   );
+
+  test('une rafale relit chaque liste une fois, et seulement la sienne '
+      '(MOB-236, MOB-237)', () async {
+    await boot(batch: const Duration(milliseconds: 20));
+    int epoch(ChangeList l) => container.read(changesEpochProvider(l));
+    for (final String e in <String>[
+      '{"type":"ROUTE","team":"n-peloton","slug":"col","id":"2","natures":["TRACK"]}',
+      '{"type":"RIDE","team":"n-peloton","slug":"np-1","id":"1","natures":["EDITED"]}',
+      '{"type":"RIDE","team":"n-peloton","slug":"np-2","id":"3","natures":["STATUS"]}',
+    ]) {
+      streams.single.add(SseEvent(event: 'change', data: e));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await settle();
+    expect(epoch(ChangeList.feed), 1);
+    expect(epoch(ChangeList.routes), 1);
+    expect(epoch(ChangeList.previews), 0);
+    expect(container.read(routeRevisionProvider).n, 1);
+    expect(container.read(routeRevisionProvider).slug, 'col');
+  });
 }

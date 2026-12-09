@@ -1,6 +1,6 @@
 import { Button } from '@mantine/core'
 import { IconCalendarOff } from '@tabler/icons-react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { CalendarEventDto, CalendarEventsResponse } from '@/api/dto'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -21,8 +21,12 @@ export interface CalendarMonthEmptyConfig {
   scope: 'mine' | 'team'
   /** The end of the loaded window (`useCalendarDateRange`'s `to`). */
   loadedTo: string
-  /** Names the calendar in the look-ahead's query key: the team's slug, or `mine`. */
-  probeKey: string
+  /**
+   * The query key of the look-ahead read, the page's own endpoint over `[from, to)`: Orval's
+   * (`getGetEventsQueryKey`, `getGetTeamEventsQueryKey`), so that what invalidates the calendars
+   * (a mutation, the change channel) reaches it too.
+   */
+  probeKey: (from: string, to: string) => QueryKey
   /** Reads the events of `[from, to)` — one request, the page's own endpoint. */
   probe: (from: string, to: string) => Promise<CalendarEventsResponse>
 }
@@ -73,7 +77,7 @@ export function CalendarMonthEmpty({
   const beyond =
     new Date(loadedTo) < until ? new Date(Math.max(+new Date(loadedTo), +month.end)) : null
   const probed = useQuery({
-    queryKey: ['calendar-next-month', probeKey, beyond?.toISOString(), until.toISOString()],
+    queryKey: probeKey(beyond?.toISOString() ?? '', until.toISOString()),
     queryFn: () => probe(beyond!.toISOString(), until.toISOString()),
     enabled: !filtered && !inWindow && !!beyond,
     staleTime: 5 * 60 * 1000,

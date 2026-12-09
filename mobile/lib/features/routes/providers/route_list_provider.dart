@@ -54,10 +54,11 @@ final routeListProvider = StateNotifierProvider.autoDispose
         ref.watch(routeRepositoryProvider),
         filters,
       );
-      // Le canal de changements relit sur place (ledger `MOB-210`).
+      // Le canal de changements relit sur place les pages chargées (ledger
+      // `MOB-210`, `MOB-236`).
       ref.listen<int>(
-        changesEpochProvider,
-        (_, _) => unawaited(notifier.loadFirstPage(refreshing: true)),
+        changesEpochProvider(ChangeList.routes),
+        (_, _) => unawaited(notifier.reloadInPlace()),
       );
       return notifier;
     });

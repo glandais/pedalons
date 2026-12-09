@@ -14,6 +14,21 @@ import '../../../../core/pdl/map/pdl_map_controller.dart';
 /// **Ce n'est pas un provider Riverpod, et c'est délibéré.** Il change à chaque
 /// frame de glissement ; passer par Riverpod reconstruirait l'arbre à 60 fps.
 /// Ici, seuls deux `CustomPaint` et une source GeoJSON écoutent.
+/// Ce qui distingue deux tracés pour le réticule : le nombre de traces, et
+/// pour chacune son nombre de points et ses extrémités. Un écran garde son
+/// contrôleur tant que l'objet affiché **et** cette signature restent les
+/// mêmes : relu par le canal de changements après un nouveau GPX, le parcours
+/// garde son slug, mais l'index du réticule doit suivre le nouveau tracé
+/// (ledger `MOB-238`). Une relecture sans changement de tracé le garde.
+int routeLinesSignature(List<List<List<double>>> lines) =>
+    Object.hashAll(<Object>[
+      lines.length,
+      for (final List<List<double>> line in lines) ...<Object>[
+        line.length,
+        if (line.isNotEmpty) ...<double>[...line.first, ...line.last],
+      ],
+    ]);
+
 class RouteCursorController {
   RouteCursorController({required List<List<List<double>>> lines})
     : _index = PolylineIndex.fromLineStrings(lines);

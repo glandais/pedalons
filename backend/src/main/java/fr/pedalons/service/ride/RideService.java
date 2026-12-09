@@ -44,6 +44,7 @@ import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.asset.ThumbnailLookup;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChange;
 import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.comment.CommentCountLookup;
 import fr.pedalons.service.common.CallerRoles;
@@ -685,7 +686,14 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   @CheckAccess(entityType = EntityType.RIDE, action = ActionType.UPDATE)
   public RideDto updateSlug(String teamSlug, String slug, String newSlug) {
     Team team = teamService.getTeam(teamSlug);
-    return super.updateSlug(team, slug, newSlug);
+    RideDto updated = super.updateSlug(team, slug, newSlug);
+    if (!updated.getSlug().equals(slug)) {
+      // Every later signal carries the new slug: a page open under the old one learns the move
+      // (docs/LEDGER_*.md API-260).
+      contentChanges.emit(
+          ContentChange.slugChanged(ChangeType.RIDE, TsidUtils.toLong(updated.getId()), slug));
+    }
+    return updated;
   }
 
   @Transactional
@@ -704,6 +712,9 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   public void purgeRide(String teamSlug, String rideSlug) {
     Team team = teamService.getTeam(teamSlug);
     Ride ride = findForPurge(team, rideSlug, true);
+    // Announced before the rows go: the notification is built by loading the object (the trash
+    // of another organizer drops the line, docs/LEDGER_*.md API-260).
+    contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.DELETED);
     List<Long> participationIds =
         ride.getGroups().stream()
             .flatMap(g -> g.getParticipations().stream())

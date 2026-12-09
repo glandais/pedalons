@@ -42,10 +42,11 @@ final myGpxPreviewsProvider =
       final MyGpxPreviewsNotifier notifier = MyGpxPreviewsNotifier(
         ref.watch(gpxPreviewRepositoryProvider),
       );
-      // Le canal de changements relit sur place (ledger `MOB-210`).
+      // Le canal de changements relit sur place les pages chargées (ledger
+      // `MOB-210`, `MOB-236`).
       ref.listen<int>(
-        changesEpochProvider,
-        (_, _) => unawaited(notifier.loadFirstPage(refreshing: true)),
+        changesEpochProvider(ChangeList.previews),
+        (_, _) => unawaited(notifier.reloadInPlace()),
       );
       return notifier;
     });

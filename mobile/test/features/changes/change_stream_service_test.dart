@@ -19,6 +19,7 @@ void main() {
   late List<ChangeEventDto> changes;
   late int resyncs;
   late ChangeStreamService service;
+  late DateTime clock;
 
   /// Chaque ouverture prend le résultat suivant de [openResults] : `null`
   /// ouvre un flux neuf, une exception est levée.
@@ -48,7 +49,9 @@ void main() {
     reconnects = <bool>[];
     changes = <ChangeEventDto>[];
     resyncs = 0;
+    clock = DateTime(2026, 12, 9, 10);
     service = ChangeStreamService(
+      now: () => clock,
       opener: open,
       onConnected: (bool reconnect) {
         connected++;
@@ -90,25 +93,54 @@ void main() {
     expect(resyncs, 1);
   });
 
+  test('la fin du flux rouvre après un délai ; une fin propre suivie d\'une '
+      'réouverture rapide ne relit rien (MOB-237)', () async {
+    service.start();
+    await settle();
+    await streams.single.close();
+    await settle();
+    expect(waits, hasLength(1));
+    expect(waits.single, lessThanOrEqualTo(const Duration(seconds: 1)));
+    expect(streams, hasLength(1));
+
+    waitGates.single.complete();
+    await settle();
+    expect(streams, hasLength(2));
+    expect(connected, 2);
+    expect(reconnects, <bool>[false, false]);
+  });
+
+  test('une fin propre suivie d\'une réouverture tardive relit', () async {
+    service.start();
+    await settle();
+    await streams.single.close();
+    await settle();
+    clock = clock.add(const Duration(seconds: 16));
+    waitGates.single.complete();
+    await settle();
+    expect(reconnects, <bool>[false, true]);
+  });
+
+  test('une coupure (erreur, silence) relit, même vite rouverte', () async {
+    service.start();
+    await settle();
+    streams.single.addError(StateError('coupé'));
+    await settle();
+    waitGates.single.complete();
+    await settle();
+    expect(reconnects, <bool>[false, true]);
+  });
+
   test(
-    'la fin du flux rouvre après un délai, et signale la connexion',
+    'un arrêt par l\'app (arrière-plan) relit au retour, même bref',
     () async {
       service.start();
       await settle();
-      await streams.single.close();
+      service.stop();
+      clock = clock.add(const Duration(seconds: 2));
+      service.start();
       await settle();
-      expect(waits, hasLength(1));
-      expect(waits.single, lessThanOrEqualTo(const Duration(seconds: 1)));
-      expect(streams, hasLength(1));
-
-      waitGates.single.complete();
-      await settle();
-      expect(streams, hasLength(2));
-      expect(connected, 2);
-      expect(reconnects, <bool>[
-        false,
-        true,
-      ], reason: 'la première ne relit pas');
+      expect(reconnects, <bool>[false, true]);
     },
   );
 

@@ -129,7 +129,11 @@
     "open": "Open",
     "details": "Details",
     "directionsTo": "Directions to {place}",
-    "purge": "Delete permanently"
+    "purge": "Delete permanently",
+    "staleEditor": {
+      "gone": "This content was deleted or is no longer accessible: saving will fail. Copy what you want to keep.",
+      "failed": "This page could not be reloaded: the form keeps the version loaded when it opened."
+    }
   },
   "placeholders": {
     "teamPage": {
