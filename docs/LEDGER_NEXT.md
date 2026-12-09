@@ -493,7 +493,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P3** [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente
-- **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P2** [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 
@@ -503,7 +502,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`API-189`](ledger/API/API-189.md) Karoo : l'étape Hammerhead ne rend jamais la main
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-119`](ledger/API/API-119.md) « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
-- **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P3** [`API-77`](ledger/API/API-77.md) Météo sur Karoo et Garmin
 - **P2** [`OPS-33`](ledger/OPS/OPS-33.md) Publier l'extension Karoo dans l'Extension Library de Hammerhead
 - **P3** [`SEC-12`](ledger/SEC/SEC-12.md) Voir la table des constats faibles de l'audit ; L1 et L5 à L9 sont livrés sous `SEC-20`, L12 et L13 sous…

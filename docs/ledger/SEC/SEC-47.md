@@ -6,7 +6,7 @@ kind: recette
 priority: P1
 e2e: none
 recette: browser:todo android:todo ios:todo
-verified: 2026-12-07
+verified: 2026-12-09
 ---
 
 ## Reste à faire
@@ -19,6 +19,15 @@ Le code est écrit. Restent le déploiement et la recette, avec un vrai compte c
 - **Android et iOS** : les deux mêmes parcours depuis l'app. Le navigateur doit rouvrir l'app, seul ou
   par le bouton « Ouvrir l'application », sur la page de départ avec le service connecté. Essayer
   aussi un refus chez le fournisseur, et l'app fermée pendant l'autorisation.
+
+Vu le 9 décembre 2026, pendant la recette d'`API-63`, contre la prod (`18.6.2`) :
+
+- sur le site, depuis un ordinateur, Hammerhead depuis `/karoo` ;
+- sur iOS (app `1.3.4`), Hammerhead depuis l'étape « associer Hammerhead » de la connexion d'un Karoo,
+  avec un refus puis une acceptation. Safari propose de rouvrir l'app, qui termine la connexion.
+
+Restent : le site depuis le profil, iOS depuis le profil et avec l'app fermée pendant l'autorisation,
+et tout Android.
 
 ## Livré
 

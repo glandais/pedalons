@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **858 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
+Index des **858 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -652,6 +652,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-66`](ledger/API/API-66.md) Compteurs d'activité sur `TeamDetailDto` (contrat `10.6.0`) — 2026-10-03
 - [x] [`API-65`](ledger/API/API-65.md) Délier un appareil le coupe aussitôt, et un Karoo s'affiche « Karoo » — 2026-10-03
 - [x] [`API-64`](ledger/API/API-64.md) Les appareils appairés, listés et déliés un par un — 2026-10-03
+- [x] [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo) — en partie, le reste est ouvert
 - [x] [`API-62`](ledger/API/API-62.md) Garmin par OAuth 1.0a, au choix du domaine — 2026-10-02
 - [x] [`API-61`](ledger/API/API-61.md) Mettre l'intégration Garmin OAuth 2.0 en conformité — 2026-12-07
 - [x] [`API-60`](ledger/API/API-60.md) Fuseau horaire des événements — livré du 6 au 7 octobre 2026 (contrats `10.17.0` → `11.0.0`) — 2026-10-07
