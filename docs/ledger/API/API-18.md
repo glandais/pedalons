@@ -12,9 +12,9 @@ verified: 2026-12-09
 
 ## Reste à faire
 
-- Recette : le flux iCal d'un voyage dans Apple Calendar, et en production.
+- Recette : le flux iCal d'un voyage en production.
 
-Vu le 9 décembre 2026 dans Google Agenda, abonné au flux global de staging (`18.8.0`) : le voyage
+Vu le 9 décembre 2026 dans Google Agenda et dans Apple Calendar (Mac), abonnés au flux global de staging (`18.8.0`) : le voyage
 « Recette 7 étapes » est une barre « journée entière » du 10 au 16 décembre, sur deux semaines, avec
 le nom de l'équipe en description, et ses sept étapes restent chacune sur leur jour, comme au calendrier du site.
 
