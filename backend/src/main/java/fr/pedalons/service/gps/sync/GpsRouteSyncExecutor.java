@@ -48,6 +48,8 @@ import org.jspecify.annotations.Nullable;
  *   <tr><td>Ok</td><td>external id and hash stored</td><td>row removed</td></tr>
  *   <tr><td>NotFound</td><td>an update creates the route again, in the same step</td>
  *       <td>success</td></tr>
+ *   <tr><td>403 from Hammerhead</td><td>an update leaving the track as it is: the route is deleted
+ *       and created again, in the same step (docs/LEDGER_*.md API-262)</td><td>failure</td></tr>
  *   <tr><td>Unauthorized</td><td colspan="2">one token refresh and a replay; then the connection
  *       waits for a reconnection, or goes if Garmin refuses the refresh too ({@link
  *       GpsConnectionRevocation})</td></tr>
@@ -66,8 +68,9 @@ public class GpsRouteSyncExecutor {
   public static final int MAX_ATTEMPTS = 8;
 
   /**
-   * Longer than the worst step: two token refreshes and three calls, each bounded by its 30 s
-   * timeout (150 s), plus the GPX read and the writes. A lease that runs out while its step is
+   * Longer than the worst step: two token refreshes and four calls (an update refused twice, then
+   * the replacement of docs/LEDGER_*.md API-262: a delete and a creation), each bounded by its 30 s
+   * timeout (180 s), plus the GPX read and the writes. A lease that runs out while its step is
    * still going lets another worker take the row and create the route a second time — Hammerhead
    * and Garmin deduplicate nothing.
    */
@@ -254,7 +257,8 @@ public class GpsRouteSyncExecutor {
   private Outcome execute(Claim claim, Ready ready, Authorized authorized) {
     int calls = 0;
     Op op = ready.op();
-    GpsCallResult result = call(ready, authorized.auth(), op);
+    GpsAuth auth = authorized.auth();
+    GpsCallResult result = call(ready, auth, op);
     calls++;
 
     if (result instanceof GpsCallResult.Unauthorized) {
@@ -271,17 +275,30 @@ public class GpsRouteSyncExecutor {
       if (refreshed == null) {
         return reconnect(claim, GpsSyncError.UNAUTHORIZED, calls);
       }
-      result = call(ready, refreshed, op);
+      auth = refreshed;
+      result = call(ready, auth, op);
       calls++;
-      if (result instanceof GpsCallResult.NotFound && op == Op.UPDATE) {
-        op = Op.CREATE;
-        result = call(ready, refreshed, op);
-        calls++;
-      }
-    } else if (result instanceof GpsCallResult.NotFound && op == Op.UPDATE) {
+    }
+    if (op == Op.UPDATE && result instanceof GpsCallResult.NotFound) {
       // The user deleted it at the service: sent again, under a new id.
       op = Op.CREATE;
-      result = call(ready, authorized.auth(), op);
+      result = call(ready, auth, op);
+      calls++;
+    } else if (op == Op.UPDATE
+        && GpsCallResult.refusesUnchangedUpdate(claim.serviceType(), result)) {
+      // Hammerhead refuses an update that leaves the track as it is, even to rename it: the route
+      // is replaced, under a new id. docs/LEDGER_*.md API-262.
+      GpsCallResult deleted = call(ready, auth, Op.DELETE);
+      calls++;
+      if (deleted instanceof GpsCallResult.RateLimited
+          || deleted instanceof GpsCallResult.Unauthorized) {
+        return record(claim, ready, Op.DELETE, deleted, calls);
+      }
+      LOG.infof(
+          "Route sync %d: %s refused the update (%s), route replaced (delete: %s)",
+          claim.id(), claim.serviceType(), result, deleted);
+      op = Op.CREATE;
+      result = call(ready, auth, op);
       calls++;
     }
     return record(claim, ready, op, result, calls);

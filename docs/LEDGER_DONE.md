@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **858 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
+Index des **858 entrées livrées**, et des 31 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -495,6 +495,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-262`](ledger/API/API-262.md) Hammerhead refuse (403) un PUT qui ne change pas le tracé : ligne de synchro en échec, renommage impossible — en partie, le reste est ouvert
 - [x] [`API-261`](ledger/API/API-261.md) Styles de carte par langue : /api/config annonce les variantes de libellés de cycling-style — 2026-12-09
 - [x] [`API-260`](ledger/API/API-260.md) Canal de changements : changement de slug, purge et suppression d'aperçu n'émettent rien — 2026-12-09
 - [x] [`API-259`](ledger/API/API-259.md) Canal de changements : l'abandon du calcul HD n'émet aucun signal — 2026-12-09

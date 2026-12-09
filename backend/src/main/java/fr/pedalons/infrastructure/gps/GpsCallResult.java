@@ -1,5 +1,6 @@
 package fr.pedalons.infrastructure.gps;
 
+import fr.pedalons.enums.GpsServiceType;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
@@ -34,6 +35,19 @@ public sealed interface GpsCallResult {
    * @param status the HTTP status, 0 when no response came (network, unreadable GPX)
    */
   record Failed(int status, String message) implements GpsCallResult {}
+
+  /**
+   * Hammerhead refuses with a 403 an update whose track is the one already there, even only to
+   * rename it (observed on 2026-12-09, undocumented): the route has to be deleted and created again
+   * to take the new name. Any other 403 there is taken the same way, a copy being left on an account
+   * the connection no longer reaches (deleting it fails) rather than nothing being sent.
+   * docs/LEDGER_*.md API-262.
+   */
+  static boolean refusesUnchangedUpdate(GpsServiceType serviceType, GpsCallResult result) {
+    return serviceType == GpsServiceType.HAMMERHEAD
+        && result instanceof Failed failed
+        && failed.status() == 403;
+  }
 
   /** When a 429 carries no usable {@code Retry-After}. */
   Duration DEFAULT_RATE_LIMIT_PAUSE = Duration.ofMinutes(15);

@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.enums.SurfaceType;
 import java.net.URLDecoder;
 import java.net.http.HttpClient;
@@ -211,6 +212,20 @@ class GpsRouteCallsTest {
     GpsCallResult limited = hammerhead().deleteRoute(BEARER, "x");
     GpsCallResult.RateLimited rl = assertInstanceOf(GpsCallResult.RateLimited.class, limited);
     assertTrue(rl.retryAt().isAfter(Instant.now().plusSeconds(100)));
+  }
+
+  @Test
+  void hammerhead403OnAnUpdate_isTheUnchangedTrackRefusal() throws Exception {
+    answer(403, "{\"message\":\"Forbidden\"}");
+    GpsCallResult refused =
+        hammerhead().updateRoute(BEARER, "x", GPX.getBytes(), new RouteMeta("Boucle", null));
+
+    assertTrue(GpsCallResult.refusesUnchangedUpdate(GpsServiceType.HAMMERHEAD, refused));
+    // Another service's 403, or another Hammerhead failure, stays a plain failure.
+    assertFalse(GpsCallResult.refusesUnchangedUpdate(GpsServiceType.GARMIN, refused));
+    assertFalse(
+        GpsCallResult.refusesUnchangedUpdate(
+            GpsServiceType.HAMMERHEAD, new GpsCallResult.Failed(500, "HTTP 500")));
   }
 
   @Test

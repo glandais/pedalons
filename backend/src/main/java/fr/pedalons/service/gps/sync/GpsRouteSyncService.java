@@ -456,14 +456,26 @@ public class GpsRouteSyncService {
     };
   }
 
-  /** An update of the route recorded, created again if gone; or a creation. */
+  /**
+   * An update of the route recorded, created again if gone, or replaced when Hammerhead refuses an
+   * update that leaves the track as it is (docs/LEDGER_*.md API-262); or a creation.
+   */
   private static GpsCallResult send(Manual manual, GpsAuth auth) {
     RouteMeta meta = manual.meta();
     try {
       String externalId = manual.externalId();
       if (externalId != null) {
         GpsCallResult result = manual.client().updateRoute(auth, externalId, manual.gpx(), meta);
-        if (!(result instanceof GpsCallResult.NotFound)) {
+        if (GpsCallResult.refusesUnchangedUpdate(manual.serviceType(), result)) {
+          GpsCallResult deleted = manual.client().deleteRoute(auth, externalId);
+          if (deleted instanceof GpsCallResult.RateLimited
+              || deleted instanceof GpsCallResult.Unauthorized) {
+            return deleted;
+          }
+          LOG.infof(
+              "Manual upload: %s refused the update (%s), route replaced (delete: %s)",
+              manual.serviceType(), result, deleted);
+        } else if (!(result instanceof GpsCallResult.NotFound)) {
           return result;
         }
       }

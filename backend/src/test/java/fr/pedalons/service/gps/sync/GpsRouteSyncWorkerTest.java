@@ -171,6 +171,41 @@ class GpsRouteSyncWorkerTest extends AbstractResourceTest {
     assertEquals(row.getDesiredHash(), row.getSyncedHash());
   }
 
+  @Test
+  void updateRefusedByHammerheadAsUnchanged_replacesTheRoute() {
+    planAndProcess();
+    Route other = sync.routeWithGpx(ride, user1, "Variante");
+    sync.setGroupRoute(group, other);
+    when(hammerhead.updateRoute(any(), anyString(), any(), any()))
+        .thenReturn(new GpsCallResult.Failed(403, "HTTP 403"));
+    when(hammerhead.createRoute(any(), any(), any())).thenReturn(new GpsCallResult.Ok("ext-2"));
+
+    planAndProcess();
+
+    verify(hammerhead).deleteRoute(any(), eq("ext-1"));
+    GpsRouteSync row = row();
+    assertEquals("ext-2", row.getExternalRouteId());
+    assertEquals(row.getDesiredHash(), row.getSyncedHash());
+    assertEquals(0, row.getAttempts());
+  }
+
+  @Test
+  void updateRefusedByHammerhead_routeOutOfReach_isCreatedAnyway() {
+    planAndProcess();
+    Route other = sync.routeWithGpx(ride, user1, "Variante");
+    sync.setGroupRoute(group, other);
+    when(hammerhead.updateRoute(any(), anyString(), any(), any()))
+        .thenReturn(new GpsCallResult.Failed(403, "HTTP 403"));
+    when(hammerhead.deleteRoute(any(), anyString()))
+        .thenReturn(new GpsCallResult.Failed(403, "HTTP 403"));
+    when(hammerhead.createRoute(any(), any(), any())).thenReturn(new GpsCallResult.Ok("ext-2"));
+
+    planAndProcess();
+
+    assertEquals("ext-2", row().getExternalRouteId());
+    assertEquals(row().getDesiredHash(), row().getSyncedHash());
+  }
+
   // ------------------------------------------------------------------ waypoints (WEB-100, C3c)
 
   /** A real route made of a GPX with three waypoints, riding the ride. */

@@ -196,6 +196,48 @@ class GpsRouteSyncServiceTest extends AbstractResourceTest {
     assertTrue(row.isAutomatic());
   }
 
+  @Test
+  void manualUploadTakenOverBySync_refusedByHammerheadAsUnchanged_replacesTheRoute() {
+    upload();
+    sync.setAutoSync(connection.getId(), true);
+    dataService.createParticipation(group, user1);
+    // The sync renames the manual upload with the same track: Hammerhead refuses it
+    // (docs/LEDGER_*.md API-262).
+    when(hammerhead.updateRoute(any(), anyString(), any(), any()))
+        .thenReturn(new GpsCallResult.Failed(403, "HTTP 403"));
+    when(hammerhead.createRoute(any(), any(), any())).thenReturn(new GpsCallResult.Ok("ext-2"));
+
+    planner.plan(Instant.now());
+    worker.processDue();
+
+    verify(hammerhead).updateRoute(any(), eq("ext-1"), any(), any());
+    verify(hammerhead).deleteRoute(any(), eq("ext-1"));
+    List<GpsRouteSync> rows = sync.rows(connection.getId());
+    assertEquals(1, rows.size());
+    GpsRouteSync row = rows.getFirst();
+    assertTrue(row.isAutomatic());
+    assertEquals("ext-2", row.getExternalRouteId());
+    assertEquals(row.getDesiredHash(), row.getSyncedHash());
+    assertEquals(0, row.getAttempts());
+  }
+
+  @Test
+  void secondManualUpload_refusedByHammerheadAsUnchanged_replacesTheRoute() {
+    upload();
+    when(hammerhead.updateRoute(any(), anyString(), any(), any()))
+        .thenReturn(new GpsCallResult.Failed(403, "HTTP 403"));
+    when(hammerhead.createRoute(any(), any(), any())).thenReturn(new GpsCallResult.Ok("ext-2"));
+
+    RouteUploadResponse second = upload();
+
+    assertTrue(second.success());
+    assertEquals("ext-2", second.externalRouteId());
+    verify(hammerhead).deleteRoute(any(), eq("ext-1"));
+    List<GpsRouteSync> rows = sync.rows(connection.getId());
+    assertEquals(1, rows.size());
+    assertEquals("ext-2", rows.getFirst().getExternalRouteId());
+  }
+
   // ------------------------------------------------------------------ manual upload failures
 
   /** The error a manual upload throws, as the API returns it (docs/LEDGER_*.md API-126). */

@@ -358,6 +358,7 @@ Traitement uniforme dans le worker :
 |---|---|---|---|
 | `Ok` | stocker `external_route_id`, `synced_hash` | `synced_hash` | `external_route_id = null`, ligne effacée si rien de voulu |
 | `NotFound` | — | **recréer** par `POST` dans le même passage, remplacer l'id (l'utilisateur a supprimé le parcours chez le service) | **succès** |
+| `403` Hammerhead | — | **remplacer** : `DELETE` puis `POST` dans le même passage, nouvel id. Hammerhead refuse une modification qui laisse le tracé tel quel, même pour le renommer (ledger `API-262`). Un `DELETE` qui échoue n'empêche pas la création | — |
 | `Unauthorized` | rafraîchir le jeton une fois et rejouer ; sinon `sync_reconnect_required_at = now` sur la connexion | idem | idem |
 | `PermissionRevoked` | `sync_reconnect_required_at = now` | idem | idem |
 | `RateLimited` | `sync_paused_until = retryAt` sur la **connexion** (pas sur la ligne : inutile d'épuiser le quota avec les autres lignes) | idem | idem |
@@ -474,7 +475,14 @@ Journaux de prod et de staging du 24 novembre au 7 décembre 2026 (Loki garde 14
   l'utilisateur (aucun 404, aucun `deleted: true`), le nom affiché par Hammerhead après un `PUT`, un
   second `POST` Wahoo avec le même `external_id`.
 
-Rien ne contredit le tableau du §4.4, qui reste tel quel. Les clients journalisent désormais le code
+Rien ne contredit le tableau du §4.4, qui reste tel quel.
+
+*Ajout du 9 décembre 2026 (ledger `API-262`)* : Hammerhead répond `403 {"message":"Forbidden"}` à
+un `PUT` dont le tracé est identique à celui déjà en place, même si le nom change. Mesuré sur des
+parcours jetables : même tracé, 403 ; tracé changé, 200 ; un identifiant inexistant, 404. Ce n'est
+pas documenté. Le §4.4 remplace donc le parcours (`DELETE` puis `POST`) sur ce 403 : c'est
+aussi ce qui arrive quand on renvoie un parcours déjà à jour (un toucher sur le Karoo), qui change
+alors d'identifiant chez Hammerhead. Les clients journalisent désormais le code
 HTTP de chaque succès, les suppressions et le `deleted: true` de Wahoo.
 
 ---
