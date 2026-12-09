@@ -1,26 +1,12 @@
 ---
 id: API-18
 title: "Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`)"
-status: open
+status: done
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
-kind: recette
-priority: P2
 e2e: web:green mobile:green
-recette: browser:done phone-web:done android:done ios:done prod:todo
-verified: 2026-12-09
+recette: browser:done phone-web:done android:done ios:done prod:done
+done: 2026-12-09
 ---
-
-## Reste à faire
-
-- Recette : le flux iCal d'un voyage en production.
-
-Vu le 9 décembre 2026 dans Google Agenda et dans Apple Calendar (Mac), abonnés au flux global de staging (`18.8.0`) : le voyage
-« Recette 7 étapes » est une barre « journée entière » du 10 au 16 décembre, sur deux semaines, avec
-le nom de l'équipe en description, et ses sept étapes restent chacune sur leur jour, comme au calendrier du site.
-
-Vu le 8 décembre 2026 : un voyage du 28 décembre au 5 janvier, à cheval sur deux semaines et deux mois, au calendrier du site (bureau)
-et de l'app (Pixel 6a, simulateur iPhone 17 Pro Max), et ses jours de décembre au téléphone. Corrigé au passage : l'agenda du
-site au téléphone titrait « Mardi, Décembre 8 », à l'anglaise.
 
 ## Livré
 
@@ -46,4 +32,7 @@ gris, sans lien. Couvert par `CalendarEventFieldsTest`
 `CalendarServiceTest#generateIcs_writesATripWithoutStages`, `calendarMonth.test.ts`,
 `WeekAgenda.test.tsx`, `calendar_month_test.dart`, `home_member_sections_test.dart` et
 `flow-trips.e2e.ts` (vert le 2026-12-08, ordinateur et téléphone) ; tests backend
-du calendrier, de l'iCal et des voyages verts le même jour.
+du calendrier, de l'iCal et des voyages verts le même jour. Recette le 2026-12-09 : le flux
+iCal d'un voyage vu dans Google Agenda et Apple Calendar (staging), puis dans Apple Calendar (prod),
+le voyage en journée entière sur tous ses jours et chaque étape sur le sien. Une étape datée avant le
+départ de son voyage le fait commencer trop tard : `API-264`.
