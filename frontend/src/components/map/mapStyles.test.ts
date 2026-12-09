@@ -3,6 +3,7 @@ import {
   groupStyles,
   isDarkBasemap,
   isKnownGroup,
+  labelLanguage,
   rendersDark,
   resolveMapChoice,
   styleUrlFor,
@@ -80,6 +81,55 @@ describe('styleUrlFor', () => {
     // A satellite view has no night version: hiding it after dark would be worse than showing it.
     expect(styleUrlFor(SERVED[0], true)).toBe('https://tiles.example/eclipse.json')
     expect(styleUrlFor(SERVED[2], true)).toBe(SERVED[2].url)
+  })
+
+  // cycling-style ≥ 1.1.0 publishes each variant per language (WEB-306).
+  const road: MapStyle = {
+    ...style('cycling-road', 'vector', 'https://cdn.example/style-road-dark.json'),
+    url: 'https://cdn.example/style-road.json',
+    labels: [
+      {
+        language: 'en',
+        url: 'https://cdn.example/style-road.en.json',
+        darkVariant: 'https://cdn.example/style-road-dark.en.json',
+      },
+      {
+        language: 'fr',
+        url: 'https://cdn.example/style-road.fr.json',
+        darkVariant: 'https://cdn.example/style-road-dark.fr.json',
+      },
+    ],
+  }
+
+  it('loads the document of the interface language, light or dark', () => {
+    expect(styleUrlFor(road, false, 'fr')).toBe('https://cdn.example/style-road.fr.json')
+    expect(styleUrlFor(road, true, 'fr')).toBe('https://cdn.example/style-road-dark.fr.json')
+    // A regional tag is reduced to its language.
+    expect(styleUrlFor(road, false, 'en-GB')).toBe('https://cdn.example/style-road.en.json')
+  })
+
+  it('falls back on url / darkVariant when the language is not announced', () => {
+    expect(styleUrlFor(road, false, 'de')).toBe('https://cdn.example/style-road.json')
+    expect(styleUrlFor(road, true, 'de')).toBe('https://cdn.example/style-road-dark.json')
+    expect(styleUrlFor(road, true)).toBe('https://cdn.example/style-road-dark.json')
+    // A basemap with no per-language edition is unchanged.
+    expect(styleUrlFor(SERVED[0], false, 'fr')).toBe(SERVED[0].url)
+  })
+
+  it('keeps a basemap without a dark counterpart light in every language', () => {
+    const light: MapStyle = {
+      ...style('light-only', 'vector'),
+      labels: [{ language: 'fr', url: 'https://cdn.example/light-only.fr.json' }],
+    }
+    expect(styleUrlFor(light, true, 'fr')).toBe('https://cdn.example/light-only.fr.json')
+  })
+})
+
+describe('labelLanguage', () => {
+  it('keeps the language of a tag, lowercase', () => {
+    expect(labelLanguage('fr')).toBe('fr')
+    expect(labelLanguage('fr-FR')).toBe('fr')
+    expect(labelLanguage('EN_us')).toBe('en')
   })
 })
 

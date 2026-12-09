@@ -65,14 +65,29 @@ export function rendersDark(
 }
 
 /**
- * The style document URL to load for a given colour scheme.
+ * The style document URL to load for a given colour scheme and interface language.
  *
  * A basemap with no dark counterpart is rendered as it is rather than hidden — a satellite view or a
  * scanned map has no night version, and dropping it from the map at dusk would be worse than
  * showing it.
+ *
+ * A basemap published per language (`labels`, cycling-style ≥ 1.1.0) is loaded in the interface's
+ * language — « London / Londres » for a reader in French — and falls back on `url` / `darkVariant`
+ * when it does not announce that language (docs/LEDGER_*.md WEB-306). The language is chosen here
+ * rather than by the server: `/api/config` is start-up data cached under one key, and a language
+ * changed during the session would otherwise keep the previous URL.
  */
-export function styleUrlFor(style: MapStyle, dark: boolean): string {
-  return sameOriginIfApi(dark && style.darkVariant ? style.darkVariant : style.url)
+export function styleUrlFor(style: MapStyle, dark: boolean, language?: string): string {
+  const code = language ? labelLanguage(language) : undefined
+  const labels = code ? style.labels?.find((entry) => entry.language === code) : undefined
+  const light = labels?.url ?? style.url
+  const night = style.darkVariant ? (labels?.darkVariant ?? style.darkVariant) : undefined
+  return sameOriginIfApi(dark && night ? night : light)
+}
+
+/** `fr-FR` → `fr`: the basemaps name their documents by language only. */
+export function labelLanguage(language: string): string {
+  return language.split(/[-_]/)[0].toLowerCase()
 }
 
 /**

@@ -65,9 +65,20 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
     });
   }
 
+  /// Les libellés du fond de carte suivent la langue de l'app (ledger
+  /// `MOB-241`). Après la frame : un provider ne se modifie pas pendant un
+  /// `build`.
+  void _syncMapLabelLanguage(String language) {
+    if (ref.read(mapLabelLanguageProvider) == language) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(mapLabelLanguageProvider.notifier).set(language);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     setCurrentLocale(context.locale.languageCode);
+    _syncMapLabelLanguage(context.locale.languageCode);
     // La locale d'`Intl` suit la langue de l'app, pas celle de l'appareil
     // qu'easy_localization y laisse (`findSystemLocale`) : sans quoi une app en
     // français sur un iPhone en anglais lit « heure Paris » au lieu de « heure

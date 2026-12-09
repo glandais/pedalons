@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useGetConfig } from '@/api/endpoints/configuration/configuration'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import {
@@ -28,6 +29,8 @@ const NO_STYLES: MapStyle[] = []
  */
 export function useMapStyle() {
   const colorScheme = useResolvedColorScheme()
+  // The labels follow the interface: a language change reloads the style like a theme change (WEB-306).
+  const { i18n } = useTranslation()
   const { data: config } = useGetConfig()
   const served = config?.mapStyles ?? NO_STYLES
   const dark = colorScheme === 'dark'
@@ -52,7 +55,7 @@ export function useMapStyle() {
   const renderDark = rendersDark(currentStyle, dark, lightInDark)
   // Only where the switch does something: a dark theme, and a basemap that has a dark counterpart.
   const canForceLight = dark && !!currentStyle?.darkVariant
-  const style = currentStyle ? styleUrlFor(currentStyle, renderDark) : undefined
+  const style = currentStyle ? styleUrlFor(currentStyle, renderDark, i18n.language) : undefined
   const darkBasemap = isDarkBasemap(currentStyle, renderDark)
 
   const hillshadeMode = effectiveHillshadeMode(currentStyle, renderDark)

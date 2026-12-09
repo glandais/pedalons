@@ -3,6 +3,7 @@ package fr.pedalons.service.config;
 import fr.pedalons.common.UrlUtils;
 import fr.pedalons.common.exception.NotFoundException;
 import fr.pedalons.dto.config.MapStyleDto;
+import fr.pedalons.dto.config.MapStyleLabelsDto;
 import fr.pedalons.service.security.annotation.Public;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -11,6 +12,8 @@ import jakarta.inject.Inject;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Turns the configured basemaps into what the clients consume.
@@ -24,6 +27,11 @@ import java.util.Map;
  */
 @ApplicationScoped
 public class MapStyleService {
+
+  /** An ISO 639-1 code, as cycling-style names its documents ({@code style-road.fr.json}). */
+  private static final Pattern LANGUAGE = Pattern.compile("[a-z]{2}");
+
+  private static final String JSON = ".json";
 
   @Inject MapConfig mapConfig;
 
@@ -40,6 +48,36 @@ public class MapStyleService {
         throw new IllegalStateException(
             "pedalons.map.styles[%s]: declare exactly one of 'url' (hosted style) or 'raster.*'"
                 .formatted(style.id()));
+      }
+      validateLabelLanguages(style);
+    }
+  }
+
+  /**
+   * Fails startup on {@code label-languages} the server could not turn into URLs: on a raster
+   * basemap (the server generates that document, it has no language), on a style document whose URL
+   * does not end in {@code .json} (where would the code go?), or on a code that is not a lowercase
+   * ISO 639-1 one — a client compares it with its own language and would never match.
+   */
+  private static void validateLabelLanguages(MapConfig.Style style) {
+    List<String> languages = languagesOf(style);
+    if (languages.isEmpty()) {
+      return;
+    }
+    String prefix = "pedalons.map.styles[%s].label-languages: ".formatted(style.id());
+    if (style.raster().isPresent()) {
+      throw new IllegalStateException(prefix + "a raster basemap has no per-language document");
+    }
+    boolean darkNotJson =
+        style.darkVariant().filter(url -> !url.isBlank() && !url.endsWith(JSON)).isPresent();
+    if (!style.url().orElse("").endsWith(JSON) || darkNotJson) {
+      throw new IllegalStateException(
+          prefix + "'url' and 'dark-variant' must end in .json to derive the per-language URLs");
+    }
+    for (String language : languages) {
+      if (!LANGUAGE.matcher(language).matches()) {
+        throw new IllegalStateException(
+            prefix + "'%s' is not a lowercase two-letter language code".formatted(language));
       }
     }
   }
@@ -63,8 +101,42 @@ public class MapStyleService {
                 style.attribution().filter(text -> !text.isBlank()).orElse(null),
                 style.hillshade(),
                 style.darkHillshade().orElse(null),
-                style.hillshadeBelow().filter(id -> !id.isBlank()).orElse(null)))
+                style.hillshadeBelow().filter(id -> !id.isBlank()).orElse(null),
+                labelsOf(style)))
         .toList();
+  }
+
+  /**
+   * The per-language documents of a hosted style, or {@code null} when it announces none — {@code
+   * .fr} inserted before {@code .json} of the light and the dark URL (docs/LEDGER_*.md API-261).
+   */
+  private static @Nullable List<MapStyleLabelsDto> labelsOf(MapConfig.Style style) {
+    List<String> languages = languagesOf(style);
+    if (languages.isEmpty() || style.url().isEmpty()) {
+      return null;
+    }
+    String url = style.url().get();
+    String dark = style.darkVariant().filter(value -> !value.isBlank()).orElse(null);
+    return languages.stream()
+        .map(language ->
+            new MapStyleLabelsDto(
+                language,
+                inLanguage(url, language),
+                dark == null ? null : inLanguage(dark, language)))
+        .toList();
+  }
+
+  private static List<String> languagesOf(MapConfig.Style style) {
+    return style.labelLanguages().orElse(List.of()).stream()
+        .map(String::trim)
+        .filter(language -> !language.isEmpty())
+        .distinct()
+        .toList();
+  }
+
+  /** {@code …/style-road.json} → {@code …/style-road.fr.json}. */
+  static String inLanguage(String url, String language) {
+    return url.substring(0, url.length() - JSON.length()) + "." + language + JSON;
   }
 
   /**

@@ -1,6 +1,7 @@
 package fr.pedalons.dto.config;
 
 import fr.pedalons.dto.validation.ValidateSchema;
+import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
@@ -79,4 +80,13 @@ public record MapStyleDto(
                     + " client inserts it under the first layer whose type is not background, fill,"
                     + " raster or hillshade, or on top when there is none. The client's own"
                     + " overlays (routes, markers) always stay above the hillshade.")
-        String hillshadeBelow) {}
+        String hillshadeBelow,
+    @Nullable
+        @Schema(
+            description =
+                "The same basemap with its labels in another language, one entry per language:"
+                    + " the local name, and under it its translation in that language. A client"
+                    + " loads the entry of its interface language instead of 'url' / 'darkVariant'"
+                    + " and falls back on them when its language is not listed. Null when the"
+                    + " basemap is published in one language only.")
+        List<MapStyleLabelsDto> labels) {}

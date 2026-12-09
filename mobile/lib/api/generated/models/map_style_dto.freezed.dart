@@ -25,7 +25,8 @@ mixin _$MapStyleDto {
  String? get darkVariant;/// Credit the style document does not declare itself, to be displayed IN ADDITION to the attribution the map engine derives from that document — not instead of it. Null for a style that credits itself (most of them) and for a raster basemap, whose credit is already on the source of the wrapper served at /api/map/styles/{id}.json. Non-null only where the provider ships no attribution at all, which would otherwise render the basemap uncredited.
  String? get attribution;/// The hillshade mode to apply instead of 'hillshade' when the client renders the dark document (darkVariant). Null: same as 'hillshade'. Meaningless on a style without darkVariant.
  String? get darkHillshade;/// Id of a layer of the style document (light and dark alike) under which the client inserts the hillshade layer, so that contours, water, roads and labels stay above the shading. Null, or naming a layer the loaded document lacks: the client inserts it under the first layer whose type is not background, fill, raster or hillshade, or on top when there is none. The client's own overlays (routes, markers) always stay above the hillshade.
- String? get hillshadeBelow;
+ String? get hillshadeBelow;/// The same basemap with its labels in another language, one entry per language: the local name, and under it its translation in that language. A client loads the entry of its interface language instead of 'url' / 'darkVariant' and falls back on them when its language is not listed. Null when the basemap is published in one language only.
+ List<MapStyleLabelsDto>? get labels;
 /// Create a copy of MapStyleDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -39,20 +40,20 @@ $MapStyleDtoCopyWith<MapStyleDto> get copyWith => _$MapStyleDtoCopyWithImpl<MapS
 @override
 bool operator ==(Object other) {
   final _this = this as MapStyleDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapStyleDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.hillshade, _this.hillshade) || other.hillshade == _this.hillshade)&&(identical(other.darkVariant, _this.darkVariant) || other.darkVariant == _this.darkVariant)&&(identical(other.attribution, _this.attribution) || other.attribution == _this.attribution)&&(identical(other.darkHillshade, _this.darkHillshade) || other.darkHillshade == _this.darkHillshade)&&(identical(other.hillshadeBelow, _this.hillshadeBelow) || other.hillshadeBelow == _this.hillshadeBelow));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapStyleDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.hillshade, _this.hillshade) || other.hillshade == _this.hillshade)&&(identical(other.darkVariant, _this.darkVariant) || other.darkVariant == _this.darkVariant)&&(identical(other.attribution, _this.attribution) || other.attribution == _this.attribution)&&(identical(other.darkHillshade, _this.darkHillshade) || other.darkHillshade == _this.darkHillshade)&&(identical(other.hillshadeBelow, _this.hillshadeBelow) || other.hillshadeBelow == _this.hillshadeBelow)&&const DeepCollectionEquality().equals(other.labels, _this.labels));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MapStyleDto;
-  return Object.hash(runtimeType,_this.id,_this.label,_this.group,_this.url,_this.hillshade,_this.darkVariant,_this.attribution,_this.darkHillshade,_this.hillshadeBelow);
+  return Object.hash(runtimeType,_this.id,_this.label,_this.group,_this.url,_this.hillshade,_this.darkVariant,_this.attribution,_this.darkHillshade,_this.hillshadeBelow,const DeepCollectionEquality().hash(_this.labels));
 }
 
 @override
 String toString() {
   final _this = this as MapStyleDto;
-  return 'MapStyleDto(id: ${_this.id}, label: ${_this.label}, group: ${_this.group}, url: ${_this.url}, hillshade: ${_this.hillshade}, darkVariant: ${_this.darkVariant}, attribution: ${_this.attribution}, darkHillshade: ${_this.darkHillshade}, hillshadeBelow: ${_this.hillshadeBelow})';
+  return 'MapStyleDto(id: ${_this.id}, label: ${_this.label}, group: ${_this.group}, url: ${_this.url}, hillshade: ${_this.hillshade}, darkVariant: ${_this.darkVariant}, attribution: ${_this.attribution}, darkHillshade: ${_this.darkHillshade}, hillshadeBelow: ${_this.hillshadeBelow}, labels: ${_this.labels})';
 }
 
 
@@ -63,7 +64,7 @@ abstract mixin class $MapStyleDtoCopyWith<$Res>  {
   factory $MapStyleDtoCopyWith(MapStyleDto value, $Res Function(MapStyleDto) _then) = _$MapStyleDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String label, String group, String url, String hillshade, String? darkVariant, String? attribution, String? darkHillshade, String? hillshadeBelow
+ String id, String label, String group, String url, String hillshade, String? darkVariant, String? attribution, String? darkHillshade, String? hillshadeBelow, List<MapStyleLabelsDto>? labels
 });
 
 
@@ -80,7 +81,7 @@ class _$MapStyleDtoCopyWithImpl<$Res>
 
 /// Create a copy of MapStyleDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? group = null,Object? url = null,Object? hillshade = null,Object? darkVariant = freezed,Object? attribution = freezed,Object? darkHillshade = freezed,Object? hillshadeBelow = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? group = null,Object? url = null,Object? hillshade = null,Object? darkVariant = freezed,Object? attribution = freezed,Object? darkHillshade = freezed,Object? hillshadeBelow = freezed,Object? labels = freezed,}) {
   return _then(MapStyleDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -91,7 +92,8 @@ as String,darkVariant: freezed == darkVariant ? _self.darkVariant : darkVariant 
 as String?,attribution: freezed == attribution ? _self.attribution : attribution // ignore: cast_nullable_to_non_nullable
 as String?,darkHillshade: freezed == darkHillshade ? _self.darkHillshade : darkHillshade // ignore: cast_nullable_to_non_nullable
 as String?,hillshadeBelow: freezed == hillshadeBelow ? _self.hillshadeBelow : hillshadeBelow // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,labels: freezed == labels ? _self.labels : labels // ignore: cast_nullable_to_non_nullable
+as List<MapStyleLabelsDto>?,
   ));
 }
 
@@ -176,10 +178,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String label,  String group,  String url,  String hillshade,  String? darkVariant,  String? attribution,  String? darkHillshade,  String? hillshadeBelow)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String label,  String group,  String url,  String hillshade,  String? darkVariant,  String? attribution,  String? darkHillshade,  String? hillshadeBelow,  List<MapStyleLabelsDto>? labels)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapStyleDto() when $default != null:
-return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that.darkVariant,_that.attribution,_that.darkHillshade,_that.hillshadeBelow);case _:
+return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that.darkVariant,_that.attribution,_that.darkHillshade,_that.hillshadeBelow,_that.labels);case _:
   return orElse();
 
 }
@@ -197,10 +199,10 @@ return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String label,  String group,  String url,  String hillshade,  String? darkVariant,  String? attribution,  String? darkHillshade,  String? hillshadeBelow)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String label,  String group,  String url,  String hillshade,  String? darkVariant,  String? attribution,  String? darkHillshade,  String? hillshadeBelow,  List<MapStyleLabelsDto>? labels)  $default,) {final _that = this;
 switch (_that) {
 case _MapStyleDto():
-return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that.darkVariant,_that.attribution,_that.darkHillshade,_that.hillshadeBelow);case _:
+return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that.darkVariant,_that.attribution,_that.darkHillshade,_that.hillshadeBelow,_that.labels);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,10 +219,10 @@ return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String label,  String group,  String url,  String hillshade,  String? darkVariant,  String? attribution,  String? darkHillshade,  String? hillshadeBelow)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String label,  String group,  String url,  String hillshade,  String? darkVariant,  String? attribution,  String? darkHillshade,  String? hillshadeBelow,  List<MapStyleLabelsDto>? labels)?  $default,) {final _that = this;
 switch (_that) {
 case _MapStyleDto() when $default != null:
-return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that.darkVariant,_that.attribution,_that.darkHillshade,_that.hillshadeBelow);case _:
+return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that.darkVariant,_that.attribution,_that.darkHillshade,_that.hillshadeBelow,_that.labels);case _:
   return null;
 
 }
@@ -232,7 +234,7 @@ return $default(_that.id,_that.label,_that.group,_that.url,_that.hillshade,_that
 @JsonSerializable()
 
 class _MapStyleDto implements MapStyleDto {
-  const _MapStyleDto({required this.id, required this.label, required this.group, required this.url, required this.hillshade, this.darkVariant, this.attribution, this.darkHillshade, this.hillshadeBelow});
+  const _MapStyleDto({required this.id, required this.label, required this.group, required this.url, required this.hillshade, this.darkVariant, this.attribution, this.darkHillshade, this.hillshadeBelow,  List<MapStyleLabelsDto>? labels}): _labels = labels;
   factory _MapStyleDto.fromJson(Map<String, dynamic> json) => _$MapStyleDtoFromJson(json);
 
 /// Stable style identifier, e.g. 'cycling'
@@ -253,6 +255,17 @@ class _MapStyleDto implements MapStyleDto {
 @override final  String? darkHillshade;
 /// Id of a layer of the style document (light and dark alike) under which the client inserts the hillshade layer, so that contours, water, roads and labels stay above the shading. Null, or naming a layer the loaded document lacks: the client inserts it under the first layer whose type is not background, fill, raster or hillshade, or on top when there is none. The client's own overlays (routes, markers) always stay above the hillshade.
 @override final  String? hillshadeBelow;
+/// The same basemap with its labels in another language, one entry per language: the local name, and under it its translation in that language. A client loads the entry of its interface language instead of 'url' / 'darkVariant' and falls back on them when its language is not listed. Null when the basemap is published in one language only.
+ final  List<MapStyleLabelsDto>? _labels;
+/// The same basemap with its labels in another language, one entry per language: the local name, and under it its translation in that language. A client loads the entry of its interface language instead of 'url' / 'darkVariant' and falls back on them when its language is not listed. Null when the basemap is published in one language only.
+@override List<MapStyleLabelsDto>? get labels {
+  final value = _labels;
+  if (value == null) return null;
+  if (_labels is EqualUnmodifiableListView) return _labels;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of MapStyleDto
 /// with the given fields replaced by the non-null parameter values.
@@ -267,18 +280,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapStyleDto&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.group, group) || other.group == group)&&(identical(other.url, url) || other.url == url)&&(identical(other.hillshade, hillshade) || other.hillshade == hillshade)&&(identical(other.darkVariant, darkVariant) || other.darkVariant == darkVariant)&&(identical(other.attribution, attribution) || other.attribution == attribution)&&(identical(other.darkHillshade, darkHillshade) || other.darkHillshade == darkHillshade)&&(identical(other.hillshadeBelow, hillshadeBelow) || other.hillshadeBelow == hillshadeBelow));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapStyleDto&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.group, group) || other.group == group)&&(identical(other.url, url) || other.url == url)&&(identical(other.hillshade, hillshade) || other.hillshade == hillshade)&&(identical(other.darkVariant, darkVariant) || other.darkVariant == darkVariant)&&(identical(other.attribution, attribution) || other.attribution == attribution)&&(identical(other.darkHillshade, darkHillshade) || other.darkHillshade == darkHillshade)&&(identical(other.hillshadeBelow, hillshadeBelow) || other.hillshadeBelow == hillshadeBelow)&&const DeepCollectionEquality().equals(other.labels, _labels));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,label,group,url,hillshade,darkVariant,attribution,darkHillshade,hillshadeBelow);
+    return Object.hash(runtimeType,id,label,group,url,hillshade,darkVariant,attribution,darkHillshade,hillshadeBelow,const DeepCollectionEquality().hash(_labels));
 }
 
 @override
 String toString() {
-    return 'MapStyleDto(id: $id, label: $label, group: $group, url: $url, hillshade: $hillshade, darkVariant: $darkVariant, attribution: $attribution, darkHillshade: $darkHillshade, hillshadeBelow: $hillshadeBelow)';
+    return 'MapStyleDto(id: $id, label: $label, group: $group, url: $url, hillshade: $hillshade, darkVariant: $darkVariant, attribution: $attribution, darkHillshade: $darkHillshade, hillshadeBelow: $hillshadeBelow, labels: $labels)';
 }
 
 
@@ -289,7 +302,7 @@ abstract mixin class _$MapStyleDtoCopyWith<$Res> implements $MapStyleDtoCopyWith
   factory _$MapStyleDtoCopyWith(_MapStyleDto value, $Res Function(_MapStyleDto) _then) = __$MapStyleDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String label, String group, String url, String hillshade, String? darkVariant, String? attribution, String? darkHillshade, String? hillshadeBelow
+ String id, String label, String group, String url, String hillshade, String? darkVariant, String? attribution, String? darkHillshade, String? hillshadeBelow, List<MapStyleLabelsDto>? labels
 });
 
 
@@ -306,7 +319,7 @@ class __$MapStyleDtoCopyWithImpl<$Res>
 
 /// Create a copy of MapStyleDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = null,Object? group = null,Object? url = null,Object? hillshade = null,Object? darkVariant = freezed,Object? attribution = freezed,Object? darkHillshade = freezed,Object? hillshadeBelow = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = null,Object? group = null,Object? url = null,Object? hillshade = null,Object? darkVariant = freezed,Object? attribution = freezed,Object? darkHillshade = freezed,Object? hillshadeBelow = freezed,Object? labels = freezed,}) {
   return _then(_MapStyleDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -317,7 +330,8 @@ as String,darkVariant: freezed == darkVariant ? _self.darkVariant : darkVariant 
 as String?,attribution: freezed == attribution ? _self.attribution : attribution // ignore: cast_nullable_to_non_nullable
 as String?,darkHillshade: freezed == darkHillshade ? _self.darkHillshade : darkHillshade // ignore: cast_nullable_to_non_nullable
 as String?,hillshadeBelow: freezed == hillshadeBelow ? _self.hillshadeBelow : hillshadeBelow // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,labels: freezed == labels ? _self._labels : labels // ignore: cast_nullable_to_non_nullable
+as List<MapStyleLabelsDto>?,
   ));
 }
 

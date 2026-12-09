@@ -16,6 +16,9 @@ _MapStyleDto _$MapStyleDtoFromJson(Map<String, dynamic> json) => _MapStyleDto(
   attribution: json['attribution'] as String?,
   darkHillshade: json['darkHillshade'] as String?,
   hillshadeBelow: json['hillshadeBelow'] as String?,
+  labels: (json['labels'] as List<dynamic>?)
+      ?.map((e) => MapStyleLabelsDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$MapStyleDtoToJson(_MapStyleDto instance) =>
@@ -29,4 +32,5 @@ Map<String, dynamic> _$MapStyleDtoToJson(_MapStyleDto instance) =>
       'attribution': instance.attribution,
       'darkHillshade': instance.darkHillshade,
       'hillshadeBelow': instance.hillshadeBelow,
+      'labels': instance.labels?.map((e) => e.toJson()).toList(),
     };

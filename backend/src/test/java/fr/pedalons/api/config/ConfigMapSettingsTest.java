@@ -40,6 +40,32 @@ class ConfigMapSettingsTest extends AbstractResourceTest {
   }
 
   @Test
+  void getConfig_shouldAnnounceThePerLanguageDocumentsOfTheCyclingStyles() {
+    // cycling-style 1.1.0 publishes each variant per language, the code before `.json`: the client
+    // picks its own language and falls back on url/darkVariant (docs/LEDGER_*.md API-261).
+    String road = "mapStyles.find { it.id == 'cycling-road' }";
+    String gravel = "mapStyles.find { it.id == 'cycling' }";
+    given()
+        .when()
+        .get("/api/config")
+        .then()
+        .statusCode(200)
+        .body(road + ".labels.language", contains("en", "fr"))
+        .body(road + ".labels.find { it.language == 'fr' }.url", endsWith("/style-road.fr.json"))
+        .body(
+            road + ".labels.find { it.language == 'fr' }.darkVariant",
+            endsWith("/style-road-dark.fr.json"))
+        .body(gravel + ".labels.find { it.language == 'en' }.url", endsWith("/dist/style.en.json"))
+        .body(
+            gravel + ".labels.find { it.language == 'en' }.darkVariant",
+            endsWith("/style-dark.en.json"))
+        // A document of a third party with no per-language edition, and a raster wrapper the server
+        // generates, announce none: the client keeps url/darkVariant.
+        .body("mapStyles.find { it.id == 'ign-vector' }.labels", nullValue())
+        .body("mapStyles.find { it.id == 'osm' }.labels", nullValue());
+  }
+
+  @Test
   void getConfig_shouldGroupTheBasemapsForTheSwitcher() {
     // Every style names its section, so a client can render headings without a table of its own.
     given()

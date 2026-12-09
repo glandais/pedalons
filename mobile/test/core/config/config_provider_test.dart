@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/models/hillshade_mode.dart';
 import 'package:pedalons/api/generated/models/map_style_dto.dart';
+import 'package:pedalons/api/generated/models/map_style_labels_dto.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/theme/map_colors.generated.dart';
@@ -230,6 +231,99 @@ void main() {
           lightInDark: true,
         )!.tone,
         MapTone.dark,
+      );
+    });
+  });
+
+  // cycling-style ≥ 1.1.0 publie chaque variante par langue (ledger `MOB-241`).
+  group('libellés dans la langue de l\'app', () {
+    const MapStyleDto road = MapStyleDto(
+      hillshade: 'FULL',
+      id: 'cycling-road',
+      label: 'Route',
+      group: 'vector',
+      url: 'https://cdn.example/style-road.json',
+      darkVariant: 'https://cdn.example/style-road-dark.json',
+      labels: <MapStyleLabelsDto>[
+        MapStyleLabelsDto(
+          language: 'en',
+          url: 'https://cdn.example/style-road.en.json',
+          darkVariant: 'https://cdn.example/style-road-dark.en.json',
+        ),
+        MapStyleLabelsDto(
+          language: 'fr',
+          url: 'https://cdn.example/style-road.fr.json',
+          darkVariant: 'https://cdn.example/style-road-dark.fr.json',
+        ),
+      ],
+    );
+    const List<MapStyleDto> served = <MapStyleDto>[road, satellite];
+
+    test('charge le document de la langue, clair ou sombre', () {
+      expect(
+        resolveMapStyle(
+          served,
+          'cycling-road',
+          Brightness.light,
+          language: 'fr',
+        )!.url,
+        'https://cdn.example/style-road.fr.json',
+      );
+      expect(
+        resolveMapStyle(
+          served,
+          'cycling-road',
+          Brightness.dark,
+          language: 'fr',
+        )!.url,
+        'https://cdn.example/style-road-dark.fr.json',
+      );
+      expect(
+        resolveMapStyle(
+          served,
+          'cycling-road',
+          Brightness.light,
+          language: 'en-GB',
+        )!.url,
+        'https://cdn.example/style-road.en.json',
+      );
+    });
+
+    test('« Carte claire » garde la langue', () {
+      expect(
+        resolveMapStyle(
+          served,
+          'cycling-road',
+          Brightness.dark,
+          lightInDark: true,
+          language: 'fr',
+        )!.url,
+        'https://cdn.example/style-road.fr.json',
+      );
+    });
+
+    test('retombe sur url / darkVariant pour une langue non annoncée', () {
+      expect(
+        resolveMapStyle(
+          served,
+          'cycling-road',
+          Brightness.light,
+          language: 'de',
+        )!.url,
+        road.url,
+      );
+      expect(
+        resolveMapStyle(served, 'cycling-road', Brightness.dark)!.url,
+        road.darkVariant,
+      );
+      expect(
+        resolveMapStyle(
+          served,
+          'satellite',
+          Brightness.light,
+          language: 'fr',
+        )!.url,
+        satellite.url,
       );
     });
   });

@@ -110,6 +110,15 @@ public interface MapConfig {
      * means the client's rule (under the first layer that is not a flat fill).
      */
     Optional<String> hillshadeBelow();
+
+    /**
+     * The languages the hosted style is also published in, its labels translated: the document of
+     * language {@code fr} is {@link #url()} (and {@link #darkVariant()}) with {@code .fr} inserted
+     * before {@code .json} — the naming of {@code @glandais/cycling-style} since 1.1.0
+     * (docs/LEDGER_*.md API-261). Empty: one document only. Meaningless on a raster basemap, and
+     * refused there at startup by {@code MapStyleService}.
+     */
+    Optional<List<String>> labelLanguages();
   }
 
   /** An XYZ raster source the server wraps into a one-layer MapLibre style. */

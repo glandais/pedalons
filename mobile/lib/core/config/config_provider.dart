@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../api/generated/export.dart';
 import '../../api/pedalons_api_client.dart';
+import '../../config/locale_context.dart';
 import '../material.dart';
 import '../pdl/map/pdl_map_controller.dart' show PdlDemEncoding;
 import '../preferences/user_preferences_provider.dart';
@@ -203,11 +204,31 @@ HillshadeMode effectiveHillshadeMode(MapStyleDto style, {required bool dark}) {
   return mode == HillshadeMode.$unknown ? HillshadeMode.full : mode;
 }
 
+/// La langue des libellés du fond, celle de l'app (`fr`, `en`).
+///
+/// Un provider plutôt qu'une lecture de [getCurrentLocale] dans
+/// [mapStyleProvider] : cette dernière est une variable globale que Riverpod ne
+/// surveille pas, et un changement de langue en cours de session aurait gardé
+/// le fond déjà résolu dans l'ancienne (ledger `MOB-241`). `PedalonsApp` la
+/// tient à jour quand la locale change.
+final mapLabelLanguageProvider =
+    NotifierProvider<MapLabelLanguageNotifier, String>(
+      MapLabelLanguageNotifier.new,
+    );
+
+class MapLabelLanguageNotifier extends Notifier<String> {
+  @override
+  String build() => getCurrentLocale();
+
+  void set(String language) => state = language;
+}
+
 ResolvedMapStyle? resolveMapStyle(
   List<MapStyleDto> styles,
   String? selectedId,
   Brightness brightness, {
   bool lightInDark = false,
+  String? language,
 }) {
   if (styles.isEmpty) return null;
   // Un identifiant écrit avant MOB-148 peut porter un suffixe `:light` ou
@@ -226,12 +247,30 @@ ResolvedMapStyle? resolveMapStyle(
   final String? dark = chosen.darkVariant;
   final bool hasDark = dark != null && dark.isNotEmpty;
   final bool useDark = brightness == Brightness.dark && !lightInDark && hasDark;
+  // Le document dans la langue de l'app (cycling-style ≥ 1.1.0 : « London /
+  // Londres » en français), sinon celui sans langue (ledger `MOB-241`).
+  final MapStyleLabelsDto? labels = _labelsFor(chosen, language);
+  final String? labelsDark = labels?.darkVariant;
   return ResolvedMapStyle(
     style: chosen,
-    url: useDark ? dark : chosen.url,
+    url: useDark
+        ? (labelsDark != null && labelsDark.isNotEmpty ? labelsDark : dark)
+        : (labels?.url ?? chosen.url),
     selectedId: chosen.id,
     dark: useDark,
   );
+}
+
+/// Les documents de [style] dans [language] (réduite à son code : `fr-FR`
+/// → `fr`), ou `null` si le fond n'annonce pas cette langue.
+MapStyleLabelsDto? _labelsFor(MapStyleDto style, String? language) {
+  final List<MapStyleLabelsDto>? labels = style.labels;
+  if (language == null || labels == null) return null;
+  final String code = language.split(RegExp('[-_]')).first.toLowerCase();
+  for (final MapStyleLabelsDto entry in labels) {
+    if (entry.language == code) return entry;
+  }
+  return null;
 }
 
 /// L'URL de style à passer à MapLibre, pour la luminosité demandée.
@@ -248,6 +287,7 @@ final mapStyleProvider =
               ref.watch(mapStyleIdProvider),
               brightness,
               lightInDark: ref.watch(mapLightInDarkProvider),
+              language: ref.watch(mapLabelLanguageProvider),
             ),
           ),
     );

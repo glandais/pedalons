@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Box } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import { useGetConfig } from '@/api/endpoints/configuration/configuration'
 import { resolveMapChoice, styleUrlFor } from '@/components/map/mapStyles'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
@@ -20,8 +21,9 @@ export function DemoMap({ scene }: { scene: DemoMapScene }) {
   const [near, setNear] = useState(false)
   const { data: config } = useGetConfig()
   const dark = useResolvedColorScheme() === 'dark'
+  const { i18n } = useTranslation()
   const basemap = resolveMapChoice(config?.mapStyles ?? [], null)
-  const styleUrl = basemap ? styleUrlFor(basemap, dark) : undefined
+  const styleUrl = basemap ? styleUrlFor(basemap, dark, i18n.language) : undefined
 
   useEffect(() => {
     const node = ref.current

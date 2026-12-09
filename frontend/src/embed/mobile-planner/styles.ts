@@ -32,7 +32,12 @@ function urlOf(key: string, document: unknown): string {
   return `${PROTOCOL}://style/${encodeURIComponent(key)}`
 }
 
-/** The served basemap list, each document handed over replaced by a URL MapLibre resolves here. */
+/**
+ * The served basemap list, each document handed over replaced by a URL MapLibre resolves here.
+ *
+ * `labels`, the per-language documents of a basemap (WEB-306), passes through as it is: those live
+ * on a public CDN the page may fetch, and `useMapStyle` picks the one of the language the app sent.
+ */
 export function toMapStyles(styles: readonly BridgeMapStyle[]): MapStyleDto[] {
   register()
   documents.clear()

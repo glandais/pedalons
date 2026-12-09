@@ -65,6 +65,31 @@ export const GetConfigResponse = zod
               .describe(
                 "Id of a layer of the style document (light and dark alike) under which the client inserts the hillshade layer, so that contours, water, roads and labels stay above the shading. Null, or naming a layer the loaded document lacks: the client inserts it under the first layer whose type is not background, fill, raster or hillshade, or on top when there is none. The client's own overlays (routes, markers) always stay above the hillshade."
               ),
+            labels: zod
+              .array(
+                zod
+                  .object({
+                    language: zod
+                      .string()
+                      .describe("ISO 639-1 language code of the labels, lowercase, e.g. 'fr'"),
+                    url: zod
+                      .string()
+                      .describe(
+                        "Style document to load instead of the basemap's 'url' for a client in this language."
+                      ),
+                    darkVariant: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        "Style document to load instead of the basemap's 'darkVariant' for a client in this language. Null when the basemap has no dark counterpart."
+                      ),
+                  })
+                  .describe('Style documents of a basemap with labels in one language')
+              )
+              .optional()
+              .describe(
+                "The same basemap with its labels in another language, one entry per language: the local name, and under it its translation in that language. A client loads the entry of its interface language instead of 'url' / 'darkVariant' and falls back on them when its language is not listed. Null when the basemap is published in one language only."
+              ),
           })
           .describe('A basemap style the clients may offer')
       )

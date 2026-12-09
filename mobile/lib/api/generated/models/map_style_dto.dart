@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'hillshade_mode.dart';
+import 'map_style_labels_dto.dart';
 
 part 'map_style_dto.freezed.dart';
 part 'map_style_dto.g.dart';
@@ -39,6 +40,9 @@ abstract class MapStyleDto with _$MapStyleDto {
 
     /// Id of a layer of the style document (light and dark alike) under which the client inserts the hillshade layer, so that contours, water, roads and labels stay above the shading. Null, or naming a layer the loaded document lacks: the client inserts it under the first layer whose type is not background, fill, raster or hillshade, or on top when there is none. The client's own overlays (routes, markers) always stay above the hillshade.
     String? hillshadeBelow,
+
+    /// The same basemap with its labels in another language, one entry per language: the local name, and under it its translation in that language. A client loads the entry of its interface language instead of 'url' / 'darkVariant' and falls back on them when its language is not listed. Null when the basemap is published in one language only.
+    List<MapStyleLabelsDto>? labels,
   }) = _MapStyleDto;
 
   factory MapStyleDto.fromJson(Map<String, Object?> json) =>
