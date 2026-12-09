@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconArrowsMaximize, IconArrowUp } from '@tabler/icons-react'
-import { Box, Paper, Group, Text, Stack, Loader } from '@mantine/core'
+import { Box, Flex, Paper, Group, Text, Stack, Loader } from '@mantine/core'
 import { useGetRoute } from '@/api/endpoints/routes/routes'
 import type { RouteDetailDto } from '@/api/dto'
 import { MapThumbnail } from '@/components/common/MapThumbnail'
@@ -83,7 +83,8 @@ export function RoutePreviewCard({
       {large && picture && !isLoading && (
         <Box mb="sm">{thumbnail({ height: 200, sizes: '(min-width: 48em) 50vw, 100vw' })}</Box>
       )}
-      <Group wrap="nowrap">
+      {/* On a phone the actions go under the name: three 44 px targets would leave it no room */}
+      <Flex gap={{ base: 'xs', sm: 'md' }} align="center" wrap={{ base: 'wrap', sm: 'nowrap' }}>
         {isLoading ? (
           <Box style={{ flex: 1 }}>{loading}</Box>
         ) : !route ? (
@@ -113,11 +114,17 @@ export function RoutePreviewCard({
           </>
         )}
         {actions && (
-          <Group gap={4} wrap="nowrap" style={{ flexShrink: 0, alignSelf: 'flex-start' }}>
+          <Group
+            gap={4}
+            wrap="nowrap"
+            justify="flex-end"
+            w={{ base: '100%', sm: 'auto' }}
+            style={{ flexShrink: 0, alignSelf: 'flex-start' }}
+          >
             {actions}
           </Group>
         )}
-      </Group>
+      </Flex>
     </Paper>
   )
 }

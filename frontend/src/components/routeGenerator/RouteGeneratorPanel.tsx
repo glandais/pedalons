@@ -102,7 +102,9 @@ const placeOption = (place: GeneratorPlace) => `place:${place.id}`
 /**
  * The list a start or an end is picked from: the team's location when it has one, then its places
  * with a position, then « Point choisi sur la carte » when the point is none of them. A place is
- * recognised by its point, the only thing the query string keeps.
+ * recognised by its point, the only thing the query string keeps: one that stands exactly at the
+ * team's location takes its place in the list, or picking it would change nothing one could see
+ * (docs/LEDGER_*.md WEB-301).
  */
 function pointChoices(
   param: string | undefined,
@@ -113,16 +115,15 @@ function pointChoices(
   options: { kind: 'team' | 'place' | 'map'; value: string; label?: string }[]
 } {
   const options: { kind: 'team' | 'place' | 'map'; value: string; label?: string }[] = []
-  if (teamParam) options.push({ kind: 'team', value: TEAM_OPTION })
+  const placed = places.find((p) => pointToParam(p.point) === param)
+  const teamIsPlace = places.some((p) => pointToParam(p.point) === teamParam)
+  if (teamParam && !teamIsPlace) options.push({ kind: 'team', value: TEAM_OPTION })
   for (const place of places)
     options.push({ kind: 'place', value: placeOption(place), label: place.name })
   let value: string | null = null
   if (param !== undefined) {
-    if (param === teamParam) value = TEAM_OPTION
-    else {
-      const place = places.find((p) => pointToParam(p.point) === param)
-      value = place ? placeOption(place) : MAP_OPTION
-    }
+    if (placed) value = placeOption(placed)
+    else value = param === teamParam ? TEAM_OPTION : MAP_OPTION
     if (value === MAP_OPTION) options.push({ kind: 'map', value: MAP_OPTION })
   }
   return { value, options }

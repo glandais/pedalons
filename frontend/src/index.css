@@ -250,6 +250,22 @@
   pointer-events: auto;
 }
 
+/* An error wraps above the tools on a narrow map instead of being squeezed out (WEB-299). */
+.map-toolbar[data-error] {
+  flex-wrap: wrap;
+  height: auto;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.map-toolbar__tools {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  height: 36px;
+}
+
 .map-toolbar-button {
   align-items: center;
   border-radius: 8px;

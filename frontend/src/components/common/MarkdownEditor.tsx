@@ -223,6 +223,25 @@ export function MarkdownEditor({
       >
         <RichTextEditor
           editor={editor}
+          labels={{
+            undoControlLabel: t('editor.toolbar.undo'),
+            redoControlLabel: t('editor.toolbar.redo'),
+            boldControlLabel: t('editor.toolbar.bold'),
+            italicControlLabel: t('editor.toolbar.italic'),
+            h1ControlLabel: t('editor.toolbar.h1'),
+            h2ControlLabel: t('editor.toolbar.h2'),
+            h3ControlLabel: t('editor.toolbar.h3'),
+            bulletListControlLabel: t('editor.toolbar.bulletList'),
+            orderedListControlLabel: t('editor.toolbar.orderedList'),
+            linkControlLabel: t('editor.toolbar.link'),
+            unlinkControlLabel: t('editor.toolbar.unlink'),
+            blockquoteControlLabel: t('editor.toolbar.blockquote'),
+            hrControlLabel: t('editor.toolbar.hr'),
+            linkEditorInputLabel: t('editor.toolbar.linkUrl'),
+            linkEditorExternalLink: t('editor.toolbar.linkExternal'),
+            linkEditorInternalLink: t('editor.toolbar.linkInternal'),
+            linkEditorSave: t('editor.toolbar.linkSave'),
+          }}
           styles={{
             root: {
               border: '1px solid var(--mantine-color-default-border)',

@@ -33,6 +33,8 @@ export function RouteQuickActions({
   const { t } = useTranslation()
   const view = t('rides.routeActions.view')
   const edit = t('rides.routeActions.edit')
+  // 44 px targets on a phone, as the rest of the form (docs/LEDGER_*.md WEB-300)
+  const touch = { base: 44, sm: 0 }
   return (
     <>
       <Tooltip label={view}>
@@ -43,6 +45,8 @@ export function RouteQuickActions({
           rel="noopener noreferrer"
           variant="subtle"
           color="gray"
+          mih={touch}
+          miw={touch}
           aria-label={view}
           data-testid={`${testId}-view`}
         >
@@ -54,6 +58,8 @@ export function RouteQuickActions({
           <ActionIcon
             variant="subtle"
             color="gray"
+            mih={touch}
+            miw={touch}
             aria-label={edit}
             data-testid={`${testId}-edit`}
             onClick={onEdit}
@@ -66,6 +72,8 @@ export function RouteQuickActions({
         <ActionIcon
           variant="subtle"
           color="red"
+          mih={touch}
+          miw={touch}
           aria-label={removeLabel}
           data-testid={`${testId}-remove`}
           onClick={onRemove}

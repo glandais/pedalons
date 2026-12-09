@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **141 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **137 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -93,13 +93,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Chargement et rendu
 
 - [ ] **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site (S à M)
-
-### Défauts de la recette web du 9 décembre 2026
-
-- [ ] **P3** [`WEB-301`](ledger/WEB/WEB-301.md) Éditeur de texte : noms accessibles des boutons en anglais, et lieu du générateur qui ne se choisit pas (XS)
-- [ ] **P3** [`WEB-300`](ledger/WEB/WEB-300.md) Formulaires de sortie : cibles de 34 px au doigt, bouton « Recaler l'arrivée » débordé, écart orange peu lisible (S)
-- [ ] **P3** [`WEB-299`](ledger/WEB/WEB-299.md) Planificateur au bureau : erreur invisible sur une carte étroite, mini-carte sur les boutons d'une fenêtre basse (S)
-- [ ] **P3** [`WEB-298`](ledger/WEB/WEB-298.md) Planificateur : une ligne droite perd ses tiretés en mode Pente quand la pente change vite (S)
 
 ### Feuille de sortie : plan du 2026-12-01
 

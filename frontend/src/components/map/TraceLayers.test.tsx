@@ -15,7 +15,7 @@ vi.mock('@/hooks/useMapStyle', () => ({
   useMapStyle: () => ({ darkBasemap: seen.dark }),
 }))
 
-import { casingPaint, TraceLayers, tracePaint } from './TraceLayers'
+import { casingPaint, dashGapPaint, TraceLayers, tracePaint } from './TraceLayers'
 import { TraceSwatch } from './TraceSwatch'
 
 afterEach(() => {
@@ -54,6 +54,15 @@ describe('casingPaint / tracePaint', () => {
       2, 1.5,
     ])
     expect(tracePaint('#000', { stroke: 'track' })).not.toHaveProperty('line-dasharray')
+  })
+
+  it('paints the gaps of the dash with the casing, at the width of the trace (WEB-298)', () => {
+    const { 'line-width': width, 'line-dasharray': dash } = dashGapPaint('#fff', {
+      stroke: 'track',
+    })
+    expect(width).toBe(6)
+    const [drawn, gap] = MAP_STROKE.trackMuted.dash
+    expect(dash).toEqual([gap, drawn])
   })
 
   it('widens with the zoom on the map of every route', () => {

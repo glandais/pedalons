@@ -220,6 +220,21 @@ describe('RouteGeneratorPanel (WEB-179)', () => {
     expect(generateMock.mock.calls[0][1].start).toEqual({ lat: 45.2, lng: 5.7 })
   })
 
+  it('names the place that stands at the team location, and lists it once (WEB-301)', () => {
+    const team = TEAM()
+    const [lng, lat] = team.geometry!.coordinates!
+    places.state = {
+      startPlaces: [{ id: 'p1', name: 'Fonderies', point: { lat, lng } }],
+      endPlaces: [],
+    }
+    renderPanel(team)
+    const select = screen.getByRole('combobox', { name: 'Départ' }) as HTMLInputElement
+    expect(select.value).toBe('Fonderies')
+    fireEvent.click(select)
+    const options = screen.getAllByRole('option', { hidden: true }).map((o) => o.textContent)
+    expect(options).toEqual(['Fonderies'])
+  })
+
   it('lists the team location first and recognises a place from its point', async () => {
     generateMock.mockResolvedValue(response())
     places.state = {

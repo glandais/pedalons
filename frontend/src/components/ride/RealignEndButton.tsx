@@ -61,8 +61,9 @@ export function RealignEndButton({
         // The long label wraps on a phone instead of pushing the notice out of its frame
         maw="100%"
         h="auto"
-        mih={26}
-        styles={{ label: { whiteSpace: 'normal' } }}
+        mih={{ base: 44, sm: 26 }}
+        py={4}
+        styles={{ label: { whiteSpace: 'normal', lineHeight: 1.3 } }}
         data-testid={testId}
       >
         {t('rides.realign.action')}

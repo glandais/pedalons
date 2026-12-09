@@ -86,6 +86,8 @@ export const theme = createTheme({
  * text", hence the two hand-picked greys:
  * - light #666d75 — 5.24:1 on white, 4.71:1 on gray-1 (#f1f3f5);
  * - dark #9a9a9a — 5.52:1 on the page (#242424), 4.83:1 on raised surfaces (#2e2e2e).
+ * `c="orange"` is orange-6 (#fd7e14, 2.57:1 on white) in light, and even orange-9 (#d9480f) stays
+ * under 4.5:1: #c2410c is 5.18:1 (docs/LEDGER_*.md WEB-300). Text only, the fills keep their shade.
  * The dark anchor moves from primary-4 (#748ffc, 4.41:1 on the blue light-variant fill) to
  * primary-3 (#91a7ff, 5.71:1 there, 6.78:1 on the page).
  */
@@ -97,6 +99,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--mantine-color-primary-outline': 'var(--mantine-color-primary-7)',
     '--mantine-color-anchor': 'var(--mantine-color-primary-8)',
     '--mantine-color-dimmed': '#666d75',
+    '--mantine-color-orange-text': '#c2410c',
   },
   dark: {
     '--mantine-color-dimmed': '#9a9a9a',

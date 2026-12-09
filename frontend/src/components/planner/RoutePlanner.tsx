@@ -32,7 +32,7 @@ import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl'
 import { plannerSurfaceColors } from '@/lib/plannerSurface'
 import { plannerGradeLine } from '@/lib/plannerGradeLine'
 import { slopeColor, useMapPalette } from '@/lib/mapPalette'
-import { TraceLayers } from '../map/TraceLayers'
+import { TraceLayers, dashGapPaint } from '../map/TraceLayers'
 import { TraceLegendControl } from '../map/TraceLegend'
 import { PlannerMapControlsContext } from './plannerMapControls'
 import { PlannerToolbar } from './PlannerToolbar'
@@ -162,6 +162,9 @@ interface PlannerMenu {
 const LINE_TOUCH_RADIUS_PX = 25
 /** A mouse targets the line within this distance of the cursor. */
 const LINE_CLICK_RADIUS_PX = 15
+
+/** The right column's three buttons, the 200 px inset, then the credit and the toolbar under it. */
+const MINI_MAP_MIN_MAP_HEIGHT_PX = 460
 
 /** Both layers of the route line (plain and dashed): what hit tests and hover queries must target. */
 const ROUTE_LINE_LAYERS = ['route-line', 'route-line-dashed', 'route-line-direct']
@@ -1121,7 +1124,9 @@ export function RoutePlanner({
   const handleMouseMove = useCallback(
     (event: MapMouseEvent) => {
       if (!isCoarsePointer && !isTouchGesture(event.originalEvent)) {
-        setCursorPosition({ lng: event.lngLat.lng, lat: event.lngLat.lat })
+        // On a low map the inset would cover the control column above it (docs/LEDGER_*.md WEB-299)
+        const roomy = event.target.getContainer().clientHeight >= MINI_MAP_MIN_MAP_HEIGHT_PX
+        setCursorPosition(roomy ? { lng: event.lngLat.lng, lat: event.lngLat.lat } : null)
       }
 
       if (draggingGhost) {
@@ -1883,7 +1888,24 @@ export function RoutePlanner({
                         colorBy === 'surface' ? plannerSurfaceColors(palette).offNetwork : lineColor
                       }
                       filter={['==', ['get', 'direct'], true]}
-                      dashed
+                      dashed={!gradeLine}
+                    />
+                  </Source>
+                )}
+                {/* By the grade a straight leg is many pieces: its dash is cut out of the whole leg.
+                    Always mounted, to keep its place in the stack */}
+                {routeGeoJson && routeLegsGeoJson && (
+                  <Source id="route-direct-gaps" type="geojson" data={routeLegsGeoJson}>
+                    <Layer
+                      id="route-line-direct-gaps"
+                      type="line"
+                      filter={['==', ['get', 'direct'], true]}
+                      layout={{
+                        'line-cap': 'butt',
+                        'line-join': 'round',
+                        visibility: gradeLine ? 'visible' : 'none',
+                      }}
+                      paint={dashGapPaint(palette.casing, { stroke: 'track' })}
                     />
                   </Source>
                 )}

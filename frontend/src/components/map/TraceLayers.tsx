@@ -80,6 +80,17 @@ export function tracePaint(
   }
 }
 
+/**
+ * The gaps of a dashed trace, painted with the casing over a solid one: for a trace cut in pieces of
+ * one colour each, whose dash would start again at every piece and read as a solid line
+ * (docs/LEDGER_*.md WEB-298). Draw it over the whole, uncut line.
+ */
+export function dashGapPaint(casing: string, { stroke }: { stroke: Stroke }) {
+  const g = geometryOf(stroke)
+  const [drawn, gap] = g.dash ?? DEFAULT_DASH
+  return { 'line-color': casing, 'line-width': g.width, 'line-dasharray': [gap, drawn] }
+}
+
 /** Combines a layer's own filter with another condition. */
 function allOf(a: FilterSpecification | undefined, b: FilterSpecification): FilterSpecification {
   return a ? (['all', a, b] as FilterSpecification) : b

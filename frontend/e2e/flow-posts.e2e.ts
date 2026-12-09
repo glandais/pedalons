@@ -116,14 +116,14 @@ test('a post goes from the editor to the feeds, gets a comment, is edited, then 
     const editor = richText(main)
     await editor.click()
     // Heading
-    await toolbarButton(main, 'Heading 2').click()
+    await toolbarButton(main, 'Titre 2').click()
     await page.keyboard.type('Au programme')
     await page.keyboard.press('Enter')
     // Bold, in the middle of a paragraph
     await page.keyboard.type('Rendez-vous ')
-    await toolbarButton(main, 'Bold').click()
+    await toolbarButton(main, 'Gras').click()
     await page.keyboard.type('à 8 h précises')
-    await toolbarButton(main, 'Bold').click()
+    await toolbarButton(main, 'Gras').click()
     await page.keyboard.type(' devant le club.')
     await page.keyboard.press('Enter')
     // Link: type the words, select them, then the link control
@@ -131,10 +131,10 @@ test('a post goes from the editor to the feeds, gets a comment, is edited, then 
     await page.keyboard.type(linkText)
     // Not Shift+Home: on macOS, Chromium maps it to « select to the start of the document ».
     for (let i = 0; i < linkText.length; i++) await page.keyboard.press('Shift+ArrowLeft')
-    await toolbarButton(main, 'Link').click()
-    const urlInput = page.getByRole('textbox', { name: 'Enter URL' })
+    await toolbarButton(main, 'Lien').click()
+    const urlInput = page.getByRole('textbox', { name: 'Adresse du lien' })
     await urlInput.fill(LINK_URL)
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.getByRole('button', { name: 'Valider', exact: true }).click()
     // Saving hands the focus back to the editor, the linked words still selected.
     await expect(urlInput).toBeHidden()
     await expect(editor).toBeFocused()
@@ -145,7 +145,7 @@ test('a post goes from the editor to the feeds, gets a comment, is edited, then 
     await caretToBlockEnd(page, editor, KEY.lineEnd)
     await page.keyboard.press('Enter')
     // Bullet list
-    await toolbarButton(main, 'Bullet list').click()
+    await toolbarButton(main, 'Liste à puces').click()
     await page.keyboard.type('Casque')
     await page.keyboard.press('Enter')
     await page.keyboard.type('Gilet jaune')
@@ -945,5 +945,34 @@ test.describe('app defects', () => {
         { exact: true }
       )
     ).toBeVisible()
+  })
+
+  test('a long title never makes the page wider than the screen, and a tap unfolds it (WEB-297)', async ({
+    page,
+    isMobile,
+  }) => {
+    const author = await newUser(unique('Autrice'))
+    const team = await newTeam(author, unique('Titres longs'))
+    const post = await newPost(
+      author,
+      team.slug,
+      unique(
+        'Le compte rendu très détaillé de la grande traversée hivernale entre Chartres, Nogent-le-Rotrou et les collines du Perche'
+      )
+    )
+    await signIn(page.context(), author)
+    await page.goto(postPath(team.slug, post.slug))
+    const title = page.getByRole('main').getByRole('heading', { level: 1, name: post.name })
+    await hydrated(title)
+    // On a phone the layout viewport follows an overflowing content: compare to the screen's width.
+    const width = page.viewportSize()!.width
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width
+    )
+    if (!isMobile) return
+    const cut = () => title.evaluate((el) => el.scrollHeight > el.clientHeight)
+    expect(await cut()).toBe(true)
+    await title.tap()
+    await expect.poll(cut).toBe(false)
   })
 })

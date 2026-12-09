@@ -35,6 +35,22 @@ describe('DetailHeader (WEB-206)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Sortie du samedi' })).toBeTruthy()
   })
 
+  it('unfolds the title on a tap, not on a click of the mouse (WEB-297)', () => {
+    wrap(<DetailHeader title="Sortie du samedi" />)
+    const title = screen.getByRole('heading', { level: 1 })
+    const folded = () => title.hasAttribute('data-line-clamp')
+    // A click is a PointerEvent in a browser, which says what pressed
+    const press = (pointerType: string) =>
+      fireEvent(title, new PointerEvent('click', { pointerType, bubbles: true }))
+    expect(folded()).toBe(true)
+    press('mouse')
+    expect(folded()).toBe(true)
+    press('touch')
+    expect(folded()).toBe(false)
+    press('touch')
+    expect(folded()).toBe(true)
+  })
+
   it('orders the actions primary, gps, edit, retouch, share, more whatever the props order', () => {
     wrap(
       <DetailHeader

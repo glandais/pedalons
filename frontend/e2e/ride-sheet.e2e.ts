@@ -163,6 +163,34 @@ test.describe('the ride sheet flag', () => {
     expect(await page.evaluate((key) => localStorage.getItem(key), FLAG)).toBeNull()
   })
 
+  test('what the sheet saved on its own is no conflict for the previous form (WEB-295)', async ({
+    context,
+    page,
+  }) => {
+    const { team, organizer } = await menuTeam('changement de formulaire')
+    const ride = await newRide(organizer, team.slug, unique('Brouillon'), { status: 'DRAFT' })
+    await stubBasemap(page)
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+    await withSheet(context)
+    await signIn(context, organizer)
+    await page.goto(editRidePath(team.slug, ride.slug))
+    const title = main(page).getByRole('textbox', { name: 'Titre de la sortie' })
+    await hydrated(title)
+    const bySheet = unique('Nom de la feuille')
+    await title.fill(bySheet)
+    await expect(main(page).getByRole('status').filter({ hasText: 'Enregistré' })).toBeVisible()
+
+    await page.getByTestId('ride-sheet-leave').click()
+    await expect(page.getByTestId('group-route-menu-0')).toBeVisible()
+    await expect(title).toHaveValue(bySheet)
+    const byForm = unique('Nom du formulaire')
+    await title.fill(byForm)
+    await main(page).getByRole('button', { name: 'Enregistrer', exact: true }).click()
+    await expect(page).not.toHaveURL(/modifier$/)
+    const slug = new URL(page.url()).pathname.split('/').at(-1) as string
+    expect((await readRide(organizer, team.slug, slug)).name).toBe(byForm)
+  })
+
   test('a ride created blank through the sheet has a single group', async ({ context, page }) => {
     const { team, organizer } = await menuTeam('création vierge')
     await withSheet(context)

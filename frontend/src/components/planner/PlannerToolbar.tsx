@@ -48,6 +48,9 @@ const separator = <Divider orientation="vertical" color="var(--ml-c-bg-3)" my={6
  * help. Its buttons keep the names (and shortcuts) they had in the map's control column. On a
  * finger the same tools are in `PlannerBottomBar`, outside the map.
  *
+ * An error gets a line of its own when the map is too narrow for both (docs/LEDGER_*.md WEB-299): it
+ * used to shrink to nothing there, and the click seemed to do nothing.
+ *
  * It is laid next to the map, not in it: a click on it never reaches MapLibre, so it never places a
  * point. The surface and the buttons follow the map controls' `--ml-*` variables (index.css).
  */
@@ -70,64 +73,72 @@ export function PlannerToolbar({
   const hasSummary = pointCount > 0 || isLoading || error !== null || stats !== undefined
 
   return (
-    <Box role="toolbar" aria-label={t('planner.toolbar')} className="map-toolbar">
+    <Box
+      role="toolbar"
+      aria-label={t('planner.toolbar')}
+      className="map-toolbar"
+      data-error={!!error || undefined}
+    >
       {hasSummary && (
-        <>
-          {/* Shrinks first, the buttons never: a long error is truncated (full text in a tooltip). */}
-          <Box px="xs" style={{ flex: '0 1 auto', minWidth: 0, overflow: 'hidden' }}>
-            <PlannerStatus
-              pointCount={pointCount}
-              isLoading={isLoading}
-              error={error}
-              stats={stats}
-            />
-          </Box>
-          {separator}
-        </>
-      )}
-      <MapToolbarButton
-        label={t('planner.undo')}
-        icon={<IconArrowBackUp size={20} />}
-        onClick={onUndo}
-        disabled={!canUndo}
-      />
-      <MapToolbarButton
-        label={t('planner.redo')}
-        icon={<IconArrowForwardUp size={20} />}
-        onClick={onRedo}
-        disabled={!canRedo}
-      />
-      {separator}
-      {/* Its name is constant: the pressed state says whether it is on; the modifier key, held at
-          the moment of a gesture, is not reflected here. */}
-      <MapToolbarButton
-        label={t('planner.direct.toggle.mouse', { shortcut: directShortcut(t) })}
-        icon={<IconLineDashed size={20} />}
-        onClick={() => onDirectModeChange(!directMode)}
-        active={directMode}
-      />
-      <RouteSettingsButton settings={settings} trigger="toolbar" />
-      {separator}
-      {onImport && (
-        <MapToolbarButton
-          label={t('planner.import')}
-          icon={<IconFileImport size={20} />}
-          onClick={onImport}
-          disabled={isLoading}
-        />
-      )}
-      <PlannerHelpControl />
-      {onClear && (
-        <>
-          {separator}
-          <MapToolbarButton
-            label={t('planner.clear')}
-            icon={<IconTrash size={20} />}
-            onClick={onClear}
-            disabled={pointCount === 0}
+        // Shrinks first, the buttons never: a long error is truncated (full text in a tooltip).
+        <Box
+          px="xs"
+          style={{ flex: error ? '1 1 22rem' : '0 1 auto', minWidth: 0, overflow: 'hidden' }}
+        >
+          <PlannerStatus
+            pointCount={pointCount}
+            isLoading={isLoading}
+            error={error}
+            stats={stats}
           />
-        </>
+        </Box>
       )}
+      <Box className="map-toolbar__tools">
+        {hasSummary && !error && separator}
+        <MapToolbarButton
+          label={t('planner.undo')}
+          icon={<IconArrowBackUp size={20} />}
+          onClick={onUndo}
+          disabled={!canUndo}
+        />
+        <MapToolbarButton
+          label={t('planner.redo')}
+          icon={<IconArrowForwardUp size={20} />}
+          onClick={onRedo}
+          disabled={!canRedo}
+        />
+        {separator}
+        {/* Its name is constant: the pressed state says whether it is on; the modifier key, held at
+            the moment of a gesture, is not reflected here. */}
+        <MapToolbarButton
+          label={t('planner.direct.toggle.mouse', { shortcut: directShortcut(t) })}
+          icon={<IconLineDashed size={20} />}
+          onClick={() => onDirectModeChange(!directMode)}
+          active={directMode}
+        />
+        <RouteSettingsButton settings={settings} trigger="toolbar" />
+        {separator}
+        {onImport && (
+          <MapToolbarButton
+            label={t('planner.import')}
+            icon={<IconFileImport size={20} />}
+            onClick={onImport}
+            disabled={isLoading}
+          />
+        )}
+        <PlannerHelpControl />
+        {onClear && (
+          <>
+            {separator}
+            <MapToolbarButton
+              label={t('planner.clear')}
+              icon={<IconTrash size={20} />}
+              onClick={onClear}
+              disabled={pointCount === 0}
+            />
+          </>
+        )}
+      </Box>
     </Box>
   )
 }
