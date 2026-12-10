@@ -787,6 +787,7 @@
   "errors.api.ROUTE_GENERATOR_BUSY": "The route generator is busy. Please try again in a moment.",
   "errors.api.ROUTE_GENERATOR_RATE_LIMITED": "Too many route requests. Please try again in a few minutes.",
   "errors.api.ROUTE_IN_USE": "This route is still used by rides or trips: it cannot be permanently deleted.",
+  "errors.api.ROUTE_LINEAGE_INVALID": "The route this one is a variant of cannot be used: it must be a route of this team that you can read.",
   "errors.api.ROUTE_PLANNER_DISABLED": "Route drawing is not enabled on this site.",
   "errors.api.ROUTE_RETOUCH_CHANGE_TOO_LARGE": "The change is too large for an adjustment. For such a different distance, the generator suggests a new route.",
   "errors.api.ROUTE_RETOUCH_CHANGE_TOO_SMALL": "The change is too small for an adjustment. Try a distance further from the route's own.",

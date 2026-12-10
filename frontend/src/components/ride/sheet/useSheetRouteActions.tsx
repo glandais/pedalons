@@ -10,6 +10,7 @@ import {
   type RouteRetouchResponse,
   type Practice,
   type RideRequest,
+  type RouteDetailDto,
   type RouteRetouchOfferDto,
   type SurfaceType,
   type TeamDetailDto,
@@ -148,7 +149,7 @@ export function useSheetRouteActions({
   label: (index: number) => string
   /** The ride being edited: its own usages are not « elsewhere ». */
   currentSlug?: string
-  /** Its id, once it exists: the routes made for it are remembered under it. */
+  /** Its id, once it exists: the routes whose `createdForRideId` is it were made for it. */
   rideId?: string
   /** The finish places the team knows, to name where a route ends (`useRecentFinishes`). */
   knownPlaces?: PlaceDetailDto[]
@@ -165,7 +166,17 @@ export function useSheetRouteActions({
     ? formatDayMonth(derived.weatherAt, language, derived.rideZone)
     : ''
 
-  const creation = useSheetRouteCreation({ form, team, label, dateLabel, rideId })
+  // The bulk rows seen while the sheet is open: a route that leaves the groups leaves the bulk's key
+  const seen = useRef(new Map<string, RouteDetailDto>())
+  routesBySlug.forEach((route, slug) => seen.current.set(slug, route))
+  const creation = useSheetRouteCreation({
+    form,
+    team,
+    label,
+    dateLabel,
+    rideId,
+    known: (slug) => routesBySlug.get(slug) ?? seen.current.get(slug),
+  })
   const release = useSheetRouteRelease({
     teamSlug,
     groupSlugs: groups.map((g) => g.routeSlug),
@@ -263,6 +274,14 @@ export function useSheetRouteActions({
     spent: creation.cost.kind === 'spent',
     creation,
     surfaceOf: (slug) => routesBySlug.get(slug)?.surfaceType,
+    lineageOf: (slug) => routesBySlug.get(slug)?.derivedFrom,
+    variantsOf: (slug) => [
+      ...new Set(
+        groups
+          .map((g) => g.routeSlug)
+          .filter((s): s is string => !!s && routesBySlug.get(s)?.derivedFrom?.slug === slug)
+      ),
+    ],
   })
 
   const names = new Intl.ListFormat(language, { type: 'conjunction' })
@@ -301,16 +320,16 @@ export function useSheetRouteActions({
   }
 
   const lineageLabel = (slug: string, blocks: GroupBlock[]): string | undefined => {
-    const lineage = creation.lineage.get(slug)
+    const lineage = routesBySlug.get(slug)?.derivedFrom
     if (!lineage) return undefined
     const distance = units.distance(lineage.sharedM)
-    const parentBlock = blocks.find((b) => b.routeSlug === lineage.parentSlug)
+    const parentBlock = blocks.find((b) => b.routeSlug === lineage.slug)
     return parentBlock
       ? t('rides.sheet.lineage.groups', {
           name: names.format(parentBlock.indices.map(label)),
           distance,
         })
-      : t('rides.sheet.lineage.route', { route: lineage.parentName, distance })
+      : t('rides.sheet.lineage.route', { route: lineage.name, distance })
   }
 
   const actions: SheetRouteCore = {

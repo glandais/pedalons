@@ -132,6 +132,8 @@ enum ErrorCode {
   routeRetouchChangeTooLarge('ROUTE_RETOUCH_CHANGE_TOO_LARGE'),
   @JsonValue('ROUTE_RETOUCH_NO_SHORTER')
   routeRetouchNoShorter('ROUTE_RETOUCH_NO_SHORTER'),
+  @JsonValue('ROUTE_LINEAGE_INVALID')
+  routeLineageInvalid('ROUTE_LINEAGE_INVALID'),
   @JsonValue('ROUTE_RETOUCH_NO_PROPOSAL')
   routeRetouchNoProposal('ROUTE_RETOUCH_NO_PROPOSAL'),
   @JsonValue('ROUTE_RETOUCH_END_UNREACHABLE')

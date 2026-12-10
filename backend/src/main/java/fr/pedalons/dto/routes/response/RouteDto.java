@@ -129,7 +129,26 @@ public record RouteDto(
                     + " not; may be ahead of now. Only sent to the organisers and administrators"
                     + " of the route's team and to platform admins: absent for anyone else, and"
                     + " absent for a route no ride uses.")
-        Instant lastUsedAt) {
+        Instant lastUsedAt,
+    @Nullable
+        @Schema(
+            description =
+                "The route this one was made as a variant of in the ride sheet, with their shared"
+                    + " length. Absent when there is none, when it is deleted, when the caller"
+                    + " could not find it in a list of the team's routes (an unlisted or team-only"
+                    + " parent is not named to someone outside the team, even if readable by link),"
+                    + " and in responses that do not report it (a trip stage's route).")
+        RouteLineageDto derivedFrom,
+    @Nullable
+        @Schema(
+            description =
+                "ID (TSID) of the ride this route was made for in the ride sheet"
+                    + " (RideRequest.createdRouteSlugs). Kept when the route is later used"
+                    + " elsewhere or removed from that ride. Absent when made for none, when that"
+                    + " ride was purged, for anyone who is not a member of the route's team (like"
+                    + " createdBy), and in responses that do not report it (a trip stage's"
+                    + " route).")
+        String createdForRideId) {
 
   public static RouteDto from(
       Route route,
@@ -173,6 +192,36 @@ public record RouteDto(
       ContentPermissions permissions,
       @Nullable ListViewMode view,
       RouteLastUses lastUses) {
+    return from(
+        route,
+        assetService,
+        commentCounts,
+        tags,
+        gpsSync,
+        permissions,
+        view,
+        lastUses,
+        RouteLineages.NONE,
+        false);
+  }
+
+  /**
+   * @param lineages the parents of the variants of this whole page, resolved at once by {@code
+   *     RouteLineageLookup} (docs/LEDGER_*.md API-246)
+   * @param seesMembers whether the caller is a member of the route's team (or a platform admin):
+   *     {@code createdForRideId} is only sent to them, like a creator's name
+   */
+  public static RouteDto from(
+      Route route,
+      AssetService assetService,
+      CommentCounts commentCounts,
+      ContentTags tags,
+      RouteGpsSyncStatuses gpsSync,
+      ContentPermissions permissions,
+      @Nullable ListViewMode view,
+      RouteLastUses lastUses,
+      RouteLineages lineages,
+      boolean seesMembers) {
     ThemedThumbnail thumbnail =
         ThemedThumbnail.of(
             route, AssetType.ROUTE_THUMBNAIL_LIGHT, AssetType.ROUTE_THUMBNAIL_DARK, assetService);
@@ -200,6 +249,10 @@ public record RouteDto(
         route.getStart(),
         route.getEnd(),
         route.getWindDirection(),
-        lastUses.forRoute(route.getId()));
+        lastUses.forRoute(route.getId()),
+        lineages.forRoute(route.getId()),
+        seesMembers && route.getCreatedForRideId() != null
+            ? TsidUtils.toString(route.getCreatedForRideId())
+            : null);
   }
 }

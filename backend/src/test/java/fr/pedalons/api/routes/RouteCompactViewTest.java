@@ -133,4 +133,25 @@ class RouteCompactViewTest extends AbstractResourceTest {
         .body("routes.name", not(hasItem("Trace etrangere")))
         .body("total", equalTo(1));
   }
+
+  @Test
+  void listCompact_shouldCarryTheLineageAndTheRideTheRouteWasMadeFor() {
+    Route parent = dataService.createRoute(team1, user1, "Parent du lac");
+    Route child = dataService.createRoute(team1, user1, "Variante du lac");
+    dataService.setRouteLineage(child, parent.getId(), 1234f);
+    dataService.setRouteCreatedForRide(child, 4242L);
+
+    String variant = "routes.find { it.name == 'Variante du lac' }";
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .queryParam("view", "compact")
+        .when()
+        .get(teamList())
+        .then()
+        .statusCode(200)
+        .body(variant + ".derivedFrom.slug", equalTo(parent.getSlug()))
+        .body(variant + ".derivedFrom.name", equalTo("Parent du lac"))
+        .body(variant + ".createdForRideId", not(emptyOrNullString()));
+  }
 }

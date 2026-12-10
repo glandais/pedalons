@@ -23,8 +23,10 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.error.ErrorValidationDetails;
 import fr.pedalons.dto.error.FieldError;
 import fr.pedalons.dto.gps.response.RouteGpsSyncStatuses;
+import fr.pedalons.dto.routes.request.RouteLineageRequest;
 import fr.pedalons.dto.routes.request.RouteRequest;
 import fr.pedalons.dto.routes.request.RouteSearchParams;
+import fr.pedalons.dto.routes.request.RouteTakeOverRequest;
 import fr.pedalons.dto.routes.request.WaypointRequest;
 import fr.pedalons.dto.routes.response.BoundsDto;
 import fr.pedalons.dto.routes.response.PlannerStateResponse;
@@ -32,6 +34,8 @@ import fr.pedalons.dto.routes.response.RouteBoundsResponse;
 import fr.pedalons.dto.routes.response.RouteDetailDto;
 import fr.pedalons.dto.routes.response.RouteDto;
 import fr.pedalons.dto.routes.response.RouteLastUses;
+import fr.pedalons.dto.routes.response.RouteLineageDto;
+import fr.pedalons.dto.routes.response.RouteLineages;
 import fr.pedalons.dto.routes.response.RouteListResponse;
 import fr.pedalons.dto.routes.response.RouteUsageDto;
 import fr.pedalons.dto.routes.response.RouteUsagesResponse;
@@ -99,6 +103,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import org.geolatte.geom.G3DM;
 import org.geolatte.geom.PositionSequence;
@@ -164,6 +169,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
 
   @Inject RouteVisibilityCompatibility routeVisibilityCompatibility;
 
+  @Inject RouteLineageLookup routeLineageLookup;
+
   @Override
   protected RouteRepository getRepository() {
     return routeRepository;
@@ -184,7 +191,21 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         // Where it stands at the caller's synced services (docs/LEDGER_*.md API-120): at most two
         // queries, none for a visitor.
         gpsSyncLookup.forRoutes(List.of(entity.getId())),
-        detailPermissions(caller, entity.getTeam(), List.of(entity.getId())));
+        detailPermissions(caller, entity.getTeam(), List.of(entity.getId())),
+        // At most one query, none for a route that is no variant (docs/LEDGER_*.md API-246).
+        routeLineageLookup.forPage(List.of(entity), lineageVisibility()));
+  }
+
+  /**
+   * Who asks, for the parents of the variants of a detail or a bulk: the teams are those of the
+   * routes, filled in by {@link RouteLineageLookup}.
+   */
+  private RouteQuery lineageVisibility() {
+    return RouteQuery.builder()
+        .domainId(pedalonsContext.getDomainId())
+        .userId(pedalonsContext.getUserIdNullable())
+        .platformAdmin(isPlatformAdmin())
+        .build();
   }
 
   /**
@@ -284,6 +305,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
     // usages of the whole batch read at once (docs/LEDGER_*.md API-176).
     ContentPermissions permissions =
         detailPermissions(caller, team, routes.stream().map(Route::getId).toList());
+    // At most one more for the parents of the variants of the whole batch (API-246).
+    RouteLineages lineages = routeLineageLookup.forPage(routes, lineageVisibility());
     Map<String, RouteDetailDto> bySlug = new LinkedHashMap<>();
     for (Route route : routes) {
       bySlug.put(
@@ -297,7 +320,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
               surfaces.getOrDefault(route.getId(), RouteSurfaces.NONE),
               withCreator,
               gpsSync,
-              permissions));
+              permissions,
+              lineages));
     }
 
     List<RouteDetailDto> ordered =
@@ -471,6 +495,18 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
 
     route.setExcludedFromGenerator(Boolean.TRUE.equals(request.excludedFromGenerator()));
 
+    // The parent first: refused with nothing stored, and written by the INSERT below, never
+    // capped there since the distance is not known yet (capped when read, API-246).
+    Route lineageParent = null;
+    RouteLineageRequest lineage = request.lineage();
+    if (lineage != null) {
+      lineageParent =
+          findReadableRoute(team, lineage.parentSlug())
+              .orElseThrow(() -> new BusinessException(ErrorCode.ROUTE_LINEAGE_INVALID));
+      route.setDerivedFromId(lineageParent.getId());
+      route.setSharedWithParentM(lineage.sharedM());
+    }
+
     // Persist to get ID for file storage
     routeRepository.persistAndFlush(route);
     // Before the GPX work: a refused tag is a 400 with nothing stored yet.
@@ -508,23 +544,68 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
 
       updateMedia(route, request.media());
       routeRepository.persist(route);
+      takeOverVariants(team, route, request.takeOverVariants());
       contentChanges.emit(ChangeType.ROUTE, route.getId(), ChangeNature.CREATED);
       if (counted) {
         // Last, so the lock of the quota is held only until the commit that follows.
         plannerQuota.recordTeamSave(team, route.getId());
       }
-      // A route just created: no sync row can hold it yet.
+      // A route just created: no sync row can hold it yet. Its parent is the one already loaded.
       return RouteDto.from(
           route,
           assetService,
           commentCountLookup.forEntity(route),
           tagsOf(route),
           RouteGpsSyncStatuses.NONE,
-          detailPermissions(route));
+          detailPermissions(route),
+          ListViewMode.FULL,
+          RouteLastUses.NONE,
+          lineageParent == null
+              ? RouteLineages.NONE
+              : new RouteLineages(Map.of(route.getId(), RouteLineageDto.of(lineageParent, route))),
+          true);
     } catch (Exception e) {
       gpxProcessingService.deleteRouteFiles(route);
       throw e;
     }
+  }
+
+  /**
+   * The live route of the team with this slug that the caller may read: the same visibility as the
+   * bulk, deleted ones left out (docs/LEDGER_*.md API-246).
+   */
+  private Optional<Route> findReadableRoute(Team team, String slug) {
+    return routeRepository
+        .findByTeamAndSlugs(
+            pedalonsContext.getDomainId(),
+            team.getId(),
+            pedalonsContext.getUserIdNullable(),
+            Set.of(slug),
+            false,
+            isPlatformAdmin())
+        .stream()
+        .findFirst();
+  }
+
+  /**
+   * The realigned copy takes over the variants of its source (docs/LEDGER_*.md API-246): one native
+   * update for the listed ones that are live variants of it, their shared length capped at what the
+   * copy keeps. A source the caller cannot read, or none: nothing. No clause on the creator:
+   * creating a route already requires organising the team, which allows editing any of its routes.
+   */
+  private void takeOverVariants(Team team, Route created, @Nullable RouteTakeOverRequest takeOver) {
+    if (takeOver == null || takeOver.variantSlugs().isEmpty()) {
+      return;
+    }
+    findReadableRoute(team, takeOver.fromRouteSlug())
+        .ifPresent(from ->
+            routeRepository.takeOverVariants(
+                created.getId(),
+                created.getDerivedFromId(),
+                from.getId(),
+                team.getId(),
+                Set.copyOf(takeOver.variantSlugs()),
+                takeOver.keptM()));
   }
 
   /**
@@ -755,6 +836,11 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
       // A new track is a new distance: every ride, group and stage riding it ends at another time
       // (docs/LEDGER_*.md API-85).
       publicationEndCalculator.refreshUsersOf(route);
+      // The length shared with its parent had a meaning for the old track only; its variants keep
+      // theirs (docs/LEDGER_*.md API-246).
+      routeRepository.clearLineage(route.getId());
+      route.setDerivedFromId(null);
+      route.setSharedWithParentM(null);
     } else if (request.waypoints() != null) {
       replaceWaypointsOnly(team, route, request.waypoints(), currentWaypoints);
     }
@@ -767,16 +853,18 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         ChangeType.ROUTE, route.getId(), gpx != null ? ChangeNature.TRACK : ChangeNature.EDITED);
     // Not reported: a new GPX is only planned again by the next sync pass, so the rows read now
     // would still describe the old one (docs/LEDGER_*.md API-120). The detail tells.
+    CallerRoles callerRoles = callerRolesLookup.callerRoles(route.getTeam().getId());
     return RouteDto.from(
         route,
         assetService,
         commentCountLookup.forEntity(route),
         tagsOf(route),
         RouteGpsSyncStatuses.NONE,
-        detailPermissions(
-            callerRolesLookup.callerRoles(route.getTeam().getId()),
-            route.getTeam(),
-            List.of(route.getId())));
+        detailPermissions(callerRoles, route.getTeam(), List.of(route.getId())),
+        ListViewMode.FULL,
+        RouteLastUses.NONE,
+        routeLineageLookup.forPage(List.of(route), lineageVisibility()),
+        callerRoles.seesMembers(route.getTeam().getId()));
   }
 
   /**
@@ -1132,6 +1220,10 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
     // One more, only for the rows of teams the caller organises or administers
     // (docs/LEDGER_*.md API-232).
     RouteLastUses lastUses = routeLastUseLookup.forPage(routes.items(), pageCaller);
+    // And at most one for the parents of the variants of the page (docs/LEDGER_*.md API-246).
+    RouteLineages lineages =
+        routeLineageLookup.forPage(
+            routes.items(), listQuery(teamIds, user, params, includeDeleted, tagIds));
     List<RouteDto> dtos =
         routes.items().stream()
             .map(route ->
@@ -1143,7 +1235,9 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
                     gpsSync,
                     permissions,
                     params.view(),
-                    lastUses))
+                    lastUses,
+                    lineages,
+                    pageCaller.seesMembers(route.getTeam().getId())))
             .toList();
     return new RouteListResponse(dtos, routes.total(), params.page(), params.size());
   }

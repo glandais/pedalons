@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -6,8 +6,11 @@ import { notifications } from '@mantine/notifications'
 import {
   SurfaceType as SurfaceTypes,
   type RideRequest,
+  type RouteDetailDto,
   type RouteDto,
+  type RouteLineageRequest,
   type RouteRequest,
+  type RouteTakeOverRequest,
   type SurfaceType,
   type TeamDetailDto,
 } from '@/api/dto'
@@ -22,8 +25,6 @@ import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
 import { usePlannerQuotaRefusal } from '../../planner/usePlannerQuotaRefusal'
 import type { RouteTarget } from '../form/rideFormTypes'
 import { useGpxRouteImport } from '../routeMenu/useGpxRouteImport'
-import { relinkChildren } from './sheetFinish'
-import { loadCreatedHere, saveCreatedHere } from './sheetMemory'
 import {
   plannerSaveCost,
   sheetRouteName,
@@ -32,17 +33,16 @@ import {
   type SaveCost,
 } from './sheetRoutes'
 
-/** Where a variant comes from, kept while the sheet is open (nothing stores it, ledger WEB-250). */
-export interface Lineage {
-  parentSlug: string
-  parentName: string
-  /** Metres the variant shares with its parent, exact: `keptShare × originalDistanceM`. */
-  sharedM: number
+/** What the creation may tell the server about the new route's filiation (creation only, ledger API-246). */
+export interface CreationExtra {
+  lineage?: RouteLineageRequest
+  takeOverVariants?: RouteTakeOverRequest
 }
 
-export interface CreatedHere {
+/** A route made here and given to a group, as the creation's answer told it. */
+interface MadeHere {
+  id: string
   name: string
-  /** The creator may delete it: the question at its removal offers « Le supprimer » only then. */
   canDelete: boolean
 }
 
@@ -52,7 +52,7 @@ export interface SheetRouteCreation {
     target: RouteTarget,
     polyline: string,
     surfaceType: SurfaceType,
-    lineage?: Lineage
+    extra?: CreationExtra
   ): Promise<RouteDto | undefined>
   /** Creates from the planner (a drawn track) and gives the route to the target. */
   fromPlanner(
@@ -66,11 +66,20 @@ export interface SheetRouteCreation {
   surfaceFor(target: RouteTarget, fallback?: SurfaceType): SurfaceType
   /** A creation or an import is under way: the groups' indices must not move. */
   pending: RouteTarget | null
-  createdHere: ReadonlyMap<string, CreatedHere>
-  lineage: ReadonlyMap<string, Lineage>
-  forget(slug: string): void
-  /** The variants of `fromSlug` become variants of `toSlug`, its realigned copy (docs/LEDGER_*.md WEB-251). */
-  relink(fromSlug: string, toSlug: string, toName: string, keptM: number): void
+  /**
+   * Made for this ride: made here and given to a group, or told so by the server
+   * (`createdForRideId`, read from the bulk) — and not answered yet.
+   */
+  isCreatedHere(slug: string): boolean
+  /** The creator may delete it: the question at its removal offers « Le supprimer » only then. */
+  canDelete(slug: string): boolean
+  nameOf(slug: string): string | undefined
+  /** The routes made here that the server has not marked yet and that `groups` name: they go with the save. */
+  unsentFor(groups: ReadonlyArray<{ routeSlug?: string }>): string[]
+  /** The save that carried `slugs` landed: the server marked them. */
+  settle(slugs: readonly string[]): void
+  /** The question about this route was answered: it is not asked again while the sheet stays open. */
+  answered(slug: string): void
   cost: SaveCost
   /** The file input and the quota dialog, to render once. */
   overlays: ReactNode
@@ -81,8 +90,9 @@ export interface SheetRouteCreation {
  * route is created at once, named « {sortie} – {groupes} », its visibility aligned on the ride's
  * (never public), its surface from the groups' practice, and given to the groups. The geometry
  * always goes as points or planner state — never a GPX made here, which the quota does not count.
- * What was made for the ride is remembered in the tab (`sheetMemory`): it is « created for this ride »
- * until the tab is closed (the API does not say so, backend gap kept in the ledger).
+ * What was made for the ride goes to the server with the ride's save (`RideRequest.createdRouteSlugs`):
+ * it reads back as `createdForRideId`, so nothing is remembered in the tab (ledger `API-246`). The
+ * refs here only cover the time between the creation and the save that carries it.
  */
 export function useSheetRouteCreation({
   form,
@@ -90,13 +100,16 @@ export function useSheetRouteCreation({
   label,
   dateLabel,
   rideId,
+  known,
 }: {
   form: UseFormReturnType<RideRequest>
   team: TeamDetailDto
   label: (index: number) => string
   dateLabel: string
-  /** The ride, once it exists: what was made for it is kept in the tab under its id (`sheetMemory`). */
+  /** The ride, once it exists: a route is « made for this ride » when its `createdForRideId` is this id. */
   rideId?: string
+  /** The bulk rows seen while the sheet was open, by slug. */
+  known: (slug: string) => RouteDetailDto | undefined
 }): SheetRouteCreation {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
@@ -104,13 +117,10 @@ export function useSheetRouteCreation({
   const createRoute = useCreateRoute()
   const refusal = usePlannerQuotaRefusal(team.slug, team.role === 'ADMIN' || isPlatformAdmin)
   const [creating, setCreating] = useState<RouteTarget | null>(null)
-  const [createdHere, setCreatedHere] = useState<ReadonlyMap<string, CreatedHere>>(() =>
-    loadCreatedHere(rideId)
-  )
-  useEffect(() => {
-    saveCreatedHere(rideId, createdHere)
-  }, [rideId, createdHere])
-  const [lineage, setLineage] = useState<ReadonlyMap<string, Lineage>>(new Map())
+  // Made here and given to a group; not yet marked by the server; the question already answered
+  const made = useRef(new Map<string, MadeHere>())
+  const unsent = useRef(new Set<string>())
+  const answeredRef = useRef(new Set<string>())
   const importBaseline = useRef<Array<string | undefined>>([])
   // `creating` is state, seen one render late: two clicks in a row must not both create
   const creatingNow = useRef(false)
@@ -139,8 +149,7 @@ export function useSheetRouteCreation({
   const give = (
     target: RouteTarget,
     baseline: ReadonlyArray<string | undefined>,
-    route: RouteDto,
-    lineageOf?: Lineage
+    route: RouteDto
   ) => {
     const current = form.getValues().groups
     const given = target.indices.filter((index, position) => {
@@ -156,13 +165,13 @@ export function useSheetRouteCreation({
       })
       return
     }
-    setCreatedHere((map) =>
-      new Map(map).set(route.slug, {
-        name: route.name,
-        canDelete: !!route.permissions?.canDelete,
-      })
-    )
-    if (lineageOf) setLineage((map) => new Map(map).set(route.slug, lineageOf))
+    made.current.set(route.slug, {
+      id: route.id,
+      name: route.name,
+      canDelete: !!route.permissions?.canDelete,
+    })
+    unsent.current.add(route.slug)
+    answeredRef.current.delete(route.slug)
     notifications.show({
       message: t('rides.sheet.created', {
         name: route.name,
@@ -180,7 +189,7 @@ export function useSheetRouteCreation({
     track: Pick<RouteRequest, 'points' | 'plannerState' | 'waypoints'>,
     gpxFile: File | undefined,
     counted: boolean,
-    lineageOf?: Lineage
+    extra?: CreationExtra
   ): Promise<RouteDto | undefined> => {
     if (creatingNow.current || gpxImport.importing) return undefined
     creatingNow.current = true
@@ -197,13 +206,14 @@ export function useSheetRouteCreation({
             visibility: visibility(),
             excludedFromGenerator: false,
             ...track,
+            ...extra,
           },
           gpxFile,
         },
       })
       invalidateRouteQueries(queryClient, team.slug)
       if (counted) invalidatePlannerQuota(queryClient, team.slug)
-      give(target, baseline, route, lineageOf)
+      give(target, baseline, route)
       return route
     } catch (error) {
       // PLANNER_QUOTA_REACHED has no toast: the dialog says it; any other error was announced
@@ -226,14 +236,14 @@ export function useSheetRouteCreation({
   })
 
   return {
-    fromPolyline: (target, polyline, surfaceType, lineageOf) =>
+    fromPolyline: (target, polyline, surfaceType, extra) =>
       create(
         target,
         surfaceType,
         { points: decode2(polyline).map(([lng, lat]) => ({ lat, lng })) },
         undefined,
         true,
-        lineageOf
+        extra
       ),
     fromPlanner: (target, payload, surfaceType) =>
       create(
@@ -253,24 +263,19 @@ export function useSheetRouteCreation({
     },
     surfaceFor,
     pending: creating ?? gpxImport.importing,
-    createdHere,
-    lineage,
-    forget: (slug) => {
-      setCreatedHere((map) => {
-        const next = new Map(map)
-        next.delete(slug)
-        return next
-      })
-      setLineage((map) => {
-        const next = new Map(map)
-        next.delete(slug)
-        return next
-      })
+    isCreatedHere: (slug) =>
+      !answeredRef.current.has(slug) &&
+      (made.current.has(slug) ||
+        (rideId !== undefined && known(slug)?.createdForRideId === rideId)),
+    canDelete: (slug) => made.current.get(slug)?.canDelete ?? !!known(slug)?.permissions?.canDelete,
+    nameOf: (slug) => made.current.get(slug)?.name ?? known(slug)?.name,
+    unsentFor: (groups) => {
+      const named = new Set(groups.map((g) => g.routeSlug))
+      return [...unsent.current].filter((slug) => named.has(slug))
     },
-    relink: (fromSlug, toSlug, toName, keptM) => {
-      // The copy given to no group (the groups changed meanwhile) takes no variant over
-      if (!form.getValues().groups.some((g) => g.routeSlug === toSlug)) return
-      setLineage((map) => relinkChildren(map, fromSlug, toSlug, toName, keptM))
+    settle: (slugs) => slugs.forEach((slug) => unsent.current.delete(slug)),
+    answered: (slug) => {
+      answeredRef.current.add(slug)
     },
     cost: plannerSaveCost(team.plannerQuota, isPlatformAdmin),
     overlays: (

@@ -6,13 +6,14 @@ import {
   type ListPublicationsParams,
   type PlaceDetailDto,
   type RideDto,
+  type RouteLineageDto,
+  type RouteLineageRequest,
 } from '@/api/dto'
 import { geoPointOf, metersBetween, ROUTE_GAP_THRESHOLD_M } from '@/lib/rideRouteGap'
-import type { Lineage } from './useSheetRouteCreation'
 
 /**
  * The pure rules of the sheet's finish (docs/LEDGER_*.md WEB-251): the team's latest finishes, what a
- * route's end says against the ride's finish, and what a realignment does to a variant's filiation.
+ * route's end says against the ride's finish, and what a realignment keeps of a variant's filiation.
  * Nothing here asks the engine: the verdict is read off the route's own end.
  */
 
@@ -103,32 +104,11 @@ export function finishVerdict(
 }
 
 /** Metres a realigned route still shares with its parent: never more than it shared, nor than it kept. */
-export function realignedLineage(old: Lineage | undefined, keptM: number): Lineage | undefined {
-  return old ? { ...old, sharedM: Math.min(old.sharedM, keptM) } : undefined
-}
-
-/** The variants of `fromSlug`, now variants of its realigned copy `toSlug`. */
-export function relinkChildren(
-  lineages: ReadonlyMap<string, Lineage>,
-  fromSlug: string,
-  toSlug: string,
-  toName: string,
+export function realignedLineage(
+  parent: RouteLineageDto | undefined,
   keptM: number
-): Map<string, Lineage> {
-  const next = new Map<string, Lineage>()
-  for (const [slug, lineage] of lineages) {
-    next.set(
-      slug,
-      lineage.parentSlug === fromSlug
-        ? {
-            parentSlug: toSlug,
-            parentName: toName,
-            sharedM: Math.min(lineage.sharedM, keptM),
-          }
-        : lineage
-    )
-  }
-  return next
+): RouteLineageRequest | undefined {
+  return parent ? { parentSlug: parent.slug, sharedM: Math.min(parent.sharedM, keptM) } : undefined
 }
 
 /** The routes « Recaler les N parcours » asks for: ending away, offered, neither asked nor kept. */

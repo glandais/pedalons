@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PlaceDetailDto } from '@/api/dto'
-import {
-  batchEligible,
-  finishVerdict,
-  realignedLineage,
-  recentFinishes,
-  relinkChildren,
-} from './sheetFinish'
+import { batchEligible, finishVerdict, realignedLineage, recentFinishes } from './sheetFinish'
 
 const place = (id: string, lng = 4.8, lat = 45.7): PlaceDetailDto =>
   ({
@@ -86,24 +80,12 @@ describe('finishVerdict (WEB-251)', () => {
 })
 
 describe('filiation of a realigned route (WEB-251)', () => {
-  const lineage = { parentSlug: 'p', parentName: 'P', sharedM: 61_000 }
+  const parent = { id: '1', slug: 'p', name: 'P', sharedM: 61_000 }
 
   it('keeps the parent and the smaller share', () => {
-    expect(realignedLineage(lineage, 58_000)).toEqual({ ...lineage, sharedM: 58_000 })
-    expect(realignedLineage(lineage, 70_000)).toEqual(lineage)
+    expect(realignedLineage(parent, 58_000)).toEqual({ parentSlug: 'p', sharedM: 58_000 })
+    expect(realignedLineage(parent, 70_000)).toEqual({ parentSlug: 'p', sharedM: 61_000 })
     expect(realignedLineage(undefined, 58_000)).toBeUndefined()
-  })
-
-  it('moves the variants of the route to its realigned copy', () => {
-    const map = new Map([
-      ['v1', { parentSlug: 'old', parentName: 'Old', sharedM: 40_000 }],
-      ['v2', { parentSlug: 'old', parentName: 'Old', sharedM: 30_000 }],
-      ['v3', { parentSlug: 'other', parentName: 'Other', sharedM: 10_000 }],
-    ])
-    const next = relinkChildren(map, 'old', 'new', 'New', 35_000)
-    expect(next.get('v1')).toEqual({ parentSlug: 'new', parentName: 'New', sharedM: 35_000 })
-    expect(next.get('v2')).toEqual({ parentSlug: 'new', parentName: 'New', sharedM: 30_000 })
-    expect(next.get('v3')).toEqual(map.get('v3'))
   })
 })
 

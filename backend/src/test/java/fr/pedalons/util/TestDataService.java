@@ -840,6 +840,88 @@ public class TestDataService {
         .execute();
   }
 
+  /**
+   * Makes {@code child} a variant of the route {@code parentId} (docs/LEDGER_*.md API-246). Native:
+   * the columns are not updatable through the entity. An id of no route stands for a purged parent
+   * (the test schema has no foreign key to null it).
+   */
+  @Transactional
+  public void setRouteLineage(Route child, long parentId, float sharedM) {
+    routeRepository
+        .getEntityManager()
+        .createNativeStatement(
+            "update team_entities set derived_from_id = :p, shared_with_parent_m = :m where id ="
+                + " :id")
+        .setParameter("p", parentId)
+        .setParameter("m", sharedM)
+        .setParameter("id", child.getId())
+        .execute();
+  }
+
+  /** The route was made for this ride in the sheet (native, API-246). */
+  @Transactional
+  public void setRouteCreatedForRide(Route route, long rideId) {
+    routeRepository
+        .getEntityManager()
+        .createNativeStatement("update team_entities set created_for_ride_id = :r where id = :id")
+        .setParameter("r", rideId)
+        .setParameter("id", route.getId())
+        .execute();
+  }
+
+  /** The route of the team with this slug, deleted or not. */
+  @Transactional
+  public Route findRoute(Team team, String slug) {
+    return routeRepository.find("team.id = ?1 and slug = ?2", team.getId(), slug).firstResult();
+  }
+
+  /** The stored {@code derived_from_id} of the route, null when none. */
+  @Transactional
+  public @Nullable Long storedDerivedFromId(Route route) {
+    return storedLong("derived_from_id", route);
+  }
+
+  /** The stored {@code created_for_ride_id} of the route, null when none. */
+  @Transactional
+  public @Nullable Long storedCreatedForRideId(Route route) {
+    return storedLong("created_for_ride_id", route);
+  }
+
+  /** The stored {@code shared_with_parent_m} of the route, null when none. */
+  @Transactional
+  public @Nullable Float storedSharedWithParentM(Route route) {
+    Object value =
+        routeRepository
+            .getEntityManager()
+            .createNativeQuery("select shared_with_parent_m from team_entities where id = :id")
+            .setParameter("id", route.getId())
+            .getSingleResult();
+    return value == null ? null : ((Number) value).floatValue();
+  }
+
+  /** The stored {@code version} and {@code updated_at} of the route, for "left untouched". */
+  @Transactional
+  public List<Object> storedVersionAndUpdatedAt(Route route) {
+    Object[] row =
+        (Object[])
+            routeRepository
+                .getEntityManager()
+                .createNativeQuery("select version, updated_at from team_entities where id = :id")
+                .setParameter("id", route.getId())
+                .getSingleResult();
+    return List.of(row[0], row[1]);
+  }
+
+  private @Nullable Long storedLong(String column, Route route) {
+    Object value =
+        routeRepository
+            .getEntityManager()
+            .createNativeQuery("select " + column + " from team_entities where id = :id")
+            .setParameter("id", route.getId())
+            .getSingleResult();
+    return value == null ? null : ((Number) value).longValue();
+  }
+
   @Transactional
   public void deleteRoute(Route route) {
     route.setDeleted(true);

@@ -11,6 +11,7 @@ import 'instant.dart';
 import 'media_dto.dart';
 import 'public_user_dto.dart';
 import 'route_gps_sync_status_dto.dart';
+import 'route_lineage_dto.dart';
 import 'surface_type.dart';
 import 'tag_dto.dart';
 import 'team_publication_dto.dart';
@@ -92,6 +93,12 @@ abstract class RouteDetailDto with _$RouteDetailDto {
 
     /// Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Always sent; absent means false for a client reading an older payload.
     bool? excludedFromGenerator,
+
+    /// The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller may not read it, and in responses that do not report it (a trip stage's route).
+    RouteLineageDto? derivedFrom,
+
+    /// ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route).
+    String? createdForRideId,
   }) = _RouteDetailDto;
 
   factory RouteDetailDto.fromJson(Map<String, Object?> json) =>

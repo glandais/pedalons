@@ -74,7 +74,8 @@ export function useSheetRouteRelease({
     const released = releasedSlugs(previous.current, latest.current.groupSlugs)
     previous.current = latest.current.groupSlugs
     for (const slug of released) {
-      if (!latest.current.creation.createdHere.get(slug)?.canDelete) continue
+      const here = latest.current.creation
+      if (!here.isCreatedHere(slug) || !here.canDelete(slug)) continue
       const check: Promise<void> = queryClient
         .fetchQuery(
           getGetRouteUsagesQueryOptions(teamSlug, slug, {
@@ -97,7 +98,7 @@ export function useSheetRouteRelease({
   }, [key])
 
   const current = queue[0]
-  const name = current ? (creation.createdHere.get(current)?.name ?? current) : ''
+  const name = current ? (creation.nameOf(current) ?? current) : ''
   // By slug, not « the first »: a close during the deletion must not drop the next question
   const next = (slug: string) => setQueue(queueRef.current.filter((s) => s !== slug))
 
@@ -132,7 +133,10 @@ export function useSheetRouteRelease({
   const askAbout = async (slugs: (string | undefined)[]): Promise<void> => {
     await Promise.allSettled([...checking.current])
     const candidatesNow = [...new Set([...slugs, ...candidates.current])].filter(
-      (slug): slug is string => !!slug && !!latest.current.creation.createdHere.get(slug)?.canDelete
+      (slug): slug is string =>
+        !!slug &&
+        latest.current.creation.isCreatedHere(slug) &&
+        latest.current.creation.canDelete(slug)
     )
     candidates.current.clear()
     const asked = await Promise.all(
@@ -171,7 +175,7 @@ export function useSheetRouteRelease({
         onClose={() => {
           // Escape and the backdrop must not answer a deletion under way
           if (!current || deleteRoute.isPending) return
-          creation.forget(current)
+          creation.answered(current)
           next(current)
         }}
         onConfirm={() => {
@@ -184,12 +188,12 @@ export function useSheetRouteRelease({
                 message: t('rides.sheet.release.deleted', { name }),
                 color: 'green',
               })
-              creation.forget(slug)
+              creation.answered(slug)
               next(slug)
             },
             () => {
               // Refused or failed (announced): the route stays in the library
-              creation.forget(slug)
+              creation.answered(slug)
               next(slug)
             }
           )

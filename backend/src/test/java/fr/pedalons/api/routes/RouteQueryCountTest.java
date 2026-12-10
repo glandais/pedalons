@@ -213,4 +213,64 @@ class RouteQueryCountTest extends AbstractQueryCountTest {
             + three.statements()
             + " for 3");
   }
+
+  /**
+   * Variants whose parent is not on the page (it is the oldest, the listing is newest first), so
+   * each row carries {@code derivedFrom} (docs/LEDGER_*.md API-246) — resolved for the page, in one
+   * query, never per row.
+   */
+  private List<Route> seedVariants(int count) {
+    Route parent = dataService.createRoute(team1, user1, "Budget Parent", Visibility.PUBLIC);
+    List<Route> variants = new ArrayList<>();
+    for (int i = 0; i < count; i++) {
+      Route variant = dataService.createRoute(team1, user1, "Variant " + i, Visibility.PUBLIC);
+      dataService.setRouteLineage(variant, parent.getId(), 100f);
+      variants.add(variant);
+    }
+    return variants;
+  }
+
+  @Test
+  void listTeamRoutes_variants_costDoesNotScaleWithRowCount() {
+    seedVariants(LARGE_PAGE);
+
+    // Not vacuous: every row of the small page is a variant with its parent
+    List<Object> derived =
+        asUser1()
+            .get()
+            .when()
+            .get("/api/teams/" + team1Slug + "/routes?size=" + SMALL_PAGE)
+            .then()
+            .statusCode(200)
+            .extract()
+            .path("routes.derivedFrom");
+    assertEquals(SMALL_PAGE, derived.size());
+    derived.forEach(d -> assertTrue(d != null));
+
+    assertFlatQueryCount(
+        "GET /api/teams/{teamSlug}/routes (variants)",
+        asUser1(),
+        "/api/teams/" + team1Slug + "/routes");
+  }
+
+  @Test
+  void listAllRoutes_variants_costDoesNotScaleWithRowCount() {
+    seedVariants(LARGE_PAGE);
+    assertFlatQueryCount("GET /api/routes (variants)", asUser1(), "/api/routes");
+    assertFlatQueryCount("GET /api/routes anonymous (variants)", anonymous(), "/api/routes");
+  }
+
+  @Test
+  void bulk_variants_costDoesNotScaleWithRouteCount() {
+    List<String> slugs = seedVariants(SMALL_PAGE).stream().map(Route::getSlug).toList();
+    QueryStats.Counters one = measureBulk("GET routes/bulk [1 variant]", slugs.subList(0, 1));
+    QueryStats.Counters three = measureBulk("GET routes/bulk [3 variants]", slugs);
+    assertTrue(
+        three.statements() - one.statements() < 2,
+        "the parents of the bulk must be read per batch, not per route: "
+            + one.statements()
+            + " statements for 1 route, "
+            + three.statements()
+            + " for 3");
+  }
 }

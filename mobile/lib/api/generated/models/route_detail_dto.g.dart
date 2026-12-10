@@ -6,51 +6,54 @@ part of 'route_detail_dto.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_RouteDetailDto _$RouteDetailDtoFromJson(Map<String, dynamic> json) =>
-    _RouteDetailDto(
-      id: json['id'] as String,
-      slug: json['slug'] as String,
-      team: TeamPublicationDto.fromJson(json['team'] as Map<String, dynamic>),
-      name: json['name'] as String,
-      media: MediaDto.fromJson(json['media'] as Map<String, dynamic>),
-      distance: (json['distance'] as num).toDouble(),
-      elevationGain: (json['elevationGain'] as num).toDouble(),
-      elevationLoss: (json['elevationLoss'] as num).toDouble(),
-      elevationState: json['elevationState'] as String,
-      surfaceType: json['surfaceType'] as String,
-      visibility: json['visibility'] as String,
-      createdAt: json['createdAt'] as String,
-      updatedAt: json['updatedAt'] as String,
-      tracks: (json['tracks'] as List<dynamic>)
-          .map((e) => TrackDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      waypoints: (json['waypoints'] as List<dynamic>)
-          .map((e) => WaypointDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      deleted: json['deleted'] as bool,
-      tags: (json['tags'] as List<dynamic>)
-          .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      permissions: ContentPermissionsDto.fromJson(
-        json['permissions'] as Map<String, dynamic>,
-      ),
-      start: json['start'] == null
-          ? null
-          : GeoJsonPoint.fromJson(json['start'] as Map<String, dynamic>),
-      end: json['end'] == null
-          ? null
-          : GeoJsonPoint.fromJson(json['end'] as Map<String, dynamic>),
-      createdBy: json['createdBy'] == null
-          ? null
-          : PublicUserDto.fromJson(json['createdBy'] as Map<String, dynamic>),
-      commentCount: (json['commentCount'] as num?)?.toInt(),
-      gpsSyncStatuses: (json['gpsSyncStatuses'] as List<dynamic>?)
-          ?.map(
-            (e) => RouteGpsSyncStatusDto.fromJson(e as Map<String, dynamic>),
-          )
-          .toList(),
-      excludedFromGenerator: json['excludedFromGenerator'] as bool?,
-    );
+_RouteDetailDto _$RouteDetailDtoFromJson(
+  Map<String, dynamic> json,
+) => _RouteDetailDto(
+  id: json['id'] as String,
+  slug: json['slug'] as String,
+  team: TeamPublicationDto.fromJson(json['team'] as Map<String, dynamic>),
+  name: json['name'] as String,
+  media: MediaDto.fromJson(json['media'] as Map<String, dynamic>),
+  distance: (json['distance'] as num).toDouble(),
+  elevationGain: (json['elevationGain'] as num).toDouble(),
+  elevationLoss: (json['elevationLoss'] as num).toDouble(),
+  elevationState: json['elevationState'] as String,
+  surfaceType: json['surfaceType'] as String,
+  visibility: json['visibility'] as String,
+  createdAt: json['createdAt'] as String,
+  updatedAt: json['updatedAt'] as String,
+  tracks: (json['tracks'] as List<dynamic>)
+      .map((e) => TrackDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  waypoints: (json['waypoints'] as List<dynamic>)
+      .map((e) => WaypointDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  deleted: json['deleted'] as bool,
+  tags: (json['tags'] as List<dynamic>)
+      .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  permissions: ContentPermissionsDto.fromJson(
+    json['permissions'] as Map<String, dynamic>,
+  ),
+  start: json['start'] == null
+      ? null
+      : GeoJsonPoint.fromJson(json['start'] as Map<String, dynamic>),
+  end: json['end'] == null
+      ? null
+      : GeoJsonPoint.fromJson(json['end'] as Map<String, dynamic>),
+  createdBy: json['createdBy'] == null
+      ? null
+      : PublicUserDto.fromJson(json['createdBy'] as Map<String, dynamic>),
+  commentCount: (json['commentCount'] as num?)?.toInt(),
+  gpsSyncStatuses: (json['gpsSyncStatuses'] as List<dynamic>?)
+      ?.map((e) => RouteGpsSyncStatusDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  excludedFromGenerator: json['excludedFromGenerator'] as bool?,
+  derivedFrom: json['derivedFrom'] == null
+      ? null
+      : RouteLineageDto.fromJson(json['derivedFrom'] as Map<String, dynamic>),
+  createdForRideId: json['createdForRideId'] as String?,
+);
 
 Map<String, dynamic> _$RouteDetailDtoToJson(
   _RouteDetailDto instance,
@@ -79,4 +82,6 @@ Map<String, dynamic> _$RouteDetailDtoToJson(
   'commentCount': instance.commentCount,
   'gpsSyncStatuses': instance.gpsSyncStatuses?.map((e) => e.toJson()).toList(),
   'excludedFromGenerator': instance.excludedFromGenerator,
+  'derivedFrom': instance.derivedFrom?.toJson(),
+  'createdForRideId': instance.createdForRideId,
 };

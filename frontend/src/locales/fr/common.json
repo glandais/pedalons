@@ -803,6 +803,7 @@
   "errors.api.ROUTE_GENERATOR_BUSY": "Le générateur de parcours est occupé. Réessayez dans un instant.",
   "errors.api.ROUTE_GENERATOR_RATE_LIMITED": "Trop de demandes de parcours. Réessayez dans quelques minutes.",
   "errors.api.ROUTE_IN_USE": "Ce parcours sert encore à des sorties ou des voyages : il ne peut pas être supprimé définitivement.",
+  "errors.api.ROUTE_LINEAGE_INVALID": "Le parcours d'origine de cette variante est inutilisable : il doit être un parcours de cette équipe que vous pouvez lire.",
   "errors.api.ROUTE_PLANNER_DISABLED": "Le tracé de parcours n'est pas activé sur ce site.",
   "errors.api.ROUTE_RETOUCH_CHANGE_TOO_LARGE": "L'écart est trop grand pour une retouche. Pour une distance aussi différente, le générateur propose un nouveau parcours.",
   "errors.api.ROUTE_RETOUCH_CHANGE_TOO_SMALL": "L'écart est trop petit pour une retouche. Essayez une distance plus éloignée de celle du parcours.",

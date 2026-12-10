@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useForm } from '@mantine/form'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { RideRequest, RouteDto, TeamDetailDto } from '@/api/dto'
+import type { RideRequest, RouteDetailDto, RouteDto, TeamDetailDto } from '@/api/dto'
 import { encode2 } from '@/lib/polyline'
 
 const mutateAsync = vi.hoisted(() => vi.fn())
@@ -40,6 +40,7 @@ const TEAM = {
 } as unknown as TeamDetailDto
 
 let api: SheetRouteCreation
+let bulk: Record<string, RouteDetailDto> = {}
 let formApi: ReturnType<typeof useForm<RideRequest>>
 
 function Harness({ values }: { values: RideRequest }) {
@@ -50,6 +51,8 @@ function Harness({ values }: { values: RideRequest }) {
     team: TEAM,
     label: (i) => form.values.groups[i]?.name ?? `Groupe ${i + 1}`,
     dateLabel: '5 déc.',
+    rideId: 'r1',
+    known: (slug) => bulk[slug],
   })
   return <>{api.overlays}</>
 }
@@ -84,6 +87,7 @@ function renderHarness(v = values()) {
 }
 
 beforeEach(() => {
+  bulk = {}
   for (const m of [mutateAsync, notify, offer, invalidateRoutes, invalidateQuota]) m.mockReset()
   mutateAsync.mockResolvedValue(created)
 })
@@ -95,9 +99,7 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     let route: RouteDto | undefined
     await act(async () => {
       route = await api.fromPolyline({ indices: [0, 1] }, polyline, 'GRAVEL', {
-        parentSlug: 'old',
-        parentName: 'Route 1',
-        sharedM: 61_000,
+        lineage: { parentSlug: 'old', sharedM: 61_000 },
       })
     })
     expect(route).toBe(created)
@@ -115,61 +117,65 @@ describe('useSheetRouteCreation (WEB-250)', () => {
       { lat: 45.8, lng: 4.9 },
     ])
     expect(body.data.route.plannerState).toBeUndefined()
+    expect(body.data.route.lineage).toEqual({ parentSlug: 'old', sharedM: 61_000 })
+    expect(body.data.route.takeOverVariants).toBeUndefined()
   })
 
-  it('gives the route to the target, remembers it and its lineage, refreshes the caches', async () => {
+  it('gives the route to the target, remembers it as made here, refreshes the caches', async () => {
     renderHarness()
     await act(async () => {
-      await api.fromPolyline({ indices: [0, 1] }, polyline, 'GRAVEL', {
-        parentSlug: 'old',
-        parentName: 'Route 1',
-        sharedM: 61_000,
-      })
+      await api.fromPolyline({ indices: [0, 1] }, polyline, 'GRAVEL')
     })
     expect(formApi.getValues().groups.map((g) => g.routeSlug)).toEqual(['new', 'new'])
-    expect(api.createdHere.get('new')).toEqual({ name: created.name, canDelete: true })
-    expect(api.lineage.get('new')?.sharedM).toBe(61_000)
+    expect(api.isCreatedHere('new')).toBe(true)
+    expect(api.canDelete('new')).toBe(true)
+    expect(api.nameOf('new')).toBe(created.name)
     expect(invalidateRoutes).toHaveBeenCalled()
     expect(invalidateQuota).toHaveBeenCalled()
     expect(notify).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('Social ride') })
     )
-    api.forget('new')
-    await waitFor(() => expect(api.createdHere.has('new')).toBe(false))
-    expect(api.lineage.has('new')).toBe(false)
+    api.answered('new')
+    expect(api.isCreatedHere('new')).toBe(false)
   })
 
-  it('moves the variants of a realigned route to its copy, keeping the smaller share (WEB-251)', async () => {
+  it('sends the takeover of the variants of a realigned route with the creation (API-246)', async () => {
     renderHarness()
+    const takeOverVariants = { fromRouteSlug: 'old', keptM: 50_000, variantSlugs: ['v1'] }
     await act(async () => {
-      await api.fromPolyline({ indices: [0] }, polyline, 'GRAVEL', {
-        parentSlug: 'old',
-        parentName: 'Route 1',
-        sharedM: 61_000,
-      })
+      await api.fromPolyline({ indices: [0] }, polyline, 'GRAVEL', { takeOverVariants })
     })
-    // the realigned copy is given to the group first, as `accept` does
-    act(() => formApi.setFieldValue('groups.0.routeSlug', 'copy'))
-    act(() => api.relink('old', 'copy', 'Copie', 50_000))
-    await waitFor(() => expect(api.lineage.get('new')?.parentSlug).toBe('copy'))
-    expect(api.lineage.get('new')).toEqual({
-      parentSlug: 'copy',
-      parentName: 'Copie',
-      sharedM: 50_000,
-    })
+    expect(mutateAsync.mock.calls[0][0].data.route.takeOverVariants).toEqual(takeOverVariants)
+    expect(mutateAsync.mock.calls[0][0].data.route.lineage).toBeUndefined()
   })
 
-  it('does not move the variants to a copy that no group has (WEB-272)', async () => {
+  it('reads « made for this ride » from the bulk, and not for another ride (API-246)', () => {
+    renderHarness()
+    bulk = {
+      here: { createdForRideId: 'r1', permissions: { canDelete: true } } as RouteDetailDto,
+      other: { createdForRideId: 'r9', permissions: { canDelete: true } } as RouteDetailDto,
+      none: {} as RouteDetailDto,
+    }
+    expect(api.isCreatedHere('here')).toBe(true)
+    expect(api.canDelete('here')).toBe(true)
+    expect(api.isCreatedHere('other')).toBe(false)
+    expect(api.isCreatedHere('none')).toBe(false)
+    expect(api.isCreatedHere('unknown')).toBe(false)
+  })
+
+  it('keeps a route unsent until its save lands, and only for the groups sent (API-246)', async () => {
     renderHarness()
     await act(async () => {
-      await api.fromPolyline({ indices: [0] }, polyline, 'GRAVEL', {
-        parentSlug: 'old',
-        parentName: 'Route 1',
-        sharedM: 61_000,
-      })
+      await api.fromPolyline({ indices: [0, 1] }, polyline, 'GRAVEL')
     })
-    act(() => api.relink('old', 'copy', 'Copie', 50_000))
-    expect(api.lineage.get('new')?.parentSlug).toBe('old')
+    expect(api.unsentFor([{ routeSlug: 'old' }])).toEqual([])
+    expect(api.unsentFor([{ routeSlug: 'new' }, { routeSlug: 'old' }])).toEqual(['new'])
+    // a failed save does not settle: the next one carries it again
+    expect(api.unsentFor([{ routeSlug: 'new' }])).toEqual(['new'])
+    api.settle(['new'])
+    expect(api.unsentFor([{ routeSlug: 'new' }])).toEqual([])
+    // still made here after the save, until it is answered
+    expect(api.isCreatedHere('new')).toBe(true)
   })
 
   it('creates one route at a time (WEB-274)', async () => {
@@ -227,7 +233,7 @@ describe('useSheetRouteCreation (WEB-250)', () => {
       await promise
     })
     expect(formApi.getValues().groups.map((g) => g.routeSlug)).toEqual(['elsewhere', 'old'])
-    expect(api.createdHere.has('new')).toBe(false)
+    expect(api.isCreatedHere('new')).toBe(false)
     expect(notify).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('aucun ne l') })
     )
@@ -262,7 +268,7 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     expect(route).toBeUndefined()
     expect(offer).toHaveBeenCalledWith(error)
     expect(formApi.getValues().groups[0].routeSlug).toBe('old')
-    expect(api.createdHere.size).toBe(0)
+    expect(api.isCreatedHere('new')).toBe(false)
   })
 
   it('takes the practice of the groups, else the fallback, else road', () => {
@@ -294,6 +300,6 @@ describe('useSheetRouteCreation (WEB-250)', () => {
       expect(formApi.getValues().groups.map((g) => g.routeSlug)).toEqual(['new', 'new'])
     )
     expect(invalidateQuota).not.toHaveBeenCalled()
-    expect(api.createdHere.has('new')).toBe(true)
+    expect(api.isCreatedHere('new')).toBe(true)
   })
 })

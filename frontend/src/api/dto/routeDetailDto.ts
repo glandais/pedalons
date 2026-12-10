@@ -5,6 +5,7 @@ import type { Instant } from './instant.ts'
 import type { MediaDto } from './mediaDto.ts'
 import type { PublicUserDto } from './publicUserDto.ts'
 import type { RouteGpsSyncStatusDto } from './routeGpsSyncStatusDto.ts'
+import type { RouteLineageDto } from './routeLineageDto.ts'
 import type { SurfaceType } from './surfaceType.ts'
 import type { TagDto } from './tagDto.ts'
 import type { TeamPublicationDto } from './teamPublicationDto.ts'
@@ -62,4 +63,8 @@ export interface RouteDetailDto {
   permissions: ContentPermissionsDto
   /** Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Always sent; absent means false for a client reading an older payload. */
   excludedFromGenerator?: boolean
+  /** The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller may not read it, and in responses that do not report it (a trip stage's route). */
+  derivedFrom?: RouteLineageDto
+  /** ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route). */
+  createdForRideId?: string
 }

@@ -39,8 +39,6 @@ type Params = Parameters<typeof useSheetRealign>[0]
 const creation = {
   fromPolyline: vi.fn(async () => ({ slug: 'new', name: 'New' })),
   surfaceFor: (_t: unknown, fallback?: string) => fallback ?? 'ROAD',
-  lineage: new Map([['v', { parentSlug: 'p', parentName: 'P', sharedM: 61_000 }]]),
-  relink: vi.fn(),
 }
 
 function setup(initial: Partial<Params> = {}) {
@@ -58,6 +56,9 @@ function setup(initial: Partial<Params> = {}) {
         spent: false,
         creation: creation as unknown as Params['creation'],
         surfaceOf: () => undefined,
+        lineageOf: (slug) =>
+          slug === 'v' ? { id: '9', slug: 'p', name: 'P', sharedM: 61_000 } : undefined,
+        variantsOf: (slug) => (slug === 'v' ? ['w1', 'w2'] : []),
         ...props,
       }),
     { wrapper, initialProps: initial }
@@ -68,7 +69,6 @@ beforeEach(() => {
   state.offers = { a: move, b: move }
   state.retouch = async (slug) => answer(slug)
   creation.fromPolyline.mockClear()
-  creation.relink.mockClear()
 })
 afterEach(cleanup)
 
@@ -185,7 +185,7 @@ describe('useSheetRealign (WEB-251)', () => {
     expect(result.current.stateOf('a').kind).toBe('kept')
   })
 
-  it('creates the proposal as a new route and links it to the parent of a variant', async () => {
+  it('creates the proposal as a new route, keeps the parent of a variant and takes its variants over', async () => {
     const { result } = setup()
     const candidate = answer('a').candidates[0]
     const target = { indices: [0] }
@@ -198,11 +198,9 @@ describe('useSheetRealign (WEB-251)', () => {
       )
     })
     expect(creation.fromPolyline).toHaveBeenCalledWith(target, 'x', 'ROAD', {
-      parentSlug: 'p',
-      parentName: 'P',
-      sharedM: 0.9 * 61000,
+      lineage: { parentSlug: 'p', sharedM: 0.9 * 61000 },
+      takeOverVariants: { fromRouteSlug: 'v', keptM: 0.9 * 61000, variantSlugs: ['w1', 'w2'] },
     })
-    expect(creation.relink).toHaveBeenCalledWith('v', 'new', 'New', 0.9 * 61000)
   })
 
   it('asks again on a retry after a refusal', async () => {

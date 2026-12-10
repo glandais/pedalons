@@ -29,7 +29,8 @@ mixin _$RideRequest {
  List<String>? get tagIds;/// ID (TSID) of the team's template the ride is created from. On a creation, raises the template's nextNumber by one when it has one. On an update, attaches the ride to that template when it is not already (same nextNumber raise); omitted, it never detaches. Ignored when the template no longer exists or is another team's.
  String? get templateId;/// When the ride is not TEAM and uses TEAM routes (its groups'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before.
  bool? get alignVisibility;/// The RideDto.version the caller last read. On an update, when it is no longer the ride's (someone saved it since, or a scheduled publication ran), the save is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation.
- int? get expectedVersion;
+ int? get expectedVersion;/// Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50.
+ List<String>? get createdRouteSlugs;
 /// Create a copy of RideRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -43,20 +44,20 @@ $RideRequestCopyWith<RideRequest> get copyWith => _$RideRequestCopyWithImpl<Ride
 @override
 bool operator ==(Object other) {
   final _this = this as RideRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideRequest&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.media, _this.media) || other.media == _this.media)&&(identical(other.dateTime, _this.dateTime) || other.dateTime == _this.dateTime)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&const DeepCollectionEquality().equals(other.groups, _this.groups)&&(identical(other.startPlaceId, _this.startPlaceId) || other.startPlaceId == _this.startPlaceId)&&(identical(other.endPlaceId, _this.endPlaceId) || other.endPlaceId == _this.endPlaceId)&&(identical(other.publishAt, _this.publishAt) || other.publishAt == _this.publishAt)&&const DeepCollectionEquality().equals(other.tagIds, _this.tagIds)&&(identical(other.templateId, _this.templateId) || other.templateId == _this.templateId)&&(identical(other.alignVisibility, _this.alignVisibility) || other.alignVisibility == _this.alignVisibility)&&(identical(other.expectedVersion, _this.expectedVersion) || other.expectedVersion == _this.expectedVersion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideRequest&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.media, _this.media) || other.media == _this.media)&&(identical(other.dateTime, _this.dateTime) || other.dateTime == _this.dateTime)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&const DeepCollectionEquality().equals(other.groups, _this.groups)&&(identical(other.startPlaceId, _this.startPlaceId) || other.startPlaceId == _this.startPlaceId)&&(identical(other.endPlaceId, _this.endPlaceId) || other.endPlaceId == _this.endPlaceId)&&(identical(other.publishAt, _this.publishAt) || other.publishAt == _this.publishAt)&&const DeepCollectionEquality().equals(other.tagIds, _this.tagIds)&&(identical(other.templateId, _this.templateId) || other.templateId == _this.templateId)&&(identical(other.alignVisibility, _this.alignVisibility) || other.alignVisibility == _this.alignVisibility)&&(identical(other.expectedVersion, _this.expectedVersion) || other.expectedVersion == _this.expectedVersion)&&const DeepCollectionEquality().equals(other.createdRouteSlugs, _this.createdRouteSlugs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RideRequest;
-  return Object.hash(runtimeType,_this.name,_this.media,_this.dateTime,_this.status,_this.visibility,const DeepCollectionEquality().hash(_this.groups),_this.startPlaceId,_this.endPlaceId,_this.publishAt,const DeepCollectionEquality().hash(_this.tagIds),_this.templateId,_this.alignVisibility,_this.expectedVersion);
+  return Object.hash(runtimeType,_this.name,_this.media,_this.dateTime,_this.status,_this.visibility,const DeepCollectionEquality().hash(_this.groups),_this.startPlaceId,_this.endPlaceId,_this.publishAt,const DeepCollectionEquality().hash(_this.tagIds),_this.templateId,_this.alignVisibility,_this.expectedVersion,const DeepCollectionEquality().hash(_this.createdRouteSlugs));
 }
 
 @override
 String toString() {
   final _this = this as RideRequest;
-  return 'RideRequest(name: ${_this.name}, media: ${_this.media}, dateTime: ${_this.dateTime}, status: ${_this.status}, visibility: ${_this.visibility}, groups: ${_this.groups}, startPlaceId: ${_this.startPlaceId}, endPlaceId: ${_this.endPlaceId}, publishAt: ${_this.publishAt}, tagIds: ${_this.tagIds}, templateId: ${_this.templateId}, alignVisibility: ${_this.alignVisibility}, expectedVersion: ${_this.expectedVersion})';
+  return 'RideRequest(name: ${_this.name}, media: ${_this.media}, dateTime: ${_this.dateTime}, status: ${_this.status}, visibility: ${_this.visibility}, groups: ${_this.groups}, startPlaceId: ${_this.startPlaceId}, endPlaceId: ${_this.endPlaceId}, publishAt: ${_this.publishAt}, tagIds: ${_this.tagIds}, templateId: ${_this.templateId}, alignVisibility: ${_this.alignVisibility}, expectedVersion: ${_this.expectedVersion}, createdRouteSlugs: ${_this.createdRouteSlugs})';
 }
 
 
@@ -67,7 +68,7 @@ abstract mixin class $RideRequestCopyWith<$Res>  {
   factory $RideRequestCopyWith(RideRequest value, $Res Function(RideRequest) _then) = _$RideRequestCopyWithImpl;
 @useResult
 $Res call({
- String name, MediaDto media, String dateTime, String status, String visibility, List<GroupRequest> groups, String? startPlaceId, String? endPlaceId, String? publishAt, List<String>? tagIds, String? templateId, bool? alignVisibility, int? expectedVersion
+ String name, MediaDto media, String dateTime, String status, String visibility, List<GroupRequest> groups, String? startPlaceId, String? endPlaceId, String? publishAt, List<String>? tagIds, String? templateId, bool? alignVisibility, int? expectedVersion, List<String>? createdRouteSlugs
 });
 
 
@@ -84,7 +85,7 @@ class _$RideRequestCopyWithImpl<$Res>
 
 /// Create a copy of RideRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? media = null,Object? dateTime = null,Object? status = null,Object? visibility = null,Object? groups = null,Object? startPlaceId = freezed,Object? endPlaceId = freezed,Object? publishAt = freezed,Object? tagIds = freezed,Object? templateId = freezed,Object? alignVisibility = freezed,Object? expectedVersion = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? media = null,Object? dateTime = null,Object? status = null,Object? visibility = null,Object? groups = null,Object? startPlaceId = freezed,Object? endPlaceId = freezed,Object? publishAt = freezed,Object? tagIds = freezed,Object? templateId = freezed,Object? alignVisibility = freezed,Object? expectedVersion = freezed,Object? createdRouteSlugs = freezed,}) {
   return _then(RideRequest(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
@@ -99,7 +100,8 @@ as String?,tagIds: freezed == tagIds ? _self.tagIds : tagIds // ignore: cast_nul
 as List<String>?,templateId: freezed == templateId ? _self.templateId : templateId // ignore: cast_nullable_to_non_nullable
 as String?,alignVisibility: freezed == alignVisibility ? _self.alignVisibility : alignVisibility // ignore: cast_nullable_to_non_nullable
 as bool?,expectedVersion: freezed == expectedVersion ? _self.expectedVersion : expectedVersion // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,createdRouteSlugs: freezed == createdRouteSlugs ? _self.createdRouteSlugs : createdRouteSlugs // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 /// Create a copy of RideRequest
@@ -193,10 +195,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  MediaDto media,  String dateTime,  String status,  String visibility,  List<GroupRequest> groups,  String? startPlaceId,  String? endPlaceId,  String? publishAt,  List<String>? tagIds,  String? templateId,  bool? alignVisibility,  int? expectedVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  MediaDto media,  String dateTime,  String status,  String visibility,  List<GroupRequest> groups,  String? startPlaceId,  String? endPlaceId,  String? publishAt,  List<String>? tagIds,  String? templateId,  bool? alignVisibility,  int? expectedVersion,  List<String>? createdRouteSlugs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RideRequest() when $default != null:
-return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibility,_that.groups,_that.startPlaceId,_that.endPlaceId,_that.publishAt,_that.tagIds,_that.templateId,_that.alignVisibility,_that.expectedVersion);case _:
+return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibility,_that.groups,_that.startPlaceId,_that.endPlaceId,_that.publishAt,_that.tagIds,_that.templateId,_that.alignVisibility,_that.expectedVersion,_that.createdRouteSlugs);case _:
   return orElse();
 
 }
@@ -214,10 +216,10 @@ return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibil
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  MediaDto media,  String dateTime,  String status,  String visibility,  List<GroupRequest> groups,  String? startPlaceId,  String? endPlaceId,  String? publishAt,  List<String>? tagIds,  String? templateId,  bool? alignVisibility,  int? expectedVersion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  MediaDto media,  String dateTime,  String status,  String visibility,  List<GroupRequest> groups,  String? startPlaceId,  String? endPlaceId,  String? publishAt,  List<String>? tagIds,  String? templateId,  bool? alignVisibility,  int? expectedVersion,  List<String>? createdRouteSlugs)  $default,) {final _that = this;
 switch (_that) {
 case _RideRequest():
-return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibility,_that.groups,_that.startPlaceId,_that.endPlaceId,_that.publishAt,_that.tagIds,_that.templateId,_that.alignVisibility,_that.expectedVersion);case _:
+return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibility,_that.groups,_that.startPlaceId,_that.endPlaceId,_that.publishAt,_that.tagIds,_that.templateId,_that.alignVisibility,_that.expectedVersion,_that.createdRouteSlugs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -234,10 +236,10 @@ return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibil
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  MediaDto media,  String dateTime,  String status,  String visibility,  List<GroupRequest> groups,  String? startPlaceId,  String? endPlaceId,  String? publishAt,  List<String>? tagIds,  String? templateId,  bool? alignVisibility,  int? expectedVersion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  MediaDto media,  String dateTime,  String status,  String visibility,  List<GroupRequest> groups,  String? startPlaceId,  String? endPlaceId,  String? publishAt,  List<String>? tagIds,  String? templateId,  bool? alignVisibility,  int? expectedVersion,  List<String>? createdRouteSlugs)?  $default,) {final _that = this;
 switch (_that) {
 case _RideRequest() when $default != null:
-return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibility,_that.groups,_that.startPlaceId,_that.endPlaceId,_that.publishAt,_that.tagIds,_that.templateId,_that.alignVisibility,_that.expectedVersion);case _:
+return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibility,_that.groups,_that.startPlaceId,_that.endPlaceId,_that.publishAt,_that.tagIds,_that.templateId,_that.alignVisibility,_that.expectedVersion,_that.createdRouteSlugs);case _:
   return null;
 
 }
@@ -249,7 +251,7 @@ return $default(_that.name,_that.media,_that.dateTime,_that.status,_that.visibil
 @JsonSerializable()
 
 class _RideRequest implements RideRequest {
-  const _RideRequest({required this.name, required this.media, required this.dateTime, required this.status, required this.visibility, required  List<GroupRequest> groups, this.startPlaceId, this.endPlaceId, this.publishAt,  List<String>? tagIds, this.templateId, this.alignVisibility, this.expectedVersion}): _groups = groups,_tagIds = tagIds;
+  const _RideRequest({required this.name, required this.media, required this.dateTime, required this.status, required this.visibility, required  List<GroupRequest> groups, this.startPlaceId, this.endPlaceId, this.publishAt,  List<String>? tagIds, this.templateId, this.alignVisibility, this.expectedVersion,  List<String>? createdRouteSlugs}): _groups = groups,_tagIds = tagIds,_createdRouteSlugs = createdRouteSlugs;
   factory _RideRequest.fromJson(Map<String, dynamic> json) => _$RideRequestFromJson(json);
 
 /// Ride name
@@ -294,6 +296,17 @@ class _RideRequest implements RideRequest {
 @override final  bool? alignVisibility;
 /// The RideDto.version the caller last read. On an update, when it is no longer the ride's (someone saved it since, or a scheduled publication ran), the save is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation.
 @override final  int? expectedVersion;
+/// Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50.
+ final  List<String>? _createdRouteSlugs;
+/// Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50.
+@override List<String>? get createdRouteSlugs {
+  final value = _createdRouteSlugs;
+  if (value == null) return null;
+  if (_createdRouteSlugs is EqualUnmodifiableListView) return _createdRouteSlugs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of RideRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -308,18 +321,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideRequest&&(identical(other.name, name) || other.name == name)&&(identical(other.media, media) || other.media == media)&&(identical(other.dateTime, dateTime) || other.dateTime == dateTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&const DeepCollectionEquality().equals(other.groups, _groups)&&(identical(other.startPlaceId, startPlaceId) || other.startPlaceId == startPlaceId)&&(identical(other.endPlaceId, endPlaceId) || other.endPlaceId == endPlaceId)&&(identical(other.publishAt, publishAt) || other.publishAt == publishAt)&&const DeepCollectionEquality().equals(other.tagIds, _tagIds)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.alignVisibility, alignVisibility) || other.alignVisibility == alignVisibility)&&(identical(other.expectedVersion, expectedVersion) || other.expectedVersion == expectedVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideRequest&&(identical(other.name, name) || other.name == name)&&(identical(other.media, media) || other.media == media)&&(identical(other.dateTime, dateTime) || other.dateTime == dateTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&const DeepCollectionEquality().equals(other.groups, _groups)&&(identical(other.startPlaceId, startPlaceId) || other.startPlaceId == startPlaceId)&&(identical(other.endPlaceId, endPlaceId) || other.endPlaceId == endPlaceId)&&(identical(other.publishAt, publishAt) || other.publishAt == publishAt)&&const DeepCollectionEquality().equals(other.tagIds, _tagIds)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.alignVisibility, alignVisibility) || other.alignVisibility == alignVisibility)&&(identical(other.expectedVersion, expectedVersion) || other.expectedVersion == expectedVersion)&&const DeepCollectionEquality().equals(other.createdRouteSlugs, _createdRouteSlugs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,media,dateTime,status,visibility,const DeepCollectionEquality().hash(_groups),startPlaceId,endPlaceId,publishAt,const DeepCollectionEquality().hash(_tagIds),templateId,alignVisibility,expectedVersion);
+    return Object.hash(runtimeType,name,media,dateTime,status,visibility,const DeepCollectionEquality().hash(_groups),startPlaceId,endPlaceId,publishAt,const DeepCollectionEquality().hash(_tagIds),templateId,alignVisibility,expectedVersion,const DeepCollectionEquality().hash(_createdRouteSlugs));
 }
 
 @override
 String toString() {
-    return 'RideRequest(name: $name, media: $media, dateTime: $dateTime, status: $status, visibility: $visibility, groups: $groups, startPlaceId: $startPlaceId, endPlaceId: $endPlaceId, publishAt: $publishAt, tagIds: $tagIds, templateId: $templateId, alignVisibility: $alignVisibility, expectedVersion: $expectedVersion)';
+    return 'RideRequest(name: $name, media: $media, dateTime: $dateTime, status: $status, visibility: $visibility, groups: $groups, startPlaceId: $startPlaceId, endPlaceId: $endPlaceId, publishAt: $publishAt, tagIds: $tagIds, templateId: $templateId, alignVisibility: $alignVisibility, expectedVersion: $expectedVersion, createdRouteSlugs: $createdRouteSlugs)';
 }
 
 
@@ -330,7 +343,7 @@ abstract mixin class _$RideRequestCopyWith<$Res> implements $RideRequestCopyWith
   factory _$RideRequestCopyWith(_RideRequest value, $Res Function(_RideRequest) _then) = __$RideRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String name, MediaDto media, String dateTime, String status, String visibility, List<GroupRequest> groups, String? startPlaceId, String? endPlaceId, String? publishAt, List<String>? tagIds, String? templateId, bool? alignVisibility, int? expectedVersion
+ String name, MediaDto media, String dateTime, String status, String visibility, List<GroupRequest> groups, String? startPlaceId, String? endPlaceId, String? publishAt, List<String>? tagIds, String? templateId, bool? alignVisibility, int? expectedVersion, List<String>? createdRouteSlugs
 });
 
 
@@ -347,7 +360,7 @@ class __$RideRequestCopyWithImpl<$Res>
 
 /// Create a copy of RideRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? media = null,Object? dateTime = null,Object? status = null,Object? visibility = null,Object? groups = null,Object? startPlaceId = freezed,Object? endPlaceId = freezed,Object? publishAt = freezed,Object? tagIds = freezed,Object? templateId = freezed,Object? alignVisibility = freezed,Object? expectedVersion = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? media = null,Object? dateTime = null,Object? status = null,Object? visibility = null,Object? groups = null,Object? startPlaceId = freezed,Object? endPlaceId = freezed,Object? publishAt = freezed,Object? tagIds = freezed,Object? templateId = freezed,Object? alignVisibility = freezed,Object? expectedVersion = freezed,Object? createdRouteSlugs = freezed,}) {
   return _then(_RideRequest(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
@@ -362,7 +375,8 @@ as String?,tagIds: freezed == tagIds ? _self._tagIds : tagIds // ignore: cast_nu
 as List<String>?,templateId: freezed == templateId ? _self.templateId : templateId // ignore: cast_nullable_to_non_nullable
 as String?,alignVisibility: freezed == alignVisibility ? _self.alignVisibility : alignVisibility // ignore: cast_nullable_to_non_nullable
 as bool?,expectedVersion: freezed == expectedVersion ? _self.expectedVersion : expectedVersion // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,createdRouteSlugs: freezed == createdRouteSlugs ? _self._createdRouteSlugs : createdRouteSlugs // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 

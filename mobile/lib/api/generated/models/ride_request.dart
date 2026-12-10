@@ -55,6 +55,9 @@ abstract class RideRequest with _$RideRequest {
 
     /// The RideDto.version the caller last read. On an update, when it is no longer the ride's (someone saved it since, or a scheduled publication ran), the save is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation.
     int? expectedVersion,
+
+    /// Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50.
+    List<String>? createdRouteSlugs,
   }) = _RideRequest;
 
   factory RideRequest.fromJson(Map<String, Object?> json) =>

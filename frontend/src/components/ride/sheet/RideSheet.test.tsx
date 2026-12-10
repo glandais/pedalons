@@ -15,18 +15,6 @@ vi.mock('react-i18next', async (importOriginal) => {
   }
 })
 
-const memory = vi.hoisted(() => ({ moved: vi.fn() }))
-vi.mock('./sheetMemory', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./sheetMemory')>()
-  return {
-    ...actual,
-    moveCreatedHere: (id: string) => {
-      memory.moved(id)
-      actual.moveCreatedHere(id)
-    },
-  }
-})
-
 const point = (lng: number, lat: number) => ({ type: 'Point', coordinates: [lng, lat] })
 
 const state = vi.hoisted(() => ({
@@ -624,6 +612,15 @@ describe('RideSheet, routes of a block', () => {
         permissions: { canEdit: true, canDelete: true },
         start: point(4.8, 45.7),
         end: point(5.1, 45.7),
+        derivedFrom: { id: 'p', slug: 'r-b', name: 'Route B', sharedM: 63_000 },
+      },
+      {
+        slug: 'r-new2',
+        name: 'Nouveau 2',
+        surfaceType: 'ROAD',
+        updatedAt: 'u',
+        distance: 61_000,
+        derivedFrom: { id: 'p', slug: 'r-b', name: 'Route B', sharedM: 30_500 },
       },
     ]
     state.offers = { 'r-b': OFFER, 'r-new': { available: true, operations: ['MOVE_END'] } }
@@ -651,11 +648,12 @@ describe('RideSheet, routes of a block', () => {
     await waitFor(() => expect(created).toHaveBeenCalledTimes(1))
     fireEvent.click(await screen.findByTestId('sheet-route-2-realign'))
     fireEvent.click(await screen.findByTestId('sheet-route-2-finish-accept'))
-    state.createRoute = async () => ({
+    const realigned = vi.fn(async () => ({
       slug: 'r-new2',
       name: 'Nouveau 2',
       permissions: { canDelete: true },
-    })
+    }))
+    state.createRoute = realigned
     await act(async () => {
       ;(state.derive!.onChoose as (c: unknown, a: unknown) => void)(
         { polyline: line, distanceM: 62_000, keptShare: 0.5 },
@@ -664,7 +662,14 @@ describe('RideSheet, routes of a block', () => {
       ;(state.derive!.onOpen as (h: unknown) => void)({ polyline: line, type: 'ROAD' })
     })
     const lineage = await screen.findByTestId('sheet-route-2-lineage')
-    // min(63 km shared with the parent, 0.5 x 61 km kept by the realignment)
+    // min(63 km shared with the parent, 0.5 x 61 km kept by the realignment), sent with the
+    // takeover of the variants of the realigned route
+    expect(
+      (realigned.mock.calls[0] as unknown as [{ data: { route: unknown } }])[0].data.route
+    ).toMatchObject({
+      lineage: { parentSlug: 'r-b', sharedM: 30_500 },
+      takeOverVariants: { fromRouteSlug: 'r-new', keptM: 30_500, variantSlugs: [] },
+    })
     expect(lineage.textContent?.replace(/[\u00a0\u202f]/g, ' ')).toContain('30,5 km en commun')
   })
 
@@ -772,6 +777,15 @@ describe('RideSheet, a group without a route (WEB-250)', () => {
   it('makes a shorter variant, gives it to the group and says where it comes from', async () => {
     state.bulk = [
       { slug: 'r-b', name: 'Route B', surfaceType: 'ROAD', updatedAt: 'u', distance: 84_000 },
+      {
+        slug: 'r-new',
+        name: 'Nouveau',
+        surfaceType: 'ROAD',
+        updatedAt: 'u',
+        distance: 61_000,
+        // what the server says once the variant exists (API-246)
+        derivedFrom: { id: 'p', slug: 'r-b', name: 'Route B', sharedM: 63_000 },
+      },
     ]
     state.offers = { 'r-b': OFFER }
     state.retouch = async () => ({
@@ -794,6 +808,9 @@ describe('RideSheet, a group without a route (WEB-250)', () => {
     fireEvent.click(await screen.findByTestId('sheet-answer-2-variant-0-60'))
     fireEvent.click(await screen.findByTestId('sheet-answer-2-variant-use'))
     await waitFor(() => expect(created).toHaveBeenCalledTimes(1))
+    expect((created.mock.calls[0][0] as { data: { route: unknown } }).data.route).toMatchObject({
+      lineage: { parentSlug: 'r-b', sharedM: 63_000 },
+    })
     const lineage = await screen.findByTestId('sheet-route-2-lineage')
     expect(lineage.textContent?.replace(/[\u00a0\u202f]/g, ' ')).toBe(
       'Variante du parcours de Groupe A et Groupe B, 63,0 km en commun'
@@ -1034,14 +1051,90 @@ describe('RideSheet, saving (WEB-253)', () => {
     expect(p.save).toHaveBeenCalledTimes(1)
   })
 
-  it('moves what was made for the ride under its id when « Publier » itself creates it (WEB-268)', async () => {
-    memory.moved.mockClear()
+  it('sends no createdRouteSlugs when nothing was made here (API-246)', async () => {
     const { p } = persistence()
     renderSheet(draft(), vi.fn(), { persistence: p })
     fireEvent.click(screen.getByTestId('sheet-publish'))
     await waitFor(() => expect(p.onPublished).toHaveBeenCalled())
-    expect(memory.moved).toHaveBeenCalledTimes(1)
-    expect(memory.moved).toHaveBeenCalledWith('r1')
+    expect(p.save).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(p.save).mock.calls[0][0]).not.toHaveProperty('createdRouteSlugs')
+  })
+
+  describe('the routes made here go with the save (API-246)', () => {
+    type Gen = { openGenerator: (t: unknown, p: unknown) => void }
+    const giveRoute = async (index: number, slug: string) => {
+      state.createRoute = async () => ({ slug, name: slug, permissions: { canDelete: true } })
+      await act(async () =>
+        (state.panel!.routes as Gen).openGenerator(
+          { indices: [index] },
+          { distanceKm: 60, bearing: 'W' }
+        )
+      )
+      await act(async () =>
+        (state.generator!.onUse as (c: unknown, t: string) => void)(
+          {
+            polyline: encode2([
+              [4.8, 45.7],
+              [4.9, 45.7],
+            ]),
+          },
+          'ROAD'
+        )
+      )
+    }
+    const sent = (p: SheetPersistence, call: number) =>
+      vi.mocked(p.save).mock.calls[call][0] as RideRequest & { createdRouteSlugs?: string[] }
+
+    it('sends them with the first save only', async () => {
+      const { p } = persistence()
+      renderSheet(draft(), vi.fn(), { persistence: p })
+      fireEvent.click(screen.getByTestId('sheet-answer-0-other'))
+      await giveRoute(0, 'r-new')
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      rename('Sortie du lundi')
+      await leaveName()
+      await wait2s()
+      expect(p.save).toHaveBeenCalledTimes(1)
+      expect(sent(p, 0).createdRouteSlugs).toEqual(['r-new'])
+      rename('Sortie du mardi')
+      await wait2s()
+      expect(p.save).toHaveBeenCalledTimes(2)
+      expect(sent(p, 1)).not.toHaveProperty('createdRouteSlugs')
+    })
+
+    it('keeps them after a failed save', async () => {
+      const { p } = persistence()
+      vi.mocked(p.save).mockRejectedValueOnce(new Error('down'))
+      renderSheet(draft(), vi.fn(), { persistence: p })
+      fireEvent.click(screen.getByTestId('sheet-answer-0-other'))
+      await giveRoute(0, 'r-new')
+      fireEvent.click(screen.getByTestId('sheet-publish'))
+      await waitFor(() => expect(p.save).toHaveBeenCalledTimes(1))
+      expect(sent(p, 0).createdRouteSlugs).toEqual(['r-new'])
+      await act(async () => {})
+      fireEvent.click(screen.getByTestId('sheet-publish'))
+      await waitFor(() => expect(p.onPublished).toHaveBeenCalled())
+      expect(sent(p, 1).createdRouteSlugs).toEqual(['r-new'])
+    })
+
+    it('leaves a route given during a save in flight to the next save', async () => {
+      let answer!: (ride: RideDto) => void
+      const { p } = persistence()
+      vi.mocked(p.save).mockImplementationOnce(() => new Promise<RideDto>((r) => (answer = r)))
+      renderSheet(draft(), vi.fn(), { persistence: p })
+      fireEvent.click(screen.getByTestId('sheet-answer-0-other'))
+      await giveRoute(0, 'r-one')
+      fireEvent.click(screen.getByTestId('sheet-publish'))
+      await waitFor(() => expect(p.save).toHaveBeenCalledTimes(1))
+      fireEvent.click(screen.getByTestId('sheet-answer-1-other'))
+      await giveRoute(1, 'r-two')
+      await act(async () => answer(created(2)))
+      await waitFor(() => expect(p.onPublished).toHaveBeenCalled())
+      expect(sent(p, 0).createdRouteSlugs).toEqual(['r-one'])
+      fireEvent.click(screen.getByTestId('sheet-publish'))
+      await waitFor(() => expect(p.save).toHaveBeenCalledTimes(2))
+      expect(sent(p, 1).createdRouteSlugs).toEqual(['r-two'])
+    })
   })
 
   it('holds the fields while « Publier » is under way, so nothing typed is lost with the page (WEB-268)', async () => {
@@ -1079,6 +1172,23 @@ describe('RideSheet, saving (WEB-253)', () => {
       await confirmDelete()
       await waitFor(() => expect(p.onDeleted).toHaveBeenCalled())
       expect(order).toEqual(['deleted', 'left'])
+    })
+
+    it('asks about a route the server says was made for this ride (API-246)', async () => {
+      state.bulk = [
+        { slug: 'r-x', name: 'X', createdForRideId: 'r1', permissions: { canDelete: true } },
+      ]
+      const p = existing({ onDeleted: vi.fn() })
+      render_(
+        baseValues({
+          status: 'DRAFT',
+          groups: [{ name: 'A', routeSlug: 'r-x' }],
+        } as Partial<RideRequest>),
+        p
+      )
+      await confirmDelete()
+      expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
+      expect(p.onDeleted).not.toHaveBeenCalled()
     })
 
     it('does not call its own deletion a change made elsewhere', async () => {

@@ -7,6 +7,7 @@ import {
   SurfaceType as SurfaceTypes,
   type RetouchedRouteDto,
   type RouteDto,
+  type RouteLineageDto,
   type SurfaceType,
   type RouteRetouchOfferDto,
   type RouteRetouchResponse,
@@ -105,6 +106,8 @@ export function useSheetRealign({
   spent,
   creation,
   surfaceOf,
+  lineageOf,
+  variantsOf,
 }: {
   teamSlug: string
   /** The ride's finish place, its start for a loop. */
@@ -117,6 +120,10 @@ export function useSheetRealign({
   creation: SheetRouteCreation
   /** The surface of a route of the ride, when known. */
   surfaceOf: (slug: string) => SurfaceType | undefined
+  /** The route a route of the ride is a variant of, as the bulk tells it. */
+  lineageOf: (slug: string) => RouteLineageDto | undefined
+  /** The routes of the ride that are variants of `slug`, as the bulk tells it. */
+  variantsOf: (slug: string) => string[]
 }): SheetRealign {
   const queryClient = useQueryClient()
   const { offers } = useDeriveOffers(
@@ -280,14 +287,18 @@ export function useSheetRealign({
     more: (slug) => setSeeds((s) => ({ ...s, [keyOf(slug)]: (s[keyOf(slug)] ?? 0) + 1 })),
     accept: async (target, slug, handoff, chosen) => {
       const keptM = chosen ? variantSharedM(chosen.answer, chosen.candidate) : undefined
-      const route = await creation.fromPolyline(
+      // The copy keeps the share with its own parent, and takes the variants of the original over
+      return creation.fromPolyline(
         target,
         handoff.polyline,
         creation.surfaceFor(target, surfaceOf(slug) ?? SurfaceTypes[handoff.type]),
-        keptM === undefined ? undefined : realignedLineage(creation.lineage.get(slug), keptM)
+        keptM === undefined
+          ? undefined
+          : {
+              lineage: realignedLineage(lineageOf(slug), keptM),
+              takeOverVariants: { fromRouteSlug: slug, keptM, variantSlugs: variantsOf(slug) },
+            }
       )
-      if (route && keptM !== undefined) creation.relink(slug, route.slug, route.name, keptM)
-      return route
     },
     eligible,
     progress: { done: settledCount, count: shownIndexes.length },

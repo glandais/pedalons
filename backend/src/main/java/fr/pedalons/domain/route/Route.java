@@ -92,6 +92,28 @@ public class Route extends TeamEntity {
   @Column(name = "elevation_pipeline")
   private @Nullable Short elevationPipeline;
 
+  /**
+   * The route this one was made as a variant of in the ride sheet (docs/LEDGER_*.md API-246). Plain
+   * id, no association: nothing is loaded per row, and a dangling id (a purge in a test schema
+   * without the foreign key) simply reads as no parent. Written at creation, then only by native
+   * updates ({@code RouteRepository}), hence {@code updatable = false}: like {@code
+   * thumbnailVersion}, a save of the entity loaded before a suspended GPX phase must not put the
+   * old value back.
+   */
+  @Column(name = "derived_from_id", updatable = false)
+  private @Nullable Long derivedFromId;
+
+  /** Metres shared with {@link #derivedFromId}; read back capped at {@link #distance}. */
+  @Column(name = "shared_with_parent_m", updatable = false)
+  private @Nullable Float sharedWithParentM;
+
+  /**
+   * The ride this route was made for in the ride sheet: written once by the save of that ride, then
+   * only by native updates ({@code RouteRepository#markCreatedForRide}), never rewritten.
+   */
+  @Column(name = "created_for_ride_id", updatable = false)
+  private @Nullable Long createdForRideId;
+
   // Ordered: the distances of the waypoints are cumulated over the tracks in this order
   // (docs/LEDGER_*.md WEB-100, C3c)
   @OneToMany(mappedBy = "route", cascade = CascadeType.ALL, orphanRemoval = true)

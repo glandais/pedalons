@@ -7,6 +7,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'geo_point.dart';
 import 'media_dto.dart';
 import 'planner_state.dart';
+import 'route_lineage_request.dart';
+import 'route_take_over_request.dart';
 import 'surface_type.dart';
 import 'visibility.dart';
 import 'waypoint_request.dart';
@@ -44,6 +46,12 @@ abstract class RouteRequest with _$RouteRequest {
 
     /// Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Omitted: false on a creation, left as it is on an update (clients older than 14.14.0 do not send it)
     bool? excludedFromGenerator,
+
+    /// The route this one is a variant of, and the metres they share. Creation only: ignored on an update. The parent must be a route of the same team that the caller may read and that is not deleted, else 400 ROUTE_LINEAGE_INVALID. sharedM is read back capped at the route's distance (RouteDto.derivedFrom). Omitted: the route is a variant of none.
+    RouteLineageRequest? lineage,
+
+    /// The new route is the realigned copy of takeOverVariants.fromRouteSlug: each listed route of the same team that is a variant of it and is not deleted becomes a variant of the new route, its shared length capped at keptM. Others are skipped, without error. Creation only: ignored on an update.
+    RouteTakeOverRequest? takeOverVariants,
   }) = _RouteRequest;
 
   factory RouteRequest.fromJson(Map<String, Object?> json) =>

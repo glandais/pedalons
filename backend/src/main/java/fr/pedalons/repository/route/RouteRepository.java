@@ -338,4 +338,90 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
         getPedalonsQuery(query, false, singleEntityShape)
             .and("te.slug IN (:slugs)", Map.of("slugs", slugs)));
   }
+
+  /**
+   * The routes of {@code ids} the caller may read, not deleted — the parents of a page of variants
+   * (docs/LEDGER_*.md API-246). {@code visibility} carries the caller and the teams of the page, as
+   * the listing that asks does; one query for the whole page. Always the <b>list</b> visibility,
+   * also for the detail and the bulk: a public variant must not publish the slug of an unlisted
+   * or team-only parent to someone outside the team, though that parent is readable by link.
+   */
+  public List<Route> findLineageParents(RouteQuery visibility, Set<Long> ids) {
+    if (ids.isEmpty()) {
+      return List.of();
+    }
+    QueryShape shape =
+        new QueryShape("te", getEntityType().getTypeName() + " te left join fetch te.team", true);
+    return findAll(
+        getPedalonsQuery(visibility, true, shape).and("te.id IN (:ids)", Map.of("ids", ids)));
+  }
+
+  /**
+   * Marks the routes {@code ids} of the team as made for the ride, those not made for one yet: the
+   * first link is never rewritten. A native update, so the route's version and {@code updated_at}
+   * stay as they are (docs/LEDGER_*.md API-246). Returns how many were marked.
+   */
+  public int markCreatedForRide(Long rideId, Long teamId, Collection<Long> ids) {
+    if (ids.isEmpty()) {
+      return 0;
+    }
+    return getEntityManager()
+        .createNativeStatement(
+            """
+            update team_entities
+               set created_for_ride_id = :ride
+             where id in (:ids) and team_id = :team and entity_type = 2
+               and created_for_ride_id is null
+            """)
+        .setParameter("ride", rideId)
+        .setParameter("team", teamId)
+        .setParameter("ids", ids)
+        .execute();
+  }
+
+  /**
+   * Makes the live variants of {@code fromId} listed by slug variants of {@code newId} instead, their
+   * shared length capped at {@code keptM} (the realigned copy replaces its source in the sheet).
+   * One native update; returns how many were taken over (docs/LEDGER_*.md API-246).
+   */
+  public int takeOverVariants(
+      Long newId,
+      @Nullable Long newParentId,
+      Long fromId,
+      Long teamId,
+      Collection<String> variantSlugs,
+      float keptM) {
+    if (variantSlugs.isEmpty()) {
+      return 0;
+    }
+    return getEntityManager()
+        .createNativeStatement(
+            """
+            update team_entities
+               set derived_from_id = :new, shared_with_parent_m = least(shared_with_parent_m, :kept)
+             where team_id = :team and entity_type = 2 and deleted = false
+               and slug in (:slugs) and derived_from_id = :from and id <> :new and id <> :parent
+            """)
+        .setParameter("new", newId)
+        // The copy's own parent is never made its child: a 2-cycle from a hand-made request
+        .setParameter("parent", newParentId == null ? newId : newParentId)
+        .setParameter("from", fromId)
+        .setParameter("team", teamId)
+        .setParameter("slugs", variantSlugs)
+        .setParameter("kept", keptM)
+        .execute();
+  }
+
+  /** The route's own lineage no longer holds (its track was replaced): forgets its parent. */
+  public void clearLineage(Long routeId) {
+    getEntityManager()
+        .createNativeStatement(
+            """
+            update team_entities
+               set derived_from_id = null, shared_with_parent_m = null
+             where id = :id and (derived_from_id is not null or shared_with_parent_m is not null)
+            """)
+        .setParameter("id", routeId)
+        .execute();
+  }
 }

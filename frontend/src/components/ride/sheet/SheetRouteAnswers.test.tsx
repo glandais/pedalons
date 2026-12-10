@@ -186,9 +186,7 @@ describe('SheetRouteAnswers (WEB-250)', () => {
     expect(text).toContain('63,0 km en commun')
     fireEvent.click(screen.getByTestId('sheet-answer-2-variant-use'))
     expect(fromPolyline).toHaveBeenCalledWith({ indices: [2] }, '_p~iF~ps|U', 'GRAVEL', {
-      parentSlug: 'r1',
-      parentName: 'Boucle du lac',
-      sharedM: 63_000,
+      lineage: { parentSlug: 'r1', sharedM: 63_000 },
     })
   })
 
@@ -228,11 +226,8 @@ describe('SheetRouteAnswers (WEB-250)', () => {
       { originalDistanceM: 80_000 }
     )
     ;(p.onOpen as (h: unknown) => void)({ polyline: 'abc', type: 'GRAVEL', distanceM: 60_000 })
-    expect(fromPolyline).toHaveBeenCalledWith(
-      { indices: [2] },
-      'abc',
-      'GRAVEL',
-      expect.objectContaining({ parentSlug: 'r1', sharedM: 40_000 })
-    )
+    expect(fromPolyline).toHaveBeenCalledWith({ indices: [2] }, 'abc', 'GRAVEL', {
+      lineage: { parentSlug: 'r1', sharedM: 40_000 },
+    })
   })
 })

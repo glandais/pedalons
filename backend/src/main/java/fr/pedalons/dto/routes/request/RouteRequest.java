@@ -63,8 +63,52 @@ public record RouteRequest(
                     + " team's route generator unless another route rides them. Omitted: false on"
                     + " a creation, left as it is on an update (clients older than 14.14.0 do not"
                     + " send it)")
-        Boolean excludedFromGenerator)
+        Boolean excludedFromGenerator,
+    @Nullable
+        @Schema(
+            description =
+                "The route this one is a variant of, and the metres they share. Creation only:"
+                    + " ignored on an update. The parent must be a route of the same team that the"
+                    + " caller may read and that is not deleted, else 400 ROUTE_LINEAGE_INVALID."
+                    + " sharedM is read back capped at the route's distance (RouteDto.derivedFrom)."
+                    + " Omitted: the route is a variant of none.")
+        @Valid
+        RouteLineageRequest lineage,
+    @Nullable
+        @Schema(
+            description =
+                "The new route is the realigned copy of takeOverVariants.fromRouteSlug: each listed"
+                    + " route of the same team that is a variant of it and is not deleted becomes a"
+                    + " variant of the new route, its shared length capped at keptM. Others are"
+                    + " skipped, without error. Creation only: ignored on an update.")
+        @Valid
+        RouteTakeOverRequest takeOverVariants)
     implements WithVisibility {
+
+  /** Without lineage: the shape this record had before API-246. */
+  public RouteRequest(
+      String name,
+      MediaDto media,
+      SurfaceType surfaceType,
+      Visibility visibility,
+      @Nullable List<GeoPoint> points,
+      @Nullable List<String> tagIds,
+      @Nullable PlannerState plannerState,
+      @Nullable List<WaypointRequest> waypoints,
+      @Nullable Boolean excludedFromGenerator) {
+    this(
+        name,
+        media,
+        surfaceType,
+        visibility,
+        points,
+        tagIds,
+        plannerState,
+        waypoints,
+        excludedFromGenerator,
+        null,
+        null);
+  }
 
   /** Without the generator box: the shape this record had before API-198 (lot 3). */
   public RouteRequest(

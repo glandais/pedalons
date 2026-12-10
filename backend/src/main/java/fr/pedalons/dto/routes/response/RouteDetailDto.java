@@ -107,7 +107,25 @@ public record RouteDetailDto(
                 "Ne pas utiliser pour générer des parcours: the route's roads do not feed the"
                     + " team's route generator unless another route rides them. Always sent;"
                     + " absent means false for a client reading an older payload.")
-        boolean excludedFromGenerator) {
+        boolean excludedFromGenerator,
+    @Nullable
+        @Schema(
+            description =
+                "The route this one was made as a variant of in the ride sheet, with their shared"
+                    + " length. Absent when there is none, when it is deleted, when the caller may"
+                    + " not read it, and in responses that do not report it (a trip stage's"
+                    + " route).")
+        RouteLineageDto derivedFrom,
+    @Nullable
+        @Schema(
+            description =
+                "ID (TSID) of the ride this route was made for in the ride sheet"
+                    + " (RideRequest.createdRouteSlugs). Kept when the route is later used"
+                    + " elsewhere or removed from that ride. Absent when made for none, when that"
+                    + " ride was purged, for anyone who is not a member of the route's team (like"
+                    + " createdBy), and in responses that do not report it (a trip stage's"
+                    + " route).")
+        String createdForRideId) {
 
   /**
    * The route detail.
@@ -127,6 +145,8 @@ public record RouteDetailDto(
    *     from {@code GpsSyncLookup}
    * @param permissions the caller's rights, from the {@code CallerRoles} that also decides {@code
    *     withCreator} (docs/LEDGER_*.md API-176)
+   * @param lineages the parents of the variants of the batch, from {@code RouteLineageLookup}
+   *     (docs/LEDGER_*.md API-246); {@code createdForRideId} follows {@code withCreator}
    */
   public static RouteDetailDto from(
       Route route,
@@ -137,7 +157,8 @@ public record RouteDetailDto(
       RouteSurfaces surfaces,
       boolean withCreator,
       RouteGpsSyncStatuses gpsSync,
-      ContentPermissions permissions) {
+      ContentPermissions permissions,
+      RouteLineages lineages) {
     return new RouteDetailDto(
         TsidUtils.toString(route.getId()),
         route.getSlug(),
@@ -166,7 +187,11 @@ public record RouteDetailDto(
         tags.forContent(route.getId()),
         gpsSync.fieldFor(route.getId()),
         permissions.of(route),
-        route.isExcludedFromGenerator());
+        route.isExcludedFromGenerator(),
+        lineages.forRoute(route.getId()),
+        withCreator && route.getCreatedForRideId() != null
+            ? TsidUtils.toString(route.getCreatedForRideId())
+            : null);
   }
 
   /** The route's waypoints, to name the climbs they mark (docs/LEDGER_*.md API-10). */

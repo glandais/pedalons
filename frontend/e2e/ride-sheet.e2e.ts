@@ -730,4 +730,53 @@ test.describe('answers in place', () => {
     expect(after.name).toBe(before.name)
     expect(after.distance).toBe(before.distance)
   })
+  test('what the server says survives a reload (API-246): the variant keeps « Variante du parcours de … », and a route made for the ride still asks « Garder ce parcours ? » once removed', async ({
+    context,
+    page,
+  }) => {
+    const { admin, team, organizer } = await menuTeam('filiation')
+    const place = await startPlaceOf(admin, team.slug)
+    const routes = await pickerRoutes(organizer, team.slug)
+    const { ride, first } = await menuRide(organizer, team.slug, {
+      ride: { startPlaceId: place.id },
+      first: { routeSlug: routes.road.slug },
+    })
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+    await stubRouter(page)
+    await stubRetouch(page, {
+      ...RESIZE_OFFER,
+      originalDistanceM: 12_000,
+      minDistanceKm: 5,
+      minChangeKm: 1,
+    })
+    await openSheet(page, context, organizer, team.slug, ride)
+
+    await hydrated(page.getByTestId('sheet-answer-1-variant-0-5'))
+    await chip(page, 'sheet-answer-1-variant-0-5').click()
+    const created = waitRouteCreated(page, team.slug)
+    await page.getByTestId('sheet-answer-1-variant-use').click()
+    const route = (await (await created).json()) as RouteDto
+    await expect(page.getByTestId('sheet-route-1-lineage')).toBeVisible()
+    await save(page, team.slug, ride.slug)
+
+    // Reloaded: nothing is kept in the tab any more, the server tells both facts
+    await page.reload()
+    await hydrated(page.getByTestId('sheet-add-group'))
+    await expect(page.getByTestId('sheet-route-1-lineage')).toContainText(
+      new RegExp(`Variante du parcours de ${first}, .+ en commun`)
+    )
+    const read = await getRoute(organizer, team.slug, route.slug)
+    expect(read.derivedFrom?.slug).toBe(routes.road.slug)
+    expect(read.createdForRideId).toBe(ride.id)
+
+    // Taken off the group and saved: the route made for this ride is asked about
+    await page.getByTestId('sheet-route-1-remove').click()
+    await save(page, team.slug, ride.slug)
+    const question = page.getByRole('dialog', { name: 'Garder ce parcours ?' })
+    await expect(question).toBeVisible()
+    await expect(question).toContainText(route.name)
+    await question.getByRole('button', { name: 'Garder ce parcours dans la banque' }).click()
+    await expect(question).toBeHidden()
+    expect((await getRoute(organizer, team.slug, route.slug)).deleted).toBe(false)
+  })
 })

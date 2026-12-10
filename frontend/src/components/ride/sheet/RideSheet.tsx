@@ -26,7 +26,6 @@ import { carryGroupIds, invalidFields, namedGroups } from './rideAutosave'
 import { RideSheetBlock } from './RideSheetBlock'
 import { RideSheetFooter } from './RideSheetFooter'
 import { SheetFinishField } from './SheetFinishField'
-import { moveCreatedHere, forgetCreatedHere } from './sheetMemory'
 import { useRideAutosave } from './useRideAutosave'
 import { useRecentFinishes } from './useRecentFinishes'
 import { useSheetReveal } from './useSheetReveal'
@@ -114,8 +113,6 @@ export function RideSheet({
 
   // Saving (WEB-253): a draft as it goes, a ride already out when asked; no `sheet`, the previous
   // form's single « Enregistrer »
-  /** What was made for the ride before it had an id is moved under its id once, at its first save. */
-  const adopted = useRef(!!sheet.ride)
   /** The questions about the routes the last save released (« Garder ce parcours ? »). */
   const asking = useRef<Promise<void>>(Promise.resolve())
   const mounted = useRef(true)
@@ -131,17 +128,22 @@ export function RideSheet({
     valid: form.isValid(),
     auto: sheet.mode === 'draft',
     ride: sheet.ride,
-    save: sheet.save,
+    // The routes made here and named by the groups sent go with the save: the server marks them
+    // as made for this ride (`createdRouteSlugs`), and `settle` only once it answered
+    save: async (request, ctx) => {
+      const slugs = routes.creation.unsentFor(request.groups)
+      const ride = await sheet.save(
+        slugs.length > 0 ? { ...request, createdRouteSlugs: slugs } : request,
+        ctx
+      )
+      routes.creation.settle(slugs)
+      return ride
+    },
     onSaved: (ride: RideDto, sent, aligned) => {
       // The ids of the groups the server created go back in the form, or the next save makes them again
       carryGroupIds(sent.groups, ride.groups, form.getValues().groups).forEach((id, index) =>
         form.setFieldValue(`groups.${index}.id`, id)
       )
-      // « Publier » creates the ride too, with no announcement: the memory moves at every first save
-      if (!adopted.current) {
-        adopted.current = true
-        moveCreatedHere(ride.id)
-      }
       // The removal of a route is saved: only now may « Le supprimer » delete it
       asking.current = routes.confirmSaved(ride.groups.map((group) => group.routeSlug))
       sheet.onSaved?.(ride, sent, aligned)
@@ -187,7 +189,6 @@ export function RideSheet({
   }
   const deleteDraft = async () => {
     if (!sheet.ride) return
-    const rideId = sheet.ride.id
     // Out of the way of the questions about the routes
     setConfirmingDelete(false)
     setDeleting(true)
@@ -202,7 +203,6 @@ export function RideSheet({
       }
       autosave.halt()
       await routes.askAboutRoutes(groups.map((group) => group.routeSlug))
-      forgetCreatedHere(rideId)
       sheet.onDeleted?.()
     } finally {
       setDeleting(false)

@@ -22,6 +22,9 @@ _RideRequest _$RideRequestFromJson(Map<String, dynamic> json) => _RideRequest(
   templateId: json['templateId'] as String?,
   alignVisibility: json['alignVisibility'] as bool?,
   expectedVersion: (json['expectedVersion'] as num?)?.toInt(),
+  createdRouteSlugs: (json['createdRouteSlugs'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
 );
 
 Map<String, dynamic> _$RideRequestToJson(_RideRequest instance) =>
@@ -39,4 +42,5 @@ Map<String, dynamic> _$RideRequestToJson(_RideRequest instance) =>
       'templateId': instance.templateId,
       'alignVisibility': instance.alignVisibility,
       'expectedVersion': instance.expectedVersion,
+      'createdRouteSlugs': instance.createdRouteSlugs,
     };

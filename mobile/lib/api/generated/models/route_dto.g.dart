@@ -45,6 +45,10 @@ _RouteDto _$RouteDtoFromJson(Map<String, dynamic> json) => _RouteDto(
       : RouteDtoEnd.fromJson(json['end'] as Map<String, dynamic>),
   windDirection: json['windDirection'] as String?,
   lastUsedAt: json['lastUsedAt'] as String?,
+  derivedFrom: json['derivedFrom'] == null
+      ? null
+      : RouteLineageDto.fromJson(json['derivedFrom'] as Map<String, dynamic>),
+  createdForRideId: json['createdForRideId'] as String?,
 );
 
 Map<String, dynamic> _$RouteDtoToJson(_RouteDto instance) => <String, dynamic>{
@@ -72,4 +76,6 @@ Map<String, dynamic> _$RouteDtoToJson(_RouteDto instance) => <String, dynamic>{
   'end': instance.end?.toJson(),
   'windDirection': instance.windDirection,
   'lastUsedAt': instance.lastUsedAt,
+  'derivedFrom': instance.derivedFrom?.toJson(),
+  'createdForRideId': instance.createdForRideId,
 };

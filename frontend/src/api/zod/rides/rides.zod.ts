@@ -22,6 +22,11 @@ export const createRideBodyGroupsItemAverageSpeedExclusiveMin = 0
 
 export const createRideBodyGroupsItemMaxParticipantsExclusiveMin = 0
 
+export const createRideBodyCreatedRouteSlugsItemMax = 200
+
+export const createRideBodyCreatedRouteSlugsItemRegExp = new RegExp('\\S')
+export const createRideBodyCreatedRouteSlugsMax = 50
+
 export const CreateRideBody = zod
   .object({
     name: zod
@@ -448,6 +453,18 @@ export const CreateRideBody = zod
       .optional()
       .describe(
         "The RideDto.version the caller last read. On an update, when it is no longer the ride's (someone saved it since, or a scheduled publication ran), the save is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation."
+      ),
+    createdRouteSlugs: zod
+      .array(
+        zod
+          .string()
+          .max(createRideBodyCreatedRouteSlugsItemMax)
+          .regex(createRideBodyCreatedRouteSlugsItemRegExp)
+      )
+      .max(createRideBodyCreatedRouteSlugsMax)
+      .optional()
+      .describe(
+        "Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
       ),
   })
   .describe('Ride request')
@@ -1520,6 +1537,11 @@ export const updateRideBodyGroupsItemAverageSpeedExclusiveMin = 0
 
 export const updateRideBodyGroupsItemMaxParticipantsExclusiveMin = 0
 
+export const updateRideBodyCreatedRouteSlugsItemMax = 200
+
+export const updateRideBodyCreatedRouteSlugsItemRegExp = new RegExp('\\S')
+export const updateRideBodyCreatedRouteSlugsMax = 50
+
 export const UpdateRideBody = zod
   .object({
     name: zod
@@ -1946,6 +1968,18 @@ export const UpdateRideBody = zod
       .optional()
       .describe(
         "The RideDto.version the caller last read. On an update, when it is no longer the ride's (someone saved it since, or a scheduled publication ran), the save is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation."
+      ),
+    createdRouteSlugs: zod
+      .array(
+        zod
+          .string()
+          .max(updateRideBodyCreatedRouteSlugsItemMax)
+          .regex(updateRideBodyCreatedRouteSlugsItemRegExp)
+      )
+      .max(updateRideBodyCreatedRouteSlugsMax)
+      .optional()
+      .describe(
+        "Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
       ),
   })
   .describe('Ride request')

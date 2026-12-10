@@ -170,6 +170,11 @@ public enum ErrorCode {
    * half of the routes shorten (a third for a one-way route).
    */
   ROUTE_RETOUCH_NO_SHORTER,
+  /**
+   * Route creation, HTTP 400: the parent named by {@code RouteRequest.lineage} is not a route of
+   * this team that the caller may read and that is not deleted (docs/LEDGER_*.md API-246).
+   */
+  ROUTE_LINEAGE_INVALID,
   /** Route retouch, HTTP 400: no proposal for this lengthening or this new finish. */
   ROUTE_RETOUCH_NO_PROPOSAL,
   /** Route retouch, HTTP 400: the route does not reach the new finish without a U-turn. */

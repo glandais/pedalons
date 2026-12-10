@@ -31,14 +31,11 @@ const usage = (type: 'RIDE' | 'TRIP', slug: string) => ({ type, slug }) as Route
 
 function makeCreation(created: Record<string, boolean> = { mine: true }) {
   return {
-    createdHere: new Map(
-      Object.entries(created).map(([slug, canDelete]) => [
-        slug,
-        { name: `Parcours ${slug}`, canDelete },
-      ])
-    ),
-    forget: vi.fn(),
-  } as unknown as SheetRouteCreation & { forget: ReturnType<typeof vi.fn> }
+    isCreatedHere: (slug: string) => slug in created,
+    canDelete: (slug: string) => !!created[slug],
+    nameOf: (slug: string) => `Parcours ${slug}`,
+    answered: vi.fn(),
+  } as unknown as SheetRouteCreation & { answered: ReturnType<typeof vi.fn> }
 }
 
 /** What the server holds when « saved » is pressed: the routes the saved ride still names. */
@@ -111,7 +108,7 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     await waitFor(() =>
       expect(deleteMutate).toHaveBeenCalledWith({ teamSlug: 'club', routeSlug: 'mine' })
     )
-    await waitFor(() => expect(creation.forget).toHaveBeenCalledWith('mine'))
+    await waitFor(() => expect(creation.answered).toHaveBeenCalledWith('mine'))
   })
 
   it('keeps the route in the library without deleting or asking again', async () => {
@@ -123,7 +120,7 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     saved('other')
     await screen.findByText('Garder ce parcours ?')
     act(() => screen.getByRole('button', { name: 'Garder ce parcours dans la banque' }).click())
-    await waitFor(() => expect(creation.forget).toHaveBeenCalledWith('mine'))
+    await waitFor(() => expect(creation.answered).toHaveBeenCalledWith('mine'))
     expect(deleteMutate).not.toHaveBeenCalled()
     await waitFor(() => expect(screen.queryByText('Garder ce parcours ?')).toBeNull())
   })
@@ -140,7 +137,7 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     act(() => change([undefined, undefined, undefined]))
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     expect(screen.getByText('Garder ce parcours ?')).toBeTruthy()
-    expect(creation.forget).not.toHaveBeenCalled()
+    expect(creation.answered).not.toHaveBeenCalled()
   })
 
   it('asks nothing when another ride or a stage uses the route', async () => {
@@ -264,7 +261,7 @@ describe('useSheetRouteRelease.askAbout (WEB-253)', () => {
     expect(getRouteUsages).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByText('Garder ce parcours dans la banque'))
     await waitFor(() => expect(onAnswered).toHaveBeenCalled())
-    expect(creation.forget).toHaveBeenCalledWith('mine')
+    expect(creation.answered).toHaveBeenCalledWith('mine')
   })
 
   it('asks nothing for a route another ride or trip uses', async () => {

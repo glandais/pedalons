@@ -63,9 +63,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
 
   const make = (polyline: string, sharedM: number) =>
     creation.fromPolyline(target, polyline, creation.surfaceFor(target, info.surfaceType), {
-      parentSlug: source.routeSlug,
-      parentName: info.name ?? source.label,
-      sharedM,
+      lineage: { parentSlug: source.routeSlug, sharedM },
     })
   const makeFromCandidate = (a: RouteRetouchResponse, c: RetouchedRouteDto) =>
     make(c.polyline, variantSharedM(a, c))

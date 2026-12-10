@@ -73,8 +73,50 @@ public record RideRequest(
                     + " ride's (someone saved it since, or a scheduled publication ran), the save"
                     + " is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no"
                     + " check, the last save wins. Ignored on a creation.")
-        Long expectedVersion)
+        Long expectedVersion,
+    @Nullable
+        @Schema(
+            description =
+                "Routes the caller made for this ride from the ride sheet. Each one that one of"
+                    + " this request's groups names, that was created by the caller and that is"
+                    + " made for no ride yet is marked as made for this ride"
+                    + " (RouteDto.createdForRideId), once and for good. Any other is ignored,"
+                    + " without error. Omitted or empty: nothing. At most 50.")
+        @Size(max = 50)
+        List<@NotBlank @Size(max = 200) String> createdRouteSlugs)
     implements WithVisibility {
+
+  /** Without the routes made for the ride: the shape this record had before API-246. */
+  public RideRequest(
+      String name,
+      MediaDto media,
+      EventDateTime dateTime,
+      Status status,
+      Visibility visibility,
+      @Nullable String startPlaceId,
+      @Nullable String endPlaceId,
+      @Nullable EventDateTime publishAt,
+      List<GroupRequest> groups,
+      @Nullable List<String> tagIds,
+      @Nullable String templateId,
+      @Nullable Boolean alignVisibility,
+      @Nullable Long expectedVersion) {
+    this(
+        name,
+        media,
+        dateTime,
+        status,
+        visibility,
+        startPlaceId,
+        endPlaceId,
+        publishAt,
+        groups,
+        tagIds,
+        templateId,
+        alignVisibility,
+        expectedVersion,
+        null);
+  }
 
   /** Without the alignment: the shape this record had before docs/LEDGER_*.md API-176, lot 3. */
   public RideRequest(

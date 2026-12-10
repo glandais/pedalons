@@ -40,6 +40,7 @@ import fr.pedalons.repository.ride.RideGroupRepository;
 import fr.pedalons.repository.ride.RideParticipationRepository;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateRepository;
+import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.asset.ThumbnailLookup;
 import fr.pedalons.service.change.ChangeNature;
@@ -95,6 +96,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   @Inject RideParticipationRepository participationRepository;
 
   @Inject RouteService routeService;
+
+  @Inject RouteRepository routeRepository;
 
   @Inject PlaceRepository placeRepository;
 
@@ -300,6 +303,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
       createRideGroup(routes, creator, ride, groupRequest, sortOrder, zone);
       sortOrder++;
     }
+    markCreatedRoutes(ride, team, creator, request, routes);
     // After the groups: the end is the latest of them (docs/LEDGER_*.md API-85).
     publicationEndCalculator.refresh(ride);
     // A ride created from a template arrives with the template's tags in tagIds: the client
@@ -439,6 +443,35 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     return routes;
   }
 
+  /**
+   * Marks the routes the caller made for this ride from the ride sheet (docs/LEDGER_*.md API-246):
+   * those of {@code createdRouteSlugs} that one of the groups names, that the caller created and
+   * that are made for no ride yet. Any other slug is ignored. {@code routes} are already loaded
+   * (team only, visible to the caller), so this reads nothing and writes once, natively: the
+   * route's version and {@code updated_at} stay as they are, and a first link is never rewritten.
+   */
+  private void markCreatedRoutes(
+      Ride ride, Team team, User caller, RideRequest request, Map<String, Route> routes) {
+    List<String> slugs = request.createdRouteSlugs();
+    if (slugs == null || slugs.isEmpty()) {
+      return;
+    }
+    List<Route> toMark =
+        slugs.stream()
+            .distinct()
+            .map(routes::get)
+            .filter(Objects::nonNull)
+            .filter(r -> r.getCreatedForRideId() == null)
+            .filter(r -> r.getCreatedBy().getId().equals(caller.getId()))
+            .toList();
+    if (toMark.isEmpty()) {
+      return;
+    }
+    routeRepository.markCreatedForRide(
+        ride.getId(), team.getId(), toMark.stream().map(Route::getId).toList());
+    toMark.forEach(r -> r.setCreatedForRideId(ride.getId()));
+  }
+
   private static @Nullable Route routeOf(Map<String, Route> routes, @Nullable String routeSlug) {
     return routeSlug == null ? null : routes.get(routeSlug);
   }
@@ -566,6 +599,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
       }
     }
     ride.getGroups().removeAll(orphanedGroups.values());
+    markCreatedRoutes(ride, team, user, request, routes);
     // Once the groups are final — departure, times, routes and speeds all count (API-85).
     publicationEndCalculator.refresh(ride);
     // Tags notify nobody (plan D23): RideUpdated below only looks at the date and the start place.

@@ -627,6 +627,27 @@ export const ListAllRoutesResponse = zod
               .describe(
                 "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
               ),
+            derivedFrom: zod
+              .object({
+                id: zod.string().describe('Parent route ID (TSID)'),
+                slug: zod.string().describe('Parent route slug'),
+                name: zod.string().describe('Parent route name'),
+                sharedM: zod
+                  .number()
+                  .describe(
+                    "Metres the variant shares with this route, at most the variant's distance"
+                  ),
+              })
+              .optional()
+              .describe(
+                "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller could not find it in a list of the team's routes (an unlisted or team-only parent is not named to someone outside the team, even if readable by link), and in responses that do not report it (a trip stage's route)."
+              ),
+            createdForRideId: zod
+              .string()
+              .optional()
+              .describe(
+                "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
+              ),
           })
           .describe('Route summary data')
       )
@@ -1452,6 +1473,27 @@ export const ListRoutesResponse = zod
               .describe(
                 "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
               ),
+            derivedFrom: zod
+              .object({
+                id: zod.string().describe('Parent route ID (TSID)'),
+                slug: zod.string().describe('Parent route slug'),
+                name: zod.string().describe('Parent route name'),
+                sharedM: zod
+                  .number()
+                  .describe(
+                    "Metres the variant shares with this route, at most the variant's distance"
+                  ),
+              })
+              .optional()
+              .describe(
+                "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller could not find it in a list of the team's routes (an unlisted or team-only parent is not named to someone outside the team, even if readable by link), and in responses that do not report it (a trip stage's route)."
+              ),
+            createdForRideId: zod
+              .string()
+              .optional()
+              .describe(
+                "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
+              ),
           })
           .describe('Route summary data')
       )
@@ -1523,6 +1565,21 @@ export const createRouteBodyRouteWaypointsItemDescriptionMax = 500
 export const createRouteBodyRouteWaypointsItemDistanceMin = 0
 
 export const createRouteBodyRouteWaypointsMax = 500
+
+export const createRouteBodyRouteLineageParentSlugMax = 200
+
+export const createRouteBodyRouteLineageParentSlugRegExp = new RegExp('\\S')
+export const createRouteBodyRouteLineageSharedMMin = 0
+
+export const createRouteBodyRouteTakeOverVariantsFromRouteSlugMax = 200
+
+export const createRouteBodyRouteTakeOverVariantsFromRouteSlugRegExp = new RegExp('\\S')
+export const createRouteBodyRouteTakeOverVariantsKeptMMin = 0
+
+export const createRouteBodyRouteTakeOverVariantsVariantSlugsItemMax = 200
+
+export const createRouteBodyRouteTakeOverVariantsVariantSlugsItemRegExp = new RegExp('\\S')
+export const createRouteBodyRouteTakeOverVariantsVariantSlugsMax = 50
 
 export const CreateRouteBody = zod.object({
   route: zod
@@ -2096,6 +2153,51 @@ export const CreateRouteBody = zod.object({
         .describe(
           "Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Omitted: false on a creation, left as it is on an update (clients older than 14.14.0 do not send it)"
         ),
+      lineage: zod
+        .object({
+          parentSlug: zod
+            .string()
+            .max(createRouteBodyRouteLineageParentSlugMax)
+            .regex(createRouteBodyRouteLineageParentSlugRegExp)
+            .describe('Slug of the parent route, in the same team'),
+          sharedM: zod
+            .number()
+            .min(createRouteBodyRouteLineageSharedMMin)
+            .describe(
+              "Metres the variant shares with its parent, 0 or more. Read back capped at the variant's distance, which is not known when it is written."
+            ),
+        })
+        .optional()
+        .describe(
+          "The route this one is a variant of, and the metres they share. Creation only: ignored on an update. The parent must be a route of the same team that the caller may read and that is not deleted, else 400 ROUTE_LINEAGE_INVALID. sharedM is read back capped at the route's distance (RouteDto.derivedFrom). Omitted: the route is a variant of none."
+        ),
+      takeOverVariants: zod
+        .object({
+          fromRouteSlug: zod
+            .string()
+            .max(createRouteBodyRouteTakeOverVariantsFromRouteSlugMax)
+            .regex(createRouteBodyRouteTakeOverVariantsFromRouteSlugRegExp)
+            .describe('Slug of the route the new route is the realigned copy of'),
+          keptM: zod
+            .number()
+            .min(createRouteBodyRouteTakeOverVariantsKeptMMin)
+            .describe(
+              'Metres of the source route the copy keeps: the shared length of every variant taken over is capped at it.'
+            ),
+          variantSlugs: zod
+            .array(
+              zod
+                .string()
+                .max(createRouteBodyRouteTakeOverVariantsVariantSlugsItemMax)
+                .regex(createRouteBodyRouteTakeOverVariantsVariantSlugsItemRegExp)
+            )
+            .max(createRouteBodyRouteTakeOverVariantsVariantSlugsMax)
+            .describe('Slugs of the variants to take over, at most 50'),
+        })
+        .optional()
+        .describe(
+          'The new route is the realigned copy of takeOverVariants.fromRouteSlug: each listed route of the same team that is a variant of it and is not deleted becomes a variant of the new route, its shared length capped at keptM. Others are skipped, without error. Creation only: ignored on an update.'
+        ),
     })
     .optional()
     .describe('Route update request'),
@@ -2632,6 +2734,25 @@ export const CreateRouteResponse = zod
       .optional()
       .describe(
         "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+      ),
+    derivedFrom: zod
+      .object({
+        id: zod.string().describe('Parent route ID (TSID)'),
+        slug: zod.string().describe('Parent route slug'),
+        name: zod.string().describe('Parent route name'),
+        sharedM: zod
+          .number()
+          .describe("Metres the variant shares with this route, at most the variant's distance"),
+      })
+      .optional()
+      .describe(
+        "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller could not find it in a list of the team's routes (an unlisted or team-only parent is not named to someone outside the team, even if readable by link), and in responses that do not report it (a trip stage's route)."
+      ),
+    createdForRideId: zod
+      .string()
+      .optional()
+      .describe(
+        "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
       ),
   })
   .describe('Route summary data')
@@ -3403,6 +3524,27 @@ export const GetRoutesBulkResponse = zod
               .describe(
                 "Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Always sent; absent means false for a client reading an older payload."
               ),
+            derivedFrom: zod
+              .object({
+                id: zod.string().describe('Parent route ID (TSID)'),
+                slug: zod.string().describe('Parent route slug'),
+                name: zod.string().describe('Parent route name'),
+                sharedM: zod
+                  .number()
+                  .describe(
+                    "Metres the variant shares with this route, at most the variant's distance"
+                  ),
+              })
+              .optional()
+              .describe(
+                "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller may not read it, and in responses that do not report it (a trip stage's route)."
+              ),
+            createdForRideId: zod
+              .string()
+              .optional()
+              .describe(
+                "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
+              ),
           })
           .describe('Detailed route information')
       )
@@ -3606,6 +3748,21 @@ export const updateRouteBodyRouteWaypointsItemDescriptionMax = 500
 export const updateRouteBodyRouteWaypointsItemDistanceMin = 0
 
 export const updateRouteBodyRouteWaypointsMax = 500
+
+export const updateRouteBodyRouteLineageParentSlugMax = 200
+
+export const updateRouteBodyRouteLineageParentSlugRegExp = new RegExp('\\S')
+export const updateRouteBodyRouteLineageSharedMMin = 0
+
+export const updateRouteBodyRouteTakeOverVariantsFromRouteSlugMax = 200
+
+export const updateRouteBodyRouteTakeOverVariantsFromRouteSlugRegExp = new RegExp('\\S')
+export const updateRouteBodyRouteTakeOverVariantsKeptMMin = 0
+
+export const updateRouteBodyRouteTakeOverVariantsVariantSlugsItemMax = 200
+
+export const updateRouteBodyRouteTakeOverVariantsVariantSlugsItemRegExp = new RegExp('\\S')
+export const updateRouteBodyRouteTakeOverVariantsVariantSlugsMax = 50
 
 export const UpdateRouteBody = zod.object({
   route: zod
@@ -4179,6 +4336,51 @@ export const UpdateRouteBody = zod.object({
         .describe(
           "Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Omitted: false on a creation, left as it is on an update (clients older than 14.14.0 do not send it)"
         ),
+      lineage: zod
+        .object({
+          parentSlug: zod
+            .string()
+            .max(updateRouteBodyRouteLineageParentSlugMax)
+            .regex(updateRouteBodyRouteLineageParentSlugRegExp)
+            .describe('Slug of the parent route, in the same team'),
+          sharedM: zod
+            .number()
+            .min(updateRouteBodyRouteLineageSharedMMin)
+            .describe(
+              "Metres the variant shares with its parent, 0 or more. Read back capped at the variant's distance, which is not known when it is written."
+            ),
+        })
+        .optional()
+        .describe(
+          "The route this one is a variant of, and the metres they share. Creation only: ignored on an update. The parent must be a route of the same team that the caller may read and that is not deleted, else 400 ROUTE_LINEAGE_INVALID. sharedM is read back capped at the route's distance (RouteDto.derivedFrom). Omitted: the route is a variant of none."
+        ),
+      takeOverVariants: zod
+        .object({
+          fromRouteSlug: zod
+            .string()
+            .max(updateRouteBodyRouteTakeOverVariantsFromRouteSlugMax)
+            .regex(updateRouteBodyRouteTakeOverVariantsFromRouteSlugRegExp)
+            .describe('Slug of the route the new route is the realigned copy of'),
+          keptM: zod
+            .number()
+            .min(updateRouteBodyRouteTakeOverVariantsKeptMMin)
+            .describe(
+              'Metres of the source route the copy keeps: the shared length of every variant taken over is capped at it.'
+            ),
+          variantSlugs: zod
+            .array(
+              zod
+                .string()
+                .max(updateRouteBodyRouteTakeOverVariantsVariantSlugsItemMax)
+                .regex(updateRouteBodyRouteTakeOverVariantsVariantSlugsItemRegExp)
+            )
+            .max(updateRouteBodyRouteTakeOverVariantsVariantSlugsMax)
+            .describe('Slugs of the variants to take over, at most 50'),
+        })
+        .optional()
+        .describe(
+          'The new route is the realigned copy of takeOverVariants.fromRouteSlug: each listed route of the same team that is a variant of it and is not deleted becomes a variant of the new route, its shared length capped at keptM. Others are skipped, without error. Creation only: ignored on an update.'
+        ),
     })
     .optional()
     .describe('Route update request'),
@@ -4715,6 +4917,25 @@ export const UpdateRouteResponse = zod
       .optional()
       .describe(
         "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+      ),
+    derivedFrom: zod
+      .object({
+        id: zod.string().describe('Parent route ID (TSID)'),
+        slug: zod.string().describe('Parent route slug'),
+        name: zod.string().describe('Parent route name'),
+        sharedM: zod
+          .number()
+          .describe("Metres the variant shares with this route, at most the variant's distance"),
+      })
+      .optional()
+      .describe(
+        "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller could not find it in a list of the team's routes (an unlisted or team-only parent is not named to someone outside the team, even if readable by link), and in responses that do not report it (a trip stage's route)."
+      ),
+    createdForRideId: zod
+      .string()
+      .optional()
+      .describe(
+        "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
       ),
   })
   .describe('Route summary data')
@@ -5372,6 +5593,25 @@ export const GetRouteResponse = zod
       .describe(
         "Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Always sent; absent means false for a client reading an older payload."
       ),
+    derivedFrom: zod
+      .object({
+        id: zod.string().describe('Parent route ID (TSID)'),
+        slug: zod.string().describe('Parent route slug'),
+        name: zod.string().describe('Parent route name'),
+        sharedM: zod
+          .number()
+          .describe("Metres the variant shares with this route, at most the variant's distance"),
+      })
+      .optional()
+      .describe(
+        "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller may not read it, and in responses that do not report it (a trip stage's route)."
+      ),
+    createdForRideId: zod
+      .string()
+      .optional()
+      .describe(
+        "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
+      ),
   })
   .describe('Detailed route information')
 
@@ -5941,6 +6181,25 @@ export const DuplicateRouteResponse = zod
       .optional()
       .describe(
         "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+      ),
+    derivedFrom: zod
+      .object({
+        id: zod.string().describe('Parent route ID (TSID)'),
+        slug: zod.string().describe('Parent route slug'),
+        name: zod.string().describe('Parent route name'),
+        sharedM: zod
+          .number()
+          .describe("Metres the variant shares with this route, at most the variant's distance"),
+      })
+      .optional()
+      .describe(
+        "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller could not find it in a list of the team's routes (an unlisted or team-only parent is not named to someone outside the team, even if readable by link), and in responses that do not report it (a trip stage's route)."
+      ),
+    createdForRideId: zod
+      .string()
+      .optional()
+      .describe(
+        "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
       ),
   })
   .describe('Route summary data')
@@ -6986,6 +7245,25 @@ export const ChangeRouteSlugResponse = zod
       .describe(
         "Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Always sent; absent means false for a client reading an older payload."
       ),
+    derivedFrom: zod
+      .object({
+        id: zod.string().describe('Parent route ID (TSID)'),
+        slug: zod.string().describe('Parent route slug'),
+        name: zod.string().describe('Parent route name'),
+        sharedM: zod
+          .number()
+          .describe("Metres the variant shares with this route, at most the variant's distance"),
+      })
+      .optional()
+      .describe(
+        "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller may not read it, and in responses that do not report it (a trip stage's route)."
+      ),
+    createdForRideId: zod
+      .string()
+      .optional()
+      .describe(
+        "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
+      ),
   })
   .describe('Detailed route information')
 
@@ -7641,6 +7919,25 @@ export const UndeleteRouteResponse = zod
       .optional()
       .describe(
         "Ne pas utiliser pour générer des parcours: the route's roads do not feed the team's route generator unless another route rides them. Always sent; absent means false for a client reading an older payload."
+      ),
+    derivedFrom: zod
+      .object({
+        id: zod.string().describe('Parent route ID (TSID)'),
+        slug: zod.string().describe('Parent route slug'),
+        name: zod.string().describe('Parent route name'),
+        sharedM: zod
+          .number()
+          .describe("Metres the variant shares with this route, at most the variant's distance"),
+      })
+      .optional()
+      .describe(
+        "The route this one was made as a variant of in the ride sheet, with their shared length. Absent when there is none, when it is deleted, when the caller may not read it, and in responses that do not report it (a trip stage's route)."
+      ),
+    createdForRideId: zod
+      .string()
+      .optional()
+      .describe(
+        "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
       ),
   })
   .describe('Detailed route information')
