@@ -169,7 +169,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Feuille de sortie : plan du 2026-12-01
 
-- [ ] **P2** [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API (M)
+- [ ] **P2** [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API (S) · *tests*
 
 ### Garmin
 
