@@ -11,10 +11,21 @@ import {
 } from '@/api/endpoints/team-invitations/team-invitations'
 import {
   prefetchCountPublicationsQuery,
+  prefetchListPublicationsQuery,
   useCountPublications,
+  useListPublications,
 } from '@/api/endpoints/publications/publications'
-import { InvitationStatus, PublicationType, type TeamDashboardDto } from '@/api/dto'
+import {
+  InvitationStatus,
+  ListViewMode,
+  PublicationType,
+  PublicationWhen,
+  Status,
+  type RideDto,
+  type TeamDashboardDto,
+} from '@/api/dto'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
+import { LIST_REQUEST } from '@/lib/listQuery'
 import { useAuthStore } from '@/store/authStore'
 
 /**
@@ -49,7 +60,10 @@ export async function prefetchTeamHome(queryClient: QueryClient, teamSlug: strin
   await Promise.all([
     prefetchGetTeamQuery(queryClient, teamSlug),
     prefetchGetTeamDashboardQuery(queryClient, teamSlug).then(() =>
-      prefetchFirstSteps(queryClient, teamSlug)
+      Promise.all([
+        prefetchFirstSteps(queryClient, teamSlug),
+        prefetchLatestPastRides(queryClient, teamSlug),
+      ])
     ),
     signedIn ? prefetchGetAvailableServicesQuery(queryClient) : undefined,
   ])
@@ -140,4 +154,49 @@ export function useFirstSteps(
         : undefined,
     route: team.enableRoutes ? team.routeCount > 0 : undefined,
   }
+}
+
+/**
+ * « Dernières sorties » (docs/LEDGER_*.md WEB-307): the team's rides over, latest first, asked only
+ * when the dashboard came back with no upcoming one — by the page and the prefetch alike, on
+ * {@link latestPastRidesWanted}. A page of ten for the three shown: the list still carries deleted
+ * rides for an administrator (and the dashboard shows none), so they are left out here.
+ */
+export const LATEST_PAST_RIDES_PARAMS = {
+  type: PublicationType.RIDE,
+  status: Status.PUBLISHED,
+  when: PublicationWhen.PAST,
+  view: ListViewMode.COMPACT,
+  size: 10,
+} as const
+const LATEST_PAST_RIDES_SHOWN = 3
+
+export function latestPastRidesWanted(dashboard: TeamDashboardDto | undefined): boolean {
+  return dashboard?.upcomingRides?.publications.length === 0
+}
+
+/** The latest rides over; `undefined` while they load, none when they could not be read. */
+export function useLatestPastRides(
+  teamSlug: string,
+  dashboard: TeamDashboardDto | undefined
+): RideDto[] | undefined {
+  const { data, isError } = useListPublications(teamSlug, LATEST_PAST_RIDES_PARAMS, {
+    query: { enabled: latestPastRidesWanted(dashboard) },
+    request: LIST_REQUEST,
+  })
+  if (!data) return isError ? [] : undefined
+  return data.publications
+    .filter((p): p is RideDto => p.type === 'RIDE' && !p.deleted)
+    .slice(0, LATEST_PAST_RIDES_SHOWN)
+}
+
+/** {@link useLatestPastRides}'s query, once the dashboard is in the cache. */
+export async function prefetchLatestPastRides(queryClient: QueryClient, teamSlug: string) {
+  const dashboard = queryClient.getQueryData<TeamDashboardDto>(
+    getGetTeamDashboardQueryKey(teamSlug)
+  )
+  if (!latestPastRidesWanted(dashboard)) return
+  await prefetchListPublicationsQuery(queryClient, teamSlug, LATEST_PAST_RIDES_PARAMS, {
+    request: LIST_REQUEST,
+  })
 }

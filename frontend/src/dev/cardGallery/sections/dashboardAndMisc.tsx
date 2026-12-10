@@ -50,8 +50,6 @@ function MyUpcomingSection() {
       id="dashboard-my-upcoming"
       title={t('teams.dashboard.myUpcoming.title')}
       seeAllTo={`${paths.teamAgenda(VCM_SLUG)}?w=me`}
-      isEmpty={publications.length === 0}
-      empty={t('teams.dashboard.myUpcoming.empty')}
     >
       <MyUpcomingList publications={publications} />
     </DashboardSection>
@@ -81,8 +79,6 @@ function PostsSection() {
       id="dashboard-posts"
       title={t('teams.dashboard.posts.title')}
       seeAllTo={paths.teamPosts(VCM_SLUG)}
-      isEmpty={posts.length === 0}
-      empty={t('teams.dashboard.posts.empty')}
     >
       <LatestPostsList posts={posts} />
     </DashboardSection>

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **861 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
+Index des **861 entrées livrées**, et des 31 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -215,6 +215,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-307`](ledger/WEB/WEB-307.md) Tableau de bord d'équipe : plus de bloc vide, les dernières sorties ou la description à la place — en partie, le reste est ouvert
 - [x] [`WEB-306`](ledger/WEB/WEB-306.md) Carte : libellés du fond dans la langue de l'interface (styles par langue de cycling-style) — 2026-12-09
 - [x] [`WEB-305`](ledger/WEB/WEB-305.md) Canal de changements : prédicat mort, types et natures inconnus, écouteurs de sleep, tests sur des clés fictives — 2026-12-09
 - [x] [`WEB-304`](ledger/WEB/WEB-304.md) Canal de changements : la reconnexion et les événements ROUTE et THUMBNAIL relisent trop — 2026-12-09

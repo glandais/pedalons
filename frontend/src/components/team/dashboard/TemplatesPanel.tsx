@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Group, Stack, Text, UnstyledButton } from '@mantine/core'
-import { IconChevronRight, IconTemplate } from '@tabler/icons-react'
+import { Button, Group, Stack, Text, UnstyledButton } from '@mantine/core'
+import { IconChevronRight, IconPlus, IconTemplate } from '@tabler/icons-react'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import type { RideTemplateListResponse } from '@/api/dto'
 import { paths } from '@/config/paths'
@@ -16,6 +16,9 @@ interface TemplatesPanelProps {
  * template travels as router state (`CreateRidePage` reads `location.state.template`) and skips the
  * « Sur quelle base » screen. The mobile dashboard, which opens the site
  * in a browser, names it in the URL instead (`?template=<slug>`).
+ *
+ * Without a template, « Créer un modèle » leads to its form (docs/LEDGER_*.md WEB-307): whoever
+ * gets this panel organizes the team, and may create one.
  */
 export function TemplatesPanel({ teamSlug, templates }: TemplatesPanelProps) {
   const { t } = useTranslation()
@@ -26,7 +29,22 @@ export function TemplatesPanel({ teamSlug, templates }: TemplatesPanelProps) {
       framed
       seeAllTo={paths.rideTemplates(teamSlug)}
       isEmpty={templates.templates.length === 0}
-      empty={t('teams.dashboard.templates.empty')}
+      empty={
+        <Stack gap="sm" align="flex-start">
+          <Text size="sm" c="dimmed">
+            {t('teams.dashboard.templates.empty')}
+          </Text>
+          <Button
+            component={PrefetchLink}
+            to={paths.rideTemplateNew(teamSlug)}
+            size="xs"
+            variant="light"
+            leftSection={<IconPlus size={14} />}
+          >
+            {t('list.create.template')}
+          </Button>
+        </Stack>
+      }
     >
       <Stack gap={4}>
         {templates.templates.map((template) => (

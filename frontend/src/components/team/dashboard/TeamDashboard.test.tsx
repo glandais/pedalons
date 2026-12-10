@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -271,12 +271,12 @@ function dashboard(role: TeamRole, overrides: Partial<TeamDashboardDto> = {}): T
   } as TeamDashboardDto
 }
 
-function renderDashboard(dto: TeamDashboardDto) {
+function renderDashboard(dto: TeamDashboardDto, pastRides?: RideDto[]) {
   return render(
     <MantineProvider>
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
-          <TeamDashboard dashboard={dto} />
+          <TeamDashboard dashboard={dto} pastRides={pastRides} />
         </MemoryRouter>
       </QueryClientProvider>
     </MantineProvider>
@@ -420,6 +420,112 @@ describe('team dashboard, by role', () => {
     expect(within(rides).getByText('Groupe A')).toBeInTheDocument()
     expect(within(rides).getByText('rides.detail.groups.full')).toBeInTheDocument()
     expect(within(rides).getByText('teams.dashboard.ride.fill')).toBeInTheDocument()
+  })
+})
+
+describe('team dashboard, nothing to list (WEB-307)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-09T08:00:00Z') })
+  })
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+  })
+
+  const about = { ...MEDIA, markdown: 'Le club de Craponne.' }
+  const description = () => heading('teams.detail.about.title')
+  const pastRide = ride({
+    id: 'past',
+    name: 'Sortie passée',
+    dateTime: '2026-10-03T06:30:00Z',
+    endDateTime: '2026-10-03T10:30:00Z',
+    permissions: { canEdit: true, canDelete: true, indexable: false },
+  })
+  const bare = (overrides: Partial<TeamDashboardDto> = {}) =>
+    dashboard('MEMBER', {
+      team: team({ role: 'MEMBER', about }),
+      myUpcoming: page([]),
+      upcomingRides: page([]),
+      latestPosts: page([]),
+      ...overrides,
+    } as Partial<TeamDashboardDto>)
+
+  it('draws no empty block, and the description instead', () => {
+    renderDashboard(bare(), [])
+
+    expect(heading('teams.dashboard.myUpcoming.title')).not.toBeInTheDocument()
+    expect(heading('teams.dashboard.upcomingRides.title')).not.toBeInTheDocument()
+    expect(heading('teams.dashboard.pastRides.title')).not.toBeInTheDocument()
+    expect(heading('teams.dashboard.posts.title')).not.toBeInTheDocument()
+    expect(description()).toBeInTheDocument()
+  })
+
+  it('counts a disabled module as nothing', () => {
+    renderDashboard(
+      bare({ myUpcoming: undefined, upcomingRides: undefined, latestPosts: undefined })
+    )
+    expect(description()).toBeInTheDocument()
+  })
+
+  it('shows no description when the team wrote none', () => {
+    renderDashboard(bare({ team: team({ role: 'MEMBER' }) }), [])
+    expect(description()).not.toBeInTheDocument()
+  })
+
+  it('waits for the past rides before showing the description', () => {
+    renderDashboard(bare())
+    expect(description()).not.toBeInTheDocument()
+  })
+
+  it('shows the latest rides when none is ahead, to be seen and no longer joined', () => {
+    renderDashboard(bare(), [pastRide])
+
+    expect(heading('teams.dashboard.upcomingRides.title')).not.toBeInTheDocument()
+    const rides = screen.getByRole('region', { name: 'teams.dashboard.pastRides.title' })
+    expect(within(rides).getByText('Sortie passée')).toBeInTheDocument()
+    expect(within(rides).getByTestId('finished-badge')).toBeInTheDocument()
+    expect(within(rides).getByText('home.nextRide.view')).toBeInTheDocument()
+    expect(within(rides).queryByText('teams.dashboard.ride.register')).not.toBeInTheDocument()
+    expect(description()).not.toBeInTheDocument()
+  })
+
+  it('a full ride over says « Voir », not « Complet »', () => {
+    renderDashboard(bare(), [{ ...pastRide, groupSummaries: [group({})] }])
+    expect(screen.queryByTestId('dashboard-ride-full')).not.toBeInTheDocument()
+    expect(screen.getByText('home.nextRide.view')).toBeInTheDocument()
+  })
+
+  it('keeps the upcoming rides over the past ones', () => {
+    renderDashboard(bare({ upcomingRides: page([ride()]) as TeamDashboardDto['upcomingRides'] }), [
+      pastRide,
+    ])
+    expect(heading('teams.dashboard.upcomingRides.title')).toBeInTheDocument()
+    expect(screen.queryByText('Sortie passée')).not.toBeInTheDocument()
+  })
+
+  it('a post alone keeps the description away', () => {
+    renderDashboard(bare({ latestPosts: page([post()]) as TeamDashboardDto['latestPosts'] }), [])
+    expect(heading('teams.dashboard.posts.title')).toBeInTheDocument()
+    expect(description()).not.toBeInTheDocument()
+  })
+
+  it('« Créer un modèle » shows only without a template', () => {
+    const base = dashboard('ORGANIZER')
+    const { unmount } = renderDashboard(base)
+    expect(screen.queryByText('list.create.template')).not.toBeInTheDocument()
+    unmount()
+
+    renderDashboard({
+      ...base,
+      organizer: {
+        ...base.organizer!,
+        rideTemplates: { ...base.organizer!.rideTemplates!, templates: [], total: 0 },
+      },
+    })
+    expect(screen.getByRole('link', { name: 'list.create.template' })).toHaveAttribute(
+      'href',
+      paths.rideTemplateNew('vc-craponne')
+    )
   })
 })
 

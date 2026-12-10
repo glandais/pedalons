@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { TeamDashboardDto, TeamDetailDto } from '@/api/dto'
-import { firstStepsReads } from './teamHomeData'
+import { firstStepsReads, latestPastRidesWanted } from './teamHomeData'
 
 /**
  * Which extra queries « Premières étapes » needs (docs/LEDGER_*.md WEB-195): the page and the
@@ -50,5 +50,24 @@ describe('firstStepsReads', () => {
       invitations: false,
       rides: false,
     })
+  })
+})
+
+/** The past rides are asked only once the dashboard says none is upcoming (docs/LEDGER_*.md WEB-307). */
+describe('latestPastRidesWanted', () => {
+  const withUpcoming = (publications: unknown[] | undefined) =>
+    ({
+      ...dashboard({}, false),
+      upcomingRides: publications && { publications },
+    }) as unknown as TeamDashboardDto
+
+  it('when the list of upcoming rides is empty', () => {
+    expect(latestPastRidesWanted(withUpcoming([]))).toBe(true)
+  })
+
+  it('not with an upcoming ride, nor without the rides module, nor before the dashboard', () => {
+    expect(latestPastRidesWanted(withUpcoming([{}]))).toBe(false)
+    expect(latestPastRidesWanted(withUpcoming(undefined))).toBe(false)
+    expect(latestPastRidesWanted(undefined)).toBe(false)
   })
 })

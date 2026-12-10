@@ -12,6 +12,7 @@ import {
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { RegisteredBadge, Stat, StateBadge, SurfaceBadge } from '@/components/card/common'
 import { cardState } from '@/utils/cardState'
+import { isOver } from '@/utils/publicationEnd'
 import type { RideDto, RideGroupSummaryDto } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
@@ -25,11 +26,12 @@ interface UpcomingRideCardProps {
 }
 
 /**
- * A card of « Sorties à venir »: the distance the server computes for the reader
+ * A card of « Sorties à venir », or of the « Dernières sorties » that stand in for it: the distance the server computes for the reader
  * (`RideDto.displayDistance`: their group's route, else the one every group rides), then one line
  * per group with its fill. Registration happens on the
  * ride page, where the groups can be compared: « S'inscrire » leads there — or a disabled
- * « Complet » when every group is full and the reader is in none.
+ * « Complet » when every group is full and the reader is in none. A ride over, or cancelled, only
+ * offers « Voir la sortie ».
  */
 export function UpcomingRideCard({ ride }: UpcomingRideCardProps) {
   const { t } = useTranslation()
@@ -41,8 +43,9 @@ export function UpcomingRideCard({ ride }: UpcomingRideCardProps) {
   const start = startFor(ride)
   // Not registered and every group full: there is no « S'inscrire » to offer.
   const allFull = !ride.registered && groups.length > 0 && groups.every((group) => group.full)
-  // A cancelled ride offers nothing to do (KIT §9, 2026-11-12): « Voir », never « S'inscrire ».
-  const cancelled = ride.status === 'CANCELLED'
+  // A ride cancelled (KIT §9, 2026-11-12) or over (WEB-307) is not joined any more: « Voir », never
+  // « S'inscrire ».
+  const closed = ride.status === 'CANCELLED' || isOver(ride)
 
   return (
     <Paper withBorder radius="md" p="md" data-testid="dashboard-ride-card">
@@ -119,7 +122,7 @@ export function UpcomingRideCard({ ride }: UpcomingRideCardProps) {
         )}
 
         <Group gap="xs" mt="auto">
-          {allFull && !cancelled ? (
+          {allFull && !closed ? (
             // Nowhere left to join: « Complet », not an « S'inscrire » that leads to full groups
             // (docs/LEDGER_*.md WEB-167 N4).
             <Button size="xs" variant="filled" disabled data-testid="dashboard-ride-full">
@@ -130,9 +133,9 @@ export function UpcomingRideCard({ ride }: UpcomingRideCardProps) {
               component={PrefetchLink}
               to={ridePath}
               size="xs"
-              variant={ride.registered || cancelled ? 'light' : 'filled'}
+              variant={ride.registered || closed ? 'light' : 'filled'}
             >
-              {ride.registered || cancelled
+              {ride.registered || closed
                 ? t('home.nextRide.view')
                 : t('teams.dashboard.ride.register')}
             </Button>

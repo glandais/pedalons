@@ -10,8 +10,8 @@ interface DashboardSectionProps {
   title: string
   /** « Voir tout »: the full list this section previews. */
   seeAllTo?: string
-  /** Shown instead of the children when the section has nothing to list. */
-  empty?: string
+  /** Shown instead of the children when the section has nothing to list: a sentence, or a block. */
+  empty?: ReactNode
   isEmpty?: boolean
   /** Side panels are framed and use a smaller heading, like the mockup's aside. */
   framed?: boolean
@@ -50,12 +50,14 @@ export function DashboardSection({
         )}
       </Group>
       <ErrorBoundary variant="inline">
-        {isEmpty ? (
+        {!isEmpty ? (
+          children
+        ) : typeof empty === 'string' ? (
           <Text size="sm" c="dimmed">
             {empty}
           </Text>
         ) : (
-          children
+          empty
         )}
       </ErrorBoundary>
     </Stack>

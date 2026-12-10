@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test'
 import type { PostDto, RideDto, TeamDashboardDto, TeamDetailDto } from '../src/api/dto'
 import { newAd } from './support/ads'
 import { ApiError, apiGet, type AuthResponse } from './support/api'
-import { addMember, newTeam, newUser, signIn } from './support/data'
+import { addMember, markdownMedia, newTeam, newUser, signIn } from './support/data'
+import { wallTimeOf } from './support/dates'
 import { expect, test, unique } from './support/fixtures'
 import { report } from './support/moderation'
 import { newPost } from './support/posts'
@@ -184,6 +185,45 @@ test.describe('the dashboard page', () => {
     await expect(page.getByText(ride.name).first()).toBeVisible()
     await expect(page.getByRole('radio', { name: 'Calendrier' })).toHaveCount(0)
     await expect(page.getByRole('radio', { name: 'Je participe' })).toHaveCount(0)
+  })
+
+  test('a team with nothing to list shows its description, then its past rides (WEB-307)', async ({
+    context,
+    page,
+  }) => {
+    const owner = await newUser(unique('Propriétaire au calme'))
+    const team = await newTeam(owner, unique('Équipe au calme'), {
+      media: markdownMedia('Une équipe qui roule sans se presser.'),
+    })
+    await signIn(context, owner)
+    await page.goto(`/equipes/${team.slug}`)
+
+    const description = section(page, "À propos de l'équipe")
+    await expect(description.getByText('Une équipe qui roule sans se presser.')).toBeVisible()
+    for (const name of [
+      'Vos prochaines sorties',
+      'Sorties à venir',
+      'Dernières sorties',
+      'Dernières publications',
+    ]) {
+      await expect(section(page, name)).toHaveCount(0)
+    }
+
+    const past = await newRide(owner, team.slug, unique('Sortie passée'), {
+      dateTime: wallTimeOf(Date.now() - 7 * 24 * 3600 * 1000),
+    })
+    await page.goto(`/equipes/${team.slug}`)
+    const rides = section(page, 'Dernières sorties')
+    await expect(rides.getByText(past.name)).toBeVisible()
+    await expect(rides.getByText('Terminée', { exact: true })).toBeVisible()
+    await expect(rides.getByRole('link', { name: 'Voir la sortie' })).toBeVisible()
+    await expect(rides.getByRole('link', { name: "S'inscrire" })).toHaveCount(0)
+    await expect(description).toHaveCount(0)
+
+    await section(page, 'Créer depuis un modèle')
+      .getByRole('link', { name: 'Créer un modèle' })
+      .click()
+    await expect(page.getByRole('heading', { name: 'Créer un modèle' })).toBeVisible()
   })
 
   test('the « Agenda » tab lists the rides, not the posts, on its own route', async ({

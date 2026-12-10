@@ -2,12 +2,13 @@ import { Navigate, useParams } from 'react-router-dom'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { useTranslation } from 'react-i18next'
 import { IconUsers, IconCalendar, IconBike, IconMap } from '@tabler/icons-react'
-import { Box, Group, Paper, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { Box, Group, SimpleGrid, Stack, Text, UnstyledButton } from '@mantine/core'
 import { paths } from '../../config/paths'
 import { useTeamAboutData } from './teamAboutData'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { TeamLayout } from '../../components/team/TeamLayout'
-import { MediaDisplay } from '../../components/common/MediaDisplay'
+import { hasTeamDescription } from '@/utils/teamDescription'
+import { TeamDescription } from '../../components/team/TeamDescription'
 import { FormattedDate } from '../../components/common/FormattedDate'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
@@ -56,23 +57,19 @@ export function TeamAboutPage() {
   return (
     <TeamLayout team={team} currentTab="about">
       <Box py="md">
-        <Paper p="lg" withBorder>
-          <Title order={2} mb="md">
-            {t('teams.detail.about.title')}
-          </Title>
-
-          {/* Description */}
-          <Box mb="lg">
-            <MediaDisplay media={team.about} topHeadingLevel={3} />
-            {!team.about?.markdown && (
-              <Text c="dimmed" fs="italic">
-                {t('teams.detail.about.noDescription')}
-              </Text>
-            )}
-          </Box>
+        <TeamDescription team={team}>
+          {!hasTeamDescription(team) && (
+            <Text c="dimmed" fs="italic">
+              {t('teams.detail.about.noDescription')}
+            </Text>
+          )}
 
           {/* Stats */}
-          <Box pt="md" style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}>
+          <Box
+            mt="lg"
+            pt="md"
+            style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
+          >
             <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md">
               {canSeeMembers ? (
                 <UnstyledButton component={PrefetchLink} to={paths.teamMembers(team.slug)}>
@@ -131,7 +128,7 @@ export function TeamAboutPage() {
               )}
             </SimpleGrid>
           </Box>
-        </Paper>
+        </TeamDescription>
       </Box>
     </TeamLayout>
   )
