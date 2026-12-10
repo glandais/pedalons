@@ -41,7 +41,12 @@ const everywhere: Answers = {
   })),
 }
 
-/** No GPS service can be connected on the stack, and it only offers Hammerhead. */
+/**
+ * No GPS service can be connected on the stack, and what it offers depends on the credentials its
+ * database holds for the domain — often none. Production offers all three.
+ */
+const available = change<GpsServiceType[]>(() => ['GARMIN', 'HAMMERHEAD', 'WAHOO'])
+
 const connected: GpsServiceConnectionDto = {
   serviceType: 'GARMIN',
   displayName: 'Garmin Connect',
@@ -52,8 +57,9 @@ const connected: GpsServiceConnectionDto = {
 }
 
 const byPage: Record<string, Answers> = {
+  'device-apps': { 'GET /api/gps/available': available },
   'send-to-gps': {
-    'GET /api/gps/available': change<GpsServiceType[]>(() => ['GARMIN', 'HAMMERHEAD', 'WAHOO']),
+    'GET /api/gps/available': available,
     'GET /api/users/me': change<UserDto>((user) => ({ ...user, connectedServices: [connected] })),
   },
   notifications: {
