@@ -111,10 +111,9 @@ test("a visitor's unhandled error is reported, unless they opted out", async ({ 
 
   await page.goto('/confidentialite')
   await pageHydrated(page)
-  // The switch's input is visually hidden behind its track: the label is what one clicks.
   const preference = page.getByRole('switch', { name: "Rapports d'erreur", exact: true })
   await expect(preference).toBeChecked()
-  await page.getByText("Rapports d'erreur", { exact: true }).click()
+  await preference.click()
   await expect(preference).not.toBeChecked()
 
   await page.goto('/connexion')
