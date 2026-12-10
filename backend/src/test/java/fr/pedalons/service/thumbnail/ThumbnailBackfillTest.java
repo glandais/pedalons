@@ -23,6 +23,7 @@ import fr.pedalons.dto.rides.request.RideRequest;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.infrastructure.image.TestImages;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
 import fr.pedalons.service.change.ContentChanges;
@@ -32,9 +33,9 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.mockito.InjectSpy;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -42,7 +43,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
-import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -78,7 +78,7 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
                   throw new IOException("static-map down");
                 }
                 File output = invocation.getArgument(0);
-                ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
+                Files.write(output.toPath(), TestImages.load(TestImages.WEBP));
                 return new TrackExtent(0.5, 0.25);
               })
           .when(renderer)

@@ -45,3 +45,5 @@ restent tels quels ; un GIF de plus de `IMGPROXY_MAX_ANIMATION_FRAMES` (100) ima
 tronqué ; un JPEG tronqué, que les navigateurs affichaient, est refusé ; la restauration d'une
 vieille sauvegarde MinIO est `OPS-15`. Les exports déjà générés (7 jours) et les sauvegardes
 antérieures (30 jours) gardent les originaux jusqu'à leur expiration.
+
+**Exception (2026-12-10)** : les vignettes de carte dessinées par notre static-map sont stockées telles quelles par `storeRenderedMap`, sans réencodage (`API-265`) ; tout le reste passe toujours par `store()`.

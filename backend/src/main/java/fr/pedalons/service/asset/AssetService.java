@@ -293,6 +293,22 @@ public class AssetService {
    */
   public UploadedFile uploadTempFileToS3(Team team, AssetType type, long fileId, String fileName)
       throws IOException {
+    return uploadTempFile(team, type, fileId, fileName, false);
+  }
+
+  /**
+   * Like {@link #uploadTempFileToS3}, for a map thumbnail our static-map service drew: stored as
+   * drawn, not re-encoded (docs/LEDGER_*.md API-265). Only {@code ThumbnailService} calls it
+   * (ArchitectureTest).
+   */
+  public UploadedFile uploadRenderedMapTempFileToS3(
+      Team team, AssetType type, long fileId, String fileName) throws IOException {
+    return uploadTempFile(team, type, fileId, fileName, true);
+  }
+
+  private UploadedFile uploadTempFile(
+      Team team, AssetType type, long fileId, String fileName, boolean renderedMap)
+      throws IOException {
     File tempFile = getTempFile(fileId);
     // Gone whether it is stored or refused (docs/LEDGER_*.md SEC-42).
     try {
@@ -305,7 +321,10 @@ public class AssetService {
               "file-name", fileName);
       long size;
       try (InputStream fis = new FileInputStream(tempFile)) {
-        size = storageService.store(key, fis, contentType, tempFile.length(), metadata);
+        size =
+            renderedMap
+                ? storageService.storeRenderedMap(key, fis, tempFile.length(), metadata)
+                : storageService.store(key, fis, contentType, tempFile.length(), metadata);
       }
       return new UploadedFile(contentType, size, null);
     } finally {

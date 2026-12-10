@@ -28,6 +28,7 @@ import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.admin.ThumbnailRegenerationRequest;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.infrastructure.image.TestImages;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.asset.AssetRepository;
 import fr.pedalons.service.asset.AssetService;
@@ -38,10 +39,9 @@ import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import java.awt.image.BufferedImage;
 import java.io.File;
+import java.nio.file.Files;
 import java.time.Instant;
-import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -147,7 +147,7 @@ class AdminThumbnailResourceTest extends AbstractResourceTest {
     doAnswer(
             invocation -> {
               File output = invocation.getArgument(0);
-              ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
+              Files.write(output.toPath(), TestImages.load(TestImages.WEBP));
               return new TrackExtent(0.5, 0.25);
             })
         .when(renderer)
@@ -273,7 +273,7 @@ class AdminThumbnailResourceTest extends AbstractResourceTest {
     doAnswer(
             invocation -> {
               File output = invocation.getArgument(0);
-              ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
+              Files.write(output.toPath(), TestImages.load(TestImages.WEBP));
               return new TrackExtent(0.5, 0.25);
             })
         .when(renderer)

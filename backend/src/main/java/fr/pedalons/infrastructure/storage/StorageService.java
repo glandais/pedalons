@@ -39,6 +39,25 @@ public interface StorageService {
       Map<String, String> metadata);
 
   /**
+   * Stores a map thumbnail exactly as our static-map service drew it, without the imgproxy
+   * re-encoding {@link #store} applies: those bytes never held user metadata, and a second lossy
+   * pass costs about a second of CPU each (docs/LEDGER_*.md API-43, API-265).
+   *
+   * <p><strong>Only {@code AssetService} and {@code GpxPreviewService} may call it</strong>
+   * (ArchitectureTest), and only with bytes the renderer wrote: never with anything a person sent.
+   * The content type is fixed to {@code image/webp}.
+   *
+   * @param key the storage key
+   * @param content the input stream containing the WebP
+   * @param contentLength the length of the content in bytes
+   * @param metadata custom metadata to attach to the object
+   * @return the size in bytes of what was stored, {@code contentLength}
+   * @throws IllegalArgumentException if the bytes are not a WebP; nothing is stored
+   */
+  long storeRenderedMap(
+      String key, InputStream content, long contentLength, Map<String, String> metadata);
+
+  /**
    * Retrieves content from the storage backend.
    *
    * @param key the storage key

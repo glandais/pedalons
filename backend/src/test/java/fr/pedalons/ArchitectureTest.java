@@ -22,7 +22,11 @@ import fr.pedalons.domain.common.NotNullableDbValue;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.infrastructure.gpx.GpxXml;
+import fr.pedalons.infrastructure.storage.S3StorageService;
+import fr.pedalons.infrastructure.storage.StorageService;
+import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.bootstrap.BootstrapService;
+import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.limits.TeamMemberLimit;
 import fr.pedalons.service.migration.live.BiketeamLiveMigrationWorker;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -30,13 +34,16 @@ import fr.pedalons.service.security.annotation.Admin;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import fr.pedalons.service.security.annotation.Logged;
 import fr.pedalons.service.security.annotation.Public;
+import fr.pedalons.service.thumbnail.ThumbnailService;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
+import java.io.InputStream;
 import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.Field;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -207,6 +214,38 @@ class ArchitectureTest {
           .because(
               "the parser expands the entities of a DTD without bound: GpxXml.parse refuses them"
                   + " first (docs/LEDGER_*.md SEC-45)");
+
+  @ArchTest
+  static final ArchRule rendered_maps_are_stored_unreencoded_only_by_their_renderers =
+      noClasses()
+          .that()
+          .doNotBelongToAnyOf(AssetService.class, GpxPreviewService.class, S3StorageService.class)
+          .should()
+          .callMethod(
+              StorageService.class,
+              "storeRenderedMap",
+              String.class,
+              InputStream.class,
+              long.class,
+              Map.class)
+          .because(
+              "it skips the imgproxy re-encoding that removes metadata: only bytes our static-map"
+                  + " drew may go through it (docs/LEDGER_*.md API-43, API-265)");
+
+  @ArchTest
+  static final ArchRule rendered_map_upload_is_for_thumbnails_only =
+      noClasses()
+          .that()
+          .doNotBelongToAnyOf(ThumbnailService.class, AssetService.class)
+          .should()
+          .callMethodWhere(
+              com.tngtech.archunit.base.DescribedPredicate.describe(
+                  "is AssetService.uploadRenderedMapTempFileToS3",
+                  call ->
+                      call.getTarget().getOwner().isEquivalentTo(AssetService.class)
+                          && call.getTarget().getName().equals("uploadRenderedMapTempFileToS3")))
+          .because(
+              "it stores a file as drawn, without removing metadata (docs/LEDGER_*.md API-265)");
 
   private static ArchCondition<JavaClass> haveValidAnnotationOnRequestBodyParameters() {
     return new ArchCondition<>("have @Valid annotation on request body parameters") {

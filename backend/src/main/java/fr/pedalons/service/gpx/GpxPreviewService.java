@@ -149,7 +149,6 @@ public class GpxPreviewService {
   private static final List<String> TRACK_FILES = List.of(ORIGINAL_GPX, FILTERED_GPX, FIT);
   private static final String GPX_CONTENT_TYPE = "application/gpx+xml";
   private static final String FIT_CONTENT_TYPE = "application/vnd.ant.fit";
-  private static final String WEBP_CONTENT_TYPE = "image/webp";
 
   /** Previews are throwaway artifacts; keep them for a month, like biketeam's /gpxtool. */
   public static final int RETENTION_DAYS = 30;
@@ -1373,7 +1372,11 @@ public class GpxPreviewService {
       if (extent == null) {
         return null;
       }
-      upload(publicId, THUMBNAIL_LIGHT, temp.toFile(), WEBP_CONTENT_TYPE);
+      try (InputStream is = new FileInputStream(temp.toFile())) {
+        // As drawn, not re-encoded (docs/LEDGER_*.md API-265)
+        storageService.storeRenderedMap(
+            key(publicId, THUMBNAIL_LIGHT), is, temp.toFile().length(), Map.of());
+      }
       return extent;
     } catch (Exception e) {
       LOG.warnf(e, "Thumbnail render/upload failed for GPX preview %s", publicId);
@@ -1408,12 +1411,6 @@ public class GpxPreviewService {
   /** A fresh token for a set of track files. */
   public static long newRevision() {
     return TSID.Factory.getTsid().toLong();
-  }
-
-  /** Uploads one flat file (the thumbnail). */
-  private void upload(UUID publicId, String fileName, File file, String contentType)
-      throws IOException {
-    store(key(publicId, fileName), file, contentType);
   }
 
   private void store(String key, File file, String contentType) throws IOException {

@@ -34,6 +34,7 @@ import fr.pedalons.enums.ElevationState;
 import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.TrackSurfaceState;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.infrastructure.image.TestImages;
 import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsOptions;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsProfile;
@@ -64,9 +65,9 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.mockito.InjectSpy;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -76,7 +77,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -122,7 +122,7 @@ class ElevationRefreshTest extends AbstractResourceTest {
       doAnswer(
               invocation -> {
                 File output = invocation.getArgument(0);
-                ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", output);
+                Files.write(output.toPath(), TestImages.load(TestImages.WEBP));
                 return new TrackExtent(0.5, 0.25);
               })
           .when(renderer)

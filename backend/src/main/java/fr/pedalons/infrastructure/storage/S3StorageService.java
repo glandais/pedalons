@@ -138,8 +138,9 @@ public class S3StorageService implements StorageService {
    * Stores {@code content}; an image is stored re-encoded, hence without its metadata.
    *
    * <p>The one place every file reaches the bucket through — uploaded assets and attachments,
-   * avatars, generated thumbnails, the biketeam import — hence the one place metadata is removed,
-   * so that no new write path can forget to (docs/LEDGER_*.md API-43). The format is read from the
+   * avatars, the biketeam import — hence the one place metadata is removed, so that no new write
+   * path can forget to (docs/LEDGER_*.md API-43). The one exception is {@link #storeRenderedMap},
+   * for the map thumbnails we draw ourselves (API-265). The format is read from the
    * bytes, not from {@code contentType}: a JPEG uploaded as an attachment under a generic type is
    * re-encoded all the same, and stored under the content type of what imgproxy wrote (a HEIC
    * becomes an {@code image/jpeg}, see {@link ImageFormat}).
@@ -187,6 +188,24 @@ public class S3StorageService implements StorageService {
       } finally {
         delete(originalKey);
       }
+    } catch (IOException e) {
+      throw new UncheckedIOException("Failed to store " + key, e);
+    }
+  }
+
+  @Override
+  public long storeRenderedMap(
+      String key, InputStream content, long contentLength, Map<String, String> metadata) {
+    try {
+      BufferedInputStream in = new BufferedInputStream(content, 8192);
+      in.mark(ImageFormat.SNIFF_LENGTH);
+      ImageFormat format = ImageFormat.sniff(in.readNBytes(ImageFormat.SNIFF_LENGTH));
+      in.reset();
+      if (format != ImageFormat.WEBP) {
+        throw new IllegalArgumentException("A rendered map is a WebP, not " + format + ": " + key);
+      }
+      put(key, in, ImageFormat.WEBP.storedMimeType(), contentLength, metadata);
+      return contentLength;
     } catch (IOException e) {
       throw new UncheckedIOException("Failed to store " + key, e);
     }

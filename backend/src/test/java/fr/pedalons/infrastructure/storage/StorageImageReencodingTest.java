@@ -106,6 +106,34 @@ class StorageImageReencodingTest extends AbstractBaseTest {
     assertFalse(originalsLeft(), "the original must not stay in the bucket");
   }
 
+  // docs/LEDGER_*.md API-265
+  @Test
+  void storesARenderedMapAsDrawn() throws IOException {
+    byte[] webp = TestImages.load("photo.webp");
+
+    long size =
+        storageService.storeRenderedMap(
+            key, new ByteArrayInputStream(webp), webp.length, java.util.Map.of());
+
+    assertEquals(webp.length, size);
+    assertArrayEquals(webp, stored());
+    assertEquals("image/webp", storedContentType());
+    assertFalse(originalsLeft(), "nothing goes through tmp/reencode");
+  }
+
+  @Test
+  void refusesARenderedMapThatIsNotAWebp() throws IOException {
+    byte[] jpeg = TestImages.load(TestImages.JPEG);
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            storageService.storeRenderedMap(
+                key, new ByteArrayInputStream(jpeg), jpeg.length, java.util.Map.of()));
+
+    assertFalse(storageService.exists(key));
+  }
+
   @Test
   void rotatesAPhotoUpright() throws IOException {
     store(TestImages.load(TestImages.JPEG), "image/jpeg");

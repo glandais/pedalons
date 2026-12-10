@@ -374,7 +374,7 @@ public class ThumbnailService {
       Files.move(rendered.toPath(), temp.toPath(), StandardCopyOption.REPLACE_EXISTING);
       stored =
           assetService
-              .uploadTempFileToS3(entity.getTeam(), assetType, fileId, fileName)
+              .uploadRenderedMapTempFileToS3(entity.getTeam(), assetType, fileId, fileName)
               .withTrackExtent(extent);
     } catch (Exception e) {
       LOG.warnv(
@@ -472,7 +472,7 @@ public class ThumbnailService {
           fileId,
           fileName,
           assetService
-              .uploadTempFileToS3(entity.getTeam(), type, fileId, fileName)
+              .uploadRenderedMapTempFileToS3(entity.getTeam(), type, fileId, fileName)
               .withTrackExtent(extent));
     } finally {
       // Still there only when the upload did not complete
