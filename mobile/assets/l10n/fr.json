@@ -654,12 +654,10 @@
         }
       },
       "myUpcoming": {
-        "title": "Vos prochaines sorties",
-        "empty": "Aucune inscription à une sortie à venir dans cette équipe."
+        "title": "Vos prochaines sorties"
       },
       "upcomingRides": {
         "title": "Sorties à venir",
-        "empty": "Aucune sortie n'est prévue pour le moment.",
         "noRoute": "Aucun parcours associé",
         "groupStart": "départ {time}",
         "registeredCount": {
@@ -673,9 +671,11 @@
           "other": "{} inscriptions sur {max}"
         }
       },
+      "pastRides": {
+        "title": "Dernières sorties"
+      },
       "latestPosts": {
-        "title": "Dernières publications",
-        "empty": "Aucune publication pour le moment."
+        "title": "Dernières publications"
       },
       "newRoutes": {
         "title": "Nouveaux parcours",

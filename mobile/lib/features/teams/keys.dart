@@ -185,6 +185,9 @@ class TeamDashboardKeys {
 
   final myUpcoming = const _TeamDashboardKey('myUpcoming');
   final upcomingRides = const _TeamDashboardKey('upcomingRides');
+  final pastRides = const _TeamDashboardKey('pastRides');
+  final description = const _TeamDashboardKey('description');
+  final templateCreateButton = const _TeamDashboardKey('templateCreateButton');
   final latestPosts = const _TeamDashboardKey('latestPosts');
   final newRoutes = const _TeamDashboardKey('newRoutes');
   final latestAds = const _TeamDashboardKey('latestAds');

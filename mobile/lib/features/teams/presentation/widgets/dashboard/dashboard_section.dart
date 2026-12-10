@@ -11,10 +11,10 @@ import '../../../../../core/utils/link_launcher.dart';
 /// Une section du tableau de bord : un titre sans article, une action « Voir
 /// tout » quand la section a une page entière derrière elle, puis son contenu.
 ///
-/// Une section sans contenu **reste** — avec sa phrase d'état vide — tant que
-/// le module de l'équipe est actif : c'est le `null` de l'API, et lui seul, qui
-/// la fait disparaître. « Aucune sortie à venir » est une information ; une
-/// section qui s'efface sans rien dire n'en est pas une.
+/// Les inscriptions, les sorties et les publications n'apparaissent que si
+/// elles ont quelque chose à montrer (docs/LEDGER_*.md MOB-242) ; les modèles,
+/// les parcours et les annonces restent, avec leur phrase d'état vide, tant que
+/// le module de l'équipe est actif (le `null` de l'API les fait disparaître).
 class DashboardSection extends StatelessWidget {
   const DashboardSection({
     super.key,

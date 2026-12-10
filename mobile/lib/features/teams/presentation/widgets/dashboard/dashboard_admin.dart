@@ -27,7 +27,8 @@ import 'dashboard_section.dart';
 /// « Créer depuis un modèle » : les modèles de sortie de l'équipe, leur nombre
 /// de groupes et leur prochain numéro. Une ligne ouvre l'éditeur de sortie
 /// partant du modèle ; « Gérer les modèles » ouvre leur liste dans l'app
-/// (ledger `MOB-78`).
+/// (ledger `MOB-78`). Sans modèle, « Créer un modèle » ouvre son formulaire
+/// (docs/LEDGER_*.md MOB-242).
 class DashboardTemplates extends StatelessWidget {
   const DashboardTemplates({
     super.key,
@@ -47,7 +48,31 @@ class DashboardTemplates extends StatelessWidget {
       actionLabel: 'teams.dashboard.templates.manage'.tr(),
       actionKey: keys.teamDashboard.templatesManageButton,
       child: list.templates.isEmpty
-          ? DashboardEmptyLine(message: 'teams.dashboard.templates.empty'.tr())
+          ? PdlCard(
+              flat: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    'teams.dashboard.templates.empty'.tr(),
+                    style: context.pdlText.sub.copyWith(
+                      color: context.pdl.textDimmed,
+                    ),
+                  ),
+                  const SizedBox(height: PdlSpacing.chipGap),
+                  PdlButton(
+                    key: keys.teamDashboard.templateCreateButton,
+                    label: 'lists.createLabel.template'.tr(),
+                    icon: PdlIcons.add,
+                    variant: PdlButtonVariant.outline,
+                    size: PdlButtonSize.sm,
+                    onPressed: () =>
+                        context.push(Paths.rideTemplateNew(teamSlug)),
+                  ),
+                ],
+              ),
+            )
           : PdlCard(
               padding: PdlCardPadding.none,
               child: Column(

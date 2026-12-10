@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +23,7 @@ import 'package:pedalons/features/teams/presentation/pages/team_dashboard_page.d
 import 'package:pedalons/features/teams/presentation/pages/team_home_page.dart';
 import 'package:pedalons/features/teams/presentation/widgets/team_sections.dart';
 import 'package:pedalons/features/teams/providers/team_first_steps_provider.dart';
+import 'package:pedalons/features/teams/providers/team_past_rides_provider.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,6 +64,7 @@ void main() {
     bool routed = false,
     UserDto? user,
     FirstStepsState? firstSteps,
+    Future<List<PublicationDtoRide>>? pastRides,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -85,6 +89,11 @@ void main() {
                 path: PathVariants.rideTemplates(':teamSlug')['fr']!,
                 builder: (BuildContext _, GoRouterState state) =>
                     Text('liste modèles ${state.pathParameters['teamSlug']}'),
+              ),
+              GoRoute(
+                path: PathVariants.rideTemplateNew(':teamSlug')['fr']!,
+                builder: (BuildContext _, GoRouterState state) =>
+                    Text('nouveau modèle ${state.pathParameters['teamSlug']}'),
               ),
               GoRoute(
                 path: PathVariants.routeNew(':teamSlug')['fr']!,
@@ -116,6 +125,13 @@ void main() {
           // Sans réseau : ce que les « Premières étapes » liraient de l'équipe.
           teamFirstStepsProvider.overrideWith(
             (Ref ref, String slug) async => firstSteps,
+          ),
+          teamPastRidesProvider.overrideWith(
+            (Ref ref, String slug) =>
+                pastRides ??
+                Future<List<PublicationDtoRide>>.value(
+                  const <PublicationDtoRide>[],
+                ),
           ),
         ],
         child: router == null
@@ -769,6 +785,151 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byKey(keys.teamDashboard.admin), findsOneWidget);
+    });
+  });
+
+  // Pas de bloc vide (docs/LEDGER_*.md MOB-242).
+  group('rien à montrer', () {
+    final PublicationDtoRide pastRide = _ride(
+      slug: 'sortie-passee',
+      name: 'Sortie passée',
+      groups: <RideGroupSummaryDto>[
+        _group(id: 'g-p', name: 'Groupe A', count: 14, max: 14),
+      ],
+    ) as PublicationDtoRide;
+
+    TeamDashboardDto bare({
+      String role = 'MEMBER',
+      String markdown = 'Le club du Nord.',
+    }) {
+      final TeamDashboardDto d = _dashboard(role: role);
+      return d.copyWith(
+        team: d.team.copyWith(about: kEmptyMedia.copyWith(markdown: markdown)),
+        myUpcoming: _list(const <PublicationDto>[]),
+        upcomingRides: _list(const <PublicationDto>[]),
+        latestPosts: _list(const <PublicationDto>[]),
+      );
+    }
+
+    testWidgets('aucun des trois blocs, la présentation à la place', (
+      WidgetTester tester,
+    ) async {
+      await renderBody(tester, bare());
+
+      expect(find.byKey(keys.teamDashboard.myUpcoming), findsNothing);
+      expect(find.byKey(keys.teamDashboard.upcomingRides), findsNothing);
+      expect(find.byKey(keys.teamDashboard.pastRides), findsNothing);
+      expect(find.byKey(keys.teamDashboard.latestPosts), findsNothing);
+      expect(find.byKey(keys.teamDashboard.description), findsOneWidget);
+      expect(find.byKey(keys.teamDashboard.newRoutes), findsOneWidget);
+    });
+
+    testWidgets('un module désactivé compte pour rien', (
+      WidgetTester tester,
+    ) async {
+      await renderBody(
+        tester,
+        bare().copyWith(
+          myUpcoming: null,
+          upcomingRides: null,
+          latestPosts: null,
+        ),
+      );
+      expect(find.byKey(keys.teamDashboard.description), findsOneWidget);
+    });
+
+    testWidgets('sans présentation écrite, rien', (WidgetTester tester) async {
+      await renderBody(tester, bare(markdown: ' '));
+      expect(find.byKey(keys.teamDashboard.description), findsNothing);
+    });
+
+    testWidgets('la présentation attend la réponse sur les sorties passées', (
+      WidgetTester tester,
+    ) async {
+      await renderBody(
+        tester,
+        bare(),
+        pastRides: Completer<List<PublicationDtoRide>>().future,
+      );
+      expect(find.byKey(keys.teamDashboard.description), findsNothing);
+      expect(find.byType(PdlSkeletonCardList), findsOneWidget);
+    });
+
+    testWidgets('sans sortie à venir, les dernières : « Terminée », « Voir la '
+        'sortie », plus rien à rejoindre', (WidgetTester tester) async {
+      await renderBody(
+        tester,
+        bare(),
+        pastRides: Future<List<PublicationDtoRide>>.value(<PublicationDtoRide>[
+          pastRide,
+        ]),
+      );
+
+      final Finder past = find.byKey(keys.teamDashboard.pastRides);
+      expect(past, findsOneWidget);
+      Finder inPast(String text) =>
+          find.descendant(of: past, matching: find.text(text));
+      expect(inPast('Dernières sorties'), findsOneWidget);
+      expect(inPast('TERMINÉE'), findsOneWidget);
+      expect(inPast('Voir la sortie'), findsOneWidget);
+      expect(inPast('S\'inscrire'), findsNothing);
+      expect(
+        find.byKey(keys.teamDashboard.rideFullButton('sortie-passee')),
+        findsNothing,
+      );
+      expect(find.byKey(keys.teamDashboard.description), findsNothing);
+    });
+
+    testWidgets('une publication suffit à écarter la présentation', (
+      WidgetTester tester,
+    ) async {
+      await renderBody(
+        tester,
+        bare().copyWith(latestPosts: _dashboard(role: 'MEMBER').latestPosts),
+      );
+      expect(find.byKey(keys.teamDashboard.latestPosts), findsOneWidget);
+      expect(find.byKey(keys.teamDashboard.description), findsNothing);
+    });
+
+    testWidgets('sans modèle, « Créer un modèle » ouvre son formulaire', (
+      WidgetTester tester,
+    ) async {
+      setCurrentLocale('fr');
+      final TeamDashboardDto d = _dashboard(role: 'ORGANIZER');
+      await renderBody(tester, d);
+      expect(find.byKey(keys.teamDashboard.templateCreateButton), findsNothing);
+
+      await renderBody(
+        tester,
+        d.copyWith(
+          organizer: d.organizer!.copyWith(
+            rideTemplates: d.organizer!.rideTemplates!.copyWith(
+              templates: const <RideTemplateDto>[],
+              total: 0,
+            ),
+          ),
+        ),
+        routed: true,
+      );
+      final Finder create = find.byKey(keys.teamDashboard.templateCreateButton);
+      await tester.ensureVisible(create);
+      await tester.tap(create);
+      await settle(tester);
+      expect(find.text('nouveau modèle n-peloton'), findsOneWidget);
+    });
+
+    testWidgets('rien ne déborde à la largeur d\'un téléphone', (
+      WidgetTester tester,
+    ) async {
+      await renderBody(
+        tester,
+        bare(role: 'ORGANIZER'),
+        size: const Size(320, 9000),
+        pastRides: Future<List<PublicationDtoRide>>.value(<PublicationDtoRide>[
+          pastRide,
+        ]),
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 

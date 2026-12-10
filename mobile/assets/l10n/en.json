@@ -654,12 +654,10 @@
         }
       },
       "myUpcoming": {
-        "title": "Your upcoming rides",
-        "empty": "You are not registered for any upcoming ride in this team."
+        "title": "Your upcoming rides"
       },
       "upcomingRides": {
         "title": "Upcoming rides",
-        "empty": "No ride is planned for now.",
         "noRoute": "No route attached",
         "groupStart": "leaves at {time}",
         "registeredCount": {
@@ -673,9 +671,11 @@
           "other": "{} registered out of {max}"
         }
       },
+      "pastRides": {
+        "title": "Latest rides"
+      },
       "latestPosts": {
-        "title": "Latest posts",
-        "empty": "No post for now."
+        "title": "Latest posts"
       },
       "newRoutes": {
         "title": "New routes",

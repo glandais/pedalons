@@ -39,15 +39,11 @@ class DashboardLatestPosts extends StatelessWidget {
       key: keys.teamDashboard.latestPosts,
       title: 'teams.dashboard.latestPosts.title'.tr(),
       onViewAll: onViewAll,
-      child: posts.isEmpty
-          ? DashboardEmptyLine(
-              message: 'teams.dashboard.latestPosts.empty'.tr(),
-            )
-          : DashboardCardColumn(
-              children: <Widget>[
-                for (final PublicationDtoPost p in posts) _PostRow(post: p),
-              ],
-            ),
+      child: DashboardCardColumn(
+        children: <Widget>[
+          for (final PublicationDtoPost p in posts) _PostRow(post: p),
+        ],
+      ),
     );
   }
 }

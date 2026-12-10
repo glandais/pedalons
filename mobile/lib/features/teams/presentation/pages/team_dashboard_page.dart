@@ -18,6 +18,7 @@ import '../../../../keys.dart';
 import '../../../rides/presentation/ride_editor_location.dart';
 import '../../../routes/presentation/route_create_actions.dart';
 import '../../providers/team_dashboard_provider.dart';
+import '../../providers/team_past_rides_provider.dart';
 import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
 import '../widgets/dashboard/dashboard_admin.dart';
@@ -25,6 +26,7 @@ import '../widgets/dashboard/dashboard_first_steps.dart';
 import '../widgets/dashboard/dashboard_content.dart';
 import '../widgets/dashboard/dashboard_rides.dart';
 import '../widgets/dashboard/dashboard_todo.dart';
+import '../widgets/team_description.dart';
 import '../widgets/team_sections.dart';
 
 /// Le tableau de bord d'une équipe — la section par défaut, **pour tout le
@@ -137,16 +139,40 @@ class TeamDashboardPage extends ConsumerWidget {
 /// L'ordre est celui de la maquette : l'en-tête et ses actions, « À traiter »,
 /// ce qui concerne le membre lui-même, la vie de l'équipe, l'administration,
 /// puis les parcours et les annonces.
-class TeamDashboardBody extends StatelessWidget {
+///
+/// Les inscriptions, les sorties et les publications n'ont pas de bloc vide
+/// (docs/LEDGER_*.md MOB-242) : sans sortie à venir, les dernières sorties ;
+/// sans rien du tout, la présentation de l'équipe.
+class TeamDashboardBody extends ConsumerWidget {
   const TeamDashboardBody({super.key, required this.dashboard});
 
   final TeamDashboardDto dashboard;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final TeamDashboardDto d = dashboard;
     final TeamDetailDto team = d.team;
     final TeamDashboardOrganizerDto? organizer = d.organizer;
+
+    final bool hasMine = d.myUpcoming?.publications.isNotEmpty ?? false;
+    final bool hasUpcoming = d.upcomingRides?.publications.isNotEmpty ?? false;
+    final bool hasPosts = d.latestPosts?.publications.isNotEmpty ?? false;
+    // Lues seulement quand rien n'est à venir ; illisibles, il n'y en a pas.
+    final AsyncValue<List<PublicationDtoRide>> past =
+        d.upcomingRides != null && !hasUpcoming
+        ? ref.watch(teamPastRidesProvider(team.slug))
+        : const AsyncData<List<PublicationDtoRide>>(<PublicationDtoRide>[]);
+    final List<PublicationDtoRide> pastRides =
+        past.value ?? const <PublicationDtoRide>[];
+    final bool pastPending = !past.hasValue && !past.hasError;
+    // La présentation attend la réponse, pour ne pas paraître puis s'effacer.
+    final bool showDescription =
+        !hasMine &&
+        !hasUpcoming &&
+        !hasPosts &&
+        pastRides.isEmpty &&
+        !pastPending &&
+        hasTeamDescription(team);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,20 +185,37 @@ class TeamDashboardBody extends StatelessWidget {
           DashboardTodo(teamSlug: team.slug, data: organizer),
         // « Voir tout » mène à l'Agenda et aux Publications, comme au site
         // (ledger `MOB-60`) : « Je participe » pour « Mes prochaines ».
-        if (d.myUpcoming != null)
+        if (showDescription)
+          Padding(
+            key: keys.teamDashboard.description,
+            padding: const EdgeInsets.only(top: PdlSpacing.section),
+            child: TeamDescription(team: team),
+          ),
+        if (hasMine)
           DashboardMyUpcoming(
             list: d.myUpcoming!,
             onViewAll: () => context.go(
               '${Paths.teamAgenda(team.slug)}?$kAgendaScopeParam=me',
             ),
           ),
-        if (d.upcomingRides != null)
+        if (hasUpcoming)
           DashboardUpcomingRides(
             list: d.upcomingRides!,
             canEdit: organizer != null,
             onViewAll: () => context.go(Paths.teamAgenda(team.slug)),
           ),
-        if (d.latestPosts != null)
+        if (pastPending)
+          const Padding(
+            padding: EdgeInsets.only(top: PdlSpacing.section),
+            child: PdlSkeletonCardList(count: 1),
+          ),
+        if (pastRides.isNotEmpty)
+          DashboardPastRides(
+            rides: pastRides,
+            canEdit: organizer != null,
+            onViewAll: () => context.go(Paths.teamAgenda(team.slug)),
+          ),
+        if (hasPosts)
           DashboardLatestPosts(
             list: d.latestPosts!,
             onViewAll: () => context.go(Paths.teamPosts(team.slug)),

@@ -11,11 +11,10 @@ import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
-import '../../../../core/widgets/markdown_content.dart';
-import '../../../../core/widgets/media_attachments.dart';
 import '../../../../keys.dart';
 import '../../domain/team_page_badge.dart';
 import '../../providers/team_providers.dart';
+import '../widgets/team_description.dart';
 
 /// A team's About section: its presentation and its free pages.
 ///
@@ -90,21 +89,7 @@ class TeamAboutPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: PdlSpacing.section),
                 ],
-                if (team.about.markdown.trim().isNotEmpty) ...<Widget>[
-                  PdlSectionHeader(title: 'teams.about'.tr()),
-                  MarkdownContent(
-                    data: team.about.markdown,
-                    images: team.about.assets.images,
-                  ),
-                  const SizedBox(height: PdlSpacing.section),
-                ],
-                if (team.about.assets.attachments.isNotEmpty) ...<Widget>[
-                  MediaAttachments(
-                    attachments: team.about.assets.attachments,
-                    spacingBefore: 0,
-                  ),
-                  const SizedBox(height: PdlSpacing.section),
-                ],
+                TeamDescription(team: team),
                 if (pages.isNotEmpty) ...<Widget>[
                   PdlSectionHeader(title: 'teams.aboutPage.pages'.tr()),
                   Text('teams.aboutPage.pagesHint'.tr(), style: t.xs),
@@ -120,7 +105,7 @@ class TeamAboutPage extends ConsumerWidget {
                           context.push(Paths.teamPage(teamSlug, pages[i].slug)),
                     ),
                 ],
-                if (team.about.markdown.trim().isEmpty &&
+                if (!hasTeamDescription(team) &&
                     team.about.assets.attachments.isEmpty &&
                     pages.isEmpty)
                   Padding(

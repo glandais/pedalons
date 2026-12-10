@@ -64,17 +64,15 @@ class DashboardMyUpcoming extends StatelessWidget {
       key: keys.teamDashboard.myUpcoming,
       title: 'teams.dashboard.myUpcoming.title'.tr(),
       onViewAll: onViewAll,
-      child: rows.isEmpty
-          ? DashboardEmptyLine(message: 'teams.dashboard.myUpcoming.empty'.tr())
-          : DashboardCardColumn(
-              children: <Widget>[
-                for (final PublicationDto p in rows)
-                  _MyUpcomingRow(
-                    key: keys.teamDashboard.myUpcomingRow(p.slug),
-                    publication: p,
-                  ),
-              ],
+      child: DashboardCardColumn(
+        children: <Widget>[
+          for (final PublicationDto p in rows)
+            _MyUpcomingRow(
+              key: keys.teamDashboard.myUpcomingRow(p.slug),
+              publication: p,
             ),
+        ],
+      ),
     );
   }
 }
@@ -416,21 +414,47 @@ class DashboardUpcomingRides extends StatelessWidget {
       title: 'teams.dashboard.upcomingRides.title'.tr(),
       count: list.total > 0 ? '${list.total}' : null,
       onViewAll: onViewAll,
-      child: rides.isEmpty
-          ? DashboardEmptyLine(
-              message: 'teams.dashboard.upcomingRides.empty'.tr(),
-            )
-          : DashboardCardColumn(
-              children: <Widget>[
-                for (final PublicationDtoRide r in rides)
-                  DashboardRideCard(ride: r, canEdit: canEdit),
-              ],
-            ),
+      child: DashboardCardColumn(
+        children: <Widget>[
+          for (final PublicationDtoRide r in rides)
+            DashboardRideCard(ride: r, canEdit: canEdit),
+        ],
+      ),
     );
   }
 }
 
-/// La carte d'une sortie à venir : revêtement, distance et dénivelé donnés
+/// « Dernières sorties » : les sorties terminées qui tiennent la place de
+/// « Sorties à venir » quand il n'y en a aucune (docs/LEDGER_*.md MOB-242).
+class DashboardPastRides extends StatelessWidget {
+  const DashboardPastRides({
+    super.key,
+    required this.rides,
+    required this.canEdit,
+    this.onViewAll,
+  });
+
+  final List<PublicationDtoRide> rides;
+  final bool canEdit;
+  final VoidCallback? onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return DashboardSection(
+      key: keys.teamDashboard.pastRides,
+      title: 'teams.dashboard.pastRides.title'.tr(),
+      onViewAll: onViewAll,
+      child: DashboardCardColumn(
+        children: <Widget>[
+          for (final PublicationDtoRide r in rides)
+            DashboardRideCard(ride: r, canEdit: canEdit, finished: true),
+        ],
+      ),
+    );
+  }
+}
+
+/// La carte d'une sortie, à venir ou terminée : revêtement, distance et dénivelé donnés
 /// par le serveur pour la personne qui lit, et une
 /// barre de remplissage par groupe.
 class DashboardRideCard extends ConsumerWidget {
@@ -438,10 +462,15 @@ class DashboardRideCard extends ConsumerWidget {
     super.key,
     required this.ride,
     required this.canEdit,
+    this.finished = false,
   });
 
   final PublicationDtoRide ride;
   final bool canEdit;
+
+  /// Une sortie terminée : le badge « Terminée », et « Voir la sortie »
+  /// toujours — ni « S'inscrire », ni « Complet ».
+  final bool finished;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -484,6 +513,11 @@ class DashboardRideCard extends ConsumerWidget {
                 PdlBadge(
                   label: AppFormatters.surfaceName(ride.surfaceType!),
                   tone: SurfaceType.fromJson(ride.surfaceType!).tone(c),
+                ),
+              if (finished)
+                PdlBadge(
+                  label: 'rides.finished'.tr(),
+                  tone: PdlDerivedTones.done(c),
                 ),
               if (registered)
                 PdlBadge(
@@ -565,7 +599,7 @@ class DashboardRideCard extends ConsumerWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: registered
+                child: registered || finished
                     ? PdlButton(
                         label: 'home.viewRide'.tr(),
                         variant: PdlButtonVariant.outline,
