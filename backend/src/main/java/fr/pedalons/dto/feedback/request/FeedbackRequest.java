@@ -8,7 +8,7 @@ import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
-@Schema(description = "A bug report or a suggestion written by a member")
+@Schema(description = "A bug report or a suggestion, written by a member or a visitor")
 @ValidateSchema
 public record FeedbackRequest(
     @Schema(description = "Bug or suggestion", required = true) FeedbackKind kind,
@@ -17,7 +17,8 @@ public record FeedbackRequest(
             description =
                 "What happened, in the member's words. Required for a suggestion; optional for a"
                     + " bug, whose member may not know what went wrong — the context, error and log"
-                    + " then speak for them.")
+                    + " then speak for them — but not without a session, unless an error is"
+                    + " attached.")
         @Size(min = 10, max = 5000)
         String message,
     @Schema(description = "Client, device and screen", required = true) @Valid

@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
 /**
- * One automatic report of an unhandled error by a member's client. Stored redacted, purged after
+ * One automatic report of an unhandled error by a client, signed in or not. Stored redacted, purged after
  * {@code FeedbackService#OCCURRENCE_RETENTION_DAYS} days.
  */
 @Setter
@@ -43,9 +43,10 @@ public class ErrorOccurrence {
   @JoinColumn(name = "domain_id", nullable = false)
   private Domain domain;
 
+  /** Null when it came without a session (docs/LEDGER_*.md ISSUE-5). */
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "user_id", nullable = false)
-  private User user;
+  @JoinColumn(name = "user_id")
+  private @Nullable User user;
 
   @Column(name = "app_version", nullable = false, length = 50)
   private String appVersion;

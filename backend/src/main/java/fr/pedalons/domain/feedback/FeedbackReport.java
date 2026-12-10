@@ -20,12 +20,13 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
 /**
- * A bug report or a suggestion a member wrote from the app or the site, with the technical context
+ * A bug report or a suggestion someone wrote from the app or the site, with the technical context
  * their client attached. Published as an issue of the private feedback repository by {@code
  * FeedbackGithubWorker}; the row is the source of truth and outlives a GitHub outage.
  *
  * <p>Context, error and log are stored already redacted (see {@code LogRedactor}). The message is
- * stored as written, and redacted only in the issue.
+ * stored as written, and redacted only in the issue — but a visitor's, redacted before it is stored:
+ * nobody can export or erase it from an account.
  */
 @Setter
 @Getter
@@ -45,9 +46,10 @@ public class FeedbackReport {
   @JoinColumn(name = "domain_id", nullable = false)
   private Domain domain;
 
+  /** Null when it came without a session (docs/LEDGER_*.md ISSUE-5). */
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "user_id", nullable = false)
-  private User user;
+  @JoinColumn(name = "user_id")
+  private @Nullable User user;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "kind", nullable = false, length = 20)

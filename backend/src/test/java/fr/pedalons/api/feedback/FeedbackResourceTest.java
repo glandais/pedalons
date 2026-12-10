@@ -161,11 +161,15 @@ class FeedbackResourceTest extends AbstractResourceTest {
 
   // ------------------------------------------------------------------ written reports
 
+  /** The site does without one, see {@link FeedbackVisitorResourceTest}. */
   @Test
-  void feedback_requiresAMember() {
+  void feedback_fromTheApp_requiresAMember() {
+    ClientContextDto app =
+        new ClientContextDto(
+            ClientPlatform.IOS, "1.0.0", null, null, null, null, null, null, null, null);
     given()
         .contentType("application/json")
-        .body(feedback(null))
+        .body(new FeedbackRequest(FeedbackKind.BUG, "La page reste blanche", app, null, null))
         .when()
         .post("/api/feedback")
         .then()

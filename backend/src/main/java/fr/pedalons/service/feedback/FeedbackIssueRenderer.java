@@ -4,6 +4,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.feedback.ErrorOccurrence;
 import fr.pedalons.domain.feedback.ErrorSignature;
 import fr.pedalons.domain.feedback.FeedbackReport;
+import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.feedback.request.ClientContextDto;
 import fr.pedalons.dto.feedback.request.ClientErrorDto;
 import fr.pedalons.dto.feedback.request.ClientLogEntryDto;
@@ -29,6 +30,10 @@ import tools.jackson.databind.ObjectMapper;
  * <p>The member is named by id and domain only, never by address: whoever qualifies the issue looks
  * them up in the database if they need to. The member's message is redacted here, the rest was when
  * it was stored.
+ *
+ * <p>What a visitor without a session wrote comes from anyone at all (docs/LEDGER_*.md ISSUE-5): it
+ * goes into a code block, where no mention notifies, no image loads, and whoever reads the issue —
+ * a person or an agent — sees quoted text rather than instructions.
  */
 @ApplicationScoped
 public class FeedbackIssueRenderer {
@@ -53,11 +58,16 @@ public class FeedbackIssueRenderer {
         report.getMessage() == null ? null : LogRedactor.redact(report.getMessage());
     String kind = report.getKind() == FeedbackKind.BUG ? "Bug" : "Suggestion";
     String platform = report.getPlatform().name().toLowerCase(Locale.ROOT);
+    boolean visitor = report.getUser() == null;
 
     StringBuilder head = new StringBuilder();
-    head.append(message == null ? "_Pas de description du membre._" : quote(message))
-        .append("\n\n");
-    head.append(contextTable(context, report.getDomain().getDomain(), report.getUser().getId()));
+    if (message == null) {
+      head.append(visitor ? "_Pas de description._" : "_Pas de description du membre._");
+    } else {
+      head.append(visitor ? block(message) : quote(message));
+    }
+    head.append("\n\n");
+    head.append(contextTable(context, report.getDomain().getDomain(), report.getUser()));
     head.append(
         row(
             "Signalement",
@@ -70,17 +80,24 @@ public class FeedbackIssueRenderer {
             .append(signatureIssue)
             .append("\n\n");
       }
-      head.append(errorBlock(error));
+      head.append(errorBlock(error, visitor));
     }
     if (report.getLogs() == null) {
-      head.append("_Le membre n'a pas joint les informations techniques._\n");
+      head.append(
+          visitor
+              ? "_Les informations techniques n'ont pas été jointes._\n"
+              : "_Le membre n'a pas joint les informations techniques._\n");
     }
     String body = withLogs(head.toString(), logs(report.getLogs()));
     return new Issue(
         "[" + kind + "][" + platform + "] " + excerpt(title(message, error, context)),
         body,
-        List.of(
-            "feedback", kind.toLowerCase(Locale.ROOT), platform, report.getDomain().getDomain()));
+        labels(
+            visitor,
+            "feedback",
+            kind.toLowerCase(Locale.ROOT),
+            platform,
+            report.getDomain().getDomain()));
   }
 
   /** The member's words; without them, the error they reported from, or the screen at least. */
@@ -99,25 +116,25 @@ public class FeedbackIssueRenderer {
     ClientContextDto context = read(occurrence.getContext(), ClientContextDto.class);
     ClientErrorDto error = read(occurrence.getError(), ClientErrorDto.class);
     String platform = signature.getPlatform().name().toLowerCase(Locale.ROOT);
+    boolean visitor = occurrence.getUser() == null;
 
     StringBuilder head = new StringBuilder();
     head.append("Remontée automatique d'une erreur non gérée, empreinte ")
         .append(code(signature.getFingerprint().substring(0, 12)))
         .append(
             ". Les occurrences suivantes sont récapitulées une fois par jour en commentaire.\n\n");
-    head.append(
-        contextTable(context, occurrence.getDomain().getDomain(), occurrence.getUser().getId()));
+    head.append(contextTable(context, occurrence.getDomain().getDomain(), occurrence.getUser()));
     head.append(row("Première occurrence", date(signature.getFirstSeenAt())));
     head.append(row("Occurrences", String.valueOf(signature.getOccurrenceCount())));
     head.append('\n');
-    head.append("### Erreur\n\n").append(errorBlock(error));
+    head.append("### Erreur\n\n").append(errorBlock(error, visitor));
     String body = withLogs(head.toString(), logs(occurrence.getLogs()));
     return new Issue(
         "[crash][" + platform + "] " + excerpt(signature.getTitle()),
         body,
         // The signature spans domains; the label is the one of the occurrence shown, which tells
         // staging from prod when both publish to the same repository.
-        List.of("crash", platform, occurrence.getDomain().getDomain()));
+        labels(visitor, "crash", platform, occurrence.getDomain().getDomain()));
   }
 
   public String summary(Instant since, ErrorOccurrenceRepository.Summary summary) {
@@ -127,13 +144,26 @@ public class FeedbackIssueRenderer {
         + (summary.occurrences() > 1 ? "s" : "")
         + "** depuis le "
         + date(since)
-        + ", "
-        + summary.users()
-        + " membre"
-        + (summary.users() > 1 ? "s" : "")
+        + reporters(summary)
         + ". Versions : "
         + String.join(", ", summary.versions())
         + ".";
+  }
+
+  /** « , 2 membres, 3 occurrences sans session ». */
+  private static String reporters(ErrorOccurrenceRepository.Summary summary) {
+    long visitors = summary.visitorOccurrences();
+    StringBuilder s = new StringBuilder();
+    if (summary.users() > 0 || visitors == 0) {
+      s.append(", ").append(summary.users()).append(summary.users() > 1 ? " membres" : " membre");
+    }
+    if (visitors > 0) {
+      s.append(", ")
+          .append(visitors)
+          .append(visitors > 1 ? " occurrences" : " occurrence")
+          .append(" sans session");
+    }
+    return s.toString();
   }
 
   public String regression(ErrorSignature signature) {
@@ -144,13 +174,15 @@ public class FeedbackIssueRenderer {
         + "). Rouverte automatiquement.";
   }
 
-  public String linkedFeedback(int feedbackIssue) {
-    return "Un membre a signalé cette erreur : #" + feedbackIssue;
+  public String linkedFeedback(int feedbackIssue, boolean visitor) {
+    return (visitor ? "Une personne sans session" : "Un membre")
+        + " a signalé cette erreur : #"
+        + feedbackIssue;
   }
 
   // ------------------------------------------------------------------ blocks
 
-  private String contextTable(ClientContextDto c, String domain, Long userId) {
+  private String contextTable(ClientContextDto c, String domain, @Nullable User user) {
     StringBuilder t = new StringBuilder("| | |\n|---|---|\n");
     String version = c.appVersion() + (c.buildNumber() == null ? "" : " (" + c.buildNumber() + ")");
     t.append(row("Plateforme", c.platform().name().toLowerCase(Locale.ROOT)));
@@ -162,17 +194,21 @@ public class FeedbackIssueRenderer {
     t.append(row("Équipe", c.teamSlug()));
     t.append(row("Langue / fuseau", join(c.locale(), c.timezone())));
     t.append(row("Domaine", domain));
-    t.append(row("Membre", code(TsidUtils.toString(userId))));
+    t.append(row("Membre", user == null ? "Sans session" : code(TsidUtils.toString(user.getId()))));
     return t.toString();
   }
 
-  private String errorBlock(ClientErrorDto error) {
+  private String errorBlock(ClientErrorDto error, boolean visitor) {
     StringBuilder b = new StringBuilder();
-    b.append("**")
-        .append(cell(error.type()))
-        .append("** : ")
-        .append(cell(error.message()))
-        .append("\n\n");
+    if (visitor) {
+      b.append(block(error.type() + ": " + error.message())).append("\n\n");
+    } else {
+      b.append("**")
+          .append(cell(error.type()))
+          .append("** : ")
+          .append(cell(error.message()))
+          .append("\n\n");
+    }
     if (error.stack() != null && !error.stack().isBlank()) {
       b.append(details("Pile d'appels", error.stack()));
     }
@@ -208,16 +244,20 @@ public class FeedbackIssueRenderer {
   }
 
   private static String details(String summary, String content) {
+    return "<details><summary>" + summary + "</summary>\n\n" + block(content) + "\n</details>\n\n";
+  }
+
+  private static String block(String content) {
     String fence = fence(content);
-    return "<details><summary>"
-        + summary
-        + "</summary>\n\n"
-        + fence
-        + "\n"
-        + content
-        + "\n"
-        + fence
-        + "\n</details>\n\n";
+    return fence + "\n" + content + "\n" + fence;
+  }
+
+  private static List<String> labels(boolean visitor, String... labels) {
+    List<String> all = new ArrayList<>(List.of(labels));
+    if (visitor) {
+      all.add("visitor");
+    }
+    return all;
   }
 
   /** A fence longer than any backtick run of the content, so a log cannot close it. */

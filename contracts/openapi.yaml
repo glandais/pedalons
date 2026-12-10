@@ -3048,7 +3048,7 @@ components:
       - BUG
       - SUGGESTION
     FeedbackRequest:
-      description: A bug report or a suggestion written by a member
+      description: "A bug report or a suggestion, written by a member or a visitor"
       type: object
       required:
       - kind
@@ -3062,7 +3062,8 @@ components:
           type: string
           description: "What happened, in the member's words. Required for a suggestion;\
             \ optional for a bug, whose member may not know what went wrong — the\
-            \ context, error and log then speak for them."
+            \ context, error and log then speak for them — but not without a session,\
+            \ unless an error is attached."
           minLength: 10
           maxLength: 5000
         context:
@@ -13802,10 +13803,13 @@ paths:
   /api/feedback:
     post:
       summary: Report a bug or suggest something
-      description: "Files the member's report with the technical context their client\
-        \ attached. It reaches the maintainers as an issue of a private repository,\
-        \ naming the member by id only; tokens and e-mail addresses are redacted from\
-        \ the context and the log."
+      description: "Files a report with the technical context the client attached.\
+        \ It reaches the maintainers as an issue of a private repository, naming the\
+        \ member by id only; tokens and e-mail addresses are redacted from the context\
+        \ and the log. The site may call it without a session: a message or an error\
+        \ is then required, and only the platform, the language, the browser's name,\
+        \ the screen's first path segment and the failed API calls are kept, at most\
+        \ 128 KB, 3 an hour from one address and 20 a day for the whole site."
       operationId: sendFeedback
       tags:
       - Feedback
@@ -13825,11 +13829,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
-          description: Unauthorized
+          description: "Unauthorized: no session, elsewhere than on the site"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: Body too large
         "429":
           description: "FEEDBACK_RATE_LIMITED: too many reports lately"
           headers:
@@ -13841,18 +13847,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "403":
-          description: Not Allowed
-      security:
-      - SecurityScheme:
-        - user
   /api/feedback/errors:
     post:
       summary: Report an unhandled error
       description: "Sent by a client, without the member's intervention, when it catches\
         \ an unhandled error. The same error reported by many clients becomes one\
-        \ issue. Always 204 once valid, including past the per-member quota, where\
-        \ it is dropped: a client must never retry nor surface this call's failure."
+        \ issue. Always 204 once valid, including past the quota, where it is dropped:\
+        \ a client must never retry nor surface this call's failure. The site may\
+        \ call it without a session, 10 an hour from one address and 200 a day for\
+        \ the whole site, under the same conditions as sendFeedback."
       operationId: reportClientError
       tags:
       - Feedback
@@ -13872,16 +13875,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
-          description: Unauthorized
+          description: "Unauthorized: no session, elsewhere than on the site"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "403":
-          description: Not Allowed
-      security:
-      - SecurityScheme:
-        - user
+        "413":
+          description: Body too large
   /api/geocode/place:
     get:
       summary: Resolve the position of a picked place
@@ -24833,7 +24833,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 18.9.0
+  version: 18.10.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

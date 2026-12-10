@@ -35,7 +35,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <ul>
  *   <li>every 30 s: opens the issues of new error signatures (at most {@code
- *       max-new-issues-per-day} a day), then of members' reports, and reopens the issues of
+ *       max-new-issues-per-day} a day, those only visitors saw last and fewer, docs/LEDGER_*.md
+ *       ISSUE-5), then of the written reports, and reopens the issues of
  *       regressions;
  *   <li>daily: comments each open crash issue with what happened since, and notices the ones that
  *       were closed;
@@ -67,6 +68,12 @@ public class FeedbackGithubWorker {
 
   @ConfigProperty(name = "pedalons.feedback.errors.max-new-issues-per-day", defaultValue = "10")
   int maxNewIssuesPerDay;
+
+  /** Of these, at most this many for an error no member saw: anyone can make those up. */
+  @ConfigProperty(
+      name = "pedalons.feedback.visitor.errors.max-new-issues-per-day",
+      defaultValue = "3")
+  int maxNewVisitorIssuesPerDay;
 
   @Inject GitHubIssueClient github;
   @Inject FeedbackIssueRenderer renderer;
@@ -110,10 +117,9 @@ public class FeedbackGithubWorker {
       return;
     }
     // Signatures first: a report opened from an error then links to its freshly opened issue.
-    for (Long id : tx(() -> errorSignatureRepository.findPendingIds(BATCH))) {
-      if (!underSignatureLease(id, true, () -> publishSignature(id))) {
-        break;
-      }
+    // Those a member saw before all the others, so that made-up errors cannot silence real ones.
+    if (publishSignatures(tx(() -> errorSignatureRepository.findPendingIds(BATCH)), false)) {
+      publishSignatures(tx(() -> errorSignatureRepository.findPendingVisitorIds(BATCH)), true);
     }
     for (Long id : tx(() -> feedbackReportRepository.findPendingIds(BATCH))) {
       underReportLease(id, () -> publishFeedback(id));
@@ -127,6 +133,18 @@ public class FeedbackGithubWorker {
             return null;
           });
     }
+  }
+
+  /**
+   * @return false when the daily cap stopped the batch
+   */
+  private boolean publishSignatures(List<Long> ids, boolean visitorsOnly) {
+    for (Long id : ids) {
+      if (!underSignatureLease(id, true, () -> publishSignature(id, visitorsOnly))) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
@@ -167,11 +185,16 @@ public class FeedbackGithubWorker {
   /**
    * @return false when the daily cap is reached, to stop the batch
    */
-  private boolean publishSignature(Long id) {
+  private boolean publishSignature(Long id, boolean visitorsOnly) {
     Instant startOfDay = LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC);
     if (tx(() -> errorSignatureRepository.countIssuesCreatedSince(startOfDay))
         >= maxNewIssuesPerDay) {
       LOG.warnf("Daily cap of %d new crash issues reached: signatures wait", maxNewIssuesPerDay);
+      return false;
+    }
+    if (visitorsOnly
+        && tx(() -> errorSignatureRepository.countVisitorIssuesCreatedSince(startOfDay))
+            >= maxNewVisitorIssuesPerDay) {
       return false;
     }
     Optional<Issue> issue =
@@ -218,7 +241,7 @@ public class FeedbackGithubWorker {
     return true;
   }
 
-  private record PreparedFeedback(Issue issue, @Nullable Integer signatureIssue) {}
+  private record PreparedFeedback(Issue issue, @Nullable Integer signatureIssue, boolean visitor) {}
 
   private void publishFeedback(Long id) {
     Optional<PreparedFeedback> prepared =
@@ -233,7 +256,10 @@ public class FeedbackGithubWorker {
                   ? signature.getGithubIssueNumber()
                   : null;
           return Optional.of(
-              new PreparedFeedback(renderer.feedback(report, signatureIssue), signatureIssue));
+              new PreparedFeedback(
+                  renderer.feedback(report, signatureIssue),
+                  signatureIssue,
+                  report.getUser() == null));
         });
     if (prepared.isEmpty()) {
       return;
@@ -264,7 +290,7 @@ public class FeedbackGithubWorker {
     Integer signatureIssue = prepared.get().signatureIssue();
     if (signatureIssue != null) {
       try {
-        github.comment(signatureIssue, renderer.linkedFeedback(number));
+        github.comment(signatureIssue, renderer.linkedFeedback(number, prepared.get().visitor()));
       } catch (GitHubException e) {
         // The report's issue links to the crash issue already; the backlink is a convenience.
         LOG.warnf(

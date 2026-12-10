@@ -15,6 +15,12 @@ import java.util.Optional;
 @ApplicationScoped
 public class ErrorSignatureRepository implements PanacheRepository<ErrorSignature> {
 
+  /** Seen, and never by a member: an error anyone could have made up (docs/LEDGER_*.md ISSUE-5). */
+  private static final String VISITORS_ONLY =
+      "(exists (select 1 from ErrorOccurrence o where o.signature = s)"
+          + " and not exists (select 1 from ErrorOccurrence m"
+          + " where m.signature = s and m.user.id is not null))";
+
   public Optional<ErrorSignature> findByFingerprint(String fingerprint) {
     return find("fingerprint", fingerprint).firstResultOptional();
   }
@@ -81,12 +87,27 @@ public class ErrorSignatureRepository implements PanacheRepository<ErrorSignatur
     return update("githubClaimedUntil = null where id = ?1 and githubClaimedUntil = ?2", id, until);
   }
 
-  /** Signatures whose issue is still to open, oldest first. */
+  /** Signatures whose issue is still to open, oldest first, but those only visitors saw. */
   public List<Long> findPendingIds(int limit) {
     return getEntityManager()
         .createQuery(
             "select s.id from ErrorSignature s where s.githubStatus = :pending"
+                + " and not "
+                + VISITORS_ONLY
                 + " order by s.firstSeenAt asc, s.id asc",
+            Long.class)
+        .setParameter("pending", GithubSyncStatus.PENDING)
+        .setMaxResults(limit)
+        .getResultList();
+  }
+
+  /** The signatures only visitors saw, whose issue is still to open, most frequent first. */
+  public List<Long> findPendingVisitorIds(int limit) {
+    return getEntityManager()
+        .createQuery(
+            "select s.id from ErrorSignature s where s.githubStatus = :pending and "
+                + VISITORS_ONLY
+                + " order by s.occurrenceCount desc, s.firstSeenAt asc, s.id asc",
             Long.class)
         .setParameter("pending", GithubSyncStatus.PENDING)
         .setMaxResults(limit)
@@ -118,5 +139,16 @@ public class ErrorSignatureRepository implements PanacheRepository<ErrorSignatur
   /** Issues opened since {@code since} — the daily cap on new issues. */
   public long countIssuesCreatedSince(Instant since) {
     return count("githubCreatedAt >= ?1", since);
+  }
+
+  /** Those of them for an error only visitors saw — their share of the daily cap. */
+  public long countVisitorIssuesCreatedSince(Instant since) {
+    return getEntityManager()
+        .createQuery(
+            "select count(s) from ErrorSignature s where s.githubCreatedAt >= :since and "
+                + VISITORS_ONLY,
+            Long.class)
+        .setParameter("since", since)
+        .getSingleResult();
   }
 }

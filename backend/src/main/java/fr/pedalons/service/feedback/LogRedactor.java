@@ -22,7 +22,8 @@ final class LogRedactor {
           "(?i)([?&;\\s\"'](?:token|access_token|refresh_token|otp|secret|password)"
               + "[\"']?\\s*[=:]\\s*[\"']?)[^&\\s\"',}]+");
   private static final Pattern EMAIL =
-      Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
+      // Bounded: a stack of 16 000 letters without an @ must not cost their square.
+      Pattern.compile("[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\\.[A-Za-z]{2,}");
 
   private LogRedactor() {}
 

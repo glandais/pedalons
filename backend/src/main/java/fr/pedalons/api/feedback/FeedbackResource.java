@@ -4,7 +4,7 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.feedback.request.ErrorReportRequest;
 import fr.pedalons.dto.feedback.request.FeedbackRequest;
 import fr.pedalons.service.feedback.FeedbackService;
-import jakarta.annotation.security.RolesAllowed;
+import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -22,11 +22,14 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
-/** Bug reports and suggestions from the members, and the clients' unhandled errors. */
+/**
+ * Bug reports and suggestions, and the clients' unhandled errors. Open without a session, to the
+ * site only (docs/LEDGER_*.md ISSUE-5): {@link FeedbackService} limits and redacts those calls.
+ */
 @Path("/api/feedback")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@RolesAllowed("user")
+@PermitAll
 @Tag(name = "Feedback", description = "Bug reports, suggestions and automatic error reports")
 public class FeedbackResource {
 
@@ -37,9 +40,13 @@ public class FeedbackResource {
       operationId = "sendFeedback",
       summary = "Report a bug or suggest something",
       description =
-          "Files the member's report with the technical context their client attached. It reaches"
-              + " the maintainers as an issue of a private repository, naming the member by id"
-              + " only; tokens and e-mail addresses are redacted from the context and the log.")
+          "Files a report with the technical context the client attached. It reaches the"
+              + " maintainers as an issue of a private repository, naming the member by id only;"
+              + " tokens and e-mail addresses are redacted from the context and the log. The site"
+              + " may call it without a session: a message or an error is then required, and only"
+              + " the platform, the language, the browser's name, the screen's first path segment"
+              + " and the failed API calls are kept, at most 128 KB, 3 an hour from one address"
+              + " and 20 a day for the whole site.")
   @APIResponses({
     @APIResponse(responseCode = "204", description = "Received"),
     @APIResponse(
@@ -48,8 +55,9 @@ public class FeedbackResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
-        description = "Unauthorized",
+        description = "Unauthorized: no session, elsewhere than on the site",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(responseCode = "413", description = "Body too large"),
     @APIResponse(
         responseCode = "429",
         description = "FEEDBACK_RATE_LIMITED: too many reports lately",
@@ -73,8 +81,10 @@ public class FeedbackResource {
       description =
           "Sent by a client, without the member's intervention, when it catches an unhandled"
               + " error. The same error reported by many clients becomes one issue. Always 204"
-              + " once valid, including past the per-member quota, where it is dropped: a client"
-              + " must never retry nor surface this call's failure.")
+              + " once valid, including past the quota, where it is dropped: a client"
+              + " must never retry nor surface this call's failure. The site may call it without a"
+              + " session, 10 an hour from one address and 200 a day for the whole site, under"
+              + " the same conditions as sendFeedback.")
   @APIResponses({
     @APIResponse(responseCode = "204", description = "Received, or dropped past the quota"),
     @APIResponse(
@@ -83,8 +93,9 @@ public class FeedbackResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
-        description = "Unauthorized",
-        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+        description = "Unauthorized: no session, elsewhere than on the site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(responseCode = "413", description = "Body too large")
   })
   public Response reportClientError(@Valid ErrorReportRequest request) {
     feedbackService.reportError(request);

@@ -6,22 +6,27 @@ import fr.pedalons.domain.feedback.ErrorOccurrence;
 import fr.pedalons.domain.feedback.ErrorSignature;
 import fr.pedalons.domain.feedback.FeedbackReport;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.dto.config.VersionDto;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.feedback.request.ClientContextDto;
 import fr.pedalons.dto.feedback.request.ClientErrorDto;
 import fr.pedalons.dto.feedback.request.ClientLogEntryDto;
 import fr.pedalons.dto.feedback.request.ErrorReportRequest;
 import fr.pedalons.dto.feedback.request.FeedbackRequest;
+import fr.pedalons.enums.ClientPlatform;
 import fr.pedalons.enums.FeedbackKind;
 import fr.pedalons.repository.feedback.ErrorOccurrenceRepository;
 import fr.pedalons.repository.feedback.ErrorSignatureRepository;
 import fr.pedalons.repository.feedback.FeedbackReportRepository;
+import fr.pedalons.service.config.VersionService;
+import fr.pedalons.service.security.ClientAddress;
 import fr.pedalons.service.security.PedalonsQueryContext;
-import fr.pedalons.service.security.annotation.Logged;
+import fr.pedalons.service.security.annotation.Public;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotAuthorizedException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -33,9 +38,16 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Receives what the clients send about bugs: a member's written report, and the automatic report
- * of an unhandled error. Both are stored, redacted, and left {@code PENDING} for {@link
+ * Receives what the clients send about bugs: a written report, and the automatic report of an
+ * unhandled error. Both are stored, redacted, and left {@code PENDING} for {@link
  * FeedbackGithubWorker} to publish — nothing here talks to GitHub.
+ *
+ * <p>The site may send both without a session (docs/LEDGER_*.md ISSUE-5), so that an error on the
+ * login page can be reported. Such a caller is limited by address ({@link VisitorFeedbackGuard}),
+ * the whole site's visitors are limited together, and nothing personal is kept ({@link
+ * VisitorRedactor}). A session is recognised by its cookie too ({@link
+ * PedalonsQueryContext#getUserNullable}): an error raised before the site got its access token is
+ * still the member's.
  */
 @ApplicationScoped
 public class FeedbackService {
@@ -49,6 +61,9 @@ public class FeedbackService {
   /** Longest error message kept for an issue title. */
   private static final int TITLE_LENGTH = 300;
 
+  /** Length of the version columns. */
+  private static final int VERSION_LENGTH = 50;
+
   @ConfigProperty(name = "pedalons.feedback.max-per-window", defaultValue = "5")
   int maxPerWindow;
 
@@ -58,6 +73,17 @@ public class FeedbackService {
   @ConfigProperty(name = "pedalons.feedback.errors.max-per-hour", defaultValue = "20")
   int maxErrorsPerHour;
 
+  @ConfigProperty(name = "pedalons.feedback.visitor.max-per-domain-day", defaultValue = "20")
+  int maxVisitorReportsPerDay;
+
+  @ConfigProperty(
+      name = "pedalons.feedback.visitor.errors.max-per-domain-day",
+      defaultValue = "200")
+  int maxVisitorErrorsPerDay;
+
+  @Inject VisitorFeedbackGuard visitorGuard;
+  @Inject ClientAddress clientAddress;
+  @Inject VersionService versionService;
   @Inject PedalonsQueryContext pedalonsContext;
   @Inject ObjectMapper objectMapper;
   @Inject FeedbackReportRepository feedbackReportRepository;
@@ -65,36 +91,45 @@ public class FeedbackService {
   @Inject ErrorOccurrenceRepository errorOccurrenceRepository;
 
   /**
-   * Files a member's report.
+   * Files a report.
    *
    * @throws TooManyRequestsException {@code FEEDBACK_RATE_LIMITED} past the per-member quota. A
    *     person does not write five bug reports an hour; a script does, and every one of them is an
    *     issue someone has to read.
    * @throws ValidationException {@code VALIDATION} for a suggestion without a message. A bug may
-   *     come without one: the member who hit it may not know what happened.
+   *     come without one: the member who hit it may not know what happened. Not a visitor's, unless
+   *     an error is attached: hardly any context would speak for them.
+   * @throws NotAuthorizedException without a session, anywhere but on the site
    */
-  @Logged
+  @Public
   @Transactional
   public void submit(FeedbackRequest request) {
     @Nullable String message = request.message() == null ? null : request.message().strip();
     if (request.kind() == FeedbackKind.SUGGESTION && message == null) {
       throw new ValidationException(ErrorCode.VALIDATION, null, null);
     }
-    User user = pedalonsContext.getUser();
-    Instant now = Instant.now();
-    long recent =
-        feedbackReportRepository.countByUserSince(
-            user.getId(), now.minus(windowMinutes, ChronoUnit.MINUTES));
-    if (recent >= maxPerWindow) {
-      Log.warnf(
-          "Feedback rate limit exceeded for user=%d (%d in %d min)",
-          user.getId(), recent, windowMinutes);
-      throw new TooManyRequestsException(
-          ErrorCode.FEEDBACK_RATE_LIMITED, Duration.ofMinutes(windowMinutes).toSeconds());
+    @Nullable User user = pedalonsContext.getUserNullable();
+    if (user == null) {
+      requireSite(request.context());
+      if ((message == null || message.isEmpty()) && request.error() == null) {
+        throw new ValidationException(ErrorCode.VALIDATION, null, null);
+      }
+      admitVisitorReport();
+    } else {
+      admitMemberReport(user);
     }
 
     ClientContextDto context = redact(request.context());
     @Nullable ClientErrorDto error = request.error() == null ? null : redact(request.error());
+    // On the member's form of the error, so that both see the same signature.
+    @Nullable String fingerprint = error == null ? null : fingerprint(context, error);
+    @Nullable List<ClientLogEntryDto> logs = request.logs();
+    if (user == null) {
+      context = VisitorRedactor.context(context, serverVersion());
+      error = error == null ? null : VisitorRedactor.error(error);
+      logs = logs == null ? null : VisitorRedactor.logs(logs);
+      message = message == null ? null : VisitorRedactor.text(message);
+    }
 
     FeedbackReport report = new FeedbackReport();
     report.setDomain(pedalonsContext.getDomain());
@@ -104,40 +139,43 @@ public class FeedbackService {
     report.setMessage(message);
     report.setContext(objectMapper.valueToTree(context));
     report.setError(error == null ? null : objectMapper.valueToTree(error));
-    report.setLogs(request.logs() == null ? null : logs(request.logs()));
-    if (error != null) {
+    report.setLogs(logs == null ? null : logs(logs));
+    if (fingerprint != null) {
       // Only an error already reported automatically: a written report never creates a signature,
       // or the daily cap on crash issues could be spent by hand.
-      String fingerprint =
-          ErrorFingerprint.compute(
-              context.platform(), error.type(), error.message(), error.stack());
       errorSignatureRepository.findByFingerprint(fingerprint).ifPresent(report::setSignature);
     }
     feedbackReportRepository.persist(report);
   }
 
   /**
-   * Records an unhandled error a client caught. Silent past the per-member quota: a client stuck in
+   * Records an unhandled error a client caught. Silent past the quota: a client stuck in
    * an error loop must neither be told to retry nor fill the table, and a 429 would only make it
    * log one more error.
+   *
+   * @throws NotAuthorizedException without a session, anywhere but on the site
    */
-  @Logged
+  @Public
   @Transactional
   public void reportError(ErrorReportRequest request) {
-    User user = pedalonsContext.getUser();
+    @Nullable User user = pedalonsContext.getUserNullable();
     Instant now = Instant.now();
-    long recent =
-        errorOccurrenceRepository.countByUserSince(user.getId(), now.minus(1, ChronoUnit.HOURS));
-    if (recent >= maxErrorsPerHour) {
-      Log.debugf(
-          "Error report dropped for user=%s: %s in the last hour", user.getId(), (Object) recent);
+    if (user == null) {
+      requireSite(request.context());
+    }
+    if (user == null ? !admitVisitorError(now) : !admitMemberError(user, now)) {
       return;
     }
 
     ClientContextDto context = redact(request.context());
     ClientErrorDto error = redact(request.error());
-    String fingerprint =
-        ErrorFingerprint.compute(context.platform(), error.type(), error.message(), error.stack());
+    String fingerprint = fingerprint(context, error);
+    @Nullable List<ClientLogEntryDto> logs = request.logs();
+    if (user == null) {
+      context = VisitorRedactor.context(context, serverVersion());
+      error = VisitorRedactor.error(error);
+      logs = logs == null ? null : VisitorRedactor.logs(logs);
+    }
     String title = error.type() + ": " + error.message();
     ErrorSignature signature =
         errorSignatureRepository.lockOrCreate(
@@ -167,7 +205,7 @@ public class FeedbackService {
     occurrence.setAppVersion(version);
     occurrence.setContext(objectMapper.valueToTree(context));
     occurrence.setError(objectMapper.valueToTree(error));
-    occurrence.setLogs(request.logs() == null ? null : logs(request.logs()));
+    occurrence.setLogs(logs == null ? null : logs(logs));
     errorOccurrenceRepository.persist(occurrence);
   }
 
@@ -179,6 +217,71 @@ public class FeedbackService {
             now.minus(OCCURRENCE_RETENTION_DAYS, ChronoUnit.DAYS))
         + feedbackReportRepository.deleteCreatedBefore(
             now.minus(REPORT_RETENTION_DAYS, ChronoUnit.DAYS));
+  }
+
+  // ------------------------------------------------------------------ quotas
+
+  /** The app needs a session to report anything, as it always has: only the site does not. */
+  private static void requireSite(ClientContextDto context) {
+    if (context.platform() != ClientPlatform.WEB) {
+      throw new NotAuthorizedException("Bearer");
+    }
+  }
+
+  private void admitMemberReport(User user) {
+    long recent =
+        feedbackReportRepository.countByUserSince(
+            user.getId(), Instant.now().minus(windowMinutes, ChronoUnit.MINUTES));
+    if (recent >= maxPerWindow) {
+      Log.warnf(
+          "Feedback rate limit exceeded for user=%d (%d in %d min)",
+          user.getId(), recent, windowMinutes);
+      throw new TooManyRequestsException(
+          ErrorCode.FEEDBACK_RATE_LIMITED, Duration.ofMinutes(windowMinutes).toSeconds());
+    }
+  }
+
+  private boolean admitMemberError(User user, Instant now) {
+    long recent =
+        errorOccurrenceRepository.countByUserSince(user.getId(), now.minus(1, ChronoUnit.HOURS));
+    if (recent >= maxErrorsPerHour) {
+      Log.debugf(
+          "Error report dropped for user=%s: %s in the last hour", user.getId(), (Object) recent);
+      return false;
+    }
+    return true;
+  }
+
+  /** By address first, then for the site as a whole: a thousand addresses are not as many issues. */
+  private void admitVisitorReport() {
+    Long domainId = pedalonsContext.getDomainId();
+    visitorGuard.admitReport(domainId, clientAddress.counterKey());
+    if (feedbackReportRepository.countVisitorsSince(
+            domainId, Instant.now().minus(1, ChronoUnit.DAYS))
+        >= maxVisitorReportsPerDay) {
+      Log.warnf("Daily cap of visitors' feedback reached on domain=%d", domainId);
+      throw new TooManyRequestsException(
+          ErrorCode.FEEDBACK_RATE_LIMITED, Duration.ofHours(1).toSeconds());
+    }
+  }
+
+  private boolean admitVisitorError(Instant now) {
+    Long domainId = pedalonsContext.getDomainId();
+    return visitorGuard.admitError(domainId, clientAddress.counterKey())
+        && errorOccurrenceRepository.countVisitorsSince(domainId, now.minus(1, ChronoUnit.DAYS))
+            < maxVisitorErrorsPerDay;
+  }
+
+  /** What the site itself sends as its version: it is built and deployed with the API. */
+  private String serverVersion() {
+    VersionDto version = versionService.getVersion();
+    String v = version.commit() == null ? version.apiVersion() : version.commit();
+    return v.length() > VERSION_LENGTH ? v.substring(0, VERSION_LENGTH) : v;
+  }
+
+  private static String fingerprint(ClientContextDto context, ClientErrorDto error) {
+    return ErrorFingerprint.compute(
+        context.platform(), error.type(), error.message(), error.stack());
   }
 
   // ------------------------------------------------------------------ redaction

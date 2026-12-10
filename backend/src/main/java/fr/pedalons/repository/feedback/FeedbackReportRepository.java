@@ -15,6 +15,11 @@ public class FeedbackReportRepository implements PanacheRepository<FeedbackRepor
     return count("user.id = ?1 and createdAt >= ?2", userId, since);
   }
 
+  /** Reports sent without a session on this site since {@code since} — the site's cap. */
+  public long countVisitorsSince(Long domainId, Instant since) {
+    return count("user.id is null and domain.id = ?1 and createdAt >= ?2", domainId, since);
+  }
+
   /** The ids of the reports still to publish, oldest first. */
   public List<Long> findPendingIds(int limit) {
     return getEntityManager()
