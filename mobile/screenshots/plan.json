@@ -17,7 +17,7 @@
           "devices": [
             "ipad"
           ],
-          "wait": 12
+          "wait": 40
         },
         {
           "id": "02-ride",
@@ -78,7 +78,7 @@
           "devices": [
             "ipad"
           ],
-          "wait": 12
+          "wait": 40
         },
         {
           "id": "02-ride",

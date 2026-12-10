@@ -891,7 +891,9 @@ def seed_club(locale: str, acc: dict, viewer: dict) -> list | dict:
     # seven days — next Saturday, so capture right after seeding.
     return [
         {"id": "01-home", "path": "/", "devices": ["iphone"], "wait": 12},
-        {"id": "01-trip", "path": f"{prefix}/{slug}/{voyages}/{trip_slug}", "devices": ["ipad"], "wait": 12},
+        # The trip is the iPad's first screen, tiles cold: at 12 s its map was still
+        # an empty, still background, taken for a settled screen (2026-12-10).
+        {"id": "01-trip", "path": f"{prefix}/{slug}/{voyages}/{trip_slug}", "devices": ["ipad"], "wait": 40},
         {"id": "02-ride", "path": f"{prefix}/{slug}/{sorties}/{ride0}", "push": "rideGroups", "wait": 12},
         {"id": "03-weather", "path": f"{prefix}/{slug}/{sorties}/{ride0}", "push": "rideGroupWeather", "wait": 12},
         # The phone frames the route on its map (profile, surface and GPS button under it);
