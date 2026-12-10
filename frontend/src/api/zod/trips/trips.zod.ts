@@ -1748,7 +1748,7 @@ export const CreateTripResponse = zod
                   ])
                   .optional()
                   .describe(
-                    'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+                    "The wind this route suits, as the compass sector it blows from: the route's mean bearing away from its start (WindEstimator), so a wind from this sector is ahead on the way out and behind on the way home. Same convention as the weather's wind direction: a forecast wind from the same sector suits the route, from the opposite one it is a headwind home. Absent when it cannot be estimated (out-and-back, too few points)"
                   ),
                 lastUsedAt: zod.iso
                   .datetime({ offset: true })
@@ -4189,7 +4189,7 @@ export const UpdateTripResponse = zod
                   ])
                   .optional()
                   .describe(
-                    'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+                    "The wind this route suits, as the compass sector it blows from: the route's mean bearing away from its start (WindEstimator), so a wind from this sector is ahead on the way out and behind on the way home. Same convention as the weather's wind direction: a forecast wind from the same sector suits the route, from the opposite one it is a headwind home. Absent when it cannot be estimated (out-and-back, too few points)"
                   ),
                 lastUsedAt: zod.iso
                   .datetime({ offset: true })
@@ -5870,7 +5870,7 @@ export const GetTripResponse = zod
                   ])
                   .optional()
                   .describe(
-                    'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+                    "The wind this route suits, as the compass sector it blows from: the route's mean bearing away from its start (WindEstimator), so a wind from this sector is ahead on the way out and behind on the way home. Same convention as the weather's wind direction: a forecast wind from the same sector suits the route, from the opposite one it is a headwind home. Absent when it cannot be estimated (out-and-back, too few points)"
                   ),
                 lastUsedAt: zod.iso
                   .datetime({ offset: true })
@@ -7667,7 +7667,7 @@ export const ChangeTripSlugResponse = zod
                   ])
                   .optional()
                   .describe(
-                    'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+                    "The wind this route suits, as the compass sector it blows from: the route's mean bearing away from its start (WindEstimator), so a wind from this sector is ahead on the way out and behind on the way home. Same convention as the weather's wind direction: a forecast wind from the same sector suits the route, from the opposite one it is a headwind home. Absent when it cannot be estimated (out-and-back, too few points)"
                   ),
                 lastUsedAt: zod.iso
                   .datetime({ offset: true })
@@ -9354,7 +9354,7 @@ export const ChangeTripStatusResponse = zod
                   ])
                   .optional()
                   .describe(
-                    'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+                    "The wind this route suits, as the compass sector it blows from: the route's mean bearing away from its start (WindEstimator), so a wind from this sector is ahead on the way out and behind on the way home. Same convention as the weather's wind direction: a forecast wind from the same sector suits the route, from the opposite one it is a headwind home. Absent when it cannot be estimated (out-and-back, too few points)"
                   ),
                 lastUsedAt: zod.iso
                   .datetime({ offset: true })
@@ -11035,7 +11035,7 @@ export const UndeleteTripResponse = zod
                   ])
                   .optional()
                   .describe(
-                    'Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)'
+                    "The wind this route suits, as the compass sector it blows from: the route's mean bearing away from its start (WindEstimator), so a wind from this sector is ahead on the way out and behind on the way home. Same convention as the weather's wind direction: a forecast wind from the same sector suits the route, from the opposite one it is a headwind home. Absent when it cannot be estimated (out-and-back, too few points)"
                   ),
                 lastUsedAt: zod.iso
                   .datetime({ offset: true })

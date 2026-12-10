@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **860 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
+Index des **860 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -505,6 +505,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-251`](ledger/API/API-251.md) Supprimer définitivement une entité de la corbeille (contrat `16.26.0`) — 2026-12-06
 - [x] [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie — 2026-12-03
 - [x] [`API-247`](ledger/API/API-247.md) Notifications : activer l'arrivée d'un parcours (ROUTE) dans la version qui suit la lecture tolérante — 2026-12-07
+- [x] [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API — en partie, le reste est ouvert
 - [x] [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes — 2026-12-08
 - [x] [`API-244`](ledger/API/API-244.md) Une sortie mémorise le modèle dont elle vient — 2026-12-02
 - [x] [`API-243`](ledger/API/API-243.md) Canal SSE d'invalidation vers les clients — 2026-12-01

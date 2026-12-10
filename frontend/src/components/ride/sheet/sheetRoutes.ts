@@ -117,7 +117,9 @@ const SECTORS: readonly WindDirection[] = [
 
 /**
  * How the route's wind sector sits against the day's: 0 or 1 sector apart suits, 2 is a crosswind,
- * 3 or 4 is poor. The sense of the sector is not documented: nothing here says head or tail wind.
+ * 3 or 4 is poor. Both are the sector the wind blows from (`RouteDto.windDirection`, the weather's
+ * compass): the route's is where it heads away from its start, so the same sector means headwind
+ * out and tailwind home, the opposite one headwind home (docs/LEDGER_*.md API-246).
  */
 export function windVerdict(route?: WindDirection, day?: WindDirection): WindVerdict | undefined {
   if (!route || !day) return undefined

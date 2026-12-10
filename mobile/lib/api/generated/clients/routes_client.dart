@@ -75,7 +75,7 @@ abstract class RoutesClient {
   ///
   /// [view] - How much of each row to send. COMPACT (case-insensitive) returns media.markdown empty and media.assets trimmed to the logo, the first image and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead, both of which are present either way. The markdown body, the attachments, the GPX and FIT files and every image past the first are dropped. Omitted, or FULL, is the previous behaviour, byte for byte.
   ///
-  /// [windDirection] - Filter by wind direction.
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
   @GET('/api/routes')
   Future<RouteListResponse> listAllRoutes({
     @Query('hilliness') Hilliness? hilliness,
@@ -127,7 +127,7 @@ abstract class RoutesClient {
   ///
   /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
-  /// [windDirection] - Filter by wind direction.
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
   @GET('/api/routes/bounds')
   Future<RouteBoundsResponse> getAllRoutesBounds({
     @Query('hilliness') Hilliness? hilliness,
@@ -173,7 +173,7 @@ abstract class RoutesClient {
   ///
   /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
-  /// [windDirection] - Filter by wind direction.
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
   @GET('/api/routes/count')
   Future<CountResponse> countAllRoutes({
     @Query('hilliness') Hilliness? hilliness,
@@ -227,7 +227,7 @@ abstract class RoutesClient {
   ///
   /// [t] - Tile token from POST /api/tiles/token, for clients whose map renderer cannot carry an Authorization header. Omitted, the request falls back to the session cookie and then to the anonymous visitor.
   ///
-  /// [windDirection] - Filter by wind direction.
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
   @GET('/api/routes/tiles/{z}/{x}/{y}.mvt')
   Future<void> allRoutesTile({
     @Path('x') required int x,
@@ -291,7 +291,7 @@ abstract class RoutesClient {
   ///
   /// [view] - How much of each row to send. COMPACT (case-insensitive) returns media.markdown empty and media.assets trimmed to the logo, the first image and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead, both of which are present either way. The markdown body, the attachments, the GPX and FIT files and every image past the first are dropped. Omitted, or FULL, is the previous behaviour, byte for byte.
   ///
-  /// [windDirection] - Filter by wind direction.
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
   @GET('/api/teams/{teamSlug}/routes')
   Future<RouteListResponse> listRoutes({
     @Path('teamSlug') required String teamSlug,
@@ -363,7 +363,7 @@ abstract class RoutesClient {
   ///
   /// [tags] - Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.
   ///
-  /// [windDirection] - Filter by wind direction.
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
   @GET('/api/teams/{teamSlug}/routes/bounds')
   Future<RouteBoundsResponse> getRoutesBounds({
     @Path('teamSlug') required String teamSlug,
@@ -428,7 +428,7 @@ abstract class RoutesClient {
   ///
   /// [tags] - Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.
   ///
-  /// [windDirection] - Filter by wind direction.
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
   @GET('/api/teams/{teamSlug}/routes/count')
   Future<CountResponse> countRoutes({
     @Path('teamSlug') required String teamSlug,
@@ -485,7 +485,7 @@ abstract class RoutesClient {
   ///
   /// [tags] - Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.
   ///
-  /// [windDirection] - Filter by wind direction.
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
   @GET('/api/teams/{teamSlug}/routes/tiles/{z}/{x}/{y}.mvt')
   Future<void> routesTile({
     @Path('teamSlug') required String teamSlug,

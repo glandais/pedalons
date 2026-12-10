@@ -6966,7 +6966,7 @@
             }
           },
           "windDirection" : {
-            "description" : "Compass sector the wind is estimated to blow from for this route (WindEstimator); absent when it cannot be estimated (out-and-back, too few points)",
+            "description" : "The wind this route suits, as the compass sector it blows from: the route's mean bearing away from its start (WindEstimator), so a wind from this sector is ahead on the way out and behind on the way home. Same convention as the weather's wind direction: a forecast wind from the same sector suits the route, from the opposite one it is a headwind home. Absent when it cannot be estimated (out-and-back, too few points)",
             "type" : "string",
             "$ref" : "#/components/schemas/WindDirection"
           },
@@ -17435,7 +17435,7 @@
             "$ref" : "#/components/schemas/ListViewMode"
           }
         }, {
-          "description" : "Filter by wind direction",
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
           "name" : "windDirection",
           "in" : "query",
           "schema" : {
@@ -17557,7 +17557,7 @@
             }
           }
         }, {
-          "description" : "Filter by wind direction",
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
           "name" : "windDirection",
           "in" : "query",
           "schema" : {
@@ -17679,7 +17679,7 @@
             }
           }
         }, {
-          "description" : "Filter by wind direction",
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
           "name" : "windDirection",
           "in" : "query",
           "schema" : {
@@ -17835,7 +17835,7 @@
             "type" : "string"
           }
         }, {
-          "description" : "Filter by wind direction",
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
           "name" : "windDirection",
           "in" : "query",
           "schema" : {
@@ -24455,7 +24455,7 @@
             "$ref" : "#/components/schemas/ListViewMode"
           }
         }, {
-          "description" : "Filter by wind direction",
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
           "name" : "windDirection",
           "in" : "query",
           "schema" : {
@@ -24692,7 +24692,7 @@
             }
           }
         }, {
-          "description" : "Filter by wind direction",
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
           "name" : "windDirection",
           "in" : "query",
           "schema" : {
@@ -24902,7 +24902,7 @@
             }
           }
         }, {
-          "description" : "Filter by wind direction",
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
           "name" : "windDirection",
           "in" : "query",
           "schema" : {
@@ -25079,7 +25079,7 @@
             }
           }
         }, {
-          "description" : "Filter by wind direction",
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
           "name" : "windDirection",
           "in" : "query",
           "schema" : {
@@ -29431,7 +29431,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "18.8.0",
+    "version" : "18.8.1",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

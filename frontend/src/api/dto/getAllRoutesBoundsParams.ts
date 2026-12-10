@@ -29,6 +29,6 @@ export type GetAllRoutesBoundsParams = {
   search?: string
   /** Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED) */
   surfaceType?: SurfaceType[]
-  /** Filter by wind direction */
+  /** Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection */
   windDirection?: WindDirection
 }

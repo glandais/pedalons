@@ -64,6 +64,10 @@ public class Route extends TeamEntity {
   @NotNullableDbValue
   private Point<G2D> end;
 
+  /**
+   * The wind this route suits, as the sector it blows from: the route's mean bearing away from its
+   * start ({@link fr.pedalons.service.route.WindEstimator}), so headwind out and tailwind home.
+   */
   @Enumerated(EnumType.ORDINAL)
   @Column(name = "wind_direction", length = 20)
   @NotNullableDbValue

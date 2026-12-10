@@ -53,7 +53,10 @@ public class RouteFilterParams {
   @QueryParam("surfaceType")
   public @Nullable List<SurfaceType> surfaceType;
 
-  @Parameter(description = "Filter by wind direction")
+  @Parameter(
+      description =
+          "Only routes suited to a wind blowing from this sector (headwind out, tailwind home);"
+              + " see RouteDto.windDirection")
   @QueryParam("windDirection")
   public @Nullable WindDirection windDirection;
 

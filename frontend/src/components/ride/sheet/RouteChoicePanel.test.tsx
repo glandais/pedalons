@@ -287,10 +287,8 @@ describe('RouteChoicePanel (WEB-250)', () => {
     ]
     renderPanel(makeRoutes({}).routes)
     expect(screen.getByTestId('sheet-panel-row-a').textContent).toContain('Roulé il y a 9 semaines')
-    expect(screen.getByTestId('sheet-panel-row-a-wind').textContent).toBe('Adapté au vent prévu')
-    expect(screen.getByTestId('sheet-panel-row-b-wind').textContent).toBe(
-      'Peu adapté au vent prévu'
-    )
+    expect(screen.getByTestId('sheet-panel-row-a-wind').textContent).toBe('Retour vent de dos')
+    expect(screen.getByTestId('sheet-panel-row-b-wind').textContent).toBe('Retour vent de face')
     expect(screen.getByTestId('sheet-panel-row-b').textContent).toContain('Jamais roulé')
   })
 
