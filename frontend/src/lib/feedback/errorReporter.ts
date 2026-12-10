@@ -6,13 +6,14 @@ import { isStaleChunkError, reloadForStaleChunk } from '@/lib/staleChunk'
 import { useAuthStore } from '@/store/authStore'
 import { buildClientContext } from './clientContext'
 import { getLogEntries, logEntry } from './clientLog'
+import { isVisitorErrorRelevant, visitorContext, visitorLogs } from './visitorContext'
 
 /**
  * Sends the browser's unhandled errors to the server, which groups them into one GitHub issue per
  * distinct error (see FeedbackService on the backend).
  *
- * Members only — the endpoint needs a session — and only while the member leaves the preference
- * on. At most {@link MAX_PER_SESSION} reports per page load, each distinct error once: an error in
+ * Only while the preference is left on. Without a session, a reduced report, and only for an error
+ * of our own code (see visitorContext.ts). At most {@link MAX_PER_SESSION} reports per page load, each distinct error once: an error in
  * a render loop must not become a request loop. Failures are swallowed, never logged to the console
  * (which would feed the buffer, and so on).
  */
@@ -75,14 +76,22 @@ export function reportError(error: unknown, componentStack?: string): void {
   logEntry('ERROR', 'error', text)
   lastError = dto
 
-  if (!useAuthStore.getState().isAuthenticated || !isErrorReportingEnabled()) return
+  if (!isErrorReportingEnabled()) return
+  // Not certain while the session is being found again: the server then recognises its cookie.
+  const visitor = !useAuthStore.getState().isAuthenticated
+  if (visitor && !isVisitorErrorRelevant(dto.stack)) return
   if (sent.has(text) || sent.size >= MAX_PER_SESSION) return
   sent.add(text)
 
   void (async () => {
     try {
+      const context = await buildClientContext()
       await reportClientError(
-        { context: await buildClientContext(), error: dto, logs: getLogEntries(LOG_ENTRIES) },
+        {
+          context: visitor ? visitorContext(context) : context,
+          error: dto,
+          logs: visitor ? visitorLogs(getLogEntries()) : getLogEntries(LOG_ENTRIES),
+        },
         { skipErrorToast: true }
       )
     } catch {

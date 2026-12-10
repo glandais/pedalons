@@ -8,7 +8,8 @@ vi.mock('@/api/endpoints/feedback/feedback', () => ({
 }))
 vi.mock('@/store/authStore', () => ({ useAuthStore: { getState: () => authState } }))
 vi.mock('./clientContext', () => ({
-  buildClientContext: () => Promise.resolve({ platform: 'WEB', appVersion: 'test' }),
+  buildClientContext: () =>
+    Promise.resolve({ platform: 'WEB', appVersion: 'test', timezone: 'Europe/Paris' }),
 }))
 
 import { ApiClientError } from '@/lib/apiError'
@@ -37,13 +38,37 @@ describe('errorReporter', () => {
     expect(reportClientError).toHaveBeenCalledTimes(MAX_PER_SESSION)
   })
 
-  it('sends nothing for a visitor, or when the member opted out', async () => {
+  /** An error whose stack goes through our own code, as a browser prints it. */
+  const ourError = (message: string) => {
+    const error = new TypeError(message)
+    error.stack = `TypeError: ${message}\n    at Xe (${window.location.origin}/assets/index-C9aa0Zz1.js:1:2)`
+    return error
+  }
+
+  it('sends a reduced report for a visitor', async () => {
     authState.isAuthenticated = false
-    reportError(new Error('anonymous'))
-    authState.isAuthenticated = true
+    reportError(ourError('anonymous'))
+    await flush()
+    expect(reportClientError).toHaveBeenCalledTimes(1)
+    const [report] = reportClientError.mock.calls[0] as unknown as [
+      { context: object; logs: { source: string }[] },
+    ]
+    expect(report.context).not.toHaveProperty('timezone')
+    expect(report.logs.every((entry) => entry.source === 'http')).toBe(true)
+  })
+
+  it("leaves a visitor's errors of other scripts alone", async () => {
+    authState.isAuthenticated = false
+    reportError(new Error('injected'))
+    await flush()
+    expect(reportClientError).not.toHaveBeenCalled()
+  })
+
+  it.each([true, false])('sends nothing once opted out (signed in: %s)', async (signedIn) => {
+    authState.isAuthenticated = signedIn
     // localStorage is a mock in the test setup: stub the stored opt-out.
     vi.mocked(localStorage.getItem).mockReturnValue('off')
-    reportError(new Error('opted out'))
+    reportError(ourError('opted out'))
     vi.mocked(localStorage.getItem).mockReturnValue(null)
     await flush()
     expect(reportClientError).not.toHaveBeenCalled()

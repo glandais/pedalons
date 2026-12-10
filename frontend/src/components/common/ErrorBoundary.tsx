@@ -16,7 +16,6 @@ import { IconAlertTriangle, IconMessageReport, IconXboxX } from '@tabler/icons-r
 import { openFeedback } from '@/lib/feedback/feedbackStore'
 import { reportError, toClientError } from '@/lib/feedback/errorReporter'
 import { isStaleChunkError, reloadForStaleChunk } from '@/lib/staleChunk'
-import { useAuthStore } from '@/store/authStore'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -105,18 +104,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                       </Button>
                     )}
                   </Group>
-                  {/* The report needs a session; an anonymous visitor has the support page. */}
-                  {useAuthStore.getState().isAuthenticated && (
-                    <Button
-                      variant="subtle"
-                      leftSection={<IconMessageReport size={16} />}
-                      onClick={() =>
-                        openFeedback(this.state.error ? toClientError(this.state.error) : undefined)
-                      }
-                    >
-                      {t('boundary.report')}
-                    </Button>
-                  )}
+                  <Button
+                    variant="subtle"
+                    leftSection={<IconMessageReport size={16} />}
+                    onClick={() =>
+                      openFeedback(this.state.error ? toClientError(this.state.error) : undefined)
+                    }
+                  >
+                    {t('boundary.report')}
+                  </Button>
                 </Stack>
               </Paper>
             </Center>

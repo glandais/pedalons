@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-**Dernière mise à jour : 8 décembre 2026**
+**Dernière mise à jour : 11 décembre 2026**
 
 La présente politique de confidentialité décrit la manière dont Pedalons (« nous », « notre », « nos ») collecte, utilise et protège vos données personnelles lorsque vous utilisez notre plateforme (site web, application mobile, extensions pour appareils GPS).
 
@@ -137,7 +137,9 @@ Un contenu signalé par au moins trois membres est masqué aux membres en attend
 Pour corriger les bugs, nous recevons :
 
 - **Vos signalements de problème ou suggestions** (« Signaler un problème », dans le site ou l'application) : le texte que vous écrivez, la plateforme et la version de l'application, et, si vous laissez cochée la case « Joindre les informations techniques », la page ou l'écran affiché, l'équipe que vous consultez, le système et le modèle de l'appareil ou le navigateur, la langue, le fuseau horaire, et un journal de vos dernières actions dans l'application (pages visitées, requêtes en échec, erreurs). Le formulaire vous montre exactement ce qui sera envoyé.
-- **Des rapports d'erreur automatiques** (uniquement quand votre session est ouverte) : quand l'application rencontre une erreur inattendue, elle envoie la description technique de l'erreur, les mêmes informations techniques et le journal de vos dernières actions. Vous pouvez désactiver cet envoi dans **Profil → Confidentialité**.
+- **Des rapports d'erreur automatiques** (dans l'application mobile, uniquement quand votre session est ouverte) : quand l'application rencontre une erreur inattendue, elle envoie la description technique de l'erreur, les mêmes informations techniques et le journal de vos dernières actions. Vous pouvez désactiver cet envoi dans **Profil → Confidentialité** ou, sur le site, en haut de cette page, sans compte.
+
+Sur le site, les deux fonctionnent aussi **sans connexion**. Dans ce cas, nous n'en gardons que : le texte que vous écrivez et la description de l'erreur, dont nos serveurs masquent avant tout enregistrement les adresses e-mail, les numéros de téléphone, les adresses IP et les adresses web ; le nom et la version majeure de votre navigateur et votre système ; la langue ; le type de page affiché (par exemple « /equipes/… ») ; et, parmi vos dernières actions, les seules requêtes en échec. Votre adresse IP sert, en mémoire et pendant une heure au plus après votre dernier envoi, à limiter le nombre d'envois ; elle n'est ni conservée avec le signalement ni transmise à GitHub (elle figure dans les journaux serveur décrits plus haut, comme pour toute page du site). Un nom que vous écririez dans le texte ne peut pas être repéré : n'en indiquez pas.
 
 Le journal ne contient ni mot de passe, ni contenu de formulaire, ni paramètre d'adresse web ; les jetons de connexion et les adresses e-mail qui s'y trouveraient sont masqués par nos serveurs avant tout enregistrement. Ces informations sont transmises à l'équipe Pedalons sous forme de tickets dans un dépôt **privé** GitHub (voir section 4), où votre compte est désigné par un identifiant technique, jamais par votre nom ni votre adresse e-mail.
 
@@ -176,7 +178,7 @@ Si vous connectez un service GPS externe (Hammerhead, Garmin, Wahoo) :
 ## 2. Comment nous collectons vos données
 
 - **Directement auprès de vous** : lorsque vous créez un compte, remplissez votre profil, importez des fichiers GPX, créez du contenu ou connectez un service GPS.
-- **Automatiquement** : adresse IP et agent utilisateur lors de vos connexions ; cookie de session pour maintenir votre authentification ; journaux serveur décrits à la section 1 ; sur le site, mesure d'audience décrite à la section 1 (« Mesure d'audience du site ») ; et, sauf si vous les désactivez, rapports d'erreur automatiques (voir « Signalements de problèmes et rapports d'erreur »).
+- **Automatiquement** : adresse IP et agent utilisateur lors de vos connexions ; cookie de session pour maintenir votre authentification ; journaux serveur décrits à la section 1 ; sur le site, mesure d'audience décrite à la section 1 (« Mesure d'audience du site ») ; et, sauf si vous les désactivez, rapports d'erreur automatiques, avec ou sans connexion sur le site (voir « Signalements de problèmes et rapports d'erreur »).
 - **Depuis la plateforme à laquelle Pedalons succède** : une personne qui administre une équipe Biketeam peut faire transférer le contenu de son équipe depuis le serveur de Biketeam, comme décrit à la section 1 (« Équipes venues de Biketeam »).
 - **Auprès d'autres membres** : la personne qui administre une équipe et vous y invite nous communique votre adresse e-mail (voir « Invitations dans une équipe ») ; un membre qui vous signale, ou signale votre contenu, nous communique le motif, son message et une copie du texte signalé (voir « Signalements et blocages »).
 
@@ -244,7 +246,7 @@ Nous faisons appel à des services techniques pour le fonctionnement de la plate
   - *Données concernées* : Pour l'hébergement, toutes les données. Pour les e-mails : l'adresse et le nom du destinataire, et le contenu complet de chaque message — liens et codes de connexion, invitations (valides 14 jours), messages au sujet des petites annonces (avec l'adresse de la personne qui écrit comme adresse de réponse), notifications et récapitulatifs (qui contiennent des liens durables vers les contenus concernés), et lien vers votre export de données. Scaleway est contractuellement tenu de n'utiliser ces données que pour remettre l'e-mail pour notre compte.
 - **GitHub (GitHub, Inc., États-Unis)**
   - *Rôle* : Suivi des signalements de problème et des rapports d'erreur, dans un dépôt privé accessible à la seule équipe Pedalons
-  - *Données concernées* : Texte du signalement, informations techniques, journal des dernières actions, équipe consultée, identifiant technique du compte et domaine
+  - *Données concernées* : Texte du signalement, informations techniques, journal des dernières actions, équipe consultée, identifiant technique du compte et domaine ; sans connexion, ni équipe ni identifiant, et les seules informations réduites décrites à la section 1
 - **Google Firebase Cloud Messaging (Google Ireland Limited, Irlande)**
   - *Rôle* : Acheminement des notifications push vers l'application mobile, via Apple Push Notification service pour les iPhone, et vers votre navigateur
   - *Données concernées* : Le jeton push de votre téléphone ou de votre navigateur, l'adresse IP de votre appareil lorsque l'application ou le navigateur contacte Firebase, et le contenu de chaque notification : titre et texte (qui peuvent contenir un nom d'équipe, le titre et la date d'une sortie, d'un voyage ou d'une publication, le nom d'un membre et un extrait de commentaire), ainsi que des données techniques qui permettent d'ouvrir la bonne page (type et identifiant de la notification, identifiants de l'équipe et de la page)
@@ -351,8 +353,8 @@ Certains traitements que vous pouvez déclencher impliquent des serveurs situés
 - **Trace des messages envoyés au sujet d'une petite annonce (compte qui a écrit, annonce, date ; le message lui-même n'est pas stocké)** : Jusqu'à l'effacement définitif de l'annonce
 - **Blocages** : Jusqu'à ce que vous débloquiez la personne, ou jusqu'à la suppression de votre compte ou du sien
 - **Signalements, copie du texte signalé et décision** : Tant que le compte de la personne visée existe, pour garder la trace des décisions de modération ; à la suppression du compte de la personne qui a signalé, conservés sans lien avec elle (voir section 7)
-- **Signalements de problème et suggestions** : 1 an sur nos serveurs, ou jusqu'à la suppression de votre compte ; le ticket GitHub correspondant est conservé tant qu'il est utile au suivi du bug
-- **Rapports d'erreur automatiques** : 90 jours sur nos serveurs, ou jusqu'à la suppression de votre compte ; le ticket GitHub correspondant est conservé tant qu'il est utile
+- **Signalements de problème et suggestions** : 1 an sur nos serveurs, ou jusqu'à la suppression de votre compte s'ils ont été envoyés avec connexion ; le ticket GitHub correspondant est conservé tant qu'il est utile au suivi du bug
+- **Rapports d'erreur automatiques** : 90 jours sur nos serveurs, ou jusqu'à la suppression de votre compte s'ils ont été envoyés avec connexion ; le ticket GitHub correspondant est conservé tant qu'il est utile
 - **Demandes de transfert d'équipe depuis Biketeam (compte qui l'a confirmée, équipe Biketeam, dates, résultat)** : 1 an après la fin du transfert ou l'expiration de la demande ; après la suppression du compte, la demande n'est plus rattachée à rien qui identifie la personne
 - **Archive d'export de vos données (ZIP)** : 7 jours
 - **Historique des demandes d'export (date de la demande, statut, taille de l'archive, date d'expiration)** : 90 jours

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
@@ -27,6 +27,8 @@ import { ApiClientError } from '@/lib/apiError'
 import { buildClientContext } from '@/lib/feedback/clientContext'
 import { getLogEntries } from '@/lib/feedback/clientLog'
 import { useFeedbackStore } from '@/lib/feedback/feedbackStore'
+import { visitorContext, visitorLogs } from '@/lib/feedback/visitorContext'
+import { useAuthStore } from '@/store/authStore'
 
 interface Failure {
   color: 'orange' | 'red'
@@ -38,17 +40,25 @@ interface Failure {
  * browser's recent log, shown in full before sending. The server turns it into an issue of the
  * maintainers' private repository.
  *
+ * Open to visitors without a session, who may well be unable to sign in: nothing that identifies
+ * them is sent, and the preview shows it (docs/LEDGER_*.md ISSUE-5).
+ *
  * Mounted once, outside the router (see AppFrame): it reads the location from `window`.
  */
 export function FeedbackModal() {
   const { t } = useTranslation()
   const { opened, error, close } = useFeedbackStore()
+  const visitor = !useAuthStore((state) => state.isAuthenticated)
   const [failure, setFailure] = useState<Failure | null>(null)
   const [context, setContext] = useState<ClientContextDto | null>(null)
   const [logs, setLogs] = useState<ClientLogEntryDto[]>([])
   const [previewOpened, { toggle: togglePreview }] = useDisclosure(false)
   // Failures are rendered in the modal, draft in hand: the global toast would say it twice.
   const mutation = useSendFeedback({ request: { skipErrorToast: true } })
+
+  // A visitor sends hardly any context: without a message or an error, there would be nothing to read.
+  const isMessageRequired = (values: { kind: FeedbackKind; attach: boolean }) =>
+    values.kind === 'SUGGESTION' || (visitor && !(values.attach && error))
 
   const form = useForm({
     initialValues: { kind: 'BUG' as FeedbackKind, message: '', attach: true },
@@ -57,7 +67,7 @@ export function FeedbackModal() {
       // the context, error and log speak for them. A suggestion is nothing but its text.
       message: (value, values) => {
         const length = value.trim().length
-        if (length === 0 && values.kind === 'BUG') return null
+        if (length === 0 && !isMessageRequired(values)) return null
         if (length < sendFeedbackBodyMessageMin) return t('feedback.error.tooShort')
         if (length > sendFeedbackBodyMessageMax) return t('feedback.error.tooLong')
         return null
@@ -65,13 +75,18 @@ export function FeedbackModal() {
     },
   })
 
+  const currentContext = useCallback(async () => {
+    const ctx = await buildClientContext()
+    return visitor ? visitorContext(ctx) : ctx
+  }, [visitor])
+
   // The context and the log are captured when the modal opens: what the member saw, not what
   // typing the report added.
   useEffect(() => {
     if (!opened) return
-    setLogs(getLogEntries())
-    void buildClientContext().then(setContext)
-  }, [opened])
+    setLogs(visitor ? visitorLogs(getLogEntries()) : getLogEntries())
+    void currentContext().then(setContext)
+  }, [opened, currentContext, visitor])
 
   const describe = (err: unknown): Failure => {
     if (err instanceof ApiClientError && err.error.code === 'FEEDBACK_RATE_LIMITED') {
@@ -89,7 +104,7 @@ export function FeedbackModal() {
 
   const handleSubmit = form.onSubmit(async (values) => {
     setFailure(null)
-    const ctx = context ?? (await buildClientContext())
+    const ctx = context ?? (await currentContext())
     mutation.mutate(
       {
         data: {
@@ -145,6 +160,8 @@ export function FeedbackModal() {
             {...form.getInputProps('kind')}
           />
 
+          {visitor && <Text size="sm">{t('feedback.visitor.notice')}</Text>}
+
           {error && (
             <Alert color="red" variant="light" title={t('feedback.errorAttached')}>
               <Text size="sm">{`${error.type}: ${error.message}`}</Text>
@@ -159,9 +176,11 @@ export function FeedbackModal() {
               minRows={4}
               maxRows={12}
               label={
-                form.values.kind === 'BUG'
-                  ? t('feedback.messageLabel.BUG')
-                  : t('feedback.messageLabel.SUGGESTION')
+                form.values.kind === 'SUGGESTION'
+                  ? t('feedback.messageLabel.SUGGESTION')
+                  : isMessageRequired(form.values)
+                    ? t('feedback.messageLabel.BUG_REQUIRED')
+                    : t('feedback.messageLabel.BUG')
               }
               placeholder={
                 form.values.kind === 'BUG'
@@ -184,7 +203,7 @@ export function FeedbackModal() {
               {...form.getInputProps('attach', { type: 'checkbox' })}
             />
             <Text size="xs" c="dimmed">
-              {t('feedback.attachDescription')}{' '}
+              {visitor ? t('feedback.visitor.attachDescription') : t('feedback.attachDescription')}{' '}
               <Anchor component="button" type="button" size="xs" onClick={togglePreview}>
                 {previewOpened ? t('feedback.hidePreview') : t('feedback.showPreview')}
               </Anchor>

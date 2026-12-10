@@ -419,27 +419,15 @@ export function Layout() {
             <Text c="dimmed" size="sm">
               ·
             </Text>
-            {isAuthenticated ? (
-              <Anchor
-                component="button"
-                type="button"
-                c="dimmed"
-                size="sm"
-                onClick={() => openFeedback()}
-              >
-                {t('feedback.menu')}
-              </Anchor>
-            ) : (
-              <Anchor
-                component={PrefetchLink}
-                to={paths.login()}
-                state={{ from: location }}
-                c="dimmed"
-                size="sm"
-              >
-                {t('feedback.menu')}
-              </Anchor>
-            )}
+            <Anchor
+              component="button"
+              type="button"
+              c="dimmed"
+              size="sm"
+              onClick={() => openFeedback()}
+            >
+              {t('feedback.menu')}
+            </Anchor>
             {version && (
               <>
                 <Text c="dimmed" size="sm">

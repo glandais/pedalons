@@ -2,6 +2,7 @@ package fr.pedalons.service.feedback;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.benmanes.caffeine.cache.Scheduler;
 import fr.pedalons.common.exception.TooManyRequestsException;
 import fr.pedalons.dto.error.ErrorCode;
 import jakarta.annotation.PostConstruct;
@@ -59,7 +60,12 @@ public class VisitorFeedbackGuard {
   }
 
   private static Cache<String, ArrayDeque<Long>> newCache() {
-    return Caffeine.newBuilder().expireAfterAccess(WINDOW).maximumSize(MAX_ADDRESSES).build();
+    return Caffeine.newBuilder()
+        .expireAfterAccess(WINDOW)
+        // On time, without waiting for another call: the privacy policy says an hour.
+        .scheduler(Scheduler.systemScheduler())
+        .maximumSize(MAX_ADDRESSES)
+        .build();
   }
 
   /** Tests only: forgets every window. */

@@ -377,6 +377,36 @@ and the header is not what this section expects.
 seq 300 | xargs -P 50 -I{} curl -s -o /dev/null -w '%{http_code}\n' https://<host>/api/config | sort | uniq -c
 ```
 
+### Visitors' feedback
+
+`POST /api/feedback` and `POST /api/feedback/errors` are open to the site's visitors without a session
+(ledger `ISSUE-5`). Traefik's limits above come first; the backend then applies its own,
+`pedalons.feedback.visitor.*` in `application.properties`, each overridable by an environment variable
+(`PEDALONS_FEEDBACK_VISITOR_MAX_PER_HOUR`…):
+
+| Property | Default | Counted |
+|---|---|---|
+| `max-per-hour` | 3 | written reports, per site and address, in memory |
+| `max-per-domain-day` | 20 | written reports of all the visitors of a site, 24 h, in the database |
+| `errors.max-per-hour` | 10 | automatic errors, per site and address, in memory |
+| `errors.max-per-domain-day` | 200 | automatic errors of all the visitors of a site, 24 h, in the database |
+| `errors.max-new-issues-per-day` | 3 | crash issues for errors no member saw, within the 10 of the day |
+
+`0` in the two written-report properties, or the two error ones, closes that door. An address is never
+written anywhere, log included. It is the second hop from the right of `X-Forwarded-For`: what Caddy
+sent, before the peer Traefik appends. To check after a change in front of Traefik: from one network,
+the fourth report of the hour answers 429, and one from another network still answers 204. If it
+answers 429 too, every visitor shares one counter.
+
+**Rolling back below contract 18.10.0**: the older worker stops on a row without a member. Delete what
+visitors left unpublished first:
+
+```sql
+delete from feedback_reports where user_id is null and github_status = 'PENDING';
+delete from error_occurrences where user_id is null and signature_id in
+  (select id from error_signatures where github_status = 'PENDING');
+```
+
 ### Content Security Policy
 
 The site's CSP is set by the frontend's `server.js` (`frontend/server/csp.js`, ledger `SEC-31`), not

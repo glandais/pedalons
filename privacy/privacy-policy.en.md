@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: December 8, 2026**
+**Last updated: December 11, 2026**
 
 This privacy policy describes how Pedalons ("we", "our", "us") collects, uses, and protects your personal data when you use our platform (website, mobile app, GPS device extensions).
 
@@ -137,7 +137,9 @@ Content reported by at least three members is hidden from members until a modera
 To fix bugs, we receive:
 
 - **Your problem reports or suggestions** ("Report a problem", on the website or in the app): the text you write, the platform and the app version, and, if you leave the "Attach technical information" box checked, the page or screen displayed, the team you are viewing, the device's system and model or the browser, the language, the time zone, and a log of your last actions in the app (pages visited, failed requests, errors). The form shows you exactly what will be sent.
-- **Automatic error reports** (signed in only): when the app hits an unexpected error, it sends the technical description of the error, the same technical information and the log of your last actions. You can turn this off in **Profile → Privacy**.
+- **Automatic error reports** (in the mobile app, signed in only): when the app hits an unexpected error, it sends the technical description of the error, the same technical information and the log of your last actions. You can turn this off in **Profile → Privacy** or, on the website, at the top of this page, without an account.
+
+On the website, both also work **without signing in**. In that case, all we keep is: the text you write and the description of the error, in which our servers mask e-mail addresses, phone numbers, IP addresses and web addresses before anything is stored; your browser's name and major version and your system; the language; the type of page displayed (for example "/teams/…"); and, among your last actions, the failed requests only. Your IP address is used, in memory and for at most one hour after you last sent something, to limit how many reports are sent; it is neither kept with the report nor sent to GitHub (it appears in the server logs described above, as for any page of the website). A name you write in the text cannot be detected: please do not include any.
 
 The log contains no password, no form content and no web address parameter; any sign-in token or e-mail address found in it is masked by our servers before anything is stored. This information reaches the Pedalons team as tickets in a **private** GitHub repository (see section 4), where you are designated by a technical identifier, never by your name or e-mail address.
 
@@ -176,7 +178,7 @@ If you connect an external GPS service (Hammerhead, Garmin, Wahoo):
 ## 2. How We Collect Your Data
 
 - **Directly from you**: when you create an account, fill in your profile, import GPX files, create content, or connect a GPS service.
-- **Automatically**: IP address and user agent during sign-in; session cookie to maintain your authentication; server logs as described in section 1; on the website, audience measurement as described in section 1 ("Website Audience Measurement"); and, unless you turn them off, automatic error reports (see "Problem Reports and Error Reports").
+- **Automatically**: IP address and user agent during sign-in; session cookie to maintain your authentication; server logs as described in section 1; on the website, audience measurement as described in section 1 ("Website Audience Measurement"); and, unless you turn them off, automatic error reports, signed in or not on the website (see "Problem Reports and Error Reports").
 - **From the platform Pedalons succeeds**: a Biketeam team administrator can have their team's content transferred from Biketeam's server, as described in section 1 ("Teams Coming from Biketeam").
 - **From other members**: a team administrator who invites you gives us your email address (see "Team Invitations"); a member who reports you or your content gives us the reason, their message and a copy of the reported text (see "Reports and Blocks").
 
@@ -244,7 +246,7 @@ We use technical services to operate the platform:
   - *Data Involved*: For hosting, all data. For emails: the recipient's address and name, and the full content of each message — sign-in links and codes, invitations (valid 14 days), messages about classified ads (with the sender's address as the reply address), notifications and digests (which contain lasting links to the content concerned), and the link to your data export. Scaleway is contractually bound to use this data only to deliver the email on our behalf.
 - **GitHub (GitHub, Inc., United States)**
   - *Role*: Tracking of problem reports and error reports, in a private repository only the Pedalons team can access
-  - *Data Involved*: Report text, technical information, log of last actions, team viewed, technical account identifier and domain
+  - *Data Involved*: Report text, technical information, log of last actions, team viewed, technical account identifier and domain; without signing in, neither team nor identifier, and only the reduced information described in section 1
 - **Google Firebase Cloud Messaging (Google Ireland Limited, Ireland)**
   - *Role*: Routing push notifications to the mobile app, through Apple Push Notification service for iPhones, and to your browser
   - *Data Involved*: The push token of your phone or browser, your device's IP address when the app or the browser contacts Firebase, and the content of each notification: title and text (which can include a team name, a ride, trip or post title and date, the name of a member and an extract of a comment), plus technical data used to open the right page (notification type and identifier, team and page identifiers)
@@ -351,8 +353,8 @@ Some processing you can trigger involves servers outside the European Union:
 - **Record of messages sent about a classified ad (sender, ad, date; the message itself is not stored)**: Until the ad is permanently erased
 - **Blocks**: Until you unblock the person, or until either of your accounts is deleted
 - **Reports, copy of the reported text, and decision**: As long as the account of the person concerned exists, to keep a record of moderation decisions; when the reporter's account is deleted, kept with no link to them (see section 7)
-- **Problem reports and suggestions**: 1 year on our servers, or until your account is deleted; the matching GitHub ticket is kept as long as it is useful to track the bug
-- **Automatic error reports**: 90 days on our servers, or until your account is deleted; the matching GitHub ticket is kept as long as it is useful
+- **Problem reports and suggestions**: 1 year on our servers, or until your account is deleted if they were sent while signed in; the matching GitHub ticket is kept as long as it is useful to track the bug
+- **Automatic error reports**: 90 days on our servers, or until your account is deleted if they were sent while signed in; the matching GitHub ticket is kept as long as it is useful
 - **Team transfer requests from Biketeam (account that confirmed, Biketeam team, dates, outcome)**: 1 year after the transfer ended or the request expired; after the account is deleted, the request is no longer linked to anything that identifies the person
 - **Data export archive (ZIP)**: 7 days
 - **Data export request history (request date, status, archive size, expiry date)**: 90 days
