@@ -39,13 +39,13 @@ services:
       STADIAMAPS_API_KEY: ${STADIAMAPS_API_KEY:-}
       # Drawn by scripts/e2e.sh into the gitignored .e2e/ folder, exported from there: .env.e2e is
       # committed and holds no key.
+      ROUTE_GENERATOR_NAMESPACE_KEY: ${ROUTE_GENERATOR_NAMESPACE_KEY:?scripts/e2e.sh sets it}
       # Visitors' feedback is limited by address (docs/LEDGER_*.md ISSUE-5), and every test comes from
       # one: three reports an hour would fail the suite's second run of the hour.
       PEDALONS_FEEDBACK_VISITOR_MAX_PER_HOUR: "1000"
       PEDALONS_FEEDBACK_VISITOR_MAX_PER_DOMAIN_DAY: "1000"
       PEDALONS_FEEDBACK_VISITOR_ERRORS_MAX_PER_HOUR: "1000"
       PEDALONS_FEEDBACK_VISITOR_ERRORS_MAX_PER_DOMAIN_DAY: "1000"
-      ROUTE_GENERATOR_NAMESPACE_KEY: ${ROUTE_GENERATOR_NAMESPACE_KEY:?scripts/e2e.sh sets it}
       # Small map thumbnails, drawn about fifteen times faster: no test looks at their pixels
       # (docs/LEDGER_*.md API-266). scripts/recette.sh, where people do, asks for production's size.
       STATIC_MAP_SIZE: ${E2E_STATIC_MAP_SIZE:-128}
