@@ -36,6 +36,7 @@ import '../../../participants/presentation/widgets/participants_sheet.dart';
 import '../../../tags/presentation/content_tags.dart';
 import '../../../routes/presentation/gps_export_runner.dart';
 import '../../../routes/presentation/widgets/gps_button.dart';
+import '../../../routes/presentation/widgets/route_section.dart';
 import '../../../routes/providers/route_detail_provider.dart';
 import '../../../teams/domain/publication_timing.dart';
 import '../../domain/trip_weather_map.dart';
@@ -60,7 +61,8 @@ import '../widgets/trip_map.dart';
 /// 4. les tuiles : Distance | Dénivelé (cumulés), Durée | Étapes ;
 /// 5. « Parcours » : la carte de toutes les étapes, sans légende — chaque
 ///    carte d'étape porte sa couleur —, l'interrupteur Étapes | Météo et le
-///    profil ;
+///    profil ; sans étapes, la carte et le profil du parcours propre du
+///    voyage, s'il en a un (docs/LEDGER_*.md MOB-225) ;
 /// 6. « Description » et ses pièces jointes ;
 /// 7. « Étapes » : une carte par étape ;
 /// 8. « Personnes inscrites » ;
@@ -169,25 +171,26 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
   TripDto get trip => widget.trip;
   DateTime? get now => widget.now;
 
-  /// La cible du « GPS » de la barre : le parcours propre d'un voyage **sans
-  /// étapes**, participation ou pas, même terminé ou annulé (docs/LEDGER_*.md
-  /// WEB-286, la même règle qu'au site). Avec des étapes, chacune a le sien,
-  /// sur sa carte et sur sa page.
-  GpsExportTarget? _gpsTarget() {
+  /// Le parcours propre d'un voyage **sans étapes**, participation ou pas,
+  /// même terminé ou annulé (la même règle qu'au site) : la cible du « GPS »
+  /// de la barre (docs/LEDGER_*.md WEB-286) et de la section « Parcours »
+  /// (docs/LEDGER_*.md MOB-225). Avec des étapes, chacune a le sien, sur sa
+  /// carte et sur sa page.
+  RouteKey? get _ownRoute {
     final String? routeSlug = trip.routeSlug;
     if (routeSlug == null || trip.stages.isNotEmpty) return null;
-    final RouteDetailDto? route = ref
-        .watch(
-          routeDetailProvider(
-            RouteKey(teamSlug: trip.team.slug, routeSlug: routeSlug),
-          ),
-        )
-        .value;
+    return RouteKey(teamSlug: trip.team.slug, routeSlug: routeSlug);
+  }
+
+  GpsExportTarget? _gpsTarget() {
+    final RouteKey? key = _ownRoute;
+    if (key == null) return null;
+    final RouteDetailDto? route = ref.watch(routeDetailProvider(key)).value;
     if (route == null) return null;
     return GpsExportTarget(
       subtitle: route.name,
-      teamSlug: trip.team.slug,
-      routeSlug: routeSlug,
+      teamSlug: key.teamSlug,
+      routeSlug: key.routeSlug,
       gpx: route.media.assets.gpx,
       fit: route.media.assets.fit,
       syncStatuses: route.gpsSyncStatuses,
@@ -406,6 +409,17 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        if (_ownRoute case final RouteKey route)
+          SliverToBoxAdapter(
+            child: KeyedSubtree(
+              key: keys.trip.routeSection,
+              child: RouteSection(
+                trackKey: route,
+                title: 'rides.routeSection.title'.tr(),
+                showDetailsAction: true,
               ),
             ),
           ),

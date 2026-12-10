@@ -6,9 +6,9 @@ Index des **135 entrées ouvertes** et des 82 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-62 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+63 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (21) et par surface de [recette](#recettes-à-faire) (53) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (21) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -33,7 +33,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 - [ ] **P3** [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte (S)
 - [ ] **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS (S) · *recette*
 - [ ] **P3** [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation (XS) · *recette*
-- [ ] **P3** [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app (S)
+- [ ] **P3** [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app (S) · *recette*
 
 ### Cartes : maplibre 0.4, contrôles, météo et points de parcours
 
@@ -333,6 +333,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-241`](ledger/MOB/MOB-241.md) Carte : libellés du fond dans la langue de l'app (styles par langue de cycling-style)
 - **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
 - **P3** [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation
+- **P3** [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app
 - **P3** [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
@@ -465,6 +466,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site
 - **P3** [`MOB-241`](ledger/MOB/MOB-241.md) Carte : libellés du fond dans la langue de l'app (styles par langue de cycling-style)
 - **P3** [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation
+- **P3** [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
@@ -486,6 +488,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site
 - **P3** [`MOB-241`](ledger/MOB/MOB-241.md) Carte : libellés du fond dans la langue de l'app (styles par langue de cycling-style)
 - **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
+- **P3** [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app
 - **P3** [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil
 - **P3** [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol
 - **P3** [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139`

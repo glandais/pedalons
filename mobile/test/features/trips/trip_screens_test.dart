@@ -16,12 +16,14 @@ import 'package:pedalons/features/comments/presentation/widgets/comment_thread.d
 import 'package:pedalons/features/rides/presentation/widgets/weather_section.dart';
 import 'package:pedalons/features/routes/presentation/widgets/gps_button.dart';
 import 'package:pedalons/features/routes/presentation/widgets/route_map.dart';
+import 'package:pedalons/features/routes/presentation/widgets/trace_profile.dart';
 import 'package:pedalons/features/routes/providers/route_detail_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/trips/data/trip_repository.dart';
 import 'package:pedalons/features/trips/presentation/pages/stage_detail_page.dart';
 import 'package:pedalons/features/trips/presentation/pages/trip_detail_page.dart';
 import 'package:pedalons/features/trips/presentation/widgets/stage_card.dart';
+import 'package:pedalons/features/trips/presentation/widgets/trip_map.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -587,9 +589,6 @@ void main() {
     });
   });
 
-  /// Les deux maquettes cibles du voyage (ledger `MOB-134`, lot 9, KIT §8) :
-  /// le même écran pour une ou plusieurs étapes, dans le même ordre de blocs,
-  /// sans section Météo ni légende des étapes sous la carte.
   group('« GPS » d\'un voyage sans étapes (WEB-286)', () {
     final RouteDetailDto route = fixtureRouteDetail(slug: 'boucle').copyWith(
       media: const MediaDto(
@@ -664,6 +663,116 @@ void main() {
     });
   });
 
+  group('« Parcours » d\'un voyage sans étapes (MOB-225)', () {
+    setUp(() => RouteMap.debugSkipNativeMap = true);
+    tearDown(() => RouteMap.debugSkipNativeMap = false);
+
+    final RouteKey routeKey = RouteKey(
+      teamSlug: kFixtureTeam.slug,
+      routeSlug: 'boucle',
+    );
+    final RouteDetailDto route = fixtureRouteDetail(
+      slug: 'boucle',
+      tracks: <TrackDto>[
+        TrackDto(
+          line: GeoJsonLineString(
+            type: GeoJsonLineStringTypeType.lineString,
+            coordinates: <List<double>>[
+              for (int i = 0; i <= 20; i++)
+                <double>[4, 47 + i * 0.009, 300 + (i % 10) * 20, i * 1000.0],
+            ],
+          ),
+          climbs: const <ClimbDto>[],
+        ),
+      ],
+    );
+
+    Future<void> open(WidgetTester tester, TripDto trip) => openTrip(
+      tester,
+      trip,
+      member: false,
+      height: 3000,
+      overrides: <Override>[
+        routeDetailProvider(routeKey).overrideWith((Ref ref) async => route),
+        appConfigProvider.overrideWith(
+          (Ref ref) => Completer<ConfigDto>().future,
+        ),
+        mapStyleProvider.overrideWith(
+          (Ref ref, Brightness b) =>
+              const AsyncValue<ResolvedMapStyle?>.data(null),
+        ),
+      ],
+    );
+
+    const MediaDto described = MediaDto(
+      markdown: 'Une boucle par le Morvan.',
+      assets: AssetsDto(images: <AssetDto>[], attachments: <AssetDto>[]),
+    );
+
+    for (final (String label, TripDto trip) in <(String, TripDto)>[
+      ('à venir', fixtureTrip(stages: <TripStageDto>[])),
+      (
+        'terminé',
+        fixtureTrip(
+          stages: <TripStageDto>[],
+          dateTime: '2020-08-12T07:00:00Z',
+          endDate: '2020-08-18T07:00:00Z',
+        ),
+      ),
+      ('annulé', fixtureTrip(stages: <TripStageDto>[], status: 'CANCELLED')),
+    ]) {
+      testWidgets('$label : la carte, le profil et « Détails », entre les '
+          'tuiles et la description', (WidgetTester tester) async {
+        await open(
+          tester,
+          trip.copyWith(routeSlug: 'boucle', media: described),
+        );
+
+        final Finder section = find.byKey(keys.trip.routeSection);
+        expect(section, findsOneWidget);
+        Finder inSection(Finder f) => find.descendant(of: section, matching: f);
+        expect(inSection(find.text('Parcours')), findsOneWidget);
+        expect(inSection(find.byType(RouteMap)), findsOneWidget);
+        expect(inSection(find.byType(TraceProfile)), findsOneWidget);
+        expect(inSection(find.byKey(keys.routeDetail.details)), findsOneWidget);
+
+        final double top = tester.getTopLeft(section).dy;
+        expect(
+          top,
+          greaterThan(tester.getTopLeft(find.byKey(keys.trip.statTiles)).dy),
+        );
+        expect(
+          top,
+          lessThan(
+            tester.getTopLeft(find.byKey(keys.trip.descriptionSection)).dy,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('sans parcours, pas de section', (WidgetTester tester) async {
+      await open(tester, fixtureTrip(stages: <TripStageDto>[]));
+      expect(find.byKey(keys.trip.routeSection), findsNothing);
+    });
+
+    testWidgets('avec des étapes, leur carte et non celle du parcours propre', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, fixtureTrip().copyWith(routeSlug: 'boucle'));
+      final Finder section = find.byKey(keys.trip.routeSection);
+      expect(section, findsOneWidget);
+      expect(
+        find.descendant(of: section, matching: find.byType(TripMap)),
+        findsOneWidget,
+      );
+      expect(find.byType(RouteMap), findsNothing);
+    });
+  });
+
+  /// Les deux maquettes cibles du voyage (ledger `MOB-134`, lot 9, KIT §8) :
+  /// le même écran pour une ou plusieurs étapes, dans le même ordre de blocs,
+  /// sans section Météo ni légende des étapes sous la carte.
   group('écran du voyage — maquettes cibles', () {
     const MediaDto described = MediaDto(
       markdown: 'Trois jours à travers le Morvan.',
