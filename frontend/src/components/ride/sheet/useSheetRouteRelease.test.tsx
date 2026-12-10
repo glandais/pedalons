@@ -6,7 +6,6 @@ import type { RouteUsageDto } from '@/api/dto'
 
 const getRouteUsages = vi.hoisted(() => vi.fn())
 const deleteMutate = vi.hoisted(() => vi.fn())
-const deleting = vi.hoisted(() => ({ pending: false }))
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
   return {
@@ -14,14 +13,15 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
   }
 })
-vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
+const notify = vi.hoisted(() => vi.fn())
+vi.mock('@mantine/notifications', () => ({ notifications: { show: notify } }))
 vi.mock('@/lib/routeCacheInvalidation', () => ({ invalidateRouteQueries: vi.fn() }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
   getGetRouteUsagesQueryOptions: (team: string, slug: string) => ({
     queryKey: ['usages', team, slug],
     queryFn: () => getRouteUsages(team, slug),
   }),
-  useDeleteRoute: () => ({ mutateAsync: deleteMutate, isPending: deleting.pending }),
+  useDeleteRoute: () => ({ mutateAsync: deleteMutate, isPending: false }),
 }))
 
 import { useSheetRouteRelease } from './useSheetRouteRelease'
@@ -84,7 +84,7 @@ function renderWith(initial: (string | undefined)[], creation: SheetRouteCreatio
 beforeEach(() => {
   getRouteUsages.mockReset()
   deleteMutate.mockReset()
-  deleting.pending = false
+  notify.mockReset()
   savedSlugs = []
   deleteMutate.mockResolvedValue(undefined)
 })
@@ -133,11 +133,39 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     await waitFor(() => expect(getRouteUsages).toHaveBeenCalledTimes(2))
     saved(undefined)
     await screen.findByText('Garder ce parcours ?')
-    deleting.pending = true
-    act(() => change([undefined, undefined, undefined]))
+    let finish: () => void = () => {}
+    deleteMutate.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)))
+    act(() => screen.getByRole('button', { name: 'Le supprimer' }).click())
+    await waitFor(() => expect(deleteMutate).toHaveBeenCalledTimes(1))
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     expect(screen.getByText('Garder ce parcours ?')).toBeTruthy()
     expect(creation.answered).not.toHaveBeenCalled()
+    await act(async () => finish())
+    expect(creation.answered).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Garder ce parcours ?')).toBeTruthy()
+  })
+
+  it.each([
+    ['another ride took it since', 'used', "une autre sortie ou un voyage s'en sert"],
+    ['its usages cannot be read', 'unreadable', 'impossible de vérifier'],
+  ])('keeps the route when, before deleting, %s (API-246)', async (_case, now, words) => {
+    getRouteUsages.mockResolvedValueOnce({ usages: [usage('RIDE', 'cette-sortie')] })
+    const creation = makeCreation()
+    const { change } = renderWith(['mine'], creation)
+    act(() => change([undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalledTimes(1))
+    saved(undefined)
+    await screen.findByText('Garder ce parcours ?')
+    if (now === 'used') getRouteUsages.mockResolvedValue({ usages: [usage('RIDE', 'autre')] })
+    else getRouteUsages.mockRejectedValue(new Error('network'))
+    act(() => screen.getByRole('button', { name: 'Le supprimer' }).click())
+    await waitFor(() => expect(creation.answered).toHaveBeenCalledWith('mine'))
+    expect(getRouteUsages).toHaveBeenCalledTimes(2)
+    expect(deleteMutate).not.toHaveBeenCalled()
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining(words) })
+    )
+    await waitFor(() => expect(screen.queryByText('Garder ce parcours ?')).toBeNull())
   })
 
   it('asks nothing when another ride or a stage uses the route', async () => {
@@ -228,7 +256,6 @@ describe('useSheetRouteRelease.askAbout (WEB-253)', () => {
   beforeEach(() => {
     getRouteUsages.mockReset()
     deleteMutate.mockReset()
-    deleting.pending = false
   })
   afterEach(cleanup)
 

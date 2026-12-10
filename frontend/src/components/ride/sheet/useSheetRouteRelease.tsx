@@ -13,7 +13,9 @@ import type { SheetRouteCreation } from './useSheetRouteCreation'
  * The question asked when a route made for this ride leaves it and serves nowhere else: « Garder
  * ce parcours dans la banque » or « Le supprimer » (docs/LEDGER_*.md WEB-250). A route of the
  * library is simply detached. One request, `GET …/usages`, at the moment of the removal and for
- * that route only — never one per row. A route read as used elsewhere, or one the reader could not
+ * that route only — never one per row — then one more before « Le supprimer » deletes it: the
+ * answer may come long after, and the backend deletes a route that is in use without a word
+ * (docs/LEDGER_*.md API-246). A route read as used elsewhere, or one the reader could not
  * delete, or an unreadable answer, asks nothing: the route stays in the library.
  *
  * The question waits for the removal to be saved (WEB-264): a route deleted while the ride still
@@ -40,6 +42,8 @@ export function useSheetRouteRelease({
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const deleteRoute = useDeleteRoute()
+  // « Le supprimer » under way: the usages read again, then the deletion
+  const [deleting, setDeleting] = useState(false)
   const previous = useRef(groupSlugs)
   // What the asynchronous check reads when it lands: the ride as it is then, not as it was
   const latest = useRef({ groupSlugs, creation })
@@ -62,6 +66,17 @@ export function useSheetRouteRelease({
     }
   }
 
+  /** Whether anything but the ride being edited uses the route, as the server says now. */
+  const usedElsewhere = async (slug: string): Promise<boolean> => {
+    const answer = await queryClient.fetchQuery(
+      getGetRouteUsagesQueryOptions(teamSlug, slug, {
+        query: { staleTime: 0, meta: { [CLIENT_ONLY_QUERY]: true } },
+        request: { skipErrorToast: true },
+      })
+    )
+    return otherUsages(answer.usages, currentRideSlug).length > 0
+  }
+
   const key = [...groupSlugs]
     .filter((s): s is string => !!s)
     .sort()
@@ -76,15 +91,9 @@ export function useSheetRouteRelease({
     for (const slug of released) {
       const here = latest.current.creation
       if (!here.isCreatedHere(slug) || !here.canDelete(slug)) continue
-      const check: Promise<void> = queryClient
-        .fetchQuery(
-          getGetRouteUsagesQueryOptions(teamSlug, slug, {
-            query: { staleTime: 0, meta: { [CLIENT_ONLY_QUERY]: true } },
-            request: { skipErrorToast: true },
-          })
-        )
-        .then((answer) => {
-          if (otherUsages(answer.usages, currentRideSlug).length > 0) return
+      const check: Promise<void> = usedElsewhere(slug)
+        .then((used) => {
+          if (used) return
           if (latest.current.groupSlugs.includes(slug)) return
           candidates.current.add(slug)
         })
@@ -141,14 +150,8 @@ export function useSheetRouteRelease({
     candidates.current.clear()
     const asked = await Promise.all(
       candidatesNow.map((slug) =>
-        queryClient
-          .fetchQuery(
-            getGetRouteUsagesQueryOptions(teamSlug, slug, {
-              query: { staleTime: 0, meta: { [CLIENT_ONLY_QUERY]: true } },
-              request: { skipErrorToast: true },
-            })
-          )
-          .then((answer) => (otherUsages(answer.usages, currentRideSlug).length > 0 ? null : slug))
+        usedElsewhere(slug)
+          .then((used) => (used ? null : slug))
           // Unreadable: nothing is asked, the route stays in the library
           .catch(() => null)
       )
@@ -157,6 +160,36 @@ export function useSheetRouteRelease({
     if (toAsk.length === 0) return
     enqueue(toAsk)
     await whenAnswered()
+  }
+
+  const remove = async (slug: string): Promise<void> => {
+    const routeName = creation.nameOf(slug) ?? slug
+    setDeleting(true)
+    try {
+      // `undefined`: unreadable, and a route that may serve elsewhere is never deleted
+      const used = await usedElsewhere(slug).catch(() => undefined)
+      if (used === false) {
+        await deleteRoute.mutateAsync({ teamSlug, routeSlug: slug })
+        invalidateRouteQueries(queryClient, teamSlug, slug)
+        notifications.show({
+          message: t('rides.sheet.release.deleted', { name: routeName }),
+          color: 'green',
+        })
+      } else {
+        notifications.show({
+          message: t(`rides.sheet.release.${used ? 'usedSince' : 'unchecked'}`, {
+            name: routeName,
+          }),
+          color: 'yellow',
+        })
+      }
+    } catch {
+      // Refused or failed (announced): the route stays in the library
+    } finally {
+      setDeleting(false)
+      creation.answered(slug)
+      next(slug)
+    }
   }
 
   return {
@@ -171,32 +204,16 @@ export function useSheetRouteRelease({
         message={t('rides.sheet.release.message', { name })}
         confirmText={t('rides.sheet.release.delete')}
         cancelText={t('rides.sheet.release.keep')}
-        isLoading={deleteRoute.isPending}
+        isLoading={deleting}
         onClose={() => {
           // Escape and the backdrop must not answer a deletion under way
-          if (!current || deleteRoute.isPending) return
+          if (!current || deleting) return
           creation.answered(current)
           next(current)
         }}
         onConfirm={() => {
-          if (!current) return
-          const slug = current
-          deleteRoute.mutateAsync({ teamSlug, routeSlug: slug }).then(
-            () => {
-              invalidateRouteQueries(queryClient, teamSlug, slug)
-              notifications.show({
-                message: t('rides.sheet.release.deleted', { name }),
-                color: 'green',
-              })
-              creation.answered(slug)
-              next(slug)
-            },
-            () => {
-              // Refused or failed (announced): the route stays in the library
-              creation.answered(slug)
-              next(slug)
-            }
-          )
+          if (!current || deleting) return
+          void remove(current)
         }}
       />
     ),

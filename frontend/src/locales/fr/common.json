@@ -2348,6 +2348,8 @@
   "rides.sheet.release.keep": "Garder ce parcours dans la banque",
   "rides.sheet.release.message": "« {{name}} » a été créé pour cette sortie et ne sert nulle part ailleurs.",
   "rides.sheet.release.title": "Garder ce parcours ?",
+  "rides.sheet.release.unchecked": "« {{name}} » est gardé dans la banque : impossible de vérifier qu'il ne sert pas ailleurs.",
+  "rides.sheet.release.usedSince": "« {{name}} » est gardé dans la banque : une autre sortie ou un voyage s'en sert maintenant.",
   "rides.sheet.ridden.future": "Prévu le {{date}}",
   "rides.sheet.ridden.never": "Jamais roulé",
   "rides.sheet.ridden.overYear": "Roulé il y a plus d'un an",

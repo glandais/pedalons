@@ -2285,6 +2285,8 @@
   "rides.sheet.release.keep": "Keep this route in the library",
   "rides.sheet.release.message": "\"{{name}}\" was created for this ride and is used nowhere else.",
   "rides.sheet.release.title": "Keep this route?",
+  "rides.sheet.release.unchecked": "\"{{name}}\" stays in the library: we could not check whether it is used elsewhere.",
+  "rides.sheet.release.usedSince": "\"{{name}}\" stays in the library: another ride or a trip now uses it.",
   "rides.sheet.ridden.future": "Planned on {{date}}",
   "rides.sheet.ridden.never": "Never ridden",
   "rides.sheet.ridden.overYear": "Ridden over a year ago",
