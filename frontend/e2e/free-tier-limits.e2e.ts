@@ -52,6 +52,16 @@ const DRAWN: GeoPoint[] = [
   { lng: 6.1354, lat: 45.9012 },
 ]
 
+/**
+ * The saves that only fill a quota: some four kilometres, because every save waits for its two
+ * thumbnails and a short track, drawn at a close zoom, takes the renderer several seconds
+ * (docs/LEDGER_*.md OPS-78).
+ */
+const FILLER: GeoPoint[] = [
+  { lng: 6.1294, lat: 45.8992 },
+  { lng: 6.1794, lat: 45.9152 },
+]
+
 const membersPath = (slug: string) => `/equipes/${slug}/admin/membres`
 
 test.describe('the 26th member', () => {
@@ -254,7 +264,7 @@ test('an invitation sent under the cap is refused at its acceptance when the tea
 })
 
 test.describe('a refused save opens the dialog', () => {
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
 
   test('a team route saved at a quota spent meanwhile: the dialog names the team, nothing is counted', async ({
     context,
@@ -270,7 +280,7 @@ test.describe('a refused save opens the dialog', () => {
         media: markdownMedia(),
         surfaceType: 'ROAD',
         visibility: 'TEAM',
-        points: DRAWN,
+        points: FILLER,
       }
       return withApi(owner, async (api) =>
         expectOk<RouteDto>(

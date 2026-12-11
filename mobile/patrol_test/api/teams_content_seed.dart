@@ -19,8 +19,8 @@ extension TeamsContentSeed on BackendClient {
   // ── Places (ledger `MOB-168`) ───────────────────────────────────────────
 
   /// `POST /api/teams/{slug}/places` as [by], an organizer of the team: a start and end point
-  /// the ride and trip editors offer. No position: the address search calls the geocoding
-  /// provider.
+  /// the ride and trip editors offer. No position unless [position] (lon, lat) gives one: the
+  /// address search calls the geocoding provider.
   Future<Json> newPlace(
     TestUser by,
     String teamSlug,
@@ -28,11 +28,14 @@ extension TeamsContentSeed on BackendClient {
     String? address,
     bool startPlace = true,
     bool endPlace = true,
+    List<double>? position,
   }) => post(by, '/api/teams/$teamSlug/places', {
     'name': name,
     'address': ?address,
     'startPlace': startPlace,
     'endPlace': endPlace,
+    if (position != null)
+      'geometry': {'type': 'Point', 'coordinates': position},
   });
 
   /// The team's places, as [organizer] reads them (`PlaceDetailDto`) — the first page, fifty.

@@ -133,6 +133,37 @@ final class TeamEditor extends Module {
     await (await scrolledTo(keys.teamEditor.deleteButton)).tap();
   }
 
+  // ── Default places (ledger `API-234`) ───────────────────────────────────
+
+  /// The « Lieu de départ » / « Lieu d'arrivée » row → its picker, open.
+  Future<void> openDefaultPlace({required bool start}) async {
+    await (await scrolledTo(_defaultPlaceRow(start))).tap();
+    await $(keys.rideEditor.createPlaceButton).waitUntilVisible();
+  }
+
+  /// Whether the row reads [text] — the picked place's name.
+  bool defaultPlaceShows(String text, {required bool start}) =>
+      shows(_defaultPlaceRow(start), text);
+
+  /// « Créer un lieu », at the foot of the open picker: the place [name] is created and picked.
+  Future<void> createPlaceFromPicker(String name) async {
+    await $(keys.rideEditor.createPlaceButton).tap();
+    await $(keys.teamPlaces.formName).enterText(name);
+    await $(keys.teamPlaces.formSubmit).tap();
+    await waitUntilGone(keys.teamPlaces.formSheet);
+    await waitUntilGone(keys.rideEditor.createPlaceButton);
+  }
+
+  /// Accepts moving the team to the start place just picked.
+  Future<void> acceptUseLocation() async {
+    await $(keys.teamEditor.useLocationConfirm).tap();
+    await waitUntilGone(keys.teamEditor.useLocationConfirm);
+  }
+
+  Key _defaultPlaceRow(bool start) => start
+      ? keys.teamEditor.defaultStartPlaceRow
+      : keys.teamEditor.defaultEndPlaceRow;
+
   // ── Webhook sheet ───────────────────────────────────────────────────────
 
   /// The « Webhook » row → its sheet, once its URL field is there.

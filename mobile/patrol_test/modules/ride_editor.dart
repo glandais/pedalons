@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart' show Practice;
+import 'package:pedalons/features/rides/presentation/widgets/editor/ride_group_editor.dart'
+    show EditorClearButton;
 
 import 'module.dart';
 
@@ -48,7 +51,6 @@ final class RideEditor extends Module {
   bool groupRouteShows(int index, String routeName) =>
       shows(keys.rideEditor.groupRoute(index), routeName);
 
-  /// « Créer la sortie » or « Enregistrer », then waits for the editor to leave.
   /// Taps the [practice] chip of group [index] (ledger `MOB-199`) — tapping the chosen one
   /// again clears it.
   Future<void> tapGroupPractice(int index, Practice practice) async {
@@ -56,6 +58,43 @@ final class RideEditor extends Module {
         .tap();
   }
 
+  // ── The two places ── The rows are the same in the ride template form (ledger `API-233`).
+
+  /// Opens the picker of the start or end place and picks [placeId].
+  Future<void> pickPlace(String placeId, {required bool start}) async {
+    await (await scrolledTo(_placeRow(start))).tap();
+    await pickPlaceOption(placeId);
+  }
+
+  /// Picks [placeId] in the open place picker.
+  Future<void> pickPlaceOption(String placeId) async {
+    await $(keys.rideEditor.pickerOption(placeId)).tap();
+    await waitUntilGone(keys.rideEditor.pickerOption(placeId));
+  }
+
+  /// Takes the start or end place off, with the row's cross.
+  Future<void> clearPlace({required bool start}) async {
+    await scrolledTo(_placeRow(start));
+    await $(_placeRow(start)).$(EditorClearButton).tap();
+  }
+
+  /// Waits until the start or end row reads [text] — a place's name loads after the form.
+  Future<void> waitUntilPlaceReads(String text, {required bool start}) async {
+    final row = _placeRow(start);
+    await scrolledTo(row);
+    final deadline = DateTime.now().add(const Duration(seconds: 15));
+    while (!shows(row, text)) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('$row never read « $text »');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  ValueKey<String> _placeRow(bool start) =>
+      start ? keys.rideEditor.startPlaceRow : keys.rideEditor.endPlaceRow;
+
+  /// « Créer la sortie » or « Enregistrer », then waits for the editor to leave.
   Future<void> save() async {
     await $(keys.rideEditor.saveButton).tap();
     await waitUntilGone(

@@ -7,7 +7,7 @@ kind: code
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-08
+verified: 2026-12-11
 ---
 
 ## Reste à faire
@@ -23,3 +23,7 @@ regardent pas la vignette.
 Même cause côté produit, à mesurer en production : enregistrer une sortie dont un parcours change attend le dessin de ses
 deux vignettes avant de répondre (`RideService`, `ThumbnailService`). Sur la pile e2e d'optiplex, 6 à 7 s contre 57 ms sans
 parcours ; la feuille de sortie reste sur « Enregistrement… » d'autant. Dessiner après la réponse supprimerait l'attente.
+
+Le 11 décembre 2026, dix e2e web tombaient pour la même raison (enregistrement d'un parcours court : 2,8 s en médiane et
+jusqu'à 7 s par vignette sur optiplex) : `planner-quota`, `free-tier-limits`, `flow-routes`, `gpx-planner`. Leurs délais
+sont allongés et leurs parcours de remplissage dessinés sur 4 km ; à reprendre si le dessin passe après la réponse.

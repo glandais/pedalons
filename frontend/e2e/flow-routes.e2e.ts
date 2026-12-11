@@ -813,7 +813,10 @@ test.describe('what a route shows to whom', () => {
     await field.fill(copyName)
     await dialog.getByRole('button', { name: 'Dupliquer', exact: true }).click()
 
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/parcours/[^/]+/modifier$`))
+    // Each route saved waits for its thumbnails (docs/LEDGER_*.md OPS-78)
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/parcours/[^/]+/modifier$`), {
+      timeout: 20_000,
+    })
     const copySlug = new URL(page.url()).pathname.split('/').at(-2)!
     expect(copySlug).not.toBe(route.slug)
     const copy = await getRoute(owner, team.slug, copySlug)
@@ -969,7 +972,8 @@ test.describe('GPX files in the route forms', () => {
     // others are in the list, named after their tracks.
     await expect(
       page.getByText(/^2 parcours importés\. Fichier refusé : fichier-vide\.gpx \(.+\)$/)
-    ).toBeVisible()
+      // Each route saved waits for its thumbnails (docs/LEDGER_*.md OPS-78)
+    ).toBeVisible({ timeout: 45_000 })
     await expect(routeCard(main, 'Boucle nord')).toBeVisible()
     await expect(routeCard(main, 'Boucle sud')).toBeVisible()
     await expect(main.getByText('2 parcours', { exact: true })).toBeVisible()

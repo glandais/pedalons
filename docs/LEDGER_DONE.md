@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **861 entrées livrées**, et des 32 entrées encore ouvertes dont une part l'est.
+Index des **864 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -508,7 +508,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-251`](ledger/API/API-251.md) Supprimer définitivement une entité de la corbeille (contrat `16.26.0`) — 2026-12-06
 - [x] [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie — 2026-12-03
 - [x] [`API-247`](ledger/API/API-247.md) Notifications : activer l'arrivée d'un parcours (ROUTE) dans la version qui suit la lecture tolérante — 2026-12-07
-- [x] [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API — en partie, le reste est ouvert
+- [x] [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API — 2026-12-11
 - [x] [`API-245`](ledger/API/API-245.md) Une sortie n'a plus de parcours propre, seulement ceux de ses groupes — 2026-12-08
 - [x] [`API-244`](ledger/API/API-244.md) Une sortie mémorise le modèle dont elle vient — 2026-12-02
 - [x] [`API-243`](ledger/API/API-243.md) Canal SSE d'invalidation vers les clients — 2026-12-01
@@ -520,8 +520,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-237`](ledger/API/API-237.md) Réglages par équipe : taille des groupes et capitaine — 2026-12-08
 - [x] [`API-236`](ledger/API/API-236.md) Rattrapage HD dès l'enregistrement pour l'offre Illimitée — 2026-12-07
 - [x] [`API-235`](ledger/API/API-235.md) L'envoi d'un aperçu GPX vers un service GPS répond 200 quand il échoue — 2026-12-08
-- [x] [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe — en partie, le reste est ouvert
-- [x] [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie — en partie, le reste est ouvert
+- [x] [`API-234`](ledger/API/API-234.md) Lieux de départ et d'arrivée par défaut de l'équipe — 2026-12-11
+- [x] [`API-233`](ledger/API/API-233.md) Lieu de départ et d'arrivée du modèle de sortie — 2026-12-11
 - [x] [`API-232`](ledger/API/API-232.md) Sortie : météo en un point, tri des parcours par dernière utilisation, départ et vent dans la liste, pratique du groupe — 2026-11-29
 - [x] [`API-230`](ledger/API/API-230.md) Plus de limite au nombre d'équipes créées par personne — 2026-11-28
 - [x] [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié — en partie, le reste est ouvert
