@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **122 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **124 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 53 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (18) et par surface de [recette](#recettes-à-faire) (44) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (20) et par surface de [recette](#recettes-à-faire) (44) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -19,12 +19,14 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
+- **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L)
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé · *recette*
 
 ## MOB — Application mobile
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
+- [ ] **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page (L)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
 - [ ] **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda (S) · *decision*
 - [ ] **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS (S) · *recette*
@@ -77,6 +79,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L)
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L)
 - [ ] **P3** [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site (S)
 - [ ] **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script (S)
@@ -372,6 +375,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
+- **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation)
 - **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52`
@@ -389,6 +393,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
+- **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
