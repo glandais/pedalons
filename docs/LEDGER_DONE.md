@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **887 entrées livrées**, et des 34 entrées encore ouvertes dont une part l'est.
+Index des **887 entrées livrées**, et des 35 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -816,6 +816,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## ISSUE — « Signaler un problème » et remontée des erreurs vers GitHub
 
+- [x] [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session — en partie, le reste est ouvert
 - [x] [`ISSUE-9`](ledger/ISSUE/ISSUE-9.md) Le worker n'écrase plus les compteurs qu'un `reportError` concurrent vient d'écrire — 2026-10-11
 - [x] [`ISSUE-8`](ledger/ISSUE/ISSUE-8.md) `FeedbackGithubWorker` réserve la ligne avant d'appeler GitHub — 2026-10-11
 - [x] [`ISSUE-7`](ledger/ISSUE/ISSUE-7.md) Un bug se signale sans description (API 6.1.0) — 2026-09-29

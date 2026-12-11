@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: December 11, 2026**
+**Last updated: December 12, 2026**
 
 This privacy policy describes how Pedalons ("we", "our", "us") collects, uses, and protects your personal data when you use our platform (website, mobile app, GPS device extensions).
 
@@ -137,9 +137,9 @@ Content reported by at least three members is hidden from members until a modera
 To fix bugs, we receive:
 
 - **Your problem reports or suggestions** ("Report a problem", on the website or in the app): the text you write, the platform and the app version, and, if you leave the "Attach technical information" box checked, the page or screen displayed, the team you are viewing, the device's system and model or the browser, the language, the time zone, and a log of your last actions in the app (pages visited, failed requests, errors). The form shows you exactly what will be sent.
-- **Automatic error reports** (in the mobile app, signed in only): when the app hits an unexpected error, it sends the technical description of the error, the same technical information and the log of your last actions. You can turn this off in **Profile → Privacy** or, on the website, at the top of this page, without an account.
+- **Automatic error reports** (on the website and in the mobile app): when the app hits an unexpected error, it sends the technical description of the error, the same technical information and the log of your last actions. You can turn this off in **Profile → Privacy** or, without an account, at the top of this page, on the website as in the app.
 
-On the website, both also work **without signing in**. In that case, all we keep is: the text you write and the description of the error, in which our servers mask e-mail addresses, phone numbers, IP addresses and web addresses before anything is stored; your browser's name and major version and your system; the language; the type of page displayed (for example "/teams/…"); and, among your last actions, the failed requests only. Your IP address is used, in memory and for at most one hour after you last sent something, to limit how many reports are sent; it is neither kept with the report nor sent to GitHub (it appears in the server logs described above, as for any page of the website). A name you write in the text cannot be detected: please do not include any.
+On the website as in the app, both also work **without signing in**. In that case, all we keep is: the text you write and the description of the error, in which our servers mask e-mail addresses, phone numbers, IP addresses and web addresses before anything is stored; on the website, your browser's name and major version and your system; in the app, your system and its major version (for example "Android 15") and the app's version, but neither the device model, nor its build number, nor your time zone; the language; the type of page or screen displayed (for example "/teams/…"); and, among your last actions, the failed requests only. The app shows you what will be sent before any report. An error report made without signing in in the app but sent later, once a session is open on that phone, goes out under that session, with the full information described above. Your IP address is used, in memory and for at most one hour after you last sent something, to limit how many reports are sent; it is neither kept with the report nor sent to GitHub (it appears in the server logs described above, as for any request). A name you write in the text cannot be detected: please do not include any.
 
 The log contains no password, no form content and no web address parameter; any sign-in token or e-mail address found in it is masked by our servers before anything is stored. This information reaches the Pedalons team as tickets in a **private** GitHub repository (see section 4), where you are designated by a technical identifier, never by your name or e-mail address.
 
@@ -178,7 +178,7 @@ If you connect an external GPS service (Hammerhead, Garmin, Wahoo):
 ## 2. How We Collect Your Data
 
 - **Directly from you**: when you create an account, fill in your profile, import GPX files, create content, or connect a GPS service.
-- **Automatically**: IP address and user agent during sign-in; session cookie to maintain your authentication; server logs as described in section 1; on the website, audience measurement as described in section 1 ("Website Audience Measurement"); and, unless you turn them off, automatic error reports, signed in or not on the website (see "Problem Reports and Error Reports").
+- **Automatically**: IP address and user agent during sign-in; session cookie to maintain your authentication; server logs as described in section 1; on the website, audience measurement as described in section 1 ("Website Audience Measurement"); and, unless you turn them off, automatic error reports, signed in or not (see "Problem Reports and Error Reports").
 - **From the platform Pedalons succeeds**: a Biketeam team administrator can have their team's content transferred from Biketeam's server, as described in section 1 ("Teams Coming from Biketeam").
 - **From other members**: a team administrator who invites you gives us your email address (see "Team Invitations"); a member who reports you or your content gives us the reason, their message and a copy of the reported text (see "Reports and Blocks").
 
