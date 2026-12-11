@@ -20,7 +20,13 @@ export function RefusalDialog({
 }) {
   const { t } = useTranslation()
   return (
-    <Modal opened={opened} onClose={onClose} title={title} centered>
+    <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
+      opened={opened}
+      onClose={onClose}
+      title={title}
+      centered
+    >
       <Stack data-testid={testId}>
         <Text size="sm" c="dimmed">
           {message}

@@ -53,6 +53,7 @@ export function PlannerWaypointForm(props: PlannerWaypointFormProps) {
   const { t } = useTranslation()
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={props.opened}
       onClose={props.onClose}
       title={t(

@@ -48,7 +48,13 @@ export function ParticipantListModal({
   }
 
   return (
-    <Modal opened={isOpen} onClose={handleClose} title={groupName} size="xl">
+    <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
+      opened={isOpen}
+      onClose={handleClose}
+      title={groupName}
+      size="xl"
+    >
       <Stack>
         <Text size="sm" fw={600} c="primary">
           {t('rides.detail.groups.participantsNoMax', { count })}

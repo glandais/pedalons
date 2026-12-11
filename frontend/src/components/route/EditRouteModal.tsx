@@ -50,6 +50,7 @@ export function EditRouteModal({
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={!!routeSlug}
       onClose={requestClose}
       title={t('routes.edit.title')}

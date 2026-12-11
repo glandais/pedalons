@@ -103,6 +103,7 @@
         "typescript/prefer-namespace-keyword": "error",
         "typescript/triple-slash-reference": "error",
         "i18next/no-literal-string": "warn",
+        "pedalons/close-button-label": "error",
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "warn",
         "react/only-export-components": [
@@ -118,7 +119,8 @@
         "react"
       ],
       "jsPlugins": [
-        "eslint-plugin-i18next"
+        "eslint-plugin-i18next",
+        "./scripts/oxlint/pedalons.mjs"
       ],
       "env": {
         "es2020": true,
@@ -135,7 +137,8 @@
         "**/*.test.{ts,tsx}"
       ],
       "rules": {
-        "i18next/no-literal-string": "off"
+        "i18next/no-literal-string": "off",
+        "pedalons/close-button-label": "off"
       }
     },
     {

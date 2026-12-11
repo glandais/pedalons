@@ -54,7 +54,12 @@ export function SaveAsTemplateModal({
   })
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t('rides.saveAsTemplate.action')}>
+    <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
+      opened={opened}
+      onClose={onClose}
+      title={t('rides.saveAsTemplate.action')}
+    >
       {ride.data ? (
         <SaveAsTemplateForm
           key={ride.data.id}

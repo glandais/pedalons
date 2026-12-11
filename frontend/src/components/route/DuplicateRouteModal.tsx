@@ -71,7 +71,13 @@ export function DuplicateRouteModal({
   })
 
   return (
-    <Modal opened onClose={loading ? () => {} : onClose} title={t(`${keys}.title`)} size="md">
+    <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
+      opened
+      onClose={loading ? () => {} : onClose}
+      title={t(`${keys}.title`)}
+      size="md"
+    >
       <form onSubmit={form.onSubmit((values) => onSubmit(values.name))}>
         <Stack>
           <TextInput

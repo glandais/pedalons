@@ -314,6 +314,7 @@ export function TeamMembersPage() {
 
         {/* Invite by e-mail */}
         <Modal
+          closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
           opened={showAddMember && !inviteBlockedByLimit}
           onClose={closeInviteModal}
           title={t('teams.invitations.invite')}

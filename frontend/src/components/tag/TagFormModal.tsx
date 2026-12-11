@@ -112,6 +112,7 @@ export function TagFormModal({ teamSlug, type, tag, onClose }: TagFormModalProps
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened
       onClose={onClose}
       title={tag ? t('tags.admin.form.editTitle') : t('tags.admin.form.createTitle')}

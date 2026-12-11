@@ -21,6 +21,7 @@ export function PlannerEditingDialogs({ planner, editing }: PlannerEditingDialog
   return (
     <>
       <Modal
+        closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
         opened={pendingFile !== null}
         onClose={editing.dismissPendingFile}
         title={t('planner.import.choice.title')}

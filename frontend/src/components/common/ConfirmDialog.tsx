@@ -40,7 +40,14 @@ export function ConfirmDialog({
   const { t } = useTranslation()
 
   return (
-    <Modal opened={isOpen} onClose={onClose} title={title} centered zIndex={zIndex}>
+    <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
+      opened={isOpen}
+      onClose={onClose}
+      title={title}
+      centered
+      zIndex={zIndex}
+    >
       <Stack>
         {/* A div, not a <p>: a rich message may hold blocks (a list, an alert). */}
         <Text c="dimmed" component="div">

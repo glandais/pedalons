@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **865 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
+Index des **866 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -236,6 +236,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide — 2026-12-08
 - [x] [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe — en partie, le reste est ouvert
 - [x] [`WEB-288`](ledger/WEB/WEB-288.md) « Quitter l'équipe » proposé au rôle Administrateur sur le site — 2026-12-08
+- [x] [`WEB-287`](ledger/WEB/WEB-287.md) Une vingtaine de fenêtres ont une croix de fermeture sans nom accessible — 2026-12-11
 - [x] [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription — 2026-12-08
 - [x] [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente — en partie, le reste est ouvert
 - [x] [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende — 2026-12-08

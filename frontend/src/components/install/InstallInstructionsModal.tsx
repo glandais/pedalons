@@ -21,6 +21,7 @@ export function InstallInstructionsModal() {
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={opened}
       onClose={closeInstallInstructions}
       title={t('install.instructions.title', { appName })}

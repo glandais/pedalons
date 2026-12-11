@@ -91,6 +91,7 @@ export function CreateRouteModal({
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={isOpen}
       onClose={requestClose}
       title={t('routes.create.title')}

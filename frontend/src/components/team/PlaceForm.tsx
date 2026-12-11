@@ -92,6 +92,7 @@ export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps)
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={true}
       onClose={onClose}
       title={isEditing ? t('places.form.editTitle') : t('places.add')}

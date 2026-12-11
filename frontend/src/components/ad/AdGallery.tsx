@@ -125,6 +125,7 @@ export function AdGallery({ images, name }: AdGalleryProps) {
       </Paper>
 
       <Modal
+        closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
         opened={zoomed}
         onClose={() => setZoomed(false)}
         size="auto"

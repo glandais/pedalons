@@ -180,6 +180,7 @@ export function RoutePickerModal({
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={isOpen}
       onClose={handleClose}
       title={title || t('routes.picker.title')}

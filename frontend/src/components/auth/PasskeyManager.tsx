@@ -186,6 +186,7 @@ export function PasskeyManager() {
       )}
 
       <Modal
+        closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
         opened={showRegisterModal}
         onClose={() => {
           setShowRegisterModal(false)

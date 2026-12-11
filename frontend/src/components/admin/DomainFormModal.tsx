@@ -171,6 +171,7 @@ export function DomainFormModal({ isOpen, onClose, domain }: DomainFormModalProp
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={isOpen}
       onClose={onClose}
       title={isEditMode ? t('admin.domains.edit.title') : t('admin.domains.create.title')}

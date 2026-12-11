@@ -87,6 +87,7 @@ export function ReportModal({
 
   return (
     <Modal
+      closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={opened}
       onClose={close}
       title={t(`moderation.report.title.${targetType satisfies ReportTargetType}`)}
