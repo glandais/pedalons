@@ -26,7 +26,6 @@ import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.NotAuthorizedException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -42,10 +41,10 @@ import tools.jackson.databind.ObjectMapper;
  * unhandled error. Both are stored, redacted, and left {@code PENDING} for {@link
  * FeedbackGithubWorker} to publish — nothing here talks to GitHub.
  *
- * <p>The site may send both without a session (docs/LEDGER_*.md ISSUE-5), so that an error on the
- * login page can be reported. Such a caller is limited by address ({@link VisitorFeedbackGuard}),
- * the whole site's visitors are limited together, and nothing personal is kept ({@link
- * VisitorRedactor}). A session is recognised by its cookie too ({@link
+ * <p>The site and the app may send both without a session (docs/LEDGER_*.md ISSUE-5, ISSUE-11), so
+ * that an error on the login page or screen can be reported. Such a caller is limited by address
+ * ({@link VisitorFeedbackGuard}), all the visitors of a domain — site and app together — are
+ * limited together, and nothing personal is kept ({@link VisitorRedactor}). A session is recognised by its cookie too ({@link
  * PedalonsQueryContext#getUserNullable}): an error raised before the site got its access token is
  * still the member's.
  */
@@ -99,7 +98,6 @@ public class FeedbackService {
    * @throws ValidationException {@code VALIDATION} for a suggestion without a message. A bug may
    *     come without one: the member who hit it may not know what happened. Not a visitor's, unless
    *     an error is attached: hardly any context would speak for them.
-   * @throws NotAuthorizedException without a session, anywhere but on the site
    */
   @Public
   @Transactional
@@ -110,7 +108,6 @@ public class FeedbackService {
     }
     @Nullable User user = pedalonsContext.getUserNullable();
     if (user == null) {
-      requireSite(request.context());
       if ((message == null || message.isEmpty()) && request.error() == null) {
         throw new ValidationException(ErrorCode.VALIDATION, null, null);
       }
@@ -125,7 +122,7 @@ public class FeedbackService {
     @Nullable String fingerprint = error == null ? null : fingerprint(context, error);
     @Nullable List<ClientLogEntryDto> logs = request.logs();
     if (user == null) {
-      context = VisitorRedactor.context(context, serverVersion());
+      context = VisitorRedactor.context(context, visitorVersion(context));
       error = error == null ? null : VisitorRedactor.error(error);
       logs = logs == null ? null : VisitorRedactor.logs(logs);
       message = message == null ? null : VisitorRedactor.text(message);
@@ -152,17 +149,12 @@ public class FeedbackService {
    * Records an unhandled error a client caught. Silent past the quota: a client stuck in
    * an error loop must neither be told to retry nor fill the table, and a 429 would only make it
    * log one more error.
-   *
-   * @throws NotAuthorizedException without a session, anywhere but on the site
    */
   @Public
   @Transactional
   public void reportError(ErrorReportRequest request) {
     @Nullable User user = pedalonsContext.getUserNullable();
     Instant now = Instant.now();
-    if (user == null) {
-      requireSite(request.context());
-    }
     if (user == null ? !admitVisitorError(now) : !admitMemberError(user, now)) {
       return;
     }
@@ -172,7 +164,7 @@ public class FeedbackService {
     String fingerprint = fingerprint(context, error);
     @Nullable List<ClientLogEntryDto> logs = request.logs();
     if (user == null) {
-      context = VisitorRedactor.context(context, serverVersion());
+      context = VisitorRedactor.context(context, visitorVersion(context));
       error = VisitorRedactor.error(error);
       logs = logs == null ? null : VisitorRedactor.logs(logs);
     }
@@ -187,12 +179,14 @@ public class FeedbackService {
     signature.setLastSeenAt(now);
     signature.setOccurrenceCount(signature.getOccurrenceCount() + 1);
     String version = context.appVersion();
-    if (!signature.getVersions().contains(version)) {
+    boolean trusted = trustedVersion(user, context.platform());
+    if (trusted && !signature.getVersions().contains(version)) {
       List<String> versions = new ArrayList<>(signature.getVersions());
       versions.add(version);
       signature.setVersions(versions);
     }
-    if (signature.isIssueClosed()
+    if (trusted
+        && signature.isIssueClosed()
         && signature.getRegressionVersion() == null
         && !signature.getVersionsAtClose().contains(version)) {
       signature.setRegressionVersion(version);
@@ -221,11 +215,24 @@ public class FeedbackService {
 
   // ------------------------------------------------------------------ quotas
 
-  /** The app needs a session to report anything, as it always has: only the site does not. */
-  private static void requireSite(ClientContextDto context) {
-    if (context.platform() != ClientPlatform.WEB) {
-      throw new NotAuthorizedException("Bearer");
-    }
+  /**
+   * Whether the version of an error report may reopen an issue. An unseen version reopens a closed
+   * issue, so one anybody can make up would reopen it at will: a member's is believed, the site's
+   * is the server's own ({@link #serverVersion}); an app without a session has only its word, so
+   * its version is shown and never counted — neither in {@code signature.versions} nor as a
+   * regression, nor by {@code ErrorOccurrenceRepository#findVersions} at the closure
+   * (docs/LEDGER_*.md ISSUE-11). A regression seen only by people without a session in the app
+   * therefore reopens the issue with the first member who meets it.
+   */
+  static boolean trustedVersion(@Nullable User user, ClientPlatform platform) {
+    return user != null || platform == ClientPlatform.WEB;
+  }
+
+  /** The site's is the server's; the app's is its own, if it looks like a version. */
+  private String visitorVersion(ClientContextDto context) {
+    return context.platform() == ClientPlatform.WEB
+        ? serverVersion()
+        : VisitorRedactor.appVersion(context.appVersion());
   }
 
   private void admitMemberReport(User user) {

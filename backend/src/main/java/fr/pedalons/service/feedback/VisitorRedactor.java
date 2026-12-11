@@ -3,6 +3,7 @@ package fr.pedalons.service.feedback;
 import fr.pedalons.dto.feedback.request.ClientContextDto;
 import fr.pedalons.dto.feedback.request.ClientErrorDto;
 import fr.pedalons.dto.feedback.request.ClientLogEntryDto;
+import fr.pedalons.enums.ClientPlatform;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -18,8 +19,9 @@ import org.jspecify.annotations.Nullable;
  * error, stack — is masked instead, since it is the report. A name someone typed cannot be
  * detected; the form asks not to.
  *
- * <p>The site sends this reduced form already ({@code visitorContext.ts}), so that the preview
- * tells the truth: both sides must agree, and reducing twice changes nothing.
+ * <p>The site and the app (docs/LEDGER_*.md ISSUE-11) send this reduced form already ({@code
+ * visitorContext.ts}, {@code visitor_context.dart}), so that the preview tells the truth: the three
+ * must agree, and reducing twice changes nothing.
  */
 final class VisitorRedactor {
 
@@ -37,9 +39,23 @@ final class VisitorRedactor {
 
   private static final Pattern SEGMENT = Pattern.compile("[a-z][a-z-]{0,39}");
 
-  /** {@code POST /api/auth/login 500 INTERNAL_ERROR}: method, path, status or code, code. */
+  /**
+   * {@code POST /api/auth/login 500 INTERNAL_ERROR}: method, path, status or code, code. The app
+   * writes an arrow before the outcome ({@code GET /api/x → 404 NOT_FOUND}), docs/LEDGER_*.md
+   * ISSUE-11; the site's form is what is kept.
+   */
   private static final Pattern HTTP_ENTRY =
-      Pattern.compile("([A-Z]{3,7}) (/\\S*) (\\d{3}|[A-Za-z_]{1,40})( [A-Z][A-Z0-9_]{1,60})?");
+      Pattern.compile(
+          "([A-Z]{3,7}) (/\\S*) (?:→ )?(\\d{3}|[A-Za-z_]{1,40})( [A-Z][A-Z0-9_]{1,60})?");
+
+  /** {@code Android 15 (SDK 35)}, {@code iOS 18.1.2}: the system and its major version. */
+  private static final Pattern APP_OS = Pattern.compile("(Android|iOS|iPadOS) (\\d{1,3})\\b.*");
+
+  /** A released version of the app: {@code 1.42.0}. */
+  private static final Pattern APP_VERSION = Pattern.compile("\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}");
+
+  /** What an app's version becomes when it is not one. */
+  static final String UNKNOWN_VERSION = "unknown";
 
   private static final Pattern URL =
       Pattern.compile("(?i)\\b[a-z][a-z0-9+.-]{1,20}://([^/\\s\"'<>()]*)([^\\s\"'<>()]*)");
@@ -59,21 +75,46 @@ final class VisitorRedactor {
 
   private VisitorRedactor() {}
 
-  /** Platform, language, browser family and screen. The version is the server's, see below. */
-  static ClientContextDto context(ClientContextDto c, String serverVersion) {
+  /**
+   * Platform, language, browser family or system, and screen.
+   *
+   * @param version the server's for the site, {@link #appVersion} of what the app sent otherwise:
+   *     see {@code FeedbackService#trustedVersion} for why neither reopens an issue at will
+   */
+  static ClientContextDto context(ClientContextDto c, String version) {
+    boolean site = c.platform() == ClientPlatform.WEB;
     return new ClientContextDto(
         c.platform(),
-        // Never the client's: an unseen version reopens a closed issue, so a made-up one would
-        // reopen it at will. The site is deployed with the API, nothing is lost.
-        serverVersion,
+        version,
         null,
+        // The app's equivalent of the browser family: no model, no build, no time zone.
+        site ? null : os(c.osVersion()),
         null,
-        null,
-        browser(c.userAgent()),
+        site ? browser(c.userAgent()) : null,
         c.route() == null ? null : route(c.route()),
         c.locale() != null && LOCALE.matcher(c.locale()).matches() ? c.locale() : null,
         null,
         null);
+  }
+
+  /**
+   * The version an app without a session claims, if it looks like one, else {@value
+   * #UNKNOWN_VERSION}. Shown in the issue, never believed (docs/LEDGER_*.md ISSUE-11).
+   */
+  static String appVersion(@Nullable String version) {
+    return version != null && APP_VERSION.matcher(version).matches() ? version : UNKNOWN_VERSION;
+  }
+
+  /** {@code Android 15 (SDK 35)} becomes {@code Android 15}, {@code iOS 18.1.2} {@code iOS 18}. */
+  static @Nullable String os(@Nullable String osVersion) {
+    if (osVersion == null) {
+      return null;
+    }
+    Matcher m = APP_OS.matcher(osVersion);
+    if (!m.matches()) {
+      return null;
+    }
+    return ("Android".equals(m.group(1)) ? "Android" : "iOS") + " " + m.group(2);
   }
 
   static ClientErrorDto error(ClientErrorDto e) {
@@ -169,7 +210,7 @@ final class VisitorRedactor {
     if (family == null) {
       return null;
     }
-    String os = os(userAgent);
+    String os = browserOs(userAgent);
     return family + (os == null ? "" : " · " + os);
   }
 
@@ -192,7 +233,7 @@ final class VisitorRedactor {
     return null;
   }
 
-  private static @Nullable String os(String ua) {
+  private static @Nullable String browserOs(String ua) {
     if (ua.contains("Android")) {
       return "Android";
     }

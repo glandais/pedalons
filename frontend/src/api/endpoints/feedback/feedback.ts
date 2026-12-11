@@ -14,7 +14,7 @@ import type { ErrorType, BodyType } from '../../../lib/axiosInstance.ts'
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
 /**
- * Files a report with the technical context the client attached. It reaches the maintainers as an issue of a private repository, naming the member by id only; tokens and e-mail addresses are redacted from the context and the log. The site may call it without a session: a message or an error is then required, and only the platform, the language, the browser's name, the screen's first path segment and the failed API calls are kept, at most 128 KB, 3 an hour from one address and 20 a day for the whole site.
+ * Files a report with the technical context the client attached. It reaches the maintainers as an issue of a private repository, naming the member by id only; tokens and e-mail addresses are redacted from the context and the log. The site and the app may call it without a session: a message or an error is then required, and only the platform, the language, the browser's name or the system's major version, the app's version if it reads X.Y.Z, the screen's first path segment and the failed API calls are kept, at most 128 KB, 3 an hour from one address and 20 a day for the whole domain, site and app together. The version an app sends without a session is shown, never counted: it never reopens an issue.
  * @summary Report a bug or suggest something
  */
 export const sendFeedback = (
@@ -78,7 +78,7 @@ export type SendFeedbackMutationError = ErrorType<ErrorResponse | void>
 export type SendFeedbackMutationVariables = { data: BodyType<FeedbackRequest> }
 
 /**
- * Files a report with the technical context the client attached. It reaches the maintainers as an issue of a private repository, naming the member by id only; tokens and e-mail addresses are redacted from the context and the log. The site may call it without a session: a message or an error is then required, and only the platform, the language, the browser's name, the screen's first path segment and the failed API calls are kept, at most 128 KB, 3 an hour from one address and 20 a day for the whole site.
+ * Files a report with the technical context the client attached. It reaches the maintainers as an issue of a private repository, naming the member by id only; tokens and e-mail addresses are redacted from the context and the log. The site and the app may call it without a session: a message or an error is then required, and only the platform, the language, the browser's name or the system's major version, the app's version if it reads X.Y.Z, the screen's first path segment and the failed API calls are kept, at most 128 KB, 3 an hour from one address and 20 a day for the whole domain, site and app together. The version an app sends without a session is shown, never counted: it never reopens an issue.
  * @summary Report a bug or suggest something
  */
 export const useSendFeedback = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
@@ -101,7 +101,7 @@ export const useSendFeedback = <TError = ErrorType<ErrorResponse | void>, TConte
   return useMutation(getSendFeedbackMutationOptions(options), queryClient)
 }
 /**
- * Sent by a client, without the member's intervention, when it catches an unhandled error. The same error reported by many clients becomes one issue. Always 204 once valid, including past the quota, where it is dropped: a client must never retry nor surface this call's failure. The site may call it without a session, 10 an hour from one address and 200 a day for the whole site, under the same conditions as sendFeedback.
+ * Sent by a client, without the member's intervention, when it catches an unhandled error. The same error reported by many clients becomes one issue. Always 204 once valid, including past the quota, where it is dropped: a client must never retry nor surface this call's failure. The site and the app may call it without a session, 10 an hour from one address and 200 a day for the whole domain, under the same conditions as sendFeedback.
  * @summary Report an unhandled error
  */
 export const reportClientError = (
@@ -167,7 +167,7 @@ export type ReportClientErrorMutationError = ErrorType<ErrorResponse | void>
 export type ReportClientErrorMutationVariables = { data: BodyType<ErrorReportRequest> }
 
 /**
- * Sent by a client, without the member's intervention, when it catches an unhandled error. The same error reported by many clients becomes one issue. Always 204 once valid, including past the quota, where it is dropped: a client must never retry nor surface this call's failure. The site may call it without a session, 10 an hour from one address and 200 a day for the whole site, under the same conditions as sendFeedback.
+ * Sent by a client, without the member's intervention, when it catches an unhandled error. The same error reported by many clients becomes one issue. Always 204 once valid, including past the quota, where it is dropped: a client must never retry nor surface this call's failure. The site and the app may call it without a session, 10 an hour from one address and 200 a day for the whole domain, under the same conditions as sendFeedback.
  * @summary Report an unhandled error
  */
 export const useReportClientError = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(

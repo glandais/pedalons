@@ -56,7 +56,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 /**
- * Feedback without a session (docs/LEDGER_*.md ISSUE-5): who may send it, how much of it, and what
+ * Feedback without a session (docs/LEDGER_*.md ISSUE-5, ISSUE-11 for the app): who may send it, how much of it, and what
  * of it reaches GitHub — mocked, as in {@link FeedbackResourceTest}.
  */
 @QuarkusTest
@@ -110,6 +110,42 @@ class FeedbackVisitorResourceTest extends AbstractResourceTest {
         "fr",
         "Pacific/Auckland",
         "club-secret");
+  }
+
+  private static final String DART_STACK =
+      """
+      #0      LoginPage._submit (package:pedalons/features/auth/presentation/pages/login_page.dart:120:5)
+      #1      _rootRun (dart:async/zone.dart:1525:13)
+      """;
+
+  /** What the app sends: model, build, full system, time zone, team — most of it to drop. */
+  private static ClientContextDto appContext(ClientPlatform platform, String version) {
+    return new ClientContextDto(
+        platform,
+        version,
+        "142",
+        platform == ClientPlatform.IOS ? "iOS 18.1.2" : "Android 15 (SDK 35)",
+        "Pixel de Léa",
+        null,
+        "/equipes/club-secret/sorties/abc",
+        "fr",
+        "Pacific/Auckland",
+        "club-secret");
+  }
+
+  private static ClientErrorDto dartError(String type) {
+    return new ClientErrorDto(type, "Bad state: boom", DART_STACK);
+  }
+
+  private static ValidatableResponse sendAppError(
+      RequestSpecification caller, String type, String version) {
+    return caller
+        .body(
+            new ErrorReportRequest(
+                appContext(ClientPlatform.ANDROID, version), dartError(type), null))
+        .when()
+        .post("/api/feedback/errors")
+        .then();
   }
 
   private static List<ClientLogEntryDto> logs() {
@@ -177,24 +213,28 @@ class FeedbackVisitorResourceTest extends AbstractResourceTest {
     assertNull(occurrences().getFirst().getUser());
   }
 
+  /** The app too, since docs/LEDGER_*.md ISSUE-11, under the same rules as the site. */
   @Test
-  void elsewhereThanOnTheSite_aSessionIsStillRequired() {
-    ClientContextDto android = context(ClientPlatform.ANDROID, "1.0.0");
-    from(ip(1))
-        .body(
-            new FeedbackRequest(FeedbackKind.BUG, "Un plantage au lancement", android, null, null))
-        .when()
-        .post("/api/feedback")
-        .then()
-        .statusCode(401);
-    from(ip(1))
-        .body(new ErrorReportRequest(android, new ClientErrorDto("Error", "Boom", null), null))
-        .when()
-        .post("/api/feedback/errors")
-        .then()
-        .statusCode(401);
-    assertTrue(reports().isEmpty());
-    assertTrue(occurrences().isEmpty());
+  void theApp_maySendBothWithoutASession() {
+    for (ClientPlatform platform : List.of(ClientPlatform.ANDROID, ClientPlatform.IOS)) {
+      ClientContextDto app = appContext(platform, "1.4.2");
+      from(ip(1))
+          .body(new FeedbackRequest(FeedbackKind.BUG, "Un plantage au lancement", app, null, null))
+          .when()
+          .post("/api/feedback")
+          .then()
+          .statusCode(204);
+      from(ip(1))
+          .body(new ErrorReportRequest(app, dartError("StateError"), null))
+          .when()
+          .post("/api/feedback/errors")
+          .then()
+          .statusCode(204);
+    }
+    assertEquals(2, reports().size());
+    assertEquals(2, occurrences().size());
+    assertTrue(reports().stream().allMatch(r -> r.getUser() == null));
+    assertTrue(occurrences().stream().allMatch(o -> o.getUser() == null));
   }
 
   @Test
@@ -400,5 +440,113 @@ class FeedbackVisitorResourceTest extends AbstractResourceTest {
 
     assertNull(signatures().getFirst().getRegressionVersion());
     verify(github, never()).reopen(anyInt());
+  }
+
+  // ------------------------------------------------------------------ the app (ISSUE-11)
+
+  @Test
+  void anAppsContext_isReduced() {
+    from(ip(1))
+        .body(
+            new ErrorReportRequest(
+                appContext(ClientPlatform.IOS, "1.4.2"),
+                dartError("StateError"),
+                List.of(
+                    new ClientLogEntryDto(
+                        Instant.now(), ClientLogLevel.INFO, "navigation", "/equipes/club-secret"),
+                    new ClientLogEntryDto(
+                        Instant.now(),
+                        ClientLogLevel.WARN,
+                        "http",
+                        "POST /api/auth/login → 401 INVALID_CREDENTIALS"))))
+        .when()
+        .post("/api/feedback/errors")
+        .then()
+        .statusCode(204);
+
+    ErrorOccurrence occurrence = occurrences().getFirst();
+    assertEquals("1.4.2", occurrence.getAppVersion());
+    String context = occurrence.getContext().toString();
+    assertTrue(context.contains("\"iOS 18\""), context);
+    for (String personal : List.of("142", "Pixel", "Pacific/Auckland", "club-secret", "18.1")) {
+      assertFalse(context.contains(personal), personal + " in " + context);
+    }
+    String logs = occurrence.getLogs().toString();
+    assertTrue(logs.contains("POST /api/auth/login 401 INVALID_CREDENTIALS"), logs);
+    assertFalse(logs.contains("club-secret"), logs);
+    // The stack is where the code failed: kept.
+    assertTrue(occurrence.getError().toString().contains("login_page.dart:120:5"));
+  }
+
+  @Test
+  void anAppsMalformedVersion_becomesUnknown() {
+    sendAppError(from(ip(1)), "StateError", "1.4.2+142 jane@doe.fr").statusCode(204);
+
+    assertEquals("unknown", occurrences().getFirst().getAppVersion());
+    assertEquals("unknown", occurrences().getFirst().getContext().get("appVersion").asString());
+  }
+
+  @Test
+  void anAppsMadeUpVersion_isShownButNeverReopensAnIssue() {
+    sendAppError(member(), "StateError", "1.0.0").statusCode(204);
+    worker.publishPending(); // #100
+    when(github.status(100)).thenReturn(new IssueStatus(true, Instant.now()));
+    worker.summarize();
+    assertTrue(signatures().getFirst().isIssueClosed());
+
+    sendAppError(from(ip(1)), "StateError", "9.9.9").statusCode(204);
+    worker.publishPending();
+    worker.summarize();
+
+    ErrorSignature signature = signatures().getFirst();
+    assertNull(signature.getRegressionVersion());
+    assertFalse(signature.getVersions().contains("9.9.9"), signature.getVersions().toString());
+    verify(github, never()).reopen(anyInt());
+    // Shown all the same.
+    assertTrue(occurrences().stream().anyMatch(o -> o.getAppVersion().equals("9.9.9")));
+
+    // A member's new version still reopens it.
+    sendAppError(member(), "StateError", "1.0.1").statusCode(204);
+    assertEquals("1.0.1", signatures().getFirst().getRegressionVersion());
+  }
+
+  @Test
+  void theSameErrorOfAMemberAndAnAppVisitor_isOneIssue() {
+    sendAppError(from(ip(1)), "StateError", "1.0.0").statusCode(204);
+    sendAppError(member(), "StateError", "1.0.0").statusCode(204);
+
+    assertEquals(1, signatures().size());
+    assertEquals(2, signatures().getFirst().getOccurrenceCount());
+  }
+
+  @Test
+  void anAppsVisitorsShareTheSitesCounters() {
+    sendFeedback(from(ip(1))).statusCode(204);
+    sendFeedback(from(ip(1))).statusCode(204);
+    from(ip(1))
+        .body(
+            new FeedbackRequest(
+                FeedbackKind.BUG,
+                "Impossible de me connecter",
+                appContext(ClientPlatform.ANDROID, "1.4.2"),
+                null,
+                null))
+        .when()
+        .post("/api/feedback")
+        .then()
+        .statusCode(204);
+    from(ip(1))
+        .body(
+            new FeedbackRequest(
+                FeedbackKind.BUG,
+                "Toujours impossible",
+                appContext(ClientPlatform.IOS, "1.4.2"),
+                null,
+                null))
+        .when()
+        .post("/api/feedback")
+        .then()
+        .statusCode(429);
+    assertEquals(3, reports().size());
   }
 }

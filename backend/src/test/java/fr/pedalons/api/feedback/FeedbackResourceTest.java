@@ -161,9 +161,9 @@ class FeedbackResourceTest extends AbstractResourceTest {
 
   // ------------------------------------------------------------------ written reports
 
-  /** The site does without one, see {@link FeedbackVisitorResourceTest}. */
+  /** Neither does the app since ISSUE-11, see {@link FeedbackVisitorResourceTest}. */
   @Test
-  void feedback_fromTheApp_requiresAMember() {
+  void feedback_fromTheAppWithoutASession_isAccepted() {
     ClientContextDto app =
         new ClientContextDto(
             ClientPlatform.IOS, "1.0.0", null, null, null, null, null, null, null, null);
@@ -173,7 +173,7 @@ class FeedbackResourceTest extends AbstractResourceTest {
         .when()
         .post("/api/feedback")
         .then()
-        .statusCode(401);
+        .statusCode(204);
   }
 
   @Test
