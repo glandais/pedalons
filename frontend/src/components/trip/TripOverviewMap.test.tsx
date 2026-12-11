@@ -96,10 +96,10 @@ describe('TripOverviewMap (WEB-118)', () => {
   })
   afterEach(cleanup)
 
-  it('offers « Étapes | Météo », one colour per stage by default', async () => {
+  it('offers « Étapes | Météo | Difficulté », one colour per stage by default', async () => {
     show()
     await screen.findByTestId('routes-map')
-    expect(plain(screen.getByTestId('trip-map-mode').textContent)).toBe('ÉtapesMétéo')
+    expect(plain(screen.getByTestId('trip-map-mode').textContent)).toBe('ÉtapesMétéoDifficulté')
     expect(winds()).toBeUndefined()
     expect(state.map.windAttribution).toBeUndefined()
     expect(state.map.windLegend).toBeUndefined()
@@ -113,6 +113,22 @@ describe('TripOverviewMap (WEB-118)', () => {
     expect(winds()!.get('s1')).toEqual({ leg: weather.stages[0].leg, timezone: 'Europe/Paris' })
     expect(winds()!.get('s2')).toEqual({ leg: weather.stages[1].leg, timezone: 'Europe/Lisbon' })
     expect(state.map.windAttribution).toEqual(weather.attribution)
+    expect(state.map.windColoring).toBe('wind')
+  })
+
+  it('colours the same stages by their difficulty, said in the legend (WEB-247)', async () => {
+    show()
+    await screen.findByTestId('routes-map')
+    fireEvent.click(screen.getByLabelText('Difficulté'))
+    expect([...winds()!.keys()]).toEqual(['s1', 's2'])
+    expect(state.map.windColoring).toBe('difficulty')
+    expect(state.map.windAttribution).toEqual(weather.attribution)
+    expect(state.map.windLegend).toMatchObject({ mode: 'difficulty', subject: 'trip' })
+    expect(state.map.kmMarkers).toBe(false)
+    fireEvent.click(screen.getByLabelText('Étapes'))
+    expect(winds()).toBeUndefined()
+    expect(state.map.windLegend).toBeUndefined()
+    expect(state.map.kmMarkers).toBe(true)
   })
 
   it('asks for the km markers, except in the Météo mode (WEB-146)', async () => {
@@ -152,25 +168,29 @@ describe('TripOverviewMap (WEB-118)', () => {
     expect(screen.queryByLabelText('Météo')).toBeNull()
   })
 
-  it('falls back on the stages when a refetch loses the forecast', async () => {
-    const { rerender } = show()
-    await screen.findByTestId('routes-map')
-    fireEvent.click(screen.getByLabelText('Météo'))
-    expect(winds()).toBeDefined()
-    const t = trip()
-    rerender(
-      <MantineProvider>
-        <TripOverviewMap
-          trip={t}
-          items={items(t)}
-          teamSlug="np"
-          weather={{ ...weather, stages: [] }}
-          highlightedItemId={null}
-          onItemHover={() => {}}
-        />
-      </MantineProvider>
-    )
-    expect(winds()).toBeUndefined()
-    expect(state.map.windLegend).toBeUndefined()
-  })
+  it.each(['Météo', 'Difficulté'])(
+    'falls back on the stages when a refetch loses the forecast, from %s',
+    async (chosen) => {
+      const { rerender } = show()
+      await screen.findByTestId('routes-map')
+      fireEvent.click(screen.getByLabelText(chosen))
+      expect(winds()).toBeDefined()
+      const t = trip()
+      rerender(
+        <MantineProvider>
+          <TripOverviewMap
+            trip={t}
+            items={items(t)}
+            teamSlug="np"
+            weather={{ ...weather, stages: [] }}
+            highlightedItemId={null}
+            onItemHover={() => {}}
+          />
+        </MantineProvider>
+      )
+      expect(winds()).toBeUndefined()
+      expect(screen.queryByTestId('trip-map-mode')).toBeNull()
+      expect(state.map.windLegend).toBeUndefined()
+    }
+  )
 })

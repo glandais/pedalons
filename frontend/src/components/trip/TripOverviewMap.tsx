@@ -15,16 +15,17 @@ const RoutesMapView = lazy(() =>
 )
 
 /**
- * What colours the overview map's traces: one colour per stage (the default), or the wind of each
- * stage (ledger WEB-118). The overview's own, as `RouteMapColorBy` is the group's.
+ * What colours the overview map's traces: one colour per stage (the default), the wind of each
+ * stage (ledger WEB-118), or its grade and wind together (WEB-247). The overview's own, as `RouteMapColorBy` is the group's.
  */
-export type TripMapMode = 'stages' | 'wind'
+export type TripMapMode = 'stages' | 'wind' | 'difficulty'
 
 /**
  * A trip's overview map — its own route, or every stage's — and, with a forecast, its Météo mode
  * (ledger WEB-118, plan 2026-10-24-weather-on-map.md §5 palier 3 lot B): every stage with a wind
  * forecast coloured by its own wind, at its own day, its badges read in its own zone
- * (`tripMapWinds`), under a « Étapes | Météo » switch, with one legend for the stages taken together
+ * (`tripMapWinds`), under a « Étapes | Météo | Difficulté » switch (the last, the grade and
+ * the wind together, WEB-247), with one legend for the stages taken together
  * (`combinedWindLegend`: their shares add up). Never the default; on offer only when a stage has a
  * forecast — not on a trip over or cancelled, not for a stage gone —, and a refetch losing them
  * falls back on the stages.
@@ -54,7 +55,8 @@ export function TripOverviewMap({
   const [chosenMode, setMode] = useState<TripMapMode>('stages')
   const winds = useMemo(() => tripMapWinds(trip, weather), [trip, weather])
   const legend = useMemo(() => combinedWindLegend([...winds.values()].map((w) => w.leg)), [winds])
-  const mode: TripMapMode = chosenMode === 'wind' && legend ? 'wind' : 'stages'
+  const mode: TripMapMode = legend ? chosenMode : 'stages'
+  const windMode = mode === 'stages' ? undefined : mode
 
   const mapHeight = useMapHeight('sticky')
 
@@ -71,12 +73,13 @@ export function TripOverviewMap({
             onItemHover={onItemHover}
             selectedItemId={selectedItemId}
             onItemSelect={onItemSelect}
-            winds={mode === 'wind' ? winds : undefined}
-            windAttribution={mode === 'wind' ? weather?.attribution : undefined}
+            winds={windMode && winds}
+            windColoring={windMode}
+            windAttribution={windMode ? weather?.attribution : undefined}
             windLegend={
-              mode === 'wind' && legend
+              windMode && legend
                 ? {
-                    mode: 'wind',
+                    mode: windMode,
                     leg: legend,
                     // A trip on its own route has no stage: its single leg
                     subject: trip.routeSlug ? 'stage' : 'trip',
@@ -85,15 +88,15 @@ export function TripOverviewMap({
                 : undefined
             }
             forecasts={winds}
-            // Each stage's, from its own start; the Météo mode's badges take their place (WEB-146)
-            kmMarkers={mode !== 'wind'}
+            // Each stage's, from its own start; the badges of the two weather modes take their place (WEB-146)
+            kmMarkers={!windMode}
           />
         </DeferredMap>
       </ErrorBoundary>
       <ColorByControl
         value={mode}
         onChange={setMode}
-        options={legend ? ['stages', 'wind'] : ['stages']}
+        options={legend ? ['stages', 'wind', 'difficulty'] : ['stages']}
         testId="trip-map-mode"
       />
     </Stack>

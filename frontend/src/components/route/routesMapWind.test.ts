@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { RelativeWind, TrackDto } from '@/api/dto'
 import { weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
+import { MAP_PALETTE } from '@/lib/mapColors.generated'
+import { difficultyColor } from '@/lib/mapPalette'
+import { DIFFICULTY_EASY_AT, difficultyOf } from '@/lib/routeDifficulty'
 import { windTraceLines } from './routesMapWind'
 
 const COLORS: Record<RelativeWind, string> = { HEAD: '#ff0000', CROSS: '#808080', TAIL: '#00ff00' }
@@ -71,5 +74,43 @@ describe('windTraceLines: a trip stage by its own wind (WEB-118)', () => {
   it("draws a stage without a forecast in the line's default colour, never grey", () => {
     expect(colorsOf(windTraceLines(first, undefined, COLORS, NEUTRAL))).toEqual([[NEUTRAL, 21]])
     expect(NEUTRAL).not.toBe(COLORS.CROSS)
+  })
+
+  describe('in the Difficulté mode (WEB-247)', () => {
+    const { wind, slope } = MAP_PALETTE.light
+    const colorOf = (alignment: number) =>
+      difficultyColor(
+        MAP_PALETTE.light,
+        difficultyOf(0, { alignment, speed: 30 }),
+        DIFFICULTY_EASY_AT
+      )
+    const lines = (leg: typeof headAll | undefined) =>
+      colorsOf(
+        windTraceLines(
+          first,
+          leg && { leg, timezone: 'UTC' },
+          wind,
+          slope.neutral,
+          'difficulty',
+          slope
+        )
+      )
+
+    it('draws a flat stage as the climb the wind makes of it', () => {
+      const tailAll = weatherLeg(undefined, {
+        checkpoints: windCheckpoints([
+          [0, 180],
+          [20_000, 180],
+        ]),
+      })
+      expect(lines(headAll)).toEqual([[colorOf(-1), 21]])
+      expect(lines(tailAll)).toEqual([[colorOf(1), 21]])
+      expect(colorOf(-1)).not.toBe(colorOf(1))
+      expect(colorOf(-1)).not.toBe(wind.HEAD)
+    })
+
+    it('draws a stage without a forecast in the neutral colour, never its grade', () => {
+      expect(lines(undefined)).toEqual([[slope.neutral, 21]])
+    })
   })
 })

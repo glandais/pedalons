@@ -3,7 +3,9 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import type { RouteDetailDto, WeatherLegDto } from '@/api/dto'
 import { MAP_PALETTE, MAP_STROKE } from '@/lib/mapColors.generated'
-import { multiTrackStroke } from '@/lib/mapPalette'
+import { difficultyColor, multiTrackStroke } from '@/lib/mapPalette'
+import { DIFFICULTY_EASY_AT, difficultyOf } from '@/lib/routeDifficulty'
+import { rampColors } from '@/lib/traceLegend'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 import { weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 
@@ -398,7 +400,11 @@ describe('RoutesMapView', () => {
   describe('legend and profile (WEB-283)', () => {
     const swatches = () => (state.legend.traces as { swatch: string }[]).map((o) => o.swatch)
     const windLegend = { mode: 'wind' as const, leg: headAll }
-    const lit = (id: string, winds?: ReadonlyMap<string, MapItemWind>) =>
+    const lit = (
+      id: string,
+      winds?: ReadonlyMap<string, MapItemWind>,
+      windColoring?: 'wind' | 'difficulty'
+    ) =>
       render(
         <MantineProvider>
           <RoutesMapView
@@ -406,6 +412,7 @@ describe('RoutesMapView', () => {
             teamSlug="np"
             highlightedItemId={id}
             winds={winds}
+            windColoring={windColoring}
             windLegend={windLegend}
             forecasts={WINDS}
           />
@@ -453,6 +460,30 @@ describe('RoutesMapView', () => {
       expect(state.scale.content).toEqual({ mode: 'wind', leg: tailAll })
       cleanup()
       lit('s3', WINDS)
+      expect(state.profile.wind).toBeUndefined()
+      expect(state.scale.content).toEqual({ mode: 'grade' })
+    })
+
+    it('follows the lines in the Difficulté mode, profile and scale included (WEB-247)', () => {
+      const color = (alignment: number) =>
+        difficultyColor(
+          MAP_PALETTE.light,
+          difficultyOf(0, { alignment, speed: 30 }),
+          DIFFICULTY_EASY_AT
+        )
+      lit('s2', WINDS, 'difficulty')
+      // Flat traces: into the wind, then with it behind
+      expect(new Set(lineColors('s1'))).toEqual(new Set([color(-1)]))
+      expect(new Set(lineColors('s2'))).toEqual(new Set([color(1)]))
+      expect(lineColors('s3')).toEqual([MAP_PALETTE.light.slope.neutral])
+      const ramp = `linear-gradient(90deg, ${rampColors('difficulty', MAP_PALETTE.light).join(', ')})`
+      expect(swatches()).toEqual([ramp, ramp, MAP_PALETTE.light.slope.neutral])
+      // The profile wears the difficulty, every point of the lit trace
+      const wind = state.profile.wind as { pointColors?: string[] }
+      expect(wind.pointColors).toEqual(Array.from({ length: 21 }, () => color(1)))
+      expect(state.scale.content).toEqual({ mode: 'difficulty', leg: tailAll })
+      cleanup()
+      lit('s3', WINDS, 'difficulty')
       expect(state.profile.wind).toBeUndefined()
       expect(state.scale.content).toEqual({ mode: 'grade' })
     })

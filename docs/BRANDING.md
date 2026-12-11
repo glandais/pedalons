@@ -404,7 +404,7 @@ les nuances Mantine (écart minimal 21 en ΔE00 en clair, 23 en sombre ; 8 et 9 
 Clair : `#3b5bdb`, `#f76707`, `#087f5b`, `#e64980`, `#212529`, `#1098ad`, `#c92a2a`. Sombre : `#ffd43b`,
 `#5c7cfa`, `#ff6b6b`, `#8ce99a`, `#ffffff`, `#e599f7`, `#ff922b`. **Au-delà de 7, on reboucle en
 tiretés** (le trait de `trackMuted`, à la largeur du rôle), sur la carte comme sur la barre ou la pastille
-de la fiche. Le 8e parcours d'une carte en mode « Météo » reste plein : la couleur y dit le vent.
+de la fiche. Le 8e parcours d'une carte en mode « Météo » ou « Difficulté » reste plein : la couleur y dit le mode.
 
 **Pente (tracé et profil)** : **tout le tracé** se colore, montées, plats et descentes, de sa pente
 lissée à ±150 m (`WEB-281`, `MOB-222`). La couleur est un **dégradé continu** entre cinq repères — 0, 4,
@@ -432,8 +432,8 @@ point sans vent connu dit « Vent inconnu ».
   la rampe Dos · Travers · Face du vent avec ses longueurs ; un échantillon par classe de revêtement
   présente, sans pourcentage. Il porte les crédits OpenStreetMap et Open-Meteo des données affichées.
   Sur une carte de plusieurs parcours, il commence par une ligne par tracé (case de visibilité,
-  échantillon, nom, distance) ; en Météo, l'échantillon suit le tracé : la rampe du vent, ou le bleu
-  neutre sans prévision (`WEB-283`, `MOB-224`). Sur la carte d'une retouche, il nomme les traits
+  échantillon, nom, distance) ; en Météo et en Difficulté, l'échantillon suit le tracé : la
+  rampe du mode, ou le bleu neutre sans prévision (`WEB-283`, `MOB-224`, `WEB-247`). Sur la carte d'une retouche, il nomme les traits
   dessinés : gardé, nouveau tronçon, tracé actuel en tiretés (`WEB-284`). Fermé à l'arrivée, sauf au site, à la souris, sur une
   carte de plusieurs parcours ;
 - l'**échelle** au-dessus du profil, au ton du thème, en Pente, Météo et Difficulté : la rampe et ses

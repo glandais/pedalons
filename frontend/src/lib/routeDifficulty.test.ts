@@ -5,6 +5,7 @@ import {
   DIFFICULTY_EASY_AT,
   difficultyOf,
   equivalentGrade,
+  pointDifficulties,
   smoothedGrades,
   speedAt,
 } from './routeDifficulty'
@@ -84,5 +85,26 @@ describe('smoothedGrades', () => {
     const [grades] = smoothedGrades([{ line: { type: 'LineString', coordinates } }])
     expect(grades[49]).toBeCloseTo(0.05, 1)
     expect(grades[50]).toBeCloseTo(0.05, 1)
+  })
+})
+
+describe('pointDifficulties', () => {
+  // 1 km at 5 %, a point every 100 m
+  const coordinates = Array.from({ length: 11 }, (_, i) => [0, i * 0.001, i * 5, i * 100])
+  const tracks = [{ line: { type: 'LineString' as const, coordinates } }]
+
+  it('reads the grade and the wind of each point together', () => {
+    const wind = { alignment: -1, speed: 24 }
+    const [values] = pointDifficulties(tracks, [coordinates.map(() => wind)])
+    const [grades] = smoothedGrades(tracks)
+    values.forEach((value, i) => expect(value).toBe(difficultyOf(grades[i]!, wind)))
+  })
+
+  it('knows nothing where the wind is unknown, rather than pass the grade for it', () => {
+    const wind = { alignment: 1, speed: 24 }
+    const [values] = pointDifficulties(tracks, [
+      coordinates.map((_, i) => (i < 5 ? wind : undefined)),
+    ])
+    expect(values.map((value) => value !== undefined)).toEqual(coordinates.map((_, i) => i < 5))
   })
 })

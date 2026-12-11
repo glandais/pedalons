@@ -63,10 +63,10 @@ describe('RideOverviewMap (WEB-178)', () => {
   })
   afterEach(cleanup)
 
-  it("offers « Parcours | Météo » for the reader's group, one colour per route by default", async () => {
+  it("offers « Parcours | Météo | Difficulté » for the reader's group, one colour per route by default", async () => {
     show()
     await screen.findByTestId('routes-map')
-    expect(plain(screen.getByTestId('ride-map-mode').textContent)).toBe('ParcoursMétéo')
+    expect(plain(screen.getByTestId('ride-map-mode').textContent)).toBe('ParcoursMétéoDifficulté')
     expect(state.map.winds).toBeUndefined()
     expect(state.map.windAttribution).toBeUndefined()
     expect(state.map.windLegend).toBeUndefined()
@@ -89,42 +89,68 @@ describe('RideOverviewMap (WEB-178)', () => {
     })
   })
 
+  it("colours the group's route by its difficulty, and selects it (WEB-247)", async () => {
+    const { onItemSelect } = show()
+    await screen.findByTestId('routes-map')
+    fireEvent.click(screen.getByLabelText('Difficulté'))
+    expect([...(state.map.winds as Map<string, MapItemWind>).keys()]).toEqual(['route-long'])
+    expect(state.map.windColoring).toBe('difficulty')
+    expect(state.map.windAttribution).toEqual(attribution)
+    expect(state.map.windLegend).toEqual({
+      mode: 'difficulty',
+      leg: myWind.leg,
+      subject: 'group',
+      attribution,
+    })
+    expect(onItemSelect).toHaveBeenCalledExactlyOnceWith('route-long')
+    // Back to the routes' colours: the selection is the reader's to change
+    fireEvent.click(screen.getByLabelText('Parcours'))
+    expect(state.map.winds).toBeUndefined()
+    expect(onItemSelect).toHaveBeenCalledOnce()
+  })
+
   it('has no switch for a reader without a group', async () => {
     show(new Map())
     await screen.findByTestId('routes-map')
     expect(screen.queryByTestId('ride-map-mode')).toBeNull()
   })
 
-  it('falls back on the routes when the forecast goes', async () => {
-    const { rerender } = show()
-    await screen.findByTestId('routes-map')
-    fireEvent.click(screen.getByLabelText('Météo'))
-    rerender(
-      <MantineProvider>
-        <RideOverviewMap
-          items={items}
-          teamSlug="np"
-          winds={new Map()}
-          highlightedItemId={null}
-          onItemHover={() => {}}
-          selectedItemId={null}
-          onItemSelect={() => {}}
-        />
-      </MantineProvider>
-    )
-    expect(state.map.winds).toBeUndefined()
-    expect(state.map.windLegend).toBeUndefined()
-  })
+  it.each(['Météo', 'Difficulté'])(
+    'falls back on the routes when the forecast goes, from %s',
+    async (chosen) => {
+      const { rerender } = show()
+      await screen.findByTestId('routes-map')
+      fireEvent.click(screen.getByLabelText(chosen))
+      rerender(
+        <MantineProvider>
+          <RideOverviewMap
+            items={items}
+            teamSlug="np"
+            winds={new Map()}
+            highlightedItemId={null}
+            onItemHover={() => {}}
+            selectedItemId={null}
+            onItemSelect={() => {}}
+          />
+        </MantineProvider>
+      )
+      expect(state.map.winds).toBeUndefined()
+      expect(state.map.windLegend).toBeUndefined()
+    }
+  )
 
-  it('asks for the km markers on a single trace only, never in the Météo mode', async () => {
-    show(new Map([['route-court', myWind]]), items.slice(0, 1))
-    await screen.findByTestId('routes-map')
-    expect(state.map.kmMarkers).toBe(true)
-    fireEvent.click(screen.getByLabelText('Météo'))
-    expect(state.map.kmMarkers).toBe(false)
-    cleanup()
-    show()
-    await screen.findByTestId('routes-map')
-    expect(state.map.kmMarkers).toBe(false)
-  })
+  it.each(['Météo', 'Difficulté'])(
+    'asks for the km markers on a single trace only, never in %s',
+    async (chosen) => {
+      show(new Map([['route-court', myWind]]), items.slice(0, 1))
+      await screen.findByTestId('routes-map')
+      expect(state.map.kmMarkers).toBe(true)
+      fireEvent.click(screen.getByLabelText(chosen))
+      expect(state.map.kmMarkers).toBe(false)
+      cleanup()
+      show()
+      await screen.findByTestId('routes-map')
+      expect(state.map.kmMarkers).toBe(false)
+    }
+  )
 })

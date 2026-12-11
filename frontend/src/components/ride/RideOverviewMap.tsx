@@ -15,18 +15,19 @@ const RoutesMapView = lazy(() =>
 )
 
 /**
- * What colours the traces of a ride's map of several routes: one colour per route (the default), or
- * the wind on the reader's group's route. The map's own, as `TripMapMode` is the trip overview's.
+ * What colours the traces of a ride's map of several routes: one colour per route (the default), the
+ * wind on the reader's group's route, or its grade and wind together (ledger WEB-247). The map's own, as `TripMapMode` is the trip overview's.
  */
-export type RideMapMode = 'routes' | 'wind'
+export type RideMapMode = 'routes' | 'wind' | 'difficulty'
 
 /**
  * A ride's map of several routes — one trace per distinct route (`rideMapRoutes`) — and, for a
  * reader registered in a group whose leg has a forecast, its Météo mode (ledger WEB-178): **that
- * group's** route coloured by its wind, with its badges, under a « Parcours | Météo » switch; the
+ * group's** route coloured by its wind, with its badges, under a « Parcours | Météo | Difficulté » switch
+ * (the last, the grade and the wind together, WEB-247); the
  * other routes turn to the line's neutral colour, two of theirs being the wind's own (ledger WEB-283). Never the default; a reader registered
  * nowhere has no switch — each group has the mode on its own page —, and a refetch losing the
- * forecast falls back on the routes' colours. Choosing Météo selects the group's route, so the
+ * forecast falls back on the routes' colours. Choosing Météo or Difficulté selects the group's route, so the
  * profile beside the map is the one the wind is laid on.
  */
 export function RideOverviewMap({
@@ -57,11 +58,11 @@ export function RideOverviewMap({
   const [chosenMode, setChosenMode] = useState<RideMapMode>('routes')
   // The one route the wind is laid on: the reader's group's.
   const [windItemId, wind] = [...winds][0] ?? []
-  const mode: RideMapMode = chosenMode === 'wind' && wind ? 'wind' : 'routes'
-  const windOn = mode === 'wind'
+  const mode: RideMapMode = wind ? chosenMode : 'routes'
+  const windMode = mode === 'routes' ? undefined : mode
   const setMode = (next: RideMapMode) => {
     setChosenMode(next)
-    if (next === 'wind' && windItemId) onItemSelect(windItemId)
+    if (next !== 'routes' && windItemId) onItemSelect(windItemId)
   }
 
   const mapHeight = useMapHeight('sticky')
@@ -78,23 +79,24 @@ export function RideOverviewMap({
             onItemHover={onItemHover}
             selectedItemId={selectedItemId}
             onItemSelect={onItemSelect}
-            winds={windOn ? winds : undefined}
-            windAttribution={windOn ? attribution : undefined}
+            winds={windMode && winds}
+            windColoring={windMode}
+            windAttribution={windMode ? attribution : undefined}
             windLegend={
-              windOn && wind
-                ? { mode: 'wind', leg: wind.leg, subject: 'group', attribution }
+              windMode && wind
+                ? { mode: windMode, leg: wind.leg, subject: 'group', attribution }
                 : undefined
             }
             forecasts={winds}
-            // A single trace's only; the Météo mode's badges take their place (WEB-146)
-            kmMarkers={items.length === 1 && !windOn}
+            // A single trace's only; the badges of the two weather modes take their place (WEB-146)
+            kmMarkers={items.length === 1 && !windMode}
           />
         </DeferredMap>
       </ErrorBoundary>
       <ColorByControl
         value={mode}
         onChange={setMode}
-        options={wind ? ['routes', 'wind'] : ['routes']}
+        options={wind ? ['routes', 'wind', 'difficulty'] : ['routes']}
         testId="ride-map-mode"
       />
     </Stack>

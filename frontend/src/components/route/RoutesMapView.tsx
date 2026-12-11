@@ -6,7 +6,7 @@ import { Box, Center, Text, Paper } from '@mantine/core'
 import { useMapHeight } from '@/hooks/useResponsive'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
-import { useForecastWinds, useRouteWindColors } from '@/hooks/useRouteWindColors'
+import { useForecastWinds, useRouteWindColors, type WindColoring } from '@/hooks/useRouteWindColors'
 import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
 import type { RouteDetailDto, TrackDto, WeatherAttributionDto } from '@/api/dto'
 import { WeatherLegsMarkers } from '@/components/weather/WeatherLegsMarkers'
@@ -92,6 +92,11 @@ export interface RoutesMapViewProps {
    * (`tripMapWinds`); left out, each trace keeps its own colour.
    */
   winds?: ReadonlyMap<string, MapItemWind>
+  /**
+   * What `winds` colours the traces by: the wind alone (Météo), or the grade and the wind together
+   * (Difficulté, ledger WEB-247). Without `winds`, nothing.
+   */
+  windColoring?: WindColoring
   /** The forecast's credit, owed while the wind colours the traces. */
   windAttribution?: WeatherAttributionDto
   /** The wind's legend in the Météo mode, every trace with a forecast taken together. */
@@ -114,6 +119,7 @@ export function RoutesMapView({
   onItemSelect,
   variant = 'full',
   winds,
+  windColoring = 'wind',
   windAttribution,
   windLegend,
   forecasts,
@@ -257,10 +263,10 @@ export function RoutesMapView({
   }, [targetId, lastTargetId, visibleRoutes])
 
   // One checkbox per trace in the legend, once there is more than one to choose from. In the Météo
-  // mode its sample follows the line: the wind's ramp, or the neutral colour without a forecast.
+  // and Difficulté modes its sample follows the line: the mode's ramp, or the neutral colour without a forecast.
   const traceOptions = useMemo<TraceOption[] | undefined>(() => {
     if (routesData.length < 2) return undefined
-    const windRamp = `linear-gradient(90deg, ${rampColors('wind', palette).join(', ')})`
+    const windRamp = `linear-gradient(90deg, ${rampColors(windColoring, palette).join(', ')})`
     return routesData.map((r) => ({
       id: r.itemId,
       label: r.itemName,
@@ -269,7 +275,7 @@ export function RoutesMapView({
       dashed: r.dashed && !winds,
       visible: !hiddenItemIds.has(r.itemId),
     }))
-  }, [routesData, hiddenItemIds, winds, palette])
+  }, [routesData, hiddenItemIds, winds, windColoring, palette])
 
   const handlePolylineClick = useCallback(
     (itemId: string) => {
@@ -366,7 +372,7 @@ export function RoutesMapView({
   }, [highlightedItemIdOnMap])
 
   // Create GeoJSON data for each route: its whole tracks (and its chevrons), plus, in the Météo
-  // mode, its stretches of one wind colour
+  // and Difficulté modes, its stretches of one colour
   const windColors = palette.wind
   const litItemId = highlightedRoute?.itemId
   const litRank = useCallback(
@@ -384,11 +390,13 @@ export function RoutesMapView({
             route.route.tracks,
             winds.get(route.itemId),
             windColors,
-            palette.slope.neutral
+            palette.slope.neutral,
+            windColoring,
+            palette.slope
           )
         : undefined,
     }))
-  }, [routesData, winds, windColors, palette.slope.neutral])
+  }, [routesData, winds, windColoring, windColors, palette.slope])
   const routesLitLast = useMemo(
     // Not toSorted: Chrome < 110 and Safari < 16 lack it (docs/LEDGER_*.md WEB-182).
     () => [...routeGeoJSONs].sort((a, b) => litRank(a) - litRank(b)),
@@ -447,14 +455,14 @@ export function RoutesMapView({
 
   // The lit trace's profile, as every profile of the site (docs/LEDGER_*.md WEB-283): coloured by
   // the grade in the theme's tone — never by the trace's colour, which is the basemap's —, with the
-  // wind under it in the Météo mode. No waypoints: this map draws none.
+  // wind under it in the Météo mode, or by the difficulty in the Difficulté one. No waypoints: this map draws none.
   const profileRoute = useMemo(
     () => (highlightedRoute ? { ...highlightedRoute.route, waypoints: [] } : null),
     [highlightedRoute]
   )
   const profileTracks = profileRoute?.tracks ?? NO_TRACKS
   const litWind = litItemId ? winds?.get(litItemId) : undefined
-  const { profileWind } = useRouteWindColors(profileTracks, litWind?.leg)
+  const { profileWind } = useRouteWindColors(profileTracks, litWind?.leg, windColoring)
   const forecastWinds = useForecastWinds(
     profileTracks,
     (litWind ?? (litItemId ? forecasts?.get(litItemId) : undefined))?.leg
@@ -663,9 +671,9 @@ export function RoutesMapView({
               backgroundColor: getOverlayBg(colorScheme, true),
             }}
           >
-            {/* The wind's scale where the profile has its band; the grade's otherwise */}
+            {/* The mode's scale where the lit trace has a forecast; the grade's otherwise */}
             <TraceScale
-              content={litWind ? { mode: 'wind', leg: litWind.leg } : { mode: 'grade' }}
+              content={litWind ? { mode: windColoring, leg: litWind.leg } : { mode: 'grade' }}
               tracks={profileTracks}
               forecastWinds={forecastWinds}
               hoveredPointIndex={hoveredPointIndex}

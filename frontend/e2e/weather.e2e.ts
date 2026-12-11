@@ -213,6 +213,37 @@ test('a dated preview shows its forecast on its page, to its owner and to whoeve
   }
 })
 
+test('a dated preview colours its trace by the difficulty, kept by the URL (WEB-247)', async ({
+  page,
+  context,
+}) => {
+  const owner = await newUser(unique('Cycliste difficulté'))
+  const { preview } = await datedPreview(owner, parisDaysAhead(2, 10, 0), {
+    hour: DEPARTURE_HOUR,
+    averageSpeed: 20,
+  })
+
+  await signIn(context, owner)
+  await page.goto(previewPath(preview.id))
+  const main = page.getByRole('main')
+  // Drawn by the browser alone: the page is hydrated, the switch answers.
+  await expect(main.locator('canvas.maplibregl-canvas')).toBeVisible()
+  const colorBy = main.getByRole('radiogroup', { name: 'Colorer le tracé selon' })
+  await colorBy.getByText('Difficulté', { exact: true }).click()
+  await expect(colorBy.getByRole('radio', { name: 'Difficulté' })).toBeChecked()
+  await expect(page).toHaveURL(/[?&]color=difficulty/)
+
+  // The mode is the URL's: a reload, or a shared link, finds it.
+  await page.reload()
+  await expect(main.locator('canvas.maplibregl-canvas')).toBeVisible()
+  await expect(colorBy.getByRole('radio', { name: 'Difficulté' })).toBeChecked()
+  await expect(main.getByTestId('trace-scale')).toContainText('Difficulté')
+  await main.getByRole('button', { name: 'Légende', exact: true }).click()
+  const legend = page.getByTestId('trace-legend')
+  await expect(legend).toContainText('Comme une pente de')
+  await expect(legend.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
+})
+
 test('without a speed the passages are estimated at the default one', async ({ page, context }) => {
   const owner = await newUser(unique('Cycliste vitesse'))
   const { preview } = await datedPreview(owner, parisDaysAhead(3, 14, 0), {
@@ -299,6 +330,7 @@ test('a preview without a date offers its owner to add one, and shows no weather
   await expect(main.getByRole('region', { name: WEATHER_TITLE })).toHaveCount(0)
   // No forecast, no weather mode on the map.
   await expect(main.getByRole('radio', { name: 'Météo' })).toHaveCount(0)
+  await expect(main.getByRole('radio', { name: 'Difficulté' })).toHaveCount(0)
 
   // Someone else holding the link is not offered to date a file that is not theirs.
   const visitor = await pageAs(browser, undefined)
@@ -627,6 +659,41 @@ test("a trip's map says the wind of its stages in its legend and above its profi
   const legend = page.getByTestId('trace-legend')
   await expect(legend).toContainText('Vent sur le tracé')
   await expect(legend.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
+})
+
+test("a trip's map colours its stages by the difficulty, and back (WEB-247)", async ({
+  page,
+  context,
+  hasTouch,
+}) => {
+  const { user, team, trip, names } = await tripOfTwoStages()
+
+  await signIn(context, user)
+  await page.goto(tripPath(team.slug, trip.slug))
+  const main = page.getByRole('main')
+  await showMap(page)
+  await expect(main.locator('canvas.maplibregl-canvas')).toBeVisible()
+  const scale = main.getByTestId('trace-scale')
+  const mode = main.getByTestId('trip-map-mode')
+  await mode.getByText('Difficulté', { exact: true }).click()
+  await expect(scale).toContainText('Difficulté')
+
+  // Open since the arrival with a mouse; a sheet over the page on a touch screen (WEB-283).
+  const legend = page.getByTestId('trace-legend')
+  if (hasTouch) await main.getByRole('button', { name: 'Légende', exact: true }).click()
+  await expect(page.getByTestId('trace-list')).toContainText(names.first)
+  await expect(page.getByTestId('trace-list')).toContainText(names.second)
+  await expect(legend).toContainText('Comme une pente de')
+  await expect(legend.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
+  if (hasTouch) {
+    await page.keyboard.press('Escape')
+    await expect(legend).toBeHidden()
+  }
+
+  // Back on one colour per stage: the grade's scale, no mode left in the legend.
+  await mode.getByText('Étapes', { exact: true }).click()
+  await expect(scale).toContainText('Pente')
+  await expect(legend).toHaveCount(0)
 })
 
 test('a stage page shows the whole weather of its route', async ({ page, context }) => {

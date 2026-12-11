@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **866 entrées livrées**, et des 32 entrées encore ouvertes dont une part l'est.
+Index des **865 entrées livrées**, et des 34 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -28,7 +28,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site — 2026-12-08
 - [x] [`MOB-221`](ledger/MOB/MOB-221.md) Éditeur riche : la barre d'outils attend la page, un échec JavaScript ne remonte plus — 2026-12-06
 - [x] [`MOB-220`](ledger/MOB/MOB-220.md) « Supprimer définitivement » une sortie, un article, un voyage, un parcours, une page ou une annonce de la corbeille — 2026-12-07
-- [x] [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site — 2026-12-08
+- [x] [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site — en partie, le reste est ouvert
 - [x] [`MOB-218`](ledger/MOB/MOB-218.md) Le build 120 lit `expired` comme obligatoire : la boîte de réception casse face à un backend antérieur au contrat 16.22.0 — 2026-12-03
 - [x] [`MOB-217`](ledger/MOB/MOB-217.md) Le bundle du planificateur embarqué est périmé, et maplibre 0.4.1 n'est imposé que par le fichier de verrou — 2026-12-03
 - [x] [`MOB-216`](ledger/MOB/MOB-216.md) La tuile du tableau de bord dit « sans parcours » pour une sortie dont un seul groupe en manque — 2026-12-03
@@ -275,6 +275,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours — 2026-12-07
 - [x] [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page — 2026-12-07
 - [x] [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements — 2026-12-08
+- [x] [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble — en partie, le reste est ouvert
 - [x] [`WEB-246`](ledger/WEB/WEB-246.md) Le générateur du formulaire de sortie signale un lieu sans position — 2026-12-01
 - [x] [`WEB-245`](ledger/WEB/WEB-245.md) La trace colorée selon l'alignement continu avec le vent — 2026-12-01
 - [x] [`WEB-244`](ledger/WEB/WEB-244.md) Le revêtement sous le pointeur dans l'info-bulle du profil — 2026-12-01

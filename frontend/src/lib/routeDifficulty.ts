@@ -123,14 +123,18 @@ export function pointGrades(tracks: Tracks): (number | undefined)[][] {
   )
 }
 
-/** The equivalent grade, %, of every point (one array per track); undefined where the grade is unknown. */
+/**
+ * The equivalent grade, %, of every point (one array per track); undefined where the grade or the
+ * wind is unknown — the grade alone would pass for a difficulty in a calm (docs/LEDGER_*.md WEB-247).
+ */
 export function pointDifficulties(
   tracks: Tracks,
-  winds: (PointWind | undefined)[][] | undefined
+  winds: (PointWind | undefined)[][]
 ): (number | undefined)[][] {
   return smoothedGrades(tracks).map((grades, t) =>
-    grades.map((grade, i) =>
-      grade === undefined ? undefined : difficultyOf(grade, winds?.[t]?.[i])
-    )
+    grades.map((grade, i) => {
+      const wind = winds[t]?.[i]
+      return grade === undefined || !wind ? undefined : difficultyOf(grade, wind)
+    })
   )
 }

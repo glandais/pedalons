@@ -44,7 +44,7 @@ translucide.
   données) ; l'échelle au-dessus du profil (la rampe, un curseur au point survolé, aucune valeur
   écrite) en Pente, Météo et Difficulté ; la répartition du revêtement sur une page de détail, jamais en
   plein écran. Sur une carte de plusieurs parcours, le panneau commence par une ligne par tracé :
-  case de visibilité, échantillon, nom, distance ; en Météo, l'échantillon est la rampe du vent, ou
+  case de visibilité, échantillon, nom, distance ; en Météo et en Difficulté, l'échantillon est la rampe du mode, ou
   `slope-neutral` sans prévision. Panneau fermé à l'arrivée, sauf au site, à la souris, sur une
   carte de plusieurs parcours.
 - **Ordre des couches** : ombrage du relief, puis liseré, puis tracé, puis chevrons de sens, puis

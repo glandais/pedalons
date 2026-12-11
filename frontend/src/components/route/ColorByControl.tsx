@@ -6,8 +6,8 @@ export type ColorByOption = 'grade' | 'surface' | 'wind' | 'difficulty'
 
 /**
  * Every mode the switch can name: a route's line modes, plus a map of several routes' default — one
- * colour per stage, on a trip's overview (« Étapes | Météo », WEB-118), one per route on a ride's
- * (« Parcours | Météo », WEB-178). Never in a `?color=`.
+ * colour per stage, on a trip's overview (« Étapes | Météo | Difficulté », WEB-118), one per route on a ride's
+ * (« Parcours | Météo | Difficulté », WEB-178). Never in a `?color=`.
  */
 export type LineModeOption = ColorByOption | 'stages' | 'routes'
 

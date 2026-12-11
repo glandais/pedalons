@@ -60,6 +60,9 @@ function colorOf(
  * cross wind, and never the grade's own colour either — in a climb that runs from yellow to red
  * through an orange a reader would take for a head wind.
  *
+ * With `coloring` at `difficulty`, the grade and the wind together instead, on the stops of `slope`
+ * (WEB-247).
+ *
  * Pure, for a map drawing several legs at once (a trip's stages, ledger WEB-118), each on its own
  * route; a single route reads it through {@link useRouteWindColors}.
  */
@@ -67,11 +70,14 @@ export function windLineColorAt(
   tracks: Pick<TrackDto, 'line'>[],
   leg: WeatherLegDto,
   colors: Record<RelativeWind, string>,
-  neutral: string
+  neutral: string,
+  coloring: WindColoring = 'wind',
+  slope?: MapTonePalette['slope']
 ): (trackIndex: number, pointIndex: number) => string {
+  const mode = coloring === 'difficulty' && slope ? 'difficulty' : 'wind'
   return colorOf(
-    pointValues(tracks, pointRelativeWinds(tracks, leg.checkpoints), 'wind'),
-    (value) => windAlignmentColor(colors, value),
+    pointValues(tracks, pointRelativeWinds(tracks, leg.checkpoints), mode),
+    valueColor({ wind: colors, slope: slope ?? { neutral, stops: [] } }, mode),
     neutral
   )
 }
