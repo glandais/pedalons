@@ -38,6 +38,27 @@ extension TeamsContentSeed on BackendClient {
       'geometry': {'type': 'Point', 'coordinates': position},
   });
 
+  /// `PUT /api/teams/{slug}` as [admin], an administrator of [team] (`TeamDetailDto`): [changes]
+  /// on top of the team's current settings, which the update rewrites whole.
+  Future<Json> updateTeam(TestUser admin, Json team, Json changes) =>
+      put(admin, '/api/teams/${team['slug']}', {
+        for (final key in const [
+          'name',
+          'visibility',
+          'joinable',
+          'timezone',
+          'enableTrips',
+          'enableAds',
+          'enablePosts',
+          'enableRides',
+          'enableRoutes',
+          'enableMemberDirectory',
+        ])
+          key: team[key],
+        'media': markdownMedia(),
+        ...changes,
+      });
+
   /// The team's places, as [organizer] reads them (`PlaceDetailDto`) — the first page, fifty.
   Future<List<Json>> places(TestUser organizer, String teamSlug) async =>
       ((await get(organizer, '/api/teams/$teamSlug/places'))['places'] as List)

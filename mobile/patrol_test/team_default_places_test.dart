@@ -5,7 +5,8 @@ import 'common.dart';
 /// Web counterpart: `default-places.e2e.ts` › the team's default places. In the app (ledger
 /// `API-234`): the settings pick the default start — whose position is proposed to the team — and
 /// an end created from the picker; a ride made without a template takes both, one started from a
-/// template that has none takes neither.
+/// template that has none takes neither; once a default place is deleted, the next ride starts
+/// without it. Declined, the proposal leaves the team where it is.
 void main() {
   testApp('A ride without a template takes the team’s default places', (
     $,
@@ -95,5 +96,92 @@ void main() {
     final bare = await backend.ride(owner, slug, bareSlug!);
     expect(bare['startPlace'], isNull);
     expect(bare['endPlace'], isNull);
+  });
+
+  testApp('A ride starts without the default place deleted since', (
+    $,
+    modules,
+    apiClients,
+  ) async {
+    final backend = apiClients.backend;
+    final owner = await backend.newUser('Lieu supprime owner');
+    final team = await backend.newTeam(owner, 'Equipe lieu supprime');
+    final slug = team['slug'] as String;
+    final endName = unique('Halle');
+    final start = await backend.newPlace(owner, slug, unique('Gare'));
+    final end = await backend.newPlace(owner, slug, endName);
+    final startId = start['id'] as String;
+    await backend.updateTeam(owner, team, {
+      'defaultStartPlaceId': startId,
+      'defaultEndPlaceId': end['id'],
+    });
+
+    // The app reads the team, then deletes its default start place from « Lieux » — a place no
+    // ride uses: the server fails to delete one that a ride does (ledger `API-267`).
+    await openAppSignedIn($, owner);
+    await openLink($, Paths.team(slug));
+    await modules.teams.waitUntilTeamIsShown();
+    await modules.teamAdmin.openFromHeader();
+    await modules.teamAdmin.openPlaces();
+    await modules.teamPlaces.waitUntilShown();
+    await modules.teamPlaces.delete(startId);
+
+    // In the same session, a ride has the end alone, and the server takes it.
+    final name = unique('Sortie apres suppression');
+    await openLink($, Paths.rideNew(slug));
+    await modules.rideEditor.waitUntilShown();
+    await modules.rideEditor.enterName(name);
+    await modules.rideEditor.waitUntilPlaceReads('Aucun', start: true);
+    await modules.rideEditor.waitUntilPlaceReads(endName, start: false);
+    await modules.rideEditor.save();
+    await modules.rideEditor.waitUntilRideTitleIs(name);
+    final rideSlug = await eventually(
+      () => backend.rideSlugNamed(owner, slug, name),
+      until: (String? found) => found != null,
+      description: 'the ride made after the deletion listed',
+    );
+    final ride = await backend.ride(owner, slug, rideSlug!);
+    expect(ride['startPlace'], isNull);
+    expect((ride['endPlace'] as Json)['id'], end['id']);
+  });
+
+  testApp('The team stays where it is when the new start place is declined', (
+    $,
+    modules,
+    apiClients,
+  ) async {
+    const chartres = [1.4875, 48.4469];
+    final backend = apiClients.backend;
+    final owner = await backend.newUser('Localisation owner');
+    final team = await backend.newTeam(owner, 'Equipe localisation');
+    final slug = team['slug'] as String;
+    await backend.updateTeam(owner, team, {
+      'geometry': {'type': 'Point', 'coordinates': chartres},
+    });
+    final here = await backend.newPlace(owner, slug, 'Ici', position: chartres);
+    final elsewhere = await backend.newPlace(
+      owner,
+      slug,
+      'Ailleurs',
+      position: [2.3522, 48.8566],
+    );
+
+    await openAppSignedIn($, owner);
+    await openLink($, Paths.teamSettings(slug));
+    await modules.teamEditor.waitUntilShown();
+
+    // Where the team already is: nothing to propose. Elsewhere: declined.
+    await modules.teamEditor.openDefaultPlace(start: true);
+    await modules.rideEditor.pickPlaceOption(here['id'] as String);
+    expect(modules.teamEditor.proposesLocation, isFalse);
+    await modules.teamEditor.openDefaultPlace(start: true);
+    await modules.rideEditor.pickPlaceOption(elsewhere['id'] as String);
+    await modules.teamEditor.declineUseLocation();
+    await modules.teamEditor.save();
+    await modules.teams.waitUntilTeamIsShown();
+
+    final saved = await backend.team(owner, slug);
+    expect((saved['defaultStartPlace'] as Json)['id'], elsewhere['id']);
+    expect((saved['geometry'] as Json)['coordinates'], equals(chartres));
   });
 }

@@ -24,6 +24,8 @@ import {
   useDeletePlace,
   getListPlacesQueryKey,
 } from '../../api/endpoints/places/places'
+import { getListTemplatesQueryKey } from '../../api/endpoints/ride-templates/ride-templates'
+import { getGetTeamQueryKey } from '../../api/endpoints/teams/teams'
 import { useScrollToListTop } from '../../hooks/useScrollToListTop'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
 import { useDebouncedSearch } from '../../hooks/useDebouncedSearch'
@@ -65,6 +67,17 @@ export function PlaceList({ teamSlug, canManage }: PlaceListProps) {
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListPlacesQueryKey(teamSlug) })
+          // The team names its default places: kept as it was, a blank ride would start from the
+          // deleted one, and its creation be refused (docs/LEDGER_*.md API-234).
+          queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(teamSlug) })
+          // A ride template names its places too. Dropped, not invalidated: a form reads its
+          // initial values once, and would take the stale ones while the refetch runs.
+          const [templatesPath] = getListTemplatesQueryKey(teamSlug)
+          queryClient.removeQueries({
+            predicate: ({ queryKey: [path] }) =>
+              path === templatesPath ||
+              (typeof path === 'string' && path.startsWith(`${templatesPath}/`)),
+          })
           notifications.show({
             message: i18next.t('teams.notifications.placeDeleted'),
             color: 'green',

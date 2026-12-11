@@ -399,6 +399,7 @@ class TeamEditorKeys {
   final defaultStartPlaceRow = const _TeamEditorKey('defaultStartPlaceRow');
   final defaultEndPlaceRow = const _TeamEditorKey('defaultEndPlaceRow');
   final useLocationConfirm = const _TeamEditorKey('useLocationConfirm');
+  final useLocationKeep = const _TeamEditorKey('useLocationKeep');
   final timezoneRow = const _TeamEditorKey('timezoneRow');
   final enableRoutes = const _TeamEditorKey('enableRoutes');
   final enableRides = const _TeamEditorKey('enableRides');

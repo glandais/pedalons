@@ -441,6 +441,7 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
         ),
         actions: <Widget>[
           PdlButton(
+            key: keys.teamEditor.useLocationKeep,
             variant: PdlButtonVariant.text,
             label: 'teams.editor.useLocationKeep'.tr(),
             onPressed: () => Navigator.of(dialogContext).pop(false),

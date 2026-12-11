@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
@@ -6,6 +8,8 @@ import 'package:pedalons/features/places/data/places_repository.dart';
 import 'package:pedalons/features/places/domain/place_filters.dart';
 import 'package:pedalons/features/places/providers/places_provider.dart';
 import 'package:pedalons/features/rides/data/ride_editor_repository.dart';
+import 'package:pedalons/features/teams/data/team_repository.dart';
+import 'package:pedalons/features/teams/providers/team_providers.dart';
 
 /// Ce qu'une liste de lieux fait d'un lieu réécrit (ledger `MOB-168`, revue
 /// du lot 4) : la liste est triée par nom côté serveur — un lieu renommé y
@@ -40,6 +44,20 @@ class _Places implements PlacesRepository {
 }
 
 class _Editors implements RideEditorRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Compte les lectures de la fiche de chaque équipe.
+class _Teams implements TeamRepository {
+  final List<String> read = <String>[];
+
+  @override
+  Future<TeamDetailDto> getTeam(String slug) {
+    read.add(slug);
+    return Completer<TeamDetailDto>().future;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -169,5 +187,34 @@ void main() {
     expect(state.items.last.name, 'Lieu 20');
     expect(state.total, 20);
     expect(state.hasMore, isFalse);
+  });
+
+  test('un lieu supprimé fait relire la fiche de l\'équipe, dont il était '
+      'peut-être un lieu par défaut (ledger API-234) ; un lieu réécrit, '
+      'non', () async {
+    final _Teams teams = _Teams();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        placesRepositoryProvider.overrideWithValue(_Places(<PlaceDetailDto>[])),
+        rideEditorRepositoryProvider.overrideWithValue(_Editors()),
+        teamRepositoryProvider.overrideWithValue(teams),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(teamDetailProvider('n-peloton'), (_, _) {});
+    container.listen(teamDetailProvider('autre'), (_, _) {});
+    await pumpEventQueue();
+    expect(teams.read, <String>['n-peloton', 'autre']);
+
+    notifyPlacesChanged(container, PlaceChange.updated('n-peloton', _place(3)));
+    await pumpEventQueue();
+    expect(teams.read, <String>['n-peloton', 'autre']);
+
+    notifyPlacesChanged(
+      container,
+      const PlaceChange.deleted('n-peloton', 'p3'),
+    );
+    await pumpEventQueue();
+    expect(teams.read, <String>['n-peloton', 'autre', 'n-peloton']);
   });
 }

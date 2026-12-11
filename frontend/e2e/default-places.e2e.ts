@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test'
 import type {
   PlaceDetailDto,
+  PlaceListResponse,
   PlaceRequest,
   RideTemplateDto,
   RideTemplateRequest,
 } from '../src/api/dto'
-import { apiPost, type AuthResponse } from './support/api'
+import { apiGet, apiPost, type AuthResponse } from './support/api'
 import {
   addMember,
   getTeam,
@@ -19,12 +20,12 @@ import { expect, test, unique } from './support/fixtures'
 import { nameNewRide, rideTitle, sheetReady } from './support/rideSheet'
 import { readRide, readTemplates } from './support/rides'
 import { stubBasemap } from './support/routes'
-import { hydrated } from './support/ui'
+import { hydrated, toasts } from './support/ui'
 
 /**
  * The start and end places a ride is proposed: those of its template (docs/LEDGER_*.md API-233),
- * or the team's default ones for a ride made without a template (docs/LEDGER_*.md API-234) — and a
- * place created from the field that picks one.
+ * or the team's default ones for a ride made without a template (docs/LEDGER_*.md API-234), until
+ * one of them is deleted — and a place created from the field that picks one.
  *
  * Every test builds its own team.
  */
@@ -224,6 +225,18 @@ test.describe("the team's default places", () => {
     saved = await getTeam(owner, team.slug)
     expect(saved.defaultStartPlace?.id).toBe(second.id)
     expect(saved.geometry).toMatchObject({ type: 'Point', coordinates: [1.5, 48.5] })
+
+    // The end cleared: gone for good, the start stays.
+    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await expect(placeButton(page, endLabel)).toContainText(end.name)
+    const clear = placeField(page, endLabel).getByRole('button', { name: 'Effacer' })
+    await hydrated(clear)
+    await clear.click()
+    await expect(placeButton(page, endLabel)).toContainText(NO_PLACE)
+    await save()
+    saved = await getTeam(owner, team.slug)
+    expect(saved.defaultStartPlace?.id).toBe(second.id)
+    expect(saved.defaultEndPlace ?? null).toBeNull()
   })
 
   test('a ride made without a template takes them; one made from a template does not', async ({
@@ -278,5 +291,97 @@ test.describe("the team's default places", () => {
 
     const slug = await nameNewRide(page, team.slug, unique('Sortie à la fontaine'))
     expect((await readRide(organizer, team.slug, slug)).startPlace?.name).toBe(name)
+  })
+
+  test('a place created from the settings is picked, and the team is only saved when asked', async ({
+    page,
+  }) => {
+    const owner = await newUser(unique('Admin lieu créé'))
+    const team = await newTeam(owner, unique('Lieu créé aux paramètres'))
+    await signIn(page.context(), owner)
+    // The place form sits inside the team's: its submit must stay its own (API-234).
+    const teamSaves: string[] = []
+    page.on('request', (request) => {
+      if (
+        request.method() === 'PUT' &&
+        new URL(request.url()).pathname === `/api/teams/${team.slug}`
+      )
+        teamSaves.push(request.url())
+    })
+
+    const label = 'Lieu de départ par défaut'
+    const name = unique('Place du marché')
+    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await openPlaces(page, label)
+    await page.locator('.mantine-Combobox-dropdown:visible').getByRole('textbox').fill(name)
+    await page.getByRole('button', { name: `Créer « ${name} »` }).click()
+    const dialog = page.getByRole('dialog', { name: 'Créer un lieu' })
+    await expect(dialog.getByRole('textbox', { name: 'Nom' })).toHaveValue(name)
+    await dialog.getByRole('button', { name: 'Créer', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(placeButton(page, label)).toContainText(name)
+    expect(teamSaves).toEqual([])
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/admin/parametres$`))
+
+    await main(page).getByRole('button', { name: 'Enregistrer', exact: true }).first().click()
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}$`))
+    expect(teamSaves).toHaveLength(1)
+    expect((await getTeam(owner, team.slug)).defaultStartPlace?.name).toBe(name)
+  })
+
+  test('a default place deleted, the next ride is saved without it', async ({ page }) => {
+    const owner = await newUser(unique('Admin lieu supprimé'))
+    // Without trips, « Créer une sortie » is a plain link on the agenda.
+    const team = await newTeam(owner, unique('Lieu supprimé'), { enableTrips: false })
+    const gone = await newPlace(owner, team.slug, 'Départ condamné')
+    const end = await newPlace(owner, team.slug, 'Arrivée du club')
+    await updateTeam(owner, team, {
+      enableTrips: false,
+      defaultStartPlaceId: gone.id,
+      defaultEndPlaceId: end.id,
+    })
+    await signIn(page.context(), owner)
+
+    // One document from here to the ride: what the site holds of the team in memory is the subject.
+    await page.goto(`/equipes/${team.slug}/agenda`)
+    const create = main(page).locator(`a[href="/equipes/${team.slug}/sorties/nouvelle"]`).first()
+    const manage = page.getByRole('link', { name: 'Gérer', exact: true })
+    await hydrated(manage)
+    await manage.click()
+    await page
+      .getByRole('navigation', { name: "Navigation de la gestion de l'équipe" })
+      .getByRole('link', { name: 'Lieux', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/admin\/lieux$/)
+    await page.evaluate(() => Object.assign(window, { __sameDocument: true }))
+
+    // The list is sorted by name: « Arrivée » comes first, « Départ » second.
+    await expect(main(page).getByText(gone.name)).toBeVisible()
+    await main(page).getByRole('button', { name: 'Supprimer le lieu' }).nth(1).click()
+    await page
+      .getByRole('dialog', { name: 'Supprimer le lieu' })
+      .getByRole('button', { name: 'Supprimer', exact: true })
+      .click()
+    await expect(toasts(page).filter({ hasText: 'Lieu supprimé avec succès' })).toBeVisible()
+    const { places } = await apiGet<PlaceListResponse>(owner, `/api/teams/${team.slug}/places`)
+    expect(places.map((p) => p.id)).toEqual([end.id])
+
+    // Back to the agenda, then « Créer une sortie », the team still in the cache.
+    await expect(async () => {
+      if (!/\/agenda$/.test(new URL(page.url()).pathname)) await page.goBack()
+      expect(new URL(page.url()).pathname).toMatch(/\/agenda$/)
+    }).toPass()
+    await create.click()
+    await sheetReady(page)
+    expect(
+      await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument),
+      'precondition: no reload on the way'
+    ).toBe(true)
+    await expect(placeButton(page, "Lieu d'arrivée")).toContainText(end.name)
+    await expect(placeButton(page, 'Lieu de départ')).toContainText(NO_PLACE)
+    const slug = await nameNewRide(page, team.slug, unique('Sortie après suppression'))
+    const ride = await readRide(owner, team.slug, slug)
+    expect(ride.startPlace ?? null).toBeNull()
+    expect(ride.endPlace?.id).toBe(end.id)
   })
 })

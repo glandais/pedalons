@@ -154,6 +154,15 @@ final class TeamEditor extends Module {
     await waitUntilGone(keys.rideEditor.createPlaceButton);
   }
 
+  /// Whether the dialog offering to move the team to its new start place is open.
+  bool get proposesLocation => isShown(keys.teamEditor.useLocationConfirm);
+
+  /// « Garder »: the team stays where it is.
+  Future<void> declineUseLocation() async {
+    await $(keys.teamEditor.useLocationKeep).tap();
+    await waitUntilGone(keys.teamEditor.useLocationKeep);
+  }
+
   /// Accepts moving the team to the start place just picked.
   Future<void> acceptUseLocation() async {
     await $(keys.teamEditor.useLocationConfirm).tap();

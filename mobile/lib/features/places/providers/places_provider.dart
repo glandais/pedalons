@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../../api/generated/export.dart';
 import '../../../core/pagination/pagination.dart';
 import '../../rides/providers/ride_editor_providers.dart';
+import '../../teams/providers/team_providers.dart';
 import '../data/places_repository.dart';
 import '../domain/place_filters.dart';
 
@@ -135,9 +136,18 @@ class TeamPlacesNotifier extends PagedListNotifier<PlaceDetailDto> {
 /// lieux, elle, n'a pas de cache : elle interroge le serveur à chaque
 /// ouverture de la feuille.
 ///
+/// Un lieu **supprimé** fait aussi relire la fiche de l'équipe
+/// ([teamDetailProvider], jamais libéré) : elle nomme les lieux par défaut, et
+/// une sortie créée ensuite partirait d'un lieu disparu, que le serveur refuse
+/// (docs/LEDGER_*.md API-234). Les écrans ouverts dessous gardent la fiche
+/// qu'ils montrent pendant la relecture.
+///
 /// Prend le **conteneur**, comme `notifyTeamChanged` : l'écriture est une
 /// requête, et l'écran qui l'a lancée peut être quitté avant sa réponse.
 void notifyPlacesChanged(ProviderContainer container, PlaceChange change) {
   container.read(_placeChangeProvider.notifier).state = change;
   container.invalidate(editorPlaceProvider);
+  if (change.kind == PlaceChangeKind.deleted) {
+    container.invalidate(teamDetailProvider(change.teamSlug));
+  }
 }
