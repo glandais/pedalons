@@ -1,11 +1,17 @@
 import type { TraceLegendContent } from '@/lib/traceLegend'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { stubOnScreen } from '@/test/onScreen'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { RideDto, RideGroupDto, RideWeatherDto, TeamDetailDto } from '@/api/dto'
+import type {
+  RideDto,
+  RideGroupDto,
+  RideWeatherDto,
+  RouteDetailDto,
+  TeamDetailDto,
+} from '@/api/dto'
 import { Status, WeatherStatus } from '@/api/dto'
 import { okWeather, plain, weatherLeg } from '@/test/weatherFixtures'
 import { pathVariants, paths } from '@/config/paths'
@@ -25,6 +31,10 @@ const state = vi.hoisted(() => ({
   join: (() => {}) as (groupId: string) => void,
   switchTo: (() => {}) as (groupId: string) => void,
   map: {} as Record<string, unknown>,
+  mapProps: {} as Record<string, unknown>,
+  routes: new Map<string, unknown>(),
+  isAuthenticated: true,
+  leave: (() => {}) as (groupId: string) => void,
 }))
 
 vi.mock('./rideDetailData', async (importOriginal) => {
@@ -40,7 +50,7 @@ vi.mock('./rideDetailData', async (importOriginal) => {
         ride: { data: ride, isLoading: false, error: null, refetch: () => {} },
         weather: { data: weather, isLoading: false, isFetching: false, refetch: () => {} },
         routes: { data: undefined },
-        routesBySlug: new Map([['boucle', { slug: 'boucle', tracks: [], waypoints: [] }]]),
+        routesBySlug: state.routes,
         soloGroup: solo,
         soloLeg: solo ? actual.ownLeg(ride, weather) : undefined,
       }
@@ -48,12 +58,12 @@ vi.mock('./rideDetailData', async (importOriginal) => {
   }
 })
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ isAuthenticated: true }),
+  useAuth: () => ({ isAuthenticated: state.isAuthenticated }),
 }))
 vi.mock('@/hooks/useRideGroupMembership', () => ({
   useRideGroupMembership: () => ({
     join: (groupId: string) => state.join(groupId),
-    leave: () => {},
+    leave: (groupId: string) => state.leave(groupId),
     switchTo: (groupId: string) => state.switchTo(groupId),
     isPending: false,
     error: null,
@@ -69,11 +79,29 @@ vi.mock('@/components/route/GpsMenuButton', () => ({
     <div data-testid="gps-button" data-route={routeSlug} data-subtitle={subtitle} />
   ),
 }))
-vi.mock('@/components/route/RoutesMapView', () => ({
-  RoutesMapView: (props: { kmMarkers?: boolean }) => (
-    <div data-testid="routes-map" data-km-markers={String(!!props.kmMarkers)} />
-  ),
-}))
+// The ride's one map (WEB-310): the page hands it the group chosen as `chosen`, which `state.map` keeps
+// — the same props a single route's map takes —, and its legend and overlays are drawn.
+vi.mock('@/components/route/RoutesMapView', async () => {
+  const { TraceLegend } = await import('@/components/map/TraceLegend')
+  return {
+    RoutesMapView: (props: {
+      kmMarkers?: boolean
+      chosen?: Record<string, unknown>
+      items: { id: string }[]
+    }) => {
+      state.map = props.chosen ?? {}
+      state.mapProps = props
+      return (
+        <div data-testid="routes-map" data-km-markers={String(!!props.kmMarkers)}>
+          {props.chosen?.windLegend ? (
+            <TraceLegend content={props.chosen.windLegend as TraceLegendContent} />
+          ) : null}
+          {props.chosen?.overlays as React.ReactNode}
+        </div>
+      )
+    },
+  }
+})
 vi.mock('@/components/route/RouteMapView', async () => {
   const { TraceLegend } = await import('@/components/map/TraceLegend')
   return {
@@ -85,11 +113,32 @@ vi.mock('@/components/route/RouteMapView', async () => {
           {props.windLegend ? (
             <TraceLegend content={props.windLegend as TraceLegendContent} />
           ) : null}
+          {props.overlays as React.ReactNode}
         </div>
       )
     },
   }
 })
+// The badges pull react-map-gl: a stand-in saying which popup is open, and a badge to press.
+vi.mock('@/components/weather/WeatherCheckpointMarkers', () => ({
+  WeatherCheckpointMarkers: ({
+    openIndex,
+    onOpenChange,
+  }: {
+    openIndex?: number | null
+    onOpenChange?: (index: number | null) => void
+  }) => (
+    <>
+      <span data-testid="markers-open">{String(openIndex)}</span>
+      <button type="button" onClick={() => onOpenChange?.(1)}>
+        Pastille 1
+      </button>
+      <button type="button" onClick={() => onOpenChange?.(null)}>
+        Fermer la bulle
+      </button>
+    </>
+  ),
+}))
 vi.mock('@/components/comment', () => ({
   CommentSection: () => <div data-testid="comment-section" />,
 }))
@@ -157,16 +206,46 @@ const ride = (overrides: Partial<RideDto> = {}): RideDto =>
   }) as unknown as RideDto
 
 const member = { slug: 'np', name: 'N Peloton', role: 'MEMBER' } as TeamDetailDto
+const OUTSIDER_RIGHTS = {
+  canEdit: false,
+  canDelete: false,
+  canRegister: false,
+  canComment: false,
+  canSeeParticipants: false,
+  indexable: true,
+}
 
-function renderPage() {
-  return render(
+/** The router's own, for the tests of the history and of the addresses (WEB-310). */
+const router = vi.hoisted(() => ({
+  navigate: (() => {}) as (delta: number) => void,
+  location: '',
+}))
+function RouterProbe() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  router.navigate = (delta) => navigate(delta)
+  router.location = location.pathname + location.search + location.hash
+  return null
+}
+
+// The ride's and a group's address mount the same component, as `routes.config.ts` has it: the
+// page is the same element in the tree whichever the address.
+function pageTree(initialPath = paths.ride('np', 'sortie')) {
+  const element = <RideDetailPage />
+  return (
     <MantineProvider>
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter initialEntries={[paths.ride('np', 'sortie')]}>
+        <MemoryRouter initialEntries={[initialPath]}>
+          <RouterProbe />
           <Routes>
             {Object.values(pathVariants.ride(':teamSlug', ':rideSlug')).map((path) => (
-              <Route key={path} path={path} element={<RideDetailPage />} />
+              <Route key={path} path={path} element={element} />
             ))}
+            {Object.values(pathVariants.rideGroup(':teamSlug', ':rideSlug', ':groupId')).map(
+              (path) => (
+                <Route key={path} path={path} element={element} />
+              )
+            )}
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
@@ -174,10 +253,27 @@ function renderPage() {
   )
 }
 
+function renderPage(initialPath?: string) {
+  return render(pageTree(initialPath))
+}
+
+/** A ride's page opened on « Tous » for a reader whose own group the bare URL would show. */
+const ALL = `${paths.ride('np', 'sortie')}?vue=tous`
+const groupUrl = (id: string, suffix = '') => paths.rideGroup('np', 'sortie', id) + suffix
+
 const groupLinks = () =>
   screen
     .queryAllByRole('link')
     .filter((a) => /\/(groupes|groups)\//.test(a.getAttribute('href') ?? ''))
+
+const BOUCLE = { slug: 'boucle', tracks: [], waypoints: [] }
+
+beforeEach(() => {
+  state.routes = new Map([['boucle', BOUCLE]])
+  state.isAuthenticated = true
+  state.leave = vi.fn()
+  state.switchTo = vi.fn()
+})
 
 describe('RideDetailPage — a ride with one group is its group page (WEB-79)', () => {
   beforeEach(() => {
@@ -584,6 +680,7 @@ describe('RideDetailPage — a private team’s public ride, read by link (WEB-1
 })
 
 // KIT §8 and §9, ledger WEB-165 (docs/LEDGER_*.md WEB-167): one call, no confirmation.
+// On « Tous » (`?vue=tous`): a registered reader's bare URL opens their own group (WEB-310).
 describe('RideDetailPage — « Changer pour » on the other groups', () => {
   const two = (overrides: Partial<RideGroupDto> = {}) => [
     group(),
@@ -599,7 +696,7 @@ describe('RideDetailPage — « Changer pour » on the other groups', () => {
 
   it('moves the reader in one call, without a dialog', () => {
     state.ride = ride({ groups: two(), registered: true, registeredGroupId: 'g2' })
-    renderPage()
+    renderPage(ALL)
     fireEvent.click(screen.getByRole('button', { name: 'Changer pour Rapide' }))
     expect(state.switchTo).toHaveBeenCalledWith('g1')
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -609,7 +706,7 @@ describe('RideDetailPage — « Changer pour » on the other groups', () => {
   // KIT §9 (2026-11-12): no control at all on a cancelled ride's group card, « GPS » included.
   it('offers neither « Changer pour », « Quitter » nor « GPS » on a cancelled ride', () => {
     state.ride = ride({ groups: two(), registered: true, registeredGroupId: 'g2' })
-    renderPage()
+    renderPage(ALL)
     expect(screen.getByTestId('gps-button')).toBeTruthy()
     cleanup()
     state.ride = ride({
@@ -618,7 +715,7 @@ describe('RideDetailPage — « Changer pour » on the other groups', () => {
       registeredGroupId: 'g2',
       status: Status.CANCELLED,
     })
-    renderPage()
+    renderPage(ALL)
     expect(screen.queryByRole('button', { name: /Changer pour/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Quitter le groupe' })).toBeNull()
     expect(screen.queryByTestId('gps-button')).toBeNull()
@@ -631,7 +728,7 @@ describe('RideDetailPage — « Changer pour » on the other groups', () => {
       registered: true,
       registeredGroupId: 'g2',
     })
-    renderPage()
+    renderPage(ALL)
     const buttons = screen.getAllByTestId('gps-button')
     expect(buttons).toHaveLength(1)
     expect(buttons[0].getAttribute('data-route')).toBe('cool-route')
@@ -644,7 +741,7 @@ describe('RideDetailPage — « Changer pour » on the other groups', () => {
       registered: true,
       registeredGroupId: 'g2',
     })
-    renderPage()
+    renderPage(ALL)
     expect(screen.queryByRole('button', { name: /Changer pour/ })).toBeNull()
     expect(screen.getByRole('button', { name: 'Quitter le groupe' })).toBeTruthy()
   })
@@ -688,5 +785,691 @@ describe('RideDetailPage — « Enregistrer comme modèle » (WEB-252)', () => {
     state.ride = ride()
     renderPage()
     expect(screen.queryByRole('button', { name: 'Options de gestion' })).toBeNull()
+  })
+})
+
+// ---- WEB-310: the ride's page opened on a group of its own ride ----------------------------------
+
+/** The other group: the page is a ride's with several groups. */
+const cool = () => group({ id: 'g2', name: 'Cool', countParticipants: 4 })
+const two = (overrides: Partial<RideDto> = {}) => ride({ groups: [group(), cool()], ...overrides })
+/** The ride, read again after the reader registered in `groupId` (the optimistic update, then the refetch). */
+const registeredIn = (groupId: string) =>
+  two({
+    registered: true,
+    registeredGroupId: groupId,
+    groups: [group({ registered: groupId === 'g1' }), { ...cool(), registered: groupId === 'g2' }],
+  })
+
+const bar = () => screen.queryByTestId('group-bar')
+const barLinks = () => within(screen.getByTestId('group-bar')).getAllByRole('link')
+const current = () => barLinks().filter((a) => a.getAttribute('aria-current') === 'true')
+const onAll = () =>
+  screen.queryByTestId('group-panel') === null && screen.queryByTestId('solo-group') === null
+
+describe('RideDetailPage — the group bar and the view it chooses (WEB-310)', () => {
+  beforeEach(() => {
+    state.team = member
+    state.weather = okWeather
+    state.join = vi.fn()
+    state.leave = vi.fn()
+  })
+  afterEach(cleanup)
+
+  it('has a bar for a ride with several groups, none for zero or one', () => {
+    state.ride = two()
+    renderPage()
+    expect(bar()).toBeTruthy()
+    cleanup()
+    state.ride = ride({ groups: [group()] })
+    renderPage()
+    expect(bar()).toBeNull()
+    cleanup()
+    state.ride = ride({ groups: [] })
+    renderPage()
+    expect(bar()).toBeNull()
+  })
+
+  it('shows « Tous » — the cards — for a reader registered nowhere, and marks it current', () => {
+    state.ride = two()
+    renderPage()
+    expect(onAll()).toBe(true)
+    expect(screen.getAllByRole('link', { name: 'Rapide' }).length).toBeGreaterThan(0)
+    expect(current().map((a) => a.textContent)).toEqual([expect.stringContaining('Tous')])
+  })
+
+  it("opens the reader's group at the ride's bare URL, the address unchanged", () => {
+    state.ride = registeredIn('g2')
+    renderPage()
+    expect(screen.getByTestId('group-panel')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Cool' })).toBeTruthy()
+    expect(router.location).toBe(paths.ride('np', 'sortie'))
+    expect(current()[0].textContent).toContain('Cool')
+  })
+
+  it('opens « Tous » at ?vue=tous, whatever the registration', () => {
+    state.ride = registeredIn('g2')
+    renderPage(ALL)
+    expect(onAll()).toBe(true)
+    expect(current()[0].textContent).toContain('Tous')
+    expect(router.location).toBe(ALL)
+  })
+
+  it("lets the URL's group win over the reader's", () => {
+    state.ride = registeredIn('g2')
+    renderPage(groupUrl('g1'))
+    expect(screen.getByRole('heading', { level: 2, name: 'Rapide' })).toBeTruthy()
+    expect(current()[0].textContent).toContain('Rapide')
+  })
+
+  it('says a group the ride no longer has is gone, and shows « Tous », address left as it is', () => {
+    state.ride = registeredIn('g2')
+    renderPage(groupUrl('gone'))
+    expect(screen.getByTestId('group-not-found').textContent).toContain("Ce groupe n'existe plus")
+    expect(onAll()).toBe(true)
+    expect(router.location).toBe(groupUrl('gone'))
+  })
+
+  it('links « Tous » to ?vue=tous only for a reader who has a group, the bare URL otherwise', () => {
+    state.ride = two()
+    renderPage()
+    expect(barLinks()[0].getAttribute('href')).toBe(paths.ride('np', 'sortie'))
+    cleanup()
+    state.ride = registeredIn('g1')
+    renderPage()
+    expect(barLinks()[0].getAttribute('href')).toBe(ALL)
+  })
+
+  it('keeps the map colour of the URL in the group links, drops ?q, ?p and ?vue', () => {
+    state.ride = two()
+    renderPage(groupUrl('g1', '?color=wind&q=x&p=2'))
+    const hrefs = barLinks().map((a) => a.getAttribute('href'))
+    expect(hrefs[1]).toBe(`${groupUrl('g1')}?color=wind`)
+    expect(hrefs[2]).toBe(`${groupUrl('g2')}?color=wind`)
+    expect(hrefs.join()).not.toMatch(/[?&](q|p|vue)=/)
+  })
+
+  it('pushes the first group chosen, replaces the next: back returns to the ride', async () => {
+    state.ride = two()
+    renderPage()
+    fireEvent.click(barLinks()[1])
+    await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+    expect(router.location).toBe(groupUrl('g1'))
+    fireEvent.click(barLinks()[2])
+    await screen.findByRole('heading', { level: 2, name: 'Cool' })
+    expect(router.location).toBe(groupUrl('g2'))
+    act(() => router.navigate(-1))
+    await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie')))
+    expect(onAll()).toBe(true)
+  })
+
+  describe('the return to the bar', () => {
+    const scrollIntoView = vi.fn()
+    beforeEach(() => {
+      scrollIntoView.mockClear()
+      Element.prototype.scrollIntoView = scrollIntoView
+      // The bar's anchor is above the screen
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+        top: -200,
+      } as DOMRect)
+    })
+    afterEach(() => vi.restoreAllMocks())
+
+    it('goes back to the bar when a group is entered from « Tous »', async () => {
+      state.ride = two()
+      renderPage()
+      fireEvent.click(barLinks()[1])
+      await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+      expect(scrollIntoView).toHaveBeenCalled()
+    })
+
+    it("stays where it is from the reader's own group at the bare URL, though the click is a push", async () => {
+      state.ride = registeredIn('g1')
+      renderPage()
+      fireEvent.click(barLinks()[2])
+      await screen.findByRole('heading', { level: 2, name: 'Cool' })
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('the bar further down', () => {
+    const scrollIntoView = vi.fn()
+    beforeEach(() => {
+      scrollIntoView.mockClear()
+      Element.prototype.scrollIntoView = scrollIntoView
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+        top: 500,
+      } as DOMRect)
+    })
+    afterEach(() => vi.restoreAllMocks())
+
+    it('scrolls down to it at every choice, « Tous » included, not on Retour', async () => {
+      state.ride = two()
+      renderPage()
+      fireEvent.click(barLinks()[1])
+      await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+      fireEvent.click(barLinks()[2])
+      await screen.findByRole('heading', { level: 2, name: 'Cool' })
+      expect(scrollIntoView).toHaveBeenCalledTimes(2)
+      fireEvent.click(barLinks()[0])
+      await waitFor(() => expect(onAll()).toBe(true))
+      expect(scrollIntoView).toHaveBeenCalledTimes(3)
+      act(() => router.navigate(-1))
+      await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie')))
+      expect(scrollIntoView).toHaveBeenCalledTimes(3)
+    })
+
+    it("leaves the screen at the top on arrival at a group's address", async () => {
+      state.ride = two()
+      renderPage(groupUrl('g1'))
+      await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    })
+  })
+
+  it('« Tous » replaces, from a group', async () => {
+    state.ride = two()
+    renderPage()
+    fireEvent.click(barLinks()[1])
+    await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+    fireEvent.click(barLinks()[0])
+    await waitFor(() => expect(onAll()).toBe(true))
+    act(() => router.navigate(-1))
+    await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie')))
+  })
+
+  it('keeps the same map element from « Tous » to a group and back', async () => {
+    state.ride = two()
+    const { container } = renderPage()
+    const map = container.querySelector('.detail-map')
+    expect(map).not.toBeNull()
+    fireEvent.click(barLinks()[1])
+    await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+    expect(container.querySelector('.detail-map')).toBe(map)
+    fireEvent.click(barLinks()[0])
+    await waitFor(() => expect(onAll()).toBe(true))
+    expect(container.querySelector('.detail-map')).toBe(map)
+  })
+
+  it('stays on « Tous » when the reader joins from it at the bare URL', () => {
+    state.ride = two()
+    const { rerender } = renderPage()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Rejoindre' })[0])
+    expect(state.join).toHaveBeenCalledWith('g1')
+    // The registration is known at once (optimistic update)
+    state.ride = registeredIn('g1')
+    rerender(pageTree())
+    expect(onAll()).toBe(true)
+    expect(router.location).toBe(paths.ride('np', 'sortie'))
+  })
+
+  it('stays on the group when the reader leaves it, and « Tous » then works (same address as the bare one)', async () => {
+    state.ride = registeredIn('g1')
+    const { rerender } = renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Quitter le groupe' }))
+    expect(state.leave).toHaveBeenCalledWith('g1')
+    state.ride = two()
+    rerender(pageTree())
+    expect(screen.getByTestId('group-panel')).toBeTruthy()
+    expect(barLinks()[0].getAttribute('href')).toBe(ALL)
+    fireEvent.click(barLinks()[0])
+    await waitFor(() => expect(onAll()).toBe(true))
+  })
+
+  it('moves to the reader’s group when the registration is only known after the first render', () => {
+    state.ride = two()
+    const { rerender } = renderPage()
+    expect(onAll()).toBe(true)
+    state.ride = registeredIn('g2')
+    rerender(pageTree())
+    expect(screen.getByRole('heading', { level: 2, name: 'Cool' })).toBeTruthy()
+    expect(router.location).toBe(paths.ride('np', 'sortie'))
+  })
+
+  it('puts the departure of the shown group in the header', () => {
+    state.ride = two({ groups: [group({ startAt: '2026-10-08T07:10:00Z' }), cool()] })
+    renderPage(groupUrl('g1'))
+    expect(
+      within(screen.getByRole('region', { name: 'Date et heure de départ' })).getByText(
+        'Départ 07:10'
+      )
+    ).toBeTruthy()
+  })
+
+  it('offers « GPS » for the chosen group only, none for a group without a route', () => {
+    state.ride = two({
+      groups: [group(), group({ id: 'g2', name: 'Cool', routeSlug: 'cool-route' })],
+    })
+    renderPage(groupUrl('g2'))
+    const gps = screen.getByTestId('gps-button')
+    expect(gps.getAttribute('data-route')).toBe('cool-route')
+    // Beside the group's name, no longer in the header
+    expect(screen.getByTestId('group-panel').contains(gps)).toBe(true)
+    cleanup()
+    state.ride = two({
+      groups: [group({ routeSlug: undefined }), cool()],
+      registered: true,
+      registeredGroupId: 'g2',
+    })
+    renderPage(groupUrl('g1'))
+    expect(screen.queryByTestId('gps-button')).toBeNull()
+  })
+})
+
+describe('RideDetailPage — a group chosen (WEB-77, WEB-310)', () => {
+  beforeEach(() => {
+    state.team = member
+    state.ride = two()
+    state.weather = okWeather
+    state.join = vi.fn()
+    state.leave = vi.fn()
+    state.switchTo = vi.fn()
+  })
+  afterEach(cleanup)
+
+  it('titles the group, with its places, stats and participants — in the column', () => {
+    renderPage(groupUrl('g1'))
+    expect(screen.getByRole('heading', { level: 2, name: 'Rapide' })).toBeTruthy()
+    const text = plain(screen.getByTestId('ride-groups').textContent)
+    expect(text).toContain('11/12 personnes')
+    expect(text).toContain('1 place restante')
+    expect(text).toContain('Départ')
+    expect(text).toContain('28 km/h')
+    expect(text).toContain('Dénivelé positif')
+    expect(plain(screen.getByTestId('participant-list').textContent)).toBe('g1')
+    // No second « Groupe » label: that is the solo ride's
+    expect(screen.queryByText('Groupe', { selector: 'p' })).toBeNull()
+  })
+
+  it('shows the practice badge of a group that has one, none otherwise (WEB-232)', () => {
+    state.ride = two({ groups: [group({ practice: 'GRAVEL' }), cool()] })
+    renderPage(groupUrl('g1'))
+    expect(screen.getByTestId('practice-badge').textContent).toBe('Gravel')
+    cleanup()
+    state.ride = two()
+    renderPage(groupUrl('g1'))
+    expect(screen.queryByTestId('practice-badge')).toBeNull()
+  })
+
+  it('leaves out a stat the group does not have', () => {
+    state.ride = two({
+      groups: [
+        group({ averageSpeed: undefined, elevationGain: undefined, maxParticipants: undefined }),
+        cool(),
+      ],
+    })
+    renderPage(groupUrl('g1'))
+    const text = plain(screen.getByTestId('group-stats').textContent)
+    expect(text).not.toContain('Vitesse moyenne')
+    expect(text).not.toContain('Dénivelé positif')
+    expect(text).toContain('Distance')
+    expect(screen.queryByTestId('group-places')).toBeNull()
+  })
+
+  it('renders no leader when the group has none — never the ride creator', () => {
+    renderPage(groupUrl('g1'))
+    expect(screen.queryByTestId('group-leader')).toBeNull()
+    expect(screen.queryByText('Capitaine')).toBeNull()
+    expect(screen.queryByText('Créatrice de la sortie')).toBeNull()
+  })
+
+  it('renders the designated leader', () => {
+    state.ride = two({
+      groups: [
+        group({ leader: { id: 'u1', displayName: 'Léa Meneuse' } as RideGroupDto['leader'] }),
+        cool(),
+      ],
+    })
+    renderPage(groupUrl('g1'))
+    const leader = plain(screen.getByTestId('group-leader').textContent)
+    expect(leader).toContain('Léa Meneuse')
+    expect(leader).toContain('Capitaine')
+  })
+
+  it('offers a member « Rejoindre », the one filled button', () => {
+    renderPage(groupUrl('g1'))
+    const panel = screen.getByTestId('group-panel')
+    fireEvent.click(within(panel).getByRole('button', { name: 'Rejoindre' }))
+    expect(state.join).toHaveBeenCalledWith('g1')
+    expect(within(panel).queryByRole('button', { name: 'Quitter' })).toBeNull()
+  })
+
+  it('offers « GPS » for the group’s route', () => {
+    renderPage(groupUrl('g1'))
+    expect(screen.getByTestId('gps-button').getAttribute('data-route')).toBe('boucle')
+  })
+
+  it('offers « Quitter le groupe » to a rider of the group, after the end too, never on a cancelled ride', () => {
+    const mine = {
+      registered: true,
+      registeredGroupId: 'g1',
+      groups: [group({ registered: true }), cool()],
+    }
+    state.ride = ride(mine)
+    renderPage(groupUrl('g1'))
+    expect(screen.getAllByText("J'y vais").length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Quitter le groupe' }))
+    expect(state.leave).toHaveBeenCalledWith('g1')
+    cleanup()
+    state.ride = ride({
+      ...mine,
+      dateTime: '2020-01-04T08:00:00Z',
+      endDateTime: '2020-01-04T12:00:00Z',
+      finished: true,
+    })
+    renderPage(groupUrl('g1'))
+    expect(screen.getByRole('button', { name: 'Quitter le groupe' })).toBeTruthy()
+    cleanup()
+    state.ride = ride({ ...mine, status: Status.CANCELLED })
+    renderPage(groupUrl('g1'))
+    expect(screen.queryByRole('button', { name: 'Quitter le groupe' })).toBeNull()
+    expect(screen.getAllByText("J'y vais").length).toBeGreaterThan(0)
+  })
+
+  it('says « Complet » with a disabled button on a full group', () => {
+    state.ride = two({ groups: [group({ full: true, countParticipants: 12 }), cool()] })
+    renderPage(groupUrl('g1'))
+    expect(
+      within(screen.getByTestId('group-panel')).getByRole('button', { name: 'Complet' })
+    ).toBeDisabled()
+    expect(plain(document.body.textContent)).toContain('Aucune place restante')
+  })
+
+  it('tells a rider of another group where they are, with « Changer pour » and no join', () => {
+    state.ride = registeredIn('g2')
+    renderPage(groupUrl('g1'))
+    const panel = screen.getByTestId('group-panel')
+    expect(within(panel).queryByRole('button', { name: 'Rejoindre' })).toBeNull()
+    const notice = screen.getByTestId('registered-elsewhere')
+    expect(plain(notice.textContent)).toContain('Votre inscription est dans le groupe Cool.')
+    expect(notice.querySelector('a')?.getAttribute('href')).toBe(groupUrl('g2'))
+    fireEvent.click(within(panel).getByRole('button', { name: 'Changer pour Rapide' }))
+    expect(state.switchTo).toHaveBeenCalledWith('g1')
+  })
+
+  it('shows only the figures of the group’s own route, never the ride’s', () => {
+    state.ride = two({
+      distance: 64_000,
+      elevationGain: 700,
+      groups: [group({ distance: undefined, elevationGain: undefined }), cool()],
+    })
+    renderPage(groupUrl('g1'))
+    const stats = plain(screen.getByTestId('group-stats').textContent)
+    expect(stats).not.toContain('64')
+    expect(stats).not.toContain('700')
+  })
+
+  it('offers no registration to a signed-out visitor, the alert below says why', () => {
+    state.isAuthenticated = false
+    state.ride = two({ permissions: OUTSIDER_RIGHTS })
+    renderPage(groupUrl('g1'))
+    expect(screen.queryByRole('button', { name: 'Rejoindre' })).toBeNull()
+    expect(screen.queryByTestId('participant-list')).toBeNull()
+  })
+
+  it('offers no registration on a finished ride', () => {
+    state.ride = two({
+      dateTime: '2020-01-04T08:00:00Z',
+      endDateTime: '2020-01-04T12:00:00Z',
+      finished: true,
+    })
+    renderPage(groupUrl('g1'))
+    expect(screen.queryByRole('button', { name: 'Rejoindre' })).toBeNull()
+  })
+
+  it("holds the group's whole weather under #meteo, and none on a cancelled ride", () => {
+    const { container } = renderPage(groupUrl('g1'))
+    const weather = container.querySelectorAll('#meteo')
+    expect(weather).toHaveLength(1)
+    expect(weather[0].textContent).toContain('Météo du parcours')
+    expect(weather[0].querySelector('[aria-label="Le vent, tronçon par tronçon"]')).not.toBeNull()
+    expect(weather[0].textContent).toContain('Heure par heure, à votre passage')
+    expect(weather[0].closest('.detail-side')).toBeNull()
+    cleanup()
+    state.ride = two({ status: Status.CANCELLED })
+    const { container: cancelled } = renderPage(groupUrl('g1'))
+    expect(cancelled.querySelector('#meteo section')).toBeNull()
+  })
+
+  it('shows the departure weather and not the group’s on « Tous »', () => {
+    const { container } = renderPage()
+    expect(container.querySelector('.detail-side #meteo')).not.toBeNull()
+  })
+
+  it('switches group by going to its address, and a click on it shows it', async () => {
+    renderPage(groupUrl('g1'))
+    fireEvent.click(barLinks()[2])
+    expect(await screen.findByRole('heading', { level: 2, name: 'Cool' })).toBeTruthy()
+    expect(plain(screen.getByTestId('participant-list').textContent)).toBe('g2')
+  })
+
+  describe('the wind on the map (WEB-115)', () => {
+    const weatherWith = (status: WeatherStatus): RideWeatherDto => ({
+      ...okWeather,
+      status,
+      legs: [weatherLeg('g1', { status }), weatherLeg('g2')],
+    })
+    const boucle = {
+      slug: 'boucle',
+      waypoints: [],
+      tracks: [
+        {
+          line: {
+            type: 'LineString',
+            coordinates: Array.from({ length: 6 }, (_, i) => [5, 45 + i * 0.09, 300, i * 10_000]),
+          },
+          climbs: [],
+        },
+      ],
+    } as unknown as RouteDetailDto
+    beforeEach(() => {
+      state.routes = new Map([['boucle', boucle]])
+    })
+
+    it('offers « Météo » beside « Pente » when the group has a forecast', async () => {
+      renderPage(groupUrl('g1'))
+      await screen.findByTestId('routes-map')
+      expect(state.map.lineColorAt).toBeUndefined()
+      fireEvent.click(screen.getByLabelText('Météo'))
+      expect(state.map.lineColorAt).toBeTypeOf('function')
+      expect(screen.getByTestId('trace-legend')).toBeTruthy()
+    })
+
+    it('offers it on an old forecast, flagged as such', async () => {
+      state.weather = weatherWith(WeatherStatus.STALE)
+      renderPage(groupUrl('g1'))
+      await screen.findByTestId('routes-map')
+      fireEvent.click(screen.getByLabelText('Météo'))
+      expect(plain(screen.getByTestId('trace-legend').textContent)).toContain('Prévision ancienne')
+    })
+
+    it('offers nothing before the forecast opens, nor on a cancelled ride', async () => {
+      state.weather = weatherWith(WeatherStatus.NOT_YET_AVAILABLE)
+      renderPage(groupUrl('g1'))
+      await screen.findByTestId('routes-map')
+      expect(screen.queryByLabelText('Météo')).toBeNull()
+      cleanup()
+      state.weather = okWeather
+      state.ride = two({ status: Status.CANCELLED })
+      renderPage(groupUrl('g1'))
+      await screen.findByTestId('routes-map')
+      expect(screen.queryByLabelText('Météo')).toBeNull()
+    })
+
+    it('opens its own fullscreen map, in the mode the line is in (WEB-117)', async () => {
+      renderPage(groupUrl('g1'))
+      await screen.findByTestId('routes-map')
+      const map = paths.rideGroupMap('np', 'sortie', 'g1')
+      expect(state.map.fullscreenPath).toBe(map)
+      fireEvent.click(screen.getByLabelText('Météo'))
+      expect(state.map.fullscreenPath).toBe(`${map}?color=wind`)
+    })
+
+    /** The « Heure par heure » table's columns, one button per point. */
+    const columns = () =>
+      within(screen.getByRole('group', { name: 'Prévisions à chaque passage' })).getAllByRole(
+        'button'
+      )
+
+    it("lights the table's row on the map in the Météo mode, never switching to it (WEB-117)", async () => {
+      renderPage(groupUrl('g1'))
+      await screen.findByTestId('routes-map')
+      fireEvent.click(columns()[1])
+      expect(state.map.lineColorAt).toBeUndefined()
+      expect(screen.queryByTestId('markers-open')).toBeNull()
+      fireEvent.click(screen.getByLabelText('Météo'))
+      expect((await screen.findByTestId('markers-open')).textContent).toBe('1')
+      fireEvent.click(columns()[0])
+      expect(screen.getByTestId('markers-open').textContent).toBe('0')
+    })
+
+    it("selects a badge's row in the table, and keeps it when its popup closes (WEB-117)", async () => {
+      renderPage(groupUrl('g1'))
+      await screen.findByTestId('routes-map')
+      fireEvent.click(screen.getByLabelText('Météo'))
+      expect((await screen.findByTestId('markers-open')).textContent).toBe('null')
+      expect(columns()[0].getAttribute('aria-pressed')).toBe('true')
+      fireEvent.click(screen.getByRole('button', { name: 'Pastille 1' }))
+      expect(screen.getByTestId('markers-open').textContent).toBe('1')
+      expect(columns()[1].getAttribute('aria-pressed')).toBe('true')
+      fireEvent.click(screen.getByRole('button', { name: 'Fermer la bulle' }))
+      expect(screen.getByTestId('markers-open').textContent).toBe('null')
+      expect(columns()[1].getAttribute('aria-pressed')).toBe('true')
+    })
+  })
+})
+
+describe('RideDetailPage — one map for « Tous » and every group (WEB-310)', () => {
+  const boucle = {
+    slug: 'boucle',
+    waypoints: [],
+    tracks: [
+      {
+        line: {
+          type: 'LineString',
+          coordinates: Array.from({ length: 6 }, (_, i) => [5, 45 + i * 0.09, 300, i * 10_000]),
+        },
+        climbs: [],
+      },
+    ],
+  }
+  beforeEach(() => {
+    state.team = member
+    state.ride = two()
+    state.weather = okWeather
+    state.join = vi.fn()
+    state.routes = new Map([['boucle', boucle]])
+  })
+  afterEach(cleanup)
+
+  const chosen = () => state.mapProps.chosen as Record<string, unknown> | undefined
+  const modeControl = () => screen.getByTestId('ride-map-mode')
+
+  it('keeps the very same map from « Tous » to two groups and back', async () => {
+    renderPage()
+    const map = await screen.findByTestId('routes-map')
+    expect(chosen()).toBeUndefined()
+    fireEvent.click(barLinks()[1])
+    await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+    expect(screen.getByTestId('routes-map')).toBe(map)
+    expect(chosen()).toMatchObject({ itemId: 'route-boucle' })
+    fireEvent.click(barLinks()[2])
+    await screen.findByRole('heading', { level: 2, name: 'Cool' })
+    expect(screen.getByTestId('routes-map')).toBe(map)
+    fireEvent.click(barLinks()[0])
+    await waitFor(() => expect(onAll()).toBe(true))
+    expect(screen.getByTestId('routes-map')).toBe(map)
+    expect(chosen()).toBeUndefined()
+  })
+
+  it('hands the chosen group its route, its fullscreen map in the mode of ?color=', async () => {
+    renderPage(groupUrl('g2', '?color=wind'))
+    await screen.findByTestId('routes-map')
+    expect(chosen()).toMatchObject({
+      itemId: 'route-boucle',
+      fullscreenPath: `${paths.rideGroupMap('np', 'sortie', 'g2')}?color=wind`,
+    })
+  })
+
+  it('draws every trace neutral for a group without a route', async () => {
+    state.ride = two({ groups: [group({ routeSlug: undefined }), cool()] })
+    renderPage(groupUrl('g1'))
+    await screen.findByTestId('routes-map')
+    expect(chosen()).toMatchObject({ itemId: null })
+    expect(screen.queryByTestId('ride-map-mode')).toBeNull()
+  })
+
+  it('offers the layers on « Tous » to a reader registered nowhere: the first group with a route', async () => {
+    state.ride = two({ groups: [group({ routeSlug: undefined }), cool()] })
+    renderPage()
+    await screen.findByTestId('routes-map')
+    expect(plain(modeControl().textContent)).toBe('ParcoursPenteMétéoDifficulté')
+    fireEvent.click(within(modeControl()).getByLabelText('Météo'))
+    await waitFor(() =>
+      expect(router.location).toBe(`${paths.rideGroup('np', 'sortie', 'g2')}?color=wind`)
+    )
+    expect(chosen()).toMatchObject({ itemId: 'route-boucle' })
+  })
+
+  it("goes to the reader's own group on « Tous », a push so that back returns to the ride", async () => {
+    state.ride = registeredIn('g2')
+    renderPage(ALL)
+    await screen.findByTestId('routes-map')
+    fireEvent.click(within(modeControl()).getByLabelText('Difficulté'))
+    await waitFor(() =>
+      expect(router.location).toBe(`${paths.rideGroup('np', 'sortie', 'g2')}?color=difficulty`)
+    )
+    act(() => router.navigate(-1))
+    await waitFor(() => expect(router.location).toBe(ALL))
+  })
+
+  it('leaves the colour mode out of the layers a group without a forecast cannot offer', async () => {
+    state.weather = { ...okWeather, legs: [] }
+    renderPage()
+    await screen.findByTestId('routes-map')
+    expect(plain(modeControl().textContent)).toBe('ParcoursPente')
+  })
+})
+
+describe('RideDetailPage — a ride with at most one group has no group address (WEB-79, WEB-310)', () => {
+  beforeEach(() => {
+    state.team = member
+    state.weather = okWeather
+  })
+  afterEach(cleanup)
+
+  it("replaces a solo ride's group URL with the ride's, query string and #meteo kept", async () => {
+    state.ride = ride({ groups: [group()] })
+    renderPage(groupUrl('g1', '?q=a#meteo'))
+    await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie') + '?q=a#meteo'))
+    expect(screen.getByTestId('solo-group')).toBeTruthy()
+  })
+
+  it('leaves for the ride from a group a solo ride does not have, or a ride without groups', async () => {
+    state.ride = ride({ groups: [group()] })
+    renderPage(groupUrl('gone'))
+    await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie')))
+    cleanup()
+    state.ride = ride({ groups: [] })
+    renderPage(groupUrl('g1'))
+    await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie')))
+  })
+
+  it('still leaves when the ride, first read with two groups, comes back with one', async () => {
+    state.ride = two()
+    const { rerender } = renderPage(groupUrl('g1'))
+    expect(screen.getByTestId('group-panel')).toBeTruthy()
+    state.ride = ride({ groups: [group()] })
+    rerender(pageTree())
+    await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie')))
+    expect(screen.getByTestId('solo-group')).toBeTruthy()
+    expect(bar()).toBeNull()
+  })
+
+  it('ignores ?vue=tous', () => {
+    state.ride = ride({ groups: [group()] })
+    renderPage(ALL)
+    expect(screen.getByTestId('solo-group')).toBeTruthy()
   })
 })

@@ -10,6 +10,7 @@ import { AboveLink, ChildCard, ChildFacts } from '@/components/publication/Child
 import { GroupPeopleRow } from '@/components/ride/group/GroupPeopleRow'
 import { LeaveGroupLink } from '@/components/ride/group/LeaveGroupLink'
 import { PracticeBadge } from '@/components/ride/PracticeBadge'
+import { withKeptScroll } from '@/lib/reveal'
 import { GroupWeatherLine } from '@/components/weather'
 import { paths } from '@/config/paths'
 import { TraceSwatch } from '@/components/map/TraceSwatch'
@@ -127,6 +128,8 @@ export function RideGroupCard({
   return (
     <ChildCard
       href={paths.rideGroup(teamSlug, rideSlug, group.id)}
+      // Only on a ride's page, where choosing a group leaves the screen where it is (WEB-310)
+      linkState={withKeptScroll()}
       name={title}
       marker={
         trackStroke && (

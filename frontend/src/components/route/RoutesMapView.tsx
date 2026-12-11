@@ -1,22 +1,29 @@
 import { Fragment, useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import type { LngLatBoundsLike } from 'maplibre-gl'
-import { Source, Layer, MapRef, MapMouseEvent } from 'react-map-gl/maplibre'
+import { Source, Layer, MapLayerMouseEvent } from 'react-map-gl/maplibre'
 import { useTranslation } from 'react-i18next'
+import { IconArrowsMaximize } from '@tabler/icons-react'
 import { Box, Center, Text, Paper } from '@mantine/core'
 import { useMapHeight } from '@/hooks/useResponsive'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { useForecastWinds, useRouteWindColors, type WindColoring } from '@/hooks/useRouteWindColors'
 import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
-import type { RouteDetailDto, TrackDto, WeatherAttributionDto } from '@/api/dto'
+import { useMapChartZoomSync } from '@/hooks/useMapChartZoomSync'
+import { useMapStyle } from '@/hooks/useMapStyle'
+import type { RouteDetailDto, TrackDto, WaypointDto, WeatherAttributionDto } from '@/api/dto'
+import type { WaypointSelection } from '@/lib/waypoints'
 import { WeatherLegsMarkers } from '@/components/weather/WeatherLegsMarkers'
-import { rampColors, type WindLegendContent } from '@/lib/traceLegend'
+import { rampColors, type TraceLegendContent, type WindLegendContent } from '@/lib/traceLegend'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 import { attributionHtml } from '@/lib/weatherOnRoute'
-import { windTraceLines } from './routesMapWind'
+import { DASHED_FILTER, windTraceLines } from './routesMapWind'
+import type { RouteMapViewProps } from './RouteMapView'
 import { StartMarker, EndMarker, HoverMarker, KmMarkersTracesLayer } from '../map/MapMarkers'
 import {
   calculateBounds,
+  createGradientLineFeatures,
+  type LineColorAt,
   distance as haversineDistance,
   findNearestPoint,
   routeToGeoJSON,
@@ -26,10 +33,12 @@ import { TraceScale } from './TraceScale'
 import { PedalonsMap } from '../map/PedalonsMap'
 import { HideTrackControl } from '../map/HideTrackControl'
 import { MapFullscreenControl } from '../map/MapFullscreenControl'
+import { MapControlButton, MapControlGroup } from '../map/MapControl'
+import { WAYPOINT_HIT_LAYER, WAYPOINT_LAYERS, WaypointLayer } from '../map/WaypointLayer'
 import { routeArrowLayout } from '../map/routeArrowLayout'
 import { useHideTrackKey } from '@/hooks/useHideTrackKey'
 import { getOverlayBg } from '@/lib/colors'
-import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
+import { multiTrackStroke, slopeColor, useMapPalette } from '@/lib/mapPalette'
 import { TraceLegendControl, type TraceOption } from '../map/TraceLegend'
 import { TraceLayers } from '../map/TraceLayers'
 // maplibre-gl CSS is provided by maplibre-theme in index.css
@@ -42,6 +51,9 @@ import { TraceLayers } from '../map/TraceLayers'
 const ROUTES_FIT_PADDING = { top: 50, bottom: 220, left: 50, right: 50 } as const
 
 const NO_TRACKS: TrackDto[] = []
+/** What the zoom sync is given while no trace is chosen: nothing to follow. */
+const NO_ROUTE = { tracks: NO_TRACKS, waypoints: [], distance: 0 }
+const NO_WAYPOINTS: WaypointDto[] = []
 const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 /** The badge whose popup is open, among every trace's: one at a time over the whole map. */
@@ -68,6 +80,31 @@ interface RouteData {
   trackPoints: number[][]
   distance: number
   elevationGain: number
+}
+
+/**
+ * The group chosen on a ride's page (docs/LEDGER_*.md WEB-310): its trace in a colour mode, with its
+ * profile, its waypoints and its way to full screen; the others turn neutral. These are the
+ * `mapProps` of `useWindColorMode`, the page's map of one route being the same.
+ */
+export interface ChosenTrace extends Pick<
+  RouteMapViewProps,
+  | 'colorBy'
+  | 'lineColorAt'
+  | 'lineAttribution'
+  | 'profileWind'
+  | 'forecastWinds'
+  | 'windLegend'
+  | 'overlays'
+  | 'kmMarkers'
+  | 'fullscreenPath'
+  | 'waypointSelection'
+  | 'onWaypointSelectionChange'
+> {
+  /** Its map item; null when the group has no route: every trace neutral, no profile. */
+  itemId: string | null
+  /** The group's title, which names the trace in the legend: the item's name lists every group on it. */
+  label?: string
 }
 
 export interface RoutesMapViewProps {
@@ -108,6 +145,13 @@ export interface RoutesMapViewProps {
    * WEB-146). The page decides: not on a ride's several routes, not in the Météo mode.
    */
   kmMarkers?: boolean
+  /**
+   * A group is chosen (a ride of several groups, WEB-310): its trace is lit and unmasked, drawn in its
+   * colour mode with its profile, waypoints and full screen, the others neutral — the map of the one
+   * group, on the very same instance as « Tous ». Never with `winds`. A new object each render is
+   * fine: only its fields count.
+   */
+  chosen?: ChosenTrace
 }
 
 export function RoutesMapView({
@@ -124,18 +168,28 @@ export function RoutesMapView({
   windLegend,
   forecasts,
   kmMarkers = false,
+  chosen,
 }: RoutesMapViewProps) {
   const { t } = useTranslation()
   const mapHeight = useMapHeight(variant)
   const colorScheme = useResolvedColorScheme()
   const palette = useMapPalette()
-  const mapRef = useRef<MapRef>(null)
+  const { darkBasemap } = useMapStyle()
+  const hasChosen = !!chosen
+  const chosenItemId = chosen?.itemId ?? null
 
   const [ownSelectedRouteId, setSelectedRouteId] = useState<string | null>(null)
   const selectedRouteId = selectedItemId !== undefined ? selectedItemId : ownSelectedRouteId
   // Traces the visitor unticked in the legend. Their layers stay mounted, hidden through
   // `visibility`, so the click handler's layer list never names a layer that is gone.
-  const [hiddenItemIds, setHiddenItemIds] = useState<ReadonlySet<string>>(() => new Set())
+  const [ownHiddenItemIds, setHiddenItemIds] = useState<ReadonlySet<string>>(() => new Set())
+  // The chosen trace cannot be hidden: it is the one the profile and the modes are about.
+  const hiddenItemIds = useMemo(() => {
+    if (!chosenItemId || !ownHiddenItemIds.has(chosenItemId)) return ownHiddenItemIds
+    const next = new Set(ownHiddenItemIds)
+    next.delete(chosenItemId)
+    return next
+  }, [ownHiddenItemIds, chosenItemId])
   const toggleTrace = useCallback((itemId: string) => {
     setHiddenItemIds((previous) => {
       const next = new Set(previous)
@@ -145,6 +199,8 @@ export function RoutesMapView({
     })
   }, [])
   const [cursor, setCursor] = useState<string>('grab')
+  // The waypoint under the pointer, with a chosen trace
+  const [hoveredWaypoint, setHoveredWaypoint] = useState<number | null>(null)
 
   // Press "h" (or the map control) to hide the traces and their markers, revealing the basemap
   const [tracksHidden, toggleTracksHidden] = useHideTrackKey()
@@ -220,26 +276,58 @@ export function RoutesMapView({
       : calculateBounds(routesData.flatMap((r) => r.trackPoints))
   }, [routesData, bulkData])
 
-  const fitBoundsToRoutes = useCallback(() => {
-    if (mapRef.current && routesBounds) {
-      mapRef.current.fitBounds(routesBounds, { padding: ROUTES_FIT_PADDING, duration: 0 })
-    }
-  }, [routesBounds])
+  // The trace chosen on the page, when it has a route on screen.
+  const chosenRoute = useMemo(
+    () => (hasChosen ? (routesData.find((r) => r.itemId === chosenItemId) ?? null) : null),
+    [hasChosen, routesData, chosenItemId]
+  )
+  // Its waypoints, which only a chosen trace shows
+  const chosenWaypoints = useMemo(() => chosenRoute?.route.waypoints ?? NO_WAYPOINTS, [chosenRoute])
+  const onWaypointSelect = chosen?.onWaypointSelectionChange
+  // What the camera frames: the chosen trace, else every trace. The identity of the frame says when
+  // to move it — a chosen group on the same route as the previous one keeps the camera.
+  const frameId = chosenRoute ? chosenRoute.itemId : `all:${dedupedSlugsKey}`
+  const chosenPoints = chosenRoute?.trackPoints
+  const frameBounds = useMemo<LngLatBoundsLike | null>(
+    () => (chosenPoints ? calculateBounds(chosenPoints) : routesBounds),
+    [chosenPoints, routesBounds]
+  )
 
-  // Frame the map ONCE per route set. The first frame is `initialViewState`'s doing, so this only
-  // catches a *later* change of route set (`keepPreviousData` keeps the map mounted across one).
-  // After that the camera belongs to the visitor: hovering or clicking a trace re-renders this
-  // component, and re-running fitBounds there would snap their zoom back to the whole-ride extent
-  // mid-inspection.
-  const framedSlugsKeyRef = useRef<string | null>(null)
+  // Zoom and pan shared with the profile, with a chosen trace (the page's map of one route does as much)
+  const {
+    mapRef,
+    chartRef,
+    mapMoving,
+    chartMoving,
+    onMapMoveStart,
+    onMapMoveEnd,
+    onChartMoveStart,
+    onChartMoveComplete,
+  } = useMapChartZoomSync(chosenRoute?.route ?? NO_ROUTE, ROUTES_FIT_PADDING)
+  // « Tous » must not keep the interval the previous group's profile was zoomed on. The profile
+  // carries `chartRef` in both branches, so the handle is still there when the chosen trace goes away;
+  // a move cut short by the change would leave its flag up, with `onMapMoveEnd` unplugged in « Tous ».
   useEffect(() => {
-    if (routesData.length === 0) return
-    const firstFrame = framedSlugsKeyRef.current === null
-    if (framedSlugsKeyRef.current === dedupedSlugsKey) return
-    framedSlugsKeyRef.current = dedupedSlugsKey
-    // The mount is already framed by `initialViewState` — refitting would only fight it.
-    if (!firstFrame) fitBoundsToRoutes()
-  }, [dedupedSlugsKey, routesData, fitBoundsToRoutes])
+    mapMoving.current = false
+    chartMoving.current = false
+    chartRef.current?.resetXRange()
+  }, [chosenItemId, chartRef, mapMoving, chartMoving])
+
+  // Frame the map when the frame changes, never on the first one: that is `initialViewState`'s doing
+  // (the mount), and after that the camera belongs to the visitor — hovering or clicking a trace
+  // re-renders this component, and re-running fitBounds there would snap their zoom back mid-inspection.
+  // `keepPreviousData` keeps the map mounted across a change of route set. An elevation refined in
+  // the background changes the points, not the frame.
+  const framedIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!frameBounds) return
+    const firstFrame = framedIdRef.current === null
+    if (framedIdRef.current === frameId) return
+    framedIdRef.current = frameId
+    if (!firstFrame) {
+      mapRef.current?.fitBounds(frameBounds, { padding: ROUTES_FIT_PADDING, duration: 300 })
+    }
+  }, [frameId, frameBounds, mapRef])
 
   const visibleRoutes = useMemo(
     () => routesData.filter((r) => !hiddenItemIds.has(r.itemId)),
@@ -248,7 +336,7 @@ export function RoutesMapView({
 
   // Once nothing is hovered the map stays on the last route that was, rather than jumping back to
   // the first: crossing the gap between two cards must not light a third route.
-  const targetId = highlightedItemId ?? selectedRouteId
+  const targetId = hasChosen ? chosenItemId : (highlightedItemId ?? selectedRouteId)
   const [lastTargetId, setLastTargetId] = useState<string | null>(null)
   if (targetId && targetId !== lastTargetId) setLastTargetId(targetId)
   // Without a parent holding the choice, a hover elsewhere replaces the trace clicked here too.
@@ -257,14 +345,29 @@ export function RoutesMapView({
   }
 
   // Derive highlighted route among the traces on screen. Priority: prop > selected > last > first
+  // With a chosen trace: that one, never a fallback on the first.
   const highlightedRoute = useMemo(() => {
+    if (hasChosen) return chosenRoute
     const id = targetId ?? lastTargetId
     return visibleRoutes.find((r) => r.itemId === id) ?? visibleRoutes[0] ?? null
-  }, [targetId, lastTargetId, visibleRoutes])
+  }, [hasChosen, chosenRoute, targetId, lastTargetId, visibleRoutes])
 
   // One checkbox per trace in the legend, once there is more than one to choose from. In the Météo
   // and Difficulté modes its sample follows the line: the mode's ramp, or the neutral colour without a forecast.
   const traceOptions = useMemo<TraceOption[] | undefined>(() => {
+    // With a chosen trace the list is the others', each in the neutral colour they are drawn in
+    if (hasChosen) {
+      const others = routesData.filter((r) => r.itemId !== chosenItemId)
+      if (others.length === 0) return undefined
+      return others.map((r) => ({
+        id: r.itemId,
+        label: r.itemName,
+        distance: r.distance,
+        swatch: palette.slope.neutral,
+        dashed: false,
+        visible: !hiddenItemIds.has(r.itemId),
+      }))
+    }
     if (routesData.length < 2) return undefined
     const windRamp = `linear-gradient(90deg, ${rampColors(windColoring, palette).join(', ')})`
     return routesData.map((r) => ({
@@ -275,7 +378,7 @@ export function RoutesMapView({
       dashed: r.dashed && !winds,
       visible: !hiddenItemIds.has(r.itemId),
     }))
-  }, [routesData, hiddenItemIds, winds, windColoring, palette])
+  }, [hasChosen, chosenItemId, routesData, hiddenItemIds, winds, windColoring, palette])
 
   const handlePolylineClick = useCallback(
     (itemId: string) => {
@@ -290,7 +393,14 @@ export function RoutesMapView({
 
   // Handle click on route layers
   const handleClick = useCallback(
-    (event: MapMouseEvent) => {
+    (event: MapLayerMouseEvent) => {
+      // With a chosen trace a click picks a waypoint or nothing: the choice is made in the page's bar
+      if (hasChosen) {
+        const id = event.features?.[0]?.id
+        const waypoint = typeof id === 'number' ? chosenWaypoints[id] : undefined
+        onWaypointSelect?.(waypoint ? { waypoint, from: 'map' } : null)
+        return
+      }
       if (!mapRef.current) return
 
       const layerIds = routesData.map((r) => `line-${r.itemId}`)
@@ -301,28 +411,39 @@ export function RoutesMapView({
         handlePolylineClick(clickedId)
       }
     },
-    [routesData, handlePolylineClick]
+    [hasChosen, chosenWaypoints, onWaypointSelect, routesData, handlePolylineClick, mapRef]
   )
 
   // Handle mouse enter on route layers
   const handleMouseEnter = useCallback(() => {
-    setCursor('pointer')
-  }, [])
+    if (!hasChosen) setCursor('pointer')
+  }, [hasChosen])
 
   // Handle mouse leave. Falls back to the *clicked* route rather than to nothing: a click is a
   // deliberate selection, and this map keeps rendering it highlighted, so clearing the parent's
   // highlight here would leave the trace lit on the map and the matching card dimmed beside it.
   const handleMouseLeave = useCallback(() => {
+    if (hasChosen) {
+      setHoveredWaypoint(null)
+      return
+    }
     setCursor('grab')
     if (onItemHover) {
       onItemHover(selectedRouteId)
     }
-  }, [onItemHover, selectedRouteId])
+  }, [hasChosen, onItemHover, selectedRouteId])
 
   // Move the position cursor along the highlighted route, within a tolerance proportional to the
   // viewport (same rule as the single-route map) so it snaps only when the pointer is near it.
   const handleMapMouseMove = useCallback(
-    (event: MapMouseEvent) => {
+    (event: MapLayerMouseEvent) => {
+      if (hasChosen) {
+        const featureId = event.features?.[0]?.id
+        const hovered = typeof featureId === 'number' ? featureId : null
+        setHoveredWaypoint((previous) => (previous === hovered ? previous : hovered))
+      }
+      // A zoom or pan the other view drives (the profile's gesture, its induced move) is no hover
+      if (mapMoving.current || chartMoving.current) return
       const points = highlightedRoute?.trackPoints
       if (!mapRef.current || !points || points.length === 0 || tracksHidden) return
 
@@ -339,7 +460,7 @@ export function RoutesMapView({
       )
       setHoveredPointIndex(nearestIndex)
     },
-    [highlightedRoute, tracksHidden]
+    [hasChosen, highlightedRoute, tracksHidden, mapRef, mapMoving, chartMoving]
   )
 
   const clearHoveredPoint = useCallback(() => setHoveredPointIndex(-1), [])
@@ -361,59 +482,120 @@ export function RoutesMapView({
     const map = mapRef.current?.getMap()
     if (!map || !highlightedItemIdOnMap) return
     // The casing first, so the trace is drawn over it, then the chevrons over both.
+    // With a chosen trace the waypoints' symbol layers go up with it, or it would cover them.
     for (const layerId of [
       `line-${highlightedItemIdOnMap}-casing`,
       `line-${highlightedItemIdOnMap}`,
+      // The dashed layer exists for the chosen trace only
+      ...(hasChosen ? [`line-${highlightedItemIdOnMap}-dashed`] : []),
       `arrows-${highlightedItemIdOnMap}`,
       `wind-arrows-${highlightedItemIdOnMap}`,
+      ...(hasChosen ? WAYPOINT_LAYERS : []),
     ]) {
       if (map.getLayer(layerId)) map.moveLayer(layerId)
     }
-  }, [highlightedItemIdOnMap])
+  }, [highlightedItemIdOnMap, hasChosen, mapRef])
+
+  // The lit trace's profile, as every profile of the site (docs/LEDGER_*.md WEB-283): coloured by
+  // the grade in the theme's tone — never by the trace's colour, which is the basemap's —, with the
+  // wind under it in the Météo mode, or by the difficulty in the Difficulté one. No waypoints on a
+  // map of several traces (it draws none); a chosen trace has its own.
+  const profileRoute = useMemo(
+    () =>
+      highlightedRoute
+        ? hasChosen
+          ? highlightedRoute.route
+          : { ...highlightedRoute.route, waypoints: [] }
+        : null,
+    [highlightedRoute, hasChosen]
+  )
+  const profileTracks = profileRoute?.tracks ?? NO_TRACKS
+  const litItemId = highlightedRoute?.itemId
+  const litWind = litItemId ? winds?.get(litItemId) : undefined
+  const { profileWind } = useRouteWindColors(profileTracks, litWind?.leg, windColoring)
+  const forecastWinds = useForecastWinds(
+    profileTracks,
+    (litWind ?? (litItemId ? forecasts?.get(litItemId) : undefined))?.leg
+  )
+  // The chosen trace's surface, when it is what colours it (Revêtement)
+  const surface = useRouteSurfaceColors(profileTracks, chosen?.colorBy ?? 'grade')
+  const chosenLineColorAt: LineColorAt | undefined = chosen?.lineColorAt ?? surface.lineColorAt
 
   // Create GeoJSON data for each route: its whole tracks (and its chevrons), plus, in the Météo
-  // and Difficulté modes, its stretches of one colour
+  // and Difficulté modes, or for a chosen trace, its stretches of one colour
   const windColors = palette.wind
-  const litItemId = highlightedRoute?.itemId
   const litRank = useCallback(
     (route: { itemId: string }) => (route.itemId === litItemId ? 1 : 0),
     [litItemId]
   )
   const routeGeoJSONs = useMemo(() => {
-    return routesData.map((route) => ({
-      itemId: route.itemId,
-      color: route.color,
-      dashed: route.dashed,
-      geojson: routeToGeoJSON(route.route, { id: route.itemId }),
-      windLines: winds
-        ? windTraceLines(
-            route.route.tracks,
-            winds.get(route.itemId),
-            windColors,
-            palette.slope.neutral,
-            windColoring,
-            palette.slope
-          )
-        : undefined,
-    }))
-  }, [routesData, winds, windColoring, windColors, palette.slope])
+    return routesData.map((route) => {
+      const isChosen = hasChosen && route.itemId === chosenItemId
+      const lines = hasChosen
+        ? isChosen
+          ? createGradientLineFeatures(route.route.tracks, chosenLineColorAt, {
+              slopeColor: (grade) => slopeColor(palette, grade),
+              dashedAt: chosenLineColorAt?.dashedAt,
+            })
+          : undefined
+        : winds
+          ? windTraceLines(
+              route.route.tracks,
+              winds.get(route.itemId),
+              windColors,
+              palette.slope.neutral,
+              windColoring,
+              palette.slope
+            )
+          : undefined
+      return {
+        itemId: route.itemId,
+        // The others of a chosen trace are one neutral colour, solid
+        color: hasChosen && !isChosen ? palette.slope.neutral : route.color,
+        dashed: hasChosen ? false : route.dashed,
+        chosen: isChosen,
+        geojson: routeToGeoJSON(route.route, { id: route.itemId }),
+        lines,
+      }
+    })
+  }, [
+    routesData,
+    hasChosen,
+    chosenItemId,
+    chosenLineColorAt,
+    winds,
+    windColoring,
+    windColors,
+    palette,
+  ])
   const routesLitLast = useMemo(
     // Not toSorted: Chrome < 110 and Safari < 16 lack it (docs/LEDGER_*.md WEB-182).
     () => [...routeGeoJSONs].sort((a, b) => litRank(a) - litRank(b)),
     [routeGeoJSONs, litRank]
   )
+  const chosenKmMarkers = chosen?.kmMarkers
   const kmTraces = useMemo(
     () =>
-      kmMarkers
-        ? routesData
-            .filter((route) => !hiddenItemIds.has(route.itemId))
-            .map((route) => ({
-              id: route.itemId,
-              coords: route.trackPoints,
-              totalDistanceM: route.distance,
-            }))
-        : [],
-    [kmMarkers, routesData, hiddenItemIds]
+      hasChosen
+        ? chosenKmMarkers && chosenRoute
+          ? [
+              {
+                id: chosenRoute.itemId,
+                coords: chosenRoute.trackPoints,
+                totalDistanceM: chosenRoute.distance,
+              },
+            ]
+          : []
+        : kmMarkers
+          ? routesData
+              .filter((route) => !hiddenItemIds.has(route.itemId))
+              .map((route) => ({
+                id: route.itemId,
+                coords: route.trackPoints,
+                totalDistanceM: route.distance,
+              }))
+          : [],
+    [hasChosen, chosenKmMarkers, chosenRoute, kmMarkers, routesData, hiddenItemIds]
   )
   // The badge open among every trace's, one at a time (WEB-118)
   const [openBadge, setOpenBadge] = useState<OpenBadge | null>(null)
@@ -450,24 +632,10 @@ export function RoutesMapView({
 
   // Interactive layer IDs for hover detection
   const interactiveLayerIds = useMemo(() => {
+    // A chosen trace is not picked on the map: only its waypoints are
+    if (hasChosen) return chosenRoute ? [WAYPOINT_HIT_LAYER] : []
     return routesData.map((r) => `line-${r.itemId}`)
-  }, [routesData])
-
-  // The lit trace's profile, as every profile of the site (docs/LEDGER_*.md WEB-283): coloured by
-  // the grade in the theme's tone — never by the trace's colour, which is the basemap's —, with the
-  // wind under it in the Météo mode, or by the difficulty in the Difficulté one. No waypoints: this map draws none.
-  const profileRoute = useMemo(
-    () => (highlightedRoute ? { ...highlightedRoute.route, waypoints: [] } : null),
-    [highlightedRoute]
-  )
-  const profileTracks = profileRoute?.tracks ?? NO_TRACKS
-  const litWind = litItemId ? winds?.get(litItemId) : undefined
-  const { profileWind } = useRouteWindColors(profileTracks, litWind?.leg, windColoring)
-  const forecastWinds = useForecastWinds(
-    profileTracks,
-    (litWind ?? (litItemId ? forecasts?.get(litItemId) : undefined))?.leg
-  )
-  const { surfaceLabelAt } = useRouteSurfaceColors(profileTracks, 'grade')
+  }, [hasChosen, chosenRoute, routesData])
 
   if (isLoading) {
     return (
@@ -495,14 +663,34 @@ export function RoutesMapView({
     )
   }
 
+  // Ignore the profile's hover while a zoom or pan drives the counterpart view (RouteMapView's rule)
+  const handleChartHover = (index: number) => {
+    if (mapMoving.current || chartMoving.current) return
+    setHoveredPointIndex(index)
+  }
+
   const hoveredPoint =
     hoveredPointIndex >= 0 ? (highlightedRoute?.trackPoints[hoveredPointIndex] ?? null) : null
 
   // Start and end markers: the first shown route's first point, the last shown route's last point
   const firstRoute = visibleRoutes[0]
   const lastRoute = visibleRoutes[visibleRoutes.length - 1]
-  const startPoint = firstRoute?.trackPoints[0]
-  const endPoint = lastRoute?.trackPoints[lastRoute.trackPoints.length - 1]
+  const startRoute = chosenRoute ?? firstRoute
+  const endRoute = chosenRoute ?? lastRoute
+  const startPoint = startRoute?.trackPoints[0]
+  const endPoint = endRoute?.trackPoints[endRoute.trackPoints.length - 1]
+
+  // What the legend and the scale say: a chosen trace's mode, else the Météo mode of a trip's map
+  const chosenLegend: TraceLegendContent | undefined = chosenRoute
+    ? (chosen?.windLegend ??
+      (surface.surfaceAt ? { mode: 'surface', tracks: profileTracks } : { mode: 'grade' }))
+    : undefined
+  // The forecast's credit, owed while the wind colours a trace
+  const creditHtml = hasChosen
+    ? chosen?.lineAttribution
+    : winds && windAttribution
+      ? attributionHtml(windAttribution)
+      : undefined
 
   return (
     <Box
@@ -531,10 +719,13 @@ export function RoutesMapView({
         <PedalonsMap
           ref={mapRef}
           initialViewState={{
-            bounds: routesBounds ?? undefined,
+            bounds: frameBounds ?? undefined,
             fitBoundsOptions: { padding: ROUTES_FIT_PADDING },
           }}
-          cursor={cursor}
+          cursor={hasChosen ? (hoveredWaypoint !== null ? 'pointer' : undefined) : cursor}
+          // The camera and the profile follow one another with a chosen trace
+          onMoveStart={chosenRoute ? onMapMoveStart : undefined}
+          onMoveEnd={chosenRoute ? onMapMoveEnd : undefined}
           onClick={handleClick}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
@@ -543,15 +734,30 @@ export function RoutesMapView({
           interactiveLayerIds={tracksHidden ? [] : interactiveLayerIds}
         >
           <TraceLegendControl
-            content={winds ? windLegend : undefined}
+            content={hasChosen ? chosenLegend : winds ? windLegend : undefined}
             traces={traceOptions}
             onTraceToggle={toggleTrace}
+            subject={
+              chosen?.label && chosenRoute && traceOptions
+                ? { label: chosen.label, distance: chosenRoute.distance }
+                : undefined
+            }
           />
           <HideTrackControl hidden={tracksHidden} onToggle={toggleTracksHidden} />
 
           {/* Room to tell a dozen overlaid traces apart. Fullscreens the map container only, so the
               elevation overlay — a sibling of the map, not a child — stays out of it. */}
-          <MapFullscreenControl />
+          {chosen?.fullscreenPath ? (
+            <MapControlGroup zone="camera" slot="fullscreen">
+              <MapControlButton
+                label={t('map.fullscreen.open')}
+                icon={<IconArrowsMaximize size={20} />}
+                to={chosen.fullscreenPath}
+              />
+            </MapControlGroup>
+          ) : (
+            <MapFullscreenControl />
+          )}
 
           {tracksHidden ? null : (
             <>
@@ -567,7 +773,7 @@ export function RoutesMapView({
                 // to the other source is a new one, never the old one found still in the style.
                 const arrows = (
                   <Layer
-                    id={`${route.windLines ? 'wind-arrows' : 'arrows'}-${route.itemId}`}
+                    id={`${route.lines ? 'wind-arrows' : 'arrows'}-${route.itemId}`}
                     type="symbol"
                     layout={{ ...routeArrowLayout, visibility }}
                   />
@@ -577,7 +783,7 @@ export function RoutesMapView({
                     <Source
                       id={`route-${route.itemId}`}
                       type="geojson"
-                      data={route.windLines ?? route.geojson}
+                      data={route.lines ?? route.geojson}
                     >
                       {/* A casing under the trace; the lit one is wider, only when there is
                           another to tell it from. No fade: under the 3D terrain the texture
@@ -587,15 +793,16 @@ export function RoutesMapView({
                         id={`line-${route.itemId}`}
                         stroke="track"
                         // In the Météo mode, the colour of each stretch, every trace as legible
-                        color={route.windLines ? ['get', 'color'] : route.color}
+                        color={route.lines ? ['get', 'color'] : route.color}
                         selected={isHighlighted && routesData.length > 1}
-                        dashed={route.dashed && !route.windLines}
+                        // The chosen trace's dashed layer exists from the choice, whatever the mode
+                        dashed={route.chosen ? DASHED_FILTER : route.dashed && !route.lines}
                         visibility={visibility}
                         noTransition
                       />
-                      {!route.windLines && arrows}
+                      {!route.lines && arrows}
                     </Source>
-                    {route.windLines && (
+                    {route.lines && (
                       <Source
                         id={`route-arrows-${route.itemId}`}
                         type="geojson"
@@ -609,16 +816,27 @@ export function RoutesMapView({
               })}
 
               {/* The credit of what colours the traces, on a source of its own (as RouteTrackMap) */}
-              {winds && windAttribution && (
+              {creditHtml && (
                 <Source
-                  key={windAttribution.url}
+                  key={creditHtml}
                   id="routes-wind-credit"
                   type="geojson"
                   data={EMPTY_FEATURES}
-                  attribution={attributionHtml(windAttribution)}
+                  attribution={creditHtml}
                 >
                   <Layer id="routes-wind-credit" type="line" paint={{ 'line-opacity': 0 }} />
                 </Source>
+              )}
+
+              {/* The chosen trace's waypoints, under the markers (as RouteTrackMap) */}
+              {chosenRoute && (
+                <WaypointLayer
+                  waypoints={chosenWaypoints}
+                  selection={chosen?.waypointSelection ?? null}
+                  onSelect={(selection: WaypointSelection | null) => onWaypointSelect?.(selection)}
+                  hoveredIndex={hoveredWaypoint}
+                  darkBasemap={darkBasemap}
+                />
               )}
 
               {kmTraces.length > 0 && <KmMarkersTracesLayer traces={kmTraces} />}
@@ -630,6 +848,9 @@ export function RoutesMapView({
               {hoveredPoint && (
                 <HoverMarker longitude={hoveredPoint[0]} latitude={hoveredPoint[1]} />
               )}
+
+              {/* A chosen trace's own points (its forecast's badges), above the markers */}
+              {chosen?.overlays}
 
               {/* Every shown trace's forecast points, each in its own zone (WEB-118) */}
               {weatherLegs.length > 0 && (
@@ -673,20 +894,41 @@ export function RoutesMapView({
           >
             {/* The mode's scale where the lit trace has a forecast; the grade's otherwise */}
             <TraceScale
-              content={litWind ? { mode: windColoring, leg: litWind.leg } : { mode: 'grade' }}
+              content={
+                chosenLegend ??
+                (litWind ? { mode: windColoring, leg: litWind.leg } : { mode: 'grade' })
+              }
               tracks={profileTracks}
-              forecastWinds={forecastWinds}
+              forecastWinds={chosen ? chosen.forecastWinds : forecastWinds}
               hoveredPointIndex={hoveredPointIndex}
             />
             <Box style={{ flex: 1, minHeight: 0 }}>
-              <ElevationChart
-                route={profileRoute}
-                hoveredPointIndex={hoveredPointIndex}
-                onHoverPoint={setHoveredPointIndex}
-                surfaceLabelAt={surfaceLabelAt}
-                wind={profileWind}
-                forecastWinds={forecastWinds}
-              />
+              {chosen ? (
+                <ElevationChart
+                  ref={chartRef}
+                  route={profileRoute}
+                  hoveredPointIndex={hoveredPointIndex}
+                  onHoverPoint={handleChartHover}
+                  zoom={{ onMoveStart: onChartMoveStart, onMoveComplete: onChartMoveComplete }}
+                  colorBy={surface.surfaceAt ? 'surface' : 'grade'}
+                  surfaceAt={surface.surfaceAt}
+                  surfaceLabelAt={surface.surfaceLabelAt}
+                  wind={chosen.profileWind}
+                  forecastWinds={chosen.forecastWinds}
+                  selectedWaypoint={chosen.waypointSelection?.waypoint ?? null}
+                  onSelectWaypoint={(waypoint) => onWaypointSelect?.({ waypoint, from: 'profile' })}
+                />
+              ) : (
+                <ElevationChart
+                  ref={chartRef}
+                  route={profileRoute}
+                  hoveredPointIndex={hoveredPointIndex}
+                  onHoverPoint={setHoveredPointIndex}
+                  surfaceLabelAt={surface.surfaceLabelAt}
+                  wind={profileWind}
+                  forecastWinds={forecastWinds}
+                />
+              )}
             </Box>
           </Paper>
         )}

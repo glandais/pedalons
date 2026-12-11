@@ -24,7 +24,7 @@ import { DemoMap } from './DemoMap'
 import { DEMO_GROUP_A, DEMO_TIMEZONE, arrivalOf } from './demoScenario'
 
 /**
- * The page of one group (`RideGroupPage`), drawn inert for the group the ride's cards offer to
+ * The ride page opened on one group (`RideDetailPage`, WEB-310), drawn inert for the group the ride's cards offer to
  * join: the switcher between sibling groups, the departure, the facts, the trace on the map
  * coloured by its slope, with its scale, and
  * the number of people signed up — a count, never a name or a face.

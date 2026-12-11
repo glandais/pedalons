@@ -1,42 +1,18 @@
-import { LIST_REQUEST } from '@/lib/listQuery'
 import type { QueryClient } from '@tanstack/react-query'
-import { prefetchEntityTeam } from '@/lib/entityTeam'
-import {
-  prefetchGetRideQuery,
-  getGetRideQueryKey,
-  prefetchGetRideWeatherQuery,
-  prefetchGetRideParticipantsQuery,
-} from '@/api/endpoints/rides/rides'
-import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
-import { prefetchRoutesBulkChunked } from '@/config/prefetchHelpers'
-import { readUrlFilters } from '@/hooks/useUrlFilters'
-import {
-  groupParticipantFiltersAlias,
-  groupParticipantFiltersSchema,
-  groupParticipantsParams,
-} from '@/hooks/filters/groupParticipantFilters'
-import { useAuthStore } from '@/store/authStore'
+import { getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import type { RideDto, RideGroupDto, WeatherLegDto } from '@/api/dto'
 import { Status } from '@/api/dto'
 import type { RouteParams } from '@/config/routes.types'
 import { paths } from '@/config/paths'
 import { hasWindForecast } from '@/lib/weatherOnRoute'
 import { isOver } from '@/utils/publicationEnd'
-import {
-  leavesGroupPage,
-  prefetchRideMap,
-  rideRouteSlugs,
-  soloGroup,
-  useRideDetailData,
-  WEATHER_REQUEST,
-} from './rideDetailData'
+import { leavesGroupPage, prefetchRideMap, soloGroup, useRideDetailData } from './rideDetailData'
 
 /**
- * The one description of what a ride group's page reads (`RideGroupPage`, route `ride-group`),
- * same contract as `rideDetailData.ts`, whose reads it *is*: the ride, its weather and the ride's
- * routes bulk, under the ride page's own query keys, so going from the ride to one of its groups
- * and back reads nothing twice. Only the group's participants are its own, their search and page
- * in the query string (`groupParticipantFilters.ts`).
+ * What a ride group's address reads (route `ride-group`, which mounts `RideDetailPage` like the
+ * ride's own, docs/LEDGER_*.md WEB-310): the ride page's reads — `prefetchRideDetail` is its prefetch,
+ * the group's participants under the key `shownGroup` picks —, under the ride page's own query keys, so
+ * going from the ride to one of its groups and back reads nothing twice.
  *
  * It also serves the group's fullscreen map (`RideGroupFullscreenMapPage`, route `ride-group-map`,
  * ledger WEB-117): same hook, and a prefetch of the same keys minus what only the page's children
@@ -53,47 +29,6 @@ export function useRideGroupData(teamSlug?: string, rideSlug?: string, groupId?:
   const group = data.ride.data?.groups?.find((g) => g.id === groupId)
   const leg = data.weather.data?.legs.find((l) => !!groupId && l.groupId === groupId)
   return { ...data, group, leg }
-}
-
-/**
- * Server-side counterpart of {@link useRideGroupData}, in two phases like the ride's: the routes
- * bulk needs the ride's groups, the team and the participants the ride's computed rights.
- * No comments: they stay on the ride's page.
- */
-export async function prefetchRideGroup(
-  queryClient: QueryClient,
-  teamSlug: string,
-  rideSlug: string,
-  groupId: string,
-  url: URL
-): Promise<void> {
-  const filters = readUrlFilters(url.searchParams, {
-    schema: groupParticipantFiltersSchema,
-    alias: groupParticipantFiltersAlias,
-  })
-  await Promise.all([
-    prefetchGetRideQuery(queryClient, teamSlug, rideSlug),
-    prefetchGetRideWeatherQuery(queryClient, teamSlug, rideSlug, { request: WEATHER_REQUEST }),
-  ])
-
-  const ride = queryClient.getQueryData<RideDto>(getGetRideQueryKey(teamSlug, rideSlug))
-  await Promise.all([
-    // Only when the ride says the team answers the reader (docs/LEDGER_*.md WEB-166).
-    prefetchEntityTeam(queryClient, teamSlug, ride?.team),
-    prefetchRoutesBulkChunked(queryClient, teamSlug, rideRouteSlugs(ride)),
-    ride?.permissions.canSeeParticipants
-      ? prefetchGetRideParticipantsQuery(
-          queryClient,
-          teamSlug,
-          rideSlug,
-          groupParticipantsParams(groupId, filters),
-          { request: LIST_REQUEST }
-        )
-      : Promise.resolve(queryClient),
-    useAuthStore.getState().isAuthenticated
-      ? prefetchGetAvailableServicesQuery(queryClient)
-      : Promise.resolve(queryClient),
-  ])
 }
 
 /**
@@ -126,8 +61,8 @@ export function groupWindLeg(
  * The `ride-group` route's `dataRedirect` (ledger WEB-79): a ride with at most one group has no
  * group page — a solo ride's own page is its group's, and a group link to a ride without groups can
  * only be stale —, so the group's URL is replaced by the ride's, query string kept (`?q=`/`?p=` are
- * the same participants filters there). Reads only the ride `prefetchRideGroup` cached; without it
- * (a private team rendered anonymously), `undefined`, and `RideGroupPage` leaves on the client.
+ * the same participants filters there). Reads only the ride `prefetchRideDetail` cached; without it
+ * (a private team rendered anonymously), `undefined`, and `RideDetailPage` leaves on the client.
  */
 export function rideGroupDataRedirect(
   queryClient: QueryClient,

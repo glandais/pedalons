@@ -31,7 +31,7 @@ const RouteMapView = lazy(() =>
 )
 
 /**
- * The single route of a ride group or a trip stage (docs/LEDGER_*.md WEB-155): the map with its
+ * The single route of a solo ride or a trip stage (docs/LEDGER_*.md WEB-155): the map with its
  * profile and a way to full screen; what to do with it (« GPS ») is the page's header
  * (docs/LEDGER_*.md WEB-203). While the route's elevation is still being refined, says so.
  *
@@ -39,7 +39,7 @@ const RouteMapView = lazy(() =>
  * plan 2026-10-24-weather-on-map.md): exclusive of the grade and the surface, never the default,
  * the profile staying on the grade. The leg losing its forecast falls back to the grade. The same
  * mode puts a badge at every forecast point, its detail a click away, and a drop where rain becomes
- * likely, the km markers giving way to them (ledger WEB-116). The group's page shares the badge
+ * likely, the km markers giving way to them (ledger WEB-116). A solo ride's page shares the badge
  * whose popup is open with the row selected in its « Heure par heure » (`selectedCheckpoint`,
  * ledger WEB-117), and opens its own fullscreen map in the current mode (`fullscreenPath`).
  */

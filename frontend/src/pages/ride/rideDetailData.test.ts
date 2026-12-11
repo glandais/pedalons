@@ -11,6 +11,7 @@ import {
   groupParticipantsParams,
   participantsPageParams,
 } from '@/hooks/filters/groupParticipantFilters'
+import { paths } from '@/config/paths'
 import { okWeather, weatherLeg } from '@/test/weatherFixtures'
 
 // Every request the prefetch makes, answered from `responses` by URL.
@@ -30,10 +31,12 @@ vi.mock('@/store/authStore', () => ({
 }))
 
 import {
+  allGroupsPath,
   leavesGroupPage,
   ownLeg,
   prefetchRideDetail,
   prefetchRideMap,
+  shownGroup,
   soloGroup,
 } from './rideDetailData'
 
@@ -161,6 +164,101 @@ describe('prefetchRideDetail', () => {
     const key = getGetRideParticipantsQueryKey('np', 'sortie', participantsPageParams('col', 0))
     expect(queryClient.getQueryState(key)?.status).toBe('success')
     expect(requests.urls.filter((u) => u.endsWith('/participants'))).toHaveLength(1)
+  })
+
+  describe('a ride of several groups opened on one (WEB-310)', () => {
+    const run = (
+      path: string,
+      groupId?: string,
+      permissions: object = MEMBER,
+      registeredGroupId?: string
+    ) => {
+      requests.urls = []
+      requests.responses['/api/teams/np/rides/sortie'] = {
+        ...ride([g('g1'), g('g2')], permissions),
+        registeredGroupId,
+      }
+      requests.responses['/api/teams/np'] = { slug: 'np', role: 'MEMBER' }
+      const queryClient = new QueryClient()
+      return prefetchRideDetail(
+        queryClient,
+        'np',
+        'sortie',
+        new URL(`https://pedalons.fr${path}`),
+        groupId
+      ).then(() => queryClient)
+    }
+    const key = (groupId: string) =>
+      getGetRideParticipantsQueryKey(
+        'np',
+        'sortie',
+        groupParticipantsParams(groupId, { search: 'col', page: 0 })
+      )
+
+    it("reads the participants of the URL's group", async () => {
+      const queryClient = await run('/equipes/np/sorties/sortie/groupes/g2?q=col', 'g2')
+      expect(queryClient.getQueryState(key('g2'))?.status).toBe('success')
+      expect(requests.urls.filter((u) => u.endsWith('/participants'))).toHaveLength(1)
+    })
+
+    it("reads the reader's group at the ride's bare URL", async () => {
+      const queryClient = await run('/equipes/np/sorties/sortie?q=col', undefined, MEMBER, 'g1')
+      expect(queryClient.getQueryState(key('g1'))?.status).toBe('success')
+    })
+
+    it('reads the whole ride with ?vue=tous, whatever the registration', async () => {
+      const queryClient = await run(
+        '/equipes/np/sorties/sortie?vue=tous&q=col',
+        undefined,
+        MEMBER,
+        'g1'
+      )
+      expect(
+        queryClient.getQueryState(
+          getGetRideParticipantsQueryKey('np', 'sortie', participantsPageParams('col', 0))
+        )?.status
+      ).toBe('success')
+    })
+
+    it('makes no /participants request for a non-member at a group URL (API-144)', async () => {
+      await run('/equipes/np/sorties/sortie/groupes/g1', 'g1', OUTSIDER)
+      expect(requests.urls.some((u) => u.endsWith('/participants'))).toBe(false)
+    })
+  })
+})
+
+describe('shownGroup (WEB-310)', () => {
+  const two = { ...ride([g('g1'), g('g2')]), registeredGroupId: 'g2' } as RideDto
+  const none = new URLSearchParams()
+
+  it("is the URL's group, before the reader's", () => {
+    expect(shownGroup(two, 'g1', none)?.id).toBe('g1')
+  })
+
+  it('is all of them for a group the ride no longer has', () => {
+    expect(shownGroup(two, 'gone', none)).toBeUndefined()
+  })
+
+  it("is the reader's group at the bare URL, all of them with ?vue=tous", () => {
+    expect(shownGroup(two, undefined, none)?.id).toBe('g2')
+    expect(shownGroup(two, undefined, new URLSearchParams('vue=tous'))).toBeUndefined()
+  })
+
+  it('is all of them for a reader registered nowhere', () => {
+    expect(shownGroup(ride([g('g1'), g('g2')]), undefined, none)).toBeUndefined()
+  })
+
+  it('is none for a ride of at most one group, whatever the URL says', () => {
+    const solo = { ...ride([g('g1')]), registeredGroupId: 'g1' } as RideDto
+    expect(shownGroup(solo, 'g1', none)).toBeUndefined()
+    expect(shownGroup(ride([]), 'g1', none)).toBeUndefined()
+    expect(shownGroup(undefined, undefined, none)).toBeUndefined()
+  })
+})
+
+describe('allGroupsPath (WEB-310)', () => {
+  it("is the ride's URL with ?vue=tous", () => {
+    expect(allGroupsPath('np', 'sortie')).toBe(`${paths.ride('np', 'sortie')}?vue=tous`)
   })
 })
 

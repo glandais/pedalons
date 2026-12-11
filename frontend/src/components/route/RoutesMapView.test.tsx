@@ -20,6 +20,12 @@ const state = vi.hoisted(() => ({
   toggleTracks: undefined as (() => void) | undefined,
   moved: [] as string[],
   dark: false,
+  // WEB-310: what the chosen group's map is handed and does
+  map: {} as Record<string, unknown>,
+  mounts: 0,
+  fitted: [] as unknown[][],
+  resets: 0,
+  waypointLayer: {} as Record<string, unknown>,
 }))
 
 vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: state.dark }) }))
@@ -37,12 +43,19 @@ vi.mock('react-map-gl/maplibre', () => ({
   },
   FullscreenControl: () => null,
 }))
-vi.mock('./ElevationChart', () => ({
-  ElevationChart: (props: Record<string, unknown>) => {
-    state.profile = props
-    return null
-  },
-}))
+vi.mock('./ElevationChart', async () => {
+  const { useImperativeHandle } = await import('react')
+  return {
+    // Like the real one: a handle through `ref`, which the page calls to forget a zoomed interval
+    ElevationChart: (props: Record<string, unknown>) => {
+      state.profile = props
+      useImperativeHandle(props.ref as React.Ref<unknown>, () => ({
+        resetXRange: () => state.resets++,
+      }))
+      return null
+    },
+  }
+})
 vi.mock('./TraceScale', () => ({
   TraceScale: (props: Record<string, unknown>) => {
     state.scale = props
@@ -56,30 +69,51 @@ vi.mock('../map/TraceLegend', () => ({
     return null
   },
 }))
-vi.mock('../map/PedalonsMap', () => ({
-  PedalonsMap: ({
-    children,
-    ref,
-  }: {
-    children?: React.ReactNode
-    ref?: React.RefObject<unknown>
-  }) => {
-    if (ref) {
-      ref.current = {
-        getMap: () => ({
-          getLayer: (id: string) => !id.startsWith('wind-arrows-'),
-          moveLayer: (id: string) => state.moved.push(id),
-        }),
+vi.mock('../map/PedalonsMap', async () => {
+  const { useEffect } = await import('react')
+  return {
+    PedalonsMap: ({
+      children,
+      ref,
+      ...props
+    }: {
+      children?: React.ReactNode
+      ref?: React.RefObject<unknown>
+    }) => {
+      state.map = props
+      // The instance a chosen group's map keeps from « Tous » to every group (WEB-310)
+      useEffect(() => {
+        state.mounts++
+      }, [])
+      if (ref) {
+        ref.current = {
+          getMap: () => ({
+            getLayer: (id: string) => !id.startsWith('wind-arrows-'),
+            moveLayer: (id: string) => state.moved.push(id),
+          }),
+          fitBounds: (...args: unknown[]) => state.fitted.push(args),
+        }
       }
-    }
-    return <div>{children}</div>
-  },
-}))
+      return <div>{children}</div>
+    },
+  }
+})
 vi.mock('../map/HideTrackControl', () => ({
   HideTrackControl: ({ onToggle }: { onToggle: () => void }) => {
     state.toggleTracks = onToggle
     return null
   },
+}))
+vi.mock('../map/WaypointLayer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../map/WaypointLayer')>()),
+  WaypointLayer: (props: Record<string, unknown>) => {
+    state.waypointLayer = props
+    return <span data-testid="waypoint-layer" />
+  },
+}))
+vi.mock('../map/MapControl', () => ({
+  MapControlGroup: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+  MapControlButton: ({ to }: { to: string }) => <a data-testid="fullscreen-link" href={to} />,
 }))
 vi.mock('../map/MapMarkers', () => ({
   StartMarker: () => null,
@@ -96,6 +130,7 @@ vi.mock('@/components/weather/WeatherCheckpointMarkers', () => ({
   },
 }))
 
+const WAYPOINT = { name: 'Col', geometry: { type: 'Point', coordinates: [5, 45.05] } }
 const route = (slug: string, lon: number): RouteDetailDto =>
   ({
     slug,
@@ -111,7 +146,7 @@ const route = (slug: string, lon: number): RouteDetailDto =>
         climbs: [],
       },
     ],
-    waypoints: [],
+    waypoints: slug === 'aller' ? [WAYPOINT] : [],
   }) as unknown as RouteDetailDto
 
 const ROUTES = [route('aller', 5), route('retour', 6), route('fin', 7)]
@@ -119,7 +154,7 @@ vi.mock('@/hooks/useRoutesBulk', () => ({
   useRoutesBulk: () => ({ data: { routes: ROUTES }, isLoading: false }),
 }))
 
-import { RoutesMapView } from './RoutesMapView'
+import { RoutesMapView, type ChosenTrace } from './RoutesMapView'
 
 const ITEMS = [
   { id: 's1', name: 'Aller', routeSlug: 'aller' },
@@ -504,6 +539,262 @@ describe('RoutesMapView', () => {
       act(() => ITEMS.forEach((item) => state.toggleTrace!(item.id)))
       expect(container.querySelector('.routes-map-profile')).toBeNull()
       expect(wrapper(container).classList.contains('routes-map--profile')).toBe(false)
+    })
+  })
+
+  // docs/LEDGER_*.md WEB-310: a group chosen on a ride's page, on the very map of « Tous »
+  describe('a chosen group (WEB-310)', () => {
+    const neutral = (tone: 'light' | 'dark' = 'light') => MAP_PALETTE[tone].slope.neutral
+    const chosenOn = (itemId: string | null, extra: Partial<ChosenTrace> = {}): ChosenTrace => ({
+      itemId,
+      colorBy: 'grade',
+      kmMarkers: true,
+      ...extra,
+    })
+    const tree = (chosen?: ChosenTrace, props: { highlightedItemId?: string | null } = {}) => (
+      <MantineProvider>
+        <RoutesMapView items={ITEMS} teamSlug="np" chosen={chosen} forecasts={WINDS} {...props} />
+      </MantineProvider>
+    )
+    const layerOf = (id: string) => state.layers.findLast((l) => l.id === id)
+    const redLine: ChosenTrace['lineColorAt'] = () => '#123456'
+
+    beforeEach(() => {
+      state.mounts = 0
+      state.fitted = []
+      state.resets = 0
+      state.map = {}
+      state.waypointLayer = {}
+    })
+
+    it('draws the chosen trace in segments of its own colour, the others in the neutral one', () => {
+      render(tree(chosenOn('s2', { lineColorAt: redLine })))
+      expect(linePaint('s2')['line-color']).toEqual(['get', 'color'])
+      expect(new Set(lineColors('s2'))).toEqual(new Set(['#123456']))
+      for (const id of ['s1', 's3']) {
+        expect(linePaint(id)['line-color']).toBe(neutral())
+        expect(linePaint(id)['line-dasharray']).toBeUndefined()
+        expect(layerOf(`line-${id}-dashed`)).toBeUndefined()
+      }
+      cleanup()
+      state.dark = true
+      render(tree(chosenOn('s2')))
+      expect(linePaint('s1')['line-color']).toBe(neutral('dark'))
+    })
+
+    it('draws the chevrons of the chosen trace on a source of their own, as in the Météo mode', () => {
+      render(tree(chosenOn('s2')))
+      expect(state.sources.some((s) => s.id === 'route-arrows-s2')).toBe(true)
+      expect(layerOf('wind-arrows-s2')).toBeDefined()
+      expect(layerOf('arrows-s1')).toBeDefined()
+    })
+
+    it('dashes the stretches of an unknown surface on a layer that exists from the choice', () => {
+      render(tree(chosenOn('s2')))
+      expect(layerOf('line-s2-dashed')).toBeDefined()
+      cleanup()
+      const dashedAfter5 = Object.assign(() => '#123456', {
+        dashedAt: (_track: number, point: number) => point >= 5,
+      })
+      render(tree(chosenOn('s2', { lineColorAt: dashedAfter5 })))
+      const source = state.sources.findLast((s) => s.id === 'route-s2')!
+      const features = (source.data as GeoJSON.FeatureCollection).features
+      expect(features.map((f) => f.properties?.dashed)).toEqual([false, true])
+      expect(layerOf('line-s2-dashed')?.filter).toEqual(['==', ['get', 'dashed'], true])
+      expect(layerOf('line-s2')?.filter).toEqual(['!', ['==', ['get', 'dashed'], true]])
+    })
+
+    it("shows the chosen trace's profile, whatever is hovered or selected", () => {
+      render(
+        tree(chosenOn('s1', { forecastWinds: [undefined], colorBy: 'grade' }), {
+          highlightedItemId: 's3',
+        })
+      )
+      expect((state.profile.route as RouteDetailDto).slug).toBe('aller')
+      expect(state.profile.forecastWinds).toEqual([undefined])
+      expect(state.profile.colorBy).toBe('grade')
+      // The waypoints stay on it, there is a layer for them
+      expect((state.profile.route as RouteDetailDto).waypoints).toHaveLength(1)
+      expect(linePaint('s3')['line-color']).toBe(neutral())
+    })
+
+    it('has no profile for a group without a route: every trace neutral', () => {
+      const { container } = render(tree(chosenOn(null)))
+      expect(container.querySelector('.routes-map-profile')).toBeNull()
+      for (const id of ['s1', 's2', 's3']) expect(linePaint(id)['line-color']).toBe(neutral())
+      expect(state.legend.content).toBeUndefined()
+      expect(state.legend.traces).toHaveLength(3)
+      expect(state.map.interactiveLayerIds).toEqual([])
+    })
+
+    it("says the mode in the legend and the scale: the grade, the surface, the caller's", () => {
+      render(tree(chosenOn('s2')))
+      expect(state.legend.content).toEqual({ mode: 'grade' })
+      expect(state.scale.content).toEqual({ mode: 'grade' })
+      cleanup()
+      const windLegend = { mode: 'wind' as const, leg: tailAll }
+      render(tree(chosenOn('s2', { windLegend })))
+      expect(state.legend.content).toBe(windLegend)
+      expect(state.scale.content).toBe(windLegend)
+    })
+
+    it('lists the other traces only, in the neutral colour, and cannot hide the chosen one', () => {
+      render(tree(chosenOn('s2')))
+      expect(state.legend.traces).toMatchObject([
+        { id: 's1', swatch: neutral(), dashed: false, visible: true },
+        { id: 's3', swatch: neutral(), visible: true },
+      ])
+      act(() => state.toggleTrace!('s2'))
+      expect(layerOf('line-s2')?.layout).toMatchObject({ visibility: 'visible' })
+      act(() => state.toggleTrace!('s1'))
+      expect(layerOf('line-s1')?.layout).toMatchObject({ visibility: 'none' })
+    })
+
+    it('names the chosen trace after its group, only beside others', () => {
+      render(tree(chosenOn('s2', { label: 'Groupe B' })))
+      expect(state.legend.subject).toMatchObject({ label: 'Groupe B' })
+      cleanup()
+      render(tree(undefined))
+      expect(state.legend.subject).toBeUndefined()
+    })
+
+    it('lists no trace when it is the only one', () => {
+      render(
+        <MantineProvider>
+          <RoutesMapView items={ITEMS.slice(0, 1)} teamSlug="np" chosen={chosenOn('s1')} />
+        </MantineProvider>
+      )
+      expect(state.legend.traces).toBeUndefined()
+    })
+
+    it("counts the km of the chosen trace alone, only when asked, and says its forecast's credit", () => {
+      render(tree(chosenOn('s2')))
+      expect(screen.getByTestId('km-markers').textContent).toBe('s2')
+      expect(state.sources.some((s) => s.id === 'routes-wind-credit')).toBe(false)
+      cleanup()
+      render(tree(chosenOn('s2', { kmMarkers: false, lineAttribution: '<a>Open-Meteo</a>' })))
+      expect(screen.queryByTestId('km-markers')).toBeNull()
+      expect(state.sources.findLast((s) => s.id === 'routes-wind-credit')?.attribution).toBe(
+        '<a>Open-Meteo</a>'
+      )
+    })
+
+    it("draws the group's own points above the markers", () => {
+      render(tree(chosenOn('s2', { overlays: <span data-testid="overlay" /> })))
+      expect(screen.getByTestId('overlay')).toBeTruthy()
+    })
+
+    it('makes only the waypoints pickable, and picks one on a click', () => {
+      const picked = vi.fn()
+      render(tree(chosenOn('s1', { onWaypointSelectionChange: picked })))
+      expect(state.map.interactiveLayerIds).toEqual(['route-waypoints-hit'])
+      expect(state.waypointLayer.waypoints).toEqual([WAYPOINT])
+      const click = state.map.onClick as (event: unknown) => void
+      click({ features: [{ id: 0 }] })
+      expect(picked).toHaveBeenLastCalledWith({ waypoint: WAYPOINT, from: 'map' })
+      click({ features: [] })
+      expect(picked).toHaveBeenLastCalledWith(null)
+      // A click on a trace picks nothing: the choice is the page's bar
+      expect(state.map.onMouseEnter).toBeTypeOf('function')
+    })
+
+    it('draws no waypoint without a chosen trace', () => {
+      render(tree())
+      expect(screen.queryByTestId('waypoint-layer')).toBeNull()
+      expect(state.map.interactiveLayerIds).toEqual(['line-s1', 'line-s2', 'line-s3'])
+    })
+
+    it('lifts the waypoints with the trace it lights', () => {
+      render(tree(chosenOn('s2')))
+      expect(state.moved).toEqual([
+        'line-s2-casing',
+        'line-s2',
+        'line-s2-dashed',
+        // (the stand-in map has every layer but the wind's chevrons)
+        'arrows-s2',
+        'route-waypoints-hit',
+        'route-waypoints',
+        'route-waypoints-label',
+        'route-waypoints-label-hover',
+      ])
+    })
+
+    it('opens the full screen from the group, the map control being the fullscreen one otherwise', () => {
+      render(tree(chosenOn('s2', { fullscreenPath: '/groupes/g1/carte?color=wind' })))
+      expect(screen.getByTestId('fullscreen-link').getAttribute('href')).toBe(
+        '/groupes/g1/carte?color=wind'
+      )
+      cleanup()
+      render(tree(chosenOn('s2')))
+      expect(screen.queryByTestId('fullscreen-link')).toBeNull()
+    })
+
+    it('hands the profile the zoom it shares with the map', () => {
+      render(tree(chosenOn('s2')))
+      expect(state.profile.zoom).toBeDefined()
+      expect(state.map.onMoveEnd).toBeTypeOf('function')
+      cleanup()
+      render(tree())
+      expect(state.profile.zoom).toBeUndefined()
+      expect(state.map.onMoveEnd).toBeUndefined()
+    })
+
+    it('reframes on a change of route, not between two views of the same one, not on the mount', () => {
+      const { rerender } = render(tree())
+      expect(state.fitted).toHaveLength(0)
+      rerender(tree(chosenOn('s1')))
+      expect(state.fitted).toHaveLength(1)
+      expect(state.fitted[0][1]).toMatchObject({ duration: 300 })
+      // Another group on the same route: a new object, the same trace
+      rerender(tree(chosenOn('s1', { lineColorAt: redLine })))
+      expect(state.fitted).toHaveLength(1)
+      rerender(tree(chosenOn('s3')))
+      expect(state.fitted).toHaveLength(2)
+      rerender(tree())
+      expect(state.fitted).toHaveLength(3)
+      // A group without a route: everything, as « Tous » — already framed
+      rerender(tree(chosenOn(null)))
+      expect(state.fitted).toHaveLength(3)
+    })
+
+    it('forgets the zoomed interval of the profile when « Tous » comes back', () => {
+      const { rerender } = render(tree(chosenOn('s1')))
+      const before = state.resets
+      rerender(tree())
+      expect(state.resets).toBeGreaterThan(before)
+      expect(state.profile.ref).toBeDefined()
+    })
+
+    it('opens on the extent of the chosen trace, not of every trace', () => {
+      render(tree())
+      const all = (state.map.initialViewState as { bounds: unknown }).bounds
+      cleanup()
+      render(tree(chosenOn('s1')))
+      const own = (state.map.initialViewState as { bounds: unknown }).bounds
+      expect(own).toBeDefined()
+      expect(own).not.toEqual(all)
+    })
+
+    it("hands the scale the chosen trace's winds, not those of the page", () => {
+      const winds = [undefined, undefined]
+      render(tree(chosenOn('s1', { forecastWinds: winds as never })))
+      expect(state.scale.forecastWinds).toBe(winds)
+    })
+
+    it('mounts the map once, from « Tous » to a group, to another, and back', () => {
+      const { rerender } = render(tree())
+      rerender(tree(chosenOn('s1')))
+      rerender(tree(chosenOn('s2')))
+      rerender(tree(chosenOn(null)))
+      rerender(tree())
+      expect(state.mounts).toBe(1)
+    })
+
+    it('follows the traces of « Tous » exactly as before when none is chosen', () => {
+      render(tree())
+      expect(linePaint('s1')['line-color']).toBe(light(0))
+      expect(layerOf('line-s1-dashed')).toBeUndefined()
+      expect(state.legend.traces).toHaveLength(3)
     })
   })
 })

@@ -511,7 +511,7 @@ const members: ListSection = {
   ],
 }
 
-const PARTICIPANTS_SECTION = 'section[aria-labelledby="group-participants-title"]'
+const PARTICIPANTS_SECTION = 'section[aria-labelledby="ride-participants-title"]'
 const groupB = () => paths.rideGroup(VCM_SLUG, RIDE_SLUG, 'g-b')
 
 const participants: ListSection = {

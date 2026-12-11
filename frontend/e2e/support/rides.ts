@@ -94,16 +94,18 @@ export const ridePath = (teamSlug: string, rideSlug: string) =>
  * loaded page.
  */
 export async function openRide(page: Page, teamSlug: string, ride: RideDto) {
-  await page.goto(ridePath(teamSlug, ride.slug))
+  // `?vue=tous`: « Tous », the cards of the groups — the bare URL of a ride with several groups opens
+  // the reader's own group when they have one (docs/LEDGER_*.md WEB-310). Ignored by a solo ride.
+  await page.goto(`${ridePath(teamSlug, ride.slug)}?vue=tous`)
   await page.getByRole('heading', { level: 1, name: ride.name }).waitFor()
   await page.getByTestId('ride-groups').waitFor()
 }
 
 /**
  * The card of one ride group (`RideGroupCard`, a Mantine Paper holding the group's name as its own
- * text) — or, on a solo ride's page (ledger WEB-79), its group panel (`RideSoloGroupPanel`, same
+ * text) — or, on a solo ride's page (ledger WEB-79), its group panel (`RideGroupPanel`, same
  * shape: name, places, join, leader). A solo ride's figures and participants follow the panel,
- * outside it. Group names are unique per test, so a second match is a strict-mode error, not a guess.
+ * outside it. The group bar's links name the groups too, but are links, not Papers. Group names are unique per test, so a second match is a strict-mode error, not a guess.
  * The « Météo » section is a Paper too, and names each group in its picker: it is a `<section>`,
  * a group card is not.
  */

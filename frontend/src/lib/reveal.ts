@@ -73,6 +73,14 @@ export function withScrollToTop(state?: object | null): { scrollToTop: true } {
 }
 
 /**
+ * A navigation state that asks Layout to leave the scroll where it is on a new path (docs/LEDGER_*.md
+ * WEB-310): choosing a group on a ride's page changes the path, not the screen.
+ */
+export function withKeptScroll(state?: object | null): { keepScroll: true } {
+  return { ...(state ?? {}), keepScroll: true }
+}
+
+/**
  * Keeps an element at the screen position it has now while the page settles around it (a route
  * card that loads, answers that change above): every change of the page's size scrolls back by the
  * drift. Ends after `ms`, when the element is gone, or at the first scroll, key or touch by a person.

@@ -27,7 +27,7 @@ import { ownLeg, soloGroup } from '@/utils/soloGroup'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import { prefetchMemberComments, prefetchRoutesBulkChunked } from '@/config/prefetchHelpers'
 import { useAuthStore } from '@/store/authStore'
-import type { RideDto, RouteDetailDto } from '@/api/dto'
+import type { RideDto, RideGroupDto, RouteDetailDto } from '@/api/dto'
 import type { RouteParams } from '@/config/routes.types'
 import { paths } from '@/config/paths'
 
@@ -65,6 +65,28 @@ export function rideRouteSlugs(ride: RideDto | undefined): string[] {
   const slugs = (ride.groups ?? []).map((g) => g.routeSlug).filter((s): s is string => !!s)
   return Array.from(new Set(slugs)).sort()
 }
+
+/**
+ * Which group a ride of several shows (docs/LEDGER_*.md WEB-310): the URL's, else — at the ride's bare
+ * URL — the reader's; `undefined` is « Tous ». One function for the page and the prefetch, so both
+ * read the same participants key. A group the ride no longer has shows all of them (the page says so).
+ * `?vue=tous` is how a registered reader stays on « Tous » at the bare URL.
+ */
+export function shownGroup(
+  ride: RideDto | undefined,
+  groupId: string | undefined,
+  params: URLSearchParams
+): RideGroupDto | undefined {
+  const groups = ride?.groups ?? []
+  if (groups.length < 2) return undefined
+  if (groupId) return groups.find((g) => g.id === groupId)
+  if (params.get('vue') === 'tous') return undefined
+  return groups.find((g) => g.id === ride?.registeredGroupId)
+}
+
+/** « Tous » of a ride with several groups: the ride's URL, with the view that no registration overrides. */
+export const allGroupsPath = (teamSlug: string, rideSlug: string) =>
+  `${paths.ride(teamSlug, rideSlug)}?vue=tous`
 
 /**
  * The weather's request options, one object for the hook and the prefetch. No toast: the block
@@ -145,13 +167,17 @@ export function useRideDetailData(teamSlug?: string, rideSlug?: string) {
  * team answers the reader (`prefetchEntityTeam`). A solo
  * ride's page lists its group's participants inline (ledger WEB-79): their first page — or the one
  * `?q=`/`?p=` asks for — is one request, under the key `groupParticipantsParams` builds for the
- * list, and it waits for phase 2 because the group is only known once the ride is read.
+ * list, and it waits for phase 2 because the group is only known once the ride is read. A ride of
+ * several groups lists the participants of the group it shows (`shownGroup`: the URL's, else the
+ * reader's), or the whole ride's on « Tous » — the same page serves the ride's and a group's URL
+ * (WEB-310), so `groupId` is the group route's.
  */
 export async function prefetchRideDetail(
   queryClient: QueryClient,
   teamSlug: string,
   rideSlug: string,
-  url: URL
+  url: URL,
+  groupId?: string
 ): Promise<void> {
   await Promise.all([
     prefetchGetRideQuery(queryClient, teamSlug, rideSlug),
@@ -159,7 +185,7 @@ export async function prefetchRideDetail(
   ])
 
   const ride = queryClient.getQueryData<RideDto>(getGetRideQueryKey(teamSlug, rideSlug))
-  const solo = soloGroup(ride)
+  const listed = soloGroup(ride) ?? shownGroup(ride, groupId, url.searchParams)
   const filters = readUrlFilters(url.searchParams, {
     schema: groupParticipantFiltersSchema,
     alias: groupParticipantFiltersAlias,
@@ -185,8 +211,8 @@ export async function prefetchRideDetail(
           queryClient,
           teamSlug,
           rideSlug,
-          solo
-            ? groupParticipantsParams(solo.id, filters)
+          listed
+            ? groupParticipantsParams(listed.id, filters)
             : participantsPageParams(filters.search, filters.page),
           { request: LIST_REQUEST }
         )

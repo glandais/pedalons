@@ -1,3 +1,4 @@
+import type { FilterSpecification } from 'maplibre-gl'
 import type { RelativeWind, TrackDto } from '@/api/dto'
 import { createGradientLineFeatures } from '@/components/map/mapUtils'
 import { windLineColorAt, type WindColoring } from '@/hooks/useRouteWindColors'
@@ -27,3 +28,6 @@ export function windTraceLines(
     { slopeColor: () => neutralColor }
   )
 }
+
+/** The features `createGradientLineFeatures` marks `dashed`: they get the dashed layer of a trace. */
+export const DASHED_FILTER: FilterSpecification = ['==', ['get', 'dashed'], true]

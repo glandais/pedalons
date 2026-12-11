@@ -14,6 +14,8 @@ import classes from './ChildCard.module.css'
 interface ChildCardProps {
   /** The child's own page: the name's link, stretched over the whole card. */
   href: string
+  /** The navigation state of the link (`withKeptScroll`). */
+  linkState?: object
   name: string
   /** Before the name: a ride group's trace colour, a stage's number or logo. */
   marker?: ReactNode
@@ -59,6 +61,7 @@ interface ChildCardProps {
  */
 export function ChildCard({
   href,
+  linkState,
   name,
   marker,
   nameTrailing,
@@ -95,6 +98,7 @@ export function ChildCard({
           <Anchor
             component={PrefetchLink}
             to={href}
+            state={linkState}
             fw={500}
             c="inherit"
             underline="hover"

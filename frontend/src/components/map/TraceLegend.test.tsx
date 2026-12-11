@@ -219,6 +219,27 @@ describe('TraceLegendControl (WEB-283)', () => {
     expect(screen.queryByTestId('trace-list')).toBeNull()
   })
 
+  // A ride of several routes with a group chosen (WEB-310)
+  it('names the chosen trace above its colours, the others below, without opening', async () => {
+    pointer(true)
+    show({
+      content: { mode: 'grade' },
+      traces,
+      onTraceToggle: () => {},
+      subject: { label: 'Chill', distance: 74300 },
+    })
+    expect(screen.getByLabelText('Légende')).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByLabelText('Légende'))
+    const subject = await screen.findByTestId('trace-subject')
+    expect(plain(subject.textContent)).toBe('Chill74,3 km')
+    const colours = screen.getByTestId('trace-legend')
+    const others = screen.getByText('Autres parcours')
+    const follows = Node.DOCUMENT_POSITION_FOLLOWING
+    expect(subject.compareDocumentPosition(colours) & follows).toBeTruthy()
+    expect(colours.compareDocumentPosition(others) & follows).toBeTruthy()
+    expect(others.compareDocumentPosition(screen.getByTestId('trace-list')) & follows).toBeTruthy()
+  })
+
   it('waits for its button on a single trace, and has none with nothing to say', () => {
     pointer(true)
     show({ content: { mode: 'grade' } })

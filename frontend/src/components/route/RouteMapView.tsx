@@ -44,7 +44,7 @@ const OVERLAY_PROFILE_HEIGHT = 'clamp(140px, 38%, 200px)'
  */
 export type ProfilePlacement = 'below' | 'overlay'
 
-interface RouteMapViewProps {
+export interface RouteMapViewProps {
   route: MappableRoute
   /** When set, shows a fullscreen action linking to this path (built by the caller via paths.xxx). */
   fullscreenPath?: string

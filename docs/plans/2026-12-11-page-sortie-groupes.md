@@ -46,8 +46,14 @@ panneau par-dessus (il cache les autres groupes).
 | Interrupteur | Parcours + les calques ; un calque choisit son groupe, sinon le premier qui a un parcours | Les calques que ce groupe peut offrir, Pente par défaut |
 | Météo (`#meteo`) | Un tableau, une ligne par groupe ; sur téléphone, les lignes météo des cartes suffisent | La section complète, point partagé avec la carte (`WEB-117`) |
 | Personnes inscrites | Toute la sortie | Le groupe |
-| « GPS » de l'en-tête | Le groupe où l'on participe, comme aujourd'hui | Le groupe choisi |
+| « GPS » | Dans l'en-tête : le groupe où l'on participe, comme avant | À côté du nom du groupe choisi |
+| Consignes | En haut de la colonne | Sous les chiffres du groupe |
 
+- Choisir un groupe ou « Tous » fait défiler jusqu'à la barre si on est plus haut ; plus bas, passer d'un groupe à l'autre
+  ne bouge rien, entrer dans « Tous » ou en sortir y ramène.
+- La barre met le groupe de la personne juste après « Tous ». Sur grand écran, elle prend plusieurs lignes au besoin (trois
+  au plus).
+- Légende : le groupe choisi nommé au-dessus des couleurs, les « Autres parcours » dessous.
 - Téléphone : la barre passe sous l'en-tête et défile ; le groupe choisi reste visible. « Rejoindre » ou « Changer
   pour… » est collé en bas de l'écran quand un groupe est choisi, et n'est alors nulle part ailleurs.
 - Un seul bouton plein par carte, jamais de confirmation, aucun nom pour une personne non membre (`API-144`).

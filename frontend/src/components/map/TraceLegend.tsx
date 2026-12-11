@@ -224,12 +224,25 @@ interface TraceLegendControlProps {
    */
   traces?: readonly TraceOption[]
   onTraceToggle?: (id: string) => void
+  /**
+   * The trace the colours are about, when the map has others (a ride's chosen group,
+   * docs/LEDGER_*.md WEB-310): it is named above its colours and `traces` are the others, below. The
+   * page already says which group is chosen: the panel waits for its button.
+   */
+  subject?: { label: string; distance: number }
 }
 
 /** The « Légende » button of a map's display column and its panel. */
-export function TraceLegendControl({ content, traces, onTraceToggle }: TraceLegendControlProps) {
+export function TraceLegendControl({
+  content,
+  traces,
+  onTraceToggle,
+  subject,
+}: TraceLegendControlProps) {
   const { t } = useTranslation()
-  const several = !!traces && traces.length > 1 && !!onTraceToggle
+  const { distance } = useUnits()
+  const listed = !!traces && traces.length > 0 && !!onTraceToggle
+  const several = listed && !subject && traces.length > 1
   const { setOpened } = useMapPanel('legend')
   const roomy = useMediaMatch(OPEN_ON_ARRIVAL)
   const arrived = useRef(false)
@@ -239,7 +252,7 @@ export function TraceLegendControl({ content, traces, onTraceToggle }: TraceLege
     setOpened(true)
   }, [several, roomy, setOpened])
 
-  if (!content && !several) return null
+  if (!content && !listed) return null
   return (
     <MapPanel
       id="legend"
@@ -249,11 +262,30 @@ export function TraceLegendControl({ content, traces, onTraceToggle }: TraceLege
       title={t('map.legend.title')}
       icon={<IconListDetails size={20} />}
       width={300}
-      stays={several}
+      stays={listed}
     >
-      {several && <TraceList traces={traces} onToggle={onTraceToggle} />}
-      {several && content && <Divider my="sm" />}
+      {subject && (
+        <Group gap="xs" wrap="nowrap" mb="xs" data-testid="trace-subject">
+          <Text size="sm" fw={600} lineClamp={2} style={{ flex: 1 }}>
+            {subject.label}
+          </Text>
+          <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+            {distance(subject.distance)}
+          </Text>
+        </Group>
+      )}
+      {!subject && listed && <TraceList traces={traces} onToggle={onTraceToggle} />}
+      {!subject && listed && content && <Divider my="sm" />}
       {content && <TraceLegend content={content} />}
+      {subject && listed && (
+        <>
+          <Divider my="sm" />
+          <Text size="sm" fw={600} mb="xs">
+            {t('map.traces.others')}
+          </Text>
+          <TraceList traces={traces} onToggle={onTraceToggle} />
+        </>
+      )}
     </MapPanel>
   )
 }

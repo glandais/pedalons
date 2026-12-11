@@ -27,7 +27,6 @@ import {
   canSwitchTo,
   groupAction,
   groupWindLeg,
-  prefetchRideGroup,
   prefetchRideGroupMap,
   rideGroupDataRedirect,
   routeToCome,
@@ -98,39 +97,6 @@ describe('prefetchRideGroupMap (WEB-117)', () => {
     // No participants nor GPS services: the map mounts neither, even signed in
     expect(requests.urls.some((u) => u.endsWith('/participants'))).toBe(false)
     expect(requests.urls.some((u) => u.includes('gps'))).toBe(false)
-  })
-})
-
-describe('prefetchRideGroup: participants are members-only (API-144)', () => {
-  beforeEach(() => {
-    requests.urls = []
-    requests.responses = {}
-  })
-  // The ride's computed rights decide (docs/LEDGER_*.md WEB-166), not the team's role.
-  const run = (canSeeParticipants: boolean) => {
-    requests.responses['/api/teams/np/rides/sortie'] = {
-      slug: 'sortie',
-      groups: [g('g1'), g('g2')],
-      team: { slug: 'np', accessible: canSeeParticipants },
-      permissions: { canSeeParticipants },
-    }
-    return prefetchRideGroup(
-      new QueryClient(),
-      'np',
-      'sortie',
-      'g1',
-      new URL('https://pedalons.fr/equipes/np/sorties/sortie/groupes/g1')
-    )
-  }
-
-  it('reads them for a member', async () => {
-    await run(true)
-    expect(requests.urls.filter((u) => u.endsWith('/participants'))).toHaveLength(1)
-  })
-
-  it('makes no /participants request for a non-member', async () => {
-    await run(false)
-    expect(requests.urls.some((u) => u.endsWith('/participants'))).toBe(false)
   })
 })
 

@@ -12,7 +12,6 @@ import {
   rideMapDataRedirect,
 } from '@/pages/ride/rideDetailData'
 import {
-  prefetchRideGroup,
   prefetchRideGroupMap,
   rideGroupDataRedirect,
   rideGroupMapDataRedirect,
@@ -816,15 +815,17 @@ export const routesConfig: RoutesConfig = [
     meta: rideMeta,
   },
   {
-    // One group of a ride (ledger WEB-77): the ride page's reads, plus the group's participants.
+    // One group of a ride (ledger WEB-77): the ride's page opened on that group (WEB-310). The same
+    // component reference as `ride-detail`, which is what keeps the page — its map — mounted from
+    // one address to the other: no parent route, no second `lazyPage` of that module.
     id: 'ride-group',
     paths: pathVariants.rideGroup(':teamSlug', ':rideSlug', ':groupId'),
-    component: pages.RideGroupPage,
+    component: pages.RideDetailPage,
     auth: 'public',
     parentId: 'ride-detail',
     breadcrumb: { type: 'dynamic', entity: 'rideGroup' },
     prefetch: (queryClient, params, url) =>
-      prefetchRideGroup(queryClient, params.teamSlug!, params.rideSlug!, params.groupId!, url),
+      prefetchRideDetail(queryClient, params.teamSlug!, params.rideSlug!, url, params.groupId),
     // A ride with at most one group has no group page: its own page is the group's (WEB-79).
     dataRedirect: rideGroupDataRedirect,
     meta: rideGroupMeta,

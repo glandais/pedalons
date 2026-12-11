@@ -9,6 +9,18 @@ import { WaypointDetails } from '../route/WaypointDetails'
 export const WAYPOINT_HIT_LAYER = 'route-waypoints-hit'
 
 /**
+ * The layers `WaypointLayer` draws, in drawing order: a map that lifts a trace above the others
+ * lifts these with it, symbol layers that the lifted trace would otherwise cover (WEB-310).
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- a list of ids, read by the maps
+export const WAYPOINT_LAYERS = [
+  WAYPOINT_HIT_LAYER,
+  'route-waypoints',
+  'route-waypoints-label',
+  'route-waypoints-label-hover',
+] as const
+
+/**
  * From this zoom on, a waypoint shows its name; below, only its pictogram, the name on hover. A
  * route can carry dozens of waypoints whose names overlap into an unreadable mass once zoomed out.
  */

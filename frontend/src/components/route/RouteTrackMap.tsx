@@ -6,7 +6,7 @@ import {
   MapLayerMouseEvent,
   ViewStateChangeEvent,
 } from 'react-map-gl/maplibre'
-import type { FilterSpecification, PaddingOptions } from 'maplibre-gl'
+import type { PaddingOptions } from 'maplibre-gl'
 import { Box } from '@mantine/core'
 import { useUncontrolled } from '@mantine/hooks'
 import { StartMarker, EndMarker, HoverMarker, KmMarkersLayer } from '../map/MapMarkers'
@@ -28,10 +28,8 @@ import type { WaypointSelection } from '@/lib/waypoints'
 import { useHideTrackKey } from '@/hooks/useHideTrackKey'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import type { MappableRoute } from './RouteMapView'
+import { DASHED_FILTER } from './routesMapWind'
 // maplibre-gl CSS is provided by maplibre-theme in index.css
-
-/** The features `createGradientLineFeatures` marks `dashed`: they get the dashed layer. */
-const DASHED_FILTER: FilterSpecification = ['==', ['get', 'dashed'], true]
 
 const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 

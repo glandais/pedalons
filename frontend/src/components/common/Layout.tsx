@@ -100,8 +100,11 @@ export function Layout() {
   useEffect(() => {
     const pathChanged = lastPath.current !== pathname
     lastPath.current = pathname
-    const asked = (location.state as { scrollToTop?: boolean } | null)?.scrollToTop === true
-    if (navigationType === 'PUSH' && (pathChanged || asked)) {
+    const state = location.state as { scrollToTop?: boolean; keepScroll?: boolean } | null
+    const asked = state?.scrollToTop === true
+    // `keepScroll` (`withKeptScroll`): the path changes, the screen does not — a ride's group bar
+    // (docs/LEDGER_*.md WEB-310).
+    if (navigationType === 'PUSH' && (asked || (pathChanged && !state?.keepScroll))) {
       window.scrollTo(0, 0)
     }
   }, [location.key, pathname, navigationType]) // eslint-disable-line react-hooks/exhaustive-deps -- `location.state` rides with the key

@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { captureAnchor, focusAndReveal, revealNearest, REVEAL_TOP, withScrollToTop } from './reveal'
+import {
+  captureAnchor,
+  focusAndReveal,
+  revealNearest,
+  REVEAL_TOP,
+  withKeptScroll,
+  withScrollToTop,
+} from './reveal'
 
 /** An element whose viewport rect is whatever the test says. */
 function at(top: number, bottom: number) {
@@ -86,5 +93,10 @@ describe('reveal', () => {
   it('merges the state of a navigation with the request to start at the top', () => {
     expect(withScrollToTop()).toEqual({ scrollToTop: true })
     expect(withScrollToTop({ a: 1 })).toEqual({ a: 1, scrollToTop: true })
+  })
+
+  it('merges the state of a navigation with the request to keep the scroll', () => {
+    expect(withKeptScroll()).toEqual({ keepScroll: true })
+    expect(withKeptScroll({ a: 1 })).toEqual({ a: 1, keepScroll: true })
   })
 })

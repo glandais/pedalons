@@ -10,6 +10,15 @@ import {
   withMapColor,
 } from '@/hooks/filters/mapColorFilters'
 
+describe('the ride and group pages', () => {
+  it('are one component, which keeps the page and its map mounted between groups (WEB-310)', () => {
+    const detail = routesConfig.find((r) => r.id === 'ride-detail')
+    const group = routesConfig.find((r) => r.id === 'ride-group')
+    expect(detail?.component).toBeDefined()
+    expect(group?.component).toBe(detail?.component)
+  })
+})
+
 /** The group's fullscreen map (ledger WEB-117): a web route only, generated from routes.yaml. */
 describe('the rideGroupMap route', () => {
   it('builds the paths of the plan, in both languages', () => {

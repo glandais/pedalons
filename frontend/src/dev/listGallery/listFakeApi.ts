@@ -96,6 +96,8 @@ const AT_REST = {
   ride: ok(ride({ registered: true })),
   rideWeather: ok({ legs: ride().groups.map((g) => weatherLeg(g)) }),
   participants: page('participants', GROUP_B_PEOPLE, GROUP_B_PEOPLE.length, 50),
+  /** The thread under a ride (its page has it for a member, whichever group it opens on): empty. */
+  rideComments: ok({ items: [], total: 0, itemTotal: 0, page: 0, size: 20 }),
   routesBulk: ok({ routes: [...routeDetails().values()] }),
   notifications: ok({ items: NOTIFICATIONS, total: 47, unreadCount: 2, page: 0, size: 20 }),
   templates: page('templates', TEMPLATES, 47, 20),
@@ -144,6 +146,7 @@ const routes: Array<
   ['get', /^\/api\/teams\/[^/]+\/ride-templates$/, () => 'templates'],
   ['get', /^\/api\/teams\/[^/]+\/rides\/[^/]+\/participants$/, () => 'participants'],
   ['get', /^\/api\/teams\/[^/]+\/rides\/[^/]+\/weather$/, () => 'rideWeather'],
+  ['get', /^\/api\/teams\/[^/]+\/rides\/[^/]+\/comments$/, () => 'rideComments'],
   ['get', /^\/api\/teams\/[^/]+\/rides\/[^/]+$/, () => 'ride'],
   ['get', /^\/api\/teams\/[^/]+$/, () => 'team'],
 ]

@@ -1,12 +1,27 @@
-import { lazy, useState } from 'react'
-import { Stack } from '@mantine/core'
-import type { WeatherAttributionDto } from '@/api/dto'
+import { lazy } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Box, Stack, Text } from '@mantine/core'
+import {
+  ElevationState,
+  type RouteDetailDto,
+  type WeatherAttributionDto,
+  type WeatherLegDto,
+} from '@/api/dto'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { DeferredMap } from '@/components/map/DeferredMap'
-import { ColorByControl } from '@/components/route/ColorByControl'
+import {
+  ColorByControl,
+  type ColorByOption,
+  type LineModeOption,
+} from '@/components/route/ColorByControl'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
+import type { RouteMapColorBy } from '@/components/route/RouteMapPanel'
+import { RouteSurfaceSummary } from '@/components/route/RouteSurfaceSummary'
+import { RouteWaypointList } from '@/components/route/RouteWaypointList'
 import { framedMapHeight } from '@/components/route/routeMapLayout'
 import { useMapHeight } from '@/hooks/useResponsive'
+import { useWaypointSelection } from '@/hooks/useWaypointSelection'
+import { useWindColorMode } from '@/hooks/useWindColorMode'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 
 // Lazy load the map component (pulls in map-vendor ~1MB and chart-vendor ~150KB)
@@ -15,26 +30,42 @@ const RoutesMapView = lazy(() =>
 )
 
 /**
- * What colours the traces of a ride's map of several routes: one colour per route (the default), the
- * wind on the reader's group's route, or its grade and wind together (ledger WEB-247). The map's own, as `TripMapMode` is the trip overview's.
+ * The group whose layers a ride's map offers: the one chosen in the page's bar, else the reader's,
+ * else the first with a route (docs/LEDGER_*.md WEB-310).
  */
-export type RideMapMode = 'routes' | 'wind' | 'difficulty'
+export interface RideMapLayerGroup {
+  /** Its title, as on the page's bar: names its trace in the legend. */
+  label: string
+  /** Its map item (`routeItemId`). */
+  itemId: string
+  /** From the ride's one `/routes/bulk` read; undefined while it loads. */
+  route: RouteDetailDto | undefined
+  /** Its leg of the forecast, only when the wind modes are on offer (the page decides). */
+  leg: WeatherLegDto | undefined
+  /** Its fullscreen map, opened in the mode the line is in. */
+  fullscreenPath: (colorBy: RouteMapColorBy) => string
+}
 
 /**
- * A ride's map of several routes — one trace per distinct route (`rideMapRoutes`) — and, for a
- * reader registered in a group whose leg has a forecast, its Météo mode (ledger WEB-178): **that
- * group's** route coloured by its wind, with its badges, under a « Parcours | Météo | Difficulté » switch
- * (the last, the grade and the wind together, WEB-247); the
- * other routes turn to the line's neutral colour, two of theirs being the wind's own (ledger WEB-283). Never the default; a reader registered
- * nowhere has no switch — each group has the mode on its own page —, and a refetch losing the
- * forecast falls back on the routes' colours. Choosing Météo or Difficulté selects the group's route, so the
- * profile beside the map is the one the wind is laid on.
+ * The one map of a ride of several groups — « Tous » and each group alike, on the same instance
+ * (docs/LEDGER_*.md WEB-310). « Tous »: one trace per distinct route (`rideMapRoutes`), one colour
+ * each, under a « Parcours | Pente | … » switch whose layers are open to whoever reads the ride:
+ * choosing one goes to a group's address in that mode (`onLayer`). With a group chosen (`grouped`):
+ * its trace in the mode of `?color=` (the grade by default, as every map of one route, WEB-178 revisited),
+ * with its profile, waypoints and fullscreen map, the other routes neutral; a group without route
+ * leaves every trace neutral and offers no layer.
  */
 export function RideOverviewMap({
   items,
   teamSlug,
-  winds,
+  grouped,
+  layerGroup,
+  onLayer,
   attribution,
+  timezone,
+  selectedCheckpoint,
+  onSelectCheckpoint,
+  forecasts,
   highlightedItemId,
   onItemHover,
   selectedItemId,
@@ -43,62 +74,105 @@ export function RideOverviewMap({
   /** One per distinct route, stable across hovers (the map would refetch and refit on a new array). */
   items: MapRouteItem[]
   teamSlug: string
-  /**
-   * The wind of the reader's group's route, by map item id (`rideMapWinds`, stable while the
-   * forecast is); empty: no Météo mode.
-   */
-  winds: ReadonlyMap<string, MapItemWind>
-  /** The forecast's credit, owed while the wind colours a trace. */
+  /** A group is chosen in the page's bar: its layers, without « Parcours ». */
+  grouped: boolean
+  /** The group whose layers the switch offers; none: no layer. */
+  layerGroup?: RideMapLayerGroup
+  /** On « Tous », a layer was asked for: the page goes to that group's address in this mode. */
+  onLayer: (colorBy: ColorByOption) => void
+  /** The forecast's credit, owed while the wind colours the line. */
   attribution?: WeatherAttributionDto
+  /** The ride's zone: the passages of the forecast's points read in it. */
+  timezone: string
+  /** The checkpoint whose badge is lit, when the page shares it with « Heure par heure » (WEB-117). */
+  selectedCheckpoint?: number | null
+  onSelectCheckpoint?: (index: number | null) => void
+  /** The forecasts by map item id (`rideMapWinds`): the profile's tooltip says the wind on « Tous ». */
+  forecasts: ReadonlyMap<string, MapItemWind>
   highlightedItemId: string | null
   onItemHover: (itemId: string | null) => void
   selectedItemId: string | null
   onItemSelect: (itemId: string) => void
 }) {
-  const [chosenMode, setChosenMode] = useState<RideMapMode>('routes')
-  // The one route the wind is laid on: the reader's group's.
-  const [windItemId, wind] = [...winds][0] ?? []
-  const mode: RideMapMode = wind ? chosenMode : 'routes'
-  const windMode = mode === 'routes' ? undefined : mode
-  const setMode = (next: RideMapMode) => {
-    setChosenMode(next)
-    if (next !== 'routes' && windItemId) onItemSelect(windItemId)
-  }
+  const { t } = useTranslation()
+  // Always called: on « Tous » only its `options` are read, the layers it can offer
+  const mode = useWindColorMode({
+    tracks: layerGroup?.route?.tracks,
+    leg: layerGroup?.leg,
+    attribution,
+    subject: 'group',
+    timezone,
+    openIndex: selectedCheckpoint,
+    onOpenChange: onSelectCheckpoint,
+  })
+  const { selection, setSelection, mapBoxRef, selectFromList } = useWaypointSelection()
+
+  const chosen = grouped
+    ? {
+        itemId: layerGroup?.itemId ?? null,
+        label: layerGroup?.label,
+        colorBy: mode.plannerColorBy,
+        ...mode.mapProps,
+        fullscreenPath: layerGroup?.fullscreenPath(mode.colorBy),
+        waypointSelection: selection,
+        onWaypointSelectionChange: setSelection,
+      }
+    : undefined
 
   const mapHeight = useMapHeight('sticky')
+  const route = grouped ? layerGroup?.route : undefined
+
+  const control = grouped
+    ? {
+        value: mode.colorBy as LineModeOption,
+        options: (layerGroup ? mode.options : []) as LineModeOption[],
+        onChange: (next: LineModeOption) => mode.setColorBy(next as ColorByOption),
+      }
+    : {
+        value: 'routes' as LineModeOption,
+        options: (layerGroup ? ['routes', ...mode.options] : ['routes']) as LineModeOption[],
+        onChange: (next: LineModeOption) => {
+          if (next !== 'routes') onLayer(next as ColorByOption)
+        },
+      }
 
   return (
     <Stack gap="xs">
       <ErrorBoundary variant="inline">
-        <DeferredMap height={framedMapHeight(mapHeight)}>
-          <RoutesMapView
-            variant="sticky"
-            items={items}
-            teamSlug={teamSlug}
-            highlightedItemId={highlightedItemId}
-            onItemHover={onItemHover}
-            selectedItemId={selectedItemId}
-            onItemSelect={onItemSelect}
-            winds={windMode && winds}
-            windColoring={windMode}
-            windAttribution={windMode ? attribution : undefined}
-            windLegend={
-              windMode && wind
-                ? { mode: windMode, leg: wind.leg, subject: 'group', attribution }
-                : undefined
-            }
-            forecasts={winds}
-            // A single trace's only; the badges of the two weather modes take their place (WEB-146)
-            kmMarkers={items.length === 1 && !windMode}
-          />
-        </DeferredMap>
+        <Box ref={mapBoxRef}>
+          <DeferredMap height={framedMapHeight(mapHeight)}>
+            <RoutesMapView
+              variant="sticky"
+              items={items}
+              teamSlug={teamSlug}
+              highlightedItemId={highlightedItemId}
+              onItemHover={onItemHover}
+              selectedItemId={selectedItemId}
+              onItemSelect={onItemSelect}
+              forecasts={forecasts}
+              // A single trace's only (WEB-146)
+              kmMarkers={items.length === 1}
+              chosen={chosen}
+            />
+          </DeferredMap>
+        </Box>
       </ErrorBoundary>
-      <ColorByControl
-        value={mode}
-        onChange={setMode}
-        options={wind ? ['routes', 'wind', 'difficulty'] : ['routes']}
-        testId="ride-map-mode"
-      />
+      <ColorByControl {...control} testId="ride-map-mode" />
+      {route && (
+        <>
+          {route.elevationState === ElevationState.PENDING && (
+            <Text size="xs" c="dimmed">
+              {t('routes.detail.elevationRefining')}
+            </Text>
+          )}
+          <RouteSurfaceSummary tracks={route.tracks} />
+          <RouteWaypointList
+            waypoints={route.waypoints}
+            selected={selection?.waypoint ?? null}
+            onSelect={selectFromList}
+          />
+        </>
+      )}
     </Stack>
   )
 }

@@ -64,8 +64,11 @@ export function useScrollRestoration(): void {
 
   useLayoutEffect(() => {
     if (navigationType !== 'POP') return
-    const target = positions.get(key) ?? 0
-    if (target === 0) return
+    // An entry never left has no position (the first load, a native hash jump): nothing to restore.
+    // One left at the top has one, 0 — it counts when the page is not remounted: back from a group
+    // to its ride (docs/LEDGER_*.md WEB-310).
+    const target = positions.get(key)
+    if (target === undefined) return
 
     let attempts = 0
     let cancel: (() => void) | undefined

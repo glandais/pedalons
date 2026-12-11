@@ -54,11 +54,11 @@ export function rideMapRoutes(ride: RideDto | undefined): RideMapRoutes {
 }
 
 /**
- * The Météo mode of the ride page's map of several routes (ledger WEB-178): the wind of **the
- * reader's group** — the one they are registered in, or a solo ride's only group — on the route it
- * rides, by map item id. One entry at most; empty when the reader has no group, when the group has
- * no route, or when its leg offers no wind (`groupWindLeg`, the group page's own rule) — the map
- * then has no Météo mode, each group keeping it on its own page.
+ * The forecast of **the reader's group** — the one they are registered in, or a solo ride's only
+ * group — on the route it rides, by map item id (ledger WEB-178, revised by WEB-310). One entry at
+ * most; empty when the reader has no group, when the group has no route, or when its leg offers no
+ * wind (`groupWindLeg`, the group page's own rule). Since the ride's one map has the layers of the
+ * group chosen, it only serves the profile's tooltip on « Tous », which says that wind.
  */
 export function rideMapWinds(
   ride: RideDto | undefined,

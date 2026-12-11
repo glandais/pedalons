@@ -4,7 +4,7 @@ import { ParticipantsSection } from '@/components/publication/ParticipantsSectio
 /**
  * Everyone riding with the group — or, without `group`, with the whole ride (a ride page with
  * several groups): the shared `ParticipantsSection` (docs/LEDGER_*.md WEB-155) on the ride's
- * source, under the key `prefetchRideGroup` and, for a solo ride, `prefetchRideDetail` fill
+ * source, under the key `prefetchRideDetail` fills
  * through `groupParticipantsParams` (`participantsPageParams` for the whole ride).
  */
 export function GroupParticipantsSection({
