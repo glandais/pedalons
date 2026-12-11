@@ -94,6 +94,12 @@ class _PreferencesSectionState extends ConsumerState<PreferencesSection> {
                 value: UnitSystem.imperial,
                 label: 'profile.unitOptions.imperial'.tr(),
               ),
+              // Milles, mph et pieds, mais °C et mm (ledger `API-103`).
+              PdlSegment<UnitSystem>(
+                key: keys.profile.unitSegment(UnitSystem.uk),
+                value: UnitSystem.uk,
+                label: 'profile.unitOptions.uk'.tr(),
+              ),
             ],
           ),
           const SizedBox(height: 6),

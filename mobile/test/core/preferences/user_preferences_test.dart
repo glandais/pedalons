@@ -30,6 +30,13 @@ void main() {
       },
     );
 
+    test('le miroir relit UK (ledger API-103)', () async {
+      final SharedPreferences prefs = await mirrorWith(<String, Object>{
+        'prefs.unitSystem': 'UK',
+      });
+      expect(readMirror(prefs).unitSystem, UnitSystem.uk);
+    });
+
     test('un miroir vide donne les défauts, pas une erreur', () async {
       final SharedPreferences prefs = await mirrorWith(<String, Object>{});
       final UserPreferences p = readMirror(prefs);

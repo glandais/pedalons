@@ -183,6 +183,7 @@ void main() {
 
       expect(find.text('Métrique'), findsOneWidget);
       expect(find.text('Impérial'), findsOneWidget);
+      expect(find.text('Royaume-Uni'), findsOneWidget);
       expect(find.text('Fuseau horaire'), findsOneWidget);
       // Jamais choisi : le fuseau de l'appareil.
       expect(find.text('Fuseau de l\'appareil'), findsOneWidget);
@@ -231,6 +232,28 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Fuseau de l\'appareil'), findsNothing);
+      },
+    );
+
+    // Ledger `API-103` : milles et pieds, mais °C et mm.
+    testWidgets(
+      'choisir Royaume-Uni part au serveur et passe l\'exemple en milles',
+      (WidgetTester tester) async {
+        final _FakeUsersClient users = _FakeUsersClient();
+        await mount(tester, const PreferencesSection(), users: users);
+
+        await tester.tap(find.byKey(keys.profile.unitSegment(UnitSystem.uk)));
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+
+        expect(
+          users.preferenceCalls.map((UserPreferencesRequest r) => r.unitSystem),
+          <String?>['UK'],
+        );
+        // 66,5 km = 41,3 mi ; 413 m = 1 355 ft.
+        expect(find.textContaining('41,3'), findsOneWidget);
+        expect(find.textContaining('355'), findsOneWidget);
       },
     );
 

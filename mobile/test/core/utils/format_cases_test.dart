@@ -40,9 +40,11 @@ void main() {
   tearDown(() => AppFormatters.setDisplayTimezone(null));
 
   String render(Map<String, dynamic> c) {
-    final UnitSystem units = c['units'] == 'imperial'
-        ? UnitSystem.imperial
-        : UnitSystem.metric;
+    final UnitSystem units = switch (c['units']) {
+      'imperial' => UnitSystem.imperial,
+      'uk' => UnitSystem.uk,
+      _ => UnitSystem.metric,
+    };
     final DateTime? now = c['now'] == null
         ? null
         : DateTime.parse(c['now'] as String);

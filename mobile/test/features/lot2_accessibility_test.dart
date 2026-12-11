@@ -9,7 +9,6 @@ import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
-import 'package:pedalons/core/units/unit_system.dart';
 import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/features/rides/domain/ride_group_action.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_group_card.dart';
@@ -146,9 +145,10 @@ void main() {
       for (final UnitSystem units in <UnitSystem>[
         UnitSystem.metric,
         UnitSystem.imperial,
+        UnitSystem.uk,
       ]) {
         final String mode = brightness == Brightness.light ? 'clair' : 'sombre';
-        final String system = units.isImperial ? 'impérial' : 'métrique';
+        final String system = units.name;
 
         testWidgets('rien ne déborde à ×1,0 et ×2,0 — $mode, $system', (
           WidgetTester tester,

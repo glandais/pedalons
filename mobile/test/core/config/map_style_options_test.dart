@@ -87,10 +87,16 @@ void main() {
       expect(label(UnitSystem.imperial, 20), '1\u00a0mi');
     });
 
+    test('Royaume-Uni : pieds puis milles, comme l’impérial', () {
+      expect(label(UnitSystem.uk, 1), '200\u00a0ft');
+      expect(label(UnitSystem.uk, 20), '1\u00a0mi');
+    });
+
     test('la barre ne dépasse jamais la largeur demandée', () {
       for (final UnitSystem units in <UnitSystem>[
         UnitSystem.metric,
         UnitSystem.imperial,
+        UnitSystem.uk,
       ]) {
         for (final double mpp in <double>[0.5, 3, 47, 800, 12000]) {
           final PdlMapScaleStep step = mapScaleFor(units).pick(mpp, 100)!;

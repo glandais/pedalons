@@ -10,6 +10,8 @@ enum UnitSystem {
   metric('METRIC'),
   @JsonValue('IMPERIAL')
   imperial('IMPERIAL'),
+  @JsonValue('UK')
+  uk('UK'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
