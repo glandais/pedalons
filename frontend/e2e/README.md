@@ -175,12 +175,12 @@ look cdp --page planner - <shot.png> --boxes …` measures it where it is (`-`: 
 ## In CI
 
 `.github/workflows/e2e.yml` runs the whole suite **every night on `develop`** and **on demand**
-(Actions › E2E › Run workflow), never on pull requests. It builds both images on a GitHub-hosted
-runner, starts this same stack with `scripts/e2e.sh up`, and uploads the report, the traces and the
-stack's logs when something fails. The routing key comes from the repository secret
+(Actions › E2E › Run workflow), never on pull requests. One job builds both images, then four GitHub-hosted
+runners each start this same stack with `scripts/e2e.sh up` and run a quarter of the suite
+(`--shard=n/4`). A failing shard uploads its report, traces and stack logs as `e2e-report-<n>`. The routing key comes from the repository secret
 `STADIAMAPS_API_KEY`, so the planner's one real-router test runs there too (one billed request per
-Playwright project and run; without the secret it simulates the router like the others). The job's first step fails
-unless `.env.e2e` still points the mailer at mailpit.
+Playwright project and run; without the secret it simulates the router like the others). Each shard fails before
+starting anything unless `.env.e2e` still points the mailer at mailpit.
 
 ## Why a separate stack
 

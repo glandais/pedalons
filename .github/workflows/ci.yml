@@ -10,9 +10,13 @@ on:
 permissions:
   contents: read
 
+# Une PR : le nouveau push annule le run précédent, « changes » compare toute la PR à develop.
+# Un push sur develop : un groupe par commit, jamais annulé. « changes » n'y compare que ce push :
+# un run annulé laisserait son module sans test jusqu'au prochain push qui le touche
+# (docs/LEDGER_*.md OPS-82).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -34,12 +38,16 @@ jobs:
         with:
           base: develop
           filters: |
+            ci: &ci
+              - '.github/workflows/ci.yml'
             backend:
+              - *ci
               - 'backend/**'
               - 'pom.xml'
               # The backend's tests run the images pinned there, static-map's among them (ContainerImages).
               - 'docker-compose.yml'
             frontend:
+              - *ci
               - 'frontend/**'
               # The help pages are checked against the app's labels (helpPages.test.ts).
               - 'mobile/assets/l10n/**'
@@ -48,8 +56,10 @@ jobs:
               - 'scripts/generate-map-colors.mjs'
               - 'scripts/lib/**'
             mobile:
+              - *ci
               - 'mobile/**'
             karoo:
+              - *ci
               - 'karoo/**'
             dependency-graph:
               - 'backend/pom.xml'
@@ -69,10 +79,6 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: 'maven'
-
-      - name: Build backend (skip tests)
-        working-directory: ./backend
-        run: mvn -B clean verify -DskipTests
 
       # The street tiles of static-map (StaticMapTestResource): that file alone of the LFS, and cached,
       # the LFS bandwidth being counted.
@@ -95,11 +101,12 @@ jobs:
           openssl genrsa -out backend/keys/privateKey.pem 2048
           openssl rsa -in backend/keys/privateKey.pem -pubout -out backend/keys/publicKey.pem
 
-      - name: Run backend tests
+      # One Maven run: compile, test, then package (the Quarkus build).
+      - name: Test and package backend
         working-directory: ./backend
         env:
           QUARKUS_HIBERNATE_ORM_LOG_SQL: 'false'
-        run: mvn -B test
+        run: mvn -B clean verify
 
   # Publie l'arbre Maven réellement résolu dans le dependency graph de GitHub.
   # Sans lui, le graphe repose sur une analyse statique du pom qui résout mal
@@ -150,8 +157,11 @@ jobs:
         shell: bash
         run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - name: Cache pnpm store
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Restored everywhere, saved from develop only: a PR's copy (over 200 MB) serves that PR alone
+      # and evicts the others from the repository's 10 GB.
+      - name: Restore the pnpm store
+        id: pnpm-store
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.STORE_PATH }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('frontend/pnpm-lock.yaml') }}
@@ -161,6 +171,13 @@ jobs:
       - name: Install dependencies
         working-directory: ./frontend
         run: pnpm install --frozen-lockfile
+
+      - name: Save the pnpm store
+        if: github.event_name == 'push' && steps.pnpm-store.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ steps.pnpm-store.outputs.cache-primary-key }}
 
       # Map trace palette (ledger BRAND-12): the checker, then the generator, then the generated
       # files must already be what contracts/map-colors.yaml says.
@@ -208,18 +225,12 @@ jobs:
         run: node scripts/ledger.mjs check
 
   mobile:
-    name: Mobile (Flutter)
+    name: Mobile (tests)
     needs: [changes]
     if: needs.changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: '21'
-          distribution: 'temurin'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -248,9 +259,46 @@ jobs:
             echo "No test directory found, skipping tests"
           fi
 
+  mobile-android:
+    name: Mobile (Android build)
+    needs: [changes]
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      # The Gradle distribution, the Maven dependencies and the build cache, saved from develop only. Not the
+      # NDK: 18 s to download and unzip, no less to restore from a cache.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: mobile/pubspec.yaml
+          cache: true
+
+      - name: Install dependencies
+        working-directory: ./mobile
+        run: flutter pub get
+
+      - name: Run code generation
+        working-directory: ./mobile
+        run: dart run build_runner build
+
+      # arm64 alone, to skip two of the three Dart compilations; R8 still runs. The store builds
+      # (publish_test.sh) and mobile-release.yml keep every ABI.
       - name: Build Android app bundle
         working-directory: ./mobile
-        run: flutter build appbundle --release
+        env:
+          GRADLE_OPTS: -Dorg.gradle.caching=true
+        run: flutter build appbundle --release --target-platform android-arm64
 
   mobile-ios:
     name: Mobile (iOS build)
@@ -273,6 +321,15 @@ jobs:
       - name: Run code generation
         working-directory: ./mobile
         run: dart run build_runner build
+
+      # Where flutter_tools has xcodebuild clone the Swift packages (Firebase is most of them).
+      - name: Cache Swift packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mobile/build/ios/SourcePackages
+          key: ${{ runner.os }}-swift-packages-${{ hashFiles('mobile/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-swift-packages-
 
       - name: Build iOS app (unsigned)
         working-directory: ./mobile
