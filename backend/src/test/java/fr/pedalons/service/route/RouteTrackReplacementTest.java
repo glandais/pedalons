@@ -265,6 +265,18 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
     assertEquals(expected, stored.assetKeys(team1));
   }
 
+  // docs/LEDGER_*.md API-265
+  @Test
+  void theThumbnails_areStoredAsDrawn() throws Exception {
+    Map<AssetType, Snap> assets = byType(snaps(createRoute(EXAMPLE).id()));
+    byte[] drawn = TestImages.load(TestImages.WEBP);
+
+    for (AssetType type :
+        List.of(AssetType.ROUTE_THUMBNAIL_LIGHT, AssetType.ROUTE_THUMBNAIL_DARK)) {
+      assertArrayEquals(drawn, read(assets.get(type).key()), "not re-encoded: " + type);
+    }
+  }
+
   // ==================== 1b. The raw track (API-149) ====================
 
   /** The number of points of every sanitized source track, as the pipeline receives them. */

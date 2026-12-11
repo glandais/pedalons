@@ -802,6 +802,14 @@ public class GpxProcessingService {
 
   private PreparedAsset prepareAndUpload(
       Team team, AssetType type, String fileName, FileWriter writer) throws IOException {
+    long fileId = writeTempFile(writer);
+    AssetService.UploadedFile stored =
+        assetService.uploadTempFileToS3(team, type, fileId, fileName);
+    return new PreparedAsset(type, fileName, fileId, stored);
+  }
+
+  /** Writes a new temp file, deleted if the writing fails, and returns its file id. */
+  private long writeTempFile(FileWriter writer) throws IOException {
     long fileId = TSID.Factory.getTsid().toLong();
     File tmp = assetService.createTempFile(fileId);
     try {
@@ -810,9 +818,7 @@ public class GpxProcessingService {
       tmp.delete();
       throw new BusinessException(ErrorCode.GPX_FAILURE, e);
     }
-    AssetService.UploadedFile stored =
-        assetService.uploadTempFileToS3(team, type, fileId, fileName);
-    return new PreparedAsset(type, fileName, fileId, stored);
+    return fileId;
   }
 
   /**
@@ -1281,18 +1287,16 @@ public class GpxProcessingService {
     }
     try {
       AtomicReference<TrackExtent> extent = new AtomicReference<>();
-      PreparedAsset pa =
-          prepareAndUpload(
-              team,
-              assetType,
-              fileName,
-              tmp ->
-                  extent.set(
-                      mapThumbnailRenderer.render(
-                          tmp, paths, tone, MapThumbnailRenderer.Palette.TRACK)));
+      long fileId =
+          writeTempFile(tmp ->
+              extent.set(
+                  mapThumbnailRenderer.render(
+                      tmp, paths, tone, MapThumbnailRenderer.Palette.TRACK)));
+      // As drawn, not re-encoded (docs/LEDGER_*.md API-265)
+      AssetService.UploadedFile stored =
+          assetService.uploadRenderedMapTempFileToS3(team, assetType, fileId, fileName);
       uploadedAssets.add(
-          new PreparedAsset(
-              pa.type(), pa.fileName(), pa.fileId(), pa.stored().withTrackExtent(extent.get())));
+          new PreparedAsset(assetType, fileName, fileId, stored.withTrackExtent(extent.get())));
       LOG.infov("Generated and saved {0} thumbnail to S3", tone);
     } catch (Exception e) {
       LOG.warnv(

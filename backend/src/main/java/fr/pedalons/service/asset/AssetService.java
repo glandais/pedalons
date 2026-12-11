@@ -298,8 +298,8 @@ public class AssetService {
 
   /**
    * Like {@link #uploadTempFileToS3}, for a map thumbnail our static-map service drew: stored as
-   * drawn, not re-encoded (docs/LEDGER_*.md API-265). Only {@code ThumbnailService} calls it
-   * (ArchitectureTest).
+   * drawn, not re-encoded (docs/LEDGER_*.md API-265). Only {@code ThumbnailService} and the
+   * thumbnail step of {@code GpxProcessingService} call it (ArchitectureTest).
    */
   public UploadedFile uploadRenderedMapTempFileToS3(
       Team team, AssetType type, long fileId, String fileName) throws IOException {
