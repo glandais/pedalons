@@ -42,7 +42,7 @@ export const AuthenticateResponse = zod
           .optional()
           .describe('Account creation timestamp'),
         unitSystem: zod
-          .enum(['METRIC', 'IMPERIAL'])
+          .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
           .describe('Preferred unit system (metric or imperial)'),
         theme: zod

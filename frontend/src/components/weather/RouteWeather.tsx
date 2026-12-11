@@ -374,7 +374,7 @@ function DesktopTimeline({
   onSelectPhase: (phase: number) => void
 }) {
   const { t } = useTranslation()
-  const { temperature, formatSpeed, distanceUnit, unitSystem } = useUnits()
+  const { temperature, formatSpeed, distanceUnit, config } = useUnits()
   const { formatTime, isGuessedText } = useRendezvousFormat(timezone)
   const labels = useWeatherLabels()
   const route = useRouteLabels()
@@ -411,7 +411,7 @@ function DesktopTimeline({
             {t('rides.weather.route.timeline.rows.wind')}
             {/* The wind and gust rows print bare numbers: their unit is said here, once */}
             <span className={classes.unit}>
-              {unitSystem === 'IMPERIAL'
+              {config.speedUnit === 'mph'
                 ? t('rides.weather.route.timeline.rows.speedUnit_imperial')
                 : t('rides.weather.route.timeline.rows.speedUnit')}
             </span>

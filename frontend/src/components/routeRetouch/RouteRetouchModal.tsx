@@ -134,7 +134,7 @@ export function RouteRetouchModal({
   onChoose,
 }: RouteRetouchModalProps) {
   const { t } = useTranslation()
-  const { distance, distanceToDisplay, distanceFromDisplay, unitSystem, percent } = useUnits()
+  const { distance, distanceToDisplay, distanceFromDisplay, config, percent } = useUnits()
   const isMobile = useMediaMatch('(max-width: 48em)')
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const quotaSpent = isPlannerQuotaSpent(plannerQuota, isPlatformAdmin)
@@ -190,7 +190,7 @@ export function RouteRetouchModal({
   const resizeValid = targetKm !== undefined && !deadZone && !outOfRange
   const canSubmit =
     mode === 'resize' ? resizeValid : endShown !== undefined || placeId !== undefined
-  const unitLabel = unitSystem === 'IMPERIAL' ? 'mi' : 'km'
+  const unitLabel = config.distanceUnit
   // The offer's operations, narrowed to the host's: « Dérivé de » has no finish to move
   const offered = (m: RetouchMode) =>
     (!modes || modes.includes(m)) &&

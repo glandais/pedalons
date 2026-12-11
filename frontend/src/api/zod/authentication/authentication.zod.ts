@@ -114,7 +114,7 @@ export const LoginWithPasswordResponse = zod
           .optional()
           .describe('Account creation timestamp'),
         unitSystem: zod
-          .enum(['METRIC', 'IMPERIAL'])
+          .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
           .describe('Preferred unit system (metric or imperial)'),
         theme: zod
@@ -288,7 +288,7 @@ export const VerifyOtpResponse = zod
           .optional()
           .describe('Account creation timestamp'),
         unitSystem: zod
-          .enum(['METRIC', 'IMPERIAL'])
+          .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
           .describe('Preferred unit system (metric or imperial)'),
         theme: zod
@@ -407,7 +407,7 @@ export const RefreshResponse = zod
           .optional()
           .describe('Account creation timestamp'),
         unitSystem: zod
-          .enum(['METRIC', 'IMPERIAL'])
+          .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
           .describe('Preferred unit system (metric or imperial)'),
         theme: zod
@@ -588,7 +588,7 @@ export const ResetPasswordResponse = zod
           .optional()
           .describe('Account creation timestamp'),
         unitSystem: zod
-          .enum(['METRIC', 'IMPERIAL'])
+          .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
           .describe('Preferred unit system (metric or imperial)'),
         theme: zod
@@ -732,7 +732,7 @@ export const ActivateAccountResponse = zod
           .optional()
           .describe('Account creation timestamp'),
         unitSystem: zod
-          .enum(['METRIC', 'IMPERIAL'])
+          .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
           .describe('Preferred unit system (metric or imperial)'),
         theme: zod

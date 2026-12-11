@@ -27,7 +27,7 @@ import i18n, { i18nReady, supportedLanguages } from '@/i18n'
 import { AXIOS_INSTANCE } from '@/lib/axiosInstance'
 import { setPlannerTransport } from '@/lib/plannerTransport'
 import { cssVariablesResolver, theme } from '@/lib/theme'
-import { usePreferencesStore } from '@/store/preferencesStore'
+import { parseUnitSystem, usePreferencesStore } from '@/store/preferencesStore'
 import {
   bridgeTransport,
   emitGpx,
@@ -102,7 +102,7 @@ async function load(input: PlannerLoad): Promise<void> {
     ? input.locale
     : 'fr'
   if (i18n.language !== locale) await i18n.changeLanguage(locale)
-  usePreferencesStore.setState({ unitSystem: input.units === 'IMPERIAL' ? 'IMPERIAL' : 'METRIC' })
+  usePreferencesStore.setState({ unitSystem: parseUnitSystem(input.units) })
   queryClient.setQueryData(getGetConfigQueryKey(), toMapConfig(input))
   testCommands = input.testCommands === true
 

@@ -25,7 +25,7 @@ export const UpdateMeBody = zod
       .max(updateMeBodyDisplayNameMax)
       .optional()
       .describe('User display name'),
-    unitSystem: zod.enum(['METRIC', 'IMPERIAL']).optional().describe('Preferred unit system'),
+    unitSystem: zod.enum(['METRIC', 'IMPERIAL', 'UK']).optional().describe('Preferred unit system'),
   })
   .describe('User profile update request')
 
@@ -37,7 +37,7 @@ export const UpdateMeResponse = zod
     avatarUrl: zod.string().optional().describe('User avatar URL'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Account creation timestamp'),
     unitSystem: zod
-      .enum(['METRIC', 'IMPERIAL'])
+      .enum(['METRIC', 'IMPERIAL', 'UK'])
       .optional()
       .describe('Preferred unit system (metric or imperial)'),
     theme: zod
@@ -134,7 +134,7 @@ export const GetMeResponse = zod
     avatarUrl: zod.string().optional().describe('User avatar URL'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Account creation timestamp'),
     unitSystem: zod
-      .enum(['METRIC', 'IMPERIAL'])
+      .enum(['METRIC', 'IMPERIAL', 'UK'])
       .optional()
       .describe('Preferred unit system (metric or imperial)'),
     theme: zod
@@ -241,7 +241,7 @@ export const UploadAvatarResponse = zod
     avatarUrl: zod.string().optional().describe('User avatar URL'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Account creation timestamp'),
     unitSystem: zod
-      .enum(['METRIC', 'IMPERIAL'])
+      .enum(['METRIC', 'IMPERIAL', 'UK'])
       .optional()
       .describe('Preferred unit system (metric or imperial)'),
     theme: zod
@@ -338,7 +338,7 @@ export const DeleteAvatarResponse = zod
     avatarUrl: zod.string().optional().describe('User avatar URL'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Account creation timestamp'),
     unitSystem: zod
-      .enum(['METRIC', 'IMPERIAL'])
+      .enum(['METRIC', 'IMPERIAL', 'UK'])
       .optional()
       .describe('Preferred unit system (metric or imperial)'),
     theme: zod
@@ -4148,7 +4148,7 @@ export const updateMyPreferencesBodyTimezoneMax = 64
 export const UpdateMyPreferencesBody = zod
   .object({
     unitSystem: zod
-      .enum(['METRIC', 'IMPERIAL'])
+      .enum(['METRIC', 'IMPERIAL', 'UK'])
       .optional()
       .describe('Preferred unit system. Omit or send null to leave it unchanged.'),
     theme: zod
@@ -4188,7 +4188,7 @@ export const UpdateMyPreferencesResponse = zod
     avatarUrl: zod.string().optional().describe('User avatar URL'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Account creation timestamp'),
     unitSystem: zod
-      .enum(['METRIC', 'IMPERIAL'])
+      .enum(['METRIC', 'IMPERIAL', 'UK'])
       .optional()
       .describe('Preferred unit system (metric or imperial)'),
     theme: zod

@@ -19,7 +19,7 @@ interface FormatCase {
   kind: string
   input: unknown
   locale: 'fr' | 'en'
-  units: 'metric' | 'imperial'
+  units: 'metric' | 'imperial' | 'uk'
   now?: string
   expected: string
 }
@@ -38,7 +38,7 @@ beforeAll(async () => {
 type Dated = { date: string; zone: string }
 
 function render(c: FormatCase): string {
-  const units: UnitSystem = c.units === 'imperial' ? 'IMPERIAL' : 'METRIC'
+  const units: UnitSystem = c.units === 'imperial' ? 'IMPERIAL' : c.units === 'uk' ? 'UK' : 'METRIC'
   const now = c.now ? new Date(c.now) : new Date()
   const lang = c.locale
   switch (c.kind) {

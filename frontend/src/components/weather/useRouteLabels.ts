@@ -12,9 +12,9 @@ import { durationParts } from './windPhases'
  */
 export function useRouteLabels() {
   const { t, i18n } = useTranslation()
-  const { config, formatDistance, unitSystem } = useUnits()
+  const { config, formatDistance } = useUnits()
   const language = i18n?.language ?? 'fr'
-  const isImperial = unitSystem === 'IMPERIAL'
+  const isImperial = config.distanceUnit === 'mi'
 
   const whole = useCallback(
     (meters: number) => formatNumber(meters * config.distanceMultiplier, language),

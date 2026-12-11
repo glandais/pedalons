@@ -5,34 +5,52 @@ const KM_TO_MI = 0.621371
 const M_TO_FT = 3.28084
 const KMH_TO_MPH = 0.621371
 
+/**
+ * The unit of each quantity in a unit system. Callers test the unit of the quantity they show
+ * (`config.distanceUnit === 'mi'`), never the system's name: `UK` mixes miles and feet with °C and
+ * mm (docs/LEDGER_*.md API-103).
+ */
 export interface UnitConfig {
   distanceUnit: 'km' | 'mi'
   elevationUnit: 'm' | 'ft'
   speedUnit: 'km/h' | 'mph'
+  temperatureUnit: '°C' | '°F'
+  precipitationUnit: 'mm' | 'in'
   distanceMultiplier: number // from meters
   elevationMultiplier: number // from meters
   speedMultiplier: number // from km/h
 }
 
+const METRIC_CONFIG: UnitConfig = {
+  distanceUnit: 'km',
+  elevationUnit: 'm',
+  speedUnit: 'km/h',
+  temperatureUnit: '°C',
+  precipitationUnit: 'mm',
+  distanceMultiplier: 0.001, // meters to km
+  elevationMultiplier: 1,
+  speedMultiplier: 1,
+}
+
+const MILES_AND_FEET = {
+  distanceUnit: 'mi',
+  elevationUnit: 'ft',
+  speedUnit: 'mph',
+  distanceMultiplier: KM_TO_MI / 1000, // meters to miles
+  elevationMultiplier: M_TO_FT,
+  speedMultiplier: KMH_TO_MPH,
+} as const
+
+const UNIT_CONFIGS: Record<UnitSystem, UnitConfig> = {
+  METRIC: METRIC_CONFIG,
+  IMPERIAL: { ...MILES_AND_FEET, temperatureUnit: '°F', precipitationUnit: 'in' },
+  // Miles, mph and feet, but the weather in °C and mm.
+  UK: { ...MILES_AND_FEET, temperatureUnit: '°C', precipitationUnit: 'mm' },
+}
+
 export function getUnitConfig(unitSystem: UnitSystem): UnitConfig {
-  if (unitSystem === 'IMPERIAL') {
-    return {
-      distanceUnit: 'mi',
-      elevationUnit: 'ft',
-      speedUnit: 'mph',
-      distanceMultiplier: KM_TO_MI / 1000, // meters to miles
-      elevationMultiplier: M_TO_FT,
-      speedMultiplier: KMH_TO_MPH,
-    }
-  }
-  return {
-    distanceUnit: 'km',
-    elevationUnit: 'm',
-    speedUnit: 'km/h',
-    distanceMultiplier: 0.001, // meters to km
-    elevationMultiplier: 1,
-    speedMultiplier: 1,
-  }
+  // A value this build does not know (a newer contract) reads as metric.
+  return UNIT_CONFIGS[unitSystem] ?? METRIC_CONFIG
 }
 
 /** No-break space (U+00A0), between a value and its unit (docs/BRANDING.md §8.3). */
@@ -138,10 +156,12 @@ export function formatGrade(percent: number, locale: string): string {
 
 /**
  * A temperature from the API (always °C) in the reader's unit system, rounded to the degree:
- * °F for IMPERIAL. Degrees are shown whole — a forecast is not precise to the tenth.
+ * °F for IMPERIAL, °C for METRIC and UK. Degrees are shown whole — a forecast is not precise to
+ * the tenth.
  */
 export function temperatureToDisplay(celsius: number, unitSystem: UnitSystem): number {
-  const value = unitSystem === 'IMPERIAL' ? (celsius * 9) / 5 + 32 : celsius
+  const fahrenheit = getUnitConfig(unitSystem).temperatureUnit === '°F'
+  const value = fahrenheit ? (celsius * 9) / 5 + 32 : celsius
   // `+ 0` folds -0 into 0: « -0 °C » reads as a bug.
   return Math.round(value) + 0
 }
@@ -169,11 +189,11 @@ const MM_PER_INCH = 25.4
 
 /**
  * An amount of precipitation from the API (always mm) in the reader's unit system and language:
- * « 1,2 » mm in French, « 1.2 » in English, inches to the hundredth for IMPERIAL (« 0.05 ») — a
- * tenth of an inch is 2.5 mm, too coarse for a shower.
+ * « 1,2 » mm in French, « 1.2 » in English (METRIC and UK), inches to the hundredth for IMPERIAL
+ * (« 0.05 ») — a tenth of an inch is 2.5 mm, too coarse for a shower.
  */
 export function formatPrecipitation(mm: number, unitSystem: UnitSystem, locale?: string): string {
-  const imperial = unitSystem === 'IMPERIAL'
+  const imperial = getUnitConfig(unitSystem).precipitationUnit === 'in'
   const digits = imperial ? 2 : 1
   return normalGroupSpaces(
     new Intl.NumberFormat(locale, {

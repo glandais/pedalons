@@ -1,8 +1,9 @@
 import { ScaleControl } from 'react-map-gl/maplibre'
 import { usePreferencesStore } from '@/store/preferencesStore'
+import { getUnitConfig } from '@/utils/unitFormat'
 
 /**
- * MapLibre's scale bar, in the visitor's unit system (km/m or mi/ft) — the same preference as every
+ * MapLibre's scale bar, in the visitor's unit system (km/m, or mi/ft for IMPERIAL and UK) — the same preference as every
  * distance on the site. Switching it re-labels the bar on the maps already on screen
  * (`ScaleControl` calls `setUnit` when the prop changes).
  *
@@ -12,6 +13,9 @@ import { usePreferencesStore } from '@/store/preferencesStore'
 export function MapScale() {
   const unitSystem = usePreferencesStore((state) => state.unitSystem)
   return (
-    <ScaleControl position="bottom-left" unit={unitSystem === 'IMPERIAL' ? 'imperial' : 'metric'} />
+    <ScaleControl
+      position="bottom-left"
+      unit={getUnitConfig(unitSystem).distanceUnit === 'mi' ? 'imperial' : 'metric'}
+    />
   )
 }

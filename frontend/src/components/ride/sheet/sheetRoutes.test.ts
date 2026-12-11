@@ -107,6 +107,8 @@ describe('variantDistancesKm', () => {
   it('works in miles and gives kilometres', () => {
     // 84 km = 52.2 mi: 40 and 50 mi are the multiples of 10 in [36.5, 47.1] -> 40 only
     expect(variantDistancesKm(offer(), 'IMPERIAL')).toEqual([64.4])
+    // UK counts in miles too (API-103)
+    expect(variantDistancesKm(offer(), 'UK')).toEqual([64.4])
   })
 })
 
