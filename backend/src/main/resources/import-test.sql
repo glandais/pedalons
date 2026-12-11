@@ -4,6 +4,9 @@
 -- statement: no DO blocks, no dollar quoting. DROP first, since the type outlives drop-and-create.
 DROP TYPE IF EXISTS route_mvt_row CASCADE;
 CREATE TYPE route_mvt_row AS (geom geometry, slug text, name text, team_slug text, distance real, elevation_gain real);
+-- Mirrors V118__route_heat_mvt_row_type.sql (docs/LEDGER_*.md API-216).
+DROP TYPE IF EXISTS route_heat_mvt_row CASCADE;
+CREATE TYPE route_heat_mvt_row AS (geom geometry, slug text, name text, rides integer);
 -- Mirrors the partial unique index of V43__biketeam_live_migration.sql: one active job per biketeam
 -- team. Hibernate cannot express a partial index, and the trigger's 409 relies on it.
 CREATE UNIQUE INDEX uk_biketeam_migrations_active ON biketeam_migrations (biketeam_team_id) WHERE status IN ('QUEUED', 'RUNNING');

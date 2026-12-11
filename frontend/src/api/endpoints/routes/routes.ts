@@ -35,6 +35,7 @@ import type {
   RouteListResponse,
   RouteUsagesResponse,
   RoutesBulkResponse,
+  RoutesHeatTileParams,
   RoutesTileParams,
   SlugChangeRequest,
   UpdateRouteBody,
@@ -1456,6 +1457,212 @@ export const prefetchCountRoutesQuery = async <
   }
 ): Promise<QueryClient> => {
   const queryOptions = getCountRoutesQueryOptions(teamSlug, params, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
+/**
+ * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
+ * @summary Team routes heat tile
+ */
+export const routesHeatTile = (
+  teamSlug: string,
+  z: number,
+  x: number,
+  y: number,
+  params?: RoutesHeatTileParams,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<unknown>(
+    {
+      url: `/api/teams/${teamSlug}/routes/tiles/heat/${z}/${x}/${y}.mvt`,
+      method: 'GET',
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getRoutesHeatTileQueryKey = (
+  teamSlug: string,
+  z: number,
+  x: number,
+  y: number,
+  params?: RoutesHeatTileParams
+) => {
+  return [
+    `/api/teams/${teamSlug}/routes/tiles/heat/${z}/${x}/${y}.mvt`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getRoutesHeatTileQueryOptions = <
+  TData = Awaited<ReturnType<typeof routesHeatTile>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  z: number,
+  x: number,
+  y: number,
+  params?: RoutesHeatTileParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof routesHeatTile>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getRoutesHeatTileQueryKey(teamSlug, z, x, y, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof routesHeatTile>>> = ({ signal }) =>
+    routesHeatTile(teamSlug, z, x, y, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      teamSlug !== null &&
+      teamSlug !== undefined &&
+      z !== null &&
+      z !== undefined &&
+      x !== null &&
+      x !== undefined &&
+      y !== null &&
+      y !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof routesHeatTile>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type RoutesHeatTileQueryResult = NonNullable<Awaited<ReturnType<typeof routesHeatTile>>>
+export type RoutesHeatTileQueryError = ErrorType<void | ErrorResponse>
+
+/**
+ * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
+ * @summary Team routes heat tile
+ */
+export function useRoutesHeatTile<
+  TData = Awaited<ReturnType<typeof routesHeatTile>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  z: number,
+  x: number,
+  y: number,
+  params: undefined | RoutesHeatTileParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof routesHeatTile>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof routesHeatTile>>,
+          TError,
+          Awaited<ReturnType<typeof routesHeatTile>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
+ * @summary Team routes heat tile
+ */
+export function useRoutesHeatTile<
+  TData = Awaited<ReturnType<typeof routesHeatTile>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  z: number,
+  x: number,
+  y: number,
+  params?: RoutesHeatTileParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof routesHeatTile>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof routesHeatTile>>,
+          TError,
+          Awaited<ReturnType<typeof routesHeatTile>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
+ * @summary Team routes heat tile
+ */
+export function useRoutesHeatTile<
+  TData = Awaited<ReturnType<typeof routesHeatTile>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  z: number,
+  x: number,
+  y: number,
+  params?: RoutesHeatTileParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof routesHeatTile>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
+ * @summary Team routes heat tile
+ */
+export function useRoutesHeatTile<
+  TData = Awaited<ReturnType<typeof routesHeatTile>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  z: number,
+  x: number,
+  y: number,
+  params?: RoutesHeatTileParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof routesHeatTile>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getRoutesHeatTileQueryOptions(teamSlug, z, x, y, params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
+ * @summary Team routes heat tile
+ */
+export const prefetchRoutesHeatTileQuery = async <
+  TData = Awaited<ReturnType<typeof routesHeatTile>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  teamSlug: string,
+  z: number,
+  x: number,
+  y: number,
+  params?: RoutesHeatTileParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof routesHeatTile>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getRoutesHeatTileQueryOptions(teamSlug, z, x, y, params, options)
 
   await queryClient.query(queryOptions).catch(() => {})
 

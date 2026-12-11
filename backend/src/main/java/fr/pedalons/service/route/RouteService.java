@@ -4,6 +4,7 @@ import fr.pedalons.common.GeoPoint;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.common.exception.BusinessException;
+import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.common.exception.ValidationException;
 import fr.pedalons.common.planner.PlannerState;
 import fr.pedalons.domain.asset.Asset;
@@ -1065,6 +1066,27 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
   public byte[] getRoutesTile(String teamSlug, RouteSearchParams params, int z, int x, int y) {
     Team team = teamService.getTeam(teamSlug);
     return tile(Set.of(team.getId()), params, tagFilter(team, params), z, x, y);
+  }
+
+  /**
+   * Heat tile of a team's routes, each weighted by the rides and trips that rode it
+   * (docs/LEDGER_*.md API-216). Same filters and access control as {@link #getRoutesTile}, plus:
+   * members and platform admins only, since the weight counts the team's own rides, which may be
+   * visible to members only — the same rule as the member names. Anyone else gets a 403 rather than
+   * an empty tile, which the browser would cache as the truth.
+   */
+  @CheckAccess(entityType = EntityType.ROUTE, action = ActionType.LIST)
+  public byte[] getRoutesHeatTile(String teamSlug, RouteSearchParams params, int z, int x, int y) {
+    Team team = teamService.getTeam(teamSlug);
+    if (!memberNamesVisibility.canSeeNames(team.getId())) {
+      throw new ForbiddenException();
+    }
+    return routeRepository.heatTile(
+        aggregateQuery(Set.of(team.getId()), params, tagFilter(team, params)),
+        z,
+        x,
+        y,
+        Instant.now());
   }
 
   /**

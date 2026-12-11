@@ -59,16 +59,35 @@ public class PedalonsFunctionContributor implements FunctionContributor {
    * so no route ever vanishes from a tile.
    */
   private static final String ROUTE_MVT_PATTERN =
+      "st_asmvt(cast(row(" + mvtGeometry() + ", ?5, ?6, ?7, ?8, ?9) as route_mvt_row), 'routes')";
+
+  /**
+   * {@code route_heat_mvt(geometry, z, x, y, slug, name, rides)} → the {@code heat} layer of a
+   * team's route heat tile, each track carrying how many rides and trips rode it (docs/LEDGER_*.md
+   * API-216). Same geometry as {@link #ROUTE_MVT_PATTERN}, so both tiles draw a track identically;
+   * its own composite type ({@code V118__route_heat_mvt_row_type.sql}), so the previous release's
+   * {@code route_mvt_row} stays untouched during a rolling deploy. {@code rides} arrives as a
+   * {@code bigint} sum of counts, hence the explicit cast to the type's {@code integer}.
+   */
+  private static final String ROUTE_HEAT_MVT_PATTERN =
       "st_asmvt(cast(row("
-          + "st_asmvtgeom(st_simplify(st_transform(?1, 3857), "
-          + SIMPLIFY_NUMERATOR
-          + " / (power(2, ?2) * "
-          + MVT_EXTENT
-          + "), true),"
-          + " st_tileenvelope(?2, ?3, ?4), "
-          + MVT_EXTENT
-          + ", 64, true),"
-          + " ?5, ?6, ?7, ?8, ?9) as route_mvt_row), 'routes')";
+          + mvtGeometry()
+          + ", ?5, ?6, cast(?7 as integer)) as route_heat_mvt_row), 'heat')";
+
+  /**
+   * The geometry part shared by the MVT patterns: {@code ?1} the WGS84 geometry, {@code ?2..?4} the
+   * tile's z, x and y — simplified to a tile pixel, then clipped and quantised to the tile.
+   */
+  private static String mvtGeometry() {
+    return "st_asmvtgeom(st_simplify(st_transform(?1, 3857), "
+        + SIMPLIFY_NUMERATOR
+        + " / (power(2, ?2) * "
+        + MVT_EXTENT
+        + "), true),"
+        + " st_tileenvelope(?2, ?3, ?4), "
+        + MVT_EXTENT
+        + ", 64, true)";
+  }
 
   /**
    * The corners of a geometry's bounding box. PostGIS reads them straight from the header it stores
@@ -84,6 +103,8 @@ public class PedalonsFunctionContributor implements FunctionContributor {
 
     registry.registerPattern(
         "route_mvt", ROUTE_MVT_PATTERN, types.resolve(StandardBasicTypes.BINARY));
+    registry.registerPattern(
+        "route_heat_mvt", ROUTE_HEAT_MVT_PATTERN, types.resolve(StandardBasicTypes.BINARY));
 
     // The ad's position as the API publishes it — see CoarseLocation.SQL_PATTERN.
     registry

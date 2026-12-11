@@ -52,6 +52,18 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
           false);
 
   /**
+   * The team route heat tile (docs/LEDGER_*.md API-216): walks the tracks like {@link #MVT_SHAPE},
+   * each feature weighted by {@link RouteRideCount}. An aggregate as well, hence no ordering.
+   */
+  private static final QueryShape HEAT_SHAPE =
+      new QueryShape(
+          "route_heat_mvt(gt.geometry, :z, :x, :y, te.slug, te.name, "
+              + RouteRideCount.of("te")
+              + ")",
+          "GpxTrack gt join gt.route te",
+          false);
+
+  /**
    * The extent of the matching routes, as {@code [minLon, minLat, maxLon, maxLat]}. Walks the
    * tracks like {@link #MVT_SHAPE}, and aggregates over the bounding box PostGIS keeps in each
    * geometry's header (see {@code PedalonsFunctionContributor}), hence no ordering.
@@ -84,6 +96,39 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
         .and(
             "st_intersects(gt.geometry, :tileEnvelope) = true",
             Map.of("tileEnvelope", TileUtils.tileEnvelope4326(z, x, y)))
+        .addParam("z", z)
+        .addParam("x", x)
+        .addParam("y", y);
+
+    TypedQuery<byte[]> typedQuery =
+        getEntityManager().createQuery(pedalonsQuery.getStringQuery(), byte[].class);
+    pedalonsQuery.getParams().forEach(typedQuery::setParameter);
+
+    // Aggregating over zero rows still yields one row, holding an empty tile.
+    List<byte[]> result = typedQuery.getResultList();
+    byte[] tile = result.isEmpty() ? null : result.getFirst();
+    return tile == null ? EMPTY_TILE : tile;
+  }
+
+  /**
+   * Renders the routes matching {@code query} that have been ridden as the {@code heat} layer of a
+   * Mapbox vector tile, each track carrying {@code rides}, the number of rides and trips that rode
+   * its route before {@code now} (see {@link RouteRideCount}). A route nothing rode is left out:
+   * the ordinary tile already draws it.
+   *
+   * @return the protobuf layer, or an empty array when no ridden route intersects the tile
+   */
+  public byte[] heatTile(RouteQuery query, int z, int x, int y, Instant now) {
+    if (query.minRole() != null && query.userId() == null) {
+      // As in mvtTile(): an anonymous visitor belongs to no team.
+      return EMPTY_TILE;
+    }
+    PedalonsQuery pedalonsQuery = getPedalonsQuery(query, true, HEAT_SHAPE);
+    pedalonsQuery
+        .and(
+            "st_intersects(gt.geometry, :tileEnvelope) = true",
+            Map.of("tileEnvelope", TileUtils.tileEnvelope4326(z, x, y)))
+        .and(RouteRideCount.of("te") + " > 0", RouteRideCount.params(now))
         .addParam("z", z)
         .addParam("x", x)
         .addParam("y", y);
