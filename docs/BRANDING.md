@@ -1218,8 +1218,8 @@ aucune formule enthousiaste (« Génial ! », « C'est parti ! » sont hors marq
   - **date relative** (commentaire, notification) : « il y a 2 heures », **sans « environ »** ;
     au-delà de 7 jours, la date, « 3 novembre 2026 » ;
   - **ancienneté d'un membre** : « Membre depuis mars 2024 ».
-- **Unités** : `km` / `m` en métrique, `mi` / `ft` en impérial — l'utilisateur choisit dans ses
-  préférences. Espace insécable entre le nombre et l'unité ; séparateur de milliers = **espace
+- **Unités** : `km` / `m` / `°C` en métrique, `mi` / `ft` / `°F` en impérial, `mi` / `ft` / `°C`
+  (et `mm`) au Royaume-Uni (ledger `API-103`) — l'utilisateur choisit dans ses préférences. Espace insécable entre le nombre et l'unité ; séparateur de milliers = **espace
   insécable normale (U+00A0)**, pas l'espace fine (U+202F), que la police du site ne dessine pas
   (`1 240 m`, « 2 585 annonces » ; complément du 12 novembre 2026, jeu de cas
   `contracts/format-cases.json`).
