@@ -3,12 +3,10 @@ package fr.pedalons.util;
 import static java.util.stream.Collectors.joining;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,9 +18,6 @@ import java.util.regex.Pattern;
  *   <li>{@link #compose(String)} reads the {@code image:} tag from the deployment compose files
  *       (Dependabot {@code docker-compose} ecosystem). Paths are relative to the Maven basedir, so
  *       they climb out of {@code backend/} to the repository root.
- *   <li>{@link #s3mockVersion()} reads the version of the {@code s3mock-testcontainers} Maven
- *       dependency (Dependabot {@code maven} ecosystem), filtered into a classpath resource at build
- *       time. S3Mock has no docker-compose entry because production uses MinIO, not S3Mock.
  * </ul>
  */
 public final class ContainerImages {
@@ -73,27 +68,5 @@ public final class ContainerImages {
 
   private static String absolutePaths() {
     return COMPOSE_FILES.stream().map(p -> p.toAbsolutePath().toString()).collect(joining(", "));
-  }
-
-  /** Returns the S3Mock image version, matched to the s3mock-testcontainers Maven dependency. */
-  public static String s3mockVersion() {
-    try (InputStream in =
-        ContainerImages.class.getResourceAsStream("/test-containers.properties")) {
-      if (in == null) {
-        throw new IllegalStateException("test-containers.properties not found on classpath");
-      }
-      Properties props = new Properties();
-      props.load(in);
-      String version = props.getProperty("s3mock.version");
-      if (version == null || version.isBlank() || version.startsWith("$")) {
-        throw new IllegalStateException(
-            "s3mock.version was not filtered into test-containers.properties (got: "
-                + version
-                + ")");
-      }
-      return version;
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
   }
 }

@@ -32,7 +32,6 @@
         <archunit-junit5.version>1.5.1</archunit-junit5.version>
         <webauthn4j-core.version>0.32.1.RELEASE</webauthn4j-core.version>
         <timeshape.version>2026b.29</timeshape.version>
-        <s3mock-testcontainers.version>5.2.3</s3mock-testcontainers.version>
         <google-java-format.version>2.0.0</google-java-format.version>
         <!-- Overrides of versions quarkus-bom pins too low; drop each one once a Quarkus release
              aligns past it. jackson 3: quarkus-bom 4.0.1 pins 3.1.8, below the 3.2.x that
@@ -320,12 +319,6 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.adobe.testing</groupId>
-            <artifactId>s3mock-testcontainers</artifactId>
-            <version>${s3mock-testcontainers.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>apache5-client</artifactId>
             <scope>test</scope>
@@ -349,15 +342,6 @@
     </dependencies>
 
     <build>
-        <testResources>
-            <testResource>
-                <directory>src/test/resources</directory>
-            </testResource>
-            <testResource>
-                <filtering>true</filtering>
-                <directory>src/test/resources-filtered</directory>
-            </testResource>
-        </testResources>
         <plugins>
             <plugin>
                 <groupId>${quarkus.platform.group-id}</groupId>
