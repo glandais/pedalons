@@ -75,6 +75,31 @@ class UserPreferencesResourceTest extends AbstractResourceTest {
   }
 
   @Test
+  void patchPreferences_uk_shouldBePersisted() {
+    // API-103: UK (miles, mph, feet, but °C and mm). Without V118 widening
+    // users_unit_system_check, the database refuses it (the API-72 trap).
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType(ContentType.JSON)
+        .body(UserPreferencesRequest.builder().unitSystem(UnitSystem.UK).build())
+        .when()
+        .patch(URL)
+        .then()
+        .statusCode(200)
+        .body("unitSystem", equalTo("UK"));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/users/me")
+        .then()
+        .statusCode(200)
+        .body("unitSystem", equalTo("UK"));
+  }
+
+  @Test
   void patchPreferences_shouldLeaveOmittedFieldsAlone() {
     given()
         .auth()

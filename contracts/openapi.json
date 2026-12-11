@@ -9727,7 +9727,7 @@
       },
       "UnitSystem" : {
         "type" : "string",
-        "enum" : [ "METRIC", "IMPERIAL" ]
+        "enum" : [ "METRIC", "IMPERIAL", "UK" ]
       },
       "UnpavedSpan" : {
         "type" : "object",
@@ -29535,7 +29535,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "18.10.0",
+    "version" : "18.11.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {
