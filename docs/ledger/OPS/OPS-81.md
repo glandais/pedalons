@@ -1,26 +1,18 @@
 ---
 id: OPS-81
 title: "static-map 1.1.1 : cycling-style 1.1.1, tuiles lues dans la planète de la pile partagée"
-status: open
+status: done
+done: 2026-12-11
 size: "S"
-kind: recette
-priority: P2
-verified: 2026-12-11
 e2e: none
-recette: prod:todo
+recette: prod:done
 ---
-
-## Reste à faire
-
-`OPS-81` **static-map 1.1.1 : cycling-style 1.1.1, tuiles lues dans la planète de la pile partagée** — à déployer, staging puis production : publier static-map 1.1.1 (étiquette `v1.1.1` de son dépôt),
-ajouter `VERSATILES_DIR` et `VERSATILES_FILE` au `.env` de chaque environnement, puis `scripts/deploy.sh`.
-Vérifier que le service démarre avec « tiles read from /tiles/… », qu'un parcours enregistré a sa
-vignette, et sa mémoire (plafond 1 Go). Sans ces clés, rien ne casse : les tuiles viennent de
-`tiles.versatiles.org`, donc l'emprise des parcours sort toujours de l'hôte.
 
 ## Livré
 
-Dans le dépôt, le 11 décembre 2026 :
+`OPS-81` **static-map 1.1.1 : cycling-style 1.1.1, tuiles lues dans la planète de la pile partagée** — en staging et en production
+depuis le 11 décembre 2026 (`VERSATILES_DIR` et `VERSATILES_FILE` dans le `.env` de chaque environnement). Vignette d'un parcours vue en
+production le même jour ; le service y prend 165 Mo sur 1 Go.
 
 - Les cartes du site et de l'app suivent cycling-style par `@1` ; jsDelivr a été purgé, les documents
   sans langue, `fr` et `en` répondent tous 1.1.1. La copie des vignettes passe de 1.0.1 à 1.1.1.
