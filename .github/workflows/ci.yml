@@ -74,6 +74,21 @@ jobs:
         working-directory: ./backend
         run: mvn -B clean verify -DskipTests
 
+      # The street tiles of static-map (StaticMapTestResource): that file alone of the LFS, and cached,
+      # the LFS bandwidth being counted.
+      - name: Read the test tiles' LFS pointer
+        id: tiles
+        run: echo "oid=$(git lfs ls-files --long --include='backend/src/test/tiles/*' | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the test tiles
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs/objects
+          key: lfs-test-tiles-${{ steps.tiles.outputs.oid }}
+
+      - name: Fetch the test tiles (LFS)
+        run: git lfs pull --include='backend/src/test/tiles/*'
+
       - name: Generate JWT keys for tests
         run: |
           mkdir -p backend/keys

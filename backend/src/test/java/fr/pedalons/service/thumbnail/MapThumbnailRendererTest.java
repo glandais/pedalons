@@ -55,8 +55,8 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
             new ThumbnailService.ThumbnailTrack(
                 "track",
                 List.of(
-                    new GpxTrack.TrackPoint(45.0, 6.0, 500.0, 0.0),
-                    new GpxTrack.TrackPoint(45.1, 6.1, 510.0, 10000.0)))));
+                    new GpxTrack.TrackPoint(47.2, -1.55, 500.0, 0.0),
+                    new GpxTrack.TrackPoint(47.3, -1.45, 510.0, 10000.0)))));
   }
 
   /**
@@ -204,10 +204,10 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
     assertEquals(1, tracks.size());
     assertEquals(2, tracks.get(0).size());
     // [lon, lat]
-    assertEquals(6.0, tracks.get(0).get(0).get(0).asDouble(), 1e-6);
-    assertEquals(45.0, tracks.get(0).get(0).get(1).asDouble(), 1e-6);
-    assertEquals(6.1, tracks.get(0).get(1).get(0).asDouble(), 1e-6);
-    assertEquals(45.1, tracks.get(0).get(1).get(1).asDouble(), 1e-6);
+    assertEquals(-1.55, tracks.get(0).get(0).get(0).asDouble(), 1e-6);
+    assertEquals(47.2, tracks.get(0).get(0).get(1).asDouble(), 1e-6);
+    assertEquals(-1.45, tracks.get(0).get(1).get(0).asDouble(), 1e-6);
+    assertEquals(47.3, tracks.get(0).get(1).get(1).asDouble(), 1e-6);
   }
 
   /** A huge input must reach the service inside its bounds (1000 tracks, 500 000 points). */
@@ -224,7 +224,7 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
     for (int t = 0; t < 1200; t++) {
       var points = new java.util.ArrayList<GpxTrack.TrackPoint>();
       for (int i = 0; i < 600; i++) {
-        points.add(new GpxTrack.TrackPoint(45.0 + i * 1e-4, 6.0 + t * 1e-3, 500.0, i * 10.0));
+        points.add(new GpxTrack.TrackPoint(47.2 + i * 1e-4, -1.55 + t * 1e-3, 500.0, i * 10.0));
       }
       big.add(new ThumbnailService.ThumbnailTrack("track", points));
     }

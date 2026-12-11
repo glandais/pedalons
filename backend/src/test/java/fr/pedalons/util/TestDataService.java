@@ -600,9 +600,9 @@ public class TestDataService {
   public Route createRoute(Team team, User createdBy, String name, Visibility visibility) {
     List<GpxTrack.TrackPoint> trackPoints =
         List.of(
-            new GpxTrack.TrackPoint(45.0, 6.0, 500.0, 0.0),
-            new GpxTrack.TrackPoint(45.1, 6.1, 510.0, 10000.0));
-    String geometry = "LINESTRING(6 45,6.1 45.1)";
+            new GpxTrack.TrackPoint(47.2, -1.55, 500.0, 0.0),
+            new GpxTrack.TrackPoint(47.3, -1.45, 510.0, 10000.0));
+    String geometry = "LINESTRING(-1.55 47.2,-1.45 47.3)";
     return createRoute(team, createdBy, name, visibility, geometry, trackPoints);
   }
 
@@ -708,8 +708,9 @@ public class TestDataService {
       Status status,
       @Nullable Instant dateTime,
       @Nullable String markdown) {
-    List<GpxTrack.TrackPoint> trackPoints = List.of(new GpxTrack.TrackPoint(45.0, 6.0, 500.0, 0.0));
-    String geometry = "LINESTRING(6 45,6.1 45.1)";
+    List<GpxTrack.TrackPoint> trackPoints =
+        List.of(new GpxTrack.TrackPoint(47.2, -1.55, 500.0, 0.0));
+    String geometry = "LINESTRING(-1.55 47.2,-1.45 47.3)";
     LineString<G2D> lineString = (LineString<G2D>) Wkt.fromWkt(geometry, WGS84);
     GpxTrack track = new GpxTrack(createdBy, name, lineString, trackPoints, List.of(), 10, 10, 10);
 

@@ -161,9 +161,9 @@ class GpxPreviewSurfaceRefreshTest extends AbstractResourceTest {
                 gpxProcessingService.fromPoints(
                     "points",
                     List.of(
-                        new GeoPoint(2.0, 48.0),
-                        new GeoPoint(2.01, 48.01),
-                        new GeoPoint(2.02, 48.0))),
+                        new GeoPoint(-1.55, 47.2),
+                        new GeoPoint(-1.54, 47.21),
+                        new GeoPoint(-1.53, 47.2))),
                 "points",
                 true),
             stateBased());

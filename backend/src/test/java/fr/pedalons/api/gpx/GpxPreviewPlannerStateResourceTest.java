@@ -36,7 +36,7 @@ class GpxPreviewPlannerStateResourceTest extends AbstractResourceTest {
 
   private static final File EXAMPLE_GPX = new File("src/test/resources/example.gpx");
   private static final List<GeoPoint> POINTS =
-      List.of(new GeoPoint(4.8357, 45.7640), new GeoPoint(4.85, 45.77));
+      List.of(new GeoPoint(-1.5443, 47.214), new GeoPoint(-1.53, 47.22));
 
   @Inject EntityManager em;
   @Inject fr.pedalons.repository.gpx.GpxPreviewRepository gpxPreviewRepository;

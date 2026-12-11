@@ -15,3 +15,6 @@ mobile/screenshots/playstore/** filter=lfs diff=lfs merge=lfs -text
 # The help centre's captures (scripts/help-captures.mjs). The site is built from them: build.sh stops
 # on a checkout that only holds their pointers.
 frontend/src/pages/help/captures/*.webp filter=lfs diff=lfs merge=lfs -text
+
+# The street tiles static-map draws the backend tests' thumbnails with (scripts/test-tiles.sh).
+backend/src/test/tiles/*.versatiles filter=lfs diff=lfs merge=lfs -text

@@ -443,7 +443,7 @@ class RouteWaypointsResourceTest extends AbstractResourceTest {
   @Test
   void routeDetail_legacyRow_isInfoImported() {
     var route = dataService.createRoute(team1, user1, "Ancien", Visibility.PUBLIC);
-    dataService.addWaypoint(route, user1, "Vieux point", 45.0, 6.0);
+    dataService.addWaypoint(route, user1, "Vieux point", 47.2, -1.55);
 
     given()
         .when()

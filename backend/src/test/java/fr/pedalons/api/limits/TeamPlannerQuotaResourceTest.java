@@ -82,7 +82,7 @@ class TeamPlannerQuotaResourceTest extends AbstractResourceTest {
   // ==================== helpers ====================
 
   private static List<GeoPoint> points() {
-    return List.of(new GeoPoint(4.8357, 45.7640), new GeoPoint(4.8500, 45.7700));
+    return List.of(new GeoPoint(-1.5443, 47.214), new GeoPoint(-1.53, 47.22));
   }
 
   private static RouteRequest drawnRequest(String name) {
@@ -131,8 +131,8 @@ class TeamPlannerQuotaResourceTest extends AbstractResourceTest {
         .oauth2(getAccessToken(user))
         .contentType(MediaType.APPLICATION_JSON)
         .body(
-            "{\"from\": {\"lng\": 4.8357, \"lat\": 45.7640},"
-                + " \"to\": {\"lng\": 4.8500, \"lat\": 45.7700}, \"profile\": \"BIKE\""
+            "{\"from\": {\"lng\": -1.5443, \"lat\": 47.214},"
+                + " \"to\": {\"lng\": -1.53, \"lat\": 47.22}, \"profile\": \"BIKE\""
                 + team
                 + "}")
         .when()
@@ -245,7 +245,7 @@ class TeamPlannerQuotaResourceTest extends AbstractResourceTest {
     var waypoint =
         new fr.pedalons.dto.routes.request.WaypointRequest(
             null,
-            new GeoPoint(4.8357, 45.7640),
+            new GeoPoint(-1.5443, 47.214),
             fr.pedalons.enums.WaypointType.values()[0],
             "Point",
             null,

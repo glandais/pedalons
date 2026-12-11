@@ -273,10 +273,10 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
             });
     List<GpxTrack.TrackPoint> points = track.getTrackPoints();
     // The pipeline densifies and simplifies, but the ends are the first and the last junction
-    assertEquals(4.83, points.getFirst().lng(), 1e-4);
-    assertEquals(45.76, points.getFirst().lat(), 1e-4);
-    assertEquals(4.84, points.getLast().lng(), 1e-4);
-    assertEquals(45.765, points.getLast().lat(), 1e-4);
+    assertEquals(-1.55, points.getFirst().lng(), 1e-4);
+    assertEquals(47.21, points.getFirst().lat(), 1e-4);
+    assertEquals(-1.54, points.getLast().lng(), 1e-4);
+    assertEquals(47.215, points.getLast().lat(), 1e-4);
   }
 
   /**
@@ -353,7 +353,7 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
         create(
                 request(
                     "From points",
-                    List.of(new GeoPoint(4.8357, 45.764), new GeoPoint(4.85, 45.77)),
+                    List.of(new GeoPoint(-1.5443, 47.214), new GeoPoint(-1.53, 47.22)),
                     null),
                 null)
             .statusCode(201)
@@ -423,7 +423,7 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
             slug,
             request(
                 "Drawn route",
-                List.of(new GeoPoint(4.8357, 45.764), new GeoPoint(4.85, 45.77)),
+                List.of(new GeoPoint(-1.5443, 47.214), new GeoPoint(-1.53, 47.22)),
                 null),
             null)
         .statusCode(200);
@@ -485,14 +485,18 @@ class RoutePlannerStateResourceTest extends AbstractResourceTest {
   void pointsWithAState_is400() {
     create(
             request(
-                "Both", List.of(new GeoPoint(4.8357, 45.764), new GeoPoint(4.85, 45.77)), drawn()),
+                "Both",
+                List.of(new GeoPoint(-1.5443, 47.214), new GeoPoint(-1.53, 47.22)),
+                drawn()),
             null)
         .statusCode(400)
         .body("code", equalTo("PLANNER_STATE_INVALID"));
     // Even with a file
     create(
             request(
-                "Both", List.of(new GeoPoint(4.8357, 45.764), new GeoPoint(4.85, 45.77)), drawn()),
+                "Both",
+                List.of(new GeoPoint(-1.5443, 47.214), new GeoPoint(-1.53, 47.22)),
+                drawn()),
             EXAMPLE_GPX)
         .statusCode(400)
         .body("code", equalTo("PLANNER_STATE_INVALID"));

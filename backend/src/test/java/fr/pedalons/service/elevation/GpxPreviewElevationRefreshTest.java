@@ -520,21 +520,21 @@ class GpxPreviewElevationRefreshTest extends fr.pedalons.AbstractBaseTest {
 
   @Test
   void aPartialHdResult_countsAsAFailure_andWritesNothing() throws Exception {
-    Path southern = Files.createTempFile("southern-", ".gpx");
+    Path source = Files.createTempFile("partial-", ".gpx");
     try {
       Files.writeString(
-          southern,
+          source,
           """
           <?xml version="1.0" encoding="UTF-8"?>
           <gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1">
             <trk><name>Sud</name><trkseg>
-              <trkpt lat="-33.9000" lon="151.3000"><ele>10</ele></trkpt>
-              <trkpt lat="-33.9100" lon="151.3100"><ele>12</ele></trkpt>
-              <trkpt lat="-33.9200" lon="151.3200"><ele>14</ele></trkpt>
+              <trkpt lat="47.2000" lon="-1.5500"><ele>10</ele></trkpt>
+              <trkpt lat="47.1900" lon="-1.5400"><ele>12</ele></trkpt>
+              <trkpt lat="47.1800" lon="-1.5300"><ele>14</ele></trkpt>
             </trkseg></trk>
           </gpx>
           """);
-      GpxPreview created = previewService.create(southern, "sud.gpx");
+      GpxPreview created = previewService.create(source, "sud.gpx");
       GpxPreview before = reload(created);
       Set<String> bucketBefore = stored.previewKeys(created.getPublicId());
       makeDue(created);
@@ -554,7 +554,7 @@ class GpxPreviewElevationRefreshTest extends fr.pedalons.AbstractBaseTest {
       assertEquals(before.getFilesRevision(), after.getFilesRevision());
       assertEquals(bucketBefore, stored.previewKeys(created.getPublicId()), "no HD file kept");
     } finally {
-      Files.deleteIfExists(southern);
+      Files.deleteIfExists(source);
     }
   }
 
@@ -1086,11 +1086,11 @@ class GpxPreviewElevationRefreshTest extends fr.pedalons.AbstractBaseTest {
         RouterProfile.BIKE,
         List.of(),
         List.of(
-            PlannerStateFixtures.control(4.8300, 45.7600),
-            PlannerStateFixtures.control(4.8340, 45.7620),
-            PlannerStateFixtures.control(4.8400, 45.7650)),
+            PlannerStateFixtures.control(-1.55, 47.21),
+            PlannerStateFixtures.control(-1.546, 47.212),
+            PlannerStateFixtures.control(-1.54, 47.215)),
         List.of(
-            PlannerStateFixtures.routed(new double[][] {{4.8320, 45.7610}}),
+            PlannerStateFixtures.routed(new double[][] {{-1.548, 47.211}}),
             PlannerStateFixtures.direct()));
   }
 

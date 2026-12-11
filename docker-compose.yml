@@ -251,7 +251,7 @@ services:
   # `pedalons` only: the bare name `static-map` would be ambiguous on `shared`, where every
   # environment sits. No Traefik label and no port: only the backend calls it, and the healthcheck reaches no external server.
   static-map:
-    image: ghcr.io/glandais/static-map:1.0.0
+    image: ghcr.io/glandais/static-map:1.1.1
     container_name: ${ENV_NAME}-static-map
     restart: unless-stopped
     networks:
@@ -259,6 +259,13 @@ services:
     environment:
       # Also set in the image; restated so a change of image cannot drop it.
       MALLOC_ARENA_MAX: "2"
+      # The street tiles, read in the planet file osm-route-details also uses (the shared stack's
+      # `versatiles`, docs/OPERATIONS.md « The street tiles »): VERSATILES_DIR and VERSATILES_FILE
+      # in .env, from which deploy.sh sets STATIC_MAP_TILES_FILE (`docker stack` does not know
+      # `${VAR:+…}`). Unset (a workstation, the e2e stack): every tile comes from tiles.versatiles.org. Sprites and glyphs always come from the network.
+      TILES_FILE: ${STATIC_MAP_TILES_FILE:-}
+    volumes:
+      - ${VERSATILES_DIR:-./data/versatiles}:/tiles:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 10s

@@ -723,21 +723,21 @@ class ElevationRefreshTest extends AbstractResourceTest {
 
   @Test
   void aPartialHdResult_countsAsAFailure_andWritesNothing() throws Exception {
-    Path southern = java.nio.file.Files.createTempFile("southern-", ".gpx");
+    Path source = java.nio.file.Files.createTempFile("partial-", ".gpx");
     try {
       java.nio.file.Files.writeString(
-          southern,
+          source,
           """
           <?xml version="1.0" encoding="UTF-8"?>
           <gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1">
             <trk><name>Sud</name><trkseg>
-              <trkpt lat="-33.8000" lon="151.2000"><ele>10</ele></trkpt>
-              <trkpt lat="-33.8100" lon="151.2100"><ele>12</ele></trkpt>
-              <trkpt lat="-33.8200" lon="151.2200"><ele>14</ele></trkpt>
+              <trkpt lat="47.2000" lon="-1.5500"><ele>10</ele></trkpt>
+              <trkpt lat="47.1900" lon="-1.5400"><ele>12</ele></trkpt>
+              <trkpt lat="47.1800" lon="-1.5300"><ele>14</ele></trkpt>
             </trkseg></trk>
           </gpx>
           """);
-      RouteDto created = createRoute(southern);
+      RouteDto created = createRoute(source);
       Set<String> bucketBefore = stored.assetKeys(team1);
       List<Snap> before = snaps(created);
       makeDue(created);
@@ -756,7 +756,7 @@ class ElevationRefreshTest extends AbstractResourceTest {
       assertEquals(before, snaps(created));
       assertEquals(bucketBefore, stored.assetKeys(team1), "no HD file kept");
     } finally {
-      java.nio.file.Files.deleteIfExists(southern);
+      java.nio.file.Files.deleteIfExists(source);
     }
   }
 
@@ -1222,11 +1222,11 @@ class ElevationRefreshTest extends AbstractResourceTest {
             RouterProfile.BIKE,
             List.of(),
             List.of(
-                PlannerStateFixtures.control(4.8300, 45.7600),
-                PlannerStateFixtures.control(4.8340, 45.7620),
-                PlannerStateFixtures.control(4.8400, 45.7650)),
+                PlannerStateFixtures.control(-1.55, 47.21),
+                PlannerStateFixtures.control(-1.546, 47.212),
+                PlannerStateFixtures.control(-1.54, 47.215)),
             List.of(
-                PlannerStateFixtures.routed(new double[][] {{4.8320, 45.7610}}),
+                PlannerStateFixtures.routed(new double[][] {{-1.548, 47.211}}),
                 PlannerStateFixtures.direct()));
     return new RouteRequest(
         "Tracé",

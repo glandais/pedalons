@@ -17,13 +17,20 @@ public final class PlannerStateFixtures {
 
   private PlannerStateFixtures() {}
 
-  /** A source track of {@link #SOURCE_POINTS} points about 120 m apart, around Lyon. */
+  /**
+   * A source track of {@link #SOURCE_POINTS} points about 120 m apart, around Nantes, to the
+   * 1e-6 degree the polylines keep: a point read back from one is then equal to the one written.
+   */
   public static double[][] sourceCoords() {
     double[][] coords = new double[SOURCE_POINTS][];
     for (int i = 0; i < SOURCE_POINTS; i++) {
-      coords[i] = new double[] {4.83 + 0.001 * i, 45.76 + 0.0005 * i};
+      coords[i] = new double[] {round6(-1.55 + 0.001 * i), round6(47.21 + 0.0005 * i)};
     }
     return coords;
+  }
+
+  private static double round6(double degrees) {
+    return Math.round(degrees * 1e6) / 1e6;
   }
 
   public static PlannerSource source() {
@@ -103,7 +110,7 @@ public final class PlannerStateFixtures {
    * anchors idx 5 and idx 8. Derived points: 2 + 4 + 2 + 1 + 1 + 10... see the tests.
    */
   public static PlannerState example() {
-    double[] p = {4.8395, 45.7655};
+    double[] p = {-1.5405, 47.2155};
     return new PlannerState(
         1,
         RouterProfile.GRAVEL,
@@ -116,8 +123,8 @@ public final class PlannerStateFixtures {
             fromSource(PlannerJunctionKind.CONTROL, SOURCE_POINTS - 1)),
         List.of(
             imported(0, 5),
-            routed(new double[][] {{4.8372, 45.7644}}),
-            routed(new double[][] {{4.8402, 45.7660}, {4.8410, 45.7664}}),
+            routed(new double[][] {{-1.5428, 47.2144}}),
+            routed(new double[][] {{-1.5398, 47.216}, {-1.539, 47.2164}}),
             imported(8, SOURCE_POINTS - 1)));
   }
 
@@ -130,10 +137,10 @@ public final class PlannerStateFixtures {
         1,
         RouterProfile.BIKE,
         List.of(),
-        List.of(control(4.8300, 45.7600), control(4.8340, 45.7620), control(4.8400, 45.7650)),
+        List.of(control(-1.55, 47.21), control(-1.546, 47.212), control(-1.54, 47.215)),
         List.of(
-            routed(new double[][] {{4.8320, 45.7610}}),
-            routed(new double[][] {{4.8360, 45.7632}, {4.8380, 45.7641}})));
+            routed(new double[][] {{-1.548, 47.211}}),
+            routed(new double[][] {{-1.544, 47.2132}, {-1.542, 47.2141}})));
   }
 
   /** A file untouched: one imported piece from the first to the last point. */

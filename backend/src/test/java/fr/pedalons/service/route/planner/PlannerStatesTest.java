@@ -44,11 +44,11 @@ class PlannerStatesTest {
     assertEquals(new GeoPoint(src[4][0], src[4][1]), points.get(4));
     assertEquals(new GeoPoint(src[5][0], src[5][1]), points.get(5));
     // interior of the first routed piece, J2 (P)
-    assertEquals(new GeoPoint(4.8372, 45.7644), points.get(6));
-    assertEquals(new GeoPoint(4.8395, 45.7655), points.get(7));
+    assertEquals(new GeoPoint(-1.5428, 47.2144), points.get(6));
+    assertEquals(new GeoPoint(-1.5405, 47.2155), points.get(7));
     // interior of the second routed piece, J3
-    assertEquals(new GeoPoint(4.8402, 45.766), points.get(8));
-    assertEquals(new GeoPoint(4.841, 45.7664), points.get(9));
+    assertEquals(new GeoPoint(-1.5398, 47.216), points.get(8));
+    assertEquals(new GeoPoint(-1.539, 47.2164), points.get(9));
     assertEquals(new GeoPoint(src[8][0], src[8][1]), points.get(10));
     // source[9..18], J4
     assertEquals(new GeoPoint(src[9][0], src[9][1]), points.get(11));
@@ -76,7 +76,7 @@ class PlannerStatesTest {
             1,
             drawn().profile(),
             List.of(),
-            List.of(control(4.83, 45.76), control(4.84, 45.77)),
+            List.of(control(-1.55, 47.21), control(-1.54, 47.22)),
             List.of(
                 new PlannerPiece(PlannerPieceMode.ROUTED, "", null, null, null, null, null, null)));
     assertEquals(2, states.validateAndDerive(state).size());
@@ -95,7 +95,7 @@ class PlannerStatesTest {
     // junctions != pieces + 1
     assertInvalid(rebuild(d, 1, d.profile(), d.sources(), d.junctions().subList(0, 2), d.pieces()));
     // no piece
-    assertInvalid(rebuild(d, 1, d.profile(), List.of(), List.of(control(4.83, 45.76)), List.of()));
+    assertInvalid(rebuild(d, 1, d.profile(), List.of(), List.of(control(-1.55, 47.21)), List.of()));
     // too many sources
     List<PlannerSource> nine = new ArrayList<>();
     for (int i = 0; i < GpxLimits.MAX_PLANNER_SOURCES + 1; i++) {
@@ -110,16 +110,16 @@ class PlannerStatesTest {
     List<PlannerJunction> junctions = new ArrayList<>();
     List<PlannerPiece> pieces = new ArrayList<>();
     for (int i = 0; i < n; i++) {
-      junctions.add(control(4.83 + i * 1e-5, 45.76));
+      junctions.add(control(-1.55 + i * 1e-5, 47.21));
       pieces.add(direct());
     }
-    junctions.add(control(4.9, 45.76));
+    junctions.add(control(-1.48, 47.21));
     assertInvalid(new PlannerState(1, drawn().profile(), List.of(), junctions, pieces));
     // The bound itself is accepted
     junctions.removeLast();
     junctions.removeLast();
     pieces.removeLast();
-    junctions.add(control(4.9, 45.76));
+    junctions.add(control(-1.48, 47.21));
     assertEquals(
         GpxLimits.MAX_PLANNER_PIECES + 1,
         states
@@ -148,7 +148,7 @@ class PlannerStatesTest {
         withSource(
             ok,
             new PlannerSource(
-                PolylineCodec.encode2(new double[][] {{4.8, 45.7}}), null, 1.0, null)));
+                PolylineCodec.encode2(new double[][] {{-1.58, 47.15}}), null, 1.0, null)));
     // ele of the wrong cardinality
     assertInvalid(
         withSource(
@@ -223,37 +223,38 @@ class PlannerStatesTest {
     // latitude 91
     assertInvalid(
         withJunction(
-            ok, 2, new PlannerJunction(PlannerJunctionKind.CONTROL, 4.8, 91, null, null, null)));
+            ok, 2, new PlannerJunction(PlannerJunctionKind.CONTROL, -1.58, 91, null, null, null)));
     // source without idx
     assertInvalid(
         withJunction(
-            ok, 2, new PlannerJunction(PlannerJunctionKind.CONTROL, 4.8, 45.7, null, 0, null)));
+            ok, 2, new PlannerJunction(PlannerJunctionKind.CONTROL, -1.58, 47.15, null, 0, null)));
     // idx without source
     assertInvalid(
         withJunction(
-            ok, 2, new PlannerJunction(PlannerJunctionKind.CONTROL, 4.8, 45.7, null, null, 3)));
+            ok, 2, new PlannerJunction(PlannerJunctionKind.CONTROL, -1.58, 47.15, null, null, 3)));
     // idx out of the source
     assertInvalid(
         withJunction(
             ok,
             2,
-            new PlannerJunction(PlannerJunctionKind.CONTROL, 4.8, 45.7, null, 0, SOURCE_POINTS)));
+            new PlannerJunction(
+                PlannerJunctionKind.CONTROL, -1.58, 47.15, null, 0, SOURCE_POINTS)));
     // unknown source
     assertInvalid(
         withJunction(
-            ok, 2, new PlannerJunction(PlannerJunctionKind.CONTROL, 4.8, 45.7, null, 1, 0)));
+            ok, 2, new PlannerJunction(PlannerJunctionKind.CONTROL, -1.58, 47.15, null, 1, 0)));
     // elevation out of bounds
     assertInvalid(
         withJunction(
             ok,
             2,
-            new PlannerJunction(PlannerJunctionKind.CONTROL, 4.8, 45.7, 20_000.0, null, null)));
+            new PlannerJunction(PlannerJunctionKind.CONTROL, -1.58, 47.15, 20_000.0, null, null)));
     // NaN
     assertInvalid(
         withJunction(
             ok,
             2,
-            new PlannerJunction(PlannerJunctionKind.CONTROL, Double.NaN, 45.7, null, null, null)));
+            new PlannerJunction(PlannerJunctionKind.CONTROL, Double.NaN, 47.15, null, null, null)));
   }
 
   @Test
@@ -297,7 +298,7 @@ class PlannerStatesTest {
             1,
             new PlannerPiece(
                 PlannerPieceMode.ROUTED,
-                PolylineCodec.encode2(new double[][] {{4.837, 45.764}}),
+                PolylineCodec.encode2(new double[][] {{-1.543, 47.214}}),
                 PolylineCodec.encode1(new double[] {1, 2}),
                 null,
                 null,
@@ -371,7 +372,7 @@ class PlannerStatesTest {
 
   /** The second routed piece of {@link #example()} (index 2): 2 interior points, so 3 edges. */
   private static PlannerState withUnpaved(UnpavedSpan... spans) {
-    PlannerPiece p = routed(new double[][] {{4.8402, 45.7660}, {4.8410, 45.7664}});
+    PlannerPiece p = routed(new double[][] {{-1.5398, 47.216}, {-1.539, 47.2164}});
     return withPiece(
         example(),
         2,
@@ -406,7 +407,7 @@ class PlannerStatesTest {
     for (int i = 0; i <= GpxLimits.MAX_PLANNER_UNPAVED_SPANS; i++) {
       many.add(new UnpavedSpan(2 * i, 2 * i + 1));
     }
-    PlannerPiece p = routed(new double[][] {{4.8402, 45.7660}, {4.8410, 45.7664}});
+    PlannerPiece p = routed(new double[][] {{-1.5398, 47.216}, {-1.539, 47.2164}});
     assertInvalid(
         withPiece(
             example(),
@@ -468,8 +469,8 @@ class PlannerStatesTest {
             1,
             fr.pedalons.dto.router.request.RouterProfile.BIKE,
             List.of(),
-            List.of(control(4.8300, 45.7600), control(4.8340, 45.7620), control(4.8400, 45.7650)),
-            List.of(routed(new double[][] {{4.8320, 45.7610}}), direct()));
+            List.of(control(-1.55, 47.21), control(-1.546, 47.212), control(-1.54, 47.215)),
+            List.of(routed(new double[][] {{-1.548, 47.211}}), direct()));
     PlannerStates.DirectRuns runs = states.directRuns(state);
     List<GeoPoint> line = states.validateAndDerive(state);
     assertEquals(4, line.size());
@@ -520,13 +521,13 @@ class PlannerStatesTest {
     List<GeoPoint> points = states.validateAndDerive(state);
     assertEquals(DRAWN_WITH_SHAPES_DERIVED, points.size());
     double[][] first = PolylineCodec.decode2(state.pieces().getFirst().shape(), Integer.MAX_VALUE);
-    assertEquals(new GeoPoint(4.83, 45.76), points.getFirst());
+    assertEquals(new GeoPoint(-1.55, 47.21), points.getFirst());
     // The router's first point is the junction: dropped, the next one follows it
     assertEquals(new GeoPoint(first[1][0], first[1][1]), points.get(1));
     assertEquals(
         new GeoPoint(first[first.length - 2][0], first[first.length - 2][1]), points.get(19));
-    assertEquals(new GeoPoint(4.834, 45.762), points.get(20));
-    assertEquals(new GeoPoint(4.84, 45.765), points.getLast());
+    assertEquals(new GeoPoint(-1.546, 47.212), points.get(20));
+    assertEquals(new GeoPoint(-1.54, 47.215), points.getLast());
   }
 
   @Test
@@ -559,7 +560,7 @@ class PlannerStatesTest {
     int n = 19;
     double[][] line = new double[n][];
     for (int i = 0; i < n; i++) {
-      line[i] = new double[] {4.83 + 0.001 * Math.min(i, n - 1 - i), 45.76};
+      line[i] = new double[] {-1.55 + 0.001 * Math.min(i, n - 1 - i), 47.21};
     }
     double[][] raw = rounded(densify(line, RAW_PER));
     PlannerSource source =
@@ -587,7 +588,7 @@ class PlannerStatesTest {
   void anInconsistentRoutedShapeIsIgnored() {
     int expected = states.validateAndDerive(drawn()).size();
     // A kilometre north of its piece
-    double[][] away = {{4.832, 45.770}, {4.833, 45.771}};
+    double[][] away = {{-1.548, 47.22}, {-1.547, 47.221}};
     assertEquals(
         expected,
         states
@@ -598,7 +599,7 @@ class PlannerStatesTest {
                     withShape(drawn().pieces().getFirst(), PolylineCodec.encode2(away))))
             .size());
     // Right ends, two kilometres of detour between them
-    double[][] detour = {{4.8301, 45.7601}, {4.83, 45.78}, {4.8339, 45.7619}};
+    double[][] detour = {{-1.5499, 47.2101}, {-1.55, 47.23}, {-1.5461, 47.2119}};
     assertEquals(
         expected,
         states
@@ -633,7 +634,7 @@ class PlannerStatesTest {
   void shapesPastTheirPointBudgetAreIgnoredNotRefused() {
     double[][] many = new double[GpxLimits.MAX_PLANNER_SHAPE_POINTS + 1][];
     for (int i = 0; i < many.length; i++) {
-      many[i] = new double[] {4.832, 45.761};
+      many[i] = new double[] {-1.548, 47.211};
     }
     PlannerState state =
         withPiece(drawn(), 0, withShape(drawn().pieces().getFirst(), PolylineCodec.encode2(many)));
@@ -661,7 +662,7 @@ class PlannerStatesTest {
                 plain.ele(),
                 1.0,
                 null,
-                PolylineCodec.encode2(new double[][] {{4.83, 45.76}}))));
+                PolylineCodec.encode2(new double[][] {{-1.55, 47.21}}))));
     // counted with the other strings
     String filler = "?".repeat(GpxLimits.MAX_PLANNER_STATE_CHARS);
     assertInvalid(withPiece(ok, 0, withShape(ok.pieces().getFirst(), filler)));
@@ -681,7 +682,7 @@ class PlannerStatesTest {
         List.of(
             fromSource(PlannerJunctionKind.CONTROL, 0),
             fromSource(PlannerJunctionKind.CONTROL, SOURCE_POINTS - 1),
-            control(4.8600, 45.7800));
+            control(-1.52, 47.23));
     List<PlannerPiece> pieces = List.of(imported(0, SOURCE_POINTS - 1), direct());
     PlannerState withRaw =
         new PlannerState(1, RouterProfile.BIKE, List.of(jittery), junctions, pieces);

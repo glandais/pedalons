@@ -234,8 +234,8 @@ class AllRouteResourceTest extends AbstractResourceTest {
 
   // ==================== Vector Tile Tests ====================
 
-  /** Tile covering the test routes, which run from (6, 45) to (6.1, 45.1). */
-  private static final String ROUTES_TILE = "/api/routes/tiles/8/132/92.mvt";
+  /** Tile covering the test routes, which run from (-1.55, 47.2) to (-1.45, 47.3). */
+  private static final String ROUTES_TILE = "/api/routes/tiles/8/126/89.mvt";
 
   @Test
   void allRoutesTile_withoutAuth_shouldOnlyContainPublicRoute() {

@@ -170,6 +170,19 @@ suffix="$(image_suffix "${REV:-HEAD}")" || die "unknown commit: $REV"
 for image in "pedalons-backend:$ENV_NAME$suffix" "pedalons-frontend:$ENV_NAME$suffix"; do
   docker image inspect "$image" >/dev/null 2>&1 || die "image $image missing — run ./build.sh"
 done
+# The planet file static-map reads its tiles from (docs/OPERATIONS.md, « The street tiles »): it exits
+# at start on a missing one. Swarm does not create the source of a bind mount, so without
+# VERSATILES_FILE the mounted directory must still exist.
+VERSATILES_DIR="${VERSATILES_DIR:-./data/versatiles}"
+if [[ -n "${VERSATILES_FILE:-}" ]]; then
+  [[ -r "$VERSATILES_DIR/$VERSATILES_FILE" ]] \
+    || die "VERSATILES_DIR and VERSATILES_FILE must name in .env a file that exists (see docs/OPERATIONS.md, The street tiles)"
+  export STATIC_MAP_TILES_FILE="/tiles/$VERSATILES_FILE"
+else
+  unset STATIC_MAP_TILES_FILE
+  log "VERSATILES_FILE is not set: static-map takes its tiles from tiles.versatiles.org"
+  mkdir -p "$VERSATILES_DIR"
+fi
 # static-map is a published image, at the version docker-compose.yml pins. Pulled here, before anything
 # changes: a registry that does not answer stops the deploy instead of failing a rollout halfway.
 static_map_image="$(sed -n 's|^ *image: *\(ghcr\.io/glandais/static-map:[^ ]*\) *$|\1|p' docker-compose.yml)"

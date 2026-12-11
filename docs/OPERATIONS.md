@@ -888,7 +888,9 @@ order, because step 2's old backend still talks to `valhalla` until it is replac
 
 osm-route-details matches tracks on VersaTiles street tiles (surface, bridges, tunnels). On the server they
 come from the `versatiles` service of the shared stack, which serves a local copy of the planet,
-`~/shared/data/versatiles/<VERSATILES_FILE>` (67 GB, not backed up: it is downloaded again). A workstation
+`~/shared/data/versatiles/<VERSATILES_FILE>` (67 GB, not backed up: it is downloaded again). The
+static-map of each environment reads the same file, without going through `versatiles`: its `.env`
+names it again (`VERSATILES_DIR`, an absolute path, and `VERSATILES_FILE`). A workstation
 and the e2e stack keep the public server, `tiles.versatiles.org`. Keep the **whole planet**: outside the
 extent of an extract the answer is 204, read as "no street here", and routes abroad would lose their
 surface without any error.
@@ -906,10 +908,12 @@ until curl -fL --http1.1 --speed-limit 5000000 --speed-time 15 -C - -o "$F.part"
 echo "$(cut -d' ' -f1 "$F.sha256")  $F.part" | sha256sum -c && mv "$F.part" "$F" && chmod 444 "$F"
 # then VERSATILES_FILE=<the new name> in ~/shared/.env
 cd ~/shared && scripts/deploy.sh --shared
-docker service ps pedalons-shared_versatiles        # Running; then delete the old file
+docker service ps pedalons-shared_versatiles        # Running
+# then VERSATILES_FILE=<the new name> in ~/staging/.env and ~/prod/.env, and scripts/deploy.sh in
+# each: their static-map keeps reading the old file until then. Last, delete the old file.
 ```
 
-Only `versatiles` restarts. osm-route-details keeps the tiles it has on disk for seven days, then asks again
+Only `versatiles` and the two static-map restart. osm-route-details keeps the tiles it has on disk for seven days, then asks again
 with their ETag, so a new release reaches every route within a week. Check that the new file still says
 `"tile_schema":"shortbread@1.1"` (the `tiles.json` the service answers at `/tiles/osm/tiles.json`) before deleting the old one.
 
@@ -1243,7 +1247,7 @@ full rebuild recreates it.
 The thumbnails are drawn on the clients' default basemap, « Route » — `@glandais/cycling-style`
 `style-road.json` and `style-road-dark.json` (ledger `OPS-71`). The clients load it from jsDelivr,
 pinned on its major (`@1`); static-map renders the thumbnails from a **copy**,
-`styles/cycling-road*.json` (1.0.1) in [its repository](https://github.com/glandais/static-map), built into its image, which only changes when
+`styles/cycling-road*.json` (1.1.1, in static-map 1.1.1) in [its repository](https://github.com/glandais/static-map), built into its image, which only changes when
 someone replaces it (ledger `OPS-72`; tileserver-gl and its copy under `data/tileserver/` left on
 2026-12-01, `OPS-73`). The copy keeps pointing at VersaTiles' tiles, glyphs and `base` sprite and at
 the `cyclo` sprite on GitHub Pages, so a release that renames a sprite can still break it — as on 14
@@ -1259,12 +1263,18 @@ To move the copy to a new release (or another style):
    says: a `502` names the resource that failed;
 2. release it there (tag `vX.Y.Z`, whose workflow publishes the image), and pin that version in
    `docker-compose.yml` here;
-3. bump `MapThumbnailRenderer.VERSION`, with a migration recreating the partial index
+3. if the thumbnails look different — compare a few renders of the two versions, 1.1.1 changed at
+   most 0.4 % of the pixels and did not —, bump `MapThumbnailRenderer.VERSION`, with a migration recreating the partial index
    `team_entities_thumbnail_behind`, which inlines it (V101 for version 3);
 4. deploy each environment (`scripts/deploy.sh`): the commit carries both the static-map version and
    the backend. The thumbnails already drawn are redrawn by the catch-up below; new saves draw on the
-   new style at once. static-map keeps no tile on disk (its 64 MiB cache is in memory), so nothing
+   new style at once. static-map writes no tile to disk (its 64 MiB cache is in memory), so nothing
    is left to purge.
+
+Its street tiles are read straight from the planet file of the shared stack (`VERSATILES_DIR` and
+`VERSATILES_FILE` in the environment's `.env`, see [The street tiles](#the-street-tiles)), mounted
+read-only; a tile the file lacks, the sprites and the glyphs come from the network. Without
+`VERSATILES_FILE`, every tile comes from `tiles.versatiles.org`.
 
 #### The thumbnail catch-up
 

@@ -17,6 +17,9 @@ mvn checkstyle:check               # Lint check
 mvn package -DskipTests            # Build + generate contracts/openapi.yaml
 ```
 
+The tests need `src/test/tiles/nantes.versatiles` from Git LFS (`git lfs pull`), the street tiles of
+static-map: a track a test draws stays inside its box, around Nantes (`StaticMapTestResource`).
+
 ## Code Coverage
 
 Coverage instrumentation is opt-in (it slows every run by ~10-15%):

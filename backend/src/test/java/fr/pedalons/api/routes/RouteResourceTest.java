@@ -287,9 +287,9 @@ class RouteResourceTest extends AbstractResourceTest {
 
   // ==================== Route planner toggle ====================
 
-  /** Two points near Lyon: enough for the planner path, cheap enough not to matter. */
+  /** Two points near Nantes: enough for the planner path, cheap enough not to matter. */
   private static List<GeoPoint> plannerPoints() {
-    return List.of(new GeoPoint(4.8357, 45.7640), new GeoPoint(4.8500, 45.7700));
+    return List.of(new GeoPoint(-1.5443, 47.214), new GeoPoint(-1.53, 47.22));
   }
 
   @Test
@@ -869,9 +869,9 @@ class RouteResourceTest extends AbstractResourceTest {
 
   // ==================== Vector Tile Tests ====================
 
-  /** Tile covering the test routes, which run from (6, 45) to (6.1, 45.1). */
+  /** Tile covering the test routes, which run from (-1.55, 47.2) to (-1.45, 47.3). */
   private String routesTile() {
-    return "/api/teams/" + team1Slug + "/routes/tiles/8/132/92.mvt";
+    return "/api/teams/" + team1Slug + "/routes/tiles/8/126/89.mvt";
   }
 
   @Test
@@ -900,7 +900,7 @@ class RouteResourceTest extends AbstractResourceTest {
   void routesTile_forUnknownTeam_shouldReturn404() {
     given()
         .when()
-        .get("/api/teams/does-not-exist/routes/tiles/8/132/92.mvt")
+        .get("/api/teams/does-not-exist/routes/tiles/8/126/89.mvt")
         .then()
         .statusCode(404);
   }
