@@ -5,6 +5,7 @@ import '../../../../core/adaptive/adaptive.dart';
 import '../../../../core/material.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../keys.dart';
+import '../../../feedback/presentation/auto_error_reports_card.dart';
 
 enum LegalPageType { privacy, terms }
 
@@ -56,9 +57,18 @@ class _LegalPageState extends State<LegalPage> {
           : SingleChildScrollView(
               child: ContentWidthConstraint(
                 padding: const EdgeInsets.all(16),
-                child: MarkdownContent(
-                  key: keys.legal.content,
-                  data: _markdown!,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // Sans session, le profil est inaccessible : le réglage
+                    // des rapports d'erreur se trouve ici (docs/LEDGER_*.md
+                    // ISSUE-11), comme sur `/confidentialite` pour le site.
+                    if (widget.type == LegalPageType.privacy) ...<Widget>[
+                      AutoErrorReportsCard(key: keys.legal.autoReportsSwitch),
+                      const SizedBox(height: 16),
+                    ],
+                    MarkdownContent(key: keys.legal.content, data: _markdown!),
+                  ],
                 ),
               ),
             ),

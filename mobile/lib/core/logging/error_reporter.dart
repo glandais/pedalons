@@ -31,10 +31,11 @@ const String _kUnreportedFatalKey = 'errorReports.unreportedFatal';
 /// [maxPerSession] rapports au total — une erreur de rendu répétée à chaque
 /// cadre ne doit pas devenir soixante requêtes par seconde.
 ///
-/// **Sans session, rien ne part** — l'endpoint exige un membre connecté. Le
-/// rapport attend alors dans une file persistée, vidée à la prochaine
-/// connexion ([attach]) : au lancement suivant, ou après le login. Une erreur
-/// réseau remet le rapport en file une fois, pour la même occasion suivante.
+/// **Tant que l'envoi n'est pas branché, rien ne part** : le rapport attend
+/// dans une file persistée, vidée dès que `errorReporterBindingProvider`
+/// branche l'envoi ([attach]) — une fois l'auth initialisée, avec ou sans
+/// session (docs/LEDGER_*.md ISSUE-11). Une erreur réseau remet le rapport en
+/// file une fois, pour la même occasion suivante.
 ///
 /// **Le réglage « Envoyer automatiquement les rapports d'erreur »**
 /// ([kAutoErrorReportsKey]) coupe tout envoi et vide la file. Il ne coupe pas
@@ -85,7 +86,7 @@ class ErrorReporter {
     await _prefs.remove(_kUnreportedFatalKey);
   }
 
-  /// Branche l'envoi, une fois la session ouverte, et vide la file.
+  /// Branche l'envoi, une fois l'auth initialisée, et vide la file.
   Future<void> attach(ErrorReportSender sender) {
     _sender = sender;
     return flush();

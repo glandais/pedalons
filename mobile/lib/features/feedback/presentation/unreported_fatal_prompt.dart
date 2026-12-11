@@ -9,7 +9,8 @@ import 'feedback_sheet.dart';
 /// « L'app a rencontré un problème la dernière fois. Le signaler ? »
 ///
 /// Posé **une fois**, au lancement qui suit une erreur que personne n'a
-/// rattrapée, une fois le membre connecté (le signalement l'exige). Le drapeau
+/// rattrapée, une fois l'auth initialisée, avec ou sans session
+/// (docs/LEDGER_*.md ISSUE-11). Le drapeau
 /// s'efface quelle que soit la réponse : une question qui revient à chaque
 /// lancement tant qu'on n'y a pas dit oui n'est plus une question.
 Future<void> promptUnreportedFatal(

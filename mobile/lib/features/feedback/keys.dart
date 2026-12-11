@@ -13,6 +13,13 @@ class FeedbackKeys {
   final messageField = const _FeedbackKey('messageField');
   final sendButton = const _FeedbackKey('sendButton');
 
+  /// L'avis d'une feuille ouverte sans session : pas de réponse possible.
+  final visitorNotice = const _FeedbackKey('visitorNotice');
+
+  /// L'aperçu de ce qui part, une fois déplié.
+  final preview = const _FeedbackKey('preview');
+  final showPreviewButton = const _FeedbackKey('showPreviewButton');
+
   /// Le message de remerciement, une fois le signalement parti.
   final sentMessage = const _FeedbackKey('sentMessage');
 }

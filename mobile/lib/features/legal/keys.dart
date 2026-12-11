@@ -10,4 +10,7 @@ class LegalPageKeys {
 
   /// Le texte de la page, une fois chargé.
   final content = const _LegalPageKey('content');
+
+  /// Le réglage des rapports d'erreur, en tête de la confidentialité.
+  final autoReportsSwitch = const _LegalPageKey('autoReportsSwitch');
 }

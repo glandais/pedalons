@@ -26,6 +26,11 @@ class LoginPageKeys {
   /// ouverte dans le navigateur.
   final discoverFeaturesButton = const _LoginPageKey('discoverFeaturesButton');
 
+  /// « Signaler un problème », au pied de l'écran, en connexion comme en
+  /// inscription : on peut être bloqué avant toute session
+  /// (docs/LEDGER_*.md ISSUE-11).
+  final reportProblemButton = const _LoginPageKey('reportProblemButton');
+
   // Inscription.
   final registerEmailField = const _LoginPageKey('registerEmailField');
   final registerDisplayNameField = const _LoginPageKey(

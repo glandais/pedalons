@@ -13,6 +13,7 @@ import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../keys.dart';
+import '../../../feedback/presentation/feedback_sheet.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/passkey_service.dart';
 
@@ -214,6 +215,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     onPressed: () => openWebPage(Paths.features()),
                     icon: const Icon(PdlIcons.openExternal),
                     label: Text('auth.discoverFeatures'.tr()),
+                  ),
+                  // On est souvent bloqué ici, avant toute session : le
+                  // signalement part alors réduit, sans jeton
+                  // (docs/LEDGER_*.md ISSUE-11) — le pendant du pied de page
+                  // du site.
+                  TextButton.icon(
+                    key: keys.login.reportProblemButton,
+                    onPressed: () => showFeedbackSheet(context),
+                    icon: const Icon(PdlIcons.bug),
+                    label: Text('feedback.reportProblem'.tr()),
                   ),
                 ],
               ),

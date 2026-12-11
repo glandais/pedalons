@@ -2951,6 +2951,7 @@
       "suggestion": "Suggestion"
     },
     "placeholderBug": "Facultatif : ce que vous faisiez, ce qui s'est passé, ce que vous attendiez…",
+    "placeholderBugRequired": "Ce que vous faisiez, ce qui s'est passé, ce que vous attendiez…",
     "placeholderSuggestion": "Ce qui vous manque, ou ce qui vous simplifierait la vie…",
     "tooShort": "Au moins {min} caractères.",
     "errorAttached": "Erreur jointe :",
@@ -2982,6 +2983,10 @@
       "message": "L'app a rencontré un problème lors de sa dernière utilisation. Voulez-vous le signaler ?",
       "report": "Signaler",
       "dismiss": "Ignorer"
+    },
+    "visitor": {
+      "notice": "Sans connexion, nous ne pourrons pas vous répondre. N'indiquez ni nom ni coordonnées. Pour une réponse, écrivez à contact@pedalons.fr.",
+      "attachHint": "Type d'écran, version de l'app, système et requêtes en échec, sans rien qui vous identifie. Ces informations nous aident beaucoup à reproduire un bug."
     }
   },
   "lists": {

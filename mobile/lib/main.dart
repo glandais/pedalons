@@ -223,19 +223,21 @@ class _DeepLinkHandlerState extends ConsumerState<_DeepLinkHandler> {
       _requestOpen(path);
     });
 
-    // Le rapporteur d'erreurs suit la session : il envoie une fois le membre
-    // connecté, et vide alors la file de ce qui attendait.
+    // Le rapporteur d'erreurs suit la session : il envoie une fois l'auth
+    // initialisée — au nom du membre, ou réduit sans session (ISSUE-11) —, et
+    // vide alors la file de ce qui attendait.
     ref.listenManual(errorReporterBindingProvider, (_, _) {});
 
-    // Le plantage de la dernière session se propose au signalement une fois
-    // le membre connecté — tout de suite, ou après son login.
-    ref.listenManual(
-      authProvider.select((s) => s.isInitialized && s.isAuthenticated),
-      (_, bool authenticated) {
-        if (authenticated) unawaited(_promptUnreportedFatal());
-      },
-      fireImmediately: true,
-    );
+    // Le plantage de la dernière session se propose au signalement dès l'auth
+    // initialisée, avec ou sans session : un plantage sur l'écran de
+    // connexion est justement le cas à ne pas perdre (docs/LEDGER_*.md
+    // ISSUE-11).
+    ref.listenManual(authProvider.select((s) => s.isInitialized), (
+      _,
+      bool initialized,
+    ) {
+      if (initialized) unawaited(_promptUnreportedFatal());
+    }, fireImmediately: true);
 
     // Le contrôleur push n'existe que si quelqu'un le tient : sans cette
     // écoute, l'appareil ne s'inscrirait qu'à l'ouverture de l'écran des
