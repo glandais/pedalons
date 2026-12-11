@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import type { RideRequest } from '@/api/dto'
 import type { SheetPersistence } from '@/components/ride/form/rideFormTypes'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { RideDto, RideTemplateDto } from '@/api/dto'
@@ -152,14 +152,21 @@ vi.mock('../../components/ride/base/RideBaseScreen', () => ({
     onContinue,
     recentPage,
     onRecentPageChange,
+    base,
+    onBaseChange,
   }: {
     onContinue: (choice: unknown, dateTime: string) => void
     recentPage: number
     onRecentPageChange: (page: number) => void
+    base?: string
+    onBaseChange: (base: string | undefined) => void
   }) => (
     <div data-testid="base-screen">
       <div data-testid="recent-page">{recentPage}</div>
+      <div data-testid="base">{base ?? '-'}</div>
       <button onClick={() => onRecentPageChange(2)}>next-page</button>
+      <button onClick={() => onBaseChange('ride:sortie-passee')}>base-ride</button>
+      <button onClick={() => onBaseChange(undefined)}>base-default</button>
       <button
         onClick={() =>
           onContinue({ kind: 'template', template: state.baseTemplates[0] }, '2026-12-12T09:30:00')
@@ -191,6 +198,11 @@ const TEMPLATE = {
   groups: [{ name: 'Groupe A', routeSlug: 'monts-d-or' }],
 } as unknown as RideTemplateDto
 
+function Address() {
+  const { search } = useLocation()
+  return <div data-testid="address">{search}</div>
+}
+
 function renderAt(url: string, routerState?: unknown, client = new QueryClient()) {
   return render(
     <MantineProvider>
@@ -207,6 +219,7 @@ function renderAt(url: string, routerState?: unknown, client = new QueryClient()
           <Routes>
             <Route path="/teams/:teamSlug/rides/new" element={<CreateRidePage />} />
           </Routes>
+          <Address />
         </MemoryRouter>
       </QueryClientProvider>
     </MantineProvider>
@@ -387,6 +400,43 @@ describe('CreateRidePage — « Sur quelle base »', () => {
     cleanup()
     renderAt('/teams/velo-club/rides/new?blank=1')
     expect(screen.getByText('rides.create.changeBase')).toBeTruthy()
+  })
+
+  it('keeps the base picked in the address, with the page it is on (WEB-270)', () => {
+    renderAt('/teams/velo-club/rides/new?p=1')
+    fireEvent.click(screen.getByText('base-ride'))
+    expect(screen.getByTestId('base').textContent).toBe('ride:sortie-passee')
+    expect(screen.getByTestId('recent-page').textContent).toBe('1')
+    // Another page keeps the base
+    fireEvent.click(screen.getByText('next-page'))
+    expect(screen.getByTestId('base').textContent).toBe('ride:sortie-passee')
+    expect(screen.getByTestId('recent-page').textContent).toBe('2')
+    fireEvent.click(screen.getByText('base-default'))
+    expect(screen.getByTestId('address').textContent).toBe('?p=2')
+  })
+
+  it('« Changer de base » goes back to the base and the page it was picked on (WEB-270)', () => {
+    renderAt('/teams/velo-club/rides/new?p=1')
+    fireEvent.click(screen.getByText('pick-ride'))
+    expect(screen.getByTestId('address').textContent).toBe(
+      '?from=sortie-passee&date=2026-12-12T09:30:00&p=1'
+    )
+    fireEvent.click(screen.getByText('rides.create.changeBase'))
+    expect(screen.getByTestId('base').textContent).toBe('ride:sortie-passee')
+    expect(screen.getByTestId('recent-page').textContent).toBe('1')
+  })
+
+  it('« Changer de base » goes back to a template or a blank ride too (WEB-270)', () => {
+    const at = (url: string, routerState?: unknown) => {
+      renderAt(`/teams/velo-club/rides/new${url}`, routerState)
+      fireEvent.click(screen.getByText('rides.create.changeBase'))
+      const base = screen.getByTestId('base').textContent
+      cleanup()
+      return base
+    }
+    expect(at('?template=sortie-du-dimanche')).toBe('template:sortie-du-dimanche')
+    expect(at('', { template: TEMPLATE })).toBe('template:sortie-du-dimanche')
+    expect(at('?blank=1')).toBe('blank')
   })
 
   it('opens a blank form on ?blank=1 at ?date=', () => {

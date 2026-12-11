@@ -54,9 +54,36 @@ export function readDateParam(params: URLSearchParams): WallTime | undefined {
   return value && WALL_PARAM.test(value) ? normalizeWallTime(value) : undefined
 }
 
-/** The query string « Continuer » navigates to. */
-export function createRideSearch(choice: RideBaseChoice, dateTime: WallTime): string {
-  const date = `date=${normalizeWallTime(dateTime)}`
+/** A base as the screen names it, in `?base=` and in its cards: `rideBaseFiltersSchema`. */
+export const BLANK_BASE = 'blank'
+export const templateBaseKey = (slug: string) => `template:${slug}`
+export const rideBaseKey = (slug: string) => `ride:${slug}`
+
+/** The slug of a `template:<slug>` key, or of a `ride:<slug>` one; undefined for another kind. */
+export function slugOfBase(kind: 'template' | 'ride', key: string | undefined): string | undefined {
+  return key?.startsWith(`${kind}:`) ? key.slice(kind.length + 1) : undefined
+}
+
+/**
+ * The query string « Changer de base » goes back to the screen with: the base the editor was
+ * opened on and the page of the recent rides it was on (docs/LEDGER_*.md WEB-270).
+ */
+export function changeBaseSearch(base: CreateRideBase, page: number): string {
+  const key =
+    base.kind === 'blank'
+      ? BLANK_BASE
+      : base.kind === 'ride'
+        ? rideBaseKey(base.slug)
+        : templateBaseKey(base.kind === 'template' ? base.slug : base.template.slug)
+  return new URLSearchParams({ base: key, ...(page > 0 && { p: String(page) }) }).toString()
+}
+
+/**
+ * The query string « Continuer » navigates to. `page`, the one of the recent rides, is only there
+ * for « Changer de base » to give it back.
+ */
+export function createRideSearch(choice: RideBaseChoice, dateTime: WallTime, page = 0): string {
+  const date = `date=${normalizeWallTime(dateTime)}${page > 0 ? `&p=${page}` : ''}`
   switch (choice.kind) {
     case 'template':
       return `template=${encodeURIComponent(choice.template.slug)}&${date}`

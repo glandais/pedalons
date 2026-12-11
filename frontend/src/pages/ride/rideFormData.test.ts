@@ -19,8 +19,14 @@ const calls = vi.hoisted(() => ({
 }))
 
 const SEED = vi.hoisted(() => ({
-  templates: { templates: [{ id: 't1', name: 'Social' }], total: 1 },
-  publications: { publications: [{ id: 'r1' }], total: 1 },
+  templates: {
+    templates: [
+      { id: 't1', slug: 'social', name: 'Social' },
+      { id: 't2', slug: 'gravel', name: 'Gravel' },
+    ],
+    total: 2,
+  },
+  publications: { publications: [{ id: 'r1', slug: 'recente', type: 'RIDE' }], total: 1 },
 }))
 
 vi.mock('@/api/endpoints/ride-templates/ride-templates', async (importOriginal) => {
@@ -150,6 +156,42 @@ describe('prefetchCreateRideForm', () => {
   it('reads the past rides of the template the base screen opens on', async () => {
     await run('')
     expect(calls.names).toContainEqual(['publications', 'velo', templateLastRideParams('Social')])
+  })
+
+  describe('the base named by ?base= (WEB-270)', () => {
+    const last = (name: string) => ['publications', 'velo', templateLastRideParams(name)]
+
+    it('reads the past rides of that template, not of the first', async () => {
+      await run('?base=template:gravel')
+      expect(calls.names).toContainEqual(last('Gravel'))
+      expect(calls.names).not.toContainEqual(last('Social'))
+    })
+
+    it('reads nothing more for a blank ride, nor for a ride of the page shown', async () => {
+      for (const base of ['blank', 'ride:recente']) {
+        calls.names = []
+        await run(`?base=${base}&p=2`)
+        expect(calls.names).toEqual([
+          ['templates', 'velo', BASE_TEMPLATES_PARAMS],
+          ['publications', 'velo', recentRidesParams(2)],
+        ])
+      }
+    })
+
+    it('reads a ride of another page', async () => {
+      calls.ride = RIDE
+      await run('?base=ride:ancienne')
+      expect(calls.names).toContainEqual(['ride', 'velo', 'ancienne'])
+      expect(calls.names).not.toContainEqual(last('Social'))
+    })
+
+    it('falls back on the first template when the base is gone, as the screen does', async () => {
+      for (const base of ['ride:disparue', 'template:disparu']) {
+        calls.names = []
+        await run(`?base=${base}`)
+        expect(calls.names).toContainEqual(last('Social'))
+      }
+    })
   })
 
   it('reads only the template named by ?template=', async () => {

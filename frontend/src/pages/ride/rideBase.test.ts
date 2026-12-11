@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import type { RideDto, RideTemplateDto } from '@/api/dto'
+import { rideBaseFiltersAlias, rideBaseFiltersSchema } from '@/hooks/filters/rideBaseFilters'
+import { readUrlFilters } from '@/hooks/useUrlFilters'
 import {
+  changeBaseSearch,
   createRideSearch,
   ensureGroup,
   rideCopyLosses,
@@ -198,6 +201,40 @@ describe('the address', () => {
       `from=social-ride-47&date=${day}`
     )
     expect(createRideSearch({ kind: 'blank' }, day)).toBe(`blank=1&date=${day}`)
+  })
+  it('keeps the page of the recent rides, last (WEB-270)', () => {
+    expect(createRideSearch({ kind: 'blank' }, '2026-12-05T09:30:00', 2)).toBe(
+      'blank=1&date=2026-12-05T09:30:00&p=2'
+    )
+  })
+
+  // « Changer de base » writes what the screen reads (WEB-270)
+  const back = (search: string) =>
+    readUrlFilters(new URLSearchParams(search), {
+      schema: rideBaseFiltersSchema,
+      alias: rideBaseFiltersAlias,
+    })
+  it('gives the base and the page back to the screen, whatever the base', () => {
+    const template = TEMPLATE()
+    expect(back(changeBaseSearch({ kind: 'template', slug: 'a' }, 0))).toEqual({
+      base: 'template:a',
+      page: 0,
+    })
+    expect(back(changeBaseSearch({ kind: 'stateTemplate', template }, 0)).base).toBe(
+      'template:social'
+    )
+    expect(back(changeBaseSearch({ kind: 'ride', slug: 'b' }, 3))).toEqual({
+      base: 'ride:b',
+      page: 3,
+    })
+    expect(back(changeBaseSearch({ kind: 'blank' }, 0)).base).toBe('blank')
+    // Never a parameter that skips the screen
+    expect(readCreateRideBase(null, params(changeBaseSearch({ kind: 'blank' }, 1)))).toBeNull()
+  })
+  it('ignores a tampered base', () => {
+    for (const base of ['', 'ride:', 'autre:x', 'blank2', 'template']) {
+      expect(back(`base=${base}&p=1`)).toEqual({ base: undefined, page: 1 })
+    }
   })
 })
 

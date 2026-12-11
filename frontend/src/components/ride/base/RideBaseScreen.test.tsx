@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -29,7 +30,39 @@ vi.mock('@/api/endpoints/publications/publications', () => ({
   },
 }))
 
+const read = vi.hoisted(() => ({
+  ride: undefined as unknown,
+  loading: false,
+  asked: [] as string[],
+}))
+vi.mock('@/api/endpoints/rides/rides', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useGetRide: (_team: string, slug: string, options: { query: { enabled: boolean } }) => {
+    if (!options.query.enabled) return { data: undefined, isLoading: false }
+    read.asked.push(slug)
+    return { data: read.ride, isLoading: read.loading }
+  },
+}))
+
 import { RideBaseScreen } from './RideBaseScreen'
+
+/** The screen with the address that answers it, at once unless `onBaseChange` is given. */
+function Screen({
+  base: initial,
+  onBaseChange,
+  ...props
+}: Omit<React.ComponentProps<typeof RideBaseScreen>, 'onBaseChange'> & {
+  onBaseChange?: (base: string | undefined) => void
+}) {
+  const [base, setBase] = useState(initial)
+  return (
+    <RideBaseScreen
+      {...props}
+      base={onBaseChange ? initial : base}
+      onBaseChange={onBaseChange ?? setBase}
+    />
+  )
+}
 
 const TEAM = { slug: 'velo', timezone: 'Europe/Paris' } as unknown as TeamDetailDto
 const template = (id: string, nextNumber?: number) =>
@@ -58,11 +91,11 @@ const bases = () => screen.getAllByRole('radio').filter((el) => el.tagName === '
 
 function setup(over: Partial<React.ComponentProps<typeof RideBaseScreen>> = {}) {
   const onContinue = vi.fn()
-  render(
+  const ui = (more: typeof over = {}) => (
     <MantineProvider>
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
-          <RideBaseScreen
+          <Screen
             team={TEAM}
             teamSlug="velo"
             templates={[template('t1', 48), template('t2')]}
@@ -73,18 +106,23 @@ function setup(over: Partial<React.ComponentProps<typeof RideBaseScreen>> = {}) 
             onContinue={onContinue}
             onCancel={() => {}}
             {...over}
+            {...more}
           />
         </MemoryRouter>
       </QueryClientProvider>
     </MantineProvider>
   )
-  return { onContinue }
+  const { rerender } = render(ui())
+  return { onContinue, rerender: (more: typeof over) => rerender(ui(more)) }
 }
 
 describe('RideBaseScreen', () => {
   beforeEach(() => {
     lookup.rows = []
     lookup.params = []
+    read.ride = undefined
+    read.loading = false
+    read.asked = []
     vi.useFakeTimers({ toFake: ['Date'] })
     // Wednesday
     vi.setSystemTime(new Date('2026-12-02T10:00:00Z'))
@@ -172,7 +210,7 @@ describe('RideBaseScreen', () => {
       <MantineProvider>
         <QueryClientProvider client={new QueryClient()}>
           <MemoryRouter>
-            <RideBaseScreen
+            <Screen
               {...props}
               recentRides={recentRides}
               recentPage={recentPage}
@@ -192,6 +230,94 @@ describe('RideBaseScreen', () => {
     })
     // Same weekday and hour as the ride kept, not the blank ride's Sunday
     expect(onContinue.mock.calls[0][1]).toBe('2026-12-05T09:30:00')
+  })
+
+  describe('the base in the address (WEB-270)', () => {
+    const checked = () => bases().filter((el) => el.getAttribute('aria-checked') === 'true')
+    const cont = () =>
+      screen.getByRole<HTMLButtonElement>('button', { name: 'rides.base.continue' })
+
+    it('opens on the base it names', () => {
+      for (const [base, text] of [
+        ['template:t2', 'Modèle t2'],
+        ['ride:s2', 'Sortie s2'],
+        ['blank', 'rides.base.blank.name'],
+      ]) {
+        setup({ base })
+        expect(checked()).toHaveLength(1)
+        expect(checked()[0].textContent).toContain(text)
+        expect(cont().disabled).toBe(false)
+        cleanup()
+      }
+      expect(read.asked).toEqual([])
+    })
+
+    it('writes the base picked, the default one as nothing', () => {
+      const onBaseChange = vi.fn()
+      const { rerender } = setup({ onBaseChange })
+      fireEvent.click(bases()[2])
+      expect(onBaseChange).toHaveBeenLastCalledWith('ride:s1')
+      rerender({ base: 'ride:s1' })
+      fireEvent.click(bases()[0])
+      expect(onBaseChange).toHaveBeenLastCalledWith(undefined)
+    })
+
+    it('writes a ride even when it is the default: it is only the first of its page', () => {
+      const onBaseChange = vi.fn()
+      setup({ templates: [], onBaseChange, base: 'blank' })
+      fireEvent.click(bases()[0])
+      expect(onBaseChange).toHaveBeenLastCalledWith('ride:s1')
+    })
+
+    it('answers a click at once, and waits for the address before « Continuer »', () => {
+      const { rerender } = setup({ onBaseChange: () => {} })
+      fireEvent.click(bases()[4])
+      expect(checked()[0].textContent).toContain('rides.base.blank.name')
+      expect(cont().disabled).toBe(true)
+      rerender({ base: 'blank' })
+      expect(checked()[0].textContent).toContain('rides.base.blank.name')
+      expect(cont().disabled).toBe(false)
+    })
+
+    it('follows an address that moves by itself', () => {
+      const { rerender } = setup({ base: 'blank', onBaseChange: () => {} })
+      rerender({ base: undefined })
+      expect(checked()[0].textContent).toContain('Modèle t1')
+      expect(cont().disabled).toBe(false)
+    })
+
+    it('falls back on the default when the template is gone', () => {
+      const { onContinue } = setup({ base: 'template:disparu' })
+      expect(checked()[0].textContent).toContain('Modèle t1')
+      fireEvent.click(cont())
+      expect(onContinue.mock.calls[0][0]).toMatchObject({
+        kind: 'template',
+        template: { id: 't1' },
+      })
+    })
+
+    it('reads a ride that is not on the page shown, and waits for it', () => {
+      read.loading = true
+      const { onContinue, rerender } = setup({ base: 'ride:s9' })
+      expect(read.asked).toContain('s9')
+      expect(checked()).toHaveLength(0)
+      expect(cont().disabled).toBe(true)
+      read.loading = false
+      read.ride = ride('s9')
+      rerender({})
+      fireEvent.click(cont())
+      expect(onContinue).toHaveBeenCalledWith(
+        { kind: 'ride', ride: expect.objectContaining({ slug: 's9' }) },
+        '2026-12-05T09:30:00'
+      )
+    })
+
+    it('falls back on the default when that ride is gone, never on a blank ride', () => {
+      const { onContinue } = setup({ base: 'ride:disparue', templates: [] })
+      expect(checked()[0].textContent).toContain('Sortie s1')
+      fireEvent.click(cont())
+      expect(onContinue.mock.calls[0][0]).toMatchObject({ kind: 'ride', ride: { slug: 's1' } })
+    })
   })
 
   it('hides an empty section', () => {

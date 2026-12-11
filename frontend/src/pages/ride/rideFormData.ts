@@ -11,6 +11,7 @@ import {
   PublicationWhen,
   type ListPublicationsParams,
   type ListTemplatesParams,
+  type PublicationListResponse,
   type RideTemplateListResponse,
   type RideDto,
   type RideRequest,
@@ -23,6 +24,7 @@ import {
   useListTemplates,
 } from '@/api/endpoints/ride-templates/ride-templates'
 import {
+  getListPublicationsQueryKey,
   prefetchListPublicationsQuery,
   useListPublications,
 } from '@/api/endpoints/publications/publications'
@@ -31,8 +33,13 @@ import { getGetMembersQueryOptions } from '@/api/endpoints/team-members/team-mem
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import { readUrlFilters } from '@/hooks/useUrlFilters'
 import { rideBaseFiltersAlias, rideBaseFiltersSchema } from '@/hooks/filters/rideBaseFilters'
-import { rideCopyLosses, type RideCopyKeep } from './rideBase'
-import { readCreateRideBase } from './rideBase'
+import {
+  BLANK_BASE,
+  readCreateRideBase,
+  rideCopyLosses,
+  slugOfBase,
+  type RideCopyKeep,
+} from './rideBase'
 import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
 
 /**
@@ -135,12 +142,12 @@ export function templateLastRideParams(templateName: string): ListPublicationsPa
   }
 }
 
-/** The page of the recent rides, in the address (`?p=`), as every list page does. */
-export function readRecentPage(url: URL): number {
+/** The base picked and the page of the recent rides, in the address (`?base=`, `?p=`). */
+function readBaseFilters(url: URL) {
   return readUrlFilters(url.searchParams, {
     schema: rideBaseFiltersSchema,
     alias: rideBaseFiltersAlias,
-  }).page
+  })
 }
 
 /**
@@ -236,27 +243,50 @@ async function prefetchRideCopySource(queryClient: QueryClient, teamSlug: string
 }
 
 /**
- * The templates of the base screen, then the past rides of the first one: the screen opens with it
- * selected, and reads them at once to propose its day (docs/LEDGER_*.md WEB-270).
+ * The two lists of the base screen, then what it reads of the base it opens on (docs/LEDGER_*.md
+ * WEB-270), chosen as `RideBaseScreen` does: the past rides of a template, for its day; a ride that
+ * is not on the page of the list; nothing for a blank one.
  */
-async function prefetchBaseTemplates(queryClient: QueryClient, teamSlug: string) {
-  await prefetchListTemplatesQuery(queryClient, teamSlug, BASE_TEMPLATES_PARAMS, {
-    request: LIST_REQUEST,
-  })
-  const first = queryClient.getQueryData<RideTemplateListResponse>(
-    getListTemplatesQueryKey(teamSlug, BASE_TEMPLATES_PARAMS)
-  )?.templates[0]
-  if (!first) return
-  await prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(first.name), {
-    request: LIST_REQUEST,
-  })
+async function prefetchBaseScreen(queryClient: QueryClient, teamSlug: string, url: URL) {
+  const { base, page } = readBaseFilters(url)
+  const recentParams = recentRidesParams(page)
+  await Promise.all([
+    prefetchListTemplatesQuery(queryClient, teamSlug, BASE_TEMPLATES_PARAMS, {
+      request: LIST_REQUEST,
+    }),
+    prefetchListPublicationsQuery(queryClient, teamSlug, recentParams, { request: LIST_REQUEST }),
+  ])
+  if (base === BLANK_BASE) return
+  const rideSlug = slugOfBase('ride', base)
+  if (rideSlug) {
+    const recent = queryClient.getQueryData<PublicationListResponse>(
+      getListPublicationsQueryKey(teamSlug, recentParams)
+    )?.publications
+    if (recent?.some((p) => p.type === PublicationType.RIDE && p.slug === rideSlug)) return
+    await prefetchGetRideQuery(queryClient, teamSlug, rideSlug)
+    if (queryClient.getQueryData(getGetRideQueryKey(teamSlug, rideSlug))) return
+  }
+  const templates =
+    queryClient.getQueryData<RideTemplateListResponse>(
+      getListTemplatesQueryKey(teamSlug, BASE_TEMPLATES_PARAMS)
+    )?.templates ?? []
+  const template = templates.find((x) => x.slug === slugOfBase('template', base)) ?? templates[0]
+  if (!template) return
+  await prefetchListPublicationsQuery(
+    queryClient,
+    teamSlug,
+    templateLastRideParams(template.name),
+    {
+      request: LIST_REQUEST,
+    }
+  )
 }
 
 /**
  * Server-side counterpart of {@link useCreateRideFormData}'s ride-form-specific data (the team
  * itself comes from the `teamScopedPrefetch` wrapper). Covers more than the hook: the two
  * `PlaceSelect` fields and the `TagPicker` are queried by the sheet's fields, and what the
- * address names is read by the page: nothing named, the lists of the base screen; `?template`,
+ * address names is read by the page: nothing to open, what the base screen reads; `?template`,
  * that template; `?from`, that ride and what its copy shows.
  */
 export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug: string, url: URL) {
@@ -264,11 +294,7 @@ export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug:
   await Promise.all([
     prefetchRideFormPlaces(queryClient, teamSlug),
     prefetchTeamTags(queryClient, teamSlug, 'RIDE'),
-    base === null && prefetchBaseTemplates(queryClient, teamSlug),
-    base === null &&
-      prefetchListPublicationsQuery(queryClient, teamSlug, recentRidesParams(readRecentPage(url)), {
-        request: LIST_REQUEST,
-      }),
+    base === null && prefetchBaseScreen(queryClient, teamSlug, url),
     base?.kind === 'template' && prefetchGetTemplateQuery(queryClient, teamSlug, base.slug),
     base?.kind === 'ride' && prefetchRideCopySource(queryClient, teamSlug, base.slug),
   ])

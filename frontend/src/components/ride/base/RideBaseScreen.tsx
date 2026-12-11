@@ -18,7 +18,7 @@ import {
 import { IconArrowRight } from '@tabler/icons-react'
 import { PublicationType, Status } from '@/api/dto'
 import type { RideDto, RideTemplateDto, TeamDetailDto } from '@/api/dto'
-import { getGetRideQueryOptions } from '@/api/endpoints/rides/rides'
+import { getGetRideQueryOptions, useGetRide } from '@/api/endpoints/rides/rides'
 import { useListPublications } from '@/api/endpoints/publications/publications'
 import { templateLastRideParams } from '@/pages/ride/rideFormData'
 import { useScrollToListTop } from '@/hooks/useScrollToListTop'
@@ -29,7 +29,15 @@ import { wallTimeToInstant, type WallTime } from '@/utils/wallTime'
 import { Pagination } from '@/components/common/Pagination'
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
 import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateModal'
-import { dayChoices, defaultDayFor, type RideBaseChoice } from '@/pages/ride/rideBase'
+import {
+  BLANK_BASE,
+  dayChoices,
+  defaultDayFor,
+  rideBaseKey,
+  slugOfBase,
+  templateBaseKey,
+  type RideBaseChoice,
+} from '@/pages/ride/rideBase'
 
 interface RideBaseScreenProps {
   team: TeamDetailDto
@@ -41,11 +49,13 @@ interface RideBaseScreenProps {
   recentPage: number
   recentTotalPages: number
   onRecentPageChange: (page: number) => void
+  /** The base the address names (`?base=`); undefined, the default one. */
+  base?: string
+  onBaseChange: (base: string | undefined) => void
   onContinue: (choice: RideBaseChoice, dateTime: WallTime) => void
   onCancel: () => void
 }
 
-const BLANK = 'blank'
 const OTHER_DAY = 'other'
 const CARD_STYLE = { minHeight: 44 } as const
 
@@ -58,7 +68,8 @@ function firstGroupTime(template: RideTemplateDto): string | undefined {
 /**
  * « Sur quelle base » then « Quel jour »: the first screen of « Créer une sortie » (ledger WEB-252,
  * plan 2026-12-01-feuille-de-sortie §4.1). Templates first, then the recent rides to redo, then a
- * blank ride; the default selection is the first of them.
+ * blank ride; the default selection is the first of them. The base picked is in the address, so a
+ * return to the screen finds it again (ledger WEB-270).
  */
 export function RideBaseScreen({
   team,
@@ -68,12 +79,17 @@ export function RideBaseScreen({
   recentPage,
   recentTotalPages,
   onRecentPageChange,
+  base,
+  onBaseChange,
   onContinue,
   onCancel,
 }: RideBaseScreenProps) {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
-  const [selected, setSelected] = useState<string | null>(null)
+  // Held here too, against the rule for filters: writing the address is a navigation, which waits
+  // for the route's prefetch, and a card must answer at once. Undefined is the default base.
+  const [selected, setSelected] = useState(base)
+  const [seenBase, setSeenBase] = useState(base)
   // The ride picked, kept whole: its page of the list may no longer be the one shown.
   const [selectedRide, setSelectedRide] = useState<RideDto | null>(null)
   const { listTopRef, scrollToListTop } = useScrollToListTop()
@@ -81,26 +97,52 @@ export function RideBaseScreen({
   const [otherDay, setOtherDay] = useState<WallTime | undefined>(undefined)
   const [saveRideSlug, setSaveRideSlug] = useState<string | null>(null)
 
-  const defaultValue = templates[0]
-    ? `template:${templates[0].id}`
-    : recentRides[0]
-      ? `ride:${recentRides[0].slug}`
-      : BLANK
-  const value = selected ?? defaultValue
+  // The address moved: it caught up with the card picked, or it was left for another one (a link
+  // to the bare screen) and the selection follows.
+  if (base !== seenBase) {
+    setSeenBase(base)
+    if (base !== selected) {
+      setSelected(base)
+      setDayPick('0')
+      setOtherDay(undefined)
+    }
+  }
+  // « Continuer » now would leave behind an entry of the history that names the previous base
+  const addressPending = selected !== base
 
-  const choice: RideBaseChoice = (() => {
-    if (value.startsWith('template:')) {
-      const template = templates.find((x) => `template:${x.id}` === value)
-      if (template) return { kind: 'template', template }
-    }
-    if (value.startsWith('ride:')) {
-      const ride =
-        recentRides.find((x) => `ride:${x.slug}` === value) ??
-        (selectedRide && `ride:${selectedRide.slug}` === value ? selectedRide : undefined)
-      if (ride) return { kind: 'ride', ride }
-    }
-    return { kind: 'blank' }
-  })()
+  const rideSlug = slugOfBase('ride', selected)
+  const knownRide =
+    recentRides.find((x) => x.slug === rideSlug) ??
+    (selectedRide?.slug === rideSlug ? selectedRide : undefined)
+  // Named by the address and not on the page of the list shown: read by itself
+  const readRide = useGetRide(teamSlug, rideSlug ?? '', {
+    query: { enabled: !!rideSlug && !knownRide, retry: false },
+  })
+  const rideLoading = !!rideSlug && !knownRide && readRide.isLoading
+
+  const selectedTemplate = templates.find((x) => x.slug === slugOfBase('template', selected))
+  const selectedRideRow = rideSlug ? (knownRide ?? readRide.data) : undefined
+  // A base that cannot be found (deleted, a tampered address) leaves the default one: the first
+  // template, else the first recent ride
+  const choice: RideBaseChoice = selectedTemplate
+    ? { kind: 'template', template: selectedTemplate }
+    : selectedRideRow
+      ? { kind: 'ride', ride: selectedRideRow }
+      : selected === BLANK_BASE || rideLoading
+        ? { kind: 'blank' }
+        : templates[0]
+          ? { kind: 'template', template: templates[0] }
+          : recentRides[0]
+            ? { kind: 'ride', ride: recentRides[0] }
+            : { kind: 'blank' }
+  const value =
+    selected && rideLoading
+      ? selected
+      : choice.kind === 'template'
+        ? templateBaseKey(choice.template.slug)
+        : choice.kind === 'ride'
+          ? rideBaseKey(choice.ride.slug)
+          : BLANK_BASE
 
   // The template's latest ride by a request of its own: the page of recent rides shown says
   // nothing of it (WEB-270)
@@ -120,13 +162,18 @@ export function RideBaseScreen({
     dayPick === OTHER_DAY ? (otherDay ?? proposed.dateTime) : (days[Number(dayPick)] ?? days[0])
 
   const chooseBase = (next: string) => {
-    setSelected(next)
+    const nextRideSlug = slugOfBase('ride', next)
+    // The default goes unwritten, like any filter's; but a ride is only the first of the page shown
+    const defaultTemplate = templates[0] && templateBaseKey(templates[0].slug)
+    const key = next === defaultTemplate ? undefined : next
+    setSelected(key)
+    onBaseChange(key)
     setDayPick('0')
     setOtherDay(undefined)
-    setSelectedRide(recentRides.find((x) => `ride:${x.slug}` === next) ?? null)
-    if (next.startsWith('ride:')) {
+    setSelectedRide(recentRides.find((x) => x.slug === nextRideSlug) ?? null)
+    if (nextRideSlug) {
       // The editor reads the full ride: start the request now.
-      void queryClient.prefetchQuery(getGetRideQueryOptions(teamSlug, next.slice(5)))
+      void queryClient.prefetchQuery(getGetRideQueryOptions(teamSlug, nextRideSlug))
     }
   }
 
@@ -166,7 +213,7 @@ export function RideBaseScreen({
                     return (
                       <Radio.Card
                         key={template.id}
-                        value={`template:${template.id}`}
+                        value={templateBaseKey(template.slug)}
                         p="md"
                         radius="md"
                         style={CARD_STYLE}
@@ -219,7 +266,7 @@ export function RideBaseScreen({
                     gap={{ base: 0, xs: 'xs' }}
                   >
                     <Radio.Card
-                      value={`ride:${ride.slug}`}
+                      value={rideBaseKey(ride.slug)}
                       p="md"
                       radius="md"
                       style={{ ...CARD_STYLE, flex: '1 1 auto', minWidth: 0 }}
@@ -272,7 +319,7 @@ export function RideBaseScreen({
               <Title order={3} size="h4">
                 {t('rides.base.blank.title')}
               </Title>
-              <Radio.Card value={BLANK} p="md" radius="md" style={CARD_STYLE}>
+              <Radio.Card value={BLANK_BASE} p="md" radius="md" style={CARD_STYLE}>
                 <Group wrap="nowrap" align="flex-start">
                   <Radio.Indicator />
                   <Stack gap={2}>
@@ -319,7 +366,7 @@ export function RideBaseScreen({
         <Group>
           <Button
             rightSection={<IconArrowRight size={16} />}
-            disabled={dayLoading}
+            disabled={dayLoading || rideLoading || addressPending}
             onClick={() => onContinue(choice, dateTime)}
           >
             {t('rides.base.continue')}

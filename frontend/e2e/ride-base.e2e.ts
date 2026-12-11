@@ -4,6 +4,7 @@ import { apiPost } from './support/api'
 import { wallTimeOf } from './support/dates'
 import { addMember, newTeam, newUser, roleSession, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
+import { expectQuery, nextPage, queryOf } from './support/list-pages'
 import { groupCard, newRide, openRide, readRide, readTemplates } from './support/rides'
 import { stubBasemap } from './support/routes'
 import { stubDepartureWeather } from './support/rideRouteMenu'
@@ -111,6 +112,76 @@ test.describe('the « Sur quelle base » screen', () => {
       (t) => t.id === template.id
     )
     expect(after?.nextNumber).toBe(49)
+  })
+
+  test('finds the base picked again after « Changer de base », the back button or a reload (WEB-270)', async ({
+    page,
+  }) => {
+    const { team, organizer } = await ridingTeam('base gardée')
+    const template = await apiPost<RideTemplateDto>(
+      organizer,
+      `/api/teams/${team.slug}/ride-templates`,
+      {
+        name: unique('Sortie du soir'),
+        markdown: '',
+        visibility: 'TEAM',
+        status: 'PUBLISHED',
+        groups: [{ name: 'Groupe A' }],
+      } satisfies RideTemplateRequest
+    )
+    // Five more recent rides fill the first page: the template's only ride is alone on the second
+    const old = await newRide(organizer, team.slug, unique(template.name), {
+      dateTime: `${wallTimeOf(Date.now() - 8 * DAY).slice(0, 10)}T18:30:00`,
+      templateId: template.id,
+    })
+    for (let i = 1; i <= 5; i++) {
+      await newRide(organizer, team.slug, unique(`Récente ${i}`), {
+        dateTime: wallTimeOf(Date.now() - i * DAY),
+      })
+    }
+
+    await signIn(page.context(), organizer)
+    const screenPath = `/equipes/${team.slug}/sorties/nouvelle`
+    await page.goto(screenPath)
+    const templateCard = main(page)
+      .getByTestId('ride-base-templates')
+      .getByRole('radio', { name: template.name })
+    const card = main(page)
+      .getByTestId('ride-base-recent')
+      .getByRole('radio', { name: `${old.name} ·` })
+    const proceed = main(page).getByRole('button', { name: 'Continuer' })
+
+    // The day proposed for the template is its last ride's, though the page shown does not have it
+    await hydrated(templateCard)
+    await expect(templateCard).toBeChecked()
+    await expect(card).toHaveCount(0)
+    await expect(main(page).getByText('Départ à 18:30, modifiable ensuite.')).toBeVisible()
+
+    const picked = { base: `ride:${old.slug}`, p: '1' }
+    const expectPicked = async () => {
+      await expectQuery(page, picked)
+      await hydrated(card)
+      await expect(card).toBeChecked()
+      await expect(proceed).toBeEnabled()
+    }
+
+    await nextPage(page)
+    await card.click()
+    await expectPicked()
+
+    await proceed.click()
+    await sheetReady(page)
+    expect(queryOf(page)).toMatchObject({ from: old.slug, p: '1' })
+    await main(page).getByRole('link', { name: 'Changer de base' }).click()
+    await expectPicked()
+
+    await proceed.click()
+    await sheetReady(page)
+    await page.goBack()
+    await expectPicked()
+
+    await page.reload()
+    await expectPicked()
   })
 })
 

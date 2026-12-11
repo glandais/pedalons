@@ -53,6 +53,7 @@ import { withScrollToTop } from '@/lib/reveal'
 import { PublicationType, Status } from '@/api/dto'
 import {
   blankRideValues,
+  changeBaseSearch,
   createRideSearch,
   ensureGroup,
   nextSameWeekday,
@@ -102,7 +103,8 @@ export function CreateRidePage({ ownedSlug, editorKey, onAddress }: CreateRidePa
   const base = urlBase ?? (owned ? (kept.current?.base ?? { kind: 'blank' }) : null)
   const date = urlBase ? readDateParam(searchParams) : owned ? kept.current?.date : undefined
   const key = editorKey ?? location.key
-  // The page of the recent rides is part of the address, like every list's (WEB-270)
+  // The base picked and the page of the recent rides are part of the address (WEB-270). The
+  // editor's carries the page too, for « Changer de base » to give it back.
   const { filters: baseFilters, setFilters: setBaseFilters } = useUrlFilters({
     schema: rideBaseFiltersSchema,
     alias: rideBaseFiltersAlias,
@@ -159,6 +161,9 @@ export function CreateRidePage({ ownedSlug, editorKey, onAddress }: CreateRidePa
         recentPage={recentPage}
         recentTotalPages={Math.ceil(recentTotal / RECENT_RIDES_PAGE_SIZE)}
         onRecentPageChange={(page) => setBaseFilters({ page })}
+        base={baseFilters.base}
+        // The page with it: a write that does not name it goes back to the first
+        onBaseChange={(next) => setBaseFilters({ base: next, page: recentPage })}
         onContinue={(choice, dateTime) => {
           if (choice.kind === 'template') {
             // The list just read it: the editor finds it in the cache instead of asking again, and
@@ -168,9 +173,12 @@ export function CreateRidePage({ ownedSlug, editorKey, onAddress }: CreateRidePa
               choice.template
             )
           }
-          navigate(`${paths.rideNew(teamSlug!)}?${createRideSearch(choice, dateTime)}`, {
-            state: withScrollToTop(),
-          })
+          navigate(
+            `${paths.rideNew(teamSlug!)}?${createRideSearch(choice, dateTime, recentPage)}`,
+            {
+              state: withScrollToTop(),
+            }
+          )
         }}
         onCancel={() => navigate(paths.team(teamSlug!))}
       />
@@ -188,6 +196,7 @@ export function CreateRidePage({ ownedSlug, editorKey, onAddress }: CreateRidePa
       teamSlug={teamSlug!}
       base={base}
       date={date}
+      recentPage={recentPage}
     />
   )
 }
@@ -197,6 +206,8 @@ interface CreateRideEditorProps {
   teamSlug: string
   base: CreateRideBase
   date?: string
+  /** The page of the recent rides the base was picked on. */
+  recentPage?: number
   /** False when the screen was skipped for want of anything to start from. */
   canChangeBase?: boolean
   editorKey: string
@@ -208,6 +219,7 @@ function CreateRideEditor({
   teamSlug,
   base,
   date,
+  recentPage = 0,
   canChangeBase = true,
   editorKey,
   onAddress,
@@ -400,7 +412,7 @@ function CreateRideEditor({
             <Button
               variant="light"
               component={Link}
-              to={paths.rideNew(teamSlug)}
+              to={`${paths.rideNew(teamSlug)}?${changeBaseSearch(base, recentPage)}`}
               state={withScrollToTop()}
               leftSection={<IconArrowBackUp size={16} />}
             >
