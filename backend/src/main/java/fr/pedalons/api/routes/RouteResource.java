@@ -177,6 +177,59 @@ public class RouteResource {
   }
 
   /**
+   * Heat tile of a team's routes, weighted by the rides that rode them (docs/LEDGER_*.md API-216).
+   */
+  @GET
+  @PermitAll
+  @TileTokenAuth
+  @Path("/tiles/heat/{z}/{x}/{y}.mvt")
+  @Produces(PedalonsMediaType.MAPBOX_VECTOR_TILE)
+  @Operation(
+      summary = "Team routes heat tile",
+      description =
+          "Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per"
+              + " track, with properties 'slug', 'name' and 'rides', the number of the team's"
+              + " published rides and trips that rode the route before now (a ride counts once"
+              + " however many of its groups took the route; a trip counts through its own route"
+              + " or a stage). Routes no ride used are left out. Accepts the same filters as the"
+              + " route tile. Members of the team and platform admins only. Fetched directly by the"
+              + " map renderer: a browser authenticates with its session cookie, any other client"
+              + " with the 't' tile token.")
+  @APIResponses({
+    @APIResponse(responseCode = "200", description = "Tile retrieved successfully"),
+    @APIResponse(responseCode = "400", description = "Invalid tile coordinates"),
+    @APIResponse(responseCode = "401", description = "Invalid or expired tile token"),
+    @APIResponse(
+        responseCode = "403",
+        description = "Caller is not a member of the team",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response routesHeatTile(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Zoom level") @PathParam("z") int z,
+      @Parameter(description = "Tile column") @PathParam("x") int x,
+      @Parameter(description = "Tile row") @PathParam("y") int y,
+      // Declared but unread, as on routesTile: TileTokenFilter consumes it. Do not delete it.
+      @Parameter(
+              description =
+                  "Tile token from POST /api/tiles/token, for clients whose map renderer cannot"
+                      + " carry an Authorization header. Omitted, the request falls back to the"
+                      + " session cookie and then to the anonymous visitor.")
+          @QueryParam("t")
+          @Nullable String tileToken,
+      @BeanParam RouteFilterParams params,
+      @Parameter(description = TAGS_PARAM_DESCRIPTION) @QueryParam("tags")
+          @Nullable List<String> tags) {
+
+    return RouteTiles.response(
+        routeService.getRoutesHeatTile(teamSlug, params.toBuilder().tags(tags).build(), z, x, y));
+  }
+
+  /**
    * Bounding box of a team's routes.
    */
   @GET

@@ -447,6 +447,67 @@ abstract class RoutesClient {
     @Query('windDirection') WindDirection? windDirection,
   });
 
+  /// Team routes heat tile.
+  ///
+  /// Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
+  ///
+  /// [teamSlug] - Team URL slug.
+  ///
+  /// [x] - Tile column.
+  ///
+  /// [y] - Tile row.
+  ///
+  /// [z] - Zoom level.
+  ///
+  /// [hilliness] - Hilliness preset (FLAT, HILLY, MOUNTAINOUS).
+  ///
+  /// [maxDistance] - Maximum distance in meters.
+  ///
+  /// [maxElevationGain] - Maximum elevation gain in meters.
+  ///
+  /// [minDistance] - Minimum distance in meters.
+  ///
+  /// [minElevationGain] - Minimum elevation gain in meters.
+  ///
+  /// [nearLat] - Latitude for proximity search.
+  ///
+  /// [nearLon] - Longitude for proximity search.
+  ///
+  /// [nearRadius] - Search radius in meters (default: 25000).
+  ///
+  /// [nearType] - Search near START, END, or START_OR_END (default).
+  ///
+  /// [search] - Search by name/markdown.
+  ///
+  /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
+  ///
+  /// [t] - Tile token from POST /api/tiles/token, for clients whose map renderer cannot carry an Authorization header. Omitted, the request falls back to the session cookie and then to the anonymous visitor.
+  ///
+  /// [tags] - Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.
+  ///
+  /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
+  @GET('/api/teams/{teamSlug}/routes/tiles/heat/{z}/{x}/{y}.mvt')
+  Future<void> routesHeatTile({
+    @Path('teamSlug') required String teamSlug,
+    @Path('x') required int x,
+    @Path('y') required int y,
+    @Path('z') required int z,
+    @Query('hilliness') Hilliness? hilliness,
+    @Query('maxDistance') double? maxDistance,
+    @Query('maxElevationGain') double? maxElevationGain,
+    @Query('minDistance') double? minDistance,
+    @Query('minElevationGain') double? minElevationGain,
+    @Query('nearLat') double? nearLat,
+    @Query('nearLon') double? nearLon,
+    @Query('nearRadius') double? nearRadius,
+    @Query('nearType') NearType? nearType,
+    @Query('search') String? search,
+    @Query('surfaceType') List<SurfaceType>? surfaceType,
+    @Query('t') String? t,
+    @Query('tags') List<String>? tags,
+    @Query('windDirection') WindDirection? windDirection,
+  });
+
   /// Team routes vector tile.
   ///
   /// Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.

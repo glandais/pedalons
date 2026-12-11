@@ -19,7 +19,8 @@ import org.junit.jupiter.api.Test;
  * The guard rail for the one property that makes the tile token safe: it grants tiles and nothing
  * else.
  *
- * <p>{@code TileTokenFilter} is bound, by JAX-RS name binding, to the two {@code .mvt} methods
+ * <p>{@code TileTokenFilter} is bound, by JAX-RS name binding, to the three {@code .mvt} methods (the team tile, the team heat
+ * tile and the cross-team tile)
  * only, so {@code PedalonsQueryContext} can never see tile claims anywhere else. That is a
  * structural guarantee, not a behavioural one — which is exactly why it needs a test: a future
  * refactoring that moved the filter to a global {@code @Provider}, or dropped the name binding,

@@ -3622,6 +3622,71 @@ export const CountRoutesResponse = zod
   .describe('Number of items matching a filter set')
 
 /**
+ * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
+ * @summary Team routes heat tile
+ */
+export const RoutesHeatTileParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  x: zod.int().describe('Tile column'),
+  y: zod.int().describe('Tile row'),
+  z: zod.int().describe('Zoom level'),
+})
+
+export const RoutesHeatTileQueryParams = zod.object({
+  hilliness: zod
+    .enum(['FLAT', 'HILLY', 'MOUNTAINOUS'])
+    .optional()
+    .describe('Hilliness preset (FLAT, HILLY, MOUNTAINOUS)'),
+  maxDistance: zod.number().optional().describe('Maximum distance in meters'),
+  maxElevationGain: zod.number().optional().describe('Maximum elevation gain in meters'),
+  minDistance: zod.number().optional().describe('Minimum distance in meters'),
+  minElevationGain: zod.number().optional().describe('Minimum elevation gain in meters'),
+  nearLat: zod.number().optional().describe('Latitude for proximity search'),
+  nearLon: zod.number().optional().describe('Longitude for proximity search'),
+  nearRadius: zod.number().optional().describe('Search radius in meters (default: 25000)'),
+  nearType: zod
+    .enum(['START', 'END', 'START_OR_END'])
+    .optional()
+    .describe('Search near START, END, or START_OR_END (default)'),
+  search: zod.string().optional().describe('Search by name/markdown'),
+  surfaceType: zod
+    .array(zod.enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED']))
+    .optional()
+    .describe(
+      'Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)'
+    ),
+  t: zod
+    .string()
+    .optional()
+    .describe(
+      'Tile token from POST /api/tiles/token, for clients whose map renderer cannot carry an Authorization header. Omitted, the request falls back to the session cookie and then to the anonymous visitor.'
+    ),
+  tags: zod
+    .array(zod.string())
+    .optional()
+    .describe(
+      "Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing."
+    ),
+  windDirection: zod
+    .enum([
+      'NORTH',
+      'NORTH_EAST',
+      'EAST',
+      'SOUTH_EAST',
+      'SOUTH',
+      'SOUTH_WEST',
+      'WEST',
+      'NORTH_WEST',
+    ])
+    .optional()
+    .describe(
+      'Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection'
+    ),
+})
+
+export const RoutesHeatTileResponse = zod.unknown()
+
+/**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
  */

@@ -2,6 +2,8 @@ package fr.pedalons.api.routes;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.GeoPoint;
@@ -961,6 +963,217 @@ class RouteResourceTest extends AbstractResourceTest {
             .value();
 
     given().queryParam("t", expired).when().get(routesTile()).then().statusCode(401);
+  }
+
+  // ==================== Heat Tile Tests (docs/LEDGER_*.md API-216) ====================
+
+  private static final Instant PAST = Instant.now().minus(30, ChronoUnit.DAYS);
+
+  /** Same tile as {@link #routesTile()}, heat layer. */
+  private String heatTile(String teamSlug) {
+    return "/api/teams/" + teamSlug + "/routes/tiles/heat/8/126/89.mvt";
+  }
+
+  /** The {@code rides} of each route in team1's heat tile, read as {@code user}. */
+  private java.util.Map<String, Long> heatAs(String user) {
+    byte[] tile =
+        given()
+            .auth()
+            .oauth2(getAccessToken(user))
+            .when()
+            .get(heatTile(team1Slug))
+            .then()
+            .statusCode(200)
+            .contentType("application/vnd.mapbox-vector-tile")
+            .extract()
+            .asByteArray();
+    return MvtDecoder.ridesBySlug(tile);
+  }
+
+  /** A published ride of team1, {@code dateTime} away, with one group on {@code route}. */
+  private Ride heatRide(String slug, Instant dateTime, Route route) {
+    Ride ride = dataService.createRide(team1, user1, slug, slug, dateTime);
+    routeRide(ride, route);
+    return ride;
+  }
+
+  @Test
+  void heatTile_asMember_shouldCountPastRides() {
+    Route route = dataService.createRoute(team1, user1, "Heat Twice", Visibility.TEAM);
+    heatRide("heat-one", PAST, route);
+    heatRide("heat-two", PAST.minus(7, ChronoUnit.DAYS), route);
+
+    assertEquals(java.util.Map.of(route.getSlug(), 2L), heatAs(USER3));
+  }
+
+  @Test
+  void heatTile_shouldNotCountFutureDraftCancelledDeletedOrHiddenRides() {
+    Route route = dataService.createRoute(team1, user1, "Heat Filtered", Visibility.PUBLIC);
+    heatRide("heat-counted", PAST, route);
+    heatRide("heat-future", Instant.now().plus(7, ChronoUnit.DAYS), route);
+    Ride draft = heatRide("heat-draft", PAST, route);
+    dataService.setTeamEntityStatus(draft, Status.DRAFT);
+    Ride cancelled = heatRide("heat-cancelled", PAST, route);
+    dataService.setTeamEntityStatus(cancelled, Status.CANCELLED);
+    Ride deleted = heatRide("heat-deleted", PAST, route);
+    dataService.deleteRide(deleted);
+    Ride hidden = heatRide("heat-hidden", PAST, route);
+    dataService.hideForModeration(hidden);
+
+    assertEquals(java.util.Map.of(route.getSlug(), 1L), heatAs(USER3));
+  }
+
+  @Test
+  void heatTile_rideWithThreeGroupsOnTheRoute_shouldCountOnce() {
+    Route route = dataService.createRoute(team1, user1, "Heat Groups", Visibility.PUBLIC);
+    Ride ride = dataService.createRide(team1, user1, "Heat Groups Ride", "heat-groups", PAST);
+    for (int i = 0; i < 3; i++) {
+      dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "G" + i, i), route);
+    }
+
+    assertEquals(java.util.Map.of(route.getSlug(), 1L), heatAs(USER3));
+  }
+
+  /** A group leaving later than its ride counts only once it has left. */
+  @Test
+  void heatTile_groupNotYetLeft_shouldNotCount() {
+    Route route = dataService.createRoute(team1, user1, "Heat Late Group", Visibility.PUBLIC);
+    Route other = dataService.createRoute(team1, user1, "Heat Early Group", Visibility.PUBLIC);
+    Ride ride = dataService.createRide(team1, user1, "Heat Split", "heat-split", PAST);
+    RideGroup late = dataService.createRideGroup(user1, ride, "Late", 0);
+    dataService.setRideGroupRoute(late, route);
+    dataService.setRideGroupStart(late, Instant.now().plus(1, ChronoUnit.DAYS));
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, ride, "Early", 1), other);
+
+    assertEquals(java.util.Map.of(other.getSlug(), 1L), heatAs(USER3));
+  }
+
+  @Test
+  void heatTile_tripsThroughTheirRouteOrAPastStage_shouldCountOnceEach() {
+    Route route = dataService.createRoute(team1, user1, "Heat Trip", Visibility.PUBLIC);
+    // Its own route and a stage on the same route: one trip, counted once.
+    Trip both = dataService.createTrip(team1, user1, "Heat Both", PAST);
+    dataService.setTripRoute(both, route);
+    dataService.setTripStageRoute(
+        dataService.createTripStage(user1, both, "Heat Both Stage", PAST), route);
+    // Through a past stage only.
+    Trip staged = dataService.createTrip(team1, user1, "Heat Staged", PAST);
+    dataService.setTripStageRoute(
+        dataService.createTripStage(user1, staged, "Heat Staged Stage", PAST), route);
+    // A stage still to come, or deleted, does not count.
+    Trip upcoming = dataService.createTrip(team1, user1, "Heat Upcoming", PAST);
+    dataService.setTripStageRoute(
+        dataService.createTripStage(
+            user1, upcoming, "Heat Upcoming Stage", Instant.now().plus(2, ChronoUnit.DAYS)),
+        route);
+    Trip ghost = dataService.createTrip(team1, user1, "Heat Ghost", PAST);
+    TripStage ghostStage = dataService.createTripStage(user1, ghost, "Heat Ghost Stage", PAST);
+    dataService.setTripStageRoute(ghostStage, route);
+    dataService.deleteTripStage(ghostStage);
+
+    assertEquals(java.util.Map.of(route.getSlug(), 2L), heatAs(USER3));
+  }
+
+  @Test
+  void heatTile_routeNeverRidden_shouldBeLeftOut() {
+    Route ridden = dataService.createRoute(team1, user1, "Heat Ridden", Visibility.PUBLIC);
+    Route idle = dataService.createRoute(team1, user1, "Heat Idle", Visibility.PUBLIC);
+    heatRide("heat-ridden", PAST, ridden);
+
+    java.util.Map<String, Long> rides = heatAs(USER3);
+
+    assertEquals(java.util.Map.of(ridden.getSlug(), 1L), rides);
+    assertFalse(rides.containsKey(idle.getSlug()));
+  }
+
+  @Test
+  void heatTile_withSearch_shouldApplyTheRouteFilters() {
+    Route alpha = dataService.createRoute(team1, user1, "Heat Alpha", Visibility.PUBLIC);
+    Route beta = dataService.createRoute(team1, user1, "Heat Beta", Visibility.PUBLIC);
+    heatRide("heat-alpha", PAST, alpha);
+    heatRide("heat-beta", PAST, beta);
+
+    byte[] tile =
+        given()
+            .auth()
+            .oauth2(getAccessToken(USER3))
+            .queryParam("search", "alpha")
+            .when()
+            .get(heatTile(team1Slug))
+            .then()
+            .statusCode(200)
+            .extract()
+            .asByteArray();
+
+    assertEquals(java.util.Map.of(alpha.getSlug(), 1L), MvtDecoder.ridesBySlug(tile));
+  }
+
+  @Test
+  void heatTile_anonymous_shouldBeForbidden() {
+    heatRide(
+        "heat-anon", PAST, dataService.createRoute(team1, user1, "Heat Anon", Visibility.PUBLIC));
+
+    given().when().get(heatTile(team1Slug)).then().statusCode(403);
+  }
+
+  @Test
+  void heatTile_memberOfAnotherTeam_shouldBeForbidden() {
+    heatRide(
+        "heat-other", PAST, dataService.createRoute(team1, user1, "Heat Other", Visibility.PUBLIC));
+    dataService.createTeam(user4, "Team 4", "team-4", Visibility.PUBLIC);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER4))
+        .when()
+        .get(heatTile(team1Slug))
+        .then()
+        .statusCode(403);
+  }
+
+  @Test
+  void heatTile_forUnknownTeam_shouldReturn404() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get(heatTile("does-not-exist"))
+        .then()
+        .statusCode(404);
+  }
+
+  @Test
+  void heatTile_withMemberTileToken_shouldOpen() {
+    Route route = dataService.createRoute(team1, user1, "Heat Token", Visibility.TEAM);
+    heatRide("heat-token", PAST, route);
+    String token = tileTokenService.issue(user3.getId(), domain.getId(), Instant.now()).value();
+
+    byte[] tile =
+        given()
+            .queryParam("t", token)
+            .when()
+            .get(heatTile(team1Slug))
+            .then()
+            .statusCode(200)
+            .extract()
+            .asByteArray();
+
+    assertEquals(java.util.Map.of(route.getSlug(), 1L), MvtDecoder.ridesBySlug(tile));
+  }
+
+  @Test
+  void heatTile_outsideRouteBounds_shouldBeEmpty() {
+    heatRide(
+        "heat-far", PAST, dataService.createRoute(team1, user1, "Heat Far", Visibility.PUBLIC));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get("/api/teams/" + team1Slug + "/routes/tiles/heat/12/0/0.mvt")
+        .then()
+        .statusCode(200)
+        .body(emptyString());
   }
 
   // ==================== Route Usages Tests ====================
