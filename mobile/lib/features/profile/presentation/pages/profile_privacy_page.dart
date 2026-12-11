@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
-import '../../../../core/preferences/error_reports_preference.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/enum_colors.dart';
 import '../../../../core/theme/pdl_colors.dart';
@@ -13,6 +12,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/push_location.dart';
 import '../../../../keys.dart';
+import '../../../feedback/presentation/auto_error_reports_card.dart';
 import '../../providers/profile_summary_provider.dart';
 import '../widgets/data_and_account_section.dart';
 import '../widgets/profile_subpage.dart';
@@ -124,22 +124,7 @@ class _ProfilePrivacyPageState extends ConsumerState<ProfilePrivacyPage> {
         SliverToBoxAdapter(
           child: ProfileSection(
             title: 'profile.privacyPage.reportsTitle'.tr(),
-            // Réglage d'appareil, sans aller-retour serveur : il ne peut pas
-            // échouer, donc pas de bandeau.
-            child: PdlCard(
-              padding: PdlCardPadding.none,
-              child: PdlSettingRow(
-                icon: PdlIcons.bug,
-                title: 'feedback.autoReports.title'.tr(),
-                subtitle: 'feedback.autoReports.hint'.tr(),
-                trailing: PdlSwitch(
-                  value: ref.watch(autoErrorReportsProvider),
-                  onChanged: (bool value) =>
-                      ref.read(autoErrorReportsProvider.notifier).set(value),
-                  semanticLabel: 'feedback.autoReports.title'.tr(),
-                ),
-              ),
-            ),
+            child: const AutoErrorReportsCard(),
           ),
         ),
         SliverToBoxAdapter(

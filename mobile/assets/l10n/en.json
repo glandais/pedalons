@@ -2951,6 +2951,7 @@
       "suggestion": "Suggestion"
     },
     "placeholderBug": "Optional: what you were doing, what happened, what you expected…",
+    "placeholderBugRequired": "What you were doing, what happened, what you expected…",
     "placeholderSuggestion": "What's missing, or what would make things easier…",
     "tooShort": "At least {min} characters.",
     "errorAttached": "Error attached:",
@@ -2982,6 +2983,10 @@
       "message": "The app hit a problem last time. Report it?",
       "report": "Report",
       "dismiss": "Dismiss"
+    },
+    "visitor": {
+      "notice": "Without signing in, we won't be able to reply. Don't include your name or contact details. For a reply, write to contact@pedalons.fr.",
+      "attachHint": "Screen type, app version, system and failed requests, with nothing that identifies you. This helps us a lot to reproduce a bug."
     }
   },
   "lists": {

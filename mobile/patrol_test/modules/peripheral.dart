@@ -47,6 +47,15 @@ final class Peripheral extends Module {
     await $(keys.feedback.messageField).enterText(message);
   }
 
+  /// Login screen → « Signaler un problème », without a session (docs/LEDGER_*.md ISSUE-11).
+  Future<void> openReportProblemFromLogin() async {
+    await (await scrolledTo(keys.login.reportProblemButton)).tap();
+    await $(keys.feedback.messageField).waitUntilVisible();
+  }
+
+  /// The notice of a sheet opened without a session: nobody can be answered.
+  bool get feedbackVisitorNoticeIsShown => isShown(keys.feedback.visitorNotice);
+
   bool get feedbackSendIsEnabled =>
       ($(keys.feedback.sendButton).evaluate().single.widget as PdlButton)
           .enabled;

@@ -227,10 +227,18 @@ final moderationClientProvider = Provider<ModerationClient>((ref) {
   return ref.watch(apiClientProvider).moderation;
 });
 
-/// Signalements et rapports d'erreur : les deux endpoints exigent un membre
-/// connecté.
+/// Signalements et rapports d'erreur d'un membre connecté. Les deux endpoints
+/// s'ouvrent aussi sans session (docs/LEDGER_*.md ISSUE-11) : ces envois-là
+/// passent par [visitorFeedbackClientProvider].
 final feedbackClientProvider = Provider<FeedbackClient>((ref) {
   return ref.watch(apiClientProvider).feedback;
+});
+
+/// Les mêmes endpoints, **sans intercepteur d'auth**, pour une personne sans
+/// session : un jeton périmé resté en mémoire vaudrait un 401 et une tentative
+/// de rafraîchissement, alors que l'envoi n'en a pas besoin.
+final visitorFeedbackClientProvider = Provider<FeedbackClient>((ref) {
+  return ref.watch(baseApiClientProvider).feedback;
 });
 
 /// Les aperçus des outils GPX (docs/LEDGER_*.md MOB-178).

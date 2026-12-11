@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../api/generated/export.dart';
 import '../../../core/logging/app_log.dart';
 import '../../../core/logging/client_context.dart';
+import '../../../core/logging/visitor_context.dart';
 import '../../../core/material.dart';
 import '../../../core/pdl/pdl.dart';
 import '../../../core/theme/pdl_colors.dart';
@@ -14,6 +15,7 @@ import '../../../core/theme/pdl_tokens.dart';
 import '../../../core/theme/pdl_typography.dart';
 import '../../../core/utils/api_error_handler.dart';
 import '../../../keys.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../data/feedback_repository.dart';
 
 /// Bornes du message, imposées par `FeedbackRequest` au contrat. Un bug peut
@@ -56,6 +58,11 @@ Future<bool> showFeedbackSheet(
 /// membre tape (sa propre saisie ne s'y écrit pas, mais une requête en fond
 /// si) ne s'ajoute pas en douce.
 ///
+/// **Sans session** (docs/LEDGER_*.md ISSUE-11), la feuille part réduite
+/// (`visitor_context.dart`) et sans jeton, dit qu'on ne pourra pas répondre,
+/// et exige un message sauf pour un bug dont l'erreur est jointe : il ne
+/// resterait sinon presque rien à lire — la règle du serveur et du site.
+///
 /// **Le brouillon survit à l'échec** — quota, serveur en panne, hors ligne —
 /// comme dans la feuille de contact d'une annonce : le champ n'est ni vidé ni
 /// fermé, et « Réessayer » renvoie le même texte.
@@ -77,6 +84,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
   bool _sending = false;
   String? _error;
 
+  late final bool _visitor;
   late final ClientContextDto _context;
   late final ClientContextDto _minimalContext;
   late final List<ClientLogEntryDto> _logs;
@@ -84,10 +92,23 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
   @override
   void initState() {
     super.initState();
+    _visitor = !ref.read(authProvider).isAuthenticated;
     final ClientContextBuilder builder = ref.read(clientContextBuilderProvider);
-    _context = builder.build();
-    _minimalContext = builder.buildMinimal();
-    _logs = ref.read(appLogProvider).snapshot();
+    final ClientContextDto context = builder.build();
+    final List<ClientLogEntryDto> logs = ref.read(appLogProvider).snapshot();
+    if (_visitor) {
+      _context = visitorContext(context);
+      _minimalContext = ClientContextDto(
+        platform: _context.platform,
+        appVersion: _context.appVersion,
+        locale: _context.locale,
+      );
+      _logs = visitorLogs(logs);
+    } else {
+      _context = context;
+      _minimalContext = builder.buildMinimal();
+      _logs = logs;
+    }
   }
 
   @override
@@ -98,7 +119,10 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
 
   int get _length => _controller.text.trim().length;
 
-  bool get _messageOptional => _kind == FeedbackKind.bug;
+  /// Sans session, un bug sans message n'est lisible que par l'erreur jointe.
+  bool get _messageOptional =>
+      _kind == FeedbackKind.bug &&
+      (!_visitor || (_attach && widget.error != null));
 
   bool get _withinBounds =>
       (_length == 0 && _messageOptional) ||
@@ -119,7 +143,9 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
       _error = null;
     });
     try {
-      await ref.read(feedbackRepositoryProvider).send(_request());
+      await ref
+          .read(feedbackRepositoryProvider)
+          .send(_request(), visitor: _visitor);
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (error, stackTrace) {
@@ -194,6 +220,14 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                 ],
               ),
               const SizedBox(height: PdlSpacing.cardTight),
+              if (_visitor) ...<Widget>[
+                PdlBanner(
+                  key: keys.feedback.visitorNotice,
+                  tone: PdlBannerTone.info,
+                  message: 'feedback.visitor.notice'.tr(),
+                ),
+                const SizedBox(height: PdlSpacing.cardTight),
+              ],
               if (attachedError != null) ...<Widget>[
                 PdlBanner(
                   tone: PdlBannerTone.info,
@@ -220,7 +254,9 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                 decoration: InputDecoration(
                   hintText: _kind == FeedbackKind.suggestion
                       ? 'feedback.placeholderSuggestion'.tr()
-                      : 'feedback.placeholderBug'.tr(),
+                      : _messageOptional
+                      ? 'feedback.placeholderBug'.tr()
+                      : 'feedback.placeholderBugRequired'.tr(),
                   hintStyle: t.body.copyWith(color: c.textPlaceholder),
                   filled: true,
                   fillColor: c.surfaceAlt,
@@ -277,9 +313,11 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                 contentPadding: EdgeInsets.zero,
                 title: Text('feedback.attach'.tr(), style: t.body),
                 subtitle: Text(
-                  _attach
-                      ? 'feedback.attachHint'.tr()
-                      : 'feedback.attachOffHint'.tr(),
+                  !_attach
+                      ? 'feedback.attachOffHint'.tr()
+                      : _visitor
+                      ? 'feedback.visitor.attachHint'.tr()
+                      : 'feedback.attachHint'.tr(),
                   style: t.xs,
                 ),
               ),
@@ -287,6 +325,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: PdlButton(
+                    key: keys.feedback.showPreviewButton,
                     label: _showPreview
                         ? 'feedback.hidePreview'.tr()
                         : 'feedback.showPreview'.tr(),
@@ -299,7 +338,8 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                         setState(() => _showPreview = !_showPreview),
                   ),
                 ),
-                if (_showPreview) _Preview(text: _previewText()),
+                if (_showPreview)
+                  _Preview(key: keys.feedback.preview, text: _previewText()),
               ],
               if (_error != null) ...<Widget>[
                 const SizedBox(height: PdlSpacing.cardTight),
@@ -357,7 +397,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
 }
 
 class _Preview extends StatelessWidget {
-  const _Preview({required this.text});
+  const _Preview({super.key, required this.text});
 
   final String text;
 

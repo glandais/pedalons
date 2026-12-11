@@ -5,7 +5,7 @@ import type { ClientContextDto, ClientLogEntryDto } from '@/api/dto'
  *
  * The server rebuilds all this from an allow-list whatever it receives (`VisitorRedactor`), and
  * stays the judge. It is done here too so that the preview shown before sending tells the truth, so
- * keep both in step. It also keeps a report under the 128 KB an anonymous body may weigh.
+ * keep both in step — and the app's `visitor_context.dart` with them (docs/LEDGER_*.md ISSUE-11). It also keeps a report under the 128 KB an anonymous body may weigh.
  */
 
 const MAX_LOGS = 50
