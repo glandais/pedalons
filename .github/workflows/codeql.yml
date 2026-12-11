@@ -51,6 +51,8 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          # One 18 MB cache per commit, over 1 GB of the repository's 10.
+          trap-caching: false
           config: |
             paths-ignore:
               # Client API généré par orval depuis contracts/openapi.json.
