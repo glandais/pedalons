@@ -83,14 +83,10 @@ public class MapThumbnailRenderer {
    */
   public static final double MAX_RATIO = 3.5;
 
-  private static final int SIZE = 512;
   private static final double MARGIN = 0.1;
 
   /** Half of the width is free beside the tracks: a card keeps them clear of its day box. */
   private static final double WIDEN = 2;
-
-  /** 768 px for the tracks' longer side: a card on a 2x screen. imgproxy serves the smaller sizes. */
-  private static final double SCALE = 1.5;
 
   private static final int CONNECT_TIMEOUT_MS = 3_000;
   private static final int READ_TIMEOUT_MS = 30_000;
@@ -100,6 +96,17 @@ public class MapThumbnailRenderer {
 
   @ConfigProperty(name = "static-map.url")
   String url;
+
+  /**
+   * The tracks' longer side, in map pixels, and the pixels of the picture per map pixel: 512 and
+   * 1.5, so 768 px, a card on a 2x screen (imgproxy serves the smaller sizes). Less in the tests
+   * only, whose time a full-size render dominates (docs/LEDGER_*.md API-266).
+   */
+  @ConfigProperty(name = "static-map.size", defaultValue = "512")
+  int size;
+
+  @ConfigProperty(name = "static-map.scale", defaultValue = "1.5")
+  double scale;
 
   private volatile @Nullable StaticMapClient client;
 
@@ -121,9 +128,9 @@ public class MapThumbnailRenderer {
           new StaticMapRenderRequest(
               tone.wire(),
               palette.wire(),
-              SIZE,
-              SIZE,
-              SCALE,
+              size,
+              size,
+              scale,
               MARGIN,
               MAX_RATIO,
               WIDEN,

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **865 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
+Index des **865 entrées livrées**, et des 30 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -497,6 +497,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e — en partie, le reste est ouvert
 - [x] [`API-265`](ledger/API/API-265.md) Vignettes de carte stockées telles que dessinées, sans repasser par imgproxy — 2026-12-10
 - [x] [`API-262`](ledger/API/API-262.md) Hammerhead refuse (403) un PUT qui ne change pas le tracé : ligne de synchro en échec, renommage impossible — 2026-12-09
 - [x] [`API-261`](ledger/API/API-261.md) Styles de carte par langue : /api/config annonce les variantes de libellés de cycling-style — 2026-12-09

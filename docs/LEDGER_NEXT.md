@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **135 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **136 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 62 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (20) et par surface de [recette](#recettes-à-faire) (53) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (21) et par surface de [recette](#recettes-à-faire) (53) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -130,6 +130,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
+- [ ] **P2** [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e (S) · *tests*
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
 - [ ] **P3** [`API-264`](ledger/API/API-264.md) Une étape datée avant le départ de son voyage (S)
 - [ ] **P3** [`API-258`](ledger/API/API-258.md) Revenir au fuseau de l'appareil après en avoir choisi un (S)
@@ -414,6 +415,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
 
 - **P3** [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal
+- **P2** [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
@@ -428,6 +430,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 - **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native
 - **P3** [`MOB-62`](ledger/MOB/MOB-62.md) Profil refondu (`MOB-48`, `WEB-57`) : finitions
+- **P2** [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e
 
 ## Recettes à faire
 

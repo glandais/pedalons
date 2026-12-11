@@ -61,7 +61,7 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
 
   /**
    * The track goes 0.1° north and 0.1° east: taller than wide in mercator. Its extent is then the
-   * full 512 of a picture widened to 512 × 3.5. The colours are tested in static-map.
+   * full side of a picture widened to that side × 3.5. The colours are tested in static-map.
    */
   private void assertDraws(MapThumbnailRenderer.Tone tone) throws IOException {
     File output = tmp.resolve("thumbnail.webp").toFile();
@@ -313,6 +313,9 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
   private MapThumbnailRenderer stubbed() {
     var r = new MapThumbnailRenderer();
     r.url = "http://127.0.0.1:" + stub.getAddress().getPort();
+    // Production's: the injected renderer of the tests draws smaller (API-266)
+    r.size = 512;
+    r.scale = 1.5;
     return r;
   }
 

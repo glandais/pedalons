@@ -20,6 +20,9 @@ scripts/e2e.sh down
 The app is on http://localhost:8190, mailpit on http://localhost:18025 — every port is offset from
 the workstation stack (`tribly-local`), so both run side by side. Nothing is borrowed from
 the workstation stack: osm-route-details and static-map run in the e2e stack itself.
+The map thumbnails are drawn small there (448 px instead of 2688, ledger `API-266`), so that the suite
+does not wait for them; a stack started by `scripts/recette.sh up` draws them at production's size, for
+the eye and for the help captures. One already drawn keeps its size.
 Routing (the planner, `POST /api/router`) goes to the Stadia Maps API: `scripts/e2e.sh` takes
 `STADIAMAPS_API_KEY` from its environment, else from the workstation's `.env`, and hands it to the
 backend through `docker-compose.e2e.yml` — never through `.env.e2e`, which is committed. Without a

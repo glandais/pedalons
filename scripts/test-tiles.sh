@@ -25,7 +25,7 @@ mkdir -p "$dir"
 
 cat > "$work/nantes.vpl" <<VPL
 from_stacked [
-  from_container filename="$SOURCE" | filter level_min=8 level_max=13 bbox=[$BBOX] bbox_border=1,
+  from_container filename="$SOURCE" | filter level_min=6 level_max=13 bbox=[$BBOX] bbox_border=1,
   from_container filename="$SOURCE" | filter level_min=14 level_max=14 bbox=[$BBOX_14] bbox_border=2
 ]
 VPL

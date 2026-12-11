@@ -40,6 +40,10 @@ services:
       # Drawn by scripts/e2e.sh into the gitignored .e2e/ folder, exported from there: .env.e2e is
       # committed and holds no key.
       ROUTE_GENERATOR_NAMESPACE_KEY: ${ROUTE_GENERATOR_NAMESPACE_KEY:?scripts/e2e.sh sets it}
+      # Small map thumbnails, drawn about fifteen times faster: no test looks at their pixels
+      # (docs/LEDGER_*.md API-266). scripts/recette.sh, where people do, asks for production's size.
+      STATIC_MAP_SIZE: ${E2E_STATIC_MAP_SIZE:-128}
+      STATIC_MAP_SCALE: ${E2E_STATIC_MAP_SCALE:-1}
     volumes: !override
       - ./.e2e/storage:/mnt/storage
       - ./.e2e/keys:/mnt/keys:ro

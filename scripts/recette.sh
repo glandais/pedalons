@@ -72,6 +72,9 @@ REMOTE_DIR=tribly # relative to the remote home
 TUNNEL_SOCKET="$ROOT/.e2e/recette-tunnel.sock"
 TUNNEL_HOST_FILE="$ROOT/.e2e/recette-host"
 HOST="${RECETTE_HOST:-}"
+# The thumbnails at production's size: people look at them here, and the help captures show them. The
+# test suites draw small ones (docker-compose.e2e.yml, docs/LEDGER_*.md API-266).
+export E2E_STATIC_MAP_SIZE=512 E2E_STATIC_MAP_SCALE=1.5
 # No RECETTE_HOST: the host of a tunnel still open, if any.
 if [[ -z "$HOST" && -s "$TUNNEL_HOST_FILE" ]]; then
   _open_host="$(cat "$TUNNEL_HOST_FILE")"
@@ -122,6 +125,7 @@ remote_e2e() {
   key="$(grep -m1 '^STADIAMAPS_API_KEY=' "$ROOT/.env" 2>/dev/null | sed -e 's/^STADIAMAPS_API_KEY=//' -e 's/^"//' -e 's/"$//' || true)"
   [[ -n "$key" ]] || echo "recette: no STADIAMAPS_API_KEY in .env — compose will refuse to start" >&2
   printf '%s\n' "$key" | ssh "$HOST" "read -r K; export STADIAMAPS_API_KEY=\"\$K\";
+    export E2E_STATIC_MAP_SIZE=$E2E_STATIC_MAP_SIZE E2E_STATIC_MAP_SCALE=$E2E_STATIC_MAP_SCALE;
     [ -f ~/.sdkman/bin/sdkman-init.sh ] && . ~/.sdkman/bin/sdkman-init.sh;
     cd ~/$REMOTE_DIR && scripts/e2e.sh $args"
 }
