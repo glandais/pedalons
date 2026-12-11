@@ -63,7 +63,10 @@ void main() {
   group(r'$unknown', () {
     test('se comporte exactement comme metric', () {
       const UnitSystem unknown = UnitSystem.$unknown;
-      expect(unknown.isImperial, isFalse);
+      expect(unknown.usesMiles, isFalse);
+      expect(unknown.usesFeet, isFalse);
+      expect(unknown.usesFahrenheit, isFalse);
+      expect(unknown.usesInches, isFalse);
       expect(
         unknown.longDistance(46300),
         UnitSystem.metric.longDistance(46300),
@@ -80,6 +83,37 @@ void main() {
       expect(unknown.speed(25), UnitSystem.metric.speed(25));
       expect(unknown.speedSymbol, UnitSystem.metric.speedSymbol);
       expect(unknown.labelKey, UnitSystem.metric.labelKey);
+    });
+  });
+
+  // Ledger `API-103` : milles, mph et pieds, mais °C et mm.
+  group('uk', () {
+    const UnitSystem uk = UnitSystem.uk;
+
+    test('distances, vitesses et dénivelés comme l’impérial', () {
+      expect(uk.longDistance(46300), UnitSystem.imperial.longDistance(46300));
+      expect(uk.longDistanceSymbol, 'mi');
+      expect(uk.longDistanceUnitMeters, kMetersPerMile);
+      expect(uk.speed(25), UnitSystem.imperial.speed(25));
+      expect(uk.speedSymbol, 'mph');
+      expect(uk.shortDistance(1000), UnitSystem.imperial.shortDistance(1000));
+      expect(uk.shortDistanceSymbol, 'ft');
+      expect(uk.longDistanceToMeters(1), kMetersPerMile);
+      expect(uk.speedToKilometersPerHour(10), closeTo(16.09344, 1e-9));
+    });
+
+    test('la météo comme le métrique', () {
+      expect(uk.temperature(14.4), closeTo(14.4, 1e-9));
+      expect(uk.temperatureSymbol, '°C');
+      expect(uk.precipitation(1.2), closeTo(1.2, 1e-9));
+      expect(uk.precipitationSymbol, 'mm');
+      expect(uk.precipitationFractionDigits, 1);
+    });
+
+    test('a son propre nom', () {
+      expect(uk.labelKey, 'units.uk');
+      expect(UnitSystem.imperial.labelKey, 'units.imperial');
+      expect(UnitSystem.metric.labelKey, 'units.metric');
     });
   });
 

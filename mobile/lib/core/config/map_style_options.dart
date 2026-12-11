@@ -101,7 +101,7 @@ PdlMapScale mapScaleFor(UnitSystem units) {
         AppFormatters.withUnit(AppFormatters.formatNumber(value), symbol),
       );
   final List<PdlMapScaleStep> steps = <PdlMapScaleStep>[];
-  if (units.isImperial) {
+  if (units.usesMiles) {
     for (final double ft in <double>[10, 20, 50, 100, 200, 500, 1000, 2000]) {
       steps.add(step(ft * kMetersPerFoot, ft, UnitSymbols.foot));
     }

@@ -2128,7 +2128,8 @@
     "units": "Unit system",
     "unitOptions": {
       "metric": "Metric",
-      "imperial": "Imperial"
+      "imperial": "Imperial",
+      "uk": "UK"
     },
     "unitsExample": "Applied at once to distances, elevation, speeds and filter bounds: {distance} · {elevation} · {speed}.",
     "identity": {
@@ -2685,6 +2686,7 @@
   "units": {
     "metric": "Metric",
     "imperial": "Imperial",
+    "uk": "UK",
     "elevationGain": "D+",
     "elevationGainLong": "Elevation gain",
     "byte": "B",

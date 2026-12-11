@@ -2128,7 +2128,8 @@
     "units": "Système d'unités",
     "unitOptions": {
       "metric": "Métrique",
-      "imperial": "Impérial"
+      "imperial": "Impérial",
+      "uk": "Royaume-Uni"
     },
     "unitsExample": "Appliqué immédiatement aux distances, dénivelés, vitesses et bornes de filtres : {distance} · {elevation} · {speed}.",
     "identity": {
@@ -2685,6 +2686,7 @@
   "units": {
     "metric": "Métrique",
     "imperial": "Impérial",
+    "uk": "Royaume-Uni",
     "elevationGain": "D+",
     "elevationGainLong": "Dénivelé positif",
     "byte": "o",

@@ -155,7 +155,9 @@ Future<PlannerLoad> buildPlannerLoad({
     'defaultCenter': config.defaultCenter.toJson(),
     'theme': dark ? 'dark' : 'light',
     'locale': locale,
-    'units': units == UnitSystem.imperial ? 'IMPERIAL' : 'METRIC',
+    // Le nom du contrat (`METRIC`, `IMPERIAL`, `UK`) ; une valeur inconnue part
+    // en métrique, comme partout (ledger `API-103`).
+    'units': units.json ?? UnitSystem.metric.json,
     if (kPlannerLocate) 'locate': true,
   });
   // Les documents de style, eux, passent tels que lus.

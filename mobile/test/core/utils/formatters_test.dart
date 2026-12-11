@@ -236,6 +236,15 @@ void main() {
         ),
         n('58 °F'),
       );
+      // Le Royaume-Uni compte en milles mais lit des °C (ledger `API-103`).
+      expect(
+        withLocale(
+          'en',
+          en,
+          () => AppFormatters.formatTemperature(14.4, UnitSystem.uk),
+        ),
+        n('14 °C'),
+      );
     });
 
     test('pas de « -0 °C »', () {
@@ -277,6 +286,15 @@ void main() {
           () => AppFormatters.formatPrecipitation(1.2, UnitSystem.imperial),
         ),
         n('0.05 in'),
+      );
+      // Au Royaume-Uni, des mm au dixième.
+      expect(
+        withLocale(
+          'en',
+          en,
+          () => AppFormatters.formatPrecipitation(1.24, UnitSystem.uk),
+        ),
+        n('1.2 mm'),
       );
       expect(
         withLocale('fr', fr, () => AppFormatters.formatPercent(60)),

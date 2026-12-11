@@ -11,6 +11,7 @@ import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
+import '../../../../core/units/unit_system.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/push_location.dart';
 import '../../../../keys.dart';
@@ -170,9 +171,7 @@ class ProfilePage extends ConsumerWidget {
     UserDto? user,
   ) {
     final UserPreferences prefs = ref.watch(userPreferencesProvider);
-    final String units = prefs.unitSystem == UnitSystem.imperial
-        ? 'profile.unitOptions.imperial'.tr()
-        : 'profile.unitOptions.metric'.tr();
+    final String units = prefs.unitSystem.labelKey.tr();
     final String theme = switch (prefs.theme) {
       ThemePreference.light => 'profile.themeOptions.light'.tr(),
       ThemePreference.dark => 'profile.themeOptions.dark'.tr(),
