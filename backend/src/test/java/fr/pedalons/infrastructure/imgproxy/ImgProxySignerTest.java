@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 /**
  * docs/LEDGER_*.md AUD-9. The expected signatures were computed outside this code; that imgproxy
  * itself accepts the URLs is what every test storing or serving an image checks, against the signed
- * container of {@code MinioTestResource}.
+ * container of {@code TestContainers}.
  */
 class ImgProxySignerTest {
 

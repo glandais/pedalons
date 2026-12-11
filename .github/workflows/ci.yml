@@ -80,7 +80,7 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      # The street tiles of static-map (StaticMapTestResource): that file alone of the LFS, and cached,
+      # The street tiles of static-map (TestContainers): that file alone of the LFS, and cached,
       # the LFS bandwidth being counted.
       - name: Read the test tiles' LFS pointer
         id: tiles

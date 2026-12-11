@@ -18,6 +18,8 @@
         <!-- Keep at 1: with forkCount>1 Surefire dispatches classes one at a time and
              Quarkus restarts (~13s) per class, which costs more than the parallelism buys -->
         <surefire.forkCount>1</surefire.forkCount>
+        <!-- See the single-test profile -->
+        <surefire.jitFlags></surefire.jitFlags>
         <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
         <checkstyle.version>14.5.0</checkstyle.version>
         <spotless-plugin.version>3.12.0</spotless-plugin.version>
@@ -399,7 +401,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire-plugin.version}</version>
                 <configuration>
-                    <argLine>@{argLine}</argLine>
+                    <argLine>@{argLine} ${surefire.jitFlags}</argLine>
                     <!-- Each fork boots its own Quarkus + dev services; coverage runs need -Dsurefire.forkCount=1 -->
                     <forkCount>${surefire.forkCount}</forkCount>
                     <reuseForks>true</reuseForks>
@@ -494,4 +496,19 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <!-- mvn test -Dtest=...: C1 only, 3 s less to boot Quarkus. Never for the whole suite, which C2
+             makes 2 min faster. -->
+        <profile>
+            <id>single-test</id>
+            <activation>
+                <property>
+                    <name>test</name>
+                </property>
+            </activation>
+            <properties>
+                <surefire.jitFlags>-XX:TieredStopAtLevel=1</surefire.jitFlags>
+            </properties>
+        </profile>
+    </profiles>
 </project>

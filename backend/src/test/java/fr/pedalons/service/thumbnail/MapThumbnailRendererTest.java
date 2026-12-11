@@ -30,7 +30,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * {@link MapThumbnailRenderer} against the real static-map service (the container of {@code
- * StaticMapTestResource}) and against a stub server for the answers the real one only gives when
+ * TestContainers}) and against a stub server for the answers the real one only gives when
  * the network fails.
  */
 @QuarkusTest

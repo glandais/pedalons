@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuilds backend/src/test/tiles/nantes.versatiles (Git LFS), the street tiles static-map draws the
-# thumbnails of the backend tests with (StaticMapTestResource). Needs docker; downloads only the byte
+# thumbnails of the backend tests with (TestContainers). Needs docker; downloads only the byte
 # ranges it needs.
 #
 #   scripts/test-tiles.sh

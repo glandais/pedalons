@@ -18,7 +18,7 @@ mvn package -DskipTests            # Build + generate contracts/openapi.yaml
 ```
 
 The tests need `src/test/tiles/nantes.versatiles` from Git LFS (`git lfs pull`), the street tiles of
-static-map: a track a test draws stays inside its box, around Nantes (`StaticMapTestResource`).
+static-map: a track a test draws stays inside its box, around Nantes (`TestContainers`).
 
 ## Code Coverage
 
@@ -168,7 +168,7 @@ Custom exception hierarchy mapped to HTTP responses by `GlobalExceptionMapper`:
 - Pre-configured test users: user1–user5 (standard emails)
 - `setUp()` calls `dataCleaner.cleanAll()` first
 - `getAccessToken()` generates JWT for test requests
-- TestContainers: PostgreSQL + MinIO (via `MinioTestResource`)
+- TestContainers: PostgreSQL + MinIO + imgproxy + static-map, started together while Quarkus builds (`TestContainers`)
 
 **osm-route-details**: no test reaches the service. `FakeRouteDetailsGateway` serves
 `FakeRouteDetailsClient`: flat 100 m in `fast`, 200 m in `full`, with static switches (`segmentsOf`, `failFast`,
