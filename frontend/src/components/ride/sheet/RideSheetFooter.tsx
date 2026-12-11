@@ -199,6 +199,7 @@ export function RideSheetFooter(props: RideSheetFooterProps) {
         </Group>
       </Group>
       <ConfirmDialog
+        testId="sheet-reload-dialog"
         isOpen={confirmingReload}
         onClose={() => setConfirmingReload(false)}
         onConfirm={() => {

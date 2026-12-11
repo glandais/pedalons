@@ -1019,7 +1019,7 @@ test.describe('scroll: the edit page', () => {
         },
         () => remove.click()
       )
-      const confirm = page.getByRole('dialog').getByRole('button', { name: 'Retirer le groupe' })
+      const confirm = page.getByTestId('sheet-group-remove-dialog-confirm')
       await rec.step(
         'confirm the removal of the last group (dialog closes, group goes)',
         {

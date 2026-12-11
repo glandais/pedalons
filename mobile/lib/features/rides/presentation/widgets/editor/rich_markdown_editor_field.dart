@@ -197,6 +197,13 @@ class _RichMarkdownEditorFieldState extends State<RichMarkdownEditorField> {
 abstract final class RichMarkdownEditorDebug {
   static bool loaded = false;
   static Future<void> Function(String text)? insertText;
+
+  /// Comme [insertText], mais au curseur plutôt qu'au bout du document : dans
+  /// la cellule d'un tableau (docs/LEDGER_*.md MOB-161).
+  static Future<void> Function(String text)? typeAtCaret;
+
+  /// La touche Entrée, là où est le curseur.
+  static Future<void> Function()? pressEnter;
 }
 
 /// L'éditeur en plein écran : le titre et le retour, la WebView, la barre
@@ -260,6 +267,8 @@ class _RichMarkdownEditorScreenState
     if (RichMarkdownEditorDebug.insertText == _debugInsertText) {
       RichMarkdownEditorDebug.loaded = false;
       RichMarkdownEditorDebug.insertText = null;
+      RichMarkdownEditorDebug.typeAtCaret = null;
+      RichMarkdownEditorDebug.pressEnter = null;
     }
     _imageClient.close();
     super.dispose();
@@ -324,6 +333,8 @@ class _RichMarkdownEditorScreenState
     await _showKeyboard();
     if (!mounted) return;
     RichMarkdownEditorDebug.insertText = _debugInsertText;
+    RichMarkdownEditorDebug.typeAtCaret = _debugType;
+    RichMarkdownEditorDebug.pressEnter = _debugEnter;
     RichMarkdownEditorDebug.loaded = true;
   }
 
@@ -331,8 +342,17 @@ class _RichMarkdownEditorScreenState
   /// la commande d'édition du navigateur, que ProseMirror lit comme une frappe.
   Future<void> _debugInsertText(String text) async {
     await _js('pedalons.focusEnd()');
-    await _js('document.execCommand("insertText", false, ${jsonEncode(text)})');
+    await _debugType(text);
   }
+
+  Future<void> _debugType(String text) =>
+      _js('document.execCommand("insertText", false, ${jsonEncode(text)})');
+
+  /// La touche telle que ProseMirror la lit : un `keydown` sur l'éditeur.
+  Future<void> _debugEnter() => _js(
+    'document.querySelector(".ProseMirror").dispatchEvent(new KeyboardEvent('
+    '"keydown", {key: "Enter", code: "Enter", keyCode: 13, bubbles: true, cancelable: true}))',
+  );
 
   /// Un `focus()` en JavaScript, sans geste de la personne, n'ouvre pas le
   /// clavier : Android le demande pour la WebView
@@ -441,9 +461,11 @@ class _RichMarkdownEditorScreenState
       String labelKey,
       VoidCallback onTap, {
       String? state,
+      Key? key,
     }) {
       final bool on = state != null && (_active[state] ?? false);
       return IconButton(
+        key: key,
         icon: Icon(icon, size: 22),
         color: on ? c.primary : c.text,
         isSelected: on,
@@ -462,6 +484,7 @@ class _RichMarkdownEditorScreenState
     // dit « colonne avant ».
     Widget tableTool(String labelKey, String command, {String? allowed}) =>
         TextButton(
+          key: keys.richEditor.tableTool(command),
           style: TextButton.styleFrom(
             foregroundColor: c.text,
             disabledForegroundColor: c.textDimmed,
@@ -539,6 +562,7 @@ class _RichMarkdownEditorScreenState
         PdlIcons.formatTable,
         'rides.editor.toolbar.table',
         () => _cmd('insertTable'),
+        key: keys.richEditor.tableTool('insertTable'),
       ),
       link,
     ];

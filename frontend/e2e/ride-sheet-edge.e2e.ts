@@ -166,10 +166,7 @@ test.describe('a published ride changed elsewhere', () => {
 
     // Reloading with something unsaved asks first
     await page.getByTestId('sheet-footer-reload').click()
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: /Recharger/ })
-      .click()
+    await page.getByTestId('sheet-reload-dialog-confirm').click()
     await expect(titleField(page)).toHaveValue(elsewhere)
     await expect(page.getByTestId('sheet-footer-conflict')).toHaveCount(0)
   })
@@ -257,5 +254,130 @@ test.describe('the sheet is not remounted when the draft gets its address (WEB-2
         timeout: 30_000,
       })
       .toBe(route.slug)
+  })
+})
+
+test.describe('two tabs on one draft', () => {
+  test('the tab left behind is refused, reloads on one confirmation, and saves again from there', async ({
+    context,
+    page,
+  }) => {
+    const { admin, team, organizer } = await menuTeam('deux onglets')
+    const place = await startPlaceOf(admin, team.slug)
+    const name = unique('Sortie en deux onglets')
+    const ride = await newRide(organizer, team.slug, name, {
+      startPlaceId: place.id,
+      status: 'DRAFT',
+    })
+    const path = editRidePath(team.slug, ride.slug)
+    await open(page, context, organizer, path)
+    const other = await context.newPage()
+    await stubBasemap(other)
+    await stubDepartureWeather(other, 'NOT_YET_AVAILABLE')
+    await other.goto(path)
+    await expect(other.getByTestId('sheet-add-group')).toBeVisible()
+    await hydrated(other.getByTestId('sheet-add-group'))
+
+    const saved = other.waitForResponse((r) => isRidePut(r.request(), team.slug, ride.slug))
+    await titleField(other).fill(`${name} autre onglet`)
+    expect((await saved).ok()).toBe(true)
+
+    await page.bringToFront()
+    const refused = page.waitForResponse((r) => isRidePut(r.request(), team.slug, ride.slug))
+    await titleField(page).fill(`${name} premier onglet`)
+    expect((await refused).status()).toBe(409)
+    await expect(page.getByTestId('sheet-footer-conflict')).toBeVisible()
+    // What is typed next is not sent either: the other tab's version stands
+    await titleField(page).fill(`${name} encore`)
+    await titleField(page).blur()
+    expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(`${name} autre onglet`)
+
+    // « Recharger » asks once: the browser's own question does not come on top of the sheet's
+    const asked: string[] = []
+    page.on('dialog', (dialog) => {
+      asked.push(dialog.type())
+      void dialog.accept()
+    })
+    await page.getByTestId('sheet-footer-reload').click()
+    await page.getByTestId('sheet-reload-dialog-confirm').click()
+    await expect(titleField(page)).toHaveValue(`${name} autre onglet`)
+    expect(asked).toEqual([])
+    await hydrated(page.getByTestId('sheet-add-group'))
+
+    const again = page.waitForResponse((r) => isRidePut(r.request(), team.slug, ride.slug))
+    await titleField(page).fill(`${name} repris`)
+    expect((await again).ok()).toBe(true)
+    expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(`${name} repris`)
+  })
+})
+
+test.describe('a lost connection', () => {
+  test('the foot says so and keeps what is typed; « Réessayer » saves it once the network is back', async ({
+    context,
+    page,
+  }) => {
+    const { admin, team, organizer } = await menuTeam('hors ligne')
+    const place = await startPlaceOf(admin, team.slug)
+    const name = unique('Sortie hors ligne')
+    const ride = await newRide(organizer, team.slug, name, {
+      startPlaceId: place.id,
+      status: 'DRAFT',
+    })
+    await open(page, context, organizer, editRidePath(team.slug, ride.slug))
+    const state = page.getByTestId('sheet-footer-state')
+
+    await context.setOffline(true)
+    await titleField(page).fill(`${name} sans réseau`)
+    await expect(state).toHaveText('Non enregistré : pas de connexion')
+    await expect(titleField(page)).toHaveValue(`${name} sans réseau`)
+    // Still offline: trying again changes nothing
+    const failed = page.waitForEvent('requestfailed', (r) => isRidePut(r, team.slug, ride.slug))
+    await page.getByTestId('sheet-footer-retry').click()
+    await failed
+    await expect(state).toHaveText('Non enregistré : pas de connexion')
+    expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(name)
+
+    await context.setOffline(false)
+    await page.getByTestId('sheet-footer-retry').click()
+    await expect(state).toContainText(/^Enregistré à/)
+    expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(`${name} sans réseau`)
+  })
+})
+
+test.describe('the browser’s own question on leaving', () => {
+  test('closing the tab asks while a change is not published, and not once it is dropped', async ({
+    context,
+    page,
+  }) => {
+    const { admin, team, organizer } = await menuTeam('fermeture')
+    const place = await startPlaceOf(admin, team.slug)
+    const name = unique('Sortie à fermer')
+    const ride = await newRide(organizer, team.slug, name, { startPlaceId: place.id })
+    await open(page, context, organizer, editRidePath(team.slug, ride.slug))
+    // A real gesture: without one, browsers do not ask at all
+    await titleField(page).click()
+    await titleField(page).fill(`${name} bis`)
+    await expect(page.getByTestId('sheet-footer-state')).toHaveText('Modifications non publiées')
+
+    const question = page.waitForEvent('dialog')
+    await page.close({ runBeforeUnload: true })
+    const dialog = await question
+    expect(dialog.type()).toBe('beforeunload')
+    await dialog.dismiss()
+    // Stayed, with what was typed
+    await expect(titleField(page)).toHaveValue(`${name} bis`)
+
+    await page.getByTestId('sheet-discard').click()
+    await expect(page.getByTestId('sheet-footer-state')).toHaveText('Aucune modification')
+    let askedAgain = false
+    page.on('dialog', (d) => {
+      askedAgain = true
+      void d.accept()
+    })
+    const closed = page.waitForEvent('close')
+    await page.close({ runBeforeUnload: true })
+    await closed
+    expect(askedAgain).toBe(false)
+    expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(name)
   })
 })

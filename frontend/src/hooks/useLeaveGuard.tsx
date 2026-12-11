@@ -64,6 +64,7 @@ export function useLeaveGuard(isDirty: () => boolean) {
 
   const dialog = (
     <ConfirmDialog
+      testId="leave-guard"
       isOpen={blocker.state === 'blocked'}
       onClose={() => blocker.reset?.()}
       onConfirm={() => blocker.proceed?.()}

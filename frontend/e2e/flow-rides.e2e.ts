@@ -1319,7 +1319,7 @@ test.describe('editing a ride that has registrations', () => {
     await openGroup(page, 2)
     await page.getByTestId('sheet-group-2-remove').click()
     const plain = page.getByRole('dialog', { name: `Retirer ${empty} ?` })
-    await plain.getByRole('button', { name: 'Retirer le groupe' }).click()
+    await page.getByTestId('sheet-group-remove-dialog-confirm').click()
     await expect(plain).toHaveCount(0)
     await expectGroupNames(page, [doomed, kept])
 
@@ -1338,7 +1338,7 @@ test.describe('editing a ride that has registrations', () => {
 
     await openGroup(page, 0)
     await remove.click()
-    await dialog.getByRole('button', { name: 'Retirer le groupe' }).click()
+    await page.getByTestId('registered-group-remove-dialog-confirm').click()
     await expect(dialog).toHaveCount(0)
     await expectGroupNames(page, [kept])
 

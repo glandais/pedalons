@@ -61,6 +61,7 @@ export function useRideGroupList({
 
   const confirmDialog = (
     <ConfirmDialog
+      testId="registered-group-remove-dialog"
       isOpen={pendingRemoval !== null}
       onClose={() => setPendingRemoval(null)}
       onConfirm={() => {

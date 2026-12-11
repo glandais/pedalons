@@ -35,9 +35,14 @@ typedef TestAppCallback = Future<void> Function(
   ApiClients apiClients,
 );
 
-/// The wrapper every test goes through: one test per file, run by `patrol test`.
-void testApp(String description, TestAppCallback callback) {
-  patrolTest(description, ($) async {
+/// The wrapper every test goes through: one test per file, run by `patrol test`. [skip] reports
+/// the test as skipped (say why at the call site), never as passed.
+void testApp(
+  String description,
+  TestAppCallback callback, {
+  bool skip = false,
+}) {
+  patrolTest(description, skip: skip, ($) async {
     E2eConfig.ensureLocalStack();
     await callback($, Modules($), ApiClients());
   });

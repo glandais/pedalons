@@ -370,6 +370,7 @@ export function RideSheet({
           onClose={() => void close()}
         />
         <ConfirmDialog
+          testId="sheet-delete-dialog"
           isOpen={confirmingDelete}
           onClose={() => !deleting && setConfirmingDelete(false)}
           onConfirm={() => void deleteDraft()}

@@ -51,6 +51,36 @@ final class RichEditor extends Module {
     await insert(text);
   }
 
+  /// Types [text] where the caret is — in a table's cell, unlike [write].
+  Future<void> writeAtCaret(String text) async {
+    final type = RichMarkdownEditorDebug.typeAtCaret;
+    if (type == null) throw TestFailure('no rich editor open');
+    await type(text);
+  }
+
+  /// Enter, where the caret is: in a table, the next cell. On iOS ProseMirror leaves the key to
+  /// the keyboard for 200 ms before it acts on it: typing sooner would land in the same cell.
+  Future<void> pressEnter() async {
+    final enter = RichMarkdownEditorDebug.pressEnter;
+    if (enter == null) throw TestFailure('no rich editor open');
+    await enter();
+    await $.pump(const Duration(milliseconds: 600));
+  }
+
+  /// Waits until the toolbar offers the table action [command].
+  Future<void> waitUntilTableTool(String command) async =>
+      $(keys.richEditor.tableTool(command)).waitUntilExists();
+
+  /// Taps a table action of the toolbar, which scrolls sideways. Waits for it first: the toolbar
+  /// turns to the table's actions once the page says the caret is in one.
+  Future<void> tapTableTool(String command) async {
+    final tool = $(keys.richEditor.tableTool(command));
+    await tool.waitUntilExists();
+    await $.tester.ensureVisible(tool);
+    await $.pump(const Duration(milliseconds: 300));
+    await tool.tap();
+  }
+
   /// Waits until the form's field [fieldKey], under the full-screen editor, renders [text] — the
   /// page's `change` has reached the form's controller.
   Future<void> waitUntilFormReads(Key fieldKey, String text) async {

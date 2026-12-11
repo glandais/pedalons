@@ -275,6 +275,7 @@ export function RideSheetGroupPanel({
         </Group>
       </Group>
       <ConfirmDialog
+        testId="sheet-group-remove-dialog"
         isOpen={confirmingRemoval}
         onClose={() => setConfirmingRemoval(false)}
         onConfirm={() => {

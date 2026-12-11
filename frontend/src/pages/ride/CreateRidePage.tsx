@@ -382,7 +382,11 @@ function CreateRideEditor({
       guard.release()
       navigate(paths.teamAgenda(teamSlug))
     },
-    onReload: () => window.location.reload(),
+    // Already confirmed in the sheet: the browser must not ask again
+    onReload: () => {
+      guard.release()
+      window.location.reload()
+    },
     onDirtyChange: (dirty) => {
       unsaved.current = dirty
     },

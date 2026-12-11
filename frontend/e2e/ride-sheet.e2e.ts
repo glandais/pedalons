@@ -329,7 +329,7 @@ test.describe('groups and routes in blocks', () => {
     await expect(block).toContainText(second)
     await expect(page.getByTestId('sheet-route-0-change')).toHaveText('Changer pour les 2 groupes')
     await expect(page.getByTestId('sheet-answers-1')).toHaveCount(0)
-    await expect(page.getByRole('dialog', { name: 'Garder ce parcours ?' })).toHaveCount(0)
+    await expect(page.getByTestId('sheet-release-dialog')).toHaveCount(0)
 
     // A new group: a block of its own, answers for « le même que » the shared route
     await page.getByTestId('sheet-add-group').click()
@@ -350,7 +350,7 @@ test.describe('groups and routes in blocks', () => {
     await page.getByTestId('sheet-group-2-edit').click()
     await page.getByTestId('sheet-group-2-remove').click()
     // The removal is asked (WEB-275)
-    await page.getByRole('dialog').getByRole('button', { name: 'Retirer le groupe' }).click()
+    await page.getByTestId('sheet-group-remove-dialog-confirm').click()
     await expect(page.getByTestId('sheet-group-2')).toHaveCount(0)
     await expect(page.getByTestId('sheet-route-0-change')).toHaveText('Changer pour les 2 groupes')
 
@@ -537,7 +537,7 @@ test.describe('the route choice panel', () => {
     // A route of the library is simply detached: no question, no usages asked
     await page.getByTestId('sheet-route-0-remove').click()
     await expect(page.getByTestId('sheet-answers-0')).toBeVisible()
-    await expect(page.getByRole('dialog', { name: 'Garder ce parcours ?' })).toHaveCount(0)
+    await expect(page.getByTestId('sheet-release-dialog')).toHaveCount(0)
     expect(usages.filter((u) => u.includes(`/routes/${routes.road.slug}/`))).toHaveLength(0)
     expect(deletes.filter((d) => d.includes(routes.road.slug))).toHaveLength(0)
     expect((await getRoute(organizer, team.slug, routes.road.slug)).deleted).toBe(false)
@@ -545,19 +545,17 @@ test.describe('the route choice panel', () => {
     // Taking the made route off the group: it serves nowhere else, but nothing is asked, nor deleted,
     // until the removal is saved (WEB-264)
     await page.getByTestId('sheet-route-1-remove').click()
-    await expect(page.getByRole('dialog', { name: 'Garder ce parcours ?' })).toHaveCount(0)
+    await expect(page.getByTestId('sheet-release-dialog')).toHaveCount(0)
     expect(deletes.filter((d) => d.includes(route.slug))).toHaveLength(0)
     await save(page, team.slug, ride.slug)
-    const question = page.getByRole('dialog', { name: 'Garder ce parcours ?' })
+    const question = page.getByTestId('sheet-release-dialog')
     await expect(question).toBeVisible()
     await expect(question).toContainText(
       `« ${route.name} » a été créé pour cette sortie et ne sert nulle part ailleurs.`
     )
-    await expect(
-      question.getByRole('button', { name: 'Garder ce parcours dans la banque' })
-    ).toBeVisible()
+    await expect(page.getByTestId('sheet-release-dialog-cancel')).toBeVisible()
     expect(usages.filter((u) => u.includes(`/routes/${route.slug}/`))).toHaveLength(1)
-    await question.getByRole('button', { name: 'Le supprimer' }).click()
+    await page.getByTestId('sheet-release-dialog-confirm').click()
     await expect
       .poll(async () => {
         const read = await apiGetOrNull<{ deleted?: boolean }>(
@@ -635,7 +633,7 @@ test.describe('the route choice panel', () => {
     // Taken off the group: nothing is asked while the removal is not saved (WEB-264)
     await page.getByTestId('sheet-route-0-remove').click()
     await expect(page.getByTestId('sheet-answer-0-other')).toBeVisible()
-    await expect(page.getByRole('dialog', { name: 'Garder ce parcours ?' })).toHaveCount(0)
+    await expect(page.getByTestId('sheet-release-dialog')).toHaveCount(0)
 
     // Without facing the wind, no bearing
     await expect(page.getByTestId('sheet-answer-0-other')).toBeVisible()
@@ -657,9 +655,9 @@ test.describe('the route choice panel', () => {
     await main(page).getByRole('textbox', { name: 'Titre de la sortie' }).fill(`${ride.name} bis`)
     // The removal is published, then « Garder ce parcours ? » is asked: kept in the bank, on no group
     await save(page, team.slug, ride.slug)
-    const question = page.getByRole('dialog', { name: 'Garder ce parcours ?' })
+    const question = page.getByTestId('sheet-release-dialog')
     await expect(question).toBeVisible()
-    await question.getByRole('button', { name: 'Garder ce parcours dans la banque' }).click()
+    await page.getByTestId('sheet-release-dialog-cancel').click()
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/${ride.slug}$`))
     const saved = await readRide(organizer, team.slug, ride.slug)
     expect(saved.groups.every((g) => g.routeSlug === undefined)).toBe(true)
@@ -772,10 +770,10 @@ test.describe('answers in place', () => {
     // Taken off the group and saved: the route made for this ride is asked about
     await page.getByTestId('sheet-route-1-remove').click()
     await save(page, team.slug, ride.slug)
-    const question = page.getByRole('dialog', { name: 'Garder ce parcours ?' })
+    const question = page.getByTestId('sheet-release-dialog')
     await expect(question).toBeVisible()
     await expect(question).toContainText(route.name)
-    await question.getByRole('button', { name: 'Garder ce parcours dans la banque' }).click()
+    await page.getByTestId('sheet-release-dialog-cancel').click()
     await expect(question).toBeHidden()
     expect((await getRoute(organizer, team.slug, route.slug)).deleted).toBe(false)
   })

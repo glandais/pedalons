@@ -198,6 +198,7 @@ export function useSheetRouteRelease({
     whenAnswered,
     dialog: (
       <ConfirmDialog
+        testId="sheet-release-dialog"
         isOpen={current !== undefined}
         variant="danger"
         title={t('rides.sheet.release.title')}

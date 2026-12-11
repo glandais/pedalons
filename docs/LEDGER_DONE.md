@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **885 entrées livrées**, et des 24 entrées encore ouvertes dont une part l'est.
+Index des **886 entrées livrées**, et des 24 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -208,6 +208,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-16`](ledger/MOB/MOB-16.md) Deeplinks à froid
 - [x] [`MOB-15`](ledger/MOB/MOB-15.md) Profil (33) — 2026-12-08
 - [x] [`MOB-14`](ledger/MOB/MOB-14.md) Découverte d'équipes (34)
+- [x] [`MOB-13`](ledger/MOB/MOB-13.md) Trombinoscope (34) — en partie, le reste est ouvert
 - [x] [`MOB-12`](ledger/MOB/MOB-12.md) Contact du vendeur (32)
 - [x] [`MOB-11`](ledger/MOB/MOB-11.md) Annonces (32)
 - [x] [`MOB-10`](ledger/MOB/MOB-10.md) Publication (31)
@@ -254,7 +255,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-280`](ledger/WEB/WEB-280.md) « Supprimer définitivement » une sortie, un article, un voyage, un parcours, une page ou une annonce de la corbeille — 2026-12-06
 - [x] [`WEB-279`](ledger/WEB/WEB-279.md) Feuille de sortie : défilement et focus après chaque action — 2026-12-04
 - [x] [`WEB-278`](ledger/WEB/WEB-278.md) Feuille de sortie : le panneau ne dit plus que sa liste se limite aux parcours qui partent du départ, et le plan non plus — 2026-12-03
-- [x] [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal — en partie, le reste est ouvert
+- [x] [`WEB-277`](ledger/WEB/WEB-277.md) Feuille de sortie : ce que les e2e ne couvrent pas ou couvrent mal — 2026-12-11
 - [x] [`WEB-276`](ledger/WEB/WEB-276.md) « Parcours à venir » ne s'affiche pas pour qui lit par lien une sortie publique d'une équipe privée — 2026-12-03
 - [x] [`WEB-275`](ledger/WEB/WEB-275.md) Feuille de sortie : accessibilité (annonce de l'enregistrement, focus, noms accessibles, cibles) et table de couleurs locale du vent — 2026-12-09
 - [x] [`WEB-274`](ledger/WEB/WEB-274.md) Feuille de sortie : deux créations de parcours peuvent partir en même temps depuis la variante — 2026-12-03

@@ -263,10 +263,7 @@ test.describe('two sessions on one ride', () => {
 
     await page.getByTestId('sheet-footer-reload').click()
     // Something is unsaved: the reload is asked first
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: /Recharger/ })
-      .click()
+    await page.getByTestId('sheet-reload-dialog-confirm').click()
     await expect(page.getByTestId('sheet-add-group')).toBeVisible()
     await expect(titleField(page)).toHaveValue(elsewhere)
     await expect(page.getByTestId('sheet-footer-conflict')).toHaveCount(0)
@@ -345,11 +342,11 @@ test.describe('deleting a draft', () => {
     await expect(footerState(page)).toContainText(/^Enregistré à/)
 
     await page.getByTestId('sheet-delete-draft').click()
-    await page.getByRole('button', { name: 'Supprimer', exact: true }).click()
-    const question = page.getByRole('dialog', { name: 'Garder ce parcours ?' })
+    await page.getByTestId('sheet-delete-dialog-confirm').click()
+    const question = page.getByTestId('sheet-release-dialog')
     await expect(question).toBeVisible()
     await expect(question).toContainText(`« ${route.name} »`)
-    await question.getByRole('button', { name: 'Le supprimer' }).click()
+    await page.getByTestId('sheet-release-dialog-confirm').click()
     await expect(question).toBeHidden()
 
     await expect

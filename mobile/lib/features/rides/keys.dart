@@ -521,6 +521,10 @@ class _RichEditorKey extends ValueKey<String> {
 /// (`RichMarkdownEditorField`, ledger `MOB-160`) : le champ de chaque
 /// formulaire garde sa propre clé (`markdownField`).
 class RichEditorKeys {
-  final screen = const _RichEditorKey('screen');
   final back = const _RichEditorKey('back');
+  final screen = const _RichEditorKey('screen');
+
+  /// Une action de tableau de la barre d'outils, par sa commande
+  /// (`insertTable`, `rowAfter`…, ledger `MOB-161`).
+  Key tableTool(String command) => _RichEditorKey('tableTool_$command');
 }

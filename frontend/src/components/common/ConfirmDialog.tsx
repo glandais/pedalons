@@ -16,6 +16,8 @@ interface ConfirmDialogProps {
   confirmDisabled?: boolean
   /** Above a modal that sits higher than Mantine's default (a full-screen planner). */
   zIndex?: number
+  /** For tests: on the content, with `-confirm` and `-cancel` on its buttons. */
+  testId?: string
 }
 
 const variantColors: Record<'danger' | 'warning' | 'info', string> = {
@@ -36,6 +38,7 @@ export function ConfirmDialog({
   isLoading = false,
   confirmDisabled = false,
   zIndex,
+  testId,
 }: ConfirmDialogProps) {
   const { t } = useTranslation()
 
@@ -48,13 +51,18 @@ export function ConfirmDialog({
       centered
       zIndex={zIndex}
     >
-      <Stack>
+      <Stack data-testid={testId}>
         {/* A div, not a <p>: a rich message may hold blocks (a list, an alert). */}
         <Text c="dimmed" component="div">
           {message}
         </Text>
         <Group justify="flex-end" mt="md">
-          <Button variant="default" onClick={onClose} disabled={isLoading}>
+          <Button
+            variant="default"
+            onClick={onClose}
+            disabled={isLoading}
+            data-testid={testId && `${testId}-cancel`}
+          >
             {cancelText || t('actions.cancelAction')}
           </Button>
           <Button
@@ -62,6 +70,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             loading={isLoading}
             disabled={confirmDisabled}
+            data-testid={testId && `${testId}-confirm`}
           >
             {confirmText || t('buttons.confirm')}
           </Button>
