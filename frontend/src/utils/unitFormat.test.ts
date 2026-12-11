@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import type { UnitSystem } from '@/api/dto'
 import { formatAmount } from './priceFormat'
 import {
   decimalSeparator,
+  distanceText,
+  getUnitConfig,
   speedToDisplay,
   formatFileSize,
   formatNumber,
@@ -45,6 +48,11 @@ describe('temperatureToDisplay', () => {
     expect(temperatureToDisplay(-40, 'IMPERIAL')).toBe(-40)
   })
 
+  it('keeps °C for a UK reader, who counts in miles (API-103)', () => {
+    expect(temperatureToDisplay(14.4, 'UK')).toBe(14)
+    expect(formatTemperatureRange(8.2, 14.4, 'UK')).toBe('8\u201314')
+  })
+
   it('never writes minus zero', () => {
     expect(formatTemperature(-0.3, 'METRIC')).toBe('0')
   })
@@ -60,6 +68,10 @@ describe('formatPrecipitation', () => {
   it('converts to inches, to the hundredth, for an imperial reader', () => {
     expect(formatPrecipitation(25.4, 'IMPERIAL', 'en')).toBe('1.00')
     expect(formatPrecipitation(1.2, 'IMPERIAL', 'fr')).toBe('0,05')
+  })
+
+  it('keeps mm to the tenth for a UK reader', () => {
+    expect(formatPrecipitation(1.24, 'UK', 'en')).toBe('1.2')
   })
 })
 
@@ -103,6 +115,33 @@ describe('speedToDisplay', () => {
     expect(speedToDisplay(25, 'IMPERIAL')).toBe(15.5)
     expect(speedToDisplay(25, 'METRIC')).toBe(25)
     expect(speedToDisplay(undefined, 'IMPERIAL')).toBeUndefined()
+  })
+})
+
+// docs/LEDGER_*.md API-103: miles, mph and feet, but °C and mm.
+describe('getUnitConfig', () => {
+  it('mixes the units for UK', () => {
+    expect(getUnitConfig('UK')).toMatchObject({
+      distanceUnit: 'mi',
+      elevationUnit: 'ft',
+      speedUnit: 'mph',
+      temperatureUnit: '°C',
+      precipitationUnit: 'mm',
+    })
+    expect(distanceText(46_300, 'UK', 'en')).toBe('28.8\u00a0mi')
+    expect(speedToDisplay(25, 'UK')).toBe(15.5)
+  })
+
+  it('reads °F and inches only for IMPERIAL', () => {
+    expect(getUnitConfig('IMPERIAL')).toMatchObject({
+      temperatureUnit: '°F',
+      precipitationUnit: 'in',
+    })
+    expect(getUnitConfig('METRIC')).toMatchObject({ distanceUnit: 'km', temperatureUnit: '°C' })
+  })
+
+  it('reads an unknown system as metric', () => {
+    expect(getUnitConfig('NAUTICAL' as UnitSystem).distanceUnit).toBe('km')
   })
 })
 

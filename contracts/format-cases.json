@@ -70,6 +70,28 @@
     "expected": "16\u00a0mph"
   },
   {
+    "kind": "distance",
+    "input": 46300,
+    "locale": "en",
+    "units": "uk",
+    "expected": "28.8\u00a0mi",
+    "note": "UK: miles, mph and feet, but °C and mm (API-103)"
+  },
+  {
+    "kind": "elevation",
+    "input": 1240,
+    "locale": "en",
+    "units": "uk",
+    "expected": "4,068\u00a0ft"
+  },
+  {
+    "kind": "speed",
+    "input": 25,
+    "locale": "en",
+    "units": "uk",
+    "expected": "16\u00a0mph"
+  },
+  {
     "kind": "percent",
     "input": 60,
     "locale": "fr",

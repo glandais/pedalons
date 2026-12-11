@@ -47,6 +47,9 @@ describe('profileStatusLines', () => {
         'en'
       ).preferences
     ).toBe('profile.status.unit.IMPERIAL · Europe/Paris · profile.status.theme.DARK · English')
+    expect(profileStatusLines(t, user({ unitSystem: 'UK' }), undefined, 'en').preferences).toBe(
+      'profile.status.unit.UK · profile.status.theme.SYSTEM · English'
+    )
   })
 
   it('shows no line for what the summary carries until it lands', () => {

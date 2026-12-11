@@ -12,8 +12,11 @@ interface PreferencesState {
   syncFromServer: (unitSystem: string | null | undefined) => void
 }
 
-function parseUnitSystem(value: string | null | undefined): UnitSystem {
-  return value === 'IMPERIAL' ? 'IMPERIAL' : 'METRIC'
+const KNOWN_UNIT_SYSTEMS: readonly string[] = Object.values(UnitSystem)
+
+/** A stored or received unit system; anything this build does not know reads as METRIC. */
+export function parseUnitSystem(value: string | null | undefined): UnitSystem {
+  return value && KNOWN_UNIT_SYSTEMS.includes(value) ? (value as UnitSystem) : 'METRIC'
 }
 
 function getStoredUnitSystem(): UnitSystem {

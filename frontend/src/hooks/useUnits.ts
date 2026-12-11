@@ -27,7 +27,12 @@ export function useUnits() {
   const { t, i18n } = useTranslation()
   const unitSystem = usePreferencesStore((state) => state.unitSystem)
   const config = useMemo(() => getUnitConfig(unitSystem), [unitSystem])
-  const isImperial = unitSystem === 'IMPERIAL'
+  // Each translation key follows the unit of its own quantity: `UK` reads miles but °C
+  // (docs/LEDGER_*.md API-103). The `_imperial` keys mean « this quantity's imperial unit ».
+  const fahrenheit = config.temperatureUnit === '°F'
+  const inches = config.precipitationUnit === 'in'
+  const miles = config.distanceUnit === 'mi'
+  const feet = config.elevationUnit === 'ft'
 
   // The numbers follow the language of the interface, the unit is bound by a no-break space
   // (docs/LEDGER_*.md WEB-167, D13; cases in contracts/format-cases.json).
@@ -54,23 +59,23 @@ export function useUnits() {
   /** « 12 °C » / « 54 °F » — the API always speaks °C. */
   const temperature = useCallback(
     (celsius: number) => {
-      const key = isImperial ? 'temperature_imperial' : 'temperature'
+      const key = fahrenheit ? 'temperature_imperial' : 'temperature'
       return t(key satisfies 'temperature' | 'temperature_imperial', {
         temperature: formatTemperature(celsius, unitSystem),
       })
     },
-    [t, unitSystem, isImperial]
+    [t, unitSystem, fahrenheit]
   )
 
   /** « 9–13 °C » / « 48–55 °F », or « 13 °C » when both ends round alike (R2). */
   const temperatureRange = useCallback(
     (minCelsius: number, maxCelsius: number) => {
-      const key = isImperial ? 'temperature_imperial' : 'temperature'
+      const key = fahrenheit ? 'temperature_imperial' : 'temperature'
       return t(key satisfies 'temperature' | 'temperature_imperial', {
         temperature: formatTemperatureRange(minCelsius, maxCelsius, unitSystem),
       })
     },
-    [t, unitSystem, isImperial]
+    [t, unitSystem, fahrenheit]
   )
 
   /** « 6,5 % » — a gradient, to the tenth. */
@@ -82,33 +87,33 @@ export function useUnits() {
   /** « 1,2 mm » / « 0.05 in » — the API always speaks mm, the decimal follows the language. */
   const precipitation = useCallback(
     (mm: number) => {
-      const key = isImperial ? 'precipitation_imperial' : 'precipitation'
+      const key = inches ? 'precipitation_imperial' : 'precipitation'
       return t(key satisfies 'precipitation' | 'precipitation_imperial', {
         precipitation: formatPrecipitation(mm, unitSystem, language),
       })
     },
-    [t, language, unitSystem, isImperial]
+    [t, language, unitSystem, inches]
   )
 
   const distanceUnit = useCallback(() => {
-    const key = isImperial
+    const key = miles
       ? 'routes.list.filters.distance.unit_imperial'
       : 'routes.list.filters.distance.unit'
     return t(
       key satisfies
         'routes.list.filters.distance.unit' | 'routes.list.filters.distance.unit_imperial'
     )
-  }, [t, isImperial])
+  }, [t, miles])
 
   const elevationUnit = useCallback(() => {
-    const key = isImperial
+    const key = feet
       ? 'routes.list.filters.elevationGain.unit_imperial'
       : 'routes.list.filters.elevationGain.unit'
     return t(
       key satisfies
         'routes.list.filters.elevationGain.unit' | 'routes.list.filters.elevationGain.unit_imperial'
     )
-  }, [t, isImperial])
+  }, [t, feet])
 
   // Raw formatters for special cases (charts, inputs)
   const formatDistanceFn = useCallback(

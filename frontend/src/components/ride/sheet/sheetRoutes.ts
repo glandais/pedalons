@@ -16,8 +16,10 @@ import {
   type RouteRetouchResponse,
   type RouteUsageDto,
   type SurfaceType,
+  type UnitSystem,
   type WindDirection,
 } from '@/api/dto'
+import { getUnitConfig } from '@/utils/unitFormat'
 import {
   createRouteBodyRouteNameMax,
   createRouteBodyRouteNameMin,
@@ -83,13 +85,10 @@ export function targetPractice(
  * unit shown (10 above 40, 5 below), between the engine's smallest distance and a little under the
  * route's own length. The smallest and the largest are kept, at most two, rising, in km.
  */
-export function variantDistancesKm(
-  offer: RouteRetouchOfferDto,
-  unit: 'METRIC' | 'IMPERIAL'
-): number[] {
+export function variantDistancesKm(offer: RouteRetouchOfferDto, unit: UnitSystem): number[] {
   if (!offer.available || !offer.operations.includes(RouteRetouchOperation.RESIZE)) return []
   if (offer.originalDistanceM === undefined || offer.minDistanceKm === undefined) return []
-  const perUnitKm = unit === 'IMPERIAL' ? MILE_M / 1000 : 1
+  const perUnitKm = getUnitConfig(unit).distanceUnit === 'mi' ? MILE_M / 1000 : 1
   const current = offer.originalDistanceM / 1000 / perUnitKm
   const min = offer.minDistanceKm / perUnitKm
   const minChange = (offer.minChangeKm ?? 1) / perUnitKm

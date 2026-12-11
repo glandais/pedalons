@@ -155,8 +155,8 @@ export function RouteGeneratorPanel({
   const isCoarse = useMediaMatch('(pointer: coarse)')
   const isNarrow = useMediaMatch(`(max-width: ${theme.breakpoints.md})`)
   const stacked = isCoarse || isNarrow
-  const { distance, unitSystem, distanceFromDisplay, distanceToDisplay } = useUnits()
-  const isImperial = unitSystem === 'IMPERIAL'
+  const { distance, config, distanceFromDisplay, distanceToDisplay } = useUnits()
+  const isImperial = config.distanceUnit === 'mi'
 
   const [clickMode, setClickMode] = useState<GeneratorClickMode>(null)
   const [hovered, setHovered] = useState<number | null>(null)

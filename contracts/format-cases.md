@@ -4,7 +4,7 @@ One list of cases, read by the tests of the app, of the site **and** of the Karo
 exact text both formatters must return. It is what keeps a « 92.4 km » from coming back on one side only (ledgers
 `MOB-139`, `WEB-167`; rules in `docs/BRANDING.md` §8.3 and the cards' `KIT.md` §8–9).
 
-Each case is `{ "kind", "input", "locale": "fr" | "en", "units": "metric" | "imperial", "now"?, "expected", "note"? }`.
+Each case is `{ "kind", "input", "locale": "fr" | "en", "units": "metric" | "imperial" | "uk", "now"?, "expected", "note"? }`.
 `kind` is one of `distance` (metres), `elevation` (metres), `speed` (km/h), `percent`, `grade`, `price`
 (`{ price, rentalPeriod? }`, `price: null` for « à négocier »), `shortDateTime` (`{ date, zone }`: a publication's or
 an ad's date), `tripSpan` (`{ start, end, zone }`), `relative` (`{ date, zone }`, the reader's zone) and `memberSince`

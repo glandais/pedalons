@@ -118,12 +118,12 @@ export function RouteChoicePanel({
   childOpen = false,
 }: RouteChoicePanelProps) {
   const { t, i18n } = useTranslation()
-  const { distance, distanceFromDisplay, unitSystem } = useUnits()
+  const { distance, distanceFromDisplay, unitSystem, config } = useUnits()
   const isMobile = useMediaMatch('(max-width: 48em)')
   const { target, intent } = request
   const { context, creation } = routes
   const info = routes.targetInfo(target)
-  const imperial = unitSystem === 'IMPERIAL'
+  const imperial = config.distanceUnit === 'mi'
 
   // --- The distance wanted: one choice, « Toutes » by default ---
   const [choice, setChoice] = useState('any')

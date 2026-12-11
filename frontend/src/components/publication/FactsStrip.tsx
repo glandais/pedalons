@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Group, Text } from '@mantine/core'
 import { usePreferencesStore } from '@/store/preferencesStore'
-import { distanceText, formatDistance, formatElevation } from '@/utils/unitFormat'
+import { distanceText, formatDistance, formatElevation, getUnitConfig } from '@/utils/unitFormat'
 import type { PublicationKind } from './publicationKind'
 import type { FactRange, PublicationFacts } from './publicationFacts'
 
@@ -19,14 +19,17 @@ export function FactsStrip({ kind, facts }: FactsStripProps) {
   const { t, i18n } = useTranslation()
   const language = i18n.language
   const unitSystem = usePreferencesStore((state) => state.unitSystem)
-  const imperial = unitSystem === 'IMPERIAL'
+  // Each quantity's own unit: `UK` mixes them (docs/LEDGER_*.md API-103)
+  const config = getUnitConfig(unitSystem)
+  const miles = config.distanceUnit === 'mi'
+  const feet = config.elevationUnit === 'ft'
 
   const distance = (range: FactRange) => {
     const min = formatDistance(range.min, unitSystem, language)
     const max = formatDistance(range.max, unitSystem, language)
     if (min === max) return distanceText(range.max, unitSystem, language)
     return t(
-      imperial ? 'publication.facts.distanceRange_imperial' : 'publication.facts.distanceRange',
+      miles ? 'publication.facts.distanceRange_imperial' : 'publication.facts.distanceRange',
       { min, max }
     )
   }
@@ -34,12 +37,12 @@ export function FactsStrip({ kind, facts }: FactsStripProps) {
     const min = formatElevation(range.min, unitSystem, language)
     const max = formatElevation(range.max, unitSystem, language)
     if (min === max) {
-      return t(imperial ? 'publication.facts.elevation_imperial' : 'publication.facts.elevation', {
+      return t(feet ? 'publication.facts.elevation_imperial' : 'publication.facts.elevation', {
         elevation: max,
       })
     }
     return t(
-      imperial ? 'publication.facts.elevationRange_imperial' : 'publication.facts.elevationRange',
+      feet ? 'publication.facts.elevationRange_imperial' : 'publication.facts.elevationRange',
       { min, max }
     )
   }
