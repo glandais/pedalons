@@ -205,7 +205,40 @@ String formatWeatherTime(String iso, String? zone) {
       : AppFormatters.formatTime(AppFormatters.toZoneTime(at, zone));
 }
 
-/// L'alerte pluie, en une phrase, son heure dans le fuseau [zone] de l'entité.
+/// Ce qui tombe se dit « Neige » quand le serveur prévoit de la neige, « Pluie »
+/// dans tous les autres cas — une averse, un ciel couvert, une condition que
+/// l'app ne connaît pas (docs/LEDGER_*.md MOB-232).
+bool isSnow(String? condition) =>
+    weatherConditionOf(condition) == WeatherCondition.snow;
+
+/// « Pluie 20 % », ou « Neige 20 % » : la probabilité de précipitations au même
+/// instant que [condition].
+String formatPrecipitationChance(
+  int probability, {
+  required String? condition,
+}) {
+  final Map<String, String> args = <String, String>{
+    'probability': AppFormatters.formatPercent(probability),
+  };
+  return isSnow(condition)
+      ? 'rides.weather.snowChance'.tr(namedArgs: args)
+      : 'rides.weather.rainChance'.tr(namedArgs: args);
+}
+
+/// « Pluie 60 % vers 11:00 », ou « Neige … » : l'alerte sur une carte, son
+/// heure dans le fuseau [zone].
+String formatRainAlertShort(WeatherRainAlertDto alert, String? zone) {
+  final Map<String, String> args = <String, String>{
+    'probability': AppFormatters.formatPercent(alert.probability),
+    'time': formatWeatherTime(alert.time, zone),
+  };
+  return isSnow(alert.condition)
+      ? 'rides.weather.snowAlertShort'.tr(namedArgs: args)
+      : 'rides.weather.rainAlertShort'.tr(namedArgs: args);
+}
+
+/// L'alerte pluie ou neige, en une phrase, son heure dans le fuseau [zone] de
+/// l'entité.
 String formatRainAlert(
   WeatherRainAlertDto alert,
   UnitSystem units,
@@ -215,13 +248,17 @@ String formatRainAlert(
     'probability': AppFormatters.formatPercent(alert.probability),
     'time': formatWeatherTime(alert.time, zone),
   };
+  final bool snow = isSnow(alert.condition);
   if (alert.distance == null) {
-    return 'rides.weather.rainAlert'.tr(namedArgs: args);
+    return snow
+        ? 'rides.weather.snowAlert'.tr(namedArgs: args)
+        : 'rides.weather.rainAlert'.tr(namedArgs: args);
   }
-  return 'rides.weather.rainAlertAt'.tr(
-    namedArgs: <String, String>{
-      ...args,
-      'distance': AppFormatters.formatDistance(alert.distance!, units),
-    },
-  );
+  final Map<String, String> argsAt = <String, String>{
+    ...args,
+    'distance': AppFormatters.formatDistance(alert.distance!, units),
+  };
+  return snow
+      ? 'rides.weather.snowAlertAt'.tr(namedArgs: argsAt)
+      : 'rides.weather.rainAlertAt'.tr(namedArgs: argsAt);
 }

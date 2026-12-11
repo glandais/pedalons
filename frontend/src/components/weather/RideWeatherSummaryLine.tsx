@@ -8,6 +8,7 @@ import { useFormattedDate } from '@/utils/dateFormat'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { WeatherIcon } from './WeatherIcon'
 import { WindFromArrow } from './WindFromArrow'
+import { isSnow } from './usePrecipitationLabels'
 import { showsSummary, temperatureRange } from './weatherDisplay'
 import classes from './RideWeatherSummaryLine.module.css'
 
@@ -29,7 +30,8 @@ interface RideWeatherSummaryLineProps {
  * « ☁ 9–13 °C · ↗ 18 km/h · Pluie 20 % »: the sky's icon at departure, the range min–max over the
  * window, the wind at departure — its arrow carries the direction, the text the speed alone —, then
  * the rain, always written: the alert « Pluie 60 % vers 11:00 » in the warning tint when one is
- * raised, the highest probability otherwise. No sky in words, no Face / Dos badge: the detail
+ * raised, the highest probability otherwise. « Neige » when it snows: at the alert's hour, or at
+ * departure without an alert, the summary not saying when its highest probability falls. No sky in words, no Face / Dos badge: the detail
  * screens hold them. An old forecast keeps its mark; before the forecast opens, « Météo dès le
  * 15 novembre ». Anything else — no summary, a status this build does not know — draws nothing.
  *
@@ -96,16 +98,23 @@ export function RideWeatherSummaryLine({ summary, timezone }: RideWeatherSummary
             className={classes.alertText}
             suppressHydrationWarning={passage.isGuessedText}
           >
-            {t('rides.weather.summary.rainAlert', {
-              probability: percent(alert.probability),
-              time: passage.formatTime(alert.time),
-            })}
+            {isSnow(alert.condition)
+              ? t('rides.weather.summary.snowAlert', {
+                  probability: percent(alert.probability),
+                  time: passage.formatTime(alert.time),
+                })
+              : t('rides.weather.summary.rainAlert', {
+                  probability: percent(alert.probability),
+                  time: passage.formatTime(alert.time),
+                })}
           </Text>
         </Group>
       ) : (
         probability !== undefined && (
           <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-            {t('rides.weather.summary.rain', { probability: percent(probability) })}
+            {isSnow(summary.condition)
+              ? t('rides.weather.summary.snow', { probability: percent(probability) })
+              : t('rides.weather.summary.rain', { probability: percent(probability) })}
           </Text>
         )
       )}

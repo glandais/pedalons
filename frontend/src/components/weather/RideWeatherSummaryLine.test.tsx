@@ -88,6 +88,30 @@ describe('RideWeatherSummaryLine', () => {
     expect(plain(screen.getByTestId('ride-weather-summary').textContent)).not.toContain('Pluie')
   })
 
+  it('says « Neige » when it snows, in the alert as in the chance (MOB-232)', () => {
+    // The alert follows its own condition, not the departure's.
+    renderLine({ ...okSummary, rainAlert: { ...okSummary.rainAlert!, condition: 'SNOW' } })
+    expect(plain(screen.getByTestId('ride-weather-rain-alert').textContent)).toMatch(
+      /^Neige 70 % vers \d{1,2}:\d{2}$/
+    )
+    cleanup()
+    renderLine({ ...okSummary, condition: 'SNOW' })
+    expect(plain(screen.getByTestId('ride-weather-rain-alert').textContent)).toContain('Pluie 70 %')
+    cleanup()
+    // Without an alert, the departure's.
+    renderLine({ ...okSummary, condition: 'SNOW', rainAlert: undefined })
+    const text = plain(screen.getByTestId('ride-weather-summary').textContent)
+    expect(text).toContain('Neige 70 %')
+    expect(text).not.toContain('Pluie')
+    cleanup()
+    // Anything but snow, a condition this build does not know included.
+    for (const condition of ['OVERCAST', 'HAIL'] as never[]) {
+      renderLine({ ...okSummary, condition, rainAlert: undefined })
+      expect(plain(screen.getByTestId('ride-weather-summary').textContent)).toContain('Pluie 70 %')
+      cleanup()
+    }
+  })
+
   it('converts to °F and mph for an imperial reader', () => {
     usePreferencesStore.setState({ unitSystem: 'IMPERIAL' })
     renderLine(okSummary)

@@ -29,6 +29,7 @@ import { WindArrow } from './WindArrow'
 import { WindFromArrow } from './WindFromArrow'
 import { useCheckpointSummary } from './useCheckpointSummary'
 import { useRouteLabels } from './useRouteLabels'
+import { isSnow } from './usePrecipitationLabels'
 import { useWeatherLabels } from './useWeatherLabels'
 import { isKnownRelativeWind, relativeWindColor } from './weatherDisplay'
 import {
@@ -698,7 +699,13 @@ function CheckpointDetail({
                 })}
               </Text>
             </DetailCell>
-            <DetailCell label={t('rides.weather.route.detail.rain')}>
+            <DetailCell
+              label={
+                isSnow(weather.condition)
+                  ? t('rides.weather.route.detail.snow')
+                  : t('rides.weather.route.detail.rain')
+              }
+            >
               <Text size="sm" fw={700}>
                 {weather.precipitationProbability === undefined
                   ? t('rides.weather.route.timeline.empty')

@@ -73,7 +73,7 @@ L'API ne connaît pas le genre des membres : on **reformule**, sans « inscrit·
 - **Heure** : « 09:00 » (deux-points, 24 h en français) ; date « sam. 12 avr. · 09:00 », l'année
   seulement hors de l'année en cours ; « Aujourd'hui · 09:00 », « Demain · 09:00 ».
 - **Météo d'une carte** : « 9–13 °C · ↗ 18 km/h · Pluie 20 % » ; en alerte « Pluie 60 % vers
-  11:00 » ; pas de condition nommée sur une carte.
+  11:00 » ; « Neige » au lieu de « Pluie » quand il neige ; pas d'autre condition nommée sur une carte.
 - **Unités** : `km` / `m` (ou `mi` / `ft`), espace insécable avant l'unité, séparateur de milliers
   U+00A0 — « 1 240 m », « 2 585 annonces ».
 - **Apostrophe droite** (`'`), comme le corpus existant.

@@ -140,20 +140,14 @@ class RideWeatherSummaryLine extends StatelessWidget {
         : formatWind(wind, units, gusts: false);
     final WeatherRainAlertDto? alert = s.rainAlert;
     final String? rain = alert != null
-        ? 'rides.weather.rainAlertShort'.tr(
-            namedArgs: <String, String>{
-              'probability': AppFormatters.formatPercent(alert.probability),
-              'time': formatWeatherTime(alert.time, s.timezone ?? timezone),
-            },
-          )
+        ? formatRainAlertShort(alert, s.timezone ?? timezone)
         : (s.maxPrecipitationProbability == null
               ? null
-              : 'rides.weather.rainChance'.tr(
-                  namedArgs: <String, String>{
-                    'probability': AppFormatters.formatPercent(
-                      s.maxPrecipitationProbability!,
-                    ),
-                  },
+              // Le résumé ne dit pas l'heure de ce maximum : le mot suit la
+              // condition au départ, celle de l'icône.
+              : formatPrecipitationChance(
+                  s.maxPrecipitationProbability!,
+                  condition: s.condition,
                 ));
     // L'alerte en ton d'alerte : l'icône dans la teinte d'avertissement, le
     // texte dans la teinte lisible de la même famille (celle du badge

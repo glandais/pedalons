@@ -70,12 +70,9 @@ class DepartureConditionsBlock extends StatelessWidget {
         },
       ),
       if (conditions.precipitationProbability != null)
-        'rides.weather.rainChance'.tr(
-          namedArgs: <String, String>{
-            'probability': AppFormatters.formatPercent(
-              conditions.precipitationProbability!,
-            ),
-          },
+        formatPrecipitationChance(
+          conditions.precipitationProbability!,
+          condition: conditions.condition,
         ),
       if (conditions.precipitation > 0)
         'rides.weather.precipitation'.tr(

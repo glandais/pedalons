@@ -763,7 +763,8 @@ Structure de haut en bas, dans un `Paper withBorder radius="md"` entièrement cl
 6. **Ligne météo**, quand la sortie a une prévision (même ligne sur la carte de groupe, d'étape et
    de voyage, sur les deux supports ; KIT §9, R2) : plage de température, vent avec sa flèche
    orientée, probabilité de pluie — « 9–13 °C · ↗ 18 km/h · Pluie 20 % ». En alerte, la pluie dit
-   son heure : « Pluie 60 % vers 11:00 ». Avant l'ouverture des prévisions : « Météo dès le
+   son heure : « Pluie 60 % vers 11:00 ». « Neige » à la place de « Pluie » quand il neige, le seul
+   autre mot (`MOB-232`). Avant l'ouverture des prévisions : « Météo dès le
    15 novembre » (l'année hors de l'année en cours). **Ni condition nommée** (« Averses »,
    « Ensoleillé ») **ni badges Face / Dos** sur une carte : le vent relatif et les conditions sont
    sur la page de détail.

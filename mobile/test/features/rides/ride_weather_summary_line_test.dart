@@ -97,6 +97,48 @@ void main() {
     expect(find.text('Pluie 20 %'), findsNothing);
   });
 
+  testWidgets('la neige se dit « Neige », alerte ou probabilité (MOB-232)', (
+    WidgetTester tester,
+  ) async {
+    // L'alerte suit sa propre condition, pas celle du départ.
+    await pump(
+      tester,
+      ok.copyWith(
+        rainAlert: const WeatherRainAlertDto(
+          probability: 80,
+          time: '2099-07-29T10:00:00Z',
+          condition: 'SNOW',
+        ),
+      ),
+    );
+    expect(find.textContaining('Neige 80 % vers'), findsOneWidget);
+    expect(find.textContaining('Pluie'), findsNothing);
+
+    // Sans alerte, celle du départ.
+    await pump(tester, ok.copyWith(condition: 'SNOW'));
+    expect(find.text('Neige 20 %'), findsOneWidget);
+    expect(find.textContaining('Pluie'), findsNothing);
+  });
+
+  testWidgets(
+    'une alerte pluie après un départ sous la neige reste « Pluie »',
+    (WidgetTester tester) async {
+      await pump(
+        tester,
+        ok.copyWith(
+          condition: 'SNOW',
+          rainAlert: const WeatherRainAlertDto(
+            probability: 80,
+            time: '2099-07-29T10:00:00Z',
+            condition: 'RAIN',
+          ),
+        ),
+      );
+      expect(find.textContaining('Pluie 80 % vers'), findsOneWidget);
+      expect(find.textContaining('Neige'), findsNothing);
+    },
+  );
+
   testWidgets('l\'heure de l\'alerte se lit dans le fuseau de la sortie, '
       'sans mention', (WidgetTester tester) async {
     // Un lecteur à Paris, une sortie à Tokyo : 10:00Z = 19:00 à Tokyo, 12:00

@@ -52,6 +52,19 @@ void main() {
     });
   });
 
+  test('seule la neige se dit « Neige » (MOB-232)', () {
+    expect(isSnow('SNOW'), isTrue);
+    for (final String? other in <String?>[
+      'RAIN',
+      'FREEZING_RAIN',
+      'OVERCAST',
+      'HAIL',
+      null,
+    ]) {
+      expect(isSnow(other), isFalse, reason: '$other');
+    }
+  });
+
   test('organisateur, administrateur ou admin de la plateforme', () {
     expect(
       canSeeWeatherNoLocation(

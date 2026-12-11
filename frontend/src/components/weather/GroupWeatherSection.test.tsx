@@ -111,6 +111,27 @@ describe('GroupWeatherSection', () => {
     expect(verdict('Pluie')).not.toContain('Sec')
   })
 
+  it('says « Neige » at a point where it snows (MOB-232)', () => {
+    const leg = routeLeg()
+    renderSection({
+      leg: {
+        ...leg,
+        checkpoints: leg.checkpoints.map((c) => ({
+          ...c,
+          weather: c.weather && {
+            ...c.weather,
+            condition: 'SNOW',
+            precipitationProbability: 80,
+          },
+        })),
+      },
+    })
+    expect(plain(columns()[0].getAttribute('aria-label') ?? '')).toContain('neige 80 %')
+    expect(columns()[0].getAttribute('aria-label')).not.toContain('pluie')
+    expect(detail()).toContain('Neige80 %')
+    expect(detail()).not.toContain('Pluie')
+  })
+
   it('says 0 % when no point gives any chance of rain', () => {
     const leg = routeLeg()
     renderSection({

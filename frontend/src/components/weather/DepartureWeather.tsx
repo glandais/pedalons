@@ -7,6 +7,7 @@ import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { Stat } from '../card/common'
 import { FormattedTime } from '../common/FormattedDate'
 import { WeatherIcon } from './WeatherIcon'
+import { usePrecipitationLabels } from './usePrecipitationLabels'
 import { useWeatherLabels } from './useWeatherLabels'
 import { WindFromArrow } from './WindFromArrow'
 import { hasForecast } from './weatherDisplay'
@@ -28,9 +29,10 @@ interface DepartureWeatherProps {
 /** The meeting point at departure: sky, temperature and felt temperature, rain, wind, daylight. */
 export function DepartureWeather({ departure, time, timezone, label }: DepartureWeatherProps) {
   const { t } = useTranslation()
-  const { temperature, precipitation } = useUnits()
+  const { temperature } = useUnits()
   const { formatTime, isGuessedText } = useRendezvousFormat(timezone)
   const labels = useWeatherLabels()
+  const { chance } = usePrecipitationLabels()
   const conditions = departure.conditions
 
   if (!hasForecast(departure.status) || !conditions) {
@@ -70,16 +72,7 @@ export function DepartureWeather({ departure, time, timezone, label }: Departure
         </Group>
         <Group gap="md" wrap="wrap">
           {conditions.precipitationProbability !== undefined && (
-            <Stat icon={<IconDroplet size={16} aria-hidden />}>
-              {conditions.precipitation > 0
-                ? t('rides.weather.precipitationWithAmount', {
-                    probability: conditions.precipitationProbability,
-                    amount: precipitation(conditions.precipitation),
-                  })
-                : t('rides.weather.precipitation', {
-                    probability: conditions.precipitationProbability,
-                  })}
-            </Stat>
+            <Stat icon={<IconDroplet size={16} aria-hidden />}>{chance(conditions)}</Stat>
           )}
           <Stat icon={<IconWind size={16} aria-hidden />}>
             <WindFromArrow wind={wind} /> {labels.speedWithGusts(wind)}

@@ -220,6 +220,44 @@ void main() {
       expect(find.byKey(keys.ride.weatherCheckpoint(2)), findsOneWidget);
     });
 
+    testWidgets('sous la neige, l\'alerte, le départ et chaque point disent '
+        '« Neige » (MOB-232)', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final WeatherConditionsDto snow = fixtureConditions(condition: 'SNOW');
+      final WeatherLegDto leg = leg2036(
+        departure: DepartureWeatherDto(status: 'OK', conditions: snow),
+      );
+      await pump(
+        tester,
+        section(
+          leg: leg.copyWith(
+            rainAlert: const WeatherRainAlertDto(
+              probability: 80,
+              time: '2036-07-29T20:05:00Z',
+              condition: 'SNOW',
+            ),
+            checkpoints: <WeatherCheckpointDto>[
+              for (final WeatherCheckpointDto p in leg.checkpoints)
+                p.copyWith(weather: snow),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text('Neige probable (80 %) vers 22:05.'), findsOneWidget);
+      expect(find.textContaining('Neige 20 %'), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byKey(keys.ride.weatherCheckpoint(1)),
+          matching: find.bySemanticsLabel(RegExp('Neige 20')),
+        ),
+        findsWidgets,
+      );
+      expect(find.textContaining('Pluie'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Pluie')), findsNothing);
+      semantics.dispose();
+    });
+
     testWidgets('la vitesse par défaut se dit', (WidgetTester tester) async {
       await pump(
         tester,

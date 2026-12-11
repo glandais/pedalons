@@ -220,13 +220,14 @@ void main() {
       double? gusts = 32,
       double precipitation = 1.2,
       int? probability = 60,
+      String condition = 'RAIN',
     }) => WeatherCheckpointDto(
       indexField: 1,
       kind: 'EN_ROUTE',
       distance: 15000,
       time: passage,
       weather: fixtureConditions(
-        condition: 'RAIN',
+        condition: condition,
         gusts: gusts,
         precipitation: precipitation,
         precipitationProbability: probability,
@@ -273,6 +274,42 @@ void main() {
       expect(find.text('À 9,3 mi du départ'), findsOneWidget);
       expect(find.textContaining('km'), findsNothing);
       expect(find.textContaining('°C'), findsNothing);
+    });
+
+    testWidgets('un point sous la neige dit « Neige » (MOB-232)', (
+      WidgetTester tester,
+    ) async {
+      await pumpDetails(tester, enRoute(condition: 'SNOW'));
+
+      expect(find.text('Neige 60 %'), findsOneWidget);
+      expect(find.textContaining('Pluie'), findsNothing);
+    });
+
+    testWidgets('la goutte sous la neige : titre, phrase et pastille « Neige » '
+        '(MOB-232)', (WidgetTester tester) async {
+      final WeatherRainAlertDto snow = leg.rainAlert!.copyWith(
+        condition: 'SNOW',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: Scaffold(
+            body: RideWeatherRainDetails(
+              alert: snow,
+              units: UnitSystem.metric,
+              timezone: 'Europe/Paris',
+            ),
+          ),
+        ),
+      );
+
+      const String sentence = 'Neige probable (70 %) vers 22:05, à 15,0 km.';
+      expect(find.text('Neige probable'), findsOneWidget);
+      expect(find.text(sentence), findsOneWidget);
+      expect(
+        markers(of: leg.copyWith(rainAlert: snow)).last.semanticLabel,
+        sentence,
+      );
     });
 
     testWidgets('la goutte : la phrase de l\'alerte, heure de la sortie', (

@@ -20,6 +20,7 @@ import { WeatherIcon } from './WeatherIcon'
 import { WindFromArrow } from './WindFromArrow'
 import { useCheckpointSummary } from './useCheckpointSummary'
 import { useRouteLabels } from './useRouteLabels'
+import { isSnow, usePrecipitationLabels } from './usePrecipitationLabels'
 import { useWeatherLabels } from './useWeatherLabels'
 import { isKnownRelativeWind, rainAlertCondition } from './weatherDisplay'
 
@@ -418,6 +419,7 @@ function CheckpointDetail({
 }) {
   const { t } = useTranslation()
   const { temperature, precipitation } = useUnits()
+  const { chance } = usePrecipitationLabels()
   const labels = useWeatherLabels()
   const route = useRouteLabels()
   const passage = useRendezvousFormat(timezone)
@@ -427,14 +429,11 @@ function CheckpointDetail({
   const weather = checkpoint.weather
   const amount = weather.precipitation > 0 ? precipitation(weather.precipitation) : undefined
   const rain =
-    weather.precipitationProbability !== undefined
-      ? amount
-        ? t('rides.weather.precipitationWithAmount', {
-            probability: weather.precipitationProbability,
-            amount,
-          })
-        : t('rides.weather.precipitation', { probability: weather.precipitationProbability })
-      : amount && t('rides.weather.map.precipitationAmount', { amount })
+    chance(weather) ??
+    (amount &&
+      (isSnow(weather.condition)
+        ? t('rides.weather.map.snowAmount', { amount })
+        : t('rides.weather.map.precipitationAmount', { amount })))
   const relativeWind = isKnownRelativeWind(checkpoint.relativeWind)
     ? labels.relativeWind(checkpoint.relativeWind)
     : ''

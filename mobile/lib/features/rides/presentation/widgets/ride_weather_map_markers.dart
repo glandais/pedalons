@@ -367,10 +367,9 @@ class RideWeatherCheckpointDetails extends StatelessWidget {
                 _line(
                   context,
                   PdlIcons.precipitation,
-                  'rides.weather.rainChance'.tr(
-                    namedArgs: <String, String>{
-                      'probability': AppFormatters.formatPercent(probability),
-                    },
+                  formatPrecipitationChance(
+                    probability,
+                    condition: w.condition,
                   ),
                 ),
               if (w.precipitation > 0)
@@ -471,7 +470,9 @@ class RideWeatherRainDetails extends StatelessWidget {
           const SizedBox(width: PdlSpacing.sectionTightV),
           Expanded(
             child: Text(
-              'rides.weather.mapRainTitle'.tr(),
+              isSnow(alert.condition)
+                  ? 'rides.weather.mapSnowTitle'.tr()
+                  : 'rides.weather.mapRainTitle'.tr(),
               style: t.sectionTitle,
             ),
           ),

@@ -75,6 +75,33 @@ describe('RideWeatherSection', () => {
     expect(plain(document.body.textContent)).not.toContain('Exposition au vent')
   })
 
+  it('says « Neige » at the departure and at each point when it snows (MOB-232)', () => {
+    const leg = weatherLeg(undefined)
+    renderSection({
+      ride: ride({ groups: [], registeredGroupId: undefined }),
+      weather: {
+        ...okWeather,
+        departure: {
+          ...okWeather.departure!,
+          conditions: { ...okWeather.departure!.conditions!, condition: 'SNOW' },
+        },
+        legs: [
+          {
+            ...leg,
+            checkpoints: leg.checkpoints.map((c) => ({
+              ...c,
+              weather: c.weather && { ...c.weather, condition: 'SNOW' },
+            })),
+          },
+        ],
+      },
+    })
+    expect(plain(document.body.textContent)).toMatch(/Neige \d+ %/)
+    expect(plain(document.body.textContent)).not.toMatch(/Pluie \d+ %/)
+    expect(screen.getAllByRole('img', { name: 'Probabilité de neige' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('img', { name: 'Probabilité de pluie' })).toBeNull()
+  })
+
   it("titles the departure with the ride's own time, not the forecast's round hour", () => {
     renderSection({ weather: okWeather })
     expect(plain(document.body.textContent)).toMatch(/Au départ\s*\d{1,2}:40/)

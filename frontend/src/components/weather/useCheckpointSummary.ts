@@ -4,6 +4,7 @@ import type { WeatherCheckpointDto } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { useRouteLabels } from './useRouteLabels'
+import { isSnow } from './usePrecipitationLabels'
 import { useWeatherLabels } from './useWeatherLabels'
 import { isKnownRelativeWind } from './weatherDisplay'
 
@@ -37,12 +38,19 @@ export function useCheckpointSummary(timezone: string | undefined) {
                 condition,
                 wind,
               })
-            : t('rides.weather.route.timeline.summary', {
-                temperature: temperatureText,
-                condition,
-                rain: weather.precipitationProbability,
-                wind,
-              })
+            : isSnow(weather.condition)
+              ? t('rides.weather.route.timeline.summarySnow', {
+                  temperature: temperatureText,
+                  condition,
+                  snow: weather.precipitationProbability,
+                  wind,
+                })
+              : t('rides.weather.route.timeline.summary', {
+                  temperature: temperatureText,
+                  condition,
+                  rain: weather.precipitationProbability,
+                  wind,
+                })
       }
       return t('rides.weather.route.timeline.column', {
         time: formatTime(checkpoint.time),

@@ -175,6 +175,28 @@ describe('WeatherCheckpointMarkers (WEB-116)', () => {
     expect(text).toContain('Pluie 60 % · 1,2 mm')
   })
 
+  it.each([
+    ['Neige 60 % · 1,2 mm', 1.2, 60],
+    ['Neige 60 %', 0, 60],
+    ['Neige 1,2 mm', 1.2, undefined],
+  ])('says « Neige » when it snows: %s (MOB-232)', (expected, precipitation, probability) => {
+    const leg = routeLeg()
+    const c = leg.checkpoints[1]
+    leg.checkpoints[1] = {
+      ...c,
+      weather: {
+        ...c.weather!,
+        condition: 'SNOW',
+        precipitation,
+        precipitationProbability: probability,
+      },
+    }
+    show(leg)
+    fireEvent.click(badges()[1])
+    expect(detail()).toContain(expected)
+    expect(detail()).not.toContain('Pluie')
+  })
+
   it('gives the amount of rain in inches to an imperial reader', () => {
     usePreferencesStore.setState({ unitSystem: 'IMPERIAL' })
     const leg = routeLeg()

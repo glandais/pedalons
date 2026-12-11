@@ -7,6 +7,7 @@ import { useUnits } from '@/hooks/useUnits'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { WeatherIcon } from './WeatherIcon'
 import { WindArrow } from './WindArrow'
+import { isSnow } from './usePrecipitationLabels'
 import { useWeatherLabels } from './useWeatherLabels'
 import { isKnownRelativeWind, relativeWindColor } from './weatherDisplay'
 import classes from './WeatherCheckpointStrip.module.css'
@@ -102,7 +103,11 @@ function CheckpointCard({
                   size={12}
                   color="var(--mantine-color-blue-text)"
                   role="img"
-                  aria-label={t('rides.weather.precipitationLabel')}
+                  aria-label={
+                    isSnow(weather.condition)
+                      ? t('rides.weather.snowLabel')
+                      : t('rides.weather.precipitationLabel')
+                  }
                 />
                 <Text size="xs" c="dimmed">
                   {t('rides.weather.percent', { value: weather.precipitationProbability })}

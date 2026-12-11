@@ -271,12 +271,9 @@ class _CheckpointRow extends ConsumerWidget {
         : weatherConditionOf(w.condition).labelKey.tr();
     final String? rain = w?.precipitationProbability == null
         ? null
-        : 'rides.weather.rainChance'.tr(
-            namedArgs: <String, String>{
-              'probability': AppFormatters.formatPercent(
-                w!.precipitationProbability!,
-              ),
-            },
+        : formatPrecipitationChance(
+            w!.precipitationProbability!,
+            condition: w.condition,
           );
     final String? amount = w == null || w.precipitation <= 0
         ? null
