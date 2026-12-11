@@ -120,4 +120,83 @@ class VisitorRedactorTest {
     String ordinary = "std::vector a::before 12:34:56 v1.2.3";
     assertEquals(ordinary, VisitorRedactor.text(ordinary));
   }
+
+  // ------------------------------------------------------------------ the app (ISSUE-11)
+
+  @Test
+  void anAppsContext_keepsItsSystemNotItsDevice_andReducingItTwiceChangesNothing() {
+    ClientContextDto reduced =
+        VisitorRedactor.context(
+            new ClientContextDto(
+                ClientPlatform.ANDROID,
+                "1.4.2",
+                "142",
+                "Android 15 (SDK 35)",
+                "Pixel de Léa",
+                "Dart/3.9 (dart:io)",
+                "/equipes/mon-club/sorties/abc",
+                "fr",
+                "Europe/Paris",
+                "mon-club"),
+            "1.4.2");
+    assertEquals(
+        new ClientContextDto(
+            ClientPlatform.ANDROID,
+            "1.4.2",
+            null,
+            "Android 15",
+            null,
+            null,
+            "/equipes/…",
+            "fr",
+            null,
+            null),
+        reduced);
+    assertEquals(reduced, VisitorRedactor.context(reduced, "1.4.2"));
+  }
+
+  @Test
+  void systems() {
+    assertEquals("Android 15", VisitorRedactor.os("Android 15 (SDK 35)"));
+    assertEquals("iOS 18", VisitorRedactor.os("iOS 18.1.2"));
+    assertEquals("iOS 17", VisitorRedactor.os("iPadOS 17.4"));
+    assertEquals("iOS 18", VisitorRedactor.os("iOS 18"));
+    assertNull(VisitorRedactor.os("Pixel de Léa"));
+    assertNull(VisitorRedactor.os("iOS 2025"));
+    assertNull(VisitorRedactor.os(null));
+  }
+
+  @Test
+  void appVersions() {
+    assertEquals("1.4.2", VisitorRedactor.appVersion("1.4.2"));
+    assertEquals("unknown", VisitorRedactor.appVersion("1.4.2+142"));
+    assertEquals("unknown", VisitorRedactor.appVersion("jane@doe.fr"));
+    assertEquals("unknown", VisitorRedactor.appVersion("unknown"));
+    assertEquals("unknown", VisitorRedactor.appVersion(null));
+  }
+
+  @Test
+  void theAppsArrow_isReadAndTheSitesFormKept() {
+    assertEquals(
+        List.of("POST /api/auth/login 401 INVALID_CREDENTIALS", "GET /api/teams/… connectionError"),
+        VisitorRedactor.logs(
+                List.of(
+                    entry("http", "POST /api/auth/login → 401 INVALID_CREDENTIALS"),
+                    entry("http", "GET /api/teams/mon-club/rides → connectionError"),
+                    entry("navigation", "/equipes/mon-club")))
+            .stream()
+            .map(ClientLogEntryDto::message)
+            .toList());
+  }
+
+  @Test
+  void aDartStackStaysReadable() {
+    String frame =
+        "#0      LoginPage._submit"
+            + " (package:pedalons/features/auth/presentation/pages/login_page.dart:120:5)";
+    assertEquals(frame, VisitorRedactor.text(frame));
+    assertEquals(
+        "#1 _rootRun (dart:async/zone.dart:1525:13)",
+        VisitorRedactor.text("#1 _rootRun (dart:async/zone.dart:1525:13)"));
+  }
 }

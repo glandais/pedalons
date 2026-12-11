@@ -1,6 +1,7 @@
 package fr.pedalons.repository.feedback;
 
 import fr.pedalons.domain.feedback.ErrorOccurrence;
+import fr.pedalons.enums.ClientPlatform;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
@@ -63,14 +64,20 @@ public class ErrorOccurrenceRepository implements PanacheRepository<ErrorOccurre
     return new Summary(occurrences, users, visitorOccurrences, versions);
   }
 
-  /** Distinct versions a signature was reported on, after {@code after} (exclusive) or at/before. */
+  /**
+   * Distinct versions a signature was reported on, after {@code after} (exclusive) or at/before.
+   * Not those an app sent without a session: anyone can make them up, they never count
+   * (docs/LEDGER_*.md ISSUE-11, {@code FeedbackService#trustedVersion}).
+   */
   public List<String> findVersions(Long signatureId, Instant instant, boolean after) {
     return getEntityManager()
         .createQuery(
             "select distinct o.appVersion from ErrorOccurrence o where o.signature.id = :id and"
+                + " (o.user is not null or o.signature.platform = :web) and"
                 + (after ? " o.createdAt > :instant" : " o.createdAt <= :instant"),
             String.class)
         .setParameter("id", signatureId)
+        .setParameter("web", ClientPlatform.WEB)
         .setParameter("instant", instant)
         .getResultList();
   }
