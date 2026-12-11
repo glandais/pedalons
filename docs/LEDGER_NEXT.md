@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 66 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (21) et par surface de [recette](#recettes-à-faire) (59) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (22) et par surface de [recette](#recettes-à-faire) (59) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -259,6 +259,7 @@ Contexte du domaine : [`ledger/ISSUE/README.md`](ledger/ISSUE/README.md).
 
 - [ ] **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés · *tests*
 - [ ] **P2** [`ISSUE-3`](ledger/ISSUE/ISSUE-3.md) Plantages natifs
+- [ ] **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session (S)
 - [ ] **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - [ ] **P3** [`ISSUE-2`](ledger/ISSUE/ISSUE-2.md) Côté mobile
 - [ ] **P3** [`ISSUE-1`](ledger/ISSUE/ISSUE-1.md) Piles web illisibles
@@ -431,6 +432,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P3** [`API-103`](ledger/API/API-103.md) Pas de réglage d'unités pour le Royaume-Uni (S, contrat + web + mobile)
 - **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
+- **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 

@@ -27,6 +27,10 @@ des rapports d'erreur.
 Couvert par `FeedbackVisitorResourceTest`, `VisitorRedactorTest`, `VisitorFeedbackGuardTest`, `ClientAddressTest` et,
 côté web, `visitorContext.test.ts`, `errorReporter.test.ts`, `FeedbackModal.test.tsx`.
 
+**Décisions de l'utilisateur** (2026-12-11) : la limite par IP dans l'application est acceptée, par exception à `SEC-28`
+(Traefik ne sait pas compter les seuls visiteurs) ; les seuils ci-dessus et le texte de la politique de confidentialité
+sont validés ; l'app sans session est `ISSUE-11`.
+
 **À ne pas défaire** : l'IP est l'avant-dernier saut de `X-Forwarded-For`, jamais le premier, et n'est écrite nulle part ;
 la version d'un visiteur est celle du serveur (une version inventée rouvrirait une issue à volonté) ; l'empreinte se
 calcule avant le masquage propre aux visiteurs, sinon un membre et un visiteur auraient deux issues pour la même erreur ;
@@ -37,4 +41,3 @@ calcule avant le masquage propre aux visiteurs, sinon un membre et un visiteur a
 - Lancer les tests backend, puis `feedback-visitor.e2e.ts` sur la pile e2e.
 - Recette : formulaire en navigation privée ; en production, deux réseaux ne doivent pas partager un compteur
   (`docs/OPERATIONS.md`, « Visitors' feedback »).
-- L'app mobile sans session n'envoie toujours rien : une erreur sur son écran de connexion n'arrive que par e-mail.
