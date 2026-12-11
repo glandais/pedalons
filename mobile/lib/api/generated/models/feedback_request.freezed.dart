@@ -18,7 +18,7 @@ mixin _$FeedbackRequest {
 
 /// Bug or suggestion
  String get kind;/// Client, device and screen
- ClientContextDto get context;/// What happened, in the member's words. Required for a suggestion; optional for a bug, whose member may not know what went wrong — the context, error and log then speak for them.
+ ClientContextDto get context;/// What happened, in the member's words. Required for a suggestion; optional for a bug, whose member may not know what went wrong — the context, error and log then speak for them — but not without a session, unless an error is attached.
  String? get message;/// The unhandled error the report was opened from, if any. Links the report to the automatic error report of the same error.
  ClientErrorDto? get error;/// The client's recent log, oldest first. Absent when the member chose not to attach technical details.
  List<ClientLogEntryDto>? get logs;
@@ -252,7 +252,7 @@ class _FeedbackRequest implements FeedbackRequest {
 @override final  String kind;
 /// Client, device and screen
 @override final  ClientContextDto context;
-/// What happened, in the member's words. Required for a suggestion; optional for a bug, whose member may not know what went wrong — the context, error and log then speak for them.
+/// What happened, in the member's words. Required for a suggestion; optional for a bug, whose member may not know what went wrong — the context, error and log then speak for them — but not without a session, unless an error is attached.
 @override final  String? message;
 /// The unhandled error the report was opened from, if any. Links the report to the automatic error report of the same error.
 @override final  ClientErrorDto? error;
