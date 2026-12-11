@@ -24,7 +24,7 @@ import {
   parseDirectiveAttributes,
   type ImageSize,
 } from '@/lib/assetMarkdown'
-import { MobileTables, runTableCommand, tableState } from './tables'
+import { TableRails, runTableCommand, tableState } from '@/components/common/tiptap/tables'
 
 type AssetRef = { id: string; imageUrl?: string | null; url?: string | null }
 
@@ -154,7 +154,7 @@ const editor = new Editor({
   extensions: [
     ...markdownEditorExtensions({ placeholder: () => placeholderText, resizableTables: false }),
     AssetNode,
-    MobileTables,
+    TableRails,
   ],
   editorProps: {
     // A selected image (one tap on it) is not replaced by typing: the text goes into a new

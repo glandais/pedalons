@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { AssetNodeBase } from '@/components/common/tiptap/AssetNodeBase'
 import { markdownEditorExtensions } from '@/components/common/tiptap/markdownExtensions'
 import { markdownToEditor } from '@/components/common/tiptap/markdownUtils'
-import { MobileTables, runTableCommand, tableState } from './tables'
+import { TableRails, runTableCommand, tableState } from './tables'
 
 // docs/LEDGER_*.md MOB-161: whatever the gesture, the text stays markdown both clients render.
 
@@ -20,7 +20,7 @@ function load(markdown: string) {
     extensions: [
       ...markdownEditorExtensions({ placeholder: '', resizableTables: false }),
       AssetNodeBase,
-      MobileTables,
+      TableRails,
     ],
   })
   // Like the page's `load`: the extension's `setContent` reads markdown.
@@ -339,6 +339,13 @@ describe('typing and pasting in a cell', () => {
     expect(editor.state.selection.$from.parent.textContent).toBe(text)
     expect(editor.state.selection.$from.parent.type.name).toBe('paragraph')
     written()
+  })
+
+  it('a « | » stays in its cell (WEB-308)', () => {
+    load(TABLE)
+    caretAfter('c')
+    type(' | x')
+    expect(written()).toBe(TABLE.replace('| c |', '| c \\| x |'))
   })
 
   it('outside a table, « - » still makes a list', () => {

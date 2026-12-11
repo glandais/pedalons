@@ -1,6 +1,8 @@
 /**
- * Tables in the embedded editor: the toolbar's commands, and the rails that keep a table writable
- * in markdown (docs/LEDGER_*.md MOB-161).
+ * Tables in the rich editors: the commands of the app's toolbar, and the rails that keep a table
+ * writable in markdown (docs/LEDGER_*.md MOB-161). Both editors add `TableRails` — the app's embedded
+ * one and the site's `MarkdownEditor`, where Enter in a cell used to save a raw `<table>`
+ * (docs/LEDGER_*.md WEB-308).
  *
  * `tiptap-markdown` writes a markdown table only when its first row is all header cells, the others
  * none, and every cell holds a single paragraph; anything else comes out as a raw `<table>`, or as
@@ -8,8 +10,8 @@
  * gesture — Enter in a cell, deleting the header row, « - » and a space. Hence everything here but
  * the commands themselves.
  *
- * The rules live here and not in `markdownEditorExtensions`: narrowing the shared schema would also
- * rewrite the tables already stored.
+ * The rules stay out of `markdownEditorExtensions` — each editor adds them beside it: narrowing the
+ * shared schema would also rewrite the tables already stored.
  */
 import { Extension, type Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
@@ -257,8 +259,8 @@ function cellOf({ selection }: EditorState): ProseMirrorNode | null {
 /** What a paragraph starts with to become a list, a quote, a heading or a rule. */
 const BLOCK_MARKER = /^\s*(?:[-+*>]|\d+\.|#{1,6}|-{3}|—-|_{3}|\*{3})\s*$/
 
-export const MobileTables = Extension.create({
-  name: 'mobileTables',
+export const TableRails = Extension.create({
+  name: 'tableRails',
   // Before the table's own paste, the hard break's Shift-Enter and the input rules.
   priority: 1000,
 
@@ -270,7 +272,7 @@ export const MobileTables = Extension.create({
   addProseMirrorPlugins() {
     return [
       new Plugin({
-        key: new PluginKey('mobileTables'),
+        key: new PluginKey('tableRails'),
         filterTransaction: keepsTablesWritable,
         props: {
           /**

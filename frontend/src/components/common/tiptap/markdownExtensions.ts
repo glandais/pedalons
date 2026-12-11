@@ -1,11 +1,11 @@
 import type { AnyExtension } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
-import { Table } from '@tiptap/extension-table'
 import TableRow from '@tiptap/extension-table-row'
 import TableHeader from '@tiptap/extension-table-header'
 import TableCell from '@tiptap/extension-table-cell'
 import Placeholder from '@tiptap/extension-placeholder'
 import { Markdown } from 'tiptap-markdown'
+import { MarkdownTable } from './markdownTable'
 
 /**
  * The extensions that decide which markdown an editor reads and writes, `::asset{}` aside (each
@@ -25,7 +25,8 @@ export function markdownEditorExtensions(options: {
       // Disable code block (not in original editor)
       codeBlock: false,
     }),
-    Table.configure({ resizable: options.resizableTables }),
+    // Escapes « | » in a cell (docs/LEDGER_*.md WEB-308).
+    MarkdownTable.configure({ resizable: options.resizableTables }),
     TableRow,
     TableHeader,
     TableCell,

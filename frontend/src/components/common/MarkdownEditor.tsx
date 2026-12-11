@@ -17,6 +17,7 @@ import {
   uploadAndInsert,
   type ImageUploadHandler,
 } from './tiptap'
+import { TableRails } from './tiptap/tables'
 import './tiptap/tiptap.css'
 
 // Debounce utility
@@ -153,6 +154,8 @@ export function MarkdownEditor({
         resizableTables: true,
       }),
       AssetNode,
+      // Enter, pasting, « - »: a table typed in stays one markdown can hold (docs/LEDGER_*.md WEB-308).
+      TableRails,
     ],
     content: markdownToEditor(value),
     editable: !disabled,
