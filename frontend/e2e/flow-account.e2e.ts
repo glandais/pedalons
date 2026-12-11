@@ -1275,7 +1275,7 @@ test.describe('back to the page after signing in', () => {
   // Regression (ef9e2c3b): the notice's « Se connecter » passes `state.from`.
   test('from a ride, the notice’s « Se connecter » returns to the ride', async ({ page }) => {
     const { team, ride, visitor } = await publicContent('sortie')
-    await openRide(page, team.slug, ride)
+    await page.goto(ridePath(team.slug, ride.slug))
     const main = page.getByRole('main')
     const signInLink = main.getByRole('link', { name: 'Se connecter', exact: true })
     await expect(
@@ -1312,7 +1312,7 @@ test.describe('back to the page after signing in', () => {
     isMobile,
   }) => {
     const { team, ride, visitor } = await publicContent('en-tête')
-    await openRide(page, team.slug, ride)
+    await page.goto(ridePath(team.slug, ride.slug))
     const controls = await headerControls(page, isMobile)
     const signInLink = controls.getByRole('link', { name: 'Se connecter', exact: true })
     await hydrated(signInLink)

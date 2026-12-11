@@ -826,13 +826,13 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'dynamic', entity: 'rideGroup' },
     prefetch: (queryClient, params, url) =>
       prefetchRideDetail(queryClient, params.teamSlug!, params.rideSlug!, url, params.groupId),
-    // A ride with at most one group has no group page: its own page is the group's (WEB-79).
+    // A ride with at most one group has nothing to choose: its own page is the group's (WEB-79).
     dataRedirect: rideGroupDataRedirect,
     meta: rideGroupMeta,
   },
   {
-    // The group's map in full screen (ledger WEB-117), its colour mode in `?color=`: the group
-    // page's reads, minus what only that page's children read.
+    // The group's map in full screen (ledger WEB-117), its colour mode in `?color=`: the ride
+    // page's reads on that group, minus what only that page's children read.
     id: 'ride-group-map',
     paths: pathVariants.rideGroupMap(':teamSlug', ':rideSlug', ':groupId'),
     component: pages.RideGroupFullscreenMapPage,
@@ -843,7 +843,7 @@ export const routesConfig: RoutesConfig = [
     pageTitle: { type: 'parent' },
     prefetch: (queryClient, params) =>
       prefetchRideGroupMap(queryClient, params.teamSlug!, params.rideSlug!),
-    // No group page for a ride with at most one group (WEB-79), so no group map either: a solo
+    // No group to choose on a ride with at most one group (WEB-79), so no group map either: a solo
     // ride's is the ride's own map (WEB-118), `?color=` kept; a ride without groups, its page.
     dataRedirect: rideGroupMapDataRedirect,
     meta: rideGroupMeta,

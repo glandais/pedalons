@@ -6,6 +6,8 @@ L'inscription est réservée aux membres de l'équipe. Elle se fait dans un grou
 2. Comparez les groupes : vitesse moyenne, distance, dénivelé positif et, s'il diffère, horaire de départ.
 3. Sur le groupe choisi, touchez **Rejoindre**.
 
+Sur le site, quand la sortie a plusieurs groupes, une barre au-dessus de la sortie propose **Tous** puis un bouton par groupe, le vôtre en premier. Touchez un groupe pour voir sur la même page son départ, son tracé sur la carte, son profil, sa météo et les personnes inscrites. Sur téléphone, **Rejoindre** reste collé en bas de l'écran. Quand vous participez, la sortie s'ouvre sur votre groupe ; touchez **Tous** pour revoir les autres.
+
 ![Les groupes d'une sortie, avec le bouton Rejoindre sur chacun](join-ride-groups)
 
 Le badge **J'y vais** apparaît sur votre groupe.
@@ -40,4 +42,4 @@ Rejoignez-la d'abord.
 
 ## Emporter le parcours
 
-Sur la page de votre groupe, le bouton **GPS** propose **Vers un appareil** et **Fichier GPX**. Si le groupe affiche **Parcours à venir**, aucun parcours n'est encore choisi.
+Sur le site, le bouton **GPS** est à côté du nom du groupe choisi ; sous **Tous**, il est en haut de la page, pour votre groupe. Dans l'application, il est sur la page du groupe. Il propose **Vers un appareil** et **Fichier GPX**. Si le groupe affiche **Parcours à venir**, aucun parcours n'est encore choisi.

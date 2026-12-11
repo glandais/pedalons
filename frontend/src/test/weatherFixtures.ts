@@ -1,7 +1,7 @@
 import type { RideDto, RideWeatherDto, WeatherCheckpointDto, WeatherLegDto } from '@/api/dto'
 import { Status, WeatherStatus } from '@/api/dto'
 
-/** Test data of a ride's weather, shared by the weather components' and the group page's tests. */
+/** Test data of a ride's weather, shared by the weather components' and the ride page's tests. */
 
 /** Non-breaking spaces (units, « : ») read as plain ones. */
 export const plain = (s: string | null | undefined) => (s ?? '').replace(/[\u00a0\u202f]/g, ' ')

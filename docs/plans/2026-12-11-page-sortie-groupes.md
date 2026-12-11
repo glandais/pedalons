@@ -44,7 +44,7 @@ panneau par-dessus (il cache les autres groupes).
 | Colonne | Les cartes de groupe, le sien en premier | Départ, chiffres, capitaine s'il y en a, inscription |
 | Carte | Tous les tracés, leur couleur | Son tracé au calque choisi, les autres parcours en bleu neutre, le profil |
 | Interrupteur | Parcours + les calques ; un calque choisit son groupe, sinon le premier qui a un parcours | Les calques que ce groupe peut offrir, Pente par défaut |
-| Météo (`#meteo`) | Un tableau, une ligne par groupe ; sur téléphone, les lignes météo des cartes suffisent | La section complète, point partagé avec la carte (`WEB-117`) |
+| Météo (`#meteo`) | Un tableau, une ligne par groupe ; un clic sur un groupe ouvre ce groupe et descend sur sa « Météo du parcours » ; sur téléphone, les lignes météo des cartes suffisent | La section complète, point partagé avec la carte (`WEB-117`) |
 | Personnes inscrites | Toute la sortie | Le groupe |
 | « GPS » | Dans l'en-tête : le groupe où l'on participe, comme avant | À côté du nom du groupe choisi |
 | Consignes | En haut de la colonne | Sous les chiffres du groupe |
@@ -82,7 +82,7 @@ Chaque lot se livre seul, tests unitaires verts.
 | 1. Socle | Points durs 2 et 3, barre, colonne du groupe, adresses et historique ; la carte, encore les deux composants d'aujourd'hui |
 | 2. Carte | Point dur 1 : une seule carte, calques ouverts à tous, profil, plein écran |
 | 3. Météo et téléphone | Tableau comparatif, section du groupe, barre défilante, bouton collé en bas |
-| 4. Fin | `RideGroupPage` supprimée, e2e, textes : page d'aide « Rejoindre une sortie » et ses captures, page Fonctionnalités (`GroupPageVisual`), `WEB-77` et `WEB-178` mis à jour |
+| 4. Fin | `RideGroupPage` supprimée, e2e, textes : page d'aide « Rejoindre une sortie » et ses captures, page Fonctionnalités (`GroupPageVisual`), `WEB-77` et `WEB-178` mis à jour. **Codé** : e2e `ride-groups` (nouveau), `routes-render`, `flow-rides`, `weather`, scénario d'aide `join-ride`, recette à faire |
 
 Tests à reprendre : `RideGroupPage.test.tsx`, `RideDetailPage.test.tsx`, `RideOverviewMap.test.tsx`,
 `RideGroupCard.test.tsx` ; e2e `routes-render` (l'écran `rideGroup` attend le titre « Groupe A »), `rides`,

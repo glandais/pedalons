@@ -19,7 +19,8 @@ test('join-ride', async ({ page, club, label, signInAs, shot }) => {
       .locator('.mantine-Paper-root')
       .filter({ has: page.getByText(group, { exact: true }) })
 
-  await page.goto(ridePath(club.team, club.ride))
+  // `?vue=tous`: the cards of the groups, whoever the reader is registered with (WEB-310).
+  await page.goto(`${ridePath(club.team, club.ride)}?vue=tous`)
   const join = card(intermediate).getByRole('button', {
     name: label('rides.detail.groups.join'),
     exact: true,

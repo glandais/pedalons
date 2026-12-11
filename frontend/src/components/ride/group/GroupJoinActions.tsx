@@ -15,6 +15,7 @@ export function GroupJoinActions({
   group,
   membership,
   size,
+  fullWidth,
   canSwitch = false,
 }: {
   action: GroupAction
@@ -25,6 +26,8 @@ export function GroupJoinActions({
     isPending: boolean
   }
   size?: 'xs' | 'sm'
+  /** The stuck bar of a phone (WEB-310): the button takes its width. */
+  fullWidth?: boolean
   /**
    * A member registered in another group may move to this one (`canSwitchTo`): « Changer pour »,
    * as on the ride's group card (API-171, WEB-188).
@@ -32,17 +35,34 @@ export function GroupJoinActions({
   canSwitch?: boolean
 }) {
   const { t } = useTranslation()
+  // A long « Changer pour {groupe} » wraps instead of being cut: a Button's label is `nowrap` and clipped
+  const wrapping = {
+    root: { height: 'auto', paddingBlock: 6 },
+    label: { whiteSpace: 'normal' as const, textAlign: 'center' as const },
+  }
   if (canSwitch && membership.switchTo) {
     const switchTo = membership.switchTo
     return (
-      <Button size={size} onClick={() => switchTo(group.id)} disabled={membership.isPending}>
+      <Button
+        size={size}
+        fullWidth={fullWidth}
+        styles={wrapping}
+        onClick={() => switchTo(group.id)}
+        disabled={membership.isPending}
+      >
         {t('rides.detail.groups.switchTo', { group: groupTitle(group.name, t) })}
       </Button>
     )
   }
   if (action === 'join') {
     return (
-      <Button size={size} onClick={() => membership.join(group.id)} disabled={membership.isPending}>
+      <Button
+        size={size}
+        fullWidth={fullWidth}
+        styles={wrapping}
+        onClick={() => membership.join(group.id)}
+        disabled={membership.isPending}
+      >
         {t('rides.detail.groups.join')}
       </Button>
     )

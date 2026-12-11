@@ -50,7 +50,7 @@ interface ParticipantListProps {
 /**
  * The whole list of participants, read page by page from the server and searched there: the
  * ride and trip details only embed the first few (docs/LEDGER_*.md API-12). Its search and page
- * belong to the caller — the URL on a group's page, a modal's own state on the cards.
+ * belong to the caller — the URL for the group chosen on the ride's page, a modal's own state on the cards.
  */
 export function ParticipantList({
   source,

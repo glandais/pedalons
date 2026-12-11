@@ -35,7 +35,7 @@ interface WindColorModeOptions {
 /**
  * What colours one route's line on a detail page — the grade, the surface, or the wind of a leg
  * (ledger WEB-115/116, plan 2026-10-24-weather-on-map.md) —, held by the page and handed to its
- * `RouteMapView` (`mapProps`) and its `ColorModeControls`. One logic for a ride group's page, a solo
+ * `RouteMapView` (`mapProps`) and its `ColorModeControls`. One logic for a ride's page, whichever group it shows, a solo
  * ride's and a trip stage's (WEB-118): the mode is exclusive, never the default, the profile stays
  * on the grade with the wind as a band under it (WEB-129), and a leg losing its forecast (a refetch) falls back on the grade. The Météo mode
  * puts a badge at every forecast point and a drop where rain becomes likely, the km markers giving

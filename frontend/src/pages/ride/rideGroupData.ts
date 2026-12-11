@@ -21,7 +21,7 @@ import { leavesGroupPage, prefetchRideMap, soloGroup, useRideDetailData } from '
  */
 
 /**
- * The group's page data: the ride page's reads, plus the group itself and its leg of the forecast
+ * The data of the group chosen in the bar (WEB-310): the ride page's reads, plus the group itself and its leg of the forecast
  * — both looked up by id, undefined for a group the ride no longer has (an old link after an edit).
  */
 export function useRideGroupData(teamSlug?: string, rideSlug?: string, groupId?: string) {
@@ -170,7 +170,7 @@ export function routeToCome(
 }
 
 /**
- * Whether the group's own page offers « Quitter le groupe »: to a reader in it, after the end too —
+ * Whether the chosen group's panel offers « Quitter le groupe »: to a reader in it, after the end too —
  * to correct who came —, never on a cancelled ride (decision of 2026-11-12, KIT §9; the app's group
  * page does the same). The cards stop at the end ({@link groupAction}).
  */

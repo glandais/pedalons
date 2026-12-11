@@ -36,7 +36,7 @@
 | Feature | Description |
 |---------|-------------|
 | Ride scheduling | Date, time, location, description |
-| Multiple pace groups | Named groups (A/B/C or any name), each with its own speed, start time, route, capacity, optional leader and page; one tap to change group |
+| Multiple pace groups | Named groups (A/B/C or any name), each with its own speed, start time, route, capacity, optional leader; one bar on the ride's page to compare the groups (map, profile, weather and people follow the group chosen) and one tap to change group |
 | Route linking | Attach GPX routes to rides |
 | Participant management | Registration in one group per ride, capacity limits per group, attendee lists for members (others see the count only) |
 | Start/end places | Predefined meeting points |
@@ -58,7 +58,7 @@
 | Typed waypoints | Regroup point, water, café, summit, danger… shown on the map, the profile and in a list |
 | Map visualization | Interactive route display with kilometre markers, slope, surface or weather colouring, "Road" and "Gravel" backgrounds, light or dark; place search, and the framing kept in the link on the web |
 | Advanced filtering | By distance, elevation, terrain |
-| GPS menu | On a route, ride, group or stage page: download the GPX or FIT file, or send the route to Garmin Connect, Hammerhead (Karoo) or Wahoo, with the state of the automatic sending |
+| GPS menu | On a route, ride (beside the name of the group chosen) or stage page: download the GPX or FIT file, or send the route to Garmin Connect, Hammerhead (Karoo) or Wahoo, with the state of the automatic sending |
 | Thumbnail generation | Auto-generated previews of routes, rides and trips, light and dark |
 | GPX tools | Outside any team: preview a GPX file, merge 2 to 10 files, draw a track, share or duplicate a preview, or copy a team route into one's own previews to edit it (10 planner saves a month per person) |
 | GPX track departure and weather | In the GPX tools, a departure date and time (local to the track's start point) and an optional average speed give the forecast along the track, up to 7 days ahead |

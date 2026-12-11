@@ -20,7 +20,7 @@ interface GroupWeatherSectionProps {
 }
 
 /**
- * The whole weather of one group, full width on the group's page: the shared `RouteWeatherSection`
+ * The whole weather of one group, full width, for the group chosen in the bar: the shared `RouteWeatherSection`
  * (docs/LEDGER_*.md WEB-155) fed by the ride's forecast. A group whose leg has no forecast keeps the
  * meeting point at departure — at the ride's time, not the group's: the server forecasts the
  * meeting point at the ride's departure (RideWeatherPlans) — and a word why. The ride page keeps

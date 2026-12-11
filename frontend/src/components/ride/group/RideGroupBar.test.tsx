@@ -53,6 +53,39 @@ function renderBar(
 describe('RideGroupBar (WEB-310)', () => {
   afterEach(cleanup)
 
+  it('centres the chosen group again when a registration moves it in the row', () => {
+    const groups = [group('a'), group('b'), group('c')]
+    const { rerender } = renderBar(groups, { shownId: 'c' })
+    const nav = screen.getByRole('navigation')
+    nav.scrollLeft = 0
+    const spy = vi.spyOn(nav, 'scrollLeft', 'set')
+    // The reader joins the group on screen: it moves right after « Tous », same group shown.
+    const joined = [group('a'), group('b'), group('c', { registered: true })]
+    const ride = {
+      slug: 'sortie',
+      timezone: 'UTC',
+      groups: joined,
+      registeredGroupId: 'c',
+    } as unknown as RideDto
+    rerender(
+      <MantineProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <RideGroupBar
+              ride={ride}
+              shownId="c"
+              allTo="/sortie?vue=tous"
+              groupTo={(id) => `/sortie/groupes/${id}`}
+              onGroupUrl={false}
+              trackStrokeOf={() => undefined}
+            />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    expect(spy).toHaveBeenCalled()
+  })
+
   it("puts the reader's group right after « Tous »", () => {
     renderBar([group('a'), group('b', { registered: true })])
     const links = within(screen.getByRole('navigation')).getAllByRole('link')

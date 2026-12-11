@@ -39,7 +39,7 @@ export interface RouteWeatherSectionProps {
 }
 
 /**
- * The whole weather along a route, full width under the map of a ride group's page or a trip
+ * The whole weather along a route, full width under the map of a ride's page on one group or a trip
  * stage's (docs/LEDGER_*.md WEB-155): four verdicts (temperatures, rain, wind, daylight), the wind
  * phase by phase, then every forecast point at its estimated passage (`RouteWeather`). A leg without
  * a forecast — no route, or not yet — keeps the departure and a word why.

@@ -20,7 +20,7 @@ import {
   tripPath,
   type GpxPoint,
 } from './support/routes'
-import { pageAs } from './support/ui'
+import { hydrated, pageAs } from './support/ui'
 import {
   newSpot,
   previewCells,
@@ -488,7 +488,7 @@ test('a ride with several groups shows its departure weather, and each group car
   await expect(departure).toContainText('06:30')
   await expect(departure).toContainText('20:30')
   await expect(departure.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
-  // Two groups: each one's route weather lives on its own page, not in this block.
+  // Two groups: each one's route weather is shown for the group chosen in the bar, not in this block.
   await expect(departure).not.toContainText('Heure par heure')
   await expect(main.getByRole('region', { name: WEATHER_TITLE })).toHaveCount(0)
 
@@ -502,6 +502,32 @@ test('a ride with several groups shows its departure weather, and each group car
   // 70 % is over the alert threshold: said as an alert at the passage's hour.
   await expect(easyLine.getByTestId('ride-weather-rain-alert')).toHaveText('Pluie 70 % vers 11:00')
   await expect(easyLine).not.toContainText('13 °C')
+})
+
+test('a ride with several groups compares their weather on « Tous », and gives the whole route weather of the group chosen', async ({
+  page,
+  context,
+}) => {
+  const { user, team, ride, fast } = await rideWithTwoGroups()
+
+  await signIn(context, user)
+  await openRide(page, team.slug, ride)
+  const main = page.getByRole('main')
+
+  // « Tous » on a wide screen: one table, a row per group; on a phone the cards' lines are enough.
+  const table = main.getByRole('region', { name: 'Météo des groupes' })
+  if (test.info().project.use.isMobile) await expect(table).toBeHidden()
+  else await expect(table.getByRole('row')).toHaveCount(3)
+  await expect(main.getByRole('region', { name: WEATHER_TITLE })).toHaveCount(0)
+
+  // A group chosen in the bar: its route's whole weather, in the same page.
+  const link = page.getByTestId('group-bar-item').filter({ hasText: fast })
+  await hydrated(link)
+  await link.click()
+  const section = main.getByRole('region', { name: WEATHER_TITLE })
+  await expect(section).toBeVisible()
+  await expect(section.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
+  await expect(table).toHaveCount(0)
 })
 
 test('the ride weather block and the group lines read in the dark scheme', async ({

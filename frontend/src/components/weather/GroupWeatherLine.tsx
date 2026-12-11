@@ -9,11 +9,11 @@ interface GroupWeatherLineProps {
 }
 
 /**
- * A group's weather in one line, on its card of the ride page — not a link, the group's page holds
- * the detail. The card's weather line (`RideWeatherSummaryLine`, KIT §8 and §9, docs/LEDGER_*.md
+ * A group's weather in one line, on its card of the ride page — not a link, the detail is in the weather
+ * of the group chosen in the bar. The card's weather line (`RideWeatherSummaryLine`, KIT §8 and §9, docs/LEDGER_*.md
  * WEB-167 R2) read on the summary of the group's own leg (`WeatherLegDto.summary`): its range, its
  * wind at departure, its rain or its alert — as the app's `RideGroupWeatherLine`. No sky in words,
- * no Face / Dos badge on a card any more: the group page's weather section carries them.
+ * no Face / Dos badge on a card any more: the weather section of the chosen group carries them.
  */
 export function GroupWeatherLine({ leg, timezone }: GroupWeatherLineProps) {
   return <RideWeatherSummaryLine summary={leg?.summary} timezone={timezone} />

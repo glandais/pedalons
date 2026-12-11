@@ -489,7 +489,16 @@ const screens: Record<string, Screen> = {
     guards: titled('Créer une sortie'),
   },
   ride: { roles: EVERYONE, sees: (main, d) => heading(d.ride.name)(main) },
-  rideGroup: { roles: EVERYONE, sees: heading('Groupe A') },
+  // The ride's own page on group A (WEB-310): its title, and its link current in the group bar.
+  rideGroup: {
+    roles: EVERYONE,
+    sees: async (main, _d, page) => {
+      await heading('Groupe A')(main)
+      await expect(
+        page.getByTestId('group-bar-item').filter({ hasText: 'Groupe A' })
+      ).toHaveAttribute('aria-current', 'true')
+    },
+  },
   // Groupe A has a route of its own (`otherRoute`), so its map draws instead of sending back.
   rideGroupMap: {
     roles: EVERYONE,

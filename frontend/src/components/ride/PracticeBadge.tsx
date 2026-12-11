@@ -5,7 +5,7 @@ import { BADGE_VARIANTS, PRACTICE_COLORS } from '@/lib/badgeColors.generated'
 
 /**
  * A group's practice (road, gravel, MTB), as a badge (docs/LEDGER_*.md WEB-232): in the header of a
- * group of the ride and template forms, and on the detail (group card, group page) — never on
+ * group of the ride and template forms, and on the detail (group card, chosen group) — never on
  * list cards nor in the agenda. Nothing without a practice.
  */
 export function PracticeBadge({

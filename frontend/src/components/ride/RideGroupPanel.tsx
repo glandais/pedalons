@@ -34,6 +34,8 @@ interface RideGroupPanelProps {
   canLeave: boolean
   /** The reader's other group, named with a link to it (a group chosen only). */
   elsewhere?: { name: string; to: string; replace?: boolean }
+  /** The join button is stuck at the foot of the screen below md (`.group-join-bar`): not here as well. */
+  joinOnWideOnly?: boolean
   /** The stroke of the group's trace on the ride's map (`multiTrackStroke`). */
   trackStroke?: TrackStroke
   /** The « GPS » of a group chosen in the bar; a solo ride's is in the page's header. */
@@ -44,8 +46,8 @@ interface RideGroupPanelProps {
 
 /**
  * The group of a solo ride, on the ride's page (ledger WEB-79), or the group chosen in the bar of a
- * ride with several (WEB-310): a ride with one group has no group page, so its page carries what the
- * group page would — the group's name and trace colour (a
+ * ride with several (WEB-310): a ride with one group has no bar, so its page carries what a chosen group
+ * has — the group's name and trace colour (a
  * block, not a link), its places, « Rejoindre » or a disabled « Complet », its leader when one is
  * designated; on the reader's own group, the red « Quitter le groupe » link at the foot (a solo
  * ride's « GPS » is in the page's header, docs/LEDGER_*.md WEB-203), as on a group card (docs/LEDGER_*.md WEB-167, R6 and R7). Its figures and participants
@@ -61,6 +63,7 @@ export function RideGroupPanel({
   canSwitch,
   canLeave,
   elsewhere,
+  joinOnWideOnly,
   trackStroke,
   gps,
   error,
@@ -115,14 +118,16 @@ export function RideGroupPanel({
               )}
             </Group>
           </Stack>
-          <Group gap="xs" wrap="nowrap">
+          <Group gap="xs" wrap="wrap" style={{ minWidth: 0, maxWidth: '100%' }}>
             {gps}
-            <GroupJoinActions
-              action={action}
-              group={group}
-              membership={membership}
-              canSwitch={canSwitch}
-            />
+            <Box className={joinOnWideOnly ? 'ride-wide-only' : undefined} style={{ minWidth: 0 }}>
+              <GroupJoinActions
+                action={action}
+                group={group}
+                membership={membership}
+                canSwitch={canSwitch}
+              />
+            </Box>
           </Group>
         </Group>
 

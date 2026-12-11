@@ -24,8 +24,8 @@ interface RideWeatherSectionProps {
 /**
  * The weather block of the ride page: « Météo au départ », the meeting point at the ride's
  * departure — sky, temperature and felt temperature, rain, wind and gusts, daylight —, then the
- * provider and the time of the forecast. Each group's route lives on the group's own page
- * (`GroupWeatherSection`, ledger WEB-77), its card carrying a one-line summary.
+ * provider and the time of the forecast. Each group's route is shown for the group chosen in
+ * the bar (`GroupWeatherSection`, ledger WEB-310), its card carrying a one-line summary.
  *
  * One exception, for a ride with no group page — 0 **or** 1 group (ledger WEB-79, `ownLeg`): a
  * ride without groups unrolls its single leg (no `groupId`, the ride's own route), a solo ride its

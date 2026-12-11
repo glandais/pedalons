@@ -49,3 +49,5 @@ relit la liste ; la couleur de la barre d'une carte de groupe vient de `routeCol
 (`lib/routeColors.ts`), la numérotation même de `RoutesMapView` (rang parmi les éléments qui ont
 un tracé, parcours principal compris), **pas de `sortOrder`** comme au mobile : la carte web
 numérote autrement, et la barre n'aurait plus la couleur du tracé.
+
+Depuis `WEB-310` (11 décembre 2026), **la page d'un groupe n'existe plus** : `RideGroupPage` est supprimée, l'adresse `…/groupes/{groupId}` (la route `rideGroup`) ouvre la page de la sortie (`RideDetailPage`) sur ce groupe, choisi dans une barre « Tous » + un bouton par groupe. Le profil, les calques, la météo complète du parcours (`GroupWeatherSection`, `#meteo`), les personnes inscrites et le bouton « GPS » (à côté du nom du groupe) y sont, pour le groupe choisi ; « Tous » compare les groupes (cartes, tableau météo sur grand écran). Ce texte disait que la météo du parcours ne vivait que sur la page du groupe : elle est sur celle de la sortie. Le reste (meneur jamais replié sur `createdBy`, un seul bouton plein, clé des personnes inscrites, couleur de `routeColorsById`) tient toujours.

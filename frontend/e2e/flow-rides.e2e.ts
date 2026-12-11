@@ -1264,7 +1264,8 @@ test.describe('editing a ride that has registrations', () => {
     // ride's creator in its place.
     const { context: memberContext, page: memberPage } = await pageAs(browser, member)
     try {
-      await memberPage.goto(ridePath(team.slug, ride.slug))
+      // `?vue=tous`: the bare address of a ride of two groups opens the member's own (WEB-310).
+      await memberPage.goto(`${ridePath(team.slug, ride.slug)}?vue=tous`)
       await expect(
         main(memberPage).getByRole('heading', { name: ride.name, level: 1 })
       ).toBeVisible()

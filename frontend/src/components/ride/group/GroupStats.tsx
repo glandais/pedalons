@@ -19,7 +19,7 @@ export function GroupStats({
   /** The estimated arrival of the group's leg, when the forecast gives one. */
   arrival: string | undefined
   /**
-   * The « Départ » tile — off on a group's page, whose departure block above already gives it
+   * The « Départ » tile — off on the group chosen in the bar, whose departure block above already gives it
    * (docs/BRANDING.md §7.8).
    */
   showDeparture?: boolean

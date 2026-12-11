@@ -36,7 +36,7 @@ interface RideGroupCardProps {
   trackStroke?: TrackStroke
   /**
    * The group's leg of the ride's forecast, when it has one (OK or STALE): a line on the card, not
-   * a link — the whole weather is on the group's page.
+   * a link — the whole weather is under the group chosen in the bar.
    */
   weatherLeg?: WeatherLegDto
   /** Print the group's departure: its ride has groups leaving at different times. */

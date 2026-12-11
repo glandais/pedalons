@@ -15,7 +15,7 @@ export type AuthRequirement = 'public' | 'authenticated' | 'unauthenticated'
 export interface RouteParams {
   teamSlug?: string
   rideSlug?: string
-  /** A ride group's id (TSID), on the group's own page. */
+  /** A ride group's id (TSID), the address that opens the ride on that group (WEB-310). */
   groupId?: string
   postSlug?: string
   tripSlug?: string
@@ -171,7 +171,7 @@ export interface RouteConfig {
    * {@link redirect} — a 302 from the server, a replaced history entry on the client, never a
    * permanent redirect. It only READS the cache the prefetch filled, returns `undefined` when the
    * data it needs is missing (a failed or unauthorised prefetch: the page then falls back on its
-   * own), and never fetches. A ride group's page of a ride with at most one group leaves for the
+   * own), and never fetches. A group's address on a ride with at most one group leaves for the
    * ride's (ledger WEB-79). Kept apart from `redirect`, whose contract is a pure function of the URL.
    */
   dataRedirect?: (queryClient: QueryClient, params: RouteParams, url: URL) => string | undefined

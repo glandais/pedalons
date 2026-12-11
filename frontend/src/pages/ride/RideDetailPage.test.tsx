@@ -424,8 +424,10 @@ describe('RideDetailPage — a ride with one group is its group page (WEB-79)', 
     state.ride = ride({ groups: [group(), group({ id: 'g2', name: 'Cool' })] })
     state.weather = okWeather
     renderPage()
-    expect(screen.getByRole('link', { name: 'Rapide' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Cool' })).toBeTruthy()
+    // The cards: the weather table below also leads to each group (WEB-310)
+    const cards = within(screen.getByTestId('ride-groups'))
+    expect(cards.getByRole('link', { name: 'Rapide' })).toBeTruthy()
+    expect(cards.getByRole('link', { name: 'Cool' })).toBeTruthy()
     expect(screen.queryByTestId('group-stats')).toBeNull()
     // Everyone on the ride, under the groups, in their column — the solo ride's section.
     const section = screen.getByRole('region', { name: 'Personnes inscrites' })
@@ -451,7 +453,9 @@ describe('RideDetailPage — one trace per route, shared by the groups that ride
   afterEach(cleanup)
 
   const card = (name: string) =>
-    screen.getByRole('link', { name }).closest<HTMLElement>('.mantine-Paper-root')!
+    within(screen.getByTestId('ride-groups'))
+      .getByRole('link', { name })
+      .closest<HTMLElement>('.mantine-Paper-root')!
   const bar = (name: string) =>
     within(card(name))
       .getByTestId('group-track-color')
@@ -1471,5 +1475,172 @@ describe('RideDetailPage — a ride with at most one group has no group address 
     state.ride = ride({ groups: [group()] })
     renderPage(ALL)
     expect(screen.getByTestId('solo-group')).toBeTruthy()
+  })
+})
+
+describe('RideDetailPage — the groups’ weather table on « Tous » (WEB-310)', () => {
+  const summary = (overrides: Record<string, unknown> = {}) => ({
+    status: WeatherStatus.OK,
+    condition: 'CLEAR',
+    daylight: true,
+    temperature: 12,
+    temperatureMin: 9,
+    temperatureMax: 14,
+    maxPrecipitationProbability: 20,
+    wind: { speed: 15, direction: 225, compass: 'SW' },
+    ...overrides,
+  })
+  const withSummaries = (legs: ReturnType<typeof weatherLeg>[]) =>
+    ({ ...okWeather, legs }) as RideWeatherDto
+  const legs = () => [
+    weatherLeg('g1', { summary: summary() as never }),
+    weatherLeg('g2', {
+      summary: summary({ maxPrecipitationProbability: 60 }) as never,
+      startTime: '2026-10-08T07:10:00Z',
+      arrivalTime: '2026-10-08T09:30:00Z',
+    }),
+  ]
+
+  beforeEach(() => {
+    state.team = member
+  })
+  afterEach(cleanup)
+
+  const rows = () => screen.queryAllByTestId('group-weather-row')
+
+  it('has one row per group, the reader’s first, each leading to its group', () => {
+    state.weather = withSummaries(legs())
+    state.ride = registeredIn('g2')
+    renderPage(ALL)
+    const table = screen.getByTestId('group-weather-table')
+    // full width, out of the 440 px column
+    expect(table.closest('.detail-side')).toBeNull()
+    expect(rows()).toHaveLength(2)
+    const first = within(rows()[0])
+    expect(first.getByRole('link', { name: 'Cool' }).getAttribute('href')).toBe(groupUrl('g2'))
+    // start, arrival, temperature, wind, rain: the leg's own figures
+    const text = plain(rows()[0].textContent)
+    expect(text).toContain('07:10')
+    expect(text).toContain('09:30')
+    expect(text).toContain('9–14')
+    expect(text).toContain('15')
+    expect(text).toContain('60')
+    expect(within(rows()[1]).getByRole('link', { name: 'Rapide' })).toBeTruthy()
+  })
+
+  it("scrolls to the chosen group's « Météo du parcours », not to the bar", async () => {
+    state.weather = withSummaries(legs())
+    state.ride = registeredIn('g2')
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    renderPage(ALL)
+    fireEvent.click(within(rows()[1]).getByRole('link', { name: 'Rapide' }))
+    await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+    const target = scrollIntoView.mock.contexts[0] as Element
+    expect(target.id).toBe('meteo')
+    expect(target.querySelector('#group-weather-title')).not.toBeNull()
+  })
+
+  it('shows only on a wide screen, by CSS, and keeps the departure section', () => {
+    state.weather = withSummaries(legs())
+    state.ride = two()
+    renderPage()
+    expect(screen.getByTestId('group-weather-table').classList.contains('ride-wide-only')).toBe(
+      true
+    )
+    expect(screen.getByRole('region', { name: 'Météo au départ' })).toBeTruthy()
+  })
+
+  it('says « – » for a leg with no forecast, never a guess', () => {
+    state.weather = withSummaries([
+      weatherLeg('g1', { summary: summary() as never }),
+      weatherLeg('g2', { status: WeatherStatus.NOT_YET_AVAILABLE }),
+    ])
+    state.ride = two()
+    renderPage()
+    expect(rows()).toHaveLength(2)
+    expect(plain(rows()[1].textContent)).toContain('–')
+    expect(plain(rows()[1].textContent)).not.toContain('°')
+  })
+
+  it('is absent without a forecast, with a single leg, and on a chosen group', () => {
+    state.weather = { ...okWeather, status: WeatherStatus.UNAVAILABLE, legs: [] }
+    state.ride = two()
+    renderPage()
+    expect(screen.queryByTestId('group-weather-table')).toBeNull()
+    cleanup()
+    state.weather = withSummaries([weatherLeg('g1', { summary: summary() as never })])
+    renderPage()
+    expect(screen.queryByTestId('group-weather-table')).toBeNull()
+    cleanup()
+    state.weather = withSummaries(legs())
+    renderPage(groupUrl('g1'))
+    expect(screen.queryByTestId('group-weather-table')).toBeNull()
+  })
+})
+
+describe('RideDetailPage — the join button stuck at the foot of a phone (WEB-310)', () => {
+  beforeEach(() => {
+    state.team = member
+    state.weather = okWeather
+    state.join = vi.fn()
+    state.switchTo = vi.fn()
+  })
+  afterEach(cleanup)
+
+  const stuck = () => screen.queryByTestId('group-join-bar')
+
+  it('holds « Rejoindre » of the group chosen, and the panel has no other', () => {
+    state.ride = two()
+    renderPage(groupUrl('g1'))
+    expect(within(stuck()!).getByRole('button', { name: 'Rejoindre' })).toBeTruthy()
+    const inPanel = within(screen.getByTestId('group-panel')).getByRole('button', {
+      name: 'Rejoindre',
+    })
+    // The panel's, hidden below 64em by CSS: the two never show together
+    expect(inPanel.closest('.ride-wide-only')).not.toBeNull()
+    fireEvent.click(within(stuck()!).getByRole('button', { name: 'Rejoindre' }))
+    expect(state.join).toHaveBeenCalledWith('g1')
+  })
+
+  it('holds « Changer pour » for a reader registered in another group', () => {
+    state.ride = registeredIn('g2')
+    renderPage(groupUrl('g1'))
+    fireEvent.click(within(stuck()!).getByRole('button', { name: 'Changer pour Rapide' }))
+    expect(state.switchTo).toHaveBeenCalledWith('g1')
+  })
+
+  it('wraps a long group name instead of cutting it', () => {
+    const name = 'Les rapides du dimanche matin, départ groupé de la place du marché'
+    const registered = registeredIn('g2')
+    state.ride = {
+      ...registered,
+      groups: registered.groups!.map((g) => (g.id === 'g1' ? { ...g, name } : g)),
+    }
+    renderPage(groupUrl('g1'))
+    const button = within(stuck()!).getByRole('button', { name: `Changer pour ${name}` })
+    const label = button.querySelector<HTMLElement>('.mantine-Button-label')
+    expect(label?.style.whiteSpace).toBe('normal')
+    expect(button.style.height).toBe('auto')
+  })
+
+  it('sticks nothing for « Complet », a group of the reader, « Tous » or a solo ride', () => {
+    state.ride = two({ groups: [group({ full: true, countParticipants: 12 }), cool()] })
+    renderPage(groupUrl('g1'))
+    expect(stuck()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Complet' })).toBeTruthy()
+    cleanup()
+    state.ride = registeredIn('g1')
+    renderPage(groupUrl('g1'))
+    expect(stuck()).toBeNull()
+    cleanup()
+    state.ride = two()
+    renderPage()
+    expect(stuck()).toBeNull()
+    cleanup()
+    state.ride = ride({ groups: [group()] })
+    renderPage()
+    expect(stuck()).toBeNull()
   })
 })

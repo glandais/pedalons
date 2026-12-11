@@ -3,7 +3,7 @@ import type { RideDto, RideGroupDto, RideWeatherDto, WeatherLegDto } from '@/api
 /**
  * A « solo » ride has exactly one group: its page is also its group's page (ledger WEB-79) — no
  * separate group page, no group picker, no « Voir le groupe » link. A ride with several groups
- * keeps one card per group, each linking to the group's own page (WEB-77).
+ * keeps one card per group and a bar to choose one in place (WEB-310).
  *
  * The one predicate, written once for the web client: the ride page, its prefetch, the weather
  * block and the group route's redirect all read it.

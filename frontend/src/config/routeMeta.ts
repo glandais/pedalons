@@ -351,8 +351,7 @@ export const rideMeta: RouteMetaFn = (ctx) => {
 
 // === ride-group =============================================================================
 /**
- * A group's facts for a preview: its departure, pace, distance and riders — the group page's
- * description, and a solo ride's (ledger WEB-79), whose page is its group's.
+ * A group's facts for a preview: its departure, pace, distance and riders — the description of a group's address, and a solo ride's (ledger WEB-79), whose page is its group's.
  */
 function groupFacts(group: RideGroupDto, ride: RideDto, ctx: RouteMetaContext) {
   return [

@@ -926,3 +926,35 @@ body {
 .group-bar-anchor {
   scroll-margin-top: var(--app-shell-header-height);
 }
+
+/* A ride's page, groups chosen in place (docs/LEDGER_*.md WEB-310): what only the side-by-side layout
+   (64em, as `.detail-layout`) shows — the groups' weather table, a join button that is stuck at the
+   foot of the screen below it instead. CSS, not a media query in React: the server's render is the
+   page's, with no jump when it hydrates. */
+.ride-wide-only {
+  display: none;
+}
+@media (min-width: 64em) {
+  .ride-wide-only {
+    display: revert;
+  }
+}
+
+/* « Rejoindre » / « Changer pour… » of the group chosen, on a phone: stuck at the bottom of the screen,
+   in the page's flow (last in the page, so the end of the page is never covered), above the safe area
+   of iOS. */
+.group-join-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  margin-top: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
+    calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-body);
+}
+@media (min-width: 64em) {
+  .group-join-bar {
+    display: none;
+  }
+}

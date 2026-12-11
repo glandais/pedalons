@@ -15,7 +15,7 @@ export interface ScrollToAnchorOptions {
 /**
  * Scrolls once to `#anchor` when the URL carries it and the section exists (`ready`): a section
  * rendered after the data is read appears after the browser gave up looking for it. The weather's
- * `#meteo` on a group's page (WEB-77) and on a ride's (WEB-79). With `settleMs`, it follows the
+ * `#meteo` of a group chosen on a ride's page (WEB-77, WEB-310) and of a solo ride (WEB-79). With `settleMs`, it follows the
  * layout while it settles, as iOS Safari has no scroll anchoring (docs/LEDGER_*.md WEB-134).
  */
 export function useScrollToAnchor(

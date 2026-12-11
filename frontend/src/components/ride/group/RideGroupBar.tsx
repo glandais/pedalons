@@ -59,6 +59,7 @@ export function RideGroupBar({
   }, [])
 
   // The chosen group stays in sight in the scrolling row, centred; the page itself does not move.
+  // Again when a registration reorders the row (the reader's group moves right after « Tous »).
   useLayoutEffect(() => {
     const el = bar.current
     const item = el?.querySelector<HTMLElement>('[aria-current]')
@@ -66,7 +67,7 @@ export function RideGroupBar({
     const a = el.getBoundingClientRect()
     const b = item.getBoundingClientRect()
     el.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2)
-  }, [shownId])
+  }, [shownId, ride.registeredGroupId])
 
   return (
     <Box

@@ -10,7 +10,7 @@ You need a Garmin Connect, Hammerhead or Wahoo account. To browse your rides on 
 
 ## Send a route
 
-1. On a route, a ride, a group or a trip stage, tap **GPS**.
+1. On a route, a ride or a trip stage, tap **GPS**.
    ![The GPS button, at the top of a route's page](send-to-gps-button)
 2. Tap **To a device**, then the service.
 

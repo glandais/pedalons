@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { ActionIcon, Box, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Box, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import {
   IconArrowUp,
   IconArrowsMaximize,
   IconBolt,
-  IconChevronLeft,
-  IconChevronRight,
   IconGps,
   IconMapPin,
   IconUsers,
@@ -24,10 +22,10 @@ import { DemoMap } from './DemoMap'
 import { DEMO_GROUP_A, DEMO_TIMEZONE, arrivalOf } from './demoScenario'
 
 /**
- * The ride page opened on one group (`RideDetailPage`, WEB-310), drawn inert for the group the ride's cards offer to
- * join: the switcher between sibling groups, the departure, the facts, the trace on the map
- * coloured by its slope, with its scale, and
- * the number of people signed up — a count, never a name or a face.
+ * The ride's page opened on one group (`RideDetailPage`, WEB-310), drawn inert: the bar of groups
+ * (« Tous » then one each, the one joined first), the group's name with « GPS » and the switch beside it, the departure,
+ * the facts, the trace on the map coloured by its slope, with its scale, and the number of people
+ * signed up — a count, never a name or a face.
  */
 export function GroupPageVisual() {
   const { t } = useTranslation()
@@ -61,24 +59,16 @@ export function GroupPageVisual() {
     <VisualFrame color={PUBLICATION_TYPE_COLORS.RIDE}>
       <Paper withBorder radius="md" p="md" bg="var(--mantine-color-body)">
         <Stack gap="sm">
-          <Group gap="xs" wrap="nowrap">
-            <ActionIcon component="span" variant="default" size="lg" disabled>
-              <IconChevronLeft size={18} />
-            </ActionIcon>
-            <Box style={{ flex: 1, minWidth: 0 }}>
-              <FakeSegments
-                active={0}
-                items={[
-                  option('features.demo.ride.groupA', 12),
-                  option('features.demo.ride.groupB', 9),
-                  option('features.demo.ride.groupC', 15),
-                ]}
-              />
-            </Box>
-            <ActionIcon component="span" variant="default" size="lg">
-              <IconChevronRight size={18} />
-            </ActionIcon>
-          </Group>
+          <FakeSegments
+            active={2}
+            columns="minmax(0, 0.6fr) repeat(3, minmax(0, 1fr))"
+            items={[
+              t('rides.group.all'),
+              option('features.demo.ride.groupB', 9),
+              option('features.demo.ride.groupA', 12),
+              option('features.demo.ride.groupC', 15),
+            ]}
+          />
 
           <Group justify="space-between" align="flex-end" gap="xs" wrap="wrap">
             <Stack gap={2}>
@@ -88,11 +78,11 @@ export function GroupPageVisual() {
               <Title order={3}>{t('features.demo.ride.groupA')}</Title>
             </Stack>
             <Group gap={6}>
-              <DemoButton size="xs">
-                {t('rides.detail.groups.switchTo', { group: t('features.demo.ride.groupA') })}
-              </DemoButton>
               <DemoButton size="xs" variant="default" leftSection={<IconGps size={14} />}>
                 {t('routes.gps.button')}
+              </DemoButton>
+              <DemoButton size="xs">
+                {t('rides.detail.groups.switchTo', { group: t('features.demo.ride.groupA') })}
               </DemoButton>
             </Group>
           </Group>

@@ -2,11 +2,11 @@ import { z } from 'zod'
 import type { GetRideParticipantsParams } from '@/api/dto'
 import { COMMON_ALIAS, pageField, searchField } from './common'
 
-/** The page size of every participants list — the modal's and the group page's. */
+/** The page size of every participants list — the modal's and the chosen group's. */
 export const PARTICIPANTS_PAGE_SIZE = 50
 
 /**
- * The participants section of a group's page: its search and page live in the query string. No
+ * The participants section of the group chosen on a ride's page: its search and page live in the query string. No
  * `size`: the list always reads {@link PARTICIPANTS_PAGE_SIZE}, whatever a hand-edited URL says.
  */
 export const groupParticipantFiltersSchema = z.object({

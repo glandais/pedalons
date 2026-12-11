@@ -24,7 +24,7 @@ export interface GroupMembershipError {
 }
 
 /**
- * Joining, leaving and switching a ride's groups, for the ride page and a group's own page alike.
+ * Joining, leaving and switching a ride's groups, whichever group the ride's page shows.
  *
  * The cache is flipped optimistically (`registered` on the ride and on the group, the group's
  * count with it, so a card does not show « 8/20 » next to a freshly-added avatar — a switch moves
@@ -129,7 +129,7 @@ export function useRideGroupMembership(teamSlug: string, rideSlug: string) {
         },
         onSettled: () => {
           void queryClient.invalidateQueries({ queryKey: rideQueryKey })
-          // The group page lists its riders: every page and search of the ride's lists.
+          // The ride's page lists the riders of the group chosen: every page and search of the ride's lists.
           void queryClient.invalidateQueries({
             queryKey: getGetRideParticipantsQueryKey(teamSlug, rideSlug),
           })

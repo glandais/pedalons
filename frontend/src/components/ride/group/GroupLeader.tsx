@@ -6,7 +6,7 @@ import { UserAvatar } from '@/components/common/UserAvatar'
 
 /**
  * The group's leader — only when one is designated (`RideGroupDto.leader`, null in the common
- * case), **never** the ride's creator. `framed` draws it in its own Paper (the group's page);
+ * case), **never** the ride's creator. `framed` draws it in its own Paper (the chosen group's column);
  * without, it is a line inside a block that already has one (a solo ride's group panel).
  */
 export function GroupLeader({ group, framed = true }: { group: RideGroupDto; framed?: boolean }) {

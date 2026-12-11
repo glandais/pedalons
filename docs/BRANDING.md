@@ -946,8 +946,8 @@ Une personne non membre voit le compte, jamais les noms.
 page**, en tête des actions, pour le groupe de la personne qui lit (rien pour qui n'est inscrit
 dans aucun groupe), ou, quand la sortie n'a qu'un groupe, dès qu'il a un parcours, inscription ou
 pas, même terminée ou annulée : sa page est celle du groupe (ledger `WEB-286`) ;
-de même dans l'en-tête d'un voyage sans étapes qui a son propre parcours ; sur les pages d'un groupe et d'une étape, dans la barre d'actions, avant
-« Modifier » ; plus sur la carte d'un groupe (ledger `WEB-203`). **Dans l'application**, il est en
+de même dans l'en-tête d'un voyage sans étapes qui a son propre parcours ; sur une étape, dans la barre d'actions, avant
+« Modifier » ; sur une sortie dont un groupe est choisi dans la barre, à côté du nom de ce groupe (et non plus dans l'en-tête, qui garde celui de « Tous ») ; plus sur la carte d'un groupe (ledger `WEB-203`). **Dans l'application**, il est en
 contour, sur une ligne sous les badges de l'en-tête (en tête du corps sur la page d'un groupe, qui
 n'a pas de bloc d'identité), avec les mêmes règles : sur une sortie, pour le groupe de la personne
 qui lit, le groupe en sous-titre quand la sortie en a plusieurs ; sur un groupe et une étape, dès

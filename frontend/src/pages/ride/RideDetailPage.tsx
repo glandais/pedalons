@@ -31,6 +31,8 @@ import { useAuth } from '../../hooks/useAuth'
 import { EmptyState } from '../../components/common/EmptyState'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
+import { GroupJoinActions } from '../../components/ride/group/GroupJoinActions'
+import { GroupWeatherTable } from '@/components/weather/GroupWeatherTable'
 import { RideGroupCard } from '../../components/ride/RideGroupCard'
 import { TeamContextBanner } from '../../components/team/TeamContextBanner'
 import { rideMapRoutes, rideMapWinds, routeItemId } from './rideMapRoutes'
@@ -226,7 +228,8 @@ export function RideDetailPage() {
   const barAnchor = useRef<HTMLDivElement>(null)
   const shownId = shown?.id
   const previousView = useRef({ key: location.key, shownId })
-  const chosenHere = (location.state as { keepScroll?: boolean } | null)?.keepScroll === true
+  const navState = location.state as { keepScroll?: boolean; scrollTo?: string } | null
+  const chosenHere = navState?.keepScroll === true
   useEffect(() => {
     const was = previousView.current
     previousView.current = { key: location.key, shownId }
@@ -234,6 +237,13 @@ export function RideDetailPage() {
     const changed = was.shownId !== shownId
     if (changed && !was.shownId && navigationType === 'PUSH' && bareUrl === false && rideSlug) {
       setKept({ rideSlug, groupId: null })
+    }
+    // A row of « Météo des groupes » leads to that group's « Météo du parcours », not to the bar.
+    const target = navState?.scrollTo ? document.getElementById(navState.scrollTo) : null
+    if (target) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      target.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
+      return
     }
     const el = barAnchor.current
     if (!el) return
@@ -379,6 +389,10 @@ export function RideDetailPage() {
     })
   }
 
+  // « Rejoindre » or « Changer pour… » of the group chosen: stuck at the foot of a phone's screen, and
+  // only there (WEB-310). « Complet » and the groups with no action stick nothing.
+  const stuckAction = !!shown && (groupAction(ride, shown) === 'join' || canSwitchTo(ride, shown))
+
   const handleJoinGroup = membership.join
   const handleLeaveGroup = membership.leave
 
@@ -485,6 +499,7 @@ export function RideDetailPage() {
                     action={groupAction(ride, one)}
                     membership={membership}
                     canSwitch={!!shown && canSwitchTo(ride, shown)}
+                    joinOnWideOnly={stuckAction}
                     canLeave={
                       solo ? groupAction(ride, one) === 'leave' : canLeaveFromGroupPage(ride, one)
                     }
@@ -595,8 +610,7 @@ export function RideDetailPage() {
                 </>
               )}
             </Box>
-
-            {/* Weather at the meeting point; each group's route is on the group's own page (WEB-77).
+            {/* Weather at the meeting point; each group's route follows the group chosen in the bar (WEB-310).
               A solo ride has its group's « Météo du parcours » instead, full width below. */}
             {!one && (
               <Box
@@ -675,6 +689,21 @@ export function RideDetailPage() {
           )}
         </Box>
 
+        {/* The groups' weather side by side: full width under the column and the map, the column (440 px
+          beside a map) is too narrow for the table's six columns (WEB-310). */}
+        {!one && (
+          <Box mb="lg">
+            <ErrorBoundary variant="inline">
+              <GroupWeatherTable
+                ride={ride}
+                weather={weather.data}
+                groupTo={groupTo}
+                trackStrokeOf={trackStrokeOf}
+              />
+            </ErrorBoundary>
+          </Box>
+        )}
+
         {/* A solo ride's page is its group's (WEB-79): its whole route weather, full width under the
           column and the map — its timeline needs the room —, before the comments. No « Météo au
           départ » then: the verdicts already give the departure. */}
@@ -727,6 +756,19 @@ export function RideDetailPage() {
         )}
 
         {statusActions.dialogs}
+
+        {/* Last in the page, so that it never covers its end; a phone only (`.group-join-bar`) */}
+        {shown && stuckAction && (
+          <div className="group-join-bar" data-testid="group-join-bar">
+            <GroupJoinActions
+              action={groupAction(ride, shown)}
+              group={shown}
+              membership={membership}
+              canSwitch={canSwitchTo(ride, shown)}
+              fullWidth
+            />
+          </div>
+        )}
       </Box>
     </Container>
   )

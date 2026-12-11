@@ -54,7 +54,7 @@ interface RouteWeatherProps {
   /** The ride's zone: passages are rendezvous read in it (docs/LEDGER_*.md API-60). */
   timezone?: string
   /**
-   * The selected point, when the page holds it (ledger WEB-117: the group's page shares it with
+   * The selected point, when the page holds it (ledger WEB-117: the ride's page shares it with
    * the badges of its map). Left out, the component keeps its own, starting on the first point.
    */
   selection?: RouteWeatherSelection
