@@ -2,9 +2,9 @@
 id: ISSUE-5
 title: "Visiteurs non connectés"
 status: open
-kind: tests
+kind: recette
 priority: P2
-e2e: web:written
+e2e: web:green
 recette: browser:todo prod:todo
 verified: 2026-12-11
 ---
@@ -38,6 +38,5 @@ calcule avant le masquage propre aux visiteurs, sinon un membre et un visiteur a
 
 ## Reste à faire
 
-- Lancer les tests backend, puis `feedback-visitor.e2e.ts` sur la pile e2e.
 - Recette : formulaire en navigation privée ; en production, deux réseaux ne doivent pas partager un compteur
   (`docs/OPERATIONS.md`, « Visitors' feedback »).
