@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **887 entrées livrées**, et des 26 entrées encore ouvertes dont une part l'est.
+Index des **887 entrées livrées**, et des 27 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -226,6 +226,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement — en partie, le reste est ouvert
 - [x] [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page — en partie, le reste est ouvert
 - [x] [`WEB-309`](ledger/WEB/WEB-309.md) Carte en mode « Météo » au téléphone : la pastille du départ sortait de la carte — 2026-12-11
+- [x] [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site — en partie, le reste est ouvert
 - [x] [`WEB-307`](ledger/WEB/WEB-307.md) Tableau de bord d'équipe : plus de bloc vide, les dernières sorties ou la description à la place — 2026-12-11
 - [x] [`WEB-306`](ledger/WEB/WEB-306.md) Carte : libellés du fond dans la langue de l'interface (styles par langue de cycling-style) — 2026-12-09
 - [x] [`WEB-305`](ledger/WEB/WEB-305.md) Canal de changements : prédicat mort, types et natures inconnus, écouteurs de sleep, tests sur des clés fictives — 2026-12-09

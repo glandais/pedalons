@@ -84,3 +84,11 @@ describe('MarkdownDisplay links', () => {
     expect(screen.getByRole('link', { name: 'Piège' })).toHaveAttribute('target', '_blank')
   })
 })
+
+describe('MarkdownDisplay tables (WEB-308)', () => {
+  it('reads an escaped « | » as text of its cell, in code too', () => {
+    renderMd('| a | b |\n| --- | --- |\n| x \\| y | `p\\|q` |')
+    const cells = screen.getAllByRole('cell')
+    expect(cells.map((cell) => cell.textContent)).toEqual(['x | y', 'p|q'])
+  })
+})
