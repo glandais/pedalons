@@ -90,24 +90,24 @@ fi
 # The commit, then the exact working tree (tracked diff + untracked files), onto the remote clone,
 # which stays on a detached HEAD. `git clean` without -x keeps its ignored .e2e/ (JWT keys, files).
 #
-# The help centre's pictures are in Git LFS, and that clone has no remote to download them from: their
-# LFS objects go first, so that its own git-lfs writes the files and sees them unmodified. The store
+# The help centre's pictures and the backend tests' map tiles are in Git LFS, and that clone has no
+# remote to download them from: their LFS objects go first, so that its own git-lfs writes the files and sees them unmodified. The store
 # captures, in LFS too, stay pointers there (lfs.fetchexclude). Pictures changed since the commit go
 # as files: a patch of them only holds pointers.
 sync_remote() {
-  local sha captures=frontend/src/pages/help/captures
+  local sha captures=frontend/src/pages/help/captures tiles=backend/src/test/tiles
   # No AppleDouble « ._ » files in macOS's archives: the remote tree would never be clean.
   export COPYFILE_DISABLE=1
   sha="$(git -C "$ROOT" rev-parse HEAD)"
   echo "recette: syncing ${sha:0:12} + working tree to $HOST:~/$REMOTE_DIR"
   git -C "$ROOT" push -q --no-verify --force "$HOST:$REMOTE_DIR" HEAD:refs/heads/e2e
-  git -C "$ROOT" lfs ls-files --long --include="$captures/*" "$sha" |
+  git -C "$ROOT" lfs ls-files --long --include="$captures/*,$tiles/*" "$sha" |
     awk '{ print substr($1, 1, 2) "/" substr($1, 3, 2) "/" $1 }' |
     tar -C "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/lfs/objects" --no-xattrs -T - -cf - |
     ssh "$HOST" "mkdir -p ~/$REMOTE_DIR/.git/lfs/objects && tar -C ~/$REMOTE_DIR/.git/lfs/objects -xf -"
   # `lfs checkout`: git leaves alone the pictures it takes for up to date, pointers included.
   ssh "$HOST" "cd ~/$REMOTE_DIR && git config lfs.fetchexclude 'mobile/screenshots' &&
-    git checkout -q -f --detach $sha && git clean -fdq && git lfs checkout '$captures/*' >/dev/null"
+    git checkout -q -f --detach $sha && git clean -fdq && git lfs checkout '$captures/*' '$tiles/*' >/dev/null"
   git -C "$ROOT" diff HEAD --binary -- . ":!$captures" |
     ssh "$HOST" "cd ~/$REMOTE_DIR && git apply --allow-empty"
   (cd "$ROOT" && git ls-files -z --others --exclude-standard | tar --no-xattrs --null -T - -cf -) |

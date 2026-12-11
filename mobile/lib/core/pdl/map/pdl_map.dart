@@ -249,6 +249,11 @@ class _PdlMapState extends State<PdlMap> {
   /// recadrer là ramènerait la caméra après un geste.
   double? _fittedWidth;
 
+  /// La largeur vient de changer et la place du bas n'est pas encore remesurée :
+  /// un cadrage demandé entre-temps (un `idle` de la carte) prendrait celle de
+  /// l'ancienne orientation, le sud du tracé sous le tiroir (MOB-230).
+  int _pendingResizes = 0;
+
   /// La carte a changé de taille depuis le dernier repos. Les bornes et les
   /// pastilles se projettent à chaque mouvement de la caméra ; un changement
   /// de taille n'en est pas un, et elles resteraient là où l'ancienne vue les
@@ -485,6 +490,7 @@ class _PdlMapState extends State<PdlMap> {
         _lastSize?.width == _fittedWidth) {
       return;
     }
+    if (_pendingResizes > 0) return;
     // Pas encore prêt : `_fittedBox` reste tel quel, et le premier `idle`
     // rejouera ce même calcul.
     final Size? size = _lastSize;
@@ -638,9 +644,13 @@ class _PdlMapState extends State<PdlMap> {
               // Deux images : le tiroir du bas, mesuré à la fin de celle-ci,
               // n'a pas la même hauteur à l'horizontale, et n'est publié qu'à
               // la suivante.
+              _pendingResizes++;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 WidgetsBinding.instance
-                  ..addPostFrameCallback((_) => _fit())
+                  ..addPostFrameCallback((_) {
+                    _pendingResizes--;
+                    _fit();
+                  })
                   ..scheduleFrame();
               });
             }

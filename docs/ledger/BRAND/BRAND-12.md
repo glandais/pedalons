@@ -1,43 +1,11 @@
 ---
 id: BRAND-12
 title: "Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes"
-status: open
+status: done
 size: "M"
-kind: recette
-priority: P2
-recette: browser:done android:todo ios:todo
-verified: 2026-12-09
+recette: browser:done android:done ios:done
+done: 2026-12-11
 ---
-
-## Reste à faire
-
-`BRAND-12` **Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes** — le
-code est livré (ci-dessous) ; il reste à le **voir** :
-
-1. **Recette des tracés** dans un navigateur et sur les deux téléphones (`recette: browser android ios`) :
-   un tracé seul, plusieurs parcours (le 8e tireté), la carte de tous les parcours et son survol, la
-   retouche (origine, proposition retenue, portion modifiée au-dessus), le générateur, le planificateur
-   (ligne droite en tiretés, mini-carte), le mode Météo, et sur chaque fond : Route, Gravel, OSM, IGN,
-   SCAN 25, Michelin, les trois satellites et Route sombre. La barre d'une fiche de groupe ou d'étape a
-   la couleur de son tracé sur un fond clair comme sur un satellite.
-2. **Recette de l'ombrage déclaré** (livré le 2026-12-01, ci-dessous) dans un navigateur et sur les deux
-   téléphones : activer l'ombrage avec un tracé affiché (il reste dessous), changer de fond ombrage actif,
-   SCAN 25 et Michelin grisés ; puis refaire la mesure des fonds ombrés (`areas.shaded` de
-   `contracts/map-basemap-samples.yaml`, même méthode) et repasser `check-map-colors.mjs`.
-3. ~~**Retouche mobile**~~ : vue le 8 décembre 2026 sur un Pixel 6a (fond Route sombre), la portion modifiée passe bien
-   au-dessus du parcours retouché. Le générateur y a été vu aussi.
-
-**Vu le 8 décembre 2026 dans un navigateur** (Chromium, pile e2e) : un parcours seul et une sortie de neuf groupes (8e et
-9e tiretés) sur Route et Gravel clairs et sombres, OSM, IGN, SCAN 25, Michelin et les satellites IGN et Esri (le troisième
-n'est pas servi sur cette pile). Le parcours seul a aussi été vu ombrage actif : il reste au-dessus, SCAN 25 et Michelin ne
-changent pas. Restent dans un navigateur : la carte de tous les parcours et son survol, la retouche, le générateur, le
-planificateur, le mode Météo, le changement de fond ombrage actif et la nouvelle mesure des fonds ombrés ; et tout le
-point 1 et le point 2 sur les deux téléphones.
-
-**Vu le 9 décembre 2026 dans un navigateur** (staging `99a0540`) : la carte de tous les parcours et son survol, la retouche, le
-générateur, le planificateur, le mode Météo, et sept fonds changés l'un après l'autre ombrage actif (SCAN 25 et Michelin grisés).
-Deux défauts : la mini-carte sans tracé (`WEB-296`) et les tiretés perdus en mode Pente (`WEB-298`). Restent la nouvelle mesure des fonds
-ombrés et les deux téléphones.
 
 ## Livré
 
@@ -122,3 +90,11 @@ Le 2026-12-01, les palettes branchées (contrat d'API inchangé ; plan archivé
   `tokens.json` ; l'artefact claude.ai reste à republier, ledger `BRAND-11`), `CLAUDE.md`. Le planificateur
   embarqué du mobile (`mobile/assets/planner/`) est reconstruit.
 - Reste ouvert : la recette ci-dessus.
+
+**Recette** : navigateur les 8 et 9 décembre 2026, Android et iOS le 11 décembre : neuf parcours (8e et 9e tiretés) sur les
+huit fonds servis et Route sombre, ombrage actif sous les tracés, SCAN 25 et Michelin grisés, mode Météo, ligne droite du
+planificateur en tiretés. La mini-carte n'existe qu'à la souris. La retouche et le générateur, vus sur Android le 8 décembre,
+ne l'ont pas été sur iOS : la pile e2e n'a pas leur moteur.
+
+**Fonds ombrés remesurés le 11 décembre 2026** (`areas.shaded`) ; SCAN 25 et Michelin n'en ont plus, l'ombrage n'y est pas
+posé. `check-map-colors.mjs` : aucune erreur.

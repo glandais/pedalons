@@ -85,6 +85,7 @@ export function PlannerBottomBar({
     >
       {/* The name says what the tap does; the figures are its description. */}
       <UnstyledButton
+        className="planner-summary-button"
         w="100%"
         h={48}
         px="sm"

@@ -566,12 +566,15 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
         );
         return (items: r.members, total: r.total);
       },
-      itemBuilder: (BuildContext _, MemberDto m, VoidCallback onTap) =>
-          PdlPersonRow(
-            name: m.user.displayName,
-            imageUrl: m.user.avatarUrl,
-            onTap: onTap,
-          ),
+      itemBuilder: (BuildContext _, MemberDto m, VoidCallback onTap) => Padding(
+        // La rangée n'a pas de marge à elle : l'avatar touchait le bord.
+        padding: const EdgeInsets.symmetric(horizontal: PdlSpacing.section),
+        child: PdlPersonRow(
+          name: m.user.displayName,
+          imageUrl: m.user.avatarUrl,
+          onTap: onTap,
+        ),
+      ),
     );
   }
 

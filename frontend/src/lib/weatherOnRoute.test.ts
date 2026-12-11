@@ -434,6 +434,27 @@ describe('badges and the map controls (WEB-190)', () => {
     expect(spreadBadges([{ x: 300, y: 100 }], 72, 26, room)).toEqual([{ dx: 0, dy: 0 }])
   })
 
+  it('raises a start badge above a credit that spans the map, never out of it (WEB-309)', () => {
+    const phone = {
+      obstacles: [{ left: 5, top: 250, right: 335, bottom: 310 }],
+      width: 342,
+    }
+    const [first, second] = spreadBadges(
+      [
+        { x: 168, y: 265 },
+        { x: 168, y: 265 },
+      ],
+      72,
+      26,
+      phone
+    )
+    expect(first).toEqual({ dx: 0, dy: -29 })
+    expect(second).toEqual({ dx: 0, dy: -56 })
+    // Nowhere above either: it slides aside, as before
+    const full = { obstacles: [{ left: 5, top: 0, right: 335, bottom: 310 }], width: 342 }
+    expect(spreadBadges([{ x: 168, y: 265 }], 72, 26, full)[0].dy).toBe(0)
+  })
+
   it('drops a point en route that a control covers, keeps the start', () => {
     const placed = layoutBadges(
       [

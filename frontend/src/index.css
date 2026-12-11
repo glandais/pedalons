@@ -300,6 +300,12 @@
   background-color: var(--ml-c-bg-3);
 }
 
+/* The summary of the planner's bottom bar spans the width: without this, nothing says it is being
+   pressed (docs/LEDGER_*.md WEB-161). */
+.planner-summary-button:active {
+  background-color: var(--mantine-color-default-hover);
+}
+
 .map-toolbar-button:disabled {
   cursor: not-allowed;
   opacity: var(--ml-o-disabled);

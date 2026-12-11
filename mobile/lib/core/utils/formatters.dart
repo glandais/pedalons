@@ -419,17 +419,19 @@ class AppFormatters {
   static DateTime displayWallClockToUtc(DateTime wall) {
     final tz.Location? zone = _displayZone;
     if (wall.isUtc || zone == null) return wall.toUtc();
-    return tz.TZDateTime(
-      zone,
-      wall.year,
-      wall.month,
-      wall.day,
-      wall.hour,
-      wall.minute,
-      wall.second,
-      wall.millisecond,
-      wall.microsecond,
-    ).toUtc();
+    return _plainUtc(
+      tz.TZDateTime(
+        zone,
+        wall.year,
+        wall.month,
+        wall.day,
+        wall.hour,
+        wall.minute,
+        wall.second,
+        wall.millisecond,
+        wall.microsecond,
+      ),
+    );
   }
 
   /// Lit un instant ISO 8601 du contrat et le ramène au fuseau d'affichage ;
@@ -476,16 +478,27 @@ class AppFormatters {
     if (wall.isUtc) return wall;
     final tz.Location? location = _entityZone(zone);
     if (location == null) return displayWallClockToUtc(wall);
-    return tz.TZDateTime(
-      location,
-      wall.year,
-      wall.month,
-      wall.day,
-      wall.hour,
-      wall.minute,
-      wall.second,
-    ).toUtc();
+    return _plainUtc(
+      tz.TZDateTime(
+        location,
+        wall.year,
+        wall.month,
+        wall.day,
+        wall.hour,
+        wall.minute,
+        wall.second,
+      ),
+    );
   }
+
+  /// L'instant de [date], en `DateTime` de Dart : un `TZDateTime` garderait
+  /// son propre `toLocal()`, qui rend l'heure UTC et non celle de l'appareil
+  /// (docs/LEDGER_*.md MOB-243).
+  static DateTime _plainUtc(tz.TZDateTime date) =>
+      DateTime.fromMicrosecondsSinceEpoch(
+        date.microsecondsSinceEpoch,
+        isUtc: true,
+      );
 
   static DateTime _wall(tz.TZDateTime wall) => DateTime(
     wall.year,

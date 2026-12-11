@@ -8,6 +8,8 @@
 #   https://www.pedalons.fr/outils-gpx/carte?map=11.43/45.1953/5.7622 (Grenoble, z11,4 : ville,
 #   vallée, forêts et rochers), en lisant les pixels du canvas MapLibre, classes de 16 niveaux par
 #   canal, « Carte claire » activée, terrain 3D coupé. Sans ombrage (`flat`) et avec (`shaded`).
+#   `shaded` remesuré le 2026-12-11, l'ombrage étant déclaré par fond (BRAND-12) : SCAN 25 et Michelin
+#   n'en reçoivent plus, ils n'ont donc que `flat`.
 # `features` : couleurs des traits du fond (routes, chemins, pistes, eau) qu'un tracé peut longer ou
 #   croiser. Lues dans les styles vectoriels ; pour les fonds raster, celles des légendes connues.
 #   Un trait fin couvre peu de surface mais se confond facilement avec un tracé : on les vérifie à part.
@@ -34,20 +36,20 @@ basemaps:
         '#888887': 0.5 # texte
         '#aabb67': 0.2 # broussailles
       shaded:
-        '#e9e6d8': 10.2
-        '#faf0e5': 6.6
-        '#96b889': 6.4
-        '#b5caa6': 6.4
-        '#a8c599': 6.1
-        '#f6ede3': 5.5
-        '#d7d9c9': 4.6
-        '#a4bb99': 4.0
-        '#8ca688': 4.0
+        '#eae6d8': 9.4
+        '#faf0e5': 7.7
+        '#b5caa6': 6.2
+        '#f6ede3': 6.0
+        '#a9c599': 5.8
+        '#96b889': 5.4
+        '#d7d9c9': 4.4
+        '#a4bb99': 4.1
         '#c7d8b5': 3.4
-        '#9cb593': 3.3
-        '#92ab8c': 2.6
-        '#869b87': 1.6
-        '#8ecae9': 0.7
+        '#8ca688': 3.1
+        '#e3dcd4': 3.1
+        '#bbd2a9': 3.1
+        '#9cb593': 3.0
+        '#dad7d7': 2.4
     features:
       '#f6f8d2': route
       '#f4dfc3': route
@@ -84,17 +86,20 @@ basemaps:
         '#4a4d52': 1.1 # route
         '#6e7340': 0.7 # route non revêtue
       shaded:
-        '#566859': 7.4
-        '#282929': 7.4
-        '#677867': 7.3
-        '#353838': 6.7
-        '#46584a': 5.4
-        '#798875': 5.2
-        '#454948': 4.3
-        '#37483a': 3.2
-        '#2d2d31': 2.8
-        '#8a9784': 2.4
-        '#84937c': 1.8
+        '#282a2a': 13.2
+        '#243a29': 10.7
+        '#2c4533': 7.8
+        '#344a3b': 7.7
+        '#333838': 6.7
+        '#27412d': 6.7
+        '#1e3b23': 4.2
+        '#3c5245': 4.2
+        '#2d2d32': 3.8
+        '#27261f': 3.1
+        '#3a4942': 3.0
+        '#2d3533': 2.9
+        '#42564c': 2.8
+        '#495a54': 2.7
     features:
       '#4a4d52': route
       '#6b7078': route principale
@@ -124,16 +129,20 @@ basemaps:
         '#fdf395': 1.2 # route
         '#494947': 0.2 # texte
       shaded:
-        '#fafbf9': 14.4
-        '#e6e6d4': 13.4
-        '#d6daca': 9.8
-        '#d8d9d8': 6.3
-        '#dde4d2': 5.7
-        '#ccd3c5': 4.2
-        '#c5c8bb': 4.1
-        '#b5bbb4': 3.8
-        '#abb3ac': 1.7
-        '#abd4e7': 1.6
+        '#fbfbfa': 15.0
+        '#e6e6d4': 14.1
+        '#d6daca': 9.0
+        '#d8d9d8': 6.8
+        '#dde4d3': 5.2
+        '#e8e9e7': 5.0
+        '#ccd3c5': 3.8
+        '#c5c8bb': 3.4
+        '#c7cbc4': 3.4
+        '#b6bbb5': 3.2
+        '#d7c9ab': 3.0
+        '#bcc4b9': 2.7
+        '#aad5e9': 2.1
+        '#e2ddcc': 1.9
     features:
       '#f18800': autoroute
       '#de460e': autoroute (filet)
@@ -165,15 +174,20 @@ basemaps:
         '#f2efe9': 1.3 # fond
         '#abd3da': 0.5 # eau
       shaded:
-        '#c6d9b6': 9.5
-        '#d8d9d7': 8.5
-        '#b5caa9': 6.6
-        '#b9d4aa': 6.0
-        '#cce5b5': 3.9
-        '#adc5a3': 3.7
-        '#97aa96': 3.5
-        '#a3b99d': 3.4
-        '#e8ead6': 3.2
+        '#a7c89b': 16.4
+        '#d8d9d8': 9.7
+        '#9bb796': 8.2
+        '#c9cac9': 4.4
+        '#94ab93': 4.1
+        '#b9d5a7': 3.3
+        '#e8ead5': 3.0
+        '#a2bc99': 2.8
+        '#eef0d5': 2.1
+        '#b4caa6': 2.1
+        '#c7e4ad': 2.1
+        '#e8e8e6': 2.0
+        '#abc7a4': 1.7
+        '#add09e': 1.7
     # Légende OpenStreetMap Carto.
     features:
       '#e892a2': autoroute
@@ -201,16 +215,6 @@ basemaps:
         '#cbe5a6': 1.4
         '#c5b9a8': 0.9 # rocher
         '#8a9767': 0.9
-      shaded:
-        '#c9d6a9': 4.2
-        '#d5dab6': 4.2
-        '#c5c9a8': 3.8
-        '#959a87': 3.6
-        '#d8e5b7': 3.3
-        '#a7a996': 3.2
-        '#9aa589': 3.2
-        '#b7b8a7': 3.2
-        '#8c9584': 1.6
     # Légende du SCAN 25 (approximative : non mesurée).
     features:
       '#e2001a': route principale
@@ -236,15 +240,6 @@ basemaps:
         '#8ab384': 1.9
         '#888986': 1.1 # estompage
         '#686966': 0.7
-      shaded:
-        '#fafaf9': 5.9
-        '#c5d9bb': 4.4
-        '#97a997': 3.6
-        '#e8e9e7': 3.2
-        '#d7d9d7': 3.1
-        '#a8b8a5': 2.7
-        '#fce8cd': 2.6
-        '#889889': 2.0
     features:
       '#fcf114': route secondaire
       '#e41919': route principale
@@ -269,15 +264,20 @@ basemaps:
         '#868778': 1.7
         '#969689': 1.0
       shaded:
-        '#697666': 11.0
-        '#596757': 9.9
-        '#7a8575': 6.7
-        '#747a69': 6.0
-        '#848a79': 5.5
-        '#495847': 5.4
-        '#646b59': 4.4
-        '#959988': 3.2
-        '#394937': 2.3
+        '#475848': 10.4
+        '#374738': 10.1
+        '#283728': 9.1
+        '#576657': 7.0
+        '#697566': 3.2
+        '#767869': 3.0
+        '#656959': 3.0
+        '#1c271a': 2.2
+        '#868779': 2.1
+        '#545b49': 2.0
+        '#56644c': 1.9
+        '#45553c': 1.9
+        '#4b5c53': 1.9
+        '#3b543b': 1.9
     features: {}
 
   esri-satellite:
@@ -297,12 +297,18 @@ basemaps:
         '#757968': 2.0
         '#09160b': 1.0
       shaded:
-        '#697766': 12.7
-        '#586857': 12.1
-        '#798675': 7.6
-        '#485947': 6.7
-        '#66745b': 4.4
-        '#747b69': 4.2
-        '#8a9684': 3.3
-        '#939b89': 1.9
+        '#475947': 12.0
+        '#364938': 11.5
+        '#586756': 9.0
+        '#263a28': 7.2
+        '#646b58': 4.0
+        '#56644b': 3.6
+        '#697665': 3.5
+        '#2d4433': 3.3
+        '#2b432c': 3.1
+        '#3d5343': 2.9
+        '#3b533b': 2.8
+        '#45563c': 2.8
+        '#545c49': 2.7
+        '#757968': 2.6
     features: {}

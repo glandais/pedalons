@@ -2,14 +2,15 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **866 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
+Index des **885 entrées livrées**, et des 23 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
-- [x] [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site — en partie, le reste est ouvert
-- [x] [`MOB-241`](ledger/MOB/MOB-241.md) Carte : libellés du fond dans la langue de l'app (styles par langue de cycling-style) — en partie, le reste est ouvert
+- [x] [`MOB-243`](ledger/MOB/MOB-243.md) Éditeurs : « heure de Paris (08:00 chez vous) » affiché à tort — 2026-12-11
+- [x] [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site — 2026-12-11
+- [x] [`MOB-241`](ledger/MOB/MOB-241.md) Carte : libellés du fond dans la langue de l'app (styles par langue de cycling-style) — 2026-12-11
 - [x] [`MOB-240`](ledger/MOB/MOB-240.md) Canal de changements : prochaine sortie non relue sur une vignette de parcours, boucle sur 403/404, tests manquants — 2026-12-09
 - [x] [`MOB-239`](ledger/MOB/MOB-239.md) Canal de changements : un éditeur ouvert perd sa saisie si une relecture du canal échoue — 2026-12-09
 - [x] [`MOB-238`](ledger/MOB/MOB-238.md) Canal de changements : le curseur carte/profil reste sur l'ancien tracé après un nouveau GPX — 2026-12-09
@@ -18,12 +19,12 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-235`](ledger/MOB/MOB-235.md) Canal de changements : le receiveTimeout de dio (30 s) coupe le flux, le garde-fou de 60 s est mort — 2026-12-09
 - [x] [`MOB-234`](ledger/MOB/MOB-234.md) Retouche : la légende cache une partie du tracé — 2026-12-09
 - [x] [`MOB-233`](ledger/MOB/MOB-233.md) Planificateur ouvert en profil Route sur un parcours généré en gravel ou VTT — 2026-12-09
-- [x] [`MOB-232`](ledger/MOB/MOB-232.md) L'alerte météo dit « Pluie probable » quand il neige — en partie, le reste est ouvert
-- [x] [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte — en partie, le reste est ouvert
-- [x] [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation — en partie, le reste est ouvert
+- [x] [`MOB-232`](ledger/MOB/MOB-232.md) L'alerte météo dit « Pluie probable » quand il neige — 2026-12-11
+- [x] [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte — 2026-12-11
+- [x] [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation — 2026-12-11
 - [x] [`MOB-227`](ledger/MOB/MOB-227.md) Carte encastrée : la toucher ouvre le plein écran, « Agrandir » en toutes lettres — 2026-12-08
 - [x] [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte — 2026-12-08
-- [x] [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app — en partie, le reste est ouvert
+- [x] [`MOB-225`](ledger/MOB/MOB-225.md) Un voyage sans étapes n'affiche ni la carte ni le profil de son parcours dans l'app — 2026-12-11
 - [x] [`MOB-224`](ledger/MOB/MOB-224.md) Légende et graphe des sorties à plusieurs parcours et des voyages — 2026-12-08
 - [x] [`MOB-223`](ledger/MOB/MOB-223.md) Légende des tracés : un composant, un bouton et un tiroir « Profil » en plein écran — 2026-12-08
 - [x] [`MOB-222`](ledger/MOB/MOB-222.md) La pente réelle sur tout le tracé, et une infobulle de profil commune avec le site — 2026-12-08
@@ -50,7 +51,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants — 2026-11-29
 - [x] [`MOB-195`](ledger/MOB/MOB-195.md) Quota du planificateur : quota personnel et équipe de la retouche jamais relus à l'ouverture — 2026-11-28
 - [x] [`MOB-194`](ledger/MOB/MOB-194.md) Équipe pleine : « Rejoindre » remplacé, invitations comptées, bannière unique, offres renommées — 2026-11-28
-- [x] [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil — en partie, le reste est ouvert
+- [x] [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil — 2026-12-11
 - [x] [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app — en partie, le reste est ouvert
 - [x] [`MOB-190`](ledger/MOB/MOB-190.md) Retouche en nouveau parcours et « Modifier une copie » pour qui lit sans modifier — 2026-11-25
 - [x] [`MOB-189`](ledger/MOB/MOB-189.md) Quota de tracés grisé dans les menus « Créer » et le générateur — 2026-11-25
@@ -82,7 +83,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-162`](ledger/MOB/MOB-162.md) Créer, modifier et gérer un voyage dans l'app — 2026-11-15
 - [x] [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes — en partie, le reste est ouvert
 - [x] [`MOB-160`](ledger/MOB/MOB-160.md) Éditeur riche : test de widget du pont et test Patrol de l'écran plein — 2026-11-29
-- [x] [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol — en partie, le reste est ouvert
+- [x] [`MOB-159`](ledger/MOB/MOB-159.md) Éditeur d'annonce : déclarer l'adresse sur les deux stores, recette sur appareil et test Patrol — 2026-12-11
 - [x] [`MOB-158`](ledger/MOB/MOB-158.md) Publier, modifier et gérer une annonce dans l'app — 2026-11-14
 - [x] [`MOB-157`](ledger/MOB/MOB-157.md) Éditeur de publication : recette sur appareil et test Patrol — 2026-12-01
 - [x] [`MOB-156`](ledger/MOB/MOB-156.md) La forte pluie et les averses n'ont plus de parapluie pour icône — 2026-11-15
@@ -98,6 +99,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-145`](ledger/MOB/MOB-145.md) Listes : les défauts de l'audit, côté app — 2026-11-12
 - [x] [`MOB-143`](ledger/MOB/MOB-143.md) Listes homogènes entre l'app et le site, côté app — 2026-11-12
 - [x] [`MOB-142`](ledger/MOB/MOB-142.md) La météo d'une sortie, d'un groupe et d'une étape ne dépend plus d'aucune date calculée par l'app — 2026-11-12
+- [x] [`MOB-141`](ledger/MOB/MOB-141.md) Cartes homogènes : recette sur appareil de `MOB-139` — 2026-12-11
 - [x] [`MOB-140`](ledger/MOB/MOB-140.md) Vue en lignes de l'agenda dans l'app — 2026-11-12
 - [x] [`MOB-139`](ledger/MOB/MOB-139.md) Cartes homogènes entre l'app et le site, côté app — 2026-11-12
 - [x] [`MOB-138`](ledger/MOB/MOB-138.md) « Connecter un compteur » ouvrait un écran vide — 2026-11-11
@@ -220,7 +222,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
-- [x] [`WEB-307`](ledger/WEB/WEB-307.md) Tableau de bord d'équipe : plus de bloc vide, les dernières sorties ou la description à la place — en partie, le reste est ouvert
+- [x] [`WEB-309`](ledger/WEB/WEB-309.md) Carte en mode « Météo » au téléphone : la pastille du départ sortait de la carte — 2026-12-11
+- [x] [`WEB-307`](ledger/WEB/WEB-307.md) Tableau de bord d'équipe : plus de bloc vide, les dernières sorties ou la description à la place — 2026-12-11
 - [x] [`WEB-306`](ledger/WEB/WEB-306.md) Carte : libellés du fond dans la langue de l'interface (styles par langue de cycling-style) — 2026-12-09
 - [x] [`WEB-305`](ledger/WEB/WEB-305.md) Canal de changements : prédicat mort, types et natures inconnus, écouteurs de sleep, tests sur des clés fictives — 2026-12-09
 - [x] [`WEB-304`](ledger/WEB/WEB-304.md) Canal de changements : la reconnexion et les événements ROUTE et THUMBNAIL relisent trop — 2026-12-09
@@ -242,7 +245,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-288`](ledger/WEB/WEB-288.md) « Quitter l'équipe » proposé au rôle Administrateur sur le site — 2026-12-08
 - [x] [`WEB-287`](ledger/WEB/WEB-287.md) Une vingtaine de fenêtres ont une croix de fermeture sans nom accessible — 2026-12-11
 - [x] [`WEB-286`](ledger/WEB/WEB-286.md) « GPS » sur une sortie à un seul groupe et un voyage sans étapes, sans inscription — 2026-12-08
-- [x] [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente — en partie, le reste est ouvert
+- [x] [`WEB-285`](ledger/WEB/WEB-285.md) Planificateur : reprendre la légende unifiée et colorer le tracé en mode Pente — 2026-12-11
 - [x] [`WEB-284`](ledger/WEB/WEB-284.md) La carte de la retouche n'a pas de légende — 2026-12-08
 - [x] [`WEB-283`](ledger/WEB/WEB-283.md) Légende et graphe des sorties à plusieurs parcours et des voyages — 2026-12-08
 - [x] [`WEB-282`](ledger/WEB/WEB-282.md) Légende des tracés : un composant, un bouton sur la carte, l'échelle au-dessus du graphe — 2026-12-08
@@ -257,7 +260,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-273`](ledger/WEB/WEB-273.md) Feuille de sortie : la clé d'un bloc sans parcours suit sa position, et l'état d'une variante passe à un autre groupe — 2026-12-03
 - [x] [`WEB-272`](ledger/WEB/WEB-272.md) Feuille de sortie : la file de recalage de l'arrivée se dérègle quand un parcours quitte la sortie ou que la limite est atteinte — 2026-12-03
 - [x] [`WEB-271`](ledger/WEB/WEB-271.md) Créer une sortie : « Refaire une sortie » échoue sur un parcours supprimé ou une personne capitaine partie, et peut copier une sortie sans groupe — 2026-12-03
-- [x] [`WEB-270`](ledger/WEB/WEB-270.md) Créer une sortie : le jour proposé pour un modèle dépend de la page affichée des sorties récentes — en partie, le reste est ouvert
+- [x] [`WEB-270`](ledger/WEB/WEB-270.md) Créer une sortie : le jour proposé pour un modèle dépend de la page affichée des sorties récentes — 2026-12-11
 - [x] [`WEB-269`](ledger/WEB/WEB-269.md) Créer une sortie : « Enregistrer comme modèle » ne rattache pas la sortie, perd l'heure de départ et crée des homonymes — 2026-12-03
 - [x] [`WEB-268`](ledger/WEB/WEB-268.md) Feuille de sortie : le pied de page ment ou se tait sur ce qui n'est pas enregistré (conflit, saisie invalide, réseau) — en partie, le reste est ouvert
 - [x] [`WEB-267`](ledger/WEB/WEB-267.md) Feuille de sortie : l'adresse de la sortie se fige sur un nom à moitié tapé — 2026-12-03
@@ -277,7 +280,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-250`](ledger/WEB/WEB-250.md) Feuille de sortie : trois réponses sur place et un seul panneau pour choisir un parcours — 2026-12-07
 - [x] [`WEB-249`](ledger/WEB/WEB-249.md) Feuille de sortie : les groupes et leurs parcours en blocs, sur une seule page — 2026-12-07
 - [x] [`WEB-248`](ledger/WEB/WEB-248.md) Le site s'abonne au canal de changements — 2026-12-08
-- [x] [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble — en partie, le reste est ouvert
+- [x] [`WEB-247`](ledger/WEB/WEB-247.md) La trace colorée selon la difficulté : pente et vent ensemble — 2026-12-11
 - [x] [`WEB-246`](ledger/WEB/WEB-246.md) Le générateur du formulaire de sortie signale un lieu sans position — 2026-12-01
 - [x] [`WEB-245`](ledger/WEB/WEB-245.md) La trace colorée selon l'alignement continu avec le vent — 2026-12-01
 - [x] [`WEB-244`](ledger/WEB/WEB-244.md) Le revêtement sous le pointeur dans l'info-bulle du profil — 2026-12-01
@@ -289,7 +292,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-238`](ledger/WEB/WEB-238.md) Formulaire de sortie : voir le parcours choisi dans un nouvel onglet, le modifier dans une modale — 2026-12-08
 - [x] [`WEB-237`](ledger/WEB/WEB-237.md) Formulaire de sortie : « Importer un GPX » crée le parcours sans repasser par la modale — 2026-12-08
 - [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — 2026-12-08
-- [x] [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile — en partie, le reste est ouvert
+- [x] [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile — 2026-12-11
 - [x] [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe — 2026-12-09
 - [x] [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours — 2026-12-07
 - [x] [`WEB-230`](ledger/WEB/WEB-230.md) Étape d'une équipe au module coupé : « Voyage introuvable » au lieu de la redirection vers l'équipe — 2026-11-29
@@ -357,6 +360,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-164`](ledger/WEB/WEB-164.md) « Vitesse moyenne » à la place d'« Allure moyenne », client régénéré — 2026-11-10
 - [x] [`WEB-163`](ledger/WEB/WEB-163.md) Afficher l'état `gpsSyncStatuses` près de l'action d'envoi — 2026-11-17
 - [x] [`WEB-162`](ledger/WEB/WEB-162.md) L'interrupteur d'envoi automatique parle aussi des étapes de voyage — 2026-11-10
+- [x] [`WEB-161`](ledger/WEB/WEB-161.md) Contrôles de carte : recette à l'œil de `WEB-157` — 2026-12-11
 - [x] [`WEB-160`](ledger/WEB/WEB-160.md) Recette à l'œil de `WEB-155` — 2026-11-16
 - [x] [`WEB-158`](ledger/WEB/WEB-158.md) Contrôles de carte : les e2e de `WEB-157` passés — 2026-11-10
 - [x] [`WEB-157`](ledger/WEB/WEB-157.md) Contrôles de carte : zones fixes, ligne du bas, barre d'outils du planificateur — 2026-11-10
@@ -503,7 +507,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
-- [x] [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e — en partie, le reste est ouvert
+- [x] [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e — 2026-12-11
 - [x] [`API-265`](ledger/API/API-265.md) Vignettes de carte stockées telles que dessinées, sans repasser par imgproxy — 2026-12-10
 - [x] [`API-262`](ledger/API/API-262.md) Hammerhead refuse (403) un PUT qui ne change pas le tracé : ligne de synchro en échec, renommage impossible — 2026-12-09
 - [x] [`API-261`](ledger/API/API-261.md) Styles de carte par langue : /api/config annonce les variantes de libellés de cycling-style — 2026-12-09
@@ -823,7 +827,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## BRAND — Charte
 
-- [x] [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes — en partie, le reste est ouvert
+- [x] [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes — 2026-12-11
 - [x] [`BRAND-11`](ledger/BRAND/BRAND-11.md) Un design system Pédalons pour /design — en partie, le reste est ouvert
 - [x] [`BRAND-10`](ledger/BRAND/BRAND-10.md) Charte : les contrôles de carte — 2026-11-10
 - [x] [`BRAND-9`](ledger/BRAND/BRAND-9.md) L'année dans la boîte du jour, hors de l'année en cours — 2026-11-09

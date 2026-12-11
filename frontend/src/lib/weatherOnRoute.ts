@@ -307,7 +307,8 @@ function underControl(
  *
  * The map's controls (`room.obstacles`) are in the way too (WEB-190): a badge under the zoom column
  * slides out from under it, as it would from another badge, to the side that keeps it within the
- * map's width when only one does.
+ * map's width when only one does. When neither does (a phone, the unfolded credit across the map), it
+ * goes above instead, never out of sight (WEB-309).
  */
 export function spreadBadges(
   points: readonly { x: number; y: number }[],
@@ -338,6 +339,19 @@ export function spreadBadges(
       dx = (side > 0 ? box.right + width / 2 : box.left - width / 2) - point.x
     }
   }
+  /** How far up a point of the map has to go to be clear, if it can be without leaving the map. */
+  const raise = (point: { x: number; y: number }) => {
+    if (point.x < 0 || point.x > room.width) return undefined
+    for (let y = point.y; y >= height / 2;) {
+      const at = { x: point.x, y }
+      const hit = placed.find((other) => touches(at, other))
+      const box = hit ? undefined : blocked(at)
+      if (!hit && !box) return y - point.y
+      // One pixel more than needed: a rounding error must not land on the same spot for ever
+      y = (hit ? hit.y - height : box!.top - height / 2) - 1
+    }
+    return undefined
+  }
   // Without a map to measure, every place is inside
   const inside = (x: number) =>
     !Number.isFinite(room.width) || (x - width / 2 >= 0 && x + width / 2 <= room.width)
@@ -347,6 +361,12 @@ export function spreadBadges(
     const left = clear(point, -1)
     const rightIn = inside(point.x + right)
     const leftIn = inside(point.x + left)
+    // Neither side keeps it on the map: above, rather than out of sight
+    const up = !rightIn && !leftIn ? raise(point) : undefined
+    if (up !== undefined) {
+      placed.push({ x: point.x, y: point.y + up })
+      return { dx: 0, dy: up }
+    }
     const dx =
       rightIn !== leftIn ? (leftIn ? left : right) : Math.abs(left) < Math.abs(right) ? left : right
     placed.push({ x: point.x + dx, y: point.y })

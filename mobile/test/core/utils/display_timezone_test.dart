@@ -41,6 +41,25 @@ void main() {
     expect(wall.weekday, DateTime.sunday);
   });
 
+  test(
+    'une heure saisie revient en DateTime de Dart, dont toLocal() est celui de '
+    'l\'appareil (MOB-243)',
+    () {
+      final DateTime wall = DateTime(2026, 12, 13, 9);
+      final DateTime entity = AppFormatters.zoneWallClockToUtc(
+        wall,
+        'Europe/Paris',
+      );
+      expect(entity, DateTime.utc(2026, 12, 13, 8));
+      expect(entity.runtimeType, DateTime);
+
+      AppFormatters.setDisplayTimezone('Asia/Tokyo');
+      final DateTime display = AppFormatters.displayWallClockToUtc(wall);
+      expect(display, DateTime.utc(2026, 12, 13));
+      expect(display.runtimeType, DateTime);
+    },
+  );
+
   test('aucune double conversion : une heure murale reste ce qu\'elle est', () {
     AppFormatters.setDisplayTimezone('Pacific/Auckland');
     final DateTime once = AppFormatters.toDisplayTime(stage);
