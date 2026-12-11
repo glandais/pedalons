@@ -1026,7 +1026,15 @@
         "numbers": "Numbered list",
         "quote": "Quote",
         "link": "Link",
-        "image": "Insert an image"
+        "image": "Insert an image",
+        "table": "Insert a table",
+        "rowBefore": "Row before",
+        "rowAfter": "Row after",
+        "columnBefore": "Column before",
+        "columnAfter": "Column after",
+        "deleteRow": "Delete row",
+        "deleteColumn": "Delete column",
+        "deleteTable": "Delete table"
       },
       "linkOn": "Link on “{text}”",
       "linkEditTitle": "Edit the link",

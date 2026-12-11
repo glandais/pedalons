@@ -1026,7 +1026,15 @@
         "numbers": "Liste numérotée",
         "quote": "Citation",
         "link": "Lien",
-        "image": "Insérer une image"
+        "image": "Insérer une image",
+        "table": "Insérer un tableau",
+        "rowBefore": "Ligne avant",
+        "rowAfter": "Ligne après",
+        "columnBefore": "Colonne avant",
+        "columnAfter": "Colonne après",
+        "deleteRow": "Supprimer la ligne",
+        "deleteColumn": "Supprimer la colonne",
+        "deleteTable": "Supprimer le tableau"
       },
       "linkOn": "Lien sur « {text} »",
       "linkEditTitle": "Modifier le lien",

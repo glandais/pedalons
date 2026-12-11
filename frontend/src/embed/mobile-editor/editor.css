@@ -83,6 +83,11 @@ th {
   text-align: left;
 }
 
+td p,
+th p {
+  margin: 0;
+}
+
 .selectedCell {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
 }

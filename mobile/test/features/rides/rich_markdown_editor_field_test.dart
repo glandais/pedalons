@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/logging/app_log.dart';
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/rich_editor_web_view.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
@@ -279,6 +280,146 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(bold().isSelected, isTrue);
+  });
+
+  // docs/LEDGER_*.md MOB-161
+  group('tables', () {
+    const Map<String, bool> inTable = <String, bool>{
+      'table': true,
+      'canRowBefore': true,
+      'canDeleteRow': true,
+      'canDeleteColumn': true,
+    };
+    const List<(String, String)> actions = <(String, String)>[
+      ('Ligne avant', 'rowBefore'),
+      ('Ligne après', 'rowAfter'),
+      ('Colonne avant', 'columnBefore'),
+      ('Colonne après', 'columnAfter'),
+      ('Supprimer la ligne', 'deleteRow'),
+      ('Supprimer la colonne', 'deleteColumn'),
+      ('Supprimer le tableau', 'deleteTable'),
+    ];
+
+    Future<void> state(
+      WidgetTester tester,
+      _FakeEditorPage page,
+      Map<String, bool> active,
+    ) async {
+      page.emit(<String, dynamic>{
+        'type': 'state',
+        'active': active,
+        'focused': true,
+      });
+      await tester.pumpAndSettle();
+    }
+
+    Future<_FakeEditorPage> open(WidgetTester tester) async {
+      final TextEditingController controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final _FakeEditorPage page = _FakeEditorPage();
+      await pump(
+        tester,
+        controller: controller,
+        page: page,
+        onInsertImage: () async => null,
+      );
+      await openEditor(tester, page);
+      return page;
+    }
+
+    testWidgets('inserting one', (WidgetTester tester) async {
+      final _FakeEditorPage page = await open(tester);
+      await tester.ensureVisible(find.byTooltip('Insérer un tableau'));
+      await tester.tap(find.byTooltip('Insérer un tableau'));
+      await tester.pumpAndSettle();
+      expect(page.scripts.last, 'pedalons.cmd("insertTable")');
+    });
+
+    testWidgets('not before the text is in the page', (
+      WidgetTester tester,
+    ) async {
+      final TextEditingController controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final _FakeEditorPage page = _FakeEditorPage();
+      await pump(tester, controller: controller, page: page);
+      await tester.tap(find.byKey(const ValueKey<String>('field')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Insérer un tableau'));
+      await tester.tap(find.byTooltip('Insérer un tableau'));
+      await state(tester, page, inTable);
+      await tester.tap(find.text('Ligne après'));
+      await tester.pumpAndSettle();
+      expect(page.scripts, isEmpty);
+    });
+
+    testWidgets('the toolbar changes in a table, and back', (
+      WidgetTester tester,
+    ) async {
+      final _FakeEditorPage page = await open(tester);
+      expect(find.text('Ligne avant'), findsNothing);
+
+      await state(tester, page, inTable);
+      for (final (String label, _) in actions) {
+        expect(find.text(label), findsOneWidget);
+      }
+      for (final String kept in <String>['Gras', 'Italique', 'Lien']) {
+        expect(find.byTooltip(kept), findsOneWidget);
+      }
+      // What a cell cannot hold in markdown.
+      for (final String gone in <String>[
+        'Titre',
+        'Insérer une image',
+        'Liste à puces',
+        'Liste numérotée',
+        'Citation',
+        'Insérer un tableau',
+      ]) {
+        expect(find.byTooltip(gone), findsNothing);
+      }
+
+      await state(tester, page, const <String, bool>{'table': false});
+      expect(find.text('Ligne avant'), findsNothing);
+      expect(find.byTooltip('Titre'), findsOneWidget);
+    });
+
+    testWidgets('each action sends its command, on a 44 px target', (
+      WidgetTester tester,
+    ) async {
+      final _FakeEditorPage page = await open(tester);
+      await state(tester, page, inTable);
+      for (final (String label, String command) in actions) {
+        final Finder button = find.widgetWithText(TextButton, label);
+        await tester.ensureVisible(button);
+        expect(
+          tester.getSize(button).shortestSide,
+          greaterThanOrEqualTo(PdlMetrics.tapTarget),
+        );
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(page.scripts.last, 'pedalons.cmd("$command")');
+      }
+    });
+
+    testWidgets('what the page does not allow is disabled', (
+      WidgetTester tester,
+    ) async {
+      final _FakeEditorPage page = await open(tester);
+      await state(tester, page, const <String, bool>{'table': true});
+      for (final (String label, _) in actions) {
+        final TextButton button = tester.widget<TextButton>(
+          find.widgetWithText(TextButton, label),
+        );
+        expect(
+          button.enabled,
+          !<String>[
+            'Ligne avant',
+            'Supprimer la ligne',
+            'Supprimer la colonne',
+          ].contains(label),
+          reason: label,
+        );
+      }
+    });
   });
 
   // docs/LEDGER_*.md MOB-221

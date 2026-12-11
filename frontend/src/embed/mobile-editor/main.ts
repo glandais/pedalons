@@ -12,6 +12,7 @@
 import './editor.css'
 import { Editor } from '@tiptap/core'
 import { NodeSelection, Selection, TextSelection } from '@tiptap/pm/state'
+import { CellSelection, isInTable } from '@tiptap/pm/tables'
 import { AssetNodeBase } from '@/components/common/tiptap/AssetNodeBase'
 import { markdownEditorExtensions } from '@/components/common/tiptap/markdownExtensions'
 import { markdownToEditor } from '@/components/common/tiptap/markdownUtils'
@@ -23,6 +24,7 @@ import {
   parseDirectiveAttributes,
   type ImageSize,
 } from '@/lib/assetMarkdown'
+import { MobileTables, runTableCommand, tableState } from './tables'
 
 type AssetRef = { id: string; imageUrl?: string | null; url?: string | null }
 
@@ -152,6 +154,7 @@ const editor = new Editor({
   extensions: [
     ...markdownEditorExtensions({ placeholder: () => placeholderText, resizableTables: false }),
     AssetNode,
+    MobileTables,
   ],
   editorProps: {
     // A selected image (one tap on it) is not replaced by typing: the text goes into a new
@@ -189,6 +192,7 @@ function sendState() {
   const active: Record<string, boolean> = {}
   for (const name of STATE_NAMES) active[name] = editor.isActive(name)
   active.heading = editor.isActive('heading', { level: 2 })
+  Object.assign(active, tableState(editor.state))
   post({ type: 'state', active, focused: editor.isFocused })
 }
 // The app shrinks the WebView while the keyboard is open: the caret must stay in what is left.
@@ -207,7 +211,7 @@ editor.on('blur', sendState)
  */
 function ensureTextCaret() {
   const { selection, doc } = editor.state
-  if (selection instanceof TextSelection) return
+  if (selection instanceof TextSelection || selection instanceof CellSelection) return
   const near = Selection.near(doc.resolve(selection.to), 1)
   if (near instanceof TextSelection) editor.commands.setTextSelection(near.from)
   else editor.commands.insertContentAt(selection.to, { type: 'paragraph' })
@@ -257,7 +261,8 @@ const api = {
   insertDirective(directive: string) {
     const match = new RegExp(ASSET_DIRECTIVE_REGEX.source).exec(directive)
     const parsed = match ? parseAssetDirective(parseDirectiveAttributes(match[1])) : null
-    if (!parsed) return
+    // A cell holds no image in markdown.
+    if (!parsed || isInTable(editor.state)) return
     ensureTextCaret()
     editor
       .chain()
@@ -302,6 +307,8 @@ const api = {
     }
   },
   cmd(name: string) {
+    const handled = runTableCommand(editor, name)
+    if (handled !== null) return handled
     if (name !== 'undo' && name !== 'redo') ensureTextCaret()
     const chain = editor.chain().focus()
     switch (name) {

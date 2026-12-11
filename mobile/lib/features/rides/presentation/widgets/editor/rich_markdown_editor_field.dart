@@ -456,6 +456,117 @@ class _RichMarkdownEditorScreenState
       );
     }
 
+    // Dans un tableau, la barre ne garde que ce qu'une cellule accepte : un
+    // titre, une liste ou une image n'y tiennent pas en markdown
+    // (docs/LEDGER_*.md MOB-161). Les actions sont écrites : aucune icône ne
+    // dit « colonne avant ».
+    Widget tableTool(String labelKey, String command, {String? allowed}) =>
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: c.text,
+            disabledForegroundColor: c.textDimmed,
+            textStyle: context.pdlText.sub,
+            minimumSize: const Size.square(PdlMetrics.tapTarget),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            padding: const EdgeInsets.symmetric(
+              horizontal: PdlSpacing.cardTight,
+            ),
+          ),
+          onPressed: _loaded && (allowed == null || (_active[allowed] ?? false))
+              ? () => _cmd(command)
+              : null,
+          child: Text(labelKey.tr(), maxLines: 1),
+        );
+
+    final bool inTable = _active['table'] ?? false;
+    final Widget bold = tool(
+      PdlIcons.formatBold,
+      'rides.editor.toolbar.bold',
+      () => _cmd('bold'),
+      state: 'bold',
+    );
+    final Widget italic = tool(
+      PdlIcons.formatItalic,
+      'rides.editor.toolbar.italic',
+      () => _cmd('italic'),
+      state: 'italic',
+    );
+    final Widget link = tool(
+      PdlIcons.link,
+      'rides.editor.toolbar.link',
+      _link,
+      state: 'link',
+    );
+    final List<Widget> textTools = <Widget>[
+      bold,
+      italic,
+      tool(
+        PdlIcons.formatHeading,
+        'rides.editor.toolbar.heading',
+        () => _cmd('heading'),
+        state: 'heading',
+      ),
+      if (widget.onInsertImage != null)
+        ValueListenableBuilder<bool>(
+          valueListenable: widget.imageBusy,
+          builder: (_, bool busy, _) => busy
+              ? const SizedBox(
+                  width: PdlMetrics.tapTarget,
+                  height: PdlMetrics.tapTarget,
+                  child: Center(child: CircularProgressIndicator.adaptive()),
+                )
+              : tool(PdlIcons.imageAdd, 'rides.editor.toolbar.image', _image),
+        ),
+      tool(
+        PdlIcons.formatBullets,
+        'rides.editor.toolbar.bullets',
+        () => _cmd('bulletList'),
+        state: 'bulletList',
+      ),
+      tool(
+        PdlIcons.formatNumbers,
+        'rides.editor.toolbar.numbers',
+        () => _cmd('orderedList'),
+        state: 'orderedList',
+      ),
+      tool(
+        PdlIcons.formatQuote,
+        'rides.editor.toolbar.quote',
+        () => _cmd('blockquote'),
+        state: 'blockquote',
+      ),
+      tool(
+        PdlIcons.formatTable,
+        'rides.editor.toolbar.table',
+        () => _cmd('insertTable'),
+      ),
+      link,
+    ];
+    final List<Widget> tableTools = <Widget>[
+      bold,
+      italic,
+      link,
+      tableTool(
+        'rides.editor.toolbar.rowBefore',
+        'rowBefore',
+        allowed: 'canRowBefore',
+      ),
+      tableTool('rides.editor.toolbar.rowAfter', 'rowAfter'),
+      tableTool('rides.editor.toolbar.columnBefore', 'columnBefore'),
+      tableTool('rides.editor.toolbar.columnAfter', 'columnAfter'),
+      tableTool(
+        'rides.editor.toolbar.deleteRow',
+        'deleteRow',
+        allowed: 'canDeleteRow',
+      ),
+      tableTool(
+        'rides.editor.toolbar.deleteColumn',
+        'deleteColumn',
+        allowed: 'canDeleteColumn',
+      ),
+      tableTool('rides.editor.toolbar.deleteTable', 'deleteTable'),
+    ];
+
     final Widget toolbar = Material(
       color: c.surface,
       child: Container(
@@ -467,70 +578,10 @@ class _RichMarkdownEditorScreenState
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: PdlSpacing.badgeGap),
             child: SingleChildScrollView(
+              // Une barre qui change de contenu repart de son début.
+              key: ValueKey<bool>(inTable),
               scrollDirection: Axis.horizontal,
-              child: Row(
-                children: <Widget>[
-                  tool(
-                    PdlIcons.formatBold,
-                    'rides.editor.toolbar.bold',
-                    () => _cmd('bold'),
-                    state: 'bold',
-                  ),
-                  tool(
-                    PdlIcons.formatItalic,
-                    'rides.editor.toolbar.italic',
-                    () => _cmd('italic'),
-                    state: 'italic',
-                  ),
-                  tool(
-                    PdlIcons.formatHeading,
-                    'rides.editor.toolbar.heading',
-                    () => _cmd('heading'),
-                    state: 'heading',
-                  ),
-                  if (widget.onInsertImage != null)
-                    ValueListenableBuilder<bool>(
-                      valueListenable: widget.imageBusy,
-                      builder: (_, bool busy, _) => busy
-                          ? const SizedBox(
-                              width: PdlMetrics.tapTarget,
-                              height: PdlMetrics.tapTarget,
-                              child: Center(
-                                child: CircularProgressIndicator.adaptive(),
-                              ),
-                            )
-                          : tool(
-                              PdlIcons.imageAdd,
-                              'rides.editor.toolbar.image',
-                              _image,
-                            ),
-                    ),
-                  tool(
-                    PdlIcons.formatBullets,
-                    'rides.editor.toolbar.bullets',
-                    () => _cmd('bulletList'),
-                    state: 'bulletList',
-                  ),
-                  tool(
-                    PdlIcons.formatNumbers,
-                    'rides.editor.toolbar.numbers',
-                    () => _cmd('orderedList'),
-                    state: 'orderedList',
-                  ),
-                  tool(
-                    PdlIcons.formatQuote,
-                    'rides.editor.toolbar.quote',
-                    () => _cmd('blockquote'),
-                    state: 'blockquote',
-                  ),
-                  tool(
-                    PdlIcons.link,
-                    'rides.editor.toolbar.link',
-                    _link,
-                    state: 'link',
-                  ),
-                ],
-              ),
+              child: Row(children: inTable ? tableTools : textTools),
             ),
           ),
         ),
