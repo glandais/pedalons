@@ -388,8 +388,11 @@ seq 300 | xargs -P 50 -I{} curl -s -o /dev/null -w '%{http_code}\n' https://<hos
 
 ### Visitors' feedback
 
-`POST /api/feedback` and `POST /api/feedback/errors` are open to the site's visitors without a session
-(ledger `ISSUE-5`). Traefik's limits above come first; the backend then applies its own,
+`POST /api/feedback` and `POST /api/feedback/errors` are open without a session to the site's visitors
+(ledger `ISSUE-5`) and, since contract 18.10.1, to the app's (`ANDROID`, `IOS`, ledger `ISSUE-11`) — under
+the **same counters**: an address and a domain have one quota, site and app together. The version an app
+sends without a session is shown in the issue, never counted: it does not reopen a closed issue.
+Traefik's limits above come first; the backend then applies its own,
 `pedalons.feedback.visitor.*` in `application.properties`, each overridable by an environment variable
 (`PEDALONS_FEEDBACK_VISITOR_MAX_PER_HOUR`…):
 
@@ -406,6 +409,9 @@ written anywhere, log included. It is the second hop from the right of `X-Forwar
 sent, before the peer Traefik appends. To check after a change in front of Traefik: from one network,
 the fourth report of the hour answers 429, and one from another network still answers 204. If it
 answers 429 too, every visitor shares one counter.
+
+**Ship the backend 18.10.1 before any app build that reports without a session**: an older backend
+answers 401: an automatic report is dropped silently, and « Signaler un problème » shows an error.
 
 **Rolling back below contract 18.10.0**: the older worker stops on a row without a member. Delete what
 visitors left unpublished first:
