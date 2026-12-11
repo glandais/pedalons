@@ -48,6 +48,11 @@ class PdlMapBottomInset extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<PdlMapBottomInset>()?.value ??
       0;
 
+  /// Comme [of], **sans s'abonner** : pour un calcul ponctuel — le cadrage —,
+  /// qu'un occupant qui change de hauteur ne doit pas rejouer.
+  static double read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<PdlMapBottomInset>()?.value ?? 0;
+
   /// L'enveloppe commune de l'échelle et du crédit : la zone sûre, ou
   /// [PdlMapBottomInset.of] en bas s'il est plus grand, puis [padding].
   ///

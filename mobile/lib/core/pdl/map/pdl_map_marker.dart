@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../material.dart';
 
 import '../../theme/pdl_tokens.dart';
+import 'pdl_map_obstacles.dart';
 
 /// Un marqueur Flutter posé sur la carte : une position, un widget, et un
 /// toucher qui rend son [id] (`PdlMap.onMarkerTapped`).
@@ -204,6 +205,7 @@ class PdlMarkerSpace {
     required this.view,
     this.insets = EdgeInsets.zero,
     this.obstacles = const <Rect>[],
+    this.covers = const <Rect>[],
   });
 
   final Size view;
@@ -215,6 +217,10 @@ class PdlMarkerSpace {
   /// Les commandes, le crédit, l'échelle, les points de départ et d'arrivée.
   final List<Rect> obstacles;
 
+  /// Les panneaux ouverts ([PdlMapObstacle.covers]) : un marqueur ne s'en
+  /// écarte que si son point n'est pas dessous.
+  final List<Rect> covers;
+
   /// La place d'un marqueur accroché en [point], ou `null` si son point est hors
   /// de la vue : il sort alors de l'écran avec lui, au lieu de rester collé au
   /// bord. Un point visible mais hors de la place libre — sous le tiroir du
@@ -225,7 +231,11 @@ class PdlMarkerSpace {
     if (!frame.contains(point)) return null;
     return _MarkerRoom(
       insets.deflateRect(frame).expandToInclude(point & Size.zero),
-      obstacles,
+      <Rect>[
+        ...obstacles,
+        for (final Rect c in covers)
+          if (!c.contains(point)) c,
+      ],
     );
   }
 }

@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../material.dart';
@@ -15,6 +14,7 @@ import '../pdl_switch.dart';
 import 'pdl_map_bottom_inset.dart';
 import 'pdl_map_buttons.dart';
 import 'pdl_map_obstacles.dart';
+import 'pdl_measure_size.dart';
 
 /// Un fond de carte proposé au sélecteur.
 ///
@@ -311,6 +311,9 @@ class _PdlMapHeroState extends State<PdlMapHero> {
   Size _columnSize = Size.zero;
   Size _pillSize = Size.zero;
 
+  /// La taille relevée du panneau de la légende ; nulle quand il est fermé.
+  Size _legendSize = Size.zero;
+
   bool _legendOpen = false;
 
   /// Vrai tant que la page plein écran est ouverte : un double toucher sur la
@@ -333,7 +336,10 @@ class _PdlMapHeroState extends State<PdlMapHero> {
     // Un occupant retiré ne prend plus de place ; revenu, il sera remesuré.
     if (widget.bottomLayer == null) _bottomLayerHeight = 0;
     if (widget.floatingCard == null) _floatingCardHeight = 0;
-    if (widget.legend == null) _legendOpen = false;
+    if (widget.legend == null) {
+      _legendOpen = false;
+      _legendSize = Size.zero;
+    }
   }
 
   /// Vrai quand l'ombrage du relief est proposable : une source servie, un
@@ -404,7 +410,7 @@ class _PdlMapHeroState extends State<PdlMapHero> {
             icon: PdlIcons.legend,
             semanticLabel: legend.label,
             selected: _legendOpen,
-            onPressed: () => setState(() => _legendOpen = !_legendOpen),
+            onPressed: _toggleLegend,
           ),
         ),
       // Une vignette ne se règle pas : Calques attend le plein écran.
@@ -427,6 +433,8 @@ class _PdlMapHeroState extends State<PdlMapHero> {
         PdlMapBottomInset.creditExtent +
         _gap;
 
+    // Le panneau de la légende s'ouvre à gauche de la colonne.
+    const double legendRight = _edge + PdlMetrics.tapTarget + _gap;
     final EdgeInsets safe = MediaQuery.paddingOf(context);
 
     // En plein écran, la pilule laisse la largeur de « Fermer » — des deux
@@ -469,6 +477,16 @@ class _PdlMapHeroState extends State<PdlMapHero> {
                         EdgeInsets.only(left: safe.left, top: safe.top),
                     size: const Size.square(PdlMetrics.tapTarget),
                   ),
+                if (legend != null && _legendOpen && !_legendSize.isEmpty)
+                  PdlMapObstacle(
+                    alignment: Alignment.bottomRight,
+                    margin: EdgeInsets.only(
+                      right: legendRight,
+                      bottom: columnBottom,
+                    ),
+                    size: _legendSize,
+                    covers: true,
+                  ),
               ],
               child: Builder(builder: w.mapBuilder),
             ),
@@ -480,7 +498,7 @@ class _PdlMapHeroState extends State<PdlMapHero> {
             right: pillSide,
             top: _edge,
             child: Align(
-              child: _MeasureSize(
+              child: PdlMeasureSize(
                 onSize: (Size size) => _setSize(size, pill: true),
                 child: w.pill,
               ),
@@ -490,7 +508,7 @@ class _PdlMapHeroState extends State<PdlMapHero> {
           Positioned(
             right: _edge,
             bottom: columnBottom,
-            child: _MeasureSize(
+            child: PdlMeasureSize(
               onSize: (Size size) => _setSize(size, pill: false),
               child: PdlMapButtonColumn(children: buttons),
             ),
@@ -503,19 +521,22 @@ class _PdlMapHeroState extends State<PdlMapHero> {
           Positioned(
             key: const ValueKey<String>('pdlMapHeroLegend'),
             left: _edge,
-            right: _edge + PdlMetrics.tapTarget + _gap,
+            right: legendRight,
             top: _edge + PdlMetrics.tapTarget + _gap,
             bottom: columnBottom,
             child: Align(
               alignment: Alignment.bottomRight,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: _legendWidth),
-                child: PdlMapFloatingCard(
-                  key: PdlMapLegend.panelKey,
-                  padding: EdgeInsets.zero,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(PdlSpacing.cardTight),
-                    child: Builder(builder: legend.builder),
+                child: PdlMeasureSize(
+                  onSize: _setLegendSize,
+                  child: PdlMapFloatingCard(
+                    key: PdlMapLegend.panelKey,
+                    padding: EdgeInsets.zero,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(PdlSpacing.cardTight),
+                      child: Builder(builder: legend.builder),
+                    ),
                   ),
                 ),
               ),
@@ -569,7 +590,7 @@ class _PdlMapHeroState extends State<PdlMapHero> {
     left: _edge,
     right: _edge,
     bottom: _edge,
-    child: _MeasureSize(
+    child: PdlMeasureSize(
       onSize: (Size size) => onHeight(size.height),
       child: SafeArea(
         top: false,
@@ -604,6 +625,17 @@ class _PdlMapHeroState extends State<PdlMapHero> {
       }
     });
   }
+
+  void _setLegendSize(Size size) {
+    if (!mounted || !_legendOpen || _legendSize == size) return;
+    setState(() => _legendSize = size);
+  }
+
+  /// Fermé, le panneau ne prend plus de place ; rouvert, il sera remesuré.
+  void _toggleLegend() => setState(() {
+    _legendOpen = !_legendOpen;
+    _legendSize = Size.zero;
+  });
 
   void _toggleFullscreen(BuildContext context) {
     if (widget.isFullscreen) {
@@ -685,44 +717,6 @@ class _PdlMapHeroState extends State<PdlMapHero> {
       ),
     );
     if (picked != null) w.onStyleSelected?.call(picked);
-  }
-}
-
-/// Relève la taille de son enfant et la remonte **après** l'image : la mise
-/// en page ne dépend jamais de la valeur qu'elle produit, donc pas de boucle.
-/// Rien n'est remonté tant que la taille ne change pas.
-class _MeasureSize extends SingleChildRenderObjectWidget {
-  const _MeasureSize({required this.onSize, super.child});
-
-  final ValueChanged<Size> onSize;
-
-  @override
-  _RenderMeasureSize createRenderObject(BuildContext context) =>
-      _RenderMeasureSize(onSize);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderMeasureSize renderObject,
-  ) => renderObject.onSize = onSize;
-}
-
-class _RenderMeasureSize extends RenderProxyBox {
-  _RenderMeasureSize(this.onSize);
-
-  ValueChanged<Size> onSize;
-  Size? _reported;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    // Copiée : `size` d'un enfant est liée à son objet de rendu.
-    final Size measured = Size.copy(size);
-    if (measured == _reported) return;
-    _reported = measured;
-    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (attached) onSize(measured);
-    });
   }
 }
 

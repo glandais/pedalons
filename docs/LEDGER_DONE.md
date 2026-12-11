@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **865 entrées livrées**, et des 34 entrées encore ouvertes dont une part l'est.
+Index des **865 entrées livrées**, et des 35 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -19,6 +19,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-234`](ledger/MOB/MOB-234.md) Retouche : la légende cache une partie du tracé — 2026-12-09
 - [x] [`MOB-233`](ledger/MOB/MOB-233.md) Planificateur ouvert en profil Route sur un parcours généré en gravel ou VTT — 2026-12-09
 - [x] [`MOB-232`](ledger/MOB/MOB-232.md) L'alerte météo dit « Pluie probable » quand il neige — en partie, le reste est ouvert
+- [x] [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte — en partie, le reste est ouvert
 - [x] [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation — en partie, le reste est ouvert
 - [x] [`MOB-227`](ledger/MOB/MOB-227.md) Carte encastrée : la toucher ouvre le plein écran, « Agrandir » en toutes lettres — 2026-12-08
 - [x] [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte — 2026-12-08

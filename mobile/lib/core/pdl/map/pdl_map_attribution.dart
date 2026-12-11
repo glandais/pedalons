@@ -9,6 +9,7 @@ import '../../theme/pdl_tokens.dart';
 import '../../theme/pdl_typography.dart';
 import '../pdl_blur_surface.dart';
 import 'pdl_map_bottom_inset.dart';
+import 'pdl_measure_size.dart';
 
 /// Ce qu'un écran doit fournir pour qu'une carte crédite ses fournisseurs.
 @immutable
@@ -51,12 +52,17 @@ class PdlMapAttribution extends StatefulWidget {
     required this.credit,
     this.alignment = Alignment.bottomRight,
     this.padding = const EdgeInsets.all(PdlMapBottomInset.rowPadding),
+    this.onSize,
   });
 
   final PdlMapCredit credit;
 
   final Alignment alignment;
   final EdgeInsets padding;
+
+  /// La taille du pavé rendu, à chaque changement : déplié, il recouvre un pan
+  /// de carte dont les marqueurs s'écartent (docs/LEDGER_*.md MOB-230).
+  final ValueChanged<Size>? onSize;
 
   @override
   State<PdlMapAttribution> createState() => _PdlMapAttributionState();
@@ -86,43 +92,50 @@ class _PdlMapAttributionState extends State<PdlMapAttribution> {
       padding: widget.padding,
       child: Align(
         alignment: widget.alignment,
-        child: PdlBlurSurface(
-          sigma: PdlMotion.blurOverlayButton,
-          color: c.overlaySolid,
-          borderRadius: PdlRadii.smAll,
-          border: Border.all(color: c.borderSubtle),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              if (_expanded)
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 10, top: 6, bottom: 6),
-                    child: _CreditText(credits: credits),
-                  ),
-                ),
-              Semantics(
-                button: true,
-                label: widget.credit.toggleLabel,
-                child: InkWell(
-                  onTap: () => setState(() => _expanded = !_expanded),
-                  borderRadius: PdlRadii.smAll,
-                  // Aux mesures que la colonne de boutons du hero enjambe :
-                  // `PdlMapBottomInset.creditExtent` en dérive.
-                  child: Padding(
-                    padding: const EdgeInsets.all(
-                      PdlMapBottomInset.creditTogglePadding,
-                    ),
-                    child: Icon(
-                      PdlIcons.info,
-                      size: PdlMapBottomInset.creditIconSize,
-                      color: c.text,
+        child: PdlMeasureSize(
+          onSize: (Size size) => widget.onSize?.call(size),
+          child: PdlBlurSurface(
+            sigma: PdlMotion.blurOverlayButton,
+            color: c.overlaySolid,
+            borderRadius: PdlRadii.smAll,
+            border: Border.all(color: c.borderSubtle),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                if (_expanded)
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: 10,
+                        top: 6,
+                        bottom: 6,
+                      ),
+                      child: _CreditText(credits: credits),
                     ),
                   ),
+                Semantics(
+                  button: true,
+                  label: widget.credit.toggleLabel,
+                  child: InkWell(
+                    onTap: () => setState(() => _expanded = !_expanded),
+                    borderRadius: PdlRadii.smAll,
+                    // Aux mesures que la colonne de boutons du hero enjambe :
+                    // `PdlMapBottomInset.creditExtent` en dérive.
+                    child: Padding(
+                      padding: const EdgeInsets.all(
+                        PdlMapBottomInset.creditTogglePadding,
+                      ),
+                      child: Icon(
+                        PdlIcons.info,
+                        size: PdlMapBottomInset.creditIconSize,
+                        color: c.text,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

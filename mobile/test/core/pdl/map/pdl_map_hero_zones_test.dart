@@ -324,6 +324,100 @@ void main() {
       );
       expect(space.insets.bottom, 60 + 34 + edge + pdlMarkerGap);
     });
+
+    testWidgets('la légende ouverte compte comme un panneau, là où elle est ; '
+        'fermée, plus rien (MOB-230)', (WidgetTester tester) async {
+      late PdlMarkerSpace space;
+      await pumpHero(
+        tester,
+        PdlMapHero(
+          tone: MapTone.light,
+          labels: labels,
+          styles: styles,
+          onStyleSelected: (String _) {},
+          isFullscreen: true,
+          bottomLayer: const SizedBox(height: 60),
+          legend: PdlMapLegend(
+            label: 'Légende',
+            builder: (BuildContext _) => const SizedBox(height: 40),
+          ),
+          mapBuilder: (BuildContext context) {
+            space = pdlMarkerSpaceOf(
+              context,
+              const Size(heroWidth, heroHeight),
+              avoid: const <Offset>[],
+              hasScale: true,
+            );
+            return probeMap(context);
+          },
+        ),
+        safeBottom: 34,
+      );
+      await tester.pump();
+      expect(space.covers, isEmpty);
+      final List<Rect> closed = space.obstacles;
+
+      // Deux fois : rouverte, elle est remesurée.
+      for (int i = 0; i < 2; i++) {
+        await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+        await tester.pump();
+        await tester.pump();
+        expect(space.covers, <Rect>[
+          tester.getRect(find.byKey(PdlMapLegend.panelKey)),
+        ]);
+        expect(space.obstacles, closed);
+
+        await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+        await tester.pump();
+        await tester.pump();
+        expect(space.covers, isEmpty);
+      }
+    });
+
+    testWidgets('le crédit déplié compte comme un panneau, replié non '
+        '(MOB-230)', (WidgetTester tester) async {
+      Size credit = Size.zero;
+      late PdlMarkerSpace space;
+      await pumpHero(
+        tester,
+        PdlMapHero(
+          tone: MapTone.light,
+          labels: labels,
+          isFullscreen: true,
+          mapBuilder: (BuildContext context) => StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
+              space = pdlMarkerSpaceOf(
+                context,
+                const Size(heroWidth, heroHeight),
+                avoid: const <Offset>[],
+                hasScale: true,
+                creditSize: credit,
+              );
+              return PdlMapAttribution(
+                credit: const PdlMapCredit(
+                  toggleLabel: 'Crédits de la carte',
+                  extra: 'IGN — Geoportail',
+                ),
+                onSize: (Size size) => setState(() => credit = size),
+              );
+            },
+          ),
+        ),
+        safeBottom: 34,
+      );
+      await tester.pump();
+      expect(space.covers, isEmpty);
+
+      await tester.tap(find.byIcon(PdlIcons.info));
+      await tester.pump();
+      await tester.pump();
+      expect(space.covers, <Rect>[creditRect(tester)]);
+
+      await tester.tap(find.byIcon(PdlIcons.info));
+      await tester.pump();
+      await tester.pump();
+      expect(space.covers, isEmpty);
+    });
   });
 
   group('la colonne de boutons', () {

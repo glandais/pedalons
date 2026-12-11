@@ -274,6 +274,15 @@ class _PdlMapState extends State<PdlMap> {
   /// pourquoi il en faut deux.
   bool _settled = false;
 
+  /// La taille relevée du crédit ⓘ, déplié ou non : déplié, il recouvre un pan
+  /// de carte, que les marqueurs évitent.
+  Size _creditSize = Size.zero;
+
+  void _setCreditSize(Size size) {
+    if (!mounted || _creditSize == size) return;
+    setState(() => _creditSize = size);
+  }
+
   PdlMapController get _controller =>
       widget.controller ?? (_owned ??= PdlMapController());
 
@@ -466,8 +475,10 @@ class _PdlMapState extends State<PdlMap> {
   /// demandé avant est simplement mémorisé et rejoué là. Pas de boucle, pas de
   /// `Future.delayed` : un seul point de déclenchement, déterministe.
   Future<void> _fit() async {
+    if (!mounted) return;
     final PdlMapBox? box = _targetBox;
     if (box == null) return;
+    // Sans la place du bas : un tiroir qu'on ouvre ne recadre pas la carte.
     final EdgeInsets padding = _padding();
     if (box == _fittedBox &&
         padding == _fittedPadding &&
@@ -487,24 +498,19 @@ class _PdlMapState extends State<PdlMap> {
     // `null` garde l'ancien comportement : c'est celui qui marche sur Android.
     final PdlMapBox? visible = _controller.visibleBox;
     if (visible != null && visible.isPoint) return;
-    if (await _controller.fitBox(box, viewSize: size, padding: padding)) {
+    // La place du bas se lit **au moment de cadrer** : le tracé s'ouvre
+    // au-dessus du tiroir, de l'échelle et du crédit (docs/LEDGER_*.md MOB-230).
+    final EdgeInsets fitted = pdlFitPadding(
+      widget.fitPadding,
+      size,
+      bottomInset: PdlMapBottomInset.read(context),
+    );
+    if (await _controller.fitBox(box, viewSize: size, padding: fitted)) {
       _fittedBox = box;
       _fittedPadding = padding;
       _fittedWidth = size.width;
     }
   }
-
-  /// La marge demandée, ramenée à ce que la carte peut réellement offrir.
-  ///
-  /// Une marge plus grande que la carte laisse une zone utile nulle, et
-  /// `fitBounds` répond alors par le zoom minimal — la planète pour montrer un
-  /// parcours. Le plafond porte donc sur **la somme** des deux marges d'un axe,
-  /// et non sur chacune : une fiche parcours qui réserve la moitié basse de sa
-  /// carte à une feuille est légitime, 50 px de chaque côté sur une carte de
-  /// 260 px de haut ne l'est pas. Au-delà, les deux marges de l'axe sont
-  /// réduites dans la même proportion, ce qui préserve leur asymétrie — c'est
-  /// elle qui décale le tracé au-dessus de la feuille.
-  static const double _kMaxPaddingRatio = 0.8;
 
   /// Le marqueur au centre de la moitié haute, au zoom courant.
   void _revealMarker(Geographic point) {
@@ -518,27 +524,7 @@ class _PdlMapState extends State<PdlMap> {
     );
   }
 
-  EdgeInsets _padding() {
-    final Size? size = _lastSize;
-    final EdgeInsets p = widget.fitPadding;
-    if (size == null || size.isEmpty) return p;
-    final double h = _shrink(p.left + p.right, size.width);
-    final double v = _shrink(p.top + p.bottom, size.height);
-    return EdgeInsets.fromLTRB(
-      p.left * h,
-      p.top * v,
-      p.right * h,
-      p.bottom * v,
-    );
-  }
-
-  /// Le facteur à appliquer aux deux marges d'un axe pour qu'elles laissent au
-  /// moins `1 - _kMaxPaddingRatio` de la dimension.
-  static double _shrink(double total, double extent) {
-    final double max = extent * _kMaxPaddingRatio;
-    if (total <= max || total <= 0) return 1;
-    return max / total;
-  }
+  EdgeInsets _padding() => pdlFitPadding(widget.fitPadding, _lastSize);
 
   /// Les requêtes d'entités sont asynchrones depuis `maplibre` 0.4 : le widget
   /// a pu quitter l'arbre entre deux, d'où les `mounted`.
@@ -649,8 +635,13 @@ class _PdlMapState extends State<PdlMap> {
           if (before != null && before != _lastSize) {
             _resized = true;
             if (before.width != _lastSize!.width) {
+              // Deux images : le tiroir du bas, mesuré à la fin de celle-ci,
+              // n'a pas la même hauteur à l'horizontale, et n'est publié qu'à
+              // la suivante.
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _fit();
+                WidgetsBinding.instance
+                  ..addPostFrameCallback((_) => _fit())
+                  ..scheduleFrame();
               });
             }
           }
@@ -719,6 +710,7 @@ class _PdlMapState extends State<PdlMap> {
                 view: _lastSize,
                 avoid: <PdlMapPoint>[?widget.start, ?widget.end],
                 hasScale: widget.scale != null,
+                creditSize: _creditSize,
               );
               return WidgetLayer(
                 allowInteraction: widget.onMarkerTapped != null,
@@ -759,10 +751,46 @@ class _PdlMapState extends State<PdlMap> {
           PdlMapScaleBar(scale: scale),
         // En dernier : le crédit se lit par-dessus les voiles et les commandes
         // que l'écran ajoute, jamais dessous.
-        PdlMapAttribution(credit: widget.credit),
+        PdlMapAttribution(credit: widget.credit, onSize: _setCreditSize),
       ],
     );
   }
+}
+
+/// La part d'un axe que ses deux marges peuvent prendre, voir [pdlFitPadding].
+const double _kMaxPaddingRatio = 0.8;
+
+/// La marge du cadrage : celle demandée ([padding]), [bottomInset] ajouté en
+/// bas, ramenée à ce qu'une carte de taille [view] peut réellement offrir.
+///
+/// [bottomInset] (ce qui occupe le bas, `PdlMapBottomInset`) s'**ajoute** : la
+/// ligne de l'échelle et du crédit se pose au-dessus de lui, et le tracé
+/// au-dessus d'elle.
+///
+/// Une marge plus grande que la carte laisse une zone utile nulle, et
+/// `fitBounds` répond alors par le zoom minimal — la planète pour montrer un
+/// parcours. Le plafond porte donc sur **la somme** des deux marges d'un axe,
+/// et non sur chacune : une fiche parcours qui réserve la moitié basse de sa
+/// carte à une feuille est légitime, 50 px de chaque côté sur une carte de
+/// 260 px de haut ne l'est pas. Au-delà, les deux marges de l'axe sont
+/// réduites dans la même proportion, ce qui préserve leur asymétrie — c'est
+/// elle qui décale le tracé au-dessus de la feuille.
+@visibleForTesting
+EdgeInsets pdlFitPadding(
+  EdgeInsets padding,
+  Size? view, {
+  double bottomInset = 0,
+}) {
+  final EdgeInsets p = padding + EdgeInsets.only(bottom: bottomInset);
+  if (view == null || view.isEmpty) return p;
+  double shrink(double total, double extent) {
+    final double max = extent * _kMaxPaddingRatio;
+    return total <= max || total <= 0 ? 1 : max / total;
+  }
+
+  final double h = shrink(p.horizontal, view.width);
+  final double v = shrink(p.vertical, view.height);
+  return EdgeInsets.fromLTRB(p.left * h, p.top * v, p.right * h, p.bottom * v);
 }
 
 const Size _kmBadgeSize = Size(30, 30);
@@ -827,18 +855,20 @@ class _KmBadge extends StatelessWidget {
 
 /// La place que la carte laisse à ses marqueurs (ledger `MOB-201`) : ses bords,
 /// la zone sûre et ce qui occupe le bas ([PdlMapBottomInset]), les commandes du
-/// hero ([PdlMapObstacles]), le crédit ⓘ replié et l'échelle, et les points de
+/// hero ([PdlMapObstacles]), le crédit ⓘ et l'échelle, et les points de
 /// départ et d'arrivée ([avoid], à l'écran).
 ///
-/// Le crédit et l'échelle sont comptés à leur plus grande taille, rendus ou
-/// non : le premier n'apparaît qu'au chargement du style, la seconde change de
-/// longueur à chaque zoom, et les pastilles ne doivent pas sauter avec eux.
+/// Le crédit replié et l'échelle sont comptés à leur plus grande taille, rendus
+/// ou non : le premier n'apparaît qu'au chargement du style, la seconde change
+/// de longueur à chaque zoom, et les pastilles ne doivent pas sauter avec eux.
+/// Le crédit déplié ([creditSize], mesuré) s'ajoute comme un panneau ouvert.
 @visibleForTesting
 PdlMarkerSpace pdlMarkerSpaceOf(
   BuildContext context,
   Size view, {
   required List<Offset> avoid,
   required bool hasScale,
+  Size creditSize = Size.zero,
 }) {
   final EdgeInsets safe = MediaQuery.paddingOf(context);
   final EdgeInsets edges = safe.copyWith(
@@ -846,30 +876,42 @@ PdlMarkerSpace pdlMarkerSpaceOf(
   );
   final EdgeInsets row =
       edges + const EdgeInsets.all(PdlMapBottomInset.rowPadding);
+  final List<PdlMapObstacle> obstacles = <PdlMapObstacle>[
+    ...PdlMapObstacles.of(context),
+    PdlMapObstacle(
+      alignment: Alignment.bottomRight,
+      margin: row,
+      size: const Size.square(PdlMapBottomInset.creditExtent),
+    ),
+    if (creditSize.width > PdlMapBottomInset.creditExtent)
+      PdlMapObstacle(
+        alignment: Alignment.bottomRight,
+        margin: row,
+        size: creditSize,
+        covers: true,
+      ),
+    if (hasScale)
+      PdlMapObstacle(
+        alignment: Alignment.bottomLeft,
+        margin: row,
+        size: const Size(
+          PdlMapScaleBar.defaultMaxWidth,
+          PdlMapBottomInset.creditExtent,
+        ),
+      ),
+  ];
   return PdlMarkerSpace(
     view: view,
     insets: edges + const EdgeInsets.all(pdlMarkerGap),
     obstacles: <Rect>[
-      for (final PdlMapObstacle o in <PdlMapObstacle>[
-        ...PdlMapObstacles.of(context),
-        PdlMapObstacle(
-          alignment: Alignment.bottomRight,
-          margin: row,
-          size: const Size.square(PdlMapBottomInset.creditExtent),
-        ),
-        if (hasScale)
-          PdlMapObstacle(
-            alignment: Alignment.bottomLeft,
-            margin: row,
-            size: const Size(
-              PdlMapScaleBar.defaultMaxWidth,
-              PdlMapBottomInset.creditExtent,
-            ),
-          ),
-      ])
-        o.rectIn(view),
+      for (final PdlMapObstacle o in obstacles)
+        if (!o.covers) o.rectIn(view),
       for (final Offset at in avoid)
         Rect.fromCircle(center: at, radius: PdlMapController.endpointExtent),
+    ],
+    covers: <Rect>[
+      for (final PdlMapObstacle o in obstacles)
+        if (o.covers) o.rectIn(view),
     ],
   );
 }
@@ -884,6 +926,7 @@ List<Geographic?> _layoutMarkerPoints(
   required Size? view,
   required List<PdlMapPoint> avoid,
   required bool hasScale,
+  required Size creditSize,
 }) {
   final List<Geographic?> points = <Geographic?>[
     for (final PdlMapMarker m in markers) Geographic(lon: m.lon, lat: m.lat),
@@ -911,6 +954,7 @@ List<Geographic?> _layoutMarkerPoints(
             view,
             avoid: projected.sublist(markers.length),
             hasScale: hasScale,
+            creditSize: creditSize,
           ),
   );
   final List<int> moved = <int>[

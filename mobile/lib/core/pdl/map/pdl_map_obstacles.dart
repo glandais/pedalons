@@ -12,11 +12,19 @@ class PdlMapObstacle {
     required this.alignment,
     required this.margin,
     required this.size,
+    this.covers = false,
   });
 
   final Alignment alignment;
   final EdgeInsets margin;
   final Size size;
+
+  /// Vrai pour un panneau qui recouvre un pan de carte — la légende ouverte,
+  /// les crédits dépliés : il n'écarte que les marqueurs dont le point reste
+  /// visible. Un point qu'il recouvre garde son marqueur avec lui, comme sous
+  /// le tiroir du bas, plutôt que de l'envoyer loin de ce qu'il décrit
+  /// (docs/LEDGER_*.md MOB-230).
+  final bool covers;
 
   /// Le rectangle occupé sur une carte de taille [view].
   Rect rectIn(Size view) =>
@@ -27,14 +35,15 @@ class PdlMapObstacle {
       other is PdlMapObstacle &&
       other.alignment == alignment &&
       other.margin == margin &&
-      other.size == size;
+      other.size == size &&
+      other.covers == covers;
 
   @override
-  int get hashCode => Object.hash(alignment, margin, size);
+  int get hashCode => Object.hash(alignment, margin, size, covers);
 }
 
 /// Ce que `PdlMapHero` pose sur sa carte — la colonne de boutons, « Fermer »,
-/// la pilule —, publié à `PdlMap` pour que ses marqueurs ne passent pas dessous
+/// la pilule, le panneau de la légende ouverte —, publié à `PdlMap` pour que ses marqueurs ne passent pas dessous
 /// (docs/LEDGER_*.md MOB-201). Ce qui occupe le bas est compté par
 /// `PdlMapBottomInset`. Hors d'un hero, rien.
 class PdlMapObstacles extends InheritedWidget {

@@ -175,13 +175,19 @@ void main() {
       List<int?>? ranks,
       EdgeInsets insets = const EdgeInsets.all(4),
       List<Rect> obstacles = const <Rect>[],
+      List<Rect> covers = const <Rect>[],
     }) {
       boxes ??= points.map(above).toList();
       final List<Offset?> shifts = layoutMarkerBoxes(
         boxes,
         ranks ?? List<int?>.filled(points.length, null),
         points: points,
-        space: PdlMarkerSpace(view: view, insets: insets, obstacles: obstacles),
+        space: PdlMarkerSpace(
+          view: view,
+          insets: insets,
+          obstacles: obstacles,
+          covers: covers,
+        ),
       );
       return <Rect?>[
         for (int i = 0; i < boxes.length; i++)
@@ -278,6 +284,34 @@ void main() {
       const EdgeInsets drawer = EdgeInsets.fromLTRB(4, 4, 4, 154);
       const Offset at = Offset(200, 550);
       expect(place(<Offset>[at], insets: drawer), <Rect>[above(at)]);
+    });
+
+    // Ledger `MOB-230` : la légende ouverte, les crédits dépliés.
+    group('sous un panneau ouvert', () {
+      const Rect panel = Rect.fromLTWH(60, 300, 264, 200);
+
+      test('un point visible dégage sa pastille', () {
+        // Le point est 10 px sous le panneau, la pastille dedans.
+        const Offset at = Offset(200, 510);
+        expect(above(at).overlaps(panel), isTrue);
+        final Rect placed = place(<Offset>[at], covers: <Rect>[panel]).single!;
+        expect(placed, isNot(above(at)));
+        expect(placed.overlaps(panel), isFalse);
+      });
+
+      test('un point couvert garde sa pastille avec lui', () {
+        const Offset at = Offset(200, 400);
+        expect(place(<Offset>[at], covers: <Rect>[panel]), <Rect>[above(at)]);
+      });
+
+      test('une commande, elle, écarte toujours', () {
+        const Offset at = Offset(200, 400);
+        final Rect placed = place(
+          <Offset>[at],
+          obstacles: <Rect>[panel],
+        ).single!;
+        expect(placed.overlaps(panel), isFalse);
+      });
     });
   });
 
