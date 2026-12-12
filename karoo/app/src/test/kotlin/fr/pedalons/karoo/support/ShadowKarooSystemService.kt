@@ -7,6 +7,7 @@ import io.hammerhead.karooext.aidl.IKarooSystem
 import io.hammerhead.karooext.internal.KarooSystemListener
 import io.hammerhead.karooext.models.UserProfile
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.serialization.json.Json
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
@@ -27,21 +28,32 @@ class ShadowKarooSystemService {
 
     @Implementation fun getConnected(): Boolean = true
 
-    @Implementation fun disconnect() {}
+    @Implementation
+    fun disconnect() {
+        calls += "disconnect"
+    }
 
     @Implementation
     fun addConsumer(listener: KarooSystemListener): String {
+        calls += "add:${listener.id}"
         listener.register(controller)
         return listener.id
     }
 
     @Implementation
     fun removeConsumer(id: String) {
+        calls += "remove:$id"
         handlers.remove(id)
     }
 
     companion object {
         private val handlers = ConcurrentHashMap<String, IHandler>()
+
+        /**
+         * Every call the app made to the service since [reset], in order: `add:<id>`,
+         * `remove:<id>`, `disconnect`. Shared by all the instances (one per activity).
+         */
+        val calls: MutableList<String> = CopyOnWriteArrayList()
 
         private val controller =
             object : IKarooSystem.Stub() {
@@ -76,6 +88,7 @@ class ShadowKarooSystemService {
 
         fun reset() {
             handlers.clear()
+            calls.clear()
         }
     }
 }

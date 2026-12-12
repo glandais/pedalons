@@ -3,6 +3,7 @@ package fr.pedalons.karoo.support
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.os.Looper
 import android.provider.Settings
 import android.view.KeyEvent
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -55,6 +56,7 @@ abstract class AppTestBase {
     lateinit var auth: AuthManager
     lateinit var activity: MainActivity
     private val scenarios = mutableListOf<ActivityScenario<*>>()
+    private val scenarioOf = mutableMapOf<Activity, ActivityScenario<*>>()
 
     private lateinit var savedZone: TimeZone
     private lateinit var savedLocale: Locale
@@ -102,6 +104,18 @@ abstract class AppTestBase {
         return activity
     }
 
+    /** Closes the app as the system would (the main activity is destroyed), then lets it settle. */
+    fun closeApp() = destroy(activity)
+
+    /**
+     * Destroys [target], as the system does once an activity has finished (Robolectric leaves a
+     * finishing activity alive), then lets the main thread settle.
+     */
+    fun destroy(target: Activity) {
+        checkNotNull(scenarioOf[target]) { "not started by launchActivity()" }.close()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     /** Starts any of the app's activities with [intent], as the system would. */
     fun <A : Activity> launchActivity(intent: Intent, expectFinish: Boolean = false): A {
         if (expectFinish) {
@@ -118,14 +132,16 @@ abstract class AppTestBase {
         scenarios += s
         lateinit var started: A
         s.onActivity { started = it }
+        scenarioOf[started] = s
         return started
     }
 
     // === Hardware keys ===
 
-    fun key(code: Int) {
-        activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
-        activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+    /** Presses and releases the key [code] on [target] (the main activity by default). */
+    fun key(code: Int, target: Activity = activity) {
+        target.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+        target.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
         compose.waitForIdle()
     }
 

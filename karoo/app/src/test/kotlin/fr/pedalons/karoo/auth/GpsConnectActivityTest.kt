@@ -1,12 +1,15 @@
 package fr.pedalons.karoo.auth
 
+import android.app.Activity
 import android.content.Intent
+import android.view.KeyEvent
 import fr.pedalons.karoo.support.AppTestBase
 import fr.pedalons.karoo.support.Reply
 import fr.pedalons.karoo.support.ShadowKarooSystemService
 import fr.pedalons.karoo.support.ok
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,7 +60,7 @@ class GpsConnectActivityTest : AppTestBase() {
         assertTrue(hasDescription("QR code"))
         compose.waitUntil(10_000) { meRequests().isNotEmpty() }
         assertEquals("stored-access", meRequests().first().bearer)
-        assertTrue(!gps.isFinishing)
+        assertFalse(gps.isFinishing)
     }
 
     @Test
@@ -92,7 +95,7 @@ class GpsConnectActivityTest : AppTestBase() {
         start()
         waitForText("Waiting for Hammerhead…")
         compose.waitUntil(10_000) { meRequests().size >= 1 }
-        assertTrue(!gps.isFinishing)
+        assertFalse(gps.isFinishing)
 
         linked = true
         assertEquals(GpsConnectActivity.RESULT_SUCCESS, advanceUntilFinishing())
@@ -120,6 +123,51 @@ class GpsConnectActivityTest : AppTestBase() {
         assertEquals(3, meRequests().size)
     }
 
+    // === Hardware keys ===
+
+    /**
+     * Back leaves the step without Hammerhead and without signing out: RESULT_CANCELED, which
+     * MainActivity treats as « left without an answer » (StartupAndAuthFlowTest
+     * hammerheadStepLeftWithoutAnswer_closesTheApp).
+     */
+    @Test
+    fun backKey_cancels_stopsReadingTheAccount_andDisconnects() {
+        signIn()
+        backend.me = { ok(notConnected) }
+        start()
+        waitForText("Waiting for Hammerhead…")
+        compose.waitUntil(10_000) { meRequests().size == 1 }
+
+        key(KeyEvent.KEYCODE_BACK, gps)
+        assertTrue(gps.isFinishing)
+        assertEquals(Activity.RESULT_CANCELED, result())
+        destroy(gps)
+        assertTrue(
+            "the service link is closed: ${ShadowKarooSystemService.calls}",
+            "disconnect" in ShadowKarooSystemService.calls,
+        )
+
+        compose.mainClock.autoAdvance = false
+        advanceAndSettle(6_000)
+        advanceAndSettle(6_000)
+        assertEquals("the account is no longer read", 1, meRequests().size)
+        assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
+    }
+
+    /** CHARACTERIZATION: Select does not press « Sign out » (no key handling here). */
+    @Test
+    fun otherKeys_doNothing() {
+        signIn()
+        backend.me = { ok(notConnected) }
+        start()
+        waitForText("Sign out")
+        key(KeyEvent.KEYCODE_NAVIGATE_NEXT, gps)
+        key(KeyEvent.KEYCODE_NAVIGATE_PREVIOUS, gps)
+        key(KeyEvent.KEYCODE_NAVIGATE_IN, gps)
+        assertFalse(gps.isFinishing)
+        assertShown("Waiting for Hammerhead…")
+    }
+
     private fun advanceAndSettle(ms: Long) {
         compose.mainClock.advanceTimeBy(ms)
         Thread.sleep(150)
@@ -142,7 +190,7 @@ class GpsConnectActivityTest : AppTestBase() {
         Thread.sleep(500)
         compose.waitForIdle()
         assertTrue(backend.requests.isEmpty())
-        assertTrue(!gps.isFinishing)
+        assertFalse(gps.isFinishing)
     }
 
     @Test
@@ -153,7 +201,7 @@ class GpsConnectActivityTest : AppTestBase() {
         waitForText("Waiting for Hammerhead…")
         compose.waitUntil(10_000) { meRequests().isNotEmpty() }
         compose.waitForIdle()
-        assertTrue(!gps.isFinishing)
+        assertFalse(gps.isFinishing)
         assertShown("Waiting for Hammerhead…")
     }
 
@@ -164,7 +212,7 @@ class GpsConnectActivityTest : AppTestBase() {
         start()
         compose.waitUntil(10_000) { meRequests().isNotEmpty() }
         compose.waitForIdle()
-        assertTrue(!gps.isFinishing)
+        assertFalse(gps.isFinishing)
         assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
     }
 
@@ -190,7 +238,7 @@ class GpsConnectActivityTest : AppTestBase() {
         compose.waitUntil(10_000) { backend.requests.any { it.isRefresh } }
         compose.waitForIdle()
         assertTrue(meRequests().isEmpty())
-        assertTrue(!gps.isFinishing)
+        assertFalse(gps.isFinishing)
         // Unlike the main flow, this screen never clears the session itself.
         assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
     }

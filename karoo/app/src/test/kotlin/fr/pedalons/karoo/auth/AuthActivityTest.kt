@@ -1,6 +1,7 @@
 package fr.pedalons.karoo.auth
 
 import android.content.Intent
+import android.view.KeyEvent
 import fr.pedalons.karoo.support.AppTestBase
 import fr.pedalons.karoo.support.Fixtures
 import fr.pedalons.karoo.support.Reply
@@ -8,6 +9,7 @@ import fr.pedalons.karoo.support.ShadowKarooSystemService
 import fr.pedalons.karoo.support.ok
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -64,7 +66,7 @@ class AuthActivityTest : AppTestBase() {
             "Waiting for authentication…",
         )
         assertTrue(hasDescription("QR code"))
-        assertTrue("the activity stays open", !authActivity.isFinishing)
+        assertFalse("the activity stays open", authActivity.isFinishing)
     }
 
     @Test
@@ -95,7 +97,7 @@ class AuthActivityTest : AppTestBase() {
 
         waitForText("Code expired. Please try again.", 20_000)
         assertNull(runBlocking { AuthManager(context).getRefreshToken() })
-        assertTrue(!authActivity.isFinishing)
+        assertFalse(authActivity.isFinishing)
 
         click("Close")
         assertTrue(authActivity.isFinishing)
@@ -175,6 +177,78 @@ class AuthActivityTest : AppTestBase() {
         assertEquals("https://www.pedalons.fr/karoo?code=XYZ789", decodeShownQr())
     }
 
+    // === Hardware keys (API-187 covers MainActivity only) ===
+
+    @Test
+    fun backKey_cancelsTheSignIn_stopsPolling_andDisconnects() {
+        backend.devicePoll = { Reply(400, """{"code":"AUTHORIZATION_PENDING"}""") }
+        start()
+        waitForText("ABC123")
+
+        key(KeyEvent.KEYCODE_BACK, authActivity)
+        assertTrue(authActivity.isFinishing)
+        assertEquals(AuthActivity.RESULT_CANCELLED, result())
+        destroy(authActivity)
+        assertTrue(
+            "the service link is closed: ${ShadowKarooSystemService.calls}",
+            "disconnect" in ShadowKarooSystemService.calls,
+        )
+
+        // Nothing is polled any more, however long the clock runs.
+        val polls = pollRequests().size
+        compose.mainClock.autoAdvance = false
+        advanceAndSettle(10_000)
+        advanceAndSettle(10_000)
+        assertEquals(polls, pollRequests().size)
+        assertNull(runBlocking { AuthManager(context).getRefreshToken() })
+    }
+
+    @Test
+    fun nextAndPreviousKeys_doNothingOnTheCode() {
+        start()
+        waitForText("ABC123")
+        key(KeyEvent.KEYCODE_NAVIGATE_NEXT, authActivity)
+        key(KeyEvent.KEYCODE_NAVIGATE_PREVIOUS, authActivity)
+        assertShown("ABC123")
+        assertFalse(authActivity.isFinishing)
+    }
+
+    /**
+     * CHARACTERIZATION: on « Code expired », Select does not press the only button, « Close »
+     * (AuthActivity has no key handling; extending API-187 here would be a behaviour change to
+     * decide after the device recette). Back closes it, cancelled.
+     */
+    @Test
+    fun expiredScreen_selectKeyDoesNotClose_backKeyCancels() {
+        backend.devicePoll = { Reply(400, """{"code":"TOKEN_EXPIRED"}""") }
+        start()
+        waitForText("Code expired. Please try again.", 20_000)
+
+        key(KeyEvent.KEYCODE_NAVIGATE_IN, authActivity)
+        assertShown("Code expired. Please try again.")
+        assertFalse("Select leaves the screen open", authActivity.isFinishing)
+
+        key(KeyEvent.KEYCODE_BACK, authActivity)
+        assertTrue(authActivity.isFinishing)
+        assertEquals(AuthActivity.RESULT_CANCELLED, result())
+    }
+
+    /** CHARACTERIZATION: same on the error screen, Select does nothing, Back cancels. */
+    @Test
+    fun errorScreen_selectKeyDoesNotClose_backKeyCancels() {
+        backend.deviceCode = { Reply(503, "maintenance") }
+        start()
+        waitForText("Authentication failed")
+
+        key(KeyEvent.KEYCODE_NAVIGATE_IN, authActivity)
+        assertShown("Authentication failed")
+        assertFalse("Select leaves the screen open", authActivity.isFinishing)
+
+        key(KeyEvent.KEYCODE_BACK, authActivity)
+        assertTrue(authActivity.isFinishing)
+        assertEquals(AuthActivity.RESULT_CANCELLED, result())
+    }
+
     // === Timing, on the virtual clock (compose.mainClock) ===
 
     @Test
@@ -209,7 +283,7 @@ class AuthActivityTest : AppTestBase() {
 
         compose.mainClock.advanceTimeBy(900)
         assertShown("Connected")
-        assertTrue("still showing the success", !authActivity.isFinishing)
+        assertFalse("still showing the success", authActivity.isFinishing)
 
         advanceAndSettle(200)
         assertTrue(authActivity.isFinishing)
