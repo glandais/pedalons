@@ -54,4 +54,15 @@ describe('staleChunk', () => {
     expect(reloaded.reloadForStaleChunk()).toBe(true)
     expect(reload).toHaveBeenCalledTimes(2)
   })
+
+  it('never reloads offline: the chunk is not stale, and the page would be lost', async () => {
+    vi.stubGlobal('navigator', { ...navigator, onLine: false })
+    const { reloadForStaleChunk } = await newPage()
+    expect(reloadForStaleChunk()).toBe(false)
+    expect(reload).not.toHaveBeenCalled()
+    // Nor counted as the one reload of the window: back online, a stale chunk still reloads
+    vi.stubGlobal('navigator', { ...navigator, onLine: true })
+    expect(reloadForStaleChunk()).toBe(true)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
 })
