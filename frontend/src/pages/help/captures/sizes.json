@@ -105,7 +105,7 @@
   },
   "device-apps-authorize.site.en": {
     "width": 456,
-    "height": 562
+    "height": 587
   },
   "device-apps-authorize.site.fr": {
     "width": 456,
@@ -425,7 +425,7 @@
   },
   "send-to-gps-menu.site.en": {
     "width": 256,
-    "height": 211
+    "height": 233
   },
   "send-to-gps-menu.site.fr": {
     "width": 256,
