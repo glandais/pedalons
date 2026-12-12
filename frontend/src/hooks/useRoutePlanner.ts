@@ -7,6 +7,7 @@ import {
   returnToStart as routeReturnToStart,
   appendImport,
   computeRoute,
+  createPoint,
   createRoute,
   definedSettings,
   directStats as computeDirectStats,
@@ -112,6 +113,12 @@ export interface UseRoutePlannerOptions {
   initialWaypoints?: readonly WaypointDto[]
   /** Length (m) stored with them: the distances they carry were measured on it. */
   initialWaypointsTotal?: number
+  /**
+   * A first point already placed, without any request and outside the history (nothing to undo or
+   * to lose): the ride's start in the ride sheet (docs/LEDGER_*.md WEB-260). Yields to
+   * `initialState` and `initialTrack`.
+   */
+  initialStart?: GeoPoint
 }
 
 /** What the form saves: taken at submit time, never while drawing. */
@@ -324,6 +331,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     teamSlug,
     initialWaypoints,
     initialWaypointsTotal,
+    initialStart,
   } = options || {}
   const { t } = useTranslation()
   // Remembered across sessions; a stale or hand-edited value falls back to the default.
@@ -404,6 +412,12 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
         route: createRoute(initialTrack, initialAscend, 0),
         sources: [sourceOf(initialTrack, initialAscend)],
       }
+    }
+    if (initialStart) {
+      // What `add` does on an empty route: one manual point, no router call
+      const point = createPoint(initialStart.lng, initialStart.lat)
+      point.manual = true
+      return { route: computeRoute([point]), sources: [] }
     }
     return { route: computeRoute([]), sources: [] }
   })

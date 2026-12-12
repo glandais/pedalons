@@ -48,6 +48,11 @@ const STRIP_HEIGHT = 160
 /** What a form reads from the planner when it saves. */
 export interface RoutePlannerHandle {
   snapshot: () => PlannerSnapshot
+  /**
+   * Adds a point at the end of the route, as a click on the map would (routed, undoable, counted
+   * in the quota): « Finir à l'arrivée » of the ride sheet (docs/LEDGER_*.md WEB-260).
+   */
+  appendPoint: (point: GeoPoint) => void
 }
 
 interface RoutePlannerFieldProps {
@@ -69,6 +74,11 @@ interface RoutePlannerFieldProps {
   initialWaypoints?: readonly WaypointDto[]
   /** Length (m) stored with them: the reference their distances were measured on. */
   initialWaypointsTotal?: number
+  /**
+   * A first point already placed (the ride's start, docs/LEDGER_*.md WEB-260): no request, nothing
+   * to undo. Yields to `initialState` and `initialTrack`.
+   */
+  initialStart?: GeoPoint
   teamLocation?: [number, number] // [lng, lat] from team geometry
   /** Team the route is drawn for (team route editor); absent from the GPX tools. Sent to the router. */
   teamSlug?: string
@@ -131,6 +141,7 @@ export function RoutePlannerField({
   initialAscend,
   initialWaypoints,
   initialWaypointsTotal,
+  initialStart,
   teamLocation,
   teamSlug,
   title,
@@ -150,9 +161,14 @@ export function RoutePlannerField({
     teamSlug,
     initialWaypoints,
     initialWaypointsTotal,
+    initialStart,
   })
-  const { snapshot } = planner
-  useImperativeHandle(plannerRef, () => ({ snapshot }), [snapshot])
+  const { snapshot, addControlPoint } = planner
+  useImperativeHandle(
+    plannerRef,
+    () => ({ snapshot, appendPoint: (point: GeoPoint) => addControlPoint(point) }),
+    [snapshot, addControlPoint]
+  )
   // A calculation refused at a spent quota: the quota the entry points read is stale (used < limit)
   // and refreshed, as a refused save does (usePlannerQuotaRefusal) — else they stay enabled and
   // every further attempt meets the same dialog (docs/LEDGER_*.md BILL-10).

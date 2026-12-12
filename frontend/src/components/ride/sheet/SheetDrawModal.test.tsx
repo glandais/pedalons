@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import type { TeamDetailDto } from '@/api/dto'
+import type { ComponentProps } from 'react'
 
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
@@ -10,7 +11,10 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
   }
 })
-const seen = vi.hoisted(() => ({ props: undefined as Record<string, unknown> | undefined }))
+const seen = vi.hoisted(() => ({
+  props: undefined as Record<string, unknown> | undefined,
+  appendPoint: vi.fn(),
+}))
 const seed = vi.hoisted(() => ({
   route: {
     permissions: { canEdit: true },
@@ -19,8 +23,14 @@ const seed = vi.hoisted(() => ({
   } as unknown,
 }))
 vi.mock('../../planner/RoutePlannerField', () => ({
-  RoutePlannerField: (props: { onPointsChange: (points: unknown[]) => void }) => {
+  RoutePlannerField: (props: {
+    onPointsChange: (points: unknown[]) => void
+    plannerRef?: { current: unknown }
+  }) => {
     seen.props = props as unknown as Record<string, unknown>
+    if (props.plannerRef) {
+      props.plannerRef.current = { snapshot: vi.fn(), appendPoint: seen.appendPoint }
+    }
     return <button onClick={() => props.onPointsChange([{}, {}])}>draw two points</button>
   },
 }))
@@ -89,5 +99,61 @@ describe('SheetDrawModal (WEB-250)', () => {
     expect(Math.max(...zIndexes)).toBe(400)
     fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  describe("the ride's start and finish (WEB-260)", () => {
+    const start = { lng: 4.8, lat: 45.7 }
+    const finish = { lng: 4.9, lat: 45.8 }
+    const renderWith = (props: Partial<ComponentProps<typeof SheetDrawModal>>) =>
+      render(
+        <MantineProvider>
+          <SheetDrawModal
+            opened
+            onClose={vi.fn()}
+            team={team}
+            title="Tracer"
+            onDone={vi.fn()}
+            {...props}
+          />
+        </MantineProvider>
+      )
+
+    it("starts a new drawing on the ride's start", () => {
+      renderWith({ start })
+      expect(seen.props?.initialStart).toEqual(start)
+    })
+
+    it('leaves a seeded track its own start', () => {
+      renderWith({ start, seedRouteSlug: 'r1' })
+      expect(seen.props?.initialStart).toBeUndefined()
+      expect(seen.props?.initialTrack).toEqual([[4.8, 45.7]])
+    })
+
+    it('adds the finish at the end, once a first leg is drawn', () => {
+      seen.appendPoint.mockReset()
+      renderWith({ start, finish })
+      const button = screen.getByTestId('sheet-draw-finish')
+      expect(button.textContent).toBe("Finir à l'arrivée")
+      expect((button as HTMLButtonElement).disabled).toBe(true)
+      fireEvent.click(screen.getByText('draw two points'))
+      expect((button as HTMLButtonElement).disabled).toBe(false)
+      fireEvent.click(button)
+      expect(seen.appendPoint).toHaveBeenCalledWith(finish)
+    })
+
+    it('reads « Revenir au départ » for a loop', () => {
+      renderWith({ start, finish: start, loop: true })
+      expect(screen.getByTestId('sheet-draw-finish').textContent).toBe('Revenir au départ')
+    })
+
+    it('offers it to finish a seeded track by hand too', () => {
+      renderWith({ start, finish, seedRouteSlug: 'r1' })
+      expect(screen.getByTestId('sheet-draw-finish')).toBeTruthy()
+    })
+
+    it('shows no button without a placed finish', () => {
+      renderWith({ start })
+      expect(screen.queryByTestId('sheet-draw-finish')).toBeNull()
+    })
   })
 })

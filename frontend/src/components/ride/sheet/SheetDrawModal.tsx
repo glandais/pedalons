@@ -12,8 +12,15 @@ interface SheetDrawModalProps {
   opened: boolean
   onClose: () => void
   team: TeamDetailDto
-  /** The ride's start place: the map opens there. */
+  /**
+   * The ride's start place: the map opens there, and a new drawing starts on it (docs/LEDGER_*.md
+   * WEB-260). A seeded track keeps its own start.
+   */
   start?: GeoPoint
+  /** The ride's finish (its start for a loop): « Finir à l'arrivée » adds it at the end. */
+  finish?: GeoPoint
+  /** The ride comes back to its start: the button reads « Revenir au départ ». */
+  loop?: boolean
   profile?: RouterProfile
   title: string
   /**
@@ -35,6 +42,8 @@ export function SheetDrawModal({
   onClose,
   team,
   start,
+  finish,
+  loop = false,
   profile,
   title,
   seedRouteSlug,
@@ -87,7 +96,8 @@ export function SheetDrawModal({
               {(seed) => planner(seed)}
             </SeededPlanner>
           ) : (
-            planner()
+            // A single point: no request, nothing to undo; the next click draws the first leg
+            planner({ initialStart: start })
           )}
         </Box>
         <Group justify="space-between">
@@ -95,6 +105,18 @@ export function SheetDrawModal({
             {t('routes.create.form.pointCount', { count: pointCount })}
           </Text>
           <Group gap="xs">
+            {/* Never a dead button: absent without a placed finish (docs/LEDGER_*.md WEB-260) */}
+            {finish && (
+              <Button
+                variant="light"
+                data-testid="sheet-draw-finish"
+                // After the first leg: before it, the finish would short-cut the whole drawing
+                disabled={pointCount < 2 || busy}
+                onClick={() => plannerRef.current?.appendPoint(finish)}
+              >
+                {loop ? t('rides.sheet.draw.backToStart') : t('rides.sheet.draw.toFinish')}
+              </Button>
+            )}
             <Button variant="default" onClick={requestClose}>
               {t('actions.cancelAction')}
             </Button>
