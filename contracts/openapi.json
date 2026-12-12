@@ -4676,6 +4676,10 @@
           }
         }
       },
+      "Outcome" : {
+        "type" : "string",
+        "enum" : [ "PREPARED", "PLANNED", "NO_START", "OVERLAY_REQUIRED", "CUT" ]
+      },
       "PairedDeviceDto" : {
         "description" : "A device (Karoo, Garmin) paired with the account by code, or an external application the user authorized through OAuth",
         "type" : "object",
@@ -7016,6 +7020,132 @@
             "pattern" : "\\S",
             "minLength" : 3,
             "maxLength" : 200
+          },
+          "visibility" : {
+            "description" : "Visibility of the copy, checked like the one of a created route. Omitted: the source's",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Visibility"
+          }
+        }
+      },
+      "RouteGeneratorCatalogEntryDto" : {
+        "description" : "One loop of the route generator's catalog: the one prepared for a bearing",
+        "type" : "object",
+        "required" : [ "bearing", "route" ],
+        "properties" : {
+          "bearing" : {
+            "description" : "The bearing the loop was asked towards",
+            "type" : "string",
+            "$ref" : "#/components/schemas/CompassPoint"
+          },
+          "route" : {
+            "description" : "The loop",
+            "type" : "object",
+            "$ref" : "#/components/schemas/GeneratedRouteDto"
+          }
+        }
+      },
+      "RouteGeneratorCatalogRefreshItem" : {
+        "type" : "object",
+        "description" : "One team of the catalog pass",
+        "required" : [ "teamId", "teamSlug", "outcome", "types", "cells" ],
+        "properties" : {
+          "teamId" : {
+            "type" : "string",
+            "description" : "ID of the team"
+          },
+          "teamSlug" : {
+            "type" : "string",
+            "description" : "Slug of the team"
+          },
+          "outcome" : {
+            "description" : "PLANNED in a dry run; NO_START when the team has neither a default start place nor a location",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Outcome"
+          },
+          "types" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteGeneratorType"
+            },
+            "description" : "The ride types prepared"
+          },
+          "cells" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Cells planned: types x distance bands x 8 bearings"
+          }
+        }
+      },
+      "RouteGeneratorCatalogRefreshRequest" : {
+        "description" : "Which teams to prepare the route generator's catalog for now: the nightly pass, by hand",
+        "type" : "object",
+        "properties" : {
+          "teamId" : {
+            "type" : "string",
+            "description" : "Only this team (default: every served team of every domain)"
+          },
+          "dryRun" : {
+            "type" : "boolean",
+            "description" : "List the teams and cells, without calling the engine or writing anything",
+            "examples" : [ true ]
+          }
+        },
+        "required" : [ "dryRun" ]
+      },
+      "RouteGeneratorCatalogRefreshResponse" : {
+        "description" : "What the catalog pass did, or would do (dry run)",
+        "type" : "object",
+        "required" : [ "started", "items" ],
+        "properties" : {
+          "started" : {
+            "type" : "boolean",
+            "description" : "False when nothing started: the catalog or the generator is off or unconfigured, or a pass is already running"
+          },
+          "graphId" : {
+            "type" : "string",
+            "description" : "Identity of the graph the engine serves"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteGeneratorCatalogRefreshItem"
+            },
+            "description" : "One entry per served team (dry run only: a started pass answers 202 with no entries, it runs in the background)"
+          }
+        }
+      },
+      "RouteGeneratorCatalogResponse" : {
+        "description" : "The loops the route generator prepared during the night from the team's usual start: at most one per bearing, for one ride type and one distance band",
+        "type" : "object",
+        "required" : [ "type", "distanceKm", "routes" ],
+        "properties" : {
+          "type" : {
+            "description" : "The ride type served",
+            "type" : "string",
+            "$ref" : "#/components/schemas/RouteGeneratorType"
+          },
+          "distanceKm" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The distance band served, in kilometres: the one nearest the distance asked"
+          },
+          "start" : {
+            "description" : "The team's usual start: its default start place, otherwise its location. Absent when it has neither",
+            "type" : "object",
+            "$ref" : "#/components/schemas/GeoPoint"
+          },
+          "preparedAt" : {
+            "description" : "When the oldest of the routes was prepared. Absent when nothing is prepared",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "routes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteGeneratorCatalogEntryDto"
+            },
+            "description" : "The loops, by bearing from north clockwise; empty when nothing is prepared (the catalog is off, the start moved since the night, MTB, a new team)"
           }
         }
       },
@@ -9727,7 +9857,7 @@
       },
       "UnitSystem" : {
         "type" : "string",
-        "enum" : [ "METRIC", "IMPERIAL" ]
+        "enum" : [ "METRIC", "IMPERIAL", "UK" ]
       },
       "UnpavedSpan" : {
         "type" : "object",
@@ -9900,7 +10030,7 @@
             "$ref" : "#/components/schemas/Instant"
           },
           "unitSystem" : {
-            "description" : "Preferred unit system (metric or imperial)",
+            "description" : "Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)",
             "type" : "string",
             "$ref" : "#/components/schemas/UnitSystem"
           },
@@ -11900,6 +12030,65 @@
           },
           "401" : {
             "description" : "Not Authorized"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/admin/route-generator/catalog/refresh" : {
+      "post" : {
+        "summary" : "Prepare the route generator's catalog now",
+        "description" : "The nightly catalog pass, by hand (docs/LEDGER_*.md API-207, lot 7): for each served team (or the one given) with a start, generates its loops by bearing, distance band and ride type, and replaces the stored ones; the engine calls go in series within the pass budget. Idempotent. With dryRun the answer (200) lists the teams and their cells, calling the engine for nothing; otherwise the pass runs in the background (202, started=false when the catalog is off or a pass already runs on this instance). Its length is in the backend's log.",
+        "operationId" : "adminRefreshRouteGeneratorCatalog",
+        "tags" : [ "Admin - Route generator" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RouteGeneratorCatalogRefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Dry run: what would be prepared",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RouteGeneratorCatalogRefreshResponse"
+                }
+              }
+            }
+          },
+          "202" : {
+            "description" : "The pass runs in the background",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RouteGeneratorCatalogRefreshResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden - not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "400" : {
+            "description" : "Bad Request"
           }
         },
         "security" : [ {
@@ -24400,6 +24589,92 @@
         } ]
       }
     },
+    "/api/teams/{teamSlug}/route-generator/catalog" : {
+      "get" : {
+        "summary" : "The loops the generator prepared during the night from the team's usual start",
+        "description" : "Every night, for the usual start of the team (its default start place, otherwise its location), the generator prepares one loop per bearing (8), per distance band (50, 80 and 110 km by default) and per ride type (ROAD, and GRAVEL when the team rides gravel or MTB routes), kept among several generations as the one with the smallest share of the team's roads, at the default cursor: routes unlike the ones the team already rides, the team's roads first all the same. This returns those of the ride type asked (ROAD by default; MTB has none) and of the band nearest the distance asked (10 to 200 km, 50 by default). Empty when nothing is prepared: the catalog is off, the start moved since the night, a new team. Instant: nothing is computed, no engine is called, nothing is counted and there is no rate limit; the rights are those of the generation (the caller must be allowed to create routes in the team, ROUTE_PLANNER_DISABLED when the generator is off, PLANNER_QUOTA_REACHED when the team's planner quota of the month is spent). Only the team's own routes, never another team's.",
+        "operationId" : "getRouteGeneratorCatalog",
+        "tags" : [ "Route generator" ],
+        "parameters" : [ {
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Wished distance in kilometres, 10 to 200, 50 by default",
+          "in" : "query",
+          "name" : "distanceKm",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Ride type, ROAD by default",
+          "in" : "query",
+          "name" : "type",
+          "schema" : {
+            "$ref" : "#/components/schemas/RouteGeneratorType"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The prepared loops, possibly none",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RouteGeneratorCatalogResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Distance out of bounds (VALIDATION) or generator off (ROUTE_PLANNER_DISABLED)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "User may not create routes in the team, or the team's planner quota of the month is spent (PLANNER_QUOTA_REACHED)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team not found in this domain",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/teams/{teamSlug}/routes" : {
       "get" : {
         "summary" : "List routes",
@@ -25037,6 +25312,195 @@
         }
       }
     },
+    "/api/teams/{teamSlug}/routes/tiles/heat/{z}/{x}/{y}.mvt" : {
+      "get" : {
+        "summary" : "Team routes heat tile",
+        "description" : "Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.",
+        "operationId" : "routesHeatTile",
+        "tags" : [ "Routes" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Tile column",
+          "name" : "x",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Tile row",
+          "name" : "y",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Zoom level",
+          "name" : "z",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Hilliness preset (FLAT, HILLY, MOUNTAINOUS)",
+          "name" : "hilliness",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Hilliness"
+          }
+        }, {
+          "description" : "Maximum distance in meters",
+          "name" : "maxDistance",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }, {
+          "description" : "Maximum elevation gain in meters",
+          "name" : "maxElevationGain",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }, {
+          "description" : "Minimum distance in meters",
+          "name" : "minDistance",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }, {
+          "description" : "Minimum elevation gain in meters",
+          "name" : "minElevationGain",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }, {
+          "description" : "Latitude for proximity search",
+          "name" : "nearLat",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Longitude for proximity search",
+          "name" : "nearLon",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Search radius in meters (default: 25000)",
+          "name" : "nearRadius",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Search near START, END, or START_OR_END (default)",
+          "name" : "nearType",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/NearType"
+          }
+        }, {
+          "description" : "Search by name/markdown",
+          "name" : "search",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)",
+          "name" : "surfaceType",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurfaceType"
+            }
+          }
+        }, {
+          "description" : "Tile token from POST /api/tiles/token, for clients whose map renderer cannot carry an Authorization header. Omitted, the request falls back to the session cookie and then to the anonymous visitor.",
+          "name" : "t",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.",
+          "name" : "tags",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
+          "name" : "windDirection",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/WindDirection"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Tile retrieved successfully",
+            "content" : {
+              "application/vnd.mapbox-vector-tile" : { }
+            }
+          },
+          "400" : {
+            "description" : "Invalid tile coordinates"
+          },
+          "401" : {
+            "description" : "Invalid or expired tile token"
+          },
+          "403" : {
+            "description" : "Caller is not a member of the team",
+            "content" : {
+              "application/vnd.mapbox-vector-tile" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team not found",
+            "content" : {
+              "application/vnd.mapbox-vector-tile" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/teams/{teamSlug}/routes/tiles/{z}/{x}/{y}.mvt" : {
       "get" : {
         "summary" : "Team routes vector tile",
@@ -25628,7 +26092,7 @@
     "/api/teams/{teamSlug}/routes/{routeSlug}/duplicate" : {
       "post" : {
         "summary" : "Duplicate route",
-        "description" : "Creates a copy of the route in the same team under the given name, with every other attribute of the source: visibility, surface type, tags, description, planner state, waypoints, surfaces, and a copy of its logo, images and attachments (new asset ids, the description's asset directives rewritten). Comments, rides and statistics are not copied. Requires organizer permissions on the source.",
+        "description" : "Creates a copy of the route in the same team under the given name, with the given visibility if any (checked like a created route's), and every other attribute of the source: its visibility otherwise, surface type, tags, description, planner state, waypoints, surfaces, and a copy of its logo, images and attachments (new asset ids, the description's asset directives rewritten). Comments, rides and statistics are not copied. Requires organizer permissions on the source.",
         "operationId" : "duplicateRoute",
         "tags" : [ "Routes" ],
         "parameters" : [ {
