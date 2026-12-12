@@ -103,6 +103,18 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
     "GET, /api/gps/connect/GARMIN",
     "POST, /api/gps/complete/GARMIN",
     "DELETE, /api/gps/disconnect/GARMIN",
+    "GET, /api/teams/any-team/webhook",
+    "PUT, /api/teams/any-team/webhook",
+    "DELETE, /api/teams/any-team/webhook",
+    "POST, /api/teams/any-team/webhook/test",
+    "PUT, /api/teams/any-team/members/0abc",
+    "DELETE, /api/teams/any-team/members/0abc",
+    "DELETE, /api/teams/any-team",
+    "PATCH, /api/teams/any-team/slug",
+    "POST, /api/teams/any-team/invitations",
+    "DELETE, /api/teams/any-team/invitations/0abc",
+    "POST, /api/push-devices",
+    "POST, /api/push-devices/unregister",
   })
   void anApplicationAndADeviceAreRefused(String method, String path) {
     for (String client : new String[] {APPLICATION, "karoo"}) {

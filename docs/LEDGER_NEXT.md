@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **144 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **141 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -35,8 +35,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Authentification : défauts relevés par l'audit du 2026-12-12
 
-- [ ] **P2** [`MOB-249`](ledger/MOB/MOB-249.md) L'app demande toujours l'API en français, quelle que soit sa langue (XS)
-- [ ] **P2** [`MOB-247`](ledger/MOB/MOB-247.md) Un rafraîchissement raté laisse l'app « connectée » sans session (S)
 - [ ] **P3** [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS (XS)
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
@@ -144,10 +142,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P3** [`API-256`](ledger/API/API-256.md) « Signaler » proposé sur sa propre sortie et son propre voyage dans l'app (S)
 - [ ] **P3** [`API-254`](ledger/API/API-254.md) Une annonce supprimée n'est dans aucune liste, même pour le rôle Administrateur (S)
 - [ ] **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas (S) · *decision*
-
-### Authentification : défauts relevés par l'audit du 2026-12-12
-
-- [ ] **P3** [`API-272`](ledger/API/API-272.md) OAuth : la durée annoncée du refresh token (« 90 jours après le dernier usage ») n'est pas celle du code (XS)
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 

@@ -9,6 +9,7 @@ import fr.pedalons.dto.teams.response.MemberListResponse;
 import fr.pedalons.enums.MemberSortBy;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.enums.TeamRole;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import fr.pedalons.service.team.TeamMembershipService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -232,6 +233,7 @@ public class TeamMemberResource {
         description = "Team or member not found",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
+  @MemberSessionOnly
   @RolesAllowed("user")
   public Response updateMemberRole(
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
@@ -262,6 +264,7 @@ public class TeamMemberResource {
         description = "Team or member not found",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
+  @MemberSessionOnly
   @RolesAllowed("user")
   public Response removeMember(
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,

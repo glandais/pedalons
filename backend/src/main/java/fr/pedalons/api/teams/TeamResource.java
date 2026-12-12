@@ -9,6 +9,7 @@ import fr.pedalons.dto.teams.response.TeamTimezoneChangePreviewDto;
 import fr.pedalons.dto.teams.response.TeamTimezoneDto;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.enums.TeamSortBy;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import fr.pedalons.service.team.TeamService;
 import fr.pedalons.service.team.request.MinRole;
 import jakarta.annotation.security.PermitAll;
@@ -289,6 +290,7 @@ public class TeamResource {
         description = "Slug already in use",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
+  @MemberSessionOnly
   @RolesAllowed("user")
   public Response changeSlug(
       @Parameter(description = "Current team URL slug") @PathParam("teamSlug") String teamSlug,
@@ -321,6 +323,7 @@ public class TeamResource {
         description = "Team not found",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
+  @MemberSessionOnly
   @RolesAllowed("user")
   public Response deleteTeam(
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug) {

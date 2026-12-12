@@ -92,8 +92,10 @@ public class OAuthResource {
               + "authorization_code takes code, client_id, redirect_uri (both as sent to"
               + " /oauth/authorize) and code_verifier (PKCE); a code is good once, for five"
               + " minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the"
-              + " one of the answer. Access tokens last 15 minutes, a refresh token 90 days"
-              + " after its last use, until the user revokes the application from their profile.")
+              + " one of the answer. Access tokens last 15 minutes, the access"
+              + " ends 90 days after the application was authorized, whatever its use (a refresh"
+              + " token does not extend it): the user must then authorize it again. The user can"
+              + " revoke it earlier from their profile.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",

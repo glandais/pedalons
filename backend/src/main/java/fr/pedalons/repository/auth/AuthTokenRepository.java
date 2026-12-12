@@ -13,11 +13,6 @@ import java.util.Optional;
 @ApplicationScoped
 public class AuthTokenRepository implements PanacheRepository<AuthToken> {
 
-  public Optional<AuthToken> findValidByTokenHash(String tokenHash) {
-    return find("tokenHash = ?1 and usedAt is null and expiresAt > instant", tokenHash)
-        .firstResultOptional();
-  }
-
   /** A mailed link's token, on the site it was issued for only. */
   public Optional<AuthToken> findValidByTokenHashAndDomain(String tokenHash, Long domainId) {
     return find(

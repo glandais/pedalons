@@ -13,6 +13,7 @@ import fr.pedalons.dto.auth.request.OtpRequest;
 import fr.pedalons.dto.auth.request.RegisterRequest;
 import fr.pedalons.dto.auth.response.AuthResult;
 import fr.pedalons.dto.auth.response.RefreshResult;
+import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.AuthTokenType;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.AuthTokenRepository;
@@ -87,6 +88,34 @@ class AuthServiceTest extends AbstractBaseTest {
     assertTrue(sent.getFirst().getSubject().contains("Confirmez"));
   }
 
+  /** Same limit as the code and the reset (docs/LEDGER_*.md SEC-59): silent, last link kept. */
+  @Test
+  void register_overTheLimit_sendsNothingAndKeepsTheLastLink() {
+    RegisterRequest request = new RegisterRequest("spam@example.com", "Spam Target", true);
+    for (int i = 0; i < 3; i++) {
+      authService.register(request);
+    }
+    assertEquals(3, mailbox.getMailsSentTo("spam@example.com").size());
+    long tokensBefore = authTokenRepository.count();
+    long liveBefore =
+        authTokenRepository
+            .findValidByEmailAndType(
+                "spam@example.com", AuthTokenType.EMAIL_VERIFICATION, domain.getId())
+            .stream()
+            .count();
+
+    assertDoesNotThrow(() -> authService.register(request));
+
+    assertEquals(3, mailbox.getMailsSentTo("spam@example.com").size());
+    assertEquals(tokensBefore, authTokenRepository.count());
+    assertEquals(1, liveBefore);
+    assertTrue(
+        authTokenRepository
+            .findValidByEmailAndType(
+                "spam@example.com", AuthTokenType.EMAIL_VERIFICATION, domain.getId())
+            .isPresent());
+  }
+
   @Test
   void register_shouldThrowIfEmailExists() {
     dataService.createVerifiedUser("existing@example.com", "Existing User");
@@ -107,7 +136,8 @@ class AuthServiceTest extends AbstractBaseTest {
     authService.register(request);
 
     // Old token should be invalidated
-    assertTrue(authTokenRepository.findValidByTokenHash("old-hash").isEmpty());
+    assertTrue(
+        authTokenRepository.findValidByTokenHashAndDomain("old-hash", domain.getId()).isEmpty());
   }
 
   // --- VerifyEmail tests ---
@@ -705,6 +735,26 @@ class AuthServiceTest extends AbstractBaseTest {
     assertThrows(
         BadRequestException.class,
         () -> authService.resetPassword("reset-token-999111", "newpass123", "Agent", "IP"));
+  }
+
+  /** A reset link issued on a site works on that site only (docs/LEDGER_*.md SEC-58). */
+  @Test
+  void resetPassword_withAnotherDomainsToken_shouldThrowTokenInvalid() {
+    User user = createVerifiedUserWithPassword("reset5@example.com", "Reset5 User", "oldpass");
+    createPasswordResetToken(user, "reset5@example.com", "reset-token-domain-1");
+    Domain other = dataService.createDomain("other-reset.test", "Other", "http://other-reset.test");
+    domainResolver.setDomainForTest(other);
+
+    BadRequestException e =
+        assertThrows(
+            BadRequestException.class,
+            () -> authService.resetPassword("reset-token-domain-1", "newpass123", "Agent", "IP"));
+    assertEquals(ErrorCode.TOKEN_INVALID, e.getErrorCode());
+
+    // Still valid on its own site.
+    domainResolver.setDomainForTest(domain);
+    assertDoesNotThrow(
+        () -> authService.resetPassword("reset-token-domain-1", "newpass123", "Agent", "IP"));
   }
 
   // --- Helper methods ---

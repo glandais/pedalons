@@ -289,7 +289,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Set access token (called by auth interceptor on refresh)
+  /// Set access token (called by the auth interceptor after a refresh)
   void setAccessToken(String token) {
     state = state.copyWith(accessToken: token);
     _syncTokenToHolder(token);
@@ -364,6 +364,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     // Un lien resté en attente ne se rejoue pas pour le membre suivant.
     _ref.read(pendingSignInLinkProvider).clear();
   }
+
+  /// Session perdue côté serveur (rafraîchissement refusé, appelé par
+  /// l'intercepteur d'auth) : même fermeture locale qu'une déconnexion, sans
+  /// appel au serveur (docs/LEDGER_*.md MOB-247).
+  Future<void> endSession() => _clearLocalSession();
 
   /// Clear error
   void clearError() {

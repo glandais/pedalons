@@ -4,6 +4,7 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.notifications.request.PushDeviceRegistration;
 import fr.pedalons.dto.notifications.request.PushDeviceUnregistration;
 import fr.pedalons.service.notification.PushDeviceService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -33,6 +34,7 @@ public class PushDeviceResource {
   @Inject PushDeviceService pushDeviceService;
 
   @POST
+  @MemberSessionOnly
   @Operation(
       operationId = "registerPushDevice",
       summary = "Register a device for push notifications",
@@ -58,6 +60,7 @@ public class PushDeviceResource {
 
   @POST
   @Path("/unregister")
+  @MemberSessionOnly
   @Operation(
       operationId = "unregisterPushDevice",
       summary = "Stop sending push notifications to a device",

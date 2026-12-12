@@ -5,6 +5,7 @@ import fr.pedalons.dto.teams.request.TeamWebhookRequest;
 import fr.pedalons.dto.teams.response.TeamWebhookDto;
 import fr.pedalons.dto.teams.response.TeamWebhookTestDto;
 import fr.pedalons.service.notification.TeamWebhookService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -36,6 +37,7 @@ public class TeamWebhookResource {
   @Inject TeamWebhookService webhookService;
 
   @GET
+  @MemberSessionOnly
   @Operation(
       operationId = "getTeamWebhook",
       summary = "Get the team's webhook",
@@ -60,6 +62,7 @@ public class TeamWebhookResource {
   }
 
   @PUT
+  @MemberSessionOnly
   @Operation(
       operationId = "saveTeamWebhook",
       summary = "Create or change the team's webhook",
@@ -91,6 +94,7 @@ public class TeamWebhookResource {
   }
 
   @DELETE
+  @MemberSessionOnly
   @Operation(operationId = "deleteTeamWebhook", summary = "Remove the team's webhook")
   @APIResponses({
     @APIResponse(responseCode = "204", description = "Removed, or there was none"),
@@ -107,6 +111,7 @@ public class TeamWebhookResource {
 
   @POST
   @Path("/test")
+  @MemberSessionOnly
   @Operation(
       operationId = "testTeamWebhook",
       summary = "Send a test message to the team's webhook",

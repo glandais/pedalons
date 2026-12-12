@@ -165,13 +165,13 @@ Un scope ne donne jamais un droit : il se croise avec le rôle réel de la perso
 | `read` | Lire ce que la personne peut lire : équipes, sorties, voyages, parcours, publications, notifications | 77 |
 | `participate` | Agir comme membre : rejoindre et quitter, commenter, annonces, signaler | 34 |
 | `content` | Agir comme organisateur : sorties, voyages, parcours, publications, planificateur, générateur | 48 |
-| `team_admin` | Administrer une équipe : réglages, pages, tags, lieux, invitations | 30 |
+| `team_admin` | Administrer une équipe : réglages, pages, tags, lieux | 30 |
 
 Les chiffres viennent d'un inventaire des 282 opérations du contrat, à recompter au moment d'annoter.
 
 - **Jamais délégable**, quel que soit le scope : les 31 opérations d'administration de la plateforme, les 16
-  opérations `@MemberSessionOnly` d'`API-203`, et celles qu'ajoute `SEC-57` (webhook d'équipe, rôles des membres,
-  suppression et renommage d'une équipe, appareils de notification). Restent à trancher dans ce lot : les six purges
+  opérations `@MemberSessionOnly` d'`API-203`, et les douze qu'a ajoutées `SEC-57` (webhook d'équipe, rôles des membres,
+  invitations, suppression et renommage d'une équipe, appareils de notification). Restent à trancher dans ce lot : les six purges
   définitives, la lecture d'un export, la liste des passkeys et des appareils.
 - **Où le contrôle s'applique** : sur la méthode JAX-RS, par une annotation de scope lue par un filtre.
   `DeviceSessionFilter` lit déjà la session de tout jeton qui porte `sid` : les scopes se chargent avec, sans
@@ -201,6 +201,9 @@ changements). Le précédent à suivre est le site épinglé à une équipe (`Re
 désigne l'équipe par son identifiant : son slug change.
 
 ## 4. Défauts relevés par l'audit, indépendants des lots
+
+Corrigés le 2026-12-12 : `SEC-57`, `SEC-58`, `SEC-59` (tests backend écrits, à lancer), `API-272` (contrat `19.0.2`),
+`MOB-247` et `MOB-249`. Restent `SEC-56`, `SEC-60` et `MOB-250`.
 
 | Entrée | Défaut |
 |---|---|

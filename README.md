@@ -353,12 +353,14 @@ What an application should know:
   403 (ledger `API-203`): changing the e-mail address, adding or removing a passkey, approving or
   denying a device or another application, removing one, signing out everywhere, linking or
   unlinking a GPS service, exporting the data, deleting the account, reading or renewing the calendar
-  feed token. A platform admin's token is worth a plain member's: no administration, and only their
+  feed token, and in a team: its webhook, inviting someone, changing a member's role or removing a
+  member, changing the team's slug or deleting the team, registering a push device (ledger `SEC-57`). A platform admin's token is worth a plain member's: no administration, and only their
   own role in each team. To end its own access, an application calls `POST /api/auth/logout` with
   `X-Refresh-Token`.
 - The access lasts until the member removes it in Profile > Devices and services, where the
   application is listed under its `client_id`; a revoked access token is refused at once (401).
-  A refresh token unused for 90 days expires.
+  The access ends 90 days after the application was authorized, whatever its use: a refresh token
+  does not extend it, and the member must authorize the application again.
 - **Server-side and native applications only, for now**: CORS allows the site's own origins, so a
   page on another origin cannot call the API from the browser (ledger `API-202`). The consent
   screen is a page of the site; the mobile app does not handle it yet (ledger `API-200`).

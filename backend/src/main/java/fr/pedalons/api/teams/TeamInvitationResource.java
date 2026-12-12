@@ -5,6 +5,7 @@ import fr.pedalons.dto.teams.request.CreateInvitationRequest;
 import fr.pedalons.dto.teams.response.TeamInvitationDto;
 import fr.pedalons.dto.teams.response.TeamInvitationListResponse;
 import fr.pedalons.enums.InvitationStatus;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import fr.pedalons.service.team.TeamInvitationService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -93,6 +94,7 @@ public class TeamInvitationResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")
+  @MemberSessionOnly
   public Response invite(
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
       @Valid CreateInvitationRequest request) {
@@ -163,6 +165,7 @@ public class TeamInvitationResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")
+  @MemberSessionOnly
   public Response revoke(
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
       @Parameter(description = "Invitation ID (TSID)") @PathParam("invitationId")

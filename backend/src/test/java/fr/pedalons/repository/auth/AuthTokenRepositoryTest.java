@@ -36,12 +36,13 @@ class AuthTokenRepositoryTest extends AbstractBaseTest {
   }
 
   @Test
-  void findValidByTokenHash_shouldReturnValidToken() {
+  void findValidByTokenHashAndDomain_shouldReturnValidToken() {
     Instant expiresAt = Instant.now().plus(24, ChronoUnit.HOURS);
     dataService.createAuthToken(
         "test@example.com", "token-hash-123", AuthTokenType.EMAIL_VERIFICATION, expiresAt);
 
-    Optional<AuthToken> result = authTokenRepository.findValidByTokenHash("token-hash-123");
+    Optional<AuthToken> result =
+        authTokenRepository.findValidByTokenHashAndDomain("token-hash-123", domain.getId());
 
     assertTrue(result.isPresent());
     assertEquals("token-hash-123", result.get().getTokenHash());
@@ -49,33 +50,45 @@ class AuthTokenRepositoryTest extends AbstractBaseTest {
   }
 
   @Test
-  void findValidByTokenHash_shouldReturnEmptyForNonexistent() {
-    Optional<AuthToken> result = authTokenRepository.findValidByTokenHash("nonexistent");
+  void findValidByTokenHashAndDomain_shouldReturnEmptyForNonexistent() {
+    Optional<AuthToken> result =
+        authTokenRepository.findValidByTokenHashAndDomain("nonexistent", domain.getId());
 
     assertTrue(result.isEmpty());
   }
 
   @Test
-  void findValidByTokenHash_shouldIgnoreExpiredTokens() {
+  void findValidByTokenHashAndDomain_shouldIgnoreExpiredTokens() {
     dataService.createExpiredAuthToken(
         "test@example.com", "expired-hash", AuthTokenType.EMAIL_VERIFICATION);
 
-    Optional<AuthToken> result = authTokenRepository.findValidByTokenHash("expired-hash");
+    Optional<AuthToken> result =
+        authTokenRepository.findValidByTokenHashAndDomain("expired-hash", domain.getId());
 
     assertTrue(result.isEmpty());
   }
 
   @Test
-  void findValidByTokenHash_shouldIgnoreUsedTokens() {
+  void findValidByTokenHashAndDomain_shouldIgnoreUsedTokens() {
     Instant expiresAt = Instant.now().plus(24, ChronoUnit.HOURS);
     AuthToken token =
         dataService.createAuthToken(
             "test@example.com", "used-hash", AuthTokenType.EMAIL_VERIFICATION, expiresAt);
     dataService.markAuthTokenUsed(token);
 
-    Optional<AuthToken> result = authTokenRepository.findValidByTokenHash("used-hash");
+    Optional<AuthToken> result =
+        authTokenRepository.findValidByTokenHashAndDomain("used-hash", domain.getId());
 
     assertTrue(result.isEmpty());
+  }
+
+  @Test
+  void findValidByTokenHashAndDomain_shouldIgnoreAnotherDomainsToken() {
+    Instant expiresAt = Instant.now().plus(24, ChronoUnit.HOURS);
+    dataService.createAuthToken(
+        "test@example.com", "token-hash-123", AuthTokenType.PASSWORD_RESET, expiresAt);
+
+    assertTrue(authTokenRepository.findValidByTokenHashAndDomain("token-hash-123", -1L).isEmpty());
   }
 
   @Test
@@ -164,6 +177,9 @@ class AuthTokenRepositoryTest extends AbstractBaseTest {
     long deletedCount = authTokenRepository.deleteExpiredTokens();
 
     assertEquals(2, deletedCount);
-    assertTrue(authTokenRepository.findValidByTokenHash("valid-hash").isPresent());
+    assertTrue(
+        authTokenRepository
+            .findValidByTokenHashAndDomain("valid-hash", domain.getId())
+            .isPresent());
   }
 }

@@ -22,6 +22,7 @@ import fr.pedalons.dto.auth.response.RefreshResult;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.AuthTokenType;
 import fr.pedalons.enums.EmailLinkKind;
+import fr.pedalons.repository.auth.AuthFailureRepository;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.AuthTokenRepository;
 import fr.pedalons.repository.user.UserRepository;
@@ -52,6 +53,7 @@ public class AuthService {
   @Inject AuthSessionRepository authSessionRepository;
   @Inject RefreshTokenRotation refreshTokenRotation;
   @Inject AuthTokenRepository authTokenRepository;
+  @Inject AuthFailureRepository authFailureRepository;
   @Inject JwtService jwtService;
   @Inject AuthEmailService authEmailService;
   @Inject PasskeyService passkeyService;
@@ -109,6 +111,10 @@ public class AuthService {
   public void register(RegisterRequest request) {
     String token =
         QuarkusTransaction.joiningExisting().call(() -> createPendingRegistration(request));
+    if (token == null) {
+      // Over the limit: answered like an accepted sign-up, nothing sent (docs/LEDGER_*.md SEC-59).
+      return;
+    }
     sendVerification(request.email(), request.displayName(), token);
   }
 
@@ -125,12 +131,35 @@ public class AuthService {
     }
   }
 
-  private String createPendingRegistration(RegisterRequest request) {
+  /** Null when no link is issued: three in the window already, as for a code or a reset. */
+  private @Nullable String createPendingRegistration(RegisterRequest request) {
     Domain domain = domainResolver.getDomain();
 
     // Check if email already exists in this domain
     if (userRepository.findByEmailAndDomain(domain.getId(), request.email()).isPresent()) {
       throw new BadRequestException(ErrorCode.EMAIL_ALREADY_EXISTS);
+    }
+
+    // No account to lock here (the code and the reset lock the account row, SEC-35): serialise on
+    // the address and the site instead, until the commit. The count, the invalidation and the
+    // insert are a check-then-act that concurrent sign-ups would each pass blind to the others'
+    // uncommitted links (docs/LEDGER_*.md SEC-59).
+    authFailureRepository.lockUntilEndOfTransaction(
+        "register:" + domain.getId() + ":" + request.email());
+
+    // Rate limit, same window and count as the code and the password reset: the address did not
+    // ask for these mails. Checked before the invalidation, so the last link stays valid.
+    long recentCount =
+        authTokenRepository.countRecentByEmailAndType(
+            request.email(),
+            AuthTokenType.EMAIL_VERIFICATION,
+            otpRateLimitWindowMinutes,
+            domain.getId());
+    if (recentCount >= otpMaxAttempts) {
+      Log.warnf(
+          "Registration rate limit exceeded for email=%s domain=%d",
+          request.email(), domain.getId());
+      return null;
     }
 
     // Invalidate any existing verification tokens for this email
@@ -580,7 +609,7 @@ public class AuthService {
 
     AuthToken authToken =
         authTokenRepository
-            .findValidByTokenHash(tokenHash)
+            .findValidByTokenHashAndDomain(tokenHash, domainResolver.getDomainId())
             .orElseThrow(() -> new BadRequestException(ErrorCode.TOKEN_INVALID));
 
     if (authToken.getTokenType() != AuthTokenType.PASSWORD_RESET) {

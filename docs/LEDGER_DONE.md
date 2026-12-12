@@ -2,12 +2,14 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **890 entrées livrées**, et des 33 entrées encore ouvertes dont une part l'est.
+Index des **893 entrées livrées**, et des 36 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-249`](ledger/MOB/MOB-249.md) L'app demande toujours l'API en français, quelle que soit sa langue — 2026-12-12
+- [x] [`MOB-247`](ledger/MOB/MOB-247.md) Un rafraîchissement raté laisse l'app « connectée » sans session — 2026-12-12
 - [x] [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page — en partie, le reste est ouvert
 - [x] [`MOB-243`](ledger/MOB/MOB-243.md) Éditeurs : « heure de Paris (08:00 chez vous) » affiché à tort — 2026-12-11
 - [x] [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site — 2026-12-11
@@ -516,6 +518,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-272`](ledger/API/API-272.md) OAuth : la durée annoncée du refresh token (« 90 jours après le dernier usage ») n'est pas celle du code — 2026-12-12
 - [x] [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e — 2026-12-11
 - [x] [`API-265`](ledger/API/API-265.md) Vignettes de carte stockées telles que dessinées, sans repasser par imgproxy — 2026-12-10
 - [x] [`API-262`](ledger/API/API-262.md) Hammerhead refuse (403) un PUT qui ne change pas le tracé : ligne de synchro en échec, renommage impossible — 2026-12-09
@@ -856,6 +859,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## SEC — Sécurité applicative
 
+- [x] [`SEC-59`](ledger/SEC/SEC-59.md) L'inscription envoie un e-mail à chaque appel, sans limite par adresse — en partie, le reste est ouvert
+- [x] [`SEC-58`](ledger/SEC/SEC-58.md) Le jeton de réinitialisation du mot de passe est cherché sans le site — en partie, le reste est ouvert
+- [x] [`SEC-57`](ledger/SEC/SEC-57.md) Un jeton d'application peut poser le webhook d'équipe, changer un rôle, supprimer l'équipe — en partie, le reste est ouvert
 - [x] [`SEC-54`](ledger/SEC/SEC-54.md) Une demande d'envoi liée au compte n'est bornée que par adresse de destination — 2026-12-07
 - [x] [`SEC-53`](ledger/SEC/SEC-53.md) Liste de refus des pièces jointes : le label du modèle, pas seulement celui de Magika — 2026-11-16
 - [x] [`SEC-51`](ledger/SEC/SEC-51.md) Une réponse de l'API distingue deux cas qu'elle devrait confondre pour un appelant sans droit — 2026-11-17

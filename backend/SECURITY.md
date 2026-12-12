@@ -131,7 +131,10 @@ reads and writes what the member can, except:
 
 - **The methods annotated `@MemberSessionOnly`** answer 403: e-mail change, passkey registration and
   removal, pairing (approve, deny), OAuth consent, sign-out everywhere, removing a device, linking or
-  unlinking a GPS service, data export, account deletion, calendar feed token. Annotate any new
+  unlinking a GPS service, data export, account deletion, calendar feed token, the team's webhook
+  (read, set, remove, test), a member's role change or removal, a team invitation (sent or revoked:
+  it grants a role), team deletion and slug change, registering or removing a push device (ledger
+  `SEC-57`). Annotate any new
   endpoint that decides who holds the account, opens or closes another access, or hands out an access
   that outlives the application's revocation.
 - **No platform admin bypass**: `PedalonsQueryContext.isPlatformAdmin()` is false, so `@Admin` refuses

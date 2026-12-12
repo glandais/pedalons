@@ -4,7 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../config/locale_context.dart';
 import '../../features/auth/data/secure_storage.dart';
+import '../../features/auth/providers/auth_provider.dart';
 import '../credential_scope.dart';
 import '../generated/export.dart';
 import '../pedalons_api_client.dart';
@@ -70,10 +72,8 @@ class AuthInterceptor extends Interceptor {
       options.headers['Authorization'] = 'Bearer $accessToken';
     }
 
-    // Add language header
-    options.headers['Accept-Language'] =
-        'fr'; // Default to French like frontend
-
+    // `Accept-Language` n'est pas posé ici : `LocaleInterceptor`, ajouté avant
+    // celui-ci, y met la langue de l'app (docs/LEDGER_*.md MOB-249).
     handler.next(options);
   }
 
@@ -129,7 +129,11 @@ class AuthInterceptor extends Interceptor {
 
       if (refreshToken == null) {
         _processQueue(err);
-        _clearAuth();
+        await _endSession();
+        // Un 401 arrivé pendant la fermeture (`_isRefreshing` encore vrai) a
+        // été mis en file : on le vide à nouveau, sinon il attendrait pour
+        // toujours.
+        _processQueue(err);
         return handler.next(err);
       }
 
@@ -137,7 +141,13 @@ class AuthInterceptor extends Interceptor {
       final refreshDio = Dio(
         BaseOptions(
           baseUrl: requestOptions.baseUrl,
-          headers: {'Content-Type': 'application/json'},
+          headers: {
+            'Content-Type': 'application/json',
+            // Ce Dio neuf n'a pas `LocaleInterceptor` : la langue de l'app est
+            // posée à la main (docs/LEDGER_*.md MOB-249). Le rejeu, lui, repasse
+            // par le Dio d'origine et ses intercepteurs.
+            'Accept-Language': getCurrentLocale(),
+          },
         ),
       );
       if (_refreshAdapter != null) {
@@ -154,8 +164,12 @@ class AuthInterceptor extends Interceptor {
       // Une réponse sans jeton vaut un rafraîchissement raté.
       if (fresh == null) throw StateError('refresh sans jeton d\'accès');
 
-      // Update token in the simple holder
-      _ref.read(accessTokenHolderProvider.notifier).state = fresh;
+      // Le notifier d'auth reçoit le jeton (il le recopie aussi dans le
+      // porte-jeton) : sans cela `AuthState.accessToken` resterait périmé
+      // (docs/LEDGER_*.md MOB-247). Lu ici, au moment du besoin, et non à la
+      // construction : `authProvider` ne doit pas devenir une dépendance de
+      // `dioProvider`.
+      _ref.read(authProvider.notifier).setAccessToken(fresh);
 
       // Save new refresh token if provided
       if (authResponse.refreshToken != null) {
@@ -167,9 +181,17 @@ class AuthInterceptor extends Interceptor {
       // Process queued requests
       _processQueue(null, newAccessToken);
     } catch (e) {
-      // Seul l'échec du rafraîchissement déconnecte.
+      // Seul un rafraîchissement **refusé** (401/403) ferme la session, comme
+      // `AuthNotifier.initialize` : une coupure réseau, un délai dépassé ou une
+      // erreur serveur laissent la session intacte, le prochain essai
+      // réussira (docs/LEDGER_*.md MOB-247).
       _processQueue(err);
-      _clearAuth();
+      if (e is DioException &&
+          (e.response?.statusCode == 401 || e.response?.statusCode == 403)) {
+        await _endSession();
+        // Même fenêtre que ci-dessus : vider la file après l'attente.
+        _processQueue(err);
+      }
       return handler.next(err);
     } finally {
       _isRefreshing = false;
@@ -210,10 +232,17 @@ class AuthInterceptor extends Interceptor {
     _failedQueue.clear();
   }
 
-  void _clearAuth() {
-    // Clear the token - navigation will be handled by router
-    _ref.read(accessTokenHolderProvider.notifier).state = null;
-    _ref.read(secureStorageProvider).deleteRefreshToken();
+  /// Ferme la session locale par le notifier d'auth : état remis à zéro (le
+  /// routeur renvoie à la connexion), jetons, jeton de tuile, cache et lien en
+  /// attente effacés. La désinscription du jeton push n'est plus possible, il
+  /// n'y a plus de jeton d'accès.
+  ///
+  /// Ce Dio, cet intercepteur et sa file survivent à la session (la fermeture
+  /// n'invalide que `apiClientProvider`) : la file doit être vide en sortant
+  /// d'ici, d'où le second `_processQueue` des appelants.
+  Future<void> _endSession() async {
+    final AuthNotifier auth = _ref.read(authProvider.notifier);
+    await auth.endSession();
   }
 }
 
