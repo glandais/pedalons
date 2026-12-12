@@ -1,0 +1,61 @@
+/* Inter, the charter's only family (docs/BRANDING.md §4.1), served by the site itself
+   (docs/LEDGER_*.md WEB-170): the variable font (wght 100–900) of @fontsource-variable/inter 5.3.1,
+   Inter 4.001 like the app, latin and latin-ext subsets, roman and italic. See
+   assets/fonts/inter/README.md to update the files.
+
+   Imported by entry-client.tsx only, not by index.css: index.css is also bundled by the planner
+   embedded in the app, which loads from file:// and refuses any emitted file.
+
+   Decisions not to undo:
+   - the family name stays `Inter`, the one the theme (lib/theme.ts) and the map labels use;
+   - no local(): everyone sees the same Inter, not whatever version a system happens to carry;
+   - font-display: swap, the text shows at once in the system font then switches;
+   - the latin roman face is preloaded by index.html with crossorigin — src/fonts.test.ts checks
+     the two stay in step, or the font would be downloaded twice.
+   The unicode-range values are fontsource's, copied as they are. */
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/inter/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/inter/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/inter/inter-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/inter/inter-latin-wght-italic.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

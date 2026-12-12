@@ -15,6 +15,8 @@ export function mapThemePreference(theme: ThemePreference | null | undefined): M
 
 export const theme = createTheme({
   primaryColor: 'primary',
+  // Inter is served by the site (src/fonts.css, docs/LEDGER_*.md WEB-170); the system font only
+  // shows while it loads (font-display: swap) and for scripts outside its subsets.
   fontFamily: 'Inter, system-ui, sans-serif',
   defaultRadius: 'md',
   autoContrast: true,

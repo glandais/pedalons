@@ -19,6 +19,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
     <!--
+      Inter, latin roman (src/fonts.css, docs/LEDGER_*.md WEB-170): fetched before the stylesheet
+      asks for it. crossorigin is required — without it the preload is not reused and the font is
+      downloaded twice. src/fonts.test.ts keeps this href in step with fonts.css.
+    -->
+    <link rel="preload" href="/src/assets/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!--
       Per-route page title, robots directive and Open Graph / Twitter tags are emitted server-side (early in HEAD,
       within Slack's ~32KB / WhatsApp's ~300KB budgets) at the placeholder below. server.js injects
       the block built by src/lib/seo.ts and strips the static fallback title so exactly one, dynamic
