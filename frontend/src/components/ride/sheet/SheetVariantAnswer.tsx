@@ -1,6 +1,16 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Button, Chip, Group, Paper, Skeleton, Stack, Text } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  Chip,
+  CloseButton,
+  Group,
+  Paper,
+  Skeleton,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { IconInfoCircle, IconRefresh } from '@tabler/icons-react'
 import type { RetouchedRouteDto, RouteRetouchOfferDto, RouteRetouchResponse } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
@@ -23,6 +33,12 @@ interface SheetVariantAnswerProps {
   source: RouteMenuSource
   offer: RouteRetouchOfferDto
   routes: SheetRouteCore
+  /** The title above the chips; « Une variante plus courte du parcours de … » by default. */
+  title?: string
+  /** Shown as a cross « Fermer » when the answer can be put away (a block's variant, WEB-260). */
+  onClose?: () => void
+  /** What the test ids start with; `sheet-answer-<index>` by default. */
+  testIdPrefix?: string
 }
 
 /**
@@ -31,8 +47,17 @@ interface SheetVariantAnswerProps {
  * with the generator), the proposal shown before → after, and « Utiliser cette variante » that
  * creates the route at once. Nothing the engine does is automatic (docs/LEDGER_*.md WEB-250).
  */
-export function SheetVariantAnswer({ index, source, offer, routes }: SheetVariantAnswerProps) {
+export function SheetVariantAnswer({
+  index,
+  source,
+  offer,
+  routes,
+  title,
+  onClose,
+  testIdPrefix,
+}: SheetVariantAnswerProps) {
   const { t } = useTranslation()
+  const prefix = testIdPrefix ?? `sheet-answer-${index}`
   const { distance, elevation, percent, unitSystem } = useUnits()
   const { creation, context } = routes
   const target = useMemo(() => ({ indices: [index] }), [index])
@@ -76,16 +101,21 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
   const cost = creation.cost
 
   return (
-    <Paper
-      withBorder
-      p="sm"
-      radius="md"
-      data-testid={`sheet-answer-${index}-variant-${source.key}`}
-    >
+    <Paper withBorder p="sm" radius="md" data-testid={`${prefix}-variant-${source.key}`}>
       <Stack gap="xs">
-        <Text fw={600} size="sm">
-          {t('rides.sheet.answer.variantTitle', { name: source.label })}
-        </Text>
+        <Group justify="space-between" wrap="nowrap" align="flex-start">
+          <Text fw={600} size="sm">
+            {title ?? t('rides.sheet.answer.variantTitle', { name: source.label })}
+          </Text>
+          {onClose && (
+            <CloseButton
+              size="sm"
+              aria-label={t('actions.close')}
+              data-testid={`${prefix}-variant-close`}
+              onClick={onClose}
+            />
+          )}
+        </Group>
         <Text size="xs" c="dimmed">
           {t('rides.sheet.answer.variantHint')}
         </Text>
@@ -100,7 +130,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
               <Chip
                 key={value}
                 value={String(value)}
-                data-testid={`sheet-answer-${index}-variant-${source.key}-${value}`}
+                data-testid={`${prefix}-variant-${source.key}-${value}`}
               >
                 {distance(value * 1000)}
               </Chip>
@@ -112,7 +142,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
           size="compact-sm"
           disabled={routes.busy}
           style={{ alignSelf: 'flex-start' }}
-          data-testid={`sheet-answer-${index}-variant-${source.key}-other`}
+          data-testid={`${prefix}-variant-${source.key}-other`}
           onClick={() => setDeriveOpen(true)}
         >
           {t('rides.sheet.answer.variantOther')}
@@ -132,7 +162,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
             color={retouchErrorTone(error) === 'info' ? 'blue' : 'red'}
             variant="light"
             icon={<IconInfoCircle />}
-            data-testid={`sheet-answer-${index}-variant-refusal`}
+            data-testid={`${prefix}-variant-refusal`}
           >
             <Stack gap="xs" align="flex-start">
               <Text size="sm">
@@ -178,7 +208,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
         )}
 
         {answer && candidate && !error && (
-          <Stack gap="xs" data-testid={`sheet-answer-${index}-variant-proposal`}>
+          <Stack gap="xs" data-testid={`${prefix}-variant-proposal`}>
             <Text size="sm" fw={500}>
               {t('rides.sheet.answer.proposal', {
                 from: distance(answer.originalDistanceM),
@@ -203,7 +233,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
                 size="xs"
                 disabled={retouch.isPlaceholder || routes.busy}
                 loading={routes.busy}
-                data-testid={`sheet-answer-${index}-variant-use`}
+                data-testid={`${prefix}-variant-use`}
                 onClick={() => {
                   // The route arrives later and the answers of the groups above change with it:
                   // the block stays where it is on the screen
@@ -240,7 +270,7 @@ export function SheetVariantAnswer({ index, source, offer, routes }: SheetVarian
                 size="xs"
                 variant="default"
                 disabled={routes.busy}
-                data-testid={`sheet-answer-${index}-variant-map`}
+                data-testid={`${prefix}-variant-map`}
                 onClick={() => setDeriveOpen(true)}
               >
                 {t('rides.sheet.answer.seeOnMap')}

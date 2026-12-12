@@ -9,6 +9,7 @@ import type { RideFormDerived } from '../form/useRideFormDerived'
 import type { RideGroupList } from '../form/useRideGroupList'
 import type { GroupBlock } from './groupBlocks'
 import { RideSheetGroupLine, RideSheetGroupPanel } from './RideSheetGroupLine'
+import { SheetBlockVariant } from './SheetBlockVariant'
 import { SheetRouteAnswers } from './SheetRouteAnswers'
 import { SheetRouteFinish } from './SheetRouteFinish'
 import type { SheetRouteActions } from './useSheetRouteActions'
@@ -136,21 +137,27 @@ export function RideSheetBlock({
                 routes={routes}
                 gap={gap}
               />
-              <div>
-                <Button
-                  variant="light"
-                  size="xs"
-                  data-testid={`sheet-route-${first}-change`}
-                  aria-label={t('rides.routeMenu.forSubject', {
-                    action: changeLabel,
-                    name: subject,
-                  })}
-                  loading={routes.busy}
-                  onClick={() => routes.openPanel(target, 'changeBlock')}
-                >
-                  {changeLabel}
-                </Button>
-              </div>
+              <SheetBlockVariant
+                block={{ ...block, routeSlug: slug }}
+                groups={form.values.groups}
+                routes={routes}
+                label={label}
+                leading={
+                  <Button
+                    variant="light"
+                    size="xs"
+                    data-testid={`sheet-route-${first}-change`}
+                    aria-label={t('rides.routeMenu.forSubject', {
+                      action: changeLabel,
+                      name: subject,
+                    })}
+                    loading={routes.busy}
+                    onClick={() => routes.openPanel(target, 'changeBlock')}
+                  >
+                    {changeLabel}
+                  </Button>
+                }
+              />
             </>
           ) : (
             <>

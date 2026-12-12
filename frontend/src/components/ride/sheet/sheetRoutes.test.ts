@@ -22,6 +22,7 @@ import {
   variantSharedM,
   variantSources,
   windVerdict,
+  blockVariantTargets,
 } from './sheetRoutes'
 
 const t = ((key: string, o?: { date?: string }) =>
@@ -267,5 +268,19 @@ describe('variantSources', () => {
     expect(
       variantSources(groups, { indices: [3] }, routes, label, 'GRAVEL').map((s) => s.routeSlug)
     ).toEqual(['b'])
+  })
+})
+
+describe('blockVariantTargets (WEB-260)', () => {
+  it("lists the block's groups, then those without a route, never another block's", () => {
+    const groups = [{ routeSlug: 'a' }, {}, { routeSlug: 'b' }, { routeSlug: 'a' }, {}]
+    expect(blockVariantTargets(groups, { indices: [0, 3] })).toEqual([0, 3, 1, 4])
+    expect(blockVariantTargets(groups, { indices: [2] })).toEqual([2, 1, 4])
+  })
+
+  it('lists the block alone when every group has a route', () => {
+    expect(blockVariantTargets([{ routeSlug: 'a' }, { routeSlug: 'b' }], { indices: [1] })).toEqual(
+      [1]
+    )
   })
 })
