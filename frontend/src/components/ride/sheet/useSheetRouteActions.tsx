@@ -31,6 +31,7 @@ import type { RouteMenuSource, RouteTarget } from '../form/rideFormTypes'
 import { sameAsSources } from '../form/rideRouteSources'
 import type { GroupBlock } from './groupBlocks'
 import { RouteChoicePanel } from './RouteChoicePanel'
+import { ConfirmDialog } from '../../common/ConfirmDialog'
 import { SheetDrawModal } from './SheetDrawModal'
 import { targetPractice, variantSources } from './sheetRoutes'
 import { finishVerdict, type FinishVerdict } from './sheetFinish'
@@ -84,8 +85,14 @@ export interface SheetRouteCore {
   /** The generator, over the panel, started from the ride and the given distance and direction. */
   openGenerator(target: RouteTarget, preset: { distanceKm?: number; bearing?: CompassPoint }): void
   openDraw(target: RouteTarget): void
-  /** « Remplacer le tracé »: the route's own edit form, unchanged. */
-  openEdit(slug: string): void
+  /**
+   * The pencil of a block's route: its own edit form when the route was made for this ride and
+   * serves nowhere else, else — once asked — a copy given to the target and edited instead (plan
+   * §8, docs/LEDGER_*.md WEB-260).
+   */
+  openEdit(target: RouteTarget, slug: string): void
+  /** The route whose usages the pencil is reading, if any: its button spins. */
+  editChecking: string | null
   openRealign(target: RouteTarget, slug: string, offer: RouteRetouchOfferDto): void
   /** « Finir le tracé à la main »: the planner opened on the route's track, to draw its way to the finish. */
   openFinishByHand(target: RouteTarget, slug: string): void
@@ -232,6 +239,9 @@ export function useSheetRouteActions({
   } | null>(null)
   const [draw, setDraw] = useState<RouteTarget | null>(null)
   const [editingRoute, setEditingRoute] = useState<string | null>(null)
+  const [editChecking, setEditChecking] = useState<string | null>(null)
+  const [copyAsked, setCopyAsked] = useState<{ target: RouteTarget; slug: string } | null>(null)
+  const [copying, setCopying] = useState(false)
   const [realignOpen, setRealign] = useState<{
     target: RouteTarget
     routeSlug: string
@@ -352,7 +362,24 @@ export function useSheetRouteActions({
     },
     openGenerator: (target, preset) => setGenerator({ target, ...preset }),
     openDraw: (target) => setDraw(target),
-    openEdit: (slug) => setEditingRoute(slug),
+    openEdit: (target, slug) => {
+      if (editChecking !== null) return
+      if (!creation.isMadeForRide(slug)) {
+        setCopyAsked({ target, slug })
+        return
+      }
+      // One request, at the click, for this route only; unreadable means « may serve elsewhere »
+      setEditChecking(slug)
+      void release
+        .usedElsewhere(slug)
+        .catch(() => true)
+        .then((used) => {
+          setEditChecking(null)
+          if (used) setCopyAsked({ target, slug })
+          else setEditingRoute(slug)
+        })
+    },
+    editChecking,
     openRealign: (target, routeSlug, offer) =>
       setRealign({ target, routeSlug, offer, seed: realign.seedOf(routeSlug) }),
     openFinishByHand: (target, routeSlug) => setFinishByHand({ target, routeSlug }),
@@ -498,6 +525,27 @@ export function useSheetRouteActions({
       )}
 
       <EditRouteModal team={team} routeSlug={editingRoute} onClose={() => setEditingRoute(null)} />
+      <ConfirmDialog
+        isOpen={copyAsked !== null}
+        onClose={() => !copying && setCopyAsked(null)}
+        onConfirm={() => {
+          if (!copyAsked || copying) return
+          const { target, slug } = copyAsked
+          setCopying(true)
+          void creation.fromCopy(target, slug).then((copy) => {
+            setCopying(false)
+            setCopyAsked(null)
+            if (copy) setEditingRoute(copy.slug)
+          })
+        }}
+        title={t('rides.sheet.editCopy.title')}
+        message={t('rides.sheet.editCopy.message', {
+          name: copyAsked ? (routesBySlug.get(copyAsked.slug)?.name ?? copyAsked.slug) : '',
+        })}
+        confirmText={t('rides.sheet.editCopy.confirm')}
+        variant="info"
+        isLoading={copying}
+      />
       {creation.overlays}
       {release.dialog}
     </>

@@ -9,6 +9,8 @@ interface RouteQuickActionsProps {
   /** The backend's answer for this route; without it, no « Modifier ». */
   canEdit: boolean
   onEdit: () => void
+  /** « Modifier » is working out what to open (the ride sheet reads the route's usages). */
+  editLoading?: boolean
   /** Takes the route off the form (the ride's, or a group's back to the ride's). */
   onRemove: () => void
   /** What removing does, as the button's name: « Retirer le parcours », « Rouler celui de la sortie ». */
@@ -26,6 +28,7 @@ export function RouteQuickActions({
   routeSlug,
   canEdit,
   onEdit,
+  editLoading = false,
   onRemove,
   removeLabel,
   testId,
@@ -62,6 +65,7 @@ export function RouteQuickActions({
             miw={touch}
             aria-label={edit}
             data-testid={`${testId}-edit`}
+            loading={editLoading}
             onClick={onEdit}
           >
             <IconPencil size={16} />

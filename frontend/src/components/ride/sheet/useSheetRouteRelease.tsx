@@ -39,6 +39,7 @@ export function useSheetRouteRelease({
   confirmSaved: (saved: readonly (string | undefined)[]) => Promise<void>
   whenAnswered: () => Promise<void>
   waiting: () => boolean
+  usedElsewhere: (slug: string) => Promise<boolean>
 } {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -199,6 +200,7 @@ export function useSheetRouteRelease({
     whenAnswered,
     // A route removed and being checked, or waiting for its question: `askAbout` would reach it
     waiting: () => candidates.current.size > 0 || checking.current.size > 0,
+    usedElsewhere,
     dialog: (
       <ConfirmDialog
         testId="sheet-release-dialog"
