@@ -13,7 +13,8 @@ from:
 
 - **App**: Pédalons, `fr.pedalons.mobile`, version `1.0.0+57` (`mobile/pubspec.yaml`)
 - **Backend**: `https://www.pedalons.fr` (`mobile/lib/config/app_config.dart`)
-- **Last verified against the code**: 2026-11-22 (GPX tools, `MOB-178` —
+- **Last verified against the code**: 2026-12-12 (problem and error reports without a session,
+  `ISSUE-11` — `lib/core/logging/visitor_context.dart`, #17–#19); 2026-11-22 (GPX tools, `MOB-178` —
   `lib/features/gpxtools/`, #33); 2026-11-15 (route planner, `MOB-170` —
   `lib/features/routes/data/planner_bridge.dart`; the same day, a team's custom pages, `MOB-169` —
   `lib/features/teams/presentation/pages/team_pages_admin_page.dart` and
@@ -165,9 +166,17 @@ The capabilities added, and their exact boundary:
   current screen path, language, team slug), the error the sheet was opened from, and the in-app
   log (≤ 200 entries: navigations, failed requests as method + path + status + code, errors).
   `reportClientError` → `POST /api/feedback/errors`, sent **without user action** for an unhandled
-  Dart error (type, message, stack) with the same context and the last 50 log entries — signed-in
-  members only, never from debug builds, and switched off by *Profile → Preferences → Envoyer
-  automatiquement les rapports d'erreur*. No SDK: our own endpoint. Server-side both are redacted
+  Dart error (type, message, stack) with the same context and the last 50 log entries — never
+  from debug builds, and switched off by *Profile → Preferences → Envoyer automatiquement les
+  rapports d'erreur* (the same switch heads the embedded privacy policy). No SDK: our own endpoint.
+  Since 2026-12-12 (`ISSUE-11`, app 1.3.5) both also leave **without a session** — the *Report a
+  problem* button of the sign-in screen, and errors raised before sign-in — sent without a token
+  and reduced first (`lib/core/logging/visitor_context.dart`, mirrored server-side by
+  `VisitorRedactor`): platform, app version if it reads `X.Y.Z`, OS major version, first segment
+  of the screen path, language, and failed calls with their path reduced; never the device model,
+  build, time zone or team. Such a report is linked to no one and the sheet says no reply can
+  come — but an error queued signed out and sent after a sign-in leaves under that session, in
+  full (as the privacy policy says). No new data type: the declarations of #17–#19 (collected, linked when signed in) cover it. Server-side both are redacted
   (tokens, e-mail addresses) and published as issues of a **private GitHub repository** naming the
   member by id — GitHub is a sub-processor of the backend, not contacted by the app (§6). The log
   never holds query strings, request bodies or headers.
