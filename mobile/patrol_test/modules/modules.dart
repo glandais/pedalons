@@ -14,6 +14,7 @@ import 'lists.dart';
 import 'moderation.dart';
 import 'navigation.dart';
 import 'notifications.dart';
+import 'oauth_consent.dart';
 import 'peripheral.dart';
 import 'post.dart';
 import 'post_editor.dart';
@@ -52,6 +53,7 @@ final class Modules {
   late final calendar = Calendar(_$);
   late final detailMenus = DetailMenus(_$);
   late final device = Device(_$);
+  late final oauthConsent = OAuthConsent(_$);
   late final gpxTools = GpxTools(_$);
   late final home = Home(_$);
   late final lists = Lists(_$);

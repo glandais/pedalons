@@ -1,0 +1,62 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/core/material.dart';
+
+import 'module.dart';
+
+/// The screen an external application's `/oauth/authorize?…` link opens in the app
+/// (docs/LEDGER_*.md API-200).
+final class OAuthConsent extends Module {
+  OAuthConsent(super.$);
+
+  /// Existence, not hit-testing: the form is a column of spaced blocks.
+  Future<void> waitUntilAsked() async {
+    await $(keys.oauth.consent)
+        .waitUntilExists(timeout: const Duration(seconds: 15));
+  }
+
+  /// The question names the application and the account.
+  String get question => $(keys.oauth.question).text ?? '';
+
+  /// The return address, whole.
+  String get redirectUri =>
+      $.tester
+          .widget<SelectableText>(find.byKey(keys.oauth.redirectUri))
+          .data ??
+      '';
+
+  Future<void> authorize() async {
+    await $(keys.oauth.authorizeButton).scrollTo();
+    await $(keys.oauth.authorizeButton).tap();
+  }
+
+  Future<void> deny() async {
+    await $(keys.oauth.denyButton).scrollTo();
+    await $(keys.oauth.denyButton).tap();
+  }
+
+  Future<void> waitUntilGranted() async {
+    await $(keys.oauth.granted)
+        .waitUntilExists(timeout: const Duration(seconds: 10));
+  }
+
+  Future<void> waitUntilDenied() async {
+    await $(keys.oauth.denied)
+        .waitUntilExists(timeout: const Duration(seconds: 10));
+  }
+
+  /// The system refused to open the return address: the banner, and « Réessayer ».
+  Future<void> waitUntilCannotOpen() async {
+    await $(keys.oauth.cannotOpen)
+        .waitUntilExists(timeout: const Duration(seconds: 10));
+    await $(keys.oauth.retryButton).waitUntilExists();
+  }
+
+  bool get showsForm => $(keys.oauth.consent).exists;
+
+  bool get showsInvalid => $(keys.oauth.invalid).exists;
+
+  Future<void> waitUntilInvalid() async {
+    await $(keys.oauth.invalid)
+        .waitUntilExists(timeout: const Duration(seconds: 15));
+  }
+}
