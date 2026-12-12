@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { createMemoryRouter, RouterProvider, useNavigate } from 'react-router-dom'
 
@@ -14,10 +14,16 @@ vi.mock('react-i18next', async (importOriginal) => {
 import { useLeaveGuard } from './useLeaveGuard'
 
 const state = { dirty: true }
+const questions = {
+  pending: false,
+  run: vi.fn<() => Promise<void>>(),
+}
 
 function Form() {
   const navigate = useNavigate()
-  const guard = useLeaveGuard(() => state.dirty)
+  const guard = useLeaveGuard(() => state.dirty, {
+    beforeLeave: { pending: () => questions.pending, run: () => questions.run() },
+  })
   return (
     <>
       <p>formulaire</p>
@@ -56,6 +62,8 @@ describe('useLeaveGuard (WEB-213)', () => {
   afterEach(() => {
     cleanup()
     state.dirty = true
+    questions.pending = false
+    questions.run.mockReset()
   })
 
   it('asks before leaving a form with work in it: « Rester » stays, « Quitter » leaves', async () => {
@@ -115,5 +123,61 @@ describe('useLeaveGuard (WEB-213)', () => {
     const clean = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(clean)
     expect(clean.defaultPrevented).toBe(false)
+  })
+
+  describe('questions before leaving (WEB-260)', () => {
+    it('asks them after « Quitter », then leaves once they are answered', async () => {
+      questions.pending = true
+      let answer: () => void = () => {}
+      questions.run.mockImplementation(() => new Promise<void>((resolve) => (answer = resolve)))
+      const router = show()
+      fireEvent.click(screen.getByText('partir'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Quitter' }))
+      await waitFor(() => expect(questions.run).toHaveBeenCalledTimes(1))
+      expect(router.state.location.pathname).toBe('/form')
+      // Out of the way of the questions while they are asked
+      await waitFor(() => expect(screen.queryByText('Quitter sans enregistrer ?')).toBeNull())
+      await act(async () => answer())
+      expect(await screen.findByText('ailleurs')).toBeTruthy()
+    })
+
+    it('asks only them when nothing is unsaved', async () => {
+      state.dirty = false
+      questions.pending = true
+      questions.run.mockResolvedValue()
+      show()
+      fireEvent.click(screen.getByText('partir'))
+      expect(await screen.findByText('ailleurs')).toBeTruthy()
+      expect(questions.run).toHaveBeenCalledTimes(1)
+      expect(screen.queryByText('Quitter sans enregistrer ?')).toBeNull()
+    })
+
+    it('asks nothing of them when none is pending, and « Rester » asks nothing either', async () => {
+      show()
+      fireEvent.click(screen.getByText('partir'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Rester' }))
+      questions.pending = false
+      fireEvent.click(screen.getByText('partir'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Quitter' }))
+      expect(await screen.findByText('ailleurs')).toBeTruthy()
+      expect(questions.run).not.toHaveBeenCalled()
+    })
+
+    it('leaves even when the questions fail', async () => {
+      state.dirty = false
+      questions.pending = true
+      questions.run.mockRejectedValue(new Error('down'))
+      show()
+      fireEvent.click(screen.getByText('partir'))
+      expect(await screen.findByText('ailleurs')).toBeTruthy()
+    })
+
+    it('lets the navigation after a save through without asking them', async () => {
+      questions.pending = true
+      show()
+      fireEvent.click(screen.getByText('enregistrer'))
+      expect(await screen.findByText('ailleurs')).toBeTruthy()
+      expect(questions.run).not.toHaveBeenCalled()
+    })
   })
 })

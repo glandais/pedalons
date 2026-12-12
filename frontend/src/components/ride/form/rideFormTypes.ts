@@ -7,6 +7,7 @@ import type {
   TeamDetailDto,
   Visibility,
 } from '@/api/dto'
+import type { LeaveQuestions } from '@/hooks/useLeaveGuard'
 import type { SaveContext } from '../sheet/useRideAutosave'
 
 /** What the ride sheet needs from its page. */
@@ -65,6 +66,12 @@ export interface SheetPersistence {
   onReload: () => void
   /** Leaving would lose something: the page's guard reads it. */
   onDirtyChange?: (dirty: boolean) => void
+  /**
+   * The questions the sheet asks when the page is left before its draft exists — « Garder ce
+   * parcours ? » for the routes made here (docs/LEDGER_*.md WEB-260): told once, for the page's
+   * guard (`useLeaveGuard`'s `beforeLeave`).
+   */
+  onLeaveQuestions?: (questions: LeaveQuestions) => void
   /** The refusals a dialog answers (the routes to open to the ride's visibility). */
   onRefused?: (
     error: unknown,
