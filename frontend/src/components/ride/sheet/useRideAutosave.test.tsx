@@ -424,6 +424,101 @@ describe('useRideAutosave, requests that overlap a change', () => {
     expect(outcome).toBeUndefined()
   })
 
+  it('keeps one request in flight through the visibility question and its replay (WEB-268)', async () => {
+    const refusal = new ApiClientError(409, { code: ErrorCode.INCOMPATIBLE_VISIBILITY } as never)
+    let inFlight = 0
+    let most = 0
+    let calls = 0
+    const save = vi.fn(async (_r: RideRequest, _c: unknown) => {
+      calls += 1
+      const n = calls
+      inFlight += 1
+      most = Math.max(most, inFlight)
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        if (n === 1) throw refusal
+        // The answer of the n-th call carries version n: the next PUT must expect it
+        return ride(n)
+      } finally {
+        inFlight -= 1
+      }
+    })
+    let replay: (routes: never[]) => void = () => {}
+    const onRefused = vi.fn((_e: unknown, r: (routes: never[]) => void) => {
+      replay = r
+      return true
+    })
+    let live = request('Sortie')
+    // The page reacts to the creation (the address changes) while the form moves on
+    const onCreated = vi.fn(() => {
+      live = request('Sortie 3')
+    })
+    const { result, rerender } = setup({
+      save,
+      getValues: () => live,
+      onRefused: onRefused as never,
+      onCreated,
+    })
+    live = request('Sortie 2')
+    rerender({ values: request('Sortie 2') })
+    await leaveField(result)
+    await tick(100)
+    expect(result.current.state.kind).toBe('paused')
+    act(() => replay([{ slug: 'r' }] as never))
+    await tick(100)
+    expect(onCreated).toHaveBeenCalledTimes(1)
+    // The name field is left again while what followed the creation may still be on its way
+    act(() => result.current.flush())
+    await tick(0)
+    expect(result.current.unsaved()).toBe(true)
+    await tick(1000)
+    expect(most).toBe(1)
+    expect(result.current.unsaved()).toBe(false)
+    const puts = save.mock.calls.slice(2)
+    expect(puts.length).toBeGreaterThan(0)
+    puts.forEach(([sent], i) => expect(sent.expectedVersion).toBe(i + 2))
+    expect(puts.at(-1)?.[0].name).toBe('Sortie 3')
+  })
+
+  it('sends alignVisibility with the replay only, not with what follows it', async () => {
+    const refusal = new ApiClientError(409, { code: ErrorCode.INCOMPATIBLE_VISIBILITY } as never)
+    const replayed = deferred<RideDto>()
+    const save = vi
+      .fn<(r: RideRequest, c: unknown) => Promise<RideDto>>()
+      .mockRejectedValueOnce(refusal)
+      .mockReturnValueOnce(replayed.promise)
+      .mockResolvedValue(ride(4))
+    let replay: (routes: never[]) => void = () => {}
+    const onRefused = vi.fn((_e: unknown, r: (routes: never[]) => void) => {
+      replay = r
+      return true
+    })
+    const onSaved = vi.fn()
+    const { result, rerender } = setup({
+      save,
+      onRefused: onRefused as never,
+      onSaved,
+      ride: EXISTING,
+    })
+    rerender({ values: request('Sortie 2'), ride: EXISTING })
+    await tick(2100)
+    expect(result.current.state.kind).toBe('paused')
+    act(() => replay([{ slug: 'r' }] as never))
+    await tick(0)
+    expect(save).toHaveBeenCalledTimes(2)
+    expect(save.mock.calls[1][0].alignVisibility).toBe(true)
+    // A route added while the replay is in flight: it must be asked about, not opened silently
+    rerender({ values: request('Sortie 3'), ride: EXISTING })
+    await act(async () => replayed.resolve(ride(3)))
+    await tick(2100)
+    expect(save).toHaveBeenCalledTimes(3)
+    expect(save.mock.calls[2][0]).toMatchObject({ name: 'Sortie 3', expectedVersion: 3 })
+    expect(save.mock.calls[2][0].alignVisibility).toBeUndefined()
+    expect(onSaved).toHaveBeenCalledTimes(2)
+    expect(onSaved.mock.calls[0][2]).toEqual([{ slug: 'r' }])
+    expect(onSaved.mock.calls[1][2]).toBeUndefined()
+  })
+
   it('keeps the publication when typing goes on during it, and saves nothing after', async () => {
     const first = deferred<RideDto>()
     const save = vi

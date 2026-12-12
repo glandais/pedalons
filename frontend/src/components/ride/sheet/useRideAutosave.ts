@@ -52,7 +52,8 @@ export interface RideAutosaveOptions {
   onCreated?: (ride: RideDto) => void
   /**
    * A refusal a dialog answers (`useVisibilityAlignment`): true when taken, the save then waits for
-   * `replay` (the answer) or `dismiss` (the dialog closed with none).
+   * `replay` (the answer) or `dismiss` (the dialog closed with none). The replay is one request of
+   * the save under way, the only one that raises the routes.
    */
   onRefused?: (
     error: unknown,
@@ -197,7 +198,14 @@ export function useRideAutosave(options: RideAutosaveOptions): RideAutosave {
           paused.current = true
           const taken = onRefused?.(
             error,
-            (routes) => void settle(patch, routes, silent).then(resolve),
+            // The replay stays in the run under way, so `busy` names it until its last request:
+            // a second `settle` set `busy` back to null too early and let two requests go out
+            // with the same version (docs/LEDGER_*.md WEB-268). Only the replay raises the
+            // routes; what changed meanwhile goes with the run's own `aligned`, and is asked about.
+            (routes) => {
+              paused.current = false
+              void send(patch, routes, silent).then(resolve)
+            },
             () => {
               dismissed = true
               paused.current = false

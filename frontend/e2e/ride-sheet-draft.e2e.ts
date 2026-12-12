@@ -17,10 +17,11 @@ import { hydrated, toasts } from './support/ui'
 /**
  * The ride sheet saved as it goes (ledger WEB-253, plan docs/plans/2026-12-01-feuille-de-sortie.md
  * §4.6): a draft created at the first name and saved by itself, « Publier » in one pass, a published ride
- * changed only when asked, the version conflict between two sessions, « Parcours à venir » on a
- * group without a route, and « Garder ce parcours ? » when a draft goes. The sheet is behind the
- * browser flag `pedalons-ride-sheet` (src/lib/rideSheetFlag.ts), turned on per context. The ROUTE
- * notification is off by default (pedalons.notifications.route-change.enabled): not tested here.
+ * changed only when asked, the version conflict between two sessions, what the foot says when a
+ * change is not saved (an emptied name, ledger WEB-268; a lost connection is in ride-sheet-edge),
+ * « Parcours à venir » on a group without a route, and « Garder ce parcours ? » when a draft goes.
+ * The sheet is the only ride form since ledger WEB-256 (no flag any more). The ROUTE notification
+ * is not tested here.
  */
 
 test.setTimeout(120_000)
@@ -267,6 +268,40 @@ test.describe('two sessions on one ride', () => {
     await expect(page.getByTestId('sheet-add-group')).toBeVisible()
     await expect(titleField(page)).toHaveValue(elsewhere)
     await expect(page.getByTestId('sheet-footer-conflict')).toHaveCount(0)
+  })
+})
+
+test.describe('what the foot says when nothing is saved', () => {
+  test('an emptied name is not saved and the foot names it', async ({ context, page }) => {
+    const { admin, team, organizer } = await menuTeam('nom vidé')
+    const place = await startPlaceOf(admin, team.slug)
+    const name = unique('Sortie sans nom')
+    const ride = await newRide(organizer, team.slug, name, {
+      startPlaceId: place.id,
+      status: 'DRAFT',
+    })
+    // A fake clock, running: the pause can be run out at once instead of waited for
+    await page.clock.install()
+    await openEdit(page, context, organizer, team.slug, ride)
+    await expect(titleField(page)).toHaveValue(name)
+    const writes = watchWrites(page, team.slug)
+
+    await titleField(page).fill('')
+    await expect(footerState(page)).toHaveText('Non enregistré : il manque le nom')
+    await expect(page.getByTestId('sheet-publish')).toBeDisabled()
+    // Well beyond the pause: nothing the form refuses goes out
+    await page.clock.fastForward(10_000)
+    expect(writes.puts).toBe(0)
+    await expect(footerState(page)).toHaveText('Non enregistré : il manque le nom')
+
+    const renamed = `${name} retrouvée`
+    const put = page.waitForResponse((r) => isRidePut(r.request(), team.slug, ride.slug))
+    await titleField(page).fill(renamed)
+    await page.clock.fastForward(3_000)
+    expect((await put).ok()).toBe(true)
+    await expect(footerState(page)).toContainText(/^Enregistré à \d{2}:\d{2}$/)
+    expect(writes.puts).toBe(1)
+    expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(renamed)
   })
 })
 
