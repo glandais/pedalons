@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **140 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **144 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -35,7 +35,9 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Authentification : défauts relevés par l'audit du 2026-12-12
 
+- [ ] **P2** [`MOB-249`](ledger/MOB/MOB-249.md) L'app demande toujours l'API en français, quelle que soit sa langue (XS)
 - [ ] **P2** [`MOB-247`](ledger/MOB/MOB-247.md) Un rafraîchissement raté laisse l'app « connectée » sans session (S)
+- [ ] **P3** [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS (XS)
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
@@ -308,6 +310,8 @@ Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 
 ### Authentification : défauts relevés par l'audit du 2026-12-12
 
+- [ ] **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur (S)
+- [ ] **P2** [`SEC-59`](ledger/SEC/SEC-59.md) L'inscription envoie un e-mail à chaque appel, sans limite par adresse (S)
 - [ ] **P2** [`SEC-57`](ledger/SEC/SEC-57.md) Un jeton d'application peut poser le webhook d'équipe, changer un rôle, supprimer l'équipe (S)
 - [ ] **P3** [`SEC-58`](ledger/SEC/SEC-58.md) Le jeton de réinitialisation du mot de passe est cherché sans le site (XS)
 - [ ] **P3** [`SEC-56`](ledger/SEC/SEC-56.md) Le refresh token part dans le corps JSON des connexions du site, lisible par un script (S)

@@ -5,7 +5,7 @@ Plan du 2026-12-12, issu d'un audit en lecture seule du backend, du site et de l
 n'est codé.
 
 Ledger : `API-201` (rouverte), `API-268` à `API-271`, `WEB-316`, `WEB-317`, `MOB-248`, `LEGAL-31` ; les défauts
-relevés au passage sont `SEC-56` à `SEC-58`, `API-272` et `MOB-247`.
+relevés au passage sont `SEC-56` à `SEC-59`, `SEC-60`, `API-272`, `MOB-247`, `MOB-249` et `MOB-250`.
 
 ## 1. Constat
 
@@ -70,8 +70,8 @@ L'ordre est 1, 2, puis 3 et 4 dans l'ordre qu'on veut (ils ne dépendent que de 
 Ce que tout le reste suppose : un jeton qu'un tiers peut vérifier et attribuer.
 
 - **`sub`** devient l'identifiant de la personne (le TSID du claim `userId`), pour tous les jetons. Le code résout
-  déjà par `userId` (`API-73`) et aucun lecteur de `sub` n'apparaît dans `backend/src/main/java` ; à revérifier dans
-  les tests, le Karoo et le Garmin avant de livrer.
+  déjà par `userId` (`API-73`). Relu le 2026-12-12 : le backend ne lit que les claims `userId` et `domainId`, jamais
+  le nom du principal, et ni le site, ni l'app, ni le Karoo, ni le Garmin ne décodent le jeton.
 - **`iss`** devient l'URL du domaine (`Domain.baseUrl`), celle du domaine parent pour un alias. `mp.jwt.verify.issuer`
   ne connaît qu'une valeur : la vérification passe dans `PedalonsQueryContext`, là où `domainId` est déjà comparé.
 - **`aud`** : l'API du domaine pour un jeton d'accès, le `client_id` pour un `id_token`. Un jeton d'accès porte
@@ -87,6 +87,11 @@ Ce que tout le reste suppose : un jeton qu'un tiers peut vérifier et attribuer.
   `preferred_username` : aucun pseudo unique n'existe.
 - **`id_token`** quand `openid` est demandé, avec `nonce`.
 - **`POST /api/oauth/revoke`** (RFC 7009), et `iss` dans la réponse d'autorisation (RFC 9207).
+- **Une déconnexion vaut aussitôt** (décision du 2026-12-12). Les jetons du site et de l'app portent l'identifiant de
+  leur session, relue à chaque requête comme le fait déjà `DeviceSessionFilter` pour les applications et les
+  compteurs : aujourd'hui ils restent valides jusqu'à quinze minutes après une déconnexion ou un changement de mot de
+  passe. Ce `sid` ne doit pas faire d'eux des sessions déléguées : `@MemberSessionOnly` et les droits de plateforme
+  se lisent sur `AuthSession.deviceClient`, plus sur la présence du claim.
 
 Deux contraintes :
 
@@ -143,9 +148,9 @@ Règles :
 - **Sur l'alias, `/connexion` redirige**, côté serveur. Inscription, activation, mot de passe oublié et
   réinitialisation se font aussi sur le domaine principal, avec retour sur l'alias. Le retour doit survivre à
   l'e-mail d'activation : aujourd'hui `VerifyEmailPage` finit sur l'accueil et `?next=` est perdu.
-- **Les passkeys n'ont plus qu'un RP ID**, celui du domaine principal ; on les gère là. Celles créées sur un alias
-  cessent de marcher, et `Passkey` ne garde pas le RP ID de sa création : on ne sait pas les reconnaître. À mesurer
-  en production avant le lot (combien d'alias, combien de passkeys), puis prévenir les personnes concernées.
+- **Les passkeys n'ont plus qu'un RP ID**, celui du domaine principal ; on les gère là. Une passkey créée sur un
+  alias cesserait de marcher, et `Passkey` ne garde pas le RP ID de sa création ; mais aucun alias n'existe (§5) :
+  rien n'est à migrer tant que le lot sort avant le premier.
 - **Se déconnecter d'un alias** ferme la session de l'alias, pas celle du domaine principal. « Déconnecter tous les
   appareils » ferme tout.
 - **L'app mobile ne change pas** : elle ne connaît que le domaine principal.
@@ -204,16 +209,42 @@ désigne l'équipe par son identifiant : son slug change.
 | `SEC-58` | Le jeton de réinitialisation du mot de passe est cherché sans le site |
 | `MOB-247` | Dans l'app, un rafraîchissement raté vide le jeton sans mettre à jour l'état : la personne reste « connectée » sans session |
 | `API-272` | Le contrat et le README annoncent « 90 jours après le dernier usage », l'expiration est absolue |
+| `SEC-59` | L'inscription envoie un e-mail à chaque appel, sans limite par adresse |
+| `MOB-249` | L'app écrit `Accept-Language: fr` sur toute requête authentifiée, quelle que soit sa langue |
+| `MOB-250` | Le refresh token de l'app survit à une désinstallation sur iOS |
+| `SEC-60` | Une passkey ouvre la session sans que l'appareil ait vérifié la personne (décision du 2026-12-12 : l'exiger) |
 
-Relevés par les agents de l'audit, **non revérifiés** et sans entrée — à lire dans le code avant d'en faire quoi que
-ce soit :
+Relevés aussi, relus dans le code, et laissés sans entrée :
 
-- L'app journalise en entier les liens `https` reçus, paramètres compris (`mobile/lib/main.dart`), et le routeur a
-  `debugLogDiagnostics: true`.
-- `AuthInterceptor.onRequest` écraserait `Accept-Language` par `fr` après `LocaleInterceptor`.
-- Le refresh token de l'app survit à une désinstallation sur iOS (`KeychainAccessibility.first_unlock`, aucune purge
-  au premier lancement).
-- L'inscription n'a pas de limite de débit applicative ; `passkeys/authentication-options` renvoie
-  `allowCredentials` pour un e-mail (déjà dans `SEC-12`).
-- Les jetons d'accès du site et de l'app, sans `sid`, restent valides jusqu'à quinze minutes après une déconnexion.
-- La vérification WebAuthn n'exige pas la vérification de l'utilisateur.
+- **Les liens `https` reçus par l'app sont journalisés en entier** (`_loggable`, `mobile/lib/main.dart`, ne masque
+  que `pedalons://`), par `dart:developer`, et le routeur a `debugLogDiagnostics: true`. Ces journaux ne sortent que
+  sous un débogueur ; à constater sur une app publiée avant d'en faire une entrée.
+- **`passkeys/authentication-options` renvoie `allowCredentials` pour un e-mail** : déjà dans `SEC-12`.
+
+## 5. Mesures du 2026-12-12, production et staging (lecture seule)
+
+| Question | Réponse |
+|---|---|
+| Combien de domaines, d'alias | Un domaine par environnement (`www.pedalons.fr`, `staging.pedalons.fr`), **aucun alias** |
+| Passkeys | Production : 34, une par personne, sur 70 comptes ; 6 ont servi au moins une fois, 2 dans les trente derniers jours. Staging : aucune |
+| Applications OAuth | Production : **une session vivante**, d'une personne, pour le client « Organisons », dernier usage le 2026-11-16 ; aucun code en attente. Staging : aucune |
+| Compteurs appairés | 12 sessions Garmin et 5 Karoo vivantes ; ils ne lisent pas le jeton |
+| Versions de l'app actives | 13 versions sur 14 installations, de `1.0.0` à `1.3.5` ; `MIN_SUPPORTED_APP_VERSION` n'est pas renseignée |
+| CORS | `CORS_ORIGINS` est vide : même origine seulement (`API-202`) |
+| Routage | Traefik n'envoie que `/api` au backend ; Caddy sert `www.pedalons.fr` et `staging.pedalons.fr`. `auth.pedalons.fr` existe déjà : c'est le relais Strava, sans rapport |
+
+Ce que ces mesures règlent :
+
+- **Lot 3 sans migration** : aucune passkey n'a pu être créée sur un alias. Le lot construit pour un usage qui n'existe
+  pas encore ; décision du 2026-12-12 : il garde sa place, après le lot 2, pour être prêt avant le premier alias. Sa
+  recette demande de créer
+  un alias en staging (un nom de domaine, un bloc Caddy sur l'hôte).
+- **La coupure nette du lot 2 ne touche qu'une session**, celle d'« Organisons ».
+- **Le changement de `sub` (lot 1) n'a aucun lecteur à adapter.**
+- **Rien de ce qui casse une ancienne app n'est acceptable** : presque chaque installation a sa version, et rien ne
+  l'oblige à se mettre à jour. D'où le critère de `SEC-56` (l'en-tête `Origin`), et le fait que les endpoints
+  `/api/auth/*` ne bougent dans aucun lot.
+
+Ce qui reste ouvert : la répartition des 282 opérations par scope (le contrat compte bien 282 opérations, dont 145
+sous `{teamSlug}`, 31 d'administration et 6 purges ; le partage entre `read`, `participate`, `content` et
+`team_admin` se fixe en annotant).
