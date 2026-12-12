@@ -15,6 +15,7 @@ import io.restassured.RestAssured;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -49,6 +50,12 @@ class RouteBulkWeightTest extends AbstractResourceTest {
 
   /** Headroom of a full batch over cap × one route: the envelope, the extent, rounding. */
   private static final double BATCH_HEADROOM = 1.1;
+
+  @Override
+  @BeforeEach
+  public void setUp() {
+    super.setUp();
+  }
 
   @Test
   void fullBatchWithGeometry_weighsTheCapTimesOneRoute() {
