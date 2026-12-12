@@ -14,7 +14,7 @@ verified: 2026-12-12
 `ISSUE-5` **Le site signale et remonte les erreurs sans session** (2026-12-11, contrat `18.10.0`, migration `V117`).
 Avant, `POST /api/feedback` et `POST /api/feedback/errors` exigeaient une session : une erreur sur la page de connexion
 n'arrivait que par e-mail. Les deux sont maintenant ouverts au site (`WEB`) ; l'app sans session l'est depuis `ISSUE-11`
-(contrat `18.14.1`), sous les mêmes compteurs.
+(contrat `19.0.1`), sous les mêmes compteurs.
 Le pied de page et l'écran d'erreur ouvrent le formulaire pour tout le monde, et `/confidentialite` porte l'interrupteur
 des rapports d'erreur.
 
