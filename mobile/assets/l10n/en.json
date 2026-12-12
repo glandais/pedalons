@@ -2089,15 +2089,11 @@
   },
   "profile": {
     "title": "Profile",
-    "security": "Security",
     "preferences": "Preferences",
     "about": "About",
     "passkeys": {
       "title": "Passkeys",
-      "enabled": "Biometric login enabled",
-      "notConfigured": "Not configured",
       "add": "Add a passkey",
-      "replace": "Replace",
       "count": {
         "zero": "No passkey",
         "one": "{} passkey",
@@ -2232,7 +2228,6 @@
         "other": "You are the only admin of the teams {teams}, which came from biketeam: their old biketeam addresses redirect to them, so they can't go with your account. Make another member an admin in each, then come back to delete your account. To delete those teams, a platform admin must first cancel their switch-over on biketeam."
       }
     },
-    "community": "Community",
     "backToProfile": "Back to profile",
     "overview": {
       "identityLink": "Photo, name and account"
@@ -2348,7 +2343,6 @@
     },
     "preferences": {
       "title": "Notifications",
-      "inAppAlwaysOn": "You always get notifications in the app; only the channels that interrupt you are set here.",
       "digest": "Daily e-mail digest",
       "digestHint": "One e-mail a day, at 7:00, for what can wait. Cancellations, changes and reminders are still sent right away.",
       "teamsTitle": "Team announcements",

@@ -4,24 +4,23 @@ title: "Profil refondu (`MOB-48`, `WEB-57`) : finitions"
 status: open
 size: "S"
 group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
-kind: tests
+kind: decision
 priority: P3
-e2e: mobile:written
+e2e: mobile:green
 recette: none
-verified: 2026-11-29
+verified: 2026-12-12
 ---
 
 ## Reste à faire
 
-`MOB-62` **Profil refondu (`MOB-48`, `WEB-57`) : finitions (S)** —
-reste de `MOB-49`, dont les tests Patrol sont verts depuis le 6 octobre 2026.
-- La recette sur appareil du profil refondu est portée par `MOB-15`.
-- La bascule d'une puce de canal n'est exercée nulle part : la pile e2e ne déclare aucun canal
-  (e-mail coupé, pas de FCM, `NOTIF-4`).
-- Mineurs (XS, revérifiés le 16 octobre 2026) : la ligne d'état de Mon compte (« Photo, nom
-  affiché, suppression du compte ») et la carte d'identité (« Photo, nom et compte ») se
-  répètent un peu ; `Moderation.goBack()` (`patrol_test/modules/moderation.dart`) n'a plus
-  d'appelant et repose sur `$.tester.pageBack()`, que `PdlAppBar` ne satisfait pas — à
-  retirer. Clés de traduction sans appel littéral ni clé construite (`fr.json` et `en.json`) :
-  `profile.security`, `profile.community`, `profile.passkeys.enabled` / `notConfigured` /
-  `replace`, `notifications.preferences.inAppAlwaysOn`.
+`MOB-62` **Profil refondu (`MOB-48`, `WEB-57`) : finitions** — à trancher : la ligne d'état de Mon compte (« Photo, nom
+affiché, suppression du compte ») et la carte d'identité (« Photo, nom et compte ») se répètent un peu. La recette sur
+appareil du profil refondu est portée par `MOB-15`.
+
+## Livré
+
+Le 12 décembre 2026 : la bascule d'une puce de canal est exercée par `notification_settings_test.dart` — la pile e2e
+déclare `EMAIL` (`PEDALONS_NOTIFICATIONS_EMAIL_ENABLED=true` dans `.env.e2e`) ; le test touche la puce E-mail d'un type
+et vérifie l'écriture, vert sur le Pixel 6a. `Moderation.goBack()`, sans appelant, est retiré, et les clés de traduction
+sans appel (`profile.security`, `profile.community`, `profile.passkeys.enabled` / `notConfigured` / `replace`,
+`notifications.preferences.inAppAlwaysOn`) sont retirées de `fr.json` et `en.json` ; suite mobile verte.

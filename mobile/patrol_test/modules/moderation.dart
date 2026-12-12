@@ -54,10 +54,4 @@ final class Moderation extends Module {
     await $(keys.profile.backButton).tap();
     await $(keys.profile.contactableSwitch).waitUntilExists();
   }
-
-  /// Leaves the current pushed page (the blocked users list, a detail page).
-  Future<void> goBack() async {
-    await $.tester.pageBack();
-    await $.pump(const Duration(milliseconds: 500));
-  }
 }

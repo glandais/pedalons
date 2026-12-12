@@ -2089,15 +2089,11 @@
   },
   "profile": {
     "title": "Profil",
-    "security": "Sécurité",
     "preferences": "Préférences",
     "about": "À propos",
     "passkeys": {
       "title": "Clés d'accès",
-      "enabled": "Connexion biométrique activée",
-      "notConfigured": "Non configuré",
       "add": "Ajouter une clé d'accès",
-      "replace": "Remplacer",
       "count": {
         "zero": "Aucune clé d'accès",
         "one": "{} clé d'accès",
@@ -2232,7 +2228,6 @@
         "other": "Vous êtes la seule personne à administrer les équipes {teams}, venues de biketeam : leurs anciennes adresses biketeam redirigent vers elles, elles ne peuvent pas partir avec votre compte. Confiez l'administration à un autre membre dans chacune, puis revenez supprimer votre compte. Pour supprimer ces équipes, l'administration de la plateforme doit d'abord annuler leur bascule sur biketeam."
       }
     },
-    "community": "Communauté",
     "backToProfile": "Retour au profil",
     "overview": {
       "identityLink": "Photo, nom et compte"
@@ -2348,7 +2343,6 @@
     },
     "preferences": {
       "title": "Notifications",
-      "inAppAlwaysOn": "Vous recevez toujours les notifications dans l'application ; seuls les canaux qui vous interrompent se règlent ici.",
       "digest": "Résumé quotidien par e-mail",
       "digestHint": "Un seul e-mail par jour, à 7 h, pour ce qui peut attendre. Les annulations, modifications et rappels partent toujours tout de suite.",
       "teamsTitle": "Annonces des équipes",

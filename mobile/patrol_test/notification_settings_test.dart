@@ -10,9 +10,10 @@ import 'common.dart';
 /// writes its own cell (`PUT`), and the server's answer is what the page shows. The inbox and the
 /// settings lead to one another (« Ouvrir mes notifications », the inbox's settings button).
 ///
-/// The e2e stack (`.env.e2e`) runs with e-mail notifications off and no FCM: it declares no channel,
-/// so there the test pins the absence of every chip and of the digest, and the toggle step runs only
-/// on a stack that declares one (`PEDALONS_NOTIFICATIONS_EMAIL_ENABLED=true`).
+/// The e2e stack (`.env.e2e`) turns e-mail notifications on (`PEDALONS_NOTIFICATIONS_EMAIL_ENABLED`)
+/// and has no FCM: it declares `EMAIL` alone, so the test toggles the E-mail chip and pins the
+/// absence of the Push one. A stack that declares no channel still runs it, down to the absence of
+/// every chip and of the digest.
 void main() {
   testApp(
     'The notification chips follow the channels the server declares, a chip writes its cell, and '
