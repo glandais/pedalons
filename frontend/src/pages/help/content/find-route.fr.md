@@ -1,0 +1,42 @@
+Aucun rôle n'est nécessaire pour lire un parcours : il suffit qu'il vous soit visible. Un parcours **Équipe uniquement** n'est lu que par les membres de son équipe ; les autres se lisent sans compte.
+
+## Trouver un parcours
+
+Sur le site, ouvrez **Parcours** sur la page d'une équipe, ou **Explorer** pour parcourir ceux de toutes les équipes. Dans l'application, ouvrez l'onglet **Parcours** de l'équipe, ou **Explorer**.
+
+1. Saisissez un mot dans la recherche : « Rechercher un parcours… ».
+2. Touchez **Filtres** pour affiner : **Distance**, **Dénivelé positif**, **Relief** (**Plat**, **Vallonné** ou **Montagneux**), **Direction du vent**, **Type de revêtement** (**Revêtement** dans l'application) et, dans les parcours d'une équipe, ses tags.
+3. Choisissez l'ordre : distance, dénivelé, relief ou date de modification, croissant ou décroissant.
+4. Passez de **Vignettes** à **Lignes** ou **Carte** avec le sélecteur au-dessus de la liste.
+
+Sur **Explorer**, quand vous avez ouvert une session, la portée limite la liste aux équipes dont vous êtes membre, organisateur ou administrateur. Dans l'application, sur la vue **Carte**, **Autour de moi** ne garde que les parcours proches de vous.
+
+<!-- capture: find-route-list — la liste des parcours d'une équipe, avec la recherche, le bouton Filtres et le sélecteur d'affichage -->
+
+Au-delà de 200 résultats, la liste passe d'elle-même en **Lignes** : vous pouvez revenir aux vignettes. **Effacer les filtres** remet les critères à zéro, en gardant l'ordre.
+
+## Lire un parcours
+
+Touchez un parcours pour ouvrir sa page : carte, profil d'altitude, distance, dénivelé positif et négatif, puis les points du parcours et **Cols et montées**.
+
+<!-- capture: find-route-detail — la page d'un parcours : carte, profil d'altitude et sélecteur Pente / Revêtement -->
+
+- **Profil** : survolez-le (ou posez le doigt dessus) pour lire la distance, l'altitude et la pente du point ; un repère le suit sur la carte, et inversement. Un profil marqué « provisoire » est en cours d'affinage.
+- **Pente** et **Revêtement** : sous la carte, ce sélecteur choisit ce qui colore le tracé et le profil. **Revêtement** n'apparaît que si le revêtement est connu ; la répartition par classe (asphalte, gravier, terre…) s'affiche en dessous, avec le crédit OpenStreetMap. Tant qu'il est en cours de calcul, la page l'indique.
+- **Cols et montées** : chaque montée donne son nom (ou « Montée 1 »), sa catégorie quand elle en a une, ses repères de distance, son dénivelé, sa pente moyenne et sa pente maximale.
+
+## Lire la légende
+
+Sur le site, le bouton **Légende** de la carte ouvre un panneau qui explique les couleurs du tracé : le dégradé des pentes, les classes de revêtement présentes, ou, sur la page d'une sortie, le vent. Le dégradé des pentes est aussi gradué au-dessus du profil, avec un repère à la position du curseur. Touchez **Carte plein écran** pour agrandir la carte ; la légende y est aussi.
+
+Dans l'application, il n'y a pas de bouton **Légende** sur la page du parcours : il apparaît en **Plein écran**, où le profil se replie dans un tiroir **Profil**. Sur la page, le sélecteur de couleur et la répartition du revêtement suffisent.
+
+## Si vous ne trouvez pas le parcours
+
+### Aucun parcours pour ces filtres
+
+La page propose de retirer le filtre qui ramène le plus de parcours, avec un aperçu, ou **Effacer les filtres**.
+
+### Parcours introuvable
+
+Le lien est périmé, le parcours a été supprimé, ou il est réservé aux membres de son équipe.

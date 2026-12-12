@@ -28,6 +28,10 @@ Drawing a route (`add-route`, on the site) asks the real router: two billed requ
 
 1. In both `content/<page>.<language>.md`: `![What the picture shows](<page>-<name>)`, after the
    step it illustrates. The text in brackets is read aloud in place of the picture: never empty.
+   A page written before its pictures marks each one where it will go,
+   `<!-- capture: <page>-<name> — What the picture shows -->`, kept off the page by `helpContent()`:
+   replace that line with the image, same identifier, same text.
+   `grep -rn '<!-- capture:' frontend/src/pages/help/content` lists the captures still to take.
 2. In `<page>.help.ts`, bring the screen to that state and call `shot('<page>-<name>', { region,
 highlight })`: `region` is what is kept, `highlight` the controls the step names.
 3. In `mobile/help_captures/<page>.dart`, the same with the app's keys; a new page is also declared
@@ -35,7 +39,8 @@ highlight })`: `region` is what is kept, `highlight` the controls the step names
    then shown to everyone.
 4. Run `site`, `app` and `build` for that page, **look at the pictures**, commit them.
 
-`helpPages.test.ts` fails on a picture without a file, missing in one language, or no longer shown.
+`helpPages.test.ts` fails on a picture without a file, missing in one language, or no longer shown;
+and on a capture still to take whose file already exists, or that differs between the two languages.
 
 ## Rules
 

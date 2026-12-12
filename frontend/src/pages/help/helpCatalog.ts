@@ -20,8 +20,31 @@ export type HelpSection = (typeof HELP_SECTIONS)[number]
 export const HELP_PAGES = [
   { id: 'sign-in', section: 'start', slugs: { fr: 'creer-un-compte', en: 'create-an-account' } },
   { id: 'join-team', section: 'start', slugs: { fr: 'rejoindre-une-equipe', en: 'join-a-team' } },
+  {
+    id: 'install-app',
+    section: 'start',
+    slugs: { fr: 'installer-l-application', en: 'install-the-app' },
+  },
   { id: 'gpx-tools', section: 'start', slugs: { fr: 'outils-gpx', en: 'gpx-tools' } },
   { id: 'join-ride', section: 'join', slugs: { fr: 'participer-a-une-sortie', en: 'join-a-ride' } },
+  { id: 'join-trip', section: 'join', slugs: { fr: 'participer-a-un-voyage', en: 'join-a-trip' } },
+  {
+    id: 'ride-weather',
+    section: 'join',
+    slugs: { fr: 'lire-la-meteo-d-une-sortie', en: 'read-a-ride-s-weather' },
+  },
+  { id: 'calendar', section: 'join', slugs: { fr: 'suivre-l-agenda', en: 'follow-the-calendar' } },
+  {
+    id: 'report-block',
+    section: 'join',
+    slugs: { fr: 'signaler-ou-bloquer', en: 'report-or-block' },
+  },
+  { id: 'ads', section: 'join', slugs: { fr: 'publier-une-annonce', en: 'post-an-ad' } },
+  {
+    id: 'find-route',
+    section: 'routes',
+    slugs: { fr: 'trouver-et-lire-un-parcours', en: 'find-and-read-a-route' },
+  },
   {
     id: 'send-to-gps',
     section: 'routes',
@@ -32,11 +55,41 @@ export const HELP_PAGES = [
     section: 'routes',
     slugs: { fr: 'installer-sur-un-compteur', en: 'install-on-a-bike-computer' },
   },
+  {
+    id: 'create-ride',
+    section: 'organize',
+    slugs: { fr: 'creer-une-sortie', en: 'create-a-ride' },
+  },
+  {
+    id: 'edit-ride',
+    section: 'organize',
+    slugs: { fr: 'modifier-ou-annuler-une-sortie', en: 'edit-or-cancel-a-ride' },
+  },
+  {
+    id: 'ride-templates',
+    section: 'organize',
+    slugs: { fr: 'utiliser-les-modeles-de-sortie', en: 'use-ride-templates' },
+  },
+  {
+    id: 'organize-trip',
+    section: 'organize',
+    slugs: { fr: 'organiser-un-voyage', en: 'organize-a-trip' },
+  },
+  {
+    id: 'write-post',
+    section: 'organize',
+    slugs: { fr: 'ecrire-une-publication', en: 'write-a-post' },
+  },
   { id: 'add-route', section: 'organize', slugs: { fr: 'ajouter-un-parcours', en: 'add-a-route' } },
   {
     id: 'generate-route',
     section: 'organize',
     slugs: { fr: 'generer-un-parcours', en: 'generate-a-route' },
+  },
+  {
+    id: 'retouch-route',
+    section: 'organize',
+    slugs: { fr: 'retoucher-un-parcours', en: 'adjust-a-route' },
   },
   {
     id: 'create-team',
@@ -54,19 +107,29 @@ export const HELP_PAGES = [
     slugs: { fr: 'gerer-les-roles', en: 'manage-roles' },
   },
   {
-    id: 'notifications',
-    section: 'account',
-    slugs: { fr: 'regler-ses-notifications', en: 'set-up-notifications' },
+    id: 'places-tags-pages',
+    section: 'administer',
+    slugs: { fr: 'gerer-les-lieux-les-tags-et-les-pages', en: 'manage-places-tags-and-pages' },
   },
   {
-    id: 'report-block',
-    section: 'join',
-    slugs: { fr: 'signaler-ou-bloquer', en: 'report-or-block' },
+    id: 'handle-report',
+    section: 'administer',
+    slugs: { fr: 'traiter-un-signalement', en: 'handle-a-report' },
+  },
+  {
+    id: 'webhook',
+    section: 'administer',
+    slugs: { fr: 'annoncer-dans-une-messagerie', en: 'announce-in-a-chat-app' },
   },
   {
     id: 'plans',
     section: 'administer',
     slugs: { fr: 'comprendre-les-offres', en: 'understand-the-plans' },
+  },
+  {
+    id: 'notifications',
+    section: 'account',
+    slugs: { fr: 'regler-ses-notifications', en: 'set-up-notifications' },
   },
   {
     id: 'data-account',

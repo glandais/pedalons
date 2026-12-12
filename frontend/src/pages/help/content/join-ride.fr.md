@@ -6,7 +6,7 @@ L'inscription est réservée aux membres de l'équipe. Elle se fait dans un grou
 2. Comparez les groupes : vitesse moyenne, distance, dénivelé positif et, s'il diffère, horaire de départ.
 3. Sur le groupe choisi, touchez **Rejoindre**.
 
-Quand la sortie a plusieurs groupes, une barre au-dessus de la sortie propose **Tous** puis un bouton par groupe, le vôtre en premier, sur le site comme dans l'application. Touchez un groupe pour voir sur la même page son départ, son tracé sur la carte, son profil, sa météo et les personnes inscrites. Sur le site, sur téléphone, **Rejoindre** reste collé en bas de l'écran ; dans l'application, il est à côté de l'heure de départ du groupe. Quand vous participez, la sortie s'ouvre sur votre groupe ; touchez **Tous** pour revoir les autres.
+Quand la sortie a plusieurs groupes, une barre au-dessus de la sortie propose **Tous** puis un bouton par groupe, le vôtre en premier, sur le site comme dans l'application. Touchez un groupe pour voir sur la même page son départ, son tracé sur la carte, son profil, sa [météo](/aide/lire-la-meteo-d-une-sortie) et les personnes inscrites. Sur le site, sur téléphone, **Rejoindre** reste collé en bas de l'écran ; dans l'application, il est à côté de l'heure de départ du groupe. Quand vous participez, la sortie s'ouvre sur votre groupe ; touchez **Tous** pour revoir les autres.
 
 ![Les groupes d'une sortie, avec le bouton Rejoindre sur chacun](join-ride-groups)
 
