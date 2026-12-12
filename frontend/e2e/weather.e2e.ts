@@ -4,6 +4,7 @@ import type {
   RideWeatherDto,
   TripDto,
   TripRequest,
+  UserDto,
   UserPreferencesRequest,
 } from '../src/api/dto'
 import { apiGet, apiPatch, apiPost, expectOk, withApi, type AuthResponse } from './support/api'
@@ -307,6 +308,53 @@ test('a person on imperial units reads degrees Fahrenheit, miles per hour and mi
   await expect(section).toContainText('Passages estimés à 12 mph')
   await expect(section).not.toContainText('°C')
   await expect(section).not.toContainText('km/h')
+})
+
+test('a person who picks the United Kingdom reads miles per hour, but degrees Celsius and millimetres (API-103)', async ({
+  page,
+  context,
+}) => {
+  const owner = await newUser(unique('Cycliste britannique'))
+  const { preview } = await datedPreview(owner, parisDaysAhead(2, 10, 0), {
+    // 32 km/h is 19.9 mph, 48 km/h 29.8 mph; the temperatures and the rain stay as they are.
+    hour: {
+      ...DEPARTURE_HOUR,
+      temperature: 20,
+      apparentTemperature: 18,
+      windSpeed: 32,
+      windGusts: 48,
+      precipitation: 1.2,
+    },
+    averageSpeed: 20,
+  })
+
+  await signIn(context, owner)
+  await page.goto('/profil/preferences')
+  const main = page.getByRole('main')
+  const uk = main.getByRole('radio', { name: 'Royaume-Uni (mi, ft, °C)' })
+  await hydrated(uk)
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && r.url().endsWith('/api/users/me')
+  )
+  await main.getByText('Royaume-Uni (mi, ft, °C)', { exact: true }).click()
+  expect((await saved).ok()).toBe(true)
+  await expect(uk).toBeChecked()
+  const me = await apiGet<UserDto>(owner, '/api/users/me')
+  expect(me.unitSystem).toBe('UK')
+
+  await page.goto(previewPath(preview.id))
+  const section = main.getByRole('region', { name: WEATHER_TITLE })
+  await expect(section).toContainText('20 °C')
+  await expect(section).toContainText('ressenti 18 °C')
+  await expect(section).toContainText('20 mph')
+  await expect(section).toContainText('rafales 30 mph')
+  // 20 km/h of average speed is 12 mph.
+  await expect(section).toContainText('Passages estimés à 12 mph')
+  // The selected point is the departure: its rain in millimetres, not in inches.
+  await expect(section).toContainText('40 % · 1,2 mm')
+  await expect(section).not.toContainText('°F')
+  await expect(section).not.toContainText('km/h')
+  await expect(section).not.toContainText(/\d in\b/)
 })
 
 test('a preview without a date offers its owner to add one, and shows no weather', async ({

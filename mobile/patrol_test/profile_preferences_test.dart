@@ -46,6 +46,11 @@ void main() {
       await modules.profileSettings.waitUntilUnitsExampleSays(
         AppFormatters.withUnit('', UnitSymbols.mile),
       );
+      // The third segment (API-103): miles too, the example cannot tell it apart — the server does.
+      await modules.profileSettings.chooseUnits(UnitSystem.uk);
+      await modules.profileSettings.waitUntilUnitsExampleSays(
+        AppFormatters.withUnit('', UnitSymbols.mile),
+      );
       await modules.profileSettings.chooseTheme(ThemePreference.dark);
       await modules.profileSettings.waitUntilAppIs(Brightness.dark);
       await modules.profileSettings.chooseLanguage('en');
@@ -55,7 +60,7 @@ void main() {
         () => backend.profile(seller),
         until: (me) =>
             me['displayName'] == newName &&
-            me['unitSystem'] == 'IMPERIAL' &&
+            me['unitSystem'] == 'UK' &&
             me['theme'] == 'DARK' &&
             me['language'] == 'en' &&
             me['contactableByMembers'] == false,
