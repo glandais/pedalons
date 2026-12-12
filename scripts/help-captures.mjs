@@ -8,8 +8,9 @@
 //   node scripts/help-captures.mjs site [page…]  the site's screens (Playwright)
 //   node scripts/help-captures.mjs app  [page…]  the app's screens (Patrol, the Android phone)
 //   node scripts/help-captures.mjs build         raw pictures -> frontend/src/pages/help/captures/
+//   node scripts/help-captures.mjs check [page…] [--git]   which pictures are out of date (exit 1)
 //
-// `site` and `app` take help page ids (`join-ride`); `--lang fr` keeps one language.
+// `site`, `app` and `check` take help page ids (`join-ride`); `--lang fr` keeps one language.
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
@@ -27,6 +28,8 @@ const STACK_PORT = 8190
 const LANGUAGES = ['fr', 'en']
 /** The ring around what a step names: brand orange (docs/BRANDING.md §3), clear of the control. */
 const RING = { color: '#e8590c', width: 2.5, gap: 3, radius: 9 }
+/** Fewer than one pixel in two thousand visibly different: the same picture, for `build` and `check`. */
+const SAME_LOOK = 0.0005
 
 const [command = 'all', ...rest] = process.argv.slice(2)
 const langFlag = rest.indexOf('--lang')
@@ -35,11 +38,14 @@ if (languages.some((language) => !LANGUAGES.includes(language))) fail('--lang fr
 const pages = rest.filter((arg, i) => !arg.startsWith('--') && (langFlag < 0 || i !== langFlag + 1))
 
 const steps = { seed, site, app, build }
-if (command !== 'all' && !steps[command]) {
-  fail(`unknown command ${command} — seed, site, app, build, or nothing for all of them`)
+if (command !== 'all' && command !== 'check' && !steps[command]) {
+  fail(`unknown command ${command} — seed, site, app, build, check, or nothing for the first four`)
 }
 try {
-  for (const step of command === 'all' ? Object.values(steps) : [steps[command]]) await step()
+  // `check` is never part of `all`: it compares, `build` writes.
+  const chosen =
+    command === 'all' ? Object.values(steps) : command === 'check' ? [check] : [steps[command]]
+  for (const step of chosen) await step()
 } catch (error) {
   fail(error.message)
 }
@@ -260,13 +266,8 @@ async function stillScreen(take) {
  * a new run would otherwise rewrite them all, each time, in the repository's history.
  */
 async function build() {
-  const sharp = createRequire(path.join(root, 'frontend/package.json'))('sharp')
-  const names = existsSync(raw)
-    ? readdirSync(raw)
-        .filter((file) => file.endsWith('.json'))
-        .map((file) => file.slice(0, -'.json'.length))
-        .sort()
-    : []
+  const sharp = loadSharp()
+  const names = rawNames(raw)
   if (names.length === 0) fail('no raw picture — node scripts/help-captures.mjs site')
   mkdirSync(published, { recursive: true })
   const sizesFile = path.join(published, 'sizes.json')
@@ -274,39 +275,8 @@ async function build() {
 
   let written = 0
   for (const name of names) {
-    const { scale, crop, rings } = JSON.parse(readFileSync(path.join(raw, `${name}.json`), 'utf8'))
-    const source = sharp(path.join(raw, `${name}.png`))
-    const { width, height } = await source.metadata()
-    const left = Math.round(crop.x * scale)
-    const top = Math.round(crop.y * scale)
-    const area = {
-      left,
-      top,
-      width: Math.min(width - left, Math.round(crop.width * scale)),
-      height: Math.min(height - top, Math.round(crop.height * scale)),
-    }
-    const overlay = ringsIn(rings, crop).map(
-      (ring) =>
-        `<rect x="${ring.x * scale - left}" y="${ring.y * scale - top}"` +
-        ` width="${ring.width * scale}" height="${ring.height * scale}"` +
-        ` rx="${RING.radius * scale}" fill="none" stroke="${RING.color}" stroke-width="${RING.width * scale}"/>`
-    )
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${area.width}" height="${area.height}">${overlay.join('')}</svg>`
-    const cropped = await source.extract(area).removeAlpha().png().toBuffer()
-    // Twice the size it is shown at is enough for any screen, the phone's 2.6 included.
-    const picture = await sharp(cropped)
-      .composite([{ input: Buffer.from(svg) }])
-      .png()
-      .toBuffer()
-    const size = {
-      width: Math.round(area.width / scale),
-      height: Math.round(area.height / scale),
-    }
+    const { encoded, size } = await prepare(sharp, raw, name)
     const target = path.join(published, `${name}.webp`)
-    const encoded = await sharp(picture)
-      .resize(size.width * 2, size.height * 2, { fit: 'fill' })
-      .webp({ quality: 82, effort: 6 })
-      .toBuffer()
     if (existsSync(target) && (await sameLook(sharp, target, encoded))) continue
     writeFileSync(target, encoded)
     sizes[name] = size
@@ -322,6 +292,241 @@ async function build() {
   writeFileSync(sizesFile, `${JSON.stringify(sorted, null, 2)}\n`)
   rmSync(raw, { recursive: true })
   console.log(`help-captures: ${written} picture(s) written, ${names.length - written} unchanged`)
+}
+
+function loadSharp() {
+  return createRequire(path.join(root, 'frontend/package.json'))('sharp')
+}
+
+/** The raw pictures of a directory, by name, each with its crop (`<name>.png` + `<name>.json`). */
+function rawNames(dir) {
+  return existsSync(dir)
+    ? readdirSync(dir)
+        .filter((file) => file.endsWith('.json'))
+        .map((file) => file.slice(0, -'.json'.length))
+        .sort()
+    : []
+}
+
+/**
+ * A raw picture as the page shows it: cropped, ringed, at twice its size, in WebP. `build` and
+ * `check` both go through it, so that they never disagree.
+ */
+async function prepare(sharp, dir, name) {
+  const { scale, crop, rings } = JSON.parse(readFileSync(path.join(dir, `${name}.json`), 'utf8'))
+  const source = sharp(path.join(dir, `${name}.png`))
+  const { width, height } = await source.metadata()
+  const left = Math.round(crop.x * scale)
+  const top = Math.round(crop.y * scale)
+  const area = {
+    left,
+    top,
+    width: Math.min(width - left, Math.round(crop.width * scale)),
+    height: Math.min(height - top, Math.round(crop.height * scale)),
+  }
+  const overlay = ringsIn(rings, crop).map(
+    (ring) =>
+      `<rect x="${ring.x * scale - left}" y="${ring.y * scale - top}"` +
+      ` width="${ring.width * scale}" height="${ring.height * scale}"` +
+      ` rx="${RING.radius * scale}" fill="none" stroke="${RING.color}" stroke-width="${RING.width * scale}"/>`
+  )
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${area.width}" height="${area.height}">${overlay.join('')}</svg>`
+  const cropped = await source.extract(area).removeAlpha().png().toBuffer()
+  // Twice the size it is shown at is enough for any screen, the phone's 2.6 included.
+  const picture = await sharp(cropped)
+    .composite([{ input: Buffer.from(svg) }])
+    .png()
+    .toBuffer()
+  const size = {
+    width: Math.round(area.width / scale),
+    height: Math.round(area.height / scale),
+  }
+  const encoded = await sharp(picture)
+    .resize(size.width * 2, size.height * 2, { fit: 'fill' })
+    .webp({ quality: 82, effort: 6 })
+    .toBuffer()
+  return { encoded, size }
+}
+
+// ------------------------------------------------------------------------------------ the check
+
+/**
+ * Which published pictures are out of date, without touching them (docs/LEDGER_*.md WEB-293). Two
+ * signals: a scenario committed after its pictures (git alone: the app's too, with no phone), then,
+ * unless `--git`, the site captured again aside and compared as `build` would. Exits 1 on anything
+ * found, so that a screen that changed without its scenario failing is no longer missed.
+ */
+async function check() {
+  const asked = pages.length > 0 ? pages : helpPages()
+  const unknown = asked.filter((page) => !helpPages().includes(page))
+  if (unknown.length > 0) fail(`no help page ${unknown.join(', ')}`)
+  const found = []
+
+  for (const page of asked) {
+    for (const [surface, scenario] of [
+      ['site', `frontend/e2e/help/${page}.help.ts`],
+      ['app', `mobile/help_captures/${page.replaceAll('-', '_')}.dart`],
+    ]) {
+      if (!existsSync(path.join(root, scenario))) continue
+      const pictures = publishedPictures(page, surface).map((name) =>
+        path.relative(root, path.join(published, `${name}.webp`))
+      )
+      if (pictures.length === 0) continue
+      const changed = git('status', '--porcelain', '--', scenario) !== ''
+      const after = scenarioChangesAfter(scenario, pictures, surface)
+      if (changed || after.length > 0) {
+        const when = changed
+          ? 'modified in the working tree'
+          : `${after.map((commit) => commit.slice(0, 9)).join(', ')} after ${day(lastCommit(...pictures))}`
+        found.push(`${page}  ${surface}: scenario changed after its pictures (${when})`)
+      }
+    }
+  }
+
+  let failed = null
+  let compared = 0
+  if (!rest.includes('--git')) {
+    const checkDir = path.join(root, '.e2e/help-captures-check')
+    const checkRaw = path.join(checkDir, 'raw')
+    rmSync(checkDir, { recursive: true, force: true })
+    mkdirSync(checkRaw, { recursive: true })
+    const projects = languages.map((language) => `--project=${language}`)
+    const files = asked.map((page) => `e2e/help/${page}.help.ts`)
+    try {
+      await run(
+        'pnpm',
+        ['exec', 'playwright', 'test', '-c', 'playwright.help.config.ts', ...projects, ...files],
+        {
+          cwd: path.join(root, 'frontend'),
+          env: { ...process.env, HELP_CAPTURES_RAW: checkRaw },
+        }
+      )
+    } catch (error) {
+      // What was captured before the failure is still compared below.
+      failed = error.message
+    }
+    const sharp = loadSharp()
+    for (const name of rawNames(checkRaw)) {
+      const target = path.join(published, `${name}.webp`)
+      const { encoded } = await prepare(sharp, checkRaw, name)
+      if (!existsSync(target)) {
+        compared++
+        found.push(`${name}  no published file`)
+        writeFileSync(path.join(checkDir, `${name}.png`), await sharp(encoded).png().toBuffer())
+        continue
+      }
+      const share = await difference(sharp, target, encoded)
+      if (share !== null && share < SAME_LOOK) continue
+      compared++
+      found.push(
+        share === null
+          ? `${name}  different size`
+          : `${name}  different (${(share * 100).toFixed(1)} % of the pixels)`
+      )
+      writeFileSync(path.join(checkDir, `${name}.png`), await sideBySide(sharp, target, encoded))
+    }
+    // Pictures the page shows that this run did not take: their step was never reached.
+    for (const page of asked) {
+      for (const language of languages) {
+        for (const name of publishedPictures(page, 'site').filter((n) =>
+          n.endsWith(`.${language}`)
+        )) {
+          if (!existsSync(path.join(checkRaw, `${name}.json`)) && failed === null) {
+            found.push(`${name}  no longer captured by its scenario`)
+          }
+        }
+      }
+    }
+    rmSync(checkRaw, { recursive: true, force: true })
+  }
+
+  for (const line of found) console.log(`help-captures: ${line}`)
+  if (failed) {
+    console.log(
+      `help-captures: a scenario failed (${failed}) — its screen changed, or the stack is not ready (seed?): see Playwright's report above`
+    )
+  }
+  if (compared > 0) {
+    console.log('help-captures: old | new, side by side, in .e2e/help-captures-check/')
+  }
+  if (found.length > 0 || failed) {
+    console.log(
+      'help-captures: out of date — `site <page…>` then `build`, look at the pictures, commit them'
+    )
+    process.exit(1)
+  }
+  console.log(`help-captures: ${asked.length} page(s) up to date`)
+}
+
+/** The help pages that have a scenario on the site, by id. */
+function helpPages() {
+  return readdirSync(path.join(root, 'frontend/e2e/help'))
+    .filter((file) => file.endsWith('.help.ts'))
+    .map((file) => file.slice(0, -'.help.ts'.length))
+    .sort()
+}
+
+/** The published pictures of a page on one surface, by name (`join-ride-group.site.fr`). */
+function publishedPictures(page, surface) {
+  return readdirSync(published)
+    .filter((file) => file.startsWith(`${page}-`) && file.includes(`.${surface}.`))
+    .map((file) => file.slice(0, -'.webp'.length))
+    .sort()
+}
+
+function git(...args) {
+  return execFileSync('git', args, { cwd: root }).toString().trim()
+}
+
+/** The commit date of the last commit touching these files, as an ISO string. */
+function lastCommit(...files) {
+  return git('log', '-1', '--format=%cI', '--', ...files)
+}
+
+/**
+ * The commits that changed a scenario since its pictures last did, but carry no picture of that
+ * surface: a commit that does was a capture run, whose `build` kept the pictures that looked the same.
+ */
+function scenarioChangesAfter(scenario, pictures, surface) {
+  const since = git('log', '-1', '--format=%H', '--', ...pictures)
+  return git('log', '--format=%H', `${since}..HEAD`, '--', scenario)
+    .split('\n')
+    .filter(Boolean)
+    .filter(
+      (commit) =>
+        !git('diff-tree', '--no-commit-id', '--name-only', '-r', commit)
+          .split('\n')
+          .some(
+            (file) =>
+              file.startsWith(`${path.relative(root, published)}/`) &&
+              file.includes(`.${surface}.`)
+          )
+    )
+}
+
+function day(iso) {
+  return iso.slice(0, 10)
+}
+
+/** The published picture and the new one, next to each other, on white. */
+async function sideBySide(sharp, file, encoded) {
+  const [a, b] = await Promise.all([sharp(file).png().toBuffer(), sharp(encoded).png().toBuffer()])
+  const [ma, mb] = await Promise.all([sharp(a).metadata(), sharp(b).metadata()])
+  const gap = 24
+  return sharp({
+    create: {
+      width: ma.width + gap + mb.width,
+      height: Math.max(ma.height, mb.height),
+      channels: 3,
+      background: '#ffffff',
+    },
+  })
+    .composite([
+      { input: a, left: 0, top: 0 },
+      { input: b, left: ma.width + gap, top: 0 },
+    ])
+    .png()
+    .toBuffer()
 }
 
 /**
@@ -352,11 +557,17 @@ function ringsIn(rings, crop) {
   return cross ? grown(-RING.width) : outside
 }
 
-/** Same size, and fewer than one pixel in two thousand visibly different. */
+/** Same size, and the same look. */
 async function sameLook(sharp, file, encoded) {
+  const share = await difference(sharp, file, encoded)
+  return share !== null && share < SAME_LOOK
+}
+
+/** The share of pixels visibly different, or null when the sizes differ. */
+async function difference(sharp, file, encoded) {
   const pixels = (input) => sharp(input).removeAlpha().raw().toBuffer({ resolveWithObject: true })
   const [a, b] = await Promise.all([pixels(file), pixels(encoded)])
-  if (a.info.width !== b.info.width || a.info.height !== b.info.height) return false
+  if (a.info.width !== b.info.width || a.info.height !== b.info.height) return null
   let different = 0
   for (let i = 0; i < a.data.length; i += 3) {
     const gap = Math.max(
@@ -366,5 +577,5 @@ async function sameLook(sharp, file, encoded) {
     )
     if (gap > 48) different++
   }
-  return different < a.info.width * a.info.height * 0.0005
+  return different / (a.info.width * a.info.height)
 }

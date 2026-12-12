@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, type Locator, type Page } from '@playwright/test'
 import type catalogue from '../../src/locales/fr/common.json'
@@ -193,7 +193,9 @@ export const test = base.extend<HelpFixtures>({
           throw new Error(`${id}: does not fit in the window (${JSON.stringify(box)})`)
         }
       }
-      const file = repoFile(`.e2e/help-captures/${id}.site.${language}`)
+      // `check` captures beside, so as not to mix with a run waiting for `build`.
+      const raw = process.env.HELP_CAPTURES_RAW ?? repoFile('.e2e/help-captures')
+      const file = resolve(raw, `${id}.site.${language}`)
       mkdirSync(dirname(file), { recursive: true })
       await page.screenshot({ path: `${file}.png`, animations: 'disabled', caret: 'hide' })
       writeFileSync(
