@@ -294,28 +294,66 @@ class RouteBulkResourceTest extends AbstractResourceTest {
 
   @Test
   void getRoutesBulk_withTooManySlugs_shouldReturn400() {
-    List<String> tooMany =
-        IntStream.rangeClosed(0, RouteService.MAX_BULK_SLUGS).mapToObj(i -> "slug-" + i).toList();
-
-    RequestSpecification spec = given();
-    for (String slug : tooMany) {
-      spec = spec.queryParam("slug", slug);
-    }
-
-    spec.when().get(bulkUrl(team1Slug)).then().statusCode(400);
+    bulkRequest(RouteService.MAX_BULK_SLUGS + 1, false)
+        .when()
+        .get(bulkUrl(team1Slug))
+        .then()
+        .statusCode(400);
   }
 
   @Test
   void getRoutesBulk_atTheCap_shouldStillAnswer() {
-    List<String> atCap =
-        IntStream.range(0, RouteService.MAX_BULK_SLUGS).mapToObj(i -> "slug-" + i).toList();
+    bulkRequest(RouteService.MAX_BULK_SLUGS, false)
+        .when()
+        .get(bulkUrl(team1Slug))
+        .then()
+        .statusCode(200)
+        .body("routes", hasSize(0));
+  }
 
+  /** docs/LEDGER_*.md API-27: a batch that carries tracks is bounded tighter than one that does not. */
+  @Test
+  void getRoutesBulk_withTooManyGeometries_shouldReturn400() {
+    bulkRequest(RouteService.MAX_BULK_GEOMETRIES + 1, true)
+        .when()
+        .get(bulkUrl(team1Slug))
+        .then()
+        .statusCode(400);
+    // geometry defaults to true: leaving the parameter out is bounded the same way.
+    bulkRequest(RouteService.MAX_BULK_GEOMETRIES + 1, null)
+        .when()
+        .get(bulkUrl(team1Slug))
+        .then()
+        .statusCode(400);
+  }
+
+  @Test
+  void getRoutesBulk_atTheGeometryCap_shouldStillAnswer() {
+    bulkRequest(RouteService.MAX_BULK_GEOMETRIES, true)
+        .when()
+        .get(bulkUrl(team1Slug))
+        .then()
+        .statusCode(200)
+        .body("routes", hasSize(0));
+    // Between the two caps, a batch without geometry still answers.
+    bulkRequest(RouteService.MAX_BULK_GEOMETRIES + 1, false)
+        .when()
+        .get(bulkUrl(team1Slug))
+        .then()
+        .statusCode(200)
+        .body("routes", hasSize(0));
+  }
+
+  /** {@code count} distinct unknown slugs; {@code geometry} null leaves the parameter out. */
+  private static RequestSpecification bulkRequest(int count, Boolean geometry) {
     RequestSpecification spec = given();
-    for (String slug : atCap) {
-      spec = spec.queryParam("slug", slug);
+    for (int i = 0; i < count; i++) {
+      spec = spec.queryParam("slug", "slug-" + i);
     }
-
-    spec.when().get(bulkUrl(team1Slug)).then().statusCode(200).body("routes", hasSize(0));
+    if (geometry != null) {
+      spec = spec.queryParam("geometry", geometry);
+    }
+    return spec;
   }
 
   @Test

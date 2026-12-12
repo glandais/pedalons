@@ -343,7 +343,12 @@ public class RouteResource {
         content = @Content(schema = @Schema(implementation = RoutesBulkResponse.class))),
     @APIResponse(
         responseCode = "400",
-        description = "More than " + RouteService.MAX_BULK_SLUGS + " slugs requested",
+        description =
+            "More than "
+                + RouteService.MAX_BULK_SLUGS
+                + " slugs requested, or more than "
+                + RouteService.MAX_BULK_GEOMETRIES
+                + " with geometry",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "404",
@@ -356,12 +361,16 @@ public class RouteResource {
               description =
                   "Route slug to include, repeatable. Capped at "
                       + RouteService.MAX_BULK_SLUGS
-                      + "; unknown slugs and slugs the caller may not read are silently omitted"
-                      + " from the response rather than erroring. Unlike GET /{routeSlug}, a slug"
-                      + " that was renamed is also omitted rather than followed to the route's"
-                      + " current slug: the single-route endpoint falls back to the rename"
-                      + " history, this one does not. Same 'omit, never fail' contract as an"
-                      + " unknown or unreadable slug, just for a different reason.")
+                      + ", and at "
+                      + RouteService.MAX_BULK_GEOMETRIES
+                      + " when 'geometry' is true (the default): a client with more routes to draw"
+                      + " splits them into several calls. Unknown slugs and slugs the caller may"
+                      + " not read are silently omitted from the response rather than erroring."
+                      + " Unlike GET /{routeSlug}, a slug that was renamed is also omitted rather"
+                      + " than followed to the route's current slug: the single-route endpoint"
+                      + " falls back to the rename history, this one does not. Same 'omit, never"
+                      + " fail' contract as an unknown or unreadable slug, just for a different"
+                      + " reason.")
           @QueryParam("slug")
           List<String> slugs,
       @Parameter(

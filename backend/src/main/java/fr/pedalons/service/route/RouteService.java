@@ -127,14 +127,26 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
    * A route's track points are the heaviest column of the schema; a batch beyond this is not "a
    * few routes for one screen" any more, it is a listing wearing a detail endpoint's clothes.
    *
-   * <p>Since the read-time decimation knobs were removed, this is the *only* bound on what {@link
-   * #getRoutesBulk} weighs, and that is a deliberate choice rather than an oversight. The stored
-   * track is already Douglas-Peucker-filtered at import and sits at roughly one point every 90 m,
-   * which puts a realistic batch of {@value #MAX_BULK_SLUGS} routes at a few MB — the pathological
-   * case needs a caller who knows which are the heaviest routes of the whole database and names
-   * them all at once, which is a rate-limiting concern rather than a contract one.
+   * <p>This bounds every batch, with or without geometry. A batch asked with {@code
+   * geometry=false} (the editors' route names, the home map's cards) weighs a few hundred bytes a
+   * route, so this cap is the only one that applies to it. A batch that carries tracks is bounded
+   * tighter by {@link #MAX_BULK_GEOMETRIES}.
    */
   public static final int MAX_BULK_SLUGS = 50;
+
+  /**
+   * The most slugs a batch may name when it carries geometry ({@code geometry=true}, the default).
+   *
+   * <p>Since the read-time decimation knobs were removed in 2.0.0, nothing else bounds what such a
+   * batch weighs: the stored track is Douglas-Peucker-filtered at import and sits at roughly one
+   * point every 90 m, so the weight grows with the routes' length, and the endpoint is {@code
+   * PermitAll} with only a per-client request rate above it. 15 leaves three routes of margin above
+   * the largest real caller (a mobile trip draws at most 12 stages, {@code kTripTrackStageCap});
+   * the clients that may name more (a web trip, a mobile ride of up to 50 routes) split their list
+   * into batches of this size rather than truncate it. Never reintroduce a fineness parameter
+   * instead — docs/LEDGER_*.md API-27.
+   */
+  public static final int MAX_BULK_GEOMETRIES = 15;
 
   @Inject RouteUsageLookup routeUsageLookup;
 
@@ -257,8 +269,9 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
    * rather than whatever order the database returned rows in — the natural contract for a caller
    * that is fetching several named routes at once.
    *
-   * @param slugs capped at {@link #MAX_BULK_SLUGS}: the track points column this walks is the
-   *     heaviest of the schema, once per route in the batch
+   * @param slugs capped at {@link #MAX_BULK_SLUGS}, and at {@link #MAX_BULK_GEOMETRIES} when
+   *     {@code geometry} is set: the track points column this walks is the heaviest of the schema,
+   *     once per route in the batch
    * @param geometry false leaves every row's {@code tracks} empty. Everything else about the
    *     response is unchanged, so a screen that only shows names and figures pays for none of the
    *     geometry — which is the whole reason this flag exists now that the read path no longer
@@ -266,7 +279,7 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
    */
   @Public
   public RoutesBulkResponse getRoutesBulk(String teamSlug, List<String> slugs, boolean geometry) {
-    if (slugs.size() > MAX_BULK_SLUGS) {
+    if (slugs.size() > MAX_BULK_SLUGS || (geometry && slugs.size() > MAX_BULK_GEOMETRIES)) {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
     // Resolved even for an empty slug list: every other endpoint under this team-scoped path

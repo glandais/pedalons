@@ -5,18 +5,33 @@ import type { RouteDetailDto, BoundsDto, GetRoutesBulkParams } from '@/api/dto'
 
 /**
  * Mirrors the backend's `RouteService.MAX_BULK_SLUGS` — the most `slug` params a single
- * `/routes/bulk` call accepts before the endpoint returns 400. Every caller that builds a slug
- * list from an unbounded collection (ride groups, trip stages) must chunk against this constant
- * — see `useRoutesBulk`, which does it for you.
+ * `/routes/bulk` call accepts with `geometry=false` before the endpoint returns 400.
  */
 export const ROUTES_BULK_MAX_SLUGS = 50
+
+/**
+ * Mirrors the backend's `RouteService.MAX_BULK_GEOMETRIES` — the most `slug` params a single
+ * `/routes/bulk` call accepts when it carries the tracks (`geometry` true or left out, its default)
+ * before the endpoint returns 400 (docs/LEDGER_*.md API-27). A web trip draws every stage, so it
+ * routinely names more than this: chunk, never truncate.
+ */
+export const ROUTES_BULK_MAX_GEOMETRIES = 15
+
+/**
+ * The size of the chunks a slug list is split into for `/routes/bulk`: the geometry cap unless the
+ * call explicitly asks for no geometry. Shared by `useRoutesBulk` and `prefetchRoutesBulkChunked`
+ * so the SSR prefetch and the hook produce the same query keys.
+ */
+export function routesBulkChunkSize(geometry?: boolean): number {
+  return geometry === false ? ROUTES_BULK_MAX_SLUGS : ROUTES_BULK_MAX_GEOMETRIES
+}
 
 export interface RoutesBulkResult {
   routes: RouteDetailDto[]
   extent?: BoundsDto
 }
 
-function chunk<T>(items: readonly T[], size: number): T[][] {
+export function chunk<T>(items: readonly T[], size: number): T[][] {
   if (items.length === 0) return []
   const chunks: T[][] = []
   for (let i = 0; i < items.length; i += size) {
@@ -40,11 +55,12 @@ function mergeExtents(extents: (BoundsDto | undefined)[]): BoundsDto | undefined
 
 /**
  * Wraps `useGetRoutesBulk` to survive slug lists bigger than the backend's per-call cap
- * (`ROUTES_BULK_MAX_SLUGS`): a 55-stage trip used to fire one oversized request, get a single 400
- * back, and blank its whole map/preview instead of degrading. This splits `params.slug` into
- * chunks of at most `ROUTES_BULK_MAX_SLUGS` and issues one bulk query per chunk via `useQueries`,
- * merging the routes and extents back into one result. The overwhelmingly common case is a single
- * chunk, so this adds no extra request for a normal ride or trip.
+ * (`routesBulkChunkSize`: 15 with geometry, 50 without): a 55-stage trip used to fire one
+ * oversized request, get a single 400 back, and blank its whole map/preview instead of degrading.
+ * This splits `params.slug` into chunks of at most that size and issues one bulk query per chunk
+ * via `useQueries`, merging the routes and extents back into one result. The common case is a
+ * single chunk, so this adds no extra request for a normal ride; a trip of more than 15 stages
+ * costs one request per 15 of them.
  *
  * Merging is best-effort: `data` is built from whichever chunks *did* resolve, so if e.g. the
  * second of three chunks 500s, the routes from the first and third still render — only the slugs
@@ -67,7 +83,8 @@ export function useRoutesBulk(
   options?: { enabled?: boolean }
 ) {
   const { slug: slugs, ...restParams } = params
-  const slugChunks = useMemo(() => chunk(slugs, ROUTES_BULK_MAX_SLUGS), [slugs])
+  const chunkSize = routesBulkChunkSize(restParams.geometry)
+  const slugChunks = useMemo(() => chunk(slugs, chunkSize), [slugs, chunkSize])
   const enabled = (options?.enabled ?? true) && slugChunks.length > 0
 
   // Merging happens inside `combine` rather than in the component body so `data` keeps a stable

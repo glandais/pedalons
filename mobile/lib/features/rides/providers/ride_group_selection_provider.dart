@@ -158,9 +158,10 @@ final rideWaypointSelectionProvider = Provider.autoDispose
 /// Au-delà de ce nombre de parcours distincts, on n'en charge que les
 /// premiers.
 ///
-/// C'est le plafond serveur de `getRoutesBulk` (`RouteService.MAX_BULK_SLUGS`) :
-/// sans lui, une sortie aux dizaines de groupes sur autant de parcours
-/// distincts ferait 400 sur le lot et laisserait la carte vide. Une sortie
+/// C'est un plafond d'écran, égal au plafond serveur des lots sans géométrie
+/// (`RouteService.MAX_BULK_SLUGS`). Celui des lots avec géométrie est plus bas
+/// (15, docs/LEDGER_*.md API-27) : `RouteRepository.getRoutesBulk` découpe
+/// alors en plusieurs appels, la sortie ne perd aucun groupe. Une sortie
 /// avec plus de cinquante parcours distincts est de toute façon pathologique
 /// — le plafond est donc silencieux côté utilisateur, mais **journalisé**.
 const int kRideRouteSlugCap = 50;
