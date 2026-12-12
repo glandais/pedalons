@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One cell of the route generator's nightly catalog (docs/LEDGER_*.md API-207, lot 7, {@code
- * V118}): the loop kept for a team, a ride type, a distance band and a bearing, with what {@code
+ * V120}): the loop kept for a team, a ride type, a distance band and a bearing, with what {@code
  * GeneratedRouteDto} carries. Written and deleted only by {@code RouteGeneratorCatalogJob}, read by
  * {@code RouteGeneratorCatalogService} for the team's members alone. Not a {@code BaseEntity}: no
  * author, no version, the pass replaces it whole.
