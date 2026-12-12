@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, PluginOption } from 'vite'
+import { defineConfig, loadEnv, PluginOption, ProxyOptions } from 'vite'
 import react from '@vitejs/plugin-react'
 import { compression } from 'vite-plugin-compression2'
 import path from 'path'
@@ -50,6 +50,29 @@ export default defineConfig(({ mode, isSsrBuild }) => {
   const apiTarget = env.VITE_API_TARGET || 'https://staging.pedalons.fr'
   const apiUrl = new URL(apiTarget)
   const isHttps = apiUrl.protocol === 'https:'
+  // Proxy options for the backend's paths (/api and the OIDC discovery documents), dev server.
+  const apiProxy: ProxyOptions = {
+    target: apiTarget,
+    changeOrigin: true,
+    secure: isHttps,
+    configure: (proxy) => {
+      proxy.on('proxyReq', (proxyReq) => {
+        // Force the target host so DomainResolver finds the right tenant
+        proxyReq.setHeader('X-Forwarded-Host', apiUrl.host)
+        proxyReq.setHeader('X-Forwarded-Proto', isHttps ? 'https' : 'http')
+      })
+    },
+  }
+  // Same, for `vite preview`.
+  const apiPreviewProxy: ProxyOptions = {
+    target: apiTarget,
+    changeOrigin: true,
+    secure: isHttps,
+    headers: {
+      'X-Forwarded-Host': apiUrl.host,
+      'X-Forwarded-Proto': isHttps ? 'https' : 'http',
+    },
+  }
 
   // FRONTEND_PREFETCH_AUDIT lives in the root .env (docker-compose's), not frontend/.env, so read
   // it from there — in a docker build the build context is frontend/ only, so this finds nothing
@@ -271,32 +294,18 @@ export default defineConfig(({ mode, isSsrBuild }) => {
       // (scripts/recette.sh dev).
       https: env.VITE_DEV_HTTP ? undefined : loadHttpsCerts(),
       proxy: {
-        '/api': {
-          target: apiTarget,
-          changeOrigin: true,
-          secure: isHttps,
-          configure: (proxy) => {
-            proxy.on('proxyReq', (proxyReq) => {
-              // Force the target host so DomainResolver finds the right tenant
-              proxyReq.setHeader('X-Forwarded-Host', apiUrl.host)
-              proxyReq.setHeader('X-Forwarded-Proto', isHttps ? 'https' : 'http')
-            })
-          },
-        },
+        '/api': apiProxy,
+        // The OIDC discovery documents belong to the backend (traefik routes them the same way).
+        '/.well-known/openid-configuration': apiProxy,
+        '/.well-known/oauth-authorization-server': apiProxy,
       },
     },
     preview: {
       port: 5173,
       proxy: {
-        '/api': {
-          target: apiTarget,
-          changeOrigin: true,
-          secure: isHttps,
-          headers: {
-            'X-Forwarded-Host': apiUrl.host,
-            'X-Forwarded-Proto': isHttps ? 'https' : 'http',
-          },
-        },
+        '/api': apiPreviewProxy,
+        '/.well-known/openid-configuration': apiPreviewProxy,
+        '/.well-known/oauth-authorization-server': apiPreviewProxy,
       },
     },
   }

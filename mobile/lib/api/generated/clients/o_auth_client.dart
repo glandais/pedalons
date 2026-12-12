@@ -6,16 +6,32 @@ import 'package:dio/dio.dart' hide Headers;
 import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
+import '../models/json_web_key_set_dto.dart';
 import '../models/o_auth_authorize_request.dart';
 import '../models/o_auth_authorize_response.dart';
+import '../models/o_auth_server_metadata.dart';
 import '../models/o_auth_token_response.dart';
+import '../models/oauth_revoke_request.dart';
 import '../models/oauth_token_request.dart';
+import '../models/oidc_user_info_response.dart';
 
 part 'o_auth_client.g.dart';
 
 @RestApi()
 abstract class OAuthClient {
   factory OAuthClient(Dio dio, {String? baseUrl}) = _OAuthClient;
+
+  /// OAuth 2.0 authorization server metadata.
+  ///
+  /// The same document as the OpenID Connect one, at the path of RFC 8414.
+  @GET('/.well-known/oauth-authorization-server')
+  Future<OAuthServerMetadata> oauthAuthorizationServerMetadata();
+
+  /// OpenID Connect discovery document.
+  ///
+  /// The endpoints, the signing keys and the capabilities of the authorization server of the domain the request names (OpenID Connect Discovery 1.0).
+  @GET('/.well-known/openid-configuration')
+  Future<OAuthServerMetadata> openidConfiguration();
 
   /// Approve an OAuth authorization request.
   ///
@@ -27,6 +43,21 @@ abstract class OAuthClient {
     @Body() required OAuthAuthorizeRequest body,
   });
 
+  /// The public keys that verify the tokens.
+  ///
+  /// JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
+  @GET('/api/oauth/jwks')
+  Future<JsonWebKeySetDto> oauthJwks();
+
+  /// Revoke an application's access.
+  ///
+  /// RFC 7009, form-encoded: token is the application's refresh token or access token. Answers 200 with no body whatever the token, so nothing tells whether it was valid. Only the access of an application is ended; a token of the site, the app or a device is left alone. token_type_hint is accepted and ignored. client_id, when sent, must be the application's.
+  @FormUrlEncoded()
+  @POST('/api/oauth/revoke')
+  Future<void> oauthRevoke({
+    @Body() required OauthRevokeRequest body,
+  });
+
   /// Exchange an authorization code, or refresh an access token.
   ///
   /// The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
@@ -35,4 +66,10 @@ abstract class OAuthClient {
   Future<OAuthTokenResponse> oauthToken({
     @Body() required OauthTokenRequest body,
   });
+
+  /// Identity of the signed-in user (OpenID Connect UserInfo).
+  ///
+  /// Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+  @GET('/api/oauth/userinfo')
+  Future<OidcUserInfoResponse> oauthUserinfo();
 }

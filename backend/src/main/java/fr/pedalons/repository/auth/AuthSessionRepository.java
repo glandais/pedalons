@@ -71,6 +71,23 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
     return count("id = ?1 and revoked = false and expiresAt > instant", sessionId) > 0;
   }
 
+  /**
+   * The session an access token names, if it is live and belongs to {@code userId}: one primary-key
+   * lookup per request (docs/LEDGER_*.md API-268).
+   */
+  public Optional<LiveSession> findLive(Long sessionId, Long userId) {
+    return getEntityManager()
+        .createQuery(
+            "select new fr.pedalons.repository.auth.LiveSession(s.id, s.deviceClient)"
+                + " from AuthSession s where s.id = :id and s.user.id = :userId"
+                + " and s.revoked = false and s.expiresAt > instant",
+            LiveSession.class)
+        .setParameter("id", sessionId)
+        .setParameter("userId", userId)
+        .getResultStream()
+        .findFirst();
+  }
+
   /** Revokes a device session of this user; 0 when it is not one (or no longer live). */
   public int revokeDevice(Long sessionId, Long userId) {
     return update(

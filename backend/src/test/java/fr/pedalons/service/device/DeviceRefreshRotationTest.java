@@ -41,34 +41,34 @@ class DeviceRefreshRotationTest extends AbstractBaseTest {
   @Test
   void refresh_rotatesTheDevicesRefreshToken() {
     User user = dataService.createVerifiedUser("karoo@example.com", "Karoo User");
-    String first = dataService.createRefreshTokenForUser(user);
+    String first = dataService.createRefreshTokenForUser(user, "karoo");
 
-    DeviceTokenResponse response = deviceAuthService.refreshToken(first, "karoo");
+    DeviceTokenResponse response = deviceAuthService.refreshToken(first);
 
     assertNotNull(response.refreshToken());
     assertNotEquals(first, response.refreshToken());
     assertEquals(15 * 60, response.expiresIn());
-    assertNotNull(deviceAuthService.refreshToken(response.refreshToken(), "karoo").refreshToken());
+    assertNotNull(deviceAuthService.refreshToken(response.refreshToken()).refreshToken());
   }
 
   @Test
   void refresh_previousTokenWithinTheGrace_refreshesWithoutANewToken() {
     User user = dataService.createVerifiedUser("garmin@example.com", "Garmin User");
-    String first = dataService.createRefreshTokenForUser(user);
-    String second = deviceAuthService.refreshToken(first, "garmin").refreshToken();
+    String first = dataService.createRefreshTokenForUser(user, "karoo");
+    String second = deviceAuthService.refreshToken(first).refreshToken();
 
-    DeviceTokenResponse late = deviceAuthService.refreshToken(first, "garmin");
+    DeviceTokenResponse late = deviceAuthService.refreshToken(first);
 
     assertNotNull(late.accessToken());
     assertNull(late.refreshToken());
-    assertNotNull(deviceAuthService.refreshToken(second, "garmin").refreshToken());
+    assertNotNull(deviceAuthService.refreshToken(second).refreshToken());
   }
 
   @Test
   void refresh_previousTokenAfterTheGrace_rotatesAgainFromIt() {
     User user = dataService.createVerifiedUser("replay@example.com", "Replay User");
-    String first = dataService.createRefreshTokenForUser(user);
-    String second = deviceAuthService.refreshToken(first, "karoo").refreshToken();
+    String first = dataService.createRefreshTokenForUser(user, "karoo");
+    String second = deviceAuthService.refreshToken(first).refreshToken();
     QuarkusTransaction.requiringNew()
         .run(() ->
             authSessionRepository.update(
@@ -78,10 +78,10 @@ class DeviceRefreshRotationTest extends AbstractBaseTest {
 
     // The response that carried the second token was lost (docs/LEDGER_*.md API-94): the device
     // stays paired, on a third token; the second is dead.
-    String third = deviceAuthService.refreshToken(first, "karoo").refreshToken();
+    String third = deviceAuthService.refreshToken(first).refreshToken();
     assertNotNull(third);
     assertNotEquals(second, third);
-    assertThrows(BadRequestException.class, () -> deviceAuthService.refreshToken(second, "karoo"));
-    assertNotNull(deviceAuthService.refreshToken(third, "karoo").refreshToken());
+    assertThrows(BadRequestException.class, () -> deviceAuthService.refreshToken(second));
+    assertNotNull(deviceAuthService.refreshToken(third).refreshToken());
   }
 }

@@ -12,6 +12,8 @@ _OAuthTokenResponse _$OAuthTokenResponseFromJson(Map<String, dynamic> json) =>
       tokenType: json['token_type'] as String,
       expiresIn: (json['expires_in'] as num).toInt(),
       refreshToken: json['refresh_token'] as String?,
+      idToken: json['id_token'] as String?,
+      scope: json['scope'] as String?,
     );
 
 Map<String, dynamic> _$OAuthTokenResponseToJson(_OAuthTokenResponse instance) =>
@@ -20,4 +22,6 @@ Map<String, dynamic> _$OAuthTokenResponseToJson(_OAuthTokenResponse instance) =>
       'token_type': instance.tokenType,
       'expires_in': instance.expiresIn,
       'refresh_token': instance.refreshToken,
+      'id_token': instance.idToken,
+      'scope': instance.scope,
     };

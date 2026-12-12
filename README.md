@@ -316,8 +316,13 @@ that asked for it.
      &state=<opaque>
    ```
 
+   Add `&scope=openid%20profile%20email` (and a `&nonce=<opaque>`) to also get an `id_token`; a scope
+   outside those three is ignored, and no `openid` means no `id_token`. The client ids `pedalons`, `karoo`,
+   `garmin` and any containing `:` or `/` are refused.
+
    The member signs in if needed, then authorizes or refuses. The browser comes back to
-   `redirect_uri` with `?code=…&state=…`, or `?error=access_denied&state=…`. A request that is
+   `redirect_uri` with `?code=…&state=…&iss=<the site's URL>` (RFC 9207: check it against the issuer of the
+   discovery document), or `?error=access_denied&state=…`. A request that is
    incomplete or malformed is not redirected: the site shows an error.
 
    On a phone where the Pédalons app is installed, the same link opens the same consent screen
@@ -334,6 +339,7 @@ that asked for it.
      -d redirect_uri=https://app.example.org/callback \
      -d code_verifier=<code_verifier>
    # {"access_token":"…","token_type":"Bearer","expires_in":900,"refresh_token":"…"}
+   # with scope=openid: also "scope" and "id_token" (the person's identity, never a bearer: the API refuses it)
    ```
 
 3. Call the API with the access token (15 minutes), and renew it with the refresh token, which
@@ -345,6 +351,15 @@ that asked for it.
    ```
 
 Errors of the token endpoint follow RFC 6749 §5.2 (`{"error":"invalid_grant",…}`, 400).
+
+OpenID Connect (ledger `API-268`): each site publishes `https://<site>/.well-known/openid-configuration` (and the
+same document at `/.well-known/oauth-authorization-server`), which names the issuer (the site's URL), the
+endpoints and `jwks_uri` (`GET /api/oauth/jwks`, RS256). `GET /api/oauth/userinfo` (bearer) gives `sub`, `name`,
+`email`, `email_verified`, `picture`, `locale` and `zoneinfo`. To end its access an application calls
+`POST /api/oauth/revoke` (RFC 7009, form `token=<access or refresh token>`, always answers 200); `POST
+/api/auth/logout` with `X-Refresh-Token` still works. The access token carries `sub` (the member's id), `iss`,
+`aud` (`<site>/api`) and `typ: at+jwt`, so a third party can verify it (RFC 9068) **once the second deployment of
+`API-268` is in production** (`docs/OPERATIONS.md` « Token form »); until then it is the previous form.
 
 What an application should know:
 
@@ -363,7 +378,7 @@ What an application should know:
   does not extend it, and the member must authorize the application again.
 - **Server-side and native applications only, for now**: CORS allows the site's own origins, so a
   page on another origin cannot call the API from the browser (ledger `API-202`). The consent
-  screen is a page of the site; the mobile app does not handle it yet (ledger `API-200`).
+  screen is a page of the site, and the mobile app handles it too since ledger `API-200`.
 
 ## Features
 

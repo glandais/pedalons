@@ -59,11 +59,23 @@ Authentication is handled directly by the backend using database-stored credenti
 - **OTP** - Passwordless email-based one-time password login
 - **Passkeys/WebAuthn** - Biometric and hardware key authentication; the device must have verified the person (`userVerification: required`, enforced on registration and sign-in, ledger `SEC-60`)
 
-The backend issues and validates JWT tokens on every request.
+The backend issues and validates JWT tokens on every request (ledger `API-268`).
+
+**Token forms.** The access token is an RS256 JWT with a `kid` header (RFC 7638 thumbprint of the signing key).
+Two forms are accepted, whatever `pedalons.auth.jwt.oidc-form` says: the previous one (`iss: pedalons`, `sub` =
+e-mail) and the target one (RFC 9068: header `typ: at+jwt`, `iss` = the domain's URL, `sub` = the member's id,
+`aud` = `<iss>/api`, `client_id`, `sid`, plus `userId`, `domainId`, `groups`). The setting only chooses what is
+**issued**: `false` the previous form, `true` the target one (see `docs/OPERATIONS.md` « Token form (API-268) »,
+two deployments). An `id_token` (`typ: JWT`, `aud` = a `client_id`, no `userId`) matches neither form and is
+refused (401): it never opens the API.
 
 **Key Components:**
+- `AccessTokenPrincipalFactory` / `AccessTokenVerifier` - Replace SmallRye's issuer check: signature against every
+  known key (`JwtKeys`: the signing pair plus `accepted/*.pem`, by `kid` or all of them when there is none), then the
+  form (`typ`, `iss`, `aud`, `sid`, `userId`, `domainId`). A failure is a 401, never an exception
 - `SecurityIdentity` - Quarkus security context injected from JWT
 - `JsonWebToken` - Contains user claims (email, roles)
+- `CallerSession` - The caller's `AuthSession`, read once per request by primary key from the token's `sid`
 - `PedalonsQueryContext` - Resolves JWT to User entity
 
 ### REST Endpoint Annotations
@@ -114,8 +126,13 @@ public class RideResource {
 ### User Resolution Flow
 
 ```
-JWT Token → SecurityIdentity → email claim + domainId → UserService.lookupUserByEmailAndDomain() → User entity
+JWT Token → SecurityIdentity → userId claim + domainId → User entity
 ```
+
+The token's `iss` must be the one of the domain that resolved the request (its `base_url`, the parent's for an alias),
+or the previous release's `pedalons`: a token of another domain, or whose `iss` differs, makes the caller anonymous.
+A token that carries `sid` is also checked against its session at every request (`CallerSession`): a revoked,
+expired or missing session is a 401, so a sign-out takes effect at once instead of after 15 minutes.
 
 The `PedalonsQueryContext` (request-scoped) handles this resolution lazily on first access. Note that email alone is not unique — the same email can exist on different domains, so user lookup always includes the domain.
 
@@ -125,8 +142,10 @@ Two additional resolution paths exist:
 
 ### Applications and devices (API-203)
 
-An external application (OAuth, `API-199`) and a paired Karoo or Garmin hold a token that carries
-`sid`, the id of their session; the site's and the app's tokens never do. Such a **delegated** token
+An external application (OAuth, `API-199`) and a paired Karoo or Garmin hold a token whose session
+has a `deviceClient` (`AuthSession.deviceClient`); the site's and the app's sessions have none. Since `API-268`
+every token carries `sid`, so delegation is **read on the session**, never from the presence of `sid`, and it is
+**closed by default**: a session that cannot be found counts as delegated. Such a **delegated** token
 reads and writes what the member can, except:
 
 - **The methods annotated `@MemberSessionOnly`** answer 403: e-mail change, passkey registration and
@@ -585,7 +604,8 @@ These JAX-RS filters run before the resource method, in `fr.pedalons.service.sec
 | `CrossSiteRequestFilter` | Every request carrying the `refresh_token` cookie and no bearer | Rejects cross-site state-changing requests. The cookie is `SameSite=Lax` (the SSR server must read it on a document request from an external link), so this filter is the CSRF choke point for the cookie-authenticated endpoints |
 | `TileTokenFilter` | Methods annotated `@TileTokenAuth` | Turns a valid `?t=` tile token (short-lived, see `TileTokenService`) into claims `PedalonsQueryContext` picks up. MapLibre fetches tiles itself and cannot send a header |
 | `BiketeamM2MFilter` | Methods annotated `@BiketeamM2M` | Checks `X-Biketeam-Migration-Secret` (constant-time) on `/api/internal/biketeam-migration`; a bare 404 when the feature is disabled |
-| `MemberSessionFilter` | Methods annotated `@MemberSessionOnly` | 403 to a token that carries `sid` (OAuth application, Karoo, Garmin) |
+| `DeviceSessionFilter` | Every request whose token carries `sid` (the site's and the app's too once `oidc-form` is on; a token of the previous form without `sid` is not checked) | 401 when the session is revoked, expired or missing (the immediate sign-out of `API-268`), and the one that reads it once for the request |
+| `MemberSessionFilter` | Methods annotated `@MemberSessionOnly` | 403 to a delegated token: a session with a `deviceClient` (OAuth application, Karoo, Garmin) |
 
 `RequestBodyLimitFilter` (`fr.pedalons.infrastructure.http`) is a Vert.x filter that runs after authentication and
 bounds what is read into memory, 413 past it (ledger `SEC-44`): 128 KB for a caller without a valid token and for
@@ -594,6 +614,27 @@ of a multipart body the same 8 MB; only uploaded files, which go to disk, may re
 
 `TileTokenFilter` and `BiketeamM2MFilter` are narrow on purpose: the token or secret authenticates only the methods
 carrying the annotation, nothing else.
+
+---
+
+## OIDC (API-268)
+
+The platform is an OpenID Connect provider for its own OAuth flow (`API-199`), one issuer per domain.
+
+- **Public endpoints**: `/.well-known/openid-configuration` and `/.well-known/oauth-authorization-server`
+  (routed to the backend by Traefik), `GET /api/oauth/jwks` (one key set per environment, shared by its domains).
+  Unknown host: 404 `DOMAIN_NOT_FOUND`.
+- **`GET /api/oauth/userinfo`** answers any access token (site, app, application, unit) with `sub`, `name`,
+  `email`, `email_verified`, `picture`, `locale`, `zoneinfo`, **never** the platform role, the connected services,
+  the planner quota or the internal id. Without a valid token or with a revoked session: 401.
+- **`POST /api/oauth/revoke`** (RFC 7009) closes a session of an OAuth application (`oauth:` client) of the
+  caller's domain, given its access or its refresh token; whatever the outcome it answers 200, so the endpoint tells
+  nothing about a token. A session of the site, the app or a unit is never closed by it.
+- **The `id_token`** is issued at the code exchange only when `openid` was granted; it has `aud` = `client_id`,
+  no `userId`, `domainId` or `groups`, and is refused as a bearer. The client ids `pedalons`, `karoo`, `garmin` and
+  any containing `:` or `/` are refused at the authorization, so no application can bear the audience of the API.
+- **What survives a sign-out, up to 15 minutes**: a tile token (`@TileTokenAuth`), a change stream (SSE) already
+  open, and, until step 2 of the deployment, a token of the previous form handed to a third party.
 
 ---
 

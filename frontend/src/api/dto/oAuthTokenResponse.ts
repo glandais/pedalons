@@ -10,4 +10,8 @@ export interface OAuthTokenResponse {
   expires_in: number
   /** Refresh token, to keep in place of the one presented: it rotates at every refresh. Absent when the refresh came within the grace of a rotation made by another one — keep the token already held. */
   refresh_token?: string
+  /** OpenID Connect ID token (JWT signed with a key of the JWKS). Only when the authorization asked for the openid scope, at the code exchange. It proves who signed in; it does not open the API. */
+  id_token?: string
+  /** The scopes granted, when the authorization asked for openid */
+  scope?: string
 }

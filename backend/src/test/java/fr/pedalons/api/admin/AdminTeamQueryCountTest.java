@@ -35,7 +35,7 @@ class AdminTeamQueryCountTest extends AbstractQueryCountTest {
   }
 
   private Supplier<RequestSpecification> asPlatformAdmin() {
-    String token = jwtService.generateAccessToken(platformAdmin);
+    String token = testTokens.site(platformAdmin);
     return () -> given().auth().oauth2(token);
   }
 

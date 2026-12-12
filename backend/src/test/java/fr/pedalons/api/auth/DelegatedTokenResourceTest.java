@@ -13,7 +13,6 @@ import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.repository.auth.AuthSessionRepository;
-import fr.pedalons.service.device.DeviceJwtService;
 import fr.pedalons.service.security.TileTokenService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -41,7 +40,6 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
   private static final String APPLICATION = AuthSession.OAUTH_CLIENT_PREFIX + "Mon appli";
 
   @Inject AuthSessionRepository authSessionRepository;
-  @Inject DeviceJwtService deviceJwtService;
   @Inject TileTokenService tileTokenService;
 
   private User admin;
@@ -58,24 +56,21 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
   /** A live session of [user], held by [client] — null for the site's own. */
   private Tokens session(User user, @Nullable String client) {
     String refreshToken = "refresh-" + UUID.randomUUID();
-    Long sessionId =
+    AuthSession session =
         QuarkusTransaction.requiringNew()
             .call(() -> {
-              AuthSession session =
+              AuthSession opened =
                   new AuthSession(
                       authSessionRepository
                           .getEntityManager()
                           .getReference(User.class, user.getId()),
                       TokenUtils.hashToken(refreshToken),
                       Instant.now().plus(Duration.ofDays(30)));
-              session.setDeviceClient(client);
-              authSessionRepository.persistAndFlush(session);
-              return session.getId();
+              opened.setDeviceClient(client);
+              authSessionRepository.persistAndFlush(opened);
+              return opened;
             });
-    String accessToken =
-        client == null
-            ? jwtService.generateAccessToken(user)
-            : deviceJwtService.generateAccessToken(user, client, sessionId);
+    String accessToken = testTokens.forSession(user, session);
     return new Tokens(accessToken, refreshToken);
   }
 
@@ -144,6 +139,28 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
         .post("/api/auth/logout-all")
         .then()
         .statusCode(204);
+  }
+
+  /** Delegation is read on the session, closed by default (docs/LEDGER_*.md API-268). */
+  @Test
+  void aTokenNamingAGoneSessionIsNeverTheMember() {
+    Tokens site = session(admin, null);
+    String token = site.access();
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            authSessionRepository.update(
+                "revoked = true where refreshTokenHash = ?1",
+                TokenUtils.hashToken(site.refresh())));
+
+    given()
+        .auth()
+        .oauth2(token)
+        .contentType(ContentType.JSON)
+        .body("{}")
+        .when()
+        .post("/api/auth/logout-all")
+        .then()
+        .statusCode(401);
   }
 
   @ParameterizedTest

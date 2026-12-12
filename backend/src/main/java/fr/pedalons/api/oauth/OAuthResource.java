@@ -1,11 +1,16 @@
 package fr.pedalons.api.oauth;
 
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.dto.oauth.JsonWebKeySetDto;
 import fr.pedalons.dto.oauth.OAuthAuthorizeRequest;
 import fr.pedalons.dto.oauth.OAuthAuthorizeResponse;
 import fr.pedalons.dto.oauth.OAuthErrorResponse;
 import fr.pedalons.dto.oauth.OAuthTokenResponse;
+import fr.pedalons.dto.oauth.OidcUserInfoResponse;
+import fr.pedalons.service.auth.JwtKeys;
 import fr.pedalons.service.oauth.OAuthService;
+import fr.pedalons.service.oauth.OidcDiscoveryService;
+import fr.pedalons.service.oauth.OidcUserInfoService;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -13,6 +18,7 @@ import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -39,15 +45,22 @@ import org.jspecify.annotations.Nullable;
     name = "OAuth",
     description =
         "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Send the"
-            + " browser to the site's /oauth/authorize, then exchange the code on"
-            + " /api/oauth/token. No registration, no client secret, no scopes: the access token"
-            + " is the bearer JWT every secured operation takes.")
+            + " browser to the site's /oauth/authorize, then exchange the code on /api/oauth/token."
+            + " With the openid scope the exchange also returns an id_token (OpenID Connect),"
+            + " verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's"
+            + " identity and /api/oauth/revoke ends an application's access. The two discovery"
+            + " documents are at /.well-known/openid-configuration and"
+            + " /.well-known/oauth-authorization-server. No registration, no client secret, no"
+            + " scopes beyond openid, profile and email, which filter nothing: the access token is"
+            + " the bearer JWT every secured operation takes.")
 public class OAuthResource {
 
   private static final String AUTHORIZATION_CODE_GRANT = "authorization_code";
   private static final String REFRESH_TOKEN_GRANT = "refresh_token";
 
   @Inject OAuthService oauthService;
+  @Inject OidcDiscoveryService discoveryService;
+  @Inject OidcUserInfoService userInfoService;
 
   @POST
   @Path("/authorize")
@@ -149,6 +162,85 @@ public class OAuthResource {
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
         .header("Pragma", "no-cache")
         .build();
+  }
+
+  @GET
+  @Path("/jwks")
+  @PermitAll
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(
+      operationId = "oauthJwks",
+      summary = "The public keys that verify the tokens",
+      description =
+          "JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five"
+              + " minutes: a key is published at least twice that before it signs.")
+  @APIResponse(
+      responseCode = "200",
+      description = "The keys",
+      content = @Content(schema = @Schema(implementation = JsonWebKeySetDto.class)))
+  public Response jwks() {
+    return Response.ok(discoveryService.jwks())
+        .header(HttpHeaders.CACHE_CONTROL, "public, max-age=" + JwtKeys.JWKS_MAX_AGE_SECONDS)
+        .build();
+  }
+
+  @GET
+  @Path("/userinfo")
+  @RolesAllowed("user")
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(
+      operationId = "oauthUserinfo",
+      summary = "Identity of the signed-in user (OpenID Connect UserInfo)",
+      description =
+          "Takes the access token as a bearer. Gives sub, name, email, email_verified, picture,"
+              + " locale and zoneinfo, whatever scope was asked; never the platform role or any"
+              + " internal field.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The claims",
+        content = @Content(schema = @Schema(implementation = OidcUserInfoResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "No valid access token, or its session was revoked",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response userinfo() {
+    return Response.ok(userInfoService.userInfo())
+        .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        .build();
+  }
+
+  @POST
+  @Path("/revoke")
+  @PermitAll
+  @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(
+      operationId = "oauthRevoke",
+      summary = "Revoke an application's access",
+      description =
+          "RFC 7009, form-encoded: token is the application's refresh token or access token."
+              + " Answers 200 with no body whatever the token, so nothing tells whether it was"
+              + " valid. Only the access of an application is ended; a token of the site, the app"
+              + " or a device is left alone. token_type_hint is accepted and ignored. client_id,"
+              + " when sent, must be the application's.")
+  @APIResponses({
+    @APIResponse(responseCode = "200", description = "Done, or nothing to do"),
+    @APIResponse(
+        responseCode = "400",
+        description = "invalid_request: token is missing",
+        content = @Content(schema = @Schema(implementation = OAuthErrorResponse.class)))
+  })
+  public Response revoke(
+      @FormParam("token") @Nullable String token,
+      @FormParam("token_type_hint") @Nullable String tokenTypeHint,
+      @FormParam("client_id") @Nullable String clientId) {
+    if (isBlank(token)) {
+      return error(OAuthErrorResponse.INVALID_REQUEST, "token is required");
+    }
+    oauthService.revoke(token, clientId);
+    return Response.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").build();
   }
 
   private static boolean isBlank(@Nullable String value) {

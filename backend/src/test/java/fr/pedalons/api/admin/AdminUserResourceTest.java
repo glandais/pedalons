@@ -25,7 +25,7 @@ class AdminUserResourceTest extends AbstractResourceTest {
   private void assignRole(User target, String roleJson, int expectedStatus) {
     given()
         .auth()
-        .oauth2(jwtService.generateAccessToken(platformAdmin))
+        .oauth2(testTokens.site(platformAdmin))
         .contentType("application/json")
         .body("{\"role\": " + roleJson + "}")
         .when()
@@ -41,7 +41,7 @@ class AdminUserResourceTest extends AbstractResourceTest {
 
     given()
         .auth()
-        .oauth2(jwtService.generateAccessToken(platformAdmin))
+        .oauth2(testTokens.site(platformAdmin))
         .when()
         .get("/api/admin/users/" + TsidUtils.toString(platformAdmin.getId()))
         .then()

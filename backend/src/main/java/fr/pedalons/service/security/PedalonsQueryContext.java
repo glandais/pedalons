@@ -14,7 +14,8 @@ import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.platform.DomainRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
-import fr.pedalons.service.device.DeviceJwtService;
+import fr.pedalons.service.auth.Issuers;
+import fr.pedalons.service.auth.TokenClaims;
 import fr.pedalons.service.team.TeamService;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.vertx.ext.web.RoutingContext;
@@ -40,6 +41,8 @@ public class PedalonsQueryContext {
   @Inject DomainRepository domainRepository;
 
   @Inject TileTokenContext tileTokenContext;
+
+  @Inject CallerSession callerSession;
 
   @Nullable User user;
 
@@ -174,9 +177,13 @@ public class PedalonsQueryContext {
     Domain domain = domainResolver.getDomainNullable();
 
     if (identity.getPrincipal() instanceof JsonWebToken jwt) {
-      delegated = DeviceJwtService.isDelegated(identity);
-      String userIdStr = jwt.getClaim("userId");
-      String domainIdStr = jwt.getClaim("domainId");
+      // Read on the session, closed by default, before any return (docs/LEDGER_*.md API-268).
+      delegated = callerSession.isDelegated();
+      if (callerSession.sessionId() != null && callerSession.live().isEmpty()) {
+        return; // second lock, should DeviceSessionFilter not have run
+      }
+      String userIdStr = jwt.getClaim(TokenClaims.USER_ID);
+      String domainIdStr = jwt.getClaim(TokenClaims.DOMAIN_ID);
       Long tokenDomainId = domainIdStr != null ? TsidUtils.toLong(domainIdStr) : null;
       // For Garmin devices (or any client with domainId in JWT), use JWT's domainId
       // when HTTP headers don't resolve a domain
@@ -188,6 +195,12 @@ public class PedalonsQueryContext {
       if (domain != null && !domain.getId().equals(tokenDomainId)) {
         return;
       }
+      // The issuer is the site's URL; a mismatch (a baseUrl edited since) is an anonymous caller,
+      // never a 401 that would unpair a device.
+      String issuer = jwt.getIssuer();
+      if (domain != null && !Issuers.LEGACY.equals(issuer) && !Issuers.of(domain).equals(issuer)) {
+        return;
+      }
       // By id, never by the token's email: an address change would otherwise leave every access
       // token still running on the other devices resolving nobody, a 403 no client refreshes on
       // (docs/LEDGER_*.md API-73).
@@ -196,6 +209,8 @@ public class PedalonsQueryContext {
             userRepository
                 .findActiveByIdAndDomain(domain.getId(), TsidUtils.toLong(userIdStr))
                 .orElse(null);
+        activeUser = user; // the account was just read: no second lookup in getUserNullable()
+        activeUserResolved = true;
       }
     } else if (domain != null) {
       // Fallback to cookie-based auth for browser direct requests (downloads, images)

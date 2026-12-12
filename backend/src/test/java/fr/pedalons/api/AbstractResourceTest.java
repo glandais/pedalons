@@ -8,6 +8,7 @@ import fr.pedalons.service.auth.JwtService;
 import fr.pedalons.util.QueryStats;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
+import fr.pedalons.util.TestTokens;
 import jakarta.inject.Inject;
 
 public abstract class AbstractResourceTest extends AbstractBaseTest {
@@ -26,6 +27,7 @@ public abstract class AbstractResourceTest extends AbstractBaseTest {
   @Inject protected TestDataService dataService;
   @Inject protected TestDataCleaner dataCleaner;
   @Inject protected JwtService jwtService;
+  @Inject protected TestTokens testTokens;
   @Inject protected QueryStats queryStats;
 
   protected Domain domain;
@@ -52,11 +54,12 @@ public abstract class AbstractResourceTest extends AbstractBaseTest {
           case USER5 -> user5;
           default -> dataService.findUserByEmail(userName + "@example.com");
         };
-    return jwtService.generateAccessToken(user);
+    return testTokens.site(user);
   }
 
   protected void setUp() {
     dataCleaner.cleanAll();
+    testTokens.reset();
     // Domain is created first - DomainResolver will find it from HTTP request Host header
     TestDataService.StandardFixture fixture = dataService.createStandardFixture();
     domain = fixture.domain();

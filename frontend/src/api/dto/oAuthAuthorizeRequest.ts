@@ -31,4 +31,14 @@ export interface OAuthAuthorizeRequest {
   state?: string
   /** Must be true: the user explicitly confirmed, on a screen naming the application and where the code goes */
   confirmed: boolean
+  /**
+   * Space-separated scopes (scope): openid, profile, email. Others are ignored. With openid, the exchange also returns an id_token.
+   * @maxLength 500
+   */
+  scope?: string
+  /**
+   * Value copied into the id_token (nonce); only with the openid scope
+   * @maxLength 500
+   */
+  nonce?: string
 }

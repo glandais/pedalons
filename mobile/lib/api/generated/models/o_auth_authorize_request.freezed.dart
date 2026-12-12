@@ -22,7 +22,9 @@ mixin _$OAuthAuthorizeRequest {
  String get codeChallenge;/// PKCE method (code_challenge_method): S256 only
  String get codeChallengeMethod;/// Must be true: the user explicitly confirmed, on a screen naming the application and where the code goes
  bool get confirmed;/// Opaque value given back to the application with the code (state)
- String? get state;
+ String? get state;/// Space-separated scopes (scope): openid, profile, email. Others are ignored. With openid, the exchange also returns an id_token.
+ String? get scope;/// Value copied into the id_token (nonce); only with the openid scope
+ String? get nonce;
 /// Create a copy of OAuthAuthorizeRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -36,20 +38,20 @@ $OAuthAuthorizeRequestCopyWith<OAuthAuthorizeRequest> get copyWith => _$OAuthAut
 @override
 bool operator ==(Object other) {
   final _this = this as OAuthAuthorizeRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OAuthAuthorizeRequest&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.redirectUri, _this.redirectUri) || other.redirectUri == _this.redirectUri)&&(identical(other.codeChallenge, _this.codeChallenge) || other.codeChallenge == _this.codeChallenge)&&(identical(other.codeChallengeMethod, _this.codeChallengeMethod) || other.codeChallengeMethod == _this.codeChallengeMethod)&&(identical(other.confirmed, _this.confirmed) || other.confirmed == _this.confirmed)&&(identical(other.state, _this.state) || other.state == _this.state));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OAuthAuthorizeRequest&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.redirectUri, _this.redirectUri) || other.redirectUri == _this.redirectUri)&&(identical(other.codeChallenge, _this.codeChallenge) || other.codeChallenge == _this.codeChallenge)&&(identical(other.codeChallengeMethod, _this.codeChallengeMethod) || other.codeChallengeMethod == _this.codeChallengeMethod)&&(identical(other.confirmed, _this.confirmed) || other.confirmed == _this.confirmed)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&(identical(other.nonce, _this.nonce) || other.nonce == _this.nonce));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OAuthAuthorizeRequest;
-  return Object.hash(runtimeType,_this.clientId,_this.redirectUri,_this.codeChallenge,_this.codeChallengeMethod,_this.confirmed,_this.state);
+  return Object.hash(runtimeType,_this.clientId,_this.redirectUri,_this.codeChallenge,_this.codeChallengeMethod,_this.confirmed,_this.state,_this.scope,_this.nonce);
 }
 
 @override
 String toString() {
   final _this = this as OAuthAuthorizeRequest;
-  return 'OAuthAuthorizeRequest(clientId: ${_this.clientId}, redirectUri: ${_this.redirectUri}, codeChallenge: ${_this.codeChallenge}, codeChallengeMethod: ${_this.codeChallengeMethod}, confirmed: ${_this.confirmed}, state: ${_this.state})';
+  return 'OAuthAuthorizeRequest(clientId: ${_this.clientId}, redirectUri: ${_this.redirectUri}, codeChallenge: ${_this.codeChallenge}, codeChallengeMethod: ${_this.codeChallengeMethod}, confirmed: ${_this.confirmed}, state: ${_this.state}, scope: ${_this.scope}, nonce: ${_this.nonce})';
 }
 
 
@@ -60,7 +62,7 @@ abstract mixin class $OAuthAuthorizeRequestCopyWith<$Res>  {
   factory $OAuthAuthorizeRequestCopyWith(OAuthAuthorizeRequest value, $Res Function(OAuthAuthorizeRequest) _then) = _$OAuthAuthorizeRequestCopyWithImpl;
 @useResult
 $Res call({
- String clientId, String redirectUri, String codeChallenge, String codeChallengeMethod, bool confirmed, String? state
+ String clientId, String redirectUri, String codeChallenge, String codeChallengeMethod, bool confirmed, String? state, String? scope, String? nonce
 });
 
 
@@ -77,7 +79,7 @@ class _$OAuthAuthorizeRequestCopyWithImpl<$Res>
 
 /// Create a copy of OAuthAuthorizeRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? redirectUri = null,Object? codeChallenge = null,Object? codeChallengeMethod = null,Object? confirmed = null,Object? state = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? redirectUri = null,Object? codeChallenge = null,Object? codeChallengeMethod = null,Object? confirmed = null,Object? state = freezed,Object? scope = freezed,Object? nonce = freezed,}) {
   return _then(OAuthAuthorizeRequest(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,redirectUri: null == redirectUri ? _self.redirectUri : redirectUri // ignore: cast_nullable_to_non_nullable
@@ -85,6 +87,8 @@ as String,codeChallenge: null == codeChallenge ? _self.codeChallenge : codeChall
 as String,codeChallengeMethod: null == codeChallengeMethod ? _self.codeChallengeMethod : codeChallengeMethod // ignore: cast_nullable_to_non_nullable
 as String,confirmed: null == confirmed ? _self.confirmed : confirmed // ignore: cast_nullable_to_non_nullable
 as bool,state: freezed == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String?,scope: freezed == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
+as String?,nonce: freezed == nonce ? _self.nonce : nonce // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -170,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String redirectUri,  String codeChallenge,  String codeChallengeMethod,  bool confirmed,  String? state)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String redirectUri,  String codeChallenge,  String codeChallengeMethod,  bool confirmed,  String? state,  String? scope,  String? nonce)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OAuthAuthorizeRequest() when $default != null:
-return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeChallengeMethod,_that.confirmed,_that.state);case _:
+return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeChallengeMethod,_that.confirmed,_that.state,_that.scope,_that.nonce);case _:
   return orElse();
 
 }
@@ -191,10 +195,10 @@ return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeC
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String redirectUri,  String codeChallenge,  String codeChallengeMethod,  bool confirmed,  String? state)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String redirectUri,  String codeChallenge,  String codeChallengeMethod,  bool confirmed,  String? state,  String? scope,  String? nonce)  $default,) {final _that = this;
 switch (_that) {
 case _OAuthAuthorizeRequest():
-return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeChallengeMethod,_that.confirmed,_that.state);case _:
+return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeChallengeMethod,_that.confirmed,_that.state,_that.scope,_that.nonce);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +215,10 @@ return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeC
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String redirectUri,  String codeChallenge,  String codeChallengeMethod,  bool confirmed,  String? state)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String redirectUri,  String codeChallenge,  String codeChallengeMethod,  bool confirmed,  String? state,  String? scope,  String? nonce)?  $default,) {final _that = this;
 switch (_that) {
 case _OAuthAuthorizeRequest() when $default != null:
-return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeChallengeMethod,_that.confirmed,_that.state);case _:
+return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeChallengeMethod,_that.confirmed,_that.state,_that.scope,_that.nonce);case _:
   return null;
 
 }
@@ -226,7 +230,7 @@ return $default(_that.clientId,_that.redirectUri,_that.codeChallenge,_that.codeC
 @JsonSerializable()
 
 class _OAuthAuthorizeRequest implements OAuthAuthorizeRequest {
-  const _OAuthAuthorizeRequest({required this.clientId, required this.redirectUri, required this.codeChallenge, required this.codeChallengeMethod, required this.confirmed, this.state});
+  const _OAuthAuthorizeRequest({required this.clientId, required this.redirectUri, required this.codeChallenge, required this.codeChallengeMethod, required this.confirmed, this.state, this.scope, this.nonce});
   factory _OAuthAuthorizeRequest.fromJson(Map<String, dynamic> json) => _$OAuthAuthorizeRequestFromJson(json);
 
 /// The name the application gave itself (client_id). Free text: applications are not registered.
@@ -241,6 +245,10 @@ class _OAuthAuthorizeRequest implements OAuthAuthorizeRequest {
 @override final  bool confirmed;
 /// Opaque value given back to the application with the code (state)
 @override final  String? state;
+/// Space-separated scopes (scope): openid, profile, email. Others are ignored. With openid, the exchange also returns an id_token.
+@override final  String? scope;
+/// Value copied into the id_token (nonce); only with the openid scope
+@override final  String? nonce;
 
 /// Create a copy of OAuthAuthorizeRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -255,18 +263,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OAuthAuthorizeRequest&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.redirectUri, redirectUri) || other.redirectUri == redirectUri)&&(identical(other.codeChallenge, codeChallenge) || other.codeChallenge == codeChallenge)&&(identical(other.codeChallengeMethod, codeChallengeMethod) || other.codeChallengeMethod == codeChallengeMethod)&&(identical(other.confirmed, confirmed) || other.confirmed == confirmed)&&(identical(other.state, state) || other.state == state));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OAuthAuthorizeRequest&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.redirectUri, redirectUri) || other.redirectUri == redirectUri)&&(identical(other.codeChallenge, codeChallenge) || other.codeChallenge == codeChallenge)&&(identical(other.codeChallengeMethod, codeChallengeMethod) || other.codeChallengeMethod == codeChallengeMethod)&&(identical(other.confirmed, confirmed) || other.confirmed == confirmed)&&(identical(other.state, state) || other.state == state)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.nonce, nonce) || other.nonce == nonce));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientId,redirectUri,codeChallenge,codeChallengeMethod,confirmed,state);
+    return Object.hash(runtimeType,clientId,redirectUri,codeChallenge,codeChallengeMethod,confirmed,state,scope,nonce);
 }
 
 @override
 String toString() {
-    return 'OAuthAuthorizeRequest(clientId: $clientId, redirectUri: $redirectUri, codeChallenge: $codeChallenge, codeChallengeMethod: $codeChallengeMethod, confirmed: $confirmed, state: $state)';
+    return 'OAuthAuthorizeRequest(clientId: $clientId, redirectUri: $redirectUri, codeChallenge: $codeChallenge, codeChallengeMethod: $codeChallengeMethod, confirmed: $confirmed, state: $state, scope: $scope, nonce: $nonce)';
 }
 
 
@@ -277,7 +285,7 @@ abstract mixin class _$OAuthAuthorizeRequestCopyWith<$Res> implements $OAuthAuth
   factory _$OAuthAuthorizeRequestCopyWith(_OAuthAuthorizeRequest value, $Res Function(_OAuthAuthorizeRequest) _then) = __$OAuthAuthorizeRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String clientId, String redirectUri, String codeChallenge, String codeChallengeMethod, bool confirmed, String? state
+ String clientId, String redirectUri, String codeChallenge, String codeChallengeMethod, bool confirmed, String? state, String? scope, String? nonce
 });
 
 
@@ -294,7 +302,7 @@ class __$OAuthAuthorizeRequestCopyWithImpl<$Res>
 
 /// Create a copy of OAuthAuthorizeRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? redirectUri = null,Object? codeChallenge = null,Object? codeChallengeMethod = null,Object? confirmed = null,Object? state = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? redirectUri = null,Object? codeChallenge = null,Object? codeChallengeMethod = null,Object? confirmed = null,Object? state = freezed,Object? scope = freezed,Object? nonce = freezed,}) {
   return _then(_OAuthAuthorizeRequest(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,redirectUri: null == redirectUri ? _self.redirectUri : redirectUri // ignore: cast_nullable_to_non_nullable
@@ -302,6 +310,8 @@ as String,codeChallenge: null == codeChallenge ? _self.codeChallenge : codeChall
 as String,codeChallengeMethod: null == codeChallengeMethod ? _self.codeChallengeMethod : codeChallengeMethod // ignore: cast_nullable_to_non_nullable
 as String,confirmed: null == confirmed ? _self.confirmed : confirmed // ignore: cast_nullable_to_non_nullable
 as bool,state: freezed == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String?,scope: freezed == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
+as String?,nonce: freezed == nonce ? _self.nonce : nonce // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

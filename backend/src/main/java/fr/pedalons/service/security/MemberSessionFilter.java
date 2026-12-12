@@ -1,9 +1,7 @@
 package fr.pedalons.service.security;
 
 import fr.pedalons.dto.error.ErrorResponse;
-import fr.pedalons.service.device.DeviceJwtService;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
-import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.annotation.Priority;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Priorities;
@@ -25,11 +23,13 @@ import jakarta.ws.rs.ext.Provider;
 @Priority(Priorities.AUTHORIZATION)
 public class MemberSessionFilter implements ContainerRequestFilter {
 
-  @Inject SecurityIdentity identity;
+  // Not PedalonsQueryContext: it would resolve the user here, outside the service's transaction
+  // (docs/LEDGER_*.md API-268).
+  @Inject CallerSession callerSession;
 
   @Override
   public void filter(ContainerRequestContext ctx) {
-    if (DeviceJwtService.isDelegated(identity)) {
+    if (callerSession.isDelegated()) {
       ctx.abortWith(
           Response.status(Response.Status.FORBIDDEN)
               .entity(ErrorResponse.forbidden())

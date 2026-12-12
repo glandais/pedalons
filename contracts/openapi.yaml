@@ -3923,6 +3923,47 @@ components:
       - ACCEPTED
       - REVOKED
       - EXPIRED
+    JsonWebKeyDto:
+      description: A public signing key (RFC 7517)
+      type: object
+      required:
+      - kty
+      - use
+      - alg
+      - kid
+      - "n"
+      - e
+      properties:
+        kty:
+          type: string
+          description: "Key type, always RSA"
+        use:
+          type: string
+          description: "Use, always sig"
+        alg:
+          type: string
+          description: "Algorithm, always RS256"
+        kid:
+          type: string
+          description: "Key id: the RFC 7638 thumbprint, the kid of the tokens it\
+            \ signed"
+        "n":
+          type: string
+          description: "RSA modulus, base64url"
+        e:
+          type: string
+          description: "RSA public exponent, base64url"
+    JsonWebKeySetDto:
+      description: "JSON Web Key Set: the public keys that verify the tokens"
+      type: object
+      required:
+      - keys
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: "#/components/schemas/JsonWebKeyDto"
+          description: "The public keys: the current one, then those still accepted"
     LineElevationRequest:
       type: object
       properties:
@@ -4783,6 +4824,16 @@ components:
           type: boolean
           description: "Must be true: the user explicitly confirmed, on a screen naming\
             \ the application and where the code goes"
+        scope:
+          type: string
+          description: "Space-separated scopes (scope): openid, profile, email. Others\
+            \ are ignored. With openid, the exchange also returns an id_token."
+          maxLength: 500
+        nonce:
+          type: string
+          description: Value copied into the id_token (nonce); only with the openid
+            scope
+          maxLength: 500
     OAuthAuthorizeResponse:
       description: Where the site sends the browser once an OAuth 2.0 request is approved
       type: object
@@ -4806,6 +4857,107 @@ components:
         error_description:
           type: string
           description: "What was wrong, for the developer"
+    OAuthServerMetadata:
+      description: OpenID Connect discovery / OAuth 2.0 authorization server metadata
+      type: object
+      required:
+      - issuer
+      - authorization_endpoint
+      - token_endpoint
+      - userinfo_endpoint
+      - jwks_uri
+      - revocation_endpoint
+      - scopes_supported
+      - response_types_supported
+      - response_modes_supported
+      - grant_types_supported
+      - code_challenge_methods_supported
+      - token_endpoint_auth_methods_supported
+      - revocation_endpoint_auth_methods_supported
+      - subject_types_supported
+      - id_token_signing_alg_values_supported
+      - claims_supported
+      - request_parameter_supported
+      - request_uri_parameter_supported
+      - claims_parameter_supported
+      properties:
+        issuer:
+          type: string
+          description: "The issuer: the site's URL, the iss of every token"
+        authorization_endpoint:
+          type: string
+          description: The site's consent page
+        token_endpoint:
+          type: string
+          description: Token endpoint
+        userinfo_endpoint:
+          type: string
+          description: UserInfo endpoint
+        jwks_uri:
+          type: string
+          description: The public signing keys
+        revocation_endpoint:
+          type: string
+          description: Revocation endpoint (RFC 7009)
+        scopes_supported:
+          type: array
+          items:
+            type: string
+          description: Scopes
+        response_types_supported:
+          type: array
+          items:
+            type: string
+          description: Response types
+        response_modes_supported:
+          type: array
+          items:
+            type: string
+          description: Response modes
+        grant_types_supported:
+          type: array
+          items:
+            type: string
+          description: Grant types
+        code_challenge_methods_supported:
+          type: array
+          items:
+            type: string
+          description: PKCE methods
+        token_endpoint_auth_methods_supported:
+          type: array
+          items:
+            type: string
+          description: Client authentication at the token endpoint
+        revocation_endpoint_auth_methods_supported:
+          type: array
+          items:
+            type: string
+          description: Client authentication at the revocation endpoint
+        subject_types_supported:
+          type: array
+          items:
+            type: string
+          description: Subject types
+        id_token_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+          description: id_token signing algorithms
+        claims_supported:
+          type: array
+          items:
+            type: string
+          description: Claims
+        request_parameter_supported:
+          type: boolean
+          description: Always false
+        request_uri_parameter_supported:
+          type: boolean
+          description: Always false
+        claims_parameter_supported:
+          type: boolean
+          description: Always false
     OAuthTokenResponse:
       description: OAuth 2.0 token response (RFC 6749 §5.1)
       type: object
@@ -4830,6 +4982,44 @@ components:
           description: "Refresh token, to keep in place of the one presented: it rotates\
             \ at every refresh. Absent when the refresh came within the grace of a\
             \ rotation made by another one — keep the token already held."
+        id_token:
+          type: string
+          description: "OpenID Connect ID token (JWT signed with a key of the JWKS).\
+            \ Only when the authorization asked for the openid scope, at the code\
+            \ exchange. It proves who signed in; it does not open the API."
+        scope:
+          type: string
+          description: "The scopes granted, when the authorization asked for openid"
+    OidcUserInfoResponse:
+      description: OpenID Connect UserInfo claims of the signed-in user
+      type: object
+      required:
+      - sub
+      - name
+      - email
+      - email_verified
+      properties:
+        sub:
+          type: string
+          description: "The person's id: the sub of the id_token"
+        name:
+          type: string
+          description: Display name
+        email:
+          type: string
+          description: E-mail address
+        email_verified:
+          type: boolean
+          description: Whether the e-mail address was verified
+        picture:
+          type: string
+          description: Absolute URL of the avatar; absent without one
+        locale:
+          type: string
+          description: BCP-47 language tag; absent when not chosen
+        zoneinfo:
+          type: string
+          description: IANA time zone; absent when not chosen
     OtpRequest:
       description: OTP request
       type: object
@@ -11163,8 +11353,13 @@ tags:
 - name: OAuth
   description: "OAuth 2.0 authorization code flow with PKCE (S256), for external applications.\
     \ Send the browser to the site's /oauth/authorize, then exchange the code on /api/oauth/token.\
-    \ No registration, no client secret, no scopes: the access token is the bearer\
-    \ JWT every secured operation takes."
+    \ With the openid scope the exchange also returns an id_token (OpenID Connect),\
+    \ verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's\
+    \ identity and /api/oauth/revoke ends an application's access. The two discovery\
+    \ documents are at /.well-known/openid-configuration and /.well-known/oauth-authorization-server.\
+    \ No registration, no client secret, no scopes beyond openid, profile and email,\
+    \ which filter nothing: the access token is the bearer JWT every secured operation\
+    \ takes."
 - name: Passkeys
   description: WebAuthn passkey management
 - name: Places
@@ -11220,6 +11415,48 @@ tags:
 - name: Weather
   description: Forecasts read from the server's cache
 paths:
+  /.well-known/oauth-authorization-server:
+    get:
+      summary: OAuth 2.0 authorization server metadata
+      description: "The same document as the OpenID Connect one, at the path of RFC\
+        \ 8414."
+      operationId: oauthAuthorizationServerMetadata
+      tags:
+      - OAuth
+      responses:
+        "200":
+          description: The metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuthServerMetadata"
+        "404":
+          description: No domain for this host
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /.well-known/openid-configuration:
+    get:
+      summary: OpenID Connect discovery document
+      description: "The endpoints, the signing keys and the capabilities of the authorization\
+        \ server of the domain the request names (OpenID Connect Discovery 1.0)."
+      operationId: openidConfiguration
+      tags:
+      - OAuth
+      responses:
+        "200":
+          description: The metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuthServerMetadata"
+        "404":
+          description: No domain for this host
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /api/admin/domains:
     get:
       summary: List all domains
@@ -15551,6 +15788,58 @@ paths:
       security:
       - SecurityScheme:
         - user
+  /api/oauth/jwks:
+    get:
+      summary: The public keys that verify the tokens
+      description: "JSON Web Key Set (RFC 7517) of the keys that sign the id_token.\
+        \ Cacheable for five minutes: a key is published at least twice that before\
+        \ it signs."
+      operationId: oauthJwks
+      tags:
+      - OAuth
+      responses:
+        "200":
+          description: The keys
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonWebKeySetDto"
+  /api/oauth/revoke:
+    post:
+      summary: Revoke an application's access
+      description: "RFC 7009, form-encoded: token is the application's refresh token\
+        \ or access token. Answers 200 with no body whatever the token, so nothing\
+        \ tells whether it was valid. Only the access of an application is ended;\
+        \ a token of the site, the app or a device is left alone. token_type_hint\
+        \ is accepted and ignored. client_id, when sent, must be the application's."
+      operationId: oauthRevoke
+      tags:
+      - OAuth
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                token_type_hint:
+                  type: string
+                client_id:
+                  type: string
+        required: true
+      responses:
+        "200":
+          description: "Done, or nothing to do"
+          content:
+            application/json:
+              schema: {}
+        "400":
+          description: "invalid_request: token is missing"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuthErrorResponse"
   /api/oauth/token:
     post:
       summary: "Exchange an authorization code, or refresh an access token"
@@ -15596,6 +15885,33 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OAuthErrorResponse"
+  /api/oauth/userinfo:
+    get:
+      summary: Identity of the signed-in user (OpenID Connect UserInfo)
+      description: "Takes the access token as a bearer. Gives sub, name, email, email_verified,\
+        \ picture, locale and zoneinfo, whatever scope was asked; never the platform\
+        \ role or any internal field."
+      operationId: oauthUserinfo
+      tags:
+      - OAuth
+      responses:
+        "200":
+          description: The claims
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OidcUserInfoResponse"
+        "401":
+          description: "No valid access token, or its session was revoked"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme:
+        - user
   /api/publications:
     get:
       summary: List all publications
@@ -25243,7 +25559,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 19.1.0
+  version: 19.2.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

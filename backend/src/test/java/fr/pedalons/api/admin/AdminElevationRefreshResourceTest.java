@@ -107,7 +107,7 @@ class AdminElevationRefreshResourceTest extends AbstractResourceTest {
   }
 
   private String adminToken() {
-    return jwtService.generateAccessToken(platformAdmin);
+    return testTokens.site(platformAdmin);
   }
 
   private io.restassured.response.ValidatableResponse retry(

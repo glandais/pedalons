@@ -74,7 +74,7 @@ class AdminRouteGeneratorResourceTest extends AbstractResourceTest {
   }
 
   private String adminToken() {
-    return jwtService.generateAccessToken(platformAdmin);
+    return testTokens.site(platformAdmin);
   }
 
   @Test

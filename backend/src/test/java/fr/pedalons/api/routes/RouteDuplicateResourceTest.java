@@ -282,7 +282,7 @@ class RouteDuplicateResourceTest extends AbstractResourceTest {
     given()
         .header("X-Forwarded-Host", "other.localhost")
         .auth()
-        .oauth2(jwtService.generateAccessToken(otherUser))
+        .oauth2(testTokens.site(otherUser))
         .contentType(MediaType.APPLICATION_JSON)
         .body(new RouteDuplicateRequest("Copie de Boucle"))
         .when()

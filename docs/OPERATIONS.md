@@ -32,6 +32,12 @@ frontend, postgres, minio, imgproxy and varnish — and goatcounter, which runs 
 (see [Web analytics](#web-analytics-goatcounter)). Its `backend` also joins `pedalons-shared` to reach
 the shared service by its service name, `osm-route-details`.
 
+The backend's traefik labels (the `&backend-labels` anchor, under `labels` **and** `deploy.labels`) carry a
+router, `quarkus-oidc`, for the two OIDC discovery documents, `/.well-known/openid-configuration` and
+`/.well-known/oauth-authorization-server` (ledger `API-268`). It matches those two paths exactly, never
+`PathPrefix(`/.well-known`)`: `apple-app-site-association` and `assetlinks.json` stay the frontend's. Caddy
+forwards `/.well-known/` to the environment's traefik like any other path.
+
 Each environment's `.env` differs from a workstation's in five keys only — see
 [The `.env`, on a workstation and on a server](../README.md#the-env-on-a-workstation-and-on-a-server).
 The same `docker-compose.yml` also runs on a workstation, under plain compose, to test a build:
@@ -121,6 +127,53 @@ frontend builds: static-map stays at the version of the checked-out file.
 A `.env` value changed on the host takes effect on the next `scripts/deploy.sh`: `env_file` is read
 at deploy time and a new value rolls the backend.
 
+### Token form (API-268)
+
+The access tokens of the site and the app change form (ledger `API-268`): `iss` becomes the domain's URL,
+`sub` the member's id, plus `aud`, `typ: at+jwt`, `client_id` and `sid`. The release that brings it accepts
+**both** forms and issues one or the other according to a setting, so that the two deployments it takes are
+each safe while the previous release still runs beside it for a minute:
+
+| Version | Issues | Accepts the previous form | Accepts the new form |
+|---|---|---|---|
+| previous release (develop before `API-268`) | previous | yes | **no**: `iss` is refused, 401, and a Karoo or Garmin is unpaired |
+| `API-268`, `PEDALONS_AUTH_JWT_OIDC_FORM` absent or `false` | previous (plus a `kid` header it ignores) | yes | yes |
+| `API-268`, `PEDALONS_AUTH_JWT_OIDC_FORM=true` | new | yes | yes |
+
+**Before step 1**, read-only, staging then production:
+
+```bash
+grep OIDC_FORM .env       # must print nothing, or =false: a .env already switched would put the previous release face to new tokens
+echo "select domain, base_url from domains;" |
+  docker exec -i "$(docker ps -qf name=${ENV_NAME}_postgres)" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+`base_url` must be the origin the domain is served on (`https://www.pedalons.fr`, `https://staging.pedalons.fr`):
+it becomes `iss`, and the discovery documents say it.
+
+1. **Step 1**, setting off: `scripts/deploy.sh`, staging first. Check that signing in on the site and in the app
+   works, that a Karoo and a Garmin keep working during and after the update, that `GET /api/oauth/jwks` lists a
+   key and that `/.well-known/openid-configuration` answers 200. Then production. Let it run a day in staging
+   before step 2.
+2. **Step 2**, setting on: `PEDALONS_AUTH_JWT_OIDC_FORM=true` in `.env`, then `scripts/deploy.sh` **of the same
+   commit** (a `.env` change rolls the backend). Staging, the recette of `API-268`, then production. From then on a
+   third party can verify an access token (RFC 9068); before, it cannot.
+3. **Later** (ledger entry opened by `API-268`): a release removes the setting and the previous form. Its
+   precondition is the setting `true` in production for more than 15 minutes.
+
+**Rolling back**:
+
+| From to | Allowed? |
+|---|---|
+| step 2 to step 1 | Yes, always: `PEDALONS_AUTH_JWT_OIDC_FORM=false`, `scripts/deploy.sh` |
+| step 1 to the previous release | Yes (`docker service rollback`, `scripts/deploy.sh --rev`): it accepts the previous form. `V121` and `V122` stay, without effect |
+| **step 2 to the previous release** | **No, as it is**: it refuses the new tokens (401) and unpairs the Garmin and Karoo units. Switch the setting off and deploy, wait 15 minutes, then go back |
+| any release older than `API-268`, during a key rotation | **No**: it does not read `accepted/` |
+
+What the setting does **not** cover and survives a rollback: the `kid` header (always set), the discovery
+documents, the JWKS, `userinfo`, the revocation. A sign-out takes effect at once (the session is read at every
+request), except for the tile token and an open change stream, which live at most 15 minutes after it.
+
 ### Signed imgproxy URLs
 
 imgproxy reads any object of the bucket, so it only serves URLs signed by the backend (ledger
@@ -155,7 +208,7 @@ and again at the end: the dumps of the past 30 nights only open their GPS tokens
 | Secret | Where | Effect of the change | How |
 |---|---|---|---|
 | `ENCRYPTION_KEY` | `.env` | **Encrypts the members' GPS tokens and each domain's GPS client secrets.** Replaced bluntly, every connection is lost | [Three deploys](#changing-encryption_key) |
-| JWT key pair | `data/keys/{private,public}Key.pem` | The access tokens in flight (15 min) are refused; clients renew them with their refresh token, which is not signed: nobody is signed out | [Below](#changing-the-jwt-keys) |
+| JWT key pair | `data/keys/{private,public}Key.pem` | A replaced pair refuses every access token in flight at once, and **unpairs the Karoo and Garmin units** (their refresh is not a renewal they can redo). Rotate through `accepted/`, never by replacement | [Below](#changing-the-jwt-keys) |
 | `POSTGRES_PASSWORD` | `.env`, and the role inside the database | The variable only counts when the volume is created: the role has to be changed too | [Below](#changing-the-postgres-password) |
 | `MINIO_ROOT_PASSWORD` and `MINIO_SECRET_KEY` (same value) | `.env` | MinIO reads it at start; nothing stored depends on it. Uploads and images fail until the new backend is up | Change both, `scripts/deploy.sh`, at a quiet moment |
 | `IMGPROXY_KEY`, `IMGPROXY_SALT` | `.env` | About a minute of missing thumbnails | [Signed imgproxy URLs](#signed-imgproxy-urls) |
@@ -198,16 +251,40 @@ have the tokens revoked at the providers as well (new GPS client secrets, member
 
 #### Changing the JWT keys
 
+The backend signs with `privateKey.pem` and verifies with `publicKey.pem` **and** every `*.pem` public key of
+`data/keys/accepted/` (ledger `API-268`; `kid` = the RFC 7638 thumbprint of each key). The JWKS
+(`GET /api/oauth/jwks`) lists them all and is cached 5 minutes. A rotation goes through `accepted/` in three
+deploys, so that no token is ever refused:
+
 ```bash
-cd data/keys && mkdir -m 700 old && mv privateKey.pem publicKey.pem old/ && ./generate-keys.sh
-cd ../.. && docker service update --force "${ENV_NAME}_backend"
+cd data/keys
+# 1. publish the next key, without signing with it
+mkdir -m 700 next && openssl genrsa -out next/privateKey.pem 2048 \
+  && openssl rsa -in next/privateKey.pem -pubout -out next/publicKey.pem && chmod 600 next/privateKey.pem
+mkdir -p accepted && cp next/publicKey.pem accepted/next.pem
+docker service update --force "${ENV_NAME}_backend"
+# wait at least 10 minutes (twice the JWKS cache)
+# 2. sign with the next key, still accept the old one
+mkdir -m 700 old && mv privateKey.pem publicKey.pem old/ && mv next/privateKey.pem next/publicKey.pem . && rmdir next
+cp old/publicKey.pem accepted/old.pem && rm accepted/next.pem
+docker service update --force "${ENV_NAME}_backend"
+# wait at least 30 minutes (15 minutes of token, plus a margin)
+# 3. drop the old key
+rm accepted/old.pem && rm -r old
+docker service update --force "${ENV_NAME}_backend"
 ```
 
-Check the owner of the new files against the old ones (`PUID`). While both backends run, a token
-signed by one is refused by the other and the client renews it; some requests fail for about a
-minute. Sign in, reload an open page, then delete `data/keys/old`. This does **not** close the
-sessions: to do that as well, after a leak of the database, revoke them
-(`delete from auth_sessions`), and everyone signs in again.
+During step 2 the old task (signs with the old key, accepts old and next) and the new one (signs with the next,
+accepts next and old) accept each other: no 401, no unpaired unit. Check the owner of the files against the old
+ones (`PUID`). The backend refuses to start if the signing key is not among the verification keys, so a
+mistake rolls back by itself (`failure_action: rollback`).
+
+- **Do not rotate before the `API-268` release runs in production**, and do not go back below it with `accepted/`
+  not empty: the previous release does not read it.
+- The old replacement (move the pair, `./generate-keys.sh`, deploy) is no longer a rotation: it refuses every
+  token in flight and unpairs the Karoo and Garmin units.
+- A rotation does **not** close sessions. After a leak of the database, revoke them
+  (`delete from auth_sessions`), and everyone signs in again.
 
 #### Changing the postgres password
 

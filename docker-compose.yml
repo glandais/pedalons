@@ -128,6 +128,12 @@ services:
       # the last X-Forwarded-For hop, the one the host's Caddy sets — the only way in, see
       # docs/OPERATIONS.md « Rate limiting ». Wide on purpose: a map pans in bursts of tiles.
       - "traefik.http.routers.quarkus.middlewares=ratelimit-api,api-headers"
+      # The two OIDC discovery documents belong to the backend (docs/LEDGER_*.md API-268). Path, never
+      # PathPrefix(`/.well-known`): apple-app-site-association and assetlinks.json stay the frontend's.
+      - "traefik.http.routers.quarkus-oidc.rule=Path(`/.well-known/openid-configuration`) || Path(`/.well-known/oauth-authorization-server`)"
+      - "traefik.http.routers.quarkus-oidc.priority=100"
+      - "traefik.http.routers.quarkus-oidc.service=quarkus"
+      - "traefik.http.routers.quarkus-oidc.middlewares=ratelimit-api,api-headers"
       - "traefik.http.middlewares.ratelimit-api.ratelimit.average=${RATE_LIMIT_API_AVERAGE:-50}"
       - "traefik.http.middlewares.ratelimit-api.ratelimit.burst=${RATE_LIMIT_API_BURST:-200}"
       - "traefik.http.middlewares.ratelimit-api.ratelimit.sourcecriterion.ipstrategy.depth=1"

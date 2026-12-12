@@ -22,6 +22,12 @@ abstract class OAuthTokenResponse with _$OAuthTokenResponse {
 
     /// Refresh token, to keep in place of the one presented: it rotates at every refresh. Absent when the refresh came within the grace of a rotation made by another one — keep the token already held.
     @JsonKey(name: 'refresh_token') String? refreshToken,
+
+    /// OpenID Connect ID token (JWT signed with a key of the JWKS). Only when the authorization asked for the openid scope, at the code exchange. It proves who signed in; it does not open the API.
+    @JsonKey(name: 'id_token') String? idToken,
+
+    /// The scopes granted, when the authorization asked for openid
+    String? scope,
   }) = _OAuthTokenResponse;
 
   factory OAuthTokenResponse.fromJson(Map<String, Object?> json) =>

@@ -66,7 +66,7 @@ class AdminThumbnailResourceTest extends AbstractResourceTest {
   }
 
   private String platformAdminToken() {
-    return jwtService.generateAccessToken(platformAdmin);
+    return testTokens.site(platformAdmin);
   }
 
   @Test

@@ -294,7 +294,7 @@ class UserExportResourceTest extends AbstractResourceTest {
     given()
         .header("X-Forwarded-Host", "other.localhost")
         .auth()
-        .oauth2(jwtService.generateAccessToken(sameAddress))
+        .oauth2(testTokens.site(sameAddress))
         .when()
         .queryParam("token", token)
         .get("/api/export/download")

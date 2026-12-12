@@ -1,24 +1,360 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
   UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult,
 } from '@tanstack/react-query'
 
 import type {
   ErrorResponse,
+  JsonWebKeySetDto,
   OAuthAuthorizeRequest,
   OAuthAuthorizeResponse,
   OAuthErrorResponse,
+  OAuthServerMetadata,
   OAuthTokenResponse,
+  OauthRevokeBody,
   OauthTokenBody,
+  OidcUserInfoResponse,
 } from '../../dto'
 
 import { axiosMutator } from '../../../lib/axiosInstance.ts'
 import type { ErrorType, BodyType } from '../../../lib/axiosInstance.ts'
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K }
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    })
+  }
+  return result
+}
+
+/**
+ * The same document as the OpenID Connect one, at the path of RFC 8414.
+ * @summary OAuth 2.0 authorization server metadata
+ */
+export const oauthAuthorizationServerMetadata = (
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<OAuthServerMetadata>(
+    { url: `/.well-known/oauth-authorization-server`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getOauthAuthorizationServerMetadataQueryKey = () => {
+  return [`/.well-known/oauth-authorization-server`] as const
+}
+
+export const getOauthAuthorizationServerMetadataQueryOptions = <
+  TData = Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>, TError, TData>
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getOauthAuthorizationServerMetadataQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>> = ({
+    signal,
+  }) => oauthAuthorizationServerMetadata(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OauthAuthorizationServerMetadataQueryResult = NonNullable<
+  Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>
+>
+export type OauthAuthorizationServerMetadataQueryError = ErrorType<ErrorResponse>
+
+/**
+ * The same document as the OpenID Connect one, at the path of RFC 8414.
+ * @summary OAuth 2.0 authorization server metadata
+ */
+export function useOauthAuthorizationServerMetadata<
+  TData = Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+          TError,
+          Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The same document as the OpenID Connect one, at the path of RFC 8414.
+ * @summary OAuth 2.0 authorization server metadata
+ */
+export function useOauthAuthorizationServerMetadata<
+  TData = Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+          TError,
+          Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The same document as the OpenID Connect one, at the path of RFC 8414.
+ * @summary OAuth 2.0 authorization server metadata
+ */
+export function useOauthAuthorizationServerMetadata<
+  TData = Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The same document as the OpenID Connect one, at the path of RFC 8414.
+ * @summary OAuth 2.0 authorization server metadata
+ */
+export function useOauthAuthorizationServerMetadata<
+  TData = Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getOauthAuthorizationServerMetadataQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * The same document as the OpenID Connect one, at the path of RFC 8414.
+ * @summary OAuth 2.0 authorization server metadata
+ */
+export const prefetchOauthAuthorizationServerMetadataQuery = async <
+  TData = Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationServerMetadata>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getOauthAuthorizationServerMetadataQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
+/**
+ * The endpoints, the signing keys and the capabilities of the authorization server of the domain the request names (OpenID Connect Discovery 1.0).
+ * @summary OpenID Connect discovery document
+ */
+export const openidConfiguration = (
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<OAuthServerMetadata>(
+    { url: `/.well-known/openid-configuration`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getOpenidConfigurationQueryKey = () => {
+  return [`/.well-known/openid-configuration`] as const
+}
+
+export const getOpenidConfigurationQueryOptions = <
+  TData = Awaited<ReturnType<typeof openidConfiguration>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof openidConfiguration>>, TError, TData>>
+  request?: SecondParameter<typeof axiosMutator>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getOpenidConfigurationQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof openidConfiguration>>> = ({ signal }) =>
+    openidConfiguration(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof openidConfiguration>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OpenidConfigurationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof openidConfiguration>>
+>
+export type OpenidConfigurationQueryError = ErrorType<ErrorResponse>
+
+/**
+ * The endpoints, the signing keys and the capabilities of the authorization server of the domain the request names (OpenID Connect Discovery 1.0).
+ * @summary OpenID Connect discovery document
+ */
+export function useOpenidConfiguration<
+  TData = Awaited<ReturnType<typeof openidConfiguration>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof openidConfiguration>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof openidConfiguration>>,
+          TError,
+          Awaited<ReturnType<typeof openidConfiguration>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The endpoints, the signing keys and the capabilities of the authorization server of the domain the request names (OpenID Connect Discovery 1.0).
+ * @summary OpenID Connect discovery document
+ */
+export function useOpenidConfiguration<
+  TData = Awaited<ReturnType<typeof openidConfiguration>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof openidConfiguration>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof openidConfiguration>>,
+          TError,
+          Awaited<ReturnType<typeof openidConfiguration>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The endpoints, the signing keys and the capabilities of the authorization server of the domain the request names (OpenID Connect Discovery 1.0).
+ * @summary OpenID Connect discovery document
+ */
+export function useOpenidConfiguration<
+  TData = Awaited<ReturnType<typeof openidConfiguration>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof openidConfiguration>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The endpoints, the signing keys and the capabilities of the authorization server of the domain the request names (OpenID Connect Discovery 1.0).
+ * @summary OpenID Connect discovery document
+ */
+export function useOpenidConfiguration<
+  TData = Awaited<ReturnType<typeof openidConfiguration>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof openidConfiguration>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getOpenidConfigurationQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * The endpoints, the signing keys and the capabilities of the authorization server of the domain the request names (OpenID Connect Discovery 1.0).
+ * @summary OpenID Connect discovery document
+ */
+export const prefetchOpenidConfigurationQuery = async <
+  TData = Awaited<ReturnType<typeof openidConfiguration>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof openidConfiguration>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getOpenidConfigurationQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
 
 /**
  * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize.
@@ -106,6 +442,242 @@ export const useOauthAuthorize = <TError = ErrorType<ErrorResponse | void>, TCon
   TContext
 > => {
   return useMutation(getOauthAuthorizeMutationOptions(options), queryClient)
+}
+/**
+ * JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
+ * @summary The public keys that verify the tokens
+ */
+export const oauthJwks = (options?: SecondParameter<typeof axiosMutator>, signal?: AbortSignal) => {
+  return axiosMutator<JsonWebKeySetDto>({ url: `/api/oauth/jwks`, method: 'GET', signal }, options)
+}
+
+export const getOauthJwksQueryKey = () => {
+  return [`/api/oauth/jwks`] as const
+}
+
+export const getOauthJwksQueryOptions = <
+  TData = Awaited<ReturnType<typeof oauthJwks>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthJwks>>, TError, TData>>
+  request?: SecondParameter<typeof axiosMutator>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getOauthJwksQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof oauthJwks>>> = ({ signal }) =>
+    oauthJwks(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof oauthJwks>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OauthJwksQueryResult = NonNullable<Awaited<ReturnType<typeof oauthJwks>>>
+export type OauthJwksQueryError = ErrorType<unknown>
+
+/**
+ * JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
+ * @summary The public keys that verify the tokens
+ */
+export function useOauthJwks<
+  TData = Awaited<ReturnType<typeof oauthJwks>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthJwks>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthJwks>>,
+          TError,
+          Awaited<ReturnType<typeof oauthJwks>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
+ * @summary The public keys that verify the tokens
+ */
+export function useOauthJwks<
+  TData = Awaited<ReturnType<typeof oauthJwks>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthJwks>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthJwks>>,
+          TError,
+          Awaited<ReturnType<typeof oauthJwks>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
+ * @summary The public keys that verify the tokens
+ */
+export function useOauthJwks<
+  TData = Awaited<ReturnType<typeof oauthJwks>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthJwks>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
+ * @summary The public keys that verify the tokens
+ */
+export function useOauthJwks<
+  TData = Awaited<ReturnType<typeof oauthJwks>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthJwks>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getOauthJwksQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
+ * @summary The public keys that verify the tokens
+ */
+export const prefetchOauthJwksQuery = async <
+  TData = Awaited<ReturnType<typeof oauthJwks>>,
+  TError = ErrorType<unknown>,
+>(
+  queryClient: QueryClient,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthJwks>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getOauthJwksQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
+/**
+ * RFC 7009, form-encoded: token is the application's refresh token or access token. Answers 200 with no body whatever the token, so nothing tells whether it was valid. Only the access of an application is ended; a token of the site, the app or a device is left alone. token_type_hint is accepted and ignored. client_id, when sent, must be the application's.
+ * @summary Revoke an application's access
+ */
+export const oauthRevoke = (
+  oauthRevokeBody: BodyType<OauthRevokeBody>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  const formUrlEncoded = new URLSearchParams()
+  if (oauthRevokeBody.token !== undefined) {
+    formUrlEncoded.append(`token`, oauthRevokeBody.token)
+  }
+  if (oauthRevokeBody.token_type_hint !== undefined) {
+    formUrlEncoded.append(`token_type_hint`, oauthRevokeBody.token_type_hint)
+  }
+  if (oauthRevokeBody.client_id !== undefined) {
+    formUrlEncoded.append(`client_id`, oauthRevokeBody.client_id)
+  }
+
+  return axiosMutator<unknown>(
+    {
+      url: `/api/oauth/revoke`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      data: formUrlEncoded,
+      signal,
+    },
+    options
+  )
+}
+
+export const getOauthRevokeMutationKey = () => ['oauthRevoke'] as const
+
+export const getOauthRevokeMutationOptions = <
+  TError = ErrorType<OAuthErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof oauthRevoke>>,
+    TError,
+    OauthRevokeMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof oauthRevoke>>,
+  TError,
+  OauthRevokeMutationVariables,
+  TContext
+> => {
+  const mutationKey = getOauthRevokeMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof oauthRevoke>>,
+    OauthRevokeMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return oauthRevoke(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type OauthRevokeMutationResult = NonNullable<Awaited<ReturnType<typeof oauthRevoke>>>
+export type OauthRevokeMutationBody = BodyType<OauthRevokeBody>
+export type OauthRevokeMutationError = ErrorType<OAuthErrorResponse>
+export type OauthRevokeMutationVariables = { data: BodyType<OauthRevokeBody> }
+
+/**
+ * RFC 7009, form-encoded: token is the application's refresh token or access token. Answers 200 with no body whatever the token, so nothing tells whether it was valid. Only the access of an application is ended; a token of the site, the app or a device is left alone. token_type_hint is accepted and ignored. client_id, when sent, must be the application's.
+ * @summary Revoke an application's access
+ */
+export const useOauthRevoke = <TError = ErrorType<OAuthErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof oauthRevoke>>,
+      TError,
+      OauthRevokeMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof oauthRevoke>>,
+  TError,
+  OauthRevokeMutationVariables,
+  TContext
+> => {
+  return useMutation(getOauthRevokeMutationOptions(options), queryClient)
 }
 /**
  * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
@@ -213,4 +785,147 @@ export const useOauthToken = <TError = ErrorType<OAuthErrorResponse>, TContext =
   TContext
 > => {
   return useMutation(getOauthTokenMutationOptions(options), queryClient)
+}
+/**
+ * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * @summary Identity of the signed-in user (OpenID Connect UserInfo)
+ */
+export const oauthUserinfo = (
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<OidcUserInfoResponse>(
+    { url: `/api/oauth/userinfo`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getOauthUserinfoQueryKey = () => {
+  return [`/api/oauth/userinfo`] as const
+}
+
+export const getOauthUserinfoQueryOptions = <
+  TData = Awaited<ReturnType<typeof oauthUserinfo>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>>
+  request?: SecondParameter<typeof axiosMutator>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getOauthUserinfoQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof oauthUserinfo>>> = ({ signal }) =>
+    oauthUserinfo(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof oauthUserinfo>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OauthUserinfoQueryResult = NonNullable<Awaited<ReturnType<typeof oauthUserinfo>>>
+export type OauthUserinfoQueryError = ErrorType<ErrorResponse | void>
+
+/**
+ * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * @summary Identity of the signed-in user (OpenID Connect UserInfo)
+ */
+export function useOauthUserinfo<
+  TData = Awaited<ReturnType<typeof oauthUserinfo>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthUserinfo>>,
+          TError,
+          Awaited<ReturnType<typeof oauthUserinfo>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * @summary Identity of the signed-in user (OpenID Connect UserInfo)
+ */
+export function useOauthUserinfo<
+  TData = Awaited<ReturnType<typeof oauthUserinfo>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthUserinfo>>,
+          TError,
+          Awaited<ReturnType<typeof oauthUserinfo>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * @summary Identity of the signed-in user (OpenID Connect UserInfo)
+ */
+export function useOauthUserinfo<
+  TData = Awaited<ReturnType<typeof oauthUserinfo>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * @summary Identity of the signed-in user (OpenID Connect UserInfo)
+ */
+export function useOauthUserinfo<
+  TData = Awaited<ReturnType<typeof oauthUserinfo>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getOauthUserinfoQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * @summary Identity of the signed-in user (OpenID Connect UserInfo)
+ */
+export const prefetchOauthUserinfoQuery = async <
+  TData = Awaited<ReturnType<typeof oauthUserinfo>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  queryClient: QueryClient,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getOauthUserinfoQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
 }

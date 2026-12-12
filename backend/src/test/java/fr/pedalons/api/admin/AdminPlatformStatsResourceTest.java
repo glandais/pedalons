@@ -87,7 +87,7 @@ class AdminPlatformStatsResourceTest extends AbstractResourceTest {
   }
 
   private JsonPath stats(User caller, String domainId) {
-    var request = given().auth().oauth2(jwtService.generateAccessToken(caller));
+    var request = given().auth().oauth2(testTokens.site(caller));
     if (domainId != null) {
       request = request.queryParam("domainId", domainId);
     }
@@ -181,7 +181,7 @@ class AdminPlatformStatsResourceTest extends AbstractResourceTest {
     String body =
         given()
             .auth()
-            .oauth2(jwtService.generateAccessToken(platformAdmin))
+            .oauth2(testTokens.site(platformAdmin))
             .when()
             .get("/api/admin/domains/platform-stats")
             .then()
@@ -198,7 +198,7 @@ class AdminPlatformStatsResourceTest extends AbstractResourceTest {
   void unknownDomainIsNotFound() {
     given()
         .auth()
-        .oauth2(jwtService.generateAccessToken(platformAdmin))
+        .oauth2(testTokens.site(platformAdmin))
         .queryParam("domainId", "0000000000000")
         .when()
         .get("/api/admin/domains/platform-stats")

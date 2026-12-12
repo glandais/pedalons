@@ -85,7 +85,7 @@ class AdminListTotalOrderResourceTest extends AbstractResourceTest {
   private List<Long> page(String path, String listKey, int page, int size) {
     return given()
         .auth()
-        .oauth2(jwtService.generateAccessToken(platformAdmin))
+        .oauth2(testTokens.site(platformAdmin))
         .queryParam("page", page)
         .queryParam("size", size)
         .when()

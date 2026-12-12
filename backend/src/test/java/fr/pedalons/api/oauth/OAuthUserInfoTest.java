@@ -1,0 +1,102 @@
+package fr.pedalons.api.oauth;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.user.User;
+import fr.pedalons.repository.user.UserRepository;
+import io.quarkus.narayana.jta.QuarkusTransaction;
+import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.response.ValidatableResponse;
+import jakarta.inject.Inject;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** The UserInfo endpoint (docs/LEDGER_*.md API-268): the caller's identity, nothing internal. */
+@QuarkusTest
+class OAuthUserInfoTest extends AbstractResourceTest {
+
+  @Inject UserRepository userRepository;
+
+  @Override
+  @BeforeEach
+  public void setUp() {
+    super.setUp();
+  }
+
+  private ValidatableResponse userinfo(String token) {
+    return given().auth().oauth2(token).when().get("/api/oauth/userinfo").then();
+  }
+
+  private void assertKeys(ValidatableResponse response, Set<String> expected) {
+    Set<String> keys =
+        new java.util.HashSet<>(response.extract().jsonPath().<String, Object>getMap("$").keySet());
+    assertEquals(expected, keys);
+  }
+
+  @Test
+  void givesTheIdentityOfTheSiteTokensUser_andNothingInternal() {
+    String userId =
+        QuarkusTransaction.requiringNew()
+            .call(() -> {
+              User user = userRepository.find("email", "user1@example.com").firstResult();
+              user.setAvatarUrl("/api/download/public/avatars/abc/256");
+              user.setLanguage("fr");
+              user.setTimezone("Europe/Paris");
+              return TsidUtils.toString(user.getId());
+            });
+
+    ValidatableResponse response =
+        userinfo(getAccessToken(USER1))
+            .statusCode(200)
+            .header("Cache-Control", "no-store")
+            .body("sub", equalTo(userId))
+            .body("name", equalTo("Test User 1"))
+            .body("email", equalTo("user1@example.com"))
+            .body("picture", equalTo("http://localhost:5173/api/download/public/avatars/abc/256"))
+            .body("locale", equalTo("fr"))
+            .body("zoneinfo", equalTo("Europe/Paris"));
+    assertKeys(
+        response,
+        Set.of("sub", "name", "email", "email_verified", "picture", "locale", "zoneinfo"));
+  }
+
+  @Test
+  void nullValuesAreLeftOut() {
+    userinfo(getAccessToken(USER2))
+        .statusCode(200)
+        .body("$", not(hasKey("picture")))
+        .body("$", not(hasKey("locale")))
+        .body("$", not(hasKey("zoneinfo")));
+  }
+
+  @Test
+  void aDeviceOrAnApplicationTokenAlsoGetsIt_andAPlatformAdminNothingMore() {
+    User admin = dataService.createPlatformAdminUser("admin@example.com", "Admin");
+    userinfo(testTokens.device(user1, "karoo"))
+        .statusCode(200)
+        .body("name", equalTo("Test User 1"));
+    userinfo(testTokens.device(user1, "oauth:Mon appli"))
+        .statusCode(200)
+        .body("$", not(hasKey("platformRole")));
+    userinfo(testTokens.site(admin))
+        .statusCode(200)
+        .body("$", not(hasKey("platformRole")))
+        .body("$", not(hasKey("connectedServices")))
+        .body("$", not(hasKey("plannerQuota")))
+        .body("$", not(hasKey("id")));
+  }
+
+  @Test
+  void needsAValidLiveToken() {
+    given().when().get("/api/oauth/userinfo").then().statusCode(401);
+
+    String token = getAccessToken(USER1);
+    given().auth().oauth2(token).when().post("/api/auth/logout-all").then().statusCode(204);
+    userinfo(token).statusCode(401);
+  }
+}

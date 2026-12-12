@@ -441,7 +441,7 @@ class AuthResourceTest extends AbstractResourceTest {
   @Test
   void logoutAll_withAuth_shouldReturn204() {
     User user = dataService.createVerifiedUser("logoutall@example.com", "Logout All User");
-    String accessToken = jwtService.generateAccessToken(user);
+    String accessToken = testTokens.site(user);
 
     given()
         .contentType(ContentType.JSON)
@@ -466,7 +466,7 @@ class AuthResourceTest extends AbstractResourceTest {
   @Test
   void logoutAll_shouldInvalidateAllSessions() {
     User user = dataService.createVerifiedUser("logoutall@example.com", "User");
-    String accessToken = jwtService.generateAccessToken(user);
+    String accessToken = testTokens.site(user);
     String refreshToken1 = dataService.createRefreshTokenForUser(user);
     String refreshToken2 = dataService.createRefreshTokenForUser(user);
 
@@ -869,7 +869,7 @@ class AuthResourceTest extends AbstractResourceTest {
   @Test
   void confirmEmailChange_keepsTheAccessTokensIssuedBeforeIt() {
     User user = dataService.createVerifiedUser("stale@example.com", "Stale");
-    String accessTokenBefore = jwtService.generateAccessToken(user);
+    String accessTokenBefore = testTokens.site(user);
     createEmailChangeToken(user, "fresh@example.com", "stale-change-token");
 
     given()
@@ -954,7 +954,7 @@ class AuthResourceTest extends AbstractResourceTest {
     given()
         .contentType(ContentType.JSON)
         .auth()
-        .oauth2(jwtService.generateAccessToken(user))
+        .oauth2(testTokens.site(user))
         .when()
         .post("/api/auth/logout-all")
         .then()
@@ -1024,7 +1024,7 @@ class AuthResourceTest extends AbstractResourceTest {
     given()
         .contentType(ContentType.JSON)
         .auth()
-        .oauth2(jwtService.generateAccessToken(user))
+        .oauth2(testTokens.site(user))
         .body("{\"email\": \"" + newEmail + "\"}")
         .when()
         .post("/api/auth/email/change-request")

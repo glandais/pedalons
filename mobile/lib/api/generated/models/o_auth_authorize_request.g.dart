@@ -15,6 +15,8 @@ _OAuthAuthorizeRequest _$OAuthAuthorizeRequestFromJson(
   codeChallengeMethod: json['codeChallengeMethod'] as String,
   confirmed: json['confirmed'] as bool,
   state: json['state'] as String?,
+  scope: json['scope'] as String?,
+  nonce: json['nonce'] as String?,
 );
 
 Map<String, dynamic> _$OAuthAuthorizeRequestToJson(
@@ -26,4 +28,6 @@ Map<String, dynamic> _$OAuthAuthorizeRequestToJson(
   'codeChallengeMethod': instance.codeChallengeMethod,
   'confirmed': instance.confirmed,
   'state': instance.state,
+  'scope': instance.scope,
+  'nonce': instance.nonce,
 };

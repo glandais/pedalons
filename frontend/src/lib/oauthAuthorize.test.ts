@@ -26,7 +26,24 @@ describe('parseAuthorizeParams', () => {
       redirectUri: 'https://app.example.org/callback',
       codeChallenge: CHALLENGE,
       state: 'abc',
+      scope: undefined,
+      nonce: undefined,
     })
+  })
+
+  it('reads scope and nonce', () => {
+    const params = parseAuthorizeParams(search({ scope: 'openid profile email', nonce: 'n-1' }))
+    expect(params?.scope).toBe('openid profile email')
+    expect(params?.nonce).toBe('n-1')
+  })
+
+  it.each([
+    ['scope', 'x'.repeat(501)],
+    ['nonce', 'x'.repeat(501)],
+    ['scope', 'openid\u202Eprofile'],
+    ['nonce', 'n\n1'],
+  ])('refuses a %s that is too long or has an invisible character', (name, value) => {
+    expect(parseAuthorizeParams(search({ [name]: value }))).toBeNull()
   })
 
   it('takes a request without state', () => {

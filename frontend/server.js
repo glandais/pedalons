@@ -85,8 +85,8 @@ async function createServer() {
   // req.protocol and req.ip reflect the original client.
   app.set('trust proxy', true)
 
-  // API proxy — must be before Vite middleware. In prod, traefik routes /api
-  // straight to the backend and this never runs.
+  // API proxy — must be before Vite middleware. In prod, traefik routes /api and the
+  // two OIDC discovery documents straight to the backend and this never runs.
   //
   // Mounted at the root with pathFilter (not app.use('/api', ...)): Express's path-mount form
   // strips the '/api' prefix from req.url before the middleware sees it, and http-proxy-middleware
@@ -97,7 +97,11 @@ async function createServer() {
     createProxyMiddleware({
       target: apiTarget,
       changeOrigin: true,
-      pathFilter: '/api',
+      pathFilter: [
+        '/api',
+        '/.well-known/openid-configuration',
+        '/.well-known/oauth-authorization-server',
+      ],
       on: {
         proxyReq: (proxyReq, req) => {
           const host = req.headers.host || req.headers[':authority'] || 'localhost'

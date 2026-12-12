@@ -667,8 +667,7 @@ public class AuthService {
     return switch (refresh.outcome()) {
       case ROTATED, IN_GRACE ->
           new RefreshResult(
-              refreshResponse(Objects.requireNonNull(refresh.session()).getUser()),
-              refresh.nextToken());
+              refreshResponse(Objects.requireNonNull(refresh.session())), refresh.nextToken());
       case UNKNOWN -> throw new ForbiddenException();
     };
   }
@@ -692,9 +691,10 @@ public class AuthService {
     }
   }
 
-  private AuthResponse refreshResponse(User user) {
+  private AuthResponse refreshResponse(AuthSession session) {
+    User user = session.getUser();
     return AuthResponse.builder()
-        .accessToken(jwtService.generateAccessToken(user))
+        .accessToken(jwtService.generateAccessToken(user, session))
         .expiresIn(jwtService.getAccessTokenExpirySeconds())
         .user(userService.toDto(user))
         .build();
@@ -758,8 +758,6 @@ public class AuthService {
    * Creates an auth result for the given user, including access token, refresh token, and session.
    */
   public AuthResult createAuthResult(User user, String userAgent, String ipAddress) {
-    // Generate tokens
-    String accessToken = jwtService.generateAccessToken(user);
     String refreshToken = generateSecureToken();
     String refreshTokenHash = hashToken(refreshToken);
 
@@ -770,6 +768,9 @@ public class AuthService {
     session.setUserAgent(userAgent);
     session.setIpAddress(ipAddress);
     authSessionRepository.persist(session);
+
+    // After the persist: the access token names the session (docs/LEDGER_*.md API-268).
+    String accessToken = jwtService.generateAccessToken(user, session);
 
     AuthResponse response =
         AuthResponse.builder()

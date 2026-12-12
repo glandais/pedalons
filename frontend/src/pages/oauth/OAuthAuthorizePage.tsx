@@ -92,6 +92,8 @@ export function OAuthAuthorizePage() {
                   codeChallenge: request.codeChallenge,
                   codeChallengeMethod: 'S256',
                   state: request.state,
+                  scope: request.scope,
+                  nonce: request.nonce,
                   confirmed: true,
                 },
               })

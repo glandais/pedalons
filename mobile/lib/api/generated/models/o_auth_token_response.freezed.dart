@@ -20,7 +20,9 @@ mixin _$OAuthTokenResponse {
 @JsonKey(name: 'access_token') String get accessToken;/// Always 'Bearer'
 @JsonKey(name: 'token_type') String get tokenType;/// Lifetime of the access token, in seconds
 @JsonKey(name: 'expires_in') int get expiresIn;/// Refresh token, to keep in place of the one presented: it rotates at every refresh. Absent when the refresh came within the grace of a rotation made by another one — keep the token already held.
-@JsonKey(name: 'refresh_token') String? get refreshToken;
+@JsonKey(name: 'refresh_token') String? get refreshToken;/// OpenID Connect ID token (JWT signed with a key of the JWKS). Only when the authorization asked for the openid scope, at the code exchange. It proves who signed in; it does not open the API.
+@JsonKey(name: 'id_token') String? get idToken;/// The scopes granted, when the authorization asked for openid
+ String? get scope;
 /// Create a copy of OAuthTokenResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,20 +36,20 @@ $OAuthTokenResponseCopyWith<OAuthTokenResponse> get copyWith => _$OAuthTokenResp
 @override
 bool operator ==(Object other) {
   final _this = this as OAuthTokenResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OAuthTokenResponse&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.tokenType, _this.tokenType) || other.tokenType == _this.tokenType)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OAuthTokenResponse&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.tokenType, _this.tokenType) || other.tokenType == _this.tokenType)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.idToken, _this.idToken) || other.idToken == _this.idToken)&&(identical(other.scope, _this.scope) || other.scope == _this.scope));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OAuthTokenResponse;
-  return Object.hash(runtimeType,_this.accessToken,_this.tokenType,_this.expiresIn,_this.refreshToken);
+  return Object.hash(runtimeType,_this.accessToken,_this.tokenType,_this.expiresIn,_this.refreshToken,_this.idToken,_this.scope);
 }
 
 @override
 String toString() {
   final _this = this as OAuthTokenResponse;
-  return 'OAuthTokenResponse(accessToken: ${_this.accessToken}, tokenType: ${_this.tokenType}, expiresIn: ${_this.expiresIn}, refreshToken: ${_this.refreshToken})';
+  return 'OAuthTokenResponse(accessToken: ${_this.accessToken}, tokenType: ${_this.tokenType}, expiresIn: ${_this.expiresIn}, refreshToken: ${_this.refreshToken}, idToken: ${_this.idToken}, scope: ${_this.scope})';
 }
 
 
@@ -58,7 +60,7 @@ abstract mixin class $OAuthTokenResponseCopyWith<$Res>  {
   factory $OAuthTokenResponseCopyWith(OAuthTokenResponse value, $Res Function(OAuthTokenResponse) _then) = _$OAuthTokenResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'token_type') String tokenType,@JsonKey(name: 'expires_in') int expiresIn,@JsonKey(name: 'refresh_token') String? refreshToken
+@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'token_type') String tokenType,@JsonKey(name: 'expires_in') int expiresIn,@JsonKey(name: 'refresh_token') String? refreshToken,@JsonKey(name: 'id_token') String? idToken, String? scope
 });
 
 
@@ -75,12 +77,14 @@ class _$OAuthTokenResponseCopyWithImpl<$Res>
 
 /// Create a copy of OAuthTokenResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? tokenType = null,Object? expiresIn = null,Object? refreshToken = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? tokenType = null,Object? expiresIn = null,Object? refreshToken = freezed,Object? idToken = freezed,Object? scope = freezed,}) {
   return _then(OAuthTokenResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,tokenType: null == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
 as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
 as int,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,idToken: freezed == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
+as String?,scope: freezed == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -166,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn, @JsonKey(name: 'refresh_token')  String? refreshToken)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'id_token')  String? idToken,  String? scope)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OAuthTokenResponse() when $default != null:
-return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshToken);case _:
+return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshToken,_that.idToken,_that.scope);case _:
   return orElse();
 
 }
@@ -187,10 +191,10 @@ return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshT
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn, @JsonKey(name: 'refresh_token')  String? refreshToken)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'id_token')  String? idToken,  String? scope)  $default,) {final _that = this;
 switch (_that) {
 case _OAuthTokenResponse():
-return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshToken);case _:
+return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshToken,_that.idToken,_that.scope);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +211,10 @@ return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshT
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn, @JsonKey(name: 'refresh_token')  String? refreshToken)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'id_token')  String? idToken,  String? scope)?  $default,) {final _that = this;
 switch (_that) {
 case _OAuthTokenResponse() when $default != null:
-return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshToken);case _:
+return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshToken,_that.idToken,_that.scope);case _:
   return null;
 
 }
@@ -222,7 +226,7 @@ return $default(_that.accessToken,_that.tokenType,_that.expiresIn,_that.refreshT
 @JsonSerializable()
 
 class _OAuthTokenResponse implements OAuthTokenResponse {
-  const _OAuthTokenResponse({@JsonKey(name: 'access_token') required this.accessToken, @JsonKey(name: 'token_type') required this.tokenType, @JsonKey(name: 'expires_in') required this.expiresIn, @JsonKey(name: 'refresh_token') this.refreshToken});
+  const _OAuthTokenResponse({@JsonKey(name: 'access_token') required this.accessToken, @JsonKey(name: 'token_type') required this.tokenType, @JsonKey(name: 'expires_in') required this.expiresIn, @JsonKey(name: 'refresh_token') this.refreshToken, @JsonKey(name: 'id_token') this.idToken, this.scope});
   factory _OAuthTokenResponse.fromJson(Map<String, dynamic> json) => _$OAuthTokenResponseFromJson(json);
 
 /// Access token, sent as « Authorization: Bearer … » on every API call
@@ -233,6 +237,10 @@ class _OAuthTokenResponse implements OAuthTokenResponse {
 @override@JsonKey(name: 'expires_in') final  int expiresIn;
 /// Refresh token, to keep in place of the one presented: it rotates at every refresh. Absent when the refresh came within the grace of a rotation made by another one — keep the token already held.
 @override@JsonKey(name: 'refresh_token') final  String? refreshToken;
+/// OpenID Connect ID token (JWT signed with a key of the JWKS). Only when the authorization asked for the openid scope, at the code exchange. It proves who signed in; it does not open the API.
+@override@JsonKey(name: 'id_token') final  String? idToken;
+/// The scopes granted, when the authorization asked for openid
+@override final  String? scope;
 
 /// Create a copy of OAuthTokenResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +255,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OAuthTokenResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OAuthTokenResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.idToken, idToken) || other.idToken == idToken)&&(identical(other.scope, scope) || other.scope == scope));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,accessToken,tokenType,expiresIn,refreshToken);
+    return Object.hash(runtimeType,accessToken,tokenType,expiresIn,refreshToken,idToken,scope);
 }
 
 @override
 String toString() {
-    return 'OAuthTokenResponse(accessToken: $accessToken, tokenType: $tokenType, expiresIn: $expiresIn, refreshToken: $refreshToken)';
+    return 'OAuthTokenResponse(accessToken: $accessToken, tokenType: $tokenType, expiresIn: $expiresIn, refreshToken: $refreshToken, idToken: $idToken, scope: $scope)';
 }
 
 
@@ -269,7 +277,7 @@ abstract mixin class _$OAuthTokenResponseCopyWith<$Res> implements $OAuthTokenRe
   factory _$OAuthTokenResponseCopyWith(_OAuthTokenResponse value, $Res Function(_OAuthTokenResponse) _then) = __$OAuthTokenResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'token_type') String tokenType,@JsonKey(name: 'expires_in') int expiresIn,@JsonKey(name: 'refresh_token') String? refreshToken
+@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'token_type') String tokenType,@JsonKey(name: 'expires_in') int expiresIn,@JsonKey(name: 'refresh_token') String? refreshToken,@JsonKey(name: 'id_token') String? idToken, String? scope
 });
 
 
@@ -286,12 +294,14 @@ class __$OAuthTokenResponseCopyWithImpl<$Res>
 
 /// Create a copy of OAuthTokenResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? tokenType = null,Object? expiresIn = null,Object? refreshToken = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? tokenType = null,Object? expiresIn = null,Object? refreshToken = freezed,Object? idToken = freezed,Object? scope = freezed,}) {
   return _then(_OAuthTokenResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,tokenType: null == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
 as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
 as int,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,idToken: freezed == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
+as String?,scope: freezed == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

@@ -61,7 +61,7 @@ class AccessTokenDomainTest extends AbstractResourceTest {
     given()
         .header("X-Forwarded-Host", OTHER_HOST)
         .auth()
-        .oauth2(jwtService.generateAccessToken(sameEmailElsewhere))
+        .oauth2(testTokens.site(sameEmailElsewhere))
         .when()
         .get("/api/users/me")
         .then()

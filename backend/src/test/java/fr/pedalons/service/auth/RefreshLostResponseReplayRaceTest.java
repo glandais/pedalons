@@ -102,13 +102,13 @@ class RefreshLostResponseReplayRaceTest extends AbstractBaseTest {
   @Test
   void lostDeviceRefreshResponse_thenRetryInGrace_thenRefreshAfterGrace_keepsTheDevicePaired() {
     User user = dataService.createVerifiedUser("karoo-lost@example.com", "Karoo Lost");
-    String stored = dataService.createRefreshTokenForUser(user);
+    String stored = dataService.createRefreshTokenForUser(user, "karoo");
     Long sessionId = sessionIdOf(stored);
 
     // The device refresh commits, the Bluetooth-bridged response is lost.
-    deviceAuthService.refreshToken(stored, "karoo");
+    deviceAuthService.refreshToken(stored);
 
-    DeviceTokenResponse retry = deviceAuthService.refreshToken(stored, "karoo");
+    DeviceTokenResponse retry = deviceAuthService.refreshToken(stored);
     if (retry.refreshToken() != null) {
       stored = retry.refreshToken();
     }
@@ -117,7 +117,7 @@ class RefreshLostResponseReplayRaceTest extends AbstractBaseTest {
     String presented = stored;
 
     assertDoesNotThrow(
-        () -> deviceAuthService.refreshToken(presented, "karoo"),
+        () -> deviceAuthService.refreshToken(presented),
         "the Karoo ends in TOKEN_INVALID and must be re-paired after one lost response");
     assertFalse(isRevoked(sessionId));
   }

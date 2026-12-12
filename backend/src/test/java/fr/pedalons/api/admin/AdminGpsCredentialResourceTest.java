@@ -33,8 +33,7 @@ class AdminGpsCredentialResourceTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     adminToken =
-        jwtService.generateAccessToken(
-            dataService.createPlatformAdminUser("admin@example.com", "Platform Admin"));
+        testTokens.site(dataService.createPlatformAdminUser("admin@example.com", "Platform Admin"));
     credentialsPath =
         "/api/admin/domains/" + TsidUtils.toString(domain.getId()) + "/gps-credentials";
   }

@@ -7,6 +7,7 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An authorization code of the OAuth 2.0 authorization code flow (RFC 6749 §4.1), bound to the
@@ -37,6 +38,14 @@ public class OAuthAuthorizationCode {
   /** {@code BASE64URL(SHA-256(code_verifier))}: only who sent the request can redeem the code. */
   @Column(name = "code_challenge", nullable = false, length = 100)
   private String codeChallenge;
+
+  /** The scopes granted, kept only when they include {@code openid} (docs/LEDGER_*.md API-268). */
+  @Column(name = "scope", length = 100)
+  private @Nullable String scope;
+
+  /** The {@code nonce} the application sent, copied into the id_token (docs/LEDGER_*.md API-268). */
+  @Column(name = "nonce", length = 500)
+  private @Nullable String nonce;
 
   @Column(name = "domain_id", nullable = false)
   private Long domainId;

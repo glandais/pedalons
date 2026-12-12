@@ -4,6 +4,7 @@
 
 import 'package:dio/dio.dart' hide Headers;
 
+import 'clients/o_auth_client.dart';
 import 'clients/admin_domains_client.dart';
 import 'clients/admin_elevation_client.dart';
 import 'clients/admin_reports_client.dart';
@@ -27,7 +28,6 @@ import 'clients/gpx_previews_client.dart';
 import 'clients/invitations_client.dart';
 import 'clients/changes_client.dart';
 import 'clients/notifications_client.dart';
-import 'clients/o_auth_client.dart';
 import 'clients/publications_client.dart';
 import 'clients/moderation_client.dart';
 import 'clients/router_client.dart';
@@ -56,7 +56,7 @@ import 'clients/team_webhook_client.dart';
 import 'clients/tiles_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v19.1.0`.
+/// Pedalons API `v19.2.0`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -69,8 +69,9 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '19.1.0';
+  static String get version => '19.2.0';
 
+  OAuthClient? _oAuth;
   AdminDomainsClient? _adminDomains;
   AdminElevationClient? _adminElevation;
   AdminReportsClient? _adminReports;
@@ -94,7 +95,6 @@ class PedalonsApiClient {
   InvitationsClient? _invitations;
   ChangesClient? _changes;
   NotificationsClient? _notifications;
-  OAuthClient? _oAuth;
   PublicationsClient? _publications;
   ModerationClient? _moderation;
   RouterClient? _router;
@@ -122,6 +122,8 @@ class PedalonsApiClient {
   TeamWebhookClient? _teamWebhook;
   TilesClient? _tiles;
   ServerVersionClient? _serverVersion;
+
+  OAuthClient get oAuth => _oAuth ??= OAuthClient(_dio, baseUrl: _baseUrl);
 
   AdminDomainsClient get adminDomains =>
       _adminDomains ??= AdminDomainsClient(_dio, baseUrl: _baseUrl);
@@ -190,8 +192,6 @@ class PedalonsApiClient {
 
   NotificationsClient get notifications =>
       _notifications ??= NotificationsClient(_dio, baseUrl: _baseUrl);
-
-  OAuthClient get oAuth => _oAuth ??= OAuthClient(_dio, baseUrl: _baseUrl);
 
   PublicationsClient get publications =>
       _publications ??= PublicationsClient(_dio, baseUrl: _baseUrl);

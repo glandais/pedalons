@@ -28,6 +28,12 @@ abstract class OAuthAuthorizeRequest with _$OAuthAuthorizeRequest {
 
     /// Opaque value given back to the application with the code (state)
     String? state,
+
+    /// Space-separated scopes (scope): openid, profile, email. Others are ignored. With openid, the exchange also returns an id_token.
+    String? scope,
+
+    /// Value copied into the id_token (nonce); only with the openid scope
+    String? nonce,
   }) = _OAuthAuthorizeRequest;
 
   factory OAuthAuthorizeRequest.fromJson(Map<String, Object?> json) =>

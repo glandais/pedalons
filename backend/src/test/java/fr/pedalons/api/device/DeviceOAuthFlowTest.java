@@ -300,7 +300,7 @@ class DeviceOAuthFlowTest extends AbstractResourceTest {
     User elsewhere = dataService.createVerifiedUser(other, EMAIL1, "Same address, other site");
     JsonPath codes = start();
 
-    complete(jwtService.generateAccessToken(elsewhere), OTHER_HOST, codes.getString("userCode"))
+    complete(testTokens.site(elsewhere), OTHER_HOST, codes.getString("userCode"))
         .statusCode(400)
         .body("code", equalTo("TOKEN_INVALID"));
 

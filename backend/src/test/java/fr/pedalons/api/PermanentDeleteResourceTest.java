@@ -605,7 +605,7 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
     given()
         .header("X-Forwarded-Host", "other.example.com")
         .auth()
-        .oauth2(jwtService.generateAccessToken(stranger))
+        .oauth2(testTokens.site(stranger))
         .delete("/api/teams/" + team1Slug + "/posts/" + post.getSlug() + "/permanent")
         .then()
         .statusCode(404);

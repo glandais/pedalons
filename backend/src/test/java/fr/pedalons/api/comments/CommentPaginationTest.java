@@ -249,7 +249,7 @@ class CommentPaginationTest extends AbstractResourceTest {
     given()
         .header("X-Forwarded-Host", "other.localhost")
         .auth()
-        .oauth2(jwtService.generateAccessToken(otherUser))
+        .oauth2(testTokens.site(otherUser))
         .when()
         .get(ridePath)
         .then()

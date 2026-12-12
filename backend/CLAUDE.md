@@ -106,7 +106,7 @@ and the standalone `Passkey` / `GpsServiceConnection` use hard delete.
 
 ## Security & Authorization
 
-- **JWT**: `JwtService` generates tokens with claims: email, userId, displayName, domainId, groups. 15 min expiry, 30-day refresh tokens.
+- **JWT**: `JwtService` generates tokens with claims: email, userId, displayName, domainId, groups (and, in the target form, `sub` = the member's id, `iss` = the domain's URL, `aud`, `client_id`, `sid`, header `typ: at+jwt`, `kid`). 15 min expiry, 30-day refresh tokens. `pedalons.auth.jwt.oidc-form` chooses the form **issued**; `AccessTokenPrincipalFactory` accepts both, and keys come from `JwtKeys` (`accepted/` for a rotation). Two deployments, rotation: `docs/OPERATIONS.md` « Token form (API-268) » (ledger `API-268`).
 - **`@CheckAccess(entityType=..., action=...)`**: Method-level interceptor on services. `CheckAccessInterceptor` extracts parameters (teamSlug, entitySlug) and delegates to `SecurityVerifier`.
 - **Request context**: `PedalonsQueryContext` (RequestScoped) holds current user/domain. `DomainResolver` resolves domain from `X-Forwarded-Host` → `Host` header.
 - **Other annotations**: `@Public` (no login required), `@Admin`, `@Logged`. Every service method a
@@ -115,9 +115,10 @@ and the standalone `Passkey` / `GpsServiceConnection` use hard delete.
   the method needs no login, so put it only where that is true.
 - **Name-bound filters** (`@TileTokenAuth` → `TileTokenFilter`, `@BiketeamM2M` → `BiketeamM2MFilter`):
   the token or shared secret authenticates only the methods carrying the annotation, nothing else.
-- **Applications and devices** (token with `sid`: OAuth, Karoo, Garmin) are refused on
+- **Applications and devices** (a session with `AuthSession.deviceClient`: OAuth, Karoo, Garmin; read on the session through `CallerSession`, never from the presence of `sid`, which every token now carries) are refused on
   `@MemberSessionOnly` methods and never get the platform admin bypass: ask
   `PedalonsQueryContext.isPlatformAdmin()` about the caller, never `User.isPlatformAdmin()` (ledger `API-203`).
+- **Forging a token in a test**: `TestTokens` (`src/test/java/fr/pedalons/util`) signs the previous form, the target form, an `id_token`, an expired one or one with a foreign `iss`; never rebuild the claims by hand.
 - The full model (roles, access checkers, permission matrix) is in [SECURITY.md](SECURITY.md).
 
 ## Query Builder

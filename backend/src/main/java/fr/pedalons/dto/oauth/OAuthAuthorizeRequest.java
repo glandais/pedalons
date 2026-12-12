@@ -53,4 +53,15 @@ public record OAuthAuthorizeRequest(
             required = true)
         @NotNull
         @AssertTrue
-        Boolean confirmed) {}
+        Boolean confirmed,
+    @Schema(
+            description =
+                "Space-separated scopes (scope): openid, profile, email. Others are ignored."
+                    + " With openid, the exchange also returns an id_token.")
+        @Nullable
+        @Size(max = 500)
+        String scope,
+    @Schema(description = "Value copied into the id_token (nonce); only with the openid scope")
+        @Nullable
+        @Size(max = 500)
+        String nonce) {}

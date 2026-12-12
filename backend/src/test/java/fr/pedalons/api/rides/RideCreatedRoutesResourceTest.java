@@ -172,8 +172,7 @@ class RideCreatedRoutesResourceTest extends AbstractResourceTest {
     User admin = dataService.createPlatformAdminUser("admin@example.com", "Platform Admin");
 
     for (String token :
-        List.of(
-            getAccessToken(USER1), getAccessToken(USER3), jwtService.generateAccessToken(admin))) {
+        List.of(getAccessToken(USER1), getAccessToken(USER3), testTokens.site(admin))) {
       given()
           .auth()
           .oauth2(token)

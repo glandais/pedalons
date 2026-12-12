@@ -133,7 +133,7 @@ class TeamWeatherResourceTest extends AbstractResourceTest {
     read(getAccessToken(USER2)).then().statusCode(200);
     read(getAccessToken(USER1)).then().statusCode(200);
     User admin = dataService.createPlatformAdminUser("admin@example.com", "Platform Admin");
-    read(jwtService.generateAccessToken(admin)).then().statusCode(200);
+    read(testTokens.site(admin)).then().statusCode(200);
     get(
             getAccessToken(USER1),
             "unknown-team",

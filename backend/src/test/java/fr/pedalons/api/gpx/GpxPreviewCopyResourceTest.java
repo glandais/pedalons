@@ -227,7 +227,7 @@ class GpxPreviewCopyResourceTest extends AbstractResourceTest {
 
     given()
         .auth()
-        .oauth2(jwtService.generateAccessToken(stranger))
+        .oauth2(testTokens.site(stranger))
         .header("X-Forwarded-Host", "other.example.com")
         .contentType(MediaType.APPLICATION_JSON)
         .body(new GpxPreviewCopyRequest("Copie étrangère"))

@@ -160,9 +160,6 @@ public class DeviceOAuthResource {
   public Response token(@Valid DeviceTokenRequest request) {
     DeviceTokenResponse response;
 
-    // Determine client ID for refresh token grants
-    String clientId = DEFAULT_CLIENT_ID;
-
     switch (request.grantType()) {
       case DeviceTokenRequest.DEVICE_CODE_GRANT -> {
         if (request.deviceCode() == null || request.deviceCode().isBlank()) {
@@ -178,7 +175,7 @@ public class DeviceOAuthResource {
               .entity(ErrorResponse.badRequest())
               .build();
         }
-        response = deviceAuthService.refreshToken(request.refreshToken(), clientId);
+        response = deviceAuthService.refreshToken(request.refreshToken());
       }
       default -> {
         return Response.status(Response.Status.BAD_REQUEST)

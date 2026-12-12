@@ -3,6 +3,7 @@
 // ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
 
 // Clients
+export 'clients/o_auth_client.dart';
 export 'clients/admin_domains_client.dart';
 export 'clients/admin_elevation_client.dart';
 export 'clients/admin_reports_client.dart';
@@ -26,7 +27,6 @@ export 'clients/gpx_previews_client.dart';
 export 'clients/invitations_client.dart';
 export 'clients/changes_client.dart';
 export 'clients/notifications_client.dart';
-export 'clients/o_auth_client.dart';
 export 'clients/publications_client.dart';
 export 'clients/moderation_client.dart';
 export 'clients/router_client.dart';
@@ -189,6 +189,8 @@ export 'models/incompatible_visibility_details.dart';
 export 'models/instant.dart';
 export 'models/invitation_preview_dto.dart';
 export 'models/invitation_status.dart';
+export 'models/json_web_key_dto.dart';
+export 'models/json_web_key_set_dto.dart';
 export 'models/line_elevation_request.dart';
 export 'models/line_elevation_response.dart';
 export 'models/list_view_mode.dart';
@@ -230,7 +232,9 @@ export 'models/notification_type.dart';
 export 'models/o_auth_authorize_request.dart';
 export 'models/o_auth_authorize_response.dart';
 export 'models/o_auth_error_response.dart';
+export 'models/o_auth_server_metadata.dart';
 export 'models/o_auth_token_response.dart';
+export 'models/oidc_user_info_response.dart';
 export 'models/otp_request.dart';
 export 'models/outcome.dart';
 export 'models/paired_device_dto.dart';
@@ -438,6 +442,7 @@ export 'models/wind_direction.dart';
 export 'models/wind_dto.dart';
 export 'models/wind_exposure_dto.dart';
 export 'models/wind_segment_dto.dart';
+export 'models/oauth_revoke_request.dart';
 export 'models/oauth_token_request.dart';
 export 'models/ad_dto_location_geometry.dart';
 export 'models/ad_edit_dto_location_geometry.dart';

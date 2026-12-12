@@ -11,6 +11,10 @@ export interface OAuthAuthorizeParams {
   redirectUri: string
   codeChallenge: string
   state?: string
+  /** Space-separated scopes asked for (docs/LEDGER_*.md API-268); the backend keeps the ones it knows. */
+  scope?: string
+  /** Copied into the id_token when `openid` is granted. */
+  nonce?: string
 }
 
 /**
@@ -47,6 +51,8 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
   const redirectUri = search.get('redirect_uri')?.trim()
   const codeChallenge = search.get('code_challenge')
   const state = search.get('state') ?? undefined
+  const scope = search.get('scope') ?? undefined
+  const nonce = search.get('nonce') ?? undefined
 
   if (
     search.get('response_type') !== 'code' ||
@@ -58,11 +64,13 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
     !isUsableRedirectUri(redirectUri) ||
     !codeChallenge ||
     !CODE_CHALLENGE.test(codeChallenge) ||
-    (state !== undefined && state.length > 500)
+    (state !== undefined && state.length > 500) ||
+    (scope !== undefined && (scope.length > 500 || INVISIBLE.test(scope))) ||
+    (nonce !== undefined && (nonce.length > 500 || INVISIBLE.test(nonce)))
   ) {
     return null
   }
-  return { clientId, redirectUri, codeChallenge, state }
+  return { clientId, redirectUri, codeChallenge, state, scope, nonce }
 }
 
 /**

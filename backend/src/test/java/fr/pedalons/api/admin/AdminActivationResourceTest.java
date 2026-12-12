@@ -75,7 +75,7 @@ class AdminActivationResourceTest extends AbstractResourceTest {
     JsonPath body =
         given()
             .auth()
-            .oauth2(jwtService.generateAccessToken(platformAdmin))
+            .oauth2(testTokens.site(platformAdmin))
             .queryParam("weeks", 4)
             .when()
             .get("/api/admin/domains/activation")
@@ -146,7 +146,7 @@ class AdminActivationResourceTest extends AbstractResourceTest {
     String body =
         given()
             .auth()
-            .oauth2(jwtService.generateAccessToken(platformAdmin))
+            .oauth2(testTokens.site(platformAdmin))
             .when()
             .get("/api/admin/domains/activation")
             .then()

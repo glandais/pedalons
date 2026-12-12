@@ -2,7 +2,8 @@
 
 Plan du 2026-12-12, issu d'un audit en lecture seule du backend, du site et de l'app (commit `93a57ba32`, contrat
 `19.0.1`). Hors périmètre : l'appairage des compteurs GPS (Karoo, Garmin) et les jetons de calendrier ICS. Rien
-n'est codé.
+n'était codé à cette date ; le lot 1 l'a été le jour même (contrat `19.2.0`, tests backend à lancer, e2e écrit, recette et deux
+déploiements à faire).
 
 Ledger : `API-201` (rouverte), `API-268` à `API-271`, `WEB-316`, `WEB-317`, `MOB-248`, `LEGAL-31` ; les défauts
 relevés au passage sont `SEC-56` à `SEC-59`, `SEC-60`, `API-272`, `MOB-247`, `MOB-249` et `MOB-250`.
@@ -66,6 +67,8 @@ contrat, `PairedDeviceType` sans valeur nouvelle. `API-203` et `API-94` tiennent
 L'ordre est 1, 2, puis 3 et 4 dans l'ordre qu'on veut (ils ne dépendent que de 2), 5 en dernier.
 
 ### Lot 1 — socle OIDC (`API-268`)
+
+État : codé (2026-12-12), en attente des tests backend, de l'e2e et de la recette ; deux déploiements, `docs/OPERATIONS.md` « Token form (API-268) ».
 
 Ce que tout le reste suppose : un jeton qu'un tiers peut vérifier et attribuer.
 
@@ -138,7 +141,7 @@ qui tient le secret de l'échange, pas le script de la page.
 2. Le domaine principal authentifie la personne, ou la reconnaît si elle y a déjà une session, puis renvoie un code
    à l'alias. Pas d'écran de consentement : le client est interne.
 3. `GET /api/auth/central/callback` sur l'alias vérifie `state`, échange le code, ouvre une **session de membre**
-   (sans `sid`) et pose le cookie `refresh_token` de l'alias, puis renvoie vers `next` (validé comme `safeNextPath`).
+   (`deviceClient` nul ; son jeton porte `sid` et l'`iss` du domaine parent) et pose le cookie `refresh_token` de l'alias, puis renvoie vers `next` (validé comme `safeNextPath`).
 
 Règles :
 

@@ -218,12 +218,11 @@ public class DeviceAuthService {
    * Refresh an access token using a refresh token.
    *
    * @param refreshToken The refresh token
-   * @param clientId The client identifier for the new access token
    * @return Token response with new access token
    */
   @Transactional
   @Public
-  public DeviceTokenResponse refreshToken(String refreshToken, String clientId) {
+  public DeviceTokenResponse refreshToken(String refreshToken) {
     // Rotated like the site's and the app's (docs/LEDGER_*.md SEC-11, SEC-27): the device keeps the
     // refreshToken of the answer, and a device whose refresh raced another keeps the one it has.
     RefreshTokenRotation.Refresh refresh =
@@ -232,6 +231,12 @@ public class DeviceAuthService {
             session -> {
               if (!session.isValid()) {
                 throw new BadRequestException(ErrorCode.SESSION_EXPIRED);
+              }
+              // The site's and the app's sessions refresh on /api/auth/refresh: refreshed here, a
+              // member's refresh token would get a delegated-looking token with a member's rights
+              // (docs/LEDGER_*.md API-268).
+              if (session.getDeviceClient() == null) {
+                throw new BadRequestException(ErrorCode.TOKEN_INVALID);
               }
               // An external application refreshes on /api/oauth/token (docs/LEDGER_*.md API-199).
               if (session.isOAuthApplication()) {
@@ -245,7 +250,7 @@ public class DeviceAuthService {
     User user = session.getUser();
 
     return DeviceTokenResponse.builder()
-        .accessToken(deviceJwtService.generateAccessToken(user, clientId, session.getId()))
+        .accessToken(deviceJwtService.generateAccessToken(user, session))
         .tokenType("Bearer")
         .expiresIn(deviceJwtService.getAccessTokenExpirySeconds())
         .refreshToken(refresh.nextToken())
@@ -323,7 +328,7 @@ public class DeviceAuthService {
     session.setDeviceClient(clientId);
     authSessionRepository.persist(session);
     // After the persist: the access token names the session, which unpairing revokes.
-    String accessToken = deviceJwtService.generateAccessToken(user, clientId, session.getId());
+    String accessToken = deviceJwtService.generateAccessToken(user, session);
 
     userRepository.recordLogin(user.getId());
 

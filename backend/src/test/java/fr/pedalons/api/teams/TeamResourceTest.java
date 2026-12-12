@@ -492,7 +492,7 @@ class TeamResourceTest extends AbstractResourceTest {
     var admin = dataService.createPlatformAdminUser("toggles-admin@example.com", "Platform Admin");
     given()
         .auth()
-        .oauth2(jwtService.generateAccessToken(admin))
+        .oauth2(testTokens.site(admin))
         .contentType("application/json")
         .body(teamPutBody("PUBLIC", ", \"enableGroupCapacity\": false"))
         .when()

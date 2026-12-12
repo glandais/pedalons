@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -448,5 +449,146 @@ class OAuthFlowTest extends AbstractResourceTest {
         .body("paths", hasKey("/api/download/public/images/{teamSlug}/{assetId}/{size}"))
         .body("paths", hasKey("/api/download/public/avatars/{fileId}/{size}"))
         .body("paths", hasKey("/api/gpx-previews/{previewId}/gpx"));
+  }
+
+  // --- OpenID Connect (docs/LEDGER_*.md API-268) ---
+
+  private static Map<String, String> params(String location) {
+    Map<String, String> params = new HashMap<>();
+    for (String pair : location.substring(location.indexOf('?') + 1).split("&")) {
+      String[] kv = pair.split("=", 2);
+      params.put(kv[0], URLDecoder.decode(kv[1], StandardCharsets.UTF_8));
+    }
+    return params;
+  }
+
+  private JsonPath connectWith(String scope, String nonce) {
+    Map<String, Object> body = approval(REDIRECT);
+    if (scope != null) {
+      body.put("scope", scope);
+    }
+    if (nonce != null) {
+      body.put("nonce", nonce);
+    }
+    String location = authorize(USER1, body).statusCode(200).extract().path("redirectUri");
+    return exchange(params(location).get("code"), CLIENT, REDIRECT, VERIFIER)
+        .statusCode(200)
+        .extract()
+        .jsonPath();
+  }
+
+  private static JsonPath part(String jwt, int index) {
+    return new JsonPath(
+        new String(Base64.getUrlDecoder().decode(jwt.split("\\.")[index]), StandardCharsets.UTF_8));
+  }
+
+  @Test
+  void approve_addsTheIssuerAfterTheCodeAndTheState() {
+    Map<String, String> params = approve(USER1, REDIRECT);
+
+    assertEquals("http://localhost:5173", params.get("iss"));
+    String location =
+        authorize(USER1, approval(REDIRECT)).statusCode(200).extract().path("redirectUri");
+    assertTrue(
+        location.matches(".*[?&]code=[^&]+&state=[^&]+&iss=http%3A%2F%2Flocalhost%3A5173$"),
+        location);
+  }
+
+  @Test
+  void exchange_withOpenid_returnsAnIdTokenForTheApplication() {
+    JsonPath tokens = connectWith("openid email unknown", "n-0S6_WzA2Mj");
+
+    assertEquals("openid email", tokens.getString("scope"));
+    String idToken = tokens.getString("id_token");
+    JsonPath header = part(idToken, 0);
+    JsonPath claims = part(idToken, 1);
+    assertEquals("RS256", header.getString("alg"));
+    assertTrue(!"at+jwt".equalsIgnoreCase(header.getString("typ")));
+    assertTrue(header.getString("kid") != null);
+    assertEquals("http://localhost:5173", claims.getString("iss"));
+    assertEquals(fr.pedalons.common.TsidUtils.toString(user1.getId()), claims.getString("sub"));
+    assertEquals(CLIENT, claims.getString("aud"));
+    assertEquals("n-0S6_WzA2Mj", claims.getString("nonce"));
+    assertEquals(900, claims.getLong("exp") - claims.getLong("iat"));
+    for (String absent : List.of("sid", "groups", "userId", "domainId", "email")) {
+      assertTrue(claims.get(absent) == null, absent);
+    }
+    try {
+      byte[] digest =
+          MessageDigest.getInstance("SHA-256")
+              .digest(tokens.getString("access_token").getBytes(StandardCharsets.US_ASCII));
+      assertEquals(
+          Base64.getUrlEncoder()
+              .withoutPadding()
+              .encodeToString(java.util.Arrays.copyOf(digest, 16)),
+          claims.getString("at_hash"));
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  @Test
+  void exchange_withoutOpenidOrWithTheOldBody_returnsNoIdTokenNorScope() {
+    JsonPath plain = connectWith("profile email", null);
+    assertTrue(plain.get("id_token") == null);
+    assertTrue(plain.get("scope") == null);
+
+    JsonPath old = connectWith(null, null);
+    assertTrue(old.get("id_token") == null);
+    assertTrue(old.get("scope") == null);
+
+    assertEquals("openid", connectWith("openid read", null).getString("scope"));
+  }
+
+  @Test
+  void refresh_returnsNoIdToken() {
+    JsonPath tokens = connectWith("openid", "n1");
+
+    refresh(tokens.getString("refresh_token"))
+        .statusCode(200)
+        .body("$", not(hasKey("id_token")))
+        .body("$", not(hasKey("scope")));
+  }
+
+  @Test
+  void anIdTokenOpensNothing() {
+    String idToken = connectWith("openid", "n1").getString("id_token");
+
+    given().auth().oauth2(idToken).when().get("/api/users/me").then().statusCode(401);
+    given().auth().oauth2(idToken).when().get("/api/oauth/userinfo").then().statusCode(401);
+  }
+
+  @Test
+  void approve_refusesAnInvisibleOrTooLongScopeOrNonce_andAReservedClientId() {
+    Map<String, Object> body = approval(REDIRECT);
+    body.put("nonce", "a\u202Eb");
+    authorize(USER1, body).statusCode(400);
+    body.put("nonce", "x".repeat(501));
+    authorize(USER1, body).statusCode(400);
+    body = approval(REDIRECT);
+    body.put("scope", "openid\u200Bemail");
+    authorize(USER1, body).statusCode(400);
+
+    for (String reserved : List.of("pedalons", "Karoo", "garmin", "a:b", "https://x/api")) {
+      body = approval(REDIRECT);
+      body.put("clientId", reserved);
+      authorize(USER1, body).statusCode(400);
+    }
+  }
+
+  @Test
+  void theContractListsTheOidcEndpoints_withoutAnOAuth2SecurityScheme() {
+    given()
+        .when()
+        .get("/api/openapi?format=json")
+        .then()
+        .statusCode(200)
+        .body("paths", hasKey("/.well-known/openid-configuration"))
+        .body("paths", hasKey("/.well-known/oauth-authorization-server"))
+        .body("paths", hasKey("/api/oauth/jwks"))
+        .body("paths", hasKey("/api/oauth/userinfo"))
+        .body("paths", hasKey("/api/oauth/revoke"))
+        .body("components.securitySchemes", not(hasKey("oauth2")))
+        .body("components.securitySchemes", not(hasKey("openIdConnect")));
   }
 }

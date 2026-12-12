@@ -1575,11 +1575,18 @@ public class TestDataService {
    */
   @Transactional
   public String createRefreshTokenForUser(User user) {
+    return createRefreshTokenForUser(user, null);
+  }
+
+  /** Same, for a session held by a paired device or an application ({@code deviceClient}). */
+  @Transactional
+  public String createRefreshTokenForUser(User user, @Nullable String deviceClient) {
     String rawToken = generateSecureToken();
     String tokenHash = hashToken(rawToken);
     var session =
         new fr.pedalons.domain.auth.AuthSession(
             user, tokenHash, java.time.Instant.now().plusSeconds(30 * 24 * 60 * 60));
+    session.setDeviceClient(deviceClient);
     authSessionRepository.persistAndFlush(session);
     return rawToken;
   }

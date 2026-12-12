@@ -111,9 +111,7 @@ class RouteLastUsedResourceTest extends AbstractResourceTest {
   @Test
   void lastUsedAt_onlyForModerators() {
     User admin = dataService.createPlatformAdminUser("admin@example.com", "Platform Admin");
-    String[] moderators = {
-      getAccessToken(USER1), getAccessToken(USER2), jwtService.generateAccessToken(admin)
-    };
+    String[] moderators = {getAccessToken(USER1), getAccessToken(USER2), testTokens.site(admin)};
     for (String token : moderators) {
       for (String view : List.of("", "?view=COMPACT")) {
         as(token, teamList() + view)

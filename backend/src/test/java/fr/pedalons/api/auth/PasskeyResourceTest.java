@@ -30,7 +30,7 @@ class PasskeyResourceTest extends AbstractResourceTest {
   protected void setUp() {
     super.setUp();
     user = dataService.createVerifiedUser("passkey@example.com", "Passkey User");
-    accessToken = jwtService.generateAccessToken(user);
+    accessToken = testTokens.site(user);
   }
 
   // --- Registration Options tests ---

@@ -15,8 +15,11 @@ import fr.pedalons.dto.oauth.OAuthTokenResponse;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
 import fr.pedalons.repository.user.UserRepository;
+import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.auth.RefreshTokenRotation;
+import fr.pedalons.service.auth.TokenClaims;
 import fr.pedalons.service.device.DeviceJwtService;
+import fr.pedalons.service.security.AccessTokenVerifier;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
@@ -97,6 +100,8 @@ public class OAuthService {
   @Inject RefreshTokenRotation refreshTokenRotation;
   @Inject DomainResolver domainResolver;
   @Inject PedalonsQueryContext pedalonsQueryContext;
+  @Inject IdTokenService idTokenService;
+  @Inject AccessTokenVerifier accessTokenVerifier;
 
   /**
    * The signed-in member approved the request: mints the code and builds where the browser goes.
@@ -111,10 +116,16 @@ public class OAuthService {
     Long userId = pedalonsQueryContext.getUserId();
     String clientId = request.clientId().trim();
     String redirectUri = request.redirectUri().trim();
-    if (INVISIBLE.matcher(clientId).find()) {
+    if (INVISIBLE.matcher(clientId).find() || TokenClaims.isReservedClientId(clientId)) {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
     checkRedirectUri(redirectUri);
+    String nonce = request.nonce();
+    if ((request.scope() != null && INVISIBLE.matcher(request.scope()).find())
+        || (nonce != null && INVISIBLE.matcher(nonce).find())) {
+      throw new BadRequestException(ErrorCode.BAD_REQUEST);
+    }
+    String granted = OAuthScopes.grant(request.scope());
 
     User user =
         userRepository
@@ -122,7 +133,7 @@ public class OAuthService {
             .orElseThrow(() -> new BadRequestException(ErrorCode.TOKEN_INVALID));
 
     String code = generateSecureToken();
-    authorizationCodeRepository.persist(
+    OAuthAuthorizationCode authorizationCode =
         new OAuthAuthorizationCode(
             hashToken(code),
             clientId,
@@ -130,11 +141,17 @@ public class OAuthService {
             request.codeChallenge(),
             domainId,
             user,
-            Instant.now().plus(CODE_EXPIRY)));
+            Instant.now().plus(CODE_EXPIRY));
+    if (OAuthScopes.hasOpenId(granted)) {
+      authorizationCode.setScope(granted);
+      authorizationCode.setNonce(nonce);
+    }
+    authorizationCodeRepository.persist(authorizationCode);
 
     LOG.infov("OAuth authorization granted by user {0} to client={1}", userId, clientId);
 
-    return new OAuthAuthorizeResponse(withCode(redirectUri, code, request.state()));
+    return new OAuthAuthorizeResponse(
+        withCode(redirectUri, code, request.state(), Issuers.of(domainResolver.getDomain())));
   }
 
   /**
@@ -184,10 +201,21 @@ public class OAuthService {
         user.getId(), authorizationCode.getClientId());
 
     // After the persist: the access token names the session, which revoking it ends at once.
+    String accessToken = deviceJwtService.generateAccessToken(user, session);
+    String scope = authorizationCode.getScope();
+    String idToken =
+        OAuthScopes.hasOpenId(scope)
+            ? idTokenService.issue(
+                user, authorizationCode.getClientId(), authorizationCode.getNonce(), accessToken)
+            : null;
     return Optional.of(
-        tokenResponse(
-            deviceJwtService.generateAccessToken(user, sessionClient, session.getId()),
-            refreshToken));
+        new OAuthTokenResponse(
+            accessToken,
+            "Bearer",
+            deviceJwtService.getAccessTokenExpirySeconds(),
+            refreshToken,
+            idToken,
+            scope));
   }
 
   /**
@@ -220,11 +248,51 @@ public class OAuthService {
     AuthSession session = Objects.requireNonNull(refresh.session());
     return Optional.of(
         tokenResponse(
-            deviceJwtService.generateAccessToken(
-                session.getUser(),
-                Objects.requireNonNull(session.getDeviceClient()),
-                session.getId()),
-            refresh.nextToken()));
+            deviceJwtService.generateAccessToken(session.getUser(), session), refresh.nextToken()));
+  }
+
+  /**
+   * RFC 7009: ends the access of an application from its refresh token (current or previous one) or
+   * its access token. Silent about everything else — an unknown, malformed or expired token, one of
+   * another site or another {@code client_id}, a session of the site, the app or a device — so the
+   * answer tells nothing about the token. Only an application's session ({@code oauth:<id>}) is
+   * ever revoked here.
+   */
+  @Transactional
+  @Public
+  public void revoke(String token, @Nullable String clientId) {
+    String presented = token.trim();
+    Optional<AuthSession> found;
+    if (presented.indexOf('.') >= 0) {
+      // A refresh token is base64url and never holds a dot: this is an access token (a JWT).
+      found =
+          accessTokenVerifier
+              .tryVerify(presented)
+              .flatMap(t -> Optional.ofNullable(t.sessionId()))
+              .flatMap(authSessionRepository::findByIdOptional);
+    } else {
+      String hash = hashToken(presented);
+      found =
+          authSessionRepository
+              .findByRefreshTokenHash(hash)
+              .or(() -> authSessionRepository.findByPreviousRefreshTokenHash(hash));
+    }
+    if (found.isEmpty()) {
+      return;
+    }
+    AuthSession session = found.get();
+    String sessionClient = session.getDeviceClient();
+    if (!session.isOAuthApplication()
+        || sessionClient == null
+        || !session.getUser().getDomain().getId().equals(domainResolver.getDomainId())
+        || (clientId != null
+            && !sessionClient.equals(AuthSession.OAUTH_CLIENT_PREFIX + clientId.trim()))) {
+      return;
+    }
+    session.revoke();
+    LOG.infov(
+        "OAuth access revoked by the application for user {0}, client={1}",
+        session.getUser().getId(), sessionClient);
   }
 
   private static boolean isRefreshable(AuthSession session, Long domainId) {
@@ -237,7 +305,12 @@ public class OAuthService {
 
   private OAuthTokenResponse tokenResponse(String accessToken, @Nullable String refreshToken) {
     return new OAuthTokenResponse(
-        accessToken, "Bearer", deviceJwtService.getAccessTokenExpirySeconds(), refreshToken);
+        accessToken,
+        "Bearer",
+        deviceJwtService.getAccessTokenExpirySeconds(),
+        refreshToken,
+        null,
+        null);
   }
 
   /**
@@ -266,12 +339,15 @@ public class OAuthService {
   }
 
   /** Appended as text: a deep link is not always a URL a builder would take apart and rebuild. */
-  private static String withCode(String redirectUri, String code, @Nullable String state) {
+  private static String withCode(
+      String redirectUri, String code, @Nullable String state, String issuer) {
     StringBuilder url = new StringBuilder(redirectUri);
     url.append(redirectUri.contains("?") ? '&' : '?').append("code=").append(encode(code));
     if (state != null) {
       url.append("&state=").append(encode(state));
     }
+    // RFC 9207: the application checks the code came from the server it asked.
+    url.append("&iss=").append(encode(issuer));
     return url.toString();
   }
 
