@@ -86,7 +86,10 @@ export function SheetDrawModal({
       onClose={requestClose}
       title={title}
       fullScreen
-      zIndex={300}
+      // Mantine's default modal layer, never above it: on a finger the planner opens its fullscreen
+      // editor in a modal of that layer, mounted after this one, which must cover it — at 300 the
+      // editor opened under this window and no tap reached its map. Above the panel's drawer (same
+      // layer) by mounting after it.
       closeOnEscape={!plannerFullscreen && !confirming}
     >
       <Stack gap="md">

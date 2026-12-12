@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MantineProvider } from '@mantine/core'
+import { MantineProvider, getDefaultZIndex } from '@mantine/core'
 import type { TeamDetailDto } from '@/api/dto'
 import type { ComponentProps } from 'react'
 
@@ -99,6 +99,18 @@ describe('SheetDrawModal (WEB-250)', () => {
     expect(Math.max(...zIndexes)).toBe(400)
     fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it("stays under the planner's fullscreen editor, a modal of Mantine's default layer (WEB-260)", () => {
+    renderModal()
+    const window = screen
+      .getByRole('dialog', { name: 'Tracer' })
+      .closest('.mantine-Modal-root') as HTMLElement
+    // On a finger the planner draws in a fullscreen Modal.Root left on the default layer, mounted
+    // after this window: above it, the window covered the editor and no tap reached its map
+    expect(Number(window.style.getPropertyValue('--mb-z-index'))).toBeLessThanOrEqual(
+      getDefaultZIndex('modal')
+    )
   })
 
   describe("the ride's start and finish (WEB-260)", () => {
