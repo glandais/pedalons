@@ -88,7 +88,7 @@ TripWeatherDto? watchTripMapWeather(WidgetRef ref, TripKey key, TripDto trip) =>
 /// refetch perd
 /// ce que la page colorait — [stillShows] vrai avant, faux après —,
 /// pour qu'une prévision revenue ne recolore pas le tracé sans nouveau choix
-/// (plan 2026-10-24-weather-on-map §4, la règle de `RideGroupPage`).
+/// (plan 2026-10-24-weather-on-map §4, la règle de la vue d'un groupe).
 void listenTripMapWindMode(
   WidgetRef ref,
   TripKey key,

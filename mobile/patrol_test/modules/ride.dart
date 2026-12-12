@@ -12,7 +12,7 @@ import 'module.dart';
 /// carry the group page's keys
 /// (`keys.rideGroup.*`). The group helpers below take the same `groupId` either way and pick the
 /// keys of the shape the page has, so a test of joining doesn't care how many groups the ride
-/// has. The group page helpers ([openGroup], [selectGroup]) need two groups or more.
+/// has. The group view helpers ([openGroup], [selectGroup]) need two groups or more.
 ///
 /// A ride of several groups (ledger `MOB-134`, lot 8) puts the registration on each group card:
 /// « Rejoindre » when registered nowhere, « Changer pour A » on the other open cards when
@@ -31,10 +31,10 @@ final class Ride extends Module {
       find.byKey(key, skipOffstage: false).evaluate().isNotEmpty;
 
   /// Whether the ride on screen is a single-group one: its « Personnes inscrites » section is
-  /// built — a ride of several groups has cards instead, one with no group has neither — while
-  /// no group page is open on top.
+  /// built — a ride of several groups has cards instead, or, on a group's view, the group's own
+  /// section (ledger `MOB-244`); one with no group has neither — and no group bar.
   bool get _solo =>
-      _inTree(keys.ride.participantsSection) && !$(keys.rideGroup.page).exists;
+      _inTree(keys.ride.participantsSection) && !_inTree(keys.rideGroup.bar);
 
   Key _joinKey(String groupId) =>
       _solo ? keys.rideGroup.joinButton : keys.ride.groupJoinButton(groupId);
@@ -356,18 +356,18 @@ final class Ride extends Module {
     }
   }
 
-  /// Taps the card of [groupId], which opens the group's page (ledgers `MOB-67`, `MOB-134`): one
-  /// scrolling page, no tabs. A ride of two groups or more only: a single group has no card and no
-  /// page (ledger `MOB-69`).
+  /// Taps the card of [groupId] on the « Tous » view, which opens the group's view in place
+  /// (ledgers `MOB-67`, `MOB-244`): the same page, the group bar on that group. A ride of two
+  /// groups or more only: a single group has no card and no bar (ledger `MOB-69`).
   Future<void> openGroup(String groupId) async {
     if (_solo) {
-      throw TestFailure('a single-group ride has no group page to open');
+      throw TestFailure('a single-group ride has no group view to open');
     }
     await (await scrolledTo(keys.ride.group(groupId))).tap();
-    await $(keys.rideGroup.page).waitUntilExists();
+    await $(keys.rideGroup.departureBlock).waitUntilExists();
   }
 
-  /// Scrolls the group's page down to its Météo section, its last block, and waits until the
+  /// Scrolls the group's view down to its Météo section, near its end, and waits until the
   /// forecast has loaded: the section then shows its timeline or one of its states — for
   /// `OUT_OF_RANGE` or a member's `NO_LOCATION`, its title and a line saying there is nothing to
   /// show (ledger `MOB-134`).
@@ -376,63 +376,67 @@ final class Ride extends Module {
     await scrolledIntoView(keys.rideGroup.weatherSection);
     while ($(keys.rideGroup.weatherLoading).exists) {
       if (DateTime.now().isAfter(deadline)) {
-        throw TestFailure('the group page still loads its weather after 20s');
+        throw TestFailure('the group view still loads its weather after 20s');
       }
       await $.pump(const Duration(milliseconds: 200));
     }
   }
 
-  /// Back from the group's page to the ride.
-  ///
-  /// The ride comes back where it was left — scrolled down to the group's card, its title
-  /// possibly scrolled out of the tree — so what tells it is back is its app bar's `⋯`, which
-  /// no scroll moves, once the group's page is gone.
+  /// Back from the group's view to the whole ride: « Tous » of the group bar, pinned, so always
+  /// on screen (ledger `MOB-244` — the back button would leave the ride).
   Future<void> closeGroup() async {
-    await $(keys.rideGroup.backButton).tap();
-    await waitUntilGone(keys.rideGroup.page);
-    await $(keys.ride.moreButton).waitUntilVisible();
+    await _tapBarChip(keys.rideGroup.allChip);
+    await $(keys.ride.groupsSection).waitUntilExists();
+    await waitUntilGone(keys.rideGroup.departureBlock);
   }
 
-  /// Whether the group's page names [name] as its leader, in « Personnes inscrites » — scrolled
+  /// A pill of the group bar: the row scrolls sideways, so the pill is brought on screen first.
+  Future<void> _tapBarChip(Key chip) async {
+    await $.tester.ensureVisible(find.byKey(chip));
+    await $.pump(const Duration(milliseconds: 300));
+    await $(chip).tap();
+  }
+
+  /// Whether the group's view names [name] as its leader, in « Personnes inscrites » — scrolled
   /// to first: the section is below the route, out of the tree on a phone.
   Future<bool> groupPageShowsLeader(String name) async {
     await scrolledIntoView(keys.rideGroup.participantsSection);
     return shows(keys.rideGroup.leader, name);
   }
 
-  /// Whether the group's page has a leader row at all.
+  /// Whether the group's view has a leader row at all.
   Future<bool> groupPageHasLeader() async {
     await scrolledIntoView(keys.rideGroup.participantsSection);
     return isShown(keys.rideGroup.leader);
   }
 
-  /// « Rejoindre » of the group page's departure block, then waits for its « J'y vais » badge.
+  /// « Rejoindre » of the group view's departure block, then waits for its « J'y vais » badge.
   Future<void> joinFromGroupPage() async {
     await (await scrolledTo(keys.rideGroup.joinButton)).tap();
     await $(keys.rideGroup.goingBadge).waitUntilVisible();
   }
 
-  /// Whether the group page's departure block offers « Changer pour {group} »: registered in
+  /// Whether the group view's departure block offers « Changer pour {group} »: registered in
   /// another group of the ride, this one still open.
   Future<bool> groupPageOffersSwitch() async {
     await scrolledIntoView(keys.rideGroup.departureBlock);
     return isShown(keys.rideGroup.switchButton);
   }
 
-  /// Whether the group page's departure block offers « Rejoindre ».
+  /// Whether the group view's departure block offers « Rejoindre ».
   Future<bool> groupPageOffersJoin() async {
     await scrolledIntoView(keys.rideGroup.departureBlock);
     return isShown(keys.rideGroup.joinButton);
   }
 
-  /// Taps the pill of [groupId] on the group's page.
+  /// Taps the pill of [groupId] in the group bar: its view, in place.
   Future<void> switchGroupPageTo(String groupId) async {
-    await $(keys.rideGroup.groupChip(groupId)).tap();
+    await _tapBarChip(keys.rideGroup.groupChip(groupId));
     await $.pump(const Duration(milliseconds: 300));
   }
 
-  /// Selects [groupId] for the map, the legend and the profile: its card opens the group's page,
-  /// which shares the selection with the ride, and the way back finds it selected. Two groups or
+  /// Selects [groupId] for the map, the legend and the profile: its card opens the group's view,
+  /// which shares the selection with the ride, and « Tous » finds it selected. Two groups or
   /// more: a single group is always the selected one.
   Future<void> selectGroup(String groupId) async {
     await openGroup(groupId);

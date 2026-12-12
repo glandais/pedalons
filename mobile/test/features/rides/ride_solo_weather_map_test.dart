@@ -24,7 +24,7 @@ import '../../support/localization.dart';
 import 'ride_fixtures.dart';
 
 /// La carte du détail d'une **sortie solo** en mode « Météo » (ledger
-/// `MOB-94`) : `RideGroupsMap` sans `onlyGroup`, avec le leg du groupe
+/// `MOB-94`) : `RideGroupsMap` sans `focusGroup`, avec le leg du groupe
 /// unique. Le vent colore le parcours de ce groupe, et lui seul ; les
 /// pastilles n'apparaissent qu'en plein écran ; une sortie à plusieurs
 /// groupes n'a de mode sur sa carte que pour le groupe où la personne est

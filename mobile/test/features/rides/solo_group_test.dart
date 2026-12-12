@@ -24,14 +24,6 @@ void main() {
     });
   });
 
-  group('leavesGroupPage', () {
-    test('zéro ou un groupe : la page du groupe cède la place au détail', () {
-      expect(leavesGroupPage(none), isTrue);
-      expect(leavesGroupPage(one), isTrue);
-      expect(leavesGroupPage(two), isFalse);
-    });
-  });
-
   group('rideOwnLeg', () {
     RideWeatherDto weather(List<WeatherLegDto> legs) =>
         fixtureWeather(status: 'OK', legs: legs);

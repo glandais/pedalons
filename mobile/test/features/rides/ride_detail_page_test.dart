@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pedalons/api/generated/export.dart';
-import 'package:pedalons/config/paths.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
@@ -22,7 +21,6 @@ import 'package:pedalons/features/participants/domain/participant_query.dart';
 import 'package:pedalons/features/participants/presentation/widgets/participants_sheet.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/presentation/pages/ride_detail_page.dart';
-import 'package:pedalons/features/rides/presentation/pages/ride_group_page.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_group_card.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
@@ -260,6 +258,7 @@ void main() {
     String? role,
     List<RouteDetailDto> routes = const <RouteDetailDto>[],
     DateTime? now,
+    bool showAll = true,
   }) {
     return ProviderScope(
       // Pas de nouvel essai : une erreur se lit tout de suite, comme avec la
@@ -286,6 +285,10 @@ void main() {
         home: RideDetailPage(
           teamSlug: ride.team.slug,
           rideSlug: ride.slug,
+          // « Tous » d'abord, même inscrite : ces tests lisent la vue de la
+          // sortie entière ; l'arrivée sur son groupe et la vue d'un groupe
+          // sont dans `ride_detail_group_view_test.dart` (ledger `MOB-244`).
+          showAll: showAll,
           now: now ?? _now,
         ),
       ),
@@ -1467,9 +1470,8 @@ void main() {
       );
     });
 
-    testWidgets('toucher la carte d\'un groupe ouvre sa page', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('toucher la carte d\'un groupe ouvre sa vue, sur place '
+        '(MOB-244)', (WidgetTester tester) async {
       final RideDto ride = twoGroups();
       final GoRouter router = GoRouter(
         routes: <RouteBase>[
@@ -1478,21 +1480,6 @@ void main() {
             builder: (BuildContext _, GoRouterState _) =>
                 RideDetailPage(teamSlug: ride.team.slug, rideSlug: ride.slug),
           ),
-          for (final String path in PathVariants.rideGroup(
-            ':teamSlug',
-            ':rideSlug',
-            ':groupId',
-          ).values)
-            GoRoute(
-              path: path,
-              builder: (BuildContext _, GoRouterState state) => RideGroupPage(
-                teamSlug: state.pathParameters['teamSlug']!,
-                rideSlug: state.pathParameters['rideSlug']!,
-                groupId: state.pathParameters['groupId']!,
-                scrollToWeather:
-                    state.uri.queryParameters['tab'] == kRideGroupWeatherTab,
-              ),
-            ),
         ],
       );
       addTearDown(router.dispose);
@@ -1531,8 +1518,16 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      expect(find.byType(RideGroupPage), findsOneWidget);
+      // Toujours la même page, sans navigation : la vue du groupe.
+      expect(router.routerDelegate.currentConfiguration.uri.path, '/');
       expect(find.byKey(keys.rideGroup.departureBlock), findsOneWidget);
+      expect(find.byKey(keys.ride.group('g1')), findsNothing);
+      expect(
+        tester
+            .widget<PdlChip>(find.byKey(keys.rideGroup.groupChip('g1')))
+            .selected,
+        isTrue,
+      );
       expect(tester.takeException(), isNull);
     });
 

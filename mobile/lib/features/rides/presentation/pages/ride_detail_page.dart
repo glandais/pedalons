@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/rendering.dart' show RenderSliver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,6 +29,7 @@ import '../../../comments/data/comment_repository.dart';
 import '../../../comments/presentation/widgets/comment_thread.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
 import '../../../moderation/presentation/moderation_menu.dart';
+import '../../../participants/providers/participant_list_provider.dart';
 import '../../../participants/presentation/widgets/participants_sheet.dart';
 import '../../../routes/presentation/gps_export_runner.dart';
 import '../../../routes/presentation/widgets/gps_button.dart';
@@ -38,6 +40,7 @@ import '../../domain/group_title.dart';
 import '../../domain/ride_weather_display.dart';
 import '../../domain/ride_weather_map.dart';
 import '../../domain/ride_form.dart' show practiceOf;
+import '../../domain/ride_group_action.dart';
 import '../../domain/ride_route_pending.dart';
 import '../../domain/solo_group.dart';
 import '../../providers/ride_detail_provider.dart';
@@ -47,6 +50,7 @@ import '../../providers/ride_scroll_target_provider.dart';
 import '../../providers/ride_weather_provider.dart';
 import '../widgets/registration_failure_banner.dart';
 import '../widgets/ride_departure_block.dart';
+import '../widgets/ride_group_bar.dart';
 import '../widgets/ride_group_participants_section.dart';
 import '../widgets/ride_group_route_actions.dart';
 import '../widgets/ride_group_stats.dart';
@@ -56,7 +60,17 @@ import '../widgets/ride_registration_control.dart';
 import '../widgets/ride_route_section.dart';
 import '../widgets/ride_weather_widgets.dart';
 import '../widgets/weather_section.dart';
-import 'ride_group_page.dart' show kRideGroupWeatherTab;
+
+/// La valeur de `?tab=` qui ouvre la page d'une sortie sur la météo d'un
+/// groupe — hors contrat, tolérée pour les liens et notifications déjà
+/// émis : la page défile jusqu'à sa section Météo. Toute autre valeur
+/// (`participants`, `overview`…) est ignorée.
+const String kRideGroupWeatherTab = 'weather';
+
+/// La valeur de `?vue=` qui ouvre une sortie à plusieurs groupes sur « Tous »,
+/// même pour une personne inscrite — le site l'émet (`WEB-310`), l'app
+/// l'honore pour un lien partagé depuis le site.
+const String kRideAllGroupsView = 'tous';
 
 /// L'écran 12 — détail d'une sortie et inscription à un groupe.
 ///
@@ -70,13 +84,26 @@ import 'ride_group_page.dart' show kRideGroupWeatherTab;
 ///   « Commentaires ». Une sortie solo n'a pas de page de groupe : ce détail
 ///   l'est (ledger `MOB-69`) — l'heure du groupe, son inscription dans le bloc
 ///   de départ, sa météo.
-/// * **Plusieurs groupes** — la même ossature (ledger `MOB-134`, lot 8, KIT
-///   §8, maquettes `sortie-groupes-meme-heure-mobile-cible`,
-///   `sortie-groupes-heures-differentes-mobile-cible`) : identité, bandeaux,
-///   bloc de départ à l'heure de **mon** groupe, tuiles « Votre groupe : B »,
-///   « Parcours » de toutes les couches, « Description », « Groupes » (une
-///   carte par groupe, l'inscription sur chacune), « Météo » au départ de
-///   mon groupe, « Commentaires ».
+/// * **Plusieurs groupes** — une barre épinglée « Tous » + une pastille par
+///   groupe ([RideGroupBar], ledger `MOB-244`, comme `WEB-310` au site)
+///   choisit la vue **sur place**, sans navigation ni rechargement de la
+///   carte :
+///   * **« Tous »** — la même ossature (ledger `MOB-134`, lot 8, KIT §8,
+///     maquettes `sortie-groupes-meme-heure-mobile-cible`,
+///     `sortie-groupes-heures-differentes-mobile-cible`) : identité,
+///     bandeaux, bloc de départ à l'heure de **mon** groupe, tuiles « Votre
+///     groupe : B », « Parcours » de toutes les couches, « Description »,
+///     « Groupes » (une carte par groupe, l'inscription sur chacune ; la
+///     toucher ouvre la vue du groupe), « Météo » au départ de mon groupe,
+///     « Commentaires » ;
+///   * **un groupe** — ce qu'était sa page à part, supprimée :
+///     son bloc de départ et son inscription, sa pratique, ses tuiles, son
+///     parcours en avant sur la carte de tous, « Description », ses
+///     personnes, sa météo, les commentaires de la sortie.
+///
+///   On arrive sur le groupe où l'on participe, sinon sur « Tous » ;
+///   [groupId] (le lien d'un groupe) ouvre ce groupe, [showAll] (`?vue=tous`)
+///   force « Tous ». La vue est un état de la page : le retour la quitte.
 ///
 /// **Pas de hero** : la vignette statique du tracé doublait la carte
 /// interactive qui la suit, et coûtait 210 px de haut avant la première
@@ -86,11 +113,25 @@ class RideDetailPage extends ConsumerWidget {
     super.key,
     required this.teamSlug,
     required this.rideSlug,
+    this.groupId,
+    this.showAll = false,
+    this.scrollToWeather = false,
     this.now,
   });
 
   final String teamSlug;
   final String rideSlug;
+
+  /// Le groupe à montrer d'abord (le lien `…/groupes/{id}`) ; ignoré à moins
+  /// de deux groupes. Inconnu : « Tous », sous un bandeau.
+  final String? groupId;
+
+  /// `?vue=tous` : « Tous » d'abord, même pour une personne inscrite.
+  final bool showAll;
+
+  /// `?tab=weather` ([kRideGroupWeatherTab]) : défiler jusqu'à la météo une
+  /// fois la page chargée.
+  final bool scrollToWeather;
 
   /// Un instant, pour les tests ; maintenant sinon.
   final DateTime? now;
@@ -103,8 +144,14 @@ class RideDetailPage extends ConsumerWidget {
     );
 
     return registration.ride.when(
-      data: (RideDto ride) =>
-          _RideDetailContent(rideKey: key, ride: ride, now: now),
+      data: (RideDto ride) => _RideDetailContent(
+        rideKey: key,
+        ride: ride,
+        groupId: groupId,
+        showAll: showAll,
+        scrollToWeather: scrollToWeather,
+        now: now,
+      ),
       loading: () => const _RideDetailSkeleton(),
       error: (Object error, StackTrace stack) =>
           _RideDetailError(rideKey: key, error: error),
@@ -118,11 +165,17 @@ class _RideDetailContent extends ConsumerStatefulWidget {
   const _RideDetailContent({
     required this.rideKey,
     required this.ride,
+    this.groupId,
+    this.showAll = false,
+    this.scrollToWeather = false,
     this.now,
   });
 
   final RideKey rideKey;
   final RideDto ride;
+  final String? groupId;
+  final bool showAll;
+  final bool scrollToWeather;
   final DateTime? now;
 
   @override
@@ -154,8 +207,58 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// sa distance. `null` : aucun.
   ({int index, double distance})? _cursor;
 
+  /// La vue d'une sortie à plusieurs groupes (ledger `MOB-244`) : l'id du
+  /// groupe montré, `null` pour « Tous ». Un état de la page, pas une route :
+  /// une route recréerait la carte, et deux pages de la même sortie (un lien
+  /// de groupe empile la sortie dessous) ne montrent pas la même vue.
+  String? _view;
+
+  /// Le lien ouvrait un groupe que la sortie n'a pas (ou plus) : « Tous »,
+  /// sous un bandeau, jusqu'au premier choix.
+  bool _unknownGroup = false;
+
+  /// `?tab=weather` : le défilement vers la météo reste à faire.
+  late bool _weatherScrollPending = widget.scrollToWeather;
+
+  /// La barre des groupes : la cible du défilement d'un changement de vue.
+  final GlobalKey _barKey = GlobalKey();
+
+  /// La section « Parcours » des deux vues : la même instance, déplacée d'une
+  /// vue à l'autre, pour que la carte native ne se recrée pas.
+  final GlobalKey _routeSectionKey = GlobalKey();
+
   RideKey get rideKey => widget.rideKey;
   RideDto get ride => widget.ride;
+
+  /// Le groupe de la vue, `null` sur « Tous » — ou quand il a quitté la
+  /// sortie depuis.
+  RideGroupDto? get _viewGroup =>
+      ride.groups.length > 1 ? _groupById(_view) : null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Calculée une fois : s'inscrire ne déplace pas la vue.
+    if (ride.groups.length < 2) return;
+    final String? asked = widget.groupId;
+    if (asked != null) {
+      if (_groupById(asked) != null) {
+        _view = asked;
+      } else {
+        _unknownGroup = true;
+      }
+    } else if (!widget.showAll) {
+      _view = ride.joinedGroup?.id;
+    }
+    final String? view = _view;
+    if (view != null) {
+      // La sélection partagée de la carte suit la vue (ledger `MOB-67`) —
+      // après le cadre : Riverpod lève pendant un build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) selectRideGroup(ref, rideKey, view);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -179,6 +282,10 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// groupes, celui du groupe où la personne est inscrite (ledger `MOB-152`).
   WeatherLegDto? _mapLeg(RideWeatherDto? dto) {
     if (ride.groups.length <= 1) return _ownLeg(dto);
+    final RideGroupDto? view = _viewGroup;
+    if (view != null) {
+      return dto == null ? null : weatherLegOfGroup(dto.legs, view.id);
+    }
     final RideGroupDto? mine = ride.joinedGroup;
     return dto == null || mine == null
         ? null
@@ -209,9 +316,8 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// Défile jusqu'à la météo une fois la prévision là — sans elle, le bloc
   /// n'a pas encore sa hauteur, et l'on s'arrêterait au-dessus.
   void _maybeScrollToWeather() {
-    if (_scrollScheduled || !ref.watch(rideScrollToWeatherProvider(rideKey))) {
-      return;
-    }
+    final bool flagged = ref.watch(rideScrollToWeatherProvider(rideKey));
+    if (_scrollScheduled || !(flagged || _weatherScrollPending)) return;
     final bool weatherSettled =
         !_asksWeather || !ref.watch(rideWeatherProvider(rideKey)).isLoading;
     if (!weatherSettled) return;
@@ -219,9 +325,82 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollScheduled = false;
       if (!mounted) return;
+      _weatherScrollPending = false;
       ref.read(rideScrollToWeatherProvider(rideKey).notifier).state = false;
-      revealInScroll(context, _scroll, _weatherAnchor);
+      _revealWeather();
+      // Captures des stores seulement : les blocs au-dessus (personnes,
+      // profil) arrivent après la météo et la repoussent — on recadre une
+      // fois qu'ils ont leur hauteur.
+      if (kScreenshotMode) {
+        for (final int s in <int>[2, 4]) {
+          Future<void>.delayed(Duration(seconds: s), _revealWeather);
+        }
+      }
     });
+  }
+
+  /// La section Météo est vers la fin de la page : pas encore posée, on saute
+  /// d'abord au bas de la page pour qu'elle le soit, puis on la cale en haut.
+  Future<void> _revealWeather() async {
+    for (int attempt = 0; attempt < 3; attempt++) {
+      if (!mounted || !_scroll.hasClients) return;
+      final RenderObject? box = _weatherAnchor.currentContext
+          ?.findRenderObject();
+      if (box == null || !box.attached) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        await WidgetsBinding.instance.endOfFrame;
+        continue;
+      }
+      await revealInScroll(context, _scroll, _weatherAnchor);
+      return;
+    }
+  }
+
+  /// Choisit la vue — un groupe, ou « Tous » ([id] `null`) — sans quitter la
+  /// page (ledger `MOB-244`). Le réticule part avec l'ancien groupe.
+  ///
+  /// Le défilement (plan 2026-12-11-page-sortie-groupes §3) : au-dessus de la
+  /// barre, la page défile jusqu'à elle ; en dessous, passer d'un groupe à
+  /// l'autre ne bouge pas, entrer dans « Tous » ou en sortir y ramène — le
+  /// contenu sous la barre change du tout au tout.
+  void _selectView(String? id) {
+    // La vue montrée, pas [_view] : un groupe parti depuis laisse un id périmé
+    // derrière « Tous ».
+    final String? shown = _viewGroup?.id;
+    if (id == shown && !_unknownGroup) return;
+    final bool viaAll = id == null || shown == null;
+    setState(() {
+      _view = id;
+      _cursor = null;
+      _unknownGroup = false;
+    });
+    if (id != null) selectRideGroup(ref, rideKey, id);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToBar(always: viaAll),
+    );
+  }
+
+  void _scrollToBar({required bool always}) {
+    if (!mounted || !_scroll.hasClients) return;
+    final RenderObject? bar = _barKey.currentContext?.findRenderObject();
+    if (bar is! RenderSliver || !bar.attached) return;
+    final double top = bar.constraints.precedingScrollExtent;
+    final ScrollPosition position = _scroll.position;
+    if (position.pixels >= top - 0.5 && !always) return;
+    final double target = top.clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if ((position.pixels - target).abs() < 0.5) return;
+    if (PdlMotion.reducedOf(context)) {
+      _scroll.jumpTo(target);
+    } else {
+      _scroll.animateTo(
+        target,
+        duration: PdlMotion.stateChange,
+        curve: PdlMotion.stateChangeCurve,
+      );
+    }
   }
 
   /// Pose le réticule d'un point de la frise et remonte jusqu'à la carte ;
@@ -247,25 +426,24 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     final ContentPermissionsDto permissions = ride.permissions;
     final RideGroupDto? solo = soloGroupOf(ride);
     final bool multi = ride.groups.length > 1;
+    final RideGroupDto? view = _viewGroup;
+    // La sélection partagée de la carte, que la vue d'un groupe pose :
+    // surveillée pour la garder vivante (`autoDispose`), même quand rien
+    // d'autre ne la lit (ledger `MOB-67`).
+    if (multi) ref.watch(selectedRideGroupProvider(rideKey));
 
-    // Captures des stores seulement : la météo d'un groupe, poussée par-dessus
-    // le détail une fois celui-ci chargé — sa page défilée jusqu'à sa section
-    // Météo. Une sortie solo n'a pas de page de groupe : le détail défile
+    // Captures des stores seulement : la météo d'un groupe — la vue de ce
+    // groupe (ledger `MOB-244`), ou le détail d'une sortie solo — défilée
     // jusqu'à sa section Météo.
     if (screenshotTakePush('rideGroupWeather')) {
       final RideGroupDto? group = multi
-          ? _groupById(resolvedRideGroupId(ref, rideKey, ride))
+          ? (view ?? _groupById(resolvedRideGroupId(ref, rideKey, ride)))
           : null;
-      if (solo != null) {
+      if (solo != null || group != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            ref.read(rideScrollToWeatherProvider(rideKey).notifier).state =
-                true;
-          }
-        });
-      } else if (group != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) _openGroup(group, toWeather: true);
+          if (!mounted) return;
+          if (group != null) _selectView(group.id);
+          setState(() => _weatherScrollPending = true);
         });
       }
     }
@@ -285,7 +463,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     );
     // Une prévision perdue au refetch ramène « Météo » sur la pente :
     // revenue, elle ne recolore pas le tracé sans nouveau choix (plan
-    // 2026-10-24-weather-on-map §4, la règle de `RideGroupPage`).
+    // 2026-10-24-weather-on-map §4).
     if (_asksWeather) {
       ref.listen(rideWeatherProvider(rideKey), (
         _,
@@ -303,6 +481,9 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       onRefresh: () async {
         ref.invalidate(rideDetailProvider(rideKey));
         ref.invalidate(rideWeatherProvider(rideKey));
+        // La feuille des personnes inscrites relit sa liste à sa prochaine
+        // ouverture.
+        ref.invalidate(participantListProvider);
         try {
           await ref.read(rideDetailProvider(rideKey).future);
         } catch (_) {
@@ -319,10 +500,11 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
         actions: <Widget>[
           // « GPS » d'abord, comme l'en-tête du site (`DetailHeader`) :
           // GPS · Modifier · Partager · ⋯ (docs/LEDGER_*.md MOB-184).
-          if (_gpsTarget(single: !multi) case final GpsExportTarget gps
+          if (_gpsTarget(single: !multi, view: view)
+              case final GpsExportTarget gps
               when gps.offered(watchGpsServices()))
             GpsAppBarAction(
-              key: keys.ride.gps,
+              key: view == null ? keys.ride.gps : keys.rideGroup.gps,
               busy: gpsExporting,
               onPressed: (BuildContext button) => openGpsSheet(gps, button),
             ),
@@ -338,8 +520,10 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             ),
           PdlAppBarAction(
             icon: PdlIcons.share,
-            semanticLabel: 'routes.share'.tr(),
-            onPressed: () => _share(context),
+            semanticLabel: view == null
+                ? 'routes.share'.tr()
+                : 'rides.groupPage.share'.tr(),
+            onPressed: () => _share(context, view),
           ),
           PdlAppBarAction(
             key: keys.ride.moreButton,
@@ -359,23 +543,46 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           ),
         ],
       ),
-      slivers: multi ? _multiGroupSlivers(context) : _singleSlivers(solo),
+      slivers: !multi
+          ? _singleSlivers(solo)
+          : view == null
+          ? _multiGroupSlivers(context)
+          : _groupSlivers(context, view),
     );
   }
 
-  Future<void> _share(BuildContext context) => shareAppLink(
-    context,
-    title: ride.name,
-    path: Paths.ride(ride.team.slug, ride.slug),
+  /// Partage la sortie, ou, sur la vue d'un groupe, l'adresse de ce groupe —
+  /// qui rouvre la page sur lui.
+  Future<void> _share(BuildContext context, RideGroupDto? view) => view == null
+      ? shareAppLink(
+          context,
+          title: ride.name,
+          path: Paths.ride(ride.team.slug, ride.slug),
+        )
+      : shareAppLink(
+          context,
+          title: '${groupLabel(view.name)} · ${ride.name}',
+          path: Paths.rideGroup(ride.team.slug, ride.slug, view.id),
+        );
+
+  /// La barre des groupes, épinglée sous l'identité (ledger `MOB-244`). La
+  /// pastille cochée est celle de la vue montrée : un groupe parti depuis le
+  /// rechargement laisse « Tous » cochée, pas un id qu'aucune pastille ne porte.
+  Widget _bar() => RideGroupBar(
+    key: _barKey,
+    ride: ride,
+    selectedGroupId: _viewGroup?.id,
+    onSelected: _selectView,
   );
 
-  // Ouvre la page d'un groupe : il devient le groupe sélectionné, que le
-  // détail montre encore au retour (ledger `MOB-67`).
-  void _openGroup(RideGroupDto group, {bool toWeather = false}) {
-    selectRideGroup(ref, rideKey, group.id);
-    final String path = Paths.rideGroup(ride.team.slug, ride.slug, group.id);
-    context.push(toWeather ? '$path?tab=$kRideGroupWeatherTab' : path);
-  }
+  /// La section « Parcours » d'une sortie à plusieurs groupes : un sliver de
+  /// clé stable et la même instance ([_routeSectionKey]) dans les deux vues —
+  /// la vue native MapLibre survit au changement de vue.
+  Widget _routeSliver({required Key key, required RideRouteSection section}) =>
+      SliverToBoxAdapter(
+        key: const ValueKey<String>('rideRouteSectionSliver'),
+        child: KeyedSubtree(key: key, child: section),
+      );
 
   // ═════════════════════════════════════ sortie solo, sortie sans groupe
 
@@ -396,11 +603,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     final List<DetailStatTile> tiles = solo == null
         ? rideStatTiles(ride, units)
         : rideGroupStatTiles(solo, units);
-    final bool showsRoute = RideRouteSection.shows(
-      ride,
-      solo,
-      groupOnly: false,
-    );
+    final bool showsRoute = RideRouteSection.shows(ride);
     // Le réticule ne vaut que sur une carte à dessiner et une frise prévue.
     final bool cursorEnabled = showsRoute && showsWindOnMap(leg);
     final bool hasDescription =
@@ -492,7 +695,6 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
               rideKey: rideKey,
               ride: ride,
               group: solo,
-              groupOnly: false,
               weatherLeg: leg,
               weatherAttribution: weather?.attribution,
               cursorDistance: cursorEnabled ? _cursor?.distance : null,
@@ -601,6 +803,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     WeatherLegDto? leg, {
     required bool cursorEnabled,
     bool departureOnly = false,
+    Key? loadingKey,
   }) {
     void retry() => ref.invalidate(rideWeatherProvider(rideKey));
     return state.when(
@@ -612,7 +815,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           0,
         ),
         child: PdlSkeleton(
-          key: keys.ride.weatherLoading,
+          key: loadingKey ?? keys.ride.weatherLoading,
           height: 120,
           borderRadius: PdlRadii.cardAll,
         ),
@@ -684,11 +887,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     final List<DetailStatTile> tiles = mine == null
         ? const <DetailStatTile>[]
         : rideGroupStatTiles(mine, ref.watch(unitSystemProvider));
-    final bool showsRoute = RideRouteSection.shows(
-      ride,
-      null,
-      groupOnly: false,
-    );
+    final bool showsRoute = RideRouteSection.shows(ride);
     final bool hasDescription =
         ride.media.markdown.trim().isNotEmpty ||
         ride.media.assets.attachments.isNotEmpty;
@@ -699,8 +898,21 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     return <Widget>[
       SliverToBoxAdapter(child: _identity(context, single: false)),
       ..._banners(),
+      if (_unknownGroup)
+        SliverPadding(
+          padding: block(top: 0).copyWith(bottom: PdlSpacing.section),
+          sliver: SliverToBoxAdapter(
+            child: PdlBanner(
+              key: keys.rideGroup.notFound,
+              tone: PdlBannerTone.warn,
+              title: 'rides.groupPage.notFoundTitle'.tr(),
+              message: 'rides.groupPage.notFoundMessage'.tr(),
+            ),
+          ),
+        ),
+      _bar(),
       SliverPadding(
-        padding: block(top: 0),
+        padding: block(),
         sliver: SliverToBoxAdapter(
           child: RideDepartureBlock(
             key: keys.ride.departureBlock,
@@ -729,23 +941,21 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           ),
         ),
       if (showsRoute)
-        SliverToBoxAdapter(
-          child: KeyedSubtree(
-            key: keys.ride.routeSection,
-            child: RideRouteSection(
-              rideKey: rideKey,
-              ride: ride,
-              group: routeOnly ? null : _groupById(selected),
-              groupOnly: false,
-              // Le vent de **mon** groupe sur la carte (ledger `MOB-152`),
-              // quel que soit le groupe sélectionné.
-              weatherLeg: myLeg,
-              weatherAttribution: weather?.attribution,
-              actions: false,
-              profileTitle: 'rides.selectedGroupProfile'.tr(),
-              colorByKey: keys.ride.mapColorBy,
-              mapKey: _mapAnchor,
-            ),
+        _routeSliver(
+          key: keys.ride.routeSection,
+          section: RideRouteSection(
+            key: _routeSectionKey,
+            rideKey: rideKey,
+            ride: ride,
+            group: routeOnly ? null : _groupById(selected),
+            // Le vent de **mon** groupe sur la carte (ledger `MOB-152`),
+            // quel que soit le groupe sélectionné.
+            weatherLeg: myLeg,
+            weatherAttribution: weather?.attribution,
+            actions: false,
+            profileTitle: 'rides.selectedGroupProfile'.tr(),
+            colorByKey: keys.ride.mapColorBy,
+            mapKey: _mapAnchor,
           ),
         ),
       if (hasDescription)
@@ -764,7 +974,8 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             selectedRouteSlug: selectedRoute,
             weather: weather,
             onSelect: (String id) => selectRideGroup(ref, rideKey, id),
-            onOpenGroup: _openGroup,
+            // Toucher une carte de groupe ouvre sa vue, sur place.
+            onOpenGroup: (RideGroupDto g) => _selectView(g.id),
             onShowParticipants: canSeeNames
                 ? (RideGroupDto g) => ParticipantsSheet.open(context, ride, g)
                 : null,
@@ -788,6 +999,191 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
                 myLeg,
                 cursorEnabled: false,
                 departureOnly: true,
+              ),
+            ),
+          ),
+        ),
+      if (ride.commentCount != null)
+        SliverPadding(
+          padding: block(top: PdlSpacing.detailSectionGap),
+          sliver: SliverToBoxAdapter(
+            child: KeyedSubtree(
+              key: keys.ride.commentsSection,
+              child: _comments(countAtEnd: true),
+            ),
+          ),
+        ),
+      const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
+    ];
+  }
+
+  // ═══════════════════════════════════════════ plusieurs groupes, un groupe
+
+  /// La vue d'un groupe (ledger `MOB-244`) : ce qu'était sa page, dans l'ordre
+  /// de la sortie solo (KIT §8) — identité, bandeaux, barre, échec
+  /// d'inscription, son départ et son inscription, sa pratique, ses tuiles,
+  /// « Parcours » (le sien en avant sur la carte de tous), « Parcours à
+  /// venir », « Description », ses personnes, sa météo, les commentaires de
+  /// la sortie. Les blocs gardent les clés `keys.rideGroup.*`.
+  List<Widget> _groupSlivers(BuildContext context, RideGroupDto group) {
+    final RideRegistrationState registration = ref.watch(
+      rideRegistrationProvider(rideKey),
+    );
+    final AsyncValue<RideWeatherDto>? weatherState = shownRideWeather(
+      _asksWeather ? ref.watch(rideWeatherProvider(rideKey)) : null,
+    );
+    final RideWeatherDto? weather = weatherState?.value;
+    final WeatherLegDto? leg = weather == null
+        ? null
+        : weatherLegOfGroup(weather.legs, group.id);
+    final List<DetailStatTile> tiles = rideGroupStatTiles(
+      group,
+      ref.watch(unitSystemProvider),
+    );
+    final bool showsRoute = RideRouteSection.shows(ride, focusGroup: group);
+    // Le réticule ne vaut que sur une carte à dessiner et une frise prévue.
+    final bool cursorEnabled = showsRoute && showsWindOnMap(leg);
+    final bool hasDescription =
+        ride.media.markdown.trim().isNotEmpty ||
+        ride.media.assets.attachments.isNotEmpty;
+
+    EdgeInsets block({double top = PdlSpacing.section}) =>
+        EdgeInsets.fromLTRB(PdlSpacing.section, top, PdlSpacing.section, 0);
+
+    return <Widget>[
+      SliverToBoxAdapter(child: _identity(context, single: false)),
+      ..._banners(),
+      _bar(),
+      // Les échecs d'inscription, juste au-dessus du bouton qui les cause.
+      if (registration.failure != null)
+        SliverPadding(
+          padding: block(),
+          sliver: SliverToBoxAdapter(
+            child: registrationFailureBanner(
+              registration.failure!,
+              ref.read(rideRegistrationProvider(rideKey).notifier),
+              onViewTeam: teamLinkOf(context, ride.team),
+            ),
+          ),
+        ),
+      SliverPadding(
+        padding: block(),
+        sliver: SliverToBoxAdapter(
+          child: RideDepartureBlock(
+            key: keys.rideGroup.departureBlock,
+            ride: ride,
+            group: group,
+            arrival: rideGroupArrivalLine(ride, group, leg),
+            trailing:
+                RideRegistrationControl.shows(ref, ride, group, now: widget.now)
+                ? RideRegistrationControl(
+                    rideKey: rideKey,
+                    ride: ride,
+                    group: group,
+                    now: widget.now,
+                  )
+                : null,
+            // « Changer pour <groupe> » est trop long pour la droite de
+            // l'heure : il passe dessous (ledger `MOB-175`).
+            trailingBelow:
+                RideRegistrationControl.actionOf(
+                  ref,
+                  ride,
+                  group,
+                  now: widget.now,
+                ) ==
+                RideGroupAction.switchTo,
+            places: ridePlaceLinks(context, ride),
+            now: widget.now,
+          ),
+        ),
+      ),
+      // La pratique du groupe, quand il en porte une (ledger `MOB-199`).
+      if (practiceOf(group.practice) case final Practice practice)
+        SliverPadding(
+          padding: block(top: PdlSpacing.chipGap),
+          sliver: SliverToBoxAdapter(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PdlBadge(
+                key: keys.rideGroup.practiceBadge,
+                label: AppFormatters.practiceName(practice.json!),
+                tone: practice.tone(context.pdl),
+              ),
+            ),
+          ),
+        ),
+      if (tiles.isNotEmpty)
+        SliverPadding(
+          padding: block(top: PdlSpacing.chipGap),
+          sliver: SliverToBoxAdapter(
+            child: DetailStatTiles(key: keys.rideGroup.statTiles, tiles: tiles),
+          ),
+        ),
+      if (showsRoute)
+        _routeSliver(
+          key: keys.rideGroup.routeSection,
+          section: RideRouteSection(
+            key: _routeSectionKey,
+            rideKey: rideKey,
+            ride: ride,
+            group: group,
+            focusGroup: group,
+            onGroupTapped: (RideGroupDto g) => _selectView(g.id),
+            weatherLeg: leg,
+            weatherAttribution: weather?.attribution,
+            cursorDistance: cursorEnabled ? _cursor?.distance : null,
+            colorByKey: keys.rideGroup.mapColorBy,
+            mapKey: _mapAnchor,
+          ),
+        ),
+      if (groupRoutePending(ride, group))
+        SliverPadding(
+          padding: block(),
+          sliver: SliverToBoxAdapter(
+            child: Text(
+              'rides.routeUpcoming'.tr(),
+              key: keys.rideGroup.routePending,
+              style: context.pdlText.sub.copyWith(
+                color: context.pdl.textDimmed,
+              ),
+            ),
+          ),
+        ),
+      if (hasDescription)
+        SliverToBoxAdapter(
+          child: KeyedSubtree(
+            key: keys.ride.descriptionSection,
+            child: _descriptionSection(),
+          ),
+        ),
+      SliverToBoxAdapter(
+        child: KeyedSubtree(
+          key: _groupsAnchor,
+          child: KeyedSubtree(
+            key: keys.rideGroup.participantsSection,
+            child: RideGroupParticipantsSection(
+              rideKey: rideKey,
+              ride: ride,
+              group: group,
+              now: widget.now,
+            ),
+          ),
+        ),
+      ),
+      // Repliée, comme sur la sortie solo : les commentaires la suivent.
+      if (weatherState != null)
+        SliverToBoxAdapter(
+          child: KeyedSubtree(
+            key: _weatherAnchor,
+            child: KeyedSubtree(
+              key: keys.rideGroup.weatherSection,
+              child: _weatherSection(
+                group,
+                weatherState,
+                leg,
+                cursorEnabled: cursorEnabled,
+                loadingKey: keys.rideGroup.weatherLoading,
               ),
             ),
           ),
@@ -897,21 +1293,34 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// terminée ([rideGroupCardOffersGps]) : sans inscription, on ne saurait
   /// quel parcours envoyer. Rien sur une sortie sans groupe. Sur une sortie à plusieurs groupes, la feuille nomme le groupe
   /// (« Groupe B · 82 km ») ; sinon la sortie.
-  GpsExportTarget? _gpsTarget({required bool single}) {
-    final RideGroupDto? target = ride.groups
-        .where(
-          (RideGroupDto g) =>
-              single || rideGroupCardOffersGps(ride, g, now: widget.now),
-        )
-        .firstOrNull;
+  ///
+  /// Sur la vue d'un groupe ([view], ledger `MOB-244`), le parcours de ce
+  /// groupe, inscription ou pas, même terminée — la règle de sa page d'avant
+  /// et du site (`WEB-203`).
+  GpsExportTarget? _gpsTarget({required bool single, RideGroupDto? view}) {
+    final RideGroupDto? target =
+        view ??
+        ride.groups
+            .where(
+              (RideGroupDto g) =>
+                  single || rideGroupCardOffersGps(ride, g, now: widget.now),
+            )
+            .firstOrNull;
     final String? routeSlug = target?.routeSlug;
     if (target == null || routeSlug == null) return null;
     // Les parcours sont déjà chargés en lot pour la carte : leurs fichiers
     // GPX/FIT viennent de là, sans appel de plus.
-    final RouteDetailDto? route = ref.watch(
-      rideRouteGeometriesProvider(rideKey)
-          .select((RideRouteGeometriesState s) => s.geometries[routeSlug]),
-    );
+    final RouteDetailDto? route = ref
+        .watch(
+          rideRouteGeometryProvider(
+            RouteRef(
+              teamSlug: ride.team.slug,
+              rideSlug: rideKey.rideSlug,
+              routeSlug: routeSlug,
+            ),
+          ),
+        )
+        .value;
     return gpsTargetOfGroup(
       subtitle: single
           ? ride.name

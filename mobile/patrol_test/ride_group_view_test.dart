@@ -1,12 +1,13 @@
 import 'common.dart';
 
-/// The group page (ledgers `MOB-67`, `MOB-134`): a ride's group card opens it, it names the
-/// designated leader only — never the ride's creator —, joins from its departure block, shows the
-/// group's weather in its last section, and, registered in one group, offers « Changer pour » on
-/// another rather than « Rejoindre »: the server allows one group per ride.
+/// A group's view on its ride's page (ledgers `MOB-67`, `MOB-134`, `MOB-244` — it was a page of
+/// its own): a group card on « Tous » opens it in place, it names the designated leader only —
+/// never the ride's creator —, joins from its departure block, shows the group's weather, and,
+/// registered in one group, offers « Changer pour » on another rather than « Rejoindre »: the
+/// server allows one group per ride. « Tous » of the group bar brings the whole ride back.
 void main() {
   testApp(
-    'A group card opens its page, which names its leader, joins and shows its weather',
+    'A group card opens its view in place, which names its leader, joins and shows its weather',
     ($, modules, apiClients) async {
       final backend = apiClients.backend;
       final owner = await backend.newUser('Group page owner');

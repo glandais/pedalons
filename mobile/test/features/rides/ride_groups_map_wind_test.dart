@@ -111,6 +111,11 @@ void main() {
           (Ref ref, RouteRef r) =>
               AsyncValue<RouteDetailDto>.data(geometry ?? route),
         ),
+        // Pas de lot à charger : la carte cadre sur l'emprise de la sortie,
+        // absente ici (ledger `MOB-244`).
+        rideRouteGeometriesProvider.overrideWith(
+          (Ref ref, RideKey k) => RideRouteGeometriesController(ref, k),
+        ),
         unitSystemProvider.overrideWithValue(UnitSystem.metric),
         rideMapColorModeProvider.overrideWith((Ref ref, RideKey k) => mode),
       ],
@@ -127,7 +132,7 @@ void main() {
                 RideGroupsMap(
                   rideKey: key,
                   ride: ride,
-                  onlyGroup: group,
+                  focusGroup: group,
                   weatherLeg: leg,
                   weatherAttribution: attribution,
                   cursorDistance: cursorDistance,
