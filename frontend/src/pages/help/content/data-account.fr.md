@@ -12,7 +12,7 @@ Vous pouvez faire une demande par heure.
 
 ## Supprimer votre compte
 
-1. Dans votre profil, ouvrez **Mon compte**.
+1. Dans votre profil, ouvrez **Mon compte** ; dans l'application, touchez la carte à votre nom, en tête du profil (**Photo, nom et compte**).
 2. Dans la **Zone de danger**, touchez **Supprimer le compte**, puis confirmez.
 
 ![La zone de danger du compte, avec le bouton Supprimer le compte](data-account-delete)

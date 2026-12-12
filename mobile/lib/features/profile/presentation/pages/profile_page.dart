@@ -81,14 +81,8 @@ class ProfilePage extends ConsumerWidget {
           child: _Group(
             title: 'profile.groups.settings'.tr(),
             rows: <Widget>[
-              // En tête des réglages, même si la carte d'identité y mène déjà.
-              _ShortcutRow(
-                key: keys.profile.accountRow,
-                icon: PdlIcons.person,
-                title: 'profile.nav.account'.tr(),
-                status: 'profile.status.account'.tr(),
-                onTap: () => open(Paths.profileAccount()),
-              ),
+              // Pas de ligne « Mon compte » : la carte d'identité, au-dessus,
+              // y mène seule (docs/LEDGER_*.md MOB-62).
               _ShortcutRow(
                 key: keys.profile.preferencesRow,
                 icon: PdlIcons.units,

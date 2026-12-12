@@ -192,16 +192,12 @@ void main() {
     expect(find.text('2 clés d\'accès'), findsOneWidget);
     expect(find.text('1 personne bloquée · mes données'), findsOneWidget);
     expect(find.text('Version 1.4.0 (57)'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(keys.profile.accountRow),
-        matching: find.text('Mon compte'),
-      ),
-      findsOneWidget,
-    );
+    // Pas de ligne « Mon compte » : la carte d'identité y mène seule
+    // (docs/LEDGER_*.md MOB-62).
+    expect(find.text('Mon compte'), findsNothing);
     expect(
       find.text('Photo, nom affiché, suppression du compte'),
-      findsOneWidget,
+      findsNothing,
     );
   });
 

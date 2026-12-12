@@ -2261,8 +2261,7 @@
         "other": "{} people blocked"
       },
       "myData": "my data",
-      "version": "Version {version}",
-      "account": "Photo, display name, account deletion"
+      "version": "Version {version}"
     },
     "timezone": "Time zone",
     "timezoneSearch": "Search a time zone",

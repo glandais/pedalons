@@ -12,7 +12,7 @@ You can make one request an hour.
 
 ## Delete your account
 
-1. In your profile, open **My account**.
+1. In your profile, open **My account**; in the app, tap the card with your name at the top of the profile (**Photo, name and account**).
 2. In the **Danger zone**, tap **Delete Account** (**Delete the account** in the app), then confirm.
 
 ![The account's danger zone, with the button to delete the account](data-account-delete)

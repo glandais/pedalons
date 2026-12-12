@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **899 entrées livrées**, et des 32 entrées encore ouvertes dont une part l'est.
+Index des **900 entrées livrées**, et des 31 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -173,7 +173,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-66`](ledger/MOB/MOB-66.md) Cartes sans voile sombre, plein écran sur la carte d'une étape — 2026-10-11
 - [x] [`MOB-65`](ledger/MOB/MOB-65.md) Sens des tracés sur les cartes de l'app, comme au web — 2026-10-11
 - [x] [`MOB-63`](ledger/MOB/MOB-63.md) Fiche App Store et captures refaites sur l'app d'octobre — 2026-10-09
-- [x] [`MOB-62`](ledger/MOB/MOB-62.md) Profil refondu (`MOB-48`, `WEB-57`) : finitions — en partie, le reste est ouvert
+- [x] [`MOB-62`](ledger/MOB/MOB-62.md) Profil refondu (`MOB-48`, `WEB-57`) : finitions — 2026-12-12
 - [x] [`MOB-60`](ledger/MOB/MOB-60.md) L'équipe découpée en Agenda et Publications, comme au web — 2026-10-06
 - [x] [`MOB-59`](ledger/MOB/MOB-59.md) Les liens vers les pages du site sans écran dans l'app ne mènent plus à sa page d'erreur — 2026-10-11
 - [x] [`MOB-58`](ledger/MOB/MOB-58.md) Les pages du site s'ouvrent dans le navigateur de l'appareil — 2026-10-11
