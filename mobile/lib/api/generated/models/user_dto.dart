@@ -42,7 +42,7 @@ abstract class UserDto with _$UserDto {
     /// Account creation timestamp
     String? createdAt,
 
-    /// Preferred unit system (metric or imperial)
+    /// Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)
     String? unitSystem,
 
     /// Preferred colour scheme. Null means the user never chose one — distinct from SYSTEM, which they did choose — so a client is free to follow the device.

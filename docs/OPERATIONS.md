@@ -93,6 +93,15 @@ docker service rollback "${ENV_NAME}_backend"     # back to the previous spec, i
 scripts/deploy.sh --rev HEAD~1                    # or any earlier commit still built
 ```
 
+A rollback below API contract `18.11.0` must first move the users who picked the UK unit system
+back to imperial: the older backend maps `users.unit_system` with `EnumType.STRING` and fails to load
+a `UK` row (ledger `API-103`). The widened `V118` check constraint can stay.
+
+```bash
+echo "update users set unit_system = 'IMPERIAL' where unit_system = 'UK';" |
+  docker exec -i "$(docker ps -qf name=${ENV_NAME}_postgres)" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
 `deploy.sh` keeps the last five builds per image (and whatever a service runs or would roll back
 to), and drops the older ones; `--rev` of a dropped commit means `git checkout` + `./build.sh`.
 

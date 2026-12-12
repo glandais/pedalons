@@ -44,7 +44,9 @@ export const AuthenticateResponse = zod
         unitSystem: zod
           .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
-          .describe('Preferred unit system (metric or imperial)'),
+          .describe(
+            'Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)'
+          ),
         theme: zod
           .enum(['SYSTEM', 'LIGHT', 'DARK'])
           .optional()

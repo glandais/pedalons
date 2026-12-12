@@ -12,7 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CASES = json.loads((ROOT.parent / "contracts" / "format-cases.json").read_text(encoding="utf-8"))
 UNITS = {("distance", "metric"): "km", ("distance", "imperial"): "mi",
-         ("elevation", "metric"): "m", ("elevation", "imperial"): "ft"}
+         ("elevation", "metric"): "m", ("elevation", "imperial"): "ft",
+         # UK (API-103): miles and feet, like imperial, for the two kinds the Edge shows.
+         ("distance", "uk"): "mi", ("elevation", "uk"): "ft"}
 
 
 def literal(text):

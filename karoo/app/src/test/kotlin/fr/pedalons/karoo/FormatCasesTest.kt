@@ -48,7 +48,9 @@ class FormatCasesTest {
 
     private fun render(case: JsonObject): String? {
         val language = case.getValue("locale").jsonPrimitive.content
-        val imperial = case.getValue("units").jsonPrimitive.content == "imperial"
+        // The Karoo shows only distances and elevations: the UK system counts them as imperial
+        // does.
+        val imperial = case.getValue("units").jsonPrimitive.content in setOf("imperial", "uk")
         val input = case.getValue("input")
         val locale = Locale.forLanguageTag(language)
         return when (val kind = case.getValue("kind").jsonPrimitive.content) {

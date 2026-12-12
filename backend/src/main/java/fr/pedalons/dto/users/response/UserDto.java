@@ -21,7 +21,10 @@ public record UserDto(
     @Schema(description = "User display name", required = true) String displayName,
     @Nullable @Schema(description = "User avatar URL") String avatarUrl,
     @Nullable @Schema(description = "Account creation timestamp") Instant createdAt,
-    @Nullable @Schema(description = "Preferred unit system (metric or imperial)")
+    @Nullable
+        @Schema(
+            description =
+                "Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)")
         UnitSystem unitSystem,
     @Nullable
         @Schema(

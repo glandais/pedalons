@@ -103,7 +103,7 @@ test.describe('an access token refused by the API', () => {
     await page.goto('/profil/preferences')
     const main = page.getByRole('main')
     await expect(main.getByRole('heading', { name: 'Préférences', exact: true })).toBeVisible()
-    const imperial = main.getByRole('radio', { name: 'Impérial (mi, ft)' })
+    const imperial = main.getByRole('radio', { name: 'Impérial (mi, ft, °F)' })
     await hydrated(imperial)
     return { user, main, imperial }
   }
@@ -117,7 +117,7 @@ test.describe('an access token refused by the API', () => {
     const saved = page.waitForResponse(
       (r) => r.request().method() === 'PUT' && r.url().endsWith('/api/users/me') && r.ok()
     )
-    await main.getByText('Impérial (mi, ft)', { exact: true }).click()
+    await main.getByText('Impérial (mi, ft, °F)', { exact: true }).click()
     await saved
     await expect(imperial).toBeChecked()
 
@@ -147,7 +147,7 @@ test.describe('an access token refused by the API', () => {
     const refreshes = watchRefreshes(page)
     await refuseOnce(page, '**/api/users/me', 'PUT')
 
-    await main.getByText('Impérial (mi, ft)', { exact: true }).click()
+    await main.getByText('Impérial (mi, ft, °F)', { exact: true }).click()
     await expect(main.getByRole('heading', { name: /^Bienvenue sur / })).toBeVisible()
     // Sent to the form with the page it was on, to come back to it once signed in again.
     await expect(page).toHaveURL(/\/(login|connexion)\?next=%2Fprofil%2Fpreferences$/)

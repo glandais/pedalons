@@ -116,7 +116,9 @@ export const LoginWithPasswordResponse = zod
         unitSystem: zod
           .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
-          .describe('Preferred unit system (metric or imperial)'),
+          .describe(
+            'Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)'
+          ),
         theme: zod
           .enum(['SYSTEM', 'LIGHT', 'DARK'])
           .optional()
@@ -290,7 +292,9 @@ export const VerifyOtpResponse = zod
         unitSystem: zod
           .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
-          .describe('Preferred unit system (metric or imperial)'),
+          .describe(
+            'Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)'
+          ),
         theme: zod
           .enum(['SYSTEM', 'LIGHT', 'DARK'])
           .optional()
@@ -409,7 +413,9 @@ export const RefreshResponse = zod
         unitSystem: zod
           .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
-          .describe('Preferred unit system (metric or imperial)'),
+          .describe(
+            'Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)'
+          ),
         theme: zod
           .enum(['SYSTEM', 'LIGHT', 'DARK'])
           .optional()
@@ -590,7 +596,9 @@ export const ResetPasswordResponse = zod
         unitSystem: zod
           .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
-          .describe('Preferred unit system (metric or imperial)'),
+          .describe(
+            'Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)'
+          ),
         theme: zod
           .enum(['SYSTEM', 'LIGHT', 'DARK'])
           .optional()
@@ -734,7 +742,9 @@ export const ActivateAccountResponse = zod
         unitSystem: zod
           .enum(['METRIC', 'IMPERIAL', 'UK'])
           .optional()
-          .describe('Preferred unit system (metric or imperial)'),
+          .describe(
+            'Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)'
+          ),
         theme: zod
           .enum(['SYSTEM', 'LIGHT', 'DARK'])
           .optional()
