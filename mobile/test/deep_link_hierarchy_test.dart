@@ -57,6 +57,10 @@ final List<_LinkCase> _cases = [
   ]),
   // Le lien d'un e-mail d'invitation (ledger `MOB-179`).
   _LinkCase('invitation', PathVariants.invitation(), [PathVariants.home()]),
+  // Le consentement OAuth d'une application externe (ledger `API-200`).
+  _LinkCase('oauthAuthorize', PathVariants.oauthAuthorize(), [
+    PathVariants.home(),
+  ]),
 
   // La boîte de réception vit sous l'accueil, d'où sa cloche l'ouvre.
   _LinkCase('notifications', PathVariants.notifications(), [

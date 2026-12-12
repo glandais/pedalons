@@ -93,6 +93,7 @@
                 <data android:path="/garmin" />
                 <data android:path="/karoo" />
                 <data android:path="/karoo/hammerhead" />
+                <data android:path="/oauth/authorize" />
                 <data android:path="/apps" />
                 <data android:path="/applications" />
                 <data android:path="/privacy" />

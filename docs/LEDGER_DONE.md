@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **887 entrées livrées**, et des 27 entrées encore ouvertes dont une part l'est.
+Index des **887 entrées livrées**, et des 28 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -563,6 +563,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-206`](ledger/API/API-206.md) Générateur de parcours sur un graphe OSM : les lots 0 à 3 d'`API-207` — 2026-11-16
 - [x] [`API-204`](ledger/API/API-204.md) Restaurer une page d'équipe ne vérifie pas le plafond de 3 — 2026-11-17
 - [x] [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre — 2026-12-07
+- [x] [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile — en partie, le reste est ouvert
 - [x] [`API-199`](ledger/API/API-199.md) L'API consommable de l'extérieur : contrat servi par l'API, téléchargements dans le contrat, OAuth 2.0 minimal par le site — 2026-11-14
 - [x] [`API-198`](ledger/API/API-198.md) Générateur de parcours sur le réseau de l'équipe — 2026-11-16
 - [x] [`API-197`](ledger/API/API-197.md) Dupliquer un aperçu GPX — 2026-11-13

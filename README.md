@@ -320,6 +320,10 @@ that asked for it.
    `redirect_uri` with `?code=…&state=…`, or `?error=access_denied&state=…`. A request that is
    incomplete or malformed is not redirected: the site shows an error.
 
+   On a phone where the Pédalons app is installed, the same link opens the same consent screen
+   in the app, already signed in (ledger `API-200`); nothing changes for the application, which
+   gets the same redirect either way.
+
 2. Exchange the code — once, within five minutes:
 
    ```bash

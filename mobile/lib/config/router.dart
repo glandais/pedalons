@@ -29,6 +29,7 @@ import '../features/moderation/presentation/pages/team_reports_page.dart';
 import '../features/navigation/presentation/shell/main_shell.dart';
 import '../features/notifications/presentation/pages/notification_settings_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
+import '../features/oauth/presentation/pages/oauth_consent_page.dart';
 import '../features/posts/domain/post_neighbours.dart';
 import '../features/places/presentation/pages/team_places_page.dart';
 import '../features/tags/presentation/pages/team_tags_admin_page.dart';
@@ -194,6 +195,12 @@ final List<_DeepLinkHierarchy> _deepLinkHierarchies = [
   ),
   _DeepLinkHierarchy(
     patterns: PathVariants.invitation(),
+    ancestors: [_homeAncestor],
+  ),
+  // Le consentement OAuth d'une application externe (docs/LEDGER_*.md
+  // API-200) : sans ancêtre, un lien froid laisserait l'écran seul.
+  _DeepLinkHierarchy(
+    patterns: PathVariants.oauthAuthorize(),
     ancestors: [_homeAncestor],
   ),
 
@@ -1591,6 +1598,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               st.uri.queryParameters.containsKey('gps_error'),
           gpsError: st.uri.queryParameters['gps_error'],
         ),
+      ),
+      // Le consentement OAuth d'une application externe (docs/LEDGER_*.md
+      // API-200). Pas « auth-adjacent » : on ne consent pas sans compte ; hors
+      // session, le lien est gardé et rouvert après la connexion.
+      ..._perLocale(
+        PathVariants.oauthAuthorize(),
+        (ctx, st) => OAuthConsentPage(query: st.uri.queryParametersAll),
       ),
       ..._perLocale(
         PathVariants.deviceHammerhead(),
