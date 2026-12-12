@@ -373,7 +373,7 @@ async function check() {
       )
       if (pictures.length === 0) continue
       const changed = git('status', '--porcelain', '--', scenario) !== ''
-      const after = scenarioChangesAfter(scenario, pictures, surface)
+      const after = scenarioChangesAfter(scenario, pictures)
       if (changed || after.length > 0) {
         const when = changed
           ? 'modified in the working tree'
@@ -466,12 +466,40 @@ function helpPages() {
     .sort()
 }
 
-/** The published pictures of a page on one surface, by name (`join-ride-group.site.fr`). */
+/**
+ * The published pictures of a page on one surface, by name (`join-ride-group.site.fr`). A name is
+ * `<page>-<picture>.<surface>.<lang>`, and a page id may begin another one (`join` and `join-ride`):
+ * a picture belongs to the longest page id it starts with, followed by `-`.
+ */
 function publishedPictures(page, surface) {
   return readdirSync(published)
-    .filter((file) => file.startsWith(`${page}-`) && file.includes(`.${surface}.`))
+    .filter((file) => file.endsWith('.webp'))
     .map((file) => file.slice(0, -'.webp'.length))
+    .filter((name) => {
+      const [stem, pictureSurface] = name.split('.')
+      return pictureSurface === surface && pageOf(stem) === page
+    })
     .sort()
+}
+
+/** The page a picture's stem (`join-ride-group`) belongs to, or `undefined`. */
+function pageOf(stem) {
+  return helpContentPages()
+    .filter((page) => stem.startsWith(`${page}-`))
+    .sort((a, b) => b.length - a.length)[0]
+}
+
+/** Every help page, by id, from its Markdown (`<page>.<lang>.md`): with a scenario or not. */
+function helpContentPages() {
+  // Cached on the function: the commands run from top-level code, before a module `let` would be set.
+  helpContentPages.cache ??= [
+    ...new Set(
+      readdirSync(path.join(root, 'frontend/src/pages/help/content'))
+        .filter((file) => file.endsWith('.md'))
+        .map((file) => file.split('.')[0])
+    ),
+  ]
+  return helpContentPages.cache
 }
 
 function git(...args) {
@@ -484,11 +512,15 @@ function lastCommit(...files) {
 }
 
 /**
- * The commits that changed a scenario since its pictures last did, but carry no picture of that
- * surface: a commit that does was a capture run, whose `build` kept the pictures that looked the same.
+ * The commits that changed a scenario since its pictures last did, but carry none of them: a commit
+ * that does was a capture run of this page, whose `build` kept the pictures that looked the same. A
+ * capture commit of another page, or of the other surface, proves nothing about this one.
  */
-function scenarioChangesAfter(scenario, pictures, surface) {
+function scenarioChangesAfter(scenario, pictures) {
   const since = git('log', '-1', '--format=%H', '--', ...pictures)
+  // Pictures never committed: nothing to compare the scenario's history with.
+  if (since === '') return []
+  const own = new Set(pictures)
   return git('log', '--format=%H', `${since}..HEAD`, '--', scenario)
     .split('\n')
     .filter(Boolean)
@@ -496,11 +528,7 @@ function scenarioChangesAfter(scenario, pictures, surface) {
       (commit) =>
         !git('diff-tree', '--no-commit-id', '--name-only', '-r', commit)
           .split('\n')
-          .some(
-            (file) =>
-              file.startsWith(`${path.relative(root, published)}/`) &&
-              file.includes(`.${surface}.`)
-          )
+          .some((file) => own.has(file))
     )
 }
 

@@ -38,8 +38,9 @@ node scripts/help-captures.mjs check --git            # git alone: no stack, no 
 
 - **Git**, always, site and app: a page's scenario (`<page>.help.ts`, `mobile/help_captures/<page>.dart`)
   changed in a commit after its pictures last did, or modified in the working tree. A commit that
-  carries pictures of the same surface counts as a capture run, and flags nothing: `build` kept the
-  pictures that looked the same, so their files are older than the scenario. Shared files (`capture.ts`, `answers.ts`)
+  carries one of that page's pictures on that surface counts as its capture run, and flags nothing:
+  `build` kept the pictures that looked the same, so their files are older than the scenario. A
+  capture commit of another page, or of the other surface, does not count. Shared files (`capture.ts`, `answers.ts`)
   and the Markdown are not counted.
 - **Pixels**, unless `--git`, the site only: the scenarios run again into
   `.e2e/help-captures-check/raw` (`HELP_CAPTURES_RAW`), never into `.e2e/help-captures/`, so a run
@@ -50,8 +51,10 @@ node scripts/help-captures.mjs check --git            # git alone: no stack, no 
   the run did not take, is flagged too.
 - **The pictures depend on the machine that draws them** (fonts, antialiasing). Run on another
   computer than the last capture run, `check` may flag pictures whose content did not change: look
-  at them, and put back with `git checkout` those that only differ by the drawing. Not run in CI
-  for that reason.
+  at them. `check` itself writes no published picture; it is `site` then `build` that rewrite every
+  flagged one. Before committing, restore those that only differ by the drawing
+  (`git checkout -- frontend/src/pages/help/captures/<name>.webp`, and their line of `sizes.json`).
+  Not run in CI for that reason.
 
 **When the stack's front end is not your code** (another worktree rebuilt it), capture your own
 tree served by Vite in front of the stack's API:
