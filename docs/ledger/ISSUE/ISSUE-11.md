@@ -43,8 +43,8 @@ se fait à l'envoi, pas à la capture. Le backend `19.0.1` sort avant tout build
 
 ## Reste à faire
 
-- Lancer les tests backend (`mvn test -Dtest='FeedbackVisitorResourceTest,VisitorRedactorTest,FeedbackResourceTest'`
-  puis la suite), écrits et compilés seulement.
+- Lancer la suite backend complète (les trois classes `FeedbackVisitorResourceTest`, `VisitorRedactorTest` et
+  `FeedbackResourceTest` sont vertes le 2026-12-12 sur optiplex).
 - Lancer le Patrol `patrol_test/report_problem_test.dart`, cas « from the login screen, without a session ».
 - Recette Android et iPhone : se déconnecter ; sur l'écran de connexion, « Signaler un problème » montre l'avis, l'aperçu
   ne montre ni modèle ni équipe, l'envoi remercie, le 4ᵉ dans l'heure dit d'attendre ; en haut de « Politique de

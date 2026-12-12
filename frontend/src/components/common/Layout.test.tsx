@@ -81,4 +81,21 @@ describe('the site header', () => {
     scrollBy(400, 300)
     expect(headerCollapsed()).toBe(false)
   })
+
+  // With Mantine's default offset, folding dropped the main's padding: the page jumped 60 px up.
+  it('folds away without moving the page; what sticks under it follows its visible height', () => {
+    renderLayout()
+    const main = document.querySelector('main')!
+    const shell = main.parentElement!
+    const padding = main.style.paddingTop
+    expect(padding).toContain('--app-shell-header-height')
+    expect(shell.style.getPropertyValue('--pdl-header-offset')).toBe(
+      'var(--app-shell-header-height)'
+    )
+
+    scrollBy(0, 400)
+    expect(headerCollapsed()).toBe(true)
+    expect(main.style.paddingTop).toBe(padding)
+    expect(shell.style.getPropertyValue('--pdl-header-offset')).toBe('0px')
+  })
 })

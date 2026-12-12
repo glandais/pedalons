@@ -597,10 +597,11 @@ body {
   .detail-map {
     position: sticky;
     /* + the group bar of a ride with several groups (`.ride-groups-page`, WEB-310), sticky above it */
+    /* The header's visible height, not its height: 0 once it folds away (WEB-311) */
     top: calc(
-      var(--app-shell-header-height, 60px) + var(--mantine-spacing-md) +
-        var(--group-bar-height, 0px)
+      var(--pdl-header-offset, 60px) + var(--mantine-spacing-md) + var(--group-bar-height, 0px)
     );
+    transition: top 200ms ease;
     align-self: start;
   }
 }
@@ -844,7 +845,8 @@ body {
 }
 .group-bar {
   position: sticky;
-  top: var(--app-shell-header-offset, 0px);
+  /* The header's visible height: 0 once folded (Layout, docs/LEDGER_*.md WEB-311) */
+  top: var(--pdl-header-offset, 0px);
   z-index: 50;
   display: flex;
   gap: var(--mantine-spacing-xs);

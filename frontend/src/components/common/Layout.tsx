@@ -131,7 +131,12 @@ export function Layout() {
 
   return (
     <AppShell
-      header={{ height: { base: 56, sm: 60 }, collapsed: !pinned }}
+      // `offset: false`: folding the header must not move the page. With the default offset, Mantine
+      // drops `--app-shell-header-offset` to 0 and the main's padding with it, so the whole page
+      // jumped 60 px up under the reader (docs/LEDGER_*.md WEB-311). The main keeps the header's
+      // height instead, and what sticks under the header follows `--pdl-header-offset`.
+      header={{ height: { base: 56, sm: 60 }, collapsed: !pinned, offset: false }}
+      style={{ '--pdl-header-offset': pinned ? 'var(--app-shell-header-height)' : '0px' }}
       navbar={{ width: 300, breakpoint: 'sm', collapsed: { desktop: true, mobile: !opened } }}
       padding={{ base: 'xs', sm: 'md' }}
     >
@@ -367,7 +372,12 @@ export function Layout() {
         </Stack>
       </AppShell.Navbar>
 
-      <AppShell.Main id={MAIN_ID} tabIndex={-1} className={classes.main}>
+      <AppShell.Main
+        id={MAIN_ID}
+        tabIndex={-1}
+        className={classes.main}
+        style={{ paddingTop: 'calc(var(--app-shell-header-height) + var(--app-shell-padding))' }}
+      >
         <Container size="lg" px={0}>
           <InstallBanner />
           <Breadcrumb items={breadcrumbItems} showBackLink={showBackLink} />
