@@ -14,7 +14,7 @@ import {
   type SurfaceType,
   type TeamDetailDto,
 } from '@/api/dto'
-import { useCreateRoute } from '@/api/endpoints/routes/routes'
+import { useCreateRoute, useDuplicateRoute } from '@/api/endpoints/routes/routes'
 import { defaultMedia } from '@/lib/apiUtils'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
 import type { PlannerTrackPayload } from '@/lib/plannerSubmit'
@@ -60,6 +60,12 @@ export interface SheetRouteCreation {
     payload: PlannerTrackPayload,
     surfaceType: SurfaceType
   ): Promise<RouteDto | undefined>
+  /**
+   * A copy of `sourceSlug` (`POST …/duplicate`: track, planner state, route points and media kept,
+   * not counted in the quota), named as a route made by the sheet and given to the target as a
+   * creation (docs/LEDGER_*.md WEB-260). Undefined when it failed or went to nobody.
+   */
+  fromCopy(target: RouteTarget, sourceSlug: string): Promise<RouteDto | undefined>
   /** Opens the file dialog for the target: run it in the click, nothing awaited before. */
   importGpx(target: RouteTarget): void
   /** The surface a route made for this target is given: its practice's, else `fallback`, else road. */
@@ -71,6 +77,8 @@ export interface SheetRouteCreation {
    * (`createdForRideId`, read from the bulk) — and not answered yet.
    */
   isCreatedHere(slug: string): boolean
+  /** Made for this ride (here, or `createdForRideId`), whether or not its question was answered. */
+  isMadeForRide(slug: string): boolean
   /** The creator may delete it: the question at its removal offers « Le supprimer » only then. */
   canDelete(slug: string): boolean
   nameOf(slug: string): string | undefined
@@ -115,6 +123,7 @@ export function useSheetRouteCreation({
   const queryClient = useQueryClient()
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const createRoute = useCreateRoute()
+  const duplicateRoute = useDuplicateRoute()
   const refusal = usePlannerQuotaRefusal(team.slug, team.role === 'ADMIN' || isPlatformAdmin)
   const [creating, setCreating] = useState<RouteTarget | null>(null)
   // Made here and given to a group; not yet marked by the server; the question already answered
@@ -145,12 +154,15 @@ export function useSheetRouteCreation({
       team.defaultContentVisibility
     )
 
-  /** Gives the route to the groups whose route is still the one they had when the gesture began. */
+  /**
+   * Gives the route to the groups whose route is still the one they had when the gesture began;
+   * false when none had.
+   */
   const give = (
     target: RouteTarget,
     baseline: ReadonlyArray<string | undefined>,
     route: RouteDto
-  ) => {
+  ): boolean => {
     const current = form.getValues().groups
     const given = target.indices.filter((index, position) => {
       const unchanged = current[index]?.routeSlug === baseline[position]
@@ -163,7 +175,7 @@ export function useSheetRouteCreation({
         message: t('rides.sheet.createdUnused', { name: route.name }),
         color: 'green',
       })
-      return
+      return false
     }
     made.current.set(route.slug, {
       id: route.id,
@@ -181,6 +193,29 @@ export function useSheetRouteCreation({
       }),
       color: 'green',
     })
+    return true
+  }
+
+  const copy = async (target: RouteTarget, sourceSlug: string): Promise<RouteDto | undefined> => {
+    if (creatingNow.current || gpxImport.importing) return undefined
+    creatingNow.current = true
+    const baseline = target.indices.map((i) => form.getValues().groups[i]?.routeSlug)
+    setCreating(target)
+    try {
+      const route = await duplicateRoute.mutateAsync({
+        teamSlug: team.slug,
+        routeSlug: sourceSlug,
+        data: { name: nameFor(target) },
+      })
+      invalidateRouteQueries(queryClient, team.slug)
+      return give(target, baseline, route) ? route : undefined
+    } catch {
+      // Announced by the API's toast: the sheet stays as it was
+      return undefined
+    } finally {
+      creatingNow.current = false
+      setCreating(null)
+    }
   }
 
   const create = async (
@@ -257,6 +292,7 @@ export function useSheetRouteCreation({
         payload.file,
         !payload.file
       ),
+    fromCopy: copy,
     importGpx: (target) => {
       importBaseline.current = target.indices.map((i) => form.getValues().groups[i]?.routeSlug)
       gpxImport.open(target, surfaceFor(target))
@@ -267,6 +303,8 @@ export function useSheetRouteCreation({
       !answeredRef.current.has(slug) &&
       (made.current.has(slug) ||
         (rideId !== undefined && known(slug)?.createdForRideId === rideId)),
+    isMadeForRide: (slug) =>
+      made.current.has(slug) || (rideId !== undefined && known(slug)?.createdForRideId === rideId),
     canDelete: (slug) => made.current.get(slug)?.canDelete ?? !!known(slug)?.permissions?.canDelete,
     nameOf: (slug) => made.current.get(slug)?.name ?? known(slug)?.name,
     unsentFor: (groups) => {

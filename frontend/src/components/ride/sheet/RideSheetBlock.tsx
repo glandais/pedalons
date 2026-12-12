@@ -104,7 +104,8 @@ export function RideSheetBlock({
                     teamSlug={teamSlug}
                     routeSlug={slug}
                     canEdit={!!route?.permissions?.canEdit}
-                    onEdit={() => routes.openEdit(slug)}
+                    onEdit={() => routes.openEdit(target, slug)}
+                    editLoading={routes.editChecking === slug || routes.busy}
                     onRemove={() => routes.setTargetRoute(target, undefined)}
                     removeLabel={
                       n > 1

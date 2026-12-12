@@ -30,6 +30,8 @@ const state = vi.hoisted(() => ({
   generator: undefined as Record<string, unknown> | undefined,
   derive: undefined as Record<string, unknown> | undefined,
   edit: undefined as Record<string, unknown> | undefined,
+  usages: {} as Record<string, unknown[] | Error>,
+  duplicate: vi.fn<(arg: unknown) => Promise<unknown>>(),
 }))
 
 vi.mock('@/api/endpoints/places/places', () => ({
@@ -43,9 +45,14 @@ vi.mock('@/api/endpoints/routes/routes', () => ({
   useCreateRoute: () => ({ mutateAsync: (arg: unknown) => state.createRoute!(arg) }),
   useListRoutes: () => ({ data: undefined, isPending: false, isFetching: false }),
   useDeleteRoute: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  getGetRouteUsagesQueryOptions: () => ({
-    queryKey: ['usages'],
-    queryFn: async () => ({ usages: [] }),
+  useDuplicateRoute: () => ({ mutateAsync: (arg: unknown) => state.duplicate(arg) }),
+  getGetRouteUsagesQueryOptions: (_team: string, slug: string) => ({
+    queryKey: ['usages', slug],
+    queryFn: async () => {
+      const usages = state.usages[slug] ?? []
+      if (usages instanceof Error) throw usages
+      return { usages }
+    },
   }),
 }))
 vi.mock('@/lib/routeCacheInvalidation', () => ({ invalidateRouteQueries: vi.fn() }))
@@ -240,6 +247,8 @@ beforeEach(() => {
   state.weatherCalls = []
   state.panel = state.generator = state.derive = state.edit = undefined
   state.offers = {}
+  state.usages = {}
+  state.duplicate.mockReset()
   state.createRoute = async () => ({
     slug: 'r-new',
     name: 'Nouveau',
@@ -493,6 +502,95 @@ describe('RideSheet, routes of a block', () => {
     fireEvent.click(remove)
     const sent = await save(onSubmit)
     expect(sent.groups.map((g) => g.routeSlug)).toEqual([undefined, undefined, undefined])
+  })
+
+  describe('the pencil of a block (WEB-260)', () => {
+    const canEdit = { canEdit: true, canDelete: true }
+    const editedSlug = () => (state.edit as { routeSlug: string | null } | undefined)?.routeSlug
+
+    it('edits a route of the library on a copy, once asked, and gives the copy to the block', async () => {
+      state.bulk = [{ slug: 'r-b', name: 'Le grand tour', permissions: canEdit }]
+      state.duplicate.mockResolvedValue({
+        id: 'c1',
+        slug: 'r-copy',
+        name: 'Sortie du dimanche – Groupe A et Groupe B',
+        permissions: canEdit,
+      })
+      const { onSubmit } = renderSheet(baseValues())
+      fireEvent.click(screen.getByTestId('sheet-route-0-edit'))
+      expect(await screen.findByText('Modifier une copie ?')).toBeTruthy()
+      expect(screen.getByText(/« Le grand tour » est un parcours de la banque/)).toBeTruthy()
+      expect(editedSlug()).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Modifier une copie' }))
+      await waitFor(() => expect(editedSlug()).toBe('r-copy'))
+      expect(state.duplicate).toHaveBeenCalledWith({
+        teamSlug: 'velo-club',
+        routeSlug: 'r-b',
+        data: { name: 'Sortie du dimanche – Groupe A et Groupe B' },
+      })
+      const sent = await save(onSubmit)
+      expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-copy', 'r-copy', undefined])
+      // Made here: it goes with the save, the server marks it as made for this ride
+      expect((sent as RideRequest & { createdRouteSlugs?: string[] }).createdRouteSlugs).toEqual([
+        'r-copy',
+      ])
+    })
+
+    it('copies nothing on « Annuler »', async () => {
+      state.bulk = [{ slug: 'r-b', name: 'B', permissions: canEdit }]
+      const { onSubmit } = renderSheet(baseValues())
+      fireEvent.click(screen.getByTestId('sheet-route-0-edit'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Annuler' }))
+      expect(state.duplicate).not.toHaveBeenCalled()
+      expect(editedSlug()).toBeNull()
+      const sent = await save(onSubmit)
+      expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-b', 'r-b', undefined])
+    })
+
+    it('edits in place a route made for this ride and used nowhere else', async () => {
+      state.bulk = [{ slug: 'r-b', name: 'B', createdForRideId: 'r0', permissions: canEdit }]
+      state.usages = { 'r-b': [] }
+      renderSheet(baseValues())
+      fireEvent.click(screen.getByTestId('sheet-route-0-edit'))
+      await waitFor(() => expect(editedSlug()).toBe('r-b'))
+      expect(screen.queryByText('Modifier une copie ?')).toBeNull()
+      expect(state.duplicate).not.toHaveBeenCalled()
+    })
+
+    it('copies a route made for this ride that another ride uses too', async () => {
+      state.bulk = [{ slug: 'r-b', name: 'B', createdForRideId: 'r0', permissions: canEdit }]
+      state.usages = {
+        'r-b': [
+          { type: 'RIDE', slug: 'sortie' },
+          { type: 'RIDE', slug: 'autre' },
+        ],
+      }
+      renderSheet(baseValues())
+      fireEvent.click(screen.getByTestId('sheet-route-0-edit'))
+      expect(await screen.findByText('Modifier une copie ?')).toBeTruthy()
+    })
+
+    it('copies when the usages cannot be read', async () => {
+      state.bulk = [{ slug: 'r-b', name: 'B', createdForRideId: 'r0', permissions: canEdit }]
+      state.usages = { 'r-b': new ApiClientError(403, { code: ErrorCode.FORBIDDEN }) }
+      renderSheet(baseValues())
+      fireEvent.click(screen.getByTestId('sheet-route-0-edit'))
+      expect(await screen.findByText('Modifier une copie ?')).toBeTruthy()
+      expect(editedSlug()).toBeNull()
+    })
+
+    it('leaves the block as it was when the copy fails', async () => {
+      state.bulk = [{ slug: 'r-b', name: 'B', permissions: canEdit }]
+      state.duplicate.mockRejectedValue(new Error('refused'))
+      const { onSubmit } = renderSheet(baseValues())
+      fireEvent.click(screen.getByTestId('sheet-route-0-edit'))
+      fireEvent.click(await screen.findByRole('button', { name: 'Modifier une copie' }))
+      await waitFor(() => expect(state.duplicate).toHaveBeenCalled())
+      await act(async () => {})
+      expect(editedSlug()).toBeNull()
+      const sent = await save(onSubmit)
+      expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-b', 'r-b', undefined])
+    })
   })
 
   it('realigns the finish of a block on a new route for all its groups, the original untouched', async () => {

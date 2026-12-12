@@ -6,6 +6,7 @@ import type { RideRequest, RouteDetailDto, RouteDto, TeamDetailDto } from '@/api
 import { encode2 } from '@/lib/polyline'
 
 const mutateAsync = vi.hoisted(() => vi.fn())
+const duplicateAsync = vi.hoisted(() => vi.fn())
 const notify = vi.hoisted(() => vi.fn())
 const offer = vi.hoisted(() => vi.fn())
 const invalidateRoutes = vi.hoisted(() => vi.fn())
@@ -19,7 +20,10 @@ vi.mock('react-i18next', async (importOriginal) => {
   }
 })
 vi.mock('@mantine/notifications', () => ({ notifications: { show: notify } }))
-vi.mock('@/api/endpoints/routes/routes', () => ({ useCreateRoute: () => ({ mutateAsync }) }))
+vi.mock('@/api/endpoints/routes/routes', () => ({
+  useCreateRoute: () => ({ mutateAsync }),
+  useDuplicateRoute: () => ({ mutateAsync: duplicateAsync }),
+}))
 vi.mock('@/lib/routeCacheInvalidation', () => ({ invalidateRouteQueries: invalidateRoutes }))
 vi.mock('@/lib/plannerQuota', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/plannerQuota')>()),
@@ -88,7 +92,8 @@ function renderHarness(v = values()) {
 
 beforeEach(() => {
   bulk = {}
-  for (const m of [mutateAsync, notify, offer, invalidateRoutes, invalidateQuota]) m.mockReset()
+  for (const m of [mutateAsync, duplicateAsync, notify, offer, invalidateRoutes, invalidateQuota])
+    m.mockReset()
   mutateAsync.mockResolvedValue(created)
 })
 afterEach(cleanup)
@@ -161,6 +166,49 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     expect(api.isCreatedHere('other')).toBe(false)
     expect(api.isCreatedHere('none')).toBe(false)
     expect(api.isCreatedHere('unknown')).toBe(false)
+  })
+
+  it('reads « made for this ride » even once its question is answered (WEB-260)', () => {
+    renderHarness()
+    bulk = {
+      here: { createdForRideId: 'r1' } as RouteDetailDto,
+      other: { createdForRideId: 'r9' } as RouteDetailDto,
+    }
+    api.answered('here')
+    expect(api.isCreatedHere('here')).toBe(false)
+    expect(api.isMadeForRide('here')).toBe(true)
+    expect(api.isMadeForRide('other')).toBe(false)
+  })
+
+  it('copies a route under the sheet name, quota-free, and gives it as made here (WEB-260)', async () => {
+    duplicateAsync.mockResolvedValue({ ...created, slug: 'copy' })
+    renderHarness()
+    let copy: RouteDto | undefined
+    await act(async () => {
+      copy = await api.fromCopy({ indices: [0, 1] }, 'old')
+    })
+    expect(duplicateAsync).toHaveBeenCalledWith({
+      teamSlug: 'club',
+      routeSlug: 'old',
+      data: { name: 'Social ride – Groupe A et Groupe B' },
+    })
+    expect(copy?.slug).toBe('copy')
+    expect(formApi.getValues().groups.map((g) => g.routeSlug)).toEqual(['copy', 'copy'])
+    expect(api.isMadeForRide('copy')).toBe(true)
+    expect(api.unsentFor([{ routeSlug: 'copy' }])).toEqual(['copy'])
+    expect(invalidateRoutes).toHaveBeenCalled()
+    expect(invalidateQuota).not.toHaveBeenCalled()
+  })
+
+  it('gives nothing when the copy fails (WEB-260)', async () => {
+    duplicateAsync.mockRejectedValue(new Error('refused'))
+    renderHarness()
+    let copy: RouteDto | undefined
+    await act(async () => {
+      copy = await api.fromCopy({ indices: [0, 1] }, 'old')
+    })
+    expect(copy).toBeUndefined()
+    expect(formApi.getValues().groups.map((g) => g.routeSlug)).toEqual(['old', 'old'])
   })
 
   it('keeps a route unsent until its save lands, and only for the groups sent (API-246)', async () => {
