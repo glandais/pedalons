@@ -6,9 +6,9 @@ Index des **127 entrées ouvertes** et des 82 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-63 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+65 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (16) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (53) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -26,7 +26,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
-- [ ] **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page (L) · *tests*
+- [ ] **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page (L) · *recette*
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
 - [ ] **P3** [`MOB-246`](ledger/MOB/MOB-246.md) Segments du profil coupés au milieu du mot en grande taille de texte (S)
 - [ ] **P3** [`MOB-245`](ledger/MOB/MOB-245.md) App : sur « Tous », un calque qui choisit son groupe, et la couleur du tracé dans la pastille (S)
@@ -249,7 +249,7 @@ Contexte du domaine : [`ledger/ISSUE/README.md`](ledger/ISSUE/README.md).
 
 - [ ] **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés · *recette*
 - [ ] **P2** [`ISSUE-3`](ledger/ISSUE/ISSUE-3.md) Plantages natifs
-- [ ] **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session (S) · *tests*
+- [ ] **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session (S) · *recette*
 - [ ] **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - [ ] **P3** [`ISSUE-2`](ledger/ISSUE/ISSUE-2.md) Côté mobile
 - [ ] **P3** [`ISSUE-1`](ledger/ISSUE/ISSUE-1.md) Piles web illisibles
@@ -314,6 +314,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### À constater à la main (`recette`)
 
+- **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
 - **P2** [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil
@@ -343,6 +344,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
 - **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe
 - **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés
+- **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
@@ -412,11 +414,9 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
-- **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page
 - **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P3** [`MOB-62`](ledger/MOB/MOB-62.md) Profil refondu (`MOB-48`, `WEB-57`) : finitions
-- **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
 
 ## Recettes à faire
 
@@ -459,7 +459,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
-- **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 
 ### Application iOS (`ios`)
@@ -478,7 +477,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P3** [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm)
-- **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 
 ### Karoo (`karoo`)

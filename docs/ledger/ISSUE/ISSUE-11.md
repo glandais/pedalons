@@ -3,10 +3,10 @@ id: ISSUE-11
 title: "App mobile : signaler un problème et remonter les erreurs sans session"
 status: open
 size: "S"
-kind: tests
+kind: recette
 priority: P3
-e2e: mobile:written
-recette: android:todo ios:todo
+e2e: mobile:green
+recette: android:done ios:done
 verified: 2026-12-12
 ---
 
@@ -45,11 +45,17 @@ se fait à l'envoi, pas à la capture. Le backend `19.0.1` sort avant tout build
 
 - Lancer la suite backend complète (les trois classes `FeedbackVisitorResourceTest`, `VisitorRedactorTest` et
   `FeedbackResourceTest` sont vertes le 2026-12-12 sur optiplex).
-- Lancer le Patrol `patrol_test/report_problem_test.dart`, cas « from the login screen, without a session ».
-- Recette Android et iPhone : se déconnecter ; sur l'écran de connexion, « Signaler un problème » montre l'avis, l'aperçu
-  ne montre ni modèle ni équipe, l'envoi remercie, le 4ᵉ dans l'heure dit d'attendre ; en haut de « Politique de
-  confidentialité » (depuis « Créer un compte »), le réglage coupe les rapports automatiques ; une issue arrive avec le
-  label `visitor` (staging, s'il a un dépôt GitHub configuré).
 - Relire le complément de la politique de confidentialité pour l'app (fr, en), écrit sans validation.
 - À décider à la recette : un bouton sur les autres pages d'auth (mot de passe oublié, vérification d'e-mail), un lien
   vers la confidentialité en mode connexion.
+
+Le 2026-12-12 : Patrol `report_problem_test.dart` vert sur le simulateur iOS et sur le Pixel 6a. Recette Android
+(Pixel 6a, sombre, français) sur la pile e2e puis sur **staging** (19.0.1), et iOS (simulateur, clair, anglais) sur la
+pile e2e : déconnexion ; « Signaler un problème » de l'écran de connexion montre l'avis ; l'aperçu dit plateforme,
+version, `Android 17` / `iOS 26`, `/connexion`, langue, ni modèle ni équipe ; l'envoi remercie ; sur staging le 4ᵉ dans
+l'heure répond « Réessayez dans 59 minutes, votre texte est conservé » (la pile e2e relève ce quota à 1000,
+`docker-compose.e2e.yml`, d'où quatre envois acceptés là) ; en tête de « Politique de confidentialité » (depuis « Créer
+un compte »), le réglage des rapports automatiques se coupe et se rallume ; staging a ouvert les issues #29 à #31 du
+dépôt de retours avec les labels `bug`, `feedback`, `android`, `staging.pedalons.fr`, `visitor`, le corps sans
+modèle ni équipe (« Membre : Sans session »). Vu en passant : en mode « Créer un compte », le titre de la page reste
+« Connexion ».
