@@ -2,25 +2,33 @@ package fr.pedalons.api.routes;
 
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.routes.request.RouteGeneratorRequest;
+import fr.pedalons.dto.routes.response.RouteGeneratorCatalogResponse;
 import fr.pedalons.dto.routes.response.RouteGeneratorResponse;
+import fr.pedalons.enums.RouteGeneratorType;
+import fr.pedalons.service.route.network.RouteGeneratorCatalogService;
 import fr.pedalons.service.route.network.RouteGeneratorService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.ParameterIn;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.jspecify.annotations.Nullable;
 
 @Path("/api/teams/{teamSlug}/route-generator")
 @Produces(MediaType.APPLICATION_JSON)
@@ -30,6 +38,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 public class RouteGeneratorResource {
 
   @Inject RouteGeneratorService routeGeneratorService;
+  @Inject RouteGeneratorCatalogService catalogService;
 
   @POST
   @Operation(
@@ -97,5 +106,63 @@ public class RouteGeneratorResource {
   public Response generate(
       @PathParam("teamSlug") String teamSlug, @Valid @NotNull RouteGeneratorRequest request) {
     return Response.ok(routeGeneratorService.generate(teamSlug, request)).build();
+  }
+
+  @GET
+  @Path("/catalog")
+  @Operation(
+      operationId = "getRouteGeneratorCatalog",
+      summary = "The loops the generator prepared during the night from the team's usual start",
+      description =
+          "Every night, for the usual start of the team (its default start place, otherwise its"
+              + " location), the generator prepares one loop per bearing (8), per distance band"
+              + " (50, 80 and 110 km by default) and per ride type (ROAD, and GRAVEL when the team"
+              + " rides gravel or MTB routes), kept among several generations as the one with the"
+              + " smallest share of the team's roads, at the default cursor: routes unlike the"
+              + " ones the team already rides, the team's roads first all the same. This returns"
+              + " those of the ride type asked (ROAD by default; MTB has none) and of the band"
+              + " nearest the distance asked (10 to 200 km, 50 by default). Empty when nothing is"
+              + " prepared: the catalog is off, the start moved since the night, a new team."
+              + " Instant: nothing is computed, no engine is called, nothing is counted and there"
+              + " is no rate limit; the rights are those of the generation (the caller must be"
+              + " allowed to create routes in the team, ROUTE_PLANNER_DISABLED when the generator"
+              + " is off, PLANNER_QUOTA_REACHED when the team's planner quota of the month is"
+              + " spent). Only the team's own routes, never another team's.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The prepared loops, possibly none",
+        content = @Content(schema = @Schema(implementation = RouteGeneratorCatalogResponse.class))),
+    @APIResponse(
+        responseCode = "400",
+        description =
+            "Distance out of bounds (VALIDATION) or generator off (ROUTE_PLANNER_DISABLED)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "User may not create routes in the team, or the team's planner quota of the month is"
+                + " spent (PLANNER_QUOTA_REACHED)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team not found in this domain",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response catalog(
+      @PathParam("teamSlug") String teamSlug,
+      @Parameter(in = ParameterIn.QUERY, description = "Ride type, ROAD by default")
+          @QueryParam("type")
+          @Nullable RouteGeneratorType type,
+      @Parameter(
+              in = ParameterIn.QUERY,
+              description = "Wished distance in kilometres, 10 to 200, 50 by default")
+          @QueryParam("distanceKm")
+          @Nullable Double distanceKm) {
+    return Response.ok(catalogService.catalog(teamSlug, type, distanceKm)).build();
   }
 }

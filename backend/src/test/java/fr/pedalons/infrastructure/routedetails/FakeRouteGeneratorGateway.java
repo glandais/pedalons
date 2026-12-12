@@ -80,6 +80,12 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
   public static volatile @Nullable Consumer<ObjectNode> tamper = null;
 
   /**
+   * The {@code team_share} of the routes of a generation, by its seed (the nightly catalog keeps
+   * the smallest, docs/LEDGER_*.md API-207 lot 7); null: 0.8 whatever the seed.
+   */
+  public static volatile java.util.function.@Nullable LongFunction<Double> teamShareOfSeed = null;
+
+  /**
    * Whether {@code generator.edit} (api 1.17) is announced. Off by default: an engine in production
    * is 1.17.x and cannot edit.
    */
@@ -163,6 +169,7 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
     offroadShare = null;
     omitOffroadResult = false;
     tamper = null;
+    teamShareOfSeed = null;
     editEnabled = false;
     editTamper = null;
     editInfo =
@@ -204,6 +211,11 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
   /** Calls that reached the engine for this method and path. */
   public static long calls(String method, String path) {
     return CALLS.stream().filter(c -> c.method().equals(method) && c.path().equals(path)).count();
+  }
+
+  /** Calls that carried this team reference ({@code Ord-Team}). */
+  public static long callsOfTeam(String team) {
+    return CALLS.stream().filter(c -> team.equals(c.headers().get(TEAM_HEADER))).count();
   }
 
   /** What a generation call carried: its headers and its JSON body. */
@@ -388,6 +400,10 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
           end.isMissingNode() || end.isNull()
               ? loop(lat, lon, distance, i)
               : trip(lat, lon, end.path("lat").asDouble(), end.path("lon").asDouble(), distance);
+      java.util.function.LongFunction<Double> share = teamShareOfSeed;
+      if (share != null) {
+        route.put("team_share", share.apply(request.path("seed").asLong()));
+      }
       Consumer<ObjectNode> t = tamper;
       if (t != null) {
         t.accept(route);

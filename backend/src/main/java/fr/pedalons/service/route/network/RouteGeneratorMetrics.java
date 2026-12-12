@@ -23,6 +23,8 @@ public class RouteGeneratorMetrics {
 
   private final AtomicLong lastSuccess = new AtomicLong();
   private volatile boolean gaugeRegistered;
+  private final AtomicLong catalogLastSuccess = new AtomicLong();
+  private volatile boolean catalogGaugeRegistered;
 
   public void request(String outcome) {
     count("pedalons.route_generator.requests", "outcome", outcome);
@@ -91,6 +93,32 @@ public class RouteGeneratorMetrics {
       try {
         registry.gauge(
             "pedalons.route_generator.overlay.last_success", lastSuccess, AtomicLong::get);
+      } catch (RuntimeException e) {
+        // ignored
+      }
+    }
+  }
+
+  /**
+   * A cell of the nightly catalog (docs/LEDGER_*.md API-207, lot 7): {@code written}, {@code
+   * emptied}, {@code busy}, {@code timeout}, {@code failed}. A fixed set.
+   */
+  public void catalogCell(String outcome) {
+    count("pedalons.route_generator.catalog.cells", "outcome", outcome);
+  }
+
+  public void catalogPassTime(Duration d) {
+    time("pedalons.route_generator.catalog.pass", d);
+  }
+
+  /** A catalog pass that ended without being cut short. */
+  public void catalogPassSucceeded(Instant at) {
+    catalogLastSuccess.set(at.getEpochSecond());
+    if (!catalogGaugeRegistered) {
+      catalogGaugeRegistered = true;
+      try {
+        registry.gauge(
+            "pedalons.route_generator.catalog.last_success", catalogLastSuccess, AtomicLong::get);
       } catch (RuntimeException e) {
         // ignored
       }

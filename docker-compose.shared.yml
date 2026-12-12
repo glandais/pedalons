@@ -103,6 +103,16 @@ services:
       ORD_GENERATOR__VIEW_ROAD: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.road.ordv
       ORD_GENERATOR__VIEW_GRAVEL: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.gravel.ordv
       ORD_GENERATOR__COVERAGE_POLY: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.poly
+      # docs/LEDGER_*.md SEC-52: the namespaces allowed to CREATE their storage here, by their ns8
+      # (8 hex characters, the label each backend logs at start: « Route generator: namespace
+      # ns8=… »). Without it any container of the `shared` network may deposit under a key of its
+      # own. Namespaces already created keep serving; a key not listed gets its first deposit
+      # refused, so every team of that environment stays GENERATOR_NETWORK_NOT_READY. Set
+      # ORD_ALLOWED_NAMESPACES in ~/shared/.env as a quoted list, `["1a2b3c4d","5e6f7a8b"]`: quoted,
+      # because a prefix made only of digits would otherwise be read as an integer. `[]` (the
+      # default) admits every key, as before. On a key rotation, add the new ns8 and redeploy this
+      # stack BEFORE the environment (docs/OPERATIONS.md « The route generator »).
+      ORD_GENERATOR__STORAGE__ALLOWED_NAMESPACES: ${ORD_ALLOWED_NAMESPACES:-[]}
       # Street tiles from the `versatiles` service below, never from tiles.versatiles.org: its tiles,
       # ETags and statuses are the same (it is the same server on the same file). The URL names the
       # disk cache's directory: changing it starts that cache from scratch. A workstation and the e2e

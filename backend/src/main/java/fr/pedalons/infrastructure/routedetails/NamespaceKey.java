@@ -1,7 +1,12 @@
 package fr.pedalons.infrastructure.routedetails;
 
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.regex.Pattern;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * The secret of an environment towards the route generator of osm-route-details ({@code
@@ -44,6 +49,23 @@ public final class NamespaceKey {
       throw new IllegalArgumentException("The route generator namespace key must be 32 bytes");
     }
     return new NamespaceKey(text);
+  }
+
+  /**
+   * The label of the environment's namespace in the engine's logs and in its {@code
+   * allowed_namespaces} list (docs/LEDGER_*.md SEC-52): the first 8 hexadecimal characters of
+   * {@code HMAC-SHA256(K, "ord/ns/v1")}, K being the 32 decoded bytes, as the engine derives it
+   * ({@code generator/crypto.rs}). Not a secret by design: 32 bits of an HMAC say nothing of K.
+   */
+  public String ns8() {
+    try {
+      Mac mac = Mac.getInstance("HmacSHA256");
+      mac.init(new SecretKeySpec(Base64.getUrlDecoder().decode(value), "HmacSHA256"));
+      byte[] tag = mac.doFinal("ord/ns/v1".getBytes(StandardCharsets.US_ASCII));
+      return HexFormat.of().formatHex(tag, 0, 4);
+    } catch (GeneralSecurityException e) {
+      throw new IllegalStateException("HmacSHA256 is not available", e);
+    }
   }
 
   /** The key as the header carries it. */

@@ -6,8 +6,10 @@ import 'package:dio/dio.dart' hide Headers;
 import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
+import '../models/route_generator_catalog_response.dart';
 import '../models/route_generator_request.dart';
 import '../models/route_generator_response.dart';
+import '../models/route_generator_type.dart';
 import '../models/route_retouch_offer_dto.dart';
 import '../models/route_retouch_request.dart';
 import '../models/route_retouch_response.dart';
@@ -28,6 +30,20 @@ abstract class RouteGeneratorClient {
   Future<RouteGeneratorResponse> generateRoutes({
     @Path('teamSlug') required String teamSlug,
     @Body() required RouteGeneratorRequest body,
+  });
+
+  /// The loops the generator prepared during the night from the team's usual start.
+  ///
+  /// Every night, for the usual start of the team (its default start place, otherwise its location), the generator prepares one loop per bearing (8), per distance band (50, 80 and 110 km by default) and per ride type (ROAD, and GRAVEL when the team rides gravel or MTB routes), kept among several generations as the one with the smallest share of the team's roads, at the default cursor: routes unlike the ones the team already rides, the team's roads first all the same. This returns those of the ride type asked (ROAD by default; MTB has none) and of the band nearest the distance asked (10 to 200 km, 50 by default). Empty when nothing is prepared: the catalog is off, the start moved since the night, a new team. Instant: nothing is computed, no engine is called, nothing is counted and there is no rate limit; the rights are those of the generation (the caller must be allowed to create routes in the team, ROUTE_PLANNER_DISABLED when the generator is off, PLANNER_QUOTA_REACHED when the team's planner quota of the month is spent). Only the team's own routes, never another team's.
+  ///
+  /// [distanceKm] - Wished distance in kilometres, 10 to 200, 50 by default.
+  ///
+  /// [type] - Ride type, ROAD by default.
+  @GET('/api/teams/{teamSlug}/route-generator/catalog')
+  Future<RouteGeneratorCatalogResponse> getRouteGeneratorCatalog({
+    @Path('teamSlug') required String teamSlug,
+    @Query('distanceKm') double? distanceKm,
+    @Query('type') RouteGeneratorType? type,
   });
 
   /// Propose changes to a saved route: a total distance, or a new finish.

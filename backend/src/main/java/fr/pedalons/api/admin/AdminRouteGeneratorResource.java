@@ -1,9 +1,13 @@
 package fr.pedalons.api.admin;
 
+import fr.pedalons.dto.admin.RouteGeneratorCatalogRefreshRequest;
+import fr.pedalons.dto.admin.RouteGeneratorCatalogRefreshResponse;
+import fr.pedalons.dto.admin.RouteGeneratorCatalogRefreshResult;
 import fr.pedalons.dto.admin.RouteGeneratorOverlayRefreshRequest;
 import fr.pedalons.dto.admin.RouteGeneratorOverlayRefreshResponse;
 import fr.pedalons.dto.admin.RouteGeneratorOverlayRefreshResult;
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.service.admin.RouteGeneratorCatalogAdminService;
 import fr.pedalons.service.admin.RouteGeneratorOverlayAdminService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -32,6 +36,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 public class AdminRouteGeneratorResource {
 
   @Inject RouteGeneratorOverlayAdminService service;
+  @Inject RouteGeneratorCatalogAdminService catalogService;
 
   @POST
   @Path("/overlays/refresh")
@@ -66,6 +71,44 @@ public class AdminRouteGeneratorResource {
   })
   public Response refresh(@Valid @NotNull RouteGeneratorOverlayRefreshRequest request) {
     RouteGeneratorOverlayRefreshResult result = service.refresh(request);
+    return Response.status(result.background() ? Response.Status.ACCEPTED : Response.Status.OK)
+        .entity(result.response())
+        .build();
+  }
+
+  @POST
+  @Path("/catalog/refresh")
+  @Operation(
+      operationId = "adminRefreshRouteGeneratorCatalog",
+      summary = "Prepare the route generator's catalog now",
+      description =
+          "The nightly catalog pass, by hand (docs/LEDGER_*.md API-207, lot 7): for each served"
+              + " team (or the one given) with a start, generates its loops by bearing, distance"
+              + " band and ride type, and replaces the stored ones; the engine calls go in series"
+              + " within the pass budget. Idempotent. With dryRun the answer (200) lists the teams"
+              + " and their cells, calling the engine for nothing; otherwise the pass runs in the"
+              + " background (202, started=false when the catalog is off or a pass already runs on"
+              + " this instance). Its length is in the backend's log.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "Dry run: what would be prepared",
+        content =
+            @Content(
+                schema = @Schema(implementation = RouteGeneratorCatalogRefreshResponse.class))),
+    @APIResponse(
+        responseCode = "202",
+        description = "The pass runs in the background",
+        content =
+            @Content(
+                schema = @Schema(implementation = RouteGeneratorCatalogRefreshResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Forbidden - not a platform admin",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response refreshCatalog(@Valid @NotNull RouteGeneratorCatalogRefreshRequest request) {
+    RouteGeneratorCatalogRefreshResult result = catalogService.refresh(request);
     return Response.status(result.background() ? Response.Status.ACCEPTED : Response.Status.OK)
         .entity(result.response())
         .build();

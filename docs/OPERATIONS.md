@@ -1060,6 +1060,11 @@ provider is called.
 | `overlay.cron` | `0 10 2 * * ?` | 02:10 UTC, before the 03:00 to 04:50 jobs |
 | `overlay.deposit-timeout` | `PT16M` | One deposit (the engine's hard budget is 900 s; the largest team measured 45 s) |
 | `overlay.refresh-before-expiry` | `P7D` | An overlay expires after 14 days at the engine; it is deposited again when it expires within this |
+| `catalog.enabled` (`ROUTE_GENERATOR_CATALOG_ENABLED`) | `false` | The nightly catalog (ledger `API-207`, lot 7), see below; off until its length is measured |
+| `catalog.cron` | `0 10 5 * * ?` | 05:10 UTC, after the deposit and the 03:00 to 04:50 jobs |
+| `catalog.pass-budget` | `PT45M` | Past it the pass stops; the cells not done keep the previous night's |
+| `catalog.distances-km`, `catalog.seeds`, `catalog.discovery` | `50,80,110`, `3`, `0.25` | The bands, the generations per cell, the cursor |
+| `catalog.gravel-min-routes`, `catalog.max-age` | `3`, `P3D` | GRAVEL cells for a team with that many gravel or MTB routes; rows older than this are purged |
 
 The places and the queue of a computation are the engine's own: its `overloaded` is
 `ROUTE_GENERATOR_BUSY`. There is no cache, no heap bound and no `GENERATOR_NETWORK_TOO_LARGE` any
@@ -1088,9 +1093,69 @@ logs it.
   next night: `POST /api/admin/route-generator/overlays/refresh` with `{"force": true,
   "dryRun": false}` as a platform admin (about 75 s for the nine largest teams of the bench, in
   series; the answer is 202 and the pass runs in the background).
-- The key travels in clear on the `pedalons-shared` network (it appears in no log); the hardening
-  of that (`allowed_namespaces`, an encrypted network) is open in ledger `SEC-52`. The engine's port
-  9090 (`/metrics`) is never published.
+- The key travels in clear on the `pedalons-shared` network (it appears in no log). An encrypted
+  overlay network would change nothing on this single-node Swarm (IPsec covers the VXLAN between
+  nodes only); the engine's list of allowed namespaces is the guard instead (ledger `SEC-52`, see
+  below). The engine's port 9090 (`/metrics`) is never published.
+- **Rotating it, with the list of allowed namespaces set**: the new key's namespace must be listed
+  **before** the environment deploys, or its first deposit is refused and every team stays
+  `GENERATOR_NETWORK_NOT_READY`. Compute the new ns8 (below), add it to `ORD_ALLOWED_NAMESPACES`,
+  `scripts/deploy.sh --shared`, then deploy the environment and run the forced refresh; remove the
+  old ns8 once the old overlays have expired.
+
+**The allowed namespaces** (`ORD_ALLOWED_NAMESPACES`, ledger `SEC-52`). Without a list, any
+container of the `pedalons-shared` network may call the engine with a key of its own and deposit
+under it. `docker-compose.shared.yml` passes `ORD_ALLOWED_NAMESPACES` from `~/shared/.env` to the
+engine's `generator.storage.allowed_namespaces`: only the namespaces listed may be **created**;
+those already created keep serving, so setting it never interrupts prod or staging.
+
+- **Each environment's ns8**: the backend logs it at start, one `INFO` line « Route generator:
+  namespace ns8=1a2b3c4d » (`docker service logs <env>_backend 2>&1 | grep ns8=`). It is the first 8
+  hexadecimal characters of `HMAC-SHA256(key, "ord/ns/v1")`, not a secret (32 bits of an HMAC say
+  nothing of the key); the engine logs the same label at a first deposit.
+- **The value**, in `~/shared/.env`, prod and staging (and nothing else: a workstation and the e2e
+  stack run their own engine): `ORD_ALLOWED_NAMESPACES=["1a2b3c4d","5e6f7a8b"]`, **with the
+  quotes**: a prefix made only of digits would otherwise be read as an integer and refused. Absent,
+  the default `[]` admits every key (the behaviour before `SEC-52`).
+- **Recette**: `docker compose -f docker-compose.shared.yml config | grep ALLOWED` shows the list;
+  after `scripts/deploy.sh --shared`, a forced refresh of each environment still deposits.
+
+**The nightly catalog** (`RouteGeneratorCatalogJob`, 05:10 UTC, ledger `API-207` lot 7, **off by
+default**: `ROUTE_GENERATOR_CATALOG_ENABLED=true` in an environment's `.env` switches it on). For the
+usual start of each served team (its default start place, otherwise its location; a team with
+neither is skipped), one loop per bearing (8), distance band (`pedalons.route-generator.catalog.distances-km`,
+50, 80 and 110 km) and ride type (ROAD, and GRAVEL for a team with at least three gravel or MTB
+routes; never MTB): at most 48 cells, each the sane loop of smallest team share among three seeds,
+at the default cursor 0.25. So at most 144 generations per team, **in series**, within a pass
+budget of 45 minutes (`catalog.pass-budget`; past it the pass stops and the cells not done keep the
+previous night's). The length of a pass is **not measured**: estimated at 20 to 40 minutes for
+about fifteen teams on the shared engine, staging and prod at the same hour (`catalog.cron` is per
+environment). Rows in the table `route_generator_catalog`, one per cell (about 20 MB estimated),
+replaced team by team; the rows of a team no longer served and any row older than three days
+(`catalog.max-age`) are deleted by each pass. Advisory lock `route-generator-catalog`, idempotent.
+Served by `GET /api/teams/{slug}/route-generator/catalog?type=ROAD&distanceKm=50` to whoever may
+generate for the team; nothing in the site or the app reads it yet.
+
+| Answer of the engine | Effect on the cell |
+|---|---|
+| 200 with a sane loop | written |
+| 422, or no sane loop | emptied (the previous row no longer matches the graph) |
+| 409 `overlay_required` | the whole team keeps its rows, next team |
+| 503 `overloaded` | one more try after `Retry-After` (at most 30 s), then the row is kept |
+| 504, read timeout | the row is kept |
+| `data_unavailable`, unreachable | the pass ends |
+
+- **By hand**: `POST /api/admin/route-generator/catalog/refresh`, platform admin, body
+  `{"teamId": null, "dryRun": true}`: 200 with each served team, its ride types and its cells,
+  calling the engine for nothing; with `"dryRun": false`, 202 and the pass in the background.
+- **Before switching it on in production**: run it by hand on staging and read the length in the
+  summary line, then watch the engine's queue (`overloaded` answers to the members' generations)
+  during the first nights.
+- **Follow it**: the log lines `Route generator catalog: …` (one per team with its reference and
+  counts, one summary with the engine calls and the seconds; never a name, a coordinate or a
+  polyline), the counter `pedalons_route_generator_catalog_cells_total{outcome}` (`written`,
+  `emptied`, `busy`, `timeout`, `failed`), the timer `…_catalog_pass` and the gauge
+  `pedalons_route_generator_catalog_last_success`.
 
 **The graph, in the shared stack.** `docker-compose.shared.yml` runs `osm-route-details:1.9.2`
 with `./data/osm-route-details-graph` mounted **read only**. A graph is four files built on a

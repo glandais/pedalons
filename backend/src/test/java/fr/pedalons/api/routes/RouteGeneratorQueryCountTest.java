@@ -8,6 +8,7 @@ import fr.pedalons.api.AbstractQueryCountTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.infrastructure.routedetails.FakeRouteGeneratorGateway;
+import fr.pedalons.service.route.network.RouteGeneratorCatalogJob;
 import fr.pedalons.service.route.network.RouteGeneratorGuard;
 import fr.pedalons.util.NetworkEdgesSeeder;
 import fr.pedalons.util.QueryStats;
@@ -29,6 +30,7 @@ class RouteGeneratorQueryCountTest extends AbstractQueryCountTest {
 
   @Inject NetworkEdgesSeeder seeder;
   @Inject RouteGeneratorGuard guard;
+  @Inject RouteGeneratorCatalogJob catalogJob;
 
   @Override
   @BeforeEach
@@ -84,5 +86,31 @@ class RouteGeneratorQueryCountTest extends AbstractQueryCountTest {
     QueryStats.Counters many = measure("generator, many team routes", 1);
     assertEquals(few.statements(), many.statements(), queryStats.queryBreakdown(30));
     assertEquals(few.entityLoads(), many.entityLoads());
+  }
+
+  // ---------------------------------------------------------------- the catalog (API-207, lot 7)
+
+  private void readCatalog() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/route-generator/catalog?distanceKm=50")
+        .then()
+        .statusCode(200);
+  }
+
+  @Test
+  void aReadOfTheCatalogCostsTheSameForNoLoopOrEight() {
+    seeder.sql(
+        "update teams set geometry = ST_SetSRID(ST_MakePoint(-1.5, 47.2), 4326) where id = ?1",
+        team1.getId());
+    readCatalog(); // warms what a first request loads
+    QueryStats.Counters none =
+        queryStats.measureAll("catalog, nothing prepared", this::readCatalog);
+    catalogJob.runOnce(java.time.Instant.now(), RouteGeneratorCatalogJob.Options.nightly());
+    QueryStats.Counters eight = queryStats.measureAll("catalog, 8 loops", this::readCatalog);
+    // the eight rows come in the one select of the cells: no statement per loop
+    assertEquals(none.statements(), eight.statements(), queryStats.queryBreakdown(30));
   }
 }
