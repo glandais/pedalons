@@ -4,7 +4,7 @@ What is announced: new rides, new trips and new posts, cancellations of rides an
 
 ## Connect the webhook
 
-On the site, tap **Manage**, then the **Settings** tab: the **Webhook** section follows the team's form. In the app, tap **Manage the team**, then **Settings**, and the **Webhook** row, which opens its own sheet.
+On the site, tap **Manage** (the cog on a phone), then the **Settings** tab: the **Webhook** section follows the team's form. In the app, tap the cog (**Manage the team**), then **Settings**, and the **Webhook** row, which opens its own sheet.
 
 1. Paste the address into **Webhook URL**. It must start with https and point to a public address.
 2. Choose the **Language** of the messages sent.
@@ -21,7 +21,7 @@ Tap **Send a test message**: a message goes to the channel right away, and the r
 
 <!-- capture: webhook-test — the result of a successful test message -->
 
-The **Last attempt** line (**Last delivery:** on the site) tells you how the last announcement went: **Delivered**, **Failed**, **Pending** or **Skipped**. On a failure, the cause is shown below. A message refused with a service error (5xx), a timeout or a rate limit is sent again later, up to 5 attempts in all; other refusals are not retried.
+The **Last attempt** line (**Last delivery:** on the site) tells you how the last announcement went: **Delivered**, **Failed**, **Pending**, **Sending** or **Skipped**. On a failure, the cause is shown below. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
 
 ## The address stays secret
 

@@ -18,7 +18,7 @@ Your registration covers every stage. On the website as in the app, a stage's **
 
 ## Leave the trip
 
-On the website, tap **Leave Trip**. In the app, tap **Leave** under **Participants**. There is no confirmation, and you can sign up again as long as the trip is not over.
+On the website, tap **Leave Trip**. In the app, tap **Leave** under **Participants**; this link no longer appears once the trip is cancelled. There is no confirmation, and you can sign up again as long as the trip is not over.
 
 ## If you cannot join a trip
 

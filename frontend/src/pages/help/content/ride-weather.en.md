@@ -2,7 +2,7 @@ Anyone who can read the ride sees its weather, registered or not. The forecast c
 
 ## When the weather is available
 
-The weather appears seven days before the start. Before that, the page says « The forecast will be available from … », and a group's card shows **Weather from…**. It disappears at the end of the day the ride ends, or if the ride is cancelled.
+The weather appears seven days before the start. Before that, the page says « The forecast will be available from … » (« Forecast available from … » in the app), and a group's card shows **Weather from…**. It disappears at the end of the day the ride ends, or if the ride is cancelled.
 
 A forecast that could not be refreshed keeps its display, with the **Old forecast** badge.
 

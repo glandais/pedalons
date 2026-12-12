@@ -2,9 +2,9 @@ You need the Organizer or Administrator role. Reports are filed by members: see 
 
 ## Where reports arrive
 
-- A "New report" notification warns each person who organizes or administers the team (in the app and as a push notification, depending on their settings: see [set up notifications](/help/set-up-notifications)). It never names the person who reported.
+- A "New report" notification warns each person who organizes or administers the team (in the app and as a push notification, depending on their settings: see [set up notifications](/help/set-up-notifications)). It never names the person who reported, and neither the person concerned nor those who reported receive it. When the reported content belongs to someone with the Organizer or Administrator role, only the Administrator role is warned.
 - The team's dashboard, on the site and in the app, shows a **Reports** tile with a **Review** button as long as some are waiting.
-- The full list is in **Reports**: on the site, tap **Manage** then the **Reports** tab; in the app, tap **Manage the team** then **Reports**.
+- The full list is in **Reports**: on the site, tap **Manage** (the cog on a phone) then the **Reports** tab; in the app, tap the cog (**Manage the team**) then **Reports**.
 
 Reports about you or your own content are not shown to you: they stay in the list of the other people who organize or administer the team.
 

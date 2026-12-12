@@ -32,15 +32,15 @@ Jusqu'à trois propositions apparaissent, chacune avec sa distance avant et apr�
 Rien n'est enregistré pour l'instant. Pour la garder :
 
 - **Ouvrir dans l'éditeur** en fait un nouveau parcours, nommé d'après l'original avec « (retouché) » : vérifiez-le, puis touchez **Créer le parcours**.
-- **Remplacer le tracé** ouvre ce parcours dans son éditeur avec le tracé proposé ; touchez **Enregistrer**. Sur le site, ce bouton n'apparaît que si vous pouvez modifier le parcours et s'il n'a qu'un seul tracé. Les sorties qui utilisent ce parcours suivent alors le nouveau tracé.
+- **Remplacer le tracé** ouvre ce parcours dans son éditeur avec le tracé proposé ; touchez **Enregistrer**. Ce bouton n'apparaît que si vous pouvez modifier le parcours et s'il n'a qu'un seul tracé. Les sorties qui utilisent ce parcours suivent alors le nouveau tracé.
 
 Proposer ne compte pas dans les enregistrements du mois de l'équipe ; enregistrer une proposition y compte (voir [Ajouter un parcours](/aide/ajouter-un-parcours) et [Comprendre les offres](/aide/comprendre-les-offres)).
 
 ## Si la retouche ne marche pas
 
-### Le bouton Retoucher est grisé
+### Retoucher est grisé
 
-Le parcours est encore en cours d'analyse : la retouche sera possible ensuite. Réessayez plus tard.
+La ligne **Retoucher** du menu reste grisée tant que le parcours est en cours d'analyse : la retouche sera possible ensuite. Réessayez plus tard.
 
 ### Aucune proposition
 

@@ -5,11 +5,11 @@ No role is needed to read a route: it only has to be visible to you. A route set
 On the website, open **Routes** on a team's page, or **Explore** to browse the routes of every team. In the app, open the team's **Routes** tab, or **Explore**.
 
 1. Type a word in the search: "Search routes…".
-2. Tap **Filters** to narrow down: **Distance**, **Elevation gain**, **Hilliness** (**Flat**, **Hilly** or **Mountainous**), **Wind direction**, **Surface type** (**Surface** in the app) and, in a team's routes, its tags.
+2. Tap **Filters** to narrow down: **Distance**, **Elevation gain**, **Hilliness** (**Flat**, **Hilly** or **Mountainous**), **Wind direction**, **Surface type** (**Surface** in the app). In a team's routes, its tags narrow it down too: on the website, they are picked below the **Filters** button; in the app, in the same window.
 3. Pick the order: distance, elevation gain, hilliness or last modified, ascending or descending.
 4. Switch between **Cards**, **Rows** and **Map** with the selector above the list.
 
-On **Explore**, when you are signed in, the scope limits the list to the teams where you are a member, an organizer or an administrator. In the app, on the **Map** view, **Around me** keeps only the routes near you.
+On **Explore**, when you are signed in, the scope limits the list to the teams where you are a member, or where you have the Organizer or Administrator role. In the app, on the **Map** view, **Around me** keeps only the routes near you.
 
 <!-- capture: find-route-list — a team's route list, with the search, the Filters button and the view selector -->
 

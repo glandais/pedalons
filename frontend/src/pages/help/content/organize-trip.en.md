@@ -26,9 +26,9 @@ A new stage takes the previous one's time, on the next day. Stages are reordered
 
 ## Publish, cancel, edit
 
-The **Status** is set in the form: **Draft**, **Published** or **Cancelled**. For a draft, **Schedule Publication** (**Scheduled publication** in the app) publishes it by itself at a future date; in the app, the row shows **Publish manually** until a date is chosen. On the trip's page, **Publish**, **Unpublish**, **Cancel Trip** and **Restore Trip** change the status; a restored trip goes back to draft. In the app, they are under **Manage trip**, with **Edit trip**, and **Restore Trip** is called **Reinstate** there. A cancelled trip stays visible, marked as cancelled, and no longer takes registrations.
+The **Status** is set in the form: **Draft**, **Published** or **Cancelled**. For a draft, **Schedule Publication** (**Scheduled publication** in the app) publishes it by itself at a future date; in the app, the row shows **Publish manually** until a date is chosen. On the trip's page, **Publish**, **Unpublish**, **Cancel Trip** and **Restore Trip** change the status; a restored trip goes back to draft. In the app, these actions are under **Manage trip** (the ⋯ button), and **Reinstate** puts the trip straight back online there; the pencil opens the editing. A cancelled trip stays visible, marked as cancelled, and no longer takes registrations.
 
-The **Visibility** is **Public**, **Unlisted** or **Team only**; the choices offered depend on the team. See [Join a trip](/help/join-a-trip) for what members see.
+The **Visibility** is **Public**, **Unlisted** or **Team only**. See [Join a trip](/help/join-a-trip) for what members see.
 
 ## If saving is refused
 

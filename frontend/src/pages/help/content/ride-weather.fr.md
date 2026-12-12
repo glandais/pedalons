@@ -2,7 +2,7 @@ Toute personne qui peut lire la sortie en voit la météo, inscrite ou non. La p
 
 ## Quand la météo est disponible
 
-La météo apparaît sept jours avant le départ. Avant, la page dit « La météo sera disponible à partir du … », et la carte d'un groupe affiche **Météo dès le…**. Elle disparaît à la fin du jour où la sortie se termine, ou si la sortie est annulée.
+La météo apparaît sept jours avant le départ. Avant, la page dit « La météo sera disponible à partir du … » (« Prévision disponible à partir du … » dans l'application), et la carte d'un groupe affiche **Météo dès le…**. Elle disparaît à la fin du jour où la sortie se termine, ou si la sortie est annulée.
 
 Une prévision qui n'a pas pu être rafraîchie garde son affichage, avec le badge **Prévision ancienne**.
 

@@ -5,7 +5,7 @@ You need the Organizer or Administrator role in the team, and the team must have
 1. Open **Posts** in the team, then tap **Create a post**.
 2. Enter the **Title**.
 3. Write the text in **Description** (**Text** in the app). On the website, a toolbar offers headings, bold, italics, lists, quotes and links.
-4. Choose the **Visibility**: **Team only**, **Unlisted** or **Public**. Only the choices the team allows are offered. In a private team, **Public** and **Unlisted** give content that anyone with the link can read, with no list and no search engine.
+4. Choose the **Visibility**: **Team only**, **Unlisted** or **Public**. In a private team, **Public** and **Unlisted** give content that anyone with the link can read, with no list and no search engine.
 5. Tick **Post on behalf of…** to sign in the team's name: the public sees the team, not your name (the Administrator role always knows who wrote it).
 6. Set the **Status**, then tap **Create Post** (**Create post** in the app).
 
@@ -22,7 +22,7 @@ Under **Attachments**, tap **Add attachment** (**Add a file** in the app). The f
 ## Publish now or later
 
 - **Published**: the post goes live as soon as you save. On the website, give its **Date and Time**; in the app, its **Post date** and its **Time**.
-- **Draft**: it stays hidden from members. For it to appear by itself, fill in **Scheduled Publication** with a future date (**Publish manually** in the app removes it). The post goes live at that time, a minute later at most, and takes that date.
+- **Draft**: it stays hidden from members. For it to appear by itself, fill in **Scheduled Publication** with a future date (in the app, the row's cross removes the date, and the row then shows **Publish manually**). The post goes live at that time, a minute later at most, and takes that date.
 
 A past date is refused: "Publish date must be in the future".
 

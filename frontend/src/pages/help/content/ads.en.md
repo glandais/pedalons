@@ -25,13 +25,13 @@ The address you pick is never shown as it is: members see a sector of about 1 km
 
 <!-- capture: ads-contact — the window to reply to an ad, with the warning about the email address -->
 
-Your message goes by email to the person who posted the ad, without their address appearing: it is never given to you. Their reply, however, reaches you directly, so they see your address. The window reminds you before you send. You do not get this button on your own ad.
+Your message goes by email to the person who posted the ad, their address is never given to you. They, however, see yours and can reply to you directly. The window reminds you before you send. You do not get this button on your own ad.
 
 Each person can send 10 messages an hour.
 
 ## Edit or delete an ad
 
-On the ad, tap **Edit** (the menu beside it on the website); in the app, tap **Edit ad** or **Manage ad**. You also find **Publish**, **Unpublish** and **Delete** there (**Delete ad** in the app). A deleted ad leaves the lists; the Administrator role can **Restore** it or **Delete permanently** (its photos are then erased, and this cannot be undone).
+On the ad, tap **Edit** (the menu beside it on the website); in the app, tap **Edit ad** or **Manage ad**. You also find **Publish**, **Unpublish** and **Delete** there (**Delete ad** in the app). A deleted ad leaves the lists; the Administrator role can **Restore** it (**Restore ad** in the app) or **Delete permanently** (its photos are then erased, and this cannot be undone).
 
 An ad can be edited by the person who posted it, as long as they are a member, or by the team's Administrator role, for every ad.
 

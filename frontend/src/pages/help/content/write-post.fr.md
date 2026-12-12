@@ -5,7 +5,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 1. Ouvrez **Publications** dans l'équipe, puis touchez **Créer une publication**.
 2. Saisissez le **Titre**.
 3. Écrivez le texte dans **Description** (**Texte** dans l'application). Sur le site, une barre d'outils propose les titres, le gras, l'italique, les listes, la citation et le lien.
-4. Choisissez la **Visibilité** : **Équipe uniquement**, **Non répertorié** ou **Public**. Seuls les choix que l'équipe autorise sont proposés. Dans une équipe privée, **Public** et **Non répertorié** donnent un contenu lisible par toute personne qui a le lien, sans aucune liste ni moteur de recherche.
+4. Choisissez la **Visibilité** : **Équipe uniquement**, **Non répertorié** ou **Public**. Dans une équipe privée, **Public** et **Non répertorié** donnent un contenu lisible par toute personne qui a le lien, sans aucune liste ni moteur de recherche.
 5. Cochez **Publier au nom de…** pour signer au nom de l'équipe : le public voit l'équipe, pas votre nom (le rôle Administrateur sait toujours qui a écrit).
 6. Réglez le **Statut**, puis touchez **Créer la publication**.
 
@@ -22,7 +22,7 @@ Sous **Pièces jointes**, touchez **Ajouter une pièce jointe** (**Ajouter un fi
 ## Publier tout de suite ou plus tard
 
 - **Publié** : la publication est en ligne dès l'enregistrement. Sur le site, indiquez sa **Date et heure** ; dans l'application, sa **Date de la publication** et son **Heure**.
-- **Brouillon** : elle reste cachée des membres. Pour qu'elle paraisse seule, remplissez **Publication programmée** avec une date à venir (**Publier à la main** dans l'application la retire). La publication passe en ligne à cette heure, au plus une minute plus tard, et prend cette date.
+- **Brouillon** : elle reste cachée des membres. Pour qu'elle paraisse seule, remplissez **Publication programmée** avec une date à venir (dans l'application, la croix de la ligne retire la date, qui affiche alors **Publier à la main**). La publication passe en ligne à cette heure, au plus une minute plus tard, et prend cette date.
 
 Une date passée est refusée : « La date de publication doit être dans le futur ».
 

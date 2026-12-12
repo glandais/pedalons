@@ -52,7 +52,7 @@ L'éditeur de l'application est un formulaire simple : il n'a ni choix de la bas
 
 1. Touchez **Créer une sortie** dans l'agenda de l'équipe.
 2. Pour partir d'un modèle, touchez **Charger un modèle** en haut ; refaire une sortie récente n'existe pas dans l'application, passez par le site. Le statut du modèle est repris : vérifiez-le avant d'enregistrer.
-3. Remplissez le nom (de 3 à 200 caractères), la date et l'heure, les lieux, les tags, la **Visibilité** et le **Statut** : **Brouillon** ou **Publié**. Pour un brouillon, **Publication programmée** le publie seul.
+3. Remplissez le nom (de 3 à 200 caractères), la date et l'heure, les lieux, les tags, la **Visibilité** et le **Statut** : **Brouillon**, **Publié** ou **Annulé**. Pour un brouillon, **Publication programmée** le publie seul.
 4. Sous **Groupes**, touchez **Ajouter un groupe**, puis réglez le nom, la vitesse, la pratique et l'heure de départ ; **Places max** et la personne capitaine quand l'équipe les a activés ; touchez **Parcours du groupe** pour en choisir un parmi ceux de l'équipe. Proposer, tracer ou recaler un parcours n'existe pas dans l'éditeur : passez par le site.
 5. Touchez **Créer la sortie**.
 
