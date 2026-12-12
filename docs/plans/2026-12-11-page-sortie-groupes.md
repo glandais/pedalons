@@ -1,6 +1,6 @@
 # Page d'une sortie : choisir un groupe sans changer de page
 
-Plan du 2026-12-11. Ledger `WEB-310` (site), `MOB-244` (app, plus tard). Maquette cliquable :
+Plan du 2026-12-11. Ledger `WEB-310` (site), `MOB-244` (app, codée le 2026-12-12). Maquette cliquable :
 https://claude.ai/artifact/JYUfgHZugMVHm8UbNcjTd9 (noms, tracés et prévisions inventés, thème clair seul).
 
 ## 1. Constat
@@ -18,7 +18,7 @@ demande des allers-retours, et la carte se recharge à chaque fois.
 | Calques | Pour toute personne qui lit la sortie, avec ou sans inscription. **Revient sur `WEB-178`** |
 | Météo du parcours | Sur la page de la sortie, pour le groupe choisi. **Revient sur `WEB-77`** |
 | Arrivée | Le groupe où l'on participe ; sinon « Tous » |
-| Périmètre | Le site, grand écran et téléphone. Ni contrat d'API, ni backend, ni app |
+| Périmètre | Le site, grand écran et téléphone. Ni contrat d'API, ni backend, ni app — l'app a suivi le 2026-12-12 (`MOB-244`) : même barre et même arrivée, la vue est un état de la page (le retour la quitte), sans tableau comparatif ni « Rejoindre » collé en bas |
 
 Écartés : la carte de groupe qui se déplie (sur téléphone, la carte sort de l'écran quand on lit les calques) et le
 panneau par-dessus (il cache les autres groupes).
