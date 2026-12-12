@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **886 entrées livrées**, et des 25 entrées encore ouvertes dont une part l'est.
+Index des **887 entrées livrées**, et des 32 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page — en partie, le reste est ouvert
 - [x] [`MOB-243`](ledger/MOB/MOB-243.md) Éditeurs : « heure de Paris (08:00 chez vous) » affiché à tort — 2026-12-11
 - [x] [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site — 2026-12-11
 - [x] [`MOB-241`](ledger/MOB/MOB-241.md) Carte : libellés du fond dans la langue de l'app (styles par langue de cycling-style) — 2026-12-11
@@ -223,8 +224,10 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement — en partie, le reste est ouvert
 - [x] [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page — en partie, le reste est ouvert
 - [x] [`WEB-309`](ledger/WEB/WEB-309.md) Carte en mode « Météo » au téléphone : la pastille du départ sortait de la carte — 2026-12-11
+- [x] [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site — en partie, le reste est ouvert
 - [x] [`WEB-307`](ledger/WEB/WEB-307.md) Tableau de bord d'équipe : plus de bloc vide, les dernières sorties ou la description à la place — 2026-12-11
 - [x] [`WEB-306`](ledger/WEB/WEB-306.md) Carte : libellés du fond dans la langue de l'interface (styles par langue de cycling-style) — 2026-12-09
 - [x] [`WEB-305`](ledger/WEB/WEB-305.md) Canal de changements : prédicat mort, types et natures inconnus, écouteurs de sleep, tests sur des clés fictives — 2026-12-09
@@ -264,7 +267,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-271`](ledger/WEB/WEB-271.md) Créer une sortie : « Refaire une sortie » échoue sur un parcours supprimé ou une personne capitaine partie, et peut copier une sortie sans groupe — 2026-12-03
 - [x] [`WEB-270`](ledger/WEB/WEB-270.md) Créer une sortie : le jour proposé pour un modèle dépend de la page affichée des sorties récentes — 2026-12-11
 - [x] [`WEB-269`](ledger/WEB/WEB-269.md) Créer une sortie : « Enregistrer comme modèle » ne rattache pas la sortie, perd l'heure de départ et crée des homonymes — 2026-12-03
-- [x] [`WEB-268`](ledger/WEB/WEB-268.md) Feuille de sortie : le pied de page ment ou se tait sur ce qui n'est pas enregistré (conflit, saisie invalide, réseau) — en partie, le reste est ouvert
+- [x] [`WEB-268`](ledger/WEB/WEB-268.md) Feuille de sortie : le pied de page ment ou se tait sur ce qui n'est pas enregistré (conflit, saisie invalide, réseau) — 2026-12-12
 - [x] [`WEB-267`](ledger/WEB/WEB-267.md) Feuille de sortie : l'adresse de la sortie se fige sur un nom à moitié tapé — 2026-12-03
 - [x] [`WEB-266`](ledger/WEB/WEB-266.md) Feuille de sortie : la feuille est remontée à la création du brouillon, au changement d'adresse et à la bascule entre formulaires, et perd ce qui est en cours — 2026-12-03
 - [x] [`WEB-265`](ledger/WEB/WEB-265.md) Feuille de sortie : un groupe ou un bloc ne peut pas remonter au-dessus d'un bloc de deux groupes ou plus — 2026-12-03
@@ -295,6 +298,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-237`](ledger/WEB/WEB-237.md) Formulaire de sortie : « Importer un GPX » crée le parcours sans repasser par la modale — 2026-12-08
 - [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — 2026-12-08
 - [x] [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile — 2026-12-11
+- [x] [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie — en partie, le reste est ouvert
 - [x] [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe — 2026-12-09
 - [x] [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours — 2026-12-07
 - [x] [`WEB-230`](ledger/WEB/WEB-230.md) Étape d'une équipe au module coupé : « Voyage introuvable » au lieu de la redirection vers l'équipe — 2026-11-29
@@ -354,6 +358,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-175`](ledger/WEB/WEB-175.md) Listes homogènes entre l'app et le site, côté site — 2026-11-12
 - [x] [`WEB-174`](ledger/WEB/WEB-174.md) Listes : les défauts de l'audit, côté site — 2026-11-12
 - [x] [`WEB-173`](ledger/WEB/WEB-173.md) La météo d'une sortie, d'un groupe, d'un voyage et d'une étape ne dépend plus d'aucune date calculée par le site — 2026-11-12
+- [x] [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site — en partie, le reste est ouvert
 - [x] [`WEB-169`](ledger/WEB/WEB-169.md) « Modifier une copie » d'un parcours, en aperçu GPX — 2026-11-12
 - [x] [`WEB-168`](ledger/WEB/WEB-168.md) « Dupliquer » sur la fiche d'un parcours — 2026-11-12
 - [x] [`WEB-167`](ledger/WEB/WEB-167.md) Cartes homogènes entre l'app et le site, côté site — 2026-11-12
@@ -549,6 +554,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-220`](ledger/API/API-220.md) Le backend tourne sur Quarkus 4 et Jackson 3 — 2026-11-25
 - [x] [`API-219`](ledger/API/API-219.md) Le backend ne dépend plus de hypersistence-utils — 2026-10-20
 - [x] [`API-218`](ledger/API/API-218.md) Les sélecteurs de parcours n'offrent plus les parcours supprimés — 2026-11-25
+- [x] [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées — en partie, le reste est ouvert
 - [x] [`API-215`](ledger/API/API-215.md) Générateur : consigne de part de chemins en gravel et VTT, contrat 16.3.0 — 2026-11-23
 - [x] [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours — en partie, le reste est ouvert
 - [x] [`API-213`](ledger/API/API-213.md) Aucune mesure d'activation des nouveaux comptes — 2026-11-23
@@ -560,6 +566,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-206`](ledger/API/API-206.md) Générateur de parcours sur un graphe OSM : les lots 0 à 3 d'`API-207` — 2026-11-16
 - [x] [`API-204`](ledger/API/API-204.md) Restaurer une page d'équipe ne vérifie pas le plafond de 3 — 2026-11-17
 - [x] [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre — 2026-12-07
+- [x] [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile — en partie, le reste est ouvert
 - [x] [`API-199`](ledger/API/API-199.md) L'API consommable de l'extérieur : contrat servi par l'API, téléchargements dans le contrat, OAuth 2.0 minimal par le site — 2026-11-14
 - [x] [`API-198`](ledger/API/API-198.md) Générateur de parcours sur le réseau de l'équipe — 2026-11-16
 - [x] [`API-197`](ledger/API/API-197.md) Dupliquer un aperçu GPX — 2026-11-13
@@ -636,6 +643,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-106`](ledger/API/API-106.md) Plus de faux tunnels hors des zones LiDAR — 2026-10-14
 - [x] [`API-105`](ledger/API/API-105.md) Un seul rythme de requêtes vers l'IGN — 2026-10-14
 - [x] [`API-104`](ledger/API/API-104.md) Les ponts et les tunnels ne faussent plus le profil ni le D+ des parcours — 2026-10-14
+- [x] [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm) — en partie, le reste est ouvert
 - [x] [`API-102`](ledger/API/API-102.md) La pluie se lit en pouces pour un lecteur en impérial — 2026-11-12
 - [x] [`API-101`](ledger/API/API-101.md) Réenregistrer une sortie passée après un changement de fuseau de l'équipe ne décale plus ses groupes de ±24 h — 2026-10-11
 - [x] [`API-100`](ledger/API/API-100.md) Le planificateur météo ne verrouille plus les `weather_cells` contre le stockage du fetch — 2026-10-11
