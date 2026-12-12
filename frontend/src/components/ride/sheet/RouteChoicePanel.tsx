@@ -290,6 +290,11 @@ export function RouteChoicePanel({
                 variant="default"
                 fullWidth
                 justify="flex-start"
+                // A long group name wraps instead of being cut at the edge (WEB-260)
+                h="auto"
+                mih={36}
+                py={6}
+                styles={{ label: { whiteSpace: 'normal', textAlign: 'start', lineHeight: 1.3 } }}
                 disabled={routes.busy}
                 data-testid={`sheet-panel-same-${source.key}`}
                 onClick={() => use(source.routeSlug)}

@@ -123,7 +123,9 @@ export function PlannerBottomBar({
         pb={4}
         style={{ borderTop: '1px solid var(--mantine-color-default-border)', paddingTop: 4 }}
       >
-        <Group gap={0} wrap="nowrap">
+        {/* The tools give way, the practice's name shortening: « Terminer » keeps its width — at
+            360 px, « Course / Rando » squeezed it to « Termine » (docs/LEDGER_*.md WEB-202) */}
+        <Group gap={0} wrap="nowrap" style={{ minWidth: 0 }}>
           <ActionIcon
             variant="subtle"
             color="gray"
@@ -158,7 +160,7 @@ export function PlannerBottomBar({
           <PlannerHelpControl trigger="bar" />
         </Group>
 
-        <Button size="md" px="sm" onClick={onDone}>
+        <Button size="md" px="sm" onClick={onDone} style={{ flexShrink: 0 }}>
           {t('planner.done')}
         </Button>
       </Group>

@@ -298,9 +298,6 @@ export function RoutePlanner({
 
   const defaultView = useDefaultMapView()
 
-  // Press "h" to hide the trace and its markers, revealing the basemap underneath
-  const [trackHidden, toggleTrackHidden] = useHideTrackKey(active)
-
   // Calculate initial view state from track bounds, team location, or the server's default centre.
   // Null while none of the three is known yet — the map waits rather than opening somewhere wrong.
   // The route as the map is built: a file imported while the editor was closed frames it too.
@@ -322,6 +319,12 @@ export function RoutePlanner({
 
   // A finger in the fullscreen editor: its tools are in the dialog's bottom bar, not on the map.
   const touchFullscreen = layout === 'fullscreen' && isCoarsePointer
+
+  // Press "h" to hide the trace and its markers, revealing the basemap underneath. Not with a
+  // finger in the fullscreen editor: no « Masquer le tracé » control is shown there to undo it,
+  // and a stray key (a hardware keyboard, a field that lost focus) left the trace hidden with no
+  // way back — seen in the app's WebView (docs/LEDGER_*.md WEB-202)
+  const [trackHidden, toggleTrackHidden] = useHideTrackKey(active && !touchFullscreen)
   // Anywhere else (a mouse, inline or fullscreen): in the toolbar at the bottom of the map.
   const withToolbar = !touchFullscreen
   // On a mouse the « Réglages du tracé » panel is docked on the map's right edge (WEB-202), and the
