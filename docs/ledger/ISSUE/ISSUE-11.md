@@ -43,13 +43,11 @@ se fait à l'envoi, pas à la capture. Le backend `19.0.1` sort avant tout build
 
 ## Reste à faire
 
-- Lancer la suite backend complète (les trois classes `FeedbackVisitorResourceTest`, `VisitorRedactorTest` et
-  `FeedbackResourceTest` sont vertes le 2026-12-12 sur optiplex).
 - Relire le complément de la politique de confidentialité pour l'app (fr, en), écrit sans validation.
 - À décider à la recette : un bouton sur les autres pages d'auth (mot de passe oublié, vérification d'e-mail), un lien
   vers la confidentialité en mode connexion.
 
-Le 2026-12-12 : Patrol `report_problem_test.dart` vert sur le simulateur iOS et sur le Pixel 6a. Recette Android
+Le 2026-12-12 : suite backend complète verte sur optiplex (5647 tests) ; Patrol `report_problem_test.dart` vert sur le simulateur iOS et sur le Pixel 6a. Recette Android
 (Pixel 6a, sombre, français) sur la pile e2e puis sur **staging** (19.0.1), et iOS (simulateur, clair, anglais) sur la
 pile e2e : déconnexion ; « Signaler un problème » de l'écran de connexion montre l'avis ; l'aperçu dit plateforme,
 version, `Android 17` / `iOS 26`, `/connexion`, langue, ni modèle ni équipe ; l'envoi remercie ; sur staging le 4ᵉ dans
