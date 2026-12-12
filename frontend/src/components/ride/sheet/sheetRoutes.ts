@@ -264,3 +264,18 @@ export function variantSources(
     return surface !== undefined && surfaces.includes(surface)
   })
 }
+
+/**
+ * The groups « Faire une variante » on a block's route may aim at (docs/LEDGER_*.md WEB-260): the
+ * block's own groups, then the groups without a route, in the form's order. Never a group of
+ * another block — its route changes through its own « Changer ».
+ */
+export function blockVariantTargets(
+  groups: ReadonlyArray<Pick<GroupRequest, 'routeSlug'>>,
+  block: { indices: readonly number[] }
+): number[] {
+  const without = groups.flatMap((group, index) =>
+    !group.routeSlug && !block.indices.includes(index) ? [index] : []
+  )
+  return [...block.indices, ...without]
+}

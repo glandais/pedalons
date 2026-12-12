@@ -917,6 +917,126 @@ describe('RideSheet, a group without a route (WEB-250)', () => {
     expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-b', 'r-b', 'r-new'])
   })
 
+  describe("a variant of a block's route (WEB-260)", () => {
+    const fourGroups = () =>
+      baseValues({
+        groups: [
+          { name: 'Groupe A', routeSlug: 'r-b' },
+          { name: 'Groupe B', routeSlug: 'r-b' },
+          { name: 'Groupe C' },
+          { name: 'Groupe D', routeSlug: 'r-d' },
+        ],
+      } as Partial<RideRequest>)
+    const bulk = () => [
+      { slug: 'r-b', name: 'Route B', surfaceType: 'ROAD', updatedAt: 'u', distance: 84_000 },
+      { slug: 'r-d', name: 'Route D', surfaceType: 'ROAD', updatedAt: 'u', distance: 40_000 },
+    ]
+
+    it('is not offered without a shorter variant from the engine', async () => {
+      state.bulk = bulk()
+      state.offers = { 'r-b': { available: false, unavailableReason: 'NOT_READY', operations: [] } }
+      renderSheet(fourGroups())
+      await act(async () => {})
+      expect(screen.queryByTestId('sheet-route-0-variant')).toBeNull()
+      // The block's « Changer » is still there
+      expect(screen.getByTestId('sheet-route-0-change')).toBeTruthy()
+    })
+
+    it("is not offered once the month's saves are spent", async () => {
+      state.bulk = bulk()
+      state.offers = { 'r-b': OFFER }
+      const quota = (team as { plannerQuota?: unknown }).plannerQuota
+      ;(team as { plannerQuota?: unknown }).plannerQuota = { limit: 20, used: 20 }
+      try {
+        renderSheet(fourGroups())
+        await act(async () => {})
+        expect(screen.queryByTestId('sheet-route-0-variant')).toBeNull()
+      } finally {
+        ;(team as { plannerQuota?: unknown }).plannerQuota = quota
+      }
+    })
+
+    it("asks for which group: the block's and those without a route, never another block's", async () => {
+      state.bulk = bulk()
+      state.offers = { 'r-b': OFFER }
+      renderSheet(fourGroups())
+      fireEvent.click(await screen.findByTestId('sheet-route-0-variant'))
+      expect(await screen.findByText('Pour quel groupe ?')).toBeTruthy()
+      expect(screen.getByTestId('sheet-route-0-variant-target-0').textContent).toBe('Groupe A')
+      expect(screen.getByTestId('sheet-route-0-variant-target-1').textContent).toBe('Groupe B')
+      expect(screen.getByTestId('sheet-route-0-variant-target-2').textContent).toBe(
+        'Groupe C, sans parcours'
+      )
+      expect(screen.queryByTestId('sheet-route-0-variant-target-3')).toBeNull()
+    })
+
+    it('makes the variant for the group chosen only, with its filiation', async () => {
+      state.bulk = [
+        ...bulk(),
+        {
+          slug: 'r-new',
+          name: 'Nouveau',
+          surfaceType: 'ROAD',
+          updatedAt: 'u',
+          distance: 61_000,
+          derivedFrom: { id: 'p', slug: 'r-b', name: 'Route B', sharedM: 63_000 },
+        },
+      ]
+      state.offers = { 'r-b': OFFER }
+      const retouch = vi.fn(async () => ({
+        operation: 'RESIZE',
+        originalDistanceM: 84_000,
+        candidates: [
+          {
+            polyline: encode2([
+              [4.8, 45.7],
+              [4.9, 45.7],
+            ]),
+            distanceM: 61_000,
+            keptShare: 0.75,
+          },
+        ],
+      }))
+      state.retouch = retouch
+      const created = vi.fn(state.createRoute!)
+      state.createRoute = created
+      const { onSubmit } = renderSheet(fourGroups())
+      fireEvent.click(await screen.findByTestId('sheet-route-0-variant'))
+      fireEvent.click(await screen.findByTestId('sheet-route-0-variant-target-1'))
+      const answer = await screen.findByTestId('sheet-route-0-variant-for-1')
+      expect(answer.textContent).toContain('Variante de « Route B » pour Groupe B')
+      // Nothing asked of the engine before a distance is chosen
+      expect(retouch).not.toHaveBeenCalled()
+      fireEvent.click(await screen.findByTestId('sheet-route-0-variant-for-1-60'))
+      fireEvent.click(await screen.findByTestId('sheet-route-0-variant-use'))
+      await waitFor(() => expect(created).toHaveBeenCalledTimes(1))
+      expect((created.mock.calls[0][0] as { data: { route: unknown } }).data.route).toMatchObject({
+        name: 'Sortie du dimanche – Groupe B',
+        lineage: { parentSlug: 'r-b', sharedM: 63_000 },
+      })
+      const sent = await save(onSubmit)
+      expect(sent.groups.map((g) => [g.name, g.routeSlug])).toEqual([
+        ['Groupe A', 'r-b'],
+        ['Groupe B', 'r-new'],
+        ['Groupe C', undefined],
+        ['Groupe D', 'r-d'],
+      ])
+      // Given away: the answer is gone from the block
+      expect(screen.queryByTestId('sheet-route-0-variant-for-1')).toBeNull()
+    })
+
+    it('puts the answer away with its cross', async () => {
+      state.bulk = bulk()
+      state.offers = { 'r-b': OFFER }
+      renderSheet(fourGroups())
+      fireEvent.click(await screen.findByTestId('sheet-route-0-variant'))
+      fireEvent.click(await screen.findByTestId('sheet-route-0-variant-target-2'))
+      expect(await screen.findByTestId('sheet-route-0-variant-for-2')).toBeTruthy()
+      fireEvent.click(screen.getByTestId('sheet-route-0-variant-close'))
+      expect(screen.queryByTestId('sheet-route-0-variant-for-2')).toBeNull()
+    })
+  })
+
   it('opens the generator of the panel on the distance, the wind and the practice', async () => {
     renderSheet(baseValues({ groups: [{ name: 'A', practice: 'GRAVEL' }] } as Partial<RideRequest>))
     fireEvent.click(screen.getByTestId('sheet-answer-0-other'))
