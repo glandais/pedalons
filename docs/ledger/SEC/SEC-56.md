@@ -6,9 +6,14 @@ size: "S"
 group: "Authentification : défauts relevés par l'audit du 2026-12-12"
 kind: code
 priority: P3
+e2e: none
 verified: 2026-12-12
 ---
 
 ## Reste à faire
 
-`SEC-56` **Le refresh token part dans le corps JSON des connexions du site, lisible par un script** — `AuthService.createAuthResult` remplit `AuthResponse.refreshToken` pour toute connexion (mot de passe, OTP, passkey, activation, réinitialisation), alors que le site ne se sert que du cookie `HttpOnly` : le jeton de 30 jours est lisible par un script de la page. Les apps installées l'attendent dans le corps et ne peuvent rien demander de plus : treize versions différentes étaient actives en production le 12 décembre 2026, de `1.0.0` à `1.3.5`, sans version minimale imposée. Le critère à prendre est donc l'en-tête `Origin`, qu'un navigateur envoie sur tout `POST` et qu'une app native n'envoie pas : pas de refresh token dans le corps quand il est là. Les e2e du site le lisent là pour ouvrir leur session (`frontend/e2e/support/api.ts`, `storageStateOf`) : à adapter avec.
+`SEC-56` **Le refresh token part dans le corps JSON des connexions du site, lisible par un script** — les tests sont écrits et compilent, ils n'ont pas été lancés : `cd backend && source ../scripts/dev-env.sh && mvn test -Dtest='PasskeyServiceTest,AuthResourceTest,PasskeyChallengeDoubleUseRaceTest,PasskeyResourceTest'`. Fermer l'entrée s'ils sont verts.
+
+## Livré
+
+`SEC-56` **Le refresh token part dans le corps JSON des connexions du site, lisible par un script** (12 décembre 2026) — **contrat `19.1.0`** (la description d'`AuthResponse.refreshToken`). Quand la requête porte l'en-tête `Origin`, le corps de la réponse d'une connexion ne contient plus le refresh token ; le cookie `HttpOnly` est posé comme avant. Une seule méthode pour les cinq voies (`RefreshTokenCookieFactory.signedIn` : mot de passe, code OTP, passkey, activation du compte, réinitialisation du mot de passe). Sans `Origin`, rien ne change : l'app, les e2e Playwright, Patrol et `scripts/recette.sh` n'en envoient pas et lisent toujours le jeton dans le corps. Tests : cinq cas dans `AuthResourceTest`. **À ne pas défaire** : le critère est `Origin`, parce qu'une app déjà installée ne peut rien envoyer de plus ; `/api/auth/refresh` garde sa propre règle (par cookie, pas de jeton dans le corps ; par `X-Refresh-Token`, le nouveau jeton dans le corps) ; un client natif qui enverrait un jour `Origin` ne recevrait plus son jeton.

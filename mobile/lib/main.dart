@@ -20,6 +20,8 @@ import 'core/preferences/user_preferences_provider.dart';
 import 'core/utils/link_launcher.dart';
 import 'core/utils/provider_retry.dart';
 import 'dev/dev_routes.dart';
+import 'features/auth/data/fresh_install_purge.dart';
+import 'features/auth/data/secure_storage.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/profile/data/gps_oauth_return.dart';
 import 'features/profile/data/profile_repository.dart';
@@ -64,6 +66,11 @@ Future<Widget> createApp({bool installErrorHandlers = true}) async {
   // s'ouvre en clair puis bascule en sombre une fois `GET /api/users/me`
   // revenu. Une lecture asynchrone dans un provider arriverait trop tard.
   final sharedPreferences = await SharedPreferences.getInstance();
+  // Avant toute lecture du jeton de session (MOB-250).
+  await purgeKeychainOnFreshInstall(
+    sharedPreferences,
+    tokens: SecureTokenStorage(),
+  );
 
   final ClientContextBuilder clientContext = ClientContextBuilder.instance;
   unawaited(clientContext.init());

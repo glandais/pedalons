@@ -1,8 +1,11 @@
 package fr.pedalons.service.auth;
 
+import fr.pedalons.dto.auth.response.AuthResult;
 import fr.pedalons.service.security.annotation.Public;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.NewCookie;
+import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -48,6 +51,24 @@ public class RefreshTokenCookieFactory {
     // irrelevant to them, but clients that index by name alone (RestAssured, some HTTP libraries)
     // keep the last one — which must be the one carrying the token.
     return new NewCookie[] {legacyRemoval(), build(refreshToken, PATH, expirySeconds())};
+  }
+
+  /**
+   * The response of a sign-in: the cookie always, and the refresh token in the body only for a
+   * client that has no cookie jar. A browser sends {@code Origin} on every {@code POST}, a native
+   * app never does: when it is there the body is stripped of {@code refreshToken}, so a script of
+   * the page cannot read the 30-day token that the {@code HttpOnly} cookie keeps out of its reach
+   * (ledger SEC-56).
+   */
+  @Public
+  public Response signedIn(AuthResult result, HttpHeaders headers) {
+    boolean fromBrowser = headers.getHeaderString("Origin") != null;
+    return Response.ok(
+            fromBrowser
+                ? result.response().toBuilder().refreshToken(null).build()
+                : result.response())
+        .cookie(issue(result.refreshToken()))
+        .build();
   }
 
   /** The cookies to emit when ending a session — both paths, so nothing survives a logout. */

@@ -6,9 +6,15 @@ size: "S"
 group: "Authentification : défauts relevés par l'audit du 2026-12-12"
 kind: code
 priority: P2
+e2e: web:written
+recette: browser:todo android:todo ios:todo
 verified: 2026-12-12
 ---
 
 ## Reste à faire
 
-`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** — une passkey ouvre la session à elle seule, et `PasskeyService` n'exige pas que l'appareil ait vérifié la personne : les options demandent `userVerification: preferred`, et `RegistrationParameters` comme `AuthenticationParameters` passent `false` pour la vérification requise. Une clé de sécurité volée suffit donc. Décision du propriétaire, le 12 décembre 2026 : l'exiger (`required` dans les deux jeux d'options, `true` aux deux vérifications). Les téléphones et les gestionnaires de mots de passe la font déjà ; une clé de sécurité sans code sera refusée, et en production 6 passkeys sur 34 avaient servi au moins une fois ce jour-là. Le message d'un refus doit dire quoi faire (se connecter autrement, recréer la passkey). À constater sur un téléphone et dans un navigateur.
+`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** — les tests backend sont écrits et compilent, ils n'ont pas été lancés : `cd backend && source ../scripts/dev-env.sh && mvn test -Dtest='PasskeyServiceTest,AuthResourceTest,PasskeyChallengeDoubleUseRaceTest,PasskeyResourceTest'`. Les e2e de passkey existants (`flow-account`, authentificateur virtuel déjà créé avec la vérification) sont à relancer. Puis à constater : une passkey créée et utilisée dans un navigateur, sur un téléphone Android et sur un iPhone, et le message d'un refus avec une clé de sécurité sans code.
+
+## Livré
+
+`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** (12 décembre 2026) — **contrat `19.1.0`**, mineure (`ErrorCode.PASSKEY_USER_VERIFICATION_REQUIRED`). `PasskeyService` demande `userVerification: required` à l'enregistrement et à la connexion, et l'exige aux deux vérifications (`RegistrationParameters` et `AuthenticationParameters`, avant-dernier booléen, signatures de webauthn4j 0.32.1 relues). Un appareil qui n'a pas vérifié la personne reçoit le nouveau code, en 400 à l'enregistrement et en 403 à la connexion. Messages dans les deux langues : sur le site, un texte pour la connexion (`LoginForm`) et un autre pour l'enregistrement (`PasskeyManager`, sans le toast en double) ; dans l'app, un seul texte, sans le code par e-mail qu'elle ne propose pas. Une phrase dans l'aide (`sign-in`), `backend/SECURITY.md` complété. Tests : quatre cas de plus dans `PasskeyServiceTest`, avec un authentificateur logiciel (avec et sans vérification, aux deux étapes). **À ne pas défaire** : le code d'erreur a pu s'ajouter parce que l'app lit `code` comme une chaîne et retombe sur son message générique pour un code inconnu — ce n'est pas le cas de toute enum du contrat (`PairedDeviceType`, `API-199`) ; les apps déjà installées affichent donc le message générique.

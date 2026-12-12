@@ -14,7 +14,7 @@ The site then offers **Set up a passkey** or **Maybe later**.
 ## Sign in
 
 - With a password: **Sign In** (**Login** in the app).
-- With a passkey: **Quick sign in** on the site, **Sign in with a passkey** in the app, if your device supports it. To add one, open **Sign-in and security** in your profile, then **Add a passkey**.
+- With a passkey: **Quick sign in** on the site, **Sign in with a passkey** in the app, if your device supports it. To add one, open **Sign-in and security** in your profile, then **Add a passkey**. The device must verify that it is you (fingerprint, face or code); a security key with no PIN is refused.
 - With a code, on the site only: **Sign in with email**, **Send code**, then the 6 digits you received, valid for 5 minutes.
 
 ![The sign-in page, with the buttons to sign in and to create an account](sign-in-login)

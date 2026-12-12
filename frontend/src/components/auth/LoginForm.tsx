@@ -25,7 +25,8 @@ import {
   loginWithPassword,
   register as registerUser,
 } from '@/api/endpoints/authentication/authentication'
-import type { AuthResponse, ErrorCode } from '@/api/dto'
+import { ErrorCode } from '@/api/dto'
+import type { AuthResponse } from '@/api/dto'
 import type { TranslationKey } from '@/lib/i18nUtils'
 import { TransactionalCardContent } from '@/components/common/TransactionalCard'
 import { OtpLogin } from './OtpLogin'
@@ -177,7 +178,15 @@ export function LoginForm({
         setUser(data.user)
         goToRedirect()
       } else {
-        notifications.show({ message: t('auth.errors.passkeyFailed'), color: 'red' })
+        // 403 PASSKEY_USER_VERIFICATION_REQUIRED: the device did not verify the person (SEC-60).
+        const body = await authResponse.json().catch(() => null)
+        notifications.show({
+          message:
+            body?.code === ErrorCode.PASSKEY_USER_VERIFICATION_REQUIRED
+              ? t('errors.api.PASSKEY_USER_VERIFICATION_REQUIRED')
+              : t('auth.errors.passkeyFailed'),
+          color: 'red',
+        })
       }
     } catch (error) {
       if (error instanceof Error && error.name === 'NotAllowedError') {

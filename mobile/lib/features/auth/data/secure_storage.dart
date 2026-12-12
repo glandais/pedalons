@@ -10,10 +10,22 @@ final secureStorageProvider = Provider<SecureTokenStorage>((ref) {
 class SecureTokenStorage {
   static const _refreshTokenKey = 'refresh_token';
 
-  final FlutterSecureStorage _storage = const FlutterSecureStorage(
+  /// `first_unlock_this_device` : l'élément ne suit ni une sauvegarde ni un
+  /// transfert vers un autre téléphone (MOB-250). Les éléments écrits avant,
+  /// en `first_unlock`, restent lisibles : `flutter_secure_storage_darwin`
+  /// (0.4.3, `FlutterSecureStorage.swift`, `read`) refait la lecture sur
+  /// chacun des autres niveaux d'accessibilité quand le sien ne trouve rien, et
+  /// `write` supprime l'ancien élément avant d'ajouter le nouveau. Le jeton se
+  /// réécrit à chaque rafraîchissement : la migration se fait d'elle-même au
+  /// premier lancement, sans code de notre part.
+  static const FlutterSecureStorage platformStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(),
-    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
   );
+
+  final FlutterSecureStorage _storage = platformStorage;
 
   /// Save the refresh token
   Future<void> saveRefreshToken(String token) async {

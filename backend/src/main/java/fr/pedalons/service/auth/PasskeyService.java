@@ -13,6 +13,7 @@ import com.webauthn4j.data.client.Origin;
 import com.webauthn4j.data.client.challenge.Challenge;
 import com.webauthn4j.data.client.challenge.DefaultChallenge;
 import com.webauthn4j.server.ServerProperty;
+import com.webauthn4j.verifier.exception.UserNotVerifiedException;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.common.exception.NotFoundException;
@@ -126,7 +127,7 @@ public class PasskeyService {
         "authenticatorSelection",
         Map.of(
             "residentKey", "preferred",
-            "userVerification", "preferred"));
+            "userVerification", "required"));
     if (!excludeCredentials.isEmpty()) {
       options.put("excludeCredentials", excludeCredentials);
     }
@@ -188,7 +189,8 @@ public class PasskeyService {
                   PublicKeyCredentialType.PUBLIC_KEY, COSEAlgorithmIdentifier.RS256));
 
       RegistrationParameters registrationParameters =
-          new RegistrationParameters(serverProperty, pubKeyCredParams, false, true);
+          // userVerificationRequired, then userPresenceRequired (ledger SEC-60)
+          new RegistrationParameters(serverProperty, pubKeyCredParams, true, true);
 
       webAuthnManager.verify(registrationData, registrationParameters);
 
@@ -225,6 +227,8 @@ public class PasskeyService {
 
     } catch (BadRequestException e) {
       throw e;
+    } catch (UserNotVerifiedException e) {
+      throw new BadRequestException(ErrorCode.PASSKEY_USER_VERIFICATION_REQUIRED, e);
     } catch (Exception e) {
       throw new BadRequestException(ErrorCode.BAD_REQUEST, e);
     }
@@ -280,7 +284,7 @@ public class PasskeyService {
     options.put("challenge", challengeBase64);
     options.put("timeout", 60000);
     options.put("rpId", domainResolver.getEffectiveHost());
-    options.put("userVerification", "preferred");
+    options.put("userVerification", "required");
     if (!allowCredentials.isEmpty()) {
       options.put("allowCredentials", allowCredentials);
     }
@@ -373,7 +377,8 @@ public class PasskeyService {
               .build();
 
       AuthenticationParameters authenticationParameters =
-          new AuthenticationParameters(serverProperty, credentialRecord, null, false, true);
+          // allowCredentials, userVerificationRequired, userPresenceRequired (ledger SEC-60)
+          new AuthenticationParameters(serverProperty, credentialRecord, null, true, true);
 
       webAuthnManager.verify(authenticationData, authenticationParameters);
 
@@ -392,6 +397,8 @@ public class PasskeyService {
 
     } catch (ForbiddenException | BadRequestException | NotFoundException e) {
       throw e;
+    } catch (UserNotVerifiedException e) {
+      throw new ForbiddenException(ErrorCode.PASSKEY_USER_VERIFICATION_REQUIRED);
     } catch (Exception e) {
       throw new ForbiddenException();
     }

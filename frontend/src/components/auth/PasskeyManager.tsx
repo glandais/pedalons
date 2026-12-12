@@ -26,6 +26,8 @@ import {
   isPlatformAuthenticatorAvailable,
 } from '@/lib/passkeys'
 import { useAuthStore } from '@/store/authStore'
+import { ErrorCode } from '@/api/dto'
+import { apiErrorCode } from '@/lib/apiError'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { useEffect } from 'react'
 import { useFormattedDate } from '@/utils/dateFormat'
@@ -62,7 +64,7 @@ export function PasskeyManager() {
     setRegisterError(null)
 
     try {
-      await registerNewPasskey(deviceName || undefined)
+      await registerNewPasskey(deviceName || undefined, true)
       queryClient.invalidateQueries({ queryKey: getListPasskeysQueryKey() })
       setHasPasskeys(true)
       setShowRegisterModal(false)
@@ -72,6 +74,8 @@ export function PasskeyManager() {
       if (error instanceof Error) {
         if (error.name === 'NotAllowedError') {
           setRegisterError(t('passkeys.errors.cancelled'))
+        } else if (apiErrorCode(error) === ErrorCode.PASSKEY_USER_VERIFICATION_REQUIRED) {
+          setRegisterError(t('passkeys.errors.userVerificationRequired'))
         } else {
           setRegisterError(error.message)
         }

@@ -1356,9 +1356,10 @@ components:
           $ref: "#/components/schemas/UserDto"
         refreshToken:
           type: string
-          description: "Refresh token, for mobile clients. On a refresh, the rotated\
-            \ token — absent when the refresh came within the grace of a rotation\
-            \ made by another one, whose token stands."
+          description: "Refresh token, for mobile clients; absent when the request\
+            \ comes from a browser (it sent an Origin header), which has the HttpOnly\
+            \ cookie. On a refresh, the rotated token — absent when the refresh came\
+            \ within the grace of a rotation made by another one, whose token stands."
     BlockedUsersResponse:
       description: "The members the current user blocked, most recent first"
       type: object
@@ -2898,6 +2899,7 @@ components:
       - SESSION_EXPIRED
       - PASSWORD_NOT_SET
       - PASSKEY_NOT_FOUND
+      - PASSKEY_USER_VERIFICATION_REQUIRED
       - USER_NOT_FOUND
       - DOMAIN_NOT_FOUND
       - TEAM_NOT_FOUND
@@ -25241,7 +25243,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 19.0.2
+  version: 19.1.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

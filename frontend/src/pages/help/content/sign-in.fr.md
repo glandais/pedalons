@@ -14,7 +14,7 @@ La page propose ensuite **Configurer une clé d'accès** ou **Plus tard**.
 ## Se connecter
 
 - Avec un mot de passe : **Se connecter** (**Connexion** dans l'application).
-- Avec une clé d'accès : **Connexion rapide** sur le site, **Se connecter avec une clé d'accès** dans l'application, si l'appareil en gère. Pour en ajouter une, ouvrez **Connexion et sécurité** dans votre profil, puis **Ajouter une clé d'accès**.
+- Avec une clé d'accès : **Connexion rapide** sur le site, **Se connecter avec une clé d'accès** dans l'application, si l'appareil en gère. Pour en ajouter une, ouvrez **Connexion et sécurité** dans votre profil, puis **Ajouter une clé d'accès**. L'appareil doit vérifier que c'est bien vous (empreinte, visage ou code) ; une clé de sécurité sans code est refusée.
 - Avec un code, sur le site seulement : **Connexion par e-mail**, **Envoyer le code**, puis les 6 chiffres reçus, valables 5 minutes.
 
 ![La page de connexion, avec les boutons pour se connecter et pour créer un compte](sign-in-login)

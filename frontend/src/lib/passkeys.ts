@@ -15,7 +15,7 @@ import type { RegisterPasskeyBody, AuthenticateBody } from '@/api/dto'
  * Register a new passkey for the current authenticated user.
  * This requires the user to be logged in.
  */
-export async function registerNewPasskey(deviceName?: string) {
+export async function registerNewPasskey(deviceName?: string, skipErrorToast = false) {
   // 1. Get registration options from server
   const optionsResponse = await getRegistrationOptions()
   const options = optionsResponse as PublicKeyCredentialCreationOptionsJSON
@@ -25,9 +25,13 @@ export async function registerNewPasskey(deviceName?: string) {
 
   // 3. Send attestation to server for verification
   // Cast to RegisterPasskeyBody as simplewebauthn types are compatible but don't have index signature
-  const passkey = await registerPasskey(attestation as unknown as RegisterPasskeyBody, {
-    deviceName,
-  })
+  // skipErrorToast: a caller that shows every refusal itself (the profile panel, SEC-60) asks
+  // for no second, identical toast.
+  const passkey = await registerPasskey(
+    attestation as unknown as RegisterPasskeyBody,
+    { deviceName },
+    { skipErrorToast }
+  )
 
   return passkey
 }

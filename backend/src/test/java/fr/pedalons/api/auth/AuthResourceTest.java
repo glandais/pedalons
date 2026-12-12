@@ -498,6 +498,96 @@ class AuthResourceTest extends AbstractResourceTest {
         .statusCode(403);
   }
 
+  // --- Refresh token in the body: native apps only (ledger SEC-56) ---
+
+  private static final String LOGIN_BODY =
+      "{\"email\": \"origin@example.com\", \"password\": \"mypassword123\"}";
+
+  @Test
+  void login_fromABrowser_keepsTheRefreshTokenOutOfTheBody() {
+    createVerifiedUserWithPassword("origin@example.com", "Origin User", "mypassword123");
+
+    given()
+        .contentType(ContentType.JSON)
+        .header("Origin", "http://localhost:8081")
+        .body(LOGIN_BODY)
+        .when()
+        .post("/api/auth/login")
+        .then()
+        .statusCode(200)
+        .body("accessToken", is(notNullValue()))
+        .body("refreshToken", is(nullValue()))
+        .cookie("refresh_token", is(notNullValue()));
+  }
+
+  @Test
+  void login_fromANativeApp_returnsTheRefreshTokenInTheBodyAndTheCookie() {
+    createVerifiedUserWithPassword("origin@example.com", "Origin User", "mypassword123");
+
+    String token =
+        given()
+            .contentType(ContentType.JSON)
+            .body(LOGIN_BODY)
+            .when()
+            .post("/api/auth/login")
+            .then()
+            .statusCode(200)
+            .cookie("refresh_token", is(notNullValue()))
+            .extract()
+            .path("refreshToken");
+
+    assertThat(token, notNullValue());
+  }
+
+  @Test
+  void verifyOtp_fromABrowser_keepsTheRefreshTokenOutOfTheBody() {
+    User user = dataService.createVerifiedUser("otp-origin@example.com", "OTP User");
+    createOtpToken(user, "123456");
+
+    given()
+        .contentType(ContentType.JSON)
+        .header("Origin", "http://localhost:8081")
+        .body("{\"email\": \"otp-origin@example.com\", \"code\": \"123456\"}")
+        .when()
+        .post("/api/auth/otp/verify")
+        .then()
+        .statusCode(200)
+        .body("refreshToken", is(nullValue()))
+        .cookie("refresh_token", is(notNullValue()));
+  }
+
+  @Test
+  void verifyOtp_fromANativeApp_returnsTheRefreshTokenInTheBody() {
+    User user = dataService.createVerifiedUser("otp-native@example.com", "OTP User");
+    createOtpToken(user, "123456");
+
+    given()
+        .contentType(ContentType.JSON)
+        .body("{\"email\": \"otp-native@example.com\", \"code\": \"123456\"}")
+        .when()
+        .post("/api/auth/otp/verify")
+        .then()
+        .statusCode(200)
+        .body("refreshToken", is(notNullValue()))
+        .cookie("refresh_token", is(notNullValue()));
+  }
+
+  @Test
+  void verifyEmail_fromABrowser_keepsTheRefreshTokenOutOfTheBody() {
+    createVerificationToken("verify-origin@example.com", "Test User", "origin-token");
+
+    given()
+        .contentType(ContentType.JSON)
+        .header("Origin", "http://localhost:8081")
+        .body("{\"token\": \"origin-token\", \"password\": \"ownerpass123\"}")
+        .when()
+        .post("/api/auth/verify-email")
+        .then()
+        .statusCode(200)
+        .body("refreshToken", is(nullValue()))
+        .cookie("refresh_token", is(notNullValue()));
+  }
+
   // --- Login (password) tests ---
 
   @Test

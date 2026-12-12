@@ -203,7 +203,8 @@ désigne l'équipe par son identifiant : son slug change.
 ## 4. Défauts relevés par l'audit, indépendants des lots
 
 Corrigés le 2026-12-12 : `SEC-57`, `SEC-58`, `SEC-59` (suite backend verte), `API-272` (contrat `19.0.2`),
-`MOB-247` et `MOB-249`. Restent `SEC-56`, `SEC-60` et `MOB-250`.
+`MOB-247` et `MOB-249` ; puis `SEC-56` et `SEC-60` (contrat `19.1.0`, tests backend à lancer, recette des
+passkeys à faire) et `MOB-250` (recette sur iPhone à faire).
 
 | Entrée | Défaut |
 |---|---|

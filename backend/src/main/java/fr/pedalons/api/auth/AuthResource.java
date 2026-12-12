@@ -123,9 +123,7 @@ public class AuthResource {
 
     AuthResult result =
         authService.activateAccount(request.token(), request.password(), userAgent, ipAddress);
-    return Response.ok(result.response())
-        .cookie(refreshTokenCookies.issue(result.refreshToken()))
-        .build();
+    return refreshTokenCookies.signedIn(result, headers);
   }
 
   @POST
@@ -192,9 +190,7 @@ public class AuthResource {
 
     AuthResult result =
         authService.verifyOtp(request.email(), request.code(), userAgent, ipAddress);
-    return Response.ok(result.response())
-        .cookie(refreshTokenCookies.issue(result.refreshToken()))
-        .build();
+    return refreshTokenCookies.signedIn(result, headers);
   }
 
   @POST
@@ -227,9 +223,7 @@ public class AuthResource {
 
     AuthResult result =
         authService.loginWithPassword(request.email(), request.password(), userAgent, ipAddress);
-    return Response.ok(result.response())
-        .cookie(refreshTokenCookies.issue(result.refreshToken()))
-        .build();
+    return refreshTokenCookies.signedIn(result, headers);
   }
 
   @POST
@@ -276,9 +270,7 @@ public class AuthResource {
 
     AuthResult result =
         authService.resetPassword(request.token(), request.newPassword(), userAgent, ipAddress);
-    return Response.ok(result.response())
-        .cookie(refreshTokenCookies.issue(result.refreshToken()))
-        .build();
+    return refreshTokenCookies.signedIn(result, headers);
   }
 
   @POST

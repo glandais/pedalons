@@ -2545,6 +2545,7 @@
       "NOT_FOUND": "The requested resource was not found",
       "NOT_REGISTERED": "You are not registered for this ride",
       "PASSKEY_NOT_FOUND": "Passkey not found",
+      "PASSKEY_USER_VERIFICATION_REQUIRED": "Your device did not verify who you are (fingerprint, face or code), which a passkey requires. Turn on verification on the device (code, fingerprint or face) or use your phone, then try again.",
       "PASSWORD_NOT_SET": "No password is set for this account",
       "PUBLIC_RIDE_PRIVATE_ROUTE": "A public ride cannot use a private route",
       "PUBLIC_TRIP_PRIVATE_ROUTE": "A public trip cannot use a private route",

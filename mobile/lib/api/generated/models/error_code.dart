@@ -168,6 +168,8 @@ enum ErrorCode {
   passwordNotSet('PASSWORD_NOT_SET'),
   @JsonValue('PASSKEY_NOT_FOUND')
   passkeyNotFound('PASSKEY_NOT_FOUND'),
+  @JsonValue('PASSKEY_USER_VERIFICATION_REQUIRED')
+  passkeyUserVerificationRequired('PASSKEY_USER_VERIFICATION_REQUIRED'),
   @JsonValue('USER_NOT_FOUND')
   userNotFound('USER_NOT_FOUND'),
   @JsonValue('DOMAIN_NOT_FOUND')

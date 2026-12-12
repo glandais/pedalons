@@ -2,6 +2,16 @@ package fr.pedalons.service.auth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.webauthn4j.converter.AttestationObjectConverter;
+import com.webauthn4j.converter.AttestedCredentialDataConverter;
+import com.webauthn4j.converter.util.ObjectConverter;
+import com.webauthn4j.data.attestation.AttestationObject;
+import com.webauthn4j.data.attestation.authenticator.AAGUID;
+import com.webauthn4j.data.attestation.authenticator.AttestedCredentialData;
+import com.webauthn4j.data.attestation.authenticator.AuthenticatorData;
+import com.webauthn4j.data.attestation.authenticator.EC2COSEKey;
+import com.webauthn4j.data.attestation.statement.COSEAlgorithmIdentifier;
+import com.webauthn4j.data.attestation.statement.NoneAttestationStatement;
 import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.common.exception.ForbiddenException;
@@ -16,13 +26,25 @@ import fr.pedalons.repository.auth.PasskeyRepository;
 import fr.pedalons.repository.auth.WebAuthnChallengeRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
+import fr.pedalons.service.security.ResolvedSite;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.MessageDigest;
+import java.security.Signature;
+import java.security.interfaces.ECPublicKey;
+import java.security.spec.ECGenParameterSpec;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -64,6 +86,9 @@ class PasskeyServiceTest extends AbstractBaseTest {
     assertNotNull(options.get("pubKeyCredParams"));
     assertEquals(60000, options.get("timeout"));
     assertEquals("none", options.get("attestation"));
+    @SuppressWarnings("unchecked")
+    Map<String, Object> selection = (Map<String, Object>) options.get("authenticatorSelection");
+    assertEquals("required", selection.get("userVerification"));
 
     @SuppressWarnings("unchecked")
     Map<String, Object> rpInfo = (Map<String, Object>) options.get("rp");
@@ -136,7 +161,7 @@ class PasskeyServiceTest extends AbstractBaseTest {
     assertNotNull(options.get("challenge"));
     assertNotNull(options.get("rpId"));
     assertEquals(60000, options.get("timeout"));
-    assertEquals("preferred", options.get("userVerification"));
+    assertEquals("required", options.get("userVerification"));
   }
 
   @Test
@@ -365,5 +390,157 @@ class PasskeyServiceTest extends AbstractBaseTest {
     dataService.deletePasskey(passkey);
 
     assertThrows(NotFoundException.class, () -> passkeyService.deletePasskey(passkey.getId()));
+  }
+
+  // --- user verification (ledger SEC-60) ---
+
+  @Test
+  void verifyRegistration_withoutUserVerification_isRefusedWithItsOwnCode() throws Exception {
+    Map<String, Object> options = passkeyService.generateRegistrationOptions();
+
+    BadRequestException refused =
+        assertThrows(
+            BadRequestException.class,
+            () ->
+                passkeyService.verifyRegistration(
+                    registrationResponse((String) options.get("challenge"), false), "Clé"));
+
+    assertEquals("PASSKEY_USER_VERIFICATION_REQUIRED", refused.getMessage());
+    assertTrue(passkeyRepository.findByUserId(user.getId()).isEmpty());
+  }
+
+  @Test
+  void verifyRegistration_withUserVerification_isAccepted() throws Exception {
+    Map<String, Object> options = passkeyService.generateRegistrationOptions();
+
+    passkeyService.verifyRegistration(
+        registrationResponse((String) options.get("challenge"), true), "Clé");
+
+    assertEquals(1, passkeyRepository.findByUserId(user.getId()).size());
+  }
+
+  @Test
+  void verifyAuthentication_withoutUserVerification_isRefusedWithItsOwnCode() throws Exception {
+    SoftAuthenticator device = registerSoftPasskey();
+
+    Map<String, Object> assertion = assertionOf(device, false);
+
+    ForbiddenException refused =
+        assertThrows(
+            ForbiddenException.class, () -> passkeyService.verifyAuthentication(assertion));
+    assertEquals("PASSKEY_USER_VERIFICATION_REQUIRED", refused.getMessage());
+  }
+
+  @Test
+  void verifyAuthentication_withUserVerification_isAccepted() throws Exception {
+    SoftAuthenticator device = registerSoftPasskey();
+
+    User authenticated = passkeyService.verifyAuthentication(assertionOf(device, true));
+
+    assertEquals(user.getId(), authenticated.getId());
+  }
+
+  // --- software authenticator ---
+
+  private static final Base64.Encoder B64URL = Base64.getUrlEncoder().withoutPadding();
+
+  private record SoftAuthenticator(KeyPair keyPair, byte[] credentialId, byte[] rpIdHash) {}
+
+  private AttestedCredentialData newCredential(KeyPair keyPair, byte[] credentialId) {
+    return new AttestedCredentialData(
+        AAGUID.ZERO,
+        credentialId,
+        EC2COSEKey.create((ECPublicKey) keyPair.getPublic(), COSEAlgorithmIdentifier.ES256));
+  }
+
+  private byte[] rpIdHash() throws Exception {
+    return MessageDigest.getInstance("SHA-256")
+        .digest(domainResolver.getResolvedSite().effectiveHost().getBytes(StandardCharsets.UTF_8));
+  }
+
+  private String clientData(String type, String challenge) {
+    ResolvedSite site = domainResolver.getResolvedSite();
+    return "{\"type\":\""
+        + type
+        + "\",\"challenge\":\""
+        + challenge
+        + "\",\"origin\":\""
+        + site.effectiveBaseUrl()
+        + "\",\"crossOrigin\":false}";
+  }
+
+  private Map<String, Object> registrationResponse(String challenge, boolean userVerified)
+      throws Exception {
+    KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+    generator.initialize(new ECGenParameterSpec("secp256r1"));
+    KeyPair keyPair = generator.generateKeyPair();
+    byte[] credentialId = new byte[16];
+    new java.security.SecureRandom().nextBytes(credentialId);
+
+    byte flags =
+        (byte)
+            (AuthenticatorData.BIT_UP
+                | AuthenticatorData.BIT_AT
+                | (userVerified ? AuthenticatorData.BIT_UV : 0));
+    AttestationObject attestation =
+        new AttestationObject(
+            new AuthenticatorData<>(rpIdHash(), flags, 0, newCredential(keyPair, credentialId)),
+            new NoneAttestationStatement());
+    byte[] attestationBytes =
+        new AttestationObjectConverter(new ObjectConverter()).convertToBytes(attestation);
+
+    Map<String, Object> inner = new LinkedHashMap<>();
+    inner.put(
+        "clientDataJSON",
+        B64URL.encodeToString(
+            clientData("webauthn.create", challenge).getBytes(StandardCharsets.UTF_8)));
+    inner.put("attestationObject", B64URL.encodeToString(attestationBytes));
+    Map<String, Object> response = new LinkedHashMap<>();
+    response.put("id", B64URL.encodeToString(credentialId));
+    response.put("type", "public-key");
+    response.put("response", inner);
+    return response;
+  }
+
+  private SoftAuthenticator registerSoftPasskey() throws Exception {
+    KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+    generator.initialize(new ECGenParameterSpec("secp256r1"));
+    KeyPair keyPair = generator.generateKeyPair();
+    byte[] credentialId = new byte[16];
+    new java.security.SecureRandom().nextBytes(credentialId);
+    byte[] publicKeyBytes =
+        new AttestedCredentialDataConverter(new ObjectConverter())
+            .convert(newCredential(keyPair, credentialId));
+    dataService.createPasskey(user, credentialId, publicKeyBytes);
+    return new SoftAuthenticator(keyPair, credentialId, rpIdHash());
+  }
+
+  private Map<String, Object> assertionOf(SoftAuthenticator device, boolean userVerified)
+      throws Exception {
+    String challenge = (String) passkeyService.generateAuthenticationOptions(null).get("challenge");
+    byte[] clientDataBytes = clientData("webauthn.get", challenge).getBytes(StandardCharsets.UTF_8);
+
+    ByteArrayOutputStream authData = new ByteArrayOutputStream();
+    authData.write(device.rpIdHash());
+    authData.write(AuthenticatorData.BIT_UP | (userVerified ? AuthenticatorData.BIT_UV : 0));
+    authData.write(ByteBuffer.allocate(4).putInt(1).array());
+    byte[] authenticatorData = authData.toByteArray();
+
+    Signature signer = Signature.getInstance("SHA256withECDSA");
+    signer.initSign(device.keyPair().getPrivate());
+    signer.update(authenticatorData);
+    signer.update(MessageDigest.getInstance("SHA-256").digest(clientDataBytes));
+
+    Map<String, Object> inner = new LinkedHashMap<>();
+    inner.put("clientDataJSON", B64URL.encodeToString(clientDataBytes));
+    inner.put("authenticatorData", B64URL.encodeToString(authenticatorData));
+    inner.put("signature", B64URL.encodeToString(signer.sign()));
+    inner.put("userHandle", null);
+    Map<String, Object> response = new LinkedHashMap<>();
+    response.put("id", B64URL.encodeToString(device.credentialId()));
+    response.put("rawId", B64URL.encodeToString(device.credentialId()));
+    response.put("type", "public-key");
+    response.put("response", inner);
+    return response;
   }
 }

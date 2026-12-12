@@ -201,6 +201,11 @@ public enum ErrorCode {
   SESSION_EXPIRED,
   PASSWORD_NOT_SET,
   PASSKEY_NOT_FOUND,
+  /**
+   * The device did not verify the person (fingerprint, face, code) when creating or using a passkey
+   * (docs/LEDGER_*.md SEC-60). HTTP 400 at registration, 403 at sign-in.
+   */
+  PASSKEY_USER_VERIFICATION_REQUIRED,
   USER_NOT_FOUND,
   DOMAIN_NOT_FOUND,
   TEAM_NOT_FOUND,

@@ -121,9 +121,7 @@ public class PasskeyResource {
     String ipAddress = getClientIp(forwardedFor, realIp);
 
     AuthResult result = authService.authenticateWithPasskey(response, userAgent, ipAddress);
-    return Response.ok(result.response())
-        .cookie(refreshTokenCookies.issue(result.refreshToken()))
-        .build();
+    return refreshTokenCookies.signedIn(result, headers);
   }
 
   @GET

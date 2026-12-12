@@ -57,7 +57,7 @@ Pedalons implements a **defense-in-depth** security model with three layers:
 Authentication is handled directly by the backend using database-stored credentials. Supported authentication methods:
 - **Password** - Email + password (bcrypt), with an emailed reset link
 - **OTP** - Passwordless email-based one-time password login
-- **Passkeys/WebAuthn** - Biometric and hardware key authentication
+- **Passkeys/WebAuthn** - Biometric and hardware key authentication; the device must have verified the person (`userVerification: required`, enforced on registration and sign-in, ledger `SEC-60`)
 
 The backend issues and validates JWT tokens on every request.
 

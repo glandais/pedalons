@@ -123,7 +123,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             msg.contains('canceled') ||
             msg.contains('user canceled');
         if (!isCancelled) {
-          setState(() => _errorMessage = 'auth.errors.authFailed'.tr());
+          // Un code métier (ex. vérification de l'utilisateur exigée) a son message.
+          final ApiError apiError = resolveApiError(e);
+          setState(
+            () => _errorMessage = apiError.kind == ApiErrorKind.api
+                ? apiError.message
+                : 'auth.errors.authFailed'.tr(),
+          );
         }
       }
     } finally {
