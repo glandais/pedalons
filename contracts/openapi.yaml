@@ -24984,7 +24984,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 18.11.0
+  version: 18.12.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /
