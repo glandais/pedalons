@@ -270,6 +270,23 @@ void main() {
       expect(router.calls, ['go ${PathVariants.home()['en']}', 'push $garmin']);
     });
 
+    // docs/LEDGER_*.md API-200 : on ne consent pas sans compte. Hors session,
+    // le lien d'autorisation attend la connexion, sa demande entière avec lui.
+    test('an OAuth authorization link waits for the login, query intact', () {
+      final oauth =
+          '${PathVariants.oauthAuthorize()['en']!}?response_type=code'
+          '&client_id=Test&redirect_uri=myapp%3A%2F%2Fcb'
+          '&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
+          '&code_challenge_method=S256&state=x';
+      openDeepLink(router, oauth, signedIn: false, pending: pending);
+      expect(pending.location, oauth);
+      router.calls.clear();
+
+      resumeAfterSignIn(router, pending);
+
+      expect(router.calls, ['go ${PathVariants.home()['en']}', 'push $oauth']);
+    });
+
     test('without a pending link, goes home', () {
       resumeAfterSignIn(router, pending);
 

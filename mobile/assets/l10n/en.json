@@ -2477,6 +2477,32 @@
       "message": "Your Karoo and your Hammerhead account are linked to Pédalons. The Karoo updates on its own."
     }
   },
+  "oauth": {
+    "confirm": {
+      "title": "Authorize this application?",
+      "question": "The application “{application}” is asking for access to the account {name}.",
+      "redirect": "Once you answer, Pédalons will open:",
+      "warning": "Pédalons verifies neither this application's name nor this address. Once you agree, it can read and change everything your account can read and change, until you remove its access from your profile. If this request does not come from you, deny it.",
+      "authorize": "Authorize",
+      "deny": "Deny"
+    },
+    "granted": {
+      "title": "Access granted to “{application}”",
+      "body": "You can go back to the application."
+    },
+    "denied": {
+      "title": "Access denied",
+      "body": "Nothing was shared. You can go back to the application."
+    },
+    "backHome": "Back to home",
+    "errors": {
+      "title": "Invalid request",
+      "invalidRequest": "The authorization link is incomplete or incorrect. Go back to the application and start the connection again.",
+      "authorizationFailed": "Authorization failed. Please try again.",
+      "cannotOpen": "Pédalons could not open the application asking for access.",
+      "retry": "Try again"
+    }
+  },
   "errors": {
     "offline": {
       "title": "No connection",

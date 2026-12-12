@@ -71,6 +71,8 @@ final Map<String, List<String>> internalRouteTemplates = <String, List<String>>{
   'deviceVerifyGarmin': PathVariants.deviceVerifyGarmin().values.toList(),
   'deviceVerifyKaroo': PathVariants.deviceVerifyKaroo().values.toList(),
   'deviceHammerhead': PathVariants.deviceHammerhead().values.toList(),
+  // Le consentement OAuth d'une application externe (docs/LEDGER_*.md API-200).
+  'oauthAuthorize': PathVariants.oauthAuthorize().values.toList(),
   'apps': PathVariants.apps().values.toList(),
   'privacy': PathVariants.privacy().values.toList(),
   'terms': PathVariants.terms().values.toList(),
@@ -329,6 +331,22 @@ Future<LinkOutcome> openLink(BuildContext context, String href) async {
     return LinkOutcome.refused;
   }
   return LinkOutcome.external;
+}
+
+/// Confie [url] au système, **sans** passer par les routes de l'app.
+///
+/// Pour l'adresse de retour d'une application externe après un consentement
+/// OAuth (docs/LEDGER_*.md API-200) : [openLink] ramènerait dans l'app une
+/// adresse du domaine Pédalons et y avalerait le code. `false` si le système a
+/// refusé ou levé, ce que l'appelant doit dire. L'URL n'est **jamais**
+/// journalisée : elle porte un code d'autorisation.
+Future<bool> openExternally(Uri url) async {
+  try {
+    return await (debugLinkOpener ?? _launchExternally)(url);
+  } on Object catch (error) {
+    debugPrint('openExternally: refusé par le système (${error.runtimeType})');
+    return false;
+  }
 }
 
 /// Ouvre une page **du site** que l'app ne sait pas afficher — la file de

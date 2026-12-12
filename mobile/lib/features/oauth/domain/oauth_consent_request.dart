@@ -1,0 +1,115 @@
+/// La demande qu'une application externe pose sur `/oauth/authorize` (flux
+/// « authorization code » d'OAuth 2.0 avec PKCE, docs/LEDGER_*.md API-199),
+/// lue dans la query avant que rien ne s'affiche (docs/LEDGER_*.md API-200).
+///
+/// **Portage fidèle** de `frontend/src/lib/oauthAuthorize.ts` : mêmes règles,
+/// mêmes bornes. Un écart entre les deux ferait afficher par l'app une demande
+/// que le site refuse, ou l'inverse — le même lien doit donner le même écran.
+/// Le serveur (`OAuthService`) décide en dernier ; ce qui est vérifié ici est
+/// seulement ce qui rend la demande utilisable, et ce qui empêche de montrer au
+/// membre un nom ou une adresse truqués.
+///
+/// Les applications ne sont pas enregistrées : `client_id` est un nom qu'elles
+/// se donnent, `redirect_uri` n'est comparée à rien.
+class OAuthConsentRequest {
+  const OAuthConsentRequest({
+    required this.clientId,
+    required this.redirectUri,
+    required this.codeChallenge,
+    this.state,
+  });
+
+  final String clientId;
+  final String redirectUri;
+  final String codeChallenge;
+  final String? state;
+
+  /// La demande de [query] (`Uri.queryParametersAll`), ou `null` quand elle
+  /// est incomplète ou n'est pas une que ce flux sert.
+  ///
+  /// Un paramètre répété : **le premier** l'emporte, comme
+  /// `URLSearchParams.get` du site (`Uri.queryParameters` de Dart garderait le
+  /// dernier).
+  static OAuthConsentRequest? tryParse(Map<String, List<String>> query) {
+    String? first(String name) {
+      final List<String>? values = query[name];
+      return values == null || values.isEmpty ? null : values.first;
+    }
+
+    final String? clientId = first('client_id')?.trim();
+    final String? redirectUri = first('redirect_uri')?.trim();
+    final String? codeChallenge = first('code_challenge');
+    final String? state = first('state');
+
+    if (first('response_type') != 'code' ||
+        first('code_challenge_method') != 'S256' ||
+        clientId == null ||
+        clientId.isEmpty ||
+        clientId.length > 40 ||
+        _invisible.hasMatch(clientId) ||
+        redirectUri == null ||
+        redirectUri.isEmpty ||
+        !isUsableRedirectUri(redirectUri) ||
+        codeChallenge == null ||
+        !_codeChallenge.hasMatch(codeChallenge) ||
+        (state != null && state.length > 500)) {
+      return null;
+    }
+    return OAuthConsentRequest(
+      clientId: clientId,
+      redirectUri: redirectUri,
+      codeChallenge: codeChallenge,
+      state: state,
+    );
+  }
+
+  /// Où un refus renvoie : la `redirect_uri` de l'application avec
+  /// `error=access_denied` (RFC 6749 §4.1.2.1). Ajouté comme du texte — un
+  /// lien profond n'est pas toujours une URL que `Uri` saurait reconstruire.
+  String deniedRedirect() {
+    final StringBuffer query = StringBuffer('error=access_denied');
+    final String? s = state;
+    if (s != null) query.write('&state=${Uri.encodeQueryComponent(s)}');
+    final String separator = redirectUri.contains('?') ? '&' : '?';
+    return '$redirectUri$separator$query';
+  }
+}
+
+/// Schémas qu'un navigateur exécute ou lit localement au lieu d'y naviguer.
+/// L'app ne les lancerait pas, mais la règle est celle du site.
+const Set<String> _forbiddenSchemes = <String>{
+  'javascript',
+  'data',
+  'vbscript',
+  'blob',
+  'file',
+  'about',
+};
+
+final RegExp _scheme = RegExp(r'^([a-z][a-z0-9+.-]*):', caseSensitive: false);
+
+/// Caractères de contrôle et de format (sauts de ligne, inversions bidi,
+/// largeur nulle) : ce que le membre lit doit être ce qui a été envoyé.
+final RegExp _invisible = RegExp(r'[\p{Cc}\p{Cf}]', unicode: true);
+
+/// `https://pedalons.fr@ailleurs.example/` mène ailleurs.
+final RegExp _userInfo = RegExp(
+  r'^[a-z][a-z0-9+.-]*://[^/?]*@',
+  caseSensitive: false,
+);
+
+final RegExp _whitespace = RegExp(r'\s');
+
+final RegExp _codeChallenge = RegExp(r'^[A-Za-z0-9_-]{43}$');
+
+/// Une URI absolue sans fragment, d'un schéma vers lequel on navigue.
+bool isUsableRedirectUri(String redirectUri) {
+  final String? scheme = _scheme.firstMatch(redirectUri)?.group(1);
+  return scheme != null &&
+      !_forbiddenSchemes.contains(scheme.toLowerCase()) &&
+      !redirectUri.contains('#') &&
+      !_whitespace.hasMatch(redirectUri) &&
+      !_invisible.hasMatch(redirectUri) &&
+      !_userInfo.hasMatch(redirectUri) &&
+      redirectUri.length <= 2000;
+}

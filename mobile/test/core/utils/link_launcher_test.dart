@@ -48,6 +48,30 @@ void main() {
 
   tearDown(() => debugLinkOpener = null);
 
+  // docs/LEDGER_*.md API-200 : l'adresse de retour d'une application externe,
+  // confiée au système sans passer par les routes de l'app.
+  group('openExternally', () {
+    test('confie l\'URL telle quelle, même du domaine courant', () async {
+      final List<Uri> opened = <Uri>[];
+      debugLinkOpener = (Uri url) async {
+        opened.add(url);
+        return true;
+      };
+      final Uri url = Uri.parse('https://www.pedalons.fr/oauth/cb?code=c0d3');
+
+      expect(await openExternally(url), isTrue);
+      expect(opened, <Uri>[url]);
+    });
+
+    test('un refus ou une exception rendent false', () async {
+      debugLinkOpener = (Uri url) async => false;
+      expect(await openExternally(Uri.parse('myapp://cb?code=c')), isFalse);
+
+      debugLinkOpener = (Uri url) async => throw PlatformException(code: 'x');
+      expect(await openExternally(Uri.parse('myapp://cb?code=c')), isFalse);
+    });
+  });
+
   group('internalLocationFor', () {
     test('reconnaît une route du domaine courant, dans les deux locales', () {
       expect(
@@ -92,6 +116,21 @@ void main() {
         '/parcours?tri=distance#haut',
       );
     });
+
+    // docs/LEDGER_*.md API-200 : le consentement OAuth s'ouvre dans l'app,
+    // la demande entière avec lui.
+    test(
+      'le lien d\'autorisation OAuth reste dans l\'app, requête comprise',
+      () {
+        const String query =
+            'response_type=code&client_id=Test&redirect_uri=myapp%3A%2F%2Fcb'
+            '&state=x';
+        expect(
+          internalLocationFor('https://www.pedalons.fr/oauth/authorize?$query'),
+          '/oauth/authorize?$query',
+        );
+      },
+    );
 
     test('un autre domaine reste externe, même sur un chemin connu', () {
       expect(

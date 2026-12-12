@@ -13,6 +13,7 @@ import 'features/home/keys.dart';
 import 'features/legal/keys.dart';
 import 'features/moderation/keys.dart';
 import 'features/notifications/keys.dart';
+import 'features/oauth/keys.dart';
 import 'features/participants/keys.dart';
 import 'features/places/keys.dart';
 import 'features/posts/keys.dart';
@@ -73,6 +74,7 @@ class Keys {
   final teamReports = TeamReportsKeys();
   final notifications = NotificationsKeys();
   final device = DeviceVerifyKeys();
+  final oauth = OAuthConsentKeys();
   final home = HomeKeys();
   final trip = TripDetailKeys();
   final tripEditor = TripEditorKeys();
