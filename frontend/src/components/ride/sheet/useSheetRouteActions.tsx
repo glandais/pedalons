@@ -430,6 +430,8 @@ export function useSheetRouteActions({
           onClose={() => setDraw(null)}
           team={team}
           start={startPoint}
+          finish={isLoop ? startPoint : endPoint}
+          loop={isLoop}
           profile={drawPractice ? practiceRouterProfile(drawPractice) : undefined}
           title={t('rides.sheet.draw.title', { name: subjectOf(drawTarget) })}
           onDone={(payload) => {
@@ -446,6 +448,8 @@ export function useSheetRouteActions({
           onClose={() => setFinishByHand(null)}
           team={team}
           start={startPoint}
+          finish={isLoop ? startPoint : endPoint}
+          loop={isLoop}
           profile={
             targetPractice(groups, finishByHand.target)
               ? practiceRouterProfile(targetPractice(groups, finishByHand.target)!)

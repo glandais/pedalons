@@ -1443,3 +1443,35 @@ describe('useRoutePlanner back to the start (B2a)', () => {
     expect(routeMock).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('useRoutePlanner initialStart (WEB-260)', () => {
+  beforeEach(() => {
+    routeMock.mockReset()
+    localStorage.clear()
+  })
+
+  it('opens on a single point, without a router call and with nothing to undo', () => {
+    const { result } = renderHook(() => useRoutePlanner({ initialStart: A }))
+    expect(result.current.controlPoints).toHaveLength(1)
+    expect(result.current.controlPoints[0]).toMatchObject({ lng: A.lng, lat: A.lat })
+    expect(result.current.canUndo).toBe(false)
+    expect(result.current.isDirty).toBe(false)
+    expect(routeMock).not.toHaveBeenCalled()
+  })
+
+  it('draws the next click from that start', async () => {
+    const { result } = renderHook(() => useRoutePlanner({ initialStart: A }))
+    act(() => result.current.addControlPoint(B, true))
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(2))
+    expect(result.current.controlPoints[0]).toMatchObject({ lng: A.lng, lat: A.lat })
+  })
+
+  it('yields to a loaded track', () => {
+    const track = [
+      [6, 46, 0, 0],
+      [6.01, 46, 0, 770],
+    ]
+    const { result } = renderHook(() => useRoutePlanner({ initialStart: A, initialTrack: track }))
+    expect(result.current.controlPoints[0]).toMatchObject({ lng: 6, lat: 46 })
+  })
+})
