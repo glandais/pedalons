@@ -2196,7 +2196,6 @@
   "rides.sheet.block.variantTitle": "Variant of “{{route}}” for {{name}}",
   "rides.sheet.created": "Route \"{{name}}\" created for {{groups}}",
   "rides.sheet.createdUnused": "Route \"{{name}}\" created in the library: the groups changed meanwhile, none took it",
-  "rides.sheet.draw.backToStart": "Back to the start",
   "rides.sheet.draw.title": "Draw the route for {{name}}",
   "rides.sheet.draw.toFinish": "Finish at the end point",
   "rides.sheet.draw.use": "Use this track",

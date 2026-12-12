@@ -2255,7 +2255,6 @@
   "rides.sheet.block.variantTitle": "Variante de « {{route}} » pour {{name}}",
   "rides.sheet.created": "Parcours « {{name}} » créé pour {{groups}}",
   "rides.sheet.createdUnused": "Parcours « {{name}} » créé dans la banque : les groupes avaient changé entre-temps, aucun ne l'a pris",
-  "rides.sheet.draw.backToStart": "Revenir au départ",
   "rides.sheet.draw.title": "Tracer le parcours de {{name}}",
   "rides.sheet.draw.toFinish": "Finir à l'arrivée",
   "rides.sheet.draw.use": "Utiliser ce tracé",
