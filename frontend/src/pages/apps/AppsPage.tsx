@@ -19,6 +19,7 @@ import {
   IconWorldWww,
   IconDownload,
 } from '@tabler/icons-react'
+import { APP_STORE_URL } from '@/lib/install/storeLinks'
 import { useInstallOffer } from '@/lib/install/useInstallOffer'
 
 // The karoo-latest release, rewritten on every karoo.X.Y.Z tag (karoo/PUBLISH.md). A GitHub URL on
@@ -31,7 +32,6 @@ const MOBILE_APK_URL =
   'https://github.com/glandais/pedalons/releases/download/mobile-latest/pedalons-android.apk'
 const KAROO_SIDELOADING_URL =
   'https://support.hammerhead.io/hc/en-us/articles/31576497036827-Companion-App-Sideloading'
-const APP_STORE_URL = 'https://apps.apple.com/app/id6761760079'
 // The Connect IQ Store listing (garmin-app/PUBLISH.md); without a locale, the store picks the
 // browser's language.
 const GARMIN_STORE_URL = 'https://apps.garmin.com/apps/262ea335-a5b7-4a6a-bb30-fc6f5db9b115'

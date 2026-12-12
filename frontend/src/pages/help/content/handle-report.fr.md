@@ -2,7 +2,7 @@ Il faut le rôle Organisateur ou Administrateur. Les signalements sont faits par
 
 ## Où arrivent les signalements
 
-- Une notification « Nouveau signalement » prévient chaque personne qui organise ou administre l'équipe (dans l'application et en notification poussée, selon ses réglages : voyez [régler ses notifications](/aide/regler-ses-notifications)). Elle ne nomme jamais la personne qui signale, et ni la personne visée ni celles qui ont signalé ne la reçoivent. Quand le contenu signalé appartient à une personne qui a le rôle Organisateur ou Administrateur, seul le rôle Administrateur est prévenu.
+- Une notification « Nouveau signalement » prévient chaque personne qui organise ou administre l'équipe : dans l'application, en notification poussée et par e-mail, selon ses réglages (voyez [régler ses notifications](/aide/regler-ses-notifications)). L'e-mail part tout de suite, même avec le **Résumé quotidien par e-mail**, et seulement quand le site envoie des e-mails de notification : leurs réglages ont alors une colonne **E-mail**. Elle ne nomme jamais la personne qui signale, et ni la personne visée ni celles qui ont signalé ne la reçoivent. Quand le contenu signalé appartient à une personne qui a le rôle Organisateur ou Administrateur, seul le rôle Administrateur est prévenu.
 - Le tableau de bord de l'équipe, sur le site comme dans l'application, montre une tuile **Signalements** avec un bouton **Examiner** tant qu'il en reste à traiter.
 - La liste complète est dans **Signalements** : sur le site, touchez **Gérer** (la roue dentée sur téléphone) puis l'onglet **Signalements** ; dans l'application, touchez la roue dentée (**Gérer l'équipe**) puis **Signalements**.
 

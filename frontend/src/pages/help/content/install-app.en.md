@@ -14,6 +14,8 @@ The **Apps** page (linked from the site's footer, and **Install the app** in the
 1. Open the **Apps** page.
 2. Tap **Download on the App Store**, then install the app.
 
+On iPhone, the site's banner also offers the mobile app: **Download** opens the App Store.
+
 ## On Android: the APK
 
 The Play Store app is not available yet. Meanwhile, the **Apps** page offers **Android APK without Google Play**: download the file and open it to install.
@@ -24,14 +26,14 @@ This APK is meant for devices without Google services: no push notifications, no
 
 The site then opens in its own window, from an icon, and receives your notifications. Nothing is downloaded from a store.
 
-1. On a phone, a banner offers to install the site. On a computer, open the **Apps** page: **Install the app** in your account menu leads there, as does the footer link.
+1. On an Android phone, a banner offers to install the site. On a computer, open the **Apps** page: **Install the app** in your account menu leads there, as does the footer link.
 2. Tap **Install** (in the banner, or on the **Web app** card) and confirm in your browser's window.
 
 <!-- capture: install-app-banner — the install banner on a phone, with the Install button -->
 
 ### On iPhone and iPad
 
-There is no install prompt: **Install** opens the instructions to follow in Safari or your browser.
+There is no install prompt, and the banner offers the mobile app: on the **Web app** card of the **Apps** page, **Install** opens the instructions to follow in Safari or your browser.
 
 1. Tap the Share button, at the bottom of the screen or in the address bar.
 2. Choose "Add to Home Screen" (scroll if needed).
