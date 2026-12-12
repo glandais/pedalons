@@ -3,7 +3,7 @@ id: ISSUE-11
 title: "App mobile : signaler un problème et remonter les erreurs sans session"
 status: open
 size: "S"
-kind: recette
+kind: decision
 priority: P3
 e2e: mobile:green
 recette: android:done ios:done
