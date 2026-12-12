@@ -9,6 +9,7 @@ scripts/recette.sh build && scripts/recette.sh up   # the e2e stack, on the code
 node scripts/help-captures.mjs                      # seed, site, app, build
 node scripts/help-captures.mjs site join-ride --lang fr   # one page, one language…
 node scripts/help-captures.mjs build                # …then the files the pages show
+node scripts/help-captures.mjs check                # which published pictures are out of date
 ```
 
 A whole run takes about ten minutes. The scenarios write on the stack: same courtesy as a test run when another session uses it. `site`
@@ -23,6 +24,45 @@ Drawing a route (`add-route`, on the site) asks the real router: two billed requ
 | `site`  | Playwright, `*.help.ts` in this directory, one file per page                                                                                                                                                                       |
 | `app`   | Patrol on the Android phone plugged in, `mobile/help_captures/`, one function per page                                                                                                                                             |
 | `build` | Crops, draws the rings, encodes to `frontend/src/pages/help/captures/`, then empties `.e2e/help-captures/`                                                                                                                         |
+| `check` | Says which pictures are out of date, exits 1 if any; writes no published file. Not part of a whole run — see below                                                                                                                |
+
+## Is a picture out of date?
+
+A screen can change without its scenario failing: the scenario still passes, the picture is now
+wrong. After changing a screen the help centre shows (and in `full-test-run`):
+
+```bash
+node scripts/help-captures.mjs check                  # every page; or check join-ride --lang fr
+node scripts/help-captures.mjs check --git            # git alone: no stack, no seed, no phone
+```
+
+- **Git**, always, site and app: a page's scenario (`<page>.help.ts`, `mobile/help_captures/<page>.dart`)
+  changed in a commit after its pictures last did, or modified in the working tree. A commit that
+  carries pictures of the same surface counts as a capture run, and flags nothing: `build` kept the
+  pictures that looked the same, so their files are older than the scenario. Shared files (`capture.ts`, `answers.ts`)
+  and the Markdown are not counted.
+- **Pixels**, unless `--git`, the site only: the scenarios run again into
+  `.e2e/help-captures-check/raw` (`HELP_CAPTURES_RAW`), never into `.e2e/help-captures/`, so a run
+  waiting for `build` is left alone. Each picture is prepared exactly as `build` would and compared
+  with the published one, with the same threshold: what `check` flags is what `build` would
+  rewrite. A picture flagged leaves `.e2e/help-captures-check/<name>.png`, the published one and
+  the new one side by side: **look at it**. A failing scenario, or a picture its page shows that
+  the run did not take, is flagged too.
+- **The pictures depend on the machine that draws them** (fonts, antialiasing). Run on another
+  computer than the last capture run, `check` may flag pictures whose content did not change: look
+  at them, and put back with `git checkout` those that only differ by the drawing. Not run in CI
+  for that reason.
+
+**When the stack's front end is not your code** (another worktree rebuilt it), capture your own
+tree served by Vite in front of the stack's API:
+
+```bash
+scripts/recette.sh dev                            # in another shell: Vite on :5174
+E2E_BASE_URL=http://localhost:5174 node scripts/help-captures.mjs check join-ride
+```
+
+The seed draws the demo routes through the stack's router (`POST /api/router`, Stadia): with no
+valid key on the stack it stops with `ROUTING_UNAVAILABLE`, and nothing can be captured.
 
 ## Adding a capture
 
