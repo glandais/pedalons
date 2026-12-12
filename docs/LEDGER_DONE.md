@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **887 entrées livrées**, et des 28 entrées encore ouvertes dont une part l'est.
+Index des **887 entrées livrées**, et des 29 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page — en partie, le reste est ouvert
 - [x] [`MOB-243`](ledger/MOB/MOB-243.md) Éditeurs : « heure de Paris (08:00 chez vous) » affiché à tort — 2026-12-11
 - [x] [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site — 2026-12-11
 - [x] [`MOB-241`](ledger/MOB/MOB-241.md) Carte : libellés du fond dans la langue de l'app (styles par langue de cycling-style) — 2026-12-11
