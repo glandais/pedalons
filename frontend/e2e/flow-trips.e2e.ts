@@ -257,7 +257,9 @@ test('a trip without stages is on the calendar, and leads to its page', async ({
 
   await signIn(page.context(), teamAdmin)
   await openCalendar(page, team.slug, parisWallClock(trip.dateTime))
-  await calendarEvent(page, trip.name).click()
+  // Created late on a Friday evening, it starts late on Sunday and runs into Monday: two weeks,
+  // two buttons for one bar.
+  await calendarEvent(page, trip.name).first().click()
   await expect(page).toHaveURL(new RegExp(`/voyages/${trip.slug}$`))
   await expect(
     page.getByRole('main').getByRole('heading', { level: 1, name: trip.name })
