@@ -12,7 +12,7 @@ verified: 2026-12-12
 
 ## Livré
 
-`ISSUE-11` **L'app signale et remonte ses erreurs sans session** (2026-12-12, contrat `18.10.1`, descriptions seules).
+`ISSUE-11` **L'app signale et remonte ses erreurs sans session** (2026-12-12, contrat `18.14.1`, descriptions seules).
 Avant, l'app n'envoyait rien sans session et le backend répondait 401 à toute plateforme autre que `WEB` : une erreur
 sur l'écran de connexion n'arrivait que par e-mail. Les deux endpoints de `/api/feedback` sont ouverts à `ANDROID` et
 `IOS` sans session, sous les **mêmes compteurs** que le site (par adresse en mémoire, par domaine en base, 3 issues
@@ -39,7 +39,7 @@ Couvert par `FeedbackVisitorResourceTest` (cas `theApp_*`, `anApps*`), `VisitorR
 
 **À ne pas défaire** : la version d'une app sans session ne compte jamais pour rouvrir une issue ; `VisitorRedactor`,
 `visitorContext.ts` et `visitor_context.dart` changent ensemble ; sans session, l'app envoie sans jeton ; la réduction
-se fait à l'envoi, pas à la capture. Le backend `18.10.1` sort avant tout build de l'app qui contient ce changement.
+se fait à l'envoi, pas à la capture. Le backend `18.14.1` sort avant tout build de l'app qui contient ce changement.
 
 ## Reste à faire
 
