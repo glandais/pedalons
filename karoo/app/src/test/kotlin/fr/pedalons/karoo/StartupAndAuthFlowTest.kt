@@ -515,11 +515,59 @@ class StartupAndAuthFlowTest : AppTestBase() {
         signIn()
         launch()
         waitForText("Could not load")
+        val loads = backend.count("GET", "/api/device/routes")
         next()
-        select()
         previous()
+        compose.waitForIdle()
         assertShown("Could not load")
+        assertEquals(
+            "Next/Previous load nothing",
+            loads,
+            backend.count("GET", "/api/device/routes"),
+        )
         assertNotFinishing()
+    }
+
+    @Test
+    fun errorScreen_selectKey_retriesLikeTheButton() {
+        var failing = true
+        backend.routes = { if (failing) Reply(500, "boom") else ok(Fixtures.routesJson()) }
+        signIn()
+        launch()
+        waitForText("Could not load")
+        val loads = backend.count("GET", "/api/device/routes")
+
+        failing = false
+        select()
+        waitForHome()
+        assertEquals(loads + 1, backend.count("GET", "/api/device/routes"))
+        assertNotFinishing()
+    }
+
+    // === Closing the app ===
+
+    @Test
+    fun closingTheApp_removesTheProfileConsumerBeforeDisconnecting() {
+        signIn()
+        launch()
+        waitForHome()
+        val added = ShadowKarooSystemService.calls.filter { it.startsWith("add:") }
+        assertEquals(
+            "one consumer, the user profile: ${ShadowKarooSystemService.calls}",
+            1,
+            added.size,
+        )
+        val id = added.single().removePrefix("add:")
+
+        closeApp()
+
+        val calls = ShadowKarooSystemService.calls
+        val removed = calls.indexOf("remove:$id")
+        val disconnected = calls.indexOf("disconnect")
+        assertTrue("the consumer is removed: $calls", removed >= 0)
+        assertTrue("the service is disconnected: $calls", disconnected >= 0)
+        assertTrue("removed before disconnect: $calls", removed < disconnected)
+        assertEquals("disconnected once: $calls", 1, calls.count { it == "disconnect" })
     }
 
     // === Home actions ===

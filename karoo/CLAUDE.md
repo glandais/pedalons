@@ -231,6 +231,10 @@ through one command, which is also the end of `check.sh` and the karoo job of `c
   internal state, so they survive moving code around. A test whose name or comment starts with
   `CHARACTERIZATION:` pins behaviour that looks like a bug — do not « fix » it in a refactor without
   changing the test on purpose.
+  `ShadowKarooSystemService.calls` logs the service calls in order (`add:<id>`, `remove:<id>`,
+  `disconnect`); `AppTestBase.destroy(activity)` / `closeApp()` destroy an activity as the system
+  would — Robolectric leaves a finished one alive. What only a real Karoo can tell (which physical
+  button sends which code on each screen) is listed in API-190.
 - Test seams in `src/main` (no behaviour): `PedalonsApiClient` takes any Ktor engine through an
   `internal` constructor and `engineFactoryForTests` (null in production); the screens and
   formatters the tests call are `internal` rather than `private`. The screenshot test calls the screens
