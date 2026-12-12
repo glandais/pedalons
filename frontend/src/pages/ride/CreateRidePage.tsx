@@ -42,7 +42,7 @@ import type { RideRequest } from '@/api/dto'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { LazyRideSheet } from '../../components/ride/sheet/LazyRideSheet'
 import type { SheetPersistence } from '../../components/ride/form/rideFormTypes'
-import { useLeaveGuard } from '@/hooks/useLeaveGuard'
+import { useLeaveGuard, type LeaveQuestions } from '@/hooks/useLeaveGuard'
 import { saveSheetRide } from '@/pages/ride/rideSheetSave'
 import { RideBaseScreen } from '../../components/ride/base/RideBaseScreen'
 import { paths } from '@/config/paths'
@@ -232,7 +232,14 @@ function CreateRideEditor({
   const alignment = useVisibilityAlignment('ride')
   // The sheet creates the draft itself once it holds a name; leaving with what it has not saved asks
   const unsaved = useRef(false)
-  const guard = useLeaveGuard(() => unsaved.current)
+  // The sheet's « Garder ce parcours ? » for the routes made before the draft exists (WEB-260)
+  const leaveQuestions = useRef<LeaveQuestions | null>(null)
+  const guard = useLeaveGuard(() => unsaved.current, {
+    beforeLeave: {
+      pending: () => leaveQuestions.current?.pending() ?? false,
+      run: () => leaveQuestions.current?.run() ?? Promise.resolve(),
+    },
+  })
 
   // The draft once created: the sheet stays where it is and the address becomes the draft's own
   // (docs/LEDGER_*.md WEB-266), so nothing open in it is lost to a new page
@@ -389,6 +396,9 @@ function CreateRideEditor({
     },
     onDirtyChange: (dirty) => {
       unsaved.current = dirty
+    },
+    onLeaveQuestions: (questions) => {
+      leaveQuestions.current = questions
     },
     onRefused: (error, replay, dismiss) => alignment.offer(error, replay, dismiss),
   }

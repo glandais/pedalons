@@ -116,6 +116,9 @@ export function RideSheet({
   /** The questions about the routes the last save released (« Garder ce parcours ? »). */
   const asking = useRef<Promise<void>>(Promise.resolve())
   const mounted = useRef(true)
+  // The draft exists: its routes are the ride's, leaving asks nothing about them
+  const created = useRef(!!sheet.ride)
+  if (sheet.ride) created.current = true
   useEffect(() => {
     mounted.current = true
     return () => {
@@ -149,6 +152,7 @@ export function RideSheet({
       sheet.onSaved?.(ride, sent, aligned)
     },
     onCreated: (ride: RideDto) => {
+      created.current = true
       // Left meanwhile (another form, another page): the address is no longer this sheet's to change
       if (mounted.current) sheet.onCreated?.(ride)
     },
@@ -162,6 +166,38 @@ export function RideSheet({
   const dirtyListener = useRef(onDirtyChange)
   dirtyListener.current = onDirtyChange
   useEffect(() => () => dirtyListener.current?.(false), [])
+  // Left before the draft exists (docs/LEDGER_*.md WEB-260): no draft deletion will ever ask about
+  // the routes made here, so the page's guard asks « Garder ce parcours ? » once leaving is decided
+  const leaving = useRef({ routes, groups })
+  leaving.current = { routes, groups }
+  const onLeaveQuestions = sheet.onLeaveQuestions
+  useEffect(() => {
+    onLeaveQuestions?.({
+      pending: () => {
+        if (created.current) return false
+        const { routes: here, groups: now } = leaving.current
+        return (
+          here.releaseWaiting() ||
+          now.some(
+            (group) =>
+              !!group.routeSlug &&
+              here.creation.isCreatedHere(group.routeSlug) &&
+              here.creation.canDelete(group.routeSlug)
+          )
+        )
+      },
+      run: async () => {
+        // Leaving: no draft may be created under the questions (it would name the routes asked about)
+        autosave.halt()
+        await autosave.whenIdle()
+        if (created.current) return
+        await leaving.current.routes.askAboutRoutes(
+          form.getValues().groups.map((group) => group.routeSlug)
+        )
+      },
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- told once; everything is read live
+  }, [onLeaveQuestions])
   // « Fermer »: a draft saves what waits first, and says what is still not saved to the page's guard
   const close = async () => {
     if (sheet.mode === 'draft') {

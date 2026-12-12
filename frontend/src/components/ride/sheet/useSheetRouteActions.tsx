@@ -121,6 +121,8 @@ export interface SheetRouteActions extends SheetRouteCore {
   confirmSaved: (saved: readonly (string | undefined)[]) => Promise<void>
   /** Resolves once every question asked is answered. */
   whenAnswered: () => Promise<void>
+  /** A route removed from a group is being checked or waits for its question (`askAboutRoutes` reaches it). */
+  releaseWaiting: () => boolean
   /** Panel, generator, planner, retouch and edit dialogs, the file input and the questions: render once. */
   overlays: ReactNode
 }
@@ -506,6 +508,7 @@ export function useSheetRouteActions({
     askAboutRoutes: release.askAbout,
     confirmSaved: release.confirmSaved,
     whenAnswered: release.whenAnswered,
+    releaseWaiting: release.waiting,
     overlays,
   }
 }

@@ -1135,6 +1135,71 @@ describe('RideSheet, saving (WEB-253)', () => {
       await waitFor(() => expect(p.save).toHaveBeenCalledTimes(2))
       expect(sent(p, 1).createdRouteSlugs).toEqual(['r-two'])
     })
+
+    describe('leaving before the draft exists (WEB-260)', () => {
+      const questionsOf = (p: SheetPersistence) =>
+        vi.mocked(p.onLeaveQuestions!).mock.calls.at(-1)![0]
+
+      it('asks « Garder ce parcours ? » for a route made here, once leaving is decided', async () => {
+        const { p } = persistence({ onLeaveQuestions: vi.fn() })
+        renderSheet(draft(), vi.fn(), { persistence: p })
+        expect(questionsOf(p).pending()).toBe(false)
+        fireEvent.click(screen.getByTestId('sheet-answer-0-other'))
+        await giveRoute(0, 'r-new')
+        expect(questionsOf(p).pending()).toBe(true)
+        let left = false
+        void questionsOf(p)
+          .run()
+          .then(() => (left = true))
+        expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
+        expect(left).toBe(false)
+        fireEvent.click(screen.getByRole('button', { name: 'Garder ce parcours dans la banque' }))
+        await waitFor(() => expect(left).toBe(true))
+        // No draft was created under the question
+        expect(p.save).not.toHaveBeenCalled()
+      })
+
+      it('asks about a route made here and already removed from its group', async () => {
+        const { p } = persistence({ onLeaveQuestions: vi.fn() })
+        renderSheet(draft(), vi.fn(), { persistence: p })
+        fireEvent.click(screen.getByTestId('sheet-answer-0-other'))
+        await giveRoute(0, 'r-new')
+        await act(async () =>
+          (
+            state.panel!.routes as {
+              setTargetRoute: (t: unknown, s: string | undefined) => void
+            }
+          ).setTargetRoute({ indices: [0] }, undefined)
+        )
+        expect(questionsOf(p).pending()).toBe(true)
+        void questionsOf(p).run()
+        expect(await screen.findByText('Garder ce parcours ?')).toBeTruthy()
+      })
+
+      it('asks nothing about a route of the library', async () => {
+        const { p } = persistence({ onLeaveQuestions: vi.fn() })
+        renderSheet(
+          baseValues({
+            status: 'DRAFT',
+            groups: [{ name: 'A', routeSlug: 'r-b' }],
+          } as Partial<RideRequest>),
+          vi.fn(),
+          { persistence: p }
+        )
+        expect(questionsOf(p).pending()).toBe(false)
+      })
+
+      it("asks nothing once the draft exists: its routes are the ride's", async () => {
+        const { p } = persistence({
+          onLeaveQuestions: vi.fn(),
+          ride: { id: 'r1', slug: 'sortie', version: 2, status: 'DRAFT' } as never,
+        })
+        renderSheet(draft(), vi.fn(), { persistence: p })
+        fireEvent.click(screen.getByTestId('sheet-answer-0-other'))
+        await giveRoute(0, 'r-new')
+        expect(questionsOf(p).pending()).toBe(false)
+      })
+    })
   })
 
   it('holds the fields while « Publier » is under way, so nothing typed is lost with the page (WEB-268)', async () => {
