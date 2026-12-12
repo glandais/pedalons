@@ -20,6 +20,7 @@ import { installErrorCapture } from './lib/feedback/errorReporter'
 import { installStaleChunkReload } from './lib/staleChunk'
 import { captureInstallPrompt } from './lib/install/installStore'
 import { startChangeStream } from './lib/changeStream'
+import './fonts.css'
 import './index.css'
 
 declare global {

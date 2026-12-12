@@ -495,7 +495,7 @@ Règles :
 
 | Contexte | Famille |
 |---|---|
-| Web | `Inter, system-ui, Avenir, Helvetica, Arial, sans-serif` |
+| Web | `Inter, system-ui, sans-serif` (thème Mantine, `frontend/src/lib/theme.ts`) — Inter servie par le site, sans hôte tiers (`frontend/src/fonts.css`, fichiers dans `frontend/src/assets/fonts/inter/`) : la même Inter 4.001 que l'app, en police variable (graisses 100 à 900), sous-ensembles `latin` et `latin-ext`, romain et italique, `font-display: swap`, le latin romain préchargé par `index.html` ; la police du système ne se voit que pendant le chargement |
 | Mobile Flutter | `Inter` embarquée dans l'app (`mobile/assets/fonts/inter/`, graisses 400 à 700, déclarée dans `pubspec.yaml`) — plus de `google_fonts` |
 | Monospace | Pile monospace système (dénivelés, coordonnées, extraits techniques) |
 
@@ -1298,7 +1298,7 @@ production (voir l'en-tête). [`pedalons.css`](pedalons.css) en est la version c
   --pdl-logo-radius-ratio: 0.1875; /* 96 / 512 */
 
   /* ---- Typographie ---- */
-  --pdl-font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --pdl-font-family: Inter, system-ui, sans-serif;
   --pdl-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --pdl-font-size-xs: 0.75rem;   /* 12 */

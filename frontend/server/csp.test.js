@@ -98,6 +98,11 @@ describe('buildDocumentPolicy', () => {
     expect(policy['img-src']).toEqual(["'self'", 'data:', 'blob:', 'https:'])
   })
 
+  it('lets the site serve its own fonts (Inter, src/fonts.css, docs/LEDGER_*.md WEB-170)', () => {
+    const policy = directives(buildDocumentPolicy({ nonce: 'n' }))
+    expect(policy['font-src']).toContain("'self'")
+  })
+
   it('lists the connect origins once each, after self', () => {
     const policy = directives(
       buildDocumentPolicy({

@@ -80,7 +80,8 @@ export default defineConfig(({ mode, isSsrBuild }) => {
         compression({
           algorithms: ['brotliCompress', 'gzip'],
           threshold: 1024,
-          exclude: [/\.html$/, /(^|\/)sw\.js$/],
+          // woff2 is Brotli-compressed already (src/fonts.css, docs/LEDGER_*.md WEB-170).
+          exclude: [/\.html$/, /(^|\/)sw\.js$/, /\.woff2$/],
         }),
       /*
     visualizer({
@@ -154,10 +155,11 @@ export default defineConfig(({ mode, isSsrBuild }) => {
               // its static imports. Left with the pages, a component's styles would arrive with the
               // JavaScript, once the server's markup is on screen (docs/LEDGER_*.md WEB-291).
               // index.css is in the group so that Mantine's rules stay before the pages' modules,
-              // which override them at equal specificity.
+              // which override them at equal specificity. fonts.css (Inter's @font-face, WEB-170) rides
+              // along rather than costing one more render-blocking stylesheet.
               {
                 name: 'styles',
-                test: /src[\\/](index|components[\\/].+\.module)\.css$/,
+                test: /src[\\/](index|fonts|components[\\/].+\.module)\.css$/,
                 priority: 50,
               },
 

@@ -5,7 +5,7 @@
    ============================================================ */
 
 :root {
-  --pdl-font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --pdl-font-family: Inter, system-ui, sans-serif;
   --pdl-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --pdl-bg: #ffffff;
   --pdl-surface: #ffffff;

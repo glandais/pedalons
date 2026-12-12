@@ -356,6 +356,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-175`](ledger/WEB/WEB-175.md) Listes homogènes entre l'app et le site, côté site — 2026-11-12
 - [x] [`WEB-174`](ledger/WEB/WEB-174.md) Listes : les défauts de l'audit, côté site — 2026-11-12
 - [x] [`WEB-173`](ledger/WEB/WEB-173.md) La météo d'une sortie, d'un groupe, d'un voyage et d'une étape ne dépend plus d'aucune date calculée par le site — 2026-11-12
+- [x] [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site — en partie, le reste est ouvert
 - [x] [`WEB-169`](ledger/WEB/WEB-169.md) « Modifier une copie » d'un parcours, en aperçu GPX — 2026-11-12
 - [x] [`WEB-168`](ledger/WEB/WEB-168.md) « Dupliquer » sur la fiche d'un parcours — 2026-11-12
 - [x] [`WEB-167`](ledger/WEB/WEB-167.md) Cartes homogènes entre l'app et le site, côté site — 2026-11-12

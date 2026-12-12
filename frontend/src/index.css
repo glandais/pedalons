@@ -560,7 +560,7 @@
 }
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  /* The family comes from the Mantine theme (lib/theme.ts), applied to body by Mantine's baseline. */
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
