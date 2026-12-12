@@ -387,9 +387,18 @@ final class Ride extends Module {
   Future<void> closeGroup() async {
     await _tapBarChip(keys.rideGroup.allChip);
     await waitUntilGone(keys.rideGroup.departureBlock);
-    // « Tous » comes back to its bar, then « Parcours »: « Groupes », further down under the map,
-    // the profile and the description, may not be built yet.
-    await $(keys.ride.routeSection).waitUntilExists();
+    // « Tous » comes back to its bar, then « Parcours » when the ride has a route: « Groupes »,
+    // further down under the map, the profile and the description, may not be built yet.
+    final DateTime deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (!$(keys.ride.routeSection).exists &&
+        !$(keys.ride.groupsSection).exists) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure(
+          '« Tous » shows neither « Parcours » nor « Groupes »',
+        );
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
   }
 
   /// A pill of the group bar: the row scrolls sideways, so the pill is brought on screen first.
