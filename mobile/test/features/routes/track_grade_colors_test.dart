@@ -177,11 +177,13 @@ void main() {
       ]);
     });
 
-    test('Difficulté accompagne Météo, sauf sur une carte à couches', () {
-      expect(
-        routeColorModes(surfaces: false, wind: true, layered: true),
-        <RouteColorBy>[RouteColorBy.grade, RouteColorBy.wind],
-      );
+    test('Difficulté accompagne Météo, partout où Météo est offert', () {
+      // Une carte à couches comprise : le site l'offre depuis WEB-247.
+      expect(routeColorModes(surfaces: false, wind: true), <RouteColorBy>[
+        RouteColorBy.grade,
+        RouteColorBy.wind,
+        RouteColorBy.difficulty,
+      ]);
       expect(
         routeColorModes(surfaces: true, wind: false),
         isNot(contains(RouteColorBy.difficulty)),

@@ -14,9 +14,14 @@ import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
+import 'package:pedalons/features/rides/presentation/widgets/weather_map_layer.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
+import 'package:pedalons/features/routes/domain/route_wind.dart';
+import 'package:pedalons/features/routes/domain/shown_route.dart';
+import 'package:pedalons/features/routes/domain/trace_legend.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
+import 'package:pedalons/features/routes/presentation/widgets/route_color_mode_switch.dart';
 import 'package:pedalons/keys.dart';
 
 import '../../support/content_permissions.dart';
@@ -445,20 +450,123 @@ void main() {
     );
   });
 
-  testWidgets('deux parcours : jamais de Difficulté', (
+  testWidgets('deux parcours, Difficulté : le parcours de mon groupe à sa '
+      'pente équivalente, l\'autre au bleu neutre (ledger `WEB-247`)', (
     WidgetTester tester,
   ) async {
     await pump(
       tester,
       ride: duo,
       leg: fixtureWindLeg(groupId: 'g2'),
+      mode: RouteColorBy.difficulty,
     );
 
+    final PdlMapTrack long = track(tester, 'long');
     expect(
-      find.byKey(keys.routeDetail.colorByMode('difficulty')),
-      findsNothing,
+      long.segmentColors,
+      weatherTrackColors(
+        route('long').shown,
+        fixtureWindLeg(groupId: 'g2'),
+        palette: MapPalette.light,
+        coloring: WindColoring.difficulty,
+      ),
     );
-    expect(find.byKey(keys.routeDetail.fullscreenColorBy), findsNothing);
+    expect(long.dashed, isFalse);
+    expect(track(tester, 'court').segmentColors, isNull);
+    expect(track(tester, 'court').color, MapPalette.light.slopeNeutral);
+    // Les pastilles, pas les bornes, comme en Météo.
+    expect(map(tester).markers, hasLength(4));
+    expect(map(tester).kmMarkers, isEmpty);
+
+    // Le plein écran : « Parcours | Météo | Difficulté », sur Difficulté.
+    await openFullscreen(tester);
+    final Finder toggle = find.byKey(keys.routeDetail.fullscreenColorBy);
+    for (final String label in <String>['Parcours', 'Météo', 'Difficulté']) {
+      expect(
+        find.descendant(of: toggle, matching: find.text(label)),
+        findsOneWidget,
+        reason: label,
+      );
+    }
+    expect(
+      tester
+          .widget<RouteColorModeSwitch>(
+            find.descendant(
+              of: toggle,
+              matching: find.byType(RouteColorModeSwitch),
+            ),
+          )
+          .value,
+      RouteColorBy.difficulty,
+    );
+
+    // L'échantillon et la pastille suivent le trait : la rampe de la pente.
+    await tester.tap(find.byKey(PdlMapLegend.buttonKey));
+    await tester.pumpAndSettle();
+    PdlColorTrack sample(String slug) => tester.widget<PdlColorTrack>(
+      find.descendant(
+        of: find.byKey(keys.routeDetail.traceListItem(slug)),
+        matching: find.byType(PdlColorTrack),
+      ),
+    );
+    expect(sample('long').ramp, slopeRampColors(MapPalette.light));
+    expect(sample('court').ramp, isNull);
+    expect(
+      tester
+          .widget<PdlColorTrack>(
+            find.descendant(
+              of: find.byKey(keys.ride.groupsMapPill),
+              matching: find.byType(PdlColorTrack),
+            ),
+          )
+          .ramp,
+      slopeRampColors(MapPalette.light),
+    );
+  });
+
+  testWidgets('deux parcours : choisir Difficulté la pose et sélectionne mon '
+      'groupe ; « Parcours » ramène sur la pente', (WidgetTester tester) async {
+    final ProviderContainer container = await pump(
+      tester,
+      ride: duo,
+      leg: fixtureWindLeg(groupId: 'g2'),
+      mode: RouteColorBy.grade,
+    );
+    container.read(selectedRideGroupProvider(key).notifier).state = 'g1';
+    await openFullscreen(tester);
+    final Finder toggle = find.byKey(keys.routeDetail.fullscreenColorBy);
+
+    await tester.tap(
+      find.descendant(
+        of: toggle,
+        matching: find.byKey(keys.routeDetail.colorByMode('difficulty')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      container.read(rideMapColorModeProvider(key)),
+      RouteColorBy.difficulty,
+    );
+    expect(container.read(selectedRideGroupProvider(key)), 'g2');
+
+    // Météo depuis Difficulté : le mode change, il ne s'éteint pas.
+    await tester.tap(
+      find.descendant(
+        of: toggle,
+        matching: find.byKey(keys.routeDetail.colorByMode('wind')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.wind);
+
+    await tester.tap(
+      find.descendant(
+        of: toggle,
+        matching: find.byKey(keys.routeDetail.colorByMode('grade')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.grade);
   });
 
   testWidgets(

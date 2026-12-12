@@ -19,6 +19,7 @@ import '../../../../keys.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
 import '../../../routes/domain/shown_route.dart';
+import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/trace_legend.dart';
 import '../../../routes/presentation/widgets/drawer_cursor.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
@@ -50,12 +51,13 @@ import 'trip_profile.dart';
 /// **Le mode « Météo »** (ledger `MOB-94`) colore chaque étape par **son
 /// propre vent**, à son jour, et pose en plein écran les pastilles de toutes
 /// les étapes, chacune à l'heure de sa zone. Proposé dès qu'une étape a une
-/// prévision ([tripMapWindLegs]) : un interrupteur Étapes | Météo
-/// ([MapColorModeSwitch], le dessin de `RouteColorModeSwitch`) sous la carte
+/// prévision ([tripMapWindLegs]) : un interrupteur Étapes | Météo | Difficulté
+/// (la pente et le vent ensemble, ledger `WEB-247`) ([MapColorModeSwitch], le dessin de `RouteColorModeSwitch`) sous la carte
 /// encastrée, et le même en bas du plein écran, sur « Étapes » par défaut. Le choix est [tripMapColorModeProvider], partagé avec le détail
-/// d'une étape (ledger `MOB-105`) : la carte d'ensemble ne lit que « Météo »
-/// ou non ([watchTripMapWindMode]), et l'éteindre ici laisse un Revêtement
-/// choisi sur une étape ([setTripMapWindMode]). En mode « Météo », une étape
+/// d'une étape (ledger `MOB-105`) : la carte d'ensemble ne lit que « Météo »,
+/// « Difficulté » ou ni l'un ni l'autre ([watchTripMapWindColoring]), et
+/// revenir ici sur « Étapes » laisse un Revêtement choisi sur une étape
+/// ([setTripMapColorBy]). En Météo comme en Difficulté, une étape
 /// sans prévision — déjà partie, trop lointaine — passe au bleu neutre
 /// (`MapPalette.slopeNeutral`), comme un tronçon sans vent connu : ni sa couleur
 /// d'étape, qui se lirait comme un vent, ni le gris du travers.
@@ -145,14 +147,17 @@ class TripMap extends ConsumerWidget {
       trip,
       watchTripMapWeather(ref, tripKey, trip),
     );
-    final bool windMode =
-        windLegs.isNotEmpty && watchTripMapWindMode(ref, tripKey);
+    // Météo ou Difficulté (ledger `WEB-247`) : ce que le vent colore.
+    final WindColoring? coloring = windLegs.isEmpty
+        ? null
+        : watchTripMapWindColoring(ref, tripKey);
+    final bool windMode = coloring != null;
     final List<PdlMapTrack> mapTracks = _tracks(
       visible,
       tracks,
       windMode ? windLegs : const <String, WeatherLegDto>{},
       palette,
-      windMode: windMode,
+      coloring: coloring,
     );
     final TripStageDto? selected = _selectedStage(visible);
     final UnitSystem units = ref.watch(unitSystemProvider);
@@ -160,13 +165,20 @@ class TripMap extends ConsumerWidget {
         ? _weatherMarkers(visible, tracks, windLegs, units)
         : const <PdlMapMarker>[];
     // Les bornes de chaque étape, comptées depuis son départ (ledger
-    // `MOB-122`). Pas en mode « Météo », où les pastilles prennent la place.
+    // `MOB-122`). Pas en Météo ni en Difficulté, où les pastilles prennent la
+    // place.
     final List<PdlKmMarker> kmMarkers = windMode
         ? const <PdlKmMarker>[]
         : _kmMarkers(visible, tracks, units);
 
     final WindLegend? wind = windMode
-        ? watchTripWindLegend(ref, tripKey, trip, hidden: hidden)
+        ? watchTripWindLegend(
+            ref,
+            tripKey,
+            trip,
+            hidden: hidden,
+            coloring: coloring,
+          )
         : null;
     final AsyncValue<TripElevation?> profile = ref.watch(
       tripElevationProvider(tripKey),
@@ -218,7 +230,7 @@ class TripMap extends ConsumerWidget {
                       hidden,
                       windLegs,
                       palette,
-                      windMode: windMode,
+                      coloring: coloring,
                     ),
                     onTraceToggle: (String id) {
                       final StateController<Set<String>> c = ref.read(
@@ -237,7 +249,7 @@ class TripMap extends ConsumerWidget {
                         ? null
                         : _colorBySwitch(
                             ref,
-                            windMode: windMode,
+                            coloring: coloring,
                             key: keys.trip.fullscreenMapColorBy,
                             overMap: true,
                           ),
@@ -268,7 +280,7 @@ class TripMap extends ConsumerWidget {
                               .multiTrackStroke(selected.paletteIndex)
                               .dashed,
                       ramp: windMode && windLegs.containsKey(selected.id)
-                          ? windRampColors(palette)
+                          ? windColoringRamp(coloring, palette)
                           : null,
                       casing: palette.casing,
                       shape: windMode && windLegs.containsKey(selected.id)
@@ -339,7 +351,7 @@ class TripMap extends ConsumerWidget {
             ),
             child: _colorBySwitch(
               ref,
-              windMode: windMode,
+              coloring: coloring,
               key: keys.trip.mapColorBy,
             ),
           ),
@@ -403,12 +415,13 @@ class TripMap extends ConsumerWidget {
     );
   }
 
-  /// L'interrupteur Étapes | Météo, sous la carte encastrée ou dans la carte
-  /// du bas du plein écran ([overMap]). « Étapes » éteint la Météo sans toucher un
-  /// Revêtement choisi sur une étape ([setTripMapWindMode]).
+  /// L'interrupteur Étapes | Météo | Difficulté (ledger `WEB-247`), sous la
+  /// carte encastrée ou dans la carte du bas du plein écran ([overMap]).
+  /// « Étapes » éteint Météo ou Difficulté sans toucher un Revêtement choisi
+  /// sur une étape ([setTripMapColorBy]).
   Widget _colorBySwitch(
     WidgetRef ref, {
-    required bool windMode,
+    required WindColoring? coloring,
     required Key key,
     bool overMap = false,
   }) => MapColorModeSwitch<TripMapColorBy>(
@@ -424,10 +437,14 @@ class TripMap extends ConsumerWidget {
         value: TripMapColorBy.wind,
         label: 'rides.weather.mapMode'.tr(),
       ),
+      MapColorModeOption<TripMapColorBy>(
+        key: keys.trip.mapColorByMode(TripMapColorBy.difficulty.name),
+        value: TripMapColorBy.difficulty,
+        label: 'rides.weather.difficultyMode'.tr(),
+      ),
     ],
-    value: windMode ? TripMapColorBy.wind : TripMapColorBy.stages,
-    onChanged: (TripMapColorBy v) =>
-        setTripMapWindMode(ref, tripKey, v == TripMapColorBy.wind),
+    value: tripMapColorByOf(coloring),
+    onChanged: (TripMapColorBy v) => setTripMapColorBy(ref, tripKey, v),
     semanticLabel: 'trips.mapColorBy'.tr(),
     overMap: overMap,
   );
@@ -436,16 +453,18 @@ class TripMap extends ConsumerWidget {
   /// parcours doivent chacune être sélectionnables, et chacune porte la couleur
   /// de son rang.
   ///
-  /// En mode « Météo », une étape de [windLegs] est colorée par son propre
-  /// vent ; les autres prennent le bleu neutre, comme au site : leur couleur
-  /// d'étape pourrait se lire comme un vent (ledger `MOB-105`).
+  /// En Météo ou en Difficulté ([coloring]), une étape de [windLegs] est
+  /// colorée par son propre vent, ou par sa pente et son vent ensemble ; les
+  /// autres prennent le bleu neutre, comme au site : leur couleur d'étape
+  /// pourrait se lire comme un vent (ledgers `MOB-105`, `WEB-247`).
   List<PdlMapTrack> _tracks(
     List<TripStageDto> stages,
     TripTracksState state,
     Map<String, WeatherLegDto> windLegs,
     MapPalette palette, {
-    required bool windMode,
+    required WindColoring? coloring,
   }) {
+    final bool windMode = coloring != null;
     final List<PdlMapTrack> tracks = <PdlMapTrack>[];
     for (final TripStageDto stage in stages) {
       final String? slug = stage.route?.slug;
@@ -462,13 +481,18 @@ class TripMap extends ConsumerWidget {
           id: stage.id,
           lines: routeLinesOf(route),
           color: windMode ? palette.slopeNeutral : stroke.color,
-          // En mode « Météo », une étape sans prévision garde le bleu neutre
+          // En Météo ou en Difficulté, une étape sans prévision garde le bleu neutre
           // plein : seul le tracé coloré par couleur d'étape reboucle.
           dashed: !windMode && stroke.dashed,
           label: stage.name,
-          segmentColors: leg == null
+          segmentColors: leg == null || coloring == null
               ? null
-              : weatherTrackColors(route.shown, leg, palette: palette),
+              : weatherTrackColors(
+                  route.shown,
+                  leg,
+                  palette: palette,
+                  coloring: coloring,
+                ),
         ),
       );
     }
@@ -560,14 +584,15 @@ class TripMap extends ConsumerWidget {
   }
 
   /// Les étapes tracées, à cocher dans la légende ; l'échantillon est le trait
-  /// de la carte : la rampe du vent ou le bleu neutre en Météo.
+  /// de la carte : en Météo ou en Difficulté ([coloring]), la rampe du mode ou
+  /// le bleu neutre.
   List<TraceOption> _traces(
     List<TripStageDto> stages,
     TripTracksState state,
     Set<String> hidden,
     Map<String, WeatherLegDto> windLegs,
     MapPalette palette, {
-    required bool windMode,
+    required WindColoring? coloring,
   }) => <TraceOption>[
     for (final TripStageDto stage in stages)
       if (state.geometries[stage.route?.slug] case final RouteDetailDto route)
@@ -575,13 +600,14 @@ class TripMap extends ConsumerWidget {
           id: stage.id,
           label: stage.name,
           distance: route.distance,
-          color: windMode
+          color: coloring != null
               ? palette.slopeNeutral
               : palette.multiTrackStroke(stage.paletteIndex).color,
           dashed:
-              !windMode && palette.multiTrackStroke(stage.paletteIndex).dashed,
-          ramp: windMode && windLegs.containsKey(stage.id)
-              ? windRampColors(palette)
+              coloring == null &&
+              palette.multiTrackStroke(stage.paletteIndex).dashed,
+          ramp: coloring != null && windLegs.containsKey(stage.id)
+              ? windColoringRamp(coloring, palette)
               : null,
           visible: !hidden.contains(stage.id),
         ),

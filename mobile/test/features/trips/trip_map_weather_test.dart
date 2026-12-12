@@ -12,7 +12,10 @@ import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/rides/presentation/widgets/weather_map_layer.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
+import 'package:pedalons/features/routes/domain/route_wind.dart';
+import 'package:pedalons/features/routes/domain/shown_route.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
 import 'package:pedalons/features/routes/presentation/widgets/route_color_mode_switch.dart';
 import 'package:pedalons/features/trips/domain/trip_weather_map.dart';
@@ -475,10 +478,12 @@ void main() {
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.surface);
   });
 
-  testWidgets('Difficulté choisie sur une étape : la carte d\'ensemble lit '
-      '« Étapes », sans couleur de vent (ledger `WEB-247`)', (
+  testWidgets('Difficulté choisie sur une étape se lit « Difficulté » ici : '
+      'chaque étape à sa pente équivalente (ledger `WEB-247`)', (
     WidgetTester tester,
   ) async {
+    // Le choix est partagé avec le détail d'une étape (ledger `MOB-105`) :
+    // la vue d'ensemble l'offre désormais, comme le site.
     await pump(
       tester,
       trip: trip(),
@@ -486,10 +491,80 @@ void main() {
       colorBy: RouteColorBy.difficulty,
     );
 
-    expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.stages);
+    expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.difficulty);
+    final List<Color> j1 = track(tester, 's1').segmentColors!;
+    expect(
+      j1,
+      weatherTrackColors(
+        routes['gtmc-j1']!.shown,
+        fixtureWindLeg(groupId: null),
+        palette: MapPalette.light,
+        coloring: WindColoring.difficulty,
+      ),
+    );
+    // Pas les couleurs du vent : celles de la pente équivalente.
+    expect(
+      j1,
+      isNot(
+        weatherTrackColors(
+          routes['gtmc-j1']!.shown,
+          fixtureWindLeg(groupId: null),
+          palette: MapPalette.light,
+        ),
+      ),
+    );
+    expect(track(tester, 's2').segmentColors, isNotNull);
+    // Le trait sous le dégradé : le bleu neutre, jamais une couleur d'étape.
+    expect(track(tester, 's1').color, MapPalette.light.slopeNeutral);
+    // Les pastilles prennent la place des bornes, comme en Météo.
+    expect(map(tester).kmMarkers, isEmpty);
+  });
+
+  testWidgets('« Étapes | Météo | Difficulté » : choisir Difficulté, puis '
+      'revenir sur « Étapes »', (WidgetTester tester) async {
+    final (ProviderContainer container, _) = await pump(
+      tester,
+      trip: trip(),
+      dto: weather(windy: true),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(keys.trip.mapColorBy),
+        matching: find.text('Difficulté'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(segment(keys.trip.mapColorBy, TripMapColorBy.difficulty));
+    await tester.pump();
+    expect(
+      container.read(tripMapColorModeProvider(key)),
+      RouteColorBy.difficulty,
+    );
+    expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.difficulty);
+    expect(track(tester, 's1').segmentColors, isNotNull);
+    expect(find.byKey(keys.routeDetail.legendWeatherCredit), findsOneWidget);
+
+    await tester.tap(segment(keys.trip.mapColorBy, TripMapColorBy.stages));
+    await tester.pump();
+    expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
     expect(track(tester, 's1').segmentColors, isNull);
-    expect(track(tester, 's2').segmentColors, isNull);
-    expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+  });
+
+  testWidgets('Difficulté : une étape sans prévision reste au bleu neutre, '
+      'sans couleur de pente', (WidgetTester tester) async {
+    await pump(
+      tester,
+      trip: trip(),
+      dto: weather(windy: true, j2Status: 'OUT_OF_RANGE'),
+      colorBy: RouteColorBy.difficulty,
+    );
+
+    expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.difficulty);
+    expect(track(tester, 's1').segmentColors, isNotNull);
+    final PdlMapTrack j2 = track(tester, 's2');
+    expect(j2.segmentColors, isNull);
+    expect(j2.color, MapPalette.light.slopeNeutral);
   });
 
   testWidgets('mode « Météo » : chaque étape colorée par son propre vent, '

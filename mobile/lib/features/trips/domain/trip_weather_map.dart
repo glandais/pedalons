@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../api/generated/export.dart';
 import '../../rides/domain/ride_weather_map.dart';
+import '../../routes/domain/route_color_mode.dart';
+import '../../routes/domain/route_wind.dart';
 import '../../routes/domain/track_surfaces.dart';
 import '../providers/trip_detail_provider.dart';
 import '../providers/trip_weather_provider.dart';
@@ -21,8 +23,8 @@ import '../providers/trip_weather_provider.dart';
 /// carte d'ensemble et celle du détail d'une étape partagent le choix, comme
 /// la carte encastrée, le plein écran et le profil d'un groupe partagent
 /// `rideMapColorModeProvider` (ledger `MOB-105`). La carte d'ensemble, à une
-/// couleur par étape, ne lit que « Météo » ou non ; le détail d'une étape lit
-/// aussi Pente | Revêtement.
+/// couleur par étape, ne lit que « Météo », « Difficulté » ou ni l'un ni
+/// l'autre ; le détail d'une étape lit aussi Pente | Revêtement.
 ///
 /// En mémoire, **sur la pente par défaut** : on ne change pas le sens des
 /// couleurs sans que la personne l'ait choisi. Chaque page qui l'offre l'écoute
@@ -34,28 +36,40 @@ final tripMapColorModeProvider = StateProvider.autoDispose
     );
 
 /// Ce que l'interrupteur de la carte d'ensemble propose : chaque étape à sa
-/// couleur, ou à son vent — le `ColorByControl` « Étapes | Météo » du site.
-/// Il n'a pas d'état à lui : « Étapes » est « pas Météo » de
-/// [tripMapColorModeProvider] ([watchTripMapWindMode], [setTripMapWindMode]).
-enum TripMapColorBy { stages, wind }
+/// couleur, à son vent, ou à sa pente et son vent ensemble — le
+/// `ColorByControl` « Étapes | Météo | Difficulté » du site (ledger `WEB-247`).
+/// Il n'a pas d'état à lui : « Étapes » est « ni Météo ni Difficulté » de
+/// [tripMapColorModeProvider] ([watchTripMapWindColoring],
+/// [setTripMapColorBy]).
+enum TripMapColorBy { stages, wind, difficulty }
 
-/// Vrai quand les cartes de [key] sont en mode « Météo ».
-bool watchTripMapWindMode(WidgetRef ref, TripKey key) =>
-    ref.watch(tripMapColorModeProvider(key)) == RouteColorBy.wind;
+/// Ce que le vent colore sur les cartes de [key] : le vent (Météo), la pente
+/// équivalente (Difficulté), `null` dans tout autre mode.
+WindColoring? watchTripMapWindColoring(WidgetRef ref, TripKey key) =>
+    windColoringOf(ref.watch(tripMapColorModeProvider(key)));
 
-/// Allume ([on]) ou éteint le mode « Météo » des cartes de [key] :
-/// l'interrupteur Étapes | Météo de la carte d'ensemble. Éteindre ramène sur la pente
-/// **seulement depuis Météo ou Difficulté** : un Revêtement choisi sur une
-/// étape reste
-/// (ledger `MOB-105`).
-void setTripMapWindMode(WidgetRef ref, TripKey key, bool on) {
+/// Le choix de l'interrupteur de la carte d'ensemble, lu dans [coloring].
+TripMapColorBy tripMapColorByOf(WindColoring? coloring) => switch (coloring) {
+  WindColoring.wind => TripMapColorBy.wind,
+  WindColoring.difficulty => TripMapColorBy.difficulty,
+  null => TripMapColorBy.stages,
+};
+
+/// Pose le choix [choice] de l'interrupteur Étapes | Météo | Difficulté sur
+/// les cartes de [key]. « Étapes » ramène sur la pente **seulement depuis
+/// Météo ou Difficulté** : un Revêtement choisi sur une étape reste (ledger
+/// `MOB-105`).
+void setTripMapColorBy(WidgetRef ref, TripKey key, TripMapColorBy choice) {
   final StateController<RouteColorBy> mode = ref.read(
     tripMapColorModeProvider(key).notifier,
   );
-  if (on) {
-    mode.state = RouteColorBy.wind;
-  } else if (mode.state.usesWind) {
-    mode.state = RouteColorBy.grade;
+  switch (choice) {
+    case TripMapColorBy.wind:
+      mode.state = RouteColorBy.wind;
+    case TripMapColorBy.difficulty:
+      mode.state = RouteColorBy.difficulty;
+    case TripMapColorBy.stages:
+      if (mode.state.usesWind) mode.state = RouteColorBy.grade;
   }
 }
 
@@ -110,7 +124,7 @@ void listenTripMapWindMode(
   ) {
     final bool showed = stillShows(tripMapWindLegs(trip, previous?.value));
     if (showed && !stillShows(tripMapWindLegs(trip, next.value))) {
-      setTripMapWindMode(ref, key, false);
+      setTripMapColorBy(ref, key, TripMapColorBy.stages);
     }
   });
 }

@@ -150,6 +150,33 @@ void main() {
     );
   });
 
+  test('Difficulté : une barre sans vent connu prend le bleu neutre, pas la '
+      'couleur de sa pente (ledger `WEB-247`)', () {
+    final List<TrackDto> tracks = <TrackDto>[_northbound(10)];
+    final ElevationSamples samples = elevationSamplesFromLines(
+      tracks.map((TrackDto t) => t.line.coordinates),
+      targetBars: 10,
+    )!;
+    final WindBars bars = windBars(
+      samples,
+      tracks,
+      _leg(<WeatherCheckpointDto>[
+        _forecast(0, 180),
+        const WeatherCheckpointDto(
+          indexField: 1,
+          kind: 'FINISH',
+          distance: 10000,
+          time: '2099-07-29T20:40:00Z',
+        ),
+      ]),
+      palette: MapPalette.light,
+      coloring: WindColoring.difficulty,
+    );
+
+    expect(bars.equivalents, everyElement(isNull));
+    expect(bars.barColors, everyElement(MapPalette.light.slopeNeutral));
+  });
+
   test('la clé compare le leg par identité, et le mode de coloration', () {
     final WeatherLegDto leg = fixtureLeg();
     expect(

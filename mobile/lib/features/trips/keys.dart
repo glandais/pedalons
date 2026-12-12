@@ -131,7 +131,7 @@ class TripDetailKeys {
   final fullscreenMapColorBy = const _TripKey('fullscreenMapColorBy');
 
   /// Un segment de l'interrupteur de la carte d'ensemble, par
-  /// `TripMapColorBy.name` (`stages`, `wind`).
+  /// `TripMapColorBy.name` (`stages`, `wind`, `difficulty`).
   ValueKey<String> mapColorByMode(String mode) => _TripKey('mapColorBy_$mode');
 
   /// L'interrupteur Pente | Revêtement | Météo sous la carte du détail d'une
