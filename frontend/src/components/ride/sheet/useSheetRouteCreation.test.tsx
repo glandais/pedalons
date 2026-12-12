@@ -180,7 +180,7 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     expect(api.isMadeForRide('other')).toBe(false)
   })
 
-  it('copies a route under the sheet name, quota-free, and gives it as made here (WEB-260)', async () => {
+  it('copies a route under the sheet name and visibility, quota-free, and gives it as made here (WEB-260)', async () => {
     duplicateAsync.mockResolvedValue({ ...created, slug: 'copy' })
     renderHarness()
     let copy: RouteDto | undefined
@@ -190,7 +190,8 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     expect(duplicateAsync).toHaveBeenCalledWith({
       teamSlug: 'club',
       routeSlug: 'old',
-      data: { name: 'Social ride – Groupe A et Groupe B' },
+      // A public ride: the copy is public by link, never the source's PUBLIC
+      data: { name: 'Social ride – Groupe A et Groupe B', visibility: 'PUBLIC_UNLISTED' },
     })
     expect(copy?.slug).toBe('copy')
     expect(formApi.getValues().groups.map((g) => g.routeSlug)).toEqual(['copy', 'copy'])
@@ -198,6 +199,15 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     expect(api.unsentFor([{ routeSlug: 'copy' }])).toEqual(['copy'])
     expect(invalidateRoutes).toHaveBeenCalled()
     expect(invalidateQuota).not.toHaveBeenCalled()
+  })
+
+  it('copies a route of a members-only ride as TEAM (WEB-260)', async () => {
+    duplicateAsync.mockResolvedValue({ ...created, slug: 'copy' })
+    renderHarness(values({ visibility: 'TEAM' } as Partial<RideRequest>))
+    await act(async () => {
+      await api.fromCopy({ indices: [0] }, 'old')
+    })
+    expect(duplicateAsync.mock.calls[0][0].data.visibility).toBe('TEAM')
   })
 
   it('gives nothing when the copy fails (WEB-260)', async () => {
