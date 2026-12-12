@@ -1,0 +1,219 @@
+# Authentification : se rapprocher d'OIDC, déclarer ses applications, des scopes, les domaines d'équipe
+
+Plan du 2026-12-12, issu d'un audit en lecture seule du backend, du site et de l'app (commit `93a57ba32`, contrat
+`19.0.1`). Hors périmètre : l'appairage des compteurs GPS (Karoo, Garmin) et les jetons de calendrier ICS. Rien
+n'est codé.
+
+Ledger : `API-201` (rouverte), `API-268` à `API-271`, `WEB-316`, `WEB-317`, `MOB-248`, `LEGAL-31` ; les défauts
+relevés au passage sont `SEC-56` à `SEC-58`, `API-272` et `MOB-247`.
+
+## 1. Constat
+
+Pédalons est déjà un serveur d'autorisation OAuth 2.0 : code d'autorisation et PKCE `S256` obligatoire (`API-199`),
+avec un écran de consentement sur le site et dans l'app (`API-200`). Ce flux ne sert qu'aux applications externes.
+
+| Client | Comment il s'authentifie aujourd'hui |
+|---|---|
+| Site | Identifiants postés à `/api/auth/*`, JWT de 15 min en mémoire, refresh token de 30 jours en cookie `HttpOnly` lié à l'hôte, relu par le rendu serveur |
+| App mobile | Identifiants saisis dans des écrans natifs, refresh token dans le stockage sécurisé, envoyé par l'en-tête `X-Refresh-Token` ; un seul serveur, fixé à la compilation |
+| Application externe | `/oauth/authorize` puis `POST /api/oauth/token` ; `client_id` libre, toute `redirect_uri` sauf six schémas, aucun scope ; le jeton vaut la session du membre moins les opérations de compte et les droits de plateforme (`API-203`) |
+| Domaine d'équipe (`DomainAlias`) | Son propre écran de connexion ; le JWT vaut sur l'alias comme sur son domaine parent (même `domainId`), mais le cookie et les passkeys sont liés à l'hôte exact : une session et des passkeys par hôte |
+
+Écarts avec OAuth 2.1 et OIDC, lus dans le code :
+
+- **Clients** : aucun enregistrement, `redirect_uri` comparée à rien (`OAuthService.checkRedirectUri`). « Refuser »
+  envoie le navigateur vers la `redirect_uri` reçue, sans passer par le serveur (`deniedRedirect`,
+  `frontend/src/lib/oauthAuthorize.ts`) : un redirecteur ouvert après un clic.
+- **Jetons** : `sub` est l'e-mail, modifiable et non unique entre domaines (`JwtService`, `DeviceJwtService`) ; `iss`
+  vaut `pedalons` pour tous les domaines ; pas d'`aud` ; une seule paire de clés, sans `kid` ni JWKS, remplacée à sec.
+- **Endpoints absents** : découverte, `userinfo`, `id_token`, révocation (RFC 7009), `iss` dans la réponse
+  d'autorisation (RFC 9207).
+- **Renouvellement d'une application** : `client_id` n'est ni exigé ni comparé (`OAuthService.refresh`).
+- **Consentement** : un clic, jamais mémorisé, sans scope.
+
+## 2. Décisions du 2026-12-12
+
+| Sujet | Décision |
+|---|---|
+| `API-201` | **Rouverte** : enregistrement des applications, `redirect_uri` en correspondance exacte, scopes |
+| Qui déclare une application | Tout membre connecté, depuis son profil, avec un plafond par compte |
+| Applications non enregistrées | **Coupure nette** à la livraison du lot 2 : seul un client enregistré obtient un code, les sessions `oauth:` existantes sont révoquées |
+| Scopes | Un découpage grossier : `openid`, `profile`, `email`, `read`, `participate`, `content`, `team_admin` ; le consentement est mémorisé |
+| Consentement limité à des équipes | Plus tard, lot séparé (`API-271`) |
+| Site principal | Garde sa connexion actuelle (cookie `HttpOnly` et JWT en mémoire) : il ne passe pas par le flux PKCE |
+| App mobile | Garde ses écrans natifs et son protocole ; elle profite du socle de jetons |
+| Domaine d'équipe | **L'écran d'authentification est sur le domaine principal, et lui seul** ; l'alias reçoit un code |
+
+Ces décisions reviennent sur trois lignes « À ne pas défaire » d'`API-199` : pas d'enregistrement, pas de scopes,
+aucun contrôle de `redirect_uri`. Le reste d'`API-199` tient : PKCE `S256` obligatoire, code de cinq minutes haché et
+à usage unique, session `oauth:` renouvelée sur `/api/oauth/token` seulement, pas de `securityScheme` OAuth2 dans le
+contrat, `PairedDeviceType` sans valeur nouvelle. `API-203` et `API-94` tiennent aussi.
+
+Écartés le même jour :
+
+- **Le site principal en client PKCE** : un aller-retour de plus et une refonte du rendu serveur et des e2e, pour un
+  modèle déjà proche de celui que recommande « OAuth 2.0 for Browser-Based Apps » (le jeton de renouvellement hors de
+  portée du script).
+- **L'app en navigateur système (RFC 8252)** : la connexion native disparaîtrait, et une version déjà installée n'a
+  aucun écran « mettez à jour » avant connexion (`AppOutdatedBanner` n'est posé que dans `MainShell`).
+- **Clients confidentiels, secrets, enregistrement dynamique (RFC 7591)** : tous les clients sont publics, PKCE fait
+  foi.
+- **Un découpage fin par ressource** (41 scopes) : illisible sur un écran de consentement.
+- **Deux écrans de connexion sur un alias** (local et central) : deux chemins à tenir et à tester.
+
+## 3. Lots
+
+L'ordre est 1, 2, puis 3 et 4 dans l'ordre qu'on veut (ils ne dépendent que de 2), 5 en dernier.
+
+### Lot 1 — socle OIDC (`API-268`)
+
+Ce que tout le reste suppose : un jeton qu'un tiers peut vérifier et attribuer.
+
+- **`sub`** devient l'identifiant de la personne (le TSID du claim `userId`), pour tous les jetons. Le code résout
+  déjà par `userId` (`API-73`) et aucun lecteur de `sub` n'apparaît dans `backend/src/main/java` ; à revérifier dans
+  les tests, le Karoo et le Garmin avant de livrer.
+- **`iss`** devient l'URL du domaine (`Domain.baseUrl`), celle du domaine parent pour un alias. `mp.jwt.verify.issuer`
+  ne connaît qu'une valeur : la vérification passe dans `PedalonsQueryContext`, là où `domainId` est déjà comparé.
+- **`aud`** : l'API du domaine pour un jeton d'accès, le `client_id` pour un `id_token`. Un jeton d'accès porte
+  `typ: at+jwt` (RFC 9068) et l'API refuse tout autre type : un `id_token` signé de la même clé ne doit jamais ouvrir
+  l'API.
+- **Clés** : un `kid` par clé, un JWKS public sous `/api/oauth/jwks`, deux clés acceptées pendant une rotation
+  (aujourd'hui un remplacement sec, `AUD-10`).
+- **Découverte** : `/.well-known/openid-configuration` et `/.well-known/oauth-authorization-server`, par domaine. Le
+  site sert `/.well-known` en statique et Traefik n'envoie que `/api` au backend : une règle de plus, sous `labels`
+  et `deploy.labels`.
+- **`GET /api/oauth/userinfo`** : `sub`, `name` (`displayName`), `email`, `email_verified`, `picture` (`avatarUrl`),
+  `locale` (`language`), `zoneinfo` (`timezone`). Jamais `platformRole`, `connectedServices` ni `plannerQuota`. Pas de
+  `preferred_username` : aucun pseudo unique n'existe.
+- **`id_token`** quand `openid` est demandé, avec `nonce`.
+- **`POST /api/oauth/revoke`** (RFC 7009), et `iss` dans la réponse d'autorisation (RFC 9207).
+
+Deux contraintes :
+
+- **Déploiement en deux temps.** Les mises à jour sont progressives : pendant une minute l'ancien backend vérifie les
+  jetons du nouveau. Une première version accepte l'ancien et le nouvel `iss`, l'ancienne et la nouvelle forme de
+  `sub` ; la suivante émet les nouveaux.
+- **Les apps installées et les compteurs** lisent leur session dans la réponse, pas dans le jeton : rien ne casse
+  pour eux tant que les endpoints `/api/auth/*` et `/api/device/oauth/*` ne bougent pas.
+
+### Lot 2 — applications déclarées (`API-201`, `WEB-316`, `MOB-248`)
+
+- **Une table de clients** par domaine : identifiant généré (jamais choisi), nom, propriétaire, de une à cinq URL de
+  redirection. Dix clients au plus par compte. Supprimer un client révoque ses sessions et ses codes.
+- **`redirect_uri` en correspondance exacte** avec une URL enregistrée. Sont acceptées à l'enregistrement : `https`,
+  la boucle locale `http://127.0.0.1` et `http://[::1]` (le port est alors libre, RFC 8252 §7.3), et un schéma privé
+  en nom de domaine inversé. Les contrôles d'`API-199` restent (schémas exécutables, fragment, `user@`, caractères
+  invisibles).
+- **Gestion** : `GET`, `POST`, `PUT`, `DELETE /api/users/me/oauth-clients`, en `@MemberSessionOnly` — une application
+  n'en déclare pas une autre. Sur le site, Profil > « Mes applications » ; pas d'écran dans l'app.
+- **La validation passe au serveur.** La page de consentement demande au backend ce qu'elle doit montrer (le nom
+  enregistré, l'URL de retour validée, les scopes) avant d'afficher quoi que ce soit. Un `client_id` inconnu ou une
+  `redirect_uri` non enregistrée donne une erreur sur place, sans redirection (RFC 6749 §4.1.2.1) : « Refuser » ne
+  renvoie plus que vers une URL enregistrée, et le redirecteur ouvert disparaît.
+- **L'écran ne nomme pas le propriétaire** d'une application : le nom d'un membre n'atteint jamais un non-membre
+  (`API-144`). Il dit que l'application n'est pas vérifiée par Pédalons.
+- **Le renouvellement exige `client_id`** et le compare à celui de la session.
+- **Coupure** : la migration supprime les sessions `oauth:` existantes ; elle reste lisible par la version
+  précédente. Les scripts d'import du propriétaire passent par une session du site, ils ne sont pas touchés.
+- **Abus** : un membre peut déclarer une application d'hameçonnage dont l'écran de consentement est légitime. Le
+  plafond, la mention « non vérifiée » et une liste des clients pour l'admin de la plateforme (lire, supprimer) en
+  tiennent lieu de garde-fou.
+
+`API-202` (CORS pour une application dans un navigateur) reste une décision à part : les origines des URL
+enregistrées donnent enfin une liste à laquelle ouvrir le CORS sans cookie.
+
+### Lot 3 — domaines d'équipe (`API-269`, `WEB-317`)
+
+L'alias devient un client interne du domaine principal. Le backend est le même derrière les deux hôtes : c'est lui
+qui tient le secret de l'échange, pas le script de la page.
+
+1. Sur l'alias, « Se connecter » appelle `GET /api/auth/central/start?next=…`. Le backend tire `state` et le
+   vérifieur PKCE, les garde dans un cookie `HttpOnly` court sur l'alias (le précédent est le cookie `gps_oauth`),
+   et redirige vers l'écran du domaine principal.
+2. Le domaine principal authentifie la personne, ou la reconnaît si elle y a déjà une session, puis renvoie un code
+   à l'alias. Pas d'écran de consentement : le client est interne.
+3. `GET /api/auth/central/callback` sur l'alias vérifie `state`, échange le code, ouvre une **session de membre**
+   (sans `sid`) et pose le cookie `refresh_token` de l'alias, puis renvoie vers `next` (validé comme `safeNextPath`).
+
+Règles :
+
+- **Le client interne n'est pas dans la table du lot 2** : il se déduit du `DomainAlias` actif, son unique URL de
+  retour est `<baseUrl de l'alias>/api/auth/central/callback`. Un code émis pour lui ouvre une session complète :
+  c'est la seule voie qui le fait, et elle ne s'ouvre à aucune autre URL.
+- **Sur l'alias, `/connexion` redirige**, côté serveur. Inscription, activation, mot de passe oublié et
+  réinitialisation se font aussi sur le domaine principal, avec retour sur l'alias. Le retour doit survivre à
+  l'e-mail d'activation : aujourd'hui `VerifyEmailPage` finit sur l'accueil et `?next=` est perdu.
+- **Les passkeys n'ont plus qu'un RP ID**, celui du domaine principal ; on les gère là. Celles créées sur un alias
+  cessent de marcher, et `Passkey` ne garde pas le RP ID de sa création : on ne sait pas les reconnaître. À mesurer
+  en production avant le lot (combien d'alias, combien de passkeys), puis prévenir les personnes concernées.
+- **Se déconnecter d'un alias** ferme la session de l'alias, pas celle du domaine principal. « Déconnecter tous les
+  appareils » ferme tout.
+- **L'app mobile ne change pas** : elle ne connaît que le domaine principal.
+
+### Lot 4 — scopes et consentement (`API-270`, `WEB-316`, `MOB-248`, `LEGAL-31`)
+
+Un scope ne donne jamais un droit : il se croise avec le rôle réel de la personne dans chaque équipe.
+
+| Scope | Ce qu'il ouvre | Opérations (ordre de grandeur) |
+|---|---|---|
+| `openid`, `profile`, `email` | L'identité : `id_token`, `userinfo`, lire et modifier son profil | 6 |
+| `read` | Lire ce que la personne peut lire : équipes, sorties, voyages, parcours, publications, notifications | 77 |
+| `participate` | Agir comme membre : rejoindre et quitter, commenter, annonces, signaler | 34 |
+| `content` | Agir comme organisateur : sorties, voyages, parcours, publications, planificateur, générateur | 48 |
+| `team_admin` | Administrer une équipe : réglages, pages, tags, lieux, invitations | 30 |
+
+Les chiffres viennent d'un inventaire des 282 opérations du contrat, à recompter au moment d'annoter.
+
+- **Jamais délégable**, quel que soit le scope : les 31 opérations d'administration de la plateforme, les 16
+  opérations `@MemberSessionOnly` d'`API-203`, et celles qu'ajoute `SEC-57` (webhook d'équipe, rôles des membres,
+  suppression et renommage d'une équipe, appareils de notification). Restent à trancher dans ce lot : les six purges
+  définitives, la lecture d'un export, la liste des passkeys et des appareils.
+- **Où le contrôle s'applique** : sur la méthode JAX-RS, par une annotation de scope lue par un filtre.
+  `DeviceSessionFilter` lit déjà la session de tout jeton qui porte `sid` : les scopes se chargent avec, sans
+  requête de plus. `ArchitectureTest` exige une annotation de scope sur toute méthode de ressource qui n'est ni
+  anonyme, ni `@MemberSessionOnly`, ni d'administration.
+- **À qui il s'applique** : aux sessions `oauth:` seulement. Le site et l'app ne sont pas des sessions déléguées ;
+  le Karoo et le Garmin gardent leurs droits actuels.
+- **Stockage** : les scopes accordés sont sur le code d'autorisation et sur la session. Le claim `scope` du jeton
+  est une information, la session fait foi (elle est déjà relue à chaque requête).
+- **Demande** : `scope` est obligatoire ; un scope inconnu donne `invalid_scope`.
+- **Consentement mémorisé** par personne et par client. L'écran revient quand l'application demande un scope de
+  plus, ou `prompt=consent`. Il revient **toujours** pour une URL de retour en boucle locale ou en schéma privé : là,
+  rien ne garantit quelle application reçoit le code.
+- **Le bloc `permissions` des entités** (`API-176`) reflète le scope : sans cela une application montre des boutons
+  qui répondent 403.
+- **Profil > Appareils et services** montre les scopes de chaque application.
+- **La politique de confidentialité** décrit aujourd'hui ce qu'une application peut faire (`LEGAL-28`) : elle change
+  avec ce lot.
+
+### Lot 5 — consentement limité à des équipes (`API-271`)
+
+Le lot cher. Le rôle d'une personne dans une équipe se calcule à trois endroits (`PedalonsQueryContext.getContext`,
+la jointure de `TeamEntityRepository`, `MemberNamesVisibility`), plus une douzaine de services qui lisent
+`UserTeamRepository` eux-mêmes. Hors des équipes consenties, tous doivent répondre comme pour un non-membre, sans
+quoi des noms fuient par les listes transverses (`/api/publications`, `/api/routes`, les notifications, le flux de
+changements). Le précédent à suivre est le site épinglé à une équipe (`ResolvedSite.pinnedTeamId`). Le consentement
+désigne l'équipe par son identifiant : son slug change.
+
+## 4. Défauts relevés par l'audit, indépendants des lots
+
+| Entrée | Défaut |
+|---|---|
+| `SEC-57` | Un jeton d'application peut poser le webhook d'une équipe, changer le rôle d'un membre, supprimer l'équipe ; les deux premiers survivent à la révocation de l'application |
+| `SEC-56` | Le refresh token du site part aussi dans le corps JSON de chaque connexion |
+| `SEC-58` | Le jeton de réinitialisation du mot de passe est cherché sans le site |
+| `MOB-247` | Dans l'app, un rafraîchissement raté vide le jeton sans mettre à jour l'état : la personne reste « connectée » sans session |
+| `API-272` | Le contrat et le README annoncent « 90 jours après le dernier usage », l'expiration est absolue |
+
+Relevés par les agents de l'audit, **non revérifiés** et sans entrée — à lire dans le code avant d'en faire quoi que
+ce soit :
+
+- L'app journalise en entier les liens `https` reçus, paramètres compris (`mobile/lib/main.dart`), et le routeur a
+  `debugLogDiagnostics: true`.
+- `AuthInterceptor.onRequest` écraserait `Accept-Language` par `fr` après `LocaleInterceptor`.
+- Le refresh token de l'app survit à une désinstallation sur iOS (`KeychainAccessibility.first_unlock`, aucune purge
+  au premier lancement).
+- L'inscription n'a pas de limite de débit applicative ; `passkeys/authentication-options` renvoie
+  `allowCredentials` pour un e-mail (déjà dans `SEC-12`).
+- Les jetons d'accès du site et de l'app, sans `sid`, restent valides jusqu'à quinze minutes après une déconnexion.
+- La vérification WebAuthn n'exige pas la vérification de l'utilisateur.

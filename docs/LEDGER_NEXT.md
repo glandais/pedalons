@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **127 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **141 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -33,6 +33,14 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 - [ ] **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda (S) · *decision*
 - [ ] **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS (S) · *recette*
 - [ ] **P3** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site (S) · *recette*
+
+### Authentification : défauts relevés par l'audit du 2026-12-12
+
+- [ ] **P2** [`MOB-247`](ledger/MOB/MOB-247.md) Un rafraîchissement raté laisse l'app « connectée » sans session (S)
+
+### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
+
+- [ ] **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes (S)
 
 ### Cartes : maplibre 0.4, contrôles, météo et points de parcours
 
@@ -89,6 +97,11 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script (S)
 - [ ] **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie (S) · *recette*
 
+### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
+
+- [ ] **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal (M)
+- [ ] **P2** [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes (M)
+
 ### Chargement et rendu
 
 - [ ] **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site (S à M) · *recette*
@@ -130,6 +143,18 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P3** [`API-256`](ledger/API/API-256.md) « Signaler » proposé sur sa propre sortie et son propre voyage dans l'app (S)
 - [ ] **P3** [`API-254`](ledger/API/API-254.md) Une annonce supprimée n'est dans aucune liste, même pour le rôle Administrateur (S)
 - [ ] **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas (S) · *decision*
+
+### Authentification : défauts relevés par l'audit du 2026-12-12
+
+- [ ] **P3** [`API-272`](ledger/API/API-272.md) OAuth : la durée annoncée du refresh token (« 90 jours après le dernier usage ») n'est pas celle du code (XS)
+
+### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
+
+- [ ] **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé (L)
+- [ ] **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code (L)
+- [ ] **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation (M)
+- [ ] **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes (L)
+- [ ] **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes (L)
 
 ### Cache, fraîcheur et images — quatre briques indépendantes
 
@@ -282,6 +307,12 @@ Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 - [ ] **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur… · *externe*
 - [ ] **P3** [`SEC-12`](ledger/SEC/SEC-12.md) Voir la table des constats faibles de l'audit ; L1 et L5 à L9 sont livrés sous `SEC-20`, L12 et L13 sous…
 
+### Authentification : défauts relevés par l'audit du 2026-12-12
+
+- [ ] **P2** [`SEC-57`](ledger/SEC/SEC-57.md) Un jeton d'application peut poser le webhook d'équipe, changer un rôle, supprimer l'équipe (S)
+- [ ] **P3** [`SEC-58`](ledger/SEC/SEC-58.md) Le jeton de réinitialisation du mot de passe est cherché sans le site (XS)
+- [ ] **P3** [`SEC-56`](ledger/SEC/SEC-56.md) Le refresh token part dans le corps JSON des connexions du site, lisible par un script (S)
+
 ## AUD — Suivi de l'audit d'infrastructure de février
 
 Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
@@ -301,6 +332,10 @@ Contexte du domaine : [`ledger/LEGAL/README.md`](ledger/LEGAL/README.md).
 
 - [ ] **P3** [`LEGAL-30`](ledger/LEGAL/LEGAL-30.md) La politique ne nomme pas les tags parmi le contenu créé (XS)
 - [ ] **P3** [`LEGAL-26`](ledger/LEGAL/LEGAL-26.md) Revêtement des parcours : ODbL et mention de VersaTiles côté serveur (S)
+
+### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
+
+- [ ] **P3** [`LEGAL-31`](ledger/LEGAL/LEGAL-31.md) Politique de confidentialité : applications déclarées, scopes, connexion par le domaine principal (S)
 
 ## BILL — Monétisation
 
@@ -559,7 +594,6 @@ identifiant.
 - [`WEB-8`](ledger/WEB/WEB-8.md) Scroll infini côté web
 - [`API-248`](ledger/API/API-248.md) Le numéro d'un modèle est consommé dès le brouillon, et la création d'une sortie n'est pas idempotente
 - [`API-205`](ledger/API/API-205.md) Finir le générateur Java d'équipe
-- [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes
 - [`API-192`](ledger/API/API-192.md) Les étapes de voyage dans l'app Garmin
 - [`API-183`](ledger/API/API-183.md) Renvoyer tout le parc aux services GPS après `API-182`
 - [`API-175`](ledger/API/API-175.md) Retirer la colonne `elevation_refresh.backfill` et la priorité qui la lit
