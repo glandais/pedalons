@@ -103,6 +103,44 @@ describe('a « | » in a cell (WEB-308)', () => {
     expect(decodeURI(href)).toBe('https://example.org/?a=1|2')
   })
 
+  it.each([
+    ['bold', 'bold', '**x \\| y**'],
+    ['italic', 'italic', '*x \\| y*'],
+    ['strike', 'strike', '~~x \\| y~~'],
+  ])('is escaped in %s ending its cell', (_name, mark, expected) => {
+    const written = roundTrip(tableWith([{ type: 'text', text: 'x | y', marks: [{ type: mark }] }]))
+    expect(written).toBe(`| a | b |\n| --- | --- |\n| ${expected} | d |`)
+  })
+
+  it('is escaped in bold ending its cell after plain text', () => {
+    const written = roundTrip(
+      tableWith([
+        { type: 'text', text: 'p ' },
+        { type: 'text', text: 'x | y', marks: [{ type: 'bold' }] },
+      ])
+    )
+    expect(written).toContain('| p **x \\| y** | d |')
+  })
+
+  it('moves the space ending a bold out of it, after the escape', () => {
+    const editor = open('')
+    editor.commands.setContent(
+      tableWith([
+        { type: 'text', text: 'x | y ', marks: [{ type: 'bold' }] },
+        { type: 'text', text: 'z' },
+      ]),
+      { emitUpdate: false }
+    )
+    expect(markdownOf(editor)).toContain('| **x \\| y** z | d |')
+  })
+
+  it('is escaped in bold ending the last cell of a row', () => {
+    const editor = open('| a | b |\n| --- | --- |\n| c | **x \\| y** |')
+    const written = markdownOf(editor)
+    expect(written).toBe('| a | b |\n| --- | --- |\n| c | **x \\| y** |')
+    expect(open(written).getJSON()).toEqual(editor.getJSON())
+  })
+
   it('survives a backslash before it', () => {
     roundTrip(tableWith([{ type: 'text', text: 'x\\|y' }]))
   })
