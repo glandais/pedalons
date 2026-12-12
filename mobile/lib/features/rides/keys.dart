@@ -228,16 +228,18 @@ class _RideGroupKey extends ValueKey<String> {
   const _RideGroupKey(String value) : super('rideGroup_$value');
 }
 
-/// La page d'un groupe de sortie (ledgers `MOB-67`, `MOB-134`) : une page qui
-/// défile, sans onglets ni barre d'action.
-class RideGroupPageKeys {
-  final page = const _RideGroupKey('page');
+/// La vue d'un groupe sur la page de sa sortie (ledgers `MOB-67`, `MOB-134`,
+/// `MOB-244` — elle était une page à part) et les blocs que la page d'une
+/// sortie solo partage avec elle.
+class RideGroupViewKeys {
+  /// La barre « Tous » + une pastille par groupe, épinglée sous l'identité
+  /// d'une sortie à plusieurs groupes (ledger `MOB-244`).
+  final bar = const _RideGroupKey('bar');
 
-  /// Le retour de l'app bar, vers la sortie.
-  final backButton = const _RideGroupKey('backButton');
+  /// La pastille « Tous » de [bar].
+  final allChip = const _RideGroupKey('allChip');
 
-  /// Les sections de la page, dans leur ordre (maquettes
-  /// `groupe-mobile-cible`, `groupe-inscrit-mobile-cible`) : bloc de départ,
+  /// Les blocs de la vue d'un groupe, dans leur ordre : bloc de départ,
   /// tuiles de chiffres, « Parcours », « Personnes inscrites », « Météo ».
   final departureBlock = const _RideGroupKey('departureBlock');
   final statTiles = const _RideGroupKey('statTiles');
@@ -302,11 +304,11 @@ class RideGroupPageKeys {
   /// Le bouton « GPS » du parcours du groupe (page d'un groupe, sortie solo).
   final gps = const _RideGroupKey('gps');
 
-  /// Le groupe supprimé ou inconnu : un état vide et le retour à la sortie.
+  /// Le lien d'un groupe supprimé ou inconnu : la page s'ouvre sur « Tous »
+  /// sous ce bandeau.
   final notFound = const _RideGroupKey('notFound');
-  final backToRide = const _RideGroupKey('backToRide');
 
-  /// La pastille d'un groupe dans le sélecteur de la page.
+  /// La pastille d'un groupe dans [bar].
   ValueKey<String> groupChip(String groupId) =>
       _RideGroupKey('groupChip_$groupId');
 }

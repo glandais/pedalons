@@ -54,13 +54,18 @@ import 'weather_map_layer.dart';
 /// c'est ce qui la garde vivante dans la page plein écran, que l'écran masqué
 /// ne peut plus nourrir (voir `PdlMapHero`).
 ///
-/// Avec [onlyGroup] — la page d'un groupe —, la carte ne montre que le
-/// parcours de ce groupe : ni cases, ni pilule, ni sélection.
+/// Avec [focusGroup] — la vue d'un groupe sur la page de la sortie (ledger
+/// `MOB-244`, comme `WEB-310` au site) —, la carte garde **tous** les tracés,
+/// cadrée sur l'emprise de la sortie : celui du groupe coloré par le calque
+/// choisi, porté devant, avec ses bornes et ses points ; les autres en bleu
+/// neutre (`slopeNeutral`). Ni cases, ni pilule : la barre des groupes de la
+/// page nomme le groupe. Toucher un autre tracé appelle [onGroupTapped] avec
+/// le groupe qui le roule.
 ///
 /// Les géométries sont **dédoublonnées par `routeSlug`** en amont : dix groupes
 /// sur trois parcours coûtent trois appels.
 ///
-/// Avec [onlyGroup] — ou sur le détail d'une **sortie solo à un seul
+/// Avec [focusGroup] — ou sur le détail d'une **sortie solo à un seul
 /// parcours** ([rideMapColorsLikeRoute]) —, le tracé se colore **comme celui
 /// d'un parcours** (ledger `MOB-105`) : la pente des montées, le revêtement,
 /// ou le vent relatif de [weatherLeg] (mode « Météo », ledgers `MOB-91`,
@@ -89,7 +94,8 @@ class RideGroupsMap extends ConsumerWidget {
     super.key,
     required this.rideKey,
     required this.ride,
-    this.onlyGroup,
+    this.focusGroup,
+    this.onGroupTapped,
     this.fullscreen = false,
     this.seedExtent,
     this.weatherLeg,
@@ -100,9 +106,15 @@ class RideGroupsMap extends ConsumerWidget {
   final RideKey rideKey;
   final RideDto ride;
 
-  /// Le groupe dont la page affiche la carte : seul son parcours est dessiné.
-  /// `null` sur la page de la sortie.
-  final RideGroupDto? onlyGroup;
+  /// Le groupe que la page de la sortie montre (sa vue, ledger `MOB-244`) :
+  /// son tracé se colore comme un parcours, les autres passent au bleu
+  /// neutre. `null` sur la vue « Tous ».
+  final RideGroupDto? focusGroup;
+
+  /// Sur la vue d'un groupe ([focusGroup]), le toucher d'un autre tracé : le
+  /// groupe qui le roule (le premier, dans l'ordre de la sortie). Pas en plein
+  /// écran, construit pour le groupe d'alors : la vue changerait dessous.
+  final ValueChanged<RideGroupDto>? onGroupTapped;
 
   /// L'emprise que l'écran connaissait au moment de pousser le plein écran.
   ///
@@ -113,7 +125,7 @@ class RideGroupsMap extends ConsumerWidget {
   /// graine **est** l'emprise du backend, relevée un instant plus tôt.
   final BoundsDto? seedExtent;
 
-  /// Le leg météo du groupe de [rideMapWeatherGroup] — celui de [onlyGroup],
+  /// Le leg météo du groupe de [rideMapWeatherGroup] — celui de [focusGroup],
   /// le groupe unique d'une sortie solo, ou mon groupe à plusieurs groupes —,
   /// `null` sans prévision chargée. Il n'a d'effet qu'avec
   /// une prévision ([showsWindOnMap]) : il propose alors le mode « Météo ».
@@ -159,8 +171,8 @@ class RideGroupsMap extends ConsumerWidget {
   /// celui de la sélection ou, masqué dans la légende, le premier encore
   /// dessiné, comme au site.
   String? _shownSlug(WidgetRef ref) {
-    final RideGroupDto? only = onlyGroup;
-    if (only != null) return only.routeSlug;
+    final RideGroupDto? focus = focusGroup;
+    if (focus != null) return focus.routeSlug;
     final String? selected = resolvedRideRouteSlug(ref, rideKey, ride);
     final List<RideRouteLayer> layers = rideRouteLayers(ride);
     if (layers.length < 2) return selected;
@@ -186,17 +198,10 @@ class RideGroupsMap extends ConsumerWidget {
       mapStyleProvider(brightness),
     );
 
-    final RideGroupDto? only = onlyGroup;
-    final String? onlySlug = only?.routeSlug;
-    final List<RideRouteLayer> allLayers = rideRouteLayers(ride);
-    // Sur la page d'un groupe, la seule couche de son parcours — qui garde la
-    // couleur qu'elle a sur la carte de la sortie.
-    final List<RideRouteLayer> layers = only == null
-        ? allLayers
-        : <RideRouteLayer>[
-            for (final RideRouteLayer l in allLayers)
-              if (l.routeSlug == onlySlug) l,
-          ];
+    final RideGroupDto? focus = focusGroup;
+    // Toutes les couches, sur la vue d'un groupe aussi : son tracé se détache
+    // des autres, qui restent pour situer les groupes entre eux.
+    final List<RideRouteLayer> layers = rideRouteLayers(ride);
     if (layers.isEmpty) {
       return PdlCard(
         child: PdlEmptyState(
@@ -219,7 +224,8 @@ class RideGroupsMap extends ConsumerWidget {
 
     final bool multi = layers.length > 1;
     final String? selectedSlug = _shownSlug(ref);
-    final Set<String> hidden = multi
+    // Sur la vue d'un groupe, pas de cases dans la légende : rien n'est masqué.
+    final Set<String> hidden = multi && focus == null
         ? ref.watch(hiddenRideRoutesProvider(rideKey))
         : const <String>{};
 
@@ -227,7 +233,7 @@ class RideGroupsMap extends ConsumerWidget {
     // d'une sortie solo, ou mon groupe à plusieurs groupes), une prévision,
     // et le mode choisi. Sinon le trait habituel, même si le mode reste
     // allumé.
-    final RideGroupDto? weatherGroup = rideMapWeatherGroup(ride, only);
+    final RideGroupDto? weatherGroup = rideMapWeatherGroup(ride, focus);
     final String? weatherSlug = weatherGroup?.routeSlug;
     // Un parcours masqué dans la légende ne porte plus le vent :
     // ni légende, ni crédit, ni bascule pour un tracé qui n'est pas dessiné.
@@ -243,7 +249,7 @@ class RideGroupsMap extends ConsumerWidget {
       ref,
       rideKey: rideKey,
       ride: ride,
-      onlyGroup: onlyGroup,
+      focusGroup: focusGroup,
       weatherLeg: weatherLeg,
     );
     final RouteColorBy colorBy = resolveRouteColorBy(
@@ -253,7 +259,7 @@ class RideGroupsMap extends ConsumerWidget {
     final bool windMode = windLeg != null && colorBy.usesWind;
     // Le parcours du groupe se colore comme un parcours — pente, revêtement,
     // vent —, ou, sur une carte à deux couches, par le vent seulement.
-    final bool likeRoute = rideMapColorsLikeRoute(ride, onlyGroup);
+    final bool likeRoute = rideMapColorsLikeRoute(ride, focusGroup);
     final RouteColorBy? groupColorBy = weatherGroup == null
         ? null
         : likeRoute
@@ -277,21 +283,19 @@ class RideGroupsMap extends ConsumerWidget {
       weatherSlug,
       context.pdl,
       palette,
-      // En Météo, une couleur de parcours se lirait comme un vent.
-      neutral: windMode && !likeRoute,
+      // En Météo, une couleur de parcours se lirait comme un vent ; sur la
+      // vue d'un groupe, les autres tracés sont en bleu neutre.
+      neutral: (windMode && !likeRoute) || focus != null,
     );
 
     // L'emprise vient du serveur (`RoutesBulkResponse.extent`), pas d'un
     // parcours des sommets : elle arrive **avec** le premier lot, et couvre
     // déjà tous les parcours demandés — y compris ceux dont la géométrie est
-    // encore en vol. La page d'un groupe, elle, cadre sur son seul tracé :
-    // l'emprise du lot couvrirait les parcours des autres groupes.
-    final BoundsDto? extent = only == null
-        ? ref.watch(rideRouteGeometriesProvider(rideKey)).extent ?? seedExtent
-        : null;
-    final PdlMapBox? fitBox = only != null
-        ? PdlMapBox.ofTracks(tracks)
-        : extent == null
+    // encore en vol. La vue d'un groupe garde ce cadrage : changer de groupe ne
+    // fait pas bouger la carte.
+    final BoundsDto? extent =
+        ref.watch(rideRouteGeometriesProvider(rideKey)).extent ?? seedExtent;
+    final PdlMapBox? fitBox = extent == null
         ? null
         : PdlMapBox(
             minLon: extent.minLon,
@@ -322,7 +326,7 @@ class RideGroupsMap extends ConsumerWidget {
       // La pilule du parcours sélectionné, dans la coquille et non dans les
       // `overlays` de la carte : en plein écran, le hero l'écarte de
       // « Fermer », en haut à gauche.
-      pill: multi && selectedLayer != null
+      pill: multi && focus == null && selectedLayer != null
           ? _pill(
               selectedLayer,
               palette,
@@ -335,7 +339,7 @@ class RideGroupsMap extends ConsumerWidget {
           : (BuildContext context) => RideGroupsMap(
               rideKey: rideKey,
               ride: ride,
-              onlyGroup: onlyGroup,
+              focusGroup: focusGroup,
               fullscreen: true,
               seedExtent: extent,
               weatherLeg: weatherLeg,
@@ -364,7 +368,7 @@ class RideGroupsMap extends ConsumerWidget {
           ? traceMapLegend(
               _legend(colorBy, windLeg, windMode, shown),
               tone,
-              traces: multi
+              traces: multi && focus == null
                   ? _traces(
                       layers,
                       geometries,
@@ -429,7 +433,7 @@ class RideGroupsMap extends ConsumerWidget {
     ShownRoute? route,
   ) {
     if (route == null) return null;
-    if (!rideMapColorsLikeRoute(ride, onlyGroup) && !windMode) return null;
+    if (!rideMapColorsLikeRoute(ride, focusGroup) && !windMode) return null;
     return traceLegendOf(
       colorBy,
       route,
@@ -485,7 +489,7 @@ class RideGroupsMap extends ConsumerWidget {
               key: keys.routeDetail.fullscreenColorBy,
               rideKey: rideKey,
               ride: ride,
-              onlyGroup: onlyGroup,
+              focusGroup: focusGroup,
               modes: modes,
               value: colorBy,
               overMap: true,
@@ -557,7 +561,7 @@ class RideGroupsMap extends ConsumerWidget {
     final String? kmSlug =
         selectedSlug ?? (tracks.isEmpty ? null : tracks.first.id);
     final List<PdlKmMarker> kmMarkers =
-        windLeg == null && rideMapShowsKmMarkers(ride, onlyGroup)
+        windLeg == null && rideMapShowsKmMarkers(ride, focusGroup)
         ? _kmMarkers(geometries[kmSlug], units)
         : const <PdlKmMarker>[];
 
@@ -612,14 +616,30 @@ class RideGroupsMap extends ConsumerWidget {
           // Un tap sur une trace **sélectionne son parcours** — il n'ouvre plus
           // la page d'un groupe. La page d'un groupe n'a qu'un tracé : rien à
           // sélectionner.
-          onTrackSelected: onlyGroup != null
-              ? null
+          // Sur la vue d'un groupe, il ouvre celle du groupe qui roule le
+          // tracé touché (ledger `MOB-244`).
+          onTrackSelected: focusGroup != null
+              ? (fullscreen ? null : (String? slug) => _tapFocused(slug))
               : (String? slug) {
                   if (slug != null) selectRideRoute(ref, rideKey, ride, slug);
                 },
         ),
       ),
     );
+  }
+
+  /// Le toucher d'un tracé sur la vue d'un groupe : le groupe qui le roule,
+  /// s'il n'est pas déjà celui de la vue.
+  void _tapFocused(String? slug) {
+    final RideGroupDto? focus = focusGroup;
+    if (slug == null || focus == null || slug == focus.routeSlug) return;
+    final String? id = groupForRoute(ride, slug, current: focus.id);
+    for (final RideGroupDto g in ride.groups) {
+      if (g.id == id) {
+        onGroupTapped?.call(g);
+        return;
+      }
+    }
   }
 
   /// Vrai dans un test de widget : MapLibre n'y a pas de vue native, et la
@@ -808,27 +828,28 @@ class RideGroupsMapProbe extends StatelessWidget {
 }
 
 /// Vrai quand la carte colore le parcours du groupe **comme un parcours**
-/// (ledger `MOB-105`) : la page d'un groupe ([onlyGroup]), ou une sortie solo
+/// (ledger `MOB-105`) : la vue d'un groupe ([focusGroup]), ou une sortie solo
 /// dont le groupe roule un parcours — la règle du site (`soloRouteSlug` de
 /// `RideDetailPage.tsx`). Une sortie à plusieurs groupes garde une couleur par
 /// couche.
-bool rideMapColorsLikeRoute(RideDto ride, RideGroupDto? onlyGroup) =>
-    onlyGroup != null ||
+bool rideMapColorsLikeRoute(RideDto ride, RideGroupDto? focusGroup) =>
+    focusGroup != null ||
     (soloGroupOf(ride) != null && rideRouteLayers(ride).length == 1);
 
 /// Le groupe dont la carte montre la météo (son vent sur son parcours) : celui
-/// de la page d'un groupe ([onlyGroup]), le groupe unique d'une sortie solo,
+/// de la vue d'un groupe ([focusGroup]), le groupe unique d'une sortie solo,
 /// ou, à plusieurs groupes, **celui où la personne est inscrite** (ledger
 /// `MOB-152`). `null` : pas de mode « Météo ».
-RideGroupDto? rideMapWeatherGroup(RideDto ride, RideGroupDto? onlyGroup) =>
-    onlyGroup ?? soloGroupOf(ride) ?? ride.joinedGroup;
+RideGroupDto? rideMapWeatherGroup(RideDto ride, RideGroupDto? focusGroup) =>
+    focusGroup ?? soloGroupOf(ride) ?? ride.joinedGroup;
 
-/// Vrai quand la carte porte des bornes kilométriques : la page d'un groupe,
+/// Vrai quand la carte porte des bornes kilométriques : la vue d'un groupe
+/// (sur son seul tracé),
 /// ou une sortie dont tous les groupes roulent le même parcours — un seul
 /// tracé, quel que soit le nombre de groupes (ledger `MOB-121`). Sur plusieurs
 /// tracés, des bornes de parcours différents ne voudraient rien dire.
-bool rideMapShowsKmMarkers(RideDto ride, RideGroupDto? onlyGroup) =>
-    onlyGroup != null || rideRouteLayers(ride).length == 1;
+bool rideMapShowsKmMarkers(RideDto ride, RideGroupDto? focusGroup) =>
+    focusGroup != null || rideRouteLayers(ride).length == 1;
 
 /// Les modes que propose la carte d'une sortie (ledger `MOB-105`), pour son
 /// interrupteur et pour la carte elle-même, qui doivent dire la même chose.
@@ -845,10 +866,10 @@ List<RouteColorBy> rideMapColorModes(
   WidgetRef ref, {
   required RideKey rideKey,
   required RideDto ride,
-  RideGroupDto? onlyGroup,
+  RideGroupDto? focusGroup,
   WeatherLegDto? weatherLeg,
 }) {
-  final RideGroupDto? group = rideMapWeatherGroup(ride, onlyGroup);
+  final RideGroupDto? group = rideMapWeatherGroup(ride, focusGroup);
   final String? slug = group?.routeSlug;
   if (slug == null) return const <RouteColorBy>[RouteColorBy.grade];
   final RouteDetailDto? route = ref
@@ -863,15 +884,15 @@ List<RouteColorBy> rideMapColorModes(
       )
       .value;
   // La légende n'a de cases que sur une carte à plusieurs tracés,
-  // et jamais sur la page d'un groupe.
+  // et jamais sur la vue d'un groupe.
   final bool hidden =
-      onlyGroup == null &&
+      focusGroup == null &&
       rideRouteLayers(ride).length > 1 &&
       ref.watch(hiddenRideRoutesProvider(rideKey)).contains(slug);
   return routeColorModes(
-    layered: !rideMapColorsLikeRoute(ride, onlyGroup),
+    layered: !rideMapColorsLikeRoute(ride, focusGroup),
     surfaces:
-        rideMapColorsLikeRoute(ride, onlyGroup) &&
+        rideMapColorsLikeRoute(ride, focusGroup) &&
         route != null &&
         hasTrackSurfaces(route.tracks),
     wind: !hidden && showsWindOnMap(weatherLeg),
@@ -888,7 +909,7 @@ class RideMapColorSwitch extends ConsumerWidget {
     super.key,
     required this.rideKey,
     required this.ride,
-    required this.onlyGroup,
+    required this.focusGroup,
     required this.modes,
     required this.value,
     this.overMap = false,
@@ -896,7 +917,7 @@ class RideMapColorSwitch extends ConsumerWidget {
 
   final RideKey rideKey;
   final RideDto ride;
-  final RideGroupDto? onlyGroup;
+  final RideGroupDto? focusGroup;
 
   /// Voir [rideMapColorModes] et [resolveRouteColorBy].
   final List<RouteColorBy> modes;
@@ -905,7 +926,7 @@ class RideMapColorSwitch extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool layered = !rideMapColorsLikeRoute(ride, onlyGroup);
+    final bool layered = !rideMapColorsLikeRoute(ride, focusGroup);
     return RouteColorModeSwitch(
       modes: modes,
       value: value,
@@ -919,7 +940,7 @@ class RideMapColorSwitch extends ConsumerWidget {
         final bool wind = v == RouteColorBy.wind;
         setRideMapWindMode(ref, rideKey, wind);
         // Le vent est celui de mon groupe : son profil sous les yeux.
-        final RideGroupDto? group = rideMapWeatherGroup(ride, onlyGroup);
+        final RideGroupDto? group = rideMapWeatherGroup(ride, focusGroup);
         if (wind && group != null) selectRideGroup(ref, rideKey, group.id);
       },
     );

@@ -957,6 +957,9 @@
       },
       "sourceTitle": "Weather forecast source"
     },
+    "groupBar": {
+      "all": "All"
+    },
     "groupPage": {
       "title": "Group {name}",
       "share": "Share the group",
@@ -978,7 +981,6 @@
       "viewAllParticipants": "View all participants",
       "notFoundTitle": "This group no longer exists",
       "notFoundMessage": "It may have been removed from the ride.",
-      "backToRide": "Back to the ride",
       "viewParticipantsCount": {
         "one": "View the participant",
         "other": "View the {} participants"

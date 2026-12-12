@@ -42,13 +42,13 @@ import 'ride_groups_map.dart';
 /// d'un groupe, et la carte et le profil du détail d'une sortie solo ou sans
 /// groupe (lot 7) et d'une sortie à plusieurs groupes (lot 8) :
 ///
-/// * **page d'un groupe** — [group] le groupe, [groupOnly] vrai : son seul
-///   parcours, coloré comme un parcours ;
-/// * **sortie solo** — [group] son groupe, [groupOnly] faux : la carte de la
-///   sortie (une couche, ou deux si le groupe roule un autre parcours) ;
-/// * **sortie sans groupe** — [group] nul, [groupOnly] faux : le parcours de
-///   la sortie ;
-/// * **plusieurs groupes** — [group] le groupe sélectionné, [groupOnly] faux,
+/// * **vue d'un groupe** (ledger `MOB-244`) — [group] et [focusGroup] le
+///   groupe : tous les tracés, le sien coloré comme un parcours, les autres
+///   en bleu neutre ; son profil, « Détails » et ses points ;
+/// * **sortie solo** — [group] son groupe : la carte de la sortie (une couche,
+///   ou deux si le groupe roule un autre parcours) ;
+/// * **sortie sans groupe** — [group] nul : le parcours de la sortie ;
+/// * **plusieurs groupes, vue « Tous »** — [group] le groupe sélectionné,
 ///   [actions] faux : toutes les couches, la pilule du groupe affiché, et
 ///   « Parcours | Météo » quand la personne est inscrite dans un groupe
 ///   qui a une prévision : le vent sur le parcours de **son** groupe
@@ -63,7 +63,8 @@ class RideRouteSection extends ConsumerStatefulWidget {
     required this.rideKey,
     required this.ride,
     this.group,
-    this.groupOnly = true,
+    this.focusGroup,
+    this.onGroupTapped,
     this.weatherLeg,
     this.weatherAttribution,
     this.cursorDistance,
@@ -81,9 +82,14 @@ class RideRouteSection extends ConsumerStatefulWidget {
   /// sans groupe.
   final RideGroupDto? group;
 
-  /// La carte ne dessine que le parcours de [group] (la page d'un groupe) ;
-  /// faux : toutes les couches de la sortie.
-  final bool groupOnly;
+  /// Le groupe de la vue choisie sur la page de la sortie (ledger `MOB-244`) :
+  /// son parcours est celui de la section, et la carte le met en avant
+  /// ([RideGroupsMap.focusGroup]). `null` : la sortie entière.
+  final RideGroupDto? focusGroup;
+
+  /// Le toucher d'un autre tracé sur la vue d'un groupe
+  /// ([RideGroupsMap.onGroupTapped]).
+  final ValueChanged<RideGroupDto>? onGroupTapped;
 
   /// Le leg météo de [group] — à plusieurs groupes, celui du groupe où la
   /// personne est inscrite, quel que soit le groupe sélectionné
@@ -113,28 +119,22 @@ class RideRouteSection extends ConsumerStatefulWidget {
   /// L'en-tête du profil ; « Profil » par défaut.
   final String? profileTitle;
 
-  /// Le parcours que la section montre : celui de [group] quand la carte ne
-  /// montre que lui, sinon celui sélectionné sur la carte de la sortie.
+  /// Le parcours que la section montre : celui de [focusGroup] sur la vue
+  /// d'un groupe, sinon celui sélectionné sur la carte de la sortie.
   static String? routeSlugOf(
     WidgetRef ref,
     RideKey rideKey,
-    RideDto ride,
-    RideGroupDto? group, {
-    bool groupOnly = true,
+    RideDto ride, {
+    RideGroupDto? focusGroup,
   }) {
-    if (groupOnly && group != null) return group.routeSlug;
+    if (focusGroup != null) return focusGroup.routeSlug;
     return resolvedRideRouteSlug(ref, rideKey, ride);
   }
 
-  /// La section a-t-elle un parcours à montrer ?
-  static bool shows(
-    RideDto ride,
-    RideGroupDto? group, {
-    bool groupOnly = true,
-  }) {
-    if (groupOnly && group != null) {
-      return group.routeSlug != null;
-    }
+  /// La section a-t-elle un parcours à montrer ? Sur la vue d'un groupe, le
+  /// sien : sans lui, « Parcours à venir » tient sa place.
+  static bool shows(RideDto ride, {RideGroupDto? focusGroup}) {
+    if (focusGroup != null) return focusGroup.routeSlug != null;
     return rideRouteLayers(ride).isNotEmpty;
   }
 
@@ -145,39 +145,38 @@ class RideRouteSection extends ConsumerStatefulWidget {
 class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
   /// La carte ne montre-t-elle qu'un parcours ?
   bool get _single =>
-      widget.groupOnly || rideRouteLayers(widget.ride).length <= 1;
+      widget.focusGroup != null || rideRouteLayers(widget.ride).length <= 1;
 
   @override
   Widget build(BuildContext context) {
     final RideDto ride = widget.ride;
     final RideGroupDto? group = widget.group;
-    if (!RideRouteSection.shows(ride, group, groupOnly: widget.groupOnly)) {
+    final RideGroupDto? focus = widget.focusGroup;
+    if (!RideRouteSection.shows(ride, focusGroup: focus)) {
       return const SizedBox.shrink();
     }
     final RideKey rideKey = widget.rideKey;
-    final RideGroupDto? onlyGroup = widget.groupOnly ? group : null;
     final String? routeSlug = RideRouteSection.routeSlugOf(
       ref,
       rideKey,
       ride,
-      group,
-      groupOnly: widget.groupOnly,
+      focusGroup: focus,
     );
 
     // L'interrupteur unique de la carte et du profil (ledger `MOB-105`).
-    final bool likeRoute = rideMapColorsLikeRoute(ride, onlyGroup);
+    final bool likeRoute = rideMapColorsLikeRoute(ride, focus);
     final List<RouteColorBy> modes = rideMapColorModes(
       ref,
       rideKey: rideKey,
       ride: ride,
-      onlyGroup: onlyGroup,
+      focusGroup: focus,
       weatherLeg: widget.weatherLeg,
     );
     final RouteColorBy colorBy = resolveRouteColorBy(
       ref.watch(rideMapColorModeProvider(rideKey)),
       modes,
     );
-    final RideGroupDto? weatherGroup = rideMapWeatherGroup(ride, onlyGroup);
+    final RideGroupDto? weatherGroup = rideMapWeatherGroup(ride, focus);
 
     const EdgeInsets side = EdgeInsets.symmetric(
       horizontal: PdlSpacing.section,
@@ -195,7 +194,8 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
             child: RideGroupsMap(
               rideKey: rideKey,
               ride: ride,
-              onlyGroup: onlyGroup,
+              focusGroup: focus,
+              onGroupTapped: widget.onGroupTapped,
               weatherLeg: widget.weatherLeg,
               weatherAttribution: widget.weatherAttribution,
               cursorDistance: widget.cursorDistance,
@@ -213,7 +213,7 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
                 key: widget.colorByKey ?? keys.rideGroup.mapColorBy,
                 rideKey: rideKey,
                 ride: ride,
-                onlyGroup: onlyGroup,
+                focusGroup: focus,
                 modes: modes,
                 value: colorBy,
               ),

@@ -50,7 +50,7 @@ class Keys {
   final teamEditor = TeamEditorKeys();
   final teamWebhook = TeamWebhookKeys();
   final ride = RideDetailKeys();
-  final rideGroup = RideGroupPageKeys();
+  final rideGroup = RideGroupViewKeys();
   final rideRoute = RideRouteSectionKeys();
   final rideEditor = RideEditorKeys();
   final rideManage = RideManageKeys();

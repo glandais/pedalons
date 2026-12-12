@@ -42,7 +42,7 @@ final hiddenRideRoutesProvider = StateProvider.autoDispose
 /// et **sur la pente par défaut** : on ne change pas le sens des couleurs sans
 /// que la personne l'ait choisi. Un mode indisponible se lit comme la pente
 /// (`resolveRouteColorBy`) ; un refetch qui perd la prévision ramène le choix
-/// « Météo » sur la pente (`RideGroupPage`, `RideDetailPage`), pour qu'une
+/// « Météo » sur la pente (`RideDetailPage`), pour qu'une
 /// prévision revenue ne recolore pas le tracé sans nouveau choix.
 final rideMapColorModeProvider = StateProvider.autoDispose
     .family<RouteColorBy, RideKey>(

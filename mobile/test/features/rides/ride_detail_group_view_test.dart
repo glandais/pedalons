@@ -10,20 +10,20 @@ import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
+import 'package:pedalons/features/comments/data/comment_repository.dart';
 import 'package:pedalons/features/comments/presentation/widgets/comment_thread.dart';
 import 'package:pedalons/features/participants/data/participant_repository.dart';
 import 'package:pedalons/features/participants/domain/participant_query.dart';
 import 'package:pedalons/features/participants/presentation/widgets/participants_sheet.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/presentation/pages/ride_detail_page.dart';
-import 'package:pedalons/features/rides/presentation/pages/ride_group_page.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
-import 'package:pedalons/features/rides/providers/ride_scroll_target_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
@@ -38,15 +38,17 @@ import 'package:pedalons/features/routes/presentation/widgets/gps_button.dart';
 import '../routes/route_fixtures.dart';
 import 'ride_fixtures.dart';
 
-/// La page d'un groupe de sortie (ledgers `MOB-67`, `MOB-134`) : une page qui
-/// défile, sans onglets ni barre d'action — bloc de départ et inscription,
-/// tuiles, « Parcours », « Personnes inscrites », « Météo » —, les pastilles
-/// qui partagent la sélection avec le détail, `?tab=weather` toléré, et le
-/// groupe disparu.
+/// La vue d'un groupe sur la page de sa sortie (ledgers `MOB-67`, `MOB-134`,
+/// `MOB-244` — elle était une page à part) : bloc de départ
+/// et inscription, tuiles, « Parcours », « Personnes inscrites », « Météo » ;
+/// la barre « Tous » + une pastille par groupe qui change de vue sur place et
+/// partage la sélection de la carte, l'arrivée sur son groupe, `?vue=tous`,
+/// `?tab=weather` toléré, et le groupe disparu.
 class _Repository implements RideRepository {
   _Repository(this.ride, this.weather, {this.permissions});
 
-  final RideDto ride;
+  /// Le détail servi ; un test le remplace pour simuler un rechargement.
+  RideDto ride;
 
   /// Le bloc `permissions` que le serveur calcule pour l'appelant (docs/
   /// LEDGER_*.md MOB-137) ; nul, celui du jeu d'essai.
@@ -105,6 +107,27 @@ class _Participants implements ParticipantRepository {
       total: people.length,
     );
   }
+}
+
+/// Le fil de commentaires de la sortie, vide.
+class _Comments implements CommentRepository {
+  @override
+  Future<CommentListResponse> list(
+    CommentTarget target, {
+    int page = 0,
+    int size = 20,
+    String? parentId,
+    SortDirection? sort,
+  }) async => CommentListResponse(
+    items: const <CommentDto>[],
+    total: 0,
+    itemTotal: 0,
+    page: page,
+    size: size,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// « Mes équipes » : membre, non-membre, ou jamais répondu (appartenance
@@ -225,7 +248,8 @@ void main() {
     WidgetTester tester,
     RideWeatherDto dto, {
     RideDto? ride,
-    String groupId = 'g1',
+    String? groupId = 'g1',
+    bool showAll = false,
     UnitSystem units = UnitSystem.metric,
     bool member = true,
     bool membershipPending = false,
@@ -257,6 +281,12 @@ void main() {
         teamRepositoryProvider.overrideWithValue(
           _Teams(member: member, pending: membershipPending),
         ),
+        commentRepositoryProvider.overrideWithValue(_Comments()),
+        // Pas de lot de tracés à charger : `mapOverrides` donne les
+        // géométries, parcours par parcours.
+        rideRouteGeometriesProvider.overrideWith(
+          (Ref ref, RideKey k) => RideRouteGeometriesController(ref, k),
+        ),
         ...overrides,
       ],
     );
@@ -267,10 +297,11 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: PedalonsTheme.build(Brightness.light),
-          home: RideGroupPage(
+          home: RideDetailPage(
             teamSlug: key.teamSlug,
             rideSlug: key.rideSlug,
             groupId: groupId,
+            showAll: showAll,
             scrollToWeather: scrollToWeather,
             now: now ?? _now,
           ),
@@ -286,6 +317,29 @@ void main() {
     of: find.byKey(keys.rideGroup.departureBlock),
     matching: matching,
   );
+
+  /// Touche une pastille de la barre, amenée d'abord à l'écran : la rangée
+  /// défile, et centre la pastille choisie (ledger `MOB-175`).
+  Future<void> tapChip(WidgetTester tester, Key chip) async {
+    await tester.ensureVisible(find.byKey(chip));
+    await tester.pump();
+    await tester.tap(find.byKey(chip));
+  }
+
+  /// La météo d'un groupe est repliée, comme celle de la sortie solo (les
+  /// commentaires la suivent) : on déplie « Météo le long du parcours » pour
+  /// toucher la frise.
+  Future<void> expandWeather(WidgetTester tester) async {
+    final Finder along = find.byKey(
+      keys.ride.weatherAlongRoute,
+      skipOffstage: false,
+    );
+    await tester.ensureVisible(along);
+    await tester.pump();
+    await tester.tap(along);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 
   Finder inParticipants(Finder matching) => find.descendant(
     of: find.byKey(keys.rideGroup.participantsSection),
@@ -583,6 +637,275 @@ void main() {
   });
 
   // ──────────────────────────────────────────────────── le bloc de départ
+
+  // ─────────────────────────────── la barre des groupes (ledger `MOB-244`)
+
+  group('la barre des groupes', () {
+    setUp(() => RideGroupsMap.debugSkipNativeMap = true);
+    tearDown(() => RideGroupsMap.debugSkipNativeMap = false);
+
+    bool selected(WidgetTester tester, Key chip) =>
+        tester.widget<PdlChip>(find.byKey(chip)).selected;
+
+    final RideDto registeredInG2 = fixtureRide(
+      registered: true,
+      registeredGroupId: 'g2',
+      groups: <RideGroupDto>[
+        fixtureGroup(id: 'g1', name: 'Rapide'),
+        fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1, registered: true),
+        fixtureGroup(id: 'g3', name: 'Balade', sortOrder: 2),
+      ],
+    );
+
+    // Deux parcours : Rapide sur « court », Cool sur « long ».
+    final RideDto twoRoutes = fixtureRide(
+      groups: <RideGroupDto>[
+        fixtureGroup(id: 'g1', name: 'Rapide', routeSlug: 'court'),
+        fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1, routeSlug: 'long'),
+      ],
+    );
+
+    testWidgets('pas de barre à un groupe ni sans groupe', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        ride: fixtureRide(groups: <RideGroupDto>[fixtureGroup(id: 'g1')]),
+      );
+      expect(find.byKey(keys.rideGroup.bar), findsNothing);
+      expect(find.byKey(keys.ride.departureBlock), findsOneWidget);
+
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        ride: fixtureRide(groups: const <RideGroupDto>[]),
+      );
+      expect(find.byKey(keys.rideGroup.bar), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('inscrite nulle part : « Tous » d\'abord', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, weather(), groupId: null);
+
+      expect(find.byKey(keys.rideGroup.bar), findsOneWidget);
+      expect(selected(tester, keys.rideGroup.allChip), isTrue);
+      // La vue de la sortie entière : son bloc de départ et ses cartes.
+      expect(find.byKey(keys.ride.departureBlock), findsOneWidget);
+      expect(find.byKey(keys.rideGroup.departureBlock), findsNothing);
+      expect(find.byKey(keys.ride.groupsSection), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('inscrite : son groupe d\'abord, sa pastille en tête après '
+        '« Tous », cochée', (WidgetTester tester) async {
+      await open(tester, weather(), groupId: null, ride: registeredInG2);
+
+      expect(selected(tester, keys.rideGroup.groupChip('g2')), isTrue);
+      expect(find.byKey(keys.rideGroup.departureBlock), findsOneWidget);
+      expect(
+        tester.widget<PdlChip>(find.byKey(keys.rideGroup.groupChip('g2'))).icon,
+        PdlIcons.check,
+      );
+      // « Tous », puis le mien, puis l'ordre de la sortie.
+      final List<double> lefts = <double>[
+        for (final Key k in <Key>[
+          keys.rideGroup.allChip,
+          keys.rideGroup.groupChip('g2'),
+          keys.rideGroup.groupChip('g1'),
+          keys.rideGroup.groupChip('g3'),
+        ])
+          tester.getTopLeft(find.byKey(k, skipOffstage: false)).dx,
+      ];
+      for (int i = 1; i < lefts.length; i++) {
+        expect(lefts[i], greaterThan(lefts[i - 1]));
+      }
+      // La sélection partagée de la carte suit la vue (ledger `MOB-67`).
+      expect(container.read(selectedRideGroupProvider(key)), 'g2');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('une pastille change la vue sur place, « Tous » y revient', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, weather(), groupId: null);
+      final Element page = tester.element(find.byType(RideDetailPage));
+
+      await tapChip(tester, keys.rideGroup.groupChip('g2'));
+      await settle(tester);
+      expect(selected(tester, keys.rideGroup.groupChip('g2')), isTrue);
+      expect(find.byKey(keys.rideGroup.departureBlock), findsOneWidget);
+      expect(find.byKey(keys.ride.groupsSection), findsNothing);
+      expect(container.read(selectedRideGroupProvider(key)), 'g2');
+
+      await tapChip(tester, keys.rideGroup.allChip);
+      await settle(tester);
+      expect(selected(tester, keys.rideGroup.allChip), isTrue);
+      expect(find.byKey(keys.ride.groupsSection), findsOneWidget);
+      // La même page, jamais une autre.
+      expect(tester.element(find.byType(RideDetailPage)), same(page));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('un rechargement du détail (une inscription) ne déplace pas '
+        'la vue', (WidgetTester tester) async {
+      await open(tester, weather(), groupId: null, ride: registeredInG2);
+      await tapChip(tester, keys.rideGroup.allChip);
+      await settle(tester);
+
+      container.invalidate(rideDetailProvider(key));
+      await settle(tester);
+      expect(selected(tester, keys.rideGroup.allChip), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('le groupe affiché parti au rechargement : « Tous », et sa '
+        'pastille cochée', (WidgetTester tester) async {
+      final RideDto three = fixtureRide(
+        groups: <RideGroupDto>[
+          fixtureGroup(id: 'g1', name: 'Rapide'),
+          fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1),
+          fixtureGroup(id: 'g3', name: 'Balade', sortOrder: 2),
+        ],
+      );
+      await open(tester, weather(), groupId: 'g2', ride: three);
+      expect(selected(tester, keys.rideGroup.groupChip('g2')), isTrue);
+
+      // L'organisation supprime « Cool » ; la page se recharge.
+      repository.ride = three.copyWith(
+        groups: <RideGroupDto>[three.groups[0], three.groups[2]],
+      );
+      container.invalidate(rideDetailProvider(key));
+      await settle(tester);
+
+      expect(find.byKey(keys.rideGroup.groupChip('g2')), findsNothing);
+      expect(find.byKey(keys.ride.groupsSection), findsOneWidget);
+      expect(find.byKey(keys.rideGroup.departureBlock), findsNothing);
+      expect(selected(tester, keys.rideGroup.allChip), isTrue);
+
+      // Une pastille rouvre la vue d'un groupe depuis là.
+      await tapChip(tester, keys.rideGroup.groupChip('g3'));
+      await settle(tester);
+      expect(selected(tester, keys.rideGroup.groupChip('g3')), isTrue);
+      expect(selected(tester, keys.rideGroup.allChip), isFalse);
+      expect(find.byKey(keys.rideGroup.departureBlock), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('la carte survit au changement de vue : le même élément', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, weather(), ride: twoRoutes, overrides: mapOverrides());
+      final Element map = tester.element(find.byType(RideGroupsMap));
+
+      await tapChip(tester, keys.rideGroup.allChip);
+      await settle(tester);
+      expect(find.byKey(keys.ride.routeSection), findsOneWidget);
+      expect(tester.element(find.byType(RideGroupsMap)), same(map));
+
+      await tapChip(tester, keys.rideGroup.groupChip('g2'));
+      await settle(tester);
+      expect(find.byKey(keys.rideGroup.routeSection), findsOneWidget);
+      expect(tester.element(find.byType(RideGroupsMap)), same(map));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('la vue d\'un groupe : tous les tracés, le sien coloré et '
+        'devant, les autres en bleu neutre ; toucher un autre tracé ouvre '
+        'son groupe', (WidgetTester tester) async {
+      await open(tester, weather(), ride: twoRoutes, overrides: mapOverrides());
+
+      expect(
+        tester.widget<RideGroupsMap>(find.byType(RideGroupsMap)).focusGroup?.id,
+        'g1',
+      );
+      final PdlMap map = probe(tester);
+      expect(map.tracks.map((PdlMapTrack t) => t.id), <String>[
+        'long',
+        'court',
+      ]);
+      final PdlMapTrack mine = map.tracks.last;
+      final PdlMapTrack other = map.tracks.first;
+      // La pente du groupe, segment par segment ; l'autre, d'un bleu neutre.
+      expect(mine.segmentColors, isNotNull);
+      expect(other.segmentColors, isNull);
+      expect(other.color, MapPalette.of(MapTone.light).slopeNeutral);
+      expect(other.dashed, isFalse);
+      expect(map.selectedTrackId, 'court');
+      // Les bornes de son seul tracé ; ni pilule, ni cases.
+      expect(map.kmMarkers, isNotEmpty);
+      expect(find.byKey(keys.ride.groupsMapPill), findsNothing);
+      // Les calques d'un parcours (Pente | Revêtement…), pas « Parcours ».
+      expect(
+        tester
+            .widget<RideMapColorSwitch>(find.byKey(keys.rideGroup.mapColorBy))
+            .focusGroup
+            ?.id,
+        'g1',
+      );
+      expect(rideMapColorsLikeRoute(twoRoutes, twoRoutes.groups.first), isTrue);
+
+      map.onTrackSelected!('long');
+      await settle(tester);
+      expect(selected(tester, keys.rideGroup.groupChip('g2')), isTrue);
+      expect(
+        tester.widget<RideGroupsMap>(find.byType(RideGroupsMap)).focusGroup?.id,
+        'g2',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('défilement : au-dessus de la barre on la rejoint ; en '
+        'dessous, d\'un groupe à l\'autre rien ne bouge, « Tous » y ramène', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, weather(), height: 800);
+      final ScrollPosition position = tester
+          .state<ScrollableState>(
+            find.byWidgetPredicate(
+              (Widget w) =>
+                  w is Scrollable && w.axisDirection == AxisDirection.down,
+            ),
+          )
+          .position;
+      expect(position.pixels, 0);
+
+      // Au-dessus : la page rejoint la barre — la barre épinglée sous l'app
+      // bar, le bloc de départ du groupe juste dessous.
+      final double pinned = tester.getBottomLeft(find.byType(PdlAppBar)).dy;
+      Finder bar() => find.byKey(keys.rideGroup.bar);
+      void expectAtBar(Key block) {
+        expect(tester.getTopLeft(bar()).dy, closeTo(pinned, 12));
+        final double below =
+            tester.getTopLeft(find.byKey(block)).dy -
+            tester.getBottomLeft(bar()).dy;
+        expect(below, inInclusiveRange(0, 40));
+      }
+
+      await tapChip(tester, keys.rideGroup.groupChip('g2'));
+      await settle(tester);
+      expect(position.pixels, greaterThan(0));
+      expectAtBar(keys.rideGroup.departureBlock);
+
+      // En dessous, d'un groupe à l'autre : rien ne bouge.
+      final double deep = position.pixels + 300;
+      position.jumpTo(deep);
+      await tester.pump();
+      await tapChip(tester, keys.rideGroup.groupChip('g1'));
+      await settle(tester);
+      expect(position.pixels, deep);
+
+      // Entrer dans « Tous » ramène à la barre.
+      await tapChip(tester, keys.rideGroup.allChip);
+      await settle(tester);
+      expectAtBar(keys.ride.departureBlock);
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   group('le bloc de départ', () {
     testWidgets('l\'heure du groupe et son arrivée estimée, sans relation '
@@ -885,11 +1208,16 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(keys.rideGroup.groupChip('g2')));
+      await tapChip(tester, keys.rideGroup.groupChip('g2'));
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('Cool'), findsOneWidget);
+      expect(
+        tester
+            .widget<PdlChip>(find.byKey(keys.rideGroup.groupChip('g2')))
+            .selected,
+        isTrue,
+      );
       expect(find.byKey(keys.rideGroup.goingBadge), findsOneWidget);
       expect(find.byKey(keys.rideGroup.leaveButton), findsOneWidget);
       expect(container.read(selectedRideGroupProvider(key)), 'g2');
@@ -1168,8 +1496,8 @@ void main() {
   // ──────────────────────────────────────────────────────── section Météo
 
   group('section Météo', () {
-    testWidgets('dépliée, dernier bloc : départ, alerte, exposition, frise, '
-        'prévision', (WidgetTester tester) async {
+    testWidgets('repliée, comme la sortie solo : départ, alerte, exposition, '
+        'puis la frise une fois dépliée', (WidgetTester tester) async {
       await open(tester, weather());
 
       expect(find.byKey(keys.ride.weatherSection), findsOneWidget);
@@ -1177,15 +1505,17 @@ void main() {
       expect(find.text('14 °C'), findsWidgets);
       expect(find.textContaining('Pluie probable (70 %)'), findsOneWidget);
       expect(find.text('Exposition au vent'), findsOneWidget);
-      // Rien ne suit la section : la frise est dépliée, sous son sous-titre.
+      // Les commentaires de la sortie la suivent : la frise est repliée
+      // (ledger `MOB-244`, la page de groupe la dépliait).
       expect(find.text('Météo le long du parcours'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(keys.rideGroup.weatherSection),
           matching: find.byType(PdlDisclosure),
         ),
-        findsNothing,
+        findsOneWidget,
       );
+      await expandWeather(tester);
       expect(find.byKey(keys.ride.weatherCheckpoint(0)), findsOneWidget);
       expect(find.byKey(keys.ride.weatherCheckpoint(2)), findsOneWidget);
       expect(find.text('FACE'), findsOneWidget);
@@ -1298,14 +1628,20 @@ void main() {
       expect(find.textContaining('Pluie probable'), findsOneWidget);
       expect(find.textContaining('vitesse par défaut'), findsNothing);
 
-      await tester.tap(find.byKey(keys.rideGroup.groupChip('g2')));
+      await tapChip(tester, keys.rideGroup.groupChip('g2'));
       await tester.pump();
       await tester.pump();
 
       expect(container.read(selectedRideGroupProvider(key)), 'g2');
-      expect(find.text('Cool'), findsOneWidget);
+      expect(
+        tester
+            .widget<PdlChip>(find.byKey(keys.rideGroup.groupChip('g2')))
+            .selected,
+        isTrue,
+      );
       expect(find.textContaining('Pluie probable'), findsNothing);
       expect(find.textContaining('vitesse par défaut'), findsOneWidget);
+      await expandWeather(tester);
       expect(find.text('TRAVERS'), findsOneWidget);
     });
 
@@ -1518,7 +1854,7 @@ void main() {
       );
       expect(find.byType(RideGroupsMap), findsOneWidget);
       expect(
-        tester.widget<RideGroupsMap>(find.byType(RideGroupsMap)).onlyGroup?.id,
+        tester.widget<RideGroupsMap>(find.byType(RideGroupsMap)).focusGroup?.id,
         'g1',
       );
       expect(find.text('Profil'), findsOneWidget);
@@ -1576,6 +1912,7 @@ void main() {
 
       expect(find.byKey(keys.rideGroup.routeSection), findsNothing);
       expect(find.byType(RideGroupsMap), findsNothing);
+      await expandWeather(tester);
       expect(find.byKey(keys.ride.weatherCheckpoint(1)), findsOneWidget);
     });
 
@@ -1704,6 +2041,7 @@ void main() {
     ) async {
       await open(tester, weather(), ride: routed, overrides: mapOverrides());
       expect(probe(tester).cursor, isNull);
+      await expandWeather(tester);
 
       // 15 km chaînés : le 5ᵉ kilomètre de la seconde trace, saut ignoré.
       final Finder enRoute = find.byKey(keys.ride.weatherCheckpoint(1));
@@ -1745,6 +2083,7 @@ void main() {
         overrides: mapOverrides(),
         height: 800,
       );
+      await expandWeather(tester);
       final Finder point = find.byKey(
         keys.ride.weatherCheckpoint(1),
         skipOffstage: false,
@@ -1783,11 +2122,6 @@ void main() {
     testWidgets(
       '« Réduire les animations » : la page saute jusqu\'à la carte',
       (WidgetTester tester) async {
-        tester.platformDispatcher.accessibilityFeaturesTestValue =
-            const FakeAccessibilityFeatures(disableAnimations: true);
-        addTearDown(
-          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-        );
         await open(
           tester,
           weather(),
@@ -1795,6 +2129,13 @@ void main() {
           overrides: mapOverrides(),
           height: 800,
         );
+        await expandWeather(tester);
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await tester.pump();
         final Finder point = find.byKey(
           keys.ride.weatherCheckpoint(1),
           skipOffstage: false,
@@ -1817,17 +2158,18 @@ void main() {
       WidgetTester tester,
     ) async {
       await open(tester, weather(), ride: routed, overrides: mapOverrides());
+      await expandWeather(tester);
       await tester.tap(find.byKey(keys.ride.weatherCheckpoint(1)));
       await tester.pump();
       expect(probe(tester).cursor, isNotNull);
 
-      await tester.tap(find.byKey(keys.rideGroup.groupChip('g2')));
+      await tapChip(tester, keys.rideGroup.groupChip('g2'));
       await tester.pump();
       // La rangée amène la pastille du groupe affiché à l'écran (MOB-175) :
       // celle du premier a pu en sortir.
       await tester.ensureVisible(find.byKey(keys.rideGroup.groupChip('g1')));
       await tester.pump();
-      await tester.tap(find.byKey(keys.rideGroup.groupChip('g1')));
+      await tapChip(tester, keys.rideGroup.groupChip('g1'));
       await tester.pump();
       expect(probe(tester).cursor, isNull);
       await settle(tester);
@@ -1882,18 +2224,28 @@ void main() {
     });
   });
 
-  testWidgets('un groupe disparu : un état vide et le retour à la sortie', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('un groupe disparu : « Tous » sous un bandeau, jamais une page '
+      'vide', (WidgetTester tester) async {
     await open(tester, weather(), groupId: 'gone');
 
     expect(find.byKey(keys.rideGroup.notFound), findsOneWidget);
-    expect(find.text('Ce groupe n\'existe plus'), findsOneWidget);
-    expect(find.byKey(keys.rideGroup.backToRide), findsOneWidget);
+    expect(
+      find.textContaining('Ce groupe n\'existe plus', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<PdlChip>(find.byKey(keys.rideGroup.allChip)).selected,
+      isTrue,
+    );
+    expect(find.byKey(keys.ride.departureBlock), findsOneWidget);
+    // Un premier choix ôte le bandeau.
+    await tapChip(tester, keys.rideGroup.groupChip('g2'));
+    await settle(tester);
+    expect(find.byKey(keys.rideGroup.notFound), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  // ─────────────────── par le routeur : `?tab=`, sortie solo ou sans groupe
+  // ─────────────────── par le routeur : `?tab=`, `?vue=`, sortie solo
 
   group('par le routeur', () {
     final RideDto solo = fixtureRide(
@@ -1922,13 +2274,18 @@ void main() {
           rideRepositoryProvider.overrideWithValue(repository),
           participantRepositoryProvider.overrideWithValue(participants),
           teamRepositoryProvider.overrideWithValue(_Teams(member: true)),
+          commentRepositoryProvider.overrideWithValue(_Comments()),
+          rideRouteGeometriesProvider.overrideWith(
+            (Ref ref, RideKey k) => RideRouteGeometriesController(ref, k),
+          ),
         ],
       );
       addTearDown(container.dispose);
-      // Comme `router.dart` : `?tab=weather` seul compte.
+      // Comme `router.dart` : le lien d'un groupe construit la page de la
+      // sortie, ouverte sur lui ; `?tab=weather` seul compte.
       GoRoute groupRoute(String path) => GoRoute(
         path: path,
-        builder: (BuildContext _, GoRouterState state) => RideGroupPage(
+        builder: (BuildContext _, GoRouterState state) => RideDetailPage(
           teamSlug: state.pathParameters['teamSlug']!,
           rideSlug: state.pathParameters['rideSlug']!,
           groupId: state.pathParameters['groupId']!,
@@ -1953,9 +2310,10 @@ void main() {
               builder: (BuildContext _, GoRouterState state) => RideDetailPage(
                 teamSlug: state.pathParameters['teamSlug']!,
                 rideSlug: state.pathParameters['rideSlug']!,
+                showAll: state.uri.queryParameters['vue'] == kRideAllGroupsView,
               ),
-              // Comme `router.dart` : la page d'un groupe est une route fille
-              // du détail, qu'un lien profond reconstruit dessous.
+              // Comme `router.dart` : le lien d'un groupe est une route fille
+              // de la sortie, qu'un lien profond reconstruit dessous.
               routes: <RouteBase>[
                 if (nested)
                   groupRoute(
@@ -1993,6 +2351,9 @@ void main() {
     String groupPath(String id) =>
         Paths.rideGroup(key.teamSlug, key.rideSlug, id);
 
+    bool chipSelected(WidgetTester tester, Key chip) =>
+        tester.widget<PdlChip>(find.byKey(chip)).selected;
+
     testWidgets('?tab=weather demande le défilement ; ?tab=participants est '
         'ignoré', (WidgetTester tester) async {
       await mount(tester, twoGroups);
@@ -2001,7 +2362,7 @@ void main() {
       await settle(tester);
       expect(
         tester
-            .widget<RideGroupPage>(find.byType(RideGroupPage))
+            .widget<RideDetailPage>(find.byType(RideDetailPage))
             .scrollToWeather,
         isTrue,
       );
@@ -2012,7 +2373,7 @@ void main() {
       await settle(tester);
       expect(
         tester
-            .widget<RideGroupPage>(find.byType(RideGroupPage))
+            .widget<RideDetailPage>(find.byType(RideDetailPage))
             .scrollToWeather,
         isFalse,
       );
@@ -2020,79 +2381,70 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('sortie solo, poussée au-dessus du détail : elle s\'efface, le détail '
-        'reste', (WidgetTester tester) async {
-      await mount(tester, solo);
-      unawaited(router.push(ridePath));
-      await settle(tester);
-      expect(find.byType(RideDetailPage), findsOneWidget);
+    testWidgets('le lien d\'un groupe ouvre la sortie sur lui, la sortie '
+        'reconstruite dessous ; le retour y ramène', (
+      WidgetTester tester,
+    ) async {
+      await mount(
+        tester,
+        twoGroups,
+        initialLocation: groupPath('g2'),
+        nested: true,
+      );
 
-      unawaited(router.push('${groupPath('g1')}?tab=weather'));
-      await settle(tester);
+      expect(chipSelected(tester, keys.rideGroup.groupChip('g2')), isTrue);
+      expect(find.byKey(keys.rideGroup.departureBlock), findsOneWidget);
+      expect(router.canPop(), isTrue);
 
-      expect(find.byType(RideGroupPage), findsNothing);
-      expect(find.byType(RideDetailPage), findsOneWidget);
-      // `?tab=weather` devient un défilement du détail, consommé par lui.
-      expect(container.read(rideScrollToWeatherProvider(key)), isFalse);
-
-      // Un seul retour mène à l'écran d'avant le détail : pas d'entrée laissée.
       router.pop();
       await settle(tester);
-      expect(find.byKey(home), findsOneWidget);
+      expect(router.routerDelegate.currentConfiguration.uri.path, ridePath);
+      // La sortie dessous, à personne inscrite nulle part : « Tous ».
+      expect(chipSelected(tester, keys.rideGroup.allChip), isTrue);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets(
-      'sortie solo, poussée au-dessus d\'un autre écran : remplacée par le '
-      'détail',
-      (WidgetTester tester) async {
-        await mount(tester, solo);
-        unawaited(router.push(groupPath('g1')));
-        await settle(tester);
-
-        expect(find.byType(RideGroupPage), findsNothing);
-        expect(find.byType(RideDetailPage), findsOneWidget);
-
-        router.pop();
-        await settle(tester);
-        expect(find.byKey(home), findsOneWidget);
-        expect(find.byType(RideDetailPage), findsNothing);
-      },
-    );
-
-    testWidgets('sortie solo, ouverte à froid : le détail', (
+    testWidgets('?vue=tous : « Tous » même inscrite', (
       WidgetTester tester,
     ) async {
-      await mount(tester, solo, initialLocation: groupPath('g1'));
+      await mount(
+        tester,
+        fixtureRide(
+          registered: true,
+          registeredGroupId: 'g2',
+          groups: <RideGroupDto>[
+            fixtureGroup(id: 'g1', name: 'Rapide'),
+            fixtureGroup(
+              id: 'g2',
+              name: 'Cool',
+              sortOrder: 1,
+              registered: true,
+            ),
+          ],
+        ),
+        initialLocation: '$ridePath?vue=tous',
+      );
 
-      expect(find.byType(RideGroupPage), findsNothing);
-      expect(find.byType(RideDetailPage), findsOneWidget);
-      expect(router.canPop(), isFalse);
+      expect(chipSelected(tester, keys.rideGroup.allChip), isTrue);
+      expect(find.byKey(keys.ride.departureBlock), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
-    testWidgets(
-      'sortie solo, lien profond dans la hiérarchie de l\'app : retour au '
-      'détail reconstruit dessous',
-      (WidgetTester tester) async {
-        await mount(
-          tester,
-          solo,
-          initialLocation: '${groupPath('g1')}?tab=weather',
-          nested: true,
-        );
+    testWidgets('sortie solo, lien d\'un groupe : le détail de la sortie, sans '
+        'barre', (WidgetTester tester) async {
+      await mount(tester, solo);
+      unawaited(router.push('${groupPath('g1')}?tab=weather'));
+      await settle(tester);
 
-        expect(find.byType(RideGroupPage), findsNothing);
-        expect(find.byType(RideDetailPage), findsOneWidget);
-        expect(router.routerDelegate.currentConfiguration.uri.path, ridePath);
-        expect(container.read(rideScrollToWeatherProvider(key)), isFalse);
-        expect(router.canPop(), isFalse);
-        expect(tester.takeException(), isNull);
-      },
-    );
+      expect(find.byType(RideDetailPage), findsOneWidget);
+      expect(find.byKey(keys.rideGroup.bar), findsNothing);
+      // `?tab=weather` : le détail défile jusqu'à sa météo.
+      expect(find.byKey(keys.ride.weatherBlock), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
-    testWidgets('un groupe disparu d\'une sortie solo : le détail aussi', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('un groupe disparu d\'une sortie solo : le détail, sans '
+        'bandeau', (WidgetTester tester) async {
       await mount(tester, solo, initialLocation: groupPath('gone'));
 
       expect(find.byKey(keys.rideGroup.notFound), findsNothing);
@@ -2108,17 +2460,17 @@ void main() {
         initialLocation: groupPath('g1'),
       );
 
-      expect(find.byType(RideGroupPage), findsNothing);
       expect(find.byType(RideDetailPage), findsOneWidget);
+      expect(find.byKey(keys.rideGroup.bar), findsNothing);
     });
 
-    testWidgets('deux groupes et un id inconnu : l\'état vide, inchangé', (
+    testWidgets('deux groupes et un id inconnu : « Tous » et le bandeau', (
       WidgetTester tester,
     ) async {
       await mount(tester, twoGroups, initialLocation: groupPath('gone'));
 
-      expect(find.byType(RideGroupPage), findsOneWidget);
       expect(find.byKey(keys.rideGroup.notFound), findsOneWidget);
+      expect(chipSelected(tester, keys.rideGroup.allChip), isTrue);
     });
   });
 }

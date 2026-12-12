@@ -44,7 +44,6 @@ import '../features/profile/presentation/pages/profile_privacy_page.dart';
 import '../features/profile/presentation/pages/profile_security_page.dart';
 import '../features/rides/presentation/pages/ride_detail_page.dart';
 import '../features/rides/presentation/pages/ride_editor_page.dart';
-import '../features/rides/presentation/pages/ride_group_page.dart';
 import '../features/rides/presentation/pages/ride_template_editor_page.dart';
 import '../features/rides/presentation/pages/ride_template_list_page.dart';
 import '../features/routes/presentation/pages/all_routes_map_page.dart';
@@ -324,8 +323,8 @@ final List<_DeepLinkHierarchy> _deepLinkHierarchies = [
     patterns: PathVariants.ride(':teamSlug', ':rideSlug'),
     ancestors: [_teamsAncestor, _teamAncestor, _teamAgendaAncestor],
   ),
-  // La page d'un groupe sous sa sortie : le détail se reconstruit dessous,
-  // et le groupe y reste sélectionné au retour (ledger `MOB-67`).
+  // Le lien d'un groupe sous sa sortie : la sortie se reconstruit dessous, et
+  // le retour y ramène (ledgers `MOB-67`, `MOB-244`).
   _DeepLinkHierarchy(
     entity: true,
     patterns: PathVariants.rideGroup(':teamSlug', ':rideSlug', ':groupId'),
@@ -1054,6 +1053,9 @@ GoRoute _teamTree(String locale) {
         builder: (context, state) => RideDetailPage(
           teamSlug: state.pathParameters['teamSlug']!,
           rideSlug: state.pathParameters['rideSlug']!,
+          showAll: state.uri.queryParameters['vue'] == kRideAllGroupsView,
+          scrollToWeather:
+              state.uri.queryParameters['tab'] == kRideGroupWeatherTab,
         ),
         routes: [_rideGroupRoute(locale), _rideEditRoute(locale)],
       ),
@@ -1425,10 +1427,11 @@ GoRoute _routeEditRoute(String locale) {
   );
 }
 
-/// La page d'un groupe de sortie, sous le détail de la sortie (ledgers
-/// `MOB-67`, `MOB-134`). Elle n'a plus d'onglets : `?tab=weather`, hors
-/// contrat, reste toléré et la fait défiler jusqu'à sa section Météo ; toute
-/// autre valeur de `?tab=` (`participants`, `overview`) est ignorée.
+/// Le lien d'un groupe de sortie, sous le détail de la sortie (ledgers
+/// `MOB-67`, `MOB-244`) : la page de la sortie, ouverte sur la vue de ce
+/// groupe — il n'a plus de page à lui. `?tab=weather`, hors contrat, reste
+/// toléré et la fait défiler jusqu'à sa section Météo ; toute autre valeur de
+/// `?tab=` (`participants`, `overview`) est ignorée.
 GoRoute _rideGroupRoute(String locale) {
   final rideBase = PathVariants.ride(':teamSlug', ':rideSlug')[locale]!;
   return GoRoute(
@@ -1438,7 +1441,7 @@ GoRoute _rideGroupRoute(String locale) {
       rideBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => RideGroupPage(
+    builder: (context, state) => RideDetailPage(
       teamSlug: state.pathParameters['teamSlug']!,
       rideSlug: state.pathParameters['rideSlug']!,
       groupId: state.pathParameters['groupId']!,
