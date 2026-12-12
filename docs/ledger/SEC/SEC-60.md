@@ -4,7 +4,7 @@ title: "Passkeys : exiger la vérification de l'utilisateur"
 status: open
 size: "S"
 group: "Authentification : défauts relevés par l'audit du 2026-12-12"
-kind: code
+kind: tests
 priority: P2
 e2e: web:written
 recette: browser:todo android:todo ios:todo
@@ -13,8 +13,8 @@ verified: 2026-12-12
 
 ## Reste à faire
 
-`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** — les tests backend sont écrits et compilent, ils n'ont pas été lancés : `cd backend && source ../scripts/dev-env.sh && mvn test -Dtest='PasskeyServiceTest,AuthResourceTest,PasskeyChallengeDoubleUseRaceTest,PasskeyResourceTest'`. Les e2e de passkey existants (`flow-account`, authentificateur virtuel déjà créé avec la vérification) sont à relancer. Puis à constater : une passkey créée et utilisée dans un navigateur, sur un téléphone Android et sur un iPhone, et le message d'un refus avec une clé de sécurité sans code.
+`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** — les e2e de passkey existants (`flow-account`, authentificateur virtuel déjà créé avec la vérification) sont à relancer. Puis à constater : une passkey créée et utilisée dans un navigateur, sur un téléphone Android et sur un iPhone, et le message d'un refus avec une clé de sécurité sans code.
 
 ## Livré
 
-`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** (12 décembre 2026) — **contrat `19.1.0`**, mineure (`ErrorCode.PASSKEY_USER_VERIFICATION_REQUIRED`). `PasskeyService` demande `userVerification: required` à l'enregistrement et à la connexion, et l'exige aux deux vérifications (`RegistrationParameters` et `AuthenticationParameters`, avant-dernier booléen, signatures de webauthn4j 0.32.1 relues). Un appareil qui n'a pas vérifié la personne reçoit le nouveau code, en 400 à l'enregistrement et en 403 à la connexion. Messages dans les deux langues : sur le site, un texte pour la connexion (`LoginForm`) et un autre pour l'enregistrement (`PasskeyManager`, sans le toast en double) ; dans l'app, un seul texte, sans le code par e-mail qu'elle ne propose pas. Une phrase dans l'aide (`sign-in`), `backend/SECURITY.md` complété. Tests : quatre cas de plus dans `PasskeyServiceTest`, avec un authentificateur logiciel (avec et sans vérification, aux deux étapes). **À ne pas défaire** : le code d'erreur a pu s'ajouter parce que l'app lit `code` comme une chaîne et retombe sur son message générique pour un code inconnu — ce n'est pas le cas de toute enum du contrat (`PairedDeviceType`, `API-199`) ; les apps déjà installées affichent donc le message générique.
+`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** (12 décembre 2026) — **contrat `19.1.0`**, mineure (`ErrorCode.PASSKEY_USER_VERIFICATION_REQUIRED`). `PasskeyService` demande `userVerification: required` à l'enregistrement et à la connexion, et l'exige aux deux vérifications (`RegistrationParameters` et `AuthenticationParameters`, avant-dernier booléen, signatures de webauthn4j 0.32.1 relues). Un appareil qui n'a pas vérifié la personne reçoit le nouveau code, en 400 à l'enregistrement et en 403 à la connexion. Messages dans les deux langues : sur le site, un texte pour la connexion (`LoginForm`) et un autre pour l'enregistrement (`PasskeyManager`, sans le toast en double) ; dans l'app, un seul texte, sans le code par e-mail qu'elle ne propose pas. Une phrase dans l'aide (`sign-in`), `backend/SECURITY.md` complété. Tests : quatre cas de plus dans `PasskeyServiceTest`, avec un authentificateur logiciel (avec et sans vérification, aux deux étapes). **À ne pas défaire** : le code d'erreur a pu s'ajouter parce que l'app lit `code` comme une chaîne et retombe sur son message générique pour un code inconnu — ce n'est pas le cas de toute enum du contrat (`PairedDeviceType`, `API-199`) ; les apps déjà installées affichent donc le message générique. Suite backend verte le 12 décembre 2026 (`./check.sh --backend-tests`).

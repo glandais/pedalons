@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **134 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **133 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -300,8 +300,7 @@ Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 
 ### Authentification : défauts relevés par l'audit du 2026-12-12
 
-- [ ] **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur (S)
-- [ ] **P3** [`SEC-56`](ledger/SEC/SEC-56.md) Le refresh token part dans le corps JSON des connexions du site, lisible par un script (S)
+- [ ] **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur (S) · *tests*
 
 ## AUD — Suivi de l'audit d'infrastructure de février
 
