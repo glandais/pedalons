@@ -179,7 +179,12 @@ public class RouteGeneratorGateway {
       LOG.warn("Route generator: no namespace key configured, the generator is unavailable");
       return;
     }
-    key = NamespaceKey.parse(text);
+    NamespaceKey parsed = NamespaceKey.parse(text);
+    key = parsed;
+    // The label the shared stack's ORD_ALLOWED_NAMESPACES lists (docs/LEDGER_*.md SEC-52): not a
+    // secret, and the only reliable way for an operator to read it (the engine logs it at the first
+    // deposit only)
+    LOG.infof("Route generator: namespace ns8=%s", parsed.ns8());
   }
 
   /** Whether a key is configured (and well formed). */

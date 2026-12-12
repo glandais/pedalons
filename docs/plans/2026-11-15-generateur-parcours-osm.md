@@ -411,7 +411,7 @@ Ordre fixé par la décision 7.
 | **4** | **Organique** : goût appris (§7.2), squelette et chair, attracteurs | Vraisemblance (§10.3) : distributions, reconstruction |
 | **5** | **Off-road** : attributs, chaînes, trois crans | Part obtenue contre part visée ; relecture de parcours gravel sur carte |
 | **6** | France entière ; accélération (§4.4) si les mesures la demandent | Aller simple de 300 km dans le budget |
-| **7** | Catalogue nocturne, WASM (§10) | — |
+| **7** | Catalogue nocturne, WASM (§10) : le catalogue codé le 12 décembre 2026, éteint ; WASM écarté (§12 nonies) | — |
 
 ## 12 bis. Lot 0 : ce que les mesures ont donné (15 novembre 2026)
 
@@ -698,6 +698,33 @@ après le 5a et après le 5d, révision après le C4) et `ord-loops-lot5-mesures
   réglage, gravel et VTT ont « Comme d'habitude ».
 - **Reste** : un cran par équipe (R4, changement du format de profil), la mesure de l'écart avec la page d'un
   parcours (`API-214`).
+
+## 12 nonies. Lot 7 : le catalogue nocturne (12 décembre 2026)
+
+Codé pendant une session de nuit, sans le propriétaire ; registre `API-207` (lot 7) et `SEC-52`. Les tests backend sont
+écrits et compilés, pas lancés (règle du dépôt) ; rien n'est mesuré sur le moteur partagé.
+
+- **Ce qu'est le lot 7** : le catalogue du §10.2, rien d'autre. Ni agrégat entre équipes (décision 5 du §11, à rouvrir
+  avec des mesures), ni WASM : celui-ci se code dans le dépôt du moteur et n'a pour client que l'app (`MOB-154`, dehors)
+  ou une génération dans le navigateur que personne n'a décidée ; écarté dans l'entrée.
+- **Pour qui, d'où** : les équipes servies au sens du dépôt de nuit, depuis leur départ habituel (lieu de départ par
+  défaut, sinon localisation) ; sans l'un ni l'autre, l'équipe est sautée.
+- **Les cellules** : boucles, 8 caps × 50, 80 et 110 km × ROAD, plus GRAVEL pour une équipe d'au moins 3 parcours gravel
+  ou VTT ; jamais VTT (13 parcours en tout, §2). Au plus 48 cellules, 144 générations par équipe.
+- **« Différents de ceux que l'équipe a déjà »** : au curseur par défaut 0,25 (la promesse « l'équipe d'abord » ne
+  bouge pas), trois graines par cellule, et l'on garde la boucle saine de plus petite `team_share`. Une mesure de
+  recouvrement avec les parcours de l'équipe serait plus juste ; elle demande le moteur.
+- **Charge** : appels en série, budget de passe 45 min, 05:10 UTC ; estimé 20 à 40 min pour une quinzaine d'équipes à
+  partir des médianes du §12 septies et du ×2,4 à ×3 du §12 octies, **non mesuré**. Livré éteint
+  (`ROUTE_GENERATOR_CATALOG_ENABLED`) ; le déclencheur `POST /api/admin/route-generator/catalog/refresh` donne la
+  première mesure.
+- **Servir** : `GET /api/teams/{slug}/route-generator/catalog?type&distanceKm` (contrat `18.11.0`), la tranche la plus
+  proche, les droits de la génération sans limite de débit ni décompte ; vide quand le départ a bougé de plus de 200 m.
+  `POST …/route-generator` n'y puise pas : sa distance libre ne tombe presque jamais sur une tranche. Le site l'affichera
+  (une rose des départs habituels, entrée `WEB` nouvelle), l'app non.
+- **`SEC-52`** : la liste `allowed_namespaces` du moteur, réglée par `ORD_ALLOWED_NAMESPACES` dans `~/shared/.env`, et
+  le `ns8` de chaque environnement journalisé par le backend au démarrage ; pas de réseau chiffré (un seul nœud : IPsec
+  ne chiffrerait rien, inférence de la documentation Docker). Reste à poser la liste sur l'hôte.
 
 ## 13. Risques
 

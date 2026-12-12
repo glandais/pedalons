@@ -53,4 +53,19 @@ class NamespaceKeyTest {
   void toStringHidesTheKey() {
     assertFalse(NamespaceKey.parse(VALID).toString().contains(VALID.substring(0, 12)));
   }
+
+  @Test
+  void ns8IsTheEnginesLabelOfTheNamespace() {
+    // hex(HMAC-SHA256(K, "ord/ns/v1"))[..8], computed apart (Python's hmac) on the two keys
+    assertEquals("553a2b89", NamespaceKey.parse(VALID).ns8());
+    assertEquals(
+        "fa068339", NamespaceKey.parse("__________________________________________8").ns8());
+  }
+
+  @Test
+  void ns8SaysNothingOfTheKey() {
+    String ns8 = NamespaceKey.parse(VALID).ns8();
+    assertEquals(8, ns8.length());
+    assertFalse(VALID.contains(ns8));
+  }
 }

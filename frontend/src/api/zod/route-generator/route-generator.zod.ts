@@ -165,6 +165,133 @@ export const GenerateRoutesResponse = zod
   .describe('Routes proposed by the route generator')
 
 /**
+ * Every night, for the usual start of the team (its default start place, otherwise its location), the generator prepares one loop per bearing (8), per distance band (50, 80 and 110 km by default) and per ride type (ROAD, and GRAVEL when the team rides gravel or MTB routes), kept among several generations as the one with the smallest share of the team's roads, at the default cursor: routes unlike the ones the team already rides, the team's roads first all the same. This returns those of the ride type asked (ROAD by default; MTB has none) and of the band nearest the distance asked (10 to 200 km, 50 by default). Empty when nothing is prepared: the catalog is off, the start moved since the night, a new team. Instant: nothing is computed, no engine is called, nothing is counted and there is no rate limit; the rights are those of the generation (the caller must be allowed to create routes in the team, ROUTE_PLANNER_DISABLED when the generator is off, PLANNER_QUOTA_REACHED when the team's planner quota of the month is spent). Only the team's own routes, never another team's.
+ * @summary The loops the generator prepared during the night from the team's usual start
+ */
+export const GetRouteGeneratorCatalogParams = zod.object({
+  teamSlug: zod.string(),
+})
+
+export const GetRouteGeneratorCatalogQueryParams = zod.object({
+  distanceKm: zod
+    .number()
+    .optional()
+    .describe('Wished distance in kilometres, 10 to 200, 50 by default'),
+  type: zod.enum(['ROAD', 'GRAVEL', 'MTB']).optional().describe('Ride type, ROAD by default'),
+})
+
+export const getRouteGeneratorCatalogResponseStartLngMin = -180
+export const getRouteGeneratorCatalogResponseStartLngMax = 180
+
+export const getRouteGeneratorCatalogResponseStartLatMin = -90
+export const getRouteGeneratorCatalogResponseStartLatMax = 90
+
+export const GetRouteGeneratorCatalogResponse = zod
+  .object({
+    type: zod.enum(['ROAD', 'GRAVEL', 'MTB']).describe('The ride type served'),
+    distanceKm: zod
+      .int()
+      .describe('The distance band served, in kilometres: the one nearest the distance asked'),
+    start: zod
+      .object({
+        lng: zod
+          .number()
+          .min(getRouteGeneratorCatalogResponseStartLngMin)
+          .max(getRouteGeneratorCatalogResponseStartLngMax),
+        lat: zod
+          .number()
+          .min(getRouteGeneratorCatalogResponseStartLatMin)
+          .max(getRouteGeneratorCatalogResponseStartLatMax),
+      })
+      .optional()
+      .describe(
+        "The team's usual start: its default start place, otherwise its location. Absent when it has neither"
+      ),
+    preparedAt: zod.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe('When the oldest of the routes was prepared. Absent when nothing is prepared'),
+    routes: zod
+      .array(
+        zod
+          .object({
+            bearing: zod
+              .enum(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])
+              .describe('The bearing the loop was asked towards'),
+            route: zod
+              .object({
+                polyline: zod
+                  .string()
+                  .describe(
+                    "Geometry as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import"
+                  ),
+                distanceM: zod.number().describe('Distance in metres'),
+                ascentM: zod
+                  .number()
+                  .optional()
+                  .describe(
+                    'Elevation gain in metres. Absent when the profile was not ready in time: the editor computes it'
+                  ),
+                descentM: zod
+                  .number()
+                  .optional()
+                  .describe('Elevation loss in metres. Absent like the gain'),
+                bearingDeviationDeg: zod
+                  .number()
+                  .optional()
+                  .describe(
+                    "Angle in degrees between the wished bearing and the route's. Absent when the bearing did not apply"
+                  ),
+                teamShare: zod
+                  .number()
+                  .describe(
+                    "Share of the distance on the team's roads, short gaps between them included, 0 to 1"
+                  ),
+                unpavedShare: zod
+                  .number()
+                  .describe(
+                    'Share of the distance off pavement, 0 to 1, as the route page of a saved route measures it (surface tag, then track type, then road class)'
+                  ),
+                unpavedTarget: zod
+                  .number()
+                  .optional()
+                  .describe(
+                    'The share of unpaved asked for, 0 to 1. Absent when no target was sent: a road ride, a request without it, or an engine that does not steer'
+                  ),
+                unpavedTargetReached: zod
+                  .boolean()
+                  .optional()
+                  .describe(
+                    "Whether unpavedShare is within the engine's tolerance of unpavedTarget. Absent like unpavedTarget. False: the area has no better route, compare the two to tell more from less"
+                  ),
+                sharedM: zod
+                  .number()
+                  .describe('Metres ridden twice (the way to and from the loop), counted once'),
+                crossings: zod
+                  .int()
+                  .describe('Junctions crossed more than once outside the shared part'),
+                bounds: zod
+                  .object({
+                    minLon: zod.number().describe('Western edge'),
+                    minLat: zod.number().describe('Southern edge'),
+                    maxLon: zod.number().describe('Eastern edge'),
+                    maxLat: zod.number().describe('Northern edge'),
+                  })
+                  .describe('Map frame of the route'),
+              })
+              .describe('The loop'),
+          })
+          .describe("One loop of the route generator's catalog: the one prepared for a bearing")
+      )
+      .describe(
+        'The loops, by bearing from north clockwise; empty when nothing is prepared (the catalog is off, the start moved since the night, MTB, a new team)'
+      ),
+  })
+  .describe(
+    "The loops the route generator prepared during the night from the team's usual start: at most one per bearing, for one ride type and one distance band"
+  )
+
+/**
  * Proposes one to three routes that change ONE stretch of the saved route and keep the rest as it was drawn, by asking the route generator's engine (osm-route-details): `targetDistanceKm` aims at a total distance (within the offer's bounds, 30 percent of the route at most), `end` moves the finish (a point, or a place of the team); exactly one of the two. Each proposal carries the whole polyline and the indices of the stretch that changed. Ascent and descent come from the same profile for the original (`originalAscentM`) and the proposals. Nothing is stored and nothing is counted: the proposal is opened in the planner as a new route, and its save counts. A team whose planner quota of the month is spent is refused (PLANNER_QUOTA_REACHED, 403, scope TEAM). Same rights as the route planner plus reading the route; the route's street edges must be computed for its current track (ROUTE_RETOUCH_NOT_READY otherwise: nothing is computed on the fly). Refusals are answers, all 400: ROUTE_RETOUCH_NO_SHORTER (shortening fails about four times in ten, a normal case), ROUTE_RETOUCH_NO_PROPOSAL, ROUTE_RETOUCH_ORDER_ANOMALY (about one track in twenty), ROUTE_RETOUCH_CHANGE_TOO_SMALL, ROUTE_RETOUCH_CHANGE_TOO_LARGE, ROUTE_RETOUCH_END_UNREACHABLE, ROUTE_RETOUCH_UNSUPPORTED, ROUTE_RETOUCH_NOT_READY, GENERATOR_END_TOO_FAR, GENERATOR_OUT_OF_COVERAGE. The 30 requests per 15 minutes of the route generator are shared (ROUTE_GENERATOR_RATE_LIMITED, 429 with Retry-After); ROUTE_GENERATOR_BUSY (503), GENERATOR_UNAVAILABLE (503, also when the engine does not announce route edits: nothing is sent to it).
  * @summary Propose changes to a saved route: a total distance, or a new finish
  */
