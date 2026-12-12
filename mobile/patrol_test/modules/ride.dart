@@ -386,13 +386,37 @@ final class Ride extends Module {
   /// on screen (ledger `MOB-244` — the back button would leave the ride).
   Future<void> closeGroup() async {
     await _tapBarChip(keys.rideGroup.allChip);
-    await $(keys.ride.groupsSection).waitUntilExists();
     await waitUntilGone(keys.rideGroup.departureBlock);
+    // « Tous » comes back to its bar, then « Parcours »: « Groupes », further down under the map,
+    // the profile and the description, may not be built yet.
+    await $(keys.ride.routeSection).waitUntilExists();
   }
 
   /// A pill of the group bar: the row scrolls sideways, so the pill is brought on screen first.
+  ///
+  /// With long group names « Tous » sits left of the screen once a group is chosen: the row is
+  /// dragged towards the pill, as a finger would, until it is on screen.
   Future<void> _tapBarChip(Key chip) async {
-    await $.tester.ensureVisible(find.byKey(chip));
+    // The row slides the chosen pill to its middle, animated (`_RevealWhenSelected`): measured
+    // before it stops, « Tous » still looked on screen and the tap landed where it had been.
+    await $.pump(const Duration(milliseconds: 600));
+    final Finder pill = find.byKey(chip);
+    final Finder row = find
+        .descendant(
+          of: find.byKey(keys.rideGroup.bar),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final double width =
+        $.tester.view.physicalSize.width / $.tester.view.devicePixelRatio;
+    final Rect rect = $.tester.getRect(pill);
+    if (rect.left < 0 || rect.right > width) {
+      await $.tester.dragUntilVisible(
+        pill,
+        row,
+        Offset(rect.left < 0 ? 150 : -150, 0),
+      );
+    }
     await $.pump(const Duration(milliseconds: 300));
     await $(chip).tap();
   }

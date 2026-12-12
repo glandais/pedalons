@@ -751,6 +751,39 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('Difficulté choisie sur un autre groupe : « Tous » revient '
+        'sur mon groupe, qu\'elle colore', (WidgetTester tester) async {
+      await open(tester, weather(), groupId: null, ride: registeredInG2);
+      await tapChip(tester, keys.rideGroup.groupChip('g1'));
+      await settle(tester);
+      container.read(rideMapColorModeProvider(key).notifier).state =
+          RouteColorBy.difficulty;
+      expect(container.read(selectedRideGroupProvider(key)), 'g1');
+
+      await tapChip(tester, keys.rideGroup.allChip);
+      await settle(tester);
+      expect(container.read(selectedRideGroupProvider(key)), 'g2');
+      expect(
+        container.read(rideMapColorModeProvider(key)),
+        RouteColorBy.difficulty,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('inscrite nulle part, Difficulté choisie sur un groupe : '
+        '« Tous » revient sur la pente', (WidgetTester tester) async {
+      await open(tester, weather(), groupId: null);
+      await tapChip(tester, keys.rideGroup.groupChip('g2'));
+      await settle(tester);
+      container.read(rideMapColorModeProvider(key).notifier).state =
+          RouteColorBy.difficulty;
+
+      await tapChip(tester, keys.rideGroup.allChip);
+      await settle(tester);
+      expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.grade);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('un rechargement du détail (une inscription) ne déplace pas '
         'la vue', (WidgetTester tester) async {
       await open(tester, weather(), groupId: null, ride: registeredInG2);

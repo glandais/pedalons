@@ -374,10 +374,31 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       _cursor = null;
       _unknownGroup = false;
     });
-    if (id != null) selectRideGroup(ref, rideKey, id);
+    if (id != null) {
+      selectRideGroup(ref, rideKey, id);
+    } else {
+      _keepWindOnMine();
+    }
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _scrollToBar(always: viaAll),
     );
+  }
+
+  /// De retour sur « Tous » avec Météo ou Difficulté choisis sur la vue d'un
+  /// groupe : sur « Tous », ces modes colorent **mon** groupe
+  /// (`rideMapWeatherGroup`), donc la sélection — légende, profil — va à lui ;
+  /// inscrite nulle part, « Tous » ne peut pas les montrer et le mode revient à
+  /// la pente. Sans cela, la carte colorait mon parcours pendant que la légende
+  /// et le profil restaient sur le groupe quitté, en « Pente » (recette du
+  /// 2026-12-12, ledger `MOB-244`).
+  void _keepWindOnMine() {
+    if (!ref.read(rideMapColorModeProvider(rideKey)).usesWind) return;
+    final RideGroupDto? mine = ride.joinedGroup;
+    if (mine != null) {
+      selectRideGroup(ref, rideKey, mine.id);
+    } else {
+      dropWindMode(ref, rideKey);
+    }
   }
 
   void _scrollToBar({required bool always}) {
