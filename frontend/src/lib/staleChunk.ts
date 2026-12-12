@@ -35,6 +35,7 @@ export function isStaleChunkError(error: unknown): boolean {
 /** Reloads the page unless it was already reloaded for this reason moments ago. */
 export function reloadForStaleChunk(): boolean {
   if (reloading) return true
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
   try {
     const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0)
     if (Date.now() - last < RELOAD_WINDOW_MS) return false

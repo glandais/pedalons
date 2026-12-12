@@ -29,6 +29,8 @@ type Auth = Parameters<typeof signIn>[1]
 
 const isRidePut = (r: Request, teamSlug: string, rideSlug: string) =>
   r.method() === 'PUT' && new URL(r.url()).pathname === `/api/teams/${teamSlug}/rides/${rideSlug}`
+const isRidesPost = (r: Request, teamSlug: string) =>
+  r.method() === 'POST' && new URL(r.url()).pathname === `/api/teams/${teamSlug}/rides`
 
 async function open(page: Page, context: BrowserContext, organizer: Auth, path: string) {
   await signIn(context, organizer)
@@ -342,6 +344,49 @@ test.describe('a lost connection', () => {
     await expect(state).toContainText(/^Enregistré à/)
     expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(`${name} sans réseau`)
   })
+
+  test('creating a draft offline: the name left creates nothing and says so; « Réessayer » once back creates one draft', async ({
+    context,
+    page,
+  }) => {
+    const { team, organizer } = await menuTeam('création hors ligne')
+    await open(page, context, organizer, `/equipes/${team.slug}/sorties/nouvelle?blank=1`)
+    // The answers that reach the page: the request sent offline never gets one
+    const created: number[] = []
+    page.on('response', (r) => {
+      if (isRidesPost(r.request(), team.slug)) created.push(r.status())
+    })
+    const failed = page.waitForEvent('requestfailed', (r) => isRidesPost(r, team.slug))
+
+    const name = unique('Brouillon hors ligne')
+    await titleField(page).fill(name)
+    // `navigator.onLine` turns false too: the sheet reads it to tell a lost network apart
+    await context.setOffline(true)
+    await titleField(page).blur()
+    await failed
+    await expect(page.getByTestId('sheet-footer-state')).toHaveText(
+      'Non enregistré : pas de connexion'
+    )
+    const retry = page.getByTestId('sheet-footer-retry')
+    await expect(retry).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/nouvelle`))
+    // What was typed stays
+    await expect(titleField(page)).toHaveValue(name)
+
+    await context.setOffline(false)
+    const made = page.waitForResponse((r) => isRidesPost(r.request(), team.slug))
+    await retry.click()
+    expect((await made).ok()).toBe(true)
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/[^/]+/modifier$`))
+    await expect(page.getByTestId('sheet-footer-state')).toContainText(/^Enregistré à/)
+    await expect(retry).toHaveCount(0)
+    const slug = new URL(page.url()).pathname.split('/').at(-2) as string
+    const draft = await readRide(organizer, team.slug, slug)
+    expect(draft.name).toBe(name)
+    expect(draft.status).toBe('DRAFT')
+    // One creation answered: the attempt made offline never reached the server
+    expect(created).toEqual([201])
+  })
 })
 
 test.describe('the browser’s own question on leaving', () => {
@@ -378,6 +423,42 @@ test.describe('the browser’s own question on leaving', () => {
     await page.close({ runBeforeUnload: true })
     await closed
     expect(askedAgain).toBe(false)
+    expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(name)
+  })
+
+  test('« Fermer » asks « Quitter sans enregistrer ? »: « Rester » keeps the sheet, « Quitter » leaves without saving', async ({
+    context,
+    page,
+  }) => {
+    const { admin, team, organizer } = await menuTeam('quitter')
+    const place = await startPlaceOf(admin, team.slug)
+    const name = unique('Sortie à quitter')
+    const ride = await newRide(organizer, team.slug, name, { startPlaceId: place.id })
+    await open(page, context, organizer, editRidePath(team.slug, ride.slug))
+    let puts = 0
+    page.on('request', (r) => {
+      if (isRidePut(r, team.slug, ride.slug)) puts++
+    })
+
+    const edited = `${name} modifiée`
+    await titleField(page).fill(edited)
+    await titleField(page).blur()
+    await expect(page.getByTestId('sheet-footer-state')).toHaveText('Modifications non publiées')
+
+    const guard = page.getByTestId('leave-guard')
+    await page.getByTestId('sheet-close').click()
+    await expect(guard).toBeVisible()
+    await page.getByTestId('leave-guard-cancel').click()
+    await expect(guard).toBeHidden()
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/${ride.slug}/modifier$`))
+    await expect(titleField(page)).toHaveValue(edited)
+
+    await page.getByTestId('sheet-close').click()
+    await expect(guard).toBeVisible()
+    await page.getByTestId('leave-guard-confirm').click()
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/${ride.slug}$`))
+    await expect(main(page).getByRole('heading', { name, level: 1 })).toBeVisible()
+    expect(puts, 'leaving saves nothing').toBe(0)
     expect((await readRide(organizer, team.slug, ride.slug)).name).toBe(name)
   })
 })
