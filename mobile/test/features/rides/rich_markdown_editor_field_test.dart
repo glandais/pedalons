@@ -718,4 +718,12 @@ void main() {
     expect(RichMarkdownEditorDebug.insertText, isNull);
     expect(RichMarkdownEditorDebug.typeInCell, isNull);
   });
+
+  test('la taille de texte d\'iOS agrandit l\'éditeur, pas celle d\'Android, '
+      'que la WebView applique déjà', () {
+    const TextScaler large = TextScaler.linear(2);
+    expect(editorFontSize(15, large, TargetPlatform.iOS), 30);
+    expect(editorFontSize(15, large, TargetPlatform.android), 15);
+    expect(editorFontSize(15, TextScaler.noScaling, TargetPlatform.iOS), 15);
+  });
 }

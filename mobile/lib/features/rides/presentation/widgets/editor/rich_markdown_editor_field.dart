@@ -326,7 +326,11 @@ class _RichMarkdownEditorScreenState
       'border': css(c.border),
       'accent': css(c.primary),
       'surface': css(c.surfaceAlt),
-      'fontSize': t.body.fontSize ?? 15,
+      'fontSize': editorFontSize(
+        t.body.fontSize ?? 15,
+        MediaQuery.textScalerOf(context),
+        defaultTargetPlatform,
+      ),
     };
     // Sans [_js] : un texte qui ne se charge pas doit être remonté, et la barre
     // rester inactive.
@@ -659,3 +663,15 @@ class _RichMarkdownEditorScreenState
     );
   }
 }
+
+/// La taille du texte de l'éditeur, en px CSS. La WebView d'Android applique
+/// d'elle-même la taille de texte du système (vu à 130 % le 2026-12-11) ;
+/// WKWebView, elle, ignore Dynamic Type : sans ce facteur, l'éditeur restait à
+/// 15 px à la plus grande taille de texte d'iOS, sous un titre de page agrandi
+/// (docs/LEDGER_*.md MOB-161).
+@visibleForTesting
+double editorFontSize(
+  double base,
+  TextScaler scaler,
+  TargetPlatform platform,
+) => platform == TargetPlatform.iOS ? scaler.scale(base) : base;
