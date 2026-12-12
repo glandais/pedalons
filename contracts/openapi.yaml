@@ -10266,7 +10266,8 @@ components:
           type: string
           $ref: "#/components/schemas/Instant"
         unitSystem:
-          description: Preferred unit system (metric or imperial)
+          description: "Preferred unit system (metric, imperial, or UK: miles and\
+            \ feet with °C and mm)"
           type: string
           $ref: "#/components/schemas/UnitSystem"
         theme:

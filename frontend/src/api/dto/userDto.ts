@@ -19,7 +19,7 @@ export interface UserDto {
   avatarUrl?: string
   /** Account creation timestamp */
   createdAt?: Instant
-  /** Preferred unit system (metric or imperial) */
+  /** Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm) */
   unitSystem?: UnitSystem
   /** Preferred colour scheme. Null means the user never chose one — distinct from SYSTEM, which they did choose — so a client is free to follow the device. */
   theme?: ThemePreference

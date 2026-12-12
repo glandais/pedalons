@@ -24,7 +24,7 @@ mixin _$UserDto {
  bool get emailVerified;/// Where the user's personal route planner quota stands this month: the saves of a track drawn on the map in the GPX tools (docs/LEDGER_*.md BILL-10). limit is null — unlimited — for an organizer or an administrator of an unlocked team of this site. Clients show no counter; they close « create a route » in the GPX tools when used >= limit already.
  PlannerQuotaDto get plannerQuota;/// User avatar URL
  String? get avatarUrl;/// Account creation timestamp
- String? get createdAt;/// Preferred unit system (metric or imperial)
+ String? get createdAt;/// Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)
  String? get unitSystem;/// Preferred colour scheme. Null means the user never chose one — distinct from SYSTEM, which they did choose — so a client is free to follow the device.
  String? get theme;/// Preferred language as a BCP-47 tag. Null means the user never chose one; the client then follows the device or the domain.
  String? get language;/// Preferred IANA timezone (e.g. 'Europe/Paris'). Null means the user never chose one; the client then follows the browser.
@@ -270,7 +270,7 @@ class _UserDto implements UserDto {
 @override final  String? avatarUrl;
 /// Account creation timestamp
 @override final  String? createdAt;
-/// Preferred unit system (metric or imperial)
+/// Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)
 @override final  String? unitSystem;
 /// Preferred colour scheme. Null means the user never chose one — distinct from SYSTEM, which they did choose — so a client is free to follow the device.
 @override final  String? theme;

@@ -474,12 +474,12 @@ test('units, theme, language and contact preferences apply at once and persist',
   expect(before.contactableByMembers).toBe(true)
 
   // Units: the segmented control saves the profile at once.
-  const imperial = main.getByRole('radio', { name: 'Impérial (mi, ft)' })
+  const imperial = main.getByRole('radio', { name: 'Impérial (mi, ft, °F)' })
   await hydrated(imperial)
   const unitsSaved = page.waitForResponse(
     (r) => r.request().method() === 'PUT' && r.url().endsWith('/api/users/me')
   )
-  await main.getByText('Impérial (mi, ft)', { exact: true }).click()
+  await main.getByText('Impérial (mi, ft, °F)', { exact: true }).click()
   expect((await unitsSaved).ok()).toBe(true)
   await expect(imperial).toBeChecked()
   // Never chosen: the theme follows the device.
@@ -529,7 +529,7 @@ test('units, theme, language and contact preferences apply at once and persist',
   await page.reload()
   await expect(main.getByRole('heading', { name: 'Preferences', exact: true })).toBeVisible()
   await expect(html).toHaveAttribute('data-mantine-color-scheme', 'dark')
-  await expect(main.getByRole('radio', { name: 'Imperial (mi, ft)' })).toBeChecked()
+  await expect(main.getByRole('radio', { name: 'Imperial (mi, ft, °F)' })).toBeChecked()
   await expect(main.getByRole('radio', { name: 'Dark' })).toBeChecked()
   await openProfilePage(page, '/profile/privacy', 'Privacy')
   await expect(main.getByRole('switch', { name: 'Can be contacted by members' })).not.toBeChecked()

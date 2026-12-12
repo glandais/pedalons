@@ -18,6 +18,8 @@ module FormatCasesTest {
         [:elevation, 1240.0, true, false, "m", "1,240\u00A0m"],
         [:elevation, 980.0, true, true, "m", "980\u00A0m"],
         [:elevation, 1240.0, false, false, "ft", "4,068\u00A0ft"],
+        [:distance, 46300.0, false, false, "mi", "28.8\u00A0mi"],
+        [:elevation, 1240.0, false, false, "ft", "4,068\u00A0ft"],
     ];
 
     (:test)

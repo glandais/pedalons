@@ -635,7 +635,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-106`](ledger/API/API-106.md) Plus de faux tunnels hors des zones LiDAR — 2026-10-14
 - [x] [`API-105`](ledger/API/API-105.md) Un seul rythme de requêtes vers l'IGN — 2026-10-14
 - [x] [`API-104`](ledger/API/API-104.md) Les ponts et les tunnels ne faussent plus le profil ni le D+ des parcours — 2026-10-14
-- [x] [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm) : tests backend, e2e et recette à faire (S) — en partie, le reste est ouvert
+- [x] [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm) — en partie, le reste est ouvert
 - [x] [`API-102`](ledger/API/API-102.md) La pluie se lit en pouces pour un lecteur en impérial — 2026-11-12
 - [x] [`API-101`](ledger/API/API-101.md) Réenregistrer une sortie passée après un changement de fuseau de l'équipe ne décale plus ses groupes de ±24 h — 2026-10-11
 - [x] [`API-100`](ledger/API/API-100.md) Le planificateur météo ne verrouille plus les `weather_cells` contre le stockage du fetch — 2026-10-11
