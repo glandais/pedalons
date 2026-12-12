@@ -18,10 +18,21 @@ import { getHTMLFromFragment, type Editor } from '@tiptap/core'
 import { Table } from '@tiptap/extension-table'
 import { Fragment, type Node as ProseMirrorNode } from '@tiptap/pm/model'
 
+/**
+ * A mark `tiptap-markdown` will trim (bold, italic, strike): where it opened and closed in `out`.
+ * Its serializer state records it and applies the trim at its next `render()`.
+ */
+interface PendingInline {
+  start?: number
+  end?: number
+  delimiter: string
+}
+
 /** The part of `tiptap-markdown`'s serializer state this writer uses. */
 interface SerializerState {
   out: string
   inTable: boolean
+  inlines?: PendingInline[]
   write(content?: string): void
   ensureNewLine(): void
   closeBlock(node: ProseMirrorNode): void
@@ -77,6 +88,26 @@ function writeHtml(
   state.closeBlock(node)
 }
 
+/**
+ * Moves the positions of the marks still to be trimmed past the escapes of a cell.
+ *
+ * A mark closing at the end of a cell is trimmed only at the serializer's next `render()`, with the
+ * positions it recorded in `out` before the cell was escaped: left as they were, every `\|`
+ * inserted ahead of them shifts the trim and it cuts into the text (`**x | y**` lost « y »). A
+ * position inside the cell is mapped through `escapeCell` of the text before it; one before the cell
+ * is unchanged.
+ */
+function remapInlines(state: SerializerState, start: number, before: string) {
+  const map = (position: number | undefined) =>
+    position === undefined || position <= start
+      ? position
+      : start + escapeCell(before.slice(0, position - start)).length
+  for (const inline of state.inlines ?? []) {
+    inline.start = map(inline.start)
+    inline.end = map(inline.end)
+  }
+}
+
 export const MarkdownTable = Table.extend({
   addStorage() {
     return {
@@ -101,7 +132,9 @@ export const MarkdownTable = Table.extend({
               if (content?.textContent.trim()) {
                 const start = state.out.length
                 state.renderInline(content)
-                state.out = state.out.slice(0, start) + escapeCell(state.out.slice(start))
+                const before = state.out.slice(start)
+                state.out = state.out.slice(0, start) + escapeCell(before)
+                remapInlines(state, start, before)
               }
             })
             state.write(' |')
