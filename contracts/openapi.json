@@ -9852,7 +9852,7 @@
       },
       "UnitSystem" : {
         "type" : "string",
-        "enum" : [ "METRIC", "IMPERIAL" ]
+        "enum" : [ "METRIC", "IMPERIAL", "UK" ]
       },
       "UnpavedSpan" : {
         "type" : "object",
@@ -10025,7 +10025,7 @@
             "$ref" : "#/components/schemas/Instant"
           },
           "unitSystem" : {
-            "description" : "Preferred unit system (metric or imperial)",
+            "description" : "Preferred unit system (metric, imperial, or UK: miles and feet with °C and mm)",
             "type" : "string",
             "$ref" : "#/components/schemas/UnitSystem"
           },
@@ -25307,6 +25307,195 @@
         }
       }
     },
+    "/api/teams/{teamSlug}/routes/tiles/heat/{z}/{x}/{y}.mvt" : {
+      "get" : {
+        "summary" : "Team routes heat tile",
+        "description" : "Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.",
+        "operationId" : "routesHeatTile",
+        "tags" : [ "Routes" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Tile column",
+          "name" : "x",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Tile row",
+          "name" : "y",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Zoom level",
+          "name" : "z",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Hilliness preset (FLAT, HILLY, MOUNTAINOUS)",
+          "name" : "hilliness",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/Hilliness"
+          }
+        }, {
+          "description" : "Maximum distance in meters",
+          "name" : "maxDistance",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }, {
+          "description" : "Maximum elevation gain in meters",
+          "name" : "maxElevationGain",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }, {
+          "description" : "Minimum distance in meters",
+          "name" : "minDistance",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }, {
+          "description" : "Minimum elevation gain in meters",
+          "name" : "minElevationGain",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "float"
+          }
+        }, {
+          "description" : "Latitude for proximity search",
+          "name" : "nearLat",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Longitude for proximity search",
+          "name" : "nearLon",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Search radius in meters (default: 25000)",
+          "name" : "nearRadius",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Search near START, END, or START_OR_END (default)",
+          "name" : "nearType",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/NearType"
+          }
+        }, {
+          "description" : "Search by name/markdown",
+          "name" : "search",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED)",
+          "name" : "surfaceType",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurfaceType"
+            }
+          }
+        }, {
+          "description" : "Tile token from POST /api/tiles/token, for clients whose map renderer cannot carry an Authorization header. Omitted, the request falls back to the session cookie and then to the anonymous visitor.",
+          "name" : "t",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.",
+          "name" : "tags",
+          "in" : "query",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection",
+          "name" : "windDirection",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/WindDirection"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Tile retrieved successfully",
+            "content" : {
+              "application/vnd.mapbox-vector-tile" : { }
+            }
+          },
+          "400" : {
+            "description" : "Invalid tile coordinates"
+          },
+          "401" : {
+            "description" : "Invalid or expired tile token"
+          },
+          "403" : {
+            "description" : "Caller is not a member of the team",
+            "content" : {
+              "application/vnd.mapbox-vector-tile" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team not found",
+            "content" : {
+              "application/vnd.mapbox-vector-tile" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/teams/{teamSlug}/routes/tiles/{z}/{x}/{y}.mvt" : {
       "get" : {
         "summary" : "Team routes vector tile",
@@ -29805,7 +29994,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "18.11.0",
+    "version" : "18.13.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

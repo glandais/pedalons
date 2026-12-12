@@ -718,7 +718,7 @@ Codé pendant une session de nuit, sans le propriétaire ; registre `API-207` (l
   partir des médianes du §12 septies et du ×2,4 à ×3 du §12 octies, **non mesuré**. Livré éteint
   (`ROUTE_GENERATOR_CATALOG_ENABLED`) ; le déclencheur `POST /api/admin/route-generator/catalog/refresh` donne la
   première mesure.
-- **Servir** : `GET /api/teams/{slug}/route-generator/catalog?type&distanceKm` (contrat `18.11.0`), la tranche la plus
+- **Servir** : `GET /api/teams/{slug}/route-generator/catalog?type&distanceKm` (contrat `18.13.0`), la tranche la plus
   proche, les droits de la génération sans limite de débit ni décompte ; vide quand le départ a bougé de plus de 200 m.
   `POST …/route-generator` n'y puise pas : sa distance libre ne tombe presque jamais sur une tranche. Le site l'affichera
   (une rose des départs habituels, entrée `WEB` nouvelle), l'app non.
