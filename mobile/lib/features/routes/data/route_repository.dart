@@ -8,6 +8,12 @@ import '../../../core/pdl/map/pdl_map_controller.dart';
 import '../domain/gpx_check.dart';
 import '../domain/route_filters.dart';
 
+/// Miroir de `RouteService.MAX_BULK_GEOMETRIES` : au-delà de ce nombre de
+/// slugs, un lot **avec géométrie** fait 400 (docs/LEDGER_*.md API-27).
+/// [RouteRepository.getRoutesBulk] découpe en tranches de cette taille ; un
+/// lot sans géométrie reste borné par `MAX_BULK_SLUGS` (50), en un seul appel.
+const int kRoutesBulkMaxGeometries = 15;
+
 final routeRepositoryProvider = Provider<RouteRepository>((ref) {
   return RouteRepository(ref.watch(routesClientProvider));
 });
@@ -206,21 +212,71 @@ class RouteRepository {
   /// `geometry: false` renvoie les métadonnées seules — nom, distances, liens
   /// d'asset — avec un `tracks` vide et pas d'`extent` : c'est pour les écrans
   /// qui nomment des parcours sans les dessiner.
+  ///
+  /// Avec géométrie, le serveur refuse plus de [kRoutesBulkMaxGeometries]
+  /// slugs par appel (docs/LEDGER_*.md API-27) : au-delà, les slugs
+  /// (dédoublonnés, dans l'ordre) partent en tranches parallèles, les
+  /// `routes` sont recollées dans l'ordre des tranches et l'`extent` est
+  /// l'union de ceux des tranches. Découper, jamais tronquer : une sortie
+  /// peut nommer jusqu'à `kRideRouteSlugCap` parcours.
   Future<RoutesBulkResponse> getRoutesBulk(
     String teamSlug,
     List<String> slugs, {
     bool geometry = true,
-  }) {
+  }) async {
     if (slugs.isEmpty) {
-      return Future<RoutesBulkResponse>.value(
-        RoutesBulkResponse(routes: const <RouteDetailDto>[], extent: null),
+      return RoutesBulkResponse(routes: const <RouteDetailDto>[], extent: null);
+    }
+    final List<String> distinct = slugs.toSet().toList();
+    if (!geometry || distinct.length <= kRoutesBulkMaxGeometries) {
+      return _routesClient.getRoutesBulk(
+        teamSlug: teamSlug,
+        // Avec géométrie, le serveur compte les slugs tels quels : 16 slugs
+        // dont un doublon feraient 400 alors qu'ils tiennent en 15.
+        slug: geometry ? distinct : slugs,
+        geometry: geometry,
       );
     }
-    return _routesClient.getRoutesBulk(
-      teamSlug: teamSlug,
-      slug: slugs,
-      geometry: geometry,
+    final List<List<String>> chunks = <List<String>>[
+      for (int i = 0; i < distinct.length; i += kRoutesBulkMaxGeometries)
+        distinct.sublist(
+          i,
+          i + kRoutesBulkMaxGeometries > distinct.length
+              ? distinct.length
+              : i + kRoutesBulkMaxGeometries,
+        ),
+    ];
+    final List<RoutesBulkResponse> responses = await Future.wait(
+      chunks.map(
+        (List<String> chunk) => _routesClient.getRoutesBulk(
+          teamSlug: teamSlug,
+          slug: chunk,
+          geometry: geometry,
+        ),
+      ),
     );
+    return RoutesBulkResponse(
+      routes: <RouteDetailDto>[
+        for (final RoutesBulkResponse r in responses) ...r.routes,
+      ],
+      extent: _unionExtent(responses.map((RoutesBulkResponse r) => r.extent)),
+    );
+  }
+
+  static BoundsDto? _unionExtent(Iterable<BoundsDto?> extents) {
+    BoundsDto? acc;
+    for (final BoundsDto? e in extents) {
+      if (e == null) continue;
+      acc = acc == null
+          ? e
+          : BoundsDto(
+              minLon: e.minLon < acc.minLon ? e.minLon : acc.minLon,
+              minLat: e.minLat < acc.minLat ? e.minLat : acc.minLat,
+              maxLon: e.maxLon > acc.maxLon ? e.maxLon : acc.maxLon,
+              maxLat: e.maxLat > acc.maxLat ? e.maxLat : acc.maxLat,
+            );
+    }
+    return acc;
   }
 
   // ── Écriture (docs/LEDGER_*.md MOB-79) ─────────────────────────────────

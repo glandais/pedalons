@@ -6,7 +6,7 @@ import {
 } from '@/api/endpoints/teams/teams'
 import { prefetchGetRoutesBulkQuery } from '@/api/endpoints/routes/routes'
 import { prefetchListTeamTagsQuery } from '@/api/endpoints/tags/tags'
-import { ROUTES_BULK_MAX_SLUGS } from '@/hooks/useRoutesBulk'
+import { chunk, routesBulkChunkSize } from '@/hooks/useRoutesBulk'
 import { COMMENT_LIST_OPTIONS, getNextCommentPage } from '@/hooks/useComments'
 import type { MembershipFilterValue } from '@/hooks/filters/membership'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
@@ -108,7 +108,10 @@ export async function prefetchPageWindow<P extends { page: number }>(
   await Promise.all(pages.map((page) => run({ ...params, page })))
 }
 
-/** Mirrors `useRoutesBulk`'s own chunking against `ROUTES_BULK_MAX_SLUGS` so the query keys match. */
+/**
+ * Mirrors `useRoutesBulk`'s own chunking (`routesBulkChunkSize`: 15 with geometry, 50 without) so
+ * the query keys match.
+ */
 export async function prefetchRoutesBulkChunked(
   queryClient: QueryClient,
   teamSlug: string,
@@ -119,9 +122,7 @@ export async function prefetchRoutesBulkChunked(
   if (dedupedSlugs.length === 0) return
 
   await Promise.all(
-    Array.from({ length: Math.ceil(dedupedSlugs.length / ROUTES_BULK_MAX_SLUGS) }, (_, i) =>
-      dedupedSlugs.slice(i * ROUTES_BULK_MAX_SLUGS, (i + 1) * ROUTES_BULK_MAX_SLUGS)
-    ).map((slugChunk) =>
+    chunk(dedupedSlugs, routesBulkChunkSize(params?.geometry)).map((slugChunk) =>
       prefetchGetRoutesBulkQuery(queryClient, teamSlug, { ...params, slug: slugChunk })
     )
   )
