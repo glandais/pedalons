@@ -14,6 +14,8 @@ La page **Applications** (lien dans le pied de page du site, **Installer l'appli
 1. Ouvrez la page **Applications**.
 2. Touchez **Télécharger sur l'App Store**, puis installez l'application.
 
+Sur iPhone, le bandeau du site propose aussi l'application mobile : **Télécharger** ouvre l'App Store.
+
 ## Sur Android : l'APK
 
 L'application du Play Store n'est pas encore disponible. En attendant, la page **Applications** propose **APK Android sans Google Play** : téléchargez le fichier et ouvrez-le pour l'installer.
@@ -24,14 +26,14 @@ Cet APK est pensé pour les appareils sans services Google : pas de notification
 
 Le site s'ouvre alors dans sa propre fenêtre, depuis une icône, et reçoit vos notifications. Rien n'est téléchargé depuis un store.
 
-1. Sur téléphone, un bandeau propose d'installer le site. Sur ordinateur, ouvrez la page **Applications** : **Installer l'application** dans le menu de votre compte y mène, comme le lien du pied de page.
+1. Sur un téléphone Android, un bandeau propose d'installer le site. Sur ordinateur, ouvrez la page **Applications** : **Installer l'application** dans le menu de votre compte y mène, comme le lien du pied de page.
 2. Touchez **Installer** (dans le bandeau, ou sur la carte **Application web**) et confirmez dans la fenêtre de votre navigateur.
 
 <!-- capture: install-app-banner — le bandeau d'installation sur téléphone, avec le bouton Installer -->
 
 ### Sur iPhone et iPad
 
-Il n'y a pas d'invite d'installation : **Installer** ouvre les instructions à suivre dans Safari ou votre navigateur.
+Il n'y a pas d'invite d'installation, et le bandeau propose l'application mobile : sur la carte **Application web** de la page **Applications**, **Installer** ouvre les instructions à suivre dans Safari ou votre navigateur.
 
 1. Touchez le bouton Partager, en bas de l'écran ou dans la barre d'adresse.
 2. Choisissez « Sur l'écran d'accueil » (faites défiler si besoin).
