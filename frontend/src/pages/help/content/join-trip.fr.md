@@ -18,7 +18,7 @@ Votre inscription vaut pour toutes les étapes. Sur le site comme dans l'applica
 
 ## Se désinscrire
 
-Sur le site, touchez **Quitter le voyage**. Dans l'application, touchez **Se désinscrire** sous **Personnes inscrites**. Il n'y a pas de confirmation, et vous pouvez vous réinscrire tant que le voyage n'est pas terminé.
+Sur le site, touchez **Quitter le voyage**. Dans l'application, touchez **Se désinscrire** sous **Personnes inscrites** ; ce lien n'apparaît plus une fois le voyage annulé. Il n'y a pas de confirmation, et vous pouvez vous réinscrire tant que le voyage n'est pas terminé.
 
 ## Si vous ne pouvez pas rejoindre un voyage
 

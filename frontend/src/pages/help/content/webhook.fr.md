@@ -4,7 +4,7 @@ Ce qui est annoncé : les nouvelles sorties, les nouveaux voyages et les nouvell
 
 ## Brancher le webhook
 
-Sur le site, touchez **Gérer**, puis l'onglet **Paramètres** : la section **Webhook** suit le formulaire de l'équipe. Dans l'application, touchez **Gérer l'équipe**, puis **Paramètres**, et la ligne **Webhook**, qui ouvre sa propre feuille.
+Sur le site, touchez **Gérer** (la roue dentée sur téléphone), puis l'onglet **Paramètres** : la section **Webhook** suit le formulaire de l'équipe. Dans l'application, touchez la roue dentée (**Gérer l'équipe**), puis **Paramètres**, et la ligne **Webhook**, qui ouvre sa propre feuille.
 
 1. Collez l'adresse dans **URL du webhook**. Elle doit commencer par https et pointer vers une adresse publique.
 2. Choisissez la **Langue** des messages envoyés.
@@ -21,7 +21,7 @@ Touchez **Envoyer un message de test** : un message part tout de suite vers le s
 
 <!-- capture: webhook-test — le résultat d'un message de test réussi -->
 
-La ligne **Dernier envoi** indique l'état du dernier message d'annonce : **Réussi**, **Échec**, **En attente**, **Ignoré**. En cas d'échec, la cause s'affiche dessous. Un message refusé par une erreur du service (5xx), un délai dépassé ou une limite de débit est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
+La ligne **Dernier envoi** indique l'état du dernier message d'annonce : **Réussi**, **Échec**, **En attente**, **En cours** ou **Ignoré**. En cas d'échec, la cause s'affiche dessous. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
 
 ## L'adresse reste secrète
 

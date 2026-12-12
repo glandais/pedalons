@@ -17,7 +17,7 @@ Retirer un groupe où des personnes sont inscrites supprime leurs inscriptions :
 
 <!-- capture: edit-ride-menu — Le menu de gestion d'une sortie publiée -->
 
-Pour la rouvrir, touchez **Restaurer la sortie** sur le site : elle repasse en brouillon, à publier de nouveau. Dans l'application, **Rétablir** la publie directement.
+Pour la rouvrir, touchez **Restaurer la sortie** sur le site : elle repasse en brouillon, à publier de nouveau. Dans l'application, **Rétablir** la publie directement, et toute l'équipe en est de nouveau prévenue, comme pour une publication.
 
 ## Dépublier ou supprimer
 
@@ -40,7 +40,7 @@ Seules les personnes inscrites à la sortie, et encore membres de l'équipe, son
 | Publier une sortie (ou la publier à l'heure programmée)                                                                                               | Toute l'équipe, pas seulement les personnes inscrites                   |
 | Dépublier, supprimer, changer le nom, le texte, les tags, le lieu d'arrivée, un parcours déjà choisi, la vitesse, les places ou la personne capitaine | Personne                                                                |
 
-Un changement d'heure, de lieu ou de parcours n'est envoyé qu'après 5 minutes : plusieurs modifications de suite font une seule notification, et un changement annulé entre-temps n'en fait aucune. Une notification qui arriverait après le départ de la sortie n'est plus envoyée : elle apparaît seulement dans la boîte de réception, déjà marquée lue. Si l'équipe annonce dans une messagerie ([Annoncer dans une messagerie](/aide/annoncer-dans-une-messagerie)), l'annulation, la publication et un changement de date ou de lieu y sont aussi relayés.
+Un changement d'heure, de lieu ou de parcours n'est envoyé qu'après 5 minutes : plusieurs modifications de suite font une seule notification, et un changement annulé entre-temps n'en fait aucune. Une notification qui arriverait après le départ de la sortie n'est plus envoyée : elle apparaît seulement dans la boîte de réception, déjà marquée lue. Si l'équipe annonce dans une messagerie ([Annoncer dans une messagerie](/aide/annoncer-dans-une-messagerie)), l'annulation, la publication et tout changement d'heure, de lieu ou de parcours y sont aussi relayés.
 
 ## Si la modification est refusée
 

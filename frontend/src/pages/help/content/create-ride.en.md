@@ -52,7 +52,7 @@ The app's editor is a plain form: it has no choice of base, no draft saved as yo
 
 1. Tap **Create a ride** in the team's agenda.
 2. To start from a template, tap **Load a template** at the top; redoing a recent ride does not exist in the app, use the website. The template's status is carried over: check it before saving.
-3. Fill in the name (3 to 200 characters), date and time, places, tags, **Visibility** and **Status**: **Draft** or **Published**. For a draft, **Scheduled publication** publishes it by itself.
+3. Fill in the name (3 to 200 characters), date and time, places, tags, **Visibility** and **Status**: **Draft**, **Published** or **Cancelled**. For a draft, **Scheduled publication** publishes it by itself.
 4. Under **Groups**, tap **Add a group**, then set the name, speed, discipline and start time; **Max riders** and the captain when the team has turned them on; tap **Group route** to pick one among the team's. Suggesting, drawing or realigning a route does not exist in the editor: use the website.
 5. Tap **Create ride**.
 

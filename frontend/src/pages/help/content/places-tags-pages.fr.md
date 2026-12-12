@@ -1,13 +1,13 @@
 Il faut le rôle Organisateur pour les lieux, et le rôle Administrateur pour les tags et les pages : un Organisateur ne voit pas les deux autres écrans.
 
-Sur le site, touchez **Gérer**, puis l'onglet voulu. Dans l'application, touchez **Gérer l'équipe**, puis la ligne **Lieux**, **Tags** ou **Pages**.
+Sur le site, touchez **Gérer** (la roue dentée sur téléphone), puis l'onglet voulu. Dans l'application, touchez la roue dentée (**Gérer l'équipe**), puis la ligne **Lieux**, **Tags** ou **Pages**.
 
 ## Les lieux
 
 Un lieu est un point de départ ou d'arrivée qu'on choisit en un geste quand on crée une sortie.
 
 1. Ouvrez **Lieux**, puis touchez **Créer un lieu**.
-2. Saisissez le **Nom** (200 caractères au plus). L'**Adresse** et le **Lien** (une adresse web, 3 à 200 caractères) sont facultatifs.
+2. Saisissez le **Nom** (200 caractères au plus). L'**Adresse** (3 à 200 caractères) et le **Lien** (une adresse web, 3 à 200 caractères) sont facultatifs.
 3. Placez le lieu sur la carte : sur le site, dans **Localisation** ; dans l'application, avec le champ de localisation. Elle est facultative, mais elle donne son fuseau horaire à une sortie qui part de ce lieu.
 4. Cochez **Peut servir de départ**, **Peut servir d'arrivée**, ou les deux.
 5. Touchez **Créer** sur le site, **Ajouter** dans l'application.

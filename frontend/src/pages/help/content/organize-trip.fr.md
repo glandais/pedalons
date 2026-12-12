@@ -26,9 +26,9 @@ Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les ét
 
 ## Publier, annuler, modifier
 
-Le **Statut** se règle dans le formulaire : **Brouillon**, **Publié** ou **Annulé**. Pour un brouillon, **Publication programmée** le publie tout seul à une date future ; dans l'application, la ligne affiche **Publier à la main** tant qu'aucune date n'est choisie. Sur la page du voyage, **Publier**, **Dépublier**, **Annuler le voyage** et **Restaurer le voyage** changent le statut ; un voyage restauré redevient un brouillon. Dans l'application, ils sont dans **Gérer le voyage**, avec **Modifier le voyage**, et **Restaurer le voyage** s'y appelle **Rétablir**. Un voyage annulé reste visible, marqué annulé, et n'accepte plus d'inscription.
+Le **Statut** se règle dans le formulaire : **Brouillon**, **Publié** ou **Annulé**. Pour un brouillon, **Publication programmée** le publie tout seul à une date future ; dans l'application, la ligne affiche **Publier à la main** tant qu'aucune date n'est choisie. Sur la page du voyage, **Publier**, **Dépublier**, **Annuler le voyage** et **Restaurer le voyage** changent le statut ; un voyage restauré redevient un brouillon. Dans l'application, ces actions sont dans **Gérer le voyage** (bouton ⋯), et **Rétablir** y remet directement le voyage en ligne ; le crayon ouvre la modification. Un voyage annulé reste visible, marqué annulé, et n'accepte plus d'inscription.
 
-La **Visibilité** est **Public**, **Non répertorié** ou **Équipe uniquement** ; les choix offerts dépendent de l'équipe. Voir [Participer à un voyage](/aide/participer-a-un-voyage) pour ce que voient les membres.
+La **Visibilité** est **Public**, **Non répertorié** ou **Équipe uniquement**. Voir [Participer à un voyage](/aide/participer-a-un-voyage) pour ce que voient les membres.
 
 ## Si l'enregistrement est refusé
 

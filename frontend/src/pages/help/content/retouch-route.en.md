@@ -32,15 +32,15 @@ Up to three suggestions appear, each with its distance before and after, its ele
 Nothing is saved yet. To keep one:
 
 - **Open in the editor** makes it a new route, named after the original with "(adjusted)": check it, then tap **Create route**.
-- **Replace the track** opens this route in its editor with the suggested track; tap **Save changes**. On the website, this button appears only if you can edit the route and it has a single track. The rides that use this route then follow the new track.
+- **Replace the track** opens this route in its editor with the suggested track; tap **Save changes**. This button appears only if you can edit the route and it has a single track. The rides that use this route then follow the new track.
 
 Suggesting does not count in the team's saves of the month; saving a suggestion does (see [Add a route](/help/add-a-route) and [Understand the plans](/help/understand-the-plans)).
 
 ## If the retouch does not work
 
-### The Adjust button is greyed out
+### Adjust is greyed out
 
-The route is still being analysed: the retouch will be possible afterwards. Try again later.
+The **Adjust** line of the menu stays greyed out while the route is being analysed: the retouch will be possible afterwards. Try again later.
 
 ### No suggestion
 

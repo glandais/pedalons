@@ -25,13 +25,13 @@ L'adresse que vous choisissez n'est jamais montrée telle quelle : les membres v
 
 <!-- capture: ads-contact — la fenêtre de réponse à une annonce, avec l'avertissement sur l'adresse e-mail -->
 
-Votre message part par e-mail vers la personne qui a publié l'annonce, sans que son adresse apparaisse : elle ne vous est jamais communiquée. En revanche, la sienne vous répond directement, donc elle voit votre adresse. La fenêtre vous le rappelle avant l'envoi. Vous n'avez pas ce bouton sur votre propre annonce.
+Votre message part par e-mail vers la personne qui a publié l'annonce, son adresse ne vous est jamais communiquée. En revanche, elle voit la vôtre et peut vous répondre directement. La fenêtre vous le rappelle avant l'envoi. Vous n'avez pas ce bouton sur votre propre annonce.
 
 Chaque personne peut envoyer 10 messages par heure.
 
 ## Modifier ou supprimer une annonce
 
-Sur l'annonce, touchez **Modifier** (le menu à côté sur le site) ; dans l'application, touchez **Modifier l'annonce** ou **Gérer l'annonce**. Vous y trouvez aussi **Publier**, **Dépublier** et **Supprimer** (**Supprimer l'annonce** dans l'application). Une annonce supprimée disparaît des listes ; le rôle Administrateur peut la **Restaurer** ou la **Supprimer définitivement** (ses photos sont alors effacées, c'est irréversible).
+Sur l'annonce, touchez **Modifier** (le menu à côté sur le site) ; dans l'application, touchez **Modifier l'annonce** ou **Gérer l'annonce**. Vous y trouvez aussi **Publier**, **Dépublier** et **Supprimer** (**Supprimer l'annonce** dans l'application). Une annonce supprimée disparaît des listes ; le rôle Administrateur peut la **Restaurer** (**Restaurer l'annonce** dans l'application) ou la **Supprimer définitivement** (ses photos sont alors effacées, c'est irréversible).
 
 Une annonce se modifie par la personne qui l'a publiée, tant qu'elle est membre, ou par le rôle Administrateur de l'équipe, pour toutes les annonces.
 

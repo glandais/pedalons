@@ -5,11 +5,11 @@ Aucun rôle n'est nécessaire pour lire un parcours : il suffit qu'il vous soit 
 Sur le site, ouvrez **Parcours** sur la page d'une équipe, ou **Explorer** pour parcourir ceux de toutes les équipes. Dans l'application, ouvrez l'onglet **Parcours** de l'équipe, ou **Explorer**.
 
 1. Saisissez un mot dans la recherche : « Rechercher un parcours… ».
-2. Touchez **Filtres** pour affiner : **Distance**, **Dénivelé positif**, **Relief** (**Plat**, **Vallonné** ou **Montagneux**), **Direction du vent**, **Type de revêtement** (**Revêtement** dans l'application) et, dans les parcours d'une équipe, ses tags.
+2. Touchez **Filtres** pour affiner : **Distance**, **Dénivelé positif**, **Relief** (**Plat**, **Vallonné** ou **Montagneux**), **Direction du vent**, **Type de revêtement** (**Revêtement** dans l'application). Dans les parcours d'une équipe, ses tags affinent aussi : sur le site, ils se choisissent sous le bouton **Filtres** ; dans l'application, dans la même fenêtre.
 3. Choisissez l'ordre : distance, dénivelé, relief ou date de modification, croissant ou décroissant.
 4. Passez de **Vignettes** à **Lignes** ou **Carte** avec le sélecteur au-dessus de la liste.
 
-Sur **Explorer**, quand vous avez ouvert une session, la portée limite la liste aux équipes dont vous êtes membre, organisateur ou administrateur. Dans l'application, sur la vue **Carte**, **Autour de moi** ne garde que les parcours proches de vous.
+Sur **Explorer**, quand vous avez ouvert une session, la portée limite la liste aux équipes dont vous êtes membre, ou celles où vous avez le rôle Organisateur ou Administrateur. Dans l'application, sur la vue **Carte**, **Autour de moi** ne garde que les parcours proches de vous.
 
 <!-- capture: find-route-list — la liste des parcours d'une équipe, avec la recherche, le bouton Filtres et le sélecteur d'affichage -->
 

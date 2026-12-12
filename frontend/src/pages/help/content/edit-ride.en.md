@@ -17,7 +17,7 @@ Removing a group that has people signed up deletes their registrations: a confir
 
 <!-- capture: edit-ride-menu — The management menu of a published ride -->
 
-To reopen it, tap **Restore Ride** on the website: it goes back to draft, to be published again. In the app, **Reinstate** publishes it straight away.
+To reopen it, tap **Restore Ride** on the website: it goes back to draft, to be published again. In the app, **Reinstate** publishes it straight away, and the whole team is told again, as for a publication.
 
 ## Unpublish or delete
 
@@ -40,7 +40,7 @@ Only the people signed up to the ride, and still members of the team, are told o
 | Publish a ride (or let it publish at the scheduled time)                                                                  | The whole team, not only people signed up                               |
 | Unpublish, delete, change the name, text, tags, end place, a route already chosen, the speed, the capacity or the captain | Nobody                                                                  |
 
-A change of time, place or route is only sent after 5 minutes: several edits in a row make one notification, and a change undone in the meantime makes none. A notification that would arrive after the ride has left is no longer sent: it only appears in the inbox, already marked read. If the team announces in a chat app ([Announce in a chat app](/help/announce-in-a-chat-app)), the cancellation, the publication and a change of date or place are relayed there too.
+A change of time, place or route is only sent after 5 minutes: several edits in a row make one notification, and a change undone in the meantime makes none. A notification that would arrive after the ride has left is no longer sent: it only appears in the inbox, already marked read. If the team announces in a chat app ([Announce in a chat app](/help/announce-in-a-chat-app)), the cancellation, the publication and any change of time, place or route are relayed there too.
 
 ## If the change is refused
 

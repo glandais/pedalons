@@ -1,13 +1,13 @@
 You need the Organizer role for places, and the Administrator role for tags and pages: an Organizer does not see the other two screens.
 
-On the site, tap **Manage**, then the tab you need. In the app, tap **Manage the team**, then the **Places**, **Tags** or **Pages** row.
+On the site, tap **Manage** (the cog on a phone), then the tab you need. In the app, tap the cog (**Manage the team**), then the **Places**, **Tags** or **Pages** row.
 
 ## Places
 
 A place is a start or finish point you pick in one tap when you create a ride.
 
 1. Open **Places**, then tap **Create a place**.
-2. Enter the **Name** (200 characters at most). The **Address** and the **Link** (a web address, 3 to 200 characters) are optional.
+2. Enter the **Name** (200 characters at most). The **Address** (3 to 200 characters) and the **Link** (a web address, 3 to 200 characters) are optional.
 3. Put the place on the map: on the site, in **Location**; in the app, with the location field. It is optional, but it gives its time zone to a ride starting from this place.
 4. Tick **Can be used as start**, **Can be used as end**, or both.
 5. Tap **Create** on the site, **Add** in the app.
