@@ -508,18 +508,21 @@ void main() {
 
     container.read(tripMapColorModeProvider(key).notifier).state =
         RouteColorBy.surface;
-    setTripMapWindMode(widgetRef, key, false);
+    setTripMapColorBy(widgetRef, key, TripMapColorBy.stages);
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.surface);
 
-    setTripMapWindMode(widgetRef, key, true);
+    setTripMapColorBy(widgetRef, key, TripMapColorBy.wind);
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.wind);
-    setTripMapWindMode(widgetRef, key, false);
+    setTripMapColorBy(widgetRef, key, TripMapColorBy.stages);
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
 
-    // Difficulté vient de la même famille : l'éteindre ramène sur la pente.
-    container.read(tripMapColorModeProvider(key).notifier).state =
-        RouteColorBy.difficulty;
-    setTripMapWindMode(widgetRef, key, false);
+    // Difficulté vient de la même famille : « Étapes » ramène sur la pente.
+    setTripMapColorBy(widgetRef, key, TripMapColorBy.difficulty);
+    expect(
+      container.read(tripMapColorModeProvider(key)),
+      RouteColorBy.difficulty,
+    );
+    setTripMapColorBy(widgetRef, key, TripMapColorBy.stages);
     expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
   });
 

@@ -7,6 +7,7 @@ import '../../../../core/pdl/elevation/elevation_samples.dart';
 import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_tokens.dart';
+import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/trace_legend.dart';
 import '../../../routes/domain/track_surfaces.dart';
@@ -18,7 +19,8 @@ import '../../providers/trip_tracks_provider.dart';
 
 /// Le profil du voyage entier et son échelle ([TraceProfile]), sur la page et
 /// dans le tiroir du plein écran (docs/LEDGER_*.md MOB-224) : coloré par la
-/// pente, avec la bande du vent de chaque étape en Météo. Aucun appel de plus :
+/// pente, avec la bande du vent de chaque étape en Météo, ou par la pente
+/// équivalente en Difficulté (ledger `WEB-247`). Aucun appel de plus :
 /// les géométries viennent du lot de la carte.
 class TripProfile extends ConsumerWidget {
   const TripProfile({
@@ -41,18 +43,32 @@ class TripProfile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final MapTone tone = toneOfBrightness(Theme.of(context).brightness);
+    final WindColoring? coloring = watchTripMapWindColoring(ref, tripKey);
     return TraceProfile(
       samples: ref
           .watch(tripElevationProvider(tripKey))
           .whenData<ElevationSamples?>((TripElevation? e) => e?.samples),
-      mode: watchTripMapWindMode(ref, tripKey)
-          ? RouteColorBy.wind
-          : RouteColorBy.grade,
+      mode: switch (coloring) {
+        WindColoring.wind => RouteColorBy.wind,
+        WindColoring.difficulty => RouteColorBy.difficulty,
+        null => RouteColorBy.grade,
+      },
       onRetry: () => ref.invalidate(tripTracksProvider(tripKey)),
       grades: ref.watch(tripGradeBarsProvider((key: tripKey, tone: tone))),
       surfaces: ref.watch(tripSurfaceBarsProvider(tripKey)),
-      wind: ref.watch(tripWindBarsProvider((key: tripKey, tone: tone))),
-      windLegend: watchTripWindLegend(ref, tripKey, trip),
+      wind: ref.watch(
+        tripWindBarsProvider((
+          key: tripKey,
+          tone: tone,
+          coloring: coloring ?? WindColoring.wind,
+        )),
+      ),
+      windLegend: watchTripWindLegend(
+        ref,
+        tripKey,
+        trip,
+        coloring: coloring ?? WindColoring.wind,
+      ),
       cursor: cursor,
       height: height,
       profileKey: profileKey,
@@ -60,7 +76,8 @@ class TripProfile extends ConsumerWidget {
   }
 }
 
-/// La légende du vent des étapes de [trip], sans celles de [hidden] : leurs
+/// La légende du vent des étapes de [trip] dans le mode [coloring], sans
+/// celles de [hidden] : leurs
 /// parts **additionnées**, et ce qu'elles recouvrent — toutes les étapes
 /// tracées, ou seulement celles qui ont une prévision (une étape partie ou trop
 /// lointaine n'en a pas). `null` quand aucune étape colorée n'est dessinée.
@@ -69,6 +86,7 @@ WindLegend? watchTripWindLegend(
   TripKey tripKey,
   TripDto trip, {
   Set<String> hidden = const <String>{},
+  WindColoring coloring = WindColoring.wind,
 }) {
   final TripTracksState state = ref.watch(tripTracksProvider(tripKey));
   final TripWeatherDto? weather = watchTripMapWeather(ref, tripKey, trip);
@@ -101,6 +119,7 @@ WindLegend? watchTripWindLegend(
         );
   return WindLegend.combined(
     <WeatherLegDto>[for (final TripStageDto s in colored) windLegs[s.id]!],
+    coloring: coloring,
     scopeNote: scope,
     unknownWind:
         colored.length < drawn.length ||

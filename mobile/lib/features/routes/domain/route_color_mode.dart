@@ -9,9 +9,9 @@ import 'track_surfaces.dart';
 /// * il ne propose que les modes disponibles — le revêtement quand une piste
 ///   l'a ([hasTrackSurfaces]), Météo quand le leg a une prévision à montrer ;
 /// * Météo n'est jamais le mode par défaut : le choix part sur la pente ;
-///   Difficulté (ledger `WEB-247`) se pose à côté de Météo, jamais par défaut
-///   non plus, et n'est pas proposée sur une carte à une couleur par couche
-///   (`layered`) ;
+///   Difficulté (ledger `WEB-247`) se pose à côté de Météo, partout où Météo
+///   l'est — une carte à plusieurs tracés comprise, comme au site depuis le
+///   11 décembre 2026 —, jamais par défaut non plus ;
 /// * un mode devenu indisponible (revêtement absent, prévision perdue) se lit
 ///   comme la pente ([resolveRouteColorBy]) ;
 /// * le profil suit Pente | Revêtement, et reste sur la pente en Météo et en
@@ -22,12 +22,11 @@ import 'track_surfaces.dart';
 List<RouteColorBy> routeColorModes({
   required bool surfaces,
   required bool wind,
-  bool layered = false,
 }) => <RouteColorBy>[
   RouteColorBy.grade,
   if (surfaces) RouteColorBy.surface,
   if (wind) RouteColorBy.wind,
-  if (wind && !layered) RouteColorBy.difficulty,
+  if (wind) RouteColorBy.difficulty,
 ];
 
 /// Ce que colore le vent du leg dans [mode] : le vent (Météo), la pente

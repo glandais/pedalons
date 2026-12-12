@@ -58,12 +58,13 @@ void dropWindMode(WidgetRef ref, RideKey key) {
   if (mode.state.usesWind) mode.state = RouteColorBy.grade;
 }
 
-/// Allume ([on]) le mode « Météo » de [rideMapColorModeProvider], ou le
-/// ramène sur la pente ([dropWindMode]) : « Parcours | Météo », sur une carte à
-/// une couleur par parcours.
-void setRideMapWindMode(WidgetRef ref, RideKey key, bool on) {
-  if (on) {
-    ref.read(rideMapColorModeProvider(key).notifier).state = RouteColorBy.wind;
+/// Pose le mode [mode] choisi sur une carte à une couleur par parcours —
+/// « Parcours | Météo | Difficulté » (ledgers `MOB-224`, `WEB-247`) : Météo ou
+/// Difficulté se posent tels quels, « Parcours » ramène sur la pente
+/// ([dropWindMode]).
+void setRideMapLayeredMode(WidgetRef ref, RideKey key, RouteColorBy mode) {
+  if (mode.usesWind) {
+    ref.read(rideMapColorModeProvider(key).notifier).state = mode;
   } else {
     dropWindMode(ref, key);
   }

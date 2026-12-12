@@ -875,11 +875,11 @@ void main() {
       // Inscrite dans un groupe qui a une prévision : « Météo » dans
       // l'interrupteur du profil (docs/LEDGER_*.md MOB-152).
       expect(find.byKey(keys.routeDetail.colorByMode('wind')), findsOneWidget);
-      // Une carte à une couleur par couche n'a pas de Difficulté (ledger
-      // `WEB-247`).
+      // Et « Difficulté » à côté, comme au site, sur une carte à une couleur
+      // par couche aussi (ledger `WEB-247`).
       expect(
         find.byKey(keys.routeDetail.colorByMode('difficulty')),
-        findsNothing,
+        findsOneWidget,
       );
       // Plus de carte météo au-dessus de la carte, ni de bloc méta.
       expect(find.text('Voir la liste'), findsNothing);

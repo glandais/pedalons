@@ -194,13 +194,15 @@ final tripSurfaceBarsProvider = Provider.family<List<TrackSurface?>?, TripKey>((
   return hasTrackSurfaces(tracks) ? barSurfaces(e.samples, tracks) : null;
 }, isAutoDispose: true);
 
-/// Le vent sous chaque barre du profil global : chaque étape lit **son** leg,
-/// une étape sans prévision reste inconnue. `null` sans profil ni prévision.
+/// Le vent sous chaque barre du profil global, coloré pour `coloring` (Météo
+/// ou Difficulté, ledger `WEB-247`) : chaque étape lit **son** leg, une étape
+/// sans prévision reste inconnue — au bleu neutre dans les deux modes. `null`
+/// sans profil ni prévision.
 final tripWindBarsProvider =
-    Provider.family<WindBars?, ({TripKey key, MapTone tone})>((
-      Ref ref,
-      ({TripKey key, MapTone tone}) arg,
-    ) {
+    Provider.family<
+      WindBars?,
+      ({TripKey key, MapTone tone, WindColoring coloring})
+    >((Ref ref, ({TripKey key, MapTone tone, WindColoring coloring}) arg) {
       final TripDto? trip = ref.watch(tripDetailProvider(arg.key)).value;
       final TripElevation? e = ref.watch(tripElevationProvider(arg.key)).value;
       // Un voyage terminé ou annulé ne demande même pas sa météo.
@@ -216,12 +218,18 @@ final tripWindBarsProvider =
       )) {
         return null;
       }
-      return windBarsOf(e.samples, e.tracks, <List<PointWind?>>[
-        for (final TripElevationStage s in e.stages)
-          if (legs[s.stageId] case final WeatherLegDto leg)
-            ...pointRelativeWinds(s.route.lines, leg.checkpoints)
-          else
-            for (final TrackDto t in s.tracks)
-              List<PointWind?>.filled(t.line.coordinates.length, null),
-      ], palette: MapPalette.of(arg.tone));
+      return windBarsOf(
+        e.samples,
+        e.tracks,
+        <List<PointWind?>>[
+          for (final TripElevationStage s in e.stages)
+            if (legs[s.stageId] case final WeatherLegDto leg)
+              ...pointRelativeWinds(s.route.lines, leg.checkpoints)
+            else
+              for (final TrackDto t in s.tracks)
+                List<PointWind?>.filled(t.line.coordinates.length, null),
+        ],
+        palette: MapPalette.of(arg.tone),
+        coloring: arg.coloring,
+      );
     }, isAutoDispose: true);

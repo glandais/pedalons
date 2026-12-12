@@ -7,8 +7,10 @@ import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/routes/domain/route_color_mode.dart';
 import 'package:pedalons/features/routes/domain/route_elevation_builder.dart';
 import 'package:pedalons/features/routes/domain/route_wind.dart';
+import 'package:pedalons/features/routes/domain/shown_route.dart';
 import 'package:pedalons/features/routes/domain/trace_legend.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
 import 'package:pedalons/features/routes/presentation/widgets/trace_legend.dart';
@@ -18,6 +20,7 @@ import 'package:pedalons/keys.dart';
 import '../../dev/support/gallery_fonts.dart';
 import '../../support/localization.dart';
 import '../rides/ride_fixtures.dart';
+import 'route_fixtures.dart';
 
 /// La légende unique des tracés (ledger `MOB-223`), les valeurs du site
 /// (`frontend/src/lib/traceLegend.test.ts`).
@@ -27,6 +30,61 @@ void main() {
     // Les vraies polices : celle des tests est bien plus large qu'Inter, et
     // l'écart entre les repères se mesure.
     await loadGalleryFonts();
+  });
+
+  group('traceLegendOf', () {
+    // 30 km plein nord sur le plat ; la prévision s'arrête à 15 km.
+    final ShownRoute route = fixtureRouteDetail(
+      tracks: <TrackDto>[
+        TrackDto(
+          line: GeoJsonLineString(
+            type: GeoJsonLineStringTypeType.lineString,
+            coordinates: <List<double>>[
+              for (int i = 0; i <= 30; i++)
+                <double>[5, 45 + i * 0.009, 300, i * 1000.0],
+            ],
+          ),
+          climbs: const <ClimbDto>[],
+        ),
+      ],
+    ).shown;
+    final WeatherLegDto full = fixtureWindLeg();
+    final WeatherLegDto cut = full.copyWith(
+      checkpoints: <WeatherCheckpointDto>[
+        full.checkpoints[0],
+        full.checkpoints[1],
+        full.checkpoints[2].copyWith(weather: null),
+        full.checkpoints[3].copyWith(weather: null),
+      ],
+    );
+
+    for (final RouteColorBy mode in <RouteColorBy>[
+      RouteColorBy.wind,
+      RouteColorBy.difficulty,
+    ]) {
+      test('${mode.name} : « Vent inconnu » quand la prévision manque en '
+          'route (ledger `WEB-247`)', () {
+        final WindLegend legend =
+            traceLegendOf(mode, route, windLeg: cut) as WindLegend;
+        expect(legend.unknownWind, isTrue);
+        expect(legend.coloring, windColoringOf(mode));
+        expect(
+          (traceLegendOf(mode, route, windLeg: full) as WindLegend).unknownWind,
+          isFalse,
+        );
+      });
+    }
+
+    test('l\'échantillon suit le tracé : la rampe du vent ou de la pente', () {
+      expect(
+        windColoringRamp(WindColoring.wind, MapPalette.light),
+        windRampColors(MapPalette.light),
+      );
+      expect(
+        windColoringRamp(WindColoring.difficulty, MapPalette.dark),
+        slopeRampColors(MapPalette.dark),
+      );
+    });
   });
 
   group('rampes', () {

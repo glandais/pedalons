@@ -27,8 +27,8 @@ import 'ride_groups_map.dart';
 /// 2. la carte pleine largeur, à `PdlMetrics.detailMapHeight` ([RideGroupsMap]) ;
 /// 3. l'interrupteur de la carte, de son plein écran et du profil
 ///    ([RideMapColorSwitch]) : Pente | Revêtement | Météo | Difficulté (ledger
-///    `MOB-105`), ou « Parcours | Météo » sur une carte à une couleur par
-///    parcours (ledger `MOB-224`) ;
+///    `MOB-105`), ou « Parcours | Météo | Difficulté » sur une carte à une
+///    couleur par parcours (ledgers `MOB-224`, `WEB-247`) ;
 /// 4. « Profil » et son ⓘ (la source des altitudes), le profil à
 ///    `PdlMetrics.detailElevation`, la barre de revêtement, sa légende et son
 ///    ⓘ (OpenStreetMap), sauf sur une carte à plusieurs parcours —
@@ -50,7 +50,7 @@ import 'ride_groups_map.dart';
 /// * **sortie sans groupe** — [group] nul : le parcours de la sortie ;
 /// * **plusieurs groupes, vue « Tous »** — [group] le groupe sélectionné,
 ///   [actions] faux : toutes les couches, la pilule du groupe affiché, et
-///   « Parcours | Météo » quand la personne est inscrite dans un groupe
+///   « Parcours | Météo | Difficulté » quand la personne est inscrite dans un groupe
 ///   qui a une prévision : le vent sur le parcours de **son** groupe
 ///   ([weatherLeg], le leg de ce groupe-là) —, « Profil du groupe
 ///   sélectionné » ([profileTitle]) ; ni « Détails » ni légende — le groupe affiché se choisit par sa carte de groupe (KIT §8).

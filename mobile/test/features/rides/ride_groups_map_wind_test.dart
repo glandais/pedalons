@@ -409,6 +409,36 @@ void main() {
     expect(find.text('Vent inconnu'), findsOneWidget);
   });
 
+  testWidgets('Difficulté : un tronçon sans vent connu prend le bleu neutre, '
+      'jamais la couleur de sa seule pente (ledger `WEB-247`)', (
+    WidgetTester tester,
+  ) async {
+    final WeatherLegDto leg = fixtureWindLeg();
+    await pump(
+      tester,
+      mode: RouteColorBy.difficulty,
+      leg: leg.copyWith(
+        checkpoints: <WeatherCheckpointDto>[
+          leg.checkpoints[0],
+          leg.checkpoints[1],
+          leg.checkpoints[2].copyWith(weather: null),
+          leg.checkpoints[3].copyWith(weather: null),
+        ],
+      ),
+    );
+
+    final List<Color> colors = track(tester).segmentColors!;
+    // Avant 15 km, face au vent sur le plat : une montée équivalente.
+    expect(
+      colors.sublist(0, 15),
+      everyElement(isNot(MapPalette.light.slopeNeutral)),
+    );
+    expect(colors.sublist(15), everyElement(MapPalette.light.slopeNeutral));
+
+    await openLegend(tester);
+    expect(find.text('Vent inconnu'), findsOneWidget);
+  });
+
   for (final String status in <String>[
     'NOT_YET_AVAILABLE',
     'NO_LOCATION',

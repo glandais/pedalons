@@ -132,24 +132,25 @@ List<List<double?>> smoothedGrades(List<List<List<double>>> lines) {
 }
 
 /// La pente équivalente, en %, de chaque point (une liste par ligne) ; `null`
-/// là où la pente est inconnue.
+/// là où la pente **ou le vent** est inconnu — la pente seule passerait pour
+/// une difficulté par temps calme (`docs/LEDGER_*.md WEB-247`, la règle de
+/// `pointDifficulties` au site).
 List<List<double?>> pointDifficulties(
   List<List<List<double>>> lines,
-  List<List<PointWind?>>? winds,
+  List<List<PointWind?>> winds,
 ) {
   final List<List<double?>> grades = smoothedGrades(lines);
   return <List<double?>>[
     for (int t = 0; t < grades.length; t++)
       <double?>[
         for (int i = 0; i < grades[t].length; i++)
-          grades[t][i] == null
-              ? null
-              : difficultyOf(
-                  grades[t][i]!,
-                  winds != null && t < winds.length && i < winds[t].length
-                      ? winds[t][i]
-                      : null,
-                ),
+          _difficultyAt(
+            grades[t][i],
+            t < winds.length && i < winds[t].length ? winds[t][i] : null,
+          ),
       ],
   ];
 }
+
+double? _difficultyAt(double? grade, PointWind? wind) =>
+    grade == null || wind == null ? null : difficultyOf(grade, wind);

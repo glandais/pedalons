@@ -54,11 +54,11 @@ class WindLegend extends TraceLegendContent {
   /// ancienne » et la vitesse par défaut dès qu'un leg les porte.
   WindLegend.combined(
     List<WeatherLegDto> legs, {
+    this.coloring = WindColoring.wind,
     this.scopeNote,
     this.attribution,
     this.unknownWind = false,
-  }) : coloring = WindColoring.wind,
-       exposure = WindExposureDto(
+  }) : exposure = WindExposureDto(
          head: _sum(legs, (WindExposureDto e) => e.head),
          cross: _sum(legs, (WindExposureDto e) => e.cross),
          tail: _sum(legs, (WindExposureDto e) => e.tail),
@@ -115,8 +115,9 @@ TraceLegendContent traceLegendOf(
         ? WindColoring.difficulty
         : WindColoring.wind,
     attribution: attribution,
-    // En Difficulté, un vent inconnu vaut le calme : rien n'est neutre.
-    unknownWind: mode == RouteColorBy.wind && hasUnknownWind(route, windLeg),
+    // Dans les deux modes : un tronçon sans vent connu est au bleu neutre,
+    // jamais à la couleur de sa seule pente (`docs/LEDGER_*.md WEB-247`).
+    unknownWind: hasUnknownWind(route, windLeg),
   ),
   _ => const GradeLegend(),
 };
@@ -169,3 +170,12 @@ List<Color> windRampColors(MapPalette palette) => <Color>[
   for (int i = 0; i <= 2 * kWindAlignmentSteps; i++)
     palette.windAlignmentColor(1 - i / kWindAlignmentSteps),
 ];
+
+/// La rampe d'un tracé coloré par [coloring] : celle du vent (Météo) ou celle
+/// de la pente (Difficulté) — l'échantillon d'une légende ou d'une pastille
+/// suit le tracé (`rampColors(windColoring, palette)` au site).
+List<Color> windColoringRamp(WindColoring coloring, MapPalette palette) =>
+    switch (coloring) {
+      WindColoring.wind => windRampColors(palette),
+      WindColoring.difficulty => slopeRampColors(palette),
+    };

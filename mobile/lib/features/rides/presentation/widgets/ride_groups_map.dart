@@ -79,11 +79,11 @@ import 'weather_map_layer.dart';
 /// Une sortie à **plusieurs groupes** garde une couleur par couche — comme ses
 /// légendes et sa pilule. Une **sortie solo dont le groupe roule un autre
 /// parcours** que la sortie aussi, comme au site. Ces cartes n'ont que
-/// « Parcours | Météo » ([RideMapColorSwitch], ledger `MOB-224`), et Météo n'y
-/// colore qu'**un** parcours ([rideMapWeatherGroup]) : celui du groupe unique,
+/// « Parcours | Météo | Difficulté » ([RideMapColorSwitch], ledgers `MOB-224`,
+/// `WEB-247`), et Météo ou Difficulté n'y colore qu'**un** parcours ([rideMapWeatherGroup]) : celui du groupe unique,
 /// ou, à plusieurs groupes, celui du groupe où la personne est inscrite (ledger
 /// `MOB-152`) ; les autres passent au bleu neutre, deux couleurs de parcours
-/// étant celles du vent. Inscrite nulle part, pas de mode « Météo », chaque
+/// étant celles du vent. Inscrite nulle part, ni « Météo » ni « Difficulté », chaque
 /// groupe l'a sur sa carte. En plein écran, la légende nomme les parcours, une
 /// case chacun, et le tiroir « Profil » déroule celui en évidence.
 ///
@@ -258,14 +258,18 @@ class RideGroupsMap extends ConsumerWidget {
     );
     final bool windMode = windLeg != null && colorBy.usesWind;
     // Le parcours du groupe se colore comme un parcours — pente, revêtement,
-    // vent —, ou, sur une carte à deux couches, par le vent seulement.
+    // vent, difficulté —, ou, sur une carte à plusieurs couches, par le mode
+    // du vent choisi (Météo ou Difficulté, `docs/LEDGER_*.md WEB-247`)
+    // seulement.
     final bool likeRoute = rideMapColorsLikeRoute(ride, focusGroup);
     final RouteColorBy? groupColorBy = weatherGroup == null
         ? null
-        : likeRoute
+        : likeRoute || windMode
         ? colorBy
-        : windMode
-        ? RouteColorBy.wind
+        : null;
+    // La rampe que suivent l'échantillon de la légende et la pastille.
+    final WindColoring? windColoring = windMode
+        ? windColoringOf(colorBy)
         : null;
 
     // Le ton du fond rendu, pas celui du thème : il choisit la palette des
@@ -283,8 +287,9 @@ class RideGroupsMap extends ConsumerWidget {
       weatherSlug,
       context.pdl,
       palette,
-      // En Météo, une couleur de parcours se lirait comme un vent ; sur la
-      // vue d'un groupe, les autres tracés sont en bleu neutre.
+      // En Météo ou en Difficulté, une couleur de parcours se lirait comme un
+      // vent ou une pente ; sur la vue d'un groupe, les autres tracés sont en
+      // bleu neutre.
       neutral: (windMode && !likeRoute) || focus != null,
     );
 
@@ -330,7 +335,7 @@ class RideGroupsMap extends ConsumerWidget {
           ? _pill(
               selectedLayer,
               palette,
-              windMode: windMode,
+              windColoring: windColoring,
               colored: selectedLayer.routeSlug == weatherSlug,
             )
           : null,
@@ -363,7 +368,8 @@ class RideGroupsMap extends ConsumerWidget {
       onStyleSelected: (String id) =>
           ref.read(mapStyleIdProvider.notifier).select(id),
       // Une carte à une couleur par parcours les nomme, avec une case chacun,
-      // et n'explique que le vent, en Météo (ledger `MOB-224`).
+      // et n'explique que le vent, en Météo ou en Difficulté (ledgers
+      // `MOB-224`, `WEB-247`).
       legend: fullscreen
           ? traceMapLegend(
               _legend(colorBy, windLeg, windMode, shown),
@@ -373,7 +379,7 @@ class RideGroupsMap extends ConsumerWidget {
                       layers,
                       geometries,
                       hidden,
-                      windMode,
+                      windColoring,
                       weatherSlug,
                       palette,
                     )
@@ -443,30 +449,34 @@ class RideGroupsMap extends ConsumerWidget {
   }
 
   /// Les parcours à cocher dans la légende ; l'échantillon est le trait de la
-  /// carte : la rampe du vent ou le bleu neutre en Météo.
+  /// carte : en Météo ou en Difficulté ([windColoring]), la rampe du mode pour
+  /// le parcours du groupe, le bleu neutre pour les autres.
   List<TraceOption> _traces(
     List<RideRouteLayer> layers,
     Map<String, RouteDetailDto> geometries,
     Set<String> hidden,
-    bool windMode,
+    WindColoring? windColoring,
     String? weatherSlug,
     MapPalette palette,
-  ) => <TraceOption>[
-    for (final RideRouteLayer l in layers)
-      TraceOption(
-        id: l.routeSlug,
-        label: l.label,
-        distance: geometries[l.routeSlug]?.distance,
-        color: windMode
-            ? palette.slopeNeutral
-            : palette.multiTrackStroke(l.colorIndex).color,
-        dashed: !windMode && palette.multiTrackStroke(l.colorIndex).dashed,
-        ramp: windMode && l.routeSlug == weatherSlug
-            ? windRampColors(palette)
-            : null,
-        visible: !hidden.contains(l.routeSlug),
-      ),
-  ];
+  ) {
+    final bool windMode = windColoring != null;
+    return <TraceOption>[
+      for (final RideRouteLayer l in layers)
+        TraceOption(
+          id: l.routeSlug,
+          label: l.label,
+          distance: geometries[l.routeSlug]?.distance,
+          color: windMode
+              ? palette.slopeNeutral
+              : palette.multiTrackStroke(l.colorIndex).color,
+          dashed: !windMode && palette.multiTrackStroke(l.colorIndex).dashed,
+          ramp: windMode && l.routeSlug == weatherSlug
+              ? windColoringRamp(windColoring, palette)
+              : null,
+          visible: !hidden.contains(l.routeSlug),
+        ),
+    ];
+  }
 
   Widget? _drawer(
     WidgetRef ref, {
@@ -655,9 +665,10 @@ class RideGroupsMap extends ConsumerWidget {
   Widget _pill(
     RideRouteLayer layer,
     MapPalette palette, {
-    required bool windMode,
+    required WindColoring? windColoring,
     required bool colored,
   }) {
+    final bool windMode = windColoring != null;
     final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
       layer.colorIndex,
     );
@@ -667,7 +678,9 @@ class RideGroupsMap extends ConsumerWidget {
       leading: PdlColorTrack(
         color: windMode ? palette.slopeNeutral : stroke.color,
         dashed: !windMode && stroke.dashed,
-        ramp: windMode && colored ? windRampColors(palette) : null,
+        ramp: windMode && colored
+            ? windColoringRamp(windColoring, palette)
+            : null,
         casing: palette.casing,
         shape: windMode && colored
             ? PdlColorTrackShape.sample
@@ -857,10 +870,10 @@ bool rideMapShowsKmMarkers(RideDto ride, RideGroupDto? focusGroup) =>
 /// Carte colorée comme un parcours ([rideMapColorsLikeRoute]) : la pente
 /// toujours ; le revêtement quand le parcours du groupe l'a ; Météo quand
 /// [weatherLeg] a une prévision à montrer, puis Difficulté (ledger `WEB-247`),
-/// qui l'accompagne. Sortie à plusieurs groupes : la
-/// pente — c'est-à-dire la couleur des couches — et Météo, quand le parcours
-/// du groupe a une prévision et est dessiné (pas décoché dans la
-/// légende) ; pas de revêtement ni de Difficulté, la carte ne les montre pas. De même, pour le parcours du groupe où la personne est
+/// qui l'accompagne. Sortie à plusieurs couches : la
+/// pente — c'est-à-dire la couleur des couches —, Météo et Difficulté, quand
+/// le parcours du groupe a une prévision et est dessiné (pas décoché dans la
+/// légende) ; pas de revêtement, la carte ne le montre pas. De même, pour le parcours du groupe où la personne est
 /// inscrite ([rideMapWeatherGroup]) ; inscrite nulle part, la pente seule.
 List<RouteColorBy> rideMapColorModes(
   WidgetRef ref, {
@@ -890,7 +903,6 @@ List<RouteColorBy> rideMapColorModes(
       rideRouteLayers(ride).length > 1 &&
       ref.watch(hiddenRideRoutesProvider(rideKey)).contains(slug);
   return routeColorModes(
-    layered: !rideMapColorsLikeRoute(ride, focusGroup),
     surfaces:
         rideMapColorsLikeRoute(ride, focusGroup) &&
         route != null &&
@@ -902,8 +914,8 @@ List<RouteColorBy> rideMapColorModes(
 /// L'interrupteur de la carte d'une sortie, sous elle et dans le tiroir de son
 /// plein écran, sur le même état ([rideMapColorModeProvider]) : Pente |
 /// Revêtement | Météo | Difficulté quand elle se colore comme un parcours,
-/// « Parcours | Météo » quand elle garde une couleur par parcours (ledger
-/// `MOB-224`).
+/// « Parcours | Météo | Difficulté » quand elle garde une couleur par parcours
+/// (ledgers `MOB-224`, `WEB-247`).
 class RideMapColorSwitch extends ConsumerWidget {
   const RideMapColorSwitch({
     super.key,
@@ -937,11 +949,12 @@ class RideMapColorSwitch extends ConsumerWidget {
           ref.read(rideMapColorModeProvider(rideKey).notifier).state = v;
           return;
         }
-        final bool wind = v == RouteColorBy.wind;
-        setRideMapWindMode(ref, rideKey, wind);
+        setRideMapLayeredMode(ref, rideKey, v);
         // Le vent est celui de mon groupe : son profil sous les yeux.
         final RideGroupDto? group = rideMapWeatherGroup(ride, focusGroup);
-        if (wind && group != null) selectRideGroup(ref, rideKey, group.id);
+        if (v.usesWind && group != null) {
+          selectRideGroup(ref, rideKey, group.id);
+        }
       },
     );
   }

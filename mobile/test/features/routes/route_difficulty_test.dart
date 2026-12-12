@@ -106,4 +106,42 @@ void main() {
       expect(grades, <double?>[null, null]);
     });
   });
+
+  group('pointDifficulties', () {
+    // 1 km à 5 %, un point tous les 100 m.
+    final List<List<double>> line = <List<double>>[
+      for (int i = 0; i <= 10; i++) <double>[0, i * 0.001, i * 5.0, i * 100.0],
+    ];
+    final List<List<List<double>>> lines = <List<List<double>>>[line];
+
+    test('lit ensemble la pente et le vent de chaque point', () {
+      const PointWind wind = PointWind(alignment: -1, speed: 24);
+      final List<double?> values = pointDifficulties(lines, <List<PointWind?>>[
+        <PointWind?>[for (final _ in line) wind],
+      ])[0];
+      final List<double?> grades = smoothedGrades(lines)[0];
+      for (int i = 0; i < values.length; i++) {
+        expect(values[i], difficultyOf(grades[i]!, wind), reason: '$i');
+      }
+    });
+
+    test(
+      'ne sait rien là où le vent est inconnu, plutôt que d’y mettre la pente',
+      () {
+        const PointWind wind = PointWind(alignment: 1, speed: 24);
+        final List<double?> values = pointDifficulties(
+          lines,
+          <List<PointWind?>>[
+            <PointWind?>[
+              for (int i = 0; i < line.length; i++) i < 5 ? wind : null,
+            ],
+          ],
+        )[0];
+        expect(
+          <bool>[for (final double? v in values) v != null],
+          <bool>[for (int i = 0; i < line.length; i++) i < 5],
+        );
+      },
+    );
+  });
 }
