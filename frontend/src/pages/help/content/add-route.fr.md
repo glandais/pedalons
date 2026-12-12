@@ -13,7 +13,7 @@ Un fichier pèse 10 Mo au plus.
 ## Tracer sur la carte
 
 1. Choisissez **Tracer sur la carte**.
-2. Posez des points : le tracé suit les routes. Touchez **Terminer**.
+2. Posez des points : le tracé suit les routes. Pour revenir au premier point, choisissez **Retour au départ** (sur téléphone, dans le menu **Plus d'actions** en haut de l'écran). Touchez **Terminer**.
 3. Pour un point de parcours, faites un clic droit sur le tracé (appui long sur téléphone), puis **Ajouter un point de parcours**. Un parcours en compte 500 au plus.
 4. Nommez le parcours et touchez **Créer le parcours**.
 

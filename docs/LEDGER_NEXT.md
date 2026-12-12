@@ -382,7 +382,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
-- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation)
 - **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52`
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
@@ -396,6 +395,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
 
 - **P2** [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement
+- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
@@ -449,6 +449,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
+- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé

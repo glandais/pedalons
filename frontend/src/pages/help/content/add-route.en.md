@@ -13,7 +13,7 @@ A file is at most 10 MB.
 ## Draw on the map
 
 1. Choose **Draw on map**.
-2. Place points: the track follows the roads. Tap **Done**.
+2. Place points: the track follows the roads. To come back to the first point, choose **Back to start** (on a phone, in the **More actions** menu at the top of the screen). Tap **Done**.
 3. For a route point, right-click the track (press and hold on a phone), then **Add a route point**. A route has at most 500.
 4. Name the route and tap **Create route**.
 

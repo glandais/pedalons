@@ -1,8 +1,8 @@
 # Éditeur de parcours web — desktop et web mobile
 
-Écrit le 17 octobre 2026, mis à jour le 20 octobre 2026. **État : lots 1 et 2 livrés le
+Écrit le 17 octobre 2026, mis à jour le 12 décembre 2026. **État : lots 1 et 2 livrés le
 17 octobre 2026 (§5 et §6, A10 compris) ; dans le lot 3, B11, B12, B6, B1 (profil d'édition : B1a le 18, B1b le 19 octobre), B7 et B9 sont livrés ;
-le lot 4 est entamé par C2, C4 (C4a et C4b, livrés le 19 octobre) et C1 (C1a, C1b et C1c, livrés le 19 octobre : C1 est entièrement livré) ; restent le reste du lot 3 (B2, mis de côté) et le lot 4 (C3, conçu le 20 octobre et découpé en C3a à C3h ; C5, C7 ; C6 non attribué).**
+le lot 4 est entamé par C2, C4 (C4a et C4b, livrés le 19 octobre) et C1 (C1a, C1b et C1c, livrés le 19 octobre : C1 est entièrement livré) ; dans B2, B2a (« Retour au départ » et menu « Plus d'actions ») est livré le 12 décembre 2026 ; restent le reste du lot 3 (B2b : inverser et aller-retour, avec l'endpoint de recalage) et le lot 4 (C3, conçu le 20 octobre et découpé en C3a à C3h ; C5, C7 ; C6 non attribué).**
 Ledger `WEB-100` (une seule
 entrée, qui pointe ici) : le suivi fin se fait **dans ce plan**, cases à cocher comprises, pas dans
 le ledger. Une tâche n'en sort vers `LEDGER_NEXT.md` que si elle quitte le périmètre du plan
@@ -95,7 +95,7 @@ Ce que ça change pour ce plan :
   | Restituer une portion du fichier en supprimant un point (C4) | 0 | **livré** (C4a) |
   | Déplacer un point au clavier (B7) | 2 (1 à une extrémité), **au relâchement seulement**, jamais à chaque flèche | **livré** (B7) |
   | Inverser, aller-retour (B2) | **1 ou 2** : un recalage, plus un raccord s'il reste des trous ; 0 en repli sur la géométrie inversée | à faire |
-  | Retour au départ (B2) | 1 | à faire |
+  | Retour au départ (B2a) | 1 ; 0 avec « Ligne droite » | livré le 12 décembre 2026 |
   | Surface par point (C1) | 1, **une fois à l'enregistrement** (`trace_attributes`, facturé à part) | à concevoir |
 - **Les timeouts sont faits** côté Stadia (3 s connexion, 15 s lecture) : §8 n° 3 est à moitié
   fait. Restent un code d'erreur dédié au lieu de `UNKNOWN`, et le contrôle du drapeau sur
@@ -469,7 +469,34 @@ servent), puis B6 (la ligne droite visible), puis B1 et B2.
           (l'objet `Route` change) jusqu'au prochain mouvement de souris, accepté ; le routeur réel
           recale le point précédent sur la route, ce qui fait relire (gratuitement) la ligne droite
           qui y arrive, là où le routeur factice ne le fait pas.
-- [ ] **B2. Inverser, aller-retour, retour au départ** (L, §8 n° 8) — trois opérations dans
+- [x] **B2a. Retour au départ et menu « Plus d'actions »** (livré le 12 décembre 2026, contrat
+      inchangé, pas de backend ; bundle de l'app reconstruit) — `canReturnToStart` et `returnToStart` dans `lib/planner.ts`
+      (un `add` vers une copie du premier point, passé par `executeRouteOperation` : verrou,
+      abandon, erreurs et **une** entrée d'historique) ; **1 requête**, 0 avec la bascule « Ligne
+      droite » ; désactivé sous deux points, pendant un calcul, et quand l'arrivée est à moins de
+      50 m du départ (`RETURN_TO_START_CLOSED_METERS`, tracé déjà fermé). Souris : bouton de
+      `PlannerToolbar`, en tête du groupe fichier / aide (`IconArrowLoopLeft2`). Doigt : menu
+      « Plus d'actions » (`IconDotsVertical`, Mantine `Menu`, cible de 44 px) dans l'**en-tête**
+      du plein écran, à la place de l'icône « Importer », qu'il porte avec « Retour au départ » ;
+      « Effacer » reste à part. La WebView de l'app rend le même `PlannerTouchFullscreen`, mais
+      depuis le bundle versionné `mobile/assets/planner/` (`pnpm build:mobile-planner`, reconstruit
+      avec B2a) : le menu y arrive avec la prochaine build mobile. Aide aux gestes (ligne « Revenir au départ ») et centre d'aide
+      (`add-route`, fr / en) à jour, sans nouvelle capture.
+      Tests : `lib/planner.test.ts` (seuil 49 / 51 m, 1 requête, 0 en ligne droite, tracé importé),
+      `hooks/useRoutePlanner.test.tsx` (une entrée d'historique, annuler / rétablir sans requête,
+      ignoré pendant un calcul), `PlannerToolbar.test.tsx`, `PlannerTouchFullscreen.test.tsx`
+      (nouveau), `RoutePlannerField.test.tsx` ; e2e `gpx-planner` « back to the start (B2a) »
+      (bureau et Pixel 7) et scénarios d'import au doigt passés par le menu — **écrits, pas encore
+      lancés** sur la pile e2e.
+      **Écarts** : le menu « Plus » est dans l'en-tête et non dans la barre du bas (D8) : la barre
+      est pleine à 360 px depuis WEB-157 et WEB-202 ; pas de raccourci clavier (une frappe égarée
+      coûterait une requête facturée, à rouvrir avec B2b) ; seuil de 50 m non mesuré sur de vrais
+      tracés ; départ et arrivée superposés après la boucle (l'arrivée est au-dessus, Tab les
+      distingue). Recette à faire : navigateur, téléphone, WebView de l'app.
+- [ ] **B2b. Inverser, aller-retour** (reste de B2 ; le texte ci-dessous est la conception
+      d'octobre de B2 entier, retour au départ compris, à revoir depuis le moteur de routage
+      Pédalons, `API-217`, avant de faire valider l'endpoint de recalage).
+      **B2. Inverser, aller-retour, retour au départ** (L, §8 n° 8) — trois opérations dans
       `lib/planner.ts`, passées par `executeRouteOperation` pour l'historique. Boutons dans la
       barre, raccourci dans le libellé. Dépend de A9 et de l'endpoint de recalage ci-dessous.
       - **Barre du bas pleine à 360 px depuis B6** (« Effacer » est déjà sorti dans l'en-tête du

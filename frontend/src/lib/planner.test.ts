@@ -14,6 +14,7 @@ vi.mock('@/api/endpoints/router/router', () => ({
 import {
   add,
   appendImport,
+  canReturnToStart,
   computeRoute,
   createRoute,
   directStats,
@@ -33,6 +34,8 @@ import {
   remove,
   rerouteLegs,
   restoreSourceSpan,
+  RETURN_TO_START_CLOSED_METERS,
+  returnToStart,
   routeAscend,
   routedLegs,
   routeFromSources,
@@ -1757,5 +1760,76 @@ describe('recalculation of the routed legs (WEB-202)', () => {
     })
     await expect(rerouteLegs(route, RECALC)).rejects.toThrow('quota')
     expect(routeMock.mock.calls.length).toBeLessThanOrEqual(RECALC_CONCURRENCY)
+  })
+})
+
+describe('back to the start (B2a)', () => {
+  // 0.0001 degree of latitude is ~11.1 m
+  const north = (meters: number): Point => ({ lng: A.lng, lat: A.lat + meters / 111_195 })
+
+  it('is refused on an empty route and on a single point', async () => {
+    expect(canReturnToStart(computeRoute([]))).toBe(false)
+    expect(canReturnToStart(await add(computeRoute([]), A, PROFILE))).toBe(false)
+  })
+
+  it('is refused when the end is within 50 m of the start, offered beyond', () => {
+    expect(RETURN_TO_START_CLOSED_METERS).toBe(50)
+    const at = (m: number) =>
+      createRoute([
+        [A.lng, A.lat, 100],
+        [B.lng, B.lat, 100],
+        [north(m).lng, north(m).lat, 100],
+      ])
+    expect(canReturnToStart(at(49))).toBe(false)
+    expect(canReturnToStart(at(51))).toBe(true)
+  })
+
+  it('routes one last leg from the end to the start: one router request', async () => {
+    const route = await threePointRoute()
+    const closed = await returnToStart(route, PROFILE)
+    expect(routeMock).toHaveBeenCalledTimes(1)
+    expect(routeMock.mock.calls[0][0]).toMatchObject({
+      from: expect.objectContaining({ lng: C.lng, lat: C.lat }),
+      to: { lng: A.lng, lat: A.lat },
+      profile: RouterProfile.FASTBIKE,
+    })
+    expect(manualCoords(closed)).toEqual([
+      [A.lng, A.lat],
+      [B.lng, B.lat],
+      [C.lng, C.lat],
+      [A.lng, A.lat],
+    ])
+    // The new end is a point of its own, not the start
+    expect(closed.points[closed.points.length - 1]).not.toBe(closed.points[0])
+    expect(canReturnToStart(closed)).toBe(false)
+  })
+
+  it('costs no request with the straight line', async () => {
+    const route = await threePointRoute()
+    const closed = await returnToStart(route, PROFILE, true)
+    expect(routeMock).not.toHaveBeenCalled()
+    const last = closed.points[closed.points.length - 1]
+    expect(last).toMatchObject({ lng: A.lng, lat: A.lat, direct: true, manual: true })
+  })
+
+  it('closes an imported trace the same way, leaving the imported points untouched', async () => {
+    const route = createRoute([
+      [A.lng, A.lat, 100],
+      [B.lng, B.lat, 200],
+      [C.lng, C.lat, 300],
+    ])
+    const before = route.points.map((p) => [p.lng, p.lat, p.imported])
+    const closed = await returnToStart(route, PROFILE)
+    expect(routeMock).toHaveBeenCalledTimes(1)
+    const last = closed.points[closed.points.length - 1]
+    expect([last.lng, last.lat]).toEqual([A.lng, A.lat])
+    expect(closed.points.slice(0, before.length).map((p) => [p.lng, p.lat, p.imported])).toEqual(
+      before
+    )
+  })
+
+  it('rejects without a request when the trace is already closed', async () => {
+    await expect(returnToStart(computeRoute([]), PROFILE)).rejects.toThrow()
+    expect(routeMock).not.toHaveBeenCalled()
   })
 })

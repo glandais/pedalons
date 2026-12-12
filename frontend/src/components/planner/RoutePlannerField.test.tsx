@@ -379,14 +379,15 @@ describe('RoutePlannerField', () => {
       expect(notificationShow).not.toHaveBeenCalled()
     })
 
-    it('puts the button in the fullscreen header on a finger', async () => {
+    it('puts the item in the « More actions » menu of the fullscreen header on a finger', async () => {
       setCoarse(true)
       renderField()
       fireEvent.click(screen.getByRole('button', { name: 'planner.draw' }))
       await screen.findByRole('dialog')
       const input = screen.getByTestId('planner-import-input') as HTMLInputElement
       const click = vi.spyOn(input, 'click')
-      fireEvent.click(screen.getByRole('button', { name: 'planner.import' }))
+      fireEvent.click(screen.getByRole('button', { name: 'planner.more' }))
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'planner.import' }))
       expect(click).toHaveBeenCalledTimes(1)
     })
   })
@@ -641,8 +642,8 @@ describe('RoutePlannerField', () => {
         const summary = screen.getByRole('button', { name: 'planner.summary.hideProfile' })
         expect(summary.textContent).toContain('12 km')
         expect(summary.textContent).toContain('+340 m')
-        // Import and Clear stay in the header
-        expect(screen.getByRole('button', { name: 'planner.import' })).toBeTruthy()
+        // « More actions » (import, back to the start) and Clear stay in the header
+        expect(screen.getByRole('button', { name: 'planner.more' })).toBeTruthy()
         expect(screen.getByRole('button', { name: 'planner.clear' })).toBeTruthy()
       } finally {
         plannerState.controlPoints = []

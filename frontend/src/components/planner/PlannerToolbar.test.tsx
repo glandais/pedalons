@@ -91,6 +91,27 @@ describe('PlannerToolbar', () => {
     ])
   })
 
+  it('puts « Retour au départ » ahead of the file when given', () => {
+    const { toolbar } = setup({ onImport: vi.fn(), onReturnToStart: vi.fn() })
+    expect(names(toolbar).slice(-3)).toEqual([
+      'Retour au départ',
+      'Importer un fichier GPX',
+      'Aide : gestes',
+    ])
+  })
+
+  it('disables « Retour au départ » unless allowed, and runs it otherwise', () => {
+    const { toolbar } = setup({ onReturnToStart: vi.fn() })
+    expect(within(toolbar).getByRole('button', { name: 'Retour au départ' })).toBeDisabled()
+    cleanup()
+
+    const { props, toolbar: again } = setup({ onReturnToStart: vi.fn(), canReturnToStart: true })
+    const button = within(again).getByRole('button', { name: 'Retour au départ' })
+    expect(button).toBeEnabled()
+    fireEvent.click(button)
+    expect(props.onReturnToStart).toHaveBeenCalledTimes(1)
+  })
+
   it('disables undo and redo with no history, and runs them otherwise', () => {
     const { toolbar } = setup()
     expect(within(toolbar).getByRole('button', { name: 'Annuler (Ctrl+Z)' })).toBeDisabled()

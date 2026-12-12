@@ -1368,3 +1368,78 @@ describe('useRoutePlanner recalculation (WEB-202)', () => {
     expect(result.current.error).toBeNull()
   })
 })
+
+describe('useRoutePlanner back to the start (B2a)', () => {
+  beforeEach(() => {
+    routeMock.mockReset()
+    localStorage.clear()
+  })
+
+  async function drawThreeStraightPoints() {
+    const hook = renderHook(() => useRoutePlanner())
+    for (const [k, p] of [A, B, C].entries()) {
+      act(() => hook.result.current.addControlPoint(p, true))
+      await waitFor(() => expect(hook.result.current.controlPoints).toHaveLength(k + 1))
+    }
+    return hook
+  }
+
+  it('is not offered under two points', async () => {
+    const { result } = renderHook(() => useRoutePlanner())
+    expect(result.current.canReturnToStart).toBe(false)
+    act(() => result.current.addControlPoint(A, true))
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(1))
+    expect(result.current.canReturnToStart).toBe(false)
+    act(() => result.current.returnToStart())
+    expect(result.current.canUndo).toBe(true) // only the first point's entry
+    expect(result.current.controlPoints).toHaveLength(1)
+  })
+
+  it('is one routed request and one history entry; undo and redo cost none', async () => {
+    routeMock.mockImplementation(async ({ from, to }: { from: typeof A; to: typeof A }) => ({
+      route: {
+        coordinates: [
+          [from.lng, from.lat],
+          [(from.lng + to.lng) / 2, from.lat + 0.001],
+          [to.lng, to.lat],
+        ],
+      },
+    }))
+    const { result } = await drawThreeStraightPoints()
+    expect(result.current.canReturnToStart).toBe(true)
+
+    act(() => result.current.returnToStart())
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(4))
+    expect(routeMock).toHaveBeenCalledTimes(1)
+    expect(routeMock.mock.calls[0][0]).toMatchObject({ to: { lng: A.lng, lat: A.lat } })
+    const end = result.current.controlPoints.at(-1)!
+    expect([end.lng, end.lat]).toEqual([A.lng, A.lat])
+    expect(result.current.canReturnToStart).toBe(false)
+
+    act(() => result.current.undo())
+    expect(result.current.controlPoints).toHaveLength(3)
+    expect(result.current.canReturnToStart).toBe(true)
+    act(() => result.current.redo())
+    expect(result.current.controlPoints).toHaveLength(4)
+    expect(routeMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('draws a straight leg without a request under « Ligne droite »', async () => {
+    const { result } = await drawThreeStraightPoints()
+    act(() => result.current.setDirectMode(true))
+    act(() => result.current.returnToStart())
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(4))
+    expect(routeMock).not.toHaveBeenCalled()
+    expect(result.current.route.points.at(-1)!.direct).toBe(true)
+  })
+
+  it('is disabled and ignored while a calculation runs', async () => {
+    const { result } = await drawThreeStraightPoints()
+    pendingRouter()
+    act(() => result.current.returnToStart())
+    await waitFor(() => expect(result.current.isLoading).toBe(true))
+    expect(result.current.canReturnToStart).toBe(false)
+    act(() => result.current.returnToStart())
+    expect(routeMock).toHaveBeenCalledTimes(1)
+  })
+})
