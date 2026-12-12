@@ -70,6 +70,15 @@ describe('FeedbackModal', () => {
       expect(mutate).not.toHaveBeenCalled()
     })
 
+    it('asks a suggestion for an idea, not a problem', async () => {
+      openModal()
+      fireEvent.click(await screen.findByText('Une suggestion'))
+      send()
+      expect(await screen.findByText(/Décrivez votre idée/)).toBeInTheDocument()
+      expect(screen.queryByText(/Décrivez le problème/)).not.toBeInTheDocument()
+      expect(mutate).not.toHaveBeenCalled()
+    })
+
     it('goes without one when an error is attached, until it no longer is', async () => {
       openModal(true)
       send()

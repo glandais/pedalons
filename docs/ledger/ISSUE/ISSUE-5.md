@@ -5,7 +5,7 @@ status: open
 kind: recette
 priority: P2
 e2e: web:green
-recette: browser:todo prod:todo
+recette: browser:done prod:todo
 verified: 2026-12-12
 ---
 
@@ -40,25 +40,32 @@ calcule avant le masquage propre aux visiteurs, sinon un membre et un visiteur a
 
 ## Reste à faire
 
-Recette, dans un navigateur en navigation privée (sans session), puis en production :
+Recette en production (ou sur staging pour le 8), là où les seuils ne sont pas relevés comme sur la pile e2e
+(`docker-compose.e2e.yml` les porte à 1 000) et où l'IP vient du vrai Traefik :
 
-1. **Pied de page** : « Signaler un problème » ouvre le formulaire ; l'avis « Sans connexion, nous ne pourrons pas vous
-   répondre… » s'affiche ; la description de la case dit « Type de page, version, navigateur et requêtes en échec ».
-2. **Message exigé** : un bug sans message ni erreur jointe ne part pas ; une suggestion non plus.
-3. **Aperçu** : « Voir ce qui sera envoyé » montre `Chrome 1xx · <système>`, un écran réduit (`/equipes/…`), la langue, et
-   du journal les seules requêtes en échec — ni agent utilisateur complet, ni fuseau, ni slug d'équipe.
-4. **Envoi** : le merci s'affiche ; le **4ᵉ** signalement de l'heure depuis le même réseau répond « Réessayez dans … » ;
-   depuis un autre réseau (partage de connexion du téléphone), il part encore. C'est le contrôle de production de
-   `docs/OPERATIONS.md`, « Visitors' feedback » : si l'autre réseau reçoit aussi un 429, tous les visiteurs partagent un
-   compteur.
-5. **Écran d'erreur** : sur une erreur de rendu (par exemple une page cassée en staging), le bouton ouvre le formulaire
-   avec l'erreur jointe, et un bug part alors sans message.
-6. **`/confidentialite`** : l'interrupteur des rapports d'erreur est en haut de la page ; coupé, une erreur provoquée ne
-   produit plus de `POST /api/feedback/errors` (onglet Réseau) ; le réglage survit au rechargement.
-7. **Session retrouvée** : connecté, puis page rechargée, une erreur levée avant le retour du jeton d'accès arrive au nom
-   du membre (le cookie suffit) — l'issue ne porte pas le label `visitor`.
-8. **GitHub** (staging, s'il a un dépôt configuré) : l'issue porte le label `visitor`, le texte est en bloc de code, ni
+1. **Débit** : le **4ᵉ** signalement de l'heure depuis le même réseau répond « Réessayez dans … » ; depuis un autre
+   réseau (partage de connexion du téléphone), il part encore. C'est le contrôle de production de `docs/OPERATIONS.md`,
+   « Visitors' feedback » : si l'autre réseau reçoit aussi un 429, tous les visiteurs partagent un compteur.
+2. **GitHub** (staging, s'il a un dépôt configuré) : l'issue porte le label `visitor`, le texte est en bloc de code, ni
    adresse IP, ni adresse e-mail, ni slug d'équipe n'y figurent ; une erreur vue seulement sans session ne passe
    qu'après celles des membres, 3 par jour au plus.
-9. **App** (`ISSUE-11`) : les mêmes compteurs valent pour l'app sans session — un 4ᵉ signalement depuis l'app, sur le
+3. **App** (`ISSUE-11`) : les mêmes compteurs valent pour l'app sans session — un 4ᵉ signalement depuis l'app, sur le
    réseau qui en a déjà envoyé 3 depuis le site, répond 429.
+
+Recette du 12 décembre 2026 sur la pile e2e (`1908d1116`), Chromium sans session, au bureau :
+
+- pied de page d'une page d'équipe : le formulaire s'ouvre avec l'avis « Sans connexion, nous ne pourrons pas vous
+  répondre… » et la case « Type de page, version, navigateur et requêtes en échec » ;
+- un problème comme une suggestion sans message ne partent pas ; l'aperçu montre `Chrome 159 · macOS`, `/equipes/…`,
+  `fr`, sans agent utilisateur complet, fuseau ni slug ; envoyé, le merci s'affiche (204) ;
+- écran d'erreur (réponse d'API cassée injectée sur la page d'une sortie) : l'erreur part seule (204), « Signaler ce
+  problème » ouvre le formulaire avec « Erreur jointe au signalement », le message devient facultatif et le
+  signalement part sans lui ;
+- `/confidentialite` : l'interrupteur est en haut de la page ; coupé, il survit au rechargement et une erreur
+  provoquée n'envoie plus aucun `POST /api/feedback/errors` ;
+- connecté puis rechargé, une erreur levée au chargement part avec le jeton et arrive en base au nom du membre
+  (`error_occurrences.user_id`), avec son contexte complet de membre.
+
+**Corrigé** le même jour : une suggestion sans texte affichait « Décrivez le problème en quelques mots » ; le message
+suit maintenant le type (« Décrivez votre idée… »), clés `feedback.error.tooShort.BUG` / `.SUGGESTION`, test dans
+`FeedbackModal.test.tsx`.

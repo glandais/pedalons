@@ -68,7 +68,7 @@ export function FeedbackModal() {
       message: (value, values) => {
         const length = value.trim().length
         if (length === 0 && !isMessageRequired(values)) return null
-        if (length < sendFeedbackBodyMessageMin) return t('feedback.error.tooShort')
+        if (length < sendFeedbackBodyMessageMin) return t(`feedback.error.tooShort.${values.kind}`)
         if (length > sendFeedbackBodyMessageMax) return t('feedback.error.tooLong')
         return null
       },
