@@ -490,6 +490,8 @@ class FeedbackVisitorResourceTest extends AbstractResourceTest {
   void anAppsMadeUpVersion_isShownButNeverReopensAnIssue() {
     sendAppError(member(), "StateError", "1.0.0").statusCode(204);
     worker.publishPending(); // #100
+    // summarize() only reads the status of an issue seen again since it was opened.
+    sendAppError(member(), "StateError", "1.0.0").statusCode(204);
     when(github.status(100)).thenReturn(new IssueStatus(true, Instant.now()));
     worker.summarize();
     assertTrue(signatures().getFirst().isIssueClosed());
