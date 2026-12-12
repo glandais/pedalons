@@ -141,17 +141,12 @@ describe('SheetDrawModal (WEB-250)', () => {
       expect(seen.appendPoint).toHaveBeenCalledWith(finish)
     })
 
-    it('reads « Revenir au départ » for a loop', () => {
-      renderWith({ start, finish: start, loop: true })
-      expect(screen.getByTestId('sheet-draw-finish').textContent).toBe('Revenir au départ')
-    })
-
     it('offers it to finish a seeded track by hand too', () => {
       renderWith({ start, finish, seedRouteSlug: 'r1' })
       expect(screen.getByTestId('sheet-draw-finish')).toBeTruthy()
     })
 
-    it('shows no button without a placed finish', () => {
+    it('shows no button without a placed finish, as for a loop', () => {
       renderWith({ start })
       expect(screen.queryByTestId('sheet-draw-finish')).toBeNull()
     })

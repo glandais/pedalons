@@ -17,10 +17,11 @@ interface SheetDrawModalProps {
    * WEB-260). A seeded track keeps its own start.
    */
   start?: GeoPoint
-  /** The ride's finish (its start for a loop): « Finir à l'arrivée » adds it at the end. */
+  /**
+   * The ride's finish, when it is not its start: « Finir à l'arrivée » adds it at the end. A loop
+   * passes none — the planner's own « Retour au départ » closes it (docs/LEDGER_*.md WEB-100).
+   */
   finish?: GeoPoint
-  /** The ride comes back to its start: the button reads « Revenir au départ ». */
-  loop?: boolean
   profile?: RouterProfile
   title: string
   /**
@@ -43,7 +44,6 @@ export function SheetDrawModal({
   team,
   start,
   finish,
-  loop = false,
   profile,
   title,
   seedRouteSlug,
@@ -105,7 +105,7 @@ export function SheetDrawModal({
             {t('routes.create.form.pointCount', { count: pointCount })}
           </Text>
           <Group gap="xs">
-            {/* Never a dead button: absent without a placed finish (docs/LEDGER_*.md WEB-260) */}
+            {/* Never a dead button: absent without a placed finish, or for a loop (docs/LEDGER_*.md WEB-260) */}
             {finish && (
               <Button
                 variant="light"
@@ -114,7 +114,7 @@ export function SheetDrawModal({
                 disabled={pointCount < 2 || busy}
                 onClick={() => plannerRef.current?.appendPoint(finish)}
               >
-                {loop ? t('rides.sheet.draw.backToStart') : t('rides.sheet.draw.toFinish')}
+                {t('rides.sheet.draw.toFinish')}
               </Button>
             )}
             <Button variant="default" onClick={requestClose}>

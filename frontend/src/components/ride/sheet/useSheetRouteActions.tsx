@@ -459,8 +459,7 @@ export function useSheetRouteActions({
           onClose={() => setDraw(null)}
           team={team}
           start={startPoint}
-          finish={isLoop ? startPoint : endPoint}
-          loop={isLoop}
+          finish={isLoop ? undefined : endPoint}
           profile={drawPractice ? practiceRouterProfile(drawPractice) : undefined}
           title={t('rides.sheet.draw.title', { name: subjectOf(drawTarget) })}
           onDone={(payload) => {
@@ -477,8 +476,7 @@ export function useSheetRouteActions({
           onClose={() => setFinishByHand(null)}
           team={team}
           start={startPoint}
-          finish={isLoop ? startPoint : endPoint}
-          loop={isLoop}
+          finish={isLoop ? undefined : endPoint}
           profile={
             targetPractice(groups, finishByHand.target)
               ? practiceRouterProfile(targetPractice(groups, finishByHand.target)!)
@@ -526,6 +524,7 @@ export function useSheetRouteActions({
 
       <EditRouteModal team={team} routeSlug={editingRoute} onClose={() => setEditingRoute(null)} />
       <ConfirmDialog
+        testId="sheet-edit-copy-dialog"
         isOpen={copyAsked !== null}
         onClose={() => !copying && setCopyAsked(null)}
         onConfirm={() => {
