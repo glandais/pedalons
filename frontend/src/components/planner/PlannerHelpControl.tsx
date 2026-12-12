@@ -73,6 +73,10 @@ export function PlannerHelpControl({ trigger = 'toolbar' }: PlannerHelpControlPr
       { action: t('planner.help.hide'), gesture: 'H' }
     )
   }
+  rows.push({
+    action: t('planner.help.returnToStart'),
+    gesture: t(`planner.help.returnToStart.${pointer}`),
+  })
   rows.push({ action: t('planner.help.dashed'), gesture: t('planner.help.dashed.gesture') })
 
   return (

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useLocalStorage } from '@mantine/hooks'
 import {
   add,
+  canReturnToStart as routeCanReturnToStart,
+  returnToStart as routeReturnToStart,
   appendImport,
   computeRoute,
   createRoute,
@@ -247,6 +249,13 @@ export interface RoutePlannerState {
   /** True when the point was removed (false: refused while a calculation runs). */
   removeWaypoint: (key: string) => boolean
   clearRoute: () => void
+  /**
+   * « Retour au départ » (B2a): one leg from the end back to the start, by the current profile or
+   * straight (« Ligne droite »). One history entry; ignored while a calculation runs.
+   */
+  returnToStart: () => void
+  /** Two points at least, the end more than 50 m from the start, and no calculation running. */
+  canReturnToStart: boolean
   /**
    * Loads a GPX file: it replaces the route, or is added after its last point. Resolves with what
    * was loaded, null when nothing was (refused, failed, cancelled, or another operation running).
@@ -674,6 +683,14 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     [executeRouteOperation, routerSettings, teamSlug]
   )
 
+  const returnToStart = useCallback(() => {
+    if (!routeCanReturnToStart(routeRef.current)) return
+    const straight = directModeRef.current
+    executeRouteOperation((route, signal) =>
+      routeReturnToStart(route, routerSettings, straight, signal, teamSlug)
+    )
+  }, [executeRouteOperation, routerSettings, teamSlug])
+
   // Insert a new control point after the given index (returns the new point for immediate dragging)
   const insertControlPoint = useCallback(
     (start: RoutePoint | undefined, p: Point, end: RoutePoint | undefined, direct = false) => {
@@ -1057,6 +1074,8 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     moveWaypoint,
     removeWaypoint,
     clearRoute,
+    returnToStart,
+    canReturnToStart: !isLoading && routeCanReturnToStart(route),
     importGpx,
     canUndo,
     canRedo,

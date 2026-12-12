@@ -923,6 +923,37 @@ export async function add(
   return computeRoute(route.points, { start: last })
 }
 
+/**
+ * Below this distance between the end and the start, the trace is already closed: « Retour au
+ * départ » would pay a router request for nothing (docs/LEDGER_*.md WEB-100, B2a).
+ */
+export const RETURN_TO_START_CLOSED_METERS = 50
+
+/** « Retour au départ » makes sense: two points at least, the end away from the start. */
+export function canReturnToStart(route: Route): boolean {
+  const { points } = route
+  if (points.length < 2) return false
+  const first = points[0]
+  const last = points[points.length - 1]
+  return distance(first.lng, first.lat, last.lng, last.lat) > RETURN_TO_START_CLOSED_METERS
+}
+
+/**
+ * « Retour au départ » (B2a): one last leg from the end back to the start, drawn like any added
+ * point (by the profile, or straight). One router request, none when `direct`.
+ */
+export function returnToStart(
+  route: Route,
+  settings: RouterSettings,
+  direct = false,
+  signal?: AbortSignal,
+  teamSlug?: string
+): Promise<Route> {
+  if (!canReturnToStart(route)) return Promise.reject(new Error('planner: nothing to close'))
+  const { lng, lat } = route.points[0]
+  return add(route, { lng, lat }, settings, direct, signal, teamSlug)
+}
+
 // keep route up to startPoint, compute points between startPoint and p, compute points between p and endPoint, keep route after endPoint
 export async function insert(
   route: Route,

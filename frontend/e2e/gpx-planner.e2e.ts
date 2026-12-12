@@ -788,6 +788,94 @@ test.describe('straight lines, visible (B6)', () => {
   })
 })
 
+/**
+ * « Retour au départ » (WEB-100, B2a): the map's toolbar on a mouse, the « Plus d'actions » menu of
+ * the editor's header on a finger (the menu is in a portal, out of the dialog).
+ */
+async function returnToStartOf(page: Page, surface: Locator, isMobile: boolean) {
+  if (!isMobile) return surface.getByRole('button', { name: 'Retour au départ', exact: true })
+  await surface.getByRole('button', { name: "Plus d'actions", exact: true }).click()
+  return page.getByRole('menuitem', { name: 'Retour au départ', exact: true })
+}
+
+/**
+ * Closes the « Plus d'actions » menu a check opened, on a finger: by its button again, not Escape,
+ * which the fullscreen dialog around it would also take.
+ */
+async function closeMoreMenu(page: Page, isMobile: boolean) {
+  if (!isMobile) return
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: "Plus d'actions", exact: true })
+    .click()
+  await expect(page.getByRole('menuitem', { name: 'Retour au départ' })).toHaveCount(0)
+}
+
+test.describe('back to the start (B2a)', () => {
+  test.setTimeout(90_000)
+
+  test('one routed leg back to the first point, then the trace is closed; undo costs nothing', async ({
+    context,
+    page,
+    isMobile,
+  }) => {
+    const planner = await openPlanner({ context, page, isMobile })
+    const { surface, clickMap, points, settled, routerRequests } = planner
+
+    await clickMap(-120, 0)
+    await expect(points(1)).toBeVisible()
+    // One point: nothing to close
+    await expect(await returnToStartOf(page, surface, isMobile)).toBeDisabled()
+    await closeMoreMenu(page, isMobile)
+    await clickMap(0, 40)
+    await expect(points(2)).toBeVisible()
+    await settled()
+    await clickMap(100, 0)
+    await expect(points(3)).toBeVisible()
+    await settled()
+    expect(routerRequests).toHaveLength(2)
+    // The stub router starts a leg exactly at its first point: the start of the trace
+    const start = routerRequests[0].from
+    routerRequests.length = 0
+
+    await (await returnToStartOf(page, surface, isMobile)).click()
+    await expect(points(4)).toBeVisible()
+    await settled()
+    expect(routerRequests, 'one billed request').toHaveLength(1)
+    expect(routerRequests[0].to.lng).toBeCloseTo(start.lng, 6)
+    expect(routerRequests[0].to.lat).toBeCloseTo(start.lat, 6)
+
+    // Closed now: the button is greyed, nothing more to pay for
+    await expect(await returnToStartOf(page, surface, isMobile)).toBeDisabled()
+    await closeMoreMenu(page, isMobile)
+
+    const undo = isMobile ? 'Annuler' : 'Annuler (Ctrl+Z)'
+    await surface.getByRole('button', { name: undo, exact: true }).click()
+    await expect(points(3)).toBeVisible()
+    await settled()
+    expect(routerRequests, 'undo replays what it kept').toHaveLength(1)
+    await expect(await returnToStartOf(page, surface, isMobile)).toBeEnabled()
+    await closeMoreMenu(page, isMobile)
+  })
+
+  test('under « Ligne droite » the leg back is straight, with no request', async ({
+    context,
+    page,
+    isMobile,
+  }) => {
+    const planner = await openPlanner({ context, page, isMobile })
+    const { surface, points, settled, routerRequests } = planner
+    await drawThreePoints(planner)
+
+    await directToggle(page, isMobile).click()
+    await expect(directToggle(page, isMobile)).toHaveAttribute('aria-pressed', 'true')
+    await (await returnToStartOf(page, surface, isMobile)).click()
+    await expect(points(4)).toBeVisible()
+    await settled()
+    expect(routerRequests, 'a straight line asks no router').toHaveLength(0)
+  })
+})
+
 test.describe('the fullscreen editor, over the form', () => {
   test.setTimeout(90_000)
 
@@ -931,9 +1019,9 @@ test.describe('the fullscreen editor, over the form', () => {
       surface.getByRole('button', { name: 'Ligne droite', exact: true }),
       surface.getByRole('button', ROUTER_PROFILE),
       surface.getByRole('button', { name: 'Aide : gestes' }),
-      // In the dialog's header, out of the bar, like « Importer »
+      // In the dialog's header, out of the bar: « Plus d'actions » holds the import (WEB-100, B2a)
       surface.getByRole('button', { name: 'Effacer' }),
-      surface.getByRole('button', { name: 'Importer un fichier GPX', exact: true }),
+      surface.getByRole('button', { name: "Plus d'actions", exact: true }),
       surface.getByRole('button', { name: 'Terminer' }),
       // Line 1 of the bar: 48 px high
       surface.getByRole('button', SUMMARY),
@@ -2899,7 +2987,13 @@ test.describe('importing a GPX file in the planner (C4b)', () => {
     routerRequests.length = 0
 
     const chooser = page.waitForEvent('filechooser')
-    await surface.getByRole('button', { name: 'Importer un fichier GPX', exact: true }).click()
+    // On a finger the import is in the header's « Plus d'actions » menu (WEB-100, B2a)
+    if (isMobile) {
+      await surface.getByRole('button', { name: "Plus d'actions", exact: true }).click()
+      await page.getByRole('menuitem', { name: 'Importer un fichier GPX', exact: true }).click()
+    } else {
+      await surface.getByRole('button', { name: 'Importer un fichier GPX', exact: true }).click()
+    }
     await (await chooser).setFiles(gpxUpload(unique('Remplaçant'), windingTrack(120)))
     await choice(page).getByRole('button', { name: 'Remplacer le tracé' }).click()
     await expect(points(2)).toBeVisible()

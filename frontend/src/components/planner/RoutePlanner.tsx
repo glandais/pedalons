@@ -253,6 +253,8 @@ export function RoutePlanner({
     removeControlPoint,
     removeAnchor,
     clearRoute,
+    returnToStart,
+    canReturnToStart,
     waypoints,
     placedWaypoints,
     moveWaypoint,
@@ -2320,6 +2322,8 @@ export function RoutePlanner({
               directMode={directMode}
               onDirectModeChange={setDirectMode}
               settings={routeSettings}
+              onReturnToStart={returnToStart}
+              canReturnToStart={canReturnToStart}
               onImport={onImport}
               onClear={layout === 'inline' ? clearRoute : undefined}
             />

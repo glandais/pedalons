@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
+  IconArrowLoopLeft2,
   IconFileImport,
   IconLineDashed,
   IconTrash,
@@ -30,6 +31,10 @@ interface PlannerToolbarProps {
   onDirectModeChange: (on: boolean) => void
   /** The « Réglages du tracé » panel: practice, calculation, traffic, hills, recalculation. */
   settings: RouteSettingsModel
+  /** « Retour au départ » (B2a): one last leg from the end back to the start. */
+  onReturnToStart?: () => void
+  /** Two points at least, the end away from the start, no calculation running. */
+  canReturnToStart?: boolean
   /** Given where the map holds the tool: adds « Import a GPX file ». */
   onImport?: () => void
   /**
@@ -66,6 +71,8 @@ export function PlannerToolbar({
   directMode,
   onDirectModeChange,
   settings,
+  onReturnToStart,
+  canReturnToStart = false,
   onImport,
   onClear,
 }: PlannerToolbarProps) {
@@ -118,6 +125,16 @@ export function PlannerToolbar({
         />
         <RouteSettingsButton settings={settings} trigger="toolbar" />
         {separator}
+        {/* An operation on the whole trace, next to the file. No shortcut: a stray key would cost
+            a router request (docs/LEDGER_*.md WEB-100, B2a). */}
+        {onReturnToStart && (
+          <MapToolbarButton
+            label={t('planner.returnToStart')}
+            icon={<IconArrowLoopLeft2 size={20} />}
+            onClick={onReturnToStart}
+            disabled={!canReturnToStart}
+          />
+        )}
         {onImport && (
           <MapToolbarButton
             label={t('planner.import')}

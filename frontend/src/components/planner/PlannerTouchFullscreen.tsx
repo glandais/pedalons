@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { IconFileImport, IconTrash } from '@tabler/icons-react'
-import { ActionIcon, Box, Group } from '@mantine/core'
+import {
+  IconArrowLoopLeft2,
+  IconDotsVertical,
+  IconFileImport,
+  IconTrash,
+} from '@tabler/icons-react'
+import { ActionIcon, Box, Group, Menu } from '@mantine/core'
 import type { RoutePlannerState } from '@/hooks/useRoutePlanner'
 import { MapFullscreenShell } from '@/components/map/MapFullscreenShell'
 import { PlannerBottomBar } from './PlannerBottomBar'
@@ -27,7 +32,7 @@ interface PlannerTouchFullscreenProps {
 }
 
 /**
- * The planner's fullscreen editor on a finger: the toolbar (back, title, import, clear), the map,
+ * The planner's fullscreen editor on a finger: the toolbar (back, title, « More actions », clear), the map,
  * and under it the elevation strip and the bottom bar that holds the tools.
  *
  * It has two hosts (docs/LEDGER_*.md WEB-183): the fullscreen dialog of the site's form
@@ -56,15 +61,32 @@ export function PlannerTouchFullscreen({
         // Out of the bottom bar, which has no room left for it at 360 px; away from the
         // thumb is also where a destructive action belongs.
         <Group gap={0} wrap="nowrap">
-          <ActionIcon
-            variant="subtle"
-            size="xl"
-            onClick={onImport}
-            disabled={isLoading}
-            aria-label={t('planner.import')}
-          >
-            <IconFileImport size={22} />
-          </ActionIcon>
+          {/* « Plus d'actions » (docs/LEDGER_*.md WEB-100, B2a): the operations on the whole
+              trace and the file. In the header, where the import was waiting for it: the bottom
+              bar has no room left at 360 px (WEB-157, WEB-202). */}
+          <Menu position="bottom-end" withinPortal>
+            <Menu.Target>
+              <ActionIcon variant="subtle" size="xl" aria-label={t('planner.more')}>
+                <IconDotsVertical size={22} />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item
+                leftSection={<IconArrowLoopLeft2 size={18} />}
+                onClick={planner.returnToStart}
+                disabled={!planner.canReturnToStart}
+              >
+                {t('planner.returnToStart')}
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconFileImport size={18} />}
+                onClick={onImport}
+                disabled={isLoading}
+              >
+                {t('planner.import')}
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
           <ActionIcon
             variant="subtle"
             color="red"
