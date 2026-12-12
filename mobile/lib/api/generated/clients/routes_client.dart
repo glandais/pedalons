@@ -617,7 +617,7 @@ abstract class RoutesClient {
 
   /// Duplicate route.
   ///
-  /// Creates a copy of the route in the same team under the given name, with every other attribute of the source: visibility, surface type, tags, description, planner state, waypoints, surfaces, and a copy of its logo, images and attachments (new asset ids, the description's asset directives rewritten). Comments, rides and statistics are not copied. Requires organizer permissions on the source.
+  /// Creates a copy of the route in the same team under the given name, with the given visibility if any (checked like a created route's), and every other attribute of the source: its visibility otherwise, surface type, tags, description, planner state, waypoints, surfaces, and a copy of its logo, images and attachments (new asset ids, the description's asset directives rewritten). Comments, rides and statistics are not copied. Requires organizer permissions on the source.
   ///
   /// [routeSlug] - Route slug.
   ///

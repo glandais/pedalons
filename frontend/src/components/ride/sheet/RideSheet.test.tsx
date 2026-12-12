@@ -526,7 +526,8 @@ describe('RideSheet, routes of a block', () => {
       expect(state.duplicate).toHaveBeenCalledWith({
         teamSlug: 'velo-club',
         routeSlug: 'r-b',
-        data: { name: 'Sortie du dimanche – Groupe A et Groupe B' },
+        // The sheet's visibility, never the source's
+        data: { name: 'Sortie du dimanche – Groupe A et Groupe B', visibility: 'PUBLIC_UNLISTED' },
       })
       const sent = await save(onSubmit)
       expect(sent.groups.map((g) => g.routeSlug)).toEqual(['r-copy', 'r-copy', undefined])

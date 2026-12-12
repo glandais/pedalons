@@ -645,8 +645,9 @@ public class RouteResource {
       operationId = "duplicateRoute",
       summary = "Duplicate route",
       description =
-          "Creates a copy of the route in the same team under the given name, with every other"
-              + " attribute of the source: visibility, surface type, tags, description, planner"
+          "Creates a copy of the route in the same team under the given name, with the given"
+              + " visibility if any (checked like a created route's), and every other attribute"
+              + " of the source: its visibility otherwise, surface type, tags, description, planner"
               + " state, waypoints, surfaces, and a copy of its logo, images and attachments (new"
               + " asset ids, the description's asset directives rewritten). Comments, rides and"
               + " statistics are not copied. Requires organizer permissions on the source.")
@@ -677,7 +678,8 @@ public class RouteResource {
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
       @Parameter(description = "Route slug") @PathParam("routeSlug") String routeSlug,
       @Valid @NotNull RouteDuplicateRequest request) {
-    RouteDto route = routeCopyService.duplicate(teamSlug, routeSlug, request.name());
+    RouteDto route =
+        routeCopyService.duplicate(teamSlug, routeSlug, request.name(), request.visibility());
     return Response.status(Response.Status.CREATED).entity(route).build();
   }
 

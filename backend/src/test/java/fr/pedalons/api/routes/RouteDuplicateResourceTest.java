@@ -149,6 +149,18 @@ class RouteDuplicateResourceTest extends AbstractResourceTest {
         .then();
   }
 
+  private ValidatableResponse duplicate(
+      String user, String slug, String name, Visibility visibility) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(user))
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(new RouteDuplicateRequest(name, visibility))
+        .when()
+        .post("/api/teams/" + team1Slug + "/routes/" + slug + "/duplicate")
+        .then();
+  }
+
   private ValidatableResponse detail(String slug) {
     return given()
         .auth()
@@ -304,6 +316,84 @@ class RouteDuplicateResourceTest extends AbstractResourceTest {
 
     duplicate(USER1, slug, "Copie de Boucle").statusCode(404);
     duplicate(USER2, slug, "Copie de Boucle").statusCode(404);
+  }
+
+  // ==================== visibility ====================
+
+  /**
+   * A copy made from the ride sheet takes the sheet's visibility (docs/LEDGER_*.md WEB-260): a
+   * {@code PUBLIC} source copied as {@code PUBLIC_UNLISTED} or {@code TEAM} stays out of the
+   * team's listing, and the source keeps its own.
+   */
+  @Test
+  void theRequestedVisibility_winsOverTheSources() {
+    String slug = createDrawn("Boucle", Visibility.PUBLIC);
+
+    String unlisted =
+        duplicate(USER2, slug, "Copie par lien", Visibility.PUBLIC_UNLISTED)
+            .statusCode(201)
+            .body("visibility", equalTo("PUBLIC_UNLISTED"))
+            .extract()
+            .path("slug");
+    String team =
+        duplicate(USER2, slug, "Copie d'équipe", Visibility.TEAM)
+            .statusCode(201)
+            .body("visibility", equalTo("TEAM"))
+            .extract()
+            .path("slug");
+
+    detail(unlisted).body("visibility", equalTo("PUBLIC_UNLISTED"));
+    detail(team).body("visibility", equalTo("TEAM"));
+    detail(slug).body("visibility", equalTo("PUBLIC"));
+  }
+
+  /** Omitted or null, the visibility is the source's: the request of older clients. */
+  @Test
+  void noVisibility_keepsTheSources() {
+    String publicSlug = createDrawn("Boucle publique", Visibility.PUBLIC);
+    String teamSlug = createDrawn("Boucle d'équipe", Visibility.TEAM);
+
+    duplicate(USER2, publicSlug, "Copie publique", null)
+        .statusCode(201)
+        .body("visibility", equalTo("PUBLIC"));
+    duplicate(USER2, teamSlug, "Copie d'équipe")
+        .statusCode(201)
+        .body("visibility", equalTo("TEAM"));
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .contentType(MediaType.APPLICATION_JSON)
+        .body("{\"name\":\"Copie sans champ\"}")
+        .when()
+        .post("/api/teams/" + team1Slug + "/routes/" + publicSlug + "/duplicate")
+        .then()
+        .statusCode(201)
+        .body("visibility", equalTo("PUBLIC"));
+  }
+
+  /** A copy may be made more visible than its source, like any route an organizer creates. */
+  @Test
+  void aTeamRoute_mayBeCopiedPublic() {
+    String slug = createDrawn("Boucle", Visibility.TEAM);
+
+    duplicate(USER2, slug, "Copie publique", Visibility.PUBLIC)
+        .statusCode(201)
+        .body("visibility", equalTo("PUBLIC"));
+  }
+
+  @Test
+  void anUnknownVisibility_is400() {
+    String slug = createDrawn("Boucle", Visibility.PUBLIC);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .contentType(MediaType.APPLICATION_JSON)
+        .body("{\"name\":\"Copie de Boucle\",\"visibility\":\"EVERYONE\"}")
+        .when()
+        .post("/api/teams/" + team1Slug + "/routes/" + slug + "/duplicate")
+        .then()
+        .statusCode(400);
   }
 
   // ==================== what is copied ====================

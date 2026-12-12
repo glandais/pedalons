@@ -62,8 +62,8 @@ export interface SheetRouteCreation {
   ): Promise<RouteDto | undefined>
   /**
    * A copy of `sourceSlug` (`POST …/duplicate`: track, planner state, route points and media kept,
-   * not counted in the quota), named as a route made by the sheet and given to the target as a
-   * creation (docs/LEDGER_*.md WEB-260). Undefined when it failed or went to nobody.
+   * not counted in the quota), named and made visible as a route made by the sheet — never the
+   * source's `PUBLIC` — and given to the target as a creation (docs/LEDGER_*.md WEB-260). Undefined when it failed or went to nobody.
    */
   fromCopy(target: RouteTarget, sourceSlug: string): Promise<RouteDto | undefined>
   /** Opens the file dialog for the target: run it in the click, nothing awaited before. */
@@ -205,7 +205,8 @@ export function useSheetRouteCreation({
       const route = await duplicateRoute.mutateAsync({
         teamSlug: team.slug,
         routeSlug: sourceSlug,
-        data: { name: nameFor(target) },
+        // The sheet's visibility, never the source's PUBLIC (docs/LEDGER_*.md WEB-260)
+        data: { name: nameFor(target), visibility: visibility() },
       })
       invalidateRouteQueries(queryClient, team.slug)
       return give(target, baseline, route) ? route : undefined

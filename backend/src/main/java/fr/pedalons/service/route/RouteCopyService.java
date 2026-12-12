@@ -16,6 +16,7 @@ import fr.pedalons.dto.tags.response.TagDto;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.EntityType;
+import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.exception.NotFoundException;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.asset.AssetRepository;
@@ -83,8 +84,9 @@ public class RouteCopyService {
       List<WaypointDraft> waypoints) {}
 
   /**
-   * A copy of the route in its own team, named {@code name}, with every other attribute of the
-   * source: visibility, surface type, tags, markdown, and a copy of its logo, images and
+   * A copy of the route in its own team, named {@code name}, with {@code visibility} when given
+   * (checked by {@link RouteService#createRoute} like any created route's, docs/LEDGER_*.md
+   * WEB-260), and every other attribute of the source: its visibility otherwise, surface type, tags, markdown, and a copy of its logo, images and
    * attachments ({@link AssetService#copyMedia}). Requires the right to edit the source — an
    * organizer of the team, routes on — and {@link RouteService#createRoute} checks the right to
    * create one.
@@ -95,7 +97,8 @@ public class RouteCopyService {
    * and its file must commit, or be dropped, together ({@link AssetService#copyMedia}).
    */
   @CheckAccess(entityType = EntityType.ROUTE, action = ActionType.UPDATE)
-  public RouteDto duplicate(String teamSlug, String routeSlug, String name) {
+  public RouteDto duplicate(
+      String teamSlug, String routeSlug, String name, @Nullable Visibility visibility) {
     Source source =
         QuarkusTransaction.requiringNew().call(() -> readSource(findLive(teamSlug, routeSlug)));
     Path gpxPath = downloadOriginal(source);
@@ -114,7 +117,7 @@ public class RouteCopyService {
                     name,
                     media,
                     route.getSurfaceType(),
-                    route.getVisibility(),
+                    visibility != null ? visibility : route.getVisibility(),
                     null,
                     tagIds,
                     null,

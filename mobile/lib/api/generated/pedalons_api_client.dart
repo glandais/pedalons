@@ -56,7 +56,7 @@ import 'clients/team_webhook_client.dart';
 import 'clients/tiles_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v18.13.0`.
+/// Pedalons API `v18.12.0`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -69,7 +69,7 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '18.13.0';
+  static String get version => '18.12.0';
 
   AdminDomainsClient? _adminDomains;
   AdminElevationClient? _adminElevation;
