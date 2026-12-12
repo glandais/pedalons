@@ -12,7 +12,7 @@ import {
   stubDepartureWeather,
 } from './support/rideRouteMenu'
 import { gpxOf, stubBasemap, windingTrack } from './support/routes'
-import { hydrated } from './support/ui'
+import { hydrated, watchToasts } from './support/ui'
 
 /**
  * What the other ride sheet specs left uncovered (ledger WEB-277): the arrows that move a group
@@ -323,13 +323,26 @@ test.describe('a lost connection', () => {
       startPlaceId: place.id,
       status: 'DRAFT',
     })
+    // A fake clock, running: the wait for a retry of its own can be run out at once
+    await page.clock.install()
     await open(page, context, organizer, editRidePath(team.slug, ride.slug))
     const state = page.getByTestId('sheet-footer-state')
+    const shown = await watchToasts(page)
+    let attempts = 0
+    page.on('request', (r) => {
+      if (isRidePut(r, team.slug, ride.slug)) attempts++
+    })
 
     await context.setOffline(true)
     await titleField(page).fill(`${name} sans réseau`)
     await expect(state).toHaveText('Non enregistré : pas de connexion')
     await expect(titleField(page)).toHaveValue(`${name} sans réseau`)
+    expect(attempts).toBe(1)
+    // No new try of its own (ledger WEB-268), and no toast on top of the foot
+    await page.clock.fastForward(20_000)
+    expect(attempts).toBe(1)
+    await expect(state).toHaveText('Non enregistré : pas de connexion')
+    expect(await shown()).toEqual([])
     // Still offline: trying again changes nothing
     const failed = page.waitForEvent('requestfailed', (r) => isRidePut(r, team.slug, ride.slug))
     await page.getByTestId('sheet-footer-retry').click()
