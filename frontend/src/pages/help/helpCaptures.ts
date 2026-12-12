@@ -39,6 +39,28 @@ export function captureIds(markdown: string): string[] {
   return [...markdown.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].map(([, id]) => id)
 }
 
+export interface PlannedCapture {
+  id: string
+  /** What it will show: the alternative text of the picture it will become. */
+  alt: string
+}
+
+/**
+ * The captures still to take (docs/LEDGER_*.md WEB-293), each marked where its picture will go:
+ * `<!-- capture: create-ride-sheet — what it will show -->`. The day it is taken, the line becomes
+ * `![what it will show](create-ride-sheet)`. `helpContent()` keeps the marks off the page.
+ */
+export function plannedCaptures(markdown: string): PlannedCapture[] {
+  return [...markdown.matchAll(/<!--\s*capture:\s*(\S+)\s*(?:—\s*([\s\S]*?))?\s*-->/g)].map(
+    ([, id, alt]) => ({ id, alt: alt?.trim() ?? '' })
+  )
+}
+
+/** The identifiers of the captures still to take, in the order of the text. */
+export function plannedCaptureIds(markdown: string): string[] {
+  return plannedCaptures(markdown).map(({ id }) => id)
+}
+
 /**
  * « Site | Application », the reader's choice, kept from one help page to the next. Undefined until
  * they choose: the pictures then follow the device (HelpCapture.module.css).

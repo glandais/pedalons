@@ -422,6 +422,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site
 - **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie
@@ -435,6 +436,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…

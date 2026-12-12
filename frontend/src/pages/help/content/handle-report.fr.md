@@ -1,0 +1,41 @@
+Il faut le rôle Organisateur ou Administrateur. Les signalements sont faits par les membres : voyez [signaler ou bloquer](/aide/signaler-ou-bloquer) pour leur côté. L'identité des personnes qui signalent ne vous est jamais communiquée.
+
+## Où arrivent les signalements
+
+- Une notification « Nouveau signalement » prévient chaque personne qui organise ou administre l'équipe (dans l'application et en notification poussée, selon ses réglages : voyez [régler ses notifications](/aide/regler-ses-notifications)). Elle ne nomme jamais la personne qui signale.
+- Le tableau de bord de l'équipe, sur le site comme dans l'application, montre une tuile **Signalements** avec un bouton **Examiner** tant qu'il en reste à traiter.
+- La liste complète est dans **Signalements** : sur le site, touchez **Gérer** puis l'onglet **Signalements** ; dans l'application, touchez **Gérer l'équipe** puis **Signalements**.
+
+Les signalements qui vous visent, vous ou votre propre contenu, ne vous sont pas montrés : ils restent dans la liste des autres personnes qui organisent ou administrent l'équipe.
+
+## Traiter un signalement
+
+1. Ouvrez **Signalements**. L'onglet **À traiter** liste, une carte par contenu, tout ce qui attend une décision.
+2. Lisez la carte : le type de contenu, le nombre de signalements, le motif, les précisions des signalements et un extrait. Touchez le titre pour ouvrir le contenu en entier.
+3. Décidez :
+   - **Supprimer le contenu** : il disparaît pour tout le monde et ses signalements sont clos. Confirmez avec **Supprimer le contenu**.
+   - **Rejeter le signalement** : le contenu reste visible, ou le redevient s'il était masqué.
+
+<!-- capture: handle-report-queue — la liste des signalements à traiter, avec les deux boutons d'une carte -->
+
+La décision vaut pour tous les signalements du même contenu. L'onglet **Traités** garde les cent dernières décisions, avec leur issue (Supprimé ou Rejeté).
+
+## Un contenu masqué
+
+Quand trois personnes différentes ont signalé un même contenu, il est masqué aux membres sans attendre : la carte porte alors **Masqué aux membres**. Vous le voyez toujours, jusqu'à votre décision.
+
+<!-- capture: handle-report-hidden — la carte d'un contenu signalé et masqué aux membres -->
+
+## Si l'opération est refusée
+
+### Signalements n'apparaît pas
+
+Seuls les rôles Organisateur et Administrateur de l'équipe y ont accès. Voyez [gérer les rôles](/aide/gerer-les-roles).
+
+### Un membre signalé n'a pas de bouton pour supprimer
+
+On ne retire pas un membre depuis un signalement : rejetez-le, puis retirez la personne depuis **Membres**, ce qui demande le rôle Administrateur. Voyez [gérer les rôles](/aide/gerer-les-roles).
+
+### Le contenu n'existe plus
+
+Il a été supprimé depuis le signalement, par exemple par la personne qui l'avait publié. Rejetez le signalement pour le clore.

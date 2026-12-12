@@ -11,8 +11,8 @@ Chaque personne a un seul rôle par équipe : Membre, Organisateur ou Administra
 
 Tout ce que permet le rôle Membre, et en plus :
 
-- Créer et modifier les sorties, voyages, parcours, publications, lieux et modèles de sortie.
-- Modérer les commentaires et traiter les signalements.
+- Créer et modifier les sorties, voyages, parcours, publications, lieux et [modèles de sortie](/aide/utiliser-les-modeles-de-sortie).
+- Modérer les commentaires et [traiter les signalements](/aide/traiter-un-signalement).
 - Voir la liste des membres même si le trombinoscope est fermé, mais alors sans leurs rôles.
 
 ### Administrateur
@@ -20,7 +20,7 @@ Tout ce que permet le rôle Membre, et en plus :
 Tout ce que permet le rôle Organisateur, et en plus :
 
 - Gérer les membres, leurs rôles et les invitations.
-- Modifier les paramètres, les pages et les tags de l'équipe.
+- Modifier les paramètres, les [pages et les tags](/aide/gerer-les-lieux-les-tags-et-les-pages) de l'équipe.
 - Modifier les annonces des autres membres.
 
 ## Changer un rôle

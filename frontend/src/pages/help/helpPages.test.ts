@@ -3,7 +3,8 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { findMatchingRoute } from '@/config/routeUtils'
 import { HELP_PAGES } from './helpCatalog'
-import { captureIds, helpPictures } from './helpCaptures'
+import { captureIds, helpPictures, plannedCaptures, plannedCaptureIds } from './helpCaptures'
+import { helpContent, withoutComments } from './helpContent'
 
 /**
  * What keeps the help centre true to the interface (docs/LEDGER_*.md WEB-289): bold is reserved for
@@ -74,6 +75,55 @@ describe('captures', () => {
       .filter((file) => file.endsWith('.webp'))
       .map((file) => file.split('.')[0])
     expect(pictures.filter((id) => !shown.has(id))).toEqual([])
+  })
+})
+
+// A capture still to take is marked where its picture will go: `<!-- capture: <id> — what it shows -->`
+// (docs/LEDGER_*.md WEB-293). It obeys the rules of the picture it will become.
+describe('captures still to take', () => {
+  const read = (id: string, locale: string) =>
+    readFileSync(path.join(contentDir, `${id}.${locale}.md`), 'utf8')
+
+  it('are the same in both languages, in the same order', () => {
+    for (const { id } of HELP_PAGES) {
+      expect(plannedCaptureIds(read(id, 'en')), id).toEqual(plannedCaptureIds(read(id, 'fr')))
+    }
+  })
+
+  it('are named after their page, once', () => {
+    for (const { id } of HELP_PAGES) {
+      const planned = plannedCaptureIds(read(id, 'fr'))
+      expect(planned.filter((capture) => !capture.startsWith(`${id}-`))).toEqual([])
+      expect(new Set([...planned, ...captureIds(read(id, 'fr'))]).size, id).toBe(
+        planned.length + captureIds(read(id, 'fr')).length
+      )
+    }
+  })
+
+  it('have no picture yet: one that exists is shown as an image', () => {
+    for (const capture of HELP_PAGES.flatMap(({ id }) => plannedCaptureIds(read(id, 'fr')))) {
+      expect(helpPictures(capture, 'fr'), capture).toEqual([])
+      expect(helpPictures(capture, 'en'), capture).toEqual([])
+    }
+  })
+
+  it('say what they will show', () => {
+    for (const { id } of HELP_PAGES) {
+      for (const locale of ['fr', 'en']) {
+        const empty = plannedCaptures(read(id, locale)).filter(({ alt }) => alt === '')
+        expect(empty, `${id}.${locale}`).toEqual([])
+      }
+    }
+  })
+
+  it('stay off the page, and so does any other HTML comment', () => {
+    const markdown =
+      'Avant.\n\n<!-- capture: x-y — Ce qu’elle montre -->\n\nAprès <!-- note --> la fin.\n'
+    expect(withoutComments(markdown)).toBe('Avant.\n\n\nAprès  la fin.\n')
+    for (const { id } of HELP_PAGES) {
+      for (const locale of ['fr', 'en'] as const)
+        expect(helpContent(id, locale)).not.toMatch(/<!--|-->/)
+    }
   })
 })
 

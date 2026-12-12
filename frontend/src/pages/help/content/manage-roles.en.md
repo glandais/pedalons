@@ -11,8 +11,8 @@ Each person has one role per team: Member, Organizer or Administrator (shown as 
 
 Everything the Member role allows, plus:
 
-- Create and edit rides, trips, routes, posts, places and ride templates.
-- Moderate comments and handle reports.
+- Create and edit rides, trips, routes, posts, places and [ride templates](/help/use-ride-templates).
+- Moderate comments and [handle reports](/help/handle-a-report).
 - See the list of members even if the directory is closed, but then without their roles.
 
 ### Administrator
@@ -20,7 +20,7 @@ Everything the Member role allows, plus:
 Everything the Organizer role allows, plus:
 
 - Manage members, their roles and invitations.
-- Edit the team's settings, pages and tags.
+- Edit the team's settings, [pages and tags](/help/manage-places-tags-and-pages).
 - Edit other members' ads.
 
 ## Change a role

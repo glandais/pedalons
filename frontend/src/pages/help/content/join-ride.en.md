@@ -6,7 +6,7 @@ Only members of the team can sign up. You join one group, and only one per ride.
 2. Compare the groups: average speed, distance, elevation gain and, if it differs, start time.
 3. On the group you choose, tap **Join**.
 
-When the ride has several groups, a bar above the ride offers **All** then one button per group, yours first, on the website and in the app alike. Tap a group to see its start, its trace on the map, its profile, its weather and the people registered on the same page. On the website, on a phone, **Join** stays stuck to the bottom of the screen; in the app, it sits beside the group's start time. Once you take part, the ride opens on your group; tap **All** to see the others.
+When the ride has several groups, a bar above the ride offers **All** then one button per group, yours first, on the website and in the app alike. Tap a group to see its start, its trace on the map, its profile, its [weather](/help/read-a-ride-s-weather) and the people registered on the same page. On the website, on a phone, **Join** stays stuck to the bottom of the screen; in the app, it sits beside the group's start time. Once you take part, the ride opens on your group; tap **All** to see the others.
 
 ![The groups of a ride, each with its Join button](join-ride-groups)
 

@@ -98,8 +98,8 @@ Les rôles du tableau viennent de la fiche produit ; chacun se vérifie dans le 
 - Les libellés d'interface sont en gras et recopiés des catalogues. Quand le site et l'app diffèrent, on
   dit les deux.
 - Chaque règle est vérifiée dans le code, pas dans une autre doc. Un nombre vient de la configuration.
-- Pas de promesse : seul ce qui est en production est décrit. « Créer une sortie » attend la décision
-  de bascule vers la feuille de sortie (`WEB-256`), sans quoi elle serait à réécrire aussitôt.
+- Pas de promesse : seul ce qui est en production est décrit. « Créer une sortie » attendait la bascule
+  vers la feuille de sortie (`WEB-256`), faite le 2026-12-09 : la page est écrite au lot 5.
 
 ## 6. Contre la dérive
 
@@ -122,4 +122,7 @@ qu'ils décrivent) n'est pas dans ce plan.
    remplacent la FAQ à relire.
 4. **Anglais et publication** : codé (indexation, sitemap, `llms.txt`, liens, page de contact). Effectif au
    déploiement ; dans l'app, à la build suivante. L'anglais reste à relire.
-5. **Les autres pages** du §4, par section.
+5. **Les autres pages** du §4, par section. Quinze pages écrites le 2026-12-12 dans les deux langues, vérifiées
+   contre le code de la branche par une seconde lecture ; le français à relire, puis l'anglais. Leurs captures sont
+   marquées à leur place (`<!-- capture: … -->`, retiré du rendu) et restent à prendre (`WEB-293`). La ligne
+   « Commenter, signaler, bloquer » reste servie par « Signaler un contenu ou bloquer un membre ».
