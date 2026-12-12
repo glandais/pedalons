@@ -1108,6 +1108,37 @@ class RouteResourceTest extends AbstractResourceTest {
     assertEquals(java.util.Map.of(alpha.getSlug(), 1L), MvtDecoder.ridesBySlug(tile));
   }
 
+  /** Same team required: the weight never reveals another team's activity. */
+  @Test
+  void heatTile_rideOfAnotherTeamOnAPublicRoute_shouldNotCount() {
+    Route route = dataService.createRoute(team1, user1, "Heat Shared", Visibility.PUBLIC);
+    heatRide("heat-own", PAST, route);
+    Ride foreign = dataService.createRide(team2, user1, "Heat Foreign", "heat-foreign", PAST);
+    routeRide(foreign, route);
+
+    assertEquals(java.util.Map.of(route.getSlug(), 1L), heatAs(USER3));
+  }
+
+  @Test
+  void heatTile_asPlatformAdmin_shouldOpen() {
+    dataService.createPlatformAdminUser("root@example.com", "Root");
+    Route route = dataService.createRoute(team1, user1, "Heat Admin", Visibility.TEAM);
+    heatRide("heat-admin", PAST, route);
+
+    byte[] tile =
+        given()
+            .auth()
+            .oauth2(getAccessToken("root"))
+            .when()
+            .get(heatTile(team1Slug))
+            .then()
+            .statusCode(200)
+            .extract()
+            .asByteArray();
+
+    assertEquals(java.util.Map.of(route.getSlug(), 1L), MvtDecoder.ridesBySlug(tile));
+  }
+
   @Test
   void heatTile_anonymous_shouldBeForbidden() {
     heatRide(

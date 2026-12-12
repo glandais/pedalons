@@ -65,7 +65,7 @@ public class PedalonsFunctionContributor implements FunctionContributor {
    * {@code route_heat_mvt(geometry, z, x, y, slug, name, rides)} → the {@code heat} layer of a
    * team's route heat tile, each track carrying how many rides and trips rode it (docs/LEDGER_*.md
    * API-216). Same geometry as {@link #ROUTE_MVT_PATTERN}, so both tiles draw a track identically;
-   * its own composite type ({@code V118__route_heat_mvt_row_type.sql}), so the previous release's
+   * its own composite type ({@code V119__route_heat_mvt_row_type.sql}), so the previous release's
    * {@code route_mvt_row} stays untouched during a rolling deploy. {@code rides} arrives as a
    * {@code bigint} sum of counts, hence the explicit cast to the type's {@code integer}.
    */

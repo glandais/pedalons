@@ -17,7 +17,8 @@ import java.util.Map;
  *       ride on the same route count one;
  *   <li>a trip, through its own route when the trip has started, or through a live stage on that
  *       route whose day is past (the trip's start when the stage has no date) — a trip whose route
- *       and a stage share the route counts one.
+ *       and a stage share the route counts one. A stage counts only when it is itself live: not
+ *       deleted, {@code PUBLISHED} and not hidden by moderation.
  * </ul>
  *
  * <p>The same team is required so that the weight never reveals another team's activity. The
@@ -46,7 +47,8 @@ public final class RouteRideCount {
         + " or exists (select 1 from TripStage rc_s where rc_s.trip.id = rc_t.id"
         + " and rc_s.route.id = "
         + alias
-        + ".id and rc_s.deleted = false"
+        + ".id and rc_s.deleted = false and rc_s.status = :rcPublished"
+        + " and rc_s.moderationHiddenAt is null"
         + " and coalesce(rc_s.dateTime, rc_t.dateTime) <= :rcNow))))";
   }
 
