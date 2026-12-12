@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **886 entrées livrées**, et des 24 entrées encore ouvertes dont une part l'est.
+Index des **886 entrées livrées**, et des 25 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -223,6 +223,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement — en partie, le reste est ouvert
 - [x] [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page — en partie, le reste est ouvert
 - [x] [`WEB-309`](ledger/WEB/WEB-309.md) Carte en mode « Météo » au téléphone : la pastille du départ sortait de la carte — 2026-12-11
 - [x] [`WEB-307`](ledger/WEB/WEB-307.md) Tableau de bord d'équipe : plus de bloc vide, les dernières sorties ou la description à la place — 2026-12-11

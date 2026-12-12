@@ -91,7 +91,9 @@ export function Layout() {
     logEntry('INFO', 'navigation', pathname)
   }, [pathname])
 
-  const pinned = useHeadroom({ fixedAt: 120 })
+  // An object since Mantine 9, no longer a boolean: `!` on it never collapsed the header
+  // (docs/LEDGER_*.md WEB-311).
+  const { pinned } = useHeadroom({ fixedAt: 120 })
   // Scroll to top when entering a new route. POP is left to useScrollRestoration,
   // and REPLACE (a filter edit) must not move the page at all. A PUSH that only changes the query
   // (the ride form's base screen, then the sheet) starts a new screen too when its state says so
