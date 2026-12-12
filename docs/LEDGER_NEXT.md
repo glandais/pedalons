@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **124 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
+Index des **126 entrées ouvertes** et des 82 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-55 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+58 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (17) et par surface de [recette](#recettes-à-faire) (46) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (19) et par surface de [recette](#recettes-à-faire) (51) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -26,8 +26,9 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
-- [ ] **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page (L)
+- [ ] **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page (L) · *tests*
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
+- [ ] **P3** [`MOB-245`](ledger/MOB/MOB-245.md) App : sur « Tous », un calque qui choisit son groupe, et la couleur du tracé dans la pastille (S)
 - [ ] **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda (S) · *decision*
 - [ ] **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS (S) · *recette*
 - [ ] **P3** [`MOB-219`](ledger/MOB/MOB-219.md) Le vent continu et le mode « Difficulté » sur le tracé, comme au site (S)
@@ -80,19 +81,20 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
-- [ ] **P2** [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement (S)
+- [ ] **P2** [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement (S) · *tests*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L)
-- [ ] **P3** [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site (S)
+- [ ] **P3** [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences (S)
+- [ ] **P3** [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue (S)
+- [ ] **P3** [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site (S) · *recette*
 - [ ] **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script (S)
-- [ ] **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie (S)
+- [ ] **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie (S) · *recette*
 
 ### Chargement et rendu
 
-- [ ] **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site (S à M)
+- [ ] **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site (S à M) · *recette*
 
 ### Feuille de sortie : plan du 2026-12-01
 
-- [ ] **P3** [`WEB-268`](ledger/WEB/WEB-268.md) Feuille de sortie : le pied de page ment ou se tait sur ce qui n'est pas enregistré (conflit, saisie invalide, réseau) (M)
 - [ ] **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation) (M)
 - [ ] **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier » (L)
 
@@ -172,7 +174,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### OAuth des applications externes : ce qui suit `API-199`
 
 - [ ] **P3** [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord) · *decision*
-- [ ] **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile (M)
+- [ ] **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile (M) · *tests*
 
 ### Offre gratuite : audit du 28 novembre 2026
 
@@ -321,7 +323,10 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
+- **P3** [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site
+- **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
+- **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site
 - **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise
 - **P2** [`API-190`](ledger/API/API-190.md) Karoo : finir le filet de tests
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : ce que l'étape 0 n'a pas encore observé
@@ -377,7 +382,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
-- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation)
 - **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52`
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
@@ -388,9 +392,13 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
+### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
+
+- **P2** [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement
+- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
-- **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
@@ -400,7 +408,9 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
+- **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page
 - **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native
+- **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P3** [`MOB-62`](ledger/MOB/MOB-62.md) Profil refondu (`MOB-48`, `WEB-57`) : finitions
 
 ## Recettes à faire
@@ -411,7 +421,11 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Navigateur de bureau (`browser`)
 
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
+- **P2** [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P3** [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site
+- **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
 - **P3** [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
 - **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site
@@ -423,6 +437,8 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Site sur un téléphone (`phone-web`)
 
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
+- **P2** [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-170`](ledger/WEB/WEB-170.md) Servir la police Inter sur le site
 - **P3** [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm)
@@ -430,6 +446,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
+- **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
 - **P2** [`MOB-135`](ledger/MOB/MOB-135.md) Refonte des écrans de détail : recette sur appareil de `MOB-134`
 - **P2** [`MOB-73`](ledger/MOB/MOB-73.md) Vérifier l'APK sur un Android sans Google Play Services
@@ -437,12 +454,16 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
+- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
+- **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P3** [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm)
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 
 ### Application iOS (`ios`)
 
+- **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
 - **P2** [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil
@@ -453,6 +474,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
+- **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P3** [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm)
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 
