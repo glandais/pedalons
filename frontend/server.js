@@ -436,10 +436,10 @@ async function createServer() {
         finalHtml = finalHtml.replace(/\n?\s*<title>[^<]*<\/title>(?![\s\S]*<title>)/, '')
       }
 
-      // Reflect the request-resolved language on the root <html> element.
-      if (lang) {
-        finalHtml = finalHtml.replace('<html lang="en">', `<html lang="${lang}">`)
-      }
+      // Reflect the request-resolved language on the root <html> element. The template carries no
+      // lang of its own, so that `pnpm dev` (no server.js) lets the client follow the browser
+      // (docs/LEDGER_*.md WEB-234); here it is always written, the theme replacement below needs it.
+      finalHtml = finalHtml.replace('<html>', `<html lang="${lang || 'fr'}">`)
 
       // A signed-in visitor's explicit LIGHT/DARK theme is already known at render time — set it
       // directly on <html> so it's there before index.html's pre-hydration script even runs, instead
