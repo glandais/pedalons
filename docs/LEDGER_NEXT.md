@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **141 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **138 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -305,9 +305,6 @@ Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 ### Authentification : défauts relevés par l'audit du 2026-12-12
 
 - [ ] **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur (S)
-- [ ] **P2** [`SEC-59`](ledger/SEC/SEC-59.md) L'inscription envoie un e-mail à chaque appel, sans limite par adresse (S)
-- [ ] **P2** [`SEC-57`](ledger/SEC/SEC-57.md) Un jeton d'application peut poser le webhook d'équipe, changer un rôle, supprimer l'équipe (S)
-- [ ] **P3** [`SEC-58`](ledger/SEC/SEC-58.md) Le jeton de réinitialisation du mot de passe est cherché sans le site (XS)
 - [ ] **P3** [`SEC-56`](ledger/SEC/SEC-56.md) Le refresh token part dans le corps JSON des connexions du site, lisible par un script (S)
 
 ## AUD — Suivi de l'audit d'infrastructure de février
