@@ -322,9 +322,12 @@ void main() {
         .widget<SelectableText>(find.byType(SelectableText))
         .data!;
     expect(preview, contains('osVersion: Android 15'));
-    for (final String personal in <String>['Pixel', 'gaby', '142', 'SDK']) {
+    for (final String personal in <String>['Pixel', 'gaby', 'SDK']) {
       expect(preview, isNot(contains(personal)), reason: personal);
     }
+    // Le numéro de build, en nombre entier : l'horodatage du log, à la
+    // microseconde, contient parfois « 142 » (« 17:30:16.314292Z »).
+    expect(preview, isNot(contains(RegExp(r'\b142\b'))), reason: 'build');
   });
 
   testWidgets('sans session, un bug sans message exige l\'erreur jointe', (

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **896 entrées livrées**, et des 33 entrées encore ouvertes dont une part l'est.
+Index des **899 entrées livrées**, et des 31 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -10,6 +10,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 - [x] [`MOB-249`](ledger/MOB/MOB-249.md) L'app demande toujours l'API en français, quelle que soit sa langue — 2026-12-12
 - [x] [`MOB-247`](ledger/MOB/MOB-247.md) Un rafraîchissement raté laisse l'app « connectée » sans session — 2026-12-12
+- [x] [`MOB-246`](ledger/MOB/MOB-246.md) Segments du profil coupés au milieu du mot en grande taille de texte — 2026-12-12
 - [x] [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page — en partie, le reste est ouvert
 - [x] [`MOB-243`](ledger/MOB/MOB-243.md) Éditeurs : « heure de Paris (08:00 chez vous) » affiché à tort — 2026-12-11
 - [x] [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site — 2026-12-11
@@ -211,7 +212,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-16`](ledger/MOB/MOB-16.md) Deeplinks à froid
 - [x] [`MOB-15`](ledger/MOB/MOB-15.md) Profil (33) — 2026-12-08
 - [x] [`MOB-14`](ledger/MOB/MOB-14.md) Découverte d'équipes (34)
-- [x] [`MOB-13`](ledger/MOB/MOB-13.md) Trombinoscope (34) — en partie, le reste est ouvert
+- [x] [`MOB-13`](ledger/MOB/MOB-13.md) Trombinoscope (34) — 2026-12-12
 - [x] [`MOB-12`](ledger/MOB/MOB-12.md) Contact du vendeur (32)
 - [x] [`MOB-11`](ledger/MOB/MOB-11.md) Annonces (32)
 - [x] [`MOB-10`](ledger/MOB/MOB-10.md) Publication (31)
@@ -648,7 +649,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-106`](ledger/API/API-106.md) Plus de faux tunnels hors des zones LiDAR — 2026-10-14
 - [x] [`API-105`](ledger/API/API-105.md) Un seul rythme de requêtes vers l'IGN — 2026-10-14
 - [x] [`API-104`](ledger/API/API-104.md) Les ponts et les tunnels ne faussent plus le profil ni le D+ des parcours — 2026-10-14
-- [x] [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm) — en partie, le reste est ouvert
+- [x] [`API-103`](ledger/API/API-103.md) Réglage d'unités Royaume-Uni (mi, mph, ft, °C, mm) — 2026-12-12
 - [x] [`API-102`](ledger/API/API-102.md) La pluie se lit en pouces pour un lecteur en impérial — 2026-11-12
 - [x] [`API-101`](ledger/API/API-101.md) Réenregistrer une sortie passée après un changement de fuseau de l'équipe ne décale plus ses groupes de ±24 h — 2026-10-11
 - [x] [`API-100`](ledger/API/API-100.md) Le planificateur météo ne verrouille plus les `weather_cells` contre le stockage du fetch — 2026-10-11

@@ -78,6 +78,23 @@ class PdlSegmented<T> extends StatelessWidget {
   /// reste à ceux qui ont plusieurs mots — à proportion des libellés, « Public »
   /// se coupait en plein mot à côté d'« Équipe uniquement » sur deux lignes.
   List<int> _flexes(BuildContext context, double width, TextStyle style) {
+    final (List<double> whole, List<double> word) = _measure(context, style);
+    double sum(List<double> l) => l.fold(0, (double a, double b) => a + b);
+    final double spare = width - sum(word);
+    final double wanted = sum(whole) - sum(word);
+    final List<double> shares = sum(whole) <= width || wanted <= 0
+        ? whole
+        : <double>[
+            for (int i = 0; i < whole.length; i++)
+              word[i] + math.max(0, spare) * (whole[i] - word[i]) / wanted,
+          ];
+    // Au dixième de pixel : une part arrondie au pixel prendrait à sa voisine.
+    return <int>[for (final double s in shares) math.max(1, (s * 10).ceil())];
+  }
+
+  /// La largeur de chaque segment, son libellé entier puis son mot le plus
+  /// long, marges comprises, à la taille de texte de la personne.
+  (List<double>, List<double>) _measure(BuildContext context, TextStyle style) {
     final List<double> whole = <double>[];
     final List<double> word = <double>[];
     for (final PdlSegment<T> segment in segments) {
@@ -98,17 +115,27 @@ class PdlSegmented<T> extends StatelessWidget {
                 .reduce(math.max),
       );
     }
-    double sum(List<double> l) => l.fold(0, (double a, double b) => a + b);
-    final double spare = width - sum(word);
-    final double wanted = sum(whole) - sum(word);
-    final List<double> shares = sum(whole) <= width || wanted <= 0
-        ? whole
-        : <double>[
-            for (int i = 0; i < whole.length; i++)
-              word[i] + math.max(0, spare) * (whole[i] - word[i]) / wanted,
-          ];
-    // Au dixième de pixel : une part arrondie au pixel prendrait à sa voisine.
-    return <int>[for (final double s in shares) math.max(1, (s * 10).ceil())];
+    return (whole, word);
+  }
+
+  /// Vrai quand, même réduit à son mot le plus long, chaque segment ne tient
+  /// pas à côté des autres dans [width] : les segments passent alors l'un sous
+  /// l'autre, comme au site sur téléphone, plutôt que de couper un mot en son
+  /// milieu — « Metri / c », « Impe / rial » à la plus grande taille de texte
+  /// d'iOS (docs/LEDGER_*.md MOB-246).
+  bool _stacks(BuildContext context, double width, TextStyle style) {
+    final (_, List<double> word) = _measure(context, style);
+    return word.fold<double>(0, (double a, double b) => a + b) > width;
+  }
+
+  /// Vrai quand un mot ne tient pas dans une part égale de [width].
+  bool _overflowsEqualShares(
+    BuildContext context,
+    double width,
+    TextStyle style,
+  ) {
+    final (_, List<double> word) = _measure(context, style);
+    return word.reduce(math.max) > width / segments.length;
   }
 
   @override
@@ -143,24 +170,46 @@ class PdlSegmented<T> extends StatelessWidget {
       ],
     );
 
+    Widget column() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (int i = 0; i < segments.length; i++) ...<Widget>[
+          if (i > 0) SizedBox(height: gutter),
+          _Segment<T>(
+            key: segments[i].key,
+            segment: segments[i],
+            selected: segments[i].value == value,
+            onTap: () => onChanged(segments[i].value),
+            surface: c.surface,
+            selectedText: c.text,
+            unselectedText: c.textDimmed,
+            border: brightness == Brightness.dark ? c.border : null,
+            shadow: thumbShadow,
+            style: t.buttonSm,
+            padding: dense ? 0 : 4,
+          ),
+        ],
+      ],
+    );
+
     return Container(
       padding: EdgeInsets.all(gutter),
       decoration: BoxDecoration(
         color: c.neutralSoft,
         borderRadius: PdlRadii.mdAll,
       ),
-      child: fitLabels
-          ? LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) =>
-                  row(
-                    _flexes(
-                      context,
-                      constraints.maxWidth - gutter * (segments.length - 1),
-                      t.buttonSm,
-                    ),
-                  ),
-            )
-          : row(null),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double width =
+              constraints.maxWidth - gutter * (segments.length - 1);
+          if (_stacks(context, width, t.buttonSm)) return column();
+          // Parts égales tant que chaque mot y tient ; sinon les parts du
+          // libellé, plutôt qu'un mot coupé dans un segment trop étroit.
+          final bool proportional =
+              fitLabels || _overflowsEqualShares(context, width, t.buttonSm);
+          return row(proportional ? _flexes(context, width, t.buttonSm) : null);
+        },
+      ),
     );
   }
 }
