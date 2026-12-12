@@ -108,6 +108,9 @@ void main() {
         .setMockMethodCallHandler(keyboard, null);
     RichMarkdownEditorDebug.loaded = false;
     RichMarkdownEditorDebug.insertText = null;
+    RichMarkdownEditorDebug.typeAtCaret = null;
+    RichMarkdownEditorDebug.pressEnter = null;
+    RichMarkdownEditorDebug.typeInCell = null;
   });
 
   Future<void> pump(
@@ -695,9 +698,24 @@ void main() {
           '${jsonEncode('Bonjour "à tous"')})',
     ]);
 
+    // docs/LEDGER_*.md MOB-161: a cell, by row and column, the text as JSON.
+    page.scripts.clear();
+    await RichMarkdownEditorDebug.typeInCell!(2, 1, '9 h "tôt"');
+    final String script = page.scripts.single;
+    expect(script, contains('querySelectorAll("table tr")[2]'));
+    expect(script, contains('querySelectorAll("th, td")[1]'));
+    expect(
+      script,
+      contains(
+        'document.execCommand("insertText", false, '
+        '${jsonEncode('9 h "tôt"')})',
+      ),
+    );
+
     await tester.tap(find.byKey(keys.richEditor.back));
     await tester.pumpAndSettle();
     expect(RichMarkdownEditorDebug.loaded, isFalse);
     expect(RichMarkdownEditorDebug.insertText, isNull);
+    expect(RichMarkdownEditorDebug.typeInCell, isNull);
   });
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:pedalons/core/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
 
@@ -58,6 +58,15 @@ final class RichEditor extends Module {
     await type(text);
   }
 
+  /// Types [text] at the end of the cell at [row], [column] of the first table (both counted from
+  /// 0, the header is row 0), and leaves the caret there. Unlike [writeAtCaret] after
+  /// [pressEnter], the text stays in its cell on Android too (ledger `MOB-161`).
+  Future<void> typeInCell(int row, int column, String text) async {
+    final type = RichMarkdownEditorDebug.typeInCell;
+    if (type == null) throw TestFailure('no rich editor open');
+    await type(row, column, text);
+  }
+
   /// Enter, where the caret is: in a table, the next cell. On iOS ProseMirror leaves the key to
   /// the keyboard for 200 ms before it acts on it: typing sooner would land in the same cell.
   Future<void> pressEnter() async {
@@ -71,15 +80,30 @@ final class RichEditor extends Module {
   Future<void> waitUntilTableTool(String command) async =>
       $(keys.richEditor.tableTool(command)).waitUntilExists();
 
-  /// Taps a table action of the toolbar, which scrolls sideways. Waits for it first: the toolbar
-  /// turns to the table's actions once the page says the caret is in one.
+  /// Taps a table action of the toolbar, which scrolls sideways (Patrol's `scrollTo` only goes
+  /// downwards). Waits for it first: the toolbar turns to the table's actions once the page says
+  /// the caret is in one, and enables « Supprimer la ligne »… once it says the cell under the
+  /// caret allows it — the page tells the app after each keystroke.
   Future<void> tapTableTool(String command) async {
     final tool = $(keys.richEditor.tableTool(command));
     await tool.waitUntilExists();
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (!_enabled($.tester.widget(tool.finder))) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('the table action $command never enabled');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
     await $.tester.ensureVisible(tool);
     await $.pump(const Duration(milliseconds: 300));
     await tool.tap();
   }
+
+  static bool _enabled(Widget button) => switch (button) {
+    ButtonStyleButton() => button.enabled,
+    IconButton() => button.onPressed != null,
+    _ => true,
+  };
 
   /// Waits until the form's field [fieldKey], under the full-screen editor, renders [text] — the
   /// page's `change` has reached the form's controller.
@@ -88,6 +112,22 @@ final class RichEditor extends Module {
     while (!_fieldShows(fieldKey, text, skipOffstage: false)) {
       if (DateTime.now().isAfter(deadline)) {
         throw TestFailure('the form never read « $text » from the editor');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  /// Waits until the ride editor's field, under the editor, no longer renders [text].
+  Future<void> waitUntilRideEditorLacks(String text) =>
+      waitUntilFormLacks(keys.rideEditor.markdownField, text);
+
+  /// Waits until the form's field [fieldKey], under the full-screen editor, no longer renders
+  /// [text] — a row or a column removed in the page has reached the form.
+  Future<void> waitUntilFormLacks(Key fieldKey, String text) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 15));
+    while (_fieldShows(fieldKey, text, skipOffstage: false)) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('the form still reads « $text » from the editor');
       }
       await $.pump(const Duration(milliseconds: 200));
     }

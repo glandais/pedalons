@@ -204,6 +204,13 @@ abstract final class RichMarkdownEditorDebug {
 
   /// La touche Entrée, là où est le curseur.
   static Future<void> Function()? pressEnter;
+
+  /// Écrit au bout d'une cellule du premier tableau (ligne et colonne comptées
+  /// depuis 0, l'en-tête est la ligne 0) et y laisse le curseur. Sur Android,
+  /// le texte de [typeAtCaret] ne tient pas dans une cellule une fois
+  /// [pressEnter] passée ; ici la cellule est visée directement, sans Entrée
+  /// (docs/LEDGER_*.md MOB-161).
+  static Future<void> Function(int row, int column, String text)? typeInCell;
 }
 
 /// L'éditeur en plein écran : le titre et le retour, la WebView, la barre
@@ -269,6 +276,7 @@ class _RichMarkdownEditorScreenState
       RichMarkdownEditorDebug.insertText = null;
       RichMarkdownEditorDebug.typeAtCaret = null;
       RichMarkdownEditorDebug.pressEnter = null;
+      RichMarkdownEditorDebug.typeInCell = null;
     }
     _imageClient.close();
     super.dispose();
@@ -335,6 +343,7 @@ class _RichMarkdownEditorScreenState
     RichMarkdownEditorDebug.insertText = _debugInsertText;
     RichMarkdownEditorDebug.typeAtCaret = _debugType;
     RichMarkdownEditorDebug.pressEnter = _debugEnter;
+    RichMarkdownEditorDebug.typeInCell = _debugTypeInCell;
     RichMarkdownEditorDebug.loaded = true;
   }
 
@@ -353,6 +362,30 @@ class _RichMarkdownEditorScreenState
     'document.querySelector(".ProseMirror").dispatchEvent(new KeyboardEvent('
     '"keydown", {key: "Enter", code: "Enter", keyCode: 13, bubbles: true, cancelable: true}))',
   );
+
+  /// [RichMarkdownEditorDebug.typeInCell] : la sélection du navigateur au bout
+  /// du paragraphe de la cellule — avant le `<br>` d'un paragraphe vide —,
+  /// annoncée à ProseMirror sans attendre, puis la commande d'édition. Sans
+  /// [_js] : une cellule introuvable fait échouer le test.
+  Future<void> _debugTypeInCell(int row, int column, String text) =>
+      _web.runJavaScript(
+        '(function(){'
+        'var root=document.querySelector(".ProseMirror");'
+        'var row=root.querySelectorAll("table tr")[$row];'
+        'var cell=row&&row.querySelectorAll("th, td")[$column];'
+        'if(!cell)throw new Error("no cell $row,$column");'
+        'var p=cell.querySelector("p")||cell;'
+        'root.focus();'
+        'var range=document.createRange();'
+        'var last=p.lastChild;'
+        'if(last&&last.nodeName==="BR"){range.setStartBefore(last);}'
+        'else{range.selectNodeContents(p);range.collapse(false);}'
+        'var sel=window.getSelection();'
+        'sel.removeAllRanges();sel.addRange(range);'
+        'document.dispatchEvent(new Event("selectionchange"));'
+        'document.execCommand("insertText", false, ${jsonEncode(text)});'
+        '})()',
+      );
 
   /// Un `focus()` en JavaScript, sans geste de la personne, n'ouvre pas le
   /// clavier : Android le demande pour la WebView
