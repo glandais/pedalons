@@ -7,7 +7,7 @@ kind: externe
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-12
 ---
 
 ## Livré
@@ -17,3 +17,6 @@ verified: 2026-11-29
 ## Reste à faire
 
 Le marquer « Set as default » dans claude.ai (page Artifacts, menu Claude Design, « View design systems ») ; puis lancer un `/design` simple (une carte de sortie) et voir s'il prend la charte.
+
+Republier l'artefact depuis `docs/design-system/` : `tokens.json` y porte la pile de police servie depuis `WEB-170`
+(`Inter, system-ui, sans-serif`), l'artefact garde l'ancienne.
