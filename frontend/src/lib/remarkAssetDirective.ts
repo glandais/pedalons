@@ -27,6 +27,7 @@ function isDirectiveNode(node: Node): node is DirectiveNode {
  */
 export function remarkAssetDirective() {
   return (tree: Root) => {
+    restoreTextDirectives(tree)
     visit(tree, (node: Node) => {
       if (!isDirectiveNode(node)) {
         return
@@ -57,4 +58,34 @@ export function remarkAssetDirective() {
       }
     })
   }
+}
+
+interface TextDirective extends Node {
+  type: 'textDirective'
+  name: string
+  attributes?: Record<string, string | null | undefined> | null
+  children: Node[]
+}
+
+/**
+ * Gives back as text what remark-directive read as a text directive: « 8:30 », « Note:important »,
+ * any word after a colon. The site writes no text directive (only the `::asset` leaf), and an
+ * unknown one renders as an empty block, so « leave at **8:30** » showed « 8 », then a line break.
+ */
+function restoreTextDirectives(tree: Root) {
+  visit(tree, (node: Node, index, parent) => {
+    if (node.type !== 'textDirective' || !parent || index === undefined) return
+    const directive = node as TextDirective
+    const text = (value: string) => ({ type: 'text', value }) as Node
+    const attributes = Object.entries(directive.attributes ?? {})
+      .map(([key, value]) => (value ? `${key}="${value}"` : key))
+      .join(' ')
+    const restored: Node[] = [
+      text(`:${directive.name}`),
+      ...(directive.children.length > 0 ? [text('['), ...directive.children, text(']')] : []),
+      ...(attributes ? [text(`{${attributes}}`)] : []),
+    ]
+    ;(parent as unknown as { children: Node[] }).children.splice(index, 1, ...restored)
+    return index + restored.length
+  })
 }

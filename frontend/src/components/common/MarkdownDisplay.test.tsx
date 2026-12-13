@@ -92,3 +92,18 @@ describe('MarkdownDisplay tables (WEB-308)', () => {
     expect(cells.map((cell) => cell.textContent)).toEqual(['x | y', 'p|q'])
   })
 })
+
+describe('MarkdownDisplay text that looks like a directive', () => {
+  it('keeps a time written with a colon, bold or not', () => {
+    const { container } = renderMd(
+      'Saturday rides leave at **8:30**.\n\nMeet at 8:30 sharp, back by 12:15.'
+    )
+    expect(container.textContent).toContain('leave at 8:30.')
+    expect(container.textContent).toContain('Meet at 8:30 sharp, back by 12:15.')
+  })
+
+  it('keeps a word after a colon', () => {
+    const { container } = renderMd('Note:important, see :bike[here] and a:b{c}')
+    expect(container.textContent).toContain('Note:important, see :bike[here] and a:b{c}')
+  })
+})
