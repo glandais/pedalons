@@ -6,7 +6,7 @@ L'inscription est réservée aux membres de l'équipe, et seulement si l'équipe
 2. Parcourez les **Étapes** : chacune a sa date, son parcours et, quand il est connu, sa météo. Touchez une étape pour ouvrir sa page.
 3. Touchez **Rejoindre le voyage** sur le site, ou **Rejoindre** dans l'application, à droite de l'heure de départ.
 
-<!-- capture: join-trip-detail — la page d'un voyage avec la liste de ses étapes et le bouton Rejoindre le voyage -->
+![la page d'un voyage avec la liste de ses étapes et le bouton Rejoindre le voyage](join-trip-detail)
 
 Le voyage n'a pas de nombre maximum de personnes ni de liste d'attente. Un voyage déjà commencé reste ouvert : il reste des étapes à rouler. Dans l'application, le badge **J'y vais** remplace le bouton. Sur le site, le bouton devient **Quitter le voyage**, et la page de chaque étape affiche le badge **J'y vais**.
 
@@ -14,7 +14,7 @@ Le voyage n'a pas de nombre maximum de personnes ni de liste d'attente. Un voyag
 
 Votre inscription vaut pour toutes les étapes. Sur le site comme dans l'application, le bouton **GPS** d'une étape, dans la liste, n'apparaît que quand vous participez, que le voyage n'est pas annulé, que l'étape a un parcours et qu'elle n'est pas passée. Sur la page d'une étape, il est offert à toute personne qui lit le voyage. Voir [Envoyer un parcours vers un compteur](/aide/envoyer-un-parcours-vers-un-compteur).
 
-<!-- capture: join-trip-stages — la liste des étapes d'un voyage auquel vous participez, avec le bouton GPS d'une étape -->
+![la liste des étapes d'un voyage auquel vous participez, avec le bouton GPS d'une étape](join-trip-stages)
 
 ## Se désinscrire
 

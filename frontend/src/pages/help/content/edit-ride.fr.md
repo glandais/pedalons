@@ -6,7 +6,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 2. Changez ce qui doit l'être : date, lieux, groupes, parcours, texte, visibilité.
 3. Sur le site, une sortie déjà publiée n'est pas enregistrée au fil de l'eau : le pied de page dit **Modifications non publiées**. Touchez **Publier les modifications** pour enregistrer, ou **Annuler les modifications** pour tout abandonner. Une sortie annulée propose **Enregistrer les modifications**. Un brouillon, lui, s'enregistre seul. Dans l'application, touchez **Enregistrer**.
 
-<!-- capture: edit-ride-sheet — La feuille d'une sortie publiée, avec Modifications non publiées en pied de page -->
+![La feuille d'une sortie publiée, avec Modifications non publiées en pied de page](edit-ride-sheet)
 
 Retirer un groupe où des personnes sont inscrites supprime leurs inscriptions : une confirmation le dit, et ces personnes sont prévenues (voir plus bas).
 
@@ -15,7 +15,7 @@ Retirer un groupe où des personnes sont inscrites supprime leurs inscriptions :
 1. Sur le site, touchez la flèche à côté de **Modifier**, puis **Annuler la sortie**, et confirmez. Dans l'application, touchez ⋯ en haut de la sortie : la feuille **Gérer la sortie** propose **Annuler la sortie** ; confirmez. L'éditeur de l'application permet aussi de passer le **Statut** à **Annulé**.
 2. La sortie passe au statut **Annulé** : elle reste visible, marquée annulée, et n'accepte plus d'inscription.
 
-<!-- capture: edit-ride-menu — Le menu de gestion d'une sortie publiée -->
+![Le menu de gestion d'une sortie publiée](edit-ride-menu)
 
 Pour la rouvrir, touchez **Restaurer la sortie** sur le site : elle repasse en brouillon, à publier de nouveau. Dans l'application, **Rétablir** la publie directement, et toute l'équipe en est de nouveau prévenue, comme pour une publication.
 

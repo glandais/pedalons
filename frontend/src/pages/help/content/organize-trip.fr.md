@@ -7,7 +7,7 @@ Il faut le rôle Organisateur (ou Administrateur) dans l'équipe, et que l'équi
 3. Choisissez la date et l'heure de départ, puis la **Visibilité** et le **Statut**.
 4. Ajoutez les étapes (voir plus bas), puis touchez **Créer le voyage**.
 
-<!-- capture: organize-trip-form — le formulaire d'un voyage : titre, départ, visibilité, statut et onglets des étapes -->
+![le formulaire d'un voyage : titre, départ, visibilité, statut et onglets des étapes](organize-trip-form)
 
 Par défaut, un voyage se crée en **Brouillon** : les membres ne le voient pas. Il commence avec une première étape, que vous pouvez renommer ou retirer. Sur le site, **Ajouter une étape** ajoute un onglet par étape. Dans l'application, touchez **Ajouter une étape**.
 
@@ -22,7 +22,7 @@ Chaque étape a un nom, une date et une heure, et des champs facultatifs :
 
 Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les étapes se réordonnent avec les flèches (**Monter l'étape** et **Descendre l'étape** dans l'application) : elles échangent leurs dates, pour que les jours restent dans l'ordre. Le voyage peut aussi avoir un parcours d'ensemble, facultatif : **Parcours global** sur le site, **Parcours d'ensemble** dans l'application.
 
-<!-- capture: organize-trip-stage — l'onglet d'une étape avec sa date, ses lieux et son parcours -->
+![l'onglet d'une étape avec sa date, ses lieux et son parcours](organize-trip-stage)
 
 ## Publier, annuler, modifier
 

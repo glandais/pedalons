@@ -11,7 +11,7 @@ Sur le site, ouvrez **Parcours** sur la page d'une équipe, ou **Explorer** pour
 
 Sur **Explorer**, quand vous avez ouvert une session, la portée limite la liste aux équipes dont vous êtes membre, ou celles où vous avez le rôle Organisateur ou Administrateur. Dans l'application, sur la vue **Carte**, **Autour de moi** ne garde que les parcours proches de vous.
 
-<!-- capture: find-route-list — la liste des parcours d'une équipe, avec la recherche, le bouton Filtres et le sélecteur d'affichage -->
+![la liste des parcours d'une équipe, avec la recherche, le bouton Filtres et le sélecteur d'affichage](find-route-list)
 
 Au-delà de 200 résultats, la liste passe d'elle-même en **Lignes** : vous pouvez revenir aux vignettes. **Effacer les filtres** remet les critères à zéro, en gardant l'ordre.
 
@@ -19,7 +19,7 @@ Au-delà de 200 résultats, la liste passe d'elle-même en **Lignes** : vous pou
 
 Touchez un parcours pour ouvrir sa page : carte, profil d'altitude, distance, dénivelé positif et négatif, puis les points du parcours et **Cols et montées**.
 
-<!-- capture: find-route-detail — la page d'un parcours : carte, profil d'altitude et sélecteur Pente / Revêtement -->
+![la page d'un parcours : carte, profil d'altitude et sélecteur Pente / Revêtement](find-route-detail)
 
 - **Profil** : survolez-le (ou posez le doigt dessus) pour lire la distance, l'altitude et la pente du point ; un repère le suit sur la carte, et inversement. Un profil marqué « provisoire » est en cours d'affinage.
 - **Pente** et **Revêtement** : sous la carte, ce sélecteur choisit ce qui colore le tracé et le profil. **Revêtement** n'apparaît que si le revêtement est connu ; la répartition par classe (asphalte, gravier, terre…) s'affiche en dessous, avec le crédit OpenStreetMap. Tant qu'il est en cours de calcul, la page l'indique.

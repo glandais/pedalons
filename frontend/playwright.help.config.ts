@@ -12,6 +12,9 @@ const desktop = {
   viewport: { width: 1120, height: 900 },
   deviceScaleFactor: 2,
   reducedMotion: 'reduce' as const,
+  // The whole browser, not the headless shell: the shell draws a native time field in English
+  // (« 08:30 AM ») whatever the locale, the browser in the system's language.
+  channel: 'chromium',
 }
 
 export default defineConfig({

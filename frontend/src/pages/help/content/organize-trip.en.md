@@ -7,7 +7,7 @@ You need the Organizer (or Administrator) role in the team, and the team must ha
 3. Choose the start date and time, then the **Visibility** and the **Status**.
 4. Add the stages (see below), then tap **Create Trip** (**Create trip** in the app).
 
-<!-- capture: organize-trip-form — the trip form: title, start, visibility, status and the stage tabs -->
+![the trip form: title, start, visibility, status and the stage tabs](organize-trip-form)
 
 By default, a trip is created as a **Draft**: members cannot see it. It starts with one stage, which you can rename or remove. On the website, **Add Stage** adds a tab per stage. In the app, tap **Add a stage**.
 
@@ -22,7 +22,7 @@ Each stage has a name, a date and a time, and optional fields:
 
 A new stage takes the previous one's time, on the next day. Stages are reordered with the arrows (**Move stage up** and **Move stage down** in the app): they swap their dates, so that the days stay in order. The trip can also have an overall route, which is optional: **Overall Route** on the website, **Overall route** in the app.
 
-<!-- capture: organize-trip-stage — a stage's tab with its date, its places and its route -->
+![a stage's tab with its date, its places and its route](organize-trip-stage)
 
 ## Publish, cancel, edit
 

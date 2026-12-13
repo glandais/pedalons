@@ -28,6 +28,8 @@ export '../patrol_test/modules/modules.dart';
 typedef DemoClub = ({
   String team,
   String ride,
+  String trip,
+  List<String> posts,
   List<String> groups,
   Map<String, String> routes,
   String openTeam,
@@ -67,12 +69,14 @@ final class HelpCapture {
   Future<void> start(String page) async {
     _demo = (await _api.post<Json>(
       '/help-captures/start',
-      data: {'page': page},
+      data: {'page': page, 'language': language},
     )).data!;
     final Json json = (_demo['clubs'] as Json)[language] as Json;
     club = (
       team: json['team'] as String,
       ride: json['ride'] as String,
+      trip: json['trip'] as String,
+      posts: (json['posts'] as List<dynamic>).cast<String>(),
       groups: (json['groups'] as List<dynamic>).cast<String>(),
       routes: (json['routes'] as Json).cast<String, String>(),
       openTeam: json['openTeam'] as String,
@@ -115,6 +119,37 @@ final class HelpCapture {
     await openAppSignedIn($, user, locale: language);
     await openLink($, path);
   }
+
+  /// The slug of the seed's ad of a bike for sale (`frontend/e2e/help/content.ts`, `seedAd`).
+  Future<String> seedAd(TestUser who) async {
+    final name = language == 'fr'
+        ? 'Vélo route carbone, taille M'
+        : 'Carbon road bike, size M';
+    final Json list = await backend.get(
+      who,
+      '/api/teams/${club.team}/classifieds',
+      query: {'size': 100},
+    );
+    final ad = (list['ads'] as List).cast<Json>().where(
+      (a) => a['name'] == name,
+    );
+    if (ad.isEmpty) throw TestFailure('no ad « $name »: run the seed');
+    return ad.first['slug'] as String;
+  }
+
+  /// A GET whose answer is a list (`backend.get` reads an object).
+  Future<List<Json>> getList(TestUser who, String path) async =>
+      ((await _api.get<List<dynamic>>(
+        path,
+        options: Options(
+          headers: {'Authorization': 'Bearer ${who.accessToken}'},
+        ),
+      )).data!).cast<Json>();
+
+  /// What a scenario of the site made and the app's reads (`frontend/e2e/help/content.ts`): the
+  /// site's scenario of [page] runs first.
+  Never missing(String what, String page) =>
+      throw TestFailure('no $what: node scripts/help-captures.mjs site $page');
 
   /// Uploads the lake's route as a GPX file of [who], named [name]; its id.
   Future<String> uploadGpxFile(TestUser who, String name) async {

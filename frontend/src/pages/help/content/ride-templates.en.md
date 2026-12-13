@@ -8,7 +8,7 @@ You need the Organizer or Administrator role in the team; to create a ride from 
 4. Add the groups with **Add group**: name, departure time, speed, capacity if the team manages group sizes, discipline.
 5. If you wish, set the **Number of the next ride** (see below), then tap **Create Template** (**Save** in the app).
 
-<!-- capture: ride-templates-form — The form of a template, with the number of the next ride and its groups -->
+![The form of a template, with the number of the next ride and its groups](ride-templates-form)
 
 ## Turn a ride into a template
 
@@ -24,7 +24,7 @@ The name is taken from the ride, without its number: “Sunday ride #47” gives
 
 The ride opens filled in: the numbered name, the groups with no route, the template's text, places, tags and visibility. The date and the routes are left to you; see [Create a ride](/help/create-a-ride). On the website, the ride stays a draft until **Publish**, whatever the template's status. In the app, the template's status is carried over as it is: check it before saving.
 
-<!-- capture: ride-templates-base — The team's templates on the screen for picking a base, with the number of the next ride -->
+![The team's templates on the screen for picking a base, with the number of the next ride](ride-templates-base)
 
 ## Numbering
 

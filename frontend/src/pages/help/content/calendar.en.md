@@ -9,7 +9,7 @@ On the website, **Calendar** (main menu, once signed in) gathers the rides, trip
 3. If you have several teams, change the scope: **All my teams** or one team.
 4. Tap an event to open its page. The **Registered** badge marks those you take part in; for a ride, the time shown is your group's start.
 
-<!-- capture: calendar-month — a month of the calendar, with the type filter and the All my teams scope -->
+![a month of the calendar, with the type filter and the All my teams scope](calendar-month)
 
 A month with no events shows "No events this month" and offers **Go to the next month with a ride**.
 
@@ -22,7 +22,7 @@ On the website, the block is at the bottom of the **Calendar** page (all your te
 1. Tap **Subscribe**: your calendar app opens on the feed.
 2. Or tap the copy icon (**Copy link** on the website, **Copy the link** in the app), then paste the link into your calendar app, under "subscribe to a calendar by address".
 
-<!-- capture: calendar-feed — the subscription block, with the link, Subscribe and Regenerate link -->
+![the subscription block, with the link, Subscribe and Regenerate link](calendar-feed)
 
 The link holds a personal token, the same for all your feeds: do not share it. Anyone who has it can read your calendars.
 

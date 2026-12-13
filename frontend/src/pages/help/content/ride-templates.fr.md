@@ -8,7 +8,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe ; pour créer une
 4. Ajoutez les groupes avec **Ajouter un groupe** : nom, heure de départ, vitesse, places si l'équipe gère la taille des groupes, pratique.
 5. Réglez au besoin le **Numéro de la prochaine sortie** (voir plus bas), puis touchez **Créer le modèle** (**Enregistrer** dans l'application).
 
-<!-- capture: ride-templates-form — Le formulaire d'un modèle, avec le numéro de la prochaine sortie et ses groupes -->
+![Le formulaire d'un modèle, avec le numéro de la prochaine sortie et ses groupes](ride-templates-form)
 
 ## Faire d'une sortie un modèle
 
@@ -24,7 +24,7 @@ Le nom est repris de la sortie, sans son numéro : « Sortie du dimanche #47 » 
 
 La sortie s'ouvre remplie : le nom numéroté, les groupes sans parcours, le texte, les lieux, les tags et la visibilité du modèle. Il reste la date et les parcours ; voir [Créer une sortie](/aide/creer-une-sortie). Sur le site, la sortie reste un brouillon jusqu'à **Publier**, quel que soit le statut du modèle. Dans l'application, le statut du modèle est repris tel quel : vérifiez-le avant d'enregistrer.
 
-<!-- capture: ride-templates-base — Les modèles de l'équipe sur l'écran du choix de la base, avec le numéro de la prochaine sortie -->
+![Les modèles de l'équipe sur l'écran du choix de la base, avec le numéro de la prochaine sortie](ride-templates-base)
 
 ## La numérotation
 

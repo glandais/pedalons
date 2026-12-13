@@ -14,7 +14,7 @@ On the ride's page, under **All**:
 - On each group, a line sums up its weather: temperatures, wind and rain.
 - On a large screen, the **Weather by group** table compares the groups row by row: **Start**, **Arrival**, **Temperature**, **Wind** and **Rain**. Your group comes first, and « – » replaces what is not known. At least two groups need a route. Tap a group: the ride switches to that group, at its **Route weather**. On a phone, the groups' lines are enough.
 
-<!-- capture: ride-weather-groups — the Weather by group table on the page of a ride with several groups -->
+![the Weather by group table on the page of a ride with several groups](ride-weather-groups)
 
 Tap a group in the bar to read its **Route weather**, full width under the map. A ride with a single group has no bar: its **Route weather** shows directly, in place of **Weather at the start**. It reads from top to bottom:
 
@@ -24,7 +24,7 @@ Tap a group in the bar to read its **Route weather**, full width under the map. 
 
 On the map, the **Weather** mode colours the trace by the wind. The stronger the colour, the stronger the wind; grey means across or too light to matter. The point chosen in the list is marked on the map, and the other way round.
 
-<!-- capture: ride-weather-route — a group's Route weather, with the four highlights and the hour-by-hour table -->
+![a group's Route weather, with the four highlights and the hour-by-hour table](ride-weather-route)
 
 ## The estimated arrival time
 

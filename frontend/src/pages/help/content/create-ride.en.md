@@ -7,7 +7,7 @@ You need the Organizer or Administrator role in the team, and the team must have
 3. Under **Which day**, take the proposed day, the week after or the one after that, or tap **Another date**. The proposed day falls on the same weekday and at the same time as the latest ride made from the template, or as the ride you redo; otherwise next Sunday at 8 am.
 4. Tap **Continue**.
 
-<!-- capture: create-ride-base — Picking the base and the day -->
+![Picking the base and the day](create-ride-base)
 
 With no template and no past ride in the team, the question is skipped: the sheet opens blank. Otherwise, **Change starting point** brings you back to it until the draft is created. Templates are managed in [Use ride templates](/help/use-ride-templates).
 
@@ -20,7 +20,7 @@ The sheet fits on one page: the name at the top, then **When and where**, **Grou
 3. In **Groups and routes**, each group has a name, a departure time (empty: the ride's), a pace and a discipline. When the team has turned them on, it also has a capacity and a captain. Tap **Edit group** to set them, then **Done**. **Add group** creates another one; a ride always has at least one group. Groups riding the same route are shown together in one block.
 4. In **Announcement**, write the description, pick the **Tags** and the **Visibility**. On a draft, **Schedule Publication** publishes it by itself on the chosen date.
 
-<!-- capture: create-ride-sheet — The ride sheet, with its groups and their routes side by side -->
+![The ride sheet, with its groups and their routes side by side](create-ride-sheet)
 
 ## Pick a group's route (website)
 
@@ -31,7 +31,7 @@ A group with no route asks **Which route for this group?**. Tap **Another route*
 
 The panel says what counts towards the Essential plan's monthly limit ([Understand the plans](/help/understand-the-plans)); importing a GPX does not.
 
-<!-- capture: create-ride-route-panel — The panel for picking a group's route -->
+![The panel for picking a group's route](create-ride-route-panel)
 
 To change a route, tap **Change** on the block; **Remove the route** removes it. A route made for this ride and removed afterwards asks whether to keep it in the library (**Keep this route in the library**) or **Delete it**. A group with no route reads **Route to come**; the foot of the sheet counts them.
 

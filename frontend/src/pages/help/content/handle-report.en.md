@@ -16,7 +16,7 @@ Reports about you or your own content are not shown to you: they stay in the lis
    - **Remove the content**: it disappears for everyone and its reports are closed. Confirm with **Remove the content**.
    - **Dismiss the report**: the content stays visible, or becomes visible again if it was hidden.
 
-<!-- capture: handle-report-queue — the list of reports to review, with the two buttons of a card -->
+![the list of reports to review, with the two buttons of a card](handle-report-queue)
 
 The decision applies to every report on the same content. The **Resolved** tab keeps the last hundred decisions, with their outcome (Removed or Dismissed).
 
@@ -24,7 +24,7 @@ The decision applies to every report on the same content. The **Resolved** tab k
 
 When three different people have reported the same content, it is hidden from members right away, without waiting: the card then shows **Hidden from members**. You still see it until you decide.
 
-<!-- capture: handle-report-hidden — the card of a reported content that is hidden from members -->
+![the card of a reported content that is hidden from members](handle-report-hidden)
 
 ## If the action is refused
 

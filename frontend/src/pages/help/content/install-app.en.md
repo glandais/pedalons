@@ -7,7 +7,7 @@ The **Apps** page (linked from the site's footer, and **Install the app** in the
 - the mobile app: on iPhone, from the App Store; on Android, an APK file until the Play Store version arrives;
 - the site installed as an app, with no store, on a phone or a computer.
 
-<!-- capture: install-app-apps — the Apps page, with the Web app and Mobile app cards -->
+![the Apps page, with the Web app and Mobile app cards](install-app-apps)
 
 ## On iPhone: the mobile app
 
@@ -29,7 +29,7 @@ The site then opens in its own window, from an icon, and receives your notificat
 1. On an Android phone, a banner offers to install the site. On a computer, open the **Apps** page: **Install the app** in your account menu leads there, as does the footer link.
 2. Tap **Install** (in the banner, or on the **Web app** card) and confirm in your browser's window.
 
-<!-- capture: install-app-banner — the install banner on a phone, with the Install button -->
+![the install banner on a phone, with the Install button](install-app-banner)
 
 ### On iPhone and iPad
 

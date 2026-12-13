@@ -31,6 +31,102 @@
     "width": 1104,
     "height": 286
   },
+  "ads-contact.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "ads-contact.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "ads-contact.site.en": {
+    "width": 456,
+    "height": 442
+  },
+  "ads-contact.site.fr": {
+    "width": 456,
+    "height": 464
+  },
+  "ads-editor.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "ads-editor.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "ads-editor.site.en": {
+    "width": 677,
+    "height": 878
+  },
+  "ads-editor.site.fr": {
+    "width": 677,
+    "height": 878
+  },
+  "ads-sector.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "ads-sector.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "ads-sector.site.en": {
+    "width": 902,
+    "height": 653
+  },
+  "ads-sector.site.fr": {
+    "width": 902,
+    "height": 653
+  },
+  "calendar-feed.site.en": {
+    "width": 1062,
+    "height": 201
+  },
+  "calendar-feed.site.fr": {
+    "width": 1062,
+    "height": 201
+  },
+  "calendar-month.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "calendar-month.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "calendar-month.site.en": {
+    "width": 1104,
+    "height": 888
+  },
+  "calendar-month.site.fr": {
+    "width": 1104,
+    "height": 888
+  },
+  "create-ride-base.site.en": {
+    "width": 944,
+    "height": 645
+  },
+  "create-ride-base.site.fr": {
+    "width": 944,
+    "height": 645
+  },
+  "create-ride-route-panel.site.en": {
+    "width": 636,
+    "height": 663
+  },
+  "create-ride-route-panel.site.fr": {
+    "width": 636,
+    "height": 680
+  },
+  "create-ride-sheet.site.en": {
+    "width": 944,
+    "height": 929
+  },
+  "create-ride-sheet.site.fr": {
+    "width": 944,
+    "height": 929
+  },
   "create-team-form.app.en": {
     "width": 411,
     "height": 840
@@ -127,6 +223,62 @@
     "width": 776,
     "height": 198
   },
+  "edit-ride-menu.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "edit-ride-menu.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "edit-ride-menu.site.en": {
+    "width": 938,
+    "height": 219
+  },
+  "edit-ride-menu.site.fr": {
+    "width": 938,
+    "height": 219
+  },
+  "edit-ride-sheet.site.en": {
+    "width": 944,
+    "height": 230
+  },
+  "edit-ride-sheet.site.fr": {
+    "width": 944,
+    "height": 247
+  },
+  "find-route-detail.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "find-route-detail.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "find-route-detail.site.en": {
+    "width": 1071,
+    "height": 766
+  },
+  "find-route-detail.site.fr": {
+    "width": 1071,
+    "height": 766
+  },
+  "find-route-list.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "find-route-list.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "find-route-list.site.en": {
+    "width": 1104,
+    "height": 736
+  },
+  "find-route-list.site.fr": {
+    "width": 1104,
+    "height": 736
+  },
   "generate-route-form.app.en": {
     "width": 411,
     "height": 840
@@ -190,6 +342,54 @@
   "gpx-tools-home.site.fr": {
     "width": 1104,
     "height": 648
+  },
+  "handle-report-hidden.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "handle-report-hidden.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "handle-report-hidden.site.en": {
+    "width": 1072,
+    "height": 279
+  },
+  "handle-report-hidden.site.fr": {
+    "width": 1072,
+    "height": 279
+  },
+  "handle-report-queue.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "handle-report-queue.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "handle-report-queue.site.en": {
+    "width": 1072,
+    "height": 696
+  },
+  "handle-report-queue.site.fr": {
+    "width": 1072,
+    "height": 696
+  },
+  "install-app-apps.site.en": {
+    "width": 944,
+    "height": 408
+  },
+  "install-app-apps.site.fr": {
+    "width": 944,
+    "height": 408
+  },
+  "install-app-banner.site.en": {
+    "width": 390,
+    "height": 193
+  },
+  "install-app-banner.site.fr": {
+    "width": 390,
+    "height": 193
   },
   "invite-members-form.app.en": {
     "width": 411,
@@ -287,6 +487,38 @@
     "width": 1104,
     "height": 477
   },
+  "join-trip-detail.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "join-trip-detail.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "join-trip-detail.site.en": {
+    "width": 1072,
+    "height": 820
+  },
+  "join-trip-detail.site.fr": {
+    "width": 1072,
+    "height": 820
+  },
+  "join-trip-stages.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "join-trip-stages.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "join-trip-stages.site.en": {
+    "width": 456,
+    "height": 480
+  },
+  "join-trip-stages.site.fr": {
+    "width": 456,
+    "height": 480
+  },
   "manage-roles-edit.app.en": {
     "width": 411,
     "height": 840
@@ -351,6 +583,86 @@
     "width": 776,
     "height": 607
   },
+  "organize-trip-form.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "organize-trip-form.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "organize-trip-form.site.en": {
+    "width": 704,
+    "height": 1127
+  },
+  "organize-trip-form.site.fr": {
+    "width": 704,
+    "height": 1127
+  },
+  "organize-trip-stage.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "organize-trip-stage.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "organize-trip-stage.site.en": {
+    "width": 704,
+    "height": 820
+  },
+  "organize-trip-stage.site.fr": {
+    "width": 704,
+    "height": 820
+  },
+  "places-tags-pages-pages.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "places-tags-pages-pages.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "places-tags-pages-pages.site.en": {
+    "width": 1104,
+    "height": 261
+  },
+  "places-tags-pages-pages.site.fr": {
+    "width": 1104,
+    "height": 261
+  },
+  "places-tags-pages-places.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "places-tags-pages-places.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "places-tags-pages-places.site.en": {
+    "width": 1072,
+    "height": 576
+  },
+  "places-tags-pages-places.site.fr": {
+    "width": 1072,
+    "height": 576
+  },
+  "places-tags-pages-tags.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "places-tags-pages-tags.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "places-tags-pages-tags.site.en": {
+    "width": 1072,
+    "height": 727
+  },
+  "places-tags-pages-tags.site.fr": {
+    "width": 1072,
+    "height": 748
+  },
   "plans-members.app.en": {
     "width": 411,
     "height": 840
@@ -398,6 +710,86 @@
   "report-block-menu.site.fr": {
     "width": 968,
     "height": 128
+  },
+  "retouch-route-proposals.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "retouch-route-proposals.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "retouch-route-proposals.site.en": {
+    "width": 763,
+    "height": 534
+  },
+  "retouch-route-proposals.site.fr": {
+    "width": 763,
+    "height": 534
+  },
+  "retouch-route-resize.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "retouch-route-resize.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "retouch-route-resize.site.en": {
+    "width": 796,
+    "height": 664
+  },
+  "retouch-route-resize.site.fr": {
+    "width": 796,
+    "height": 664
+  },
+  "ride-templates-base.site.en": {
+    "width": 944,
+    "height": 254
+  },
+  "ride-templates-base.site.fr": {
+    "width": 944,
+    "height": 254
+  },
+  "ride-templates-form.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "ride-templates-form.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "ride-templates-form.site.en": {
+    "width": 704,
+    "height": 745
+  },
+  "ride-templates-form.site.fr": {
+    "width": 704,
+    "height": 745
+  },
+  "ride-weather-groups.site.en": {
+    "width": 1030,
+    "height": 203
+  },
+  "ride-weather-groups.site.fr": {
+    "width": 1030,
+    "height": 203
+  },
+  "ride-weather-route.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "ride-weather-route.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "ride-weather-route.site.en": {
+    "width": 1072,
+    "height": 881
+  },
+  "ride-weather-route.site.fr": {
+    "width": 1072,
+    "height": 881
   },
   "send-to-gps-button.app.en": {
     "width": 411,
@@ -478,5 +870,85 @@
   "sign-in-register.site.fr": {
     "width": 440,
     "height": 431
+  },
+  "webhook-form.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "webhook-form.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "webhook-form.site.en": {
+    "width": 688,
+    "height": 483
+  },
+  "webhook-form.site.fr": {
+    "width": 688,
+    "height": 483
+  },
+  "webhook-test.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "webhook-test.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "webhook-test.site.en": {
+    "width": 688,
+    "height": 124
+  },
+  "webhook-test.site.fr": {
+    "width": 688,
+    "height": 124
+  },
+  "write-post-editor.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "write-post-editor.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "write-post-editor.site.en": {
+    "width": 704,
+    "height": 319
+  },
+  "write-post-editor.site.fr": {
+    "width": 704,
+    "height": 319
+  },
+  "write-post-media.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "write-post-media.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "write-post-media.site.en": {
+    "width": 704,
+    "height": 644
+  },
+  "write-post-media.site.fr": {
+    "width": 704,
+    "height": 644
+  },
+  "write-post-menu.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "write-post-menu.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "write-post-menu.site.en": {
+    "width": 810,
+    "height": 184
+  },
+  "write-post-menu.site.fr": {
+    "width": 810,
+    "height": 184
   }
 }

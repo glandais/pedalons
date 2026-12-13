@@ -9,7 +9,7 @@ Sur le site, **Calendrier** (menu principal, une fois la session ouverte) rassem
 3. Si vous avez plusieurs équipes, changez la portée : **Toutes mes équipes** ou une équipe précise.
 4. Touchez un événement pour ouvrir sa page. Le badge **J'y vais** marque ceux auxquels vous participez ; pour une sortie, l'heure affichée est celle du départ de votre groupe.
 
-<!-- capture: calendar-month — le calendrier d'un mois, avec le filtre de type et la portée Toutes mes équipes -->
+![le calendrier d'un mois, avec le filtre de type et la portée Toutes mes équipes](calendar-month)
 
 Un mois sans événement affiche « Aucun événement ce mois-ci » et propose **Aller au prochain mois avec une sortie**.
 
@@ -22,7 +22,7 @@ Sur le site, le bloc se trouve en bas de la page **Calendrier** (toutes vos équ
 1. Touchez **S'abonner** : votre application de calendrier s'ouvre sur le flux.
 2. Ou touchez l'icône de copie (**Copier le lien**), puis collez le lien dans l'application de calendrier, à la rubrique « s'abonner à un calendrier par adresse ».
 
-<!-- capture: calendar-feed — le bloc d'abonnement, avec le lien, S'abonner et Régénérer le lien -->
+![le bloc d'abonnement, avec le lien, S'abonner et Régénérer le lien](calendar-feed)
 
 Le lien contient un jeton personnel, le même pour tous vos flux : ne le partagez pas. Quiconque l'a lit vos calendriers.
 

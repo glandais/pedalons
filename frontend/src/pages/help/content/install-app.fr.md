@@ -7,7 +7,7 @@ La page **Applications** (lien dans le pied de page du site, **Installer l'appli
 - l'application mobile : sur iPhone, depuis l'App Store ; sur Android, un fichier APK en attendant le Play Store ;
 - le site installé comme une application, sans store, sur téléphone comme sur ordinateur.
 
-<!-- capture: install-app-apps — la page Applications, avec les cartes Application web et Application mobile -->
+![la page Applications, avec les cartes Application web et Application mobile](install-app-apps)
 
 ## Sur iPhone : l'application mobile
 
@@ -29,7 +29,7 @@ Le site s'ouvre alors dans sa propre fenêtre, depuis une icône, et reçoit vos
 1. Sur un téléphone Android, un bandeau propose d'installer le site. Sur ordinateur, ouvrez la page **Applications** : **Installer l'application** dans le menu de votre compte y mène, comme le lien du pied de page.
 2. Touchez **Installer** (dans le bandeau, ou sur la carte **Application web**) et confirmez dans la fenêtre de votre navigateur.
 
-<!-- capture: install-app-banner — le bandeau d'installation sur téléphone, avec le bouton Installer -->
+![le bandeau d'installation sur téléphone, avec le bouton Installer](install-app-banner)
 
 ### Sur iPhone et iPad
 

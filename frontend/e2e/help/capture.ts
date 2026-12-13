@@ -6,7 +6,7 @@ import type catalogue from '../../src/locales/fr/common.json'
 import { apiPatch, loginWithPassword, type AuthResponse } from '../support/api'
 import { signIn } from '../support/data'
 import { test as base } from '../support/fixtures'
-import { pageHydrated } from '../support/ui'
+import { hydrated, pageHydrated } from '../support/ui'
 import { answersFor } from './answers'
 
 /**
@@ -25,6 +25,10 @@ interface DemoClub {
   /** The Saturday ride; `groups` are its groups' ids: fast, intermediate, discovery. */
   ride: string
   groups: [string, string, string]
+  /** The two-stage trip; the viewer is not in it. */
+  trip: string
+  /** The month's post, then the jerseys' one. */
+  posts: [string, string]
   /** By their key in `seed.py`: `lac`, `forclaz`… */
   routes: Record<string, string>
   /** The public club anyone may join; the viewer is not in it. */
@@ -58,6 +62,8 @@ interface HelpFixtures {
   /** Signs the page in as a demo account, in the language being captured and in light mode. */
   signInAs: (account: 'julien' | 'viewer') => Promise<Session>
   shot: (id: string, options: ShotOptions) => Promise<void>
+  /** Opens the management menu of a detail page (the chevron next to « Modifier »); the menu. */
+  openMenu: () => Promise<Locator>
   /** Opens a page of the demo team that its reader's role opens (its settings, the generator). */
   openInTeam: (path: string) => Promise<void>
 }
@@ -105,7 +111,7 @@ async function centre(page: Page, region: Locator[]) {
  * otherwise render the stack's own answers. Without its state block the client starts from nothing,
  * as under `pnpm dev`.
  */
-async function likeProduction(page: Page, helpPage: string) {
+async function likeProduction(page: Page, helpPage: string, language: Language) {
   await page.route('**/*', async (route) => {
     if (route.request().resourceType() !== 'document') return route.fallback()
     const response = await route.fetch()
@@ -114,7 +120,7 @@ async function likeProduction(page: Page, helpPage: string) {
       .replace(/<div id="root">[\s\S]*<\/div>/, '<div id="root"></div>')
     await route.fulfill({ response, body })
   })
-  for (const [request, answer] of Object.entries(answersFor(helpPage))) {
+  for (const [request, answer] of Object.entries(answersFor(helpPage, language))) {
     const [method, path] = request.split(' ')
     await page.route(
       (url) => url.pathname === path,
@@ -131,7 +137,7 @@ async function likeProduction(page: Page, helpPage: string) {
 export const test = base.extend<HelpFixtures>({
   // A scenario is named after its help page.
   page: async ({ page }, provide, testInfo) => {
-    await likeProduction(page, testInfo.title)
+    await likeProduction(page, testInfo.title, testInfo.project.name as Language)
     await provide(page)
   },
   // oxlint-disable-next-line no-empty-pattern
@@ -172,6 +178,16 @@ export const test = base.extend<HelpFixtures>({
         history.pushState(null, '', to)
         dispatchEvent(new PopStateEvent('popstate'))
       }, `/equipes/${club.team}${path}`)
+    })
+  },
+  openMenu: async ({ page, label }, provide) => {
+    await provide(async () => {
+      const chevron = page
+        .getByRole('main')
+        .getByRole('button', { name: label('aria.manageActions'), exact: true })
+      await hydrated(chevron)
+      await chevron.click()
+      return page.getByRole('menu')
     })
   },
   shot: async ({ page, language }, provide) => {

@@ -132,7 +132,8 @@ async function app() {
       let body = ''
       for await (const chunk of request) body += chunk
       if (request.url === '/help-captures/start') {
-        answers = answersFor(JSON.parse(body).page)
+        const { page, language } = JSON.parse(body)
+        answers = answersFor(page, language)
         response.setHeader('Content-Type', 'application/json')
         response.end(readFileSync(demoFile))
         return
@@ -256,7 +257,12 @@ async function stillScreen(take) {
     if (current.equals(previous)) return current
     previous = current
   }
-  throw new Error('the screen never stands still')
+  // The last two, to see what moves.
+  const moving = path.join(root, '.e2e/help-captures-moving')
+  mkdirSync(moving, { recursive: true })
+  writeFileSync(path.join(moving, 'a.png'), previous)
+  writeFileSync(path.join(moving, 'b.png'), take())
+  throw new Error(`the screen never stands still: ${path.relative(root, moving)}`)
 }
 
 // ------------------------------------------------------------------------------------ the files

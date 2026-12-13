@@ -6,7 +6,7 @@ You need the Organizer or Administrator role in the team, and the team must have
 2. Change what needs changing: date, places, groups, routes, text, visibility.
 3. On the website, a ride that is already published is not saved as you go: the foot of the sheet says **Unpublished changes**. Tap **Publish changes** to save, or **Discard changes** to drop everything. A cancelled ride offers **Save changes**. A draft, on the other hand, saves by itself. In the app, tap **Save**.
 
-<!-- capture: edit-ride-sheet — The sheet of a published ride, with Unpublished changes in its foot -->
+![The sheet of a published ride, with Unpublished changes in its foot](edit-ride-sheet)
 
 Removing a group that has people signed up deletes their registrations: a confirmation says so, and those people are told (see below).
 
@@ -15,7 +15,7 @@ Removing a group that has people signed up deletes their registrations: a confir
 1. On the website, tap the arrow next to **Edit**, then **Cancel Ride**, and confirm. In the app, tap ⋯ at the top of the ride: the **Manage the ride** sheet offers **Cancel the ride**; confirm. The app's editor also lets you set the **Status** to **Cancelled**.
 2. The ride takes the **Cancelled** status: it stays visible, marked cancelled, and no longer accepts registrations.
 
-<!-- capture: edit-ride-menu — The management menu of a published ride -->
+![The management menu of a published ride](edit-ride-menu)
 
 To reopen it, tap **Restore Ride** on the website: it goes back to draft, to be published again. In the app, **Reinstate** publishes it straight away, and the whole team is told again, as for a publication.
 

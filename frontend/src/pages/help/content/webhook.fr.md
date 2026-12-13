@@ -11,7 +11,7 @@ Sur le site, touchez **Gérer** (la roue dentée sur téléphone), puis l'onglet
 3. Laissez **Envoyer les annonces** activé.
 4. Touchez **Enregistrer**.
 
-<!-- capture: webhook-form — la section Webhook des paramètres de l'équipe, avec l'adresse masquée -->
+![la section Webhook des paramètres de l'équipe, avec l'adresse masquée](webhook-form)
 
 Le format du message (Slack, Discord, Mattermost ou JSON) se déduit de l'adresse : il s'affiche à côté de l'adresse enregistrée.
 
@@ -19,7 +19,7 @@ Le format du message (Slack, Discord, Mattermost ou JSON) se déduit de l'adress
 
 Touchez **Envoyer un message de test** : un message part tout de suite vers le salon, et le résultat s'affiche. Le test porte sur l'adresse enregistrée : enregistrez d'abord si vous venez de la changer.
 
-<!-- capture: webhook-test — le résultat d'un message de test réussi -->
+![le résultat d'un message de test réussi](webhook-test)
 
 La ligne **Dernier envoi** indique l'état du dernier message d'annonce : **Réussi**, **Échec**, **En attente**, **En cours** ou **Ignoré**. En cas d'échec, la cause s'affiche dessous. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
 

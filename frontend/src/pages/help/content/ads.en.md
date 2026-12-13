@@ -9,13 +9,13 @@ Ads are for members of the team: any role can post one or reply to one. The team
 5. Set the **Status**: **Draft** is visible only to you, **Published** is visible to the members of the team.
 6. Tap **Create Ad** on the website, **Post the ad** in the app.
 
-<!-- capture: ads-editor — the form of an ad, with its type, its price and its location -->
+![the form of an ad, with its type, its price and its location](ads-editor)
 
 ### The position stays approximate
 
 The address you pick is never shown as it is: members see a sector of about 1 km, drawn as a disc on the map, never a point. You see the same sector on your own ad. The exact spot is for you to give, in your own exchanges.
 
-<!-- capture: ads-sector — an ad's page, with the map of the approximate sector -->
+![an ad's page, with the map of the approximate sector](ads-sector)
 
 ## Reply to an ad
 
@@ -23,7 +23,7 @@ The address you pick is never shown as it is: members see a sector of about 1 km
 2. Write **Your message**: from 10 to 2,000 characters.
 3. Tap **Send**.
 
-<!-- capture: ads-contact — the window to reply to an ad, with the warning about the email address -->
+![the window to reply to an ad, with the warning about the email address](ads-contact)
 
 Your message goes by email to the person who posted the ad, their address is never given to you. They, however, see yours and can reply to you directly. The window reminds you before you send. You do not get this button on your own ad.
 

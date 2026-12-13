@@ -16,7 +16,7 @@ Les signalements qui vous visent, vous ou votre propre contenu, ne vous sont pas
    - **Supprimer le contenu** : il disparaît pour tout le monde et ses signalements sont clos. Confirmez avec **Supprimer le contenu**.
    - **Rejeter le signalement** : le contenu reste visible, ou le redevient s'il était masqué.
 
-<!-- capture: handle-report-queue — la liste des signalements à traiter, avec les deux boutons d'une carte -->
+![la liste des signalements à traiter, avec les deux boutons d'une carte](handle-report-queue)
 
 La décision vaut pour tous les signalements du même contenu. L'onglet **Traités** garde les cent dernières décisions, avec leur issue (Supprimé ou Rejeté).
 
@@ -24,7 +24,7 @@ La décision vaut pour tous les signalements du même contenu. L'onglet **Trait�
 
 Quand trois personnes différentes ont signalé un même contenu, il est masqué aux membres sans attendre : la carte porte alors **Masqué aux membres**. Vous le voyez toujours, jusqu'à votre décision.
 
-<!-- capture: handle-report-hidden — la carte d'un contenu signalé et masqué aux membres -->
+![la carte d'un contenu signalé et masqué aux membres](handle-report-hidden)
 
 ## Si l'opération est refusée
 

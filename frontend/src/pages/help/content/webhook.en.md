@@ -11,7 +11,7 @@ On the site, tap **Manage** (the cog on a phone), then the **Settings** tab: the
 3. Leave **Send announcements** on.
 4. Tap **Save changes** (**Save** in the app).
 
-<!-- capture: webhook-form — the Webhook section of the team's settings, with the masked address -->
+![the Webhook section of the team's settings, with the masked address](webhook-form)
 
 The message format (Slack, Discord, Mattermost or JSON) is worked out from the address: it is shown next to the saved address.
 
@@ -19,7 +19,7 @@ The message format (Slack, Discord, Mattermost or JSON) is worked out from the a
 
 Tap **Send a test message**: a message goes to the channel right away, and the result is shown. The test uses the saved address: save first if you have just changed it.
 
-<!-- capture: webhook-test — the result of a successful test message -->
+![the result of a successful test message](webhook-test)
 
 The **Last attempt** line (**Last delivery:** on the site) tells you how the last announcement went: **Delivered**, **Failed**, **Pending**, **Sending** or **Skipped**. On a failure, the cause is shown below. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
 

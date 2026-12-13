@@ -1,15 +1,24 @@
 import { readFileSync } from 'node:fs'
 import type {
+  CalendarEventsResponse,
+  CalendarTokenDto,
   ConfigDto,
   GeneratedRouteDto,
   GpsServiceConnectionDto,
   GpsServiceType,
   NotificationListResponse,
   NotificationPreferencesDto,
+  RideDto,
+  RouteDetailDto,
   RouteGeneratorResponse,
+  TeamWebhookDto,
+  TeamWebhookTestDto,
   UserDto,
 } from '../../src/api/dto'
 import { encode2 } from '../../src/lib/polyline.ts'
+import { retouchOffer, retouchProposals } from './retouch.ts'
+import { demoTrack } from './tracks.ts'
+import { rideWeather, withWeatherLine } from './weather.ts'
 
 /**
  * What the e2e stack answers otherwise than production, put right for the captures: one list for
@@ -82,9 +91,85 @@ const byPage: Record<string, Answers> = {
       email: `${user.displayName.toLowerCase().replace(' ', '.')}@example.com`,
     })),
   },
+  // The stack's own address, in the feed's link.
+  calendar: {
+    'GET /api/calendar/token': change<CalendarTokenDto>((real) => ({
+      ...real,
+      globalFeedUrl: production(real.globalFeedUrl),
+      teamFeedUrlTemplate: production(real.teamFeedUrlTemplate),
+    })),
+  },
+  'find-route': surfaces(),
+  'retouch-route': {
+    'GET /api/teams/vc-du-lac-d-annecy/routes/tour-du-lac-d-annecy/retouch': {
+      replace: retouchOffer,
+    },
+    'GET /api/teams/annecy-lakeside-cycling/routes/lake-annecy-loop/retouch': {
+      replace: retouchOffer,
+    },
+    'POST /api/teams/vc-du-lac-d-annecy/routes/tour-du-lac-d-annecy/retouch': {
+      replace: retouchProposals,
+    },
+    'POST /api/teams/annecy-lakeside-cycling/routes/lake-annecy-loop/retouch': {
+      replace: retouchProposals,
+    },
+  },
+  webhook: { ...hook('vc-du-lac-d-annecy', 'fr'), ...hook('annecy-lakeside-cycling', 'en') },
   'generate-route': generator(),
   // The app's planner is opened on a proposal, not drawn by hand: its map is out of Patrol's reach.
   'add-route': generator(),
+}
+
+/**
+ * A team's chat webhook, answered here rather than saved on the stack, whose announcements would
+ * then be posted to that address: a Slack channel, its last message delivered, and the test
+ * message received.
+ */
+function hook(team: string, language: string): Answers {
+  return {
+    [`GET /api/teams/${team}/webhook`]: {
+      replace: (): TeamWebhookDto => ({
+        configured: true,
+        maskedUrl: 'https://hooks.slack.com/…Xq7v',
+        kind: 'SLACK',
+        language,
+        enabled: true,
+        lastStatus: 'SENT',
+        lastAttemptAt: '2026-06-01T07:12:00Z',
+      }),
+    },
+    [`POST /api/teams/${team}/webhook/test`]: {
+      replace: (): TeamWebhookTestDto => ({ success: true, statusCode: 200 }),
+    },
+  }
+}
+
+/**
+ * The stack computes no surface (no call to Stadia Maps, `.env.e2e`): without one, a route's page
+ * offers no « Pente / Revêtement » switch. The lake's loop, as the worker would have stored it.
+ */
+function surfaces(): Answers {
+  const withSurfaces = change<RouteDetailDto>((route) => ({
+    ...route,
+    tracks: route.tracks.map((track) => {
+      const length = track.line.coordinates.at(-1)?.[3] ?? 0
+      const at = (share: number) => share * length
+      return {
+        ...track,
+        surfaceState: 'READY',
+        surfaces: [
+          { from: 0, to: at(0.18), surface: 'PAVED' },
+          { from: at(0.18), to: at(0.42), surface: 'PATH' },
+          { from: at(0.42), to: at(0.47), surface: 'PAVED_ROUGH' },
+          { from: at(0.47), to: length, surface: 'PAVED' },
+        ],
+      }
+    }),
+  }))
+  return {
+    'GET /api/teams/vc-du-lac-d-annecy/routes/tour-du-lac-d-annecy': withSurfaces,
+    'GET /api/teams/annecy-lakeside-cycling/routes/lake-annecy-loop': withSurfaces,
+  }
 }
 
 /** The stack's engine has no graph: it hands out three of the demo club's own routes. */
@@ -103,16 +188,53 @@ function generator(): Answers {
   }
 }
 
-export const answersFor = (page: string): Answers => ({ ...everywhere, ...byPage[page] })
+const production = (url: string) => url.replace(/^https?:\/\/[^/]+/, 'https://pedalons.fr')
 
-/** The tracks of the demo routes, as routed for the seed: `[lng, lat]` points by route key. */
-export function demoTrack(key: string): number[][] {
-  const file = new URL('../../../.e2e/demo-tracks.json', import.meta.url)
-  const tracks = JSON.parse(readFileSync(file, 'utf8')) as Record<
-    string,
-    { lng: number; lat: number }[]
-  >
-  return tracks[key].map(({ lng, lat }) => [lng, lat])
+export { demoTrack }
+
+/** What the seed wrote: read when asked, so only once the clubs exist. */
+const demoClubs = () =>
+  (
+    JSON.parse(readFileSync(new URL('../../../.e2e/demo.json', import.meta.url), 'utf8')) as {
+      clubs: Record<string, { team: string; ride: string; groups: string[] }>
+    }
+  ).clubs
+
+/** The answers of the help page `page`, captured in `language`. */
+export const answersFor = (page: string, language: string): Answers => ({
+  ...everywhere,
+  ...(page === 'ride-weather'
+    ? weather()
+    : page === 'calendar'
+      ? calendar(language)
+      : byPage[page]),
+})
+
+/**
+ * The calendar's: its feed at production's address, and the events of the club of `language`
+ * alone — the administrator is in both clubs, and the scope « Toutes mes équipes » only shows to
+ * someone in several teams.
+ */
+function calendar(language: string): Answers {
+  const team = demoClubs()[language].team
+  return {
+    ...byPage.calendar,
+    'GET /api/calendar/events': change<CalendarEventsResponse>((real) => ({
+      ...real,
+      events: real.events.filter(({ teamSlug }) => teamSlug === team),
+    })),
+  }
+}
+
+/** The Saturday ride's forecast. */
+function weather(): Answers {
+  const answers: Answers = {}
+  for (const { team, ride, groups } of Object.values(demoClubs())) {
+    const path = `/api/teams/${team}/rides/${ride}`
+    answers[`GET ${path}`] = change<RideDto>(withWeatherLine)
+    answers[`GET ${path}/weather`] = { replace: () => rideWeather(groups) }
+  }
+  return answers
 }
 
 function candidate(

@@ -9,7 +9,7 @@ Elle ne propose rien tant que l'analyse du parcours n'est pas finie, ni si le g�
 3. Indiquez la **Distance visée** : un nombre sur le site, un curseur dans l'application. Les bornes s'affichent sous le champ ; il faut au moins un petit écart avec la distance actuelle.
 4. Touchez **Proposer**.
 
-<!-- capture: retouch-route-resize — la fenêtre de retouche, la distance visée et la carte avec les propositions -->
+![la fenêtre de retouche, la distance visée et la carte avec les propositions](retouch-route-resize)
 
 Raccourcir réussit un peu plus d'une fois sur deux. Si rien ne vient, essayez un écart plus petit ou déplacez l'arrivée.
 
@@ -25,7 +25,7 @@ Les propositions se distinguent : **Le moins de changement** garde le plus possi
 
 Jusqu'à trois propositions apparaissent, chacune avec sa distance avant et après, son dénivelé positif et la part du parcours gardée. Sur la carte, **Tracé actuel** montre l'original, **Gardé** ce qui ne bouge pas et **Nouveau tronçon** ce qui change. Touchez une proposition pour la voir sur la carte ; **Autres propositions** en cherche d'autres.
 
-<!-- capture: retouch-route-proposals — trois propositions, le tronçon nouveau mis en évidence sur la carte -->
+![une proposition, le tronçon nouveau mis en évidence sur la carte](retouch-route-proposals)
 
 ## Garder une proposition
 

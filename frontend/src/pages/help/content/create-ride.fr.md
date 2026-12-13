@@ -7,7 +7,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 3. Sous **Quel jour**, prenez le jour proposé, la semaine suivante ou celle d'après, ou touchez **Autre date**. Le jour proposé tombe le même jour de la semaine et à la même heure que la dernière sortie faite avec ce modèle, ou que la sortie refaite ; sinon le prochain dimanche à 8 h.
 4. Touchez **Continuer**.
 
-<!-- capture: create-ride-base — Le choix de la base et du jour -->
+![Le choix de la base et du jour](create-ride-base)
 
 Sans modèle ni sortie passée dans l'équipe, la question est sautée : la feuille s'ouvre vierge. Sinon, **Changer de base** y ramène tant que le brouillon n'est pas créé. Les modèles se gèrent dans [Utiliser les modèles de sortie](/aide/utiliser-les-modeles-de-sortie).
 
@@ -20,7 +20,7 @@ La feuille tient en une page : le nom en haut, puis **Quand et où**, **Groupes 
 3. Dans **Groupes et parcours**, chaque groupe a un nom, une heure de départ (vide : celle de la sortie), une allure et une pratique. Quand l'équipe l'a activé, il a aussi un nombre de places et une personne capitaine. Touchez **Modifier le groupe** pour les régler, puis **Terminé**. **Ajouter un groupe** en crée un autre ; une sortie a toujours au moins un groupe. Les groupes qui roulent le même parcours sont réunis dans un même bloc.
 4. Dans **Annonce**, écrivez la description, choisissez les **Tags** et la **Visibilité**. Sur un brouillon, **Publication programmée** le publie seul à la date choisie.
 
-<!-- capture: create-ride-sheet — La feuille de sortie, avec ses groupes et leurs parcours côte à côte -->
+![La feuille de sortie, avec ses groupes et leurs parcours côte à côte](create-ride-sheet)
 
 ## Choisir le parcours d'un groupe (site)
 
@@ -31,7 +31,7 @@ Un groupe sans parcours demande **Quel parcours pour ce groupe ?**. Touchez **Un
 
 Le panneau indique ce qui compte dans la limite mensuelle de l'offre Essentielle ([Comprendre les offres](/aide/comprendre-les-offres)) ; importer un GPX n'y compte pas.
 
-<!-- capture: create-ride-route-panel — Le panneau de choix du parcours d'un groupe -->
+![Le panneau de choix du parcours d'un groupe](create-ride-route-panel)
 
 Pour changer de parcours, touchez **Changer** sur le bloc ; **Retirer le parcours** le retire. Un parcours créé pour cette sortie et retiré ensuite vous demande s'il faut le garder dans la banque (**Garder ce parcours dans la banque**) ou **Le supprimer**. Un groupe sans parcours s'affiche **Parcours à venir** ; le pied de page les compte.
 

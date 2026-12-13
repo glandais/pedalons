@@ -95,8 +95,18 @@ and on a capture still to take whose file already exists, or that differs betwee
   new run shows the same dates until May. `build` keeps the file of a picture that did not visibly
   change: the repository only takes the ones that did.
 - **The pictures show production**, not the stack: its name, push rather than e-mail, the three GPS
-  services, the generator's proposals are put right in `answers.ts`, once for the site and the app.
-  The app talks to `help-captures.mjs`, which relays the stack and applies them.
+  services, the generator's proposals, a route's surfaces, the calendar feed's address, a chat
+  webhook (never saved on the stack, whose announcements would go out), a ride's forecast
+  (`weather.ts`, the ride being a year ahead) and the retouch's proposal (`retouch.ts`, the stack's
+  engine having no graph) are put right in `answers.ts`, once for the site and the app. The app
+  talks to `help-captures.mjs`, which relays the stack and applies them.
+- **What the seed does not make, a scenario makes** (`content.ts`): an ad, a draft post with a
+  picture and a file (a draft: nobody is notified, no other page's picture moves), a ride template,
+  two custom pages, two reported comments on a route. Found by name, made once, left for the next
+  run; nothing is resolved or published. The app's scenarios read them: run the site's first.
+- **The whole browser, not the headless shell** (`channel: 'chromium'` in
+  `playwright.help.config.ts`): the shell draws a native time field in English whatever the
+  locale, the browser in the machine's language — a French machine, then.
 - **Addresses on screen are `@example.com`**.
 - **The phone's owner does not appear.** The status bar is cropped out and heads-up notifications are
   held off during the run; that setting and « stay awake » are given back at the end. `app` refuses

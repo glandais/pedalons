@@ -12,7 +12,7 @@ Un lieu est un point de départ ou d'arrivée qu'on choisit en un geste quand on
 4. Cochez **Peut servir de départ**, **Peut servir d'arrivée**, ou les deux.
 5. Touchez **Créer** sur le site, **Ajouter** dans l'application.
 
-<!-- capture: places-tags-pages-places — la liste des lieux de l'équipe et le formulaire d'un lieu -->
+![la liste des lieux de l'équipe et le formulaire d'un lieu](places-tags-pages-places)
 
 Pour modifier un lieu, touchez le crayon sur sa ligne, changez ce qu'il faut, puis touchez **Enregistrer**. Pour le supprimer, touchez la corbeille, puis confirmez avec **Supprimer** : c'est irréversible. Si le lieu était le départ ou l'arrivée par défaut de l'équipe, ce réglage est vidé.
 
@@ -25,7 +25,7 @@ Un tag classe un contenu et permet de filtrer sa liste. Chaque type a ses propre
 3. Saisissez le **Libellé** (32 caractères au plus, unique pour ce type, sans tenir compte de la casse) et choisissez sa **Couleur**.
 4. Touchez **Créer**.
 
-<!-- capture: places-tags-pages-tags — les tags d'un type, avec leur nombre de contenus, et le formulaire d'un tag -->
+![les tags d'un type, avec leur nombre de contenus, et le formulaire d'un tag](places-tags-pages-tags)
 
 Pour renommer un tag ou changer sa couleur, touchez le crayon sur sa ligne. Pour le supprimer, touchez la corbeille, puis **Supprimer** : il est retiré de tous les contenus qui le portent, sans retour possible. Qui peut modifier un contenu choisit ses tags parmi ceux de l'équipe, 10 au plus par contenu. Il y a au plus 100 tags par type.
 
@@ -38,7 +38,7 @@ Ce sont des pages libres (règlement, FAQ, équipement) qui s'ajoutent à la pr�
 3. Choisissez la **Visibilité** : **Public** (tout le monde), **Non répertorié** (toute personne qui a le lien) ou **Équipe uniquement**.
 4. Touchez **Créer la page**.
 
-<!-- capture: places-tags-pages-pages — la liste des pages de l'équipe, leur visibilité et leurs actions -->
+![la liste des pages de l'équipe, leur visibilité et leurs actions](places-tags-pages-pages)
 
 Pour modifier une page, touchez le crayon sur sa ligne, puis **Enregistrer**. Pour changer l'ordre des onglets, faites glisser une page sur le site ; dans l'application, touchez les flèches de sa ligne. Pour supprimer une page, touchez la corbeille, puis **Supprimer** : les membres ne la voient plus, mais elle reste dans la liste. Touchez **Restaurer** pour la remettre, ou **Supprimer définitivement** pour l'effacer sans retour.
 

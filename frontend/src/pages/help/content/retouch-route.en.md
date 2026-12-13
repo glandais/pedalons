@@ -9,7 +9,7 @@ It offers nothing until the route's analysis is finished, nor when the route gen
 3. Give the **Target distance**: a number on the website, a slider in the app. The bounds are shown under the field; the target must differ from the current distance by a small margin at least.
 4. Tap **Suggest**.
 
-<!-- capture: retouch-route-resize — the retouch window, the target distance and the map with the suggestions -->
+![the retouch window, the target distance and the map with the suggestions](retouch-route-resize)
 
 Shortening works a little more than half the time. If nothing comes back, try a smaller change or move the finish.
 
@@ -25,7 +25,7 @@ The suggestions differ: **The smallest change** keeps as much of the route as po
 
 Up to three suggestions appear, each with its distance before and after, its elevation gain and the share of the route kept. On the map, **Current track** shows the original, **Kept** what does not move and **New stretch** what changes. Tap a suggestion to see it on the map; **Other suggestions** looks for more.
 
-<!-- capture: retouch-route-proposals — three suggestions, the new stretch highlighted on the map -->
+![a suggestion, the new stretch highlighted on the map](retouch-route-proposals)
 
 ## Keep a suggestion
 

@@ -9,13 +9,13 @@ Les annonces sont réservées aux membres de l'équipe : tout rôle suffit pour 
 5. Réglez le **Statut** : **Brouillon** n'est visible que de vous, **Publié** l'est des membres de l'équipe.
 6. Touchez **Créer l'annonce** sur le site, **Publier l'annonce** dans l'application.
 
-<!-- capture: ads-editor — le formulaire d'une annonce, avec son type, son prix et sa localisation -->
+![le formulaire d'une annonce, avec son type, son prix et sa localisation](ads-editor)
 
 ### La position reste approximative
 
 L'adresse que vous choisissez n'est jamais montrée telle quelle : les membres voient un secteur d'environ 1 km, dessiné comme un disque sur la carte, jamais un point. Vous-même voyez le même secteur sur votre annonce. Le point exact reste à communiquer par vous, dans vos échanges.
 
-<!-- capture: ads-sector — la page d'une annonce, avec la carte du secteur approximatif -->
+![la page d'une annonce, avec la carte du secteur approximatif](ads-sector)
 
 ## Répondre à une annonce
 
@@ -23,7 +23,7 @@ L'adresse que vous choisissez n'est jamais montrée telle quelle : les membres v
 2. Écrivez **Votre message** : de 10 à 2 000 caractères.
 3. Touchez **Envoyer**.
 
-<!-- capture: ads-contact — la fenêtre de réponse à une annonce, avec l'avertissement sur l'adresse e-mail -->
+![la fenêtre de réponse à une annonce, avec l'avertissement sur l'adresse e-mail](ads-contact)
 
 Votre message part par e-mail vers la personne qui a publié l'annonce, son adresse ne vous est jamais communiquée. En revanche, elle voit la vôtre et peut vous répondre directement. La fenêtre vous le rappelle avant l'envoi. Vous n'avez pas ce bouton sur votre propre annonce.
 

@@ -112,7 +112,8 @@ export function AppsPage() {
           <Text c="dimmed">{t('apps.subtitle')}</Text>
         </Stack>
 
-        <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }}>
+        {/* Two by two: four columns in this container cut the store buttons' labels short. */}
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <WebAppCard />
           <AppCard
             icon={<IconDeviceMobile size={28} />}

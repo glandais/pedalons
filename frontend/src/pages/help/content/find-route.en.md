@@ -11,7 +11,7 @@ On the website, open **Routes** on a team's page, or **Explore** to browse the r
 
 On **Explore**, when you are signed in, the scope limits the list to the teams where you are a member, or where you have the Organizer or Administrator role. In the app, on the **Map** view, **Around me** keeps only the routes near you.
 
-<!-- capture: find-route-list — a team's route list, with the search, the Filters button and the view selector -->
+![a team's route list, with the search, the Filters button and the view selector](find-route-list)
 
 Beyond 200 results, the list switches to **Rows** on its own: you can go back to cards. **Clear filters** resets the criteria and keeps the order.
 
@@ -19,7 +19,7 @@ Beyond 200 results, the list switches to **Rows** on its own: you can go back to
 
 Tap a route to open its page: map, elevation profile, distance, elevation gain and loss, then the route's points and **Climbs**.
 
-<!-- capture: find-route-detail — a route's page: map, elevation profile and the Grade / Surface switch -->
+![a route's page: map, elevation profile and the Grade / Surface switch](find-route-detail)
 
 - **Profile**: hover over it (or put a finger on it) to read the distance, the altitude and the grade of the point; a marker follows it on the map, and the other way round. A profile marked "provisional" is still being refined.
 - **Grade** and **Surface**: under the map, this switch chooses what colours the line and the profile. **Surface** only appears when the surface is known; the breakdown by class (asphalt, gravel, dirt…) is shown below it, with the OpenStreetMap credit. While it is being computed, the page says so.

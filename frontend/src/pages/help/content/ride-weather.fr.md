@@ -14,7 +14,7 @@ Sur la page de la sortie, sous **Tous** :
 - Sur chaque groupe, une ligne résume sa météo : températures, vent et pluie.
 - Sur grand écran, le tableau **Météo des groupes** compare les groupes ligne à ligne : **Départ**, **Arrivée**, **Température**, **Vent** et **Pluie**. Votre groupe passe en premier, et « – » remplace ce qui n'est pas connu. Il faut au moins deux groupes avec un parcours. Touchez un groupe : la sortie s'affiche sur ce groupe, à sa **Météo du parcours**. Sur téléphone, les lignes des groupes suffisent.
 
-<!-- capture: ride-weather-groups — le tableau Météo des groupes sur la page d'une sortie à plusieurs groupes -->
+![le tableau Météo des groupes sur la page d'une sortie à plusieurs groupes](ride-weather-groups)
 
 Touchez un groupe dans la barre pour lire sa **Météo du parcours**, en pleine largeur sous la carte. Une sortie à un seul groupe n'a pas de barre : sa **Météo du parcours** s'affiche directement, à la place de **Météo au départ**. Elle se lit de haut en bas :
 
@@ -24,7 +24,7 @@ Touchez un groupe dans la barre pour lire sa **Météo du parcours**, en pleine 
 
 Sur la carte, le mode **Météo** colore le tracé par le vent. Plus la couleur est franche, plus le vent est fort ; en gris, il est de travers ou trop faible pour compter. Le point choisi dans la liste est repéré sur la carte, et réciproquement.
 
-<!-- capture: ride-weather-route — la Météo du parcours d'un groupe, avec les quatre repères et le tableau heure par heure -->
+![la Météo du parcours d'un groupe, avec les quatre repères et le tableau heure par heure](ride-weather-route)
 
 ## L'heure d'arrivée estimée
 

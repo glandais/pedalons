@@ -12,7 +12,7 @@ A place is a start or finish point you pick in one tap when you create a ride.
 4. Tick **Can be used as start**, **Can be used as end**, or both.
 5. Tap **Create** on the site, **Add** in the app.
 
-<!-- capture: places-tags-pages-places — the team's list of places and a place's form -->
+![the team's list of places and a place's form](places-tags-pages-places)
 
 To edit a place, tap the pencil on its row, change what you need, then tap **Save changes** (**Save** in the app). To delete it, tap the bin, then confirm with **Delete**: this cannot be undone. If the place was the team's default start or end, that setting is cleared.
 
@@ -25,7 +25,7 @@ A tag sorts a content and lets people filter its list. Each kind has its own tag
 3. Enter the **Label** (32 characters at most, unique for this kind, case ignored) and choose its **Colour**.
 4. Tap **Create**.
 
-<!-- capture: places-tags-pages-tags — the tags of one kind, with their number of contents, and a tag's form -->
+![the tags of one kind, with their number of contents, and a tag's form](places-tags-pages-tags)
 
 To rename a tag or change its colour, tap the pencil on its row. To delete it, tap the bin, then **Delete**: it is removed from every content carrying it, for good. Anyone who can edit a content picks its tags among the team's, 10 at most per content. There are at most 100 tags per kind.
 
@@ -38,7 +38,7 @@ These are free pages (rules, FAQ, equipment) added to the team's presentation: a
 3. Choose the **Visibility**: **Public** (everyone), **Unlisted** (anyone with the link) or **Team only**.
 4. Tap **Create Page**.
 
-<!-- capture: places-tags-pages-pages — the team's list of pages, their visibility and their actions -->
+![the team's list of pages, their visibility and their actions](places-tags-pages-pages)
 
 To edit a page, tap the pencil on its row, then **Save changes**. To change the order of the tabs, drag a page on the site; in the app, tap the arrows on its row. To delete a page, tap the bin, then **Delete**: members no longer see it, but it stays in the list. Tap **Restore** to bring it back, or **Delete permanently** to erase it for good.
 

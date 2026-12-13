@@ -9,7 +9,7 @@ You need the Organizer or Administrator role in the team, and the team must have
 5. Tick **Post on behalf of…** to sign in the team's name: the public sees the team, not your name (the Administrator role always knows who wrote it).
 6. Set the **Status**, then tap **Create Post** (**Create post** in the app).
 
-<!-- capture: write-post-editor — the form of a post, with its text, its visibility and its status -->
+![a post's visibility and status, and signing it as the team](write-post-editor)
 
 ## Add images and files
 
@@ -17,7 +17,7 @@ On the website, tap the **Image** button in the toolbar, or drag or paste an ima
 
 Under **Attachments**, tap **Add attachment** (**Add a file** in the app). The files appear as downloads under the post.
 
-<!-- capture: write-post-media — the text of a post with an image, and the list of attachments -->
+![the text of a post with an image, and the list of attachments](write-post-media)
 
 ## Publish now or later
 
@@ -30,7 +30,7 @@ A past date is refused: "Publish date must be in the future".
 
 On the post, tap **Edit** then **Save changes**. The menu also offers **Publish** for a draft, **Unpublish** (it becomes a draft again), **Cancel the post** (it stays readable, marked cancelled, and **Reactivate**, **Reinstate** in the app, puts it back online) and **Delete**. A deleted post leaves the lists, and the Administrator role can **Restore** it.
 
-<!-- capture: write-post-menu — the menu of a post: edit, unpublish, cancel, delete -->
+![the menu of a post: edit, unpublish, cancel, delete](write-post-menu)
 
 ## If you cannot publish
 

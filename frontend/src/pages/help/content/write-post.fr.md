@@ -9,7 +9,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 5. Cochez **Publier au nom de…** pour signer au nom de l'équipe : le public voit l'équipe, pas votre nom (le rôle Administrateur sait toujours qui a écrit).
 6. Réglez le **Statut**, puis touchez **Créer la publication**.
 
-<!-- capture: write-post-editor — le formulaire d'une publication, avec son texte, sa visibilité et son statut -->
+![la visibilité et le statut d'une publication, et sa signature au nom de l'équipe](write-post-editor)
 
 ## Ajouter des images et des fichiers
 
@@ -17,7 +17,7 @@ Sur le site, touchez le bouton **Image** de la barre d'outils, ou glissez ou col
 
 Sous **Pièces jointes**, touchez **Ajouter une pièce jointe** (**Ajouter un fichier** dans l'application). Les fichiers apparaissent en téléchargement sous la publication.
 
-<!-- capture: write-post-media — le texte d'une publication avec une image, et la liste des pièces jointes -->
+![le texte d'une publication avec une image, et la liste des pièces jointes](write-post-media)
 
 ## Publier tout de suite ou plus tard
 
@@ -30,7 +30,7 @@ Une date passée est refusée : « La date de publication doit être dans le fut
 
 Sur la publication, touchez **Modifier** puis **Enregistrer**. Le menu propose aussi **Publier** pour un brouillon, **Dépublier** (elle redevient un brouillon), **Annuler la publication** (elle reste lisible, marquée annulée, et **Réactiver**, **Rétablir** dans l'application, la remet en ligne) et **Supprimer**. Une publication supprimée disparaît des listes, et le rôle Administrateur peut la **Restaurer**.
 
-<!-- capture: write-post-menu — le menu d'une publication : modifier, dépublier, annuler, supprimer -->
+![le menu d'une publication : modifier, dépublier, annuler, supprimer](write-post-menu)
 
 ## Si vous ne pouvez pas publier
 
