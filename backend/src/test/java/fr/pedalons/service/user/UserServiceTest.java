@@ -16,6 +16,7 @@ import fr.pedalons.enums.NotificationChannel;
 import fr.pedalons.enums.NotificationType;
 import fr.pedalons.enums.PushPlatform;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.util.NotificationTestData;
@@ -55,6 +56,8 @@ class UserServiceTest extends AbstractBaseTest {
     domainResolver.setDomainForTest(domain);
     // A real access token always names the domain that issued it, and is refused anywhere else.
     when(jwt.getClaim("domainId")).thenReturn(TsidUtils.toString(domain.getId()));
+    // The site's token of the previous form: no session named, the issuer every release accepts.
+    when(jwt.getIssuer()).thenReturn(Issuers.LEGACY);
   }
 
   // ==================== Get User DTO ====================

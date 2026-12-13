@@ -31,20 +31,18 @@ public class TestTokens {
   @Inject AuthSessionRepository authSessionRepository;
   @Inject UserRepository userRepository;
 
-  private final Map<Long, Long> siteSessions = new ConcurrentHashMap<>();
+  private final Map<Long, AuthSession> siteSessions = new ConcurrentHashMap<>();
 
   /** A token of the site (or the app) for {@code user}, on a live session of the site. */
   @Transactional
   public String site(User user) {
     User attached = userRepository.findById(user.getId());
-    Long sessionId = siteSessions.get(attached.getId());
-    AuthSession session =
-        sessionId != null && authSessionRepository.isLive(sessionId)
-            ? authSessionRepository.findById(sessionId)
-            : null;
-    if (session == null) {
+    // The object kept from the first call, not read again: a second token costs no more entity
+    // loads than the first, which the query-count tests measure with the request.
+    AuthSession session = siteSessions.get(attached.getId());
+    if (session == null || !authSessionRepository.isLive(session.getId())) {
       session = newSession(attached, null);
-      siteSessions.put(attached.getId(), session.getId());
+      siteSessions.put(attached.getId(), session);
     }
     return jwtService.generateAccessToken(attached, session);
   }

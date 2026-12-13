@@ -17,6 +17,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -25,6 +26,12 @@ import org.junit.jupiter.api.Test;
  */
 @QuarkusTest
 class ImmediateLogoutTest extends AbstractResourceTest {
+
+  @Override
+  @BeforeEach
+  public void setUp() {
+    super.setUp();
+  }
 
   private static final String ME = "/api/users/me";
 

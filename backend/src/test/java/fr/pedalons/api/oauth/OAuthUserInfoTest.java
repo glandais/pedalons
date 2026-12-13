@@ -96,7 +96,14 @@ class OAuthUserInfoTest extends AbstractResourceTest {
     given().when().get("/api/oauth/userinfo").then().statusCode(401);
 
     String token = getAccessToken(USER1);
-    given().auth().oauth2(token).when().post("/api/auth/logout-all").then().statusCode(204);
+    given()
+        .contentType(io.restassured.http.ContentType.JSON)
+        .auth()
+        .oauth2(token)
+        .when()
+        .post("/api/auth/logout-all")
+        .then()
+        .statusCode(204);
     userinfo(token).statusCode(401);
   }
 }

@@ -40,8 +40,10 @@ class AccessTokenVerificationTest extends AbstractResourceTest {
   /** The live session every forged token names: only the defect under test may refuse it. */
   private String liveSessionId;
 
+  @Override
   @BeforeEach
-  void aLiveSession() {
+  public void setUp() {
+    super.setUp();
     liveSessionId = TsidUtils.toString(testTokens.newSession(user1, null).getId());
   }
 

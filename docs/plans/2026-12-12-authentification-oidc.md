@@ -2,7 +2,7 @@
 
 Plan du 2026-12-12, issu d'un audit en lecture seule du backend, du site et de l'app (commit `93a57ba32`, contrat
 `19.0.1`). Hors périmètre : l'appairage des compteurs GPS (Karoo, Garmin) et les jetons de calendrier ICS. Rien
-n'était codé à cette date ; le lot 1 l'a été le jour même (contrat `19.2.0`, tests backend à lancer, e2e écrit, recette et deux
+n'était codé à cette date ; le lot 1 l'a été le jour même (contrat `19.2.0`, suite backend et e2e verts, recette et deux
 déploiements à faire).
 
 Ledger : `API-201` (rouverte), `API-268` à `API-271`, `WEB-316`, `WEB-317`, `MOB-248`, `LEGAL-31` ; les défauts
@@ -68,7 +68,7 @@ L'ordre est 1, 2, puis 3 et 4 dans l'ordre qu'on veut (ils ne dépendent que de 
 
 ### Lot 1 — socle OIDC (`API-268`)
 
-État : codé (2026-12-12), en attente des tests backend, de l'e2e et de la recette ; deux déploiements, `docs/OPERATIONS.md` « Token form (API-268) ».
+État : codé (2026-12-12), suite backend et e2e verts le jour même, en attente de la recette ; deux déploiements, `docs/OPERATIONS.md` « Token form (API-268) ».
 
 Ce que tout le reste suppose : un jeton qu'un tiers peut vérifier et attribuer.
 
@@ -206,7 +206,7 @@ désigne l'équipe par son identifiant : son slug change.
 ## 4. Défauts relevés par l'audit, indépendants des lots
 
 Corrigés le 2026-12-12 : `SEC-57`, `SEC-58`, `SEC-59` (suite backend verte), `API-272` (contrat `19.0.2`),
-`MOB-247` et `MOB-249` ; puis `SEC-56` et `SEC-60` (contrat `19.1.0`, suite backend verte ; pour `SEC-60`, e2e à relancer et recette des
+`MOB-247` et `MOB-249` ; puis `SEC-56` et `SEC-60` (contrat `19.1.0`, suite backend verte ; pour `SEC-60`, e2e verts et recette des
 passkeys à faire) et `MOB-250` (recette sur iPhone à faire).
 
 | Entrée | Défaut |

@@ -4,16 +4,16 @@ title: "Passkeys : exiger la vérification de l'utilisateur"
 status: open
 size: "S"
 group: "Authentification : défauts relevés par l'audit du 2026-12-12"
-kind: tests
+kind: recette
 priority: P2
-e2e: web:written
+e2e: web:green
 recette: browser:todo android:todo ios:todo
 verified: 2026-12-12
 ---
 
 ## Reste à faire
 
-`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** — les e2e de passkey existants (`flow-account`, authentificateur virtuel déjà créé avec la vérification) sont à relancer. Puis à constater : une passkey créée et utilisée dans un navigateur, sur un téléphone Android et sur un iPhone, et le message d'un refus avec une clé de sécurité sans code.
+`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** — les e2e de passkey existants (`flow-account`, authentificateur virtuel déjà créé avec la vérification) sont verts (2026-12-12). Reste à constater : une passkey créée et utilisée dans un navigateur, sur un téléphone Android et sur un iPhone, et le message d'un refus avec une clé de sécurité sans code.
 
 ## Livré
 

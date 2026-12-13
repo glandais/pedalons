@@ -12,6 +12,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.smallrye.jwt.build.Jwt;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -21,6 +22,12 @@ import org.junit.jupiter.api.Test;
  */
 @QuarkusTest
 class IssuerResolutionTest extends AbstractResourceTest {
+
+  @Override
+  @BeforeEach
+  public void setUp() {
+    super.setUp();
+  }
 
   private static final String ME = "/api/users/me";
 
