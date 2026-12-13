@@ -1,0 +1,319 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'o_auth_authorization_request_dto.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$OAuthAuthorizationRequestDto {
+
+/// The application's public client_id
+ String get clientId;/// The name its owner registered — not verified by the platform
+ String get applicationName;/// The redirect_uri as sent, found among the registered ones
+ String get redirectUri;/// The kind of the registered address it matched
+ String get redirectKind;/// Scopes the server knows among those asked (openid, profile, email)
+ List<String> get scopes;/// Where « Refuser » sends the browser: redirect_uri with error=access_denied, state and iss (RFC 9207)
+ String get denyRedirectUri;
+/// Create a copy of OAuthAuthorizationRequestDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OAuthAuthorizationRequestDtoCopyWith<OAuthAuthorizationRequestDto> get copyWith => _$OAuthAuthorizationRequestDtoCopyWithImpl<OAuthAuthorizationRequestDto>(this as OAuthAuthorizationRequestDto, _$identity);
+
+  /// Serializes this OAuthAuthorizationRequestDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as OAuthAuthorizationRequestDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OAuthAuthorizationRequestDto&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.applicationName, _this.applicationName) || other.applicationName == _this.applicationName)&&(identical(other.redirectUri, _this.redirectUri) || other.redirectUri == _this.redirectUri)&&(identical(other.redirectKind, _this.redirectKind) || other.redirectKind == _this.redirectKind)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.denyRedirectUri, _this.denyRedirectUri) || other.denyRedirectUri == _this.denyRedirectUri));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as OAuthAuthorizationRequestDto;
+  return Object.hash(runtimeType,_this.clientId,_this.applicationName,_this.redirectUri,_this.redirectKind,const DeepCollectionEquality().hash(_this.scopes),_this.denyRedirectUri);
+}
+
+@override
+String toString() {
+  final _this = this as OAuthAuthorizationRequestDto;
+  return 'OAuthAuthorizationRequestDto(clientId: ${_this.clientId}, applicationName: ${_this.applicationName}, redirectUri: ${_this.redirectUri}, redirectKind: ${_this.redirectKind}, scopes: ${_this.scopes}, denyRedirectUri: ${_this.denyRedirectUri})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OAuthAuthorizationRequestDtoCopyWith<$Res>  {
+  factory $OAuthAuthorizationRequestDtoCopyWith(OAuthAuthorizationRequestDto value, $Res Function(OAuthAuthorizationRequestDto) _then) = _$OAuthAuthorizationRequestDtoCopyWithImpl;
+@useResult
+$Res call({
+ String clientId, String applicationName, String redirectUri, String redirectKind, List<String> scopes, String denyRedirectUri
+});
+
+
+
+
+}
+/// @nodoc
+class _$OAuthAuthorizationRequestDtoCopyWithImpl<$Res>
+    implements $OAuthAuthorizationRequestDtoCopyWith<$Res> {
+  _$OAuthAuthorizationRequestDtoCopyWithImpl(this._self, this._then);
+
+  final OAuthAuthorizationRequestDto _self;
+  final $Res Function(OAuthAuthorizationRequestDto) _then;
+
+/// Create a copy of OAuthAuthorizationRequestDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? applicationName = null,Object? redirectUri = null,Object? redirectKind = null,Object? scopes = null,Object? denyRedirectUri = null,}) {
+  return _then(OAuthAuthorizationRequestDto(
+clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String,applicationName: null == applicationName ? _self.applicationName : applicationName // ignore: cast_nullable_to_non_nullable
+as String,redirectUri: null == redirectUri ? _self.redirectUri : redirectUri // ignore: cast_nullable_to_non_nullable
+as String,redirectKind: null == redirectKind ? _self.redirectKind : redirectKind // ignore: cast_nullable_to_non_nullable
+as String,scopes: null == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>,denyRedirectUri: null == denyRedirectUri ? _self.denyRedirectUri : denyRedirectUri // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [OAuthAuthorizationRequestDto].
+extension OAuthAuthorizationRequestDtoPatterns on OAuthAuthorizationRequestDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _OAuthAuthorizationRequestDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _OAuthAuthorizationRequestDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _OAuthAuthorizationRequestDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _OAuthAuthorizationRequestDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _OAuthAuthorizationRequestDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _OAuthAuthorizationRequestDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<String> scopes,  String denyRedirectUri)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _OAuthAuthorizationRequestDto() when $default != null:
+return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<String> scopes,  String denyRedirectUri)  $default,) {final _that = this;
+switch (_that) {
+case _OAuthAuthorizationRequestDto():
+return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<String> scopes,  String denyRedirectUri)?  $default,) {final _that = this;
+switch (_that) {
+case _OAuthAuthorizationRequestDto() when $default != null:
+return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _OAuthAuthorizationRequestDto implements OAuthAuthorizationRequestDto {
+  const _OAuthAuthorizationRequestDto({required this.clientId, required this.applicationName, required this.redirectUri, required this.redirectKind, required  List<String> scopes, required this.denyRedirectUri}): _scopes = scopes;
+  factory _OAuthAuthorizationRequestDto.fromJson(Map<String, dynamic> json) => _$OAuthAuthorizationRequestDtoFromJson(json);
+
+/// The application's public client_id
+@override final  String clientId;
+/// The name its owner registered — not verified by the platform
+@override final  String applicationName;
+/// The redirect_uri as sent, found among the registered ones
+@override final  String redirectUri;
+/// The kind of the registered address it matched
+@override final  String redirectKind;
+/// Scopes the server knows among those asked (openid, profile, email)
+ final  List<String> _scopes;
+/// Scopes the server knows among those asked (openid, profile, email)
+@override List<String> get scopes {
+  if (_scopes is EqualUnmodifiableListView) return _scopes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_scopes);
+}
+
+/// Where « Refuser » sends the browser: redirect_uri with error=access_denied, state and iss (RFC 9207)
+@override final  String denyRedirectUri;
+
+/// Create a copy of OAuthAuthorizationRequestDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$OAuthAuthorizationRequestDtoCopyWith<_OAuthAuthorizationRequestDto> get copyWith => __$OAuthAuthorizationRequestDtoCopyWithImpl<_OAuthAuthorizationRequestDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$OAuthAuthorizationRequestDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OAuthAuthorizationRequestDto&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.applicationName, applicationName) || other.applicationName == applicationName)&&(identical(other.redirectUri, redirectUri) || other.redirectUri == redirectUri)&&(identical(other.redirectKind, redirectKind) || other.redirectKind == redirectKind)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.denyRedirectUri, denyRedirectUri) || other.denyRedirectUri == denyRedirectUri));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,clientId,applicationName,redirectUri,redirectKind,const DeepCollectionEquality().hash(_scopes),denyRedirectUri);
+}
+
+@override
+String toString() {
+    return 'OAuthAuthorizationRequestDto(clientId: $clientId, applicationName: $applicationName, redirectUri: $redirectUri, redirectKind: $redirectKind, scopes: $scopes, denyRedirectUri: $denyRedirectUri)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$OAuthAuthorizationRequestDtoCopyWith<$Res> implements $OAuthAuthorizationRequestDtoCopyWith<$Res> {
+  factory _$OAuthAuthorizationRequestDtoCopyWith(_OAuthAuthorizationRequestDto value, $Res Function(_OAuthAuthorizationRequestDto) _then) = __$OAuthAuthorizationRequestDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ String clientId, String applicationName, String redirectUri, String redirectKind, List<String> scopes, String denyRedirectUri
+});
+
+
+
+
+}
+/// @nodoc
+class __$OAuthAuthorizationRequestDtoCopyWithImpl<$Res>
+    implements _$OAuthAuthorizationRequestDtoCopyWith<$Res> {
+  __$OAuthAuthorizationRequestDtoCopyWithImpl(this._self, this._then);
+
+  final _OAuthAuthorizationRequestDto _self;
+  final $Res Function(_OAuthAuthorizationRequestDto) _then;
+
+/// Create a copy of OAuthAuthorizationRequestDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? applicationName = null,Object? redirectUri = null,Object? redirectKind = null,Object? scopes = null,Object? denyRedirectUri = null,}) {
+  return _then(_OAuthAuthorizationRequestDto(
+clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String,applicationName: null == applicationName ? _self.applicationName : applicationName // ignore: cast_nullable_to_non_nullable
+as String,redirectUri: null == redirectUri ? _self.redirectUri : redirectUri // ignore: cast_nullable_to_non_nullable
+as String,redirectKind: null == redirectKind ? _self.redirectKind : redirectKind // ignore: cast_nullable_to_non_nullable
+as String,scopes: null == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>,denyRedirectUri: null == denyRedirectUri ? _self.denyRedirectUri : denyRedirectUri // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on

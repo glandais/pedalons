@@ -136,6 +136,12 @@ export const HELP_PAGES = [
     section: 'account',
     slugs: { fr: 'donnees-et-suppression-du-compte', en: 'data-and-account-deletion' },
   },
+  {
+    // Authorizing, removing and declaring OAuth applications (docs/LEDGER_*.md API-201, WEB-316).
+    id: 'external-apps',
+    section: 'account',
+    slugs: { fr: 'applications-externes', en: 'external-applications' },
+  },
 ] as const satisfies readonly {
   id: string
   section: HelpSection

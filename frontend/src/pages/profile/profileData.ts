@@ -6,6 +6,7 @@ import {
   prefetchListPairedDevicesQuery,
 } from '@/api/endpoints/users/users'
 import { prefetchGetMyNotificationPreferencesQuery } from '@/api/endpoints/notifications/notifications'
+import { prefetchListMyOAuthClientsQuery } from '@/api/endpoints/oauth-applications/oauth-applications'
 import { prefetchListPasskeysQuery } from '@/api/endpoints/passkeys/passkeys'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
 import { prefetchListMyBlockedUsersQuery } from '@/api/endpoints/moderation/moderation'
@@ -74,4 +75,10 @@ export async function prefetchProfilePrivacy(queryClient: QueryClient): Promise<
 export async function prefetchBlockedUsers(queryClient: QueryClient): Promise<void> {
   if (!signedIn()) return
   await prefetchListMyBlockedUsersQuery(queryClient, { request: LIST_REQUEST })
+}
+
+/** `OAuthClientsManager`'s `useListMyOAuthClients()` (docs/LEDGER_*.md API-201, WEB-316). */
+export async function prefetchProfileApplications(queryClient: QueryClient): Promise<void> {
+  if (!signedIn()) return
+  await prefetchListMyOAuthClientsQuery(queryClient)
 }

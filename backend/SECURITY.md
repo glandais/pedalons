@@ -149,7 +149,9 @@ every token carries `sid`, so delegation is **read on the session**, never from 
 reads and writes what the member can, except:
 
 - **The methods annotated `@MemberSessionOnly`** answer 403: e-mail change, passkey registration and
-  removal, pairing (approve, deny), OAuth consent, sign-out everywhere, removing a device, linking or
+  removal, pairing (approve, deny), OAuth consent (reading the request, `GET /api/oauth/authorize`, included) and
+  declaring, listing, renaming or deleting an OAuth application (`/api/users/me/oauth-clients`, `API-201`),
+  sign-out everywhere, removing a device, linking or
   unlinking a GPS service, data export, account deletion, calendar feed token, the team's webhook
   (read, set, remove, test), a member's role change or removal, a team invitation (sent or revoked:
   it grants a role), team deletion and slug change, registering or removing a push device (ledger
@@ -631,10 +633,61 @@ The platform is an OpenID Connect provider for its own OAuth flow (`API-199`), o
   caller's domain, given its access or its refresh token; whatever the outcome it answers 200, so the endpoint tells
   nothing about a token. A session of the site, the app or a unit is never closed by it.
 - **The `id_token`** is issued at the code exchange only when `openid` was granted; it has `aud` = `client_id`,
-  no `userId`, `domainId` or `groups`, and is refused as a bearer. The client ids `pedalons`, `karoo`, `garmin` and
-  any containing `:` or `/` are refused at the authorization, so no application can bear the audience of the API.
+  no `userId`, `domainId` or `groups`, and is refused as a bearer. No application can bear the audience of the API:
+  a declared `client_id` is generated (`pdl_` + 128 random bits), never chosen, and cannot hold `:` or `/`, the form
+  kept for internal clients.
+- **`authorization_response_iss_parameter_supported: true`** (RFC 9207): the redirection of a success **and** of a
+  refusal carries `iss`. The refusal address is built by the server (`GET /api/oauth/authorize`, below), never by a
+  client.
+- **`GET` and `POST /api/oauth/userinfo`** (OIDC Core §5.3.1) answer the same; the token comes from the
+  `Authorization` header only.
 - **What survives a sign-out, up to 15 minutes**: a tile token (`@TileTokenAuth`), a change stream (SSE) already
   open, and, until step 2 of the deployment, a token of the previous form handed to a third party.
+
+---
+
+## OAuth applications (API-201)
+
+An application that asks for access to an account is **declared** by a member (`oauth_clients`, one table per
+environment, rows scoped by `domain_id`): a generated public `client_id`, a name, the owner and one to five return
+addresses; ten per account. Without a declared application, no code is issued.
+
+- **Exact `redirect_uri`** (`OAuthRedirectUris`, the only place that decides): `https`, the loopback
+  `http://127.0.0.1` / `http://[::1]` (any port at authorization, RFC 8252 §7.3; `localhost` refused), or a private
+  scheme named after a reversed domain (`fr.pedalons` reserved). No fragment, no `user@`, no executable scheme, no
+  invisible character; normalized once, when declared, then compared byte for byte (loopback port apart). The
+  exchange replays the comparison against the addresses declared **at that moment**.
+- **No open redirector.** `GET /api/oauth/authorize` reads and validates the request before anything is shown: the
+  site and the app display what it answers (the registered name, the address, the scopes) and use the refusal
+  address it **builds** (`error=access_denied`, `state`, `iss`). An unknown `client_id` (also: another domain's),
+  an unregistered `redirect_uri` or any malformed request is an error on the page, **never** a redirection, even
+  when the client and the address are right. `POST /api/oauth/authorize` revalidates the same way.
+- **The owner is never shown.** The consent screen, the list of a member's accesses and the read of the request carry
+  the registered name and the `client_id`, never the owner's name or id (`API-144`); the owner learns only a
+  **count** of members using the application. The platform admin's list (`/api/admin/oauth-clients`, `@Admin`)
+  does carry the owner, as for any account (`member || platformAdmin`). A declared name is refused when it contains
+  « pedalons » (accents and case ignored), and goes through the content filter.
+- **Management is member-only**: the four operations of `/api/users/me/oauth-clients` and the read of the request
+  are `@MemberSessionOnly` — an application declares, lists and deletes no other.
+- **One deletion point**, `OAuthClientDeletion`: the client row first, then its sessions revoked, then its codes
+  deleted, in the caller's transaction. It serves the owner, the platform admin and the erasure of an account (which
+  ends the accesses other members gave to the applications of the erased one).
+- **No foreign key** from sessions or codes to the client: the link is `auth_sessions.device_client =
+  'oauth:<client_id>'` and `oauth_authorization_codes.client_id`, which the previous release still writes during a
+  rolling update. Integrity comes from three things: that single deletion point; a **`FOR SHARE` lock on the client
+  row** taken by every write that cites it (issuing a code, exchanging it, renewing), **client first, then code or
+  session**, so a deletion either waits for the write and then sees its session, or finishes first and the write
+  finds no client; and a **nightly sweep** (`AuthCleanupScheduler`) that revokes any `oauth:` session and deletes any
+  code whose client is not in the table, **for the person's own domain** — except a `client_id` holding `:`, the
+  form of internal clients, whose codes expire on their own.
+- **The renewal takes `client_id`**, compared with the session's and checked against the table, before anything
+  rotates: a wrong `client_id` renews nothing.
+- **The clean cut**: `V123` deletes every code and every `oauth:` session; from then on only a declared application
+  obtains a code (`docs/OPERATIONS.md` « OAuth applications »).
+- **What stays true of an application's access** (`API-203`, `API-199`): public clients without a secret, PKCE `S256`
+  mandatory, no platform admin bypass, no OAuth2 `securityScheme` in the contract. A declared application is **not
+  vetted**: the consent screen says so, the ten-per-account cap and the admin's list and deletion are the safeguards
+  against a phishing application whose consent screen would be genuine.
 
 ---
 

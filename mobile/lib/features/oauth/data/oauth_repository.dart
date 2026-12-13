@@ -14,6 +14,22 @@ class OAuthRepository {
 
   final OAuthClient _client;
 
+  /// Lit la demande au serveur avant de la montrer : nom enregistré, adresse
+  /// retrouvée parmi les adresses déclarées, où mène « Refuser »
+  /// (docs/LEDGER_*.md API-201).
+  Future<OAuthAuthorizationRequestDto> describe(OAuthConsentRequest r) =>
+      _client.oauthAuthorizationRequest(
+        responseType: 'code',
+        clientId: r.clientId,
+        redirectUri: r.redirectUri,
+        codeChallenge: r.codeChallenge,
+        codeChallengeMethod: 'S256',
+        state: r.state,
+        scope: r.scope,
+        nonce: r.nonce,
+        responseMode: 'query',
+      );
+
   /// Accorde la demande au nom de la personne connectée : le serveur émet un
   /// code à usage unique et rend la `redirect_uri` qui le porte, où envoyer
   /// le membre. Le même corps que le site (`OAuthAuthorizePage`).
@@ -25,6 +41,8 @@ class OAuthRepository {
         codeChallenge: request.codeChallenge,
         codeChallengeMethod: 'S256',
         state: request.state,
+        scope: request.scope,
+        nonce: request.nonce,
         confirmed: true,
       ),
     );

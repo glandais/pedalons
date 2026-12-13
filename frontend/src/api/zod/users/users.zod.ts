@@ -547,7 +547,7 @@ export const ListPairedDevicesResponseItem = zod
       .string()
       .optional()
       .describe(
-        'For an access opened through OAuth, the name the application gave itself (client_id) — unverified. Absent for a device.'
+        "For an application's access: the name its owner registered — not verified. Absent for a device."
       ),
     pairedAt: zod.iso.datetime({ offset: true }).describe('When the device was paired'),
     lastUsedAt: zod.iso
@@ -4307,7 +4307,7 @@ export const GetMyProfileSummaryResponse = zod
               .string()
               .optional()
               .describe(
-                'For an access opened through OAuth, the name the application gave itself (client_id) — unverified. Absent for a device.'
+                "For an application's access: the name its owner registered — not verified. Absent for a device."
               ),
             pairedAt: zod.iso.datetime({ offset: true }).describe('When the device was paired'),
             lastUsedAt: zod.iso

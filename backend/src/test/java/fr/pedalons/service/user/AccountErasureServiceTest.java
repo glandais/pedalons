@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.domain.ad.Ad;
+import fr.pedalons.domain.auth.AuthSession;
+import fr.pedalons.domain.auth.OAuthAuthorizationCode;
+import fr.pedalons.domain.auth.OAuthClient;
 import fr.pedalons.domain.comment.Comment;
 import fr.pedalons.domain.moderation.ContentReport;
 import fr.pedalons.domain.platform.Domain;
@@ -53,6 +56,8 @@ class AccountErasureServiceTest extends AbstractBaseTest {
   @Inject PedalonsQueryContext queryContext;
   @Inject DomainResolver domainResolver;
   @Inject EntityManager em;
+  @Inject fr.pedalons.util.TestOAuthClients oauthClients;
+  @Inject fr.pedalons.util.TestTokens testTokens;
 
   private Domain domain;
   private Team team;
@@ -154,6 +159,45 @@ class AccountErasureServiceTest extends AbstractBaseTest {
       User again = dataService.createUser("leaver@example.com", "Back again");
 
       assertNotEquals(leaver.getId(), again.getId());
+    }
+
+    /** docs/LEDGER_*.md API-201: the applications go, and with them the others' accesses. */
+    @Test
+    void deletesTheApplicationsTheMemberDeclared_andEveryAccessGivenToThem() {
+      OAuthClient theirs = oauthClients.declare(leaver, "Carnet", "https://app.example.org/cb");
+      OAuthClient other = oauthClients.declare(stayer, "Autre", "https://other.example.org/cb");
+      AuthSession access =
+          testTokens.newSession(stayer, AuthSession.OAUTH_CLIENT_PREFIX + theirs.getClientId());
+      AuthSession keptAccess =
+          testTokens.newSession(stayer, AuthSession.OAUTH_CLIENT_PREFIX + other.getClientId());
+      QuarkusTransaction.requiringNew()
+          .run(() -> {
+            OAuthAuthorizationCode code = new OAuthAuthorizationCode();
+            code.setCodeHash("hash-of-a-code");
+            code.setClientId(theirs.getClientId());
+            code.setRedirectUri("https://app.example.org/cb");
+            code.setCodeChallenge("c".repeat(43));
+            code.setDomainId(domain.getId());
+            code.setUser(em.getReference(User.class, stayer.getId()));
+            code.setExpiresAt(Instant.now().plus(5, ChronoUnit.MINUTES));
+            em.persist(code);
+          });
+
+      erase(leaver);
+
+      assertEquals(0, count("select count(c) from OAuthClient c where c.id = :p", theirs.getId()));
+      assertEquals(1, count("select count(c) from OAuthClient c where c.id = :p", other.getId()));
+      assertTrue(
+          QuarkusTransaction.requiringNew()
+              .call(() -> em.find(AuthSession.class, access.getId()).isRevoked()));
+      assertFalse(
+          QuarkusTransaction.requiringNew()
+              .call(() -> em.find(AuthSession.class, keptAccess.getId()).isRevoked()));
+      assertEquals(
+          0,
+          count(
+              "select count(c) from OAuthAuthorizationCode c where c.clientId = :p",
+              theirs.getClientId()));
     }
 
     @Test

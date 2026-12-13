@@ -24,6 +24,7 @@ import { prefetchRouteDetail, prefetchRouteMap } from '@/pages/route/routeDetail
 import {
   prefetchBlockedUsers,
   prefetchProfileDevices,
+  prefetchProfileApplications,
   prefetchProfileNotifications,
   prefetchProfileOverview,
   prefetchProfilePrivacy,
@@ -46,6 +47,7 @@ import { prefetchAdminDashboard } from '@/pages/admin/adminDashboardData'
 import { prefetchAdminDomains } from '@/pages/admin/adminDomainsData'
 import { prefetchAdminTeams } from '@/pages/admin/adminTeamsData'
 import { prefetchAdminUsers } from '@/pages/admin/adminUsersData'
+import { prefetchAdminOAuthClients } from '@/pages/admin/adminOAuthClientsData'
 import { prefetchAdminStats } from '@/pages/admin/adminStatsData'
 import { prefetchAdminMaintenance } from '@/pages/admin/adminMaintenanceData'
 import { prefetchAdminReports } from '@/pages/admin/adminReportsData'
@@ -488,6 +490,16 @@ export const routesConfig: RoutesConfig = [
     parentId: 'profile',
     breadcrumb: { type: 'static', i18nKey: tRegister('profile.nav.devices') },
     prefetch: (queryClient) => prefetchProfileDevices(queryClient),
+  },
+  {
+    // Declared OAuth applications (docs/LEDGER_*.md API-201, WEB-316): a sub-page of the devices.
+    id: 'profile-applications',
+    paths: pathVariants.profileApplications(),
+    component: pages.ProfileApplicationsPage,
+    auth: 'authenticated',
+    parentId: 'profile-devices',
+    breadcrumb: { type: 'static', i18nKey: tRegister('profile.applications.title') },
+    prefetch: (queryClient) => prefetchProfileApplications(queryClient),
   },
   {
     id: 'profile-security',
@@ -1186,6 +1198,15 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.users') },
     prefetch: (queryClient) => prefetchAdminUsers(queryClient),
+  },
+  {
+    id: 'admin-oauth-clients',
+    paths: pathVariants.adminOAuthClients(),
+    component: pages.AdminOAuthClientsPage,
+    auth: 'authenticated',
+    parentId: 'admin',
+    breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.applications') },
+    prefetch: (queryClient) => prefetchAdminOAuthClients(queryClient),
   },
   {
     id: 'admin-reports',

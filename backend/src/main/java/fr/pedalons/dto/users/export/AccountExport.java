@@ -4,6 +4,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.AuthToken;
 import fr.pedalons.domain.auth.DeviceCode;
+import fr.pedalons.domain.auth.OAuthClient;
 import fr.pedalons.domain.auth.Passkey;
 import fr.pedalons.domain.auth.WebAuthnChallenge;
 import fr.pedalons.domain.calendar.CalendarToken;
@@ -148,6 +149,27 @@ public final class AccountExport {
     public static CalendarTokenEntry from(CalendarToken t) {
       return new CalendarTokenEntry(
           TsidUtils.toString(t.getId()), true, t.getCreatedAt(), t.getUpdatedAt());
+    }
+  }
+
+  /**
+   * {@code account/oauth-clients.json} — the applications the account declared (docs/LEDGER_*.md
+   * API-201). Not the count of people using them: that is other members' data, even aggregated.
+   */
+  public record OAuthClientEntry(
+      String clientId,
+      String name,
+      List<String> redirectUris,
+      Instant createdAt,
+      Instant updatedAt) {
+
+    public static OAuthClientEntry from(OAuthClient c) {
+      return new OAuthClientEntry(
+          c.getClientId(),
+          c.getName(),
+          List.copyOf(c.getRedirectUris()),
+          c.getCreatedAt(),
+          c.getUpdatedAt());
     }
   }
 

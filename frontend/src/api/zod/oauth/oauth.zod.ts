@@ -31,6 +31,9 @@ export const OauthAuthorizationServerMetadataResponse = zod
     request_parameter_supported: zod.boolean().describe('Always false'),
     request_uri_parameter_supported: zod.boolean().describe('Always false'),
     claims_parameter_supported: zod.boolean().describe('Always false'),
+    authorization_response_iss_parameter_supported: zod
+      .boolean()
+      .describe('Always true: the response carries iss (RFC 9207)'),
   })
   .describe('OpenID Connect discovery / OAuth 2.0 authorization server metadata')
 
@@ -65,6 +68,9 @@ export const OpenidConfigurationResponse = zod
     request_parameter_supported: zod.boolean().describe('Always false'),
     request_uri_parameter_supported: zod.boolean().describe('Always false'),
     claims_parameter_supported: zod.boolean().describe('Always false'),
+    authorization_response_iss_parameter_supported: zod
+      .boolean()
+      .describe('Always true: the response carries iss (RFC 9207)'),
   })
   .describe('OpenID Connect discovery / OAuth 2.0 authorization server metadata')
 
@@ -93,14 +99,14 @@ export const OauthAuthorizeBody = zod
       .max(oauthAuthorizeBodyClientIdMax)
       .regex(oauthAuthorizeBodyClientIdRegExp)
       .describe(
-        'The name the application gave itself (client_id). Free text: applications are not registered.'
+        'The client_id of an application declared in Profile > Devices and services > My applications'
       ),
     redirectUri: zod
       .string()
       .max(oauthAuthorizeBodyRedirectUriMax)
       .regex(oauthAuthorizeBodyRedirectUriRegExp)
       .describe(
-        'Where the code is sent (redirect_uri): any absolute URL or deep link, without a fragment. Not checked against anything.'
+        "Where the code is sent (redirect_uri): one of the application's registered return addresses, exactly; any port for a loopback one"
       ),
     codeChallenge: zod
       .string()
@@ -144,6 +150,43 @@ export const OauthAuthorizeResponse = zod
   .describe('Where the site sends the browser once an OAuth 2.0 request is approved')
 
 /**
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * @summary Read an OAuth authorization request before showing it
+ */
+export const OauthAuthorizationRequestQueryParams = zod.object({
+  client_id: zod.string().optional(),
+  code_challenge: zod.string().optional(),
+  code_challenge_method: zod.string().optional(),
+  nonce: zod.string().optional(),
+  redirect_uri: zod.string().optional(),
+  response_mode: zod.string().optional(),
+  response_type: zod.string().optional(),
+  scope: zod.string().optional(),
+  state: zod.string().optional(),
+})
+
+export const OauthAuthorizationRequestResponse = zod
+  .object({
+    clientId: zod.string().describe("The application's public client_id"),
+    applicationName: zod
+      .string()
+      .describe('The name its owner registered — not verified by the platform'),
+    redirectUri: zod.string().describe('The redirect_uri as sent, found among the registered ones'),
+    redirectKind: zod
+      .enum(['HTTPS', 'LOOPBACK', 'PRIVATE_SCHEME'])
+      .describe('The kind of the registered address it matched'),
+    scopes: zod
+      .array(zod.string())
+      .describe('Scopes the server knows among those asked (openid, profile, email)'),
+    denyRedirectUri: zod
+      .string()
+      .describe(
+        'Where « Refuser » sends the browser: redirect_uri with error=access_denied, state and iss (RFC 9207)'
+      ),
+  })
+  .describe('What the consent screen shows, read from a validated authorization request')
+
+/**
  * JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
  * @summary The public keys that verify the tokens
  */
@@ -181,7 +224,7 @@ export const OauthRevokeBody = zod.object({
 export const OauthRevokeResponse = zod.unknown()
 
 /**
- * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
+ * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
  * @summary Exchange an authorization code, or refresh an access token
  */
 export const OauthTokenBody = zod.object({
@@ -218,6 +261,22 @@ export const OauthTokenResponse = zod
       .describe('The scopes granted, when the authorization asked for openid'),
   })
   .describe('OAuth 2.0 token response (RFC 6749 §5.1)')
+
+/**
+ * Same answer as the GET. The access token comes from the Authorization header only: an access_token form field (RFC 6750 §2.2) is not supported and the body is ignored.
+ * @summary Identity of the signed-in user, by POST (OpenID Connect Core §5.3.1)
+ */
+export const OauthUserinfoPostResponse = zod
+  .object({
+    sub: zod.string().describe("The person's id: the sub of the id_token"),
+    name: zod.string().describe('Display name'),
+    email: zod.string().describe('E-mail address'),
+    email_verified: zod.boolean().describe('Whether the e-mail address was verified'),
+    picture: zod.string().optional().describe('Absolute URL of the avatar; absent without one'),
+    locale: zod.string().optional().describe('BCP-47 language tag; absent when not chosen'),
+    zoneinfo: zod.string().optional().describe('IANA time zone; absent when not chosen'),
+  })
+  .describe('OpenID Connect UserInfo claims of the signed-in user')
 
 /**
  * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.

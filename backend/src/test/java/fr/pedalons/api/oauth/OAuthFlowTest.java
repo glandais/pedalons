@@ -6,7 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.domain.auth.OAuthClient;
+import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
+import fr.pedalons.repository.auth.OAuthClientRepository;
+import fr.pedalons.util.TestOAuthClients;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -29,22 +33,36 @@ import org.junit.jupiter.api.Test;
  * The OAuth 2.0 authorization code flow with PKCE external applications use (docs/LEDGER_*.md
  * API-199), end to end over HTTP: the site approves for the signed-in member, the application
  * exchanges the code once with its verifier, calls the API, refreshes, and is revoked from the
- * profile like a paired device.
+ * profile like a paired device. Every flow starts from a declared application (docs/LEDGER_*.md
+ * API-201): a client that is not, or an address that is not one of its own, is refused.
  */
 @QuarkusTest
 class OAuthFlowTest extends AbstractResourceTest {
 
-  private static final String CLIENT = "Mon appli";
+  private static final String NAME = "Mon appli";
   private static final String REDIRECT = "https://app.example.org/callback";
+  private static final String LOOPBACK = "http://127.0.0.1/callback";
+  private static final String DEEP_LINK = "com.example.app:/oauth";
+  private static final String DEEP_LINK_QUERY = "com.example.app://callback?from=pedalons";
   private static final String VERIFIER = "a-verifier-of-at-least-forty-three-characters-0123456789";
   private static final String OTHER_HOST = "other.example.com";
 
   @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
+  @Inject OAuthClientRepository oauthClientRepository;
+  @Inject AuthSessionRepository authSessionRepository;
+  @Inject TestOAuthClients clients;
+
+  /** The application the flows run for: its generated client_id. */
+  private OAuthClient client;
+
+  private String clientId;
 
   @Override
   @BeforeEach
   public void setUp() {
     super.setUp();
+    client = clients.declare(user1, NAME, REDIRECT, LOOPBACK, DEEP_LINK, DEEP_LINK_QUERY);
+    clientId = client.getClientId();
   }
 
   private static String challengeOf(String verifier) {
@@ -59,9 +77,9 @@ class OAuthFlowTest extends AbstractResourceTest {
     }
   }
 
-  private static Map<String, Object> approval(String redirectUri) {
+  private Map<String, Object> approval(String redirectUri) {
     Map<String, Object> body = new HashMap<>();
-    body.put("clientId", CLIENT);
+    body.put("clientId", clientId);
     body.put("redirectUri", redirectUri);
     body.put("codeChallenge", challengeOf(VERIFIER));
     body.put("codeChallengeMethod", "S256");
@@ -115,12 +133,17 @@ class OAuthFlowTest extends AbstractResourceTest {
   }
 
   private ValidatableResponse refresh(String refreshToken) {
-    return token(Map.of("grant_type", "refresh_token", "refresh_token", refreshToken));
+    return refresh(refreshToken, clientId);
+  }
+
+  private ValidatableResponse refresh(String refreshToken, String client) {
+    return token(
+        Map.of("grant_type", "refresh_token", "refresh_token", refreshToken, "client_id", client));
   }
 
   private JsonPath connect(String user) {
     String code = approve(user, REDIRECT).get("code");
-    return exchange(code, CLIENT, REDIRECT, VERIFIER).statusCode(200).extract().jsonPath();
+    return exchange(code, clientId, REDIRECT, VERIFIER).statusCode(200).extract().jsonPath();
   }
 
   // --- Approval ---
@@ -141,16 +164,52 @@ class OAuthFlowTest extends AbstractResourceTest {
   }
 
   @Test
-  void approve_acceptsAnyHostADeepLinkAndAnExistingQuery() {
-    assertEquals(false, approve(USER1, "http://localhost:8765/cb").get("code").isBlank());
-    assertEquals(false, approve(USER1, "com.example.app:/oauth").get("code").isBlank());
+  void approve_acceptsARegisteredPrivateSchemeAndAnExistingQuery() {
+    assertEquals(false, approve(USER1, DEEP_LINK).get("code").isBlank());
 
     String location =
-        authorize(USER1, approval("myapp://callback?from=pedalons"))
+        authorize(USER1, approval(DEEP_LINK_QUERY)).statusCode(200).extract().path("redirectUri");
+    assertTrue(location.startsWith("com.example.app://callback?from=pedalons&code="), location);
+  }
+
+  @Test
+  void approve_aLoopbackAddressTakesAnyPort_andTheCodeGoesToThatPort() {
+    String location =
+        authorize(USER1, approval("http://127.0.0.1:49152/callback"))
             .statusCode(200)
             .extract()
             .path("redirectUri");
-    assertTrue(location.startsWith("myapp://callback?from=pedalons&code="), location);
+    assertTrue(location.startsWith("http://127.0.0.1:49152/callback?code="), location);
+
+    authorize(USER1, approval("http://127.0.0.1:49152/other")).statusCode(400);
+    authorize(USER1, approval("http://localhost:49152/callback")).statusCode(400);
+  }
+
+  @Test
+  void approve_anUnknownClientIsRefused_andNothingIsMinted() {
+    Map<String, Object> body = approval(REDIRECT);
+    body.put("clientId", "pdl_00000000000000000000000000000000");
+    authorize(USER1, body).statusCode(400).body("code", equalTo("OAUTH_CLIENT_UNKNOWN"));
+
+    assertEquals(
+        0L, QuarkusTransaction.requiringNew().call(() -> authorizationCodeRepository.count()));
+  }
+
+  @Test
+  void approve_aRedirectUriThatIsNotRegisteredIsRefused() {
+    for (String unregistered :
+        List.of(
+            "https://evil.example/callback",
+            REDIRECT + "/",
+            REDIRECT + "?x=1",
+            "HTTPS://app.example.org/callback",
+            "com.example.app://oauth")) {
+      authorize(USER1, approval(unregistered))
+          .statusCode(400)
+          .body("code", equalTo("OAUTH_REDIRECT_URI_NOT_REGISTERED"));
+    }
+    assertEquals(
+        0L, QuarkusTransaction.requiringNew().call(() -> authorizationCodeRepository.count()));
   }
 
   @Test
@@ -251,7 +310,7 @@ class OAuthFlowTest extends AbstractResourceTest {
     String code = approve(USER1, REDIRECT).get("code");
 
     JsonPath tokens =
-        exchange(code, CLIENT, REDIRECT, VERIFIER)
+        exchange(code, clientId, REDIRECT, VERIFIER)
             .statusCode(200)
             .header("Cache-Control", containsString("no-store"))
             .body("token_type", equalTo("Bearer"))
@@ -275,8 +334,8 @@ class OAuthFlowTest extends AbstractResourceTest {
   void exchange_aCodeIsGoodOnce() {
     String code = approve(USER1, REDIRECT).get("code");
 
-    exchange(code, CLIENT, REDIRECT, VERIFIER).statusCode(200);
-    exchange(code, CLIENT, REDIRECT, VERIFIER)
+    exchange(code, clientId, REDIRECT, VERIFIER).statusCode(200);
+    exchange(code, clientId, REDIRECT, VERIFIER)
         .statusCode(400)
         .body("error", equalTo("invalid_grant"));
   }
@@ -285,20 +344,24 @@ class OAuthFlowTest extends AbstractResourceTest {
   void exchange_aWrongVerifierIsRefusedAndBurnsTheCode() {
     String code = approve(USER1, REDIRECT).get("code");
 
-    exchange(code, CLIENT, REDIRECT, VERIFIER + "x")
+    exchange(code, clientId, REDIRECT, VERIFIER + "x")
         .statusCode(400)
         .body("error", equalTo("invalid_grant"));
-    exchange(code, CLIENT, REDIRECT, VERIFIER)
+    exchange(code, clientId, REDIRECT, VERIFIER)
         .statusCode(400)
         .body("error", equalTo("invalid_grant"));
   }
 
   @Test
   void exchange_anotherClientOrRedirectUriIsRefused() {
-    exchange(approve(USER1, REDIRECT).get("code"), "Autre appli", REDIRECT, VERIFIER)
+    exchange(
+            approve(USER1, REDIRECT).get("code"),
+            "pdl_00000000000000000000000000000000",
+            REDIRECT,
+            VERIFIER)
         .statusCode(400)
         .body("error", equalTo("invalid_grant"));
-    exchange(approve(USER1, REDIRECT).get("code"), CLIENT, REDIRECT + "/else", VERIFIER)
+    exchange(approve(USER1, REDIRECT).get("code"), clientId, REDIRECT + "/else", VERIFIER)
         .statusCode(400)
         .body("error", equalTo("invalid_grant"));
   }
@@ -311,7 +374,7 @@ class OAuthFlowTest extends AbstractResourceTest {
             authorizationCodeRepository.update(
                 "expiresAt = ?1", Instant.now().minus(Duration.ofMinutes(1))));
 
-    exchange(code, CLIENT, REDIRECT, VERIFIER)
+    exchange(code, clientId, REDIRECT, VERIFIER)
         .statusCode(400)
         .body("error", equalTo("invalid_grant"));
   }
@@ -328,12 +391,39 @@ class OAuthFlowTest extends AbstractResourceTest {
             Map.of(
                 "grant_type", "authorization_code",
                 "code", code,
-                "client_id", CLIENT,
+                "client_id", clientId,
                 "redirect_uri", REDIRECT,
                 "code_verifier", VERIFIER))
         .when()
         .post("/api/oauth/token")
         .then()
+        .statusCode(400)
+        .body("error", equalTo("invalid_grant"));
+  }
+
+  @Test
+  void exchange_aClientDeletedAfterTheApprovalIsRefused_andTheCodeIsBurned() {
+    String code = approve(USER1, REDIRECT).get("code");
+    QuarkusTransaction.requiringNew().run(() -> oauthClientRepository.delete("clientId", clientId));
+
+    exchange(code, clientId, REDIRECT, VERIFIER)
+        .statusCode(400)
+        .body("error", equalTo("invalid_grant"));
+    assertEquals(
+        0L, QuarkusTransaction.requiringNew().call(() -> authorizationCodeRepository.count()));
+  }
+
+  @Test
+  void exchange_anAddressRemovedAfterTheApprovalIsRefused() {
+    String code = approve(USER1, REDIRECT).get("code");
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            oauthClientRepository
+                .findByClientId(domain.getId(), clientId)
+                .orElseThrow()
+                .setRedirectUris(List.of(DEEP_LINK)));
+
+    exchange(code, clientId, REDIRECT, VERIFIER)
         .statusCode(400)
         .body("error", equalTo("invalid_grant"));
   }
@@ -347,10 +437,13 @@ class OAuthFlowTest extends AbstractResourceTest {
     token(Map.of("grant_type", "refresh_token"))
         .statusCode(400)
         .body("error", equalTo("invalid_request"));
+    token(Map.of("grant_type", "refresh_token", "refresh_token", "x"))
+        .statusCode(400)
+        .body("error", equalTo("invalid_request"));
     token(Map.of("grant_type", "password", "username", "a", "password", "b"))
         .statusCode(400)
         .body("error", equalTo("unsupported_grant_type"));
-    exchange("not-a-code", CLIENT, REDIRECT, VERIFIER)
+    exchange("not-a-code", clientId, REDIRECT, VERIFIER)
         .statusCode(400)
         .body("error", equalTo("invalid_grant"));
   }
@@ -379,6 +472,41 @@ class OAuthFlowTest extends AbstractResourceTest {
         .then()
         .statusCode(200);
     refresh(renewed.getString("refresh_token")).statusCode(200);
+  }
+
+  @Test
+  void refresh_withoutClientIdIsAnInvalidRequest() {
+    String refreshToken = connect(USER1).getString("refresh_token");
+
+    token(Map.of("grant_type", "refresh_token", "refresh_token", refreshToken))
+        .statusCode(400)
+        .body("error", equalTo("invalid_request"));
+    // Nothing rotated: the token still works with its client.
+    refresh(refreshToken).statusCode(200);
+  }
+
+  @Test
+  void refresh_anotherClientIdIsRefusedAndRotatesNothing() {
+    String refreshToken = connect(USER1).getString("refresh_token");
+    OAuthClient other = clients.declare(user1, "Autre", "https://other.example.org/cb");
+
+    refresh(refreshToken, other.getClientId())
+        .statusCode(400)
+        .body("error", equalTo("invalid_grant"));
+    refresh(refreshToken, "pdl_00000000000000000000000000000000")
+        .statusCode(400)
+        .body("error", equalTo("invalid_grant"));
+
+    // The session was not touched: the right client_id still renews it, with the same token.
+    refresh(refreshToken).statusCode(200);
+  }
+
+  @Test
+  void refresh_aDeletedClientIsRefused() {
+    String refreshToken = connect(USER1).getString("refresh_token");
+    QuarkusTransaction.requiringNew().run(() -> oauthClientRepository.delete("clientId", clientId));
+
+    refresh(refreshToken).statusCode(400).body("error", equalTo("invalid_grant"));
   }
 
   @Test
@@ -416,9 +544,25 @@ class OAuthFlowTest extends AbstractResourceTest {
             .statusCode(200)
             .body("", hasSize(1))
             .body("[0].type", equalTo("OTHER"))
-            .body("[0].applicationName", equalTo(CLIENT))
+            .body("[0].applicationName", equalTo(NAME))
             .extract()
             .path("[0].id");
+
+    // The name follows a rename.
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            oauthClientRepository
+                .findByClientId(domain.getId(), clientId)
+                .orElseThrow()
+                .setName("Renommée"));
+    given()
+        .auth()
+        .oauth2(me)
+        .when()
+        .get("/api/users/me/devices")
+        .then()
+        .statusCode(200)
+        .body("[0].applicationName", equalTo("Renommée"));
 
     given().auth().oauth2(me).when().delete("/api/users/me/devices/" + id).then().statusCode(204);
 
@@ -471,7 +615,7 @@ class OAuthFlowTest extends AbstractResourceTest {
       body.put("nonce", nonce);
     }
     String location = authorize(USER1, body).statusCode(200).extract().path("redirectUri");
-    return exchange(params(location).get("code"), CLIENT, REDIRECT, VERIFIER)
+    return exchange(params(location).get("code"), clientId, REDIRECT, VERIFIER)
         .statusCode(200)
         .extract()
         .jsonPath();
@@ -507,7 +651,7 @@ class OAuthFlowTest extends AbstractResourceTest {
     assertTrue(header.getString("kid") != null);
     assertEquals("http://localhost:5173", claims.getString("iss"));
     assertEquals(fr.pedalons.common.TsidUtils.toString(user1.getId()), claims.getString("sub"));
-    assertEquals(CLIENT, claims.getString("aud"));
+    assertEquals(clientId, claims.getString("aud"));
     assertEquals("n-0S6_WzA2Mj", claims.getString("nonce"));
     assertEquals(900, claims.getLong("exp") - claims.getLong("iat"));
     for (String absent : List.of("sid", "groups", "userId", "domainId", "email")) {
@@ -559,7 +703,7 @@ class OAuthFlowTest extends AbstractResourceTest {
   }
 
   @Test
-  void approve_refusesAnInvisibleOrTooLongScopeOrNonce_andAReservedClientId() {
+  void approve_refusesAnInvisibleOrTooLongScopeOrNonce() {
     Map<String, Object> body = approval(REDIRECT);
     body.put("nonce", "a\u202Eb");
     authorize(USER1, body).statusCode(400);
@@ -568,11 +712,14 @@ class OAuthFlowTest extends AbstractResourceTest {
     body = approval(REDIRECT);
     body.put("scope", "openid\u200Bemail");
     authorize(USER1, body).statusCode(400);
+  }
 
+  @Test
+  void approve_aReservedNameIsAnUnknownClient() {
     for (String reserved : List.of("pedalons", "Karoo", "garmin", "a:b", "https://x/api")) {
-      body = approval(REDIRECT);
+      Map<String, Object> body = approval(REDIRECT);
       body.put("clientId", reserved);
-      authorize(USER1, body).statusCode(400);
+      authorize(USER1, body).statusCode(400).body("code", equalTo("OAUTH_CLIENT_UNKNOWN"));
     }
   }
 
@@ -588,6 +735,13 @@ class OAuthFlowTest extends AbstractResourceTest {
         .body("paths", hasKey("/api/oauth/jwks"))
         .body("paths", hasKey("/api/oauth/userinfo"))
         .body("paths", hasKey("/api/oauth/revoke"))
+        .body("paths", hasKey("/api/oauth/authorize"))
+        .body("paths", hasKey("/api/users/me/oauth-clients"))
+        .body("paths", hasKey("/api/users/me/oauth-clients/{oauthClientId}"))
+        .body("paths", hasKey("/api/admin/oauth-clients"))
+        .body("paths", hasKey("/api/admin/oauth-clients/{oauthClientId}"))
+        .body("paths.'/api/oauth/authorize'", hasKey("get"))
+        .body("paths.'/api/oauth/userinfo'", hasKey("post"))
         .body("components.securitySchemes", not(hasKey("oauth2")))
         .body("components.securitySchemes", not(hasKey("openIdConnect")));
   }

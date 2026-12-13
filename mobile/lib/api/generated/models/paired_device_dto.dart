@@ -23,7 +23,7 @@ abstract class PairedDeviceDto with _$PairedDeviceDto {
     /// When the device was paired
     required String pairedAt,
 
-    /// For an access opened through OAuth, the name the application gave itself (client_id) — unverified. Absent for a device.
+    /// For an application's access: the name its owner registered — not verified. Absent for a device.
     String? applicationName,
 
     /// When the device last renewed its access

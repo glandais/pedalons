@@ -66,6 +66,7 @@ class UserExportBuilderTest extends AbstractBaseTest {
           "account/sessions.json",
           "account/passkeys.json",
           "account/calendar-token.json",
+          "account/oauth-clients.json",
           "account/gps-connections.json",
           "account/gps-route-syncs.json",
           "account/auth-tokens.json",
@@ -102,6 +103,8 @@ class UserExportBuilderTest extends AbstractBaseTest {
   @Inject TestDataCleaner dataCleaner;
   @Inject NotificationTestData notifications;
   @Inject PushDeviceTestData pushDevices;
+  @Inject fr.pedalons.util.TestOAuthClients oauthClients;
+  @Inject fr.pedalons.util.TestTokens testTokens;
 
   private Domain domain;
   private User user;
@@ -178,6 +181,27 @@ class UserExportBuilderTest extends AbstractBaseTest {
       // The surrounding metadata must still be there, or the redaction went too far.
       String sessions = ZipReader.text(ZipReader.readAll(zip), "account/sessions.json");
       assertTrue(sessions.contains("expiresAt"), "session metadata should still be exported");
+    } finally {
+      Files.deleteIfExists(zip);
+    }
+  }
+
+  /** docs/LEDGER_*.md API-201: the applications the account declared, never anyone's access. */
+  @Test
+  void build_shouldIncludeTheDeclaredApplications_andNotTheirUsers() throws IOException {
+    User other = dataService.createUser(domain, "other@example.com", "Other");
+    oauthClients.declare(user, "Carnet export", "https://app.example.org/cb");
+    oauthClients.declare(other, "Appli d'une autre personne", "https://other.example.org/cb");
+    testTokens.newSession(other, fr.pedalons.domain.auth.AuthSession.OAUTH_CLIENT_PREFIX + "pdl_x");
+
+    Path zip = builder.build(ctx);
+    try {
+      String json = ZipReader.text(ZipReader.readAll(zip), "account/oauth-clients.json");
+      assertTrue(json.contains("Carnet export"), json);
+      assertTrue(json.contains("https://app.example.org/cb"), json);
+      assertTrue(json.contains("clientId"), json);
+      assertFalse(json.contains("authorizedMembers"), json);
+      assertFalse(json.contains("Appli d'une autre personne"), json);
     } finally {
       Files.deleteIfExists(zip);
     }

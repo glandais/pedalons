@@ -27,7 +27,7 @@ public class OAuthAuthorizationCode {
   @Column(name = "code_hash", nullable = false, unique = true, length = 100)
   private String codeHash;
 
-  /** The name the application gave itself: nothing registers it, nothing vouches for it. */
+  /** The registered client's public client_id (oauth_clients.client_id). */
   @Column(name = "client_id", nullable = false, length = 40)
   private String clientId;
 

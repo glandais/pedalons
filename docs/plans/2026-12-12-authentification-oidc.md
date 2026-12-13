@@ -106,6 +106,8 @@ Deux contraintes :
 
 ### Lot 2 — applications déclarées (`API-201`, `WEB-316`, `MOB-248`)
 
+État : codé (2026-12-13), contrat `20.0.0`, migration `V123` (table `oauth_clients`, coupure nette des sessions et codes `oauth:`). Backend (gestion, lecture `GET /api/oauth/authorize`, `POST /api/oauth/userinfo`, liste admin, balayage nocturne, `OAuthClientDeletion`), site (« Mes applications », consentement refait, page admin, aide `external-apps`) et app (consentement, strict minimum) écrits, ainsi que leurs tests et les e2e `oauth-clients`, `oauth-oidc` et le Patrol `oauth_consent_test.dart` ; **suite backend (5 828 tests) et e2e web verts le 2026-12-13, Patrol à lancer, recette à faire**, puis déploiement (`docs/OPERATIONS.md` « OAuth applications »). Décisions du propriétaire prises par défaut : le nom « Pédalons » refusé, « Mes applications » en sous-page du profil, une clause dans les conditions d'utilisation, pas d'e-mail au propriétaire quand l'administration supprime, le « Refuser » des apps 1.0.0 à 1.3.5 accepté tel quel, le nombre de personnes montré au propriétaire.
+
 - **Une table de clients** par domaine : identifiant généré (jamais choisi), nom, propriétaire, de une à cinq URL de
   redirection. Dix clients au plus par compte. Supprimer un client révoque ses sessions et ses codes.
 - **`redirect_uri` en correspondance exacte** avec une URL enregistrée. Sont acceptées à l'enregistrement : `https`,

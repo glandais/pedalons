@@ -2474,11 +2474,15 @@
     }
   },
   "oauth": {
+    "loading": "Vérification de la demande…",
     "confirm": {
       "title": "Autoriser cette application ?",
       "question": "L'application « {application} » demande à accéder au compte {name}.",
       "redirect": "Après votre réponse, Pédalons ouvrira :",
-      "warning": "Pédalons ne vérifie ni le nom de cette application ni cette adresse. Avec votre accord, elle pourra lire et modifier tout ce que votre compte peut lire et modifier, jusqu'à ce que vous lui retiriez l'accès depuis votre profil. Si cette demande ne vient pas de vous, refusez.",
+      "warning": "Avec votre accord, elle pourra lire et modifier tout ce que votre compte peut lire et modifier, jusqu'à ce que vous lui retiriez l'accès depuis votre profil. Si cette demande ne vient pas de vous, refusez.",
+      "clientId": "Identifiant de l'application :",
+      "localApp": "Le code partira vers une application installée sur cet appareil.",
+      "unverified": "Pédalons n'a pas vérifié cette application. Une personne inscrite sur Pédalons l'a déclarée et répond seule de ce qu'elle fait de vos données.",
       "authorize": "Autoriser",
       "deny": "Refuser"
     },
@@ -2492,6 +2496,11 @@
     },
     "backHome": "Retour à l'accueil",
     "errors": {
+      "unknownClientTitle": "Application inconnue",
+      "unknownClient": "Cette application n'est pas déclarée sur Pédalons, ou ne l'est plus. Aucun accès ne lui a été donné. Revenez à l'application et signalez-lui le problème.",
+      "unregisteredRedirectTitle": "Adresse de retour non reconnue",
+      "unregisteredRedirect": "L'adresse de retour demandée ne fait pas partie de celles que cette application a déclarées. Par prudence, aucun accès ne peut lui être donné.",
+      "loadFailed": "La demande n'a pas pu être vérifiée.",
       "title": "Demande invalide",
       "invalidRequest": "Le lien d'autorisation est incomplet ou incorrect. Revenez à l'application et relancez la connexion.",
       "authorizationFailed": "L'autorisation a échoué. Veuillez réessayer.",

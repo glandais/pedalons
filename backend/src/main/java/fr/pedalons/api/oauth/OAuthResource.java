@@ -2,6 +2,7 @@ package fr.pedalons.api.oauth;
 
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.oauth.JsonWebKeySetDto;
+import fr.pedalons.dto.oauth.OAuthAuthorizationRequestDto;
 import fr.pedalons.dto.oauth.OAuthAuthorizeRequest;
 import fr.pedalons.dto.oauth.OAuthAuthorizeResponse;
 import fr.pedalons.dto.oauth.OAuthErrorResponse;
@@ -22,6 +23,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -38,21 +40,24 @@ import org.jspecify.annotations.Nullable;
  * OAuth 2.0 authorization code flow with PKCE, for external applications (docs/LEDGER_*.md
  * API-199). The authorization endpoint itself is a page of the site, {@code /oauth/authorize}: it
  * shows the consent screen and calls {@link #authorize}; an application only ever calls {@link
- * #token}. The flow and what it deliberately leaves out are described on {@link OAuthService}.
+ * #token}. Applications are registered first (docs/LEDGER_*.md API-201). The flow is described on
+ * {@link OAuthService}.
  */
 @Path("/api/oauth")
 @Tag(
     name = "OAuth",
     description =
-        "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Send the"
-            + " browser to the site's /oauth/authorize, then exchange the code on /api/oauth/token."
-            + " With the openid scope the exchange also returns an id_token (OpenID Connect),"
-            + " verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's"
-            + " identity and /api/oauth/revoke ends an application's access. The two discovery"
-            + " documents are at /.well-known/openid-configuration and"
-            + " /.well-known/oauth-authorization-server. No registration, no client secret, no"
-            + " scopes beyond openid, profile and email, which filter nothing: the access token is"
-            + " the bearer JWT every secured operation takes.")
+        "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Register"
+            + " the application first in Profile > Devices and services > My applications: its"
+            + " client_id is generated and its return addresses (redirect_uri) are compared"
+            + " exactly. Then send the browser to the site's /oauth/authorize, and exchange the"
+            + " code on /api/oauth/token; the refresh takes client_id too. With the openid scope"
+            + " the exchange also returns an id_token (OpenID Connect), verified with the keys of"
+            + " /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and"
+            + " /api/oauth/revoke ends an application's access. The two discovery documents are at"
+            + " /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No"
+            + " client secret, no scopes beyond openid, profile and email, which filter nothing:"
+            + " the access token is the bearer JWT every secured operation takes.")
 public class OAuthResource {
 
   private static final String AUTHORIZATION_CODE_GRANT = "authorization_code";
@@ -61,6 +66,57 @@ public class OAuthResource {
   @Inject OAuthService oauthService;
   @Inject OidcDiscoveryService discoveryService;
   @Inject OidcUserInfoService userInfoService;
+
+  @GET
+  @Path("/authorize")
+  @MemberSessionOnly
+  @RolesAllowed("user")
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(
+      operationId = "oauthAuthorizationRequest",
+      summary = "Read an OAuth authorization request before showing it",
+      description =
+          "Called by the consent screens of the site and the app with the query parameters the"
+              + " application put on /oauth/authorize. Answers what to show — the registered name,"
+              + " the return address found among the registered ones, the scopes — and where a"
+              + " refusal sends the browser. An unknown client or an unregistered redirect_uri is"
+              + " an error shown in place: nothing is ever sent to that address (RFC 6749"
+              + " §4.1.2.1). A malformed request is shown in place too, never redirected.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "What to show",
+        content = @Content(schema = @Schema(implementation = OAuthAuthorizationRequestDto.class))),
+    @APIResponse(
+        responseCode = "400",
+        description = "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN or OAUTH_REDIRECT_URI_NOT_REGISTERED",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response authorizationRequest(
+      @QueryParam("response_type") @Nullable String responseType,
+      @QueryParam("client_id") @Nullable String clientId,
+      @QueryParam("redirect_uri") @Nullable String redirectUri,
+      @QueryParam("code_challenge") @Nullable String codeChallenge,
+      @QueryParam("code_challenge_method") @Nullable String codeChallengeMethod,
+      @QueryParam("state") @Nullable String state,
+      @QueryParam("scope") @Nullable String scope,
+      @QueryParam("nonce") @Nullable String nonce,
+      @QueryParam("response_mode") @Nullable String responseMode) {
+    return Response.ok(
+            oauthService.describe(
+                new OAuthService.AuthorizationParams(
+                    responseType,
+                    clientId,
+                    redirectUri,
+                    codeChallenge,
+                    codeChallengeMethod,
+                    state,
+                    scope,
+                    nonce,
+                    responseMode)))
+        .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        .build();
+  }
 
   @POST
   @Path("/authorize")
@@ -83,9 +139,9 @@ public class OAuthResource {
     @APIResponse(
         responseCode = "400",
         description =
-            "Invalid request: a redirect_uri that is not an absolute URI, carries a fragment or"
-                + " uses a scheme a browser runs (javascript:, data:…), a challenge that is not"
-                + " S256, or no explicit confirmation",
+            "Invalid request: an unknown client_id, a redirect_uri that is not one of the"
+                + " application's registered ones, a challenge that is not S256, or no explicit"
+                + " confirmation",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response authorize(@Valid OAuthAuthorizeRequest request) {
@@ -101,14 +157,14 @@ public class OAuthResource {
       operationId = "oauthToken",
       summary = "Exchange an authorization code, or refresh an access token",
       description =
-          "The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type="
-              + "authorization_code takes code, client_id, redirect_uri (both as sent to"
-              + " /oauth/authorize) and code_verifier (PKCE); a code is good once, for five"
-              + " minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the"
-              + " one of the answer. Access tokens last 15 minutes, the access"
-              + " ends 90 days after the application was authorized, whatever its use (a refresh"
-              + " token does not extend it): the user must then authorize it again. The user can"
-              + " revoke it earlier from their profile.")
+          "The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded."
+              + " grant_type=authorization_code takes code, client_id, redirect_uri (both as sent"
+              + " to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five"
+              + " minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh"
+              + " token rotates: keep the one of the answer. Access tokens last 15 minutes, the"
+              + " access ends 90 days after the application was authorized, whatever its use (a"
+              + " refresh token does not extend it): the user must then authorize it again. The"
+              + " user can revoke it earlier from their profile.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -140,10 +196,11 @@ public class OAuthResource {
         tokens = oauthService.exchangeCode(code, clientId, redirectUri, codeVerifier);
       }
       case REFRESH_TOKEN_GRANT -> {
-        if (isBlank(refreshToken)) {
-          return error(OAuthErrorResponse.INVALID_REQUEST, "refresh_token is required");
+        if (isBlank(refreshToken) || isBlank(clientId)) {
+          return error(
+              OAuthErrorResponse.INVALID_REQUEST, "refresh_token and client_id are required");
         }
-        tokens = oauthService.refresh(refreshToken);
+        tokens = oauthService.refresh(refreshToken, clientId);
       }
       default -> {
         return error(
@@ -206,6 +263,35 @@ public class OAuthResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response userinfo() {
+    return userinfoResponse();
+  }
+
+  @POST
+  @Path("/userinfo")
+  @RolesAllowed("user")
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(
+      operationId = "oauthUserinfoPost",
+      summary = "Identity of the signed-in user, by POST (OpenID Connect Core §5.3.1)",
+      description =
+          "Same answer as the GET. The access token comes from the Authorization header only: an"
+              + " access_token form field (RFC 6750 §2.2) is not supported and the body is"
+              + " ignored.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The claims",
+        content = @Content(schema = @Schema(implementation = OidcUserInfoResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "No valid access token, or its session was revoked",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response userinfoPost() {
+    return userinfoResponse();
+  }
+
+  private Response userinfoResponse() {
     return Response.ok(userInfoService.userInfo())
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
         .build();

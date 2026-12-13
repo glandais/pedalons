@@ -237,6 +237,7 @@ const screens: Record<string, Screen> = {
   profilePreferences: { roles: SIGNED_IN, sees: heading('Préférences') },
   profileNotifications: { roles: SIGNED_IN, sees: heading('Notifications') },
   profileDevices: { roles: SIGNED_IN, sees: heading('Appareils et services') },
+  profileApplications: { roles: SIGNED_IN, sees: heading('Mes applications') },
   profileSecurity: { roles: SIGNED_IN, sees: heading('Connexion et sécurité') },
   profilePrivacy: { roles: SIGNED_IN, sees: heading('Confidentialité') },
   blockedUsers: { roles: SIGNED_IN, sees: heading('Personnes bloquées') },
@@ -704,6 +705,7 @@ const screens: Record<string, Screen> = {
   adminDomains: platformAdmin('Domaines'),
   adminTeams: platformAdmin('Équipes'),
   adminUsers: platformAdmin('Comptes'),
+  adminOAuthClients: platformAdmin('Applications'),
   adminReports: platformAdmin('Signalements'),
   adminMaintenance: platformAdmin('Maintenance'),
 }

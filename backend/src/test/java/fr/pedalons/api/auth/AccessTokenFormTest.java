@@ -39,10 +39,13 @@ import org.junit.jupiter.api.Test;
 class AccessTokenFormTest extends AbstractResourceTest {
 
   private static final String PASSWORD = "mypassword123";
-  private static final String APPLICATION = "Mon appli";
   private static final String REDIRECT = "https://app.example.org/callback";
   private static final String VERIFIER = "a-verifier-of-at-least-forty-three-characters-0123456789";
 
+  /** The client_id of the application declared in setUp (docs/LEDGER_*.md API-201). */
+  private String application;
+
+  @Inject fr.pedalons.util.TestOAuthClients oauthClients;
   @Inject TokenSigner tokenSigner;
   @Inject JwtKeys jwtKeys;
   @Inject AuthSessionRepository authSessionRepository;
@@ -51,6 +54,7 @@ class AccessTokenFormTest extends AbstractResourceTest {
   @BeforeEach
   public void setUp() {
     super.setUp();
+    application = oauthClients.declare(user1, "Mon appli", REDIRECT).getClientId();
     tokenSigner.setOidcFormForTest(true);
     dataService.setUserPasswordHash(user1, BcryptUtil.bcryptHash(PASSWORD.toCharArray()));
   }
@@ -303,7 +307,7 @@ class AccessTokenFormTest extends AbstractResourceTest {
             .body(
                 Map.of(
                     "clientId",
-                    APPLICATION,
+                    application,
                     "redirectUri",
                     REDIRECT,
                     "codeChallenge",
@@ -327,7 +331,7 @@ class AccessTokenFormTest extends AbstractResourceTest {
             Map.of(
                 "grant_type", "authorization_code",
                 "code", code,
-                "client_id", APPLICATION,
+                "client_id", application,
                 "redirect_uri", REDIRECT,
                 "code_verifier", VERIFIER))
         .when()
@@ -342,12 +346,12 @@ class AccessTokenFormTest extends AbstractResourceTest {
   void anApplicationsToken_namesItsClientWithoutThePrefix_andItsSession() throws Exception {
     JsonPath tokens = connect();
     String token = tokens.getString("access_token");
-    String sessionId = deviceSessionId("oauth:" + APPLICATION);
+    String sessionId = deviceSessionId("oauth:" + application);
 
     assertEquals("at+jwt", header(token).getString("typ"));
     JsonPath claims = payload(token);
-    assertEquals(APPLICATION, claims.getString("client_id"));
-    assertEquals("oauth:" + APPLICATION, claims.getString("client"));
+    assertEquals(application, claims.getString("client_id"));
+    assertEquals("oauth:" + application, claims.getString("client"));
     assertEquals(sessionId, claims.getString("sid"));
     assertEquals(expectedIssuer() + "/api", claims.getString("aud"));
     opensTheApi(token);
@@ -360,7 +364,9 @@ class AccessTokenFormTest extends AbstractResourceTest {
                     "grant_type",
                     "refresh_token",
                     "refresh_token",
-                    tokens.getString("refresh_token")))
+                    tokens.getString("refresh_token"),
+                    "client_id",
+                    application))
             .when()
             .post("/api/oauth/token")
             .then()
@@ -378,7 +384,7 @@ class AccessTokenFormTest extends AbstractResourceTest {
 
     JsonPath claims = payload(token);
     assertEquals("pedalons", claims.getString("iss"));
-    assertEquals(deviceSessionId("oauth:" + APPLICATION), claims.getString("sid"));
+    assertEquals(deviceSessionId("oauth:" + application), claims.getString("sid"));
     assertFalse(claims.getString("client").isBlank());
     opensTheApi(token);
   }

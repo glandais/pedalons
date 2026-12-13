@@ -72,6 +72,10 @@ export const pages = {
     'ProfileDevicesPage',
     () => import('../pages/profile/ProfileDevicesPage')
   ),
+  ProfileApplicationsPage: lazyPage(
+    'ProfileApplicationsPage',
+    () => import('../pages/profile/ProfileApplicationsPage')
+  ),
   ProfileSecurityPage: lazyPage(
     'ProfileSecurityPage',
     () => import('../pages/profile/ProfileSecurityPage')
@@ -198,6 +202,10 @@ export const pages = {
   AdminDomainsPage: lazyPage('AdminDomainsPage', () => import('../pages/admin/AdminDomainsPage')),
   AdminTeamsPage: lazyPage('AdminTeamsPage', () => import('../pages/admin/AdminTeamsPage')),
   AdminUsersPage: lazyPage('AdminUsersPage', () => import('../pages/admin/AdminUsersPage')),
+  AdminOAuthClientsPage: lazyPage(
+    'AdminOAuthClientsPage',
+    () => import('../pages/admin/AdminOAuthClientsPage')
+  ),
   AdminReportsPage: lazyPage('AdminReportsPage', () => import('../pages/admin/AdminReportsPage')),
   AdminMaintenancePage: lazyPage(
     'AdminMaintenancePage',

@@ -16,8 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OAuthAuthorizeRequest {
 
-/// The name the application gave itself (client_id). Free text: applications are not registered.
- String get clientId;/// Where the code is sent (redirect_uri): any absolute URL or deep link, without a fragment. Not checked against anything.
+/// The client_id of an application declared in Profile > Devices and services > My applications
+ String get clientId;/// Where the code is sent (redirect_uri): one of the application's registered return addresses, exactly; any port for a loopback one
  String get redirectUri;/// PKCE challenge (code_challenge): BASE64URL(SHA-256(code_verifier))
  String get codeChallenge;/// PKCE method (code_challenge_method): S256 only
  String get codeChallengeMethod;/// Must be true: the user explicitly confirmed, on a screen naming the application and where the code goes
@@ -233,9 +233,9 @@ class _OAuthAuthorizeRequest implements OAuthAuthorizeRequest {
   const _OAuthAuthorizeRequest({required this.clientId, required this.redirectUri, required this.codeChallenge, required this.codeChallengeMethod, required this.confirmed, this.state, this.scope, this.nonce});
   factory _OAuthAuthorizeRequest.fromJson(Map<String, dynamic> json) => _$OAuthAuthorizeRequestFromJson(json);
 
-/// The name the application gave itself (client_id). Free text: applications are not registered.
+/// The client_id of an application declared in Profile > Devices and services > My applications
 @override final  String clientId;
-/// Where the code is sent (redirect_uri): any absolute URL or deep link, without a fragment. Not checked against anything.
+/// Where the code is sent (redirect_uri): one of the application's registered return addresses, exactly; any port for a loopback one
 @override final  String redirectUri;
 /// PKCE challenge (code_challenge): BASE64URL(SHA-256(code_verifier))
 @override final  String codeChallenge;

@@ -63,10 +63,18 @@ export function isNetworkError(error: unknown): boolean {
  * `useRouteInUseRefusal`), the route editor (docs/LEDGER_*.md WEB-166). A ride saved over another save (`RIDE_VERSION_CONFLICT`) is told by the
  * sheet's foot, or by the previous editor's dialog (WEB-262). A spent planner quota
  * opens PlannerQuotaModal from every planner call: the route and GPX preview editors, the promotion
- * of a preview, the route calculation (docs/LEDGER_*.md BILL-10).
+ * of a preview, the route calculation (docs/LEDGER_*.md BILL-10). The five `OAUTH_*` codes of the
+ * declared applications (docs/LEDGER_*.md API-201, WEB-316) are told by their screen: the consent
+ * screen for an unknown client or an unregistered return address, the form of « Mes applications »
+ * for the others.
  */
 export const CALLER_RENDERED_ERROR_CODES: ReadonlySet<ErrorCode> = new Set([
   ErrorCode.INCOMPATIBLE_VISIBILITY,
+  ErrorCode.OAUTH_CLIENT_LIMIT_REACHED,
+  ErrorCode.OAUTH_CLIENT_NAME_INVALID,
+  ErrorCode.OAUTH_CLIENT_UNKNOWN,
+  ErrorCode.OAUTH_REDIRECT_URI_INVALID,
+  ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED,
   ErrorCode.PLANNER_QUOTA_REACHED,
   ErrorCode.RIDE_VERSION_CONFLICT,
   ErrorCode.ROUTE_IN_USE,

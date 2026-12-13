@@ -18,16 +18,16 @@ import org.jspecify.annotations.Nullable;
 public record OAuthAuthorizeRequest(
     @Schema(
             description =
-                "The name the application gave itself (client_id). Free text: applications are"
-                    + " not registered.",
+                "The client_id of an application declared in Profile > Devices and services > My"
+                    + " applications",
             required = true)
         @NotBlank
         @Size(max = 40)
         String clientId,
     @Schema(
             description =
-                "Where the code is sent (redirect_uri): any absolute URL or deep link, without a"
-                    + " fragment. Not checked against anything.",
+                "Where the code is sent (redirect_uri): one of the application's registered return"
+                    + " addresses, exactly; any port for a loopback one",
             required = true)
         @NotBlank
         @Size(max = 2000)

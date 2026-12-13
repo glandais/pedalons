@@ -25,8 +25,9 @@ public class OidcDiscoveryService {
    * The metadata of the domain the request names (an alias answers with its parent's). Not found
    * for an unknown host.
    *
-   * <p>{@code authorization_response_iss_parameter_supported} is left out on purpose: the success
-   * redirection carries {@code iss} but the refusal, built by the site, does not yet.
+   * <p>{@code authorization_response_iss_parameter_supported} is true (RFC 9207): the success
+   * redirection and the refusal, built by the server on the authorization request's reading, both
+   * carry {@code iss} (docs/LEDGER_*.md API-201).
    */
   @Public
   public OAuthServerMetadata metadata() {
@@ -63,7 +64,8 @@ public class OidcDiscoveryService {
             "email_verified"),
         false,
         false,
-        false);
+        false,
+        true);
   }
 
   @Public

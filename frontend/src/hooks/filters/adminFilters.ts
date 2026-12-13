@@ -21,6 +21,15 @@ export const adminUserFiltersAlias = {
   adminOnly: 'admin',
 } as const
 
+export const adminOAuthClientFiltersSchema = z.object({
+  search: searchField,
+  domainId: domainIdField,
+  page: pageField,
+  size: sizeField(ADMIN_PAGE_SIZE),
+})
+
+export const adminOAuthClientFiltersAlias = { ...COMMON_ALIAS, domainId: 'domain' } as const
+
 export const adminTeamFiltersSchema = z.object({
   domainId: domainIdField,
   // The free teams, to find the one to unlock (docs/LEDGER_*.md BILL-10).

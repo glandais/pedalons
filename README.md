@@ -299,17 +299,29 @@ application can call it for a member all the same:
 
 ### The OAuth flow
 
-Deliberately minimal: **no registration, no client secret, no scopes, and `redirect_uri` is not
-checked** — any URL or deep link is accepted. `client_id` is a name the application gives itself;
-it is shown to the member on the consent screen and in their profile, along with where the code
-goes. PKCE (`S256`) is mandatory: it is what keeps a code useless to anyone but the application
-that asked for it.
+**Declare the application first** (ledger `API-201`): signed in on the site, open Profile > Devices and
+services > My applications (`/profile/devices/applications`) and declare it — a name (60 characters, shown on the
+consent screen, never « Pédalons »), and one to five return addresses (`redirect_uri`). The `client_id` is
+**generated** (`pdl_` and 32 hexadecimal characters) and cannot be changed; ten applications per account. No client
+secret, no registration endpoint (RFC 7591): the clients are public, and PKCE (`S256`) is mandatory — it is what
+keeps a code useless to anyone but the application that asked for it. A return address is one of:
+
+- `https://…` (the host is lowercased and `:443` dropped when it is declared; the rest is kept as is);
+- `http://127.0.0.1/…` or `http://[::1]/…`, the loopback of a desktop or command-line application: declared without
+  a port, **any port** is accepted in the request (RFC 8252 §7.3); `localhost` is refused;
+- a private scheme named after a reversed domain, `com.example.app:/callback` (at least one dot; `fr.pedalons` is
+  reserved).
+
+No fragment, no `user@`, no executable scheme. At authorization the `redirect_uri` is compared **exactly**, byte for
+byte, with the declared ones (case included, the loopback port apart): send what « My applications » shows. The
+platform does not vet declared applications: the consent screen says so, shows the registered name and identifier
+and where the code goes, and never names the person who declared it.
 
 1. Send the member's browser to the **site** (not the API):
 
    ```
    https://<site>/oauth/authorize?response_type=code
-     &client_id=My%20app
+     &client_id=pdl_0123456789abcdef0123456789abcdef
      &redirect_uri=https%3A%2F%2Fapp.example.org%2Fcallback
      &code_challenge=<BASE64URL(SHA-256(code_verifier))>
      &code_challenge_method=S256
@@ -317,25 +329,28 @@ that asked for it.
    ```
 
    Add `&scope=openid%20profile%20email` (and a `&nonce=<opaque>`) to also get an `id_token`; a scope
-   outside those three is ignored, and no `openid` means no `id_token`. The client ids `pedalons`, `karoo`,
-   `garmin` and any containing `:` or `/` are refused.
+   outside those three is ignored, and no `openid` means no `id_token`. `response_mode`, if present, must be
+   `query`.
 
    The member signs in if needed, then authorizes or refuses. The browser comes back to
    `redirect_uri` with `?code=…&state=…&iss=<the site's URL>` (RFC 9207: check it against the issuer of the
-   discovery document), or `?error=access_denied&state=…`. A request that is
-   incomplete or malformed is not redirected: the site shows an error.
+   discovery document), or, on a refusal, `?error=access_denied&state=…&iss=<the site's URL>`. **Nothing else is ever
+   redirected**: an unknown `client_id`, a `redirect_uri` that is not a declared one, or an incomplete or malformed
+   request is an error shown on the page, so the platform never sends a browser to an address its owner did not
+   register.
 
    On a phone where the Pédalons app is installed, the same link opens the same consent screen
    in the app, already signed in (ledger `API-200`); nothing changes for the application, which
    gets the same redirect either way.
 
-2. Exchange the code — once, within five minutes:
+2. Exchange the code — once, within five minutes. The `redirect_uri` must be the one of the request, and still
+   a declared one:
 
    ```bash
    curl https://<site>/api/oauth/token \
      -d grant_type=authorization_code \
      -d code=<code> \
-     -d client_id='My app' \
+     -d client_id=pdl_0123456789abcdef0123456789abcdef \
      -d redirect_uri=https://app.example.org/callback \
      -d code_verifier=<code_verifier>
    # {"access_token":"…","token_type":"Bearer","expires_in":900,"refresh_token":"…"}
@@ -343,18 +358,20 @@ that asked for it.
    ```
 
 3. Call the API with the access token (15 minutes), and renew it with the refresh token, which
-   **rotates** — keep the one of each answer (absent from an answer: keep the one you hold):
+   **rotates** — keep the one of each answer (absent from an answer: keep the one you hold). **The renewal takes
+   the `client_id`** too, and it must be the one the access was given to:
 
    ```bash
    curl https://<site>/api/users/me -H "Authorization: Bearer $ACCESS_TOKEN"
-   curl https://<site>/api/oauth/token -d grant_type=refresh_token -d refresh_token=<refresh_token>
+   curl https://<site>/api/oauth/token -d grant_type=refresh_token -d refresh_token=<refresh_token> \
+     -d client_id=pdl_0123456789abcdef0123456789abcdef
    ```
 
-Errors of the token endpoint follow RFC 6749 §5.2 (`{"error":"invalid_grant",…}`, 400).
+Errors of the token endpoint follow RFC 6749 §5.2 (`{"error":"invalid_grant",…}`, 400); a renewal without `client_id` is an `invalid_request`, one with another application's, `invalid_grant`.
 
 OpenID Connect (ledger `API-268`): each site publishes `https://<site>/.well-known/openid-configuration` (and the
 same document at `/.well-known/oauth-authorization-server`), which names the issuer (the site's URL), the
-endpoints and `jwks_uri` (`GET /api/oauth/jwks`, RS256). `GET /api/oauth/userinfo` (bearer) gives `sub`, `name`,
+endpoints, `authorization_response_iss_parameter_supported: true` (the `iss` of success and refusal alike) and `jwks_uri` (`GET /api/oauth/jwks`, RS256). `GET` or `POST /api/oauth/userinfo` (bearer) gives `sub`, `name`,
 `email`, `email_verified`, `picture`, `locale` and `zoneinfo`. To end its access an application calls
 `POST /api/oauth/revoke` (RFC 7009, form `token=<access or refresh token>`, always answers 200); `POST
 /api/auth/logout` with `X-Refresh-Token` still works. The access token carries `sub` (the member's id), `iss`,
@@ -373,7 +390,9 @@ What an application should know:
   own role in each team. To end its own access, an application calls `POST /api/auth/logout` with
   `X-Refresh-Token`.
 - The access lasts until the member removes it in Profile > Devices and services, where the
-  application is listed under its `client_id`; a revoked access token is refused at once (401).
+  application is listed under the name registered for it; a revoked access token is refused at once (401).
+  **Deleting an application** in « My applications » (or by the platform admin) ends every access it was given,
+  at once, and its pending codes.
   The access ends 90 days after the application was authorized, whatever its use: a refresh token
   does not extend it, and the member must authorize the application again.
 - **Server-side and native applications only, for now**: CORS allows the site's own origins, so a

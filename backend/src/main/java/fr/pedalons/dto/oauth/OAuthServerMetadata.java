@@ -62,4 +62,7 @@ public record OAuthServerMetadata(
         boolean requestUriParameterSupported,
     @JsonProperty("claims_parameter_supported")
         @Schema(description = "Always false", required = true)
-        boolean claimsParameterSupported) {}
+        boolean claimsParameterSupported,
+    @JsonProperty("authorization_response_iss_parameter_supported")
+        @Schema(description = "Always true: the response carries iss (RFC 9207)", required = true)
+        boolean authorizationResponseIssParameterSupported) {}

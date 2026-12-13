@@ -167,22 +167,62 @@ void main() {
     });
   });
 
-  group('deniedRedirect', () {
-    test('ajoute l\'erreur et le state', () {
-      final OAuthConsentRequest request = OAuthConsentRequest.tryParse(
-        _query({'state': 'a b&c'}),
-      )!;
+  group('scope, nonce, response_mode', () {
+    test('les lit tels quels', () {
+      final OAuthConsentRequest? request = OAuthConsentRequest.tryParse(
+        _query({
+          'scope': 'openid email',
+          'nonce': 'n-0S6',
+          'response_mode': 'query',
+        }),
+      );
+      expect(request?.scope, 'openid email');
+      expect(request?.nonce, 'n-0S6');
+    });
+
+    test('absents : null', () {
+      final OAuthConsentRequest? request = OAuthConsentRequest.tryParse(
+        _query(),
+      );
+      expect(request?.scope, isNull);
+      expect(request?.nonce, isNull);
+    });
+
+    test('bornes : 500 passent, 501 non', () {
       expect(
-        request.deniedRedirect(),
-        'https://app.example.org/callback?error=access_denied&state=a+b%26c',
+        OAuthConsentRequest.tryParse(_query({'nonce': 'n' * 500})),
+        isNotNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(_query({'nonce': 'n' * 501})),
+        isNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(_query({'scope': 's' * 501})),
+        isNull,
       );
     });
 
-    test('garde une query existante, et un lien profond tel quel', () {
-      final OAuthConsentRequest request = OAuthConsentRequest.tryParse(
-        _query({'redirect_uri': 'myapp://cb?from=x', 'state': null}),
-      )!;
-      expect(request.deniedRedirect(), 'myapp://cb?from=x&error=access_denied');
+    test('refuse un caractère invisible', () {
+      expect(
+        OAuthConsentRequest.tryParse(_query({'scope': 'openid\u202Eemail'})),
+        isNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(_query({'nonce': 'a\u200Bb'})),
+        isNull,
+      );
+    });
+
+    test('response_mode autre que query : refusée', () {
+      expect(
+        OAuthConsentRequest.tryParse(_query({'response_mode': 'fragment'})),
+        isNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(_query({'response_mode': 'form_post'})),
+        isNull,
+      );
     });
   });
 }

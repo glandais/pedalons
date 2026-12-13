@@ -24,6 +24,7 @@ import org.jboss.logging.Logger;
  * <p>Runs daily at 3 AM to remove:
  *
  * <ul>
+ *   <li>Accesses and codes of OAuth applications that no longer exist (docs/LEDGER_*.md API-201)
  *   <li>Expired or revoked auth sessions
  *   <li>Expired or used auth tokens (email verification, OTP)
  *   <li>Expired GPS OAuth states
@@ -55,6 +56,10 @@ public class AuthCleanupScheduler {
   @Scheduled(cron = "0 0 3 * * ?", timeZone = Crons.ZONE) // Every day at 3 AM
   @Transactional
   void cleanupExpiredAuthData() {
+    // Before deleteExpiredSessions: a session revoked here goes in the same pass
+    // (docs/LEDGER_*.md API-201).
+    long orphanOAuthSessions = authSessionRepository.revokeOrphanOAuthSessions();
+    long orphanOAuthCodes = oauthAuthorizationCodeRepository.deleteOrphans();
     long deletedSessions = authSessionRepository.deleteExpiredSessions();
     long deletedTokens = authTokenRepository.deleteExpiredTokens();
     long deletedGpsStates = gpsOAuthStateRepository.deleteExpiredStates();
@@ -66,7 +71,9 @@ public class AuthCleanupScheduler {
     long deletedCalendarTokens =
         calendarTokenRepository.deleteInactiveSince(calendarService.inactivityCutoff());
 
-    if (deletedSessions
+    if (orphanOAuthSessions
+            + orphanOAuthCodes
+            + deletedSessions
             + deletedTokens
             + deletedGpsStates
             + deletedDeviceCodes
@@ -76,9 +83,11 @@ public class AuthCleanupScheduler {
             + deletedCalendarTokens
         > 0) {
       LOG.infof(
-          "Auth cleanup completed: %d sessions, %d tokens, %d GPS OAuth states, %d device codes, %d"
-              + " OAuth codes, %d WebAuthn challenges, %d failed attempts, %d calendar tokens"
-              + " deleted",
+          "Auth cleanup completed: %d orphan OAuth accesses, %d orphan OAuth codes, %d sessions, %d"
+              + " tokens, %d GPS OAuth states, %d device codes, %d OAuth codes, %d WebAuthn"
+              + " challenges, %d failed attempts, %d calendar tokens deleted",
+          orphanOAuthSessions,
+          orphanOAuthCodes,
           deletedSessions,
           deletedTokens,
           deletedGpsStates,

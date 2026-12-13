@@ -92,6 +92,32 @@ class OAuthUserInfoTest extends AbstractResourceTest {
   }
 
   @Test
+  void aPostAnswersLikeAGet_withTheHeaderOnly() {
+    String token = getAccessToken(USER1);
+    String get = userinfo(token).statusCode(200).extract().asString();
+    ValidatableResponse post =
+        given()
+            .auth()
+            .oauth2(token)
+            .when()
+            .post("/api/oauth/userinfo")
+            .then()
+            .statusCode(200)
+            .header("Cache-Control", "no-store");
+    assertEquals(get, post.extract().asString());
+
+    given().when().post("/api/oauth/userinfo").then().statusCode(401);
+    // The token is not read from the body (RFC 6750 §2.2 is not supported).
+    given()
+        .contentType(io.restassured.http.ContentType.URLENC)
+        .formParam("access_token", token)
+        .when()
+        .post("/api/oauth/userinfo")
+        .then()
+        .statusCode(401);
+  }
+
+  @Test
   void needsAValidLiveToken() {
     given().when().get("/api/oauth/userinfo").then().statusCode(401);
 

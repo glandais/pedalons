@@ -3,13 +3,13 @@
  */
 export interface OAuthAuthorizeRequest {
   /**
-   * The name the application gave itself (client_id). Free text: applications are not registered.
+   * The client_id of an application declared in Profile > Devices and services > My applications
    * @maxLength 40
    * @pattern \S
    */
   clientId: string
   /**
-   * Where the code is sent (redirect_uri): any absolute URL or deep link, without a fragment. Not checked against anything.
+   * Where the code is sent (redirect_uri): one of the application's registered return addresses, exactly; any port for a loopback one
    * @maxLength 2000
    * @pattern \S
    */

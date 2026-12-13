@@ -11,10 +11,10 @@ part 'o_auth_authorize_request.g.dart';
 @Freezed()
 abstract class OAuthAuthorizeRequest with _$OAuthAuthorizeRequest {
   const factory OAuthAuthorizeRequest({
-    /// The name the application gave itself (client_id). Free text: applications are not registered.
+    /// The client_id of an application declared in Profile > Devices and services > My applications
     required String clientId,
 
-    /// Where the code is sent (redirect_uri): any absolute URL or deep link, without a fragment. Not checked against anything.
+    /// Where the code is sent (redirect_uri): one of the application's registered return addresses, exactly; any port for a loopback one
     required String redirectUri,
 
     /// PKCE challenge (code_challenge): BASE64URL(SHA-256(code_verifier))

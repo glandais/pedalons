@@ -118,6 +118,7 @@ and the standalone `Passkey` / `GpsServiceConnection` use hard delete.
 - **Applications and devices** (a session with `AuthSession.deviceClient`: OAuth, Karoo, Garmin; read on the session through `CallerSession`, never from the presence of `sid`, which every token now carries) are refused on
   `@MemberSessionOnly` methods and never get the platform admin bypass: ask
   `PedalonsQueryContext.isPlatformAdmin()` about the caller, never `User.isPlatformAdmin()` (ledger `API-203`).
+- **OAuth applications** (ledger `API-201`): resolve a `client_id` only through `OAuthClientRepository`, match a `redirect_uri` only through `OAuthRedirectUris`, delete a client only through `OAuthClientDeletion` (client row, then sessions, then codes); any write that cites a client locks it `FOR SHARE` first (`findByClientIdForShare`), client before code or session. Never redirect to a `redirect_uri` that is not registered, never name an application's owner outside the owner's own and the platform admin's lists.
 - **Forging a token in a test**: `TestTokens` (`src/test/java/fr/pedalons/util`) signs the previous form, the target form, an `id_token`, an expired one or one with a foreign `iss`; never rebuild the claims by hand.
 - The full model (roles, access checkers, permission matrix) is in [SECURITY.md](SECURITY.md).
 

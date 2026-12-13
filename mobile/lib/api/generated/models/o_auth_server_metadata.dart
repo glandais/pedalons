@@ -79,6 +79,10 @@ abstract class OAuthServerMetadata with _$OAuthServerMetadata {
     /// Always false
     @JsonKey(name: 'claims_parameter_supported')
     required bool claimsParameterSupported,
+
+    /// Always true: the response carries iss (RFC 9207)
+    @JsonKey(name: 'authorization_response_iss_parameter_supported')
+    required bool authorizationResponseIssParameterSupported,
   }) = _OAuthServerMetadata;
 
   factory OAuthServerMetadata.fromJson(Map<String, Object?> json) =>

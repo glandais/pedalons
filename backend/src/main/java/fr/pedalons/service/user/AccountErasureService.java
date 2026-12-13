@@ -26,6 +26,7 @@ import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.gps.sync.GpsRouteSyncService;
 import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.notification.NotificationService;
+import fr.pedalons.service.oauth.OAuthClientDeletion;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -46,6 +47,8 @@ import org.jboss.logging.Logger;
  * outright:
  *
  * <ul>
+ *   <li>the applications they declared, and with them every access other members gave those
+ *       applications (docs/LEDGER_*.md API-201);
  *   <li>sessions, credentials, social and GPS links, calendar token — everything that signs in or
  *       reaches a third party;
  *   <li>team memberships, and registrations to rides and trips still to come (past ones stay: they
@@ -110,6 +113,7 @@ public class AccountErasureService {
   @Inject GpxPreviewService gpxPreviewService;
   @Inject GpsServiceConnectionRepository gpsServiceConnectionRepository;
   @Inject GpsRouteSyncService gpsRouteSyncService;
+  @Inject OAuthClientDeletion oauthClientDeletion;
 
   /** The time the GPS clean-up of one account may take, all services together. */
   static final Duration GPS_CLEANUP_BUDGET = Duration.ofSeconds(20);
@@ -175,6 +179,10 @@ public class AccountErasureService {
     // First, and flushed: the comment statements below recognise a tombstone by its author's flag.
     user.setDeleted(true);
     userRepository.persistAndFlush(user);
+
+    // The applications they declared, and with them every access other members gave those
+    // applications (docs/LEDGER_*.md API-201).
+    oauthClientDeletion.deleteAllOwnedBy(userId);
 
     for (Class<?> owned : OWNED_BY_USER) {
       em.createStatement("delete from " + owned.getSimpleName() + " e where e.user.id = :userId")

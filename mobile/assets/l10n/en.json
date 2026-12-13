@@ -2474,11 +2474,15 @@
     }
   },
   "oauth": {
+    "loading": "Checking the request…",
     "confirm": {
       "title": "Authorize this application?",
       "question": "The application “{application}” is asking for access to the account {name}.",
       "redirect": "Once you answer, Pédalons will open:",
-      "warning": "Pédalons verifies neither this application's name nor this address. Once you agree, it can read and change everything your account can read and change, until you remove its access from your profile. If this request does not come from you, deny it.",
+      "warning": "Once you agree, it can read and change everything your account can read and change, until you remove its access from your profile. If this request does not come from you, deny it.",
+      "clientId": "Application identifier:",
+      "localApp": "The code will go to an application installed on this device.",
+      "unverified": "Pédalons has not vetted this application. A person registered on Pédalons declared it and alone answers for what it does with your data.",
       "authorize": "Authorize",
       "deny": "Deny"
     },
@@ -2492,6 +2496,11 @@
     },
     "backHome": "Back to home",
     "errors": {
+      "unknownClientTitle": "Unknown application",
+      "unknownClient": "This application is not declared on Pédalons, or no longer is. No access was given to it. Go back to the application and report the problem.",
+      "unregisteredRedirectTitle": "Unrecognized return address",
+      "unregisteredRedirect": "The requested return address is not one of those this application declared. To be safe, no access can be given to it.",
+      "loadFailed": "The request could not be checked.",
       "title": "Invalid request",
       "invalidRequest": "The authorization link is incomplete or incorrect. Go back to the application and start the connection again.",
       "authorizationFailed": "Authorization failed. Please try again.",

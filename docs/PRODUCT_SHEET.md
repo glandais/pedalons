@@ -122,8 +122,8 @@ deleting their account.
 - Email + OTP (one-time password sent by email)
 - Passkeys / WebAuthn support
 - Device Code Flow (RFC 8628) for GPS devices (Karoo, Garmin)
-- OAuth 2.0 (authorization code + PKCE) for third-party applications, listed and revoked under
-  Profile > Devices and services
+- OAuth 2.0 (authorization code + PKCE) for third-party applications, declared by members in Profile > Devices and
+  services > My applications, listed and revoked under Profile > Devices and services, moderated by the platform admin
 - User profiles with avatars
 
 ### Personal Data

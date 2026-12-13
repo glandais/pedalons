@@ -2,9 +2,9 @@
  * The request an external application puts on `/oauth/authorize` (OAuth 2.0 authorization code
  * flow with PKCE, docs/LEDGER_*.md API-199), read from the query string before anything is shown.
  *
- * Applications are not registered: `client_id` is a name the application gives itself and
- * `redirect_uri` is checked against nothing — any URL or deep link. What is checked here is only
- * what makes the request usable (and mirrored by `OAuthService` on the backend, which decides).
+ * Applications are registered (docs/LEDGER_*.md API-201): the backend checks the client and the
+ * `redirect_uri` against what its owner declared, and says where a refusal goes. What is checked
+ * here only spares a request that cannot succeed.
  */
 export interface OAuthAuthorizeParams {
   clientId: string
@@ -15,6 +15,8 @@ export interface OAuthAuthorizeParams {
   scope?: string
   /** Copied into the id_token when `openid` is granted. */
   nonce?: string
+  /** Only `query` is served; any other value makes the request invalid. */
+  responseMode?: 'query'
 }
 
 /**
@@ -53,6 +55,7 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
   const state = search.get('state') ?? undefined
   const scope = search.get('scope') ?? undefined
   const nonce = search.get('nonce') ?? undefined
+  const responseMode = search.get('response_mode') ?? undefined
 
   if (
     search.get('response_type') !== 'code' ||
@@ -66,19 +69,10 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
     !CODE_CHALLENGE.test(codeChallenge) ||
     (state !== undefined && state.length > 500) ||
     (scope !== undefined && (scope.length > 500 || INVISIBLE.test(scope))) ||
-    (nonce !== undefined && (nonce.length > 500 || INVISIBLE.test(nonce)))
+    (nonce !== undefined && (nonce.length > 500 || INVISIBLE.test(nonce))) ||
+    (responseMode !== undefined && responseMode !== 'query')
   ) {
     return null
   }
-  return { clientId, redirectUri, codeChallenge, state, scope, nonce }
-}
-
-/**
- * Where a refusal sends the browser: the application's `redirect_uri` with `error=access_denied`
- * (RFC 6749 §4.1.2.1). Appended as text — a deep link is not always a URL that `URL` can rebuild.
- */
-export function deniedRedirect(params: OAuthAuthorizeParams): string {
-  const query = new URLSearchParams({ error: 'access_denied' })
-  if (params.state !== undefined) query.set('state', params.state)
-  return `${params.redirectUri}${params.redirectUri.includes('?') ? '&' : '?'}${query.toString()}`
+  return { clientId, redirectUri, codeChallenge, state, scope, nonce, responseMode }
 }

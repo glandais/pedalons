@@ -22,4 +22,24 @@ public class OAuthAuthorizationCodeRepository implements PanacheRepository<OAuth
   public long deleteExpiredCodes() {
     return delete("expiresAt < instant");
   }
+
+  /** The pending codes of a deleted application (docs/LEDGER_*.md API-201). */
+  public long deleteByClientId(String clientId) {
+    return delete("clientId", clientId);
+  }
+
+  /**
+   * Codes whose client_id is no application of their domain. A client_id holding {@code :} is never
+   * swept: it is the form reserved to the internal clients of the central sign-in (docs/LEDGER_*.md
+   * API-269), which are not in the table; their expired codes leave through {@link
+   * #deleteExpiredCodes}.
+   */
+  public long deleteOrphans() {
+    return getEntityManager()
+        .createNativeQuery(
+            "delete from oauth_authorization_codes c where position(':' in c.client_id) = 0"
+                + " and not exists (select 1 from oauth_clients k where k.client_id = c.client_id"
+                + " and k.domain_id = c.domain_id)")
+        .executeUpdate();
+  }
 }

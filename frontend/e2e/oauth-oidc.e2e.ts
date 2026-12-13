@@ -1,6 +1,7 @@
 import { createHash, createPublicKey, createVerify, randomBytes } from 'node:crypto'
 import { apiContext, apiPost } from './support/api'
 import { newUser, signIn } from './support/data'
+import { declareClient } from './support/oauth'
 import { expect, test } from './support/fixtures'
 import { stack } from './support/stack'
 import { hydrated } from './support/ui'
@@ -25,6 +26,7 @@ interface Discovery {
   jwks_uri: string
   revocation_endpoint: string
   code_challenge_methods_supported: string[]
+  authorization_response_iss_parameter_supported: boolean
 }
 
 interface Jwk {
@@ -109,6 +111,8 @@ test.describe('discovery and keys', () => {
       expect(headers['content-type']).toContain('application/json')
       expect(normalised(body.issuer)).toBe(ORIGIN)
       expect(body.code_challenge_methods_supported).toEqual(['S256'])
+      // The refusal carries `iss` too (RFC 9207), API-201.
+      expect(body.authorization_response_iss_parameter_supported).toBe(true)
       expect(pathOf(body.jwks_uri)).toBe('/api/oauth/jwks')
       expect(pathOf(body.token_endpoint)).toBe('/api/oauth/token')
     })
@@ -133,7 +137,8 @@ test('an application asking for openid gets an id_token it can verify, then user
 
   const verifier = base64url(randomBytes(32))
   const challenge = base64url(createHash('sha256').update(verifier).digest())
-  const clientId = `oidc-e2e-${Date.now().toString(36)}`
+  // Applications are declared by a member (docs/LEDGER_*.md API-201): a free client_id is refused.
+  const clientId = (await declareClient(rider, 'OIDC e2e', [REDIRECT_URI])).clientId
   const nonce = 'n1'
 
   // The application's address is not served by anyone: take the redirect before it leaves.
@@ -194,6 +199,13 @@ test('an application asking for openid gets an id_token it can verify, then user
   expect(id.payload.at_hash).toBe(
     base64url(createHash('sha256').update(tokens.access_token).digest().subarray(0, 16))
   )
+
+  // userinfo also answers a POST (OIDC Core §5.3.1), with the same claims.
+  const post = await apiContext(tokens.access_token)
+  const postInfo = await post.post('/api/oauth/userinfo')
+  expect(postInfo.status()).toBe(200)
+  expect(((await postInfo.json()) as { sub: string }).sub).toBe(id.payload.sub)
+  await post.dispose()
 
   // An id_token opens nothing.
   expect(await userinfoStatus(tokens.id_token!)).toBe(401)

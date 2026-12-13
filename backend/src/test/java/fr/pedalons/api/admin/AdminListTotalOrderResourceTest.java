@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 class AdminListTotalOrderResourceTest extends AbstractResourceTest {
 
   @Inject EntityManager em;
+  @Inject fr.pedalons.util.TestOAuthClients oauthClients;
 
   private User platformAdmin;
 
@@ -66,6 +67,16 @@ class AdminListTotalOrderResourceTest extends AbstractResourceTest {
     sameCreatedAt("domains");
 
     assertNewestFirstThenIdDescending("/api/admin/domains", "domains");
+  }
+
+  @Test
+  void oauthClients_tiedOnCreation_isTotalAcrossPages() {
+    for (int i = 0; i < 3; i++) {
+      oauthClients.declare(user1, "App " + i, "https://app.example.org/cb");
+    }
+    sameCreatedAt("oauth_clients");
+
+    assertNewestFirstThenIdDescending("/api/admin/oauth-clients", "items");
   }
 
   private void assertNewestFirstThenIdDescending(String path, String listKey) {

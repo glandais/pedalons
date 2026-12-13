@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.AuthToken;
+import fr.pedalons.domain.auth.OAuthAuthorizationCode;
+import fr.pedalons.domain.auth.OAuthClient;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.AuthTokenType;
@@ -18,10 +20,12 @@ import fr.pedalons.repository.gps.GpsOAuthStateRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -38,6 +42,11 @@ class AuthCleanupSchedulerTest extends AbstractBaseTest {
   @Inject TestDataService dataService;
   @Inject TestDataCleaner dataCleaner;
   @Inject DomainResolver domainResolver;
+  @Inject fr.pedalons.util.TestOAuthClients oauthClients;
+  @Inject fr.pedalons.util.TestTokens testTokens;
+
+  @Inject
+  fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository oauthAuthorizationCodeRepository;
 
   private Domain domain;
   private User user;
@@ -212,6 +221,95 @@ class AuthCleanupSchedulerTest extends AbstractBaseTest {
 
       assertEquals(1, webAuthnChallengeRepository.count());
       assertTrue(webAuthnChallengeRepository.findValidByChallenge("valid").isPresent());
+    }
+  }
+
+  /** docs/LEDGER_*.md API-201: what an application that no longer exists left behind. */
+  @Nested
+  class OrphanOAuthAccesses {
+
+    private AuthSession session(User member, String deviceClient) {
+      return testTokens.newSession(member, deviceClient);
+    }
+
+    private boolean exists(AuthSession session) {
+      return QuarkusTransaction.requiringNew()
+          .call(() -> authSessionRepository.findById(session.getId()) != null);
+    }
+
+    private void code(String clientId, Instant expiresAt) {
+      QuarkusTransaction.requiringNew()
+          .run(() -> {
+            OAuthAuthorizationCode code = new OAuthAuthorizationCode();
+            code.setCodeHash(UUID.randomUUID().toString());
+            code.setClientId(clientId);
+            code.setRedirectUri("https://app.example.org/cb");
+            code.setCodeChallenge("c".repeat(43));
+            code.setDomainId(domain.getId());
+            code.setUser(
+                authSessionRepository.getEntityManager().getReference(User.class, user.getId()));
+            code.setExpiresAt(expiresAt);
+            authSessionRepository.getEntityManager().persist(code);
+          });
+    }
+
+    private long codes(String clientId) {
+      return QuarkusTransaction.requiringNew()
+          .call(() -> oauthAuthorizationCodeRepository.count("clientId", clientId));
+    }
+
+    @Test
+    void anAccessWithoutItsClient_isRevokedAndDeletedInTheSamePass() {
+      AuthSession orphan = session(user, AuthSession.OAUTH_CLIENT_PREFIX + "pdl_gone");
+
+      authCleanupScheduler.cleanupExpiredAuthData();
+
+      assertFalse(exists(orphan));
+    }
+
+    @Test
+    void anAccessOfAClientOfTheSameDomain_staysAlongWithTheOtherKindsOfSession() {
+      OAuthClient client = oauthClients.declare(user, "Carnet", "https://app.example.org/cb");
+      AuthSession app = session(user, AuthSession.OAUTH_CLIENT_PREFIX + client.getClientId());
+      AuthSession karoo = session(user, "karoo");
+      AuthSession garmin = session(user, "garmin");
+      AuthSession site = session(user, null);
+
+      authCleanupScheduler.cleanupExpiredAuthData();
+
+      assertTrue(exists(app));
+      assertTrue(exists(karoo));
+      assertTrue(exists(garmin));
+      assertTrue(exists(site));
+    }
+
+    @Test
+    void anAccessOfAMemberOfAnotherDomainThanTheClient_isRevoked() {
+      OAuthClient client = oauthClients.declare(user, "Carnet", "https://app.example.org/cb");
+      Domain other =
+          dataService.createDomain("other.example.com", "Other", "https://other.example.com");
+      User foreign = dataService.createUser(other, "foreign@example.com", "Foreign");
+      AuthSession crossed =
+          session(foreign, AuthSession.OAUTH_CLIENT_PREFIX + client.getClientId());
+
+      authCleanupScheduler.cleanupExpiredAuthData();
+
+      assertFalse(exists(crossed));
+    }
+
+    @Test
+    void aCodeOfAnUnknownClient_isDeleted_aKnownOrInternalOneStays() {
+      OAuthClient client = oauthClients.declare(user, "Carnet", "https://app.example.org/cb");
+      Instant later = Instant.now().plus(5, ChronoUnit.MINUTES);
+      code("pdl_gone", later);
+      code(client.getClientId(), later);
+      code("alias:www.example.org", later);
+
+      authCleanupScheduler.cleanupExpiredAuthData();
+
+      assertEquals(0, codes("pdl_gone"));
+      assertEquals(1, codes(client.getClientId()));
+      assertEquals(1, codes("alias:www.example.org"));
     }
   }
 }

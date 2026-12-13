@@ -7,6 +7,7 @@ import {
   IconWorld,
   IconUsers,
   IconBuildingCommunity,
+  IconApps,
   IconFlag,
   IconTool,
 } from '@tabler/icons-react'
@@ -15,7 +16,7 @@ import { NavButtons, type NavButtonItem } from '../common/NavButtons'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 
 export type AdminTab =
-  'dashboard' | 'stats' | 'domains' | 'teams' | 'users' | 'reports' | 'maintenance'
+  'dashboard' | 'stats' | 'domains' | 'teams' | 'users' | 'applications' | 'reports' | 'maintenance'
 
 interface AdminLayoutProps {
   currentTab: AdminTab
@@ -63,6 +64,12 @@ export function AdminLayout({ currentTab, subtitle, children }: AdminLayoutProps
       path: paths.adminUsers(),
       label: t('admin.tabs.users'),
       icon: IconUsers,
+    },
+    {
+      id: 'applications',
+      path: paths.adminOAuthClients(),
+      label: t('admin.tabs.applications'),
+      icon: IconApps,
     },
     {
       id: 'reports',

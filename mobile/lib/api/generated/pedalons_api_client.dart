@@ -7,6 +7,7 @@ import 'package:dio/dio.dart' hide Headers;
 import 'clients/o_auth_client.dart';
 import 'clients/admin_domains_client.dart';
 import 'clients/admin_elevation_client.dart';
+import 'clients/admin_o_auth_applications_client.dart';
 import 'clients/admin_reports_client.dart';
 import 'clients/admin_route_generator_client.dart';
 import 'clients/admin_teams_client.dart';
@@ -54,9 +55,10 @@ import 'clients/trip_comments_client.dart';
 import 'clients/weather_client.dart';
 import 'clients/team_webhook_client.dart';
 import 'clients/tiles_client.dart';
+import 'clients/o_auth_applications_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v19.2.0`.
+/// Pedalons API `v20.0.0`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -69,11 +71,12 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '19.2.0';
+  static String get version => '20.0.0';
 
   OAuthClient? _oAuth;
   AdminDomainsClient? _adminDomains;
   AdminElevationClient? _adminElevation;
+  AdminOAuthApplicationsClient? _adminOAuthApplications;
   AdminReportsClient? _adminReports;
   AdminRouteGeneratorClient? _adminRouteGenerator;
   AdminTeamsClient? _adminTeams;
@@ -121,6 +124,7 @@ class PedalonsApiClient {
   WeatherClient? _weather;
   TeamWebhookClient? _teamWebhook;
   TilesClient? _tiles;
+  OAuthApplicationsClient? _oAuthApplications;
   ServerVersionClient? _serverVersion;
 
   OAuthClient get oAuth => _oAuth ??= OAuthClient(_dio, baseUrl: _baseUrl);
@@ -130,6 +134,12 @@ class PedalonsApiClient {
 
   AdminElevationClient get adminElevation =>
       _adminElevation ??= AdminElevationClient(_dio, baseUrl: _baseUrl);
+
+  AdminOAuthApplicationsClient get adminOAuthApplications =>
+      _adminOAuthApplications ??= AdminOAuthApplicationsClient(
+        _dio,
+        baseUrl: _baseUrl,
+      );
 
   AdminReportsClient get adminReports =>
       _adminReports ??= AdminReportsClient(_dio, baseUrl: _baseUrl);
@@ -259,6 +269,9 @@ class PedalonsApiClient {
       _teamWebhook ??= TeamWebhookClient(_dio, baseUrl: _baseUrl);
 
   TilesClient get tiles => _tiles ??= TilesClient(_dio, baseUrl: _baseUrl);
+
+  OAuthApplicationsClient get oAuthApplications =>
+      _oAuthApplications ??= OAuthApplicationsClient(_dio, baseUrl: _baseUrl);
 
   ServerVersionClient get serverVersion =>
       _serverVersion ??= ServerVersionClient(_dio, baseUrl: _baseUrl);

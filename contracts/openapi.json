@@ -799,6 +799,90 @@
           }
         }
       },
+      "AdminOAuthClientDto" : {
+        "description" : "Admin view of a declared OAuth application, with its owner",
+        "type" : "object",
+        "required" : [ "id", "clientId", "name", "redirectUris", "domainId", "domainName", "ownerId", "ownerDisplayName", "ownerEmail", "createdAt", "updatedAt", "authorizedMembers" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Application ID (TSID)"
+          },
+          "clientId" : {
+            "type" : "string",
+            "description" : "Public client_id"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "redirectUris" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "domainId" : {
+            "type" : "string",
+            "description" : "Domain ID (TSID)"
+          },
+          "domainName" : {
+            "type" : "string",
+            "description" : "Domain hostname"
+          },
+          "ownerId" : {
+            "type" : "string",
+            "description" : "Owner ID (TSID)"
+          },
+          "ownerDisplayName" : {
+            "type" : "string"
+          },
+          "ownerEmail" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "authorizedMembers" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Members holding a live access through it"
+          }
+        }
+      },
+      "AdminOAuthClientListResponse" : {
+        "description" : "Paginated admin list of declared OAuth applications",
+        "type" : "object",
+        "required" : [ "items", "total", "page", "size" ],
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminOAuthClientDto"
+            },
+            "description" : "Newest first"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total number of applications"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Current page number"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Page size"
+          }
+        }
+      },
       "AdminPasskeyStatsDto" : {
         "description" : "Passkeys of accounts that are not deleted",
         "type" : "object",
@@ -2822,7 +2906,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -4619,6 +4703,41 @@
         "type" : "string",
         "enum" : [ "RIDE_PUBLISHED", "RIDE_CANCELLED", "TRIP_PUBLISHED", "TRIP_CANCELLED", "POST_PUBLISHED", "COMMENT_REPLY", "RIDE_REMINDER", "RIDE_UPDATED", "RIDE_GROUP_REMOVED", "RIDE_JOINED", "COMMENT_ON_MY_PUBLICATION", "TEAM_INVITATION", "CONTENT_REPORTED" ]
       },
+      "OAuthAuthorizationRequestDto" : {
+        "description" : "What the consent screen shows, read from a validated authorization request",
+        "type" : "object",
+        "required" : [ "clientId", "applicationName", "redirectUri", "redirectKind", "scopes", "denyRedirectUri" ],
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "description" : "The application's public client_id"
+          },
+          "applicationName" : {
+            "type" : "string",
+            "description" : "The name its owner registered — not verified by the platform"
+          },
+          "redirectUri" : {
+            "type" : "string",
+            "description" : "The redirect_uri as sent, found among the registered ones"
+          },
+          "redirectKind" : {
+            "description" : "The kind of the registered address it matched",
+            "type" : "string",
+            "$ref" : "#/components/schemas/OAuthRedirectKind"
+          },
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Scopes the server knows among those asked (openid, profile, email)"
+          },
+          "denyRedirectUri" : {
+            "type" : "string",
+            "description" : "Where « Refuser » sends the browser: redirect_uri with error=access_denied, state and iss (RFC 9207)"
+          }
+        }
+      },
       "OAuthAuthorizeRequest" : {
         "description" : "Approval of an OAuth 2.0 authorization request by the signed-in user",
         "type" : "object",
@@ -4626,13 +4745,13 @@
         "properties" : {
           "clientId" : {
             "type" : "string",
-            "description" : "The name the application gave itself (client_id). Free text: applications are not registered.",
+            "description" : "The client_id of an application declared in Profile > Devices and services > My applications",
             "pattern" : "\\S",
             "maxLength" : 40
           },
           "redirectUri" : {
             "type" : "string",
-            "description" : "Where the code is sent (redirect_uri): any absolute URL or deep link, without a fragment. Not checked against anything.",
+            "description" : "Where the code is sent (redirect_uri): one of the application's registered return addresses, exactly; any port for a loopback one",
             "pattern" : "\\S",
             "maxLength" : 2000
           },
@@ -4678,6 +4797,96 @@
           }
         }
       },
+      "OAuthClientDto" : {
+        "description" : "An application the current user declared",
+        "type" : "object",
+        "required" : [ "id", "clientId", "name", "redirectUris", "createdAt", "updatedAt", "authorizedMembers" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Application ID (TSID), for PUT and DELETE"
+          },
+          "clientId" : {
+            "type" : "string",
+            "description" : "Public client_id, generated"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "redirectUris" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "As stored: normalized"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "authorizedMembers" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Members holding a live access through it — a count, never who"
+          }
+        }
+      },
+      "OAuthClientListResponse" : {
+        "description" : "The current user's applications and the limits that apply",
+        "type" : "object",
+        "required" : [ "items", "maxClients", "maxRedirectUris", "discoveryUrl" ],
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OAuthClientDto"
+            },
+            "description" : "Newest first"
+          },
+          "maxClients" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Applications one account may declare"
+          },
+          "maxRedirectUris" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Return addresses one application may declare"
+          },
+          "discoveryUrl" : {
+            "type" : "string",
+            "description" : "The OpenID Connect discovery document of this domain's authorization server"
+          }
+        }
+      },
+      "OAuthClientRequest" : {
+        "description" : "An application to declare, or its new name and return addresses",
+        "type" : "object",
+        "required" : [ "name", "redirectUris" ],
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Shown on the consent screen; 60 characters at most",
+            "pattern" : "\\S",
+            "maxLength" : 60
+          },
+          "redirectUris" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "pattern" : "\\S",
+              "maxLength" : 2000
+            },
+            "description" : "Return addresses (redirect_uri), 1 to 5: https, http://127.0.0.1 or http://[::1] (any port at authorization), or a private scheme named after a reversed domain. Compared exactly at authorization.",
+            "minItems" : 1,
+            "maxItems" : 5
+          }
+        }
+      },
       "OAuthErrorResponse" : {
         "description" : "OAuth 2.0 token error (RFC 6749 §5.2)",
         "type" : "object",
@@ -4693,10 +4902,14 @@
           }
         }
       },
+      "OAuthRedirectKind" : {
+        "type" : "string",
+        "enum" : [ "HTTPS", "LOOPBACK", "PRIVATE_SCHEME" ]
+      },
       "OAuthServerMetadata" : {
         "description" : "OpenID Connect discovery / OAuth 2.0 authorization server metadata",
         "type" : "object",
-        "required" : [ "issuer", "authorization_endpoint", "token_endpoint", "userinfo_endpoint", "jwks_uri", "revocation_endpoint", "scopes_supported", "response_types_supported", "response_modes_supported", "grant_types_supported", "code_challenge_methods_supported", "token_endpoint_auth_methods_supported", "revocation_endpoint_auth_methods_supported", "subject_types_supported", "id_token_signing_alg_values_supported", "claims_supported", "request_parameter_supported", "request_uri_parameter_supported", "claims_parameter_supported" ],
+        "required" : [ "issuer", "authorization_endpoint", "token_endpoint", "userinfo_endpoint", "jwks_uri", "revocation_endpoint", "scopes_supported", "response_types_supported", "response_modes_supported", "grant_types_supported", "code_challenge_methods_supported", "token_endpoint_auth_methods_supported", "revocation_endpoint_auth_methods_supported", "subject_types_supported", "id_token_signing_alg_values_supported", "claims_supported", "request_parameter_supported", "request_uri_parameter_supported", "claims_parameter_supported", "authorization_response_iss_parameter_supported" ],
         "properties" : {
           "issuer" : {
             "type" : "string",
@@ -4803,6 +5016,10 @@
           "claims_parameter_supported" : {
             "type" : "boolean",
             "description" : "Always false"
+          },
+          "authorization_response_iss_parameter_supported" : {
+            "type" : "boolean",
+            "description" : "Always true: the response carries iss (RFC 9207)"
           }
         }
       },
@@ -4907,7 +5124,7 @@
           },
           "applicationName" : {
             "type" : "string",
-            "description" : "For an access opened through OAuth, the name the application gave itself (client_id) — unverified. Absent for a device."
+            "description" : "For an application's access: the name its owner registered — not verified. Absent for a device."
           },
           "pairedAt" : {
             "description" : "When the device was paired",
@@ -10900,6 +11117,9 @@
     "name" : "Admin - Elevation",
     "description" : "Platform admin maintenance of the background HD elevation recomputation"
   }, {
+    "name" : "Admin - OAuth applications",
+    "description" : "Platform admin OAuth application moderation"
+  }, {
     "name" : "Admin - Reports",
     "description" : "Platform moderation queue"
   }, {
@@ -10967,7 +11187,10 @@
     "description" : "Notification inbox and preferences"
   }, {
     "name" : "OAuth",
-    "description" : "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Send the browser to the site's /oauth/authorize, then exchange the code on /api/oauth/token. With the openid scope the exchange also returns an id_token (OpenID Connect), verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and /api/oauth/revoke ends an application's access. The two discovery documents are at /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No registration, no client secret, no scopes beyond openid, profile and email, which filter nothing: the access token is the bearer JWT every secured operation takes."
+    "description" : "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Register the application first in Profile > Devices and services > My applications: its client_id is generated and its return addresses (redirect_uri) are compared exactly. Then send the browser to the site's /oauth/authorize, and exchange the code on /api/oauth/token; the refresh takes client_id too. With the openid scope the exchange also returns an id_token (OpenID Connect), verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and /api/oauth/revoke ends an application's access. The two discovery documents are at /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No client secret, no scopes beyond openid, profile and email, which filter nothing: the access token is the bearer JWT every secured operation takes."
+  }, {
+    "name" : "OAuth applications",
+    "description" : "Applications the current user declared for the OAuth flow"
   }, {
     "name" : "Passkeys",
     "description" : "WebAuthn passkey management"
@@ -12198,6 +12421,123 @@
           },
           "400" : {
             "description" : "Bad Request"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/admin/oauth-clients" : {
+      "get" : {
+        "summary" : "List the declared OAuth applications",
+        "description" : "Every domain or one, newest first, with their owner.",
+        "operationId" : "listAdminOAuthClients",
+        "tags" : [ "Admin - OAuth applications" ],
+        "parameters" : [ {
+          "description" : "Filter by domain ID",
+          "name" : "domainId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Page number (0-indexed)",
+          "name" : "page",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Search by name, client_id or owner e-mail",
+          "name" : "search",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Page size (100 at most)",
+          "name" : "size",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Applications retrieved successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOAuthClientListResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden - not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/admin/oauth-clients/{oauthClientId}" : {
+      "delete" : {
+        "summary" : "Delete a declared OAuth application",
+        "description" : "Ends every access it opened and deletes its codes, at once. The owner is not told.",
+        "operationId" : "deleteAdminOAuthClient",
+        "tags" : [ "Admin - OAuth applications" ],
+        "parameters" : [ {
+          "description" : "Application ID (TSID), not its client_id",
+          "required" : true,
+          "name" : "oauthClientId",
+          "in" : "path",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "403" : {
+            "description" : "Forbidden - not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Application not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
           }
         },
         "security" : [ {
@@ -17096,7 +17436,99 @@
             }
           },
           "400" : {
-            "description" : "Invalid request: a redirect_uri that is not an absolute URI, carries a fragment or uses a scheme a browser runs (javascript:, data:…), a challenge that is not S256, or no explicit confirmation",
+            "description" : "Invalid request: an unknown client_id, a redirect_uri that is not one of the application's registered ones, a challenge that is not S256, or no explicit confirmation",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      },
+      "get" : {
+        "summary" : "Read an OAuth authorization request before showing it",
+        "description" : "Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.",
+        "operationId" : "oauthAuthorizationRequest",
+        "tags" : [ "OAuth" ],
+        "parameters" : [ {
+          "name" : "client_id",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "code_challenge",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "code_challenge_method",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "nonce",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "redirect_uri",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "response_mode",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "response_type",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "scope",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "state",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "What to show",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OAuthAuthorizationRequestDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN or OAUTH_REDIRECT_URI_NOT_REGISTERED",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -17189,7 +17621,7 @@
     "/api/oauth/token" : {
       "post" : {
         "summary" : "Exchange an authorization code, or refresh an access token",
-        "description" : "The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.",
+        "description" : "The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.",
         "operationId" : "oauthToken",
         "tags" : [ "OAuth" ],
         "requestBody" : {
@@ -17247,6 +17679,40 @@
       }
     },
     "/api/oauth/userinfo" : {
+      "post" : {
+        "summary" : "Identity of the signed-in user, by POST (OpenID Connect Core §5.3.1)",
+        "description" : "Same answer as the GET. The access token comes from the Authorization header only: an access_token form field (RFC 6750 §2.2) is not supported and the body is ignored.",
+        "operationId" : "oauthUserinfoPost",
+        "tags" : [ "OAuth" ],
+        "responses" : {
+          "200" : {
+            "description" : "The claims",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OidcUserInfoResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No valid access token, or its session was revoked",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      },
       "get" : {
         "summary" : "Identity of the signed-in user (OpenID Connect UserInfo)",
         "description" : "Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.",
@@ -30177,6 +30643,255 @@
         } ]
       }
     },
+    "/api/users/me/oauth-clients" : {
+      "get" : {
+        "summary" : "List the applications I declared",
+        "description" : "Newest first, with the limits that apply and the OpenID Connect discovery address of this site.",
+        "operationId" : "listMyOAuthClients",
+        "tags" : [ "OAuth applications" ],
+        "responses" : {
+          "200" : {
+            "description" : "The applications",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OAuthClientListResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "A delegated token (an application, a device) cannot manage applications",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      },
+      "post" : {
+        "summary" : "Declare an application",
+        "description" : "Generates its client_id. Ten applications per account at most, one to five return addresses each (https, http://127.0.0.1 or http://[::1], or a private scheme named after a reversed domain), compared exactly at authorization.",
+        "operationId" : "createMyOAuthClient",
+        "tags" : [ "OAuth applications" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OAuthClientRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Declared",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OAuthClientDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDATION, OAUTH_REDIRECT_URI_INVALID, OAUTH_CLIENT_NAME_INVALID or CONTENT_REJECTED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "A delegated token cannot manage applications",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "OAUTH_CLIENT_LIMIT_REACHED: ten applications already",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/users/me/oauth-clients/{oauthClientId}" : {
+      "put" : {
+        "summary" : "Change an application's name or return addresses",
+        "description" : "The client_id never changes. Accesses already given stay; a code waiting for a removed address fails at the exchange.",
+        "operationId" : "updateMyOAuthClient",
+        "tags" : [ "OAuth applications" ],
+        "parameters" : [ {
+          "description" : "Application ID (TSID), not its client_id",
+          "required" : true,
+          "name" : "oauthClientId",
+          "in" : "path",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OAuthClientRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Updated",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OAuthClientDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDATION, OAUTH_REDIRECT_URI_INVALID, OAUTH_CLIENT_NAME_INVALID or CONTENT_REJECTED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "A delegated token cannot manage applications",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No such application on this account",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      },
+      "delete" : {
+        "summary" : "Delete an application",
+        "description" : "Ends every access it opened and deletes the codes it issued, at once. Its client_id is never reused.",
+        "operationId" : "deleteMyOAuthClient",
+        "tags" : [ "OAuth applications" ],
+        "parameters" : [ {
+          "description" : "Application ID (TSID), not its client_id",
+          "required" : true,
+          "name" : "oauthClientId",
+          "in" : "path",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "A delegated token cannot manage applications",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No such application on this account",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/users/me/participations" : {
       "get" : {
         "summary" : "List my participations",
@@ -30375,7 +31090,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "19.2.0",
+    "version" : "20.0.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

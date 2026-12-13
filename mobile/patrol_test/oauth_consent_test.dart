@@ -9,13 +9,23 @@ import 'common.dart';
 /// application handles, so the system refuses to open it and the app stays in front: the screen
 /// says « Accès accordé » with the banner of the failed launch and « Réessayer » — Patrol could
 /// not follow a real third-party application anyway.
+///
+/// Applications are declared (docs/LEDGER_*.md API-201): the test declares one through the API
+/// first, with a dotted reversed-domain scheme no installed application handles, and the screen
+/// shows the registered name, never what the link says. An unknown `client_id` stops in place.
 void main() {
   testApp(
     'An OAuth consent link: denied once, then authorized, the app staying on its final state',
     ($, modules, apiClients) async {
+      final owner = await apiClients.backend.newUser('OAuth owner');
       final member = await apiClients.backend.newUser('OAuth member');
-      const client = 'Appli de recette';
-      const redirect = 'pedalons-e2e-nowhere://callback?from=patrol';
+      const appName = 'Appli de recette';
+      const redirect = 'org.example.pedalons-e2e-nowhere:/callback?from=patrol';
+      final client = await apiClients.backend.declareOAuthClient(
+        owner,
+        appName,
+        [redirect],
+      );
       String link(String state) => Uri(
         path: Paths.oauthAuthorize(),
         queryParameters: <String, String>{
@@ -32,7 +42,9 @@ void main() {
 
       await openLink($, link('first'));
       await modules.oauthConsent.waitUntilAsked();
-      expect(modules.oauthConsent.question, contains(client));
+      expect(modules.oauthConsent.question, contains(appName));
+      expect(modules.oauthConsent.question, isNot(contains(client)));
+      expect(modules.oauthConsent.question, isNot(contains('OAuth owner')));
       expect(modules.oauthConsent.redirectUri, redirect);
       await modules.oauthConsent.deny();
       await modules.oauthConsent.waitUntilDenied();
@@ -46,6 +58,31 @@ void main() {
       expect(modules.oauthConsent.showsForm, isFalse);
     },
   );
+
+  testApp('An OAuth link for an unknown application is refused in place', (
+    $,
+    modules,
+    apiClients,
+  ) async {
+    final member = await apiClients.backend.newUser('OAuth unknown');
+    await openAppSignedIn($, member);
+    await openLink(
+      $,
+      Uri(
+        path: Paths.oauthAuthorize(),
+        queryParameters: <String, String>{
+          'response_type': 'code',
+          'client_id': 'pdl_${'0' * 32}',
+          'redirect_uri': 'org.example.pedalons-e2e-nowhere:/callback',
+          'state': 'x',
+          'code_challenge': 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+          'code_challenge_method': 'S256',
+        },
+      ).toString(),
+    );
+    await modules.oauthConsent.waitUntilUnknownClient();
+    expect(modules.oauthConsent.showsForm, isFalse);
+  });
 
   testApp('An OAuth link without its PKCE challenge shows no request', (
     $,

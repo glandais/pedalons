@@ -3,7 +3,11 @@ package fr.pedalons.repository.auth;
 import fr.pedalons.domain.auth.AuthSession;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -117,5 +121,48 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
 
   public long deleteExpiredSessions() {
     return delete("expiresAt < instant or revoked = true");
+  }
+
+  /** Ends every access an application opened (docs/LEDGER_*.md API-201); {@code deviceClient} is {@code oauth:<client_id>}. */
+  public int revokeOAuthClient(String deviceClient) {
+    return update(
+        "revoked = true, revokedAt = instant where deviceClient = ?1 and revoked = false",
+        deviceClient);
+  }
+
+  /**
+   * Distinct members holding a live access per {@code deviceClient}: one query for a whole page.
+   * A device client with no live access is absent from the map.
+   */
+  public Map<String, Long> countLiveMembersByDeviceClient(Collection<String> deviceClients) {
+    if (deviceClients.isEmpty()) {
+      return Map.of();
+    }
+    Map<String, Long> counts = new HashMap<>();
+    getEntityManager()
+        .createQuery(
+            "select s.deviceClient, count(distinct s.user.id) from AuthSession s"
+                + " where s.deviceClient in :c and s.revoked = false and s.expiresAt > :now"
+                + " group by s.deviceClient",
+            Object[].class)
+        .setParameter("c", deviceClients)
+        .setParameter("now", Instant.now())
+        .getResultList()
+        .forEach(row -> counts.put((String) row[0], (Long) row[1]));
+    return counts;
+  }
+
+  /**
+   * Revokes the application accesses whose client is not one declared on the member's domain:
+   * what the previous release opened during an update or a rollback (docs/LEDGER_*.md API-201).
+   */
+  public int revokeOrphanOAuthSessions() {
+    return getEntityManager()
+        .createNativeQuery(
+            "update auth_sessions s set revoked = true, revoked_at = now()"
+                + " where s.revoked = false and starts_with(s.device_client, 'oauth:')"
+                + " and not exists (select 1 from oauth_clients c join users u on u.id = s.user_id"
+                + " where c.client_id = substr(s.device_client, 7) and c.domain_id = u.domain_id)")
+        .executeUpdate();
   }
 }

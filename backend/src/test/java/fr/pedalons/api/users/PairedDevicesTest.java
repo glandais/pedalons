@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.auth.AuthSession;
+import fr.pedalons.domain.auth.OAuthClient;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -32,6 +33,7 @@ class PairedDevicesTest extends AbstractResourceTest {
   private static final String DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 
   @Inject AuthSessionRepository authSessionRepository;
+  @Inject fr.pedalons.util.TestOAuthClients oauthClients;
 
   @Override
   @BeforeEach
@@ -204,5 +206,22 @@ class PairedDevicesTest extends AbstractResourceTest {
 
     QuarkusTransaction.requiringNew()
         .run(() -> assertFalse(authSessionRepository.findById(webSession).isRevoked()));
+  }
+
+  /** docs/LEDGER_*.md API-201: an application is listed under the name its owner registered. */
+  @Test
+  void list_anApplication_isNamedAfterItsRegisteredClient_andAnOrphanKeepsItsClientId() {
+    OAuthClient client = oauthClients.declare(user2, "Carnet", "https://app.example.org/cb");
+    testTokens.newSession(user1, AuthSession.OAUTH_CLIENT_PREFIX + client.getClientId());
+    // Its client gone, the access not yet swept.
+    testTokens.newSession(user1, AuthSession.OAUTH_CLIENT_PREFIX + "pdl_orphan");
+
+    list(USER1)
+        .statusCode(200)
+        .body("size()", is(2))
+        .body("applicationName", containsInAnyOrder("Carnet", "pdl_orphan"))
+        .body("type", everyItem(equalTo("OTHER")));
+    // The owner's name never appears.
+    list(USER1).body(not(containsString(user2.getDisplayName())));
   }
 }

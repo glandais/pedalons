@@ -1,6 +1,6 @@
 # Conditions d'utilisation
 
-**Dernière mise à jour : 17 octobre 2026**
+**Dernière mise à jour : 13 décembre 2026**
 
 ## 1. Acceptation des conditions
 
@@ -49,6 +49,8 @@ Vous vous engagez en outre à :
 - Ne pas tenter d'accéder de manière non autorisée au service ou aux données d'autres comptes
 - Ne pas utiliser le service à des fins commerciales non autorisées
 - Ne pas utiliser la prise de contact au sujet des petites annonces ni les invitations dans une équipe pour envoyer des messages non sollicités ou collecter les adresses e-mail d'autres personnes
+
+Si vous déclarez une application qui se connecte à Pedalons, vous répondez de ce qu'elle fait des données qu'on lui confie et vous respectez la politique de confidentialité. L'administration de la plateforme peut supprimer une application déclarée, ce qui met fin aussitôt aux accès qu'elle avait reçus.
 
 ## 5. Contenu utilisateur
 

@@ -204,6 +204,16 @@ enum ErrorCode {
   authorizationPending('AUTHORIZATION_PENDING'),
   @JsonValue('DEVICE_CODE_RATE_LIMITED')
   deviceCodeRateLimited('DEVICE_CODE_RATE_LIMITED'),
+  @JsonValue('OAUTH_CLIENT_UNKNOWN')
+  oauthClientUnknown('OAUTH_CLIENT_UNKNOWN'),
+  @JsonValue('OAUTH_REDIRECT_URI_NOT_REGISTERED')
+  oauthRedirectUriNotRegistered('OAUTH_REDIRECT_URI_NOT_REGISTERED'),
+  @JsonValue('OAUTH_REDIRECT_URI_INVALID')
+  oauthRedirectUriInvalid('OAUTH_REDIRECT_URI_INVALID'),
+  @JsonValue('OAUTH_CLIENT_NAME_INVALID')
+  oauthClientNameInvalid('OAUTH_CLIENT_NAME_INVALID'),
+  @JsonValue('OAUTH_CLIENT_LIMIT_REACHED')
+  oauthClientLimitReached('OAUTH_CLIENT_LIMIT_REACHED'),
   @JsonValue('GPS_CREDENTIAL_ALREADY_EXISTS')
   gpsCredentialAlreadyExists('GPS_CREDENTIAL_ALREADY_EXISTS'),
   @JsonValue('GPS_TOKEN_EXCHANGE_FAILED')

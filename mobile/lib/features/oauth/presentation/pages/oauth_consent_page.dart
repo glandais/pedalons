@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,8 @@ import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
+import '../../../../api/generated/export.dart';
+import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../keys.dart';
 import '../../../auth/providers/auth_provider.dart';
@@ -29,9 +32,12 @@ enum _Step { form, submitting, granted, denied }
 /// rouvre après la connexion). Le membre lit **qui** demande et **où** partira
 /// le code, puis autorise ou refuse.
 ///
-/// Rien n'enregistre l'application ni ne garantit sa `redirect_uri` : un
-/// membre qui appuie sur un bouton, devant un écran qui montre les deux, est
-/// le seul contrôle. D'où l'adresse affichée **entière**.
+/// Les applications sont déclarées (docs/LEDGER_*.md API-201) : le serveur
+/// valide le client et l'adresse avant tout affichage, et l'écran montre ce
+/// qu'il rend (nom enregistré, adresse retrouvée parmi les déclarées), jamais
+/// ce que le lien dit. La demande est lue **une fois** au serveur, gardée dans
+/// l'état (pas un `FutureProvider.family` : [OAuthConsentRequest] n'a ni `==`
+/// ni `hashCode`, chaque reconstruction la relirait).
 ///
 /// Trois règles à ne pas défaire :
 /// - la `redirect_uri` rendue par le serveur est confiée au système par
@@ -56,12 +62,38 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     widget.query,
   );
 
+  Future<OAuthAuthorizationRequestDto>? _description;
+
   _Step _step = _Step.form;
   bool _authorizeFailed = false;
+
+  /// Le code d'erreur du serveur quand « Autoriser » reçoit un client
+  /// supprimé ou une adresse retirée entre la lecture et l'accord.
+  String? _blockedCode;
 
   /// L'adresse de retour, une fois la réponse donnée.
   Uri? _exit;
   bool _exitRefused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final OAuthConsentRequest? request = _request;
+    if (request != null) {
+      _description = ref.read(oauthRepositoryProvider).describe(request)
+        ..ignore();
+    }
+  }
+
+  void _load() {
+    final OAuthConsentRequest? request = _request;
+    if (request == null) return;
+    final Future<OAuthAuthorizationRequestDto> next =
+        ref.read(oauthRepositoryProvider).describe(request)..ignore();
+    setState(() {
+      _description = next;
+    });
+  }
 
   Future<void> _authorize(OAuthConsentRequest request) async {
     setState(() {
@@ -71,11 +103,16 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     final String redirectUri;
     try {
       redirectUri = await ref.read(oauthRepositoryProvider).authorize(request);
-    } catch (_) {
+    } catch (e, st) {
       if (mounted) {
+        final String? code = resolveApiError(e, st).code;
+        final bool blocked =
+            code == ErrorCode.oauthClientUnknown.json ||
+            code == ErrorCode.oauthRedirectUriNotRegistered.json;
         setState(() {
           _step = _Step.form;
-          _authorizeFailed = true;
+          _authorizeFailed = !blocked;
+          _blockedCode = blocked ? code : null;
         });
       }
       return;
@@ -84,8 +121,8 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     await _leave(_Step.granted, redirectUri);
   }
 
-  Future<void> _deny(OAuthConsentRequest request) =>
-      _leave(_Step.denied, request.deniedRedirect());
+  Future<void> _deny(OAuthAuthorizationRequestDto description) =>
+      _leave(_Step.denied, description.denyRedirectUri);
 
   /// Passe à l'état final, **puis** confie l'adresse de retour au système.
   Future<void> _leave(_Step step, String location) async {
@@ -113,10 +150,76 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
       appBar: PdlAppBar(onBack: _home, backSemanticLabel: 'common.back'.tr()),
       body: request == null
           ? _invalid()
-          : switch (_step) {
-              _Step.form || _Step.submitting => _form(request),
-              _Step.granted || _Step.denied => _done(request),
-            },
+          : FutureBuilder<OAuthAuthorizationRequestDto>(
+              future: _description,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) return _loadError(snapshot.error!);
+                final OAuthAuthorizationRequestDto? description = snapshot.data;
+                if (description == null) return _loading();
+                final String? blocked = _blockedCode;
+                if (blocked != null) return _rejected(blocked);
+                return switch (_step) {
+                  _Step.form || _Step.submitting => _form(request, description),
+                  _Step.granted || _Step.denied => _done(description),
+                };
+              },
+            ),
+    );
+  }
+
+  Widget _loading() {
+    return Center(
+      key: keys.oauth.loading,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const CircularProgressIndicator(),
+          const SizedBox(height: PdlSpacing.section),
+          Text('oauth.loading'.tr(), style: context.pdlText.sub),
+        ],
+      ),
+    );
+  }
+
+  /// Un client ou une adresse que le serveur ne connaît pas : dit sur place,
+  /// rien n'est envoyé nulle part.
+  Widget _rejected(String code) {
+    final bool unknown = code == ErrorCode.oauthClientUnknown.json;
+    return PdlEmptyState(
+      key: unknown ? keys.oauth.unknownClient : keys.oauth.unregisteredRedirect,
+      variant: PdlEmptyVariant.notFound,
+      icon: PdlIcons.devices,
+      title: unknown
+          ? 'oauth.errors.unknownClientTitle'.tr()
+          : 'oauth.errors.unregisteredRedirectTitle'.tr(),
+      message: unknown
+          ? 'oauth.errors.unknownClient'.tr()
+          : 'oauth.errors.unregisteredRedirect'.tr(),
+    );
+  }
+
+  Widget _loadError(Object error) {
+    final ApiError resolved = resolveApiError(error);
+    final String? code = resolved.code;
+    if (code == ErrorCode.oauthClientUnknown.json ||
+        code == ErrorCode.oauthRedirectUriNotRegistered.json) {
+      return _rejected(code!);
+    }
+    if (error is DioException && error.response?.statusCode == 400) {
+      return _invalid();
+    }
+    return PdlEmptyState(
+      key: keys.oauth.loadFailed,
+      variant: PdlEmptyVariant.error,
+      title: 'oauth.errors.title'.tr(),
+      message: 'oauth.errors.loadFailed'.tr(),
+      actions: <Widget>[
+        PdlButton(
+          key: keys.oauth.loadRetryButton,
+          label: 'oauth.errors.retry'.tr(),
+          onPressed: _load,
+        ),
+      ],
     );
   }
 
@@ -130,7 +233,10 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     );
   }
 
-  Widget _form(OAuthConsentRequest request) {
+  Widget _form(
+    OAuthConsentRequest request,
+    OAuthAuthorizationRequestDto description,
+  ) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final bool submitting = _step == _Step.submitting;
@@ -155,7 +261,7 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         Text(
           'oauth.confirm.question'.tr(
             namedArgs: <String, String>{
-              'application': request.clientId,
+              'application': description.applicationName,
               'name': name,
             },
           ),
@@ -163,21 +269,45 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
           style: t.body,
           textAlign: TextAlign.center,
         ),
+        const SizedBox(height: PdlSpacing.badgeGap),
+        Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(text: 'oauth.confirm.clientId'.tr()),
+              const TextSpan(text: ' '),
+              TextSpan(text: description.clientId, style: t.mono),
+            ],
+          ),
+          key: keys.oauth.clientId,
+          style: t.sub.copyWith(color: c.textDimmed),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: PdlSpacing.section),
+        if (description.redirectKind !=
+            OAuthRedirectKind.https.json) ...<Widget>[
+          Text(
+            'oauth.confirm.localApp'.tr(),
+            key: keys.oauth.localApp,
+            style: t.sub,
+          ),
+          const SizedBox(height: PdlSpacing.badgeGap),
+        ],
         Text(
           'oauth.confirm.redirect'.tr(),
           style: t.sub.copyWith(color: c.textDimmed),
         ),
         const SizedBox(height: PdlSpacing.badgeGap),
         SelectableText(
-          request.redirectUri,
+          description.redirectUri,
           key: keys.oauth.redirectUri,
           style: t.mono,
         ),
         const SizedBox(height: PdlSpacing.section),
         PdlBanner(
+          key: keys.oauth.unverified,
           tone: PdlBannerTone.warn,
-          message: 'oauth.confirm.warning'.tr(),
+          message:
+              '${'oauth.confirm.unverified'.tr()} ${'oauth.confirm.warning'.tr()}',
         ),
         const SizedBox(height: PdlSpacing.section),
         if (_authorizeFailed) ...<Widget>[
@@ -203,13 +333,13 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
           icon: PdlIcons.close,
           variant: PdlButtonVariant.outline,
           fullWidth: true,
-          onPressed: submitting ? null : () => unawaited(_deny(request)),
+          onPressed: submitting ? null : () => unawaited(_deny(description)),
         ),
       ],
     );
   }
 
-  Widget _done(OAuthConsentRequest request) {
+  Widget _done(OAuthAuthorizationRequestDto description) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final bool granted = _step == _Step.granted;
@@ -227,7 +357,9 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         Text(
           granted
               ? 'oauth.granted.title'.tr(
-                  namedArgs: <String, String>{'application': request.clientId},
+                  namedArgs: <String, String>{
+                    'application': description.applicationName,
+                  },
                 )
               : 'oauth.denied.title'.tr(),
           style: t.screenTitle,

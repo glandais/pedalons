@@ -23,26 +23,22 @@ public record PairedDeviceDto(
     @Nullable
         @Schema(
             description =
-                "For an access opened through OAuth, the name the application gave itself"
-                    + " (client_id) — unverified. Absent for a device.")
+                "For an application's access: the name its owner registered — not verified."
+                    + " Absent for a device.")
         String applicationName,
     @Schema(description = "When the device was paired", required = true) Instant pairedAt,
     @Nullable @Schema(description = "When the device last renewed its access") Instant lastUsedAt) {
 
-  public static PairedDeviceDto from(AuthSession session) {
+  /**
+   * @param applicationName for an application's access, the name its owner registered (docs/LEDGER_*.md
+   *     API-201); null for a device
+   */
+  public static PairedDeviceDto from(AuthSession session, @Nullable String applicationName) {
     return new PairedDeviceDto(
         TsidUtils.toString(session.getId()),
         PairedDeviceType.fromClientId(session.getDeviceClient()),
-        applicationName(session),
+        applicationName,
         session.getCreatedAt(),
         session.getLastUsedAt());
-  }
-
-  /** The {@code client_id} of a session opened by the OAuth flow, {@code oauth:<client_id>}. */
-  private static @Nullable String applicationName(AuthSession session) {
-    String deviceClient = session.getDeviceClient();
-    return deviceClient != null && session.isOAuthApplication()
-        ? deviceClient.substring(AuthSession.OAUTH_CLIENT_PREFIX.length())
-        : null;
   }
 }

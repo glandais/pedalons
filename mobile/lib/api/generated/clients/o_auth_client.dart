@@ -7,6 +7,7 @@ import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
 import '../models/json_web_key_set_dto.dart';
+import '../models/o_auth_authorization_request_dto.dart';
 import '../models/o_auth_authorize_request.dart';
 import '../models/o_auth_authorize_response.dart';
 import '../models/o_auth_server_metadata.dart';
@@ -43,6 +44,22 @@ abstract class OAuthClient {
     @Body() required OAuthAuthorizeRequest body,
   });
 
+  /// Read an OAuth authorization request before showing it.
+  ///
+  /// Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+  @GET('/api/oauth/authorize')
+  Future<OAuthAuthorizationRequestDto> oauthAuthorizationRequest({
+    @Query('client_id') String? clientId,
+    @Query('code_challenge') String? codeChallenge,
+    @Query('code_challenge_method') String? codeChallengeMethod,
+    @Query('nonce') String? nonce,
+    @Query('redirect_uri') String? redirectUri,
+    @Query('response_mode') String? responseMode,
+    @Query('response_type') String? responseType,
+    @Query('scope') String? scope,
+    @Query('state') String? state,
+  });
+
   /// The public keys that verify the tokens.
   ///
   /// JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
@@ -60,12 +77,18 @@ abstract class OAuthClient {
 
   /// Exchange an authorization code, or refresh an access token.
   ///
-  /// The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
+  /// The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
   @FormUrlEncoded()
   @POST('/api/oauth/token')
   Future<OAuthTokenResponse> oauthToken({
     @Body() required OauthTokenRequest body,
   });
+
+  /// Identity of the signed-in user, by POST (OpenID Connect Core §5.3.1).
+  ///
+  /// Same answer as the GET. The access token comes from the Authorization header only: an access_token form field (RFC 6750 §2.2) is not supported and the body is ignored.
+  @POST('/api/oauth/userinfo')
+  Future<OidcUserInfoResponse> oauthUserinfoPost();
 
   /// Identity of the signed-in user (OpenID Connect UserInfo).
   ///

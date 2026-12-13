@@ -52,6 +52,8 @@ _OAuthServerMetadata _$OAuthServerMetadataFromJson(
   requestParameterSupported: json['request_parameter_supported'] as bool,
   requestUriParameterSupported: json['request_uri_parameter_supported'] as bool,
   claimsParameterSupported: json['claims_parameter_supported'] as bool,
+  authorizationResponseIssParameterSupported:
+      json['authorization_response_iss_parameter_supported'] as bool,
 );
 
 Map<String, dynamic> _$OAuthServerMetadataToJson(
@@ -79,4 +81,6 @@ Map<String, dynamic> _$OAuthServerMetadataToJson(
   'request_parameter_supported': instance.requestParameterSupported,
   'request_uri_parameter_supported': instance.requestUriParameterSupported,
   'claims_parameter_supported': instance.claimsParameterSupported,
+  'authorization_response_iss_parameter_supported':
+      instance.authorizationResponseIssParameterSupported,
 };

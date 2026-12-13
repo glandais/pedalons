@@ -4,7 +4,7 @@ import 'package:pedalons/core/material.dart';
 import 'module.dart';
 
 /// The screen an external application's `/oauth/authorize?…` link opens in the app
-/// (docs/LEDGER_*.md API-200).
+/// (docs/LEDGER_*.md API-200, API-201).
 final class OAuthConsent extends Module {
   OAuthConsent(super.$);
 
@@ -50,6 +50,14 @@ final class OAuthConsent extends Module {
         .waitUntilExists(timeout: const Duration(seconds: 10));
     await $(keys.oauth.retryButton).waitUntilExists();
   }
+
+  /// The server does not know the application: said in place, no button.
+  Future<void> waitUntilUnknownClient() async {
+    await $(keys.oauth.unknownClient)
+        .waitUntilExists(timeout: const Duration(seconds: 15));
+  }
+
+  bool get showsUnknownClient => $(keys.oauth.unknownClient).exists;
 
   bool get showsForm => $(keys.oauth.consent).exists;
 

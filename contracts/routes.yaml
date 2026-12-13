@@ -244,6 +244,14 @@ routes:
     web: true
     mobile: true
     deeplink: true
+  # The OAuth applications the member declared (docs/LEDGER_*.md API-201, WEB-316), a sub-page of
+  # profileDevices. Web only: the app has no screen for it (plan of 2026-12-12, lot 2); not a
+  # deeplink — /profil/appareils is claimed exactly, never as a prefix.
+  - id: profileApplications
+    path:
+      en: /profile/devices/applications
+      fr: /profil/appareils/applications
+    web: true
   - id: profileSecurity
     path:
       en: /profile/security
@@ -914,6 +922,11 @@ routes:
     path:
       en: /platform/users
       fr: /plateforme/utilisateurs
+    web: true
+  - id: adminOAuthClients
+    path:
+      en: /platform/applications
+      fr: /plateforme/applications
     web: true
   - id: adminReports
     path:

@@ -21,6 +21,15 @@ public class UserRepository implements BaseRepository<User> {
     update("lastLoginAt = instant where id = ?1", userId);
   }
 
+  /**
+   * The user's row locked ({@code SELECT … FOR UPDATE}) until the transaction ends: two creations
+   * of an OAuth application by one account run one after the other, so the count that enforces the
+   * cap is exact (docs/LEDGER_*.md API-201).
+   */
+  public void lockForOAuthClients(Long userId) {
+    getEntityManager().find(User.class, userId, LockModeType.PESSIMISTIC_WRITE);
+  }
+
   public Optional<User> findByEmailAndDomain(Long domainId, String email) {
     return find("domain.id = ?1 and email = ?2 and deleted = false", domainId, email)
         .firstResultOptional();

@@ -174,6 +174,60 @@ What the setting does **not** cover and survives a rollback: the `kid` header (a
 documents, the JWKS, `userinfo`, the revocation. A sign-out takes effect at once (the session is read at every
 request), except for the tile token and an open change stream, which live at most 15 minutes after it.
 
+### OAuth applications (API-201)
+
+Contract `20.0.0`, migration `V123` (table `oauth_clients`, an index on `auth_sessions.device_client`). **Precondition**:
+step 1 of `API-268` in production (the release contains the code of `API-268`: shipped before, its deployment *would*
+be step 1, setting off — it works, but two recettes get mixed).
+
+**A clean cut.** `V123` deletes every row of `oauth_authorization_codes` and every `auth_sessions` row whose
+`device_client` starts with `oauth:`. From then on only an application declared in Profile > Devices and services >
+My applications obtains a code, and the renewal takes `client_id`. The previous release, running beside for a minute,
+never reads the table and takes a deleted session or code for a revoked or unknown one. A new schema, a new index and
+row deletions only: nothing the previous release needs is changed.
+
+**Before** (the owner's action): warn the publisher of « Organisons » and the person who uses it, with the date. After
+the release they must declare the application, take the generated `client_id` and the exact return address, renew
+with `client_id`, and authorize again. **Ask them for their current `redirect_uri` beforehand** and check it against
+the rules (`https`, `http://127.0.0.1` / `http://[::1]`, a private scheme with a dot): `http://localhost…` and a
+scheme without a dot (`organisons://…`) are refused when declaring.
+
+Read-only count, staging then production, before and after:
+
+```bash
+echo "select device_client, count(*) from auth_sessions
+       where starts_with(device_client, 'oauth:') and revoked = false and expires_at > now() group by 1;
+      select count(*) from oauth_authorization_codes;" |
+  docker exec -i "$(docker ps -qf name=${ENV_NAME}_postgres)" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Before: at most « Organisons » (one session in production), no codes. After: no `oauth:` session, until applications
+are declared again.
+
+**Order**: staging (`scripts/deploy.sh`; recette in the ledger entry `API-201`), then production, the same commit;
+then the app build carrying `MOB-248` (`publish_test.sh`) **after** the backend is in production: it calls
+`GET /api/oauth/authorize`, which a previous backend answers 405 (« the request could not be checked »).
+During the minute of the update the previous task may still issue a code for an undeclared client: the new backend
+refuses its exchange; a session born of it does not renew and the nightly sweep revokes it.
+
+**Listing and deleting an application**: Platform admin > Applications (`/plateforme/applications`), or by SQL, read
+only, to look: `select c.client_id, c.name, c.redirect_uris, u.email from oauth_clients c join users u on u.id =
+c.user_id;`. Delete through the page or the owner's profile, **never by SQL**: deleting the row alone leaves the
+accesses and codes (the nightly sweep ends them, but not before). The owner is not warned when the admin deletes.
+
+**The nightly sweep** (`AuthCleanupScheduler`, before the deletion of expired sessions) revokes any `oauth:` session and
+deletes any code whose `client_id` is in no `oauth_clients` row **of the person's domain**; a `client_id` holding `:`
+(internal clients) is never swept. Idempotent: two tasks running it during an update do no harm.
+
+**Rolling back**:
+
+| From to | Allowed? |
+|---|---|
+| lot 2 to the release before it (`API-268` step 1 or 2) | Yes (`scripts/deploy.sh --rev`, `docker service rollback`). The table stays, ignored; accesses `oauth:pdl_…` keep working; undeclared clients obtain codes again (the cut is suspended) |
+| back to lot 2 afterwards | Yes, no migration (`V123` already ran). **Revoke first**: during the rollback the previous code accepts any `redirect_uri`, and an application that took a declared client's public `client_id` (shown on every consent screen) holds an `oauth:pdl_…` session that is not an orphan. Replace `<start of the rollback>` and run: `update auth_sessions set revoked = true, revoked_at = now() where revoked = false and starts_with(device_client, 'oauth:') and (created_at >= '<start of the rollback>' or not exists (select 1 from oauth_clients c where c.client_id = substr(device_client, 7)));` — the people concerned authorize again |
+| to before `API-268` | Only by the rules of « Token form »: never with the setting on |
+| an app with `MOB-248` in front of a backend without lot 2 | The consent screen reads « The request could not be checked »: hence the order above |
+
 ### Signed imgproxy URLs
 
 imgproxy reads any object of the bucket, so it only serves URLs signed by the backend (ledger

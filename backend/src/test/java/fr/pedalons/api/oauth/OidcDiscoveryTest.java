@@ -41,7 +41,7 @@ class OidcDiscoveryTest extends AbstractResourceTest {
           .body("code_challenge_methods_supported", contains("S256"))
           .body("id_token_signing_alg_values_supported", contains("RS256"))
           .body("request_uri_parameter_supported", equalTo(false))
-          .body("$", not(hasKey("authorization_response_iss_parameter_supported")));
+          .body("authorization_response_iss_parameter_supported", equalTo(true));
     }
   }
 

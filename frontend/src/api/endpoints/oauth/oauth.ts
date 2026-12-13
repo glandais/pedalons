@@ -17,11 +17,13 @@ import type {
 import type {
   ErrorResponse,
   JsonWebKeySetDto,
+  OAuthAuthorizationRequestDto,
   OAuthAuthorizeRequest,
   OAuthAuthorizeResponse,
   OAuthErrorResponse,
   OAuthServerMetadata,
   OAuthTokenResponse,
+  OauthAuthorizationRequestParams,
   OauthRevokeBody,
   OauthTokenBody,
   OidcUserInfoResponse,
@@ -444,6 +446,174 @@ export const useOauthAuthorize = <TError = ErrorType<ErrorResponse | void>, TCon
   return useMutation(getOauthAuthorizeMutationOptions(options), queryClient)
 }
 /**
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * @summary Read an OAuth authorization request before showing it
+ */
+export const oauthAuthorizationRequest = (
+  params?: OauthAuthorizationRequestParams,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<OAuthAuthorizationRequestDto>(
+    { url: `/api/oauth/authorize`, method: 'GET', params, signal },
+    options
+  )
+}
+
+export const getOauthAuthorizationRequestQueryKey = (params?: OauthAuthorizationRequestParams) => {
+  return [`/api/oauth/authorize`, ...(params ? [params] : [])] as const
+}
+
+export const getOauthAuthorizationRequestQueryOptions = <
+  TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params?: OauthAuthorizationRequestParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getOauthAuthorizationRequestQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof oauthAuthorizationRequest>>> = ({
+    signal,
+  }) => oauthAuthorizationRequest(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OauthAuthorizationRequestQueryResult = NonNullable<
+  Awaited<ReturnType<typeof oauthAuthorizationRequest>>
+>
+export type OauthAuthorizationRequestQueryError = ErrorType<ErrorResponse | void>
+
+/**
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * @summary Read an OAuth authorization request before showing it
+ */
+export function useOauthAuthorizationRequest<
+  TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params: undefined | OauthAuthorizationRequestParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+          TError,
+          Awaited<ReturnType<typeof oauthAuthorizationRequest>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * @summary Read an OAuth authorization request before showing it
+ */
+export function useOauthAuthorizationRequest<
+  TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params?: OauthAuthorizationRequestParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+          TError,
+          Awaited<ReturnType<typeof oauthAuthorizationRequest>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * @summary Read an OAuth authorization request before showing it
+ */
+export function useOauthAuthorizationRequest<
+  TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params?: OauthAuthorizationRequestParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * @summary Read an OAuth authorization request before showing it
+ */
+export function useOauthAuthorizationRequest<
+  TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params?: OauthAuthorizationRequestParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getOauthAuthorizationRequestQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * @summary Read an OAuth authorization request before showing it
+ */
+export const prefetchOauthAuthorizationRequestQuery = async <
+  TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  queryClient: QueryClient,
+  params?: OauthAuthorizationRequestParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getOauthAuthorizationRequestQueryOptions(params, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
+/**
  * JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
  * @summary The public keys that verify the tokens
  */
@@ -680,7 +850,7 @@ export const useOauthRevoke = <TError = ErrorType<OAuthErrorResponse>, TContext 
   return useMutation(getOauthRevokeMutationOptions(options), queryClient)
 }
 /**
- * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
+ * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
  * @summary Exchange an authorization code, or refresh an access token
  */
 export const oauthToken = (
@@ -764,7 +934,7 @@ export type OauthTokenMutationError = ErrorType<OAuthErrorResponse>
 export type OauthTokenMutationVariables = { data: BodyType<OauthTokenBody> }
 
 /**
- * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token, which rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
+ * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
  * @summary Exchange an authorization code, or refresh an access token
  */
 export const useOauthToken = <TError = ErrorType<OAuthErrorResponse>, TContext = unknown>(
@@ -785,6 +955,72 @@ export const useOauthToken = <TError = ErrorType<OAuthErrorResponse>, TContext =
   TContext
 > => {
   return useMutation(getOauthTokenMutationOptions(options), queryClient)
+}
+/**
+ * Same answer as the GET. The access token comes from the Authorization header only: an access_token form field (RFC 6750 §2.2) is not supported and the body is ignored.
+ * @summary Identity of the signed-in user, by POST (OpenID Connect Core §5.3.1)
+ */
+export const oauthUserinfoPost = (
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<OidcUserInfoResponse>(
+    { url: `/api/oauth/userinfo`, method: 'POST', signal },
+    options
+  )
+}
+
+export const getOauthUserinfoPostMutationKey = () => ['oauthUserinfoPost'] as const
+
+export const getOauthUserinfoPostMutationOptions = <
+  TError = ErrorType<ErrorResponse | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof oauthUserinfoPost>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<Awaited<ReturnType<typeof oauthUserinfoPost>>, TError, void, TContext> => {
+  const mutationKey = getOauthUserinfoPostMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof oauthUserinfoPost>>, void> = () => {
+    return oauthUserinfoPost(requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type OauthUserinfoPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof oauthUserinfoPost>>
+>
+
+export type OauthUserinfoPostMutationError = ErrorType<ErrorResponse | void>
+
+/**
+ * Same answer as the GET. The access token comes from the Authorization header only: an access_token form field (RFC 6750 §2.2) is not supported and the body is ignored.
+ * @summary Identity of the signed-in user, by POST (OpenID Connect Core §5.3.1)
+ */
+export const useOauthUserinfoPost = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof oauthUserinfoPost>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof oauthUserinfoPost>>, TError, void, TContext> => {
+  return useMutation(getOauthUserinfoPostMutationOptions(options), queryClient)
 }
 /**
  * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.

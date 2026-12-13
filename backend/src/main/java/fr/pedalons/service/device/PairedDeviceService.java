@@ -1,14 +1,20 @@
 package fr.pedalons.service.device;
 
 import fr.pedalons.common.exception.NotFoundException;
+import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.dto.users.response.PairedDeviceDto;
 import fr.pedalons.repository.auth.AuthSessionRepository;
+import fr.pedalons.repository.auth.OAuthClientRepository;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The devices paired with the current account (docs/LEDGER_*.md API-64): each one is the session
@@ -21,13 +27,32 @@ public class PairedDeviceService {
 
   @Inject AuthSessionRepository authSessionRepository;
 
+  @Inject OAuthClientRepository oauthClientRepository;
+
   @Inject PedalonsQueryContext pedalonsContext;
 
   @Logged
   public List<PairedDeviceDto> listPairedDevices() {
-    return authSessionRepository.findActiveDevicesByUserId(pedalonsContext.getUserId()).stream()
-        .map(PairedDeviceDto::from)
-        .toList();
+    List<AuthSession> sessions =
+        authSessionRepository.findActiveDevicesByUserId(pedalonsContext.getUserId());
+    // One query for the page: the registered name of each application (docs/LEDGER_*.md API-201).
+    Set<String> clientIds =
+        sessions.stream()
+            .filter(AuthSession::isOAuthApplication)
+            .map(s -> s.getDeviceClient().substring(AuthSession.OAUTH_CLIENT_PREFIX.length()))
+            .collect(Collectors.toSet());
+    Map<String, String> names =
+        oauthClientRepository.namesByClientId(pedalonsContext.getDomainId(), clientIds);
+    return sessions.stream().map(s -> PairedDeviceDto.from(s, applicationName(s, names))).toList();
+  }
+
+  /** The name its owner registered; an orphan (deleted, not swept yet) keeps its client_id. */
+  private static @Nullable String applicationName(AuthSession session, Map<String, String> names) {
+    if (!session.isOAuthApplication()) {
+      return null;
+    }
+    String clientId = session.getDeviceClient().substring(AuthSession.OAUTH_CLIENT_PREFIX.length());
+    return names.getOrDefault(clientId, clientId);
   }
 
   /**

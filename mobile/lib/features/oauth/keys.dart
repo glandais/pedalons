@@ -16,6 +16,26 @@ class OAuthConsentKeys {
   /// « L'application « … » demande à accéder au compte … ».
   final question = const _OAuthConsentKey('question');
 
+  /// La demande est en cours de lecture au serveur.
+  final loading = const _OAuthConsentKey('loading');
+
+  /// Le serveur ne connaît pas l'application, ou pas cette adresse de retour.
+  final unknownClient = const _OAuthConsentKey('unknownClient');
+  final unregisteredRedirect = const _OAuthConsentKey('unregisteredRedirect');
+
+  /// La lecture a échoué (réseau, 5xx) ; « Réessayer » la relance.
+  final loadFailed = const _OAuthConsentKey('loadFailed');
+  final loadRetryButton = const _OAuthConsentKey('loadRetry');
+
+  /// L'identifiant de l'application, atténué sous le nom.
+  final clientId = const _OAuthConsentKey('clientId');
+
+  /// Application déclarée par une personne, non vérifiée.
+  final unverified = const _OAuthConsentKey('unverified');
+
+  /// Le code partira vers une application installée sur l'appareil.
+  final localApp = const _OAuthConsentKey('localApp');
+
   /// L'adresse de retour, entière.
   final redirectUri = const _OAuthConsentKey('redirectUri');
 

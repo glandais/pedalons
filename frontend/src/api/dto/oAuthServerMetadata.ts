@@ -40,4 +40,6 @@ export interface OAuthServerMetadata {
   request_uri_parameter_supported: boolean
   /** Always false */
   claims_parameter_supported: boolean
+  /** Always true: the response carries iss (RFC 9207) */
+  authorization_response_iss_parameter_supported: boolean
 }

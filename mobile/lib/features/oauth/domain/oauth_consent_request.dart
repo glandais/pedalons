@@ -9,20 +9,25 @@
 /// seulement ce qui rend la demande utilisable, et ce qui empêche de montrer au
 /// membre un nom ou une adresse truqués.
 ///
-/// Les applications ne sont pas enregistrées : `client_id` est un nom qu'elles
-/// se donnent, `redirect_uri` n'est comparée à rien.
+/// Les applications sont déclarées (docs/LEDGER_*.md API-201) : le serveur
+/// valide le client et l'adresse avant tout affichage ; ce portage ne fait que
+/// refuser ce qui ne peut pas être une demande.
 class OAuthConsentRequest {
   const OAuthConsentRequest({
     required this.clientId,
     required this.redirectUri,
     required this.codeChallenge,
     this.state,
+    this.scope,
+    this.nonce,
   });
 
   final String clientId;
   final String redirectUri;
   final String codeChallenge;
   final String? state;
+  final String? scope;
+  final String? nonce;
 
   /// La demande de [query] (`Uri.queryParametersAll`), ou `null` quand elle
   /// est incomplète ou n'est pas une que ce flux sert.
@@ -40,6 +45,9 @@ class OAuthConsentRequest {
     final String? redirectUri = first('redirect_uri')?.trim();
     final String? codeChallenge = first('code_challenge');
     final String? state = first('state');
+    final String? scope = first('scope');
+    final String? nonce = first('nonce');
+    final String? responseMode = first('response_mode');
 
     if (first('response_type') != 'code' ||
         first('code_challenge_method') != 'S256' ||
@@ -52,7 +60,10 @@ class OAuthConsentRequest {
         !isUsableRedirectUri(redirectUri) ||
         codeChallenge == null ||
         !_codeChallenge.hasMatch(codeChallenge) ||
-        (state != null && state.length > 500)) {
+        (state != null && state.length > 500) ||
+        (scope != null && (scope.length > 500 || _invisible.hasMatch(scope))) ||
+        (nonce != null && (nonce.length > 500 || _invisible.hasMatch(nonce))) ||
+        (responseMode != null && responseMode != 'query')) {
       return null;
     }
     return OAuthConsentRequest(
@@ -60,18 +71,9 @@ class OAuthConsentRequest {
       redirectUri: redirectUri,
       codeChallenge: codeChallenge,
       state: state,
+      scope: scope,
+      nonce: nonce,
     );
-  }
-
-  /// Où un refus renvoie : la `redirect_uri` de l'application avec
-  /// `error=access_denied` (RFC 6749 §4.1.2.1). Ajouté comme du texte — un
-  /// lien profond n'est pas toujours une URL que `Uri` saurait reconstruire.
-  String deniedRedirect() {
-    final StringBuffer query = StringBuffer('error=access_denied');
-    final String? s = state;
-    if (s != null) query.write('&state=${Uri.encodeQueryComponent(s)}');
-    final String separator = redirectUri.contains('?') ? '&' : '?';
-    return '$redirectUri$separator$query';
   }
 }
 

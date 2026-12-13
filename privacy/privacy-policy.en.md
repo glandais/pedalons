@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: December 12, 2026**
+**Last updated: December 13, 2026**
 
 This privacy policy describes how Pedalons ("we", "our", "us") collects, uses, and protects your personal data when you use our platform (website, mobile app, GPS device extensions).
 
@@ -38,6 +38,7 @@ To secure access to your account, we process:
 - **GPS device pairing codes**: temporary codes (10 minutes) to connect a Karoo or a Garmin.
 - **Failed attempts**: each wrong password and each unknown pairing code is recorded with its date, to block repeated guesses for a few minutes. We record neither the password nor the code tried, nor your email address in clear (only an irreversible fingerprint), nor your IP address; for a pairing code entered while signed in, your account's technical identifier.
 - **Calendar token**: if you subscribe to the calendar, a random token embedded in your feed address, which expires after 90 days without your calendar application fetching it. It is stored in readable form so that your calendar application can use it; you can regenerate it at any time (see "Calendar subscriptions" in section 4).
+- **Applications you declare** (if you develop an application that connects to Pedalons): its name, its identifier, its return addresses and its dates. Its name and identifier are shown to anyone it asks for access; your name never is. The platform's administrators can see who declared it.
 
 ### Session Data
 
@@ -233,7 +234,7 @@ We **never** use your data for:
 - **Images hosted elsewhere**: the text of a ride, a post or a page can show an image by its address on another site, instead of an image uploaded to Pedalons. Your browser or the app then downloads it directly from that site, which receives your IP address, the time and the image's address, as for any image on the web; no information from your account is sent to it. That site is not a Pedalons processor and applies its own rules.
 - **Calendar subscriptions (ICS)**: your personal calendar link works without logging in: anyone who obtains it can read the rides and trips you can see, including team-only ones. A hosted calendar service (Google Calendar, Apple Calendar, Outlook, …) fetches the feed on its own servers and stores its content (titles, dates and links of rides and stages, your team names); we have no control over what it does with it. Treat the feed address as a password: it stays valid as long as a calendar application fetches it; it expires after 90 days without a fetch, and regenerating it immediately invalidates the old one.
 - **Team chat channels**: if your team's administrators have connected one (see "Notifications" in section 1), the team's announcements, with the name of the member who triggered them, are posted there. The team chooses the service, which receives them as a recipient acting under its own terms, not as our provider.
-- **External applications you authorise**: an application published by a third party can ask for access to your account. The authorisation page shows the name it declares and its return address; nothing is opened to it without your agreement. Once authorised, the application can read and change, on your behalf, what your account gives access to: your profile, your teams and their content, your sign-ups. It cannot change your email address, export your data, delete your account, authorise another application in turn, or, in a team you administer, link or change its chat channel, invite someone, change a member's role or remove a member, change the team's address or delete the team. We do not vet these applications: their publisher is responsible for what it does with the data it receives, under its own rules. You can withdraw the access at any time from your profile, under "Devices and services"; it stops at once, but data already received stays with the publisher.
+- **External applications you authorise**: an application published by a third party can ask for access to your account, if a person registered on Pedalons declared it. The authorisation page shows the name and identifier registered for it, and its return address, which must be one of those registered; nothing is opened to it without your agreement. Once authorised, the application can read and change, on your behalf, what your account gives access to: your profile, your teams and their content, your sign-ups. It cannot change your email address, export your data, delete your account, authorise another application in turn, or, in a team you administer, link or change its chat channel, invite someone, change a member's role or remove a member, change the team's address or delete the team. We do not vet these applications: their publisher is responsible for what it does with the data it receives, under its own rules. You can withdraw the access at any time from your profile, under "Devices and services"; it stops at once, but data already received stays with the publisher.
 - **Reports**: see "Reports and Blocks" in section 1.
 - **Platform administration**: a very small number of platform administrator accounts (currently the data controller himself) can technically access all accounts and all content across all sites, including team-only and draft content, and can list email addresses and last-login dates. This access is used only to operate, support and moderate the service, and only when necessary.
 
@@ -330,7 +331,8 @@ Some processing you can trigger involves servers outside the European Union:
 - **Date of acceptance of the terms of service**: As long as your account exists
 - **Login sessions (hashed token, IP address, browser or device, creation and last-use dates)**: 30 days from sign-in, not extended by use
 - **Sessions of a paired GPS device (Karoo, Garmin)**: 90 days from pairing, not extended by use. "Sign out of every device" revokes it, and so does a password reset; signing out on the device itself does not
-- **Access of an external application you authorised (name declared by the application, dates)**: 90 days from the authorisation, not extended by use, or until you withdraw it. The code exchanged when you authorise it is valid for 5 minutes, once, then erased
+- **Access of an external application you authorised (name registered for the application, dates)**: 90 days from the authorisation, not extended by use, or until you withdraw it. The code exchanged when you authorise it is valid for 5 minutes, once, then erased
+- **Applications you declare**: until you delete them, the platform's administrators delete them, or your account is deleted. Deleting one ends at once the accesses it had received.
 - **Temporary sign-in codes (OTP)**: 5 minutes, or until 5 wrong attempts
 - **Pending sign-up (verification link, display name, password hash, date of acceptance of the terms)**: 24 hours
 - **Password reset link**: 1 hour
@@ -384,7 +386,7 @@ Under the General Data Protection Regulation (GDPR), you have the following righ
 
 You can exercise the rights of access and portability yourself, without writing to us: under **Profile → Privacy → My data**, on the website or in the app, request an export. We prepare a ZIP archive and email you a download link, valid for **7 days**. One export per hour per account.
 
-The archive contains, in JSON format, everything that concerns you: your profile, your teams, your sign-ups, what you have published and your files, your notifications from the last 90 days and their settings, your devices registered for push, your blocks, the reports you made (without the copy of the reported text, which is someone else's content) and your problem reports. Authentication secrets (password hash, tokens, keys) are excluded for security reasons, but their metadata (dates, devices, services) is included. The archive does not yet include your time zone, your ad-contact setting, your team invitations, or the record of messages sent about classified ads; ask privacy@pedalons.fr for these.
+The archive contains, in JSON format, everything that concerns you: your profile, your teams, your sign-ups, what you have published and your files, your notifications from the last 90 days and their settings, your devices registered for push, the applications you declared, your blocks, the reports you made (without the copy of the reported text, which is someone else's content) and your problem reports. Authentication secrets (password hash, tokens, keys) are excluded for security reasons, but their metadata (dates, devices, services) is included. The archive does not yet include your time zone, your ad-contact setting, your team invitations, or the record of messages sent about classified ads; ask privacy@pedalons.fr for these.
 
 ### Delete your account
 

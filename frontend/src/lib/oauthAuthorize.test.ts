@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deniedRedirect, isUsableRedirectUri, parseAuthorizeParams } from './oauthAuthorize'
+import { isUsableRedirectUri, parseAuthorizeParams } from './oauthAuthorize'
 
 const CHALLENGE = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
 
@@ -28,7 +28,14 @@ describe('parseAuthorizeParams', () => {
       state: 'abc',
       scope: undefined,
       nonce: undefined,
+      responseMode: undefined,
     })
+  })
+
+  it('takes response_mode=query and refuses any other', () => {
+    expect(parseAuthorizeParams(search({ response_mode: 'query' }))?.responseMode).toBe('query')
+    expect(parseAuthorizeParams(search({ response_mode: 'fragment' }))).toBeNull()
+    expect(parseAuthorizeParams(search({ response_mode: 'form_post' }))).toBeNull()
   })
 
   it('reads scope and nonce', () => {
@@ -87,19 +94,5 @@ describe('isUsableRedirectUri', () => {
     'https://app.example.org/\u202Ecb',
   ])('refuses %s', (uri) => {
     expect(isUsableRedirectUri(uri)).toBe(false)
-  })
-})
-
-describe('deniedRedirect', () => {
-  it('appends the error and the state', () => {
-    const params = parseAuthorizeParams(search({ state: 'a b&c' }))!
-    expect(deniedRedirect(params)).toBe(
-      'https://app.example.org/callback?error=access_denied&state=a+b%26c'
-    )
-  })
-
-  it('keeps an existing query, and a deep link as it is', () => {
-    const params = parseAuthorizeParams(search({ redirect_uri: 'myapp://cb?from=x', state: null }))!
-    expect(deniedRedirect(params)).toBe('myapp://cb?from=x&error=access_denied')
   })
 })

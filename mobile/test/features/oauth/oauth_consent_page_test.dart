@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,7 +25,18 @@ import '../../support/localization.dart';
 /// qu'il montre, ce que chaque réponse envoie au serveur et au système, et ce
 /// qu'il dit quand l'un ou l'autre refuse.
 class _FakeOAuth implements OAuthRepository {
-  _FakeOAuth({this.response, this.error, this.pending});
+  _FakeOAuth({
+    this.response,
+    this.error,
+    this.pending,
+    this.describeError,
+    this.description,
+  });
+
+  /// Ce que le serveur rend pour la lecture ; ou l'erreur qu'il rend.
+  final OAuthAuthorizationRequestDto? description;
+  final Object? describeError;
+  final List<OAuthConsentRequest> described = <OAuthConsentRequest>[];
 
   final String? response;
   final Object? error;
@@ -33,6 +45,13 @@ class _FakeOAuth implements OAuthRepository {
   final Completer<String>? pending;
 
   final List<OAuthConsentRequest> calls = <OAuthConsentRequest>[];
+
+  @override
+  Future<OAuthAuthorizationRequestDto> describe(OAuthConsentRequest r) async {
+    described.add(r);
+    if (describeError != null) throw describeError!;
+    return description ?? _described;
+  }
 
   @override
   Future<String> authorize(OAuthConsentRequest request) async {
@@ -75,6 +94,28 @@ const AuthState _signedIn = AuthState(
 
 const String _challenge = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM';
 const String _redirect = 'https://app.example.org/callback?from=x';
+
+const String _denyRedirect =
+    'https://app.example.org/callback?from=x&error=access_denied&state=a+b&iss=https%3A%2F%2Fpedalons.fr';
+
+const OAuthAuthorizationRequestDto _described = OAuthAuthorizationRequestDto(
+  clientId: 'pdl_0123456789abcdef0123456789abcdef',
+  applicationName: 'Mon appli',
+  redirectUri: _redirect,
+  redirectKind: 'HTTPS',
+  scopes: <String>[],
+  denyRedirectUri: _denyRedirect,
+);
+
+DioException _apiError(int status, String code) => DioException(
+  requestOptions: RequestOptions(path: '/api/oauth/authorize'),
+  response: Response<Map<String, dynamic>>(
+    requestOptions: RequestOptions(path: '/api/oauth/authorize'),
+    statusCode: status,
+    data: <String, dynamic>{'code': code, 'message': 'x'},
+  ),
+  type: DioExceptionType.badResponse,
+);
 
 String _link({String clientId = 'Mon appli', String? challenge}) =>
     '${Paths.oauthAuthorize()}?response_type=code'
@@ -183,11 +224,112 @@ void main() {
     );
     expect(uri.data, _redirect);
     expect(
-      find.textContaining('Pédalons ne vérifie ni le nom'),
+      find.textContaining('Pédalons n\'a pas vérifié cette application'),
       findsOneWidget,
     );
     expect(find.byKey(keys.oauth.authorizeButton), findsOneWidget);
     expect(find.byKey(keys.oauth.denyButton), findsOneWidget);
+    expect(find.byKey(keys.oauth.unverified), findsOneWidget);
+    expect(find.byKey(keys.oauth.localApp), findsNothing);
+  });
+
+  testWidgets('le nom affiché est celui du serveur, pas le client_id du lien', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(response: 'x'),
+      location: _link(clientId: 'Nom truqué'),
+    );
+
+    expect(find.textContaining('Nom truqué'), findsNothing);
+    expect(
+      find.text(
+        'L\'application « Mon appli » demande à accéder au compte Léa.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(keys.oauth.clientId), findsOneWidget);
+    expect(
+      find.textContaining(_described.clientId, findRichText: true),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('une adresse locale : le dire', (WidgetTester tester) async {
+    await open(
+      tester,
+      _FakeOAuth(
+        response: 'x',
+        description: _described.copyWith(redirectKind: 'PRIVATE_SCHEME'),
+      ),
+    );
+    expect(find.byKey(keys.oauth.localApp), findsOneWidget);
+  });
+
+  testWidgets('client inconnu : dit sur place, aucun bouton', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(describeError: _apiError(400, 'OAUTH_CLIENT_UNKNOWN')),
+    );
+    expect(find.byKey(keys.oauth.unknownClient), findsOneWidget);
+    expect(find.text('Application inconnue'), findsOneWidget);
+    expect(find.byKey(keys.oauth.authorizeButton), findsNothing);
+    expect(launched, isEmpty);
+  });
+
+  testWidgets('adresse non enregistrée : dit sur place', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(
+        describeError: _apiError(400, 'OAUTH_REDIRECT_URI_NOT_REGISTERED'),
+      ),
+    );
+    expect(find.byKey(keys.oauth.unregisteredRedirect), findsOneWidget);
+    expect(find.text('Adresse de retour non reconnue'), findsOneWidget);
+    expect(find.byKey(keys.oauth.authorizeButton), findsNothing);
+  });
+
+  testWidgets('autre 400 : demande invalide', (WidgetTester tester) async {
+    await open(
+      tester,
+      _FakeOAuth(describeError: _apiError(400, 'BAD_REQUEST')),
+    );
+    expect(find.byKey(keys.oauth.invalid), findsOneWidget);
+    expect(find.byKey(keys.oauth.authorizeButton), findsNothing);
+  });
+
+  testWidgets('lecture en échec : réessayer relit la demande', (
+    WidgetTester tester,
+  ) async {
+    final _FakeOAuth oauth = _FakeOAuth(describeError: Exception('500'));
+    await open(tester, oauth);
+    expect(find.byKey(keys.oauth.loadFailed), findsOneWidget);
+    expect(find.text('La demande n\'a pas pu être vérifiée.'), findsOneWidget);
+    expect(oauth.described, hasLength(1));
+
+    await tester.tap(find.byKey(keys.oauth.loadRetryButton));
+    await settle(tester);
+    expect(oauth.described, hasLength(2));
+  });
+
+  testWidgets('autoriser sur un client supprimé entre-temps : dit sur place', (
+    WidgetTester tester,
+  ) async {
+    final _FakeOAuth oauth = _FakeOAuth(
+      error: _apiError(400, 'OAUTH_CLIENT_UNKNOWN'),
+    );
+    await open(tester, oauth);
+
+    await tester.tap(find.byKey(keys.oauth.authorizeButton));
+    await settle(tester);
+
+    expect(find.byKey(keys.oauth.unknownClient), findsOneWidget);
+    expect(launched, isEmpty);
   });
 
   testWidgets(
@@ -213,7 +355,7 @@ void main() {
     const String serverRedirect =
         'https://app.example.org/callback?from=x&code=c0d3&state=a+b';
     final _FakeOAuth oauth = _FakeOAuth(response: serverRedirect);
-    await open(tester, oauth);
+    await open(tester, oauth, location: '${_link()}&scope=openid&nonce=n1');
 
     await tester.tap(find.byKey(keys.oauth.authorizeButton));
     await settle(tester);
@@ -224,6 +366,8 @@ void main() {
     expect(sent.redirectUri, _redirect);
     expect(sent.codeChallenge, _challenge);
     expect(sent.state, 'a b');
+    expect(sent.scope, 'openid');
+    expect(sent.nonce, 'n1');
     expect(launched, <Uri>[Uri.parse(serverRedirect)]);
     expect(find.byKey(keys.oauth.granted), findsOneWidget);
     expect(find.text('Accès accordé à « Mon appli »'), findsOneWidget);
@@ -242,9 +386,7 @@ void main() {
     await settle(tester);
 
     expect(oauth.calls, isEmpty);
-    expect(launched, <Uri>[
-      Uri.parse('$_redirect&error=access_denied&state=a+b'),
-    ]);
+    expect(launched, <Uri>[Uri.parse(_denyRedirect)]);
     expect(find.byKey(keys.oauth.denied), findsOneWidget);
     expect(find.text('Accès refusé'), findsOneWidget);
     expect(find.byKey(keys.oauth.denyButton), findsNothing);

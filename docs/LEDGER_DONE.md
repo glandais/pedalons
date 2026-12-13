@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **903 entrées livrées**, et des 33 entrées encore ouvertes dont une part l'est.
+Index des **903 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -10,6 +10,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 - [x] [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS — en partie, le reste est ouvert
 - [x] [`MOB-249`](ledger/MOB/MOB-249.md) L'app demande toujours l'API en français, quelle que soit sa langue — 2026-12-12
+- [x] [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes — en partie, le reste est ouvert
 - [x] [`MOB-247`](ledger/MOB/MOB-247.md) Un rafraîchissement raté laisse l'app « connectée » sans session — 2026-12-12
 - [x] [`MOB-246`](ledger/MOB/MOB-246.md) Segments du profil coupés au milieu du mot en grande taille de texte — 2026-12-12
 - [x] [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page — en partie, le reste est ouvert
@@ -231,6 +232,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## WEB — Site web
 
 - [x] [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché — en partie, le reste est ouvert
+- [x] [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes — en partie, le reste est ouvert
 - [x] [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement — 2026-12-12
 - [x] [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page — en partie, le reste est ouvert
 - [x] [`WEB-309`](ledger/WEB/WEB-309.md) Carte en mode « Météo » au téléphone : la pastille du départ sortait de la carte — 2026-12-11
@@ -576,6 +578,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-206`](ledger/API/API-206.md) Générateur de parcours sur un graphe OSM : les lots 0 à 3 d'`API-207` — 2026-11-16
 - [x] [`API-204`](ledger/API/API-204.md) Restaurer une page d'équipe ne vérifie pas le plafond de 3 — 2026-11-17
 - [x] [`API-203`](ledger/API/API-203.md) Ce qu'un jeton d'application ou d'appareil peut faire sans le membre — 2026-12-07
+- [x] [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes — en partie, le reste est ouvert
 - [x] [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile — en partie, le reste est ouvert
 - [x] [`API-199`](ledger/API/API-199.md) L'API consommable de l'extérieur : contrat servi par l'API, téléchargements dans le contrat, OAuth 2.0 minimal par le site — 2026-11-14
 - [x] [`API-198`](ledger/API/API-198.md) Générateur de parcours sur le réseau de l'équipe — 2026-11-16
@@ -948,6 +951,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## LEGAL — Politique de confidentialité
 
+- [x] [`LEGAL-31`](ledger/LEGAL/LEGAL-31.md) Politique de confidentialité : applications déclarées, scopes, connexion par le domaine principal — en partie, le reste est ouvert
 - [x] [`LEGAL-29`](ledger/LEGAL/LEGAL-29.md) La politique ne dit plus le point exact d'une annonce visible du rôle Administrateur de l'équipe — 2026-11-14
 - [x] [`LEGAL-28`](ledger/LEGAL/LEGAL-28.md) La politique ne parle pas des applications externes autorisées par OAuth — 2026-12-08
 - [x] [`LEGAL-27`](ledger/LEGAL/LEGAL-27.md) Les étapes de voyage dans l'envoi automatique, dans la politique — 2026-11-10

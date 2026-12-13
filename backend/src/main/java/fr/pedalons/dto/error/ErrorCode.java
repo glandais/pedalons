@@ -240,6 +240,17 @@ public enum ErrorCode {
   AUTHORIZATION_PENDING,
   /** Too many unknown pairing codes lately, on this account or on the whole domain (SEC-4). */
   DEVICE_CODE_RATE_LIMITED,
+  // OAuth applications (docs/LEDGER_*.md API-201)
+  /** The client_id is that of no application declared on this domain — HTTP 400. */
+  OAUTH_CLIENT_UNKNOWN,
+  /** A usable redirect_uri that is none of the application's registered ones — HTTP 400. */
+  OAUTH_REDIRECT_URI_NOT_REGISTERED,
+  /** A return address refused at registration — HTTP 400. */
+  OAUTH_REDIRECT_URI_INVALID,
+  /** An application name refused at registration — HTTP 400. */
+  OAUTH_CLIENT_NAME_INVALID,
+  /** The account already declared the maximum number of applications — HTTP 409. */
+  OAUTH_CLIENT_LIMIT_REACHED,
   // Admin errors
   GPS_CREDENTIAL_ALREADY_EXISTS,
   GPS_TOKEN_EXCHANGE_FAILED,

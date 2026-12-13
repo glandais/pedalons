@@ -105,6 +105,54 @@ class _OAuthClient implements OAuthClient {
   }
 
   @override
+  Future<OAuthAuthorizationRequestDto> oauthAuthorizationRequest({
+    String? clientId,
+    String? codeChallenge,
+    String? codeChallengeMethod,
+    String? nonce,
+    String? redirectUri,
+    String? responseMode,
+    String? responseType,
+    String? scope,
+    String? state,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'client_id': clientId,
+      r'code_challenge': codeChallenge,
+      r'code_challenge_method': codeChallengeMethod,
+      r'nonce': nonce,
+      r'redirect_uri': redirectUri,
+      r'response_mode': responseMode,
+      r'response_type': responseType,
+      r'scope': scope,
+      r'state': state,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<OAuthAuthorizationRequestDto>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/oauth/authorize',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late OAuthAuthorizationRequestDto _value;
+    try {
+      _value = OAuthAuthorizationRequestDto.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<JsonWebKeySetDto> oauthJwks() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -184,6 +232,33 @@ class _OAuthClient implements OAuthClient {
     late OAuthTokenResponse _value;
     try {
       _value = OAuthTokenResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<OidcUserInfoResponse> oauthUserinfoPost() async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<OidcUserInfoResponse>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/oauth/userinfo',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late OidcUserInfoResponse _value;
+    try {
+      _value = OidcUserInfoResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

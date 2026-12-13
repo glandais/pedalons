@@ -19,7 +19,7 @@ mixin _$PairedDeviceDto {
 /// Pairing ID, to unpair the device
  String get id;/// Kind of device. OTHER for an external application: applicationName then names it
  String get type;/// When the device was paired
- String get pairedAt;/// For an access opened through OAuth, the name the application gave itself (client_id) — unverified. Absent for a device.
+ String get pairedAt;/// For an application's access: the name its owner registered — not verified. Absent for a device.
  String? get applicationName;/// When the device last renewed its access
  String? get lastUsedAt;
 /// Create a copy of PairedDeviceDto
@@ -233,7 +233,7 @@ class _PairedDeviceDto implements PairedDeviceDto {
 @override final  String type;
 /// When the device was paired
 @override final  String pairedAt;
-/// For an access opened through OAuth, the name the application gave itself (client_id) — unverified. Absent for a device.
+/// For an application's access: the name its owner registered — not verified. Absent for a device.
 @override final  String? applicationName;
 /// When the device last renewed its access
 @override final  String? lastUsedAt;

@@ -106,6 +106,12 @@ export const paths = {
       default: return '/profile/devices'
     }
   },
+  profileApplications: () => {
+    switch (getCurrentLocale()) {
+      case 'fr': return '/profil/appareils/applications'
+      default: return '/profile/devices/applications'
+    }
+  },
   profileSecurity: () => {
     switch (getCurrentLocale()) {
       case 'fr': return '/profil/securite'
@@ -514,6 +520,12 @@ export const paths = {
       default: return '/platform/users'
     }
   },
+  adminOAuthClients: () => {
+    switch (getCurrentLocale()) {
+      case 'fr': return '/plateforme/applications'
+      default: return '/platform/applications'
+    }
+  },
   adminReports: () => {
     switch (getCurrentLocale()) {
       case 'fr': return '/plateforme/signalements'
@@ -553,6 +565,7 @@ export const pathVariants = {
   profilePreferences: (): Record<Locale, string> => ({ en: '/profile/preferences', fr: '/profil/preferences' }),
   profileNotifications: (): Record<Locale, string> => ({ en: '/profile/notifications', fr: '/profil/notifications' }),
   profileDevices: (): Record<Locale, string> => ({ en: '/profile/devices', fr: '/profil/appareils' }),
+  profileApplications: (): Record<Locale, string> => ({ en: '/profile/devices/applications', fr: '/profil/appareils/applications' }),
   profileSecurity: (): Record<Locale, string> => ({ en: '/profile/security', fr: '/profil/securite' }),
   profilePrivacy: (): Record<Locale, string> => ({ en: '/profile/privacy', fr: '/profil/vie-privee' }),
   blockedUsers: (): Record<Locale, string> => ({ en: '/profile/privacy/blocked', fr: '/profil/vie-privee/bloques' }),
@@ -621,6 +634,7 @@ export const pathVariants = {
   adminDomains: (): Record<Locale, string> => ({ en: '/platform/domains', fr: '/plateforme/domaines' }),
   adminTeams: (): Record<Locale, string> => ({ en: '/platform/teams', fr: '/plateforme/equipes' }),
   adminUsers: (): Record<Locale, string> => ({ en: '/platform/users', fr: '/plateforme/utilisateurs' }),
+  adminOAuthClients: (): Record<Locale, string> => ({ en: '/platform/applications', fr: '/plateforme/applications' }),
   adminReports: (): Record<Locale, string> => ({ en: '/platform/reports', fr: '/plateforme/signalements' }),
   adminMaintenance: (): Record<Locale, string> => ({ en: '/platform/maintenance', fr: '/plateforme/maintenance' }),
 } as const

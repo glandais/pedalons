@@ -9,7 +9,7 @@ export interface PairedDeviceDto {
   id: string
   /** Kind of device. OTHER for an external application: applicationName then names it */
   type: PairedDeviceType
-  /** For an access opened through OAuth, the name the application gave itself (client_id) — unverified. Absent for a device. */
+  /** For an application's access: the name its owner registered — not verified. Absent for a device. */
   applicationName?: string
   /** When the device was paired */
   pairedAt: Instant

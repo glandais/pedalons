@@ -410,6 +410,20 @@ final class BackendClient {
   Options _as(TestUser who) =>
       Options(headers: {'Authorization': 'Bearer ${who.accessToken}'});
 
+  /// Declares an OAuth application for [who] (docs/LEDGER_*.md API-201) and
+  /// returns its generated public `clientId`.
+  Future<String> declareOAuthClient(
+    TestUser who,
+    String name,
+    List<String> redirectUris,
+  ) async {
+    final created = await post(who, '/api/users/me/oauth-clients', {
+      'name': name,
+      'redirectUris': redirectUris,
+    });
+    return created['clientId'] as String;
+  }
+
   Future<Json> get(TestUser who, String path, {Json? query}) async =>
       (await _dio.get<Json>(
         path,
