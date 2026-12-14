@@ -229,7 +229,10 @@ describe('GpxPreviewView', () => {
     renderView({ ...preview, drawn: true, owned: true })
     fireEvent.click(screen.getByText('Enregistrer comme parcours'))
     fireEvent.click(await screen.findByRole('combobox'))
-    fireEvent.click(screen.getByRole('option', { name: 'Les Copains', hidden: true }))
+    // Mantine 9.9.1 hides an unpositioned dropdown (visibility: hidden) and jsdom never lays it
+    // out, so the option has no accessible name: pick it by its text inside the listbox
+    const listbox = screen.getByRole('listbox', { hidden: true })
+    fireEvent.click(within(listbox).getByText('Les Copains'))
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
     expect(await screen.findByTestId('planner-quota-modal')).toBeTruthy()
     expect(screen.getByText(/Les Copains est en offre Essentielle/)).toBeTruthy()

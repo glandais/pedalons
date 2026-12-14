@@ -117,6 +117,20 @@ if (typeof window !== 'undefined') {
   })
 }
 
+// Animation frames on the real clock. jsdom 31.2 schedules its frames with a `setTimeout` read at
+// call time, so a frame requested while a test fakes `setTimeout` waits on a fake timer that never
+// fires once the test goes back to real timers — and the scheduler, shared by every file of the
+// worker (`isolate: false`), never asks for another one: every later transition (a modal, a
+// popover) stays closed. Bind frames to the timers captured here instead, as jsdom 31.0 did with
+// its own interval; a test that fakes `requestAnimationFrame` itself still replaces this.
+if (typeof window !== 'undefined') {
+  const realSetTimeout = globalThis.setTimeout
+  const realClearTimeout = globalThis.clearTimeout
+  window.requestAnimationFrame = (callback: FrameRequestCallback) =>
+    realSetTimeout(() => callback(performance.now()), 1000 / 60) as unknown as number
+  window.cancelAnimationFrame = (handle: number) => realClearTimeout(handle)
+}
+
 // Mock ResizeObserver — a class, since Mantine calls it with `new` (SegmentedControl's floating
 // indicator) and an arrow-function `vi.fn` implementation is not a constructor.
 class ResizeObserverMock {
