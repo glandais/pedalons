@@ -174,6 +174,8 @@ export type SheetSort = 'reuse' | 'recent'
  * ride's start (the whole library while it has none), by distance window, practice surfaces (the
  * union of the practices chosen), wind sector and name, one page at a time. « Réutiliser » is only
  * for those who may sort by last use: for the others it falls back to « Plus récents ».
+ * `exceptRideSlug`, the ride being filled in once its draft exists, is left out of the last use
+ * and of « Réutiliser »: its own date is not a previous ride (docs/LEDGER_*.md WEB-260).
  */
 export function sheetRoutesParams(c: {
   start?: GeoPoint
@@ -183,6 +185,7 @@ export function sheetRoutesParams(c: {
   sort: SheetSort
   canSortByLastUsed: boolean
   search?: string
+  exceptRideSlug?: string
   page: number
 }): ListRoutesParams {
   const params: ListRoutesParams = {
@@ -204,6 +207,7 @@ export function sheetRoutesParams(c: {
   if (c.wind) params.windDirection = c.wind
   const search = c.search?.trim()
   if (search) params.search = search
+  if (c.exceptRideSlug) params.lastUsedExceptRide = c.exceptRideSlug
   if (c.sort === 'reuse' && c.canSortByLastUsed) {
     params.sortBy = RouteSortBy.LAST_USED
     params.sortDir = SortDirection.ASC

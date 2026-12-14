@@ -61,6 +61,11 @@ export interface SheetRouteContext {
   windSpeedText?: string
   canSortByLastUsed: boolean
   teamSlug: string
+  /**
+   * The ride being filled in, once it exists (its draft): left out of a route's last use in the
+   * panel (docs/LEDGER_*.md WEB-260).
+   */
+  rideSlug?: string
   /** Where the generator starts from, and the names of the places it cannot place. */
   weatherPoint?: GeoPoint
   unplaced: { start?: string; end?: string }
@@ -321,6 +326,7 @@ export function useSheetRouteActions({
     windSpeedText: windSpeed !== undefined ? units.speed(windSpeed) : undefined,
     canSortByLastUsed: teamAccess(team, isPlatformAdmin).isOrganizer,
     teamSlug,
+    rideSlug: currentSlug,
     weatherPoint: derived.weatherPoint,
     unplaced: { start: derived.unplacedStart, end: derived.unplacedEnd },
     longestKm: longestM > 0 ? longestM / 1000 : undefined,

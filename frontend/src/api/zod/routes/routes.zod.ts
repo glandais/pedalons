@@ -19,6 +19,12 @@ export const ListAllRoutesQueryParams = zod.object({
     .enum(['FLAT', 'HILLY', 'MOUNTAINOUS'])
     .optional()
     .describe('Hilliness preset (FLAT, HILLY, MOUNTAINOUS)'),
+  lastUsedExceptRide: zod
+    .string()
+    .optional()
+    .describe(
+      "Slug of a ride of the route's team left out of lastUsedAt and of the LAST_USED sort: the ride sheet asks for the routes it offers without the ride being filled in, whose own draft would otherwise give its own date. Every other ride still counts, drafts included. An unknown slug, or one of another team, changes nothing. Omitted, the previous behaviour."
+    ),
   maxDistance: zod.number().optional().describe('Maximum distance in meters'),
   maxElevationGain: zod.number().optional().describe('Maximum elevation gain in meters'),
   minDistance: zod.number().optional().describe('Minimum distance in meters'),
@@ -865,6 +871,12 @@ export const ListRoutesQueryParams = zod.object({
     .enum(['FLAT', 'HILLY', 'MOUNTAINOUS'])
     .optional()
     .describe('Hilliness preset (FLAT, HILLY, MOUNTAINOUS)'),
+  lastUsedExceptRide: zod
+    .string()
+    .optional()
+    .describe(
+      "Slug of a ride of the route's team left out of lastUsedAt and of the LAST_USED sort: the ride sheet asks for the routes it offers without the ride being filled in, whose own draft would otherwise give its own date. Every other ride still counts, drafts included. An unknown slug, or one of another team, changes nothing. Omitted, the previous behaviour."
+    ),
   maxDistance: zod.number().optional().describe('Maximum distance in meters'),
   maxElevationGain: zod.number().optional().describe('Maximum elevation gain in meters'),
   minDistance: zod.number().optional().describe('Minimum distance in meters'),

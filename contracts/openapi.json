@@ -19099,6 +19099,13 @@
             "$ref" : "#/components/schemas/Hilliness"
           }
         }, {
+          "description" : "Slug of a ride of the route's team left out of lastUsedAt and of the LAST_USED sort: the ride sheet asks for the routes it offers without the ride being filled in, whose own draft would otherwise give its own date. Every other ride still counts, drafts included. An unknown slug, or one of another team, changes nothing. Omitted, the previous behaviour.",
+          "name" : "lastUsedExceptRide",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "description" : "Maximum distance in meters",
           "name" : "maxDistance",
           "in" : "query",
@@ -26202,6 +26209,13 @@
             "$ref" : "#/components/schemas/Hilliness"
           }
         }, {
+          "description" : "Slug of a ride of the route's team left out of lastUsedAt and of the LAST_USED sort: the ride sheet asks for the routes it offers without the ride being filled in, whose own draft would otherwise give its own date. Every other ride still counts, drafts included. An unknown slug, or one of another team, changes nothing. Omitted, the previous behaviour.",
+          "name" : "lastUsedExceptRide",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "description" : "Maximum distance in meters",
           "name" : "maxDistance",
           "in" : "query",
@@ -31874,7 +31888,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.1.0",
+    "version" : "21.2.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {
