@@ -3,12 +3,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../config/router.dart';
 import '../../../../core/material.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../keys.dart';
 import '../../providers/auth_provider.dart';
+import '../widgets/continue_to_team_site.dart';
 
 class ResetPasswordPage extends ConsumerStatefulWidget {
   final String token;
@@ -27,6 +29,12 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
   String? _errorMessage;
   bool _tokenInvalid = false;
 
+  /// Le site d'équipe où la demande avait commencé, validé par [teamSiteUri] :
+  /// posé après le succès, il remplace le formulaire par le choix d'y revenir
+  /// (docs/LEDGER_*.md MOB-251). Sans lui, l'app part sur son accueil.
+  CentralContinuationDto? _continueTo;
+  Uri? _continueUri;
+
   @override
   void dispose() {
     _passwordController.dispose();
@@ -44,9 +52,19 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
 
     try {
       final authNotifier = ref.read(authProvider.notifier);
-      await authNotifier.resetPassword(widget.token, _passwordController.text);
-      if (mounted) {
+      final continueTo = await authNotifier.resetPassword(
+        widget.token,
+        _passwordController.text,
+      );
+      if (!mounted) return;
+      final uri = teamSiteUri(continueTo);
+      if (uri == null) {
         goAfterSignIn(ref);
+      } else {
+        setState(() {
+          _continueTo = continueTo;
+          _continueUri = uri;
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -87,7 +105,14 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
-              child: widget.token.isEmpty || _tokenInvalid
+              child: _continueUri != null
+                  ? ContinueToTeamSite(
+                      title: 'auth.continueToSite.passwordChanged'.tr(),
+                      continuation: _continueTo!,
+                      uri: _continueUri!,
+                      onStay: () => goAfterSignIn(ref),
+                    )
+                  : widget.token.isEmpty || _tokenInvalid
                   ? _buildErrorState(theme)
                   : _buildForm(theme),
             ),

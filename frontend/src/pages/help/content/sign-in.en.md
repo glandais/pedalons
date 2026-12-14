@@ -36,7 +36,7 @@ Some teams have their own address. Your account is the same there, and signing i
 
 <!-- capture: sign-in-continue-as — The « Continue as … » card -->
 
-Creating an account and recovering a password also happen on the main site; the link you receive by e-mail then brings you back to the team's site. Passkeys are managed on the main site, in **Sign-in and security**.
+Creating an account and recovering a password also happen on the main site; the link you receive by e-mail then brings you back to the team's site. Opened in the app, it offers **Continue to …**, which opens that site in your browser. Passkeys are managed on the main site, in **Sign-in and security**.
 
 Using **Sign out** on the team's site does not close the session of the main site: on a shared computer, close both.
 
