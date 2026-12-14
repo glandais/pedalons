@@ -193,9 +193,16 @@ deployment a code issued by the new version and redeemed by the previous one ope
 scope), one minute, and the previous version does not delete consents. `prompt=none` never redirects automatically to
 the return address of an application the member never approved (`OFFER_RETURN`: a card and a click), otherwise the
 platform's domain would be an open redirector (RFC 9700 §4.11.2). The team dashboard (`read`) shows an admin's masked
-webhook summary, which `GET …/webhook` (never delegated) does not give: masked, read-only, accepted. Limit not
-solved here: the device flow accepts any `clientId` not prefixed `oauth:` and opens a meter session without scope
-(`SEC` entry, decision).
+webhook summary, which `GET …/webhook` (never delegated) does not give: masked, read-only, accepted. A consent given on
+the screen of a loopback, private-scheme or local `https` address, which says it is asked again every time, is kept
+apart (`oauth_consents.silent_scopes` holds what an `HTTPS` screen was told): it never lets a code out without a
+screen, not even for the `HTTPS` address of the same application.
+
+**Meters (SEC-62).** The device flow accepts any `clientId` not prefixed `oauth:`, so a session it opens (a Karoo,
+a Garmin, or anything saying so) holds no scope: `DelegatedScopeFilter` keeps it to the resources of
+`fr.pedalons.api.device` (`/api/device/**`) and to the `@NoScopeRequired` operations (its own logout), and answers
+403 `FORBIDDEN` elsewhere — never a 401, which a meter takes for « pair again ». Neither app ever called anything
+else. A new operation a meter needs goes into that package, not into an exception of the filter.
 
 ### Linking a GPS service (SEC-47)
 

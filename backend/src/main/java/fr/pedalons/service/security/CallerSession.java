@@ -103,6 +103,16 @@ public class CallerSession {
         .map(l -> OAuthScopes.parseStored(l.scope()));
   }
 
+  /**
+   * A Karoo's or a Garmin's session: delegated, and not an application's. Such a session holds no
+   * scope, so it is kept to the device operations ({@link DelegatedScopeFilter}): the device flow
+   * takes any client name, and would otherwise hand an application every scope
+   * (docs/LEDGER_*.md SEC-62).
+   */
+  public boolean isDevice() {
+    return isDelegated() && oauthScopes().isEmpty();
+  }
+
   /** Whether the caller may use {@code scope}: always, unless an application's session lacks it. */
   public boolean allows(OAuthScope scope) {
     return oauthScopes().map(s -> s.contains(scope)).orElse(true);

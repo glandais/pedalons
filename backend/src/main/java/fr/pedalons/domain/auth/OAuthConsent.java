@@ -49,6 +49,14 @@ public class OAuthConsent {
   @Column(name = "scopes", nullable = false, columnDefinition = "text[]")
   private List<String> scopes;
 
+  /**
+   * The part of {@link #scopes} accepted on a screen that said it would be remembered (an https
+   * return address that is not this machine): only these let a code out without a screen.
+   */
+  @JdbcTypeCode(SqlTypes.ARRAY)
+  @Column(name = "silent_scopes", nullable = false, columnDefinition = "text[]")
+  private List<String> silentScopes = new java.util.ArrayList<>();
+
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt = Instant.now();
 

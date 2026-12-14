@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **141 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **140 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-71 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+70 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
@@ -19,7 +19,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
-- **P1** [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente (S) · *decision*
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé · *recette*
 
@@ -308,10 +307,6 @@ Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 
 - [ ] **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur (S) · *recette*
 
-### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
-
-- [ ] **P1** [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente (S) · *decision*
-
 ## AUD — Suivi de l'audit d'infrastructure de février
 
 Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
@@ -420,7 +415,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
 - **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
 - **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
-- **P1** [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente
 
 ## Tests e2e à écrire ou à faire passer
 

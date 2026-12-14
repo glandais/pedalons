@@ -7,6 +7,7 @@ import {
   DEVICE_PAGE,
   deviceMe,
   deviceOwner,
+  deviceReadsAccount,
   ensureHammerheadOffered,
   jwtClaims,
   NEVER_ISSUED_CODE,
@@ -113,10 +114,9 @@ test('an anonymous rider scanning the Garmin code signs in, comes back to the sa
     client: 'garmin',
   })
   expect(await deviceMe(tokens.accessToken)).toEqual({ connectedGpsServices: [] })
-  expect(await deviceOwner(tokens.accessToken)).toMatchObject({
-    id: rider.user.id,
-    email: rider.user.email,
-  })
+  expect(await deviceOwner(tokens.accessToken)).toMatchObject({ id: rider.user.id })
+  // The device's session opens the device operations only (docs/LEDGER_*.md SEC-62).
+  expect(await deviceReadsAccount(tokens.accessToken)).toBe(403)
 
   // A device code is single-use, and its user code is gone with it.
   expect(await pollError(flow.deviceCode)).toBe('TOKEN_INVALID')

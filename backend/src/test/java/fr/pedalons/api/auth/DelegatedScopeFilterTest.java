@@ -201,15 +201,52 @@ class DelegatedScopeFilterTest extends AbstractCentralSignInTest {
 
   // --- Who is never asked ---
 
-  @ParameterizedTest
-  @ValueSource(strings = {"site", "karoo", "garmin"})
-  void theSiteAndTheDevicesAreNeverAskedForAScope(String caller) {
-    String token =
-        caller.equals("site") ? testTokens.site(user1) : testTokens.device(user1, caller);
+  @Test
+  void theSiteIsNeverAskedForAScope() {
+    String token = testTokens.site(user1);
 
     assertNotInsufficient(call(token, "POST", "/api/teams/" + team1Slug + "/rides"));
     assertNotInsufficient(call(token, "PUT", "/api/teams/" + team1Slug));
     call(token, "GET", "/api/users/me").then().statusCode(200);
+  }
+
+  // --- A Karoo, a Garmin: the device operations only (docs/LEDGER_*.md SEC-62) ---
+
+  /**
+   * The device flow takes any client name: a session it opens holds no scope, so it is kept to
+   * {@code /api/device/**} and to what asks for none. A 403, never the 401 a device takes for
+   * « pair again ».
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {"karoo", "garmin", "an-application-saying-it-is-a-device"})
+  void aDeviceSessionIsKeptToTheDeviceOperations(String client) {
+    String token = testTokens.device(user1, client);
+    Ride ride =
+        dataService.createRide(team1, user1, "Device", "device", Instant.now().plusSeconds(86400));
+
+    call(token, "GET", "/api/device/me").then().statusCode(200);
+    call(token, "GET", "/api/device/routes").then().statusCode(200);
+
+    for (String[] refused :
+        new String[][] {
+          {"GET", rideDetail(ride)},
+          {"GET", "/api/users/me"},
+          {"GET", "/api/teams"},
+          {"POST", "/api/teams/" + team1Slug + "/rides"},
+          {"PUT", "/api/teams/" + team1Slug},
+          {"GET", "/api/oauth/userinfo"},
+        }) {
+      Response r = call(token, refused[0], refused[1]);
+      r.then().statusCode(403).body("code", equalTo("FORBIDDEN"));
+      assertEquals("no-store", r.header("Cache-Control"));
+    }
+  }
+
+  @Test
+  void aDeviceCanAlwaysEndItsOwnAccess() {
+    String token = testTokens.device(user1, "karoo");
+
+    call(token, "POST", "/api/auth/logout").then().statusCode(204);
   }
 
   @Test

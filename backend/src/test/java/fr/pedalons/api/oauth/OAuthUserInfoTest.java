@@ -76,11 +76,10 @@ class OAuthUserInfoTest extends AbstractResourceTest {
   }
 
   @Test
-  void aDeviceOrAnApplicationTokenAlsoGetsIt_andAPlatformAdminNothingMore() {
+  void anApplicationTokenAlsoGetsIt_aMeterDoesNot_andAPlatformAdminNothingMore() {
     User admin = dataService.createPlatformAdminUser("admin@example.com", "Admin");
-    userinfo(testTokens.device(user1, "karoo"))
-        .statusCode(200)
-        .body("name", equalTo("Test User 1"));
+    // A meter is kept to the device operations (docs/LEDGER_*.md SEC-62).
+    userinfo(testTokens.device(user1, "karoo")).statusCode(403);
     userinfo(testTokens.device(user1, "oauth:Mon appli"))
         .statusCode(200)
         .body("$", not(hasKey("platformRole")));

@@ -41,7 +41,7 @@ class AuthorizedApplicationsQueryCountTest extends AbstractQueryCountTest {
       QuarkusTransaction.requiringNew()
           .run(() ->
               consentRepository.recordUnion(
-                  user1.getId(), client.getId(), Set.of(OAuthScope.READ)));
+                  user1.getId(), client.getId(), Set.of(OAuthScope.READ), true));
       testTokens.forApplication(user1, client.getClientId(), Set.of(OAuthScope.READ));
     }
   }

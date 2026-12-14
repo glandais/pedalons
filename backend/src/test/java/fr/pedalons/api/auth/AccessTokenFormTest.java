@@ -119,6 +119,11 @@ class AccessTokenFormTest extends AbstractResourceTest {
         .jsonPath();
   }
 
+  /** A meter's token opens the device operations, and those only (docs/LEDGER_*.md SEC-62). */
+  private void opensTheDeviceApi(String accessToken) {
+    given().auth().oauth2(accessToken).when().get("/api/device/me").then().statusCode(200);
+  }
+
   private void opensTheApi(String accessToken) {
     given()
         .auth()
@@ -244,7 +249,7 @@ class AccessTokenFormTest extends AbstractResourceTest {
     assertEquals("karoo", claims.getString("client"));
     assertEquals("karoo", claims.getString("client_id"));
     assertEquals(sessionId, claims.getString("sid"));
-    opensTheApi(token);
+    opensTheDeviceApi(token);
 
     JsonPath refreshed =
         given()
@@ -276,7 +281,7 @@ class AccessTokenFormTest extends AbstractResourceTest {
     assertEquals("garmin", claims.getString("client"));
     assertEquals(deviceSessionId("garmin"), claims.getString("sid"));
     assertNull(claims.get("aud"));
-    opensTheApi(token);
+    opensTheDeviceApi(token);
   }
 
   @Test

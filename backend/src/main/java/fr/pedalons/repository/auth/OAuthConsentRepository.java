@@ -23,20 +23,27 @@ public class OAuthConsentRepository implements PanacheRepository<OAuthConsent> {
    * two tabs authorizing at once leave the union of both: the row is created, or its set widened.
    * {@code updated_at} moves only when the set grows; {@code last_used_at} always does.
    */
-  public void recordUnion(Long userId, Long clientId, Set<OAuthScope> scopes) {
+  public void recordUnion(Long userId, Long clientId, Set<OAuthScope> scopes, boolean silent) {
+    // silent: the screen promised to remember (an https address that is not this machine); the
+    // scopes then also join the ones a code may leave for without a screen.
     getEntityManager()
         .createNativeQuery(
-            "insert into oauth_consents (id, user_id, oauth_client_id, scopes, created_at,"
-                + " updated_at, last_used_at) values (:id, :user, :client, string_to_array(:scopes,"
-                + " ' '), now(), now(), now()) on conflict (user_id, oauth_client_id) do update set"
+            "insert into oauth_consents (id, user_id, oauth_client_id, scopes, silent_scopes,"
+                + " created_at, updated_at, last_used_at) values (:id, :user, :client,"
+                + " string_to_array(:scopes, ' '), string_to_array(:silent, ' '), now(), now(),"
+                + " now()) on conflict (user_id, oauth_client_id) do update set"
                 + " scopes = (select array_agg(distinct s order by s) from"
-                + " unnest(oauth_consents.scopes || excluded.scopes) s), updated_at = case when"
-                + " excluded.scopes <@ oauth_consents.scopes then oauth_consents.updated_at else"
-                + " now() end, last_used_at = now()")
+                + " unnest(oauth_consents.scopes || excluded.scopes) s), silent_scopes ="
+                + " coalesce((select array_agg(distinct s order by s) from"
+                + " unnest(oauth_consents.silent_scopes || excluded.silent_scopes) s),"
+                + " '{}'), updated_at = case when excluded.scopes <@ oauth_consents.scopes"
+                + " and excluded.silent_scopes <@ oauth_consents.silent_scopes then"
+                + " oauth_consents.updated_at else now() end, last_used_at = now()")
         .setParameter("id", TSID.Factory.getTsid().toLong())
         .setParameter("user", userId)
         .setParameter("client", clientId)
         .setParameter("scopes", OAuthScope.format(scopes))
+        .setParameter("silent", silent ? OAuthScope.format(scopes) : "")
         .executeUpdate();
   }
 

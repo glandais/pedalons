@@ -295,6 +295,34 @@ class OAuthConsentTest extends AbstractResourceTest {
     }
   }
 
+  /**
+   * The local screen says « asked again every time »: what was accepted there never lets a code out
+   * without a screen, not even for the https address of the same application.
+   */
+  @Test
+  void aConsentGivenForALocalAddress_neverServesTheHttpsAddressWithoutAScreen() {
+    for (String redirect : List.of(LOOPBACK, PRIVATE, LOCAL_HTTPS)) {
+      approve(redirect, "openid read").statusCode(200);
+    }
+
+    describe(REDIRECT, "openid read", null)
+        .statusCode(200)
+        .body("decision", equalTo("ASK"))
+        .body("newScopes", empty());
+    describe(REDIRECT, "openid read", "none")
+        .statusCode(200)
+        .body("decision", equalTo("RETURN_ERROR"));
+    issue(REDIRECT, "openid read").statusCode(400).body("code", equalTo("OAUTH_CONSENT_REQUIRED"));
+
+    // Accepted on the https screen, the same scopes are remembered; a scope accepted locally only
+    // still is not.
+    approve(REDIRECT, "openid").statusCode(200);
+    describe(REDIRECT, "openid", null).statusCode(200).body("decision", equalTo("ISSUE"));
+    issue(REDIRECT, "openid").statusCode(200);
+    describe(REDIRECT, "openid read", null).statusCode(200).body("decision", equalTo("ASK"));
+    issue(REDIRECT, "openid read").statusCode(400).body("code", equalTo("OAUTH_CONSENT_REQUIRED"));
+  }
+
   @Test
   void anHttpsAddressToThisMachine_asksEveryTime() {
     for (String redirect : List.of(LOCAL_HTTPS, LOCAL_IP)) {
@@ -523,7 +551,8 @@ class OAuthConsentTest extends AbstractResourceTest {
     OAuthClient other = clients.declare(user2, "Autre", "https://other.example.org/cb");
     QuarkusTransaction.requiringNew()
         .run(() ->
-            consentRepository.recordUnion(user1.getId(), other.getId(), Set.of(OAuthScope.READ)));
+            consentRepository.recordUnion(
+                user1.getId(), other.getId(), Set.of(OAuthScope.READ), true));
     assertEquals(2L, consentCount());
 
     given()

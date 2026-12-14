@@ -184,15 +184,19 @@ public class OAuthService {
     String issuer = Issuers.of(domainResolver.getDomain());
 
     Set<OAuthScope> accepted = Set.of();
+    // What was accepted on a screen that promised to remember: a consent given for a loopback or
+    // private-scheme address, asked again every time, never lets a code out without a screen.
+    Set<OAuthScope> silent = Set.of();
     boolean agreed = false;
     if (userId != null) {
       Optional<OAuthConsent> consent = oauthConsentRepository.find(userId, v.client().getId());
       if (consent.isPresent()) {
         agreed = true;
         accepted = OAuthScopes.parseStored(String.join(" ", consent.get().getScopes()));
+        silent = OAuthScopes.parseStored(String.join(" ", consent.get().getSilentScopes()));
       }
     }
-    boolean covered = agreed && accepted.containsAll(requested);
+    boolean covered = agreed && silent.containsAll(requested);
     EnumSet<OAuthScope> newScopes = EnumSet.copyOf(requested);
     newScopes.removeAll(accepted);
     boolean plainHttps = v.kind() == OAuthRedirectKind.HTTPS;
@@ -316,7 +320,8 @@ public class OAuthService {
           oauthConsentRepository
               .find(userId, v.client().getId())
               .filter(c ->
-                  OAuthScopes.parseStored(String.join(" ", c.getScopes())).containsAll(granted))
+                  OAuthScopes.parseStored(String.join(" ", c.getSilentScopes()))
+                      .containsAll(granted))
               .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_CONSENT_REQUIRED));
     }
     // The apps before 1.4 send no scope: they get what their screen announced, and nothing is
@@ -351,7 +356,8 @@ public class OAuthService {
           "OAuth authorization renewed from the remembered consent of user {0} to client={1}",
           userId, clientId);
     } else if (granted != null) {
-      oauthConsentRepository.recordUnion(userId, v.client().getId(), granted);
+      oauthConsentRepository.recordUnion(
+          userId, v.client().getId(), granted, v.kind() == OAuthRedirectKind.HTTPS);
       LOG.infov("OAuth authorization granted by user {0} to client={1}", userId, clientId);
     } else {
       LOG.infov(

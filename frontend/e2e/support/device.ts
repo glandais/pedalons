@@ -84,9 +84,20 @@ export const verifyUserCode = (userCode: string) =>
 export const deviceMe = (accessToken: string) =>
   apiGet<DeviceUserStatusResponse>({ accessToken }, '/api/device/me')
 
-/** GET /api/users/me with the device's access token: whose account the device was paired with. */
-export const deviceOwner = (accessToken: string) =>
-  apiGet<UserDto>({ accessToken }, '/api/users/me')
+/**
+ * Whose account the device was paired with, read from its token: a device's session is kept to
+ * /api/device/** and cannot read /api/users/me (docs/LEDGER_*.md SEC-62).
+ */
+export const deviceOwner = async (accessToken: string) => ({
+  id: String(jwtClaims(accessToken).userId),
+})
+
+/** A device's token is refused outside the device operations: the status of GET /api/users/me. */
+export const deviceReadsAccount = (accessToken: string) =>
+  apiGet<UserDto>({ accessToken }, '/api/users/me').then(
+    () => 200,
+    (e: unknown) => (e instanceof ApiError ? e.status : Promise.reject(e))
+  )
 
 /** The claims of a JWT (no signature check: the backend accepting it is the check). */
 export function jwtClaims(token: string): Record<string, unknown> {

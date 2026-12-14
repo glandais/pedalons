@@ -50,7 +50,8 @@ class AuthorizedApplicationsResourceTest extends AbstractResourceTest {
 
   private void consent(OAuthClient client, OAuthScope... scopes) {
     QuarkusTransaction.requiringNew()
-        .run(() -> consentRepository.recordUnion(user1.getId(), client.getId(), Set.of(scopes)));
+        .run(() ->
+            consentRepository.recordUnion(user1.getId(), client.getId(), Set.of(scopes), true));
   }
 
   @Test
@@ -220,7 +221,8 @@ class AuthorizedApplicationsResourceTest extends AbstractResourceTest {
     // user2 consented to velo: user1 withdrawing it finds nothing of their own.
     QuarkusTransaction.requiringNew()
         .run(() ->
-            consentRepository.recordUnion(user2.getId(), velo.getId(), Set.of(OAuthScope.READ)));
+            consentRepository.recordUnion(
+                user2.getId(), velo.getId(), Set.of(OAuthScope.READ), true));
 
     given()
         .auth()

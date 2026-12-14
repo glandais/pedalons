@@ -222,8 +222,9 @@ class UserExportBuilderTest extends AbstractBaseTest {
     io.quarkus.narayana.jta.QuarkusTransaction.requiringNew()
         .run(() -> {
           consentRepository.recordUnion(
-              user.getId(), carnet.getId(), Set.of(OAuthScope.OPENID, OAuthScope.READ));
-          consentRepository.recordUnion(other.getId(), hidden.getId(), Set.of(OAuthScope.OPENID));
+              user.getId(), carnet.getId(), Set.of(OAuthScope.OPENID, OAuthScope.READ), true);
+          consentRepository.recordUnion(
+              other.getId(), hidden.getId(), Set.of(OAuthScope.OPENID), true);
         });
 
     Path zip = builder.build(ctx);

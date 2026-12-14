@@ -191,9 +191,11 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
 
   @ParameterizedTest
   @ValueSource(strings = {APPLICATION, "karoo"})
-  void theRestOfTheApiStaysOpen(String client) {
+  void theRestOfTheApiStaysOpen_toAnApplication_andTheDeviceOperationsToAMeter(String client) {
     String token = session(user1, client).access();
-    get(token, "/api/users/me").statusCode(200);
+    // An application reads the rest with its scopes; a meter is kept to the device operations
+    // (docs/LEDGER_*.md SEC-62).
+    get(token, "/api/users/me").statusCode(client.equals(APPLICATION) ? 200 : 403);
     get(token, "/api/device/me").statusCode(200);
     get(token, "/api/device/routes").statusCode(200);
   }

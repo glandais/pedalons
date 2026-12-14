@@ -45,6 +45,9 @@ public class DelegatedScopeFilter implements ContainerRequestFilter {
 
   private static final Logger LOG = Logger.getLogger(DelegatedScopeFilter.class);
 
+  /** The resources a Karoo or a Garmin calls: {@code /api/device/**}. */
+  private static final String DEVICE_PACKAGE = "fr.pedalons.api.device";
+
   @Inject CallerSession callerSession;
 
   @Context ResourceInfo resourceInfo;
@@ -52,12 +55,30 @@ public class DelegatedScopeFilter implements ContainerRequestFilter {
   @Override
   public void filter(ContainerRequestContext ctx) {
     Optional<Set<OAuthScope>> granted = callerSession.oauthScopes();
-    if (granted.isEmpty()) {
-      return; // not an application's session: nothing to check
+    boolean device = granted.isEmpty() && callerSession.isDevice();
+    if (granted.isEmpty() && !device) {
+      return; // the site, the app, an alias, an anonymous caller: nothing to check
     }
     Method method = resourceInfo.getResourceMethod();
     if (method == null) {
       return; // no resource matched (404, OPTIONS)
+    }
+    if (device) {
+      // A Karoo or a Garmin holds no scope: it is kept to the device operations and to what asks
+      // for none (its own logout). A 403, never a 401, which a device takes for « pair again »
+      // (docs/LEDGER_*.md SEC-62).
+      if (!method.isAnnotationPresent(MemberSessionOnly.class)
+          && !method.isAnnotationPresent(Admin.class)
+          && !method.isAnnotationPresent(NoScopeRequired.class)
+          && !DEVICE_PACKAGE.equals(method.getDeclaringClass().getPackageName())) {
+        ctx.abortWith(
+            Response.status(Response.Status.FORBIDDEN)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .entity(ErrorResponse.forbidden())
+                .type(MediaType.APPLICATION_JSON)
+                .build());
+      }
+      return;
     }
     if (method.isAnnotationPresent(MemberSessionOnly.class)) {
       return; // MemberSessionFilter answers
