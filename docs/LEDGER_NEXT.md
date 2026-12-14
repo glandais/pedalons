@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **139 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **138 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -26,7 +26,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
-- [ ] **P2** [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page (L)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
 - [ ] **P3** [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site (S)
 - [ ] **P3** [`MOB-245`](ledger/MOB/MOB-245.md) App : sur « Tous », un calque qui choisit son groupe, et la couleur du tracé dans la pastille (S)
