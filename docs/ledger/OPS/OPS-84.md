@@ -31,6 +31,15 @@ Le backend n'a aucune donnée OSM : faire la recherche chez lui créerait une de
   objets à moins d'environ 300 m de la trace : type, nom, `ele`, identifiant OSM, `wikidata`, distance le long
   de la trace, écart à la trace, et s'il est sur une arête parcourue. Aucun appel de plus pour le backend :
   il appelle déjà ce service à l'import.
+- **Rendre aussi les lieux dont ledger `API-282` aura besoin**, pour ne pas refaire une extraction, une
+  construction de la planète et une version : `place=village|town|hamlet|locality` et les stations
+  (`landuse=winter_sports`, `site=piste` s'il y en a), avec leur type dans la réponse. **Rayon par type** :
+  environ 300 m pour les cols, selles et sommets ; plus large pour un lieu (environ 1 km), dont le nœud est au
+  centre du bourg et souvent à l'écart de la route. Le backend s'en sert au sommet (« Montée de L'Alpe d'Huez »)
+  et au pied de la montée (le versant, « par Luz-Saint-Sauveur ») ; c'est lui qui filtre et choisit.
+- **Altitude tirée du MNT pour chaque objet**, à l'extraction : les nœuds `place` n'ont presque jamais d'`ele`,
+  les points de la BD TOPO n'en ont pas du tout. La rendre à côté de l'`ele` OSM : c'est le contrôle principal
+  contre le hameau en contrebas d'un sommet qu'`API-10` avait écarté.
 - **Publier et épingler** la version dans `docker-compose.yml` et la pile partagée.
 
 Licence : la table complète des cols est une base dérivée ODbL ; elle reste dans le service et n'est jamais
