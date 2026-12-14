@@ -1,12 +1,18 @@
 import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const show = vi.hoisted(() => vi.fn())
 vi.mock('@mantine/notifications', () => ({ notifications: { show } }))
 vi.mock('./feedback/clientLog', () => ({ logEntry: vi.fn(), pathOnly: (path: string) => path }))
+const signingOut = vi.hoisted(() => ({ value: false }))
+vi.mock('../store/authStore', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../store/authStore')>()),
+  isSigningOut: () => signingOut.value,
+}))
 
-import { axiosMutator } from './axiosInstance'
+import { AXIOS_INSTANCE, axiosMutator } from './axiosInstance'
 import { ApiClientError } from './apiError'
+import { useAuthStore } from '../store/authStore'
 
 /** An adapter answering every request with this refusal, as the backend would. */
 function refusing(status: number, code: string): AxiosAdapter {
@@ -49,5 +55,43 @@ describe('axiosMutator error toast', () => {
     ).rejects.toBeInstanceOf(ApiClientError)
     expect(show).toHaveBeenCalledTimes(1)
     expect(show.mock.calls[0][0]).toMatchObject({ color: 'red' })
+  })
+})
+
+/**
+ * A session that cannot be refreshed: the interceptor sends the browser to the login page — unless
+ * a sign-out (an account deletion, too) is already taking it elsewhere, the requests its page still
+ * had in flight failing meanwhile (docs/LEDGER_*.md WEB-317).
+ */
+describe('a 401 whose refresh is refused', () => {
+  let location: { pathname: string; search: string; href: string }
+
+  beforeEach(() => {
+    location = { pathname: '/profil/compte', search: '', href: 'http://localhost/profil/compte' }
+    vi.stubGlobal('location', location)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 403 }))
+    )
+    useAuthStore.setState({ isAuthenticated: true, accessToken: 'stale' })
+  })
+
+  afterEach(() => {
+    signingOut.value = false
+    vi.unstubAllGlobals()
+  })
+
+  const unauthorized = () =>
+    AXIOS_INSTANCE({ url: '/api/users/me', method: 'get', adapter: refusing(401, 'UNAUTHORIZED') })
+
+  it('goes to the login page, to come back here', async () => {
+    await expect(unauthorized()).rejects.toBeInstanceOf(AxiosError)
+    expect(location.href).toBe('/login?next=%2Fprofil%2Fcompte')
+  })
+
+  it('leaves the destination of a sign-out in progress alone', async () => {
+    signingOut.value = true
+    await expect(unauthorized()).rejects.toBeInstanceOf(AxiosError)
+    expect(location.href).toBe('http://localhost/profil/compte')
   })
 })

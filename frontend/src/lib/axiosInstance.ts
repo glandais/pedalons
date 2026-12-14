@@ -1,5 +1,5 @@
 import Axios, { AxiosRequestConfig, AxiosError, InternalAxiosRequestConfig } from 'axios'
-import { useAuthStore } from '../store/authStore'
+import { useAuthStore, isSigningOut } from '../store/authStore'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
 import type { ErrorResponse } from '../api/dto'
@@ -141,7 +141,10 @@ AXIOS_INSTANCE.interceptors.response.use(
       processQueue(error)
       useAuthStore.getState().setUser(null)
       useAuthStore.getState().setAccessToken(null)
-      window.location.href = loginAndBack()
+      // A sign-out (or an account deletion) already sends the browser where it belongs: the
+      // requests its page still had in flight fail here, and must not overwrite that destination
+      // with the login page (docs/LEDGER_*.md WEB-317).
+      if (!isSigningOut()) window.location.href = loginAndBack()
       return Promise.reject(error)
     } finally {
       isRefreshing = false
