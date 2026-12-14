@@ -1539,7 +1539,8 @@ full rebuild recreates it.
 
 The thumbnails are drawn on the clients' default basemap, « Route » — `@glandais/cycling-style`
 `style-road.json` and `style-road-dark.json` (ledger `OPS-71`). The clients load it from jsDelivr,
-pinned on its major (`@1`); static-map renders the thumbnails from a **copy**,
+pinned on its exact version (`@1.2.0` in `application.properties`, ledger `OPS-83`: a range like `@1`
+is cached seven days by browsers, so a release took a week to show); static-map renders the thumbnails from a **copy**,
 `styles/cycling-road*.json` (1.1.1, in static-map 1.1.1) in [its repository](https://github.com/glandais/static-map), built into its image, which only changes when
 someone replaces it (ledger `OPS-72`; tileserver-gl and its copy under `data/tileserver/` left on
 2026-12-01, `OPS-73`). The copy keeps pointing at VersaTiles' tiles, glyphs and `base` sprite and at

@@ -31,8 +31,9 @@ const config = {
   mapStyles: [
     {
       id: 'cycling',
-      url: 'https://cdn.jsdelivr.net/npm/@glandais/cycling-style@1/dist/style.json',
-      darkVariant: 'https://cdn.jsdelivr.net/npm/@glandais/cycling-style@1/dist/style-dark.json',
+      url: 'https://cdn.jsdelivr.net/npm/@glandais/cycling-style@1.2.0/dist/style.json',
+      darkVariant:
+        'https://cdn.jsdelivr.net/npm/@glandais/cycling-style@1.2.0/dist/style-dark.json',
     },
     {
       id: 'ign-vector',
