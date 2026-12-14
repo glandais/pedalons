@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -393,11 +394,26 @@ final class BackendClient {
     return response.data ?? const {};
   }
 
-  /// `GET /api/users/me` with a device's access token: whose account it was paired with.
-  Future<Json> me(String accessToken) async => (await _dio.get<Json>(
-    '/api/users/me',
-    options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
-  )).data!;
+  /// Whose account a device was paired with, read from its access token: a device's session is
+  /// kept to `/api/device/**` and cannot read `/api/users/me` (docs/LEDGER_*.md SEC-62).
+  String deviceOwnerId(String accessToken) {
+    final payload = accessToken.split('.')[1];
+    final claims = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(payload))),
+    ) as Json;
+    return claims['userId'].toString();
+  }
+
+  /// The status of a call with a device's access token: `/api/device/me`, what the apps call once
+  /// paired, or any other path, which SEC-62 refuses.
+  Future<int> deviceCallStatus(String accessToken, String path) async =>
+      (await _dio.get<Json>(
+        path,
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+          validateStatus: (_) => true,
+        ),
+      )).statusCode!;
 
   // ── HTTP ────────────────────────────────────────────────────────────────
   //

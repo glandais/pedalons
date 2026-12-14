@@ -31,10 +31,14 @@ void main() {
         flow['deviceCode'] as String,
       );
       expect(tokens['accessToken'], isNotNull);
+      final deviceToken = tokens['accessToken'] as String;
+      expect(backend.deviceOwnerId(deviceToken), rider.id);
+      // The device's session opens the device operations only (docs/LEDGER_*.md SEC-62).
       expect(
-        (await backend.me(tokens['accessToken'] as String))['id'],
-        rider.id,
+        await backend.deviceCallStatus(deviceToken, '/api/device/me'),
+        200,
       );
+      expect(await backend.deviceCallStatus(deviceToken, '/api/users/me'), 403);
     },
   );
 }
