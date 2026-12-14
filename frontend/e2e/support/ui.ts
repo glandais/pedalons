@@ -211,6 +211,11 @@ export async function mainNavLink(page: Page, name: string): Promise<Locator> {
       .getByRole('navigation', { name: 'Navigation principale' })
       .getByRole('link', { name, exact: true })
     await hydrated(link)
+    // Scrolled down the page, the header has folded away (useHeadroom, docs/LEDGER_*.md WEB-311)
+    // and Playwright cannot scroll a fixed header into view: scroll up a little, as a person
+    // would, to bring it back. A no-op at the top of the page.
+    await page.mouse.wheel(0, -400)
+    await expect(link).toBeInViewport()
     return link
   }
   const burger = page.getByRole('banner').getByRole('button', { name: 'Ouvrir le menu' })

@@ -55,7 +55,11 @@ test('a second identical authorization needs no screen: the browser arrives at t
   await authorize.click()
   await expect.poll(() => seen.length).toBe(1)
 
-  await page.goto(`/oauth/authorize?${authorizeQuery(client.clientId, pkce().challenge)}`)
+  // No screen: the page leaves for the return address as soon as it runs, before its `load` —
+  // waiting for that would see the navigation interrupted.
+  await page.goto(`/oauth/authorize?${authorizeQuery(client.clientId, pkce().challenge)}`, {
+    waitUntil: 'commit',
+  })
   await expect.poll(() => seen.length).toBe(2)
   expect(new URL(seen[1]).searchParams.get('code')).toBeTruthy()
   expect(new URL(seen[1]).searchParams.get('state')).toBe('s')
@@ -111,7 +115,8 @@ test('an application installed on the device asks every time, and the screen say
   await page.goto(`/oauth/authorize?${query}`)
   const consent = page.getByTestId('oauth-consent')
   await expect(consent).toBeVisible()
-  await expect(consent).toContainText('Pédalons vous demandera votre accord à chaque fois')
+  // The screen names the site (`appName`, « Pédalons E2E » on this stack), not « Pédalons » itself.
+  await expect(consent).toContainText('Pédalons E2E vous demandera votre accord à chaque fois')
   expect(seen).toHaveLength(0)
 })
 
@@ -219,8 +224,10 @@ test('prompt=none after a consent arrives directly, with a code', async ({ page,
   const { client } = await consentedApp(context)
   const seen = await interceptApp(page)
 
+  // No screen: the page leaves before its `load` (see « a second identical authorization »).
   await page.goto(
-    `/oauth/authorize?${authorizeQuery(client.clientId, pkce().challenge, { prompt: 'none' })}`
+    `/oauth/authorize?${authorizeQuery(client.clientId, pkce().challenge, { prompt: 'none' })}`,
+    { waitUntil: 'commit' }
   )
   await expect.poll(() => seen.length).toBe(1)
   expect(new URL(seen[0]).searchParams.get('code')).toBeTruthy()
