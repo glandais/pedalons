@@ -47,6 +47,19 @@ public class TestTokens {
     return jwtService.generateAccessToken(attached, session);
   }
 
+  /**
+   * A token of a new live session opened through the central sign-in of the alias, bound to it
+   * (docs/LEDGER_*.md API-269): worth something on that alias only.
+   */
+  @Transactional
+  public String forAlias(User user, Long aliasId) {
+    User attached = userRepository.findById(user.getId());
+    AuthSession session = newSession(attached, null);
+    session.setAliasId(aliasId);
+    authSessionRepository.persistAndFlush(session);
+    return jwtService.generateAccessToken(attached, session);
+  }
+
   /** A token of a paired device or an application, on a new session held by {@code deviceClient}. */
   @Transactional
   public String device(User user, String deviceClient) {

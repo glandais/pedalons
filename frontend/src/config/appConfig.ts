@@ -1,4 +1,4 @@
-import { ConfigDto } from '@/api/dto'
+import type { ConfigDto, MainSiteDto } from '@/api/dto'
 import { getSSRConfig } from '@/lib/ssrContext'
 
 let cachedConfig: ConfigDto | null = null
@@ -49,6 +49,14 @@ export function seedAppConfig(config: ConfigDto): void {
  */
 export function getPinnedTeamSlug(): string | null {
   return getAppConfig()?.pinnedTeamSlug ?? null
+}
+
+/**
+ * On a team's own domain (an alias): the main site, where signing in, signing up, password resets
+ * and passkeys happen (docs/LEDGER_*.md API-269, WEB-317). Null on the main site.
+ */
+export function getMainSite(): MainSiteDto | null {
+  return getAppConfig()?.mainSite ?? null
 }
 
 /**

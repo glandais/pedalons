@@ -24,6 +24,22 @@ The site then offers **Set up a passkey** or **Maybe later**.
 1. Tap **Forgot password?**, enter your address, then tap **Send reset link** (**Send link** in the app).
 2. Open the link within the hour and choose a new password. Your other sessions are closed.
 
+## On a team's own site
+
+Some teams have their own address. Your account is the same there, and signing in happens on the main site.
+
+1. On the team's site, choose **Sign in**: the main site opens, in the team's name.
+2. Sign in as usual. If a session is already open on the main site, choose **Continue as…**.
+3. You come back to the team's page you were on.
+
+<!-- capture: sign-in-team-site — The « Sign in to … » screen opened from a team's own site -->
+
+<!-- capture: sign-in-continue-as — The « Continue as … » card -->
+
+Creating an account and recovering a password also happen on the main site; the link you receive by e-mail then brings you back to the team's site. Passkeys are managed on the main site, in **Sign-in and security**.
+
+Using **Sign out** on the team's site does not close the session of the main site: on a shared computer, close both.
+
 ## If you cannot sign in
 
 ### The code or the e-mail does not arrive

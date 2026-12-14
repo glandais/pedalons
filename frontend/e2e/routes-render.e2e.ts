@@ -202,6 +202,9 @@ const screens: Record<string, Screen> = {
       await expect(main.getByText('Le lien est incomplet.', { exact: false })).toBeVisible()
     },
   },
+  // Without a team site's request, the main site's sign-in screen says the link is no longer good
+  // (docs/LEDGER_*.md WEB-317).
+  centralLogin: { roles: EVERYONE, sees: heading("Ce lien de connexion n'est plus valable") },
   forgotPassword: { roles: ['anonymous'], sees: heading('Mot de passe oublié') },
   resetPassword: { roles: EVERYONE, sees: heading('Lien invalide') },
   // Without the application's parameters, the consent screen says the link is incomplete.

@@ -38,6 +38,7 @@ To secure access to your account, we process:
 - **GPS device pairing codes**: temporary codes (10 minutes) to connect a Karoo or a Garmin.
 - **Failed attempts**: each wrong password and each unknown pairing code is recorded with its date, to block repeated guesses for a few minutes. We record neither the password nor the code tried, nor your email address in clear (only an irreversible fingerprint), nor your IP address; for a pairing code entered while signed in, your account's technical identifier.
 - **Calendar token**: if you subscribe to the calendar, a random token embedded in your feed address, which expires after 90 days without your calendar application fetching it. It is stored in readable form so that your calendar application can use it; you can regenerate it at any time (see "Calendar subscriptions" in section 4).
+- **Signing in from a team's site**: on the site of a team that has its own domain name, signing in happens on the main site: it learns which team site you come from and which page you return to. A single-use code, valid for 2 minutes, brings your sign-in back to the team's site; the session opened this way is only valid on that site.
 - **Applications you declare** (if you develop an application that connects to Pedalons): its name, its identifier, its return addresses and its dates. Its name and identifier are shown to anyone it asks for access; your name never is. The platform's administrators can see who declared it.
 
 ### Session Data
@@ -435,6 +436,10 @@ Pedalons uses a minimal number of cookies and local storage items:
   - *Type*: HttpOnly cookie (website)
   - *Purpose*: When you connect a GPS service, check that the authorization comes back to the browser that asked for it
   - *Duration*: 10 minutes at most, deleted when you return from the service
+- **__Host-central_signin**
+  - *Type*: HttpOnly cookie (website of a team that has its own domain name)
+  - *Purpose*: When you sign in from a team's site, check that the sign-in returns to the browser that asked for it
+  - *Duration*: 10 minutes at most, deleted when the sign-in returns
 - **lang**
   - *Type*: Cookie
   - *Purpose*: Remember the language you chose, so that pages are displayed in it
@@ -471,6 +476,10 @@ Pedalons uses a minimal number of cookies and local storage items:
   - *Type*: sessionStorage
   - *Purpose*: Keep a team invitation, or a team transfer request from Biketeam, while you sign in
   - *Duration*: Until the tab is closed
+- **pedalons-site-signed-out**
+  - *Type*: sessionStorage (website of a team that has its own domain name)
+  - *Purpose*: After signing out of a team's site, warn you that your main-site session stays open
+  - *Duration*: Until the message is shown
 - **pedalons-analytics-optout**
   - *Type*: localStorage
   - *Purpose*: Remember that you object to audience measurement, on this site and in this browser only
@@ -478,7 +487,7 @@ Pedalons uses a minimal number of cookies and local storage items:
 
 When you are signed in, the language, units and theme saved in your account take precedence over the local copy. For the other data kept by the mobile app and by the Karoo and Garmin extensions, see "Data Stored Locally on Your Device" in section 1.
 
-**We do not use any tracking, analytics, or advertising cookies.** The website's audience measurement uses no cookie and meets the CNIL's conditions for exemption from consent (see "Website Audience Measurement" in section 1); you can object to it at any time (see section 7). No consent is therefore required: the refresh_token and gps_oauth cookies are strictly necessary for the service to function, and the lang cookie only remembers a choice you made. Note that displaying a map causes your browser to request map tiles directly from the provider of the style you selected — see "Map Display and Address Search" in section 4.
+**We do not use any tracking, analytics, or advertising cookies.** The website's audience measurement uses no cookie and meets the CNIL's conditions for exemption from consent (see "Website Audience Measurement" in section 1); you can object to it at any time (see section 7). No consent is therefore required: the refresh_token, gps_oauth and __Host-central_signin cookies are strictly necessary for the service to function, and the lang cookie only remembers a choice you made. Note that displaying a map causes your browser to request map tiles directly from the provider of the style you selected — see "Map Display and Address Search" in section 4.
 
 ---
 

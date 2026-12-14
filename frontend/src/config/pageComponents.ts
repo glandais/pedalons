@@ -37,6 +37,7 @@ export const pages = {
     () => import('../pages/notification/NotificationListPage')
   ),
   LoginPage: lazyPage('LoginPage', () => import('../pages/auth/LoginPage')),
+  CentralLoginPage: lazyPage('CentralLoginPage', () => import('../pages/auth/CentralLoginPage')),
   DeviceVerifyPage: lazyPage('DeviceVerifyPage', () => import('../pages/device/DeviceVerifyPage')),
   OAuthAuthorizePage: lazyPage(
     'OAuthAuthorizePage',

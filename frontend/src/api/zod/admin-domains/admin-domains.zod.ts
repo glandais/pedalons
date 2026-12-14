@@ -497,7 +497,9 @@ export const CreateDomainAliasBody = zod
       .string()
       .max(createDomainAliasBodyBaseUrlMax)
       .regex(createDomainAliasBodyBaseUrlRegExp)
-      .describe('Base URL for the alias'),
+      .describe(
+        'Base URL for the alias: https://<hostname>, exactly (http only for a .localhost host)'
+      ),
     androidFingerprints: zod
       .string()
       .max(createDomainAliasBodyAndroidFingerprintsMax)
@@ -561,7 +563,9 @@ export const UpdateDomainAliasBody = zod
       .string()
       .max(updateDomainAliasBodyBaseUrlMax)
       .regex(updateDomainAliasBodyBaseUrlRegExp)
-      .describe('Base URL for the alias'),
+      .describe(
+        'Base URL for the alias: https://<hostname>, exactly (http only for a .localhost host)'
+      ),
     androidFingerprints: zod
       .string()
       .max(updateDomainAliasBodyAndroidFingerprintsMax)

@@ -251,6 +251,11 @@ public enum ErrorCode {
   OAUTH_CLIENT_NAME_INVALID,
   /** The account already declared the maximum number of applications — HTTP 409. */
   OAUTH_CLIENT_LIMIT_REACHED,
+  // Central sign-in (docs/LEDGER_*.md API-269)
+  /** A MainSiteOnly operation called on a team's own domain — HTTP 403. */
+  SIGN_IN_ON_MAIN_SITE,
+  /** A central sign-in request that is malformed, or names no usable alias — HTTP 400. */
+  CENTRAL_SIGN_IN_INVALID,
   // Admin errors
   GPS_CREDENTIAL_ALREADY_EXISTS,
   GPS_TOKEN_EXCHANGE_FAILED,
@@ -260,6 +265,8 @@ public enum ErrorCode {
   DOMAIN_ALIAS_NOT_FOUND,
   DOMAIN_ALIAS_HOSTNAME_EXISTS,
   DOMAIN_ALIAS_TEAM_MISMATCH,
+  /** An alias base URL that is not exactly its own origin — HTTP 400 (docs/LEDGER_*.md API-269). */
+  DOMAIN_ALIAS_BASE_URL_INVALID,
   // GDPR data export errors
   EXPORT_IN_PROGRESS,
   EXPORT_RATE_LIMITED,

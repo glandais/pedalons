@@ -59,6 +59,14 @@ public class AuthToken {
   @Column(name = "domain_id", nullable = false)
   private Long domainId;
 
+  /** The alias a sign-up or reset started from goes back to (docs/LEDGER_*.md API-269). */
+  @Column(name = "return_alias_id")
+  private @Nullable Long returnAliasId;
+
+  /** The path on that alias to come back to. */
+  @Column(name = "return_path", length = 1000)
+  private @Nullable String returnPath;
+
   /** Wrong codes tried against this token — only a login OTP counts them. */
   @Column(name = "failed_attempts", nullable = false)
   private int failedAttempts;

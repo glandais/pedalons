@@ -15,6 +15,7 @@ export const paths = {
       default: return '/login'
     }
   },
+  centralLogin: () => '/connexion/site',
   verifyEmail: () => {
     switch (getCurrentLocale()) {
       case 'fr': return '/verifier-email'
@@ -544,6 +545,7 @@ export const paths = {
 export const pathVariants = {
   home: (): Record<Locale, string> => ({ en: '/', fr: '/' }),
   login: (): Record<Locale, string> => ({ en: '/login', fr: '/connexion' }),
+  centralLogin: (): Record<Locale, string> => ({ en: '/connexion/site', fr: '/connexion/site' }),
   verifyEmail: (): Record<Locale, string> => ({ en: '/verify-email', fr: '/verifier-email' }),
   invitation: (): Record<Locale, string> => ({ en: '/invitation', fr: '/invitation' }),
   biketeamMigration: (): Record<Locale, string> => ({ en: '/biketeam-migration', fr: '/migration-biketeam' }),

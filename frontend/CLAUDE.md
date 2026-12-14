@@ -76,6 +76,7 @@ Custom axios mutator in `lib/axiosInstance.ts` handles: JWT bearer tokens from a
 - **Global client state**: Zustand — only `authStore` (JWT, user), `preferencesStore` (unit system, persisted to localStorage) and `mapStyleStore` (remembered basemap, terrain and hillshade toggles, localStorage)
 - **List page filters/search/pagination**: the query string, via `useUrlFilters` — never `useState`. See [docs/URL_FILTERS.md](docs/URL_FILTERS.md).
 - Auth initializes by calling `/api/auth/refresh` on mount; `useAuth` hook fetches `/api/users/me`
+- **On a team's own domain (an alias) sign-in belongs to the main site** (ledger `API-269`, `WEB-317`): `/connexion`, `/inscription` and the account pages (`lib/centralSignIn.ts`, `aliasAuthRedirect` in `entry-server.tsx`, `MainSiteHandoff` for client-side navigation) hand over to the main site, and `LoginForm` is never shown there; `onSignedIn` is called by its success handlers only, never by the `isAuthenticated` effect. The main site's page is `/connexion/site` (`CentralLoginPage`).
 
 ### Path Management
 

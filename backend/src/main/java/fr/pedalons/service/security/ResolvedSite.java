@@ -18,6 +18,7 @@ public record ResolvedSite(
     String effectiveName,
     @Nullable String effectiveAndroidFingerprints,
     @Nullable Long pinnedTeamId,
+    @Nullable Long aliasId,
     boolean singleTeam) {
 
   public static ResolvedSite ofDomain(Domain domain) {
@@ -27,6 +28,7 @@ public record ResolvedSite(
         domain.getBaseUrl(),
         domain.getName(),
         domain.getAndroidFingerprints(),
+        null,
         null,
         domain.isSingleTeam());
   }
@@ -40,10 +42,11 @@ public record ResolvedSite(
         alias.getName(),
         alias.getAndroidFingerprints(),
         alias.getPinnedTeam().getId(),
+        alias.getId(),
         true);
   }
 
   public boolean isAlias() {
-    return pinnedTeamId != null;
+    return aliasId != null;
   }
 }

@@ -59,7 +59,12 @@ export function ResetPasswordPage() {
       )
       if (data.accessToken) setAccessToken(data.accessToken)
       if (data.user) setUser(data.user)
-      navigate(paths.home())
+      // Started from a team site: carry on there (the main site signs it in, one click).
+      if (data.continueTo) {
+        window.location.assign(data.continueTo.url)
+      } else {
+        navigate(paths.home())
+      }
     } catch (err: unknown) {
       console.error('Reset password failed', err)
       const code = apiErrorCode(err)

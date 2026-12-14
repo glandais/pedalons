@@ -9,6 +9,7 @@ import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.config.ConfigDto;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
@@ -61,6 +62,7 @@ class ConfigServiceTest extends AbstractBaseTest {
     assertEquals(domain.getName(), config.appName());
     assertFalse(config.singleTeam());
     assertNull(config.pinnedTeamSlug());
+    assertNull(config.mainSite());
   }
 
   @Test
@@ -75,7 +77,11 @@ class ConfigServiceTest extends AbstractBaseTest {
     ConfigDto config = configService.getConfig();
 
     assertTrue(config.singleTeam());
-    assertEquals("myteam.localhost", config.webAuthnRpId());
+    // One relying party for the whole domain, the main site's (docs/LEDGER_*.md API-269).
+    assertEquals(domain.getDomain(), config.webAuthnRpId());
+    assertNotNull(config.mainSite());
+    assertEquals(domain.getName(), config.mainSite().name());
+    assertEquals(Issuers.of(domain), config.mainSite().url());
     assertEquals("My Team Site", config.appName());
     assertEquals("my-team", config.pinnedTeamSlug());
   }

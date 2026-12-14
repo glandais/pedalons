@@ -30,6 +30,9 @@ _ConfigDto _$ConfigDtoFromJson(Map<String, dynamic> json) => _ConfigDto(
   analytics: json['analytics'] == null
       ? null
       : AnalyticsConfigDto.fromJson(json['analytics'] as Map<String, dynamic>),
+  mainSite: json['mainSite'] == null
+      ? null
+      : MainSiteDto.fromJson(json['mainSite'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ConfigDtoToJson(_ConfigDto instance) =>
@@ -47,4 +50,5 @@ Map<String, dynamic> _$ConfigDtoToJson(_ConfigDto instance) =>
       'minSupportedAppVersion': instance.minSupportedAppVersion,
       'webPush': instance.webPush?.toJson(),
       'analytics': instance.analytics?.toJson(),
+      'mainSite': instance.mainSite?.toJson(),
     };

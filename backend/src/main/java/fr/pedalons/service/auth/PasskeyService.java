@@ -104,8 +104,8 @@ public class PasskeyService {
     options.put(
         "rp",
         Map.of(
-            "id", site.effectiveHost(),
-            "name", site.effectiveName()));
+            "id", site.domain().getDomain(),
+            "name", site.domain().getName()));
     options.put(
         "user",
         Map.of(
@@ -177,7 +177,7 @@ public class PasskeyService {
       ServerProperty serverProperty =
           ServerProperty.builder()
               .origins(buildOrigins(site))
-              .rpId(site.effectiveHost())
+              .rpId(site.domain().getDomain())
               .challenge(challenge)
               .build();
 
@@ -283,7 +283,7 @@ public class PasskeyService {
     Map<String, Object> options = new LinkedHashMap<>();
     options.put("challenge", challengeBase64);
     options.put("timeout", 60000);
-    options.put("rpId", domainResolver.getEffectiveHost());
+    options.put("rpId", domainResolver.getResolvedSite().domain().getDomain());
     options.put("userVerification", "required");
     if (!allowCredentials.isEmpty()) {
       options.put("allowCredentials", allowCredentials);
@@ -372,7 +372,7 @@ public class PasskeyService {
       ServerProperty serverProperty =
           ServerProperty.builder()
               .origins(buildOrigins(site))
-              .rpId(site.effectiveHost())
+              .rpId(site.domain().getDomain())
               .challenge(challenge)
               .build();
 
@@ -423,15 +423,16 @@ public class PasskeyService {
   }
 
   /**
-   * Build the set of allowed origins for WebAuthn verification. Includes the web origin from the
-   * resolved site's effective base URL, plus any Android app origins derived from SHA-256
-   * certificate fingerprints (comma-separated, colon-hex format).
+   * Build the set of allowed origins for WebAuthn verification. Includes the web origin of the main
+   * site (its domain's, one relying party for every host, docs/LEDGER_*.md API-269), plus any
+   * Android app origins derived from SHA-256 certificate fingerprints (comma-separated, colon-hex
+   * format).
    */
   private Set<Origin> buildOrigins(ResolvedSite site) {
     Set<Origin> origins = new HashSet<>();
-    origins.add(new Origin(site.effectiveBaseUrl()));
+    origins.add(new Origin(Issuers.of(site.domain())));
 
-    String fingerprints = site.effectiveAndroidFingerprints();
+    String fingerprints = site.domain().getAndroidFingerprints();
     if (fingerprints != null && !fingerprints.isBlank()) {
       for (String fingerprint : fingerprints.split(",")) {
         String trimmed = fingerprint.trim();

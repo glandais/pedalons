@@ -134,6 +134,8 @@ enregistrées donnent enfin une liste à laquelle ouvrir le CORS sans cookie.
 
 ### Lot 3 — domaines d'équipe (`API-269`, `WEB-317`)
 
+État : codé (2026-12-13), contrat `20.1.0`, migration `V124` (additive : `auth_sessions.alias_id`, `auth_tokens.return_alias_id` et `return_path`). Backend (`/api/auth/central/*`, `@MainSiteOnly`, session liée à son alias, `continueTo`), site (`/connexion/site`, redirections de `entry-server.tsx`, `LoginForm`, pages de compte, déconnexion, aide `sign-in`) et leurs tests écrits, ainsi que l'e2e `central-sign-in` ; **suite backend (5 965 tests) et e2e web verts le 2026-12-13, recette à faire** (un alias de staging, `docs/OPERATIONS.md` « Team domains (aliases) »), puis déploiement. Le premier alias suppose le lot 1 à sa deuxième étape (`PEDALONS_AUTH_JWT_OIDC_FORM=true`) et la livraison de `SEC-61`. Décisions du propriétaire prises par défaut : le risque résiduel d'un alias accepté avec ses atténuations, tout compte du domaine parent peut se connecter sur un alias, e-mails inchangés, alias de recette sous `pedalons.fr`, `__Host-refresh_token` en entrée à part.
+
 L'alias devient un client interne du domaine principal. Le backend est le même derrière les deux hôtes : c'est lui
 qui tient le secret de l'échange, pas le script de la page.
 
@@ -159,6 +161,23 @@ Règles :
 - **Se déconnecter d'un alias** ferme la session de l'alias, pas celle du domaine principal. « Déconnecter tous les
   appareils » ferme tout.
 - **L'app mobile ne change pas** : elle ne connaît que le domaine principal.
+- **Une session déjà ouverte sur le domaine principal ne suffit jamais seule** : la page centrale montre « Continuer en
+  tant que … » (un clic), et l'émission du code exige le jeton porteur, jamais le cookie seul ; après une connexion
+  saisie sur cette page même, le code part sans clic de plus. Aucun lien n'ouvre une session.
+- **La session d'alias est liée à son alias** (`auth_sessions.alias_id`) : elle ne se renouvelle que sur lui, ses jetons
+  d'accès ne valent que sur lui (lus à chaque requête sur la session, donc le `sid` du lot 1 à sa deuxième étape), et
+  les droits de plateforme ne s'exercent jamais sur un alias.
+- **Désactiver ou supprimer un alias révoque ses sessions** et supprime ses codes en attente ; réactiver ne rouvre rien.
+  Ce que les sessions ont fait avant la coupure reste (invitations, rôles, webhook, jeton de calendrier, appareil de
+  notification, contenu) : `backend/SECURITY.md`.
+- **Sur un alias, rien n'authentifie plus** : dix-huit opérations (connexion, inscription, e-mails d'authentification,
+  cérémonies de passkey, consentement OAuth, changement d'adresse, approbation d'un appairage) portent `@MainSiteOnly`
+  et répondent 403 `SIGN_IN_ON_MAIN_SITE` ; `MainSiteOnlyTest` garde la liste par réflexion.
+- **Le cookie de liaison est `__Host-central_signin`** : le préfixe interdit à un sous-domaine voisin d'en poser un
+  (connexion forcée dans le compte d'un autre). Le cookie `refresh_token`, lui, n'a pas ce préfixe : `SEC-61`, à livrer
+  avant le premier alias de production.
+- **Le retour survit à l'e-mail** : `returnTo` à l'inscription et au mot de passe oublié, gardé sur le jeton e-mailé,
+  rendu par l'activation et la réinitialisation sous `continueTo`. L'app l'ignore (`MOB-251`).
 
 ### Lot 4 — scopes et consentement (`API-270`, `WEB-316`, `MOB-248`, `LEGAL-31`)
 

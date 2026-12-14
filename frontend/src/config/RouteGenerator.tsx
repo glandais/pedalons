@@ -4,6 +4,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { routesConfig } from './routes.config'
 import { runRoutePrefetch } from './runRoutePrefetch'
 import type { RouteConfig, RouteParams, AuthRequirement } from './routes.types'
+import { MainSiteHandoff } from '../components/auth/MainSiteHandoff'
 import { AuthenticatedRoute, UnauthenticatedRoute } from '../components/auth/ProtectedRoute'
 import { Layout } from '../components/common/Layout'
 import { NotFoundPage } from '../pages/NotFoundPage'
@@ -65,13 +66,17 @@ function buildRoutesForConfig(config: RouteConfig, queryClient: QueryClient): Ro
   const element = gated ? (
     <Navigate to={paths.home()} replace />
   ) : (
-    wrapWithAuth(
-      // Per-route boundary: a crash in one page shows an error block instead of a blank app.
-      <ErrorBoundary>
-        <Component />
-      </ErrorBoundary>,
-      config.auth
-    )
+    // On a team's own domain the pages only the main site serves hand the browser over to it
+    // (docs/LEDGER_*.md API-269, WEB-317); anywhere else this renders its children untouched.
+    <MainSiteHandoff>
+      {wrapWithAuth(
+        // Per-route boundary: a crash in one page shows an error block instead of a blank app.
+        <ErrorBoundary>
+          <Component />
+        </ErrorBoundary>,
+        config.auth
+      )}
+    </MainSiteHandoff>
   )
 
   // Gated redirects carry no prefetch: the component never renders here.

@@ -12,6 +12,7 @@ import fr.pedalons.service.auth.JwtKeys;
 import fr.pedalons.service.oauth.OAuthService;
 import fr.pedalons.service.oauth.OidcDiscoveryService;
 import fr.pedalons.service.oauth.OidcUserInfoService;
+import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -69,6 +70,7 @@ public class OAuthResource {
 
   @GET
   @Path("/authorize")
+  @MainSiteOnly
   @MemberSessionOnly
   @RolesAllowed("user")
   @Produces(MediaType.APPLICATION_JSON)
@@ -83,6 +85,11 @@ public class OAuthResource {
               + " an error shown in place: nothing is ever sent to that address (RFC 6749"
               + " §4.1.2.1). A malformed request is shown in place too, never redirected.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "What to show",
@@ -120,6 +127,7 @@ public class OAuthResource {
 
   @POST
   @Path("/authorize")
+  @MainSiteOnly
   @MemberSessionOnly
   @RolesAllowed("user")
   @Consumes(MediaType.APPLICATION_JSON)
@@ -132,6 +140,11 @@ public class OAuthResource {
               + " mints a single-use authorization code and returns the redirect_uri to send the"
               + " browser to. Not for applications — they send the browser to /oauth/authorize.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Where to send the browser",

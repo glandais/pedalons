@@ -11,6 +11,13 @@ describe('safeNextPath', () => {
     expect(safeNextPath('/%2F/x')).toBe('/%2F/x')
   })
 
+  it.each([['/'], ['/invitation?token=AbC-_9'], ['/%2F%2Fevil'], ['/a%20b']])(
+    'keeps %j as a path of this site',
+    (value) => {
+      expect(safeNextPath(value)).toBe(value)
+    }
+  )
+
   it.each([
     ['/\t/evil.example'],
     ['/\n/evil.example'],
@@ -19,6 +26,8 @@ describe('safeNextPath', () => {
     ['\\/evil.example'],
     ['//evil.example'],
     ['///evil.example'],
+    ['/.//evil.example'],
+    ['/a/..//evil.example'],
     ['https://evil.example'],
     ['javascript:alert(1)'],
     ['evil.example'],

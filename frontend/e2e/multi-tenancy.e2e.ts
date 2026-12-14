@@ -9,10 +9,13 @@ import type {
 import type { AuthResponse } from './support/api'
 import { markdownMedia, newTeam, newUser, roleSession } from './support/data'
 import {
+  LOCAL_HOST,
+  LOCAL_NAME,
   OTHER_HOST,
   OTHER_NAME,
   PINNED_HOST,
   PINNED_NAME,
+  centralSessionOn,
   hostDocument,
   hostGet,
   hostPost,
@@ -29,7 +32,6 @@ import { expect, test, unique } from './support/fixtures'
 import { newPost, postPath } from './support/posts'
 import { newRide, ridePath, rideRequest } from './support/rides'
 import { authState, dehydratedQuery, sessionCookie, ssrOutlet } from './support/ssr'
-import { stack } from './support/stack'
 import { entityCard } from './support/ui'
 import { wallTimeOf } from './support/dates'
 
@@ -45,9 +47,6 @@ import { wallTimeOf } from './support/dates'
  * public ride and a public post, all named after one tag so a single search finds both teams; and
  * one address signed up on both sites — two accounts, one per domain.
  */
-
-const LOCAL_HOST = new URL(stack.baseURL).hostname
-const LOCAL_NAME = 'Pédalons E2E'
 
 interface Site {
   host: string
@@ -215,16 +214,38 @@ test.describe('concurrent server renders', () => {
   test('thirty interleaved documents on three hosts each carry their own site and session', async () => {
     // The third host: the alias of localhost pinned to a team (see pinned-host.e2e.ts).
     const alias = await pinnedAlias()
+    // Same domain as localhost: same users, so the localhost account signs in there too — through
+    // the main site, as a session of the alias's own (docs/LEDGER_*.md API-269): a cookie of
+    // localhost is worth nothing on the alias.
+    const aliasTwin = {
+      ...local.twin,
+      refreshToken: await centralSessionOn(PINNED_HOST, local.twin),
+    }
     const sites = [
-      { host: LOCAL_HOST, name: LOCAL_NAME, rpId: LOCAL_HOST, pinned: undefined, twin: local.twin },
-      { host: OTHER_HOST, name: OTHER_NAME, rpId: OTHER_HOST, pinned: undefined, twin: other.twin },
-      // Same domain as localhost: same users, so the localhost account is signed in there too.
+      {
+        host: LOCAL_HOST,
+        name: LOCAL_NAME,
+        rpId: LOCAL_HOST,
+        pinned: undefined,
+        twin: local.twin,
+        mainSite: undefined,
+      },
+      {
+        host: OTHER_HOST,
+        name: OTHER_NAME,
+        rpId: OTHER_HOST,
+        pinned: undefined,
+        twin: other.twin,
+        mainSite: undefined,
+      },
       {
         host: PINNED_HOST,
         name: PINNED_NAME,
-        rpId: PINNED_HOST,
+        // One WebAuthn RP ID for the domain and its aliases: the main site's host.
+        rpId: LOCAL_HOST,
         pinned: alias.pinnedTeamSlug,
-        twin: local.twin,
+        twin: aliasTwin,
+        mainSite: { name: LOCAL_NAME, url: originOf(LOCAL_HOST) },
       },
     ]
     const names = sites.map((site) => site.name)
@@ -254,6 +275,8 @@ test.describe('concurrent server renders', () => {
       expect(config.webAuthnRpId, label).toBe(site.rpId)
       expect(config.pinnedTeamSlug ?? undefined, label).toBe(site.pinned)
       expect(config.singleTeam, label).toBe(!!site.pinned)
+      // An alias names its main site, where signing in happens; the other sites have none.
+      expect(config.mainSite ?? undefined, label).toEqual(site.mainSite)
 
       // The markup: the header and footer name this site, never another.
       const markup = ssrOutlet(document.html)
@@ -266,5 +289,22 @@ test.describe('concurrent server renders', () => {
         signedIn ? site.twin.user.id : null
       )
     })
+  })
+})
+
+test.describe('a team domain (alias)', () => {
+  test('a session of the main site is no session on the alias', async () => {
+    // docs/LEDGER_*.md API-269: a session of the main site does not renew on an alias, and the
+    // alias renders it anonymously.
+    expect(await refreshOn(PINNED_HOST, local.twin.refreshToken)).toBeNull()
+    const document = await hostDocument(PINNED_HOST, '/', { cookie: sessionCookie(local.twin) })
+    expect(document.status).toBe(200)
+    expect(authState(document.html)?.user ?? null).toBeNull()
+  })
+
+  test('a session of the alias renews there only', async () => {
+    const own = { ...local.twin, refreshToken: await centralSessionOn(PINNED_HOST, local.twin) }
+    expect(await refreshOn(PINNED_HOST, own.refreshToken)).not.toBeNull()
+    expect(await refreshOn(LOCAL_HOST, own.refreshToken)).toBeNull()
   })
 })

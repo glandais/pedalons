@@ -214,6 +214,10 @@ enum ErrorCode {
   oauthClientNameInvalid('OAUTH_CLIENT_NAME_INVALID'),
   @JsonValue('OAUTH_CLIENT_LIMIT_REACHED')
   oauthClientLimitReached('OAUTH_CLIENT_LIMIT_REACHED'),
+  @JsonValue('SIGN_IN_ON_MAIN_SITE')
+  signInOnMainSite('SIGN_IN_ON_MAIN_SITE'),
+  @JsonValue('CENTRAL_SIGN_IN_INVALID')
+  centralSignInInvalid('CENTRAL_SIGN_IN_INVALID'),
   @JsonValue('GPS_CREDENTIAL_ALREADY_EXISTS')
   gpsCredentialAlreadyExists('GPS_CREDENTIAL_ALREADY_EXISTS'),
   @JsonValue('GPS_TOKEN_EXCHANGE_FAILED')
@@ -228,6 +232,8 @@ enum ErrorCode {
   domainAliasHostnameExists('DOMAIN_ALIAS_HOSTNAME_EXISTS'),
   @JsonValue('DOMAIN_ALIAS_TEAM_MISMATCH')
   domainAliasTeamMismatch('DOMAIN_ALIAS_TEAM_MISMATCH'),
+  @JsonValue('DOMAIN_ALIAS_BASE_URL_INVALID')
+  domainAliasBaseUrlInvalid('DOMAIN_ALIAS_BASE_URL_INVALID'),
   @JsonValue('EXPORT_IN_PROGRESS')
   exportInProgress('EXPORT_IN_PROGRESS'),
   @JsonValue('EXPORT_RATE_LIMITED')

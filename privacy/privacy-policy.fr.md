@@ -38,6 +38,7 @@ Pour sécuriser l'accès à votre compte, nous traitons :
 - **Codes d'appairage d'appareils GPS** : codes temporaires (10 minutes) pour connecter un Karoo ou un Garmin.
 - **Tentatives échouées** : chaque mot de passe erroné et chaque code d'appairage inconnu sont notés avec leur date, pour bloquer quelques minutes les essais répétés. Nous ne notons ni le mot de passe ni le code essayés, ni votre adresse e-mail en clair (seulement une empreinte irréversible), ni votre adresse IP ; pour un code d'appairage saisi après connexion, l'identifiant technique de votre compte.
 - **Jeton de calendrier** : si vous vous abonnez au calendrier, un jeton aléatoire, intégré à l'adresse de votre flux, qui expire après 90 jours sans que votre application de calendrier l'ait consulté. Il est stocké en clair pour que votre application de calendrier puisse l'utiliser ; vous pouvez le régénérer à tout moment (voir « Abonnements calendrier » à la section 4).
+- **Connexion depuis le site d'une équipe** : sur le site d'une équipe qui a son propre nom de domaine, la connexion se fait sur le site principal : il apprend de quel site d'équipe vous venez et vers quelle page vous revenez. Un code à usage unique, valable 2 minutes, ramène votre connexion sur le site de l'équipe ; la session ouverte ainsi ne vaut que sur ce site.
 - **Applications que vous déclarez** (si vous développez une application qui se connecte à Pedalons) : son nom, son identifiant, ses adresses de retour et ses dates. Son nom et son identifiant sont montrés à toute personne à qui elle demande l'accès ; votre nom ne l'est jamais. L'administration de la plateforme voit qui l'a déclarée.
 
 ### Données de session
@@ -435,6 +436,10 @@ Pedalons utilise un nombre minimal de cookies et de données de stockage local :
   - *Type* : Cookie HttpOnly (site web)
   - *Finalité* : Quand vous connectez un service GPS, vérifier que l'autorisation revient dans le navigateur qui l'a demandée
   - *Durée* : 10 minutes au plus, supprimé au retour du service
+- **__Host-central_signin**
+  - *Type* : Cookie HttpOnly (site web d'une équipe qui a son propre nom de domaine)
+  - *Finalité* : Quand vous vous connectez depuis le site d'une équipe, vérifier que la connexion revient dans le navigateur qui l'a demandée
+  - *Durée* : 10 minutes au plus, supprimé au retour de la connexion
 - **lang**
   - *Type* : Cookie
   - *Finalité* : Mémoriser la langue que vous avez choisie, pour afficher les pages dans cette langue
@@ -471,6 +476,10 @@ Pedalons utilise un nombre minimal de cookies et de données de stockage local :
   - *Type* : sessionStorage
   - *Finalité* : Garder une invitation à une équipe, ou une demande de transfert d'équipe depuis Biketeam, le temps de vous connecter
   - *Durée* : Jusqu'à la fermeture de l'onglet
+- **pedalons-site-signed-out**
+  - *Type* : sessionStorage (site web d'une équipe qui a son propre nom de domaine)
+  - *Finalité* : Après une déconnexion du site d'une équipe, vous prévenir que votre session du site principal reste ouverte
+  - *Durée* : Jusqu'à l'affichage du message
 - **pedalons-analytics-optout**
   - *Type* : localStorage
   - *Finalité* : Retenir votre opposition à la mesure d'audience, sur ce site et dans ce navigateur seulement
@@ -478,7 +487,7 @@ Pedalons utilise un nombre minimal de cookies et de données de stockage local :
 
 Lorsque votre session est ouverte, la langue, les unités et le thème enregistrés dans votre compte prévalent sur la copie locale. Pour les autres données conservées par l'application mobile et par les extensions Karoo et Garmin, voir « Données stockées localement sur votre appareil » à la section 1.
 
-**Nous n'utilisons aucun cookie de suivi, d'analyse ou de publicité.** La mesure d'audience du site n'utilise aucun cookie et remplit les conditions d'exemption de consentement de la CNIL (voir « Mesure d'audience du site » à la section 1) ; vous pouvez vous y opposer à tout moment (voir section 7). Aucun consentement n'est donc requis : les cookies refresh_token et gps_oauth sont strictement nécessaires au fonctionnement du service, et le cookie lang ne fait que mémoriser un choix que vous avez fait. Notez que l'affichage d'une carte amène votre navigateur à demander des tuiles directement au fournisseur du style sélectionné — voir « Affichage des cartes et recherche d'adresses » à la section 4.
+**Nous n'utilisons aucun cookie de suivi, d'analyse ou de publicité.** La mesure d'audience du site n'utilise aucun cookie et remplit les conditions d'exemption de consentement de la CNIL (voir « Mesure d'audience du site » à la section 1) ; vous pouvez vous y opposer à tout moment (voir section 7). Aucun consentement n'est donc requis : les cookies refresh_token, gps_oauth et __Host-central_signin sont strictement nécessaires au fonctionnement du service, et le cookie lang ne fait que mémoriser un choix que vous avez fait. Notez que l'affichage d'une carte amène votre navigateur à demander des tuiles directement au fournisseur du style sélectionné — voir « Affichage des cartes et recherche d'adresses » à la section 4.
 
 ---
 

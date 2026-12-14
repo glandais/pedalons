@@ -434,6 +434,10 @@ A team created by a user is born private (`visibility` `TEAM` by default in the 
 plan's caps protect the platform, not a closed door. A non-platform-admin user can administer at
 most one team per domain, and a single-team domain accepts no second team.
 
+A team's own domain (alias) signs in through its main site (`/api/auth/central/*`, ledger `API-269`): the
+alias holds no sign-in screen and no passkey of its own, and its session is valid on that alias only.
+Opening one is an operation: [docs/OPERATIONS.md](docs/OPERATIONS.md#team-domains-aliases).
+
 A `FREE` team is held to the caps of `pedalons.limits.*` (`application.properties`), read by
 `PlanLimits` alone:
 

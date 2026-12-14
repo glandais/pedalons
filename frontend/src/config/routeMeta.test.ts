@@ -399,6 +399,7 @@ describe('routes kept out of the index', () => {
 
   it.each([
     'login',
+    'central-login',
     'forgot-password',
     'reset-password',
     'verify-email',

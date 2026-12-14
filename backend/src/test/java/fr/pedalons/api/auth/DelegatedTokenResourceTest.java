@@ -84,6 +84,7 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
   @CsvSource({
     "POST, /api/auth/email/change-request",
     "POST, /api/auth/logout-all",
+    "POST, /api/auth/central/authorize",
     "GET, /api/auth/passkeys/registration-options",
     "POST, /api/auth/passkeys/register",
     "DELETE, /api/auth/passkeys/0abc",

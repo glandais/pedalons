@@ -26,11 +26,13 @@ import {
   register as registerUser,
 } from '@/api/endpoints/authentication/authentication'
 import { ErrorCode } from '@/api/dto'
-import type { AuthResponse } from '@/api/dto'
+import type { AuthResponse, CentralReturnRequest } from '@/api/dto'
 import type { TranslationKey } from '@/lib/i18nUtils'
 import { TransactionalCardContent } from '@/components/common/TransactionalCard'
 import { OtpLogin } from './OtpLogin'
 import { safeNextPath } from '@/lib/safeNextPath'
+import { getMainSite } from '@/config/appConfig'
+import { centralStartUrl, aliasNextPath } from '@/lib/centralSignIn'
 
 /** The codes the sign-in and sign-up forms word their own way; any other gets its `errors.api.*` message. */
 const AUTH_ERROR_KEYS: Partial<Record<ErrorCode, TranslationKey>> = {
@@ -60,6 +62,17 @@ export interface LoginFormProps {
   /** Controlled step, for a page that opens the register step from elsewhere (a CTA). */
   mode?: LoginFormMode
   onModeChange?: (mode: LoginFormMode) => void
+  /**
+   * Called by the three ways of signing in (password, code, passkey) once they succeeded, in place
+   * of the redirect — and by them alone. Never from the effect below that notices a session
+   * appearing on its own: the main site's central sign-in must not hand a code to a team site
+   * without the member having done something on this very page (docs/LEDGER_*.md API-269, WEB-317).
+   */
+  onSignedIn?: () => void
+  /** A team site to go back to once the e-mailed link of an account creation is followed. */
+  centralReturn?: CentralReturnRequest
+  /** Target of « Mot de passe oublié ? », when it must carry the central sign-in context. */
+  forgotPasswordTo?: string
 }
 
 /**
@@ -75,6 +88,9 @@ export function LoginForm({
   initialMode = 'login',
   mode: controlledMode,
   onModeChange,
+  onSignedIn,
+  centralReturn,
+  forgotPasswordTo,
 }: LoginFormProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -100,6 +116,9 @@ export function LoginForm({
       navigate(redirectTo)
     }
   }, [navigate, next, redirectTo, redirects])
+
+  // After a sign-in typed on this form: the caller's own next step, else the usual redirect.
+  const signedIn = () => (onSignedIn ? onSignedIn() : goToRedirect())
 
   const [ownMode, setOwnMode] = useState<LoginFormMode>(initialMode)
   const mode = controlledMode ?? ownMode
@@ -176,7 +195,7 @@ export function LoginForm({
         const data = await authResponse.json()
         setAccessToken(data.accessToken)
         setUser(data.user)
-        goToRedirect()
+        signedIn()
       } else {
         // 403 PASSKEY_USER_VERIFICATION_REQUIRED: the device did not verify the person (SEC-60).
         const body = await authResponse.json().catch(() => null)
@@ -201,7 +220,7 @@ export function LoginForm({
   const completeLogin = (data: AuthResponse) => {
     if (data.accessToken) setAccessToken(data.accessToken)
     if (data.user) setUser(data.user)
-    goToRedirect()
+    signedIn()
   }
 
   const handleLogin = async (values: { email: string; password: string }) => {
@@ -241,6 +260,7 @@ export function LoginForm({
           email: values.email,
           displayName: values.displayName,
           acceptTerms: values.acceptTerms,
+          ...(centralReturn && { returnTo: centralReturn }),
         },
         { skipErrorToast: true }
       )
@@ -263,6 +283,19 @@ export function LoginForm({
     } finally {
       setIsLoading(false)
     }
+  }
+
+  // Defensive: a team's own domain never signs anyone in itself (docs/LEDGER_*.md API-269, WEB-317).
+  // The login page hands over before this renders; no future place may reopen a local form.
+  const mainSite = getMainSite()
+  if (mainSite) {
+    return (
+      <TransactionalCardContent title={title} titleOrder={titleOrder} description={subtitle}>
+        <Button component="a" href={centralStartUrl(aliasNextPath(location))} fullWidth>
+          {t('auth.login.button')}
+        </Button>
+      </TransactionalCardContent>
+    )
   }
 
   if (mode === 'otp') {
@@ -356,7 +389,12 @@ export function LoginForm({
             leftSection={<IconLock size={16} />}
             {...loginForm.getInputProps('password')}
           />
-          <Anchor component={PrefetchLink} to={paths.forgotPassword()} size="sm" ta="right">
+          <Anchor
+            component={PrefetchLink}
+            to={forgotPasswordTo ?? paths.forgotPassword()}
+            size="sm"
+            ta="right"
+          >
             {t('auth.login.forgotPassword')}
           </Anchor>
           <Button type="submit" fullWidth loading={isLoading}>

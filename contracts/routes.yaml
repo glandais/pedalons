@@ -46,6 +46,17 @@ routes:
     web: true
     mobile: true
     deeplink: true
+  # The main site's sign-in screen for a team's own domain (ledger API-269, WEB-317): the alias's
+  # /api/auth/central/start sends the browser here, the member signs in or confirms, and the code
+  # goes back to the alias. One path in both languages: the backend builds it. Never a deep link —
+  # the app would swallow the hand-off.
+  - id: centralLogin
+    path:
+      en: /connexion/site
+      fr: /connexion/site
+    web: true
+    mobile: false
+    deeplink: false
   - id: register
     path:
       en: /register

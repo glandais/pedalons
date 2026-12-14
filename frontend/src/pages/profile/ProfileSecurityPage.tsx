@@ -4,6 +4,8 @@ import { Anchor, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconLogout2 } from '@tabler/icons-react'
 import { PasskeyManager } from '@/components/auth/PasskeyManager'
+import { MainSitePasskeysNotice } from '@/components/auth/MainSitePasskeysNotice'
+import { getMainSite } from '@/config/appConfig'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { ProfileCard, ProfileShell } from '@/components/profile/ProfileShell'
@@ -17,6 +19,7 @@ import { useAuth } from '@/hooks/useAuth'
 export function ProfileSecurityPage() {
   const { t } = useTranslation()
   const { logoutAll } = useAuth()
+  const mainSite = getMainSite()
   const [showLogoutAllConfirm, setShowLogoutAllConfirm] = useState(false)
   const [isLoggingOutAll, setIsLoggingOutAll] = useState(false)
 
@@ -35,7 +38,7 @@ export function ProfileSecurityPage() {
   return (
     <ProfileShell section="security" title={t('profile.nav.security')}>
       <ProfileCard>
-        <PasskeyManager />
+        {mainSite ? <MainSitePasskeysNotice mainSite={mainSite} /> : <PasskeyManager />}
       </ProfileCard>
 
       <ProfileCard>

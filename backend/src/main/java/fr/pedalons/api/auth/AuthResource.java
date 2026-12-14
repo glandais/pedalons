@@ -17,6 +17,7 @@ import fr.pedalons.dto.auth.response.RefreshResult;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.auth.AuthService;
 import fr.pedalons.service.auth.RefreshTokenCookieFactory;
+import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -48,11 +49,17 @@ public class AuthResource {
 
   @POST
   @Path("/register")
+  @MainSiteOnly
   @PermitAll
   @Operation(
       summary = "Register new user",
       description = "Register a new user. A verification email will be sent.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Registration initiated, verification email sent",
@@ -75,6 +82,7 @@ public class AuthResource {
 
   @POST
   @Path("/verify-email/preview")
+  @MainSiteOnly
   @PermitAll
   @Operation(
       summary = "Read a verification link",
@@ -82,6 +90,11 @@ public class AuthResource {
           "The address a sign-up or address-change link verifies, and what following it does."
               + " Does not spend the link: the page shows the address before anything happens.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "The link is valid",
@@ -97,6 +110,7 @@ public class AuthResource {
 
   @POST
   @Path("/verify-email")
+  @MainSiteOnly
   @PermitAll
   @Operation(
       summary = "Activate an account",
@@ -104,6 +118,11 @@ public class AuthResource {
           "Complete a sign-up from its verification link: the password is chosen here, then the"
               + " new account is signed in.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Account created and signed in",
@@ -128,6 +147,7 @@ public class AuthResource {
 
   @POST
   @Path("/confirm-email-change")
+  @MainSiteOnly
   @PermitAll
   @Operation(
       summary = "Confirm a new address",
@@ -135,6 +155,11 @@ public class AuthResource {
           "Apply an address change from its link. Opens no session: a signed-in client refreshes"
               + " its user.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(responseCode = "204", description = "Address changed"),
     @APIResponse(
         responseCode = "400",
@@ -151,11 +176,17 @@ public class AuthResource {
 
   @POST
   @Path("/otp")
+  @MainSiteOnly
   @PermitAll
   @Operation(
       summary = "Request OTP",
       description = "Send a 6-digit OTP code to the user's email for passwordless login")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "OTP sent (if email exists)",
@@ -168,9 +199,15 @@ public class AuthResource {
 
   @POST
   @Path("/otp/verify")
+  @MainSiteOnly
   @PermitAll
   @Operation(summary = "Verify OTP", description = "Verify OTP code and authenticate")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Login successful",
@@ -195,9 +232,15 @@ public class AuthResource {
 
   @POST
   @Path("/login")
+  @MainSiteOnly
   @PermitAll
   @Operation(summary = "Login with password", description = "Authenticate using email and password")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Login successful",
@@ -228,29 +271,41 @@ public class AuthResource {
 
   @POST
   @Path("/forgot-password")
+  @MainSiteOnly
   @PermitAll
   @Operation(
       summary = "Request password reset",
       description = "Send a 6-digit code to the user's email to reset their password")
   @APIResponses({
     @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
         responseCode = "200",
         description = "Reset code sent (if email exists)",
         content = @Content(schema = @Schema(implementation = MessageResponse.class)))
   })
   public Response forgotPassword(@Valid ForgotPasswordRequest request) {
-    authService.requestPasswordReset(request.email());
+    authService.requestPasswordReset(request.email(), request.returnTo());
     return Response.ok(new MessageResponse("If the email exists, a reset code has been sent"))
         .build();
   }
 
   @POST
   @Path("/reset-password")
+  @MainSiteOnly
   @PermitAll
   @Operation(
       summary = "Reset password",
       description = "Verify the reset token and set a new password")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Password reset, logged in",
@@ -331,6 +386,7 @@ public class AuthResource {
 
   @POST
   @Path("/email/change-request")
+  @MainSiteOnly
   @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
@@ -339,6 +395,11 @@ public class AuthResource {
           "Change the signed-in user's email address. Sends a verification link to the new"
               + " address; the change applies once that link is followed.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Verification email sent to the new address",
@@ -393,12 +454,6 @@ public class AuthResource {
   }
 
   private String getClientIp(@Nullable String forwardedFor, @Nullable String realIp) {
-    if (forwardedFor != null && !forwardedFor.isBlank()) {
-      return forwardedFor.split(",")[0].trim();
-    }
-    if (realIp != null && !realIp.isBlank()) {
-      return realIp;
-    }
-    return "unknown";
+    return ClientIps.of(forwardedFor, realIp);
   }
 }

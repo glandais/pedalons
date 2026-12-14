@@ -1,4 +1,5 @@
 import type { AnalyticsConfigDto } from './analyticsConfigDto.ts'
+import type { MainSiteDto } from './mainSiteDto.ts'
 import type { MapCenterDto } from './mapCenterDto.ts'
 import type { MapStyleDto } from './mapStyleDto.ts'
 import type { MapTerrainDto } from './mapTerrainDto.ts'
@@ -8,7 +9,7 @@ import type { WebPushConfigDto } from './webPushConfigDto.ts'
  * Application configuration
  */
 export interface ConfigDto {
-  /** WebAuthn Relying Party ID (effective host) */
+  /** WebAuthn Relying Party ID: the main site's host, on an alias too */
   webAuthnRpId: string
   /** Application name */
   appName: string
@@ -34,4 +35,6 @@ export interface ConfigDto {
   analytics?: AnalyticsConfigDto
   /** Whether this deployment sends the routes of a member's rides to their GPS services on its own (GpsServiceConnectionDto.autoSync). When false the clients offer no switch: it would promise a sending that never happens. */
   gpsAutoSyncEnabled: boolean
+  /** On a team's own domain (an alias): the main site, where signing in, signing up, password resets and passkeys happen. Null on the main site. */
+  mainSite?: MainSiteDto
 }

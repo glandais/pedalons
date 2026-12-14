@@ -8,6 +8,9 @@ import 'package:retrofit/error_logger.dart';
 
 import '../models/activate_account_request.dart';
 import '../models/auth_response.dart';
+import '../models/central_sign_in_authorize_request.dart';
+import '../models/central_sign_in_redirect_dto.dart';
+import '../models/central_sign_in_request_dto.dart';
 import '../models/email_change_request.dart';
 import '../models/email_link_preview_response.dart';
 import '../models/forgot_password_request.dart';
@@ -25,6 +28,49 @@ part 'authentication_client.g.dart';
 abstract class AuthenticationClient {
   factory AuthenticationClient(Dio dio, {String? baseUrl}) =
       _AuthenticationClient;
+
+  /// Read a team site's sign-in request.
+  ///
+  /// Called by the main site's sign-in screen with the parameters /api/auth/central/start put on it: which team site asks, and where « Annuler » goes. Anonymous: the screen shows it before anyone signs in. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+  @GET('/api/auth/central/authorize')
+  Future<CentralSignInRequestDto> centralSignInRequest({
+    @Query('client_id') String? clientId,
+    @Query('code_challenge') String? codeChallenge,
+    @Query('code_challenge_method') String? codeChallengeMethod,
+    @Query('state') String? state,
+  });
+
+  /// Sign a team site in as the current member.
+  ///
+  /// The member confirmed on the main site: mints a two-minute, single-use code for the team site's callback and answers where to send the browser. Only the member's own session of the site may call it, never an application's or a device's token. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/auth/central/authorize')
+  Future<CentralSignInRedirectDto> authorizeCentralSignIn({
+    @Body() required CentralSignInAuthorizeRequest body,
+  });
+
+  /// Finish signing in on a team's own domain.
+  ///
+  /// Where the main site sends the browser back with a code. Exchanges it here, inside the server, against the cookie /api/auth/central/start set in this browser, then opens a session of this site and sends the browser back to the page it came from. A navigation, never an API call. Any failure sends the browser to the sign-in page with signin_error.
+  @GET('/api/auth/central/callback')
+  Future<void> completeCentralSignIn({
+    @Query('code') String? code,
+    @Query('error') String? error,
+    @Query('iss') String? iss,
+    @Query('state') String? state,
+    @Header('X-Forwarded-For') String? xForwardedFor,
+    @Header('X-Real-IP') String? xRealIp,
+  });
+
+  /// Start signing in on a team's own domain.
+  ///
+  /// On a team's own domain (an alias): sets a short cookie binding this browser to the sign-in, and sends it to the main site's sign-in screen, which hands a code back to /api/auth/central/callback. A navigation, never an API call. On the main site: sends the browser to its sign-in page.
+  @GET('/api/auth/central/start')
+  Future<void> startCentralSignIn({
+    @Query('mode') String? mode,
+    @Query('next') String? next,
+  });
 
   /// Confirm a new address.
   ///

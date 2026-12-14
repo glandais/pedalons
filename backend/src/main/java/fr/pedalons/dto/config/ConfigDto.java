@@ -8,7 +8,9 @@ import org.jspecify.annotations.Nullable;
 @Schema(description = "Application configuration")
 @ValidateSchema
 public record ConfigDto(
-    @Schema(description = "WebAuthn Relying Party ID (effective host)", required = true)
+    @Schema(
+            description = "WebAuthn Relying Party ID: the main site's host, on an alias too",
+            required = true)
         String webAuthnRpId,
     @Schema(description = "Application name", required = true) String appName,
     @Schema(description = "Single team mode - team creation disabled", required = true)
@@ -76,4 +78,10 @@ public record ConfigDto(
                     + " on its own (GpsServiceConnectionDto.autoSync). When false the clients offer"
                     + " no switch: it would promise a sending that never happens.",
             required = true)
-        boolean gpsAutoSyncEnabled) {}
+        boolean gpsAutoSyncEnabled,
+    @Nullable
+        @Schema(
+            description =
+                "On a team's own domain (an alias): the main site, where signing in, signing up,"
+                    + " password resets and passkeys happen. Null on the main site.")
+        MainSiteDto mainSite) {}

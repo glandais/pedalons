@@ -4,6 +4,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'central_return_request.dart';
+
 part 'register_request.freezed.dart';
 part 'register_request.g.dart';
 
@@ -19,6 +21,9 @@ abstract class RegisterRequest with _$RegisterRequest {
 
     /// The member accepted the terms of service. Required, and must be true: the sign-up form asks for it with a checkbox.
     required bool acceptTerms,
+
+    /// Only from the main site's sign-in screen opened by a team site: where to go back once the e-mailed link is followed (docs/LEDGER_*.md API-269). Ignored when it names no usable team site.
+    CentralReturnRequest? returnTo,
   }) = _RegisterRequest;
 
   factory RegisterRequest.fromJson(Map<String, Object?> json) =>

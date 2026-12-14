@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { TransactionalCard } from '@/components/common/TransactionalCard'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
@@ -7,11 +8,16 @@ import { IconMail } from '@tabler/icons-react'
 import { Stack, Button, TextInput } from '@mantine/core'
 import { paths } from '@/config/paths'
 import { forgotPassword } from '@/api/endpoints/authentication/authentication'
+import { centralQuery, centralReturnOf, readCentralContext } from '@/lib/centralSignIn'
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation()
   const [isLoading, setIsLoading] = useState(false)
   const [sent, setSent] = useState(false)
+  // Opened from the main site's sign-in screen of a team site: the mailed link leads back there
+  // (docs/LEDGER_*.md API-269, WEB-317).
+  const location = useLocation()
+  const ctx = useMemo(() => readCentralContext(location.search), [location.search])
 
   const form = useForm({
     initialValues: { email: '' },
@@ -24,7 +30,7 @@ export function ForgotPasswordPage() {
   const handleSubmit = async (values: { email: string }) => {
     setIsLoading(true)
     try {
-      await forgotPassword(values)
+      await forgotPassword({ ...values, ...(ctx && { returnTo: centralReturnOf(ctx) }) })
       setSent(true)
     } catch (error: unknown) {
       console.error('Forgot password request failed', error)
@@ -34,7 +40,10 @@ export function ForgotPasswordPage() {
     }
   }
 
-  const back = { label: t('auth.forgotPassword.backToLogin'), to: paths.login() }
+  const back = {
+    label: t('auth.forgotPassword.backToLogin'),
+    to: ctx ? `${paths.centralLogin()}?${centralQuery(ctx)}` : paths.login(),
+  }
 
   if (sent) {
     return (

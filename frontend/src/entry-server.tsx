@@ -45,6 +45,7 @@ import { buildSitemapXml } from './lib/sitemap'
 import { listTeams } from './api/endpoints/teams/teams'
 import { TeamSortBy, SortDirection } from './api/dto'
 import { buildLlmsTxt } from './lib/llmsTxt'
+import { aliasAuthRedirect } from './lib/centralSignIn'
 
 // Bridge the SSR per-request store (AsyncLocalStorage) to the client-safe getter used by
 // axiosInstance / appConfig / locale-context. Called once at module load.
@@ -196,6 +197,16 @@ export async function render(
       const pathname = sepIdx === -1 ? url : url.slice(0, sepIdx)
       const suffix = sepIdx === -1 ? '' : url.slice(sepIdx)
       const routerUrl = pinned ? toRouter(pathname) + suffix : url
+
+      // A team's own domain (an alias) hands signing in, signing up and the pages that only the main
+      // site serves over to it (docs/LEDGER_*.md API-269, WEB-317): a redirect, before any route runs.
+      const handoff = aliasAuthRedirect({
+        pathname,
+        search: suffix,
+        mainSite: store.config?.mainSite,
+        signedIn: !!session?.user,
+      })
+      if (handoff) return { redirect: handoff, statusCode: 302 }
 
       const context = await handler.query(
         new Request(`${origin}${routerUrl}`, { headers: new Headers(headers) })

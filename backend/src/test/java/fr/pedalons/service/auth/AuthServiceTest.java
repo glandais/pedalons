@@ -66,7 +66,7 @@ class AuthServiceTest extends AbstractBaseTest {
 
   @Test
   void register_shouldCreateVerificationToken() {
-    RegisterRequest request = new RegisterRequest("new@example.com", "New User", true);
+    RegisterRequest request = new RegisterRequest("new@example.com", "New User", true, null);
 
     authService.register(request);
 
@@ -79,7 +79,7 @@ class AuthServiceTest extends AbstractBaseTest {
 
   @Test
   void register_shouldSendVerificationEmail() {
-    RegisterRequest request = new RegisterRequest("new@example.com", "New User", true);
+    RegisterRequest request = new RegisterRequest("new@example.com", "New User", true, null);
 
     authService.register(request);
 
@@ -91,7 +91,7 @@ class AuthServiceTest extends AbstractBaseTest {
   /** Same limit as the code and the reset (docs/LEDGER_*.md SEC-59): silent, last link kept. */
   @Test
   void register_overTheLimit_sendsNothingAndKeepsTheLastLink() {
-    RegisterRequest request = new RegisterRequest("spam@example.com", "Spam Target", true);
+    RegisterRequest request = new RegisterRequest("spam@example.com", "Spam Target", true, null);
     for (int i = 0; i < 3; i++) {
       authService.register(request);
     }
@@ -119,7 +119,7 @@ class AuthServiceTest extends AbstractBaseTest {
   @Test
   void register_shouldThrowIfEmailExists() {
     dataService.createVerifiedUser("existing@example.com", "Existing User");
-    RegisterRequest request = new RegisterRequest("existing@example.com", "New User", true);
+    RegisterRequest request = new RegisterRequest("existing@example.com", "New User", true, null);
 
     assertThrows(BadRequestException.class, () -> authService.register(request));
   }
@@ -132,7 +132,7 @@ class AuthServiceTest extends AbstractBaseTest {
     dataService.createAuthToken(
         "test@example.com", "old-hash", AuthTokenType.EMAIL_VERIFICATION, expiresAt);
 
-    RegisterRequest request = new RegisterRequest("test@example.com", "Test User", true);
+    RegisterRequest request = new RegisterRequest("test@example.com", "Test User", true, null);
     authService.register(request);
 
     // Old token should be invalidated

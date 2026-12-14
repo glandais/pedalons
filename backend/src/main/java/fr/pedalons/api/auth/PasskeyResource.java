@@ -9,6 +9,7 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.auth.AuthService;
 import fr.pedalons.service.auth.PasskeyService;
 import fr.pedalons.service.auth.RefreshTokenCookieFactory;
+import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -41,12 +42,18 @@ public class PasskeyResource {
 
   @GET
   @Path("/registration-options")
+  @MainSiteOnly
   @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Get registration options",
       description = "Get WebAuthn options for registering a new passkey")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(responseCode = "200", description = "Registration options"),
     @APIResponse(
         responseCode = "401",
@@ -60,12 +67,18 @@ public class PasskeyResource {
 
   @POST
   @Path("/register")
+  @MainSiteOnly
   @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "Register passkey",
       description = "Verify and register a new passkey for the current user")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Passkey registered",
@@ -87,11 +100,19 @@ public class PasskeyResource {
 
   @POST
   @Path("/authentication-options")
+  @MainSiteOnly
   @PermitAll
   @Operation(
       summary = "Get authentication options",
       description = "Get WebAuthn options for authenticating with a passkey")
-  @APIResponses({@APIResponse(responseCode = "200", description = "Authentication options")})
+  @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(responseCode = "200", description = "Authentication options")
+  })
   public Response getAuthenticationOptions(@Valid @Nullable PasskeyAuthenticationRequest request) {
     String email = request != null ? request.email() : null;
     Map<String, Object> options = passkeyService.generateAuthenticationOptions(email);
@@ -100,6 +121,7 @@ public class PasskeyResource {
 
   @POST
   @Path("/authenticate")
+  @MainSiteOnly
   @PermitAll
   @Operation(summary = "Authenticate with passkey", description = "Authenticate using a passkey")
   @APIResponses({

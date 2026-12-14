@@ -59,6 +59,13 @@ public class DomainResolver {
     return site;
   }
 
+  /** As {@link #getResolvedSite()}, null when the host resolves to nothing (docs/LEDGER_*.md API-269). */
+  @Public
+  public @Nullable ResolvedSite getResolvedSiteNullable() {
+    init();
+    return site;
+  }
+
   @Public
   public String getEffectiveBaseUrl() {
     return getResolvedSite().effectiveBaseUrl();

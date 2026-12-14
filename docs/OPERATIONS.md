@@ -140,6 +140,9 @@ each safe while the previous release still runs beside it for a minute:
 | `API-268`, `PEDALONS_AUTH_JWT_OIDC_FORM` absent or `false` | previous (plus a `kid` header it ignores) | yes | yes |
 | `API-268`, `PEDALONS_AUTH_JWT_OIDC_FORM=true` | new | yes | yes |
 
+Once an alias exists (`API-269`), going back to the setting off no longer refreshes or opens any session of an alias
+(a token without `sid` could not be tied to its alias): the members of the alias sign in again once the setting is back on.
+
 **Before step 1**, read-only, staging then production:
 
 ```bash
@@ -227,6 +230,52 @@ deletes any code whose `client_id` is in no `oauth_clients` row **of the person'
 | back to lot 2 afterwards | Yes, no migration (`V123` already ran). **Revoke first**: during the rollback the previous code accepts any `redirect_uri`, and an application that took a declared client's public `client_id` (shown on every consent screen) holds an `oauth:pdl_…` session that is not an orphan. Replace `<start of the rollback>` and run: `update auth_sessions set revoked = true, revoked_at = now() where revoked = false and starts_with(device_client, 'oauth:') and (created_at >= '<start of the rollback>' or not exists (select 1 from oauth_clients c where c.client_id = substr(device_client, 7)));` — the people concerned authorize again |
 | to before `API-268` | Only by the rules of « Token form »: never with the setting on |
 | an app with `MOB-248` in front of a backend without lot 2 | The consent screen reads « The request could not be checked »: hence the order above |
+
+### Team domains (aliases)
+
+A team's own domain (`DomainAlias`) signs its members in **through the main site** (`/api/auth/central/*`, ledger
+`API-269`, design in `backend/SECURITY.md`). Traefik needs nothing: its `/api` rule has no host, so
+`https://club.example/api/auth/central/*` reaches the backend and the rest goes to the site. Opening an alias is an
+operation of the host, in this order:
+
+1. **Prerequisites.** The club holds the DNS of the name and watches its expiry (a name bought back by someone else
+   receives its members' sign-ins: `backend/SECURITY.md`), and hosts nothing there that the platform does not run. Lot 3
+   is in production. **Step 2 of lot 1 is done** (« Token form »: `grep OIDC_FORM .env` shows `=true`); otherwise
+   `start` answers `signin_error=unavailable` and signs nobody in. `SEC-61` (the `refresh_token` cookie without the
+   `__Host-` prefix) is delivered.
+2. **DNS**: `A`/`AAAA` (or `CNAME`) of the name to the host.
+3. **Caddy**, a block per alias **that imports the access-log snippet** (without it the `callback`'s `code`, `state`, `next`
+   and `Location` are written in clear, and `/count` is logged):
+
+```caddyfile
+club.example {
+	import pedalons_access_log pedalons-access
+	reverse_proxy 127.0.0.1:8090
+}
+```
+
+   On staging: `header X-Robots-Tag "noindex, nofollow"`, `pedalons_access_log pedalons-staging-access` and
+   `reverse_proxy 127.0.0.1:8089`. The snippet already masks `code`, `state` and `next` and deletes `Location` and
+   `Referer`: nothing to add (`client_id`, `code_challenge` and `iss` are no secrets), and the `log default` of the error
+   log covers the block. Then `caddy validate`, `chown caddy:caddy` of the new log files (the known trap),
+   `systemctl reload caddy`.
+4. **Platform > Domains > the domain > Aliases**: host name, team, name, and a **base address of exactly
+   `https://<host name>`** (refused otherwise: `DOMAIN_ALIAS_BASE_URL_INVALID`).
+5. **Check**: `curl -sI https://<alias>/connexion` answers `302`, `location: /api/auth/central/start?next=%2F`;
+   `curl -sI https://<alias>/api/auth/central/start` answers `302` to
+   `https://<main domain>/connexion/site?…` with `set-cookie: __Host-central_signin=…; path=/; …; secure; httponly;
+   samesite=lax`; sign in end to end; then `tail /var/log/caddy/<file>-access.log`: the callback's line carries
+   `code=REDACTED&state=REDACTED`, and no `Location`.
+6. **Cutting an alias** (club gone, name lost, doubtful DNS): Platform > Aliases > deactivate (or delete). Its sessions are
+   revoked, their access tokens refused and its pending codes deleted at once; reactivating reopens nothing. Then remove
+   the Caddy block. If a hijack is suspected, what the sessions did before the cut remains (invitations, roles, webhooks,
+   calendar tokens, notification devices, content): reread those of the alias's teams and warn its members.
+
+**Rolling back** (`scripts/deploy.sh --rev`): from lot 3 to lot 2 is allowed, with no migration (`V124` stays, its
+columns ignored). **If an alias exists**, it gets its local sign-in screen and host passkeys back, and its central
+sessions become renewable anywhere in the domain: open no alias, and create no passkey on one, while rolled back (such a
+passkey would stop working on returning to lot 3). From lot 2 to lot 3 again is allowed. Lot 3 is deployed after lot 2 is
+in production and checked; no alias of production exists, so the deployment changes nothing observable on the main site.
 
 ### Signed imgproxy URLs
 
@@ -769,6 +818,9 @@ none: `curl -s -o /dev/null "https://$h/count?p=/log-check"` for each host, then
 on the production host on 29 September 2026 (ledger `OPS-6`). The short TTL of the tile token is
 what makes any line written before that inert, and the reason that TTL must never be raised to
 hours.
+
+The block of a **team's own domain** (an alias) must import the same snippet: it carries the `callback` of the
+central sign-in, whose `code`, `state` and `next` the snippet masks (see « Team domains (aliases) », ledger `API-269`).
 
 ### Ride weather (Open-Meteo)
 

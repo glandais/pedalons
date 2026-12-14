@@ -304,3 +304,11 @@ context — and never a token saved and shared:
   `refreshHeld(auth)` / `meFromSession(auth)` keep it in the object; `rawDocument`/`hostDocument`
   do the same for a cookie built by `sessionCookie(auth)`. A bare token string can be refreshed
   once.
+- **A session of an alias** (`pin-e2e.localhost`, `planner-pin-e2e.localhost`) is never obtained by a
+  `login` there: nobody signs in on an alias, `POST /api/auth/login` and the other ways in answer
+  403 `SIGN_IN_ON_MAIN_SITE` (ledger `API-269`, `WEB-317`). `centralSessionOn(host, auth)` opens one
+  the way a browser does — the alias's `start`, the confirmation on the main site, the `callback` —
+  over HTTP, and `signInOn(context, aliasHost, auth)` uses it. That session belongs to its alias:
+  a session of `localhost` is worth nothing on it, and its access token is worth nothing on
+  `localhost`. The binding cookie is `__Host-central_signin` (the stack runs `%prod`, `Secure`);
+  Chromium accepts it from `http://*.localhost`, which `central-sign-in.e2e.ts` checks.

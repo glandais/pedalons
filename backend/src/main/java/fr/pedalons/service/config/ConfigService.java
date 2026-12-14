@@ -3,11 +3,13 @@ package fr.pedalons.service.config;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.dto.config.AnalyticsConfigDto;
 import fr.pedalons.dto.config.ConfigDto;
+import fr.pedalons.dto.config.MainSiteDto;
 import fr.pedalons.dto.config.MapCenterDto;
 import fr.pedalons.dto.config.MapTerrainDto;
 import fr.pedalons.dto.config.WebPushConfigDto;
 import fr.pedalons.infrastructure.push.FcmClient;
 import fr.pedalons.repository.team.TeamRepository;
+import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.ResolvedSite;
 import fr.pedalons.service.security.annotation.Public;
@@ -86,7 +88,9 @@ public class ConfigService {
     // so the cartography fields cost no query the endpoint was not already paying.
     Optional<Team> siteTeam = siteTeam(site);
     return new ConfigDto(
-        site.effectiveHost(),
+        // One relying party for every host of the domain: the main site's (docs/LEDGER_*.md
+        // API-269).
+        site.domain().getDomain(),
         site.effectiveName(),
         site.singleTeam(),
         // Read off the parent domain, not the alias: the flag governs the GPX tools, which are
@@ -100,7 +104,10 @@ public class ConfigService {
         minSupportedAppVersion.filter(version -> !version.isBlank()).orElse(null),
         webPush(),
         analytics(analyticsCountPath),
-        gpsAutoSyncEnabled);
+        gpsAutoSyncEnabled,
+        site.isAlias()
+            ? new MainSiteDto(site.domain().getName(), Issuers.of(site.domain()))
+            : null);
   }
 
   /**

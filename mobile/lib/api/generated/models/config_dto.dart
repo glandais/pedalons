@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'analytics_config_dto.dart';
+import 'main_site_dto.dart';
 import 'map_center_dto.dart';
 import 'map_style_dto.dart';
 import 'map_terrain_dto.dart';
@@ -17,7 +18,7 @@ part 'config_dto.g.dart';
 @Freezed()
 abstract class ConfigDto with _$ConfigDto {
   const factory ConfigDto({
-    /// WebAuthn Relying Party ID (effective host)
+    /// WebAuthn Relying Party ID: the main site's host, on an alias too
     required String webAuthnRpId,
 
     /// Application name
@@ -55,6 +56,9 @@ abstract class ConfigDto with _$ConfigDto {
 
     /// Where the site counts its page views. Null when the deployment measures no audience — the site then sends nothing. The mobile app ignores it.
     AnalyticsConfigDto? analytics,
+
+    /// On a team's own domain (an alias): the main site, where signing in, signing up, password resets and passkeys happen. Null on the main site.
+    MainSiteDto? mainSite,
   }) = _ConfigDto;
 
   factory ConfigDto.fromJson(Map<String, Object?> json) =>

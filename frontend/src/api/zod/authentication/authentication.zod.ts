@@ -1,6 +1,102 @@
 import * as zod from 'zod'
 
 /**
+ * Called by the main site's sign-in screen with the parameters /api/auth/central/start put on it: which team site asks, and where « Annuler » goes. Anonymous: the screen shows it before anyone signs in. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Read a team site's sign-in request
+ */
+export const CentralSignInRequestQueryParams = zod.object({
+  client_id: zod.string().optional(),
+  code_challenge: zod.string().optional(),
+  code_challenge_method: zod.string().optional(),
+  state: zod.string().optional(),
+})
+
+export const CentralSignInRequestResponse = zod
+  .object({
+    siteName: zod.string().describe("The team site's name, as the platform registered it"),
+    siteHost: zod.string().describe("The team site's host, where the browser goes back"),
+    cancelUri: zod
+      .string()
+      .describe('Where « Annuler » sends the browser: the team site, signed out'),
+  })
+  .describe("What the main site's sign-in screen shows for a team site's request")
+
+/**
+ * The member confirmed on the main site: mints a two-minute, single-use code for the team site's callback and answers where to send the browser. Only the member's own session of the site may call it, never an application's or a device's token. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Sign a team site in as the current member
+ */
+export const authorizeCentralSignInBodyClientIdMax = 40
+
+export const authorizeCentralSignInBodyClientIdRegExp = new RegExp('\\S')
+export const authorizeCentralSignInBodyStateMax = 100
+
+export const authorizeCentralSignInBodyStateRegExp = new RegExp('\\S')
+export const authorizeCentralSignInBodyCodeChallengeMax = 100
+
+export const authorizeCentralSignInBodyCodeChallengeRegExp = new RegExp('\\S')
+export const authorizeCentralSignInBodyCodeChallengeMethodMax = 10
+
+export const authorizeCentralSignInBodyCodeChallengeMethodRegExp = new RegExp('\\S')
+
+export const AuthorizeCentralSignInBody = zod
+  .object({
+    clientId: zod
+      .string()
+      .max(authorizeCentralSignInBodyClientIdMax)
+      .regex(authorizeCentralSignInBodyClientIdRegExp)
+      .describe('alias:<id>, from the request'),
+    state: zod
+      .string()
+      .max(authorizeCentralSignInBodyStateMax)
+      .regex(authorizeCentralSignInBodyStateRegExp),
+    codeChallenge: zod
+      .string()
+      .max(authorizeCentralSignInBodyCodeChallengeMax)
+      .regex(authorizeCentralSignInBodyCodeChallengeRegExp),
+    codeChallengeMethod: zod
+      .string()
+      .max(authorizeCentralSignInBodyCodeChallengeMethodMax)
+      .regex(authorizeCentralSignInBodyCodeChallengeMethodRegExp)
+      .describe('S256'),
+  })
+  .describe('The member confirms signing a team site in')
+
+export const AuthorizeCentralSignInResponse = zod
+  .object({
+    redirectUri: zod.string(),
+  })
+  .describe("Where to send the browser: the team site's callback, with a code")
+
+/**
+ * Where the main site sends the browser back with a code. Exchanges it here, inside the server, against the cookie /api/auth/central/start set in this browser, then opens a session of this site and sends the browser back to the page it came from. A navigation, never an API call. Any failure sends the browser to the sign-in page with signin_error.
+ * @summary Finish signing in on a team's own domain
+ */
+export const CompleteCentralSignInQueryParams = zod.object({
+  code: zod.string().optional(),
+  error: zod.string().optional(),
+  iss: zod.string().optional(),
+  state: zod.string().optional(),
+})
+
+export const CompleteCentralSignInHeader = zod.object({
+  'X-Forwarded-For': zod.string().optional(),
+  'X-Real-IP': zod.string().optional(),
+})
+
+export const CompleteCentralSignInResponse = zod.void()
+
+/**
+ * On a team's own domain (an alias): sets a short cookie binding this browser to the sign-in, and sends it to the main site's sign-in screen, which hands a code back to /api/auth/central/callback. A navigation, never an API call. On the main site: sends the browser to its sign-in page.
+ * @summary Start signing in on a team's own domain
+ */
+export const StartCentralSignInQueryParams = zod.object({
+  mode: zod.string().optional(),
+  next: zod.string().optional(),
+})
+
+export const StartCentralSignInResponse = zod.void()
+
+/**
  * Apply an address change from its link. Opens no session: a signed-in client refreshes its user.
  * @summary Confirm a new address
  */
@@ -51,6 +147,10 @@ export const RequestEmailChangeResponse = zod
 export const forgotPasswordBodyEmailMax = 250
 
 export const forgotPasswordBodyEmailRegExp = new RegExp('\\S')
+export const forgotPasswordBodyReturnToClientIdMax = 40
+
+export const forgotPasswordBodyReturnToClientIdRegExp = new RegExp('\\S')
+export const forgotPasswordBodyReturnToNextMax = 1000
 
 export const ForgotPasswordBody = zod
   .object({
@@ -59,6 +159,23 @@ export const ForgotPasswordBody = zod
       .max(forgotPasswordBodyEmailMax)
       .regex(forgotPasswordBodyEmailRegExp)
       .describe('Email address'),
+    returnTo: zod
+      .object({
+        clientId: zod
+          .string()
+          .max(forgotPasswordBodyReturnToClientIdMax)
+          .regex(forgotPasswordBodyReturnToClientIdRegExp)
+          .describe('alias:<id>, the client_id of the sign-in request'),
+        next: zod
+          .string()
+          .max(forgotPasswordBodyReturnToNextMax)
+          .optional()
+          .describe('A path on that site'),
+      })
+      .optional()
+      .describe(
+        "Only from the main site's sign-in screen opened by a team site: where to go back once the e-mailed link is followed (docs/LEDGER_*.md API-269). Ignored when it names no usable team site."
+      ),
   })
   .describe('Forgot password request')
 
@@ -206,6 +323,15 @@ export const LoginWithPasswordResponse = zod
       .optional()
       .describe(
         'Refresh token, for mobile clients; absent when the request comes from a browser (it sent an Origin header), which has the HttpOnly cookie. On a refresh, the rotated token — absent when the refresh came within the grace of a rotation made by another one, whose token stands.'
+      ),
+    continueTo: zod
+      .object({
+        siteName: zod.string().describe("The team site's name"),
+        url: zod.string().describe('Open it to sign the team site in'),
+      })
+      .optional()
+      .describe(
+        'After an activation or a password reset started on a team site: where to continue. Absent otherwise (docs/LEDGER_*.md API-269).'
       ),
   })
   .describe('Authentication response')
@@ -383,6 +509,15 @@ export const VerifyOtpResponse = zod
       .describe(
         'Refresh token, for mobile clients; absent when the request comes from a browser (it sent an Origin header), which has the HttpOnly cookie. On a refresh, the rotated token — absent when the refresh came within the grace of a rotation made by another one, whose token stands.'
       ),
+    continueTo: zod
+      .object({
+        siteName: zod.string().describe("The team site's name"),
+        url: zod.string().describe('Open it to sign the team site in'),
+      })
+      .optional()
+      .describe(
+        'After an activation or a password reset started on a team site: where to continue. Absent otherwise (docs/LEDGER_*.md API-269).'
+      ),
   })
   .describe('Authentication response')
 
@@ -504,6 +639,15 @@ export const RefreshResponse = zod
       .describe(
         'Refresh token, for mobile clients; absent when the request comes from a browser (it sent an Origin header), which has the HttpOnly cookie. On a refresh, the rotated token — absent when the refresh came within the grace of a rotation made by another one, whose token stands.'
       ),
+    continueTo: zod
+      .object({
+        siteName: zod.string().describe("The team site's name"),
+        url: zod.string().describe('Open it to sign the team site in'),
+      })
+      .optional()
+      .describe(
+        'After an activation or a password reset started on a team site: where to continue. Absent otherwise (docs/LEDGER_*.md API-269).'
+      ),
   })
   .describe('Authentication response')
 
@@ -518,6 +662,10 @@ export const registerBodyDisplayNameMin = 1
 export const registerBodyDisplayNameMax = 200
 
 export const registerBodyDisplayNameRegExp = new RegExp('\\S')
+export const registerBodyReturnToClientIdMax = 40
+
+export const registerBodyReturnToClientIdRegExp = new RegExp('\\S')
+export const registerBodyReturnToNextMax = 1000
 
 export const RegisterBody = zod
   .object({
@@ -536,6 +684,23 @@ export const RegisterBody = zod
       .boolean()
       .describe(
         'The member accepted the terms of service. Required, and must be true: the sign-up form asks for it with a checkbox.'
+      ),
+    returnTo: zod
+      .object({
+        clientId: zod
+          .string()
+          .max(registerBodyReturnToClientIdMax)
+          .regex(registerBodyReturnToClientIdRegExp)
+          .describe('alias:<id>, the client_id of the sign-in request'),
+        next: zod
+          .string()
+          .max(registerBodyReturnToNextMax)
+          .optional()
+          .describe('A path on that site'),
+      })
+      .optional()
+      .describe(
+        "Only from the main site's sign-in screen opened by a team site: where to go back once the e-mailed link is followed (docs/LEDGER_*.md API-269). Ignored when it names no usable team site."
       ),
   })
   .describe('User registration request')
@@ -687,6 +852,15 @@ export const ResetPasswordResponse = zod
       .describe(
         'Refresh token, for mobile clients; absent when the request comes from a browser (it sent an Origin header), which has the HttpOnly cookie. On a refresh, the rotated token — absent when the refresh came within the grace of a rotation made by another one, whose token stands.'
       ),
+    continueTo: zod
+      .object({
+        siteName: zod.string().describe("The team site's name"),
+        url: zod.string().describe('Open it to sign the team site in'),
+      })
+      .optional()
+      .describe(
+        'After an activation or a password reset started on a team site: where to continue. Absent otherwise (docs/LEDGER_*.md API-269).'
+      ),
   })
   .describe('Authentication response')
 
@@ -832,6 +1006,15 @@ export const ActivateAccountResponse = zod
       .optional()
       .describe(
         'Refresh token, for mobile clients; absent when the request comes from a browser (it sent an Origin header), which has the HttpOnly cookie. On a refresh, the rotated token — absent when the refresh came within the grace of a rotation made by another one, whose token stands.'
+      ),
+    continueTo: zod
+      .object({
+        siteName: zod.string().describe("The team site's name"),
+        url: zod.string().describe('Open it to sign the team site in'),
+      })
+      .optional()
+      .describe(
+        'After an activation or a password reset started on a team site: where to continue. Absent otherwise (docs/LEDGER_*.md API-269).'
       ),
   })
   .describe('Authentication response')

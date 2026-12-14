@@ -75,7 +75,7 @@ class RegisterRateLimitRaceTest extends AbstractBaseTest {
             requestContext.activate();
             try {
               domainResolver.setDomainForTest(domain);
-              authService.register(new RegisterRequest(EMAIL, "Race Target", true));
+              authService.register(new RegisterRequest(EMAIL, "Race Target", true, null));
             } finally {
               requestContext.terminate();
             }

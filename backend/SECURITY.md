@@ -691,6 +691,60 @@ addresses; ten per account. Without a declared application, no code is issued.
 
 ---
 
+## Central sign-in of team domains (API-269)
+
+A team's own domain (a `DomainAlias`) authenticates nobody itself: it is an **internal client of the main site**
+(`client_id` `alias:<alias TSID>`, never in `oauth_clients`, a colon being reserved to internal clients). Four endpoints
+under `/api/auth/central` (`CentralSignInResource`, `CentralSignInService`): `start` and `callback` on the alias,
+`authorize` (read, anonymous; issue, `@MemberSessionOnly`) on the main site.
+
+- **One return address**, `<alias origin>/api/auth/central/callback`, whose origin must name exactly the alias's host
+  (`AliasUrls`, checked when the alias is saved and again on every use). Every redirect `Location` is absolute and built
+  from a validated value; `next` goes through the allow-list `SafeNextPath`, at `start`, in the cookie and again at the
+  callback.
+- **PKCE and `state` are drawn by the backend** at `start` and kept in the cookie **`__Host-central_signin`** of the alias
+  (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, 10 minutes). The verifier never leaves it; the exchange happens inside
+  the `callback` and nowhere else. **Why `__Host-`**: the threat is a forced sign-in into the *attacker's* account (login
+  CSRF): the attacker gets a valid cookie and code for their own account without effort, so everything rests on their
+  not being able to plant their cookie in the victim's browser. A neighbouring subdomain (hosted by a third party at the
+  club, or another alias of the same domain name) can plant `Domain=` cookies; the prefix forbids it. A signed cookie or
+  server-side state would not change this. The cookie is read under its prefixed name only (without the prefix only where
+  `pedalons.auth.cookie.secure` is false: dev and test).
+- **The code**: two minutes, hashed, single use, **burned before any check** (so a failed attempt cannot be replayed), one
+  pending per person and alias. Only `callback` exchanges it; `POST /api/oauth/token` finds no client for it, answers
+  `invalid_grant` and burns it; the callback in turn refuses the code of a declared client.
+- **Never a silent sign-in**: the main site's page always shows « Continue as … » to someone who arrives signed in, and
+  the issue requires the **bearer token**, never the cookie alone (`@MemberSessionOnly`: an application's or a meter's token
+  is refused). After a sign-in typed on that page itself the code goes out without another click.
+- **`@MainSiteOnly`** (`MainSiteFilter`): eighteen operations answer 403 `SIGN_IN_ON_MAIN_SITE` on an alias — password
+  and code sign-in, sign-up, verification, address change (request and confirmation), forgotten and reset password, the
+  four passkey ceremonies, the OAuth consent (read and issue), approval and refusal of a meter pairing. Still allowed:
+  `refresh`, `logout`, `logout-all`, passkey list and deletion, the meters' own calls. `MainSiteOnlyTest` checks by
+  reflection that no `@POST @PermitAll` method of `AuthResource` and `PasskeyResource` (bar `refresh` and `logout`) and
+  no `@MemberSessionOnly` method of `DeviceOAuthResource` lacks it.
+- **A session opened on an alias is bound to it** (`auth_sessions.alias_id`): it refreshes there only (a main-site session
+  does not refresh on an alias either), and its **access tokens are worth nothing elsewhere** — `LiveSession.aliasId`,
+  read with the session on every request by `CallerSession`, makes `DeviceSessionFilter` answer 401 on another host. One
+  direction only: a main-site token still works on an alias. A successful callback revokes the alias session whose cookie
+  it replaces. **No platform right on an alias** (`PedalonsQueryContext.isPlatformAdmin()` is false there).
+- **Passkeys have one RP ID**, the host of the parent domain, and are managed on the main site only.
+- **Prerequisite**: the binding relies on `sid`, which the site's token carries only in the target form of step 2 of
+  `API-268` (`pedalons.auth.jwt.oidc-form`). `start` therefore refuses (`signin_error=unavailable`) while it is off, and
+  no alias is opened before step 2 (`docs/OPERATIONS.md` « Team domains (aliases) »).
+- **Residual risk (accepted, plan question Q1)**: an alias host that escapes the club (hijacked DNS, an expired name bought
+  by someone else, a malicious operator) can, by phishing, collect **full sessions** of the account (all its teams of the
+  domain). Mitigations: the screen names the host, the return origin can only be the alias's, its sessions and tokens are
+  worth nothing elsewhere, nothing that would give a hold beyond the alias is allowed there. **Disabling or deleting the
+  alias** revokes its sessions, cuts their tokens at once and deletes its pending codes. What it does **not** erase is what
+  the sessions did while alive: invitations sent, roles changed, a webhook set (for an administrator), a calendar token
+  read, a notification device registered, content published, an account deleted. After a suspected hijack, reread the
+  invitations, roles and webhooks of the alias's teams and warn its members. Hence the rule: an alias only for a name
+  whose DNS the club holds and whose expiry it watches.
+- **Known gap**: the `refresh_token` cookie has no `__Host-` prefix, so a neighbouring subdomain can plant a session of
+  its own in a victim's browser on an alias (`SEC-61`, to deliver before the first production alias).
+
+---
+
 ## Moderation
 
 Members report content and other members (`fr.pedalons.service.moderation`). A report is filed in a team,

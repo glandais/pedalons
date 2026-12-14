@@ -19,7 +19,7 @@ mixin _$CreateDomainAliasRequest {
 /// Alias hostname
  String get hostname;/// Slug of the team to pin (must belong to the domain)
  String get teamSlug;/// Alias display name
- String get name;/// Base URL for the alias
+ String get name;/// Base URL for the alias: https://<hostname>, exactly (http only for a .localhost host)
  String get baseUrl;/// Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)
  String? get androidFingerprints;
 /// Create a copy of CreateDomainAliasRequest
@@ -233,7 +233,7 @@ class _CreateDomainAliasRequest implements CreateDomainAliasRequest {
 @override final  String teamSlug;
 /// Alias display name
 @override final  String name;
-/// Base URL for the alias
+/// Base URL for the alias: https://<hostname>, exactly (http only for a .localhost host)
 @override final  String baseUrl;
 /// Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)
 @override final  String? androidFingerprints;

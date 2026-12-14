@@ -82,7 +82,7 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
   public Optional<LiveSession> findLive(Long sessionId, Long userId) {
     return getEntityManager()
         .createQuery(
-            "select new fr.pedalons.repository.auth.LiveSession(s.id, s.deviceClient)"
+            "select new fr.pedalons.repository.auth.LiveSession(s.id, s.deviceClient, s.aliasId)"
                 + " from AuthSession s where s.id = :id and s.user.id = :userId"
                 + " and s.revoked = false and s.expiresAt > instant",
             LiveSession.class)
@@ -90,6 +90,12 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
         .setParameter("userId", userId)
         .getResultStream()
         .findFirst();
+  }
+
+  /** Ends every session opened through an alias's central sign-in (docs/LEDGER_*.md API-269). */
+  public int revokeByAlias(Long aliasId) {
+    return update(
+        "revoked = true, revokedAt = instant where aliasId = ?1 and revoked = false", aliasId);
   }
 
   /** Revokes a device session of this user; 0 when it is not one (or no longer live). */

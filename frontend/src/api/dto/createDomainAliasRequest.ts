@@ -20,7 +20,7 @@ export interface CreateDomainAliasRequest {
    */
   name: string
   /**
-   * Base URL for the alias
+   * Base URL for the alias: https://<hostname>, exactly (http only for a .localhost host)
    * @maxLength 500
    * @pattern \S
    */

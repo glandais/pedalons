@@ -24,6 +24,8 @@ public class CallerSession {
 
   @Inject AuthSessionRepository authSessionRepository;
 
+  @Inject DomainResolver domainResolver;
+
   private boolean resolved;
   private @Nullable LiveSession live;
 
@@ -43,12 +45,29 @@ public class CallerSession {
       if (sessionId != null && identity.getPrincipal() instanceof JsonWebToken jwt) {
         String userId = jwt.getClaim(TokenClaims.USER_ID);
         if (userId != null) {
-          live = authSessionRepository.findLive(sessionId, TsidUtils.toLong(userId)).orElse(null);
+          live =
+              authSessionRepository
+                  .findLive(sessionId, TsidUtils.toLong(userId))
+                  .filter(this::onItsOwnAlias)
+                  .orElse(null);
         }
       }
       resolved = true;
     }
     return Optional.ofNullable(live);
+  }
+
+  /**
+   * A session opened through an alias's central sign-in is alive on that alias only (docs/LEDGER_*.md
+   * API-269): its token names the parent domain, which every host of the domain accepts, so the
+   * binding is read here. One way: a session without an alias is not touched, on any host.
+   */
+  private boolean onItsOwnAlias(LiveSession session) {
+    if (session.aliasId() == null) {
+      return true;
+    }
+    ResolvedSite site = domainResolver.getResolvedSiteNullable();
+    return site != null && session.aliasId().equals(site.aliasId());
   }
 
   /**

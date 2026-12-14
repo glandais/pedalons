@@ -67,6 +67,13 @@ public class AuthSession {
   @Column(name = "device_client", length = 50)
   private @Nullable String deviceClient;
 
+  /**
+   * The alias whose central sign-in opened this session (docs/LEDGER_*.md API-269); refreshed there
+   * only. Null for the main site, the app, devices and applications.
+   */
+  @Column(name = "alias_id")
+  private @Nullable Long aliasId;
+
   @Column(name = "revoked", nullable = false)
   private boolean revoked = false;
 

@@ -23,6 +23,11 @@ public class OAuthAuthorizationCodeRepository implements PanacheRepository<OAuth
     return delete("expiresAt < instant");
   }
 
+  /** The pending codes of a member for an internal client (docs/LEDGER_*.md API-269). */
+  public long deleteByUserAndClientId(Long userId, String clientId) {
+    return delete("user.id = ?1 and clientId = ?2", userId, clientId);
+  }
+
   /** The pending codes of a deleted application (docs/LEDGER_*.md API-201). */
   public long deleteByClientId(String clientId) {
     return delete("clientId", clientId);

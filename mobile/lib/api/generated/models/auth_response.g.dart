@@ -14,6 +14,11 @@ _AuthResponse _$AuthResponseFromJson(Map<String, dynamic> json) =>
           ? null
           : UserDto.fromJson(json['user'] as Map<String, dynamic>),
       refreshToken: json['refreshToken'] as String?,
+      continueTo: json['continueTo'] == null
+          ? null
+          : CentralContinuationDto.fromJson(
+              json['continueTo'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$AuthResponseToJson(_AuthResponse instance) =>
@@ -22,4 +27,5 @@ Map<String, dynamic> _$AuthResponseToJson(_AuthResponse instance) =>
       'expiresIn': instance.expiresIn,
       'user': instance.user?.toJson(),
       'refreshToken': instance.refreshToken,
+      'continueTo': instance.continueTo?.toJson(),
     };

@@ -6,6 +6,7 @@ import fr.pedalons.dto.device.response.DeviceTokenResponse;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.service.device.DeviceAuthService;
+import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -80,6 +81,7 @@ public class DeviceOAuthResource {
 
   @POST
   @Path("/complete")
+  @MainSiteOnly
   @MemberSessionOnly
   @RolesAllowed("user")
   @Consumes(MediaType.APPLICATION_JSON)
@@ -89,6 +91,11 @@ public class DeviceOAuthResource {
       summary = "Complete device authorization",
       description = "Called by frontend after user authenticates via OTP")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(responseCode = "200", description = "Authorization completed"),
     @APIResponse(
         responseCode = "400",
@@ -108,6 +115,7 @@ public class DeviceOAuthResource {
 
   @POST
   @Path("/deny")
+  @MainSiteOnly
   @MemberSessionOnly
   @RolesAllowed("user")
   @Consumes(MediaType.APPLICATION_JSON)
@@ -119,6 +127,11 @@ public class DeviceOAuthResource {
           "The signed-in user refuses to pair the device showing this code: the code expires at"
               + " once, and the device polling /token is told TOKEN_EXPIRED")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(responseCode = "200", description = "Code expired"),
     @APIResponse(
         responseCode = "400",

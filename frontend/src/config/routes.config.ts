@@ -364,6 +364,17 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('auth.login.pageTitle') },
   },
   {
+    // The main site's sign-in screen for a team's own domain (docs/LEDGER_*.md API-269, WEB-317).
+    // Public: a signed-in member gets the « Continuer en tant que » card, an anonymous one the form.
+    id: 'central-login',
+    paths: pathVariants.centralLogin(),
+    component: pages.CentralLoginPage,
+    auth: 'public',
+    noindex: true,
+    parentId: null,
+    breadcrumb: { type: 'static', i18nKey: tRegister('auth.login.pageTitle') },
+  },
+  {
     // The consent screen of the OAuth flow for external applications (docs/LEDGER_*.md API-199).
     id: 'oauth-authorize',
     paths: pathVariants.oauthAuthorize(),

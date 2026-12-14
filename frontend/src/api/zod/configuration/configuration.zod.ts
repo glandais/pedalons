@@ -6,7 +6,9 @@ import * as zod from 'zod'
  */
 export const GetConfigResponse = zod
   .object({
-    webAuthnRpId: zod.string().describe('WebAuthn Relying Party ID (effective host)'),
+    webAuthnRpId: zod
+      .string()
+      .describe("WebAuthn Relying Party ID: the main site's host, on an alias too"),
     appName: zod.string().describe('Application name'),
     singleTeam: zod.boolean().describe('Single team mode - team creation disabled'),
     enableGpxPlanner: zod
@@ -161,6 +163,15 @@ export const GetConfigResponse = zod
       .boolean()
       .describe(
         "Whether this deployment sends the routes of a member's rides to their GPS services on its own (GpsServiceConnectionDto.autoSync). When false the clients offer no switch: it would promise a sending that never happens."
+      ),
+    mainSite: zod
+      .object({
+        name: zod.string().describe("The main site's name"),
+        url: zod.string().describe('Its origin, without a final slash'),
+      })
+      .optional()
+      .describe(
+        "On a team's own domain (an alias): the main site, where signing in, signing up, password resets and passkeys happen. Null on the main site."
       ),
   })
   .describe('Application configuration')

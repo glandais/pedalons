@@ -39,7 +39,9 @@ import { useAuth } from '../../hooks/useAuth'
 import { useAppName } from '../../hooks/useAppName'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { usePageLabelStore } from '@/store/pageLabelStore'
-import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { useAuthStore, selectIsPlatformAdmin, SITE_SIGNED_OUT_KEY } from '@/store/authStore'
+import { getMainSite } from '@/config/appConfig'
+import { notifications } from '@mantine/notifications'
 import { useBreadcrumb } from '../../hooks/useBreadcrumb'
 import { useScrollRestoration } from '../../hooks/useScrollRestoration'
 import { Breadcrumb } from './Breadcrumb'
@@ -68,6 +70,8 @@ export function Layout() {
   const { user, isAuthenticated, logout } = useAuth()
   const appName = useAppName()
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
+  // On a team's own domain the platform's administration lives on the main site only.
+  const mainSite = getMainSite()
   const { items: breadcrumbItems, showBackLink, title } = useBreadcrumb()
   const [opened, { toggle, close }] = useDisclosure(false)
   // The bell is desktop-only: below `sm` the burger and the drawer carry the unread count.
@@ -85,6 +89,32 @@ export function Layout() {
   // Mounted before the effect below so its cleanup records the scroll position
   // while the outgoing route is still on screen.
   useScrollRestoration()
+
+  // Signed out of a team's own domain: the main site's session stays open, which matters on a
+  // shared computer (docs/LEDGER_*.md API-269, WEB-317). Written by `authStore.logout`.
+  useEffect(() => {
+    if (!mainSite) return
+    let flagged = false
+    try {
+      flagged = sessionStorage.getItem(SITE_SIGNED_OUT_KEY) === '1'
+      sessionStorage.removeItem(SITE_SIGNED_OUT_KEY)
+    } catch {
+      return
+    }
+    if (!flagged) return
+    notifications.show({
+      id: 'site-signed-out',
+      message: (
+        <>
+          {t('auth.central.signedOutHere', { mainName: mainSite.name })}{' '}
+          <Anchor href={mainSite.url} inherit>
+            {t('auth.central.openMain', { mainName: mainSite.name })}
+          </Anchor>
+        </>
+      ),
+      autoClose: false,
+    })
+  }, [mainSite, t])
 
   // Navigations, in the bug-report log: the path only.
   useEffect(() => {
@@ -222,15 +252,24 @@ export function Layout() {
                           {t('install.menu')}
                         </Menu.Item>
                       )}
-                      {isPlatformAdmin && (
-                        <Menu.Item
-                          leftSection={<IconShield size={14} />}
-                          component={PrefetchLink}
-                          to={paths.admin()}
-                        >
-                          {t('nav.admin')}
-                        </Menu.Item>
-                      )}
+                      {isPlatformAdmin &&
+                        (mainSite ? (
+                          <Menu.Item
+                            leftSection={<IconShield size={14} />}
+                            component="a"
+                            href={mainSite.url + paths.admin()}
+                          >
+                            {t('nav.admin')}
+                          </Menu.Item>
+                        ) : (
+                          <Menu.Item
+                            leftSection={<IconShield size={14} />}
+                            component={PrefetchLink}
+                            to={paths.admin()}
+                          >
+                            {t('nav.admin')}
+                          </Menu.Item>
+                        ))}
                       <Menu.Divider />
                       <Menu.Item
                         leftSection={<IconLogout size={14} />}
@@ -336,17 +375,28 @@ export function Layout() {
               >
                 {t('notifications.title')}
               </Button>
-              {isPlatformAdmin && (
-                <Button
-                  variant="subtle"
-                  leftSection={<IconShield size={16} />}
-                  component={PrefetchLink}
-                  to={paths.admin()}
-                  onClick={close}
-                >
-                  {t('nav.admin')}
-                </Button>
-              )}
+              {isPlatformAdmin &&
+                (mainSite ? (
+                  <Button
+                    variant="subtle"
+                    leftSection={<IconShield size={16} />}
+                    component="a"
+                    href={mainSite.url + paths.admin()}
+                    onClick={close}
+                  >
+                    {t('nav.admin')}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="subtle"
+                    leftSection={<IconShield size={16} />}
+                    component={PrefetchLink}
+                    to={paths.admin()}
+                    onClick={close}
+                  >
+                    {t('nav.admin')}
+                  </Button>
+                ))}
               <Button
                 variant="subtle"
                 color="danger"

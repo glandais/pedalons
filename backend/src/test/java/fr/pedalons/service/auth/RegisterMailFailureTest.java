@@ -42,7 +42,7 @@ class RegisterMailFailureTest extends AbstractBaseTest {
 
   @Test
   void aMailThatDoesNotLeaveIsNamed_andCreatesNoAccount() {
-    RegisterRequest request = new RegisterRequest("slow-mail@example.com", "Slow Mail", true);
+    RegisterRequest request = new RegisterRequest("slow-mail@example.com", "Slow Mail", true, null);
 
     PedalonsException refused =
         assertThrows(PedalonsException.class, () -> authService.register(request));

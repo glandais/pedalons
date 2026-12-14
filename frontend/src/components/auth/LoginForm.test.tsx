@@ -37,6 +37,15 @@ vi.mock('@simplewebauthn/browser', () => ({
 }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
 
+// A team's own domain (an alias) is a `mainSite` in the config; null on the main site.
+const site = vi.hoisted(() => ({
+  main: null as null | { name: string; url: string },
+}))
+vi.mock('@/config/appConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/appConfig')>()),
+  getMainSite: () => site.main,
+}))
+
 import { LoginForm, type LoginFormProps } from './LoginForm'
 import { LoginPage } from '@/pages/auth/LoginPage'
 
@@ -83,6 +92,7 @@ async function signIn() {
 describe('LoginForm', () => {
   beforeEach(() => {
     auth.isAuthenticated = false
+    site.main = null
     auth.setAccessToken.mockReset()
     auth.setUser.mockReset()
     auth.login.mockReset().mockResolvedValue({ accessToken: 'jwt', user: { id: 'u1' } })
@@ -166,5 +176,59 @@ describe('LoginForm', () => {
     expect(screen.getByRole('heading', { name: 'auth.register.title' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'auth.login.title' }))
     expect(onModeChange).toHaveBeenCalledWith('login')
+  })
+
+  describe('central sign-in (docs/LEDGER_*.md API-269, WEB-317)', () => {
+    it('onSignedIn replaces the redirect after a password sign-in', async () => {
+      const onSignedIn = vi.fn()
+      renderAt(form({ afterSignIn: 'stay', onSignedIn }), '/connexion/site')
+      await signIn()
+      await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1))
+      expect(auth.setAccessToken).toHaveBeenCalledWith('jwt')
+    })
+
+    it('a session that appears on its own never calls onSignedIn', () => {
+      const onSignedIn = vi.fn()
+      auth.isAuthenticated = true
+      renderAt(form({ afterSignIn: 'redirect', onSignedIn }), '/connexion/site')
+      expect(onSignedIn).not.toHaveBeenCalled()
+    })
+
+    it('hands the team site to go back to to the sign-up', async () => {
+      renderAt(
+        form({
+          initialMode: 'register',
+          centralReturn: { clientId: 'alias:0kx2a3b4c5d6e', next: '/sorties/x' },
+        })
+      )
+      fireEvent.change(screen.getByRole('textbox', { name: 'auth.form.email' }), {
+        target: { value: 'camille@example.fr' },
+      })
+      fireEvent.change(screen.getByRole('textbox', { name: 'auth.form.displayName' }), {
+        target: { value: 'Camille' },
+      })
+      fireEvent.click(screen.getByRole('checkbox'))
+      fireEvent.click(screen.getByRole('button', { name: 'auth.register.button' }))
+      await waitFor(() => expect(auth.register).toHaveBeenCalled())
+      expect(auth.register.mock.calls[0][0]).toMatchObject({
+        returnTo: { clientId: 'alias:0kx2a3b4c5d6e', next: '/sorties/x' },
+      })
+    })
+
+    it('the forgotten-password link can carry the context', () => {
+      renderAt(form({ forgotPasswordTo: '/mot-de-passe-oublie?client_id=x' }))
+      expect(
+        screen.getByRole('link', { name: 'auth.login.forgotPassword' }).getAttribute('href')
+      ).toBe('/mot-de-passe-oublie?client_id=x')
+    })
+
+    it('on an alias, never a local form: one button to the central start', () => {
+      site.main = { name: 'Pédalons', url: 'https://www.pedalons.fr' }
+      renderAt(form(), '/connexion?next=%2Fsorties%2Fx')
+      expect(screen.queryByLabelText('auth.form.password')).toBeNull()
+      expect(screen.getByRole('link', { name: 'auth.login.button' }).getAttribute('href')).toBe(
+        '/api/auth/central/start?next=%2Fsorties%2Fx'
+      )
+    })
   })
 })

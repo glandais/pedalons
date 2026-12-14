@@ -1,11 +1,42 @@
 import { create, type StoreApi } from 'zustand'
 import type { UserDto } from '@/api/dto'
 import { paths } from '@/config/paths'
+import { getMainSite } from '@/config/appConfig'
 import { getSSRAuth } from '@/lib/ssrContext'
 import type { SsrAuthSnapshot } from '@/lib/requestContext'
 import { ssrAuthState as readSsrSession } from '@/lib/ssrState'
 
 const isServer = typeof window === 'undefined'
+
+/** Read and cleared by `Layout`: this site's session ended, the main site's did not. */
+export const SITE_SIGNED_OUT_KEY = 'pedalons-site-signed-out'
+
+/**
+ * Where the browser goes once the session is closed. On a team's own domain (an alias) the login
+ * page would send it straight back to the main site, so it goes to the home, and `Layout` says
+ * that the main site's session is still open (docs/LEDGER_*.md API-269, WEB-317).
+ */
+let signingOut = false
+
+/**
+ * True from the moment a sign-out clears the store until the browser has left the page. Clearing
+ * the store makes a guarded page ask for the login, which on a team's own domain would send the
+ * browser to the main site and win over the way home (docs/LEDGER_*.md WEB-317).
+ */
+export function isSigningOut(): boolean {
+  return signingOut
+}
+
+function leaveAfterSignOut(redirectTo?: string): string {
+  signingOut = true
+  if (!getMainSite()) return redirectTo ?? paths.login()
+  try {
+    sessionStorage.setItem(SITE_SIGNED_OUT_KEY, '1')
+  } catch {
+    // Private mode: the notice is only a courtesy.
+  }
+  return redirectTo ?? '/'
+}
 
 export interface AuthState {
   user: UserDto | null
@@ -168,8 +199,9 @@ const authStore = create<AuthStore>()((set, get) => ({
       console.error('Logout failed:', error)
     }
 
+    const leave = leaveAfterSignOut(options?.redirectTo)
     set({ ...defaultState, isInitialized: true, isLoading: false })
-    window.location.href = options?.redirectTo ?? paths.login()
+    window.location.href = leave
   },
 
   logoutAll: async () => {
@@ -187,8 +219,9 @@ const authStore = create<AuthStore>()((set, get) => ({
     const { logoutAll } = await import('@/api/endpoints/authentication/authentication')
     await logoutAll({ skipErrorToast: true })
 
+    const leave = leaveAfterSignOut()
     set({ ...defaultState, isInitialized: true, isLoading: false })
-    window.location.href = paths.login()
+    window.location.href = leave
   },
 
   redirectToLogin: () => {

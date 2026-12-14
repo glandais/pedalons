@@ -18,7 +18,7 @@ import { paths } from '@/config/paths'
 import { useAuthStore } from '@/store/authStore'
 import { isPasskeySupported, registerNewPasskey } from '@/lib/passkeys'
 import { apiErrorCode } from '@/lib/apiError'
-import type { MyInvitationDto } from '@/api/dto'
+import type { CentralContinuationDto, MyInvitationDto } from '@/api/dto'
 import { listMyInvitations } from '@/api/endpoints/invitations/invitations'
 import { useAcceptPendingInvitation } from '@/components/team/useAcceptPendingInvitation'
 import {
@@ -58,6 +58,8 @@ export function VerifyEmailPage() {
 
   const [state, setState] = useState<VerificationState>(() => (token ? 'loading' : 'error'))
   const [email, setEmail] = useState<string | null>(null)
+  // An account created from a team site: where the mailed link leads on (docs/LEDGER_*.md API-269).
+  const [continueTo, setContinueTo] = useState<CentralContinuationDto | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isRegisteringPasskey, setIsRegisteringPasskey] = useState(false)
   const [invitations, setInvitations] = useState<MyInvitationDto[]>([])
@@ -120,8 +122,11 @@ export function VerifyEmailPage() {
       )
       if (data.accessToken) setAccessToken(data.accessToken)
       if (data.user) setUser(data.user)
+      setContinueTo(data.continueTo ?? null)
       if (isPasskeySupported()) {
         setState('passkey')
+      } else if (data.continueTo) {
+        window.location.assign(data.continueTo.url)
       } else {
         setState((await showInvitations()) ? 'invited' : 'activated')
       }
@@ -146,7 +151,10 @@ export function VerifyEmailPage() {
 
   // After the passkey step, taken or declined: the invitations first, the home otherwise.
   const finish = async () => {
-    if (await showInvitations()) {
+    // The team site offers its own invitations in its banner: no step here.
+    if (continueTo) {
+      window.location.assign(continueTo.url)
+    } else if (await showInvitations()) {
       setState('invited')
     } else {
       navigate(paths.home())

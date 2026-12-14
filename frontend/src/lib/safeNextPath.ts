@@ -22,5 +22,8 @@ export function safeNextPath(value: string | null): string | null {
   if (url.origin !== BASE) {
     return null
   }
-  return url.pathname + url.search + url.hash
+  // Dot segments are resolved by the parser: `/.//evil.example` comes out as `//evil.example`,
+  // a protocol-relative URL (docs/LEDGER_*.md API-269).
+  const path = url.pathname + url.search + url.hash
+  return path.startsWith('//') || path.startsWith('/\\') ? null : path
 }

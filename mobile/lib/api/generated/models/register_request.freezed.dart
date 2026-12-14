@@ -19,7 +19,8 @@ mixin _$RegisterRequest {
 /// Email address
  String get email;/// Display name
  String get displayName;/// The member accepted the terms of service. Required, and must be true: the sign-up form asks for it with a checkbox.
- bool get acceptTerms;
+ bool get acceptTerms;/// Only from the main site's sign-in screen opened by a team site: where to go back once the e-mailed link is followed (docs/LEDGER_*.md API-269). Ignored when it names no usable team site.
+ CentralReturnRequest? get returnTo;
 /// Create a copy of RegisterRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +34,20 @@ $RegisterRequestCopyWith<RegisterRequest> get copyWith => _$RegisterRequestCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as RegisterRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterRequest&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.acceptTerms, _this.acceptTerms) || other.acceptTerms == _this.acceptTerms));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterRequest&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.acceptTerms, _this.acceptTerms) || other.acceptTerms == _this.acceptTerms)&&(identical(other.returnTo, _this.returnTo) || other.returnTo == _this.returnTo));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RegisterRequest;
-  return Object.hash(runtimeType,_this.email,_this.displayName,_this.acceptTerms);
+  return Object.hash(runtimeType,_this.email,_this.displayName,_this.acceptTerms,_this.returnTo);
 }
 
 @override
 String toString() {
   final _this = this as RegisterRequest;
-  return 'RegisterRequest(email: ${_this.email}, displayName: ${_this.displayName}, acceptTerms: ${_this.acceptTerms})';
+  return 'RegisterRequest(email: ${_this.email}, displayName: ${_this.displayName}, acceptTerms: ${_this.acceptTerms}, returnTo: ${_this.returnTo})';
 }
 
 
@@ -57,11 +58,11 @@ abstract mixin class $RegisterRequestCopyWith<$Res>  {
   factory $RegisterRequestCopyWith(RegisterRequest value, $Res Function(RegisterRequest) _then) = _$RegisterRequestCopyWithImpl;
 @useResult
 $Res call({
- String email, String displayName, bool acceptTerms
+ String email, String displayName, bool acceptTerms, CentralReturnRequest? returnTo
 });
 
 
-
+$CentralReturnRequestCopyWith<$Res>? get returnTo;
 
 }
 /// @nodoc
@@ -74,15 +75,28 @@ class _$RegisterRequestCopyWithImpl<$Res>
 
 /// Create a copy of RegisterRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? email = null,Object? displayName = null,Object? acceptTerms = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? email = null,Object? displayName = null,Object? acceptTerms = null,Object? returnTo = freezed,}) {
   return _then(RegisterRequest(
 email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,acceptTerms: null == acceptTerms ? _self.acceptTerms : acceptTerms // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,returnTo: freezed == returnTo ? _self.returnTo : returnTo // ignore: cast_nullable_to_non_nullable
+as CentralReturnRequest?,
   ));
 }
+/// Create a copy of RegisterRequest
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CentralReturnRequestCopyWith<$Res>? get returnTo {
+    if (_self.returnTo == null) {
+    return null;
+  }
 
+  return $CentralReturnRequestCopyWith<$Res>(_self.returnTo!, (value) {
+    return _then(_self.copyWith(returnTo: value));
+  });
+}
 }
 
 
@@ -164,10 +178,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String email,  String displayName,  bool acceptTerms)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String email,  String displayName,  bool acceptTerms,  CentralReturnRequest? returnTo)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RegisterRequest() when $default != null:
-return $default(_that.email,_that.displayName,_that.acceptTerms);case _:
+return $default(_that.email,_that.displayName,_that.acceptTerms,_that.returnTo);case _:
   return orElse();
 
 }
@@ -185,10 +199,10 @@ return $default(_that.email,_that.displayName,_that.acceptTerms);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String email,  String displayName,  bool acceptTerms)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String email,  String displayName,  bool acceptTerms,  CentralReturnRequest? returnTo)  $default,) {final _that = this;
 switch (_that) {
 case _RegisterRequest():
-return $default(_that.email,_that.displayName,_that.acceptTerms);case _:
+return $default(_that.email,_that.displayName,_that.acceptTerms,_that.returnTo);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +219,10 @@ return $default(_that.email,_that.displayName,_that.acceptTerms);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String email,  String displayName,  bool acceptTerms)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String email,  String displayName,  bool acceptTerms,  CentralReturnRequest? returnTo)?  $default,) {final _that = this;
 switch (_that) {
 case _RegisterRequest() when $default != null:
-return $default(_that.email,_that.displayName,_that.acceptTerms);case _:
+return $default(_that.email,_that.displayName,_that.acceptTerms,_that.returnTo);case _:
   return null;
 
 }
@@ -220,7 +234,7 @@ return $default(_that.email,_that.displayName,_that.acceptTerms);case _:
 @JsonSerializable()
 
 class _RegisterRequest implements RegisterRequest {
-  const _RegisterRequest({required this.email, required this.displayName, required this.acceptTerms});
+  const _RegisterRequest({required this.email, required this.displayName, required this.acceptTerms, this.returnTo});
   factory _RegisterRequest.fromJson(Map<String, dynamic> json) => _$RegisterRequestFromJson(json);
 
 /// Email address
@@ -229,6 +243,8 @@ class _RegisterRequest implements RegisterRequest {
 @override final  String displayName;
 /// The member accepted the terms of service. Required, and must be true: the sign-up form asks for it with a checkbox.
 @override final  bool acceptTerms;
+/// Only from the main site's sign-in screen opened by a team site: where to go back once the e-mailed link is followed (docs/LEDGER_*.md API-269). Ignored when it names no usable team site.
+@override final  CentralReturnRequest? returnTo;
 
 /// Create a copy of RegisterRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterRequest&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.acceptTerms, acceptTerms) || other.acceptTerms == acceptTerms));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterRequest&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.acceptTerms, acceptTerms) || other.acceptTerms == acceptTerms)&&(identical(other.returnTo, returnTo) || other.returnTo == returnTo));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,email,displayName,acceptTerms);
+    return Object.hash(runtimeType,email,displayName,acceptTerms,returnTo);
 }
 
 @override
 String toString() {
-    return 'RegisterRequest(email: $email, displayName: $displayName, acceptTerms: $acceptTerms)';
+    return 'RegisterRequest(email: $email, displayName: $displayName, acceptTerms: $acceptTerms, returnTo: $returnTo)';
 }
 
 
@@ -265,11 +281,11 @@ abstract mixin class _$RegisterRequestCopyWith<$Res> implements $RegisterRequest
   factory _$RegisterRequestCopyWith(_RegisterRequest value, $Res Function(_RegisterRequest) _then) = __$RegisterRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String email, String displayName, bool acceptTerms
+ String email, String displayName, bool acceptTerms, CentralReturnRequest? returnTo
 });
 
 
-
+@override $CentralReturnRequestCopyWith<$Res>? get returnTo;
 
 }
 /// @nodoc
@@ -282,16 +298,29 @@ class __$RegisterRequestCopyWithImpl<$Res>
 
 /// Create a copy of RegisterRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? email = null,Object? displayName = null,Object? acceptTerms = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? email = null,Object? displayName = null,Object? acceptTerms = null,Object? returnTo = freezed,}) {
   return _then(_RegisterRequest(
 email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,acceptTerms: null == acceptTerms ? _self.acceptTerms : acceptTerms // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,returnTo: freezed == returnTo ? _self.returnTo : returnTo // ignore: cast_nullable_to_non_nullable
+as CentralReturnRequest?,
   ));
 }
 
+/// Create a copy of RegisterRequest
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CentralReturnRequestCopyWith<$Res>? get returnTo {
+    if (_self.returnTo == null) {
+    return null;
+  }
 
+  return $CentralReturnRequestCopyWith<$Res>(_self.returnTo!, (value) {
+    return _then(_self.copyWith(returnTo: value));
+  });
+}
 }
 
 // dart format on

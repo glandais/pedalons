@@ -18,6 +18,15 @@ public class DomainAliasRepository implements BaseRepository<DomainAlias> {
         .firstResultOptional();
   }
 
+  /** As {@link #findByHostname}, by id (docs/LEDGER_*.md API-269). */
+  public Optional<DomainAlias> findActiveById(Long id) {
+    return find(
+            "id = ?1 and active = true and deleted = false"
+                + " and domain.active = true and domain.deleted = false",
+            id)
+        .firstResultOptional();
+  }
+
   public Optional<DomainAlias> findByIdOptional(Long id) {
     return find("id = ?1 and deleted = false", id).firstResultOptional();
   }

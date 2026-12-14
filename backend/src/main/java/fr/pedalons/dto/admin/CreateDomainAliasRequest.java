@@ -17,7 +17,13 @@ public record CreateDomainAliasRequest(
         String teamSlug,
     @NotBlank @Size(max = 250) @Schema(description = "Alias display name", required = true)
         String name,
-    @NotBlank @Size(max = 500) @Schema(description = "Base URL for the alias", required = true)
+    @NotBlank
+        @Size(max = 500)
+        @Schema(
+            description =
+                "Base URL for the alias: https://<hostname>, exactly (http only for a .localhost"
+                    + " host)",
+            required = true)
         String baseUrl,
     @Size(max = 1000)
         @Schema(

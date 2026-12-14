@@ -22,6 +22,7 @@ import io.vertx.ext.web.RoutingContext;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.util.List;
+import java.util.Objects;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jspecify.annotations.Nullable;
 
@@ -157,7 +158,16 @@ public class PedalonsQueryContext {
    */
   public boolean isPlatformAdmin() {
     User userNullable = getUserNullable();
-    return userNullable != null && !delegated && userNullable.isPlatformAdmin();
+    return userNullable != null && !delegated && !isOnAlias() && userNullable.isPlatformAdmin();
+  }
+
+  /**
+   * The platform is administered from the main site only: a session opened on a team's own domain
+   * never carries platform rights, whoever it belongs to (docs/LEDGER_*.md API-269).
+   */
+  private boolean isOnAlias() {
+    ResolvedSite site = domainResolver.getResolvedSiteNullable();
+    return site != null && site.isAlias();
   }
 
   /** Whether the caller is an external application or a paired device rather than the member. */
@@ -261,6 +271,9 @@ public class PedalonsQueryContext {
               .findByRefreshTokenHash(tokenHash)
               .filter(AuthSession::isValid)
               .filter(s -> s.getUser().getDomain().getId().equals(domainId))
+              // A cookie is worth something on the site that opened its session only
+              // (docs/LEDGER_*.md API-269).
+              .filter(s -> Objects.equals(s.getAliasId(), currentAliasId()))
               .orElse(null);
       if (session == null) {
         return null;
@@ -271,6 +284,11 @@ public class PedalonsQueryContext {
     } catch (Exception e) {
       return null;
     }
+  }
+
+  private @Nullable Long currentAliasId() {
+    ResolvedSite site = domainResolver.getResolvedSiteNullable();
+    return site == null ? null : site.aliasId();
   }
 
   @SuppressWarnings("unchecked")

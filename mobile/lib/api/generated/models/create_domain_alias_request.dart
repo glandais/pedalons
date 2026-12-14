@@ -20,7 +20,7 @@ abstract class CreateDomainAliasRequest with _$CreateDomainAliasRequest {
     /// Alias display name
     required String name,
 
-    /// Base URL for the alias
+    /// Base URL for the alias: https://<hostname>, exactly (http only for a .localhost host)
     required String baseUrl,
 
     /// Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)

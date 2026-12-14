@@ -13,6 +13,7 @@ import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.AuthToken;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.dto.auth.request.CentralReturnRequest;
 import fr.pedalons.dto.auth.request.OtpRequest;
 import fr.pedalons.dto.auth.request.RegisterRequest;
 import fr.pedalons.dto.auth.response.AuthResponse;
@@ -28,6 +29,7 @@ import fr.pedalons.repository.auth.AuthTokenRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
+import fr.pedalons.service.security.ResolvedSite;
 import fr.pedalons.service.security.annotation.Logged;
 import fr.pedalons.service.security.annotation.Public;
 import fr.pedalons.service.user.UserService;
@@ -55,6 +57,7 @@ public class AuthService {
   @Inject AuthTokenRepository authTokenRepository;
   @Inject AuthFailureRepository authFailureRepository;
   @Inject JwtService jwtService;
+  @Inject TokenSigner tokenSigner;
   @Inject AuthEmailService authEmailService;
   @Inject PasskeyService passkeyService;
   @Inject DomainResolver domainResolver;
@@ -62,6 +65,7 @@ public class AuthService {
   @Inject PedalonsQueryContext queryContext;
   @Inject AuthThrottle authThrottle;
   @Inject UserService userService;
+  @Inject CentralSignInService centralSignInService;
 
   @ConfigProperty(name = "pedalons.auth.refresh-token.expiry-days", defaultValue = "30")
   int refreshTokenExpiryDays;
@@ -183,6 +187,14 @@ public class AuthService {
     // Bean Validation refuses a request without acceptTerms: reaching here means they were
     // accepted.
     authToken.setPendingTermsAcceptedAt(authToken.getCreatedAt());
+    // Where the e-mailed link brings back to, on whatever device (docs/LEDGER_*.md API-269); an
+    // invalid return is ignored, never an error.
+    CentralSignInService.CentralReturn back =
+        centralSignInService.sanitizeReturn(request.returnTo());
+    if (back != null) {
+      authToken.setReturnAliasId(back.aliasId());
+      authToken.setReturnPath(back.path());
+    }
     authTokenRepository.persist(authToken);
     return token;
   }
@@ -243,7 +255,7 @@ public class AuthService {
     user.setTermsAcceptedAt(authToken.getPendingTermsAcceptedAt());
     userRepository.persist(user);
 
-    return createAuthResult(user, userAgent, ipAddress);
+    return withContinuation(createAuthResult(user, userAgent, ipAddress), authToken);
   }
 
   /**
@@ -546,7 +558,14 @@ public class AuthService {
   /** Same shape as {@link #requestOtp}: token committed first, delivery failure only logged. */
   @Public
   public void requestPasswordReset(String email) {
-    String token = QuarkusTransaction.joiningExisting().call(() -> createPasswordResetToken(email));
+    requestPasswordReset(email, null);
+  }
+
+  /** As above, the e-mailed link bringing back to a team site (docs/LEDGER_*.md API-269). */
+  @Public
+  public void requestPasswordReset(String email, @Nullable CentralReturnRequest returnTo) {
+    String token =
+        QuarkusTransaction.joiningExisting().call(() -> createPasswordResetToken(email, returnTo));
     if (token == null) {
       return;
     }
@@ -562,7 +581,8 @@ public class AuthService {
   }
 
   /** Null when no token is issued: unknown or unverified address, or rate limit. */
-  private @Nullable String createPasswordResetToken(String email) {
+  private @Nullable String createPasswordResetToken(
+      String email, @Nullable CentralReturnRequest returnTo) {
     Domain domain = domainResolver.getDomain();
     // Locked until the commit, as in createOtp: the count, the invalidation and the insert below
     // are a check-then-act (docs/LEDGER_*.md SEC-35, SEC-39).
@@ -597,6 +617,11 @@ public class AuthService {
             AuthTokenType.PASSWORD_RESET,
             Instant.now().plus(Duration.ofHours(passwordResetExpiryHours)),
             domain.getId());
+    CentralSignInService.CentralReturn back = centralSignInService.sanitizeReturn(returnTo);
+    if (back != null) {
+      authToken.setReturnAliasId(back.aliasId());
+      authToken.setReturnPath(back.path());
+    }
     authTokenRepository.persist(authToken);
     return token;
   }
@@ -629,7 +654,18 @@ public class AuthService {
     authTokenRepository.invalidateByUserAndType(
         user.getId(), AuthTokenType.EMAIL_CHANGE, user.getDomain().getId());
 
-    return createAuthResult(user, userAgent, ipAddress);
+    return withContinuation(createAuthResult(user, userAgent, ipAddress), authToken);
+  }
+
+  /** The result with where to continue on the team site the link was asked from, if any. */
+  private AuthResult withContinuation(AuthResult result, AuthToken authToken) {
+    return centralSignInService
+        .continuation(authToken)
+        .map(continueTo ->
+            new AuthResult(
+                result.response().toBuilder().continueTo(continueTo).build(),
+                result.refreshToken()))
+        .orElse(result);
   }
 
   @Transactional
@@ -661,9 +697,10 @@ public class AuthService {
   @Transactional
   @Public
   public RefreshResult refreshToken(String refreshToken) {
-    Domain domain = domainResolver.getDomain();
+    ResolvedSite site = domainResolver.getResolvedSite();
     RefreshTokenRotation.Refresh refresh =
-        refreshTokenRotation.refresh(refreshToken, session -> checkRefreshable(session, domain));
+        refreshTokenRotation.refresh(
+            refreshToken, session -> checkRefreshable(session, site, tokenSigner.isOidcForm()));
     return switch (refresh.outcome()) {
       case ROTATED, IN_GRACE ->
           new RefreshResult(
@@ -678,16 +715,28 @@ public class AuthService {
    * names no session, so outlives its revocation by up to fifteen minutes (docs/LEDGER_*.md API-199)
    * and passes for the member's own (API-203). Those refresh on {@code /api/oauth/token} and {@code
    * /api/device/oauth/token}.
+   *
+   * <p>A session opened through an alias's central sign-in refreshes on that alias only, and a
+   * session of the main site never refreshes on an alias (docs/LEDGER_*.md API-269).
    */
-  private static void checkRefreshable(AuthSession session, Domain domain) {
+  private static void checkRefreshable(AuthSession session, ResolvedSite site, boolean oidcForm) {
     if (!session.isValid()) {
       throw new BadRequestException(ErrorCode.SESSION_EXPIRED);
     }
     if (session.isDelegated()) {
       throw new ForbiddenException();
     }
-    if (!session.getUser().getDomain().getId().equals(domain.getId())) {
+    if (!session.getUser().getDomain().getId().equals(site.domain().getId())) {
       throw new ForbiddenException();
+    }
+    if (!Objects.equals(session.getAliasId(), site.aliasId())) {
+      throw new ForbiddenException();
+    }
+    // Its binding to the alias rides on the token's `sid`, which the old form lacks: refreshed
+    // with PEDALONS_AUTH_JWT_OIDC_FORM off it would pass for a plain member's token on the main
+    // site (docs/LEDGER_*.md API-269, review).
+    if (session.getAliasId() != null && !oidcForm) {
+      throw new BadRequestException(ErrorCode.SESSION_EXPIRED);
     }
   }
 
@@ -758,6 +807,16 @@ public class AuthService {
    * Creates an auth result for the given user, including access token, refresh token, and session.
    */
   public AuthResult createAuthResult(User user, String userAgent, String ipAddress) {
+    return createAuthResult(user, userAgent, ipAddress, null);
+  }
+
+  /**
+   * As above; {@code aliasId} is the alias whose central sign-in opens the session, null for every
+   * other (docs/LEDGER_*.md API-269): such a session is refreshed, and its tokens count, on that
+   * alias only.
+   */
+  public AuthResult createAuthResult(
+      User user, String userAgent, String ipAddress, @Nullable Long aliasId) {
     String refreshToken = generateSecureToken();
     String refreshTokenHash = hashToken(refreshToken);
 
@@ -767,6 +826,7 @@ public class AuthService {
             user, refreshTokenHash, Instant.now().plus(Duration.ofDays(refreshTokenExpiryDays)));
     session.setUserAgent(userAgent);
     session.setIpAddress(ipAddress);
+    session.setAliasId(aliasId);
     authSessionRepository.persist(session);
 
     // After the persist: the access token names the session (docs/LEDGER_*.md API-268).

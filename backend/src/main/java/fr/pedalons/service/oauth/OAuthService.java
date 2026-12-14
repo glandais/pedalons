@@ -4,6 +4,7 @@ import static fr.pedalons.common.TokenUtils.constantTimeEquals;
 import static fr.pedalons.common.TokenUtils.generateSecureToken;
 import static fr.pedalons.common.TokenUtils.hashToken;
 
+import fr.pedalons.common.Pkce;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.OAuthAuthorizationCode;
@@ -32,11 +33,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -95,9 +93,8 @@ public class OAuthService {
   private static final Pattern CODE_CHALLENGE = Pattern.compile("^[A-Za-z0-9_-]{43}$");
 
   /** RFC 7636 §4.1: 43 to 128 unreserved characters. */
-  private static final Pattern CODE_VERIFIER = Pattern.compile("^[A-Za-z0-9._~-]{43,128}$");
-
   @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
+
   @Inject OAuthClientRepository oauthClientRepository;
   @Inject AuthSessionRepository authSessionRepository;
   @Inject UserRepository userRepository;
@@ -287,8 +284,8 @@ public class OAuthService {
         || !authorizationCode.getDomainId().equals(domainResolver.getDomainId())
         || !authorizationCode.getClientId().equals(clientId.trim())
         || !authorizationCode.getRedirectUri().equals(redirectUri.trim())
-        || !CODE_VERIFIER.matcher(codeVerifier).matches()
-        || !constantTimeEquals(challengeOf(codeVerifier), authorizationCode.getCodeChallenge())
+        || !Pkce.VERIFIER.matcher(codeVerifier).matches()
+        || !constantTimeEquals(Pkce.challengeOf(codeVerifier), authorizationCode.getCodeChallenge())
         || user.isDeleted()) {
       return Optional.empty();
     }
@@ -459,18 +456,6 @@ public class OAuthService {
 
   private static String encode(String value) {
     return URLEncoder.encode(value, StandardCharsets.UTF_8);
-  }
-
-  /** {@code BASE64URL(SHA-256(ASCII(code_verifier)))}, RFC 7636 §4.2. */
-  private static String challengeOf(String codeVerifier) {
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256")
-              .digest(codeVerifier.getBytes(StandardCharsets.US_ASCII));
-      return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 not available", e);
-    }
   }
 
   private static final class NotRefreshable extends RuntimeException {

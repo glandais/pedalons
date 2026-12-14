@@ -1474,6 +1474,11 @@
           "refreshToken" : {
             "type" : "string",
             "description" : "Refresh token, for mobile clients; absent when the request comes from a browser (it sent an Origin header), which has the HttpOnly cookie. On a refresh, the rotated token — absent when the refresh came within the grace of a rotation made by another one, whose token stands."
+          },
+          "continueTo" : {
+            "description" : "After an activation or a password reset started on a team site: where to continue. Absent otherwise (docs/LEDGER_*.md API-269).",
+            "type" : "object",
+            "$ref" : "#/components/schemas/CentralContinuationDto"
           }
         }
       },
@@ -1665,6 +1670,97 @@
           "teamFeedUrlTemplate" : {
             "type" : "string",
             "description" : "Team-specific feed URL template"
+          }
+        }
+      },
+      "CentralContinuationDto" : {
+        "type" : "object",
+        "description" : "Where to continue on a team site after an activation or a password reset",
+        "required" : [ "siteName", "url" ],
+        "properties" : {
+          "siteName" : {
+            "type" : "string",
+            "description" : "The team site's name"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "Open it to sign the team site in"
+          }
+        }
+      },
+      "CentralReturnRequest" : {
+        "description" : "A team site to go back to once the e-mailed link is followed",
+        "type" : "object",
+        "required" : [ "clientId" ],
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "description" : "alias:<id>, the client_id of the sign-in request",
+            "pattern" : "\\S",
+            "maxLength" : 40
+          },
+          "next" : {
+            "type" : "string",
+            "description" : "A path on that site",
+            "maxLength" : 1000
+          }
+        }
+      },
+      "CentralSignInAuthorizeRequest" : {
+        "description" : "The member confirms signing a team site in",
+        "type" : "object",
+        "required" : [ "clientId", "state", "codeChallenge", "codeChallengeMethod" ],
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "description" : "alias:<id>, from the request",
+            "pattern" : "\\S",
+            "maxLength" : 40
+          },
+          "state" : {
+            "type" : "string",
+            "pattern" : "\\S",
+            "maxLength" : 100
+          },
+          "codeChallenge" : {
+            "type" : "string",
+            "pattern" : "\\S",
+            "maxLength" : 100
+          },
+          "codeChallengeMethod" : {
+            "type" : "string",
+            "description" : "S256",
+            "pattern" : "\\S",
+            "maxLength" : 10
+          }
+        }
+      },
+      "CentralSignInRedirectDto" : {
+        "description" : "Where to send the browser: the team site's callback, with a code",
+        "type" : "object",
+        "required" : [ "redirectUri" ],
+        "properties" : {
+          "redirectUri" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CentralSignInRequestDto" : {
+        "description" : "What the main site's sign-in screen shows for a team site's request",
+        "type" : "object",
+        "required" : [ "siteName", "siteHost", "cancelUri" ],
+        "properties" : {
+          "siteName" : {
+            "type" : "string",
+            "description" : "The team site's name, as the platform registered it"
+          },
+          "siteHost" : {
+            "type" : "string",
+            "description" : "The team site's host, where the browser goes back"
+          },
+          "cancelUri" : {
+            "type" : "string",
+            "description" : "Where « Annuler » sends the browser: the team site, signed out"
           }
         }
       },
@@ -2021,7 +2117,7 @@
         "properties" : {
           "webAuthnRpId" : {
             "type" : "string",
-            "description" : "WebAuthn Relying Party ID (effective host)"
+            "description" : "WebAuthn Relying Party ID: the main site's host, on an alias too"
           },
           "appName" : {
             "type" : "string",
@@ -2077,6 +2173,11 @@
           "gpsAutoSyncEnabled" : {
             "type" : "boolean",
             "description" : "Whether this deployment sends the routes of a member's rides to their GPS services on its own (GpsServiceConnectionDto.autoSync). When false the clients offer no switch: it would promise a sending that never happens."
+          },
+          "mainSite" : {
+            "description" : "On a team's own domain (an alias): the main site, where signing in, signing up, password resets and passkeys happen. Null on the main site.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/MainSiteDto"
           }
         }
       },
@@ -2204,7 +2305,7 @@
           },
           "baseUrl" : {
             "type" : "string",
-            "description" : "Base URL for the alias",
+            "description" : "Base URL for the alias: https://<hostname>, exactly (http only for a .localhost host)",
             "pattern" : "\\S",
             "maxLength" : 500
           },
@@ -2906,7 +3007,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -3074,6 +3175,11 @@
             "examples" : [ "user@example.com" ],
             "pattern" : "\\S",
             "maxLength" : 250
+          },
+          "returnTo" : {
+            "description" : "Only from the main site's sign-in screen opened by a team site: where to go back once the e-mailed link is followed (docs/LEDGER_*.md API-269). Ignored when it names no usable team site.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/CentralReturnRequest"
           }
         }
       },
@@ -3988,6 +4094,21 @@
             "description" : "Password",
             "pattern" : "\\S",
             "maxLength" : 100
+          }
+        }
+      },
+      "MainSiteDto" : {
+        "type" : "object",
+        "description" : "The main site, from a team's own domain (docs/LEDGER_*.md API-269)",
+        "required" : [ "name", "url" ],
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The main site's name"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "Its origin, without a final slash"
           }
         }
       },
@@ -6034,6 +6155,11 @@
           "acceptTerms" : {
             "type" : "boolean",
             "description" : "The member accepted the terms of service. Required, and must be true: the sign-up form asks for it with a checkbox."
+          },
+          "returnTo" : {
+            "description" : "Only from the main site's sign-in screen opened by a team site: where to go back once the e-mailed link is followed (docs/LEDGER_*.md API-269). Ignored when it names no usable team site.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/CentralReturnRequest"
           }
         }
       },
@@ -10334,7 +10460,7 @@
           },
           "baseUrl" : {
             "type" : "string",
-            "description" : "Base URL for the alias",
+            "description" : "Base URL for the alias: https://<hostname>, exactly (http only for a .localhost host)",
             "pattern" : "\\S",
             "maxLength" : 500
           },
@@ -13317,6 +13443,214 @@
         } ]
       }
     },
+    "/api/auth/central/authorize" : {
+      "get" : {
+        "summary" : "Read a team site's sign-in request",
+        "description" : "Called by the main site's sign-in screen with the parameters /api/auth/central/start put on it: which team site asks, and where « Annuler » goes. Anonymous: the screen shows it before anyone signs in. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).",
+        "operationId" : "centralSignInRequest",
+        "tags" : [ "Authentication" ],
+        "parameters" : [ {
+          "name" : "client_id",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "code_challenge",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "code_challenge_method",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "state",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "What to show",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CentralSignInRequestDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "CENTRAL_SIGN_IN_INVALID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Sign a team site in as the current member",
+        "description" : "The member confirmed on the main site: mints a two-minute, single-use code for the team site's callback and answers where to send the browser. Only the member's own session of the site may call it, never an application's or a device's token. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).",
+        "operationId" : "authorizeCentralSignIn",
+        "tags" : [ "Authentication" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CentralSignInAuthorizeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Where to send the browser",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CentralSignInRedirectDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "CENTRAL_SIGN_IN_INVALID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE, or a delegated token",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/auth/central/callback" : {
+      "get" : {
+        "summary" : "Finish signing in on a team's own domain",
+        "description" : "Where the main site sends the browser back with a code. Exchanges it here, inside the server, against the cookie /api/auth/central/start set in this browser, then opens a session of this site and sends the browser back to the page it came from. A navigation, never an API call. Any failure sends the browser to the sign-in page with signin_error.",
+        "operationId" : "completeCentralSignIn",
+        "tags" : [ "Authentication" ],
+        "parameters" : [ {
+          "name" : "code",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "error",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "iss",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "state",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "X-Forwarded-For",
+          "in" : "header",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "X-Real-IP",
+          "in" : "header",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "refresh_token",
+          "in" : "cookie",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "302" : {
+            "description" : "To the page signing in started from, or to the sign-in page with signin_error=expired|failed"
+          }
+        }
+      }
+    },
+    "/api/auth/central/start" : {
+      "get" : {
+        "summary" : "Start signing in on a team's own domain",
+        "description" : "On a team's own domain (an alias): sets a short cookie binding this browser to the sign-in, and sends it to the main site's sign-in screen, which hands a code back to /api/auth/central/callback. A navigation, never an API call. On the main site: sends the browser to its sign-in page.",
+        "operationId" : "startCentralSignIn",
+        "tags" : [ "Authentication" ],
+        "parameters" : [ {
+          "name" : "mode",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "next",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "302" : {
+            "description" : "To the main site's sign-in screen"
+          }
+        }
+      }
+    },
     "/api/auth/confirm-email-change" : {
       "post" : {
         "summary" : "Confirm a new address",
@@ -13334,6 +13668,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "204" : {
             "description" : "Address changed"
           },
@@ -13377,6 +13721,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Verification email sent to the new address",
             "content" : {
@@ -13407,9 +13761,6 @@
               }
             }
           },
-          "403" : {
-            "description" : "Not Allowed"
-          },
           "400" : {
             "description" : "Bad Request"
           }
@@ -13436,6 +13787,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Reset code sent (if email exists)",
             "content" : {
@@ -13482,6 +13843,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Login successful",
             "content" : {
@@ -13587,6 +13958,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "OTP sent (if email exists)",
             "content" : {
@@ -13633,6 +14014,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Login successful",
             "content" : {
@@ -13769,6 +14160,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Authentication options",
             "content" : {
@@ -13808,6 +14209,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Passkey registered",
             "content" : {
@@ -13837,9 +14248,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -13854,6 +14262,16 @@
         "operationId" : "getRegistrationOptions",
         "tags" : [ "Passkeys" ],
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Registration options",
             "content" : {
@@ -13871,9 +14289,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -14000,6 +14415,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Registration initiated, verification email sent",
             "content" : {
@@ -14063,6 +14488,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Password reset, logged in",
             "content" : {
@@ -14116,6 +14551,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Account created and signed in",
             "content" : {
@@ -14156,6 +14601,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "The link is valid",
             "content" : {
@@ -14406,6 +14861,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Authorization completed",
             "content" : {
@@ -14436,9 +14901,6 @@
           },
           "401" : {
             "description" : "Not Authorized"
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -14463,6 +14925,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Code expired",
             "content" : {
@@ -14493,9 +14965,6 @@
           },
           "401" : {
             "description" : "Not Authorized"
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -17425,6 +17894,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Where to send the browser",
             "content" : {
@@ -17447,9 +17926,6 @@
           },
           "401" : {
             "description" : "Not Authorized"
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -17517,6 +17993,16 @@
           }
         } ],
         "responses" : {
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "What to show",
             "content" : {
@@ -17539,9 +18025,6 @@
           },
           "401" : {
             "description" : "Not Authorized"
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -31090,7 +31573,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "20.0.0",
+    "version" : "20.1.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

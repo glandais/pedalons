@@ -69,6 +69,7 @@ export function isNetworkError(error: unknown): boolean {
  * for the others.
  */
 export const CALLER_RENDERED_ERROR_CODES: ReadonlySet<ErrorCode> = new Set([
+  ErrorCode.CENTRAL_SIGN_IN_INVALID,
   ErrorCode.INCOMPATIBLE_VISIBILITY,
   ErrorCode.OAUTH_CLIENT_LIMIT_REACHED,
   ErrorCode.OAUTH_CLIENT_NAME_INVALID,

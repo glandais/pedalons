@@ -44,6 +44,9 @@ import { stack } from './stack'
 
 const { port, protocol } = new URL(stack.baseURL)
 
+/** The main site of the stack: the domain every alias of the suite belongs to, bar the planner's. */
+export const LOCAL_HOST = new URL(stack.baseURL).hostname
+export const LOCAL_NAME = 'Pédalons E2E'
 export const OTHER_HOST = 'autre.localhost'
 export const OTHER_NAME = 'Autre E2E'
 export const PINNED_HOST = 'pin-e2e.localhost'
@@ -153,31 +156,166 @@ export const refreshOn = (host: string, refreshToken: string) =>
     throw new Error(`POST /api/auth/refresh on ${host} → ${response.status()}`)
   })
 
+/** The binding cookie of an alias's sign-in: `__Host-` where the stack sets Secure, which it does. */
+const CENTRAL_COOKIE = '__Host-central_signin'
+
+/** The value of the cookie `name` among a response's `Set-Cookie` headers (undefined when cleared or absent). */
+export function setCookieValue(
+  headers: { name: string; value: string }[],
+  name: string
+): string | undefined {
+  // A removal (`name=; Max-Age=0`) can precede the real cookie: the last non-empty value wins.
+  let found: string | undefined
+  for (const { name: header, value } of headers) {
+    if (header.toLowerCase() !== 'set-cookie') continue
+    const [pair] = value.split(';')
+    const eq = pair.indexOf('=')
+    if (pair.slice(0, eq).trim() === name) found = pair.slice(eq + 1).trim() || found
+  }
+  return found
+}
+
+/** What `GET /api/auth/central/start` hands the browser, step by step (see {@link centralSessionOn}). */
+export interface CentralStart {
+  /** Value of the binding cookie, to send back to the callback. */
+  cookie: string
+  clientId: string
+  state: string
+  codeChallenge: string
+  /** The main site's sign-in screen URL the 302 points to. */
+  location: string
+}
+
+/** Step 1: the alias's `/api/auth/central/start`, as a browser would follow it. */
+export async function centralStart(aliasHost: string, next = '/'): Promise<CentralStart> {
+  const api = await hostContext(aliasHost)
+  try {
+    const response = await api.get(`/api/auth/central/start?next=${encodeURIComponent(next)}`, {
+      maxRedirects: 0,
+    })
+    if (response.status() !== 302)
+      throw new Error(`central start on ${aliasHost} → ${response.status()}`)
+    const cookie = setCookieValue(response.headersArray(), CENTRAL_COOKIE)
+    if (!cookie) throw new Error(`central start on ${aliasHost} set no ${CENTRAL_COOKIE}`)
+    const location = response.headers()['location']
+    const params = new URL(location).searchParams
+    return {
+      cookie,
+      clientId: params.get('client_id')!,
+      state: params.get('state')!,
+      codeChallenge: params.get('code_challenge')!,
+      location,
+    }
+  } finally {
+    await api.dispose()
+  }
+}
+
+/**
+ * Step 2: the main site hands a code back — what the sign-in screen's « Continuer » asks for with
+ * the member's bearer token. Rendered as the redirect URL, on the alias.
+ */
+export async function centralAuthorize(
+  aliasHost: string,
+  start: CentralStart,
+  who: AuthResponse & { password?: string }
+): Promise<string> {
+  const main = ALIAS_MAIN[aliasHost]
+  const token = who.password
+    ? (await loginOn(main, who.user.email, who.password)).accessToken
+    : who.accessToken
+  const { redirectUri } = await hostPost<{ redirectUri: string }>(
+    main,
+    { accessToken: token },
+    '/api/auth/central/authorize',
+    {
+      clientId: start.clientId,
+      state: start.state,
+      codeChallenge: start.codeChallenge,
+      codeChallengeMethod: 'S256',
+    }
+  )
+  return redirectUri
+}
+
+/** Step 3: the alias's callback, with (or without) the binding cookie. */
+export async function centralCallback(
+  aliasHost: string,
+  redirectUri: string,
+  cookie?: string
+): Promise<{ status: number; location?: string; refreshToken?: string }> {
+  const url = new URL(redirectUri)
+  const api = await hostContext(aliasHost)
+  try {
+    const response = await api.get(url.pathname + url.search, {
+      maxRedirects: 0,
+      headers: cookie ? { Cookie: `${CENTRAL_COOKIE}=${cookie}` } : {},
+    })
+    return {
+      status: response.status(),
+      location: response.headers()['location'],
+      refreshToken: setCookieValue(response.headersArray(), 'refresh_token'),
+    }
+  } finally {
+    await api.dispose()
+  }
+}
+
+/**
+ * A session of `aliasHost`, obtained the way a browser gets one: start, confirm on the main site,
+ * callback — all over HTTP, no browser. Returns its refresh token. `who` carries its password when
+ * it can, so the main-site token is a fresh one (see signInOn).
+ */
+export async function centralSessionOn(
+  aliasHost: string,
+  who: AuthResponse & { password?: string }
+): Promise<string> {
+  // One code at most is pending per person and alias: a worker signing the same shared account in
+  // at the same instant spends this one's code, and the callback then says « expired ». Start over.
+  for (let attempt = 1; ; attempt++) {
+    const start = await centralStart(aliasHost)
+    const redirectUri = await centralAuthorize(aliasHost, start, who)
+    const done = await centralCallback(aliasHost, redirectUri, start.cookie)
+    if (done.status === 302 && done.refreshToken) return done.refreshToken
+    if (attempt >= 5 || !done.location?.includes('signin_error=expired'))
+      throw new Error(`central callback on ${aliasHost} → ${done.status} ${done.location}`)
+  }
+}
+
 /**
  * Signs a browser context in on `host`: the refresh_token cookie the backend would have set there.
  * Cookies are host-only, so a session on one host never travels to another.
  *
- * Like data.ts signIn(), the browser gets a session of its own when `auth` carries its password —
- * logged in on `host`: the token rotates at every refresh (docs/LEDGER_*.md SEC-27). A session
- * carried to a host that is not its own is handed over as it is — that host refuses it, which is
- * what such a test checks — even when the same address and password open another account there.
+ * On an alias (ALIAS_MAIN) nobody signs in with a password: the session is opened through the main
+ * site, {@link centralSessionOn}, and belongs to the alias alone — the browser gets a session of its
+ * own each time, which rotates at every refresh (docs/LEDGER_*.md SEC-27).
+ *
+ * Elsewhere, like data.ts signIn(), the browser gets a session of its own when `auth` carries its
+ * password — logged in on `host`. A session carried to a host that is not its own is handed over as
+ * it is — that host refuses it, which is what such a test checks — even when the same address and
+ * password open another account there.
  */
 export async function signInOn(
   context: BrowserContext,
   host: string,
   auth: AuthResponse & { password?: string }
 ) {
-  const login = auth.password
-    ? await loginOn(host, auth.user.email, auth.password).catch((e: unknown) => {
-        if (e instanceof ApiError && e.status === 400) return undefined
-        throw e
-      })
-    : undefined
-  const own = login?.user.id === auth.user.id ? login : undefined
+  let value: string
+  if (host in ALIAS_MAIN) {
+    value = await centralSessionOn(host, auth)
+  } else {
+    const login = auth.password
+      ? await loginOn(host, auth.user.email, auth.password).catch((e: unknown) => {
+          if (e instanceof ApiError && e.status === 400) return undefined
+          throw e
+        })
+      : undefined
+    value = (login?.user.id === auth.user.id ? login : undefined)?.refreshToken ?? auth.refreshToken
+  }
   await context.addCookies([
     {
       name: 'refresh_token',
-      value: (own ?? auth).refreshToken,
+      value,
       domain: host,
       path: '/',
       httpOnly: true,
@@ -406,6 +544,16 @@ export const hostDocument = (host: string, path: string, { cookie }: { cookie?: 
  */
 export const PLANNER_HOST = 'planner-e2e.localhost'
 export const PLANNER_PIN_HOST = 'planner-pin-e2e.localhost'
+
+/**
+ * The main site of each alias the suite uses: signing in on an alias goes through it (docs/LEDGER_*.md
+ * API-269, WEB-317) — `POST /api/auth/login` and the other ways in answer 403 on an alias.
+ */
+export const ALIAS_MAIN: Record<string, string> = {
+  [PINNED_HOST]: LOCAL_HOST,
+  [PLANNER_PIN_HOST]: PLANNER_HOST,
+}
+
 /** The pinned team's location, [longitude, latitude]: the Hôtel de Ville, in Paris. */
 export const PLANNER_CENTER: [number, number] = [2.3522, 48.8566]
 const PLANNER_TEAM = { name: 'Planner E2E', slug: 'planner-e2e' }

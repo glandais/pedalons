@@ -25,7 +25,8 @@ public class AuthEmailService {
   public void sendVerificationEmail(String email, String displayName, String token) {
     ResolvedSite site = domainResolver.getResolvedSite();
     String appName = site.effectiveName();
-    String verifyUrl = site.effectiveBaseUrl() + "/verify-email?token=" + token;
+    // The page is on the main site, whatever site asked (docs/LEDGER_*.md API-269).
+    String verifyUrl = Issuers.of(site.domain()) + "/verify-email?token=" + token;
     emailService.sendEmail(
         email,
         EmailService.EMAIL_VERIFICATION,
@@ -45,7 +46,8 @@ public class AuthEmailService {
   public void sendPasswordResetEmail(String email, String token) {
     ResolvedSite site = domainResolver.getResolvedSite();
     String appName = site.effectiveName();
-    String resetUrl = site.effectiveBaseUrl() + "/reset-password?token=" + token;
+    // The page is on the main site, whatever site asked (docs/LEDGER_*.md API-269).
+    String resetUrl = Issuers.of(site.domain()) + "/reset-password?token=" + token;
     emailService.sendEmail(
         email,
         EmailService.PASSWORD_RESET,

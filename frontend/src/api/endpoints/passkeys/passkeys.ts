@@ -296,7 +296,7 @@ export const getAuthenticationOptions = (
 export const getGetAuthenticationOptionsMutationKey = () => ['getAuthenticationOptions'] as const
 
 export const getGetAuthenticationOptionsMutationOptions = <
-  TError = ErrorType<void>,
+  TError = ErrorType<void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -335,7 +335,7 @@ export type GetAuthenticationOptionsMutationResult = NonNullable<
   Awaited<ReturnType<typeof getAuthenticationOptions>>
 >
 export type GetAuthenticationOptionsMutationBody = BodyType<PasskeyAuthenticationRequest>
-export type GetAuthenticationOptionsMutationError = ErrorType<void>
+export type GetAuthenticationOptionsMutationError = ErrorType<void | ErrorResponse>
 export type GetAuthenticationOptionsMutationVariables = {
   data: BodyType<PasskeyAuthenticationRequest>
 }
@@ -344,7 +344,10 @@ export type GetAuthenticationOptionsMutationVariables = {
  * Get WebAuthn options for authenticating with a passkey
  * @summary Get authentication options
  */
-export const useGetAuthenticationOptions = <TError = ErrorType<void>, TContext = unknown>(
+export const useGetAuthenticationOptions = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof getAuthenticationOptions>>,
@@ -389,7 +392,7 @@ export const registerPasskey = (
 export const getRegisterPasskeyMutationKey = () => ['registerPasskey'] as const
 
 export const getRegisterPasskeyMutationOptions = <
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -426,7 +429,7 @@ export const getRegisterPasskeyMutationOptions = <
 
 export type RegisterPasskeyMutationResult = NonNullable<Awaited<ReturnType<typeof registerPasskey>>>
 export type RegisterPasskeyMutationBody = BodyType<RegisterPasskeyBody>
-export type RegisterPasskeyMutationError = ErrorType<ErrorResponse | void>
+export type RegisterPasskeyMutationError = ErrorType<ErrorResponse>
 export type RegisterPasskeyMutationVariables = {
   data: BodyType<RegisterPasskeyBody>
   params?: RegisterPasskeyParams
@@ -436,7 +439,7 @@ export type RegisterPasskeyMutationVariables = {
  * Verify and register a new passkey for the current user
  * @summary Register passkey
  */
-export const useRegisterPasskey = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
+export const useRegisterPasskey = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof registerPasskey>>,
@@ -475,7 +478,7 @@ export const getGetRegistrationOptionsQueryKey = () => {
 
 export const getGetRegistrationOptionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getRegistrationOptions>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getRegistrationOptions>>, TError, TData>
@@ -499,7 +502,7 @@ export const getGetRegistrationOptionsQueryOptions = <
 export type GetRegistrationOptionsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getRegistrationOptions>>
 >
-export type GetRegistrationOptionsQueryError = ErrorType<ErrorResponse | void>
+export type GetRegistrationOptionsQueryError = ErrorType<ErrorResponse>
 
 /**
  * Get WebAuthn options for registering a new passkey
@@ -507,7 +510,7 @@ export type GetRegistrationOptionsQueryError = ErrorType<ErrorResponse | void>
  */
 export function useGetRegistrationOptions<
   TData = Awaited<ReturnType<typeof getRegistrationOptions>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options: {
     query: Partial<
@@ -531,7 +534,7 @@ export function useGetRegistrationOptions<
  */
 export function useGetRegistrationOptions<
   TData = Awaited<ReturnType<typeof getRegistrationOptions>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<
@@ -555,7 +558,7 @@ export function useGetRegistrationOptions<
  */
 export function useGetRegistrationOptions<
   TData = Awaited<ReturnType<typeof getRegistrationOptions>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<
@@ -571,7 +574,7 @@ export function useGetRegistrationOptions<
  */
 export function useGetRegistrationOptions<
   TData = Awaited<ReturnType<typeof getRegistrationOptions>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<
@@ -596,7 +599,7 @@ export function useGetRegistrationOptions<
  */
 export const prefetchGetRegistrationOptionsQuery = async <
   TData = Awaited<ReturnType<typeof getRegistrationOptions>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   queryClient: QueryClient,
   options?: {

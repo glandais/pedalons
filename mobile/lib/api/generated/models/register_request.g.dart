@@ -11,6 +11,11 @@ _RegisterRequest _$RegisterRequestFromJson(Map<String, dynamic> json) =>
       email: json['email'] as String,
       displayName: json['displayName'] as String,
       acceptTerms: json['acceptTerms'] as bool,
+      returnTo: json['returnTo'] == null
+          ? null
+          : CentralReturnRequest.fromJson(
+              json['returnTo'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$RegisterRequestToJson(_RegisterRequest instance) =>
@@ -18,4 +23,5 @@ Map<String, dynamic> _$RegisterRequestToJson(_RegisterRequest instance) =>
       'email': instance.email,
       'displayName': instance.displayName,
       'acceptTerms': instance.acceptTerms,
+      'returnTo': instance.returnTo?.toJson(),
     };

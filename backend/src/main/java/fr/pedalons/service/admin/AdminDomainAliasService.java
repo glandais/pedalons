@@ -1,6 +1,7 @@
 package fr.pedalons.service.admin;
 
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.common.exception.ConflictException;
 import fr.pedalons.common.exception.NotFoundException;
 import fr.pedalons.domain.platform.Domain;
@@ -10,10 +11,15 @@ import fr.pedalons.dto.admin.AdminDomainAliasDto;
 import fr.pedalons.dto.admin.CreateDomainAliasRequest;
 import fr.pedalons.dto.admin.UpdateDomainAliasRequest;
 import fr.pedalons.dto.error.ErrorCode;
+import fr.pedalons.repository.auth.AuthSessionRepository;
+import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
 import fr.pedalons.repository.platform.DomainAliasRepository;
 import fr.pedalons.repository.platform.DomainRepository;
 import fr.pedalons.repository.team.TeamRepository;
+import fr.pedalons.service.auth.AliasUrls;
+import fr.pedalons.service.auth.CentralSignInService;
 import fr.pedalons.service.security.annotation.Admin;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -28,6 +34,10 @@ public class AdminDomainAliasService {
 
   @Inject TeamRepository teamRepository;
 
+  @Inject AuthSessionRepository authSessionRepository;
+
+  @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
+
   @Admin
   public List<AdminDomainAliasDto> listAliases(String domainId) {
     Domain domain = findDomain(domainId);
@@ -41,6 +51,7 @@ public class AdminDomainAliasService {
   public AdminDomainAliasDto createAlias(String domainId, CreateDomainAliasRequest request) {
     Domain domain = findDomain(domainId);
     String hostname = normalizeHostname(request.hostname());
+    assertBaseUrlNamesHost(hostname, request.baseUrl());
     assertHostnameAvailable(hostname);
     Team team = findTeamInDomain(domain, request.teamSlug());
 
@@ -56,6 +67,7 @@ public class AdminDomainAliasService {
       String domainId, String aliasId, UpdateDomainAliasRequest request) {
     Domain domain = findDomain(domainId);
     DomainAlias alias = findAliasInDomain(domain, aliasId);
+    assertBaseUrlNamesHost(alias.getHostname(), request.baseUrl());
     Team team = findTeamInDomain(domain, request.teamSlug());
 
     alias.setPinnedTeam(team);
@@ -73,6 +85,9 @@ public class AdminDomainAliasService {
     DomainAlias alias = findAliasInDomain(domain, aliasId);
     alias.setActive(!alias.isActive());
     domainAliasRepository.persist(alias);
+    // On re-enabling too: a callback in flight while it was disabled does not lock the alias, so
+    // its session may have escaped the first revocation (docs/LEDGER_*.md API-269, review).
+    endCentralSignIn(alias);
     return AdminDomainAliasDto.from(alias);
   }
 
@@ -84,6 +99,29 @@ public class AdminDomainAliasService {
     alias.setDeleted(true);
     alias.setActive(false);
     domainAliasRepository.persist(alias);
+    endCentralSignIn(alias);
+  }
+
+  /**
+   * Whatever opened through the alias's central sign-in ends with it: its sessions are revoked (their
+   * access tokens stop working at once, they are bound to the alias) and its pending codes deleted.
+   * Re-enabling revokes again and brings nothing back (docs/LEDGER_*.md API-269).
+   */
+  private void endCentralSignIn(DomainAlias alias) {
+    int sessions = authSessionRepository.revokeByAlias(alias.getId());
+    long codes =
+        authorizationCodeRepository.deleteByClientId(
+            CentralSignInService.CLIENT_PREFIX + TsidUtils.toString(alias.getId()));
+    Log.infof(
+        "Alias %s toggled or deleted: %d sessions revoked, %d codes deleted",
+        TsidUtils.toString(alias.getId()), sessions, codes);
+  }
+
+  /** The base URL must name exactly the alias's own host: a code only ever goes there. */
+  private void assertBaseUrlNamesHost(String hostname, String baseUrl) {
+    if (AliasUrls.origin(hostname, baseUrl).isEmpty()) {
+      throw new BadRequestException(ErrorCode.DOMAIN_ALIAS_BASE_URL_INVALID);
+    }
   }
 
   private void assertHostnameAvailable(String hostname) {

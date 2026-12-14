@@ -4,6 +4,7 @@ import fr.pedalons.dto.users.response.UserDto;
 import fr.pedalons.dto.validation.ValidateSchema;
 import lombok.Builder;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
 
 @Schema(description = "Authentication response")
 @Builder(toBuilder = true)
@@ -18,4 +19,10 @@ public record AuthResponse(
                     + " (it sent an Origin header), which has the HttpOnly cookie. On a refresh,"
                     + " the rotated token — absent when the refresh came within the grace of a"
                     + " rotation made by another one, whose token stands.")
-        String refreshToken) {}
+        String refreshToken,
+    @Nullable
+        @Schema(
+            description =
+                "After an activation or a password reset started on a team site: where to"
+                    + " continue. Absent otherwise (docs/LEDGER_*.md API-269).")
+        CentralContinuationDto continueTo) {}

@@ -135,6 +135,15 @@ export const AuthenticateResponse = zod
       .describe(
         'Refresh token, for mobile clients; absent when the request comes from a browser (it sent an Origin header), which has the HttpOnly cookie. On a refresh, the rotated token — absent when the refresh came within the grace of a rotation made by another one, whose token stands.'
       ),
+    continueTo: zod
+      .object({
+        siteName: zod.string().describe("The team site's name"),
+        url: zod.string().describe('Open it to sign the team site in'),
+      })
+      .optional()
+      .describe(
+        'After an activation or a password reset started on a team site: where to continue. Absent otherwise (docs/LEDGER_*.md API-269).'
+      ),
   })
   .describe('Authentication response')
 

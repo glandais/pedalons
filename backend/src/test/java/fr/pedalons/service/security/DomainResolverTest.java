@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.domain.platform.DomainAlias;
+import fr.pedalons.service.auth.Issuers;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
@@ -83,7 +84,10 @@ class DomainResolverTest extends AbstractResourceTest {
         .get("/api/config")
         .then()
         .statusCode(200)
-        .body("webAuthnRpId", is(ALIAS_HOST))
+        // One relying party for the whole domain (docs/LEDGER_*.md API-269).
+        .body("webAuthnRpId", is(domain.getDomain()))
+        .body("mainSite.name", is(domain.getName()))
+        .body("mainSite.url", is(Issuers.of(domain)))
         .body("appName", is(ALIAS_NAME))
         .body("singleTeam", is(true))
         .body("pinnedTeamSlug", is(team1Slug));
@@ -98,6 +102,7 @@ class DomainResolverTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("webAuthnRpId", is(domain.getDomain()))
+        .body("mainSite", is(nullValue()))
         .body("singleTeam", is(false))
         .body("pinnedTeamSlug", is(nullValue()));
   }

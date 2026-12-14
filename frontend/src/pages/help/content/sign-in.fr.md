@@ -24,6 +24,22 @@ La page propose ensuite **Configurer une clé d'accès** ou **Plus tard**.
 1. Touchez **Mot de passe oublié ?**, saisissez votre adresse, puis touchez **Envoyer le lien**.
 2. Ouvrez le lien reçu dans l'heure et choisissez un nouveau mot de passe. Vos autres sessions se ferment.
 
+## Sur le site d'une équipe
+
+Certaines équipes ont leur propre adresse. Votre compte y est le même, et la connexion se fait sur le site principal.
+
+1. Sur le site de l'équipe, choisissez **Se connecter** : le site principal s'ouvre, au nom de l'équipe.
+2. Connectez-vous comme d'habitude. Si une session est déjà ouverte sur le site principal, choisissez **Continuer en tant que…**.
+3. Vous revenez sur la page de l'équipe où vous étiez.
+
+<!-- capture: sign-in-team-site — L'écran « Se connecter à … » ouvert depuis le site d'une équipe -->
+
+<!-- capture: sign-in-continue-as — La carte « Continuer en tant que … » -->
+
+Créer un compte et retrouver un mot de passe se font aussi sur le site principal ; le lien reçu par e-mail vous ramène ensuite sur le site de l'équipe. Les clés d'accès se gèrent sur le site principal, dans **Connexion et sécurité**.
+
+**Se déconnecter** sur le site de l'équipe ne ferme pas la session du site principal : sur un ordinateur partagé, fermez les deux.
+
 ## Si vous ne pouvez pas vous connecter
 
 ### Le code ou l'e-mail n'arrive pas
