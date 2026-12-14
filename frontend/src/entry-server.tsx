@@ -10,6 +10,7 @@ import {
 import { dehydrate } from '@tanstack/react-query'
 import { AppProviders } from './AppProviders'
 import { AppFrame } from './App'
+import { HydrationMarker } from './components/common/HydrationMarker'
 import { buildRoutes } from './config/RouteGenerator'
 import { makeQueryClient } from './lib/queryClient'
 import { createServerI18n, languageFromCookieHeader, supportedLanguages } from './i18n'
@@ -313,6 +314,10 @@ export async function render(
               <StaticRouterProvider router={router} context={context} nonce={nonce} />
             </AppFrame>
           </AppProviders>
+          {/* Renders nothing here, but the client tree has it beside AppProviders: without the same
+              siblings on both sides every useId differs, and Mantine's inline <style> text (since
+              9.9.1) then fails hydration on every page. Keep both roots the same shape. */}
+          <HydrationMarker />
         </React.StrictMode>
       )
 

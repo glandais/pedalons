@@ -144,7 +144,11 @@ only).
 Fix: both entries render the exact same structure through shared components —
 `src/AppProviders.tsx` (I18next → Mantine → Notifications → QueryClient) and `AppFrame` in
 `src/App.tsx` (ErrorBoundary → AuthEffects → router provider). **Any structural change to
-the provider stack must go through these two components.** The client router is also
+the provider stack must go through these two components.** The root's siblings count too:
+`<HydrationMarker />` sits beside `AppProviders` in *both* entries (it renders nothing on the
+server). With it on the client only, every id shifted; that stayed invisible while Mantine
+wrote its inline `<style>` through `dangerouslySetInnerHTML`, and became a #418 on every page
+once Mantine 9.9.1 wrote it as text, which hydration compares. The client router is also
 created with `window.__staticRouterHydrationData` (injected by `StaticRouterProvider`) so
 it starts initialized instead of rendering a pre-init state that differs from the server.
 

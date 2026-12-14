@@ -90,6 +90,8 @@ async function bootstrap() {
       <AppProviders i18n={i18n} queryClient={queryClient} defaultColorScheme={initialColorScheme}>
         <App queryClient={queryClient} />
       </AppProviders>
+      {/* entry-server.tsx renders it at the same place: both roots must keep the same shape, or
+          every useId differs and hydration fails. */}
       <HydrationMarker />
     </StrictMode>
   )
