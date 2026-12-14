@@ -42,11 +42,13 @@ export function useMapStyle() {
     savedStyleId,
     terrain3d,
     hillshade,
+    contours,
     lightInDark,
     setStyleId,
     clearStylePreference,
     setTerrain3d,
     setHillshade,
+    setContours,
     setLightInDark,
   } = useMapStyleStore()
 
@@ -74,6 +76,8 @@ export function useMapStyle() {
     setTerrain3d,
     hillshade,
     setHillshade,
+    contours,
+    setContours,
     /** How the current basemap takes the shading, for the rendered variant (BRAND-12). */
     hillshadeMode,
     hillshadeBelow: currentStyle?.hillshadeBelow,

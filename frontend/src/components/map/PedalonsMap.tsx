@@ -5,6 +5,7 @@ import type { MapProps, MapRef } from 'react-map-gl/maplibre'
 import * as maplibregl from 'maplibre-gl'
 import './setupMaplibreWorker'
 import { Terrain3D } from './Terrain3D'
+import { ContourLines } from './ContourLines'
 import { MapAttribution } from './MapAttribution'
 import { MapScale } from './MapScale'
 import { MapImages } from './MapImages'
@@ -40,6 +41,9 @@ export const PedalonsMap = forwardRef<MapRef, PedalonsMapProps>(({ children, ...
     setTerrain3d,
     hillshade,
     setHillshade,
+    contours,
+    setContours,
+    darkBasemap,
     hillshadeMode,
     hillshadeBelow,
     lightInDark,
@@ -91,6 +95,7 @@ export const PedalonsMap = forwardRef<MapRef, PedalonsMapProps>(({ children, ...
           mode={hillshadeMode}
           below={hillshadeBelow}
         />
+        <ContourLines source={terrainSource} enabled={contours} darkBasemap={darkBasemap} />
         {/* Every trace on the site shows its direction (`routeArrowLayout`): the image is ready on
           every map rather than registered by each page that draws one. */}
         <MapImages />
@@ -104,6 +109,8 @@ export const PedalonsMap = forwardRef<MapRef, PedalonsMapProps>(({ children, ...
           // No served elevation source, no relief controls: the switches would toggle nothing.
           onTerrain3DChange={terrainSource ? setTerrain3d : undefined}
           onHillshadeChange={terrainSource ? setHillshade : undefined}
+          contours={contours}
+          onContoursChange={terrainSource ? setContours : undefined}
           lightMap={lightInDark}
           onLightMapChange={canForceLight ? setLightInDark : undefined}
         />

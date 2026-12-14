@@ -11,6 +11,8 @@ interface MapStyleSwitcherProps {
   onStyleChange: (styleId: MapStyleId) => void
   terrain3d?: boolean
   onTerrain3DChange?: (enabled: boolean) => void
+  contours?: boolean
+  onContoursChange?: (enabled: boolean) => void
   hillshade?: boolean
   onHillshadeChange?: (enabled: boolean) => void
   /** The basemap already draws its relief: the switch is disabled, the preference kept (BRAND-12). */
@@ -26,6 +28,8 @@ export function MapStyleSwitcher({
   onStyleChange,
   terrain3d = false,
   onTerrain3DChange,
+  contours = false,
+  onContoursChange,
   hillshade = false,
   onHillshadeChange,
   hillshadeBuiltIn = false,
@@ -88,7 +92,7 @@ export function MapStyleSwitcher({
               </Stack>
             ))}
           </Stack>
-          {(onLightMapChange || onTerrain3DChange || onHillshadeChange) && (
+          {(onLightMapChange || onTerrain3DChange || onHillshadeChange || onContoursChange) && (
             <>
               <Divider my="xs" />
               <Stack gap={6}>
@@ -116,6 +120,14 @@ export function MapStyleSwitcher({
                     label={t('map.hillshade.label')}
                     disabled={hillshadeBuiltIn}
                     description={hillshadeBuiltIn ? t('map.hillshade.builtIn') : undefined}
+                  />
+                )}
+                {onContoursChange && (
+                  <Switch
+                    size="sm"
+                    checked={contours}
+                    onChange={(e) => onContoursChange(e.currentTarget.checked)}
+                    label={t('map.contours.label')}
                   />
                 )}
               </Stack>

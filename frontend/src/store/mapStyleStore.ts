@@ -4,6 +4,7 @@ import { type MapStyleId } from '@/components/map/mapStyles'
 const STYLE_KEY = 'pedalons-map-style'
 const TERRAIN_KEY = 'pedalons-map-terrain3d'
 const HILLSHADE_KEY = 'pedalons-map-hillshade'
+const CONTOURS_KEY = 'pedalons-map-contours'
 const LIGHT_IN_DARK_KEY = 'pedalons-map-light-in-dark'
 
 /**
@@ -37,11 +38,13 @@ interface MapStyleState {
   savedStyleId: MapStyleId | null
   terrain3d: boolean
   hillshade: boolean
+  contours: boolean
   lightInDark: boolean
   setStyleId: (id: MapStyleId) => void
   clearStylePreference: () => void
   setTerrain3d: (enabled: boolean) => void
   setHillshade: (enabled: boolean) => void
+  setContours: (enabled: boolean) => void
   setLightInDark: (enabled: boolean) => void
 }
 
@@ -53,6 +56,7 @@ export const useMapStyleStore = create<MapStyleState>()((set) => ({
   savedStyleId: null,
   terrain3d: false,
   hillshade: false,
+  contours: false,
   lightInDark: false,
 
   setStyleId: (id) => {
@@ -75,6 +79,11 @@ export const useMapStyleStore = create<MapStyleState>()((set) => ({
     set({ hillshade: enabled })
   },
 
+  setContours: (enabled) => {
+    localStorage.setItem(CONTOURS_KEY, String(enabled))
+    set({ contours: enabled })
+  },
+
   setLightInDark: (enabled) => {
     localStorage.setItem(LIGHT_IN_DARK_KEY, String(enabled))
     set({ lightInDark: enabled })
@@ -86,6 +95,7 @@ if (typeof window !== 'undefined') {
     savedStyleId: getSavedStyleId(),
     terrain3d: localStorage.getItem(TERRAIN_KEY) === 'true',
     hillshade: localStorage.getItem(HILLSHADE_KEY) === 'true',
+    contours: localStorage.getItem(CONTOURS_KEY) === 'true',
     lightInDark: getSavedLightInDark(),
   })
 }

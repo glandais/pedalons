@@ -1495,6 +1495,7 @@
   "logo.remove": "Supprimer",
   "logo.title": "Logo",
   "logo.upload": "Ajouter un logo",
+  "map.contours.label": "Courbes de niveau",
   "map.elevationCredit": "Données : IGN LiDAR HD, Mapterhorn et ses sources, © OpenStreetMap",
   "map.fullscreen.enter": "Plein écran",
   "map.fullscreen.exit": "Quitter le plein écran",
