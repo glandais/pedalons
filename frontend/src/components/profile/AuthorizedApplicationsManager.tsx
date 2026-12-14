@@ -65,14 +65,14 @@ export function AuthorizedApplicationsManager() {
               data-testid="oauth-authorized-application"
             >
               <Group justify="space-between" wrap="nowrap" align="flex-start">
-                <Group wrap="nowrap" align="flex-start">
-                  <IconApps size={32} stroke={1.5} aria-hidden />
-                  <Stack gap={4}>
+                <Group wrap="nowrap" align="flex-start" miw={0}>
+                  <IconApps size={32} stroke={1.5} aria-hidden style={{ flexShrink: 0 }} />
+                  <Stack gap={4} miw={0}>
                     <Text size="sm" fw={500}>
                       {application.applicationName}
                     </Text>
                     <Text size="xs" c="dimmed">
-                      <Code>{application.clientId}</Code>
+                      <Code style={{ wordBreak: 'break-all' }}>{application.clientId}</Code>
                     </Text>
                     <Group gap={4}>
                       {application.scopes.map((scope) => (
@@ -99,6 +99,7 @@ export function AuthorizedApplicationsManager() {
                 <ActionIcon
                   variant="subtle"
                   color="danger"
+                  style={{ flexShrink: 0 }}
                   onClick={() => setToRevoke(application)}
                   title={t('oauth.authorized.revoke')}
                   aria-label={t('oauth.authorized.revokeLabel', {
