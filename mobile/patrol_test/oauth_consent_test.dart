@@ -79,10 +79,9 @@ void main() {
       await modules.oauthConsent.waitUntilAsked();
       expect(modules.oauthConsent.scopeRows, 3);
 
-      // The profile lists the application; withdrawing its access removes it.
-      await modules.navigation.goToProfile();
-      await modules.profile.waitUntilShown();
-      await modules.profile.openDevices();
+      // The profile lists the application; withdrawing its access removes it. The consent screen
+      // is full screen, without the tab bar: the devices page is reached by its link.
+      await openLink($, Paths.profileDevices());
       await modules.profileSettings.waitUntilApplicationIsListed(client);
       await modules.profileSettings.revokeApplication(client);
       await modules.profileSettings.waitUntilApplicationIsGone(client);
