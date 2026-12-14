@@ -1360,7 +1360,7 @@
       "positionHint": "Members only see an area about 1 km across, never the exact point.",
       "placePickerTitle": "Position on the map",
       "tagsPickerTitle": "Ad tags",
-      "statusHint": "A draft is only visible to you and to team administrators."
+      "statusHint": "A draft is only visible to you."
     },
     "manage": {
       "edit": "Edit ad",
@@ -2588,7 +2588,7 @@
       "OAUTH_REQUEST_UNSUPPORTED": "This request is not supported",
       "OAUTH_CONSENT_REQUIRED": "Your agreement must be given again",
       "INSUFFICIENT_SCOPE": "This application is not allowed to do this",
-      "ALREADY_REGISTERED": "You are already registered for this ride",
+      "ALREADY_REGISTERED": "You are already taking part.",
       "AUTHORIZATION_PENDING": "Authorization pending, please wait",
       "BAD_REQUEST": "Invalid request",
       "BUSINESS_RULE": "This action is not allowed",
@@ -2626,7 +2626,7 @@
       "SOLE_MIGRATED_TEAM_ADMIN": "You are the only admin of a team that came from biketeam, whose old addresses redirect to it. Make someone else an admin before deleting your account; to delete the team, a platform admin must first cancel its switch-over on biketeam.",
       "MIGRATED_TEAM": "This team came from biketeam, whose old addresses may redirect to it: only the platform administration can delete it.",
       "NOT_FOUND": "The requested resource was not found",
-      "NOT_REGISTERED": "You are not registered for this ride",
+      "NOT_REGISTERED": "You are not taking part.",
       "PASSKEY_NOT_FOUND": "Passkey not found",
       "PASSKEY_USER_VERIFICATION_REQUIRED": "Your device did not verify who you are (fingerprint, face or code), which a passkey requires. Turn on verification on the device (code, fingerprint or face) or use your phone, then try again.",
       "PASSWORD_NOT_SET": "No password is set for this account",
