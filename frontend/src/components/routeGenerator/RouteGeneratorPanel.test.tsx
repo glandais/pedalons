@@ -3,10 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { GeneratedRouteDto, RouteGeneratorResponse, TeamDetailDto } from '@/api/dto'
+import type {
+  GeneratedRouteDto,
+  RouteGeneratorCatalogResponse,
+  RouteGeneratorResponse,
+  TeamDetailDto,
+} from '@/api/dto'
 import { ApiClientError } from '@/lib/apiError'
 
 const generateMock = vi.hoisted(() => vi.fn())
+const catalogMock = vi.hoisted(() => vi.fn())
 const counts = vi.hoisted(() => ({
   state: { counts: { ROAD: 2, GRAVEL: 1, MTB: 0 }, isPending: false } as {
     counts: { ROAD?: number; GRAVEL?: number; MTB?: number }
@@ -28,7 +34,11 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
   }
 })
-vi.mock('@/api/endpoints/route-generator/route-generator', () => ({ generateRoutes: generateMock }))
+vi.mock('@/api/endpoints/route-generator/route-generator', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/endpoints/route-generator/route-generator')>()),
+  generateRoutes: generateMock,
+  getRouteGeneratorCatalog: catalogMock,
+}))
 vi.mock('@/pages/route/routeGeneratorData', () => ({
   useGeneratorTypeCounts: () => counts.state,
   useGeneratorPlaces: () => places.state,
@@ -37,12 +47,20 @@ vi.mock('@/pages/route/routeGeneratorData', () => ({
 vi.mock('./RouteGeneratorMap', () => ({
   RouteGeneratorMap: (props: {
     candidates: unknown[]
+    selected: number
     clickMode: string | null
+    onSelect: (index: number) => void
     onPick: (mode: 'start' | 'end', point: { lat: number; lng: number }) => void
   }) => {
     mapProps.last = props as never
     return (
-      <div data-testid="map" data-lines={props.candidates.length} data-click-mode={props.clickMode}>
+      <div
+        data-testid="map"
+        data-lines={props.candidates.length}
+        data-selected={props.selected}
+        data-click-mode={props.clickMode}
+      >
+        <button onClick={() => props.onSelect(2)}>select third line</button>
         <button onClick={() => props.onPick('end', { lat: 45, lng: 6 })}>pick far end</button>
         <button onClick={() => props.onPick('end', { lat: 45.01, lng: 5.01 })}>
           pick near end
@@ -104,40 +122,63 @@ function Harness({
   team,
   initial,
   unplaced,
+  catalog,
 }: {
   team: TeamDetailDto
   initial?: Partial<RouteGeneratorPanelParams>
   unplaced?: UnplacedPlaces
+  catalog?: boolean
 }) {
   const [params, setParams] = useState<RouteGeneratorPanelParams>({ ...DEFAULTS, ...initial })
   const more = () => setParams((p) => ({ ...p, seed: p.seed + 1, selected: 0, go: true }))
   return (
-    <RouteGeneratorPanel
-      team={team}
-      layout="page"
-      params={params}
-      onParamsChange={(patch) =>
-        setParams((p) => ({ ...p, ...generatorParamPatch(patch) }) as never)
-      }
-      onGenerate={() => (params.go ? more() : setParams((p) => ({ ...p, go: true })))}
-      onMoreProposals={more}
-      onSelect={(selected) => setParams((p) => ({ ...p, selected }))}
-      onOpen={onOpen}
-      unplaced={unplaced}
-    />
+    <>
+      <RouteGeneratorPanel
+        team={team}
+        layout="page"
+        params={params}
+        onParamsChange={(patch) =>
+          setParams((p) => ({ ...p, ...generatorParamPatch(patch) }) as never)
+        }
+        onGenerate={() => (params.go ? more() : setParams((p) => ({ ...p, go: true })))}
+        onMoreProposals={more}
+        onSelect={(selected) => setParams((p) => ({ ...p, selected }))}
+        onOpen={onOpen}
+        unplaced={unplaced}
+        catalog={catalog}
+      />
+      <output data-testid="bearing">{params.bearing ?? ''}</output>
+    </>
   )
 }
 const onOpen = vi.fn()
 
+// The team's location is 45, 5; the backend measures its usual start there
+const catalogResponse = (
+  over: Partial<RouteGeneratorCatalogResponse> = {}
+): RouteGeneratorCatalogResponse => ({
+  type: 'ROAD',
+  distanceKm: 50,
+  start: { lat: 45.0005, lng: 5.0005 },
+  preparedAt: '2026-12-14T03:10:00Z',
+  routes: [
+    { bearing: 'N', route: candidate({ distanceM: 51000, teamShare: 0.4 }) },
+    { bearing: 'NE', route: candidate({ distanceM: 49000, teamShare: 0.6 }) },
+    { bearing: 'S', route: candidate({ distanceM: 52000, teamShare: 0.2 }) },
+  ],
+  ...over,
+})
+
 function renderPanel(
   team = TEAM(),
   initial?: Partial<RouteGeneratorPanelParams>,
-  unplaced?: UnplacedPlaces
+  unplaced?: UnplacedPlaces,
+  catalog?: boolean
 ) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MantineProvider>
-        <Harness team={team} initial={initial} unplaced={unplaced} />
+        <Harness team={team} initial={initial} unplaced={unplaced} catalog={catalog} />
       </MantineProvider>
     </QueryClientProvider>
   )
@@ -151,6 +192,7 @@ describe('RouteGeneratorPanel (WEB-179)', () => {
     // Mantine's combobox scrolls to the selected option, which jsdom does not implement
     Element.prototype.scrollIntoView = vi.fn()
     generateMock.mockReset()
+    catalogMock.mockReset().mockResolvedValue(catalogResponse({ routes: [] }))
     onOpen.mockReset()
     counts.state = { counts: { ROAD: 2, GRAVEL: 1, MTB: 0 }, isPending: false }
     places.state = { startPlaces: [], endPlaces: [] }
@@ -577,6 +619,127 @@ describe('RouteGeneratorPanel (WEB-179)', () => {
     // The tooltip's reason, also the label of the focusable wrapper (WEB-227)
     const reason = within(cards()[0]).getByLabelText(/en offre Essentielle/)
     expect(reason.getAttribute('aria-label')).toContain('le compteur repart le 1er décembre')
+  })
+})
+
+describe('The rose of the usual start (WEB-312)', () => {
+  const rose = () => screen.queryByTestId('catalog-rose')
+  const empty = () => screen.queryByText('Aucune proposition pour le moment')
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn()
+    generateMock.mockReset()
+    catalogMock.mockReset().mockResolvedValue(catalogResponse())
+    onOpen.mockReset()
+    counts.state = { counts: { ROAD: 2, GRAVEL: 1, MTB: 0 }, isPending: false }
+    places.state = { startPlaces: [], endPlaces: [] }
+  })
+  afterEach(cleanup)
+
+  it('asks nothing without the catalog prop (the modal)', () => {
+    renderPanel()
+    expect(catalogMock).not.toHaveBeenCalled()
+    expect(empty()).toBeTruthy()
+  })
+
+  it('shows the night loops from the team location instead of the empty state', async () => {
+    renderPanel(TEAM(), { distanceKm: 60 }, undefined, true)
+    await waitFor(() => expect(rose()).toBeTruthy())
+    expect(catalogMock.mock.calls[0][1]).toEqual({ type: 'ROAD', distanceKm: 60 })
+    expect(empty()).toBeNull()
+    expect(screen.getByText('Boucles préparées cette nuit')).toBeTruthy()
+    // Every loop on the map, the first served shown when no bearing is chosen
+    const map = screen.getByTestId('map')
+    expect(map.getAttribute('data-lines')).toBe('3')
+    expect(map.getAttribute('data-selected')).toBe('0')
+    expect(within(rose()!).getByText('Boucle · Nord')).toBeTruthy()
+    // A bearing without a loop keeps its place, disabled
+    const east = screen.getByRole('button', { name: 'Est : pas de boucle préparée' })
+    expect((east as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('chooses a loop by its bearing, in the query string and on the map', async () => {
+    renderPanel(TEAM(), {}, undefined, true)
+    await waitFor(() => expect(rose()).toBeTruthy())
+    const ne = screen.getByRole('button', { name: /^Nord-est : / })
+    expect(ne.getAttribute('aria-label')).toContain("sur les routes de l'équipe")
+    fireEvent.click(ne)
+    expect(screen.getByTestId('bearing').textContent).toBe('NE')
+    expect(ne.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByTestId('map').getAttribute('data-selected')).toBe('1')
+    // The compass of the request follows: it is the next generation's direction
+    const compass = screen.getByRole('group', { name: 'Direction' })
+    expect(
+      within(compass).getByRole('button', { name: 'Nord-est' }).getAttribute('aria-pressed')
+    ).toBe('true')
+    // A line chosen on the map is its bearing
+    fireEvent.click(screen.getByText('select third line'))
+    expect(screen.getByTestId('bearing').textContent).toBe('S')
+    expect(within(rose()!).getByText('Boucle · Sud')).toBeTruthy()
+  })
+
+  it('falls back on the first loop for a bearing without one', async () => {
+    renderPanel(TEAM(), { bearing: 'W' }, undefined, true)
+    await waitFor(() => expect(rose()).toBeTruthy())
+    expect(within(rose()!).getByText('Boucle · Nord')).toBeTruthy()
+    expect(screen.getByTestId('bearing').textContent).toBe('W')
+  })
+
+  it('opens the chosen loop in the editor like a proposal', async () => {
+    renderPanel(TEAM(), { bearing: 'S' }, undefined, true)
+    await waitFor(() => expect(rose()).toBeTruthy())
+    fireEvent.click(within(rose()!).getByRole('button', { name: "Ouvrir dans l'éditeur" }))
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ distanceM: 52000 }),
+      'ROAD'
+    )
+  })
+
+  it('shows the empty state when nothing is prepared', async () => {
+    catalogMock.mockResolvedValue(catalogResponse({ routes: [] }))
+    renderPanel(TEAM(), {}, undefined, true)
+    await waitFor(() => expect(catalogMock).toHaveBeenCalled())
+    expect(rose()).toBeNull()
+    expect(empty()).toBeTruthy()
+  })
+
+  it('says nothing when the call fails', async () => {
+    catalogMock.mockRejectedValue(new ApiClientError(403, { code: 'FORBIDDEN' } as never))
+    renderPanel(TEAM(), {}, undefined, true)
+    await waitFor(() => expect(catalogMock).toHaveBeenCalled())
+    expect(rose()).toBeNull()
+    expect(empty()).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('shows nothing from a start that is not the usual one', async () => {
+    renderPanel(TEAM(), { start: '45.01000,5.00000' }, undefined, true)
+    await waitFor(() => expect(catalogMock).toHaveBeenCalled())
+    expect(rose()).toBeNull()
+    expect(empty()).toBeTruthy()
+  })
+
+  it('asks nothing for a ride elsewhere, for MTB, or at a spent quota', () => {
+    renderPanel(TEAM(), { end: '45.50000,5.50000' }, undefined, true)
+    cleanup()
+    renderPanel(TEAM(), { type: 'MTB' }, undefined, true)
+    cleanup()
+    renderPanel(
+      TEAM({ plannerQuota: { limit: 20, used: 20, resetsOn: '2026-12-01' } }),
+      {},
+      undefined,
+      true
+    )
+    expect(catalogMock).not.toHaveBeenCalled()
+  })
+
+  it('gives way to the generated proposals', async () => {
+    generateMock.mockResolvedValue(response())
+    renderPanel(TEAM(), {}, undefined, true)
+    await waitFor(() => expect(rose()).toBeTruthy())
+    fireEvent.click(generate())
+    await waitFor(() => expect(cards()).toHaveLength(3))
+    expect(rose()).toBeNull()
+    expect(screen.getByTestId('map').getAttribute('data-lines')).toBe('3')
   })
 })
 

@@ -21,6 +21,8 @@ interface GeneratedRouteCardProps {
   openDisabledReason?: string
   /** The previous seed's cards, dimmed while the new ones come. */
   dimmed?: boolean
+  /** The card's title, « Proposition n » by default (a loop of the catalog is named by its bearing). */
+  title?: string
 }
 
 /** One proposal: what the person decides on, in words rather than in figures that mean nothing. */
@@ -36,6 +38,7 @@ export function GeneratedRouteCard({
   openDisabled = false,
   openDisabledReason,
   dimmed = false,
+  title,
 }: GeneratedRouteCardProps) {
   const { t } = useTranslation()
   const { distance, elevation, percent } = useUnits()
@@ -72,7 +75,7 @@ export function GeneratedRouteCard({
           <Group justify="space-between" wrap="nowrap" gap="xs">
             <Group gap="xs" wrap="nowrap">
               <TraceSwatch variant="bar" size={20} color={color} dashed={dashed} />
-              <Text fw={600}>{t('routeGenerator.card.title', { index: index + 1 })}</Text>
+              <Text fw={600}>{title ?? t('routeGenerator.card.title', { index: index + 1 })}</Text>
             </Group>
             <Text fw={600}>{distance(candidate.distanceM)}</Text>
           </Group>

@@ -79,6 +79,7 @@ export function RouteGeneratorPage() {
           onGenerate={() => (filters.go ? more() : setFilters({ go: true }))}
           onMoreProposals={more}
           onSelect={(selected) => setFilters({ selected })}
+          catalog
           onOpen={(candidate, type) =>
             navigate(paths.routeNew(team.slug), {
               state: {
