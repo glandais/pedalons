@@ -12,6 +12,7 @@ TeamDetailDto _team({
   bool enableRoutes = true,
   String timezone = 'Europe/Paris',
 }) => TeamDetailDto(
+  permissions: kNoTeamPermissions,
   allowedContentVisibilities: kAllContentVisibilities,
   defaultContentVisibility: 'PUBLIC_UNLISTED',
   publicContentAllowed: false,

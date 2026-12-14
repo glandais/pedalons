@@ -35,17 +35,20 @@ _TeamDetailDto _$TeamDetailDtoFromJson(Map<String, dynamic> json) =>
       ),
       tier: json['tier'] as String,
       createdAt: json['createdAt'] as String,
-      defaultEndPlace: json['defaultEndPlace'] == null
-          ? null
-          : PlaceDetailDto.fromJson(
-              json['defaultEndPlace'] as Map<String, dynamic>,
-            ),
+      permissions: TeamPermissionsDto.fromJson(
+        json['permissions'] as Map<String, dynamic>,
+      ),
       memberCountByRole: json['memberCountByRole'] == null
           ? null
           : MemberCountByRoleDto.fromJson(
               json['memberCountByRole'] as Map<String, dynamic>,
             ),
       role: json['role'] as String?,
+      defaultEndPlace: json['defaultEndPlace'] == null
+          ? null
+          : PlaceDetailDto.fromJson(
+              json['defaultEndPlace'] as Map<String, dynamic>,
+            ),
       enableRoutePlanner: json['enableRoutePlanner'] as bool?,
       geometry: json['geometry'] == null
           ? null
@@ -101,9 +104,10 @@ Map<String, dynamic> _$TeamDetailDtoToJson(
   'allowedContentVisibilities': instance.allowedContentVisibilities.toJson(),
   'tier': instance.tier,
   'createdAt': instance.createdAt,
-  'defaultEndPlace': instance.defaultEndPlace?.toJson(),
+  'permissions': instance.permissions.toJson(),
   'memberCountByRole': instance.memberCountByRole?.toJson(),
   'role': instance.role,
+  'defaultEndPlace': instance.defaultEndPlace?.toJson(),
   'enableRoutePlanner': instance.enableRoutePlanner,
   'geometry': instance.geometry?.toJson(),
   'visibilityEditable': instance.visibilityEditable,

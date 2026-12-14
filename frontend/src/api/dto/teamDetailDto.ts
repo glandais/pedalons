@@ -6,6 +6,7 @@ import type { PlaceDetailDto } from './placeDetailDto.ts'
 import type { PlannerQuotaDto } from './plannerQuotaDto.ts'
 import type { TeamDetailDtoGeometry } from './teamDetailDtoGeometry.ts'
 import type { TeamPageSummaryDto } from './teamPageSummaryDto.ts'
+import type { TeamPermissionsDto } from './teamPermissionsDto.ts'
 import type { TeamRole } from './teamRole.ts'
 import type { TeamTier } from './teamTier.ts'
 import type { Visibility } from './visibility.ts'
@@ -79,6 +80,8 @@ export interface TeamDetailDto {
   memberCountByRole?: MemberCountByRoleDto
   /** Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field. */
   role?: TeamRole
+  /** What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted. */
+  permissions: TeamPermissionsDto
   /** Team creation timestamp */
   createdAt: Instant
   /** Team location coordinates [longitude, latitude] */

@@ -66,6 +66,7 @@ class _StubEditor implements RideEditorRepository {
 }
 
 TeamDetailDto _team({String? role, bool enableTrips = true}) => TeamDetailDto(
+  permissions: kNoTeamPermissions,
   allowedContentVisibilities: kAllContentVisibilities,
   defaultContentVisibility: 'PUBLIC',
   publicContentAllowed: false,

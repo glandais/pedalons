@@ -89,6 +89,7 @@ bool _groupCapacity = true;
 bool _groupLeader = true;
 
 TeamDetailDto _team({String? role}) => TeamDetailDto(
+  permissions: kNoTeamPermissions,
   allowedContentVisibilities: kAllContentVisibilities,
   defaultContentVisibility: 'PUBLIC',
   publicContentAllowed: false,

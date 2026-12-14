@@ -153,6 +153,13 @@ public record TeamDetailDto(
                     + " included: their extra rights come from the platform role of /api/me, not"
                     + " from this field.")
         TeamRole role,
+    @Schema(
+            description =
+                "What the caller may create in the team, or change of it: role and scopes of the"
+                    + " token crossed by the server. An application reads this, not role, to know"
+                    + " which of its calls would be accepted.",
+            required = true)
+        TeamPermissionsDto permissions,
     @Schema(description = "Team creation timestamp", required = true) Instant createdAt,
     @Nullable
         @Schema(
@@ -223,21 +230,28 @@ public record TeamDetailDto(
                 "Default end place of a new ride. Same visibility rule as defaultStartPlace.")
         PlaceDetailDto defaultEndPlace) {
   public static TeamDetailDto from(
-      TeamAndRole teamAndRole, AssetService assetService, boolean seeAllPages, TeamLimits limits) {
-    return from(teamAndRole, assetService, seeAllPages, TeamStats.EMPTY, limits);
+      TeamAndRole teamAndRole,
+      TeamPermissionsDto permissions,
+      AssetService assetService,
+      boolean seeAllPages,
+      TeamLimits limits) {
+    return from(teamAndRole, permissions, assetService, seeAllPages, TeamStats.EMPTY, limits);
   }
 
   /**
+   * @param permissions the caller's rights in the team, from {@code TeamPermissions.of} — role and
+   *     the session's scopes, no query (docs/LEDGER_*.md API-279)
    * @param stats the content counters, bulk-loaded for the whole page by {@code TeamStatsRepository}
    *     — never fetched here, or a directory of thirty teams would run sixty queries
    */
   public static TeamDetailDto from(
       TeamAndRole teamAndRole,
+      TeamPermissionsDto permissions,
       AssetService assetService,
       boolean seeAllPages,
       TeamStats stats,
       TeamLimits limits) {
-    return from(teamAndRole, assetService, seeAllPages, stats, null, limits, null);
+    return from(teamAndRole, permissions, assetService, seeAllPages, stats, null, limits, null);
   }
 
   /**
@@ -253,6 +267,7 @@ public record TeamDetailDto(
    */
   public static TeamDetailDto from(
       TeamAndRole teamAndRole,
+      TeamPermissionsDto permissions,
       AssetService assetService,
       boolean seeAllPages,
       TeamStats stats,
@@ -261,6 +276,7 @@ public record TeamDetailDto(
       @Nullable PlannerQuotaDto plannerQuota) {
     return from(
         teamAndRole,
+        permissions,
         assetService,
         seeAllPages,
         stats,
@@ -276,6 +292,7 @@ public record TeamDetailDto(
    */
   public static TeamDetailDto from(
       TeamAndRole teamAndRole,
+      TeamPermissionsDto permissions,
       AssetService assetService,
       boolean seeAllPages,
       TeamStats stats,
@@ -324,6 +341,7 @@ public record TeamDetailDto(
         // The real role, null for a non-member — a platform admin included (docs/LEDGER_*.md
         // API-137). Clients add the platform role of /me for the rights it grants.
         teamAndRole.teamRole(),
+        permissions,
         team.getCreatedAt(),
         team.getGeometry(),
         team.getTimezone(),
