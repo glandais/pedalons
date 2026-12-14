@@ -24,6 +24,16 @@ import { apiErrorCode, apiErrorStatus } from '@/lib/apiError'
 import { centralQuery, centralReturnOf, readCentralContext } from '@/lib/centralSignIn'
 
 /**
+ * A long name or a narrow phone: the label wraps instead of running out of the card (seen on a
+ * Pixel at 411 px, docs/LEDGER_*.md WEB-317).
+ */
+const WRAPPING = {
+  h: 'auto',
+  py: 'xs',
+  styles: { label: { whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.3 } },
+} as const
+
+/**
  * The main site's sign-in screen for a team's own domain (docs/LEDGER_*.md API-269, WEB-317): the
  * team site's `/api/auth/central/start` sent the browser here. Someone anonymous signs in on the
  * usual form; someone already signed in is asked to confirm — « Continuer en tant que … » — because
@@ -159,11 +169,12 @@ export function CentralLoginPage() {
             </Text>
           </Stack>
           <Stack gap="sm">
-            <Button fullWidth onClick={continueNow}>
+            <Button fullWidth {...WRAPPING} onClick={continueNow}>
               {t('auth.central.continueAs', { name: user.displayName })}
             </Button>
             <Button
               fullWidth
+              {...WRAPPING}
               variant="subtle"
               onClick={() => {
                 queryClient.clear()
@@ -174,7 +185,7 @@ export function CentralLoginPage() {
             >
               {t('auth.central.otherAccount')}
             </Button>
-            <Button fullWidth variant="default" onClick={cancel}>
+            <Button fullWidth {...WRAPPING} variant="default" onClick={cancel}>
               {t('auth.central.cancel')}
             </Button>
           </Stack>
