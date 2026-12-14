@@ -4,7 +4,7 @@ An application that is not published by Pédalons can ask for access to your acc
 
 The application sends you to the **Authorize this application?** screen. It shows the name given to the application by the person who declared it, its identifier and its return address, where your answer will go. It lists, in plain words, what the application asks for: to recognize you, your profile, your email address, to read your teams, to take part, organize or administer on your behalf. A **New** line flags what it asks for on top of what you already granted it. It never has more rights than you in each team, and it can never manage your account (email address, passkeys, export, deletion), your devices or your other applications, or permanently delete content. Only authorize an application you know. **Deny** takes you back to the application without giving it anything.
 
-<!-- capture: external-apps-consent — The « Authorize this application? » screen of a declared application -->
+![The « Authorize this application? » screen of a declared application](external-apps-consent)
 
 ## A remembered agreement
 
@@ -14,7 +14,7 @@ Pédalons remembers your agreement. Next time, the application signs in again wi
 
 In your profile, open **Devices and services**, then **Authorized applications**: every application is listed there with what you granted it. Choose **Withdraw access**; its access ends at once and your agreement is forgotten. The data it already received stays with the person or organization that publishes it.
 
-<!-- capture: external-apps-authorized — The « Authorized applications » card of « Devices and services » -->
+![The « Authorized applications » card of « Devices and services »](external-apps-authorized)
 
 ## Declare your own application
 

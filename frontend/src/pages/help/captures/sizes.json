@@ -247,6 +247,22 @@
     "width": 944,
     "height": 247
   },
+  "external-apps-authorized.site.en": {
+    "width": 776,
+    "height": 246
+  },
+  "external-apps-authorized.site.fr": {
+    "width": 776,
+    "height": 246
+  },
+  "external-apps-consent.site.en": {
+    "width": 392,
+    "height": 582
+  },
+  "external-apps-consent.site.fr": {
+    "width": 392,
+    "height": 599
+  },
   "find-route-detail.app.en": {
     "width": 411,
     "height": 840
