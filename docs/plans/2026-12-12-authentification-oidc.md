@@ -216,6 +216,9 @@ Les chiffres sont ceux des annotations écrites, sur les 306 méthodes JAX-RS du
 
 ### Lot 5 — consentement limité à des équipes (`API-271`)
 
+État : **mis de côté le 2026-12-14** (décision du propriétaire), sans date ; rien n'est codé. Les lots 1 à 4 ne
+l'attendent pas, et le lot 4 dit ce qu'il lui laisse (`API-271`).
+
 Le lot cher. Le rôle d'une personne dans une équipe se calcule à trois endroits (`PedalonsQueryContext.getContext`,
 la jointure de `TeamEntityRepository`, `MemberNamesVisibility`), plus une douzaine de services qui lisent
 `UserTeamRepository` eux-mêmes. Hors des équipes consenties, tous doivent répondre comme pour un non-membre, sans
