@@ -69,4 +69,31 @@ void main() {
 
     expect(find.text('Contenu'), findsOneWidget);
   });
+
+  // iOS a rapporté, pendant une transition, un encart de clavier de plusieurs
+  // millions de points : la feuille en tirait une hauteur maximale négative.
+  testWidgets('un encart de clavier aberrant ne casse pas la feuille', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PedalonsTheme.build(Brightness.light),
+        // Sous le `Scaffold` : il retire l'encart du clavier de son `body`.
+        home: Scaffold(
+          body: Builder(
+            builder: (BuildContext context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(viewInsets: const EdgeInsets.only(bottom: 1e7)),
+              child: const PdlSheet(
+                title: 'Feuille',
+                children: <Widget>[Text('Contenu')],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
 }

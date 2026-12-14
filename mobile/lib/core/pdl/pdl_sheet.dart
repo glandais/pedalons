@@ -104,9 +104,13 @@ class PdlSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
-    final double keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final double maxHeight =
-        (MediaQuery.sizeOf(context).height - keyboard) * maxHeightFraction;
+    final double screenHeight = MediaQuery.sizeOf(context).height;
+    // Borné à l'écran : pendant une transition, iOS a déjà rapporté un encart
+    // de clavier aberrant (des millions de points), d'où une hauteur maximale
+    // négative et une contrainte invalide qui faisait tomber la feuille.
+    final double keyboard = MediaQuery.viewInsetsOf(context).bottom
+        .clamp(0.0, screenHeight);
+    final double maxHeight = (screenHeight - keyboard) * maxHeightFraction;
 
     Widget? headerChild = header;
     if (headerChild == null && title != null) {
